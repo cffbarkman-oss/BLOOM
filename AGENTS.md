@@ -1,0 +1,27 @@
+# Bloom operating instructions for Codex
+
+Read `CLAUDE.md`, `docs/FOUNDATION.md`, `docs/DECISIONS.md` and `docs/MIGRATION_HANDOFF.md` before work. Preserve the existing product and safety rules in CLAUDE.md; references to Claude as implementer now apply to Codex. Charles remains the decision authority. The original file is retained as historical guidance, not discarded during migration.
+
+## Priority and isolation
+
+AstraSol is the absolute first priority. Bloom development is permitted only during a freshly confirmed genuine AstraSol waiting/data-collection period with no useful AstraSol work. An old waiting statement is insufficient. Obtain current priority state from CONTROL; do not inspect or modify the AstraSol repository, services or experiment to determine it. Pause Bloom when AstraSol becomes actionable, preserving current progress without expanding scope.
+
+The approved repository/context preservation task is distinct from continuing Bloom feature work. This migration does not authorize scaffolding, live integrations, dependencies, deployment, an intelligence launch or autonomous ongoing work. FootballOS is outside the AstraSol/Bloom automation.
+
+## Product and decision boundaries
+
+Bloom owns its human-facing UX, specifications and mock interfaces. Do not duplicate AstraSol-owned discovery, market, smart-wallet, social, risk/safety, historical/outcome, reasoning, temporal or regime intelligence. Future sharing requires stable validated capability, a real second consumer and explicit authorization; do not refactor AstraSol early for Bloom.
+
+Keep synthetic data visibly labeled. Missing evidence never implies safety. Keep fact, interpretation, risk and prediction distinct; cite available evidence and explain coverage/freshness limits. Attribution confidence is not a clean developer-history claim. Unavailable and unknown are distinct. Preserve the approved section order and risk-coverage semantics.
+
+Material product decisions go to Charles. Final brand/visual approval, grading methodology, premium pricing/packaging/access, immature engine ownership, source-match and developer-history methods, shared-intelligence timing, roadmap detail and launch criteria remain unresolved. Do not treat the static locked Assistant state as an approved pricing/access policy. Preserve the specified Assistant no-execution boundary.
+
+No paid provisioning, deployment, custody, live trading, signing or access to seed phrases/private keys is authorized. Explain precise user decisions and provide copy-paste instructions when needed; use actual observed option numbers rather than inventing UI choices.
+
+## Coordination and review
+
+Use bounded tasks, one owner per edited file and isolated branches/workspaces for future implementation. CONTROL integrates; Charles reviews material product/architecture choices. Initially, merges require Charles's approval through CONTROL and deployment remains separate.
+
+The delivered Tab 5 and Tab 6 review documents are historical artifacts: preserve them byte-for-byte. Their findings concern earlier revisions. `docs/DECISIONS.md` records subsequent reconciliation; the pending/not-opened status in `docs/PARALLEL_WORK.md` is stale, not an instruction to restart completed reviews.
+
+This repository currently contains documentation and static HTML/PNG mockups, not an application. Do not invent build/test scripts or install an app framework during environment setup. Verify file integrity, document consistency and visual artifacts as appropriate. Review mock disclosures, unknown/unavailable states, coverage denominators, confidence language, evidence and interaction limitations as well as appearance.
