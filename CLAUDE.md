@@ -1,0 +1,57 @@
+# CLAUDE.md — Bloom Operating Rules
+
+These rules are durable. They govern every session working in this repository. If a request conflicts with a rule below, stop and surface the conflict rather than resolving it silently.
+
+## 1. Priority and attention
+
+AstraSol is the user's #1 priority, always. Bloom work is permitted only during genuine AstraSol waiting or data-collection periods when there is no useful AstraSol work available. If the user reports actionable AstraSol work, stop Bloom work immediately and leave a brief checkpoint describing exactly where things were left. Never assume standing permission for unattended, ongoing Bloom work — each extended session should be initiated deliberately.
+
+## 2. Repository isolation from AstraSol
+
+Do not inspect, read, modify, import from, or refactor the AstraSol repository or any of its files. Do not interact with AstraSol's running processes, terminal tabs, or sessions. All Bloom files live exclusively in this folder (`~/Documents/Codex/BLOOM`). Treat the AstraSol codebase as opaque and off-limits, even for "just checking" or reference purposes.
+
+## 3. No duplication of AstraSol-owned intelligence
+
+The following domains are AstraSol-owned and must not be independently re-implemented inside Bloom:
+
+- Discovery
+- Market data
+- Smart wallet intelligence
+- Social intelligence
+- Risk / safety intelligence
+- Historical / outcome data
+- AI / reasoning intelligence
+- Temporal intelligence
+- Market-regime intelligence
+
+Bloom may consume these later via a shared **Astra Intelligence** layer, but only once they are stable within AstraSol, actually needed by both consumers, and explicitly authorized by the user. Never copy-paste parallel implementations of these domains "just for Bloom" — if Bloom needs the capability now, mock it and label the mock, rather than building a shadow version.
+
+## 4. Respect AstraSol's validation gate
+
+AstraSol is currently in V3.0 prospective measurement / correctness validation. V3.1 is gated on AstraSol's own data-quality results. This status is context for Bloom's planning (e.g., don't assume AstraSol capabilities are further along than they are) — it is not permission to work on AstraSol, and it does not change any rule above. Do not treat substantial AstraSol infrastructure as if it were already prospectively validated intelligence just because the infrastructure exists.
+
+## 5. What Bloom is
+
+Bloom is the human-facing "Home of Memecoins." Its eventual vision spans: discovery, market data, wallet intelligence, developer reputation, bundle/insider analysis, social context, AI research, risk, execution, portfolio, marketplace, and launchpad. AstraSol remains the autonomous trading consumer of whatever intelligence eventually becomes shared. Bloom and AstraSol are sibling products, not a shared codebase.
+
+## 6. Build order and honesty about data state
+
+Start with a focused Solana token intelligence experience. Launchpad functionality comes much later. Where real intelligence is unavailable, use clearly labeled mocks and interfaces — never silently substitute a mock for a live result. Two specific failure modes are forbidden:
+
+- Missing evidence must never render as a clean/safe result. Absence of data is a distinct UI state from "checked and safe."
+- Mock data must never appear indistinguishable from live data. Every mock must be visibly labeled as such in any UI or output.
+
+## 7. Decision authority
+
+ChatGPT Work controls product direction, architecture, and review for Bloom. Claude Code's role is to implement approved, bounded tasks. Stop and ask when a material product decision is required, and state the exact decision needed in plain terms. Routine documentation work and locally-scoped implementation choices within an already-approved task do not require repeated confirmation.
+
+## 8. Hard constraints — no exceptions
+
+- No paid services, subscriptions, or provisioning of paid infrastructure.
+- No deployment.
+- No custody of funds.
+- No live trading.
+- No wallet signing.
+- No access to seed phrases or private keys, under any circumstance.
+- Do not change global Claude settings or broaden permissions beyond what the current task requires.
+- Do not install dependencies or scaffold the application during foundation/documentation work. Dependency installation and scaffolding require an explicit, separate approved task.
