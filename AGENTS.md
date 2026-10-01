@@ -20,7 +20,7 @@ No paid provisioning, deployment, custody, live trading, signing or access to se
 
 ## Coordination and review
 
-Use bounded tasks, one owner per edited file and isolated branches/workspaces for future implementation. CONTROL integrates; Charles reviews material product/architecture choices. Initially, merges require approval and deployment remains separate.
+Use bounded tasks, one owner per edited file and isolated branches/workspaces for future implementation. CONTROL integrates; Charles reviews material product/architecture choices. Initially, merges require Charles's approval through CONTROL and deployment remains separate.
 
 The delivered Tab 5 and Tab 6 review documents are historical artifacts: preserve them byte-for-byte. Their findings concern earlier revisions. `docs/DECISIONS.md` records subsequent reconciliation; the pending/not-opened status in `docs/PARALLEL_WORK.md` is stale, not an instruction to restart completed reviews.
 
