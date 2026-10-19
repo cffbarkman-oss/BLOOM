@@ -1,12 +1,14 @@
 # BLOOM COMPLETE PRODUCT VISION
 
+**Owner revision — 2026-10-19, after the recovery snapshot:** [current owner direction](../../OWNER_DIRECTION_2026-10-19.md) governs the explicit changes below. The original version remains at `0bb590d` (PR #5); reports 01/02/09 and visual/reviewer artifacts are historical and unchanged. Home of DeFi, core community, Option B, future blockchain/marketing-token intent and launchpad sequencing are now confirmed. AI access/packaging is reopened; earlier premium/free assumptions are historical. Recommendations remain proposals; no implementation is authorized.
+
 19 October 2026. **A complete future-product blueprint for owner review, not an implementation authorization.** Historical capability intent and new design choices are kept separate. Refer to the [historical register](02_HISTORICAL_DECISION_REGISTER.md) for approval evidence and the [UX blueprint](04_COMPLETE_SCREEN_AND_UX_BLUEPRINT.md) for individual screens.
 
 ## The product Bloom is trying to become
 
 Bloom should let a person move from a market question to a defensible research view in one continuous workspace: find an asset, understand its market and liquidity, examine the participants and developer history, inspect possible coordination, read social context, test an explanation against evidence, save the work and monitor what changes. An eventual separately authorized trading surface can act on that research. Portfolio review then closes the loop by showing what actually happened, including fees, missing data and mistakes.
 
-That combined workflow is the historical ambition behind **Home of Memecoins** and the current broader **Bloomberg Terminal for cryptocurrency** brief (H03/F01–F36). “Bloomberg” describes analytical depth, connected workflows and reliability; it is not a promise of equivalent datasets, institutional coverage, execution access or proprietary technology. Bloom begins with Solana speculative tokens. Its eventual breadth should grow around the same entity, evidence and time model, rather than attach unrelated tools to a navigation menu.
+That workflow was the historical **Home of Memecoins** / **Bloomberg Terminal for cryptocurrency** ambition (H03/F01–F36). The owner now confirms **Home of DeFi** as the ultimate destination, beginning with Solana memecoins and serving people across experience and account sizes. “Bloomberg” describes analytical depth, connected workflows and reliability; it is not a promise of equivalent datasets, institutional coverage, execution access or proprietary technology. Bloom begins with Solana speculative tokens. Its eventual breadth should grow around the same entity, evidence and time model, rather than attach unrelated tools to a navigation menu.
 
 The approved long-term audience is broad. Beginners need understandable explanations; active traders need concise current information; researchers need reproducible historical claims; teams need private shared work. Progressive disclosure connects these needs: a readable default overview with precise warnings, then evidence drawers, detailed tables, charts and analytical workspaces. There is no requirement to force beginners through a dense professional layout or to hide essential risk information from them.
 
@@ -14,7 +16,7 @@ The approved long-term audience is broad. Beginners need understandable explanat
 
 ## One connected terminal
 
-The mature product has five connected areas: **Markets** for situational awareness, **Explore** for discovery and screening, **Intelligence** for token/wallet/developer/relationship investigation, **Research** for AI/notebooks/comparison, and **My workspace** for watchlists/alerts/portfolio/saved layouts. Names and navigation are R proposals. A persistent address/name search, recent entities and an always-visible chain identity connect them. Future Trade and Ecosystem areas appear only after their individual approval gates.
+The mature product has five connected areas: **Markets** for situational awareness, **Explore** for discovery and screening, **Intelligence** for token/wallet/developer/relationship investigation, **Research** for AI/notebooks/comparison, and **My workspace** for watchlists/alerts/portfolio/saved layouts. A core **Community** area now joins that product vision; its navigation label/layout remain proposals. Names and navigation are R proposals. A persistent address/name search, recent entities and an always-visible chain identity connect them. Future Trade and Ecosystem areas appear only after their individual approval gates.
 
 The same token selected in a market table can populate a chart, wallet-flow panel, risk inspector and research note. Time ranges and evidence snapshots remain explicit. Users can choose a shared time range across panels, or deliberately unlock one panel; Bloom marks mixed time scopes rather than creating an apparently synchronized story from different periods. Clicking an alert opens the exact triggering observation and the current view, so a changed value does not erase the original reason.
 
@@ -37,7 +39,7 @@ This extends the historical provenance/freshness/coverage/confidence direction (
 
 Pending describes active work, not an excuse for an endless spinner. A timed-out request becomes an error or an explicit unavailable result, with retry behavior appropriate to the source. No position in a table, empty badge, green icon or clean-looking card may imply that missing checks passed.
 
-The free token AI Research summary stays available as the historical design describes. Premium conversation can add depth and personalization without making essential warnings or the meaning of unknown data a paid privilege. This boundary should be reflected in future pricing proposals, not silently changed by a lock illustration.
+AI summaries and conversational research remain intended, but the owner explicitly reopened access and packaging. The former free-summary/premium-only-Assistant split and locked illustrations are historical. No free tier, paywall, price or quota is selected. Wherever information is displayed, material warnings and coverage limits remain visible; the Assistant remains research-only.
 
 ## 1. Market intelligence and monitoring
 
@@ -137,9 +139,9 @@ Historical social/performance analysis must align point-in-time attention with m
 
 ## 8. AI research and intelligence
 
-**Historical intent:** free evidence-grounded summary and premium ubiquitous Assistant, including historical comparisons. **R detail:** a research workspace built around verifiable claims and saved investigation, with no execution channel.
+**Historical intent:** evidence-grounded summary and ubiquitous Assistant, including comparisons; the former free/premium policy is now reopened. **R detail:** a research workspace built around verifiable claims and saved investigation, with no execution channel.
 
-The token's free summary answers what the current evidence establishes, what remains unknown, which sources disagree and which areas the summary excludes. Each factual/analytical claim links to a stable evidence item. The premium Assistant adds follow-up questions, editable comparisons and cross-entity exploration, retaining visible token/chain/time context. Starting a broader-market question intentionally changes scope; the interface must not silently switch tokens under a conversation.
+The token's evidence-grounded summary answers what the current evidence establishes, what remains unknown, which sources disagree and which areas the summary excludes. Each factual/analytical claim links to a stable evidence item. The Assistant adds follow-up questions, editable comparisons and cross-entity exploration, retaining visible token/chain/time context. Starting a broader-market question intentionally changes scope; the interface must not silently switch tokens under a conversation.
 
 A research notebook stores a question, selected evidence snapshot, annotations, unresolved hypotheses and report version. A report includes as-of time, sources/coverage, methods, factual observations, interpretations, risk considerations, alternative explanations and gaps. New data creates a revision or refresh notice; it does not silently rewrite a previously shared conclusion. Users may compare notebook versions and see which underlying claims changed.
 
@@ -161,7 +163,7 @@ Liquidity risk requires pool type, withdrawable/locked positions, timing, active
 
 Holder concentration needs token-account-to-owner aggregation, supply denominator and exclusions for LP/program/burn/exchange addresses. Distinguish observed concentration, uncertain clustering and estimated related-wallet control. Developer history and manipulation indicators are separate evidence dimensions, not interchangeable risk verdicts.
 
-A dedicated risk screen should assemble facts, scope, changes, unresolved checks and exit-liquidity scenarios without an all-clear badge. Users can compare current versus prior authority/concentration/liquidity evidence, save a risk research note and alert on specific changes. Missing data and reduced coverage are themselves visible conditions, not default passing checks. Risk warnings should be understandable in the free overview; deeper research may be paid, but essential unknowns cannot disappear behind it.
+A dedicated risk screen should assemble facts, scope, changes, unresolved checks and exit-liquidity scenarios without an all-clear badge. Users can compare current versus prior authority/concentration/liquidity evidence, save a risk research note and alert on specific changes. Missing data and reduced coverage are themselves visible conditions, not default passing checks. Risk warnings and essential unknowns must be understandable and visible in the displayed overview. Access and paid packaging for AI/research remain unresolved; no entitlement is selected here.
 
 The intended coin-grade ambition must be separately defined. A research-completeness grade, token-characteristic rubric or other assessment could serve different jobs. Choosing one changes user expectations. None should imply a reliable profitability forecast or compress missing risk into a friendly number. The current hard rule against aggregate safety scores remains intact unless a later explicit owner decision changes it.
 
@@ -195,25 +197,25 @@ Before any implementation: decide operating jurisdictions/service classification
 
 ## 12. Marketplace and launchpad — choose the model before building
 
-**Historical intent:** both concepts belong in the long-term vision. Their meaning was never settled. The most coherent models are evaluated separately.
+**Historical intent:** marketplace and launchpad remain ambitions. **Owner confirmation 2026-10-19:** the long-term launchpad is multi-chain, including Solana, Ethereum, BNB Chain, Bitcoin and eventually Bloom’s actual blockchain. Feasibility, support, rollout order and operating model remain open; there is no promise of identical functionality or simultaneous delivery. Marketplace models below remain proposals.
 
 | Marketplace model | Value and fit | Main conditions / recommendation |
 |---|---|---|
 | Curated research products | Evidence-backed reports, notebooks and comparative studies in the user's existing workflow | Stronger initial fit if demand exists; require source rights, author conflict disclosures, correction history and clear quality standards. |
 | Analytics/data subscriptions | Paid specialist datasets, dashboards or source adapters | Useful later; licensing, quota isolation and methods must survive integration. A badge cannot substitute for validation. |
 | Developer tools/integrations | Approved connectors, exports, templates and API products | Good terminal extension after stable contracts. Scope permissions and sandbox third-party capabilities. |
-| Strategy research/community | Share methods and discuss evidence | Conditional; separate research from signals/promised returns, moderate abuse/conflicts and protect private work. |
+| Strategy-research products | Share documented analytical methods | Conditional commercial extension; separate research from signals/promised returns and protect rights/private work. Core Bloom community is independently confirmed in §14. |
 | Financial/token marketplace | Handle offers, execution or customer funds | Different business with substantial security/service/legal burden; do not adopt by implication from the word marketplace. |
 
 Research sellers should disclose holdings, sponsorship and methodology where relevant. Payment does not influence risk labels or discovery rank. Refunds, subscriptions, moderation, takedowns, rights revocation and seller economics need design before launch. Marketplace fees must fund trust/support costs as well as infrastructure. No exact commission is approved.
 
 Launch research is different from launch operation. The useful research product can show upcoming/indexed launches, lifecycle progress, authority/allocation/liquidity facts, creator history and retrospective launch cohorts. Timelines state what is known before launch versus later. Sponsorship is labeled separately from research ranking. Being listed is not vetting or endorsement.
 
-Operating token creation, bonding curves, allocations, distribution, liquidity migration or fund handling creates a much larger product/security/commercial commitment. It can also conflict with neutral launch-risk intelligence. Require a separate go/no-go on operation, independent methodology governance, audits where applicable, service/regulatory assessment, anti-abuse rules and sustainable economics. The long-term vision should retain the option while allowing Bloom to remain a successful terminal without operating a launchpad.
+Operating token creation, bonding curves, allocations, distribution, liquidity migration or fund handling creates a much larger product/security/commercial commitment. It can also conflict with neutral launch-risk intelligence. Require a separate go/no-go on operation, independent methodology governance, audits where applicable, service/regulatory assessment, anti-abuse rules and sustainable economics. Launchpad intent is now confirmed; operating model and implementation authority remain unresolved. Customization includes artwork/branding/token pages/layouts first, followed later by a separately defined and reviewed token-mechanics offering. No specific restriction, tax, vesting rule, mutable hook or other mechanism is approved.
 
 ## 13. Professional terminal expansion: what belongs and when
 
-These are **candidate expansions in the current brief, not historically confirmed selections**. Evaluate them against shared workflow fit, source rights, validation, willingness to pay and support burden. “Keep as candidate” does not add them to an implementation backlog.
+Except for the explicitly confirmed ambitions in the owner revision, these are **candidate expansions, not selected implementations**. Traditional stock trading is outside direction; tokenized stocks and other real-world assets are not separately approved. Lending, borrowing, staking, liquidity positions and yield analysis are DeFi candidates requiring prioritization. Evaluate them against shared workflow fit, source rights, validation, willingness to pay and support burden. “Keep as candidate” does not add them to an implementation backlog.
 
 | Candidate | Long-term fit / proposed disposition | Why and minimum evidence needed |
 |---|---|---|
@@ -233,13 +235,31 @@ These are **candidate expansions in the current brief, not historically confirme
 | Public/private APIs and exports | **Commercial extension after stable data rights** | Valuable reproducibility and integration. Separate display rights, cached storage, derived data and raw redistribution. |
 | Custom workspaces | **Professional-stage core** | Users combine a common underlying evidence model around different research jobs without fragmenting the product. |
 
+## 14. Community — confirmed core product
+
+Community is Bloom's own product, distinct from external social-intelligence engines. The long-term scope includes trader profiles, posts/thoughts/memes on profiles, asset-specific discussions and groups organized by interests, ranks, countries and creators. Asset ownership is not required to participate in an asset discussion. Posting eligibility, chat permissions, message limits, group administration and moderation remain unresolved.
+
+Community ranks/status/progression and later-defined benefits are intended. Rookie, Gold and Platinum are illustrative names; merchandise, referral codes and fee reductions are illustrative benefits. No hierarchy, formula, maintenance rule, abuse policy or benefit schedule is selected. Community reputation, verified performance and subscription are separate: payment does not automatically imply expertise, trust or trading success. Public performance, wallet linking and identity verification require distinct methods and privacy choices; user claims must not appear as validated analytics.
+
+**Confirmed Option B:** consider account/trader-identity/social architecture from the beginning while prioritizing exceptional Solana intelligence. A full network, advanced groups, messaging, ranks and creator features need not be operational before the first useful intelligence launch. First-release selection remains open. Community value and retention hypotheses need validation, not a promise of growth or expertise.
+
+## 15. Three distinct future initiatives
+
+| Initiative | Confirmed intent | Unresolved boundary |
+|---|---|---|
+| Bloom blockchain | An actual future blockchain | Purpose, architecture, economics, funding, security, governance, timing and token relationship; no L1/L2, consensus or stack selected. |
+| Bloom launchpad | Multi-chain ambition and visual customization first, reviewed token mechanics later | Chain-specific feasibility/support/sequence, operating model and reviewed offering; no specific mechanism or equivalent-chain promise. |
+| pump.fun Bloom token | Future marketing/community initiative | Timing, allocation, utility, treasury authority and creator-fee allocation between operations and supply-reduction activity; no percentages or buyback/burn mechanism selected. Attention, adoption and sufficient operating revenue are hypotheses. |
+
+These initiatives do not authorize token issuance, contract deployment, blockchain development or funds handling, and none is a prerequisite for the initial useful intelligence product. Earlier feature ambitions survive. REA may be evaluated later for interface research; no installation, protected-asset/code copying, backend access or guaranteed savings is authorized.
+
 ## What makes this coherent and commercially different
 
 Bloom's strongest possible differentiation is the connection between evidence and workflow: the same token, snapshot, wallet relationship and method remain traceable across discovery, chart overlays, risk, AI, notes and alerts. A user should spend less time reconciling inconsistent screenshots and more time evaluating the facts. Competitors already combine many features, including AI and wallets; feature aggregation alone is not a unique moat (Document 6).
 
 Three product promises are worth testing: understand a token and its uncertainties quickly; reproduce why a conclusion was drawn at a specific time; and monitor meaningful changes without repeatedly rebuilding the investigation. Proprietary value may eventually come from validated shared intelligence, reliable history, trustworthy normalization and accumulated research workflows. A colored score, generic chatbot or a larger sidebar is weak differentiation.
 
-The professional/premium design intent should express care in typography, data alignment, responsive behavior and clear explanations. Playfulness belongs in brand, discovery and thoughtful interaction; it must not gamify risk, hide fees or pressure novices to trade. Dense tables need beginner-readable definitions and accessible alternatives, not a second inferior product.
+The confirmed design intent is luxurious, artistic and playful: crafted, expensive-feeling, humorous and colorful. DeGods, y00ts, NFT/digital art and illustrated roadmaps are inspiration, with colorful asset imagery on restrained surfaces, stronger art on selected pages and subtle continuity elsewhere. No palette, font, illustration, effects or motion system is selected. Aesthetic goals do not establish hormone effects or authorize compulsive-trading design. Care in typography, alignment, responsiveness and explanations remains essential. Playfulness belongs in brand, discovery and thoughtful interaction; it must not gamify risk, hide fees or pressure novices to trade. Dense tables need beginner-readable definitions and accessible alternatives, not a second inferior product.
 
 ## Independent critical product review
 
@@ -255,8 +275,8 @@ This is a separate skeptical review of the blueprint after reconstruction, not a
 | Which data is unreliable? | Entity attribution, insider intent, wash-volume adjustment, wallet cost basis, sentiment and historical coverage. | Expose methods, abstain, show raw observations and validate false positives; do not compensate with prettier scores. |
 | What creates security/legal burden? | Execution, automation access, identity allegations, raw data resale, social retention and launch operation. | Stage-specific owner decisions and professional assessment when actual services are defined. Research is not automatic exemption. |
 | What can be reused? | Potential AstraSol discovery/market/wallet/risk/social/history/reasoning through separately approved contracts. Current readiness unknown. | Negotiate one stable read-only capability at a time; do not read its DB or claim its engines are ready. |
-| What stays Bloom-specific? | Human UX, disclosure, accounts/permissions, saved research, portfolios' consumer workflow, billing and commercial experience. | Own these cleanly; engine ownership for new developer/bundle capabilities stays unresolved. |
-| What belongs in the first functional slice? | Address resolution, useful market/risk evidence, honest gaps, stable evidence drill-down and clear failures. | Choose validated live scope with owner; optional deep sections may be unavailable without faking completeness. |
+| What stays Bloom-specific? | Human UX, disclosure, accounts/permissions, community publishing/groups/chats/reputation/moderation, saved research, portfolios' consumer workflow, billing and commercial experience. | Own these cleanly; engine ownership for new developer/bundle capabilities stays unresolved. |
+| What belongs in the first functional slice? | Option B prioritizes intelligence and considers account/trader-identity/social foundations early. | Exact live/release scope remains D01; full community operation is not a launch prerequisite. |
 | What could kill the business? | Generic aggregation, expensive licensing, weak retention, score/reputation errors, unreliable “smart money,” competition, divided attention and dependency delay. | Budget by usage, narrow validation, independent quality gates, clear launch contract and disciplined secondary priority. |
 | What was missing from the original ambition? | Source rights, point-in-time semantics, correction/appeal process, ledger uncertainty, cancellation/failure behavior and willingness-to-pay evidence. | Make these explicit product features and acceptance gates rather than invisible technical debt. |
 

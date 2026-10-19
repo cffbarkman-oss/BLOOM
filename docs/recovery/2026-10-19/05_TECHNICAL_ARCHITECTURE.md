@@ -1,5 +1,7 @@
 # BLOOM TECHNICAL ARCHITECTURE
 
+**Owner revision — 2026-10-19, after the recovery snapshot:** [current owner direction](../../OWNER_DIRECTION_2026-10-19.md) governs the explicit changes below. The original version remains at `0bb590d` (PR #5); reports 01/02/09 and visual/reviewer artifacts are historical and unchanged. Option B confirms early account/trader-identity/social architectural consideration. Technology choices and all detailed contracts remain proposals; AI access/packaging is open. Recommendations remain proposals; no implementation is authorized.
+
 19 October 2026. Existing state is evidenced at `a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f`. Everything described as future architecture is a recommendation for review, not a technology decision or implementation grant. Sources: [R02–R14 and C01–C07](09_HISTORICAL_SOURCE_INDEX.md). AstraSol was not inspected; no readiness of its systems is asserted.
 
 ## Existing architecture: static design assets
@@ -10,7 +12,7 @@ There is no frontend framework, backend service, database/schema, user identity,
 
 ## Architectural objectives and non-negotiable boundaries
 
-Bloom owns the human product: semantic UI, explanations, evidence navigation, saved work, user permissions and consumer-facing commercial experience. AstraSol-owned domains remain discovery, market data, smart wallets, social, risk/safety, history/outcomes, reasoning, temporal and regime intelligence. The UI can specify what it needs; that does not transfer engine ownership.
+Bloom owns the human product: semantic UI, evidence navigation, saved work, accounts/trader identities, community publishing/groups/chats/reputation/moderation, permissions and consumer experience. Under confirmed Option B, these future community foundations are considered alongside initial Solana intelligence; exact first-release implementation remains open. AstraSol-owned domains remain discovery, market data, smart wallets, social, risk/safety, history/outcomes, reasoning, temporal and regime intelligence. The UI can specify what it needs; that does not transfer engine ownership.
 
 Future sharing requires a stable validated capability, a real second-consumer need, explicit authorization and a versioned contract. Bloom must not read AstraSol's development/production database, import its code, share trading credentials, enqueue execution, inspect experiments or force a refactor. A live market provider contract is not permission to create a parallel market engine in Bloom. Where approval/capability is absent, design against labeled mocks or return unavailable.
 
@@ -36,6 +38,20 @@ flowchart LR
 ```
 
 All nodes except static mock artifacts are proposed. The capability owner's internals are opaque. The diagram deliberately provides no path to AstraSol's trading system. A future execution service would require a separately approved architecture and threat model, with no Assistant permission to call it.
+
+## Community product boundaries — documentation only
+
+Option B requires early consideration of identity, permission, privacy and future social dependencies; it does not select an authentication provider or implement a schema, service or API. Full network operation is not required before the first useful intelligence launch.
+
+| Concern | Bloom-owned community responsibility | Analytical/authority boundary |
+|---|---|---|
+| Trader profiles and publishing | Profile identity and posts/thoughts/memes; eligibility, edits and visibility policies | Identity/wallet linking and public performance remain D18/D19/D37. User claims are not validated wallet analytics. |
+| Asset discussions/groups/chats | Membership, message permissions/limits, groups by interest/rank/country/creator and administrative roles | No asset ownership prerequisite for asset discussion; posting eligibility and moderation remain D39. No roles/limits selected here. |
+| Reputation/progression/benefits | Community status and its future display, abuse/correction and benefit policies | D38 methods open. Subscription and verified performance are distinct; rank-linked commercial benefits are unresolved. |
+| Moderation and retention | Reporting, review/appeal responsibilities, content/privacy and retention requirements to define | No moderation service/algorithm selected. Member content is not implicitly licensed for intelligence or AI reuse. |
+| Social intelligence | Display approved evidence/coverage through authorized interfaces | AstraSol-owned external social/reasoning engines remain separate. Community scope does not authorize duplicate sentiment, influence or wallet-classification engines. |
+
+The actual future Bloom blockchain, multi-chain launchpad and pump.fun marketing token are three distinct initiatives. No L1/L2 model, consensus, stack, token relationship, treasury authority or economic mechanism is selected. Chain feasibility/support/order and launchpad operating model remain open; visual customization precedes a separately reviewed mechanics offering. No community permission, reputation badge or subscription grants signing, trading, token issuance or treasury authority. DeFi lending/borrowing/staking/liquidity/yield remain candidates; traditional stocks are out of scope and tokenized stocks/RWAs are unapproved.
 
 ## Frontend and interaction architecture
 
@@ -126,7 +142,7 @@ Treat token metadata, social posts, news and research imports as untrusted input
 
 Choose a maintained identity provider rather than inventing authentication. Passkeys or conventional login are options; wallet-based login is not required for public-address research. Scope account, private address groups, notebooks and teams by server-enforced ownership/roles. Default-deny access checks apply to evidence lookup, exports, background jobs and saved conversation retrieval, not only pages.
 
-Entitlements should be explicit feature/usage grants independent of visual plan labels. The premium Assistant intent is confirmed; prices/trials/quota and packaging are not. Keep free token-summary direction intact. If billing is later selected, use verified webhooks and a durable entitlement state machine: pending, active, past-due/grace if approved, cancelled and expired. Retries must be idempotent; a client claim of payment never grants access.
+Entitlements should be explicit feature/usage grants independent of visual plan labels. The earlier premium-only Assistant/free-summary policy is explicitly reopened. AI access, models, prices, quotas and free-versus-paid packaging are open; locked mockups are historical. Subscription entitlement, community reputation and verified performance are separate concepts; payment must not automatically grant expertise/trust/performance status. If billing is later selected, use verified webhooks and a durable entitlement state machine: pending, active, past-due/grace if approved, cancelled and expired. Retries must be idempotent; a client claim of payment never grants access.
 
 Public blockchain addresses can become sensitive personal data when linked to account identity or private labels. Minimize retention, separate public evidence from private annotations, document deletion/export and explain what cannot be deleted from the chain or a licensed source. AI transcript retention, model data-processing settings, jurisdiction, notification consent and team ownership need explicit policy decisions before operation.
 
@@ -160,7 +176,7 @@ Future execution requires a separate threat model for quote integrity, transacti
 
 For each approved capability: name an owner; record a stable validation reference; agree consumer contract and service/usage budget; use separate read-only credentials, quotas and cache; validate fixtures and actual allowed outputs in Bloom; test source outage/corrections/staleness; establish support/version-retirement and rollback-to-unavailable. The integration must have no access to AstraSol's trading, database, internal agent workflow or reserved compute. Source API scope never expands automatically.
 
-This audit verified none of those source prerequisites. Historical AstraSol maturity notes describe October 1 user context only. The current CONTROL history is insufficient for a fresh Bloom feature dispatch. Implementation planning must preserve that distinction.
+The original audit verified none of those source prerequisites. Historical maturity notes describe October 1 context only. This bounded owner-direction update establishes no fresh CONTROL waiting state and does not inspect or message AstraSol/CONTROL. Implementation planning must preserve that distinction.
 
 ## Scaling and acceptance sequence
 

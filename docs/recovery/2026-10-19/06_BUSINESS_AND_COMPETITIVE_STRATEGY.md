@@ -1,10 +1,12 @@
 # BLOOM BUSINESS AND COMPETITIVE STRATEGY
 
+**Owner revision — 2026-10-19, after the recovery snapshot:** [current owner direction](../../OWNER_DIRECTION_2026-10-19.md) governs the explicit changes below. The original version remains at `0bb590d` (PR #5); reports 01/02/09 and visual/reviewer artifacts are historical and unchanged. Home of DeFi and community are confirmed destination/core scope; Option B is confirmed sequencing. Existing competitor observations and dollar scenarios remain earlier research, not approved policy. AI access and automation pricing are unresolved. Recommendations remain proposals; no implementation is authorized.
+
 19 October 2026. Competitive facts are bounded observations from current primary sources, not independent performance tests. Links support vendor-described capabilities/prices; strategic interpretations are this package's recommendations. No accounts, subscriptions, commercial outreach or purchases were made. The owner's promised complete business model was not recovered; none is invented here.
 
 ## Audience and positioning
 
-The owner explicitly selected **everyone in memecoins** as Bloom's long-term audience (C02b/R04). Do not replace that direction with an exclusive professional product. For initial validation, recommend recruiting a narrower cohort who repeatedly researches Solana tokens and can identify the cost of the fragmented workflow. This is a proposed launch tactic, not a new historical decision.
+The owner historically selected everyone in memecoins (C02b/R04), and now confirms **Home of DeFi** for people across trading experience and account sizes, starting with Solana memecoins. Community is core. Do not replace this with an exclusive professional product. For initial validation, recommend recruiting a narrower cohort who repeatedly researches Solana tokens and can identify the cost of the fragmented workflow. This is a proposed launch tactic, not a new historical decision.
 
 | Segment | Recurring job / plausible value | Initial fit and trade-off |
 |---|---|---|
@@ -49,12 +51,12 @@ Candidate product measures: time from pasted address to a correct evidence-backe
 
 ## Monetization options
 
-Historical intent establishes paid conversation and future automation, but not exact tier names, prices or access policy. The existing token AI Research summary remains free in the recorded design. The following packaging is a recommendation to test.
+The prior free-summary/premium-only-Assistant split is historical and explicitly reopened. AI access, models, quotas, pricing and free-versus-paid packaging remain unresolved. Automation service model and subscription, usage, transaction or performance-based pricing are also open. The following models and dollar scenarios are unapproved commercial hypotheses, not current entitlements or offers.
 
 | Model | Proposed role | Trade-offs and gate |
 |---|---|---|
-| Free research access | Useful token identity/market/risk coverage, essential warnings, free AI summary and limited saved convenience | Acquisition and broad access; incurs data/abuse cost. Limits must be explicit and preserve warnings. Source rights required. |
-| Research subscription | Premium Assistant with disclosed usage, saved comparisons/notebooks, deeper history and richer alerts | Most coherent early recurring-revenue hypothesis. Meter costly capabilities rather than promising unlimited AI/data. |
+| Free research access | Candidate access to useful token/market/risk evidence and saved convenience; AI access remains undecided | Acquisition and broad access; incurs data/abuse cost. Limits must be explicit and preserve warnings. Source rights required. |
+| Research subscription | Candidate AI/research access, saved comparisons/notebooks, deeper history and alerts; no paywall/quota selected | Most coherent early recurring-revenue hypothesis. Meter costly capabilities rather than promising unlimited AI/data. |
 | Professional subscription | Advanced workspaces, screening/replay, export and deeper analytical coverage | Must deliver demonstrably more value than existing $49–$69 alternatives; not justified by a “Pro” badge. |
 | Team/enterprise | Private collaboration, roles/audit, contractual support and licensed data access | Higher revenue potential, but security/support procurement and source rights are materially harder. |
 | API access | Versioned derived data/research and professional integration | Separate quotas and redistribution agreement; can be a different unit-cost profile from UI use. |
@@ -64,7 +66,7 @@ Historical intent establishes paid conversation and future automation, but not e
 
 Pricing research could test **$29/$49/$79 monthly** for a differentiated individual research workflow and a separate **$99–$199** professional hypothesis if additional value/rights are demonstrated. These are new experiment points, not approved prices, promised tiers, market facts or an instruction to publish an offer. Team/API/automation pricing should remain quote/usage/service-model decisions until costs and actual demand are known. A lower price does not fix poor retention or subsidized source access.
 
-Recommend subscription-led research economics before transaction-led economics. Never sell favorable risk labels, organic ranking positions or hidden token endorsements. Sponsored material must be clearly separate from research. Avoid a Bloom token or token-holding access scheme unless a later business case and owner decision justify it; none is required for this terminal vision.
+Recommend subscription-led research economics before transaction-led economics. Never sell favorable risk labels, organic ranking positions or hidden token endorsements. Sponsored material must be clearly separate from research. The owner now intends a future pump.fun Bloom marketing/community token, separate from the actual Bloom blockchain and Bloom launchpad. Timing, allocation, utility, treasury governance and creator-fee allocation between operations and supply-reduction activity are unresolved. No percentage, buyback/burn mechanism or expected results is selected. Attention, adoption and sufficient operating revenue are hypotheses, not an operating-finance guarantee.
 
 ## Data and infrastructure cost evidence
 
@@ -108,3 +110,13 @@ MiCA Article 59/62 establish authorization requirements for covered crypto-asset
 ## Recommended commercial sequence
 
 Prove the token-research job with a small cohort; establish source rights/usage; validate repeat saved research and alerts; test a subscription around measurable paid convenience/depth; extend to team/API products only when demanded and permitted. Keep manual trading, automation access and ecosystem businesses separately gated. The ultimate ambition remains broad, but the first sustainable revenue should come from one research workflow that people use repeatedly and understand correctly.
+
+## Community and ecosystem — owner revision
+
+Community participation, belonging and repeat use are product-value hypotheses to validate alongside intelligence quality. Profiles, posts/memes/thoughts, asset discussions and groups are core intent; eligibility/limits/moderation remain open, and asset ownership is not required for discussion participation. Ranks/status/progression are separate from paid subscription and verified performance. Payment cannot automatically imply expertise, trust or results. Rookie/Gold/Platinum and merchandise/referral codes/fee reductions remain illustrations, not an approved hierarchy or commercial benefit schedule.
+
+The confirmed luxurious/artistic/playful design goal and DeGods/y00ts/digital-art references do not establish a selected visual system, psychological hormone effect or compulsive-trading objective. REA may be evaluated later; no installation, protected-code/assets copying, backend access or guaranteed savings is approved.
+
+The long-term multi-chain launchpad includes Solana, Ethereum, BNB Chain, Bitcoin and eventually Bloom's blockchain, with feasibility/functionality/order/operating model unresolved. Visual customization comes first; reviewed token mechanics follow later through a separately defined offering. The actual blockchain's purpose, architecture, economics, funding, security, governance, timing and token relationship remain open. Traditional stocks are outside direction; tokenized stocks/RWAs are unapproved. Lending/borrowing/staking/liquidity/yield are candidates, not selected businesses.
+
+Option B considers community foundations early while prioritizing Solana intelligence; the complete network is not a first-launch prerequisite. Subscription-led research economics, focused recruitment and other earlier recommendations remain proposals. No new commercial plan, token initiative or later ecosystem ambition has implementation/spending/publication authority from this update.

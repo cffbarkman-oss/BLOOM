@@ -2,15 +2,17 @@
 
 Status: draft for review. Nothing in this document authorizes implementation beyond documentation. See `DECISIONS.md` for items requiring explicit sign-off.
 
+**Owner revision — 2026-10-19:** [OWNER_DIRECTION_2026-10-19.md](OWNER_DIRECTION_2026-10-19.md) records decisions made after the recovery snapshot at `0bb590d`. Home of DeFi and Option B: Intelligence + Social Foundation are confirmed; detailed stages and first-release scope remain proposals. AI access/packaging is reopened. The original recovery history is preserved in Git and reports 01/02/09; these revisions do not imply earlier approval or new implementation authority.
+
 ## 1. Charter
 
-Bloom is the human-facing "Home of Memecoins" on Solana. It gives a human trader or researcher a single place to understand a token — what it is, who's behind it, who's trading it, how risky it looks, and what the market/social context around it is — before they act. Bloom is a sibling product to AstraSol, not a shared codebase: AstraSol is the autonomous trading system; Bloom is the human-facing intelligence and (eventually) execution/portfolio/marketplace surface.
+Bloom's ultimate destination is the human-facing **Home of DeFi**, beginning with memecoins on Solana. It brings market, token, wallet, portfolio and social intelligence together with a core community product. It gives a human trader or researcher a place to understand an asset and its evidence before acting, with approachable presentation and deeper tools. AstraSol and Bloom remain sibling products, not a shared codebase. Exceptional or "top of the market" quality is an ambition requiring measurable validation, not a current capability claim.
 
 Bloom does not re-derive intelligence AstraSol already owns. It consumes it later, through an explicit shared layer, once that's authorized. Until then, Bloom's own job is the pieces that are genuinely its own: the human-facing experience, and the intelligence domains AstraSol does not cover (developer reputation, bundle/insider analysis as a human-facing concern, UI/UX, portfolio, marketplace, launchpad).
 
 ### 1.1 Audience (confirmed direction, 2026-10-01)
 
-Bloom's long-term audience is everyone in memecoins, not one segment: experienced traders wanting fast execution and frequent market updates; beginners who want to learn; people who want an understandable coin assessment and the facts behind it; people who want research, intelligence, and trading tools in one place; future paying users of AstraSol-powered automation; and future premium users of an AI research chatbot. Bloom is not positioned exclusively for any one of these groups.
+The October 1 broad memecoin audience is retained and expanded by the October 19 direction to people across DeFi/crypto trading experience and account sizes. Experienced traders, beginners, researchers and community members belong in the long-term audience. Initial validation cohort remains open. AI access/packaging and automation service/pricing are unresolved; historical premium assumptions do not select who gets access.
 
 The design response is **progressive disclosure**: an approachable overview up front, with deeper evidence and advanced detail available to those who want it, rather than two separate products or a lowest-common-denominator page. Rapid updates and fast execution are long-term audience expectations to design *toward*, not capabilities Bloom claims or guarantees today — nothing in the current scope performs live trading, custody, or sub-second updates (see `CLAUDE.md` §8).
 
@@ -30,12 +32,21 @@ The long-run surface area includes:
 - Portfolio
 - Marketplace
 - Launchpad
+- Community: trader profiles, publishing, asset discussions, groups, ranks/status and progression
+- An actual future Bloom blockchain, with purpose/design/economics/governance/timing unresolved
+- A distinct future pump.fun Bloom marketing/community token, with launch/economics/creator-fee policy unresolved
+
+Traditional stock trading is outside current direction; tokenized stocks and other real-world assets are not separately approved. Lending, borrowing, staking, liquidity positions and yield analysis are candidates requiring prioritization, not mandatory features. Earlier ambitions remain unless explicitly superseded in the owner-direction document.
+
+**Confirmed initial sequencing — Option B: Intelligence + Social Foundation:** prioritize exceptional Solana token/market intelligence while considering account, trader-identity and future social architecture from the beginning. The complete social network, ranks, messaging and creator features need not operate before the first useful intelligence launch. Exact first-release features still require approval; this is product strategy, not application-development authorization.
+
+Community belongs to Bloom's own product, separate from AstraSol's social-intelligence engines. Users need not hold an asset to participate in its discussion. Posting permissions, limits, moderation and identity/privacy rules remain open. Community reputation, verified performance and paid subscription are separate concepts; payment does not automatically imply expertise, trust or trading performance. Rank benefits remain undefined.
 
 None of these are being built now. They exist here so that early decisions (contracts, data models, component boundaries) don't accidentally foreclose them.
 
-**Coin grades** are an intended future feature within this vision (part of "risk" / "understandable coin assessment" above) — not ruled out. No scoring formula, numerical grade, or safety guarantee exists or is specified yet; see §4.4 and `docs/TOKEN_PAGE_SPEC.md` §2.9 for the current placeholder treatment.
+**Coin grades** are an intended future feature within this vision (part of "risk" / "understandable coin assessment" above) — not ruled out. No scoring formula, numerical grade, or safety guarantee exists or is specified yet; see §4.4 and `docs/TOKEN_PAGE_SPEC.md` §4.2 for the current placeholder treatment.
 
-**AstraSol-powered trading automation** and an **AI research chatbot** are intended future *paid* capabilities layered on top of Bloom's intelligence surface (see §4.4). Pricing, packaging, access policy, and timing are unresolved and out of scope for any current implementation.
+**AstraSol-powered trading automation** and an **AI research chatbot** remain future capabilities. Earlier paid-automation intent is retained; its service model and subscription, usage, transaction or performance-based pricing remain unresolved. AI access/free-versus-paid packaging is explicitly reopened, with no replacement policy selected (see §4.4).
 
 ## 3. Boundaries
 
@@ -48,7 +59,7 @@ None of these are being built now. They exist here so that early decisions (cont
 
 ## 4. Component ownership map
 
-### 4.1 Bloom-specific (build here, now or soon)
+### 4.1 Bloom-specific responsibilities (implementation separately gated)
 
 These are Bloom's own responsibility — they don't exist in AstraSol and aren't expected to be shared:
 
@@ -58,6 +69,7 @@ These are Bloom's own responsibility — they don't exist in AstraSol and aren't
 - Marketplace and launchpad experiences (later phase)
 - Mock/provider adapter layer and its UI affordances (loading / unavailable / stale / error states)
 - Bloom's own application shell, routing, design system
+- Bloom's own community profiles, publishing, groups/discussions/chats, reputation presentation and moderation; early architectural consideration under Option B does not approve their first-release implementation
 
 ### 4.2 AstraSol-owned (do not duplicate; consume later via shared layer, when authorized)
 
@@ -77,23 +89,22 @@ Until a shared "Astra Intelligence" layer is authorized and built, Bloom represe
 
 ### 4.3 Genuinely new shared capabilities (design later; do not implement yet)
 
-These don't cleanly belong to AstraSol today, and are plausible future shared engines — but they are immature and unbuilt anywhere:
+These are plausible future shared engines whose ownership/maturity were unresolved in historical Bloom records; current readiness is not established by this document:
 
 - Developer reputation engine
 - Bundle / insider detection engine
 
 Bloom may design *Bloom-facing specifications* for these (what a consumer would need: inputs, outputs, confidence, evidence shape) as a documentation task. That specification work does **not** authorize building the engines themselves. Engine implementation is a separate, explicitly-approved task, and will likely need to be co-designed with AstraSol's needs in mind even if AstraSol isn't the first consumer.
 
-### 4.4 Future paid product layers (recorded intent only; not designed, priced, or built)
+### 4.4 Future AI and automation services — current policy unresolved
 
-Two capabilities are recorded as **intended future paid features**, confirmed as product direction but entirely unresolved in scope, design, pricing, and timing:
+The October 1 free-summary/premium-only-Assistant policy is historical and explicitly reopened by the owner on October 19. AI access, models, quotas, prices and free-versus-paid packaging are unresolved; no replacement paywall or free tier is selected. Preserved premium/locked illustrations are historical artifacts. The chatbot and summary remain distinct research experiences, grounded in evidence; the Assistant never trades, signs or activates automation through conversation.
 
-- **AstraSol-powered trading automation** — a future paid tier where Bloom users access AstraSol's automated trading, once AstraSol is ready and the relevant integration is validated and explicitly authorized. This is not a new component Bloom builds; it is a future access layer on top of an AstraSol capability, subject to all isolation and non-duplication rules.
-- **AI research chatbot (premium)** — a future paid conversational research feature, distinct from the evidence-grounded AI research *section* on the token page (which remains free, read-only, and in scope for specification now). The chatbot's relationship to the AI/reasoning intelligence domain (AstraSol-owned, §4.2) is unresolved.
-
-Pricing, packaging, access policy, custody, trading permissions, and implementation timing for both are explicitly left unresolved — a complete business model will be provided separately. Nothing here authorizes provisioning, billing integration, or implementation.
+AstraSol-powered automation remains intended, with its service model, access, custody/permissions, timing and subscription, usage, transaction or performance-based pricing unresolved. It requires validated capability and separate explicit integration authority. Community reputation, verified performance and subscription entitlements must remain separate; commercial rank benefits need a later decision. Nothing here authorizes provisioning, billing or implementation.
 
 ## 5. Staged roadmap
+
+**2026-10-19 sequencing clarification:** the older stage detail below remains proposed. Under confirmed Option B, account/trader-identity/social foundations are considered during initial product/architecture stages, not postponed entirely to later personalization. Full social operation is not a launch prerequisite. The long-term launchpad includes Solana, Ethereum, BNB Chain, Bitcoin and eventually Bloom's blockchain, with feasibility/support/order unresolved. Its customization sequence is visual artwork/branding/pages/layouts first, separately reviewed token mechanics later. The marketing token, launchpad and actual blockchain are three distinct initiatives, each requiring separate decisions and authority.
 
 ### Bloom 0 — Foundation (this deliverable)
 Charter, ownership map, decision log, interface strategy. No code, no dependencies, no scaffolding.
@@ -125,6 +136,8 @@ A mock prototype at any stage, including Bloom 0.1, is not a launchable live int
 Intended launch timing: **after** AstraSol is ready and its validated, relevant systems have been integrated into Bloom — not before, and not on mock prototypes alone. Passing AstraSol's V3.0 prospective-validation gate is not, by itself, evidence that AstraSol is complete or that Bloom is ready to launch; the two are separate questions. **Explicit launch-readiness criteria do not yet exist and need to be defined later** — this is recorded as a known gap, not answered here.
 
 ### 5.2 Public roadmap graphic (placeholder; not designed)
+
+**Owner design clarification — 2026-10-19:** luxurious, artistic and playful is the confirmed goal. DeGods, y00ts, NFT/digital art and illustrated roadmaps are inspiration; colorful assets can complement restrained surfaces, with stronger art on selected pages and subtle continuity elsewhere. Final palette, font, illustration, effects, motion and exact historical references remain unresolved. No hormone-effect or compulsive-trading requirement is approved.
 
 Confirmed intent: an engaging, illustrated public roadmap, conceptually in the spirit of the kind of roadmap graphic some well-known NFT/crypto projects have used for community communication (the user has referenced "the old DeGods roadmap graphic" as a feel, but has not supplied the actual reference). **Do not guess at or recreate that specific graphic** — the reference is pending from the user. Whatever Bloom eventually ships must be an original design, not a copy. No release dates are promised by this placeholder or by any roadmap artifact until the user provides them. This is a future marketing/community artifact, separate from the engineering roadmap above; no visual design work is authorized yet.
 
@@ -161,4 +174,4 @@ No intelligence result may collapse missing or uncertain data into a "safe"/"cle
 
 ### 6.5 Risk assessment vs. profitability (hard separation)
 
-Any risk assessment — present or future, including an eventual coin grade — must remain conceptually and visually distinct from any statement or implication about expected profitability. A token can show zero detected risk flags and still be a bad trade, and a token can show serious risk flags while still trading actively; Bloom does not conflate the two. No risk-related field or label may be worded in a way that reads as a profit/return prediction. Where a grade or score does not yet exist (current state, see `docs/TOKEN_PAGE_SPEC.md` §2.9), the assessment area says so explicitly ("Not rated — methodology pending") rather than being left blank or implying "no risk."
+Any risk assessment — present or future, including an eventual coin grade — must remain conceptually and visually distinct from any statement or implication about expected profitability. A token can show zero detected risk flags and still be a bad trade, and a token can show serious risk flags while still trading actively; Bloom does not conflate the two. No risk-related field or label may be worded in a way that reads as a profit/return prediction. Where a grade or score does not yet exist (current state, see `docs/TOKEN_PAGE_SPEC.md` §4.2), the assessment area says so explicitly ("Not rated — methodology pending") rather than being left blank or implying "no risk."

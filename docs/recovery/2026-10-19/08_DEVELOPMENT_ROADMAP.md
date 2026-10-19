@@ -1,25 +1,27 @@
 # BLOOM DEVELOPMENT ROADMAP
 
+**Owner revision — 2026-10-19, after the recovery snapshot:** [current owner direction](../../OWNER_DIRECTION_2026-10-19.md) governs the explicit changes below. The original version remains at `0bb590d` (PR #5); reports 01/02/09 and visual/reviewer artifacts are historical and unchanged. Option B is confirmed initial strategy; phase numbering/detail, exact release scope and D01–D07 remain unapproved. Community foundations move into early planning; operational social breadth is not a first-launch prerequisite. Recommendations remain proposals; no implementation is authorized.
+
 19 October 2026. Proposed sequence from the actual static foundation to the full terminal. **No phase beyond this recovery assignment is authorized by this document.** AstraSol priority, spending/deployment/trading restrictions and owner approval gates remain active. Exact product stages were never settled; this roadmap maps older names rather than rewriting history.
 
 ## Where the project stands
 
-Bloom has a preserved foundation, token-page specifications, seven static HTML/PNG pairs, historical reviews and a structural CI utility. It has no functioning app, live data, account, analytics or execution. Phase 0's investigation/document package is delivered for review; product/architecture recommendations are not approved simply because written. Document 1 provides verification evidence and limitations.
+Bloom has a preserved foundation, token-page specifications, seven static HTML/PNG pairs, historical reviews and a structural CI utility. It has no functioning app, live data, account, analytics or execution. Phase 0’s original recovery package is preserved at `0bb590d` / unmerged draft PR #5. The subsequent owner direction confirms Home of DeFi, core community and Option B; remaining recommendations are not approved simply because written. Document 1 provides verification evidence and limitations.
 
 Older `FOUNDATION.md` names Bloom 0, 0.1 and 1–5; the recalled Stage 0–5 progression was a proposal. The current brief requests Phase 0–7. None is evidence of completed application stages. Use names below as a new review proposal, retaining the original source documents.
 
 | Proposed phase | Approximate historical mapping | Product outcome |
 |---|---|---|
 | 0 Recovery | Preserve Bloom 0/0.1 and migration history | Reliable understanding of work, decisions and missing evidence. |
-| 1 Product foundation | Reconcile/approve Bloom 0.1 before code | Source/contract, design and acceptance plan that can support bounded implementation. |
-| 2 Initial functional product | Bloom 1 (validated live token nucleus) | A genuinely useful read-only single-token research experience, not a mock “launch.” |
+| 1 Product foundation | Reconcile/approve Bloom 0.1 before code | Source/contract/design/acceptance plan plus early account, trader-identity and community boundaries under Option B. |
+| 2 Initial functional product | Bloom 1 (validated live token nucleus) | Useful Solana intelligence with account/social foundations considered; exact operational release features remain D01. |
 | 3 Expanded analytics | Portions of Bloom 2/3/4, individually gated | Reliable wallet/developer/social/relationship coverage through approved capability interfaces. |
-| 4 Personalized platform | Earlier personal-layer suggestions and Bloom 5 portfolio portion | Accounts, saved research/lists, alerts and honest read-only portfolio. |
+| 4 Personalized/community expansion | Earlier personal-layer suggestions and Bloom 5 portfolio portion | Operational personalization, approved profiles/publishing and later social breadth, alerts and portfolio; foundations were considered earlier. |
 | 5 Professional terminal | Expanded discovery/research experience | Advanced charts, screening, workspaces, replay and professional workflow. |
 | 6 Advanced intelligence | Deeper validated shared reasoning/history | Reproducible comparisons and stronger AI-assisted multi-source research. |
 | 7 Broader expansion | Separately gated Bloom 5 ecosystem/action ideas | Demand-led multi-chain, professional APIs, trading, automation, marketplace/launchpad decisions. |
 
-The historical market/risk → wallet/developer → AI sequence remains the integration preference. A simple grounded summary can follow available supporting evidence earlier; Phase 6 covers advanced intelligence, not a ban on an earlier honest summary. Personalization can overlap only where ownership/capacity/dependencies permit, not by assuming unlimited parallel resources.
+The historical market/risk → wallet/developer → AI sequence remains the integration preference. A simple grounded summary can follow available supporting evidence earlier; Phase 6 covers advanced intelligence, not a ban on an earlier honest summary. Confirmed Option B changes the early foundation: account/trader-identity/social architecture is considered from the beginning. Full communities, ranks, messaging and creator features can follow the first useful intelligence product. Operational scope/order remains proposed and capacity-gated.
 
 ## Phase 0 — Recover and preserve the existing project
 
@@ -29,7 +31,7 @@ The historical market/risk → wallet/developer → AI sequence remains the inte
 
 ## Phase 1 — Product foundation
 
-**Objectives/features:** resolve D01–D07; reconcile state/entitlement wording; review final visual direction; define canonical entity, field/snapshot semantics, source-rights and acceptance matrices. Scope an approved first application task. This is where typed fixture examples/schema can be proposed and then implemented only within separate approval.
+**Objectives/features:** prepare the open D01–D07 choices; reflect confirmed Option B; document account/trader-identity and community/publishing/groups/chats/reputation/moderation boundaries alongside intelligence, privacy and permissions. Reconcile reopened AI policy; review final luxurious/artistic/playful direction; define entity/evidence/source-rights and acceptance requirements without implementing schemas/services/APIs. Scope an approved first application task. This is where typed fixture examples/schema can be proposed and then implemented only within separate approval.
 
 **Dependencies:** Phase 0 review, fresh CONTROL waiting/capacity for Bloom, source-owner availability without interfering with AstraSol. **Required decisions:** D01–D09, D22–D25 as relevant. **Complexity:** medium specification/UX/contract work; no need for microservices. **Data:** source candidates, supported fields, gaps, sample evidence and historical-state examples; synthetic until approved otherwise. **Infrastructure:** static review tools and later explicitly approved minimal development setup. **Value:** a concrete build target instead of an endless “terminal” backlog.
 
@@ -37,7 +39,7 @@ The historical market/risk → wallet/developer → AI sequence remains the inte
 
 ## Phase 2 — Initial functional token product
 
-**Objectives/features:** build the approved app foundation and one address-to-evidence read-only journey. Resolve actual Solana mints, show useful supported market/risk data, preserve visible unavailable sections, implement evidence opening and bounded source failure handling. Add a chart only if the approved job/source/license supports it. Use an honest grounded summary only when its inputs and reasoning service are validated; otherwise clearly unavailable.
+**Objectives/features (future task only):** build an individually approved intelligence slice within Option B. Consider account/trader-identity/social dependencies from the outset; whether any such feature is operational in this release remains D01. A full social network is not required before the first useful intelligence launch. The proposed address-to-evidence read-only journey remains a candidate, not an approved field list. Resolve actual Solana mints, show useful supported market/risk data, preserve visible unavailable sections, implement evidence opening and bounded source failure handling. Add a chart only if the approved job/source/license supports it. Use an honest grounded summary only when its inputs and reasoning service are validated; otherwise clearly unavailable.
 
 **Dependencies:** named stable authorized sources/contracts, Phase 1 acceptance, explicit code/dependency authorization, and current CONTROL priority. Public release additionally depends on approved AstraSol readiness/relevant integration and Bloom launch gates. A useful internal vertical slice is not automatically a public launch. **Decisions:** D01–D06, D10/D11 only if those features would leave placeholder status, D16/D22/D24/D25 as applicable. **Complexity:** medium-to-high integration, mainly correctness of semantics and states rather than many screens. **Data:** authoritative mint identity, approved market/risk observations and provenance/snapshot metadata. **Infrastructure:** minimal app/API, permitted consumer cache; no shadow ingestion platform, no production deployment until separately authorized. **Value:** first real supported answer for a real token.
 
@@ -51,11 +53,11 @@ The historical market/risk → wallet/developer → AI sequence remains the inte
 
 **Risks:** false insider accusations, incomplete profitability, common-funder false positives, manipulated sentiment and attribution/outcome conflation. **Acceptance:** every derived label names supporting evidence/method/confidence subject; role attribution is separate from reputation; market/graph comparisons use compatible supply snapshot; raw observations remain inspectable; social volume works independently of sentiment; supported historical coverage includes failures/gaps. **Quality gate:** capability-owner validation evidence plus Bloom rendering/contract acceptance; false-positive review and correction process; out-of-sample/point-in-time evaluation where predictive/ranking claims are contemplated. A passing UI test does not validate the analytical engine.
 
-## Phase 4 — Personalized platform
+## Phase 4 — Personalized platform and community expansion
 
-**Objectives/features:** accounts, private watchlists, saved research snapshots, alert rules/inbox, then read-only portfolio holdings/ledger/performance as supported. Keep user accounts separate from wallet/signing authority. Public addresses can be imported without a signature.
+**Objectives/features (proposed operational sequence):** expand the foundations considered in Phases 1–2 into approved account/profile/publishing and community functions, private lists/research, alerts and supported portfolio. Asset discussions do not require holdings; eligibility, limits, ranks, moderation and identity/performance policies must be decided before their operation. This does not postpone all account/social architecture until Phase 4 or require full communities at initial launch. Keep user accounts separate from wallet/signing authority. Public addresses can be imported without a signature.
 
-**Dependencies:** stable core data/events, selected identity/authorization/privacy policy and source retention rights. Alert reliability depends on source quality; portfolio P&L depends on full history/accounting. **Decisions:** D15, D18–D22 and D24. **Complexity:** medium-to-high product/security work; accurate portfolio ledger is a distinct high-complexity capability. **Data:** tenant-owned lists/notes/rules, event trigger snapshots, delivery state, wallet history/cost basis. **Infrastructure:** relational product DB, identity provider, bounded worker/outbox, backups; external notification services only when authorized. **Value:** repeat use and plausible subscription retention.
+**Dependencies:** stable core data/events, selected identity/authorization/privacy policy and source retention rights. Alert reliability depends on source quality; portfolio P&L depends on full history/accounting. **Decisions:** D15, D18–D22, D24 and D37–D39. **Complexity:** medium-to-high product/security work; accurate portfolio ledger is a distinct high-complexity capability. **Data:** tenant-owned lists/notes/rules, event trigger snapshots, delivery state, wallet history/cost basis. **Infrastructure:** relational product DB, identity provider, bounded worker/outbox, backups; external notification services only when authorized. **Value:** repeat use and plausible subscription retention.
 
 **Risks:** cross-tenant evidence leakage, private address deanonymization, duplicate/spurious alerts, unknown basis shown as profit, billing/entitlement race. **Acceptance:** enforced account/role boundaries across pages, APIs, exports and jobs; explicit notification consent; alerts retain exact trigger evidence and distinguish delivery failure; feed gaps do not become false negatives; portfolio totals show unpriced/stale shares and unknown basis. **Quality gate:** meaningful authorization, ledger/cashflow and repeat-safe alert/billing tests, restore/deletion exercises and current-revision independent review. No external message channel is enabled merely because an alert UX exists.
 
@@ -77,7 +79,7 @@ The historical market/risk → wallet/developer → AI sequence remains the inte
 
 ## Phase 7 — Broader expansion, with separate go/no-go tracks
 
-This phase is an option portfolio, not a requirement to implement everything. Each track must demonstrate fit, rights, economics, domain ownership and operational readiness.
+This phase separates confirmed long-term intent from candidate expansion. Marketplace, execution/automation, multi-chain launchpad, actual Bloom blockchain and separate marketing-token ambitions are retained; their operation/timing is not authorized. Other DeFi extensions remain candidates, not mandatory implementation. Each track needs feasibility, rights, economics and operational acceptance.
 
 | Track | Objectives/value | Dependencies / decisions | Complexity, data and infrastructure | Acceptance and quality gate |
 |---|---|---|---|---|
@@ -87,13 +89,16 @@ This phase is an option portfolio, not a requirement to implement everything. Ea
 | Manual trading | Deliberate quote/approve/monitor flow | D24/D26; separate explicit security/execution authorization | Very high risk; current provider/route/approval and transaction reconciliation design | Independent security/service/legal review, quote integrity/expiry, no duplicate send, bounded risk controls, tested failure recovery; separate deployment approval. |
 | Paid automation access | Offer a validated AstraSol service through a controlled product boundary | D24/D27; AstraSol readiness and separate service authority | Very high operational/permission complexity; isolated access, quotas and support | No direct DB/agent/trading-secret access; explicit user controls; independently accepted service; Assistant cannot activate it. |
 | Marketplace | Curated research/data/integration products if users want them | D31/D15; creator rights, moderation/conflicts | New commercial operations and later billing | Quality/rights/conflict disclosure, correction/refund/subscription lifecycle; no paid influence on intelligence. |
-| Launchpad | Launch research first, launch operation only if selected | D32/D24; creator/service model and security/legal approval | Research moderate-to-high; operation very high with programs/funds/abuse burden | Listing is not endorsement; independently reviewed operation if ever pursued; successful terminal does not require this track. |
+| Launchpad | Confirmed multi-chain intent: Solana, Ethereum, BNB Chain, Bitcoin, eventually Bloom; visual customization first, reviewed mechanics later | D32/D43/D24; support/sequence/operating model and reviewed offering open | Chain-specific feasibility; no identical functionality, simultaneous delivery or specific mechanism promised | Visual offering reviewed before mechanics; security/service/legal gates before any operation; no launch authority now. |
+| Actual Bloom blockchain | Confirmed long-term actual chain intent, distinct from marketing token | D40; purpose/security/governance/funding/economics/timing/token relationship open | Not estimated; no L1/L2/consensus/stack selected | Purpose/feasibility and separate owner review before technical implementation. |
+| pump.fun marketing/community token | Confirmed future initiative distinct from blockchain and launchpad | D41/D42/D24; timing/allocation/utility/treasury/creator-fee policy open | No cost, revenue or adoption forecast selected | No percentages, buyback/burn mechanism, funds or launch authority; hypotheses require validation. |
+| DeFi product candidates | Lending, borrowing, staking, liquidity positions and yield analysis | D44; customer need, source, service model and priority open | Not mandatory; evaluate separately | Traditional stocks excluded; tokenized stocks/RWAs unapproved. |
 
 No engineering completion estimate is credible for Phase 7 before selecting a service/model and checking provider obligations. A discovery/design milestone is the appropriate first task for each selected track, not an all-platform launch commitment.
 
 ## Effort estimates and practical scheduling
 
-These are **new rough planning estimates in focused engineering effort**, not verified measurements, calendar promises, quotes or AstraSol availability forecasts. Assumes experienced implementation/review, bounded scope and pre-existing approved stable source outputs. They exclude building/validating AstraSol-owned engines, unavailable licenses, owner response time and production/legal review. Parallel tasks do not automatically reduce elapsed time.
+The ranges below are **earlier rough planning estimates preserved for context**, not an updated estimate for Option B/community, an actual blockchain, token initiative or multi-chain launchpad. Re-estimate selected scopes after decisions; no new date/budget is implied. They are not verified measurements, calendar promises, quotes or AstraSol availability forecasts. Assumes experienced implementation/review, bounded scope and pre-existing approved stable source outputs. They exclude building/validating AstraSol-owned engines, unavailable licenses, owner response time and production/legal review. Parallel tasks do not automatically reduce elapsed time.
 
 | Phase | Illustrative effort / uncertainty | What invalidates the estimate |
 |---|---|---|

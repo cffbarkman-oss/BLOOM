@@ -1,5 +1,7 @@
 # Token Intelligence Page — Specification (Bloom 0.1)
 
+**Owner revision — 2026-10-19, after the recovery snapshot:** [current direction](OWNER_DIRECTION_2026-10-19.md) confirms Home of DeFi and Option B: Intelligence + Social Foundation. Account/trader-identity/social architecture is considered early; exact first-release scope is open. §10's exclusions describe the historical Bloom 0.1 artifact, not a ban on future community functionality. Existing token section order, disclosure behavior, evidence rules, risk flags/coverage and placeholders remain unchanged. **AI access and packaging are reopened:** §12's premium-only label, free-summary wording and locked illustrations record the October 1 design only; no current free tier, paywall, price or quota is selected. §12.6's research-only/no-execution boundary remains durable. HTML/PNG artifacts are preserved unchanged. No implementation is authorized.
+
 Status: **prototype specification for review.** This document specifies a mock-backed design artifact, not a launchable product. Per `docs/DECISIONS.md`, a mock-only page — however complete — is a prototype for review, not "Bloom 1" / the MVP. No live data, no implementation, no dependencies are authorized by this document. See `docs/TOKEN_PAGE_WIREFRAME.md` for the corresponding static wireframes.
 
 Revised 2026-10-01 to incorporate confirmed product direction on audience, visual/interaction direction, the coin-grade placeholder, and development sequence. See `docs/DECISIONS.md` for what's confirmed vs. still proposed vs. still unresolved.
@@ -281,6 +283,8 @@ A reviewer should be able to confirm all of the following from the spec + wirefr
 - [ ] Keyboard focus-visible behavior is recorded as unverifiable from a static mockup, with intended behavior specified for later implementation testing, rather than asserted as already met.
 
 ## 12. Premium Bloom Assistant (new capability — confirmed product direction, specification + static design only)
+
+**Historical section; access policy superseded 2026-10-19.** The Assistant capability and research-only behavior remain intended; premium-only access and the free-summary split below are historical. Current access, model, quota, price and packaging choices are open under [owner direction](OWNER_DIRECTION_2026-10-19.md). This notice applies to §§12.1–12.9 without redesigning the preserved static states.
 
 **Status: this is a new product capability being specified for the first time, 2026-10-01. Nothing in this section is implemented. No conversational logic, no AI model integration, no entitlement system exists or is authorized by this document.** The capability is confirmed as product direction (a premium, page-aware research assistant, available on the token page, the main page, and future major surfaces) — but that confirmation is an ambition statement, not a claim of present capability. The assistant must not claim omniscience, guaranteed availability, or validated predictive ability.
 

@@ -2,6 +2,8 @@
 
 Read `CLAUDE.md`, `docs/FOUNDATION.md`, `docs/DECISIONS.md` and `docs/MIGRATION_HANDOFF.md` before work. Preserve the existing product and safety rules in CLAUDE.md; references to Claude as implementer now apply to Codex. Charles remains the decision authority. The original file is retained as historical guidance, not discarded during migration.
 
+**Owner clarification — 2026-10-19:** also read [current owner direction](docs/OWNER_DIRECTION_2026-10-19.md). Home of DeFi and Option B (Intelligence + Social Foundation) are confirmed strategy; implementation is not authorized. Bloom-owned community profiles/publishing/groups/chats/reputation/moderation are distinct from AstraSol-owned social intelligence. Community reputation, verified performance and paid subscription are separate. AI access/packaging is reopened; earlier free-summary/premium-only wording and locked mockups are historical, not current policy. Preserve the Assistant's research-only boundary and approved token-page behavior. Historical AstraSol maturity descriptions are not current readiness evidence. This bounded documentation authorization does not establish a fresh CONTROL waiting state; do not message other chats or change CONTROL.
+
 ## Priority and isolation
 
 AstraSol is the absolute first priority. Bloom development is permitted only during a freshly confirmed genuine AstraSol waiting/data-collection period with no useful AstraSol work. An old waiting statement is insufficient. Obtain current priority state from CONTROL; do not inspect or modify the AstraSol repository, services or experiment to determine it. Pause Bloom when AstraSol becomes actionable, preserving current progress without expanding scope.

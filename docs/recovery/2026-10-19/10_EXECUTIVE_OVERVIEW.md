@@ -1,5 +1,7 @@
 # BLOOM EXECUTIVE OVERVIEW
 
+**Owner revision — 2026-10-19, after the recovery snapshot:** [current owner direction](../../OWNER_DIRECTION_2026-10-19.md) governs the explicit changes below. The original version remains at `0bb590d` (PR #5); reports 01/02/09 and visual/reviewer artifacts are historical and unchanged. Current direction is Home of DeFi and Option B: Intelligence + Social Foundation. The audit facts below describe the earlier snapshot; current intent/access supersessions are explicit, not historical discoveries. Recommendations remain proposals; no implementation is authorized.
+
 19 October 2026. Audit baseline: `a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f`. This package is complete for product review. Its recommendations require owner selection before new application development. No application code, historical artifacts, AstraSol systems, controller, wallet or deployment was changed.
 
 ## 1. How much work has been completed?
@@ -16,11 +18,11 @@ The original user request was recovered directly, along with all 20 returned tur
 
 ## 4. What would the complete product contain?
 
-A connected research terminal: market monitoring and discovery; professional charts and screening; token/wallet/developer/relationship/social/risk investigation; evidence-grounded summaries and premium conversation; saved research/history/comparison; accounts, alerts and portfolio. Later candidates include team/API products, multi-chain/capital-flow/DeFi/derivatives context, and separately gated execution/automation/ecosystem services. Launchpad operation is an option to evaluate, not a requirement to handle funds. Document 3 develops all thirteen capability areas in full.
+**Home of DeFi:** exceptional market/token/wallet/portfolio/social intelligence, research/charting/discovery/risk and a core community of trader profiles, posts/thoughts/memes, asset discussions and interest/rank/country/creator groups. Community reputation, verified performance and paid subscription are separate; holding an asset is not required for its discussion. Earlier execution, automation, marketplace and developer/bundle ambitions remain. Long-term intent includes an actual Bloom blockchain, a separate pump.fun marketing/community token and a multi-chain launchpad (Solana, Ethereum, BNB Chain, Bitcoin, eventually Bloom). Visual customization precedes reviewed token mechanics; details/timing/authority remain open. Lending/borrowing/staking/liquidity/yield are candidates, stocks excluded and tokenized stocks/RWAs unapproved.
 
 ## 5. Which features matter most?
 
-First, an address-to-understanding Solana token journey with useful validated market/risk evidence and visible gaps. Next, reliable wallet/developer/relationship context where data/methods exist. Then stronger grounded synthesis, saved research and monitoring. The strongest differentiation to test is evidence continuity across those tools, not a larger feature list or an unsupported score.
+Confirmed **Option B: Intelligence + Social Foundation** prioritizes exceptional Solana token/market intelligence while considering accounts, trader identities and future social architecture early. Exact operational first-release scope remains open; a complete social network need not precede the first useful intelligence launch. Wallet/developer/relationship context, grounded synthesis, saved monitoring and full community follow validated sources and separately approved scopes. The strongest differentiation to test is evidence continuity across those tools, not a larger feature list or an unsupported score.
 
 ## 6. What needs to change?
 
@@ -28,11 +30,11 @@ Move from static display to validated consumer contracts and actual useful cover
 
 ## 7. What decisions need the owner?
 
-Document 7 records **35 unresolved decisions** with options, recommendations, trade-offs, previous position, urgency and delegated defaults. Seven P0 choices cover the initial live product, launch/AstraSol readiness, data/rights path, contract governance, first application shape, budget and validation cohort. Grades, attribution/detection methods, final branding, packaging/pricing, privacy, AI/account/alert/portfolio policy and future action/ecosystem models follow at their relevant stages. Settled decisions are not asked again.
+Document 7 preserves **D01–D35** and adds **D36–D44**. D36 records confirmed initial strategy; it does not approve the earlier seven P0 recommendations. D01–D07 remain open: initial live/account-social scope, launch criteria, sources/rights/validation, shared governance, stack, budget and cohort. Grades, attribution/detection methods, final branding, packaging/pricing, privacy, AI/account/alert/portfolio policy and future action/ecosystem models follow at their relevant stages. New detail includes ranks/benefits/abuse, profile/wallet/public-performance identity, chat/moderation/retention, blockchain design, token/treasury/creator-fee policy and launchpad support/operating/mechanics scope. AI access/models/quotas/pricing/free-versus-paid packaging is explicitly reopened; the historical free-summary/premium-only split is not current policy. The Assistant remains research-only. Settled intent is not asked again.
 
 ## 8. What should be developed next?
 
-Review/select the vision and P0 choices, then approve a small source/contract/acceptance plan. During freshly authorized Bloom capacity, commission a bounded read-only token vertical slice with a minimal app foundation. No new feature was implemented by this assignment. Document 8 sequences Phase 0–7 with dependencies, quality gates and conditional effort ranges; no release dates are invented.
+Record the already confirmed owner direction, then resolve remaining P0 choices and approve an Option B source/contract/account-social-foundation acceptance plan. During freshly authorized Bloom capacity, commission a bounded read-only token vertical slice with a minimal app foundation. No new feature was implemented by this assignment. Document 8 sequences Phase 0–7 with dependencies, quality gates and conditional effort ranges; no release dates are invented.
 
 ## 9. How does Bloom remain separate from AstraSol?
 
@@ -48,8 +50,8 @@ The Mac's raw Claude histories/memories and backup were not accessible from this
 |---|---|
 | [1 — Project Recovery Report](01_RECOVERY_REPORT.md) | **BLOOM — CURRENT DEVELOPMENT STATUS**, all components, Git/PR history, current checks, demonstrated gaps and migration limits. |
 | [2 — Historical Decision Register](02_HISTORICAL_DECISION_REGISTER.md) | 26 reconstructed directions, 50 feature requirements, provenance/approval distinctions and explicit conflicts. |
-| [3 — Complete Product Vision](03_COMPLETE_PRODUCT_VISION.md) | Full terminal blueprint, thirteen capability families, candidate expansion choices and skeptical critical review. |
-| [4 — Complete Screen and UX Blueprint](04_COMPLETE_SCREEN_AND_UX_BLUEPRINT.md) | Sixteen major surfaces, shared states and the complete thirteen-step address-paste journey. |
+| [3 — Complete Product Vision](03_COMPLETE_PRODUCT_VISION.md) | Original thirteen analytical areas plus current core community and distinct future blockchain/token/launchpad initiatives; intent versus candidate expansion and critical review. |
+| [4 — Complete Screen and UX Blueprint](04_COMPLETE_SCREEN_AND_UX_BLUEPRINT.md) | Original sixteen surfaces plus community and later ecosystem scope, shared states and the thirteen-step address-paste journey. |
 | [5 — Technical Architecture](05_TECHNICAL_ARCHITECTURE.md) | Actual static architecture and proposed staged application/contracts, data, AI, security and isolated sharing. |
 | [6 — Business and Competitive Strategy](06_BUSINESS_AND_COMPETITIVE_STRATEGY.md) | Customer/positioning hypotheses, eleven-platform comparison, current primary-source prices, monetization/cost scenarios and commercial risks. |
 | [7 — Product Decisions for Owner](07_PRODUCT_DECISIONS_FOR_OWNER.md) | Prioritized P0/P1/P2 choices without repeating settled approvals. |
@@ -61,4 +63,4 @@ The Mac's raw Claude histories/memories and backup were not accessible from this
 
 The current audit ran the existing static check, Git integrity/whitespace checks, all-seven PNG decoding and bounded Chromium rendering of all seven HTML sources. Mock disclosures were present; no scripts, external requests or page errors were observed. Current visual inspection covered the primary token images, stale/conflicting example and mobile Assistant. A full current accessibility or analytical-method review has not occurred. Remote CI enforcement was not established; CLI PR retrieval was forbidden and native connector search returned the two merged PR records and no open PRs.
 
-Final package validation checks all local Markdown links, required deliverables, whitespace and non-modification of the original 28 files. All new work is confined to `docs/recovery/2026-10-19/`. Owner review, rather than implementation, is the next action.
+The original recovery validation checked local links, deliverables, whitespace and non-modification of its 28-file baseline. This owner amendment permits only intended Markdown changes and validates their links/statuses/whitespace plus preservation of reports 01/02/09, reviewers, mockups, scripts, workflows and unrelated files. Current direction starts at [OWNER_DIRECTION_2026-10-19.md](../../OWNER_DIRECTION_2026-10-19.md). This does not repeat the historical recovery or establish source/AstraSol readiness. Owner review, rather than implementation, is the next action.

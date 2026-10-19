@@ -2,6 +2,8 @@
 
 These rules are durable. They govern every session working in this repository. If a request conflicts with a rule below, stop and surface the conflict rather than resolving it silently.
 
+**Dated owner clarification — 2026-10-19:** [OWNER_DIRECTION_2026-10-19.md](docs/OWNER_DIRECTION_2026-10-19.md) supersedes only the product/access statements it identifies. The destination is Home of DeFi, beginning with Solana memecoins; Option B considers account/trader-identity/social foundations early without requiring a full social network for the first useful launch. Bloom's own community is distinct from AstraSol-owned social intelligence. AI access/packaging is unresolved; older premium/free descriptions and images are historical. The Assistant remains research-only. The AstraSol maturity statement in §4 is dated context, not current readiness. All priority, isolation, non-duplication, evidence and no-execution rules remain. This documentation task grants no feature authority or fresh CONTROL waiting state.
+
 ## 1. Priority and attention
 
 AstraSol is the user's #1 priority, always. Bloom work is permitted only during genuine AstraSol waiting or data-collection periods when there is no useful AstraSol work available. If the user reports actionable AstraSol work, stop Bloom work immediately and leave a brief checkpoint describing exactly where things were left. Never assume standing permission for unattended, ongoing Bloom work — each extended session should be initiated deliberately.
