@@ -1,0 +1,55 @@
+{
+  "status": "passed",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "checks": [
+    "six inspectable evidence cards",
+    "expired quote denial",
+    "reservation/receipt/idempotency",
+    "mode persistence isolation",
+    "saved layout restoration",
+    "three layout patterns with matching DOM/visual order and no overflow at both widths",
+    "three original directions at both widths",
+    "reduced motion",
+    "tampered live-state rejection",
+    "no uncaught page exception"
+  ],
+  "screenshots": [
+    {
+      "file": "orchard-desktop.png",
+      "width": 1360,
+      "height": 2687
+    },
+    {
+      "file": "gallery-desktop.png",
+      "width": 1360,
+      "height": 2687
+    },
+    {
+      "file": "moon-desktop.png",
+      "width": 1360,
+      "height": 2687
+    },
+    {
+      "file": "orchard-mobile.png",
+      "width": 390,
+      "height": 3545
+    },
+    {
+      "file": "gallery-mobile.png",
+      "width": 390,
+      "height": 3576
+    },
+    {
+      "file": "moon-mobile.png",
+      "width": 390,
+      "height": 3545
+    }
+  ],
+  "scope": "Synthetic responsive browser prototype only. No native-device, provider, performance or production qualification."
+}

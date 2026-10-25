@@ -1,0 +1,97 @@
+[
+  {
+    "policy": "mandates",
+    "artifact": "decision-history-supplement.zip",
+    "source_path": "prior-artifacts/bloom-numerical-mandate-defaults-2026-10-23/DEFAULTS.json",
+    "sha256": "b7e99b39656c1be12ea9c40160f167b29fc60b1e013cf3d0eadbfa826c20f2c2",
+    "proposal": {
+      "message": "L14131",
+      "sha256": "a01a0351b6b824d7a13edb05b41f3a11c137dcaf9db776d56e8ed0f5b328cc0d"
+    },
+    "approval": {
+      "message": "L14138",
+      "sha256": "b4d0a9939c3addaaa48a47eb2073aae2c8f379cf1cd2b13200e7223358e17892"
+    },
+    "effective_status": "owner_approved_provisional_settings; not production validation or execution authority",
+    "source_status": "Original pending/selected fields remain historical; later specific approval governs",
+    "qualification": "not_run"
+  },
+  {
+    "policy": "execution",
+    "artifact": "decision-history-supplement.zip",
+    "source_path": "prior-artifacts/bloom-execution-advanced-limits-2026-10-23/PROPOSED-LIMITS.json",
+    "sha256": "23087c14b0a4478b4bcfa89fdf729aa857c424860c2e68fc87563ae45324298c",
+    "proposal": {
+      "message": "L14169",
+      "sha256": "14296e253e39af34317b25a24f38c51b11d34570ccb203a4f009c32a780c6a0e"
+    },
+    "approval": {
+      "message": "L14176",
+      "sha256": "c9a83d30279530d8079c22cf24ae4e1cec8f12c6f62b1931f6048b1cf08fe662"
+    },
+    "effective_status": "owner_approved_provisional_settings; not production validation or execution authority",
+    "source_status": "Original pending/selected fields remain historical; later specific approval governs",
+    "qualification": "not_run"
+  },
+  {
+    "policy": "achievements",
+    "artifact": "decision-history-supplement.zip",
+    "source_path": "prior-artifacts/bloom-achievement-thresholds-2026-10-23/THRESHOLDS.json",
+    "sha256": "87dcdc299bfb79abcf40e928575f93c5130c845e8f01f7c67d312f3f1790507e",
+    "proposal": {
+      "message": "L14421",
+      "sha256": "185c9a66fca1701b66e521c0619b6ffa4803944c7393474349842b78532944e7"
+    },
+    "approval": {
+      "message": "L14428",
+      "sha256": "9907c2b7c17dd668c45a75f79c4d51965f6d7f0e528a0ab723eb9fb6db126501"
+    },
+    "effective_status": "owner_approved_provisional_settings; not production validation or execution authority",
+    "source_status": "Original pending/selected fields remain historical; later specific approval governs",
+    "qualification": "not_run"
+  },
+  {
+    "policy": "privacy",
+    "artifact": "decision-history-supplement.zip",
+    "source_path": "prior-artifacts/bloom-privacy-lifecycle-2026-10-23/RETENTION-TARGETS.json",
+    "sha256": "b82eb33f869f2646730c9c3f55dc0428494bfda3fbc1fc6d2566849a287de43e",
+    "proposal": {
+      "message": "L14619",
+      "sha256": "e06f3adbf15009e89e9f6d8974ea08c0481737777045abb35bf4d6f7cc9f86db"
+    },
+    "approval": {
+      "message": "L14629",
+      "sha256": "ba8b26f89e745469f21d646ad0d3e172733c0ab2b4e5297b2341ab88a56265f6"
+    },
+    "effective_status": "owner_approved_provisional_settings; not production validation or execution authority",
+    "source_status": "Original pending/selected fields remain historical; later specific approval governs",
+    "qualification": "not_run"
+  },
+  {
+    "policy": "community",
+    "artifact": "decision-history-supplement.zip",
+    "source_path": "prior-artifacts/bloom-consolidated-readiness-2026-10-23/RECOVERED-DECISIONS.md",
+    "sha256": "f9db9d95ca23e3703faee71ad1d4e38555c0b76395bbd7b1fc9e7364422757cd",
+    "proposal_approval_pairs": [
+      {
+        "proposal": "L584",
+        "approval": "L591",
+        "proposal_sha256": "4e6bf56248d9634c8d1f14751f8f97b634731d2059104aa76cbb64edee668700",
+        "approval_sha256": "26c6e8181311c6d5845fc30375ebba34d9ef7d901a07c8d6d85d716fddbf6772"
+      },
+      {
+        "proposal": "L639",
+        "approval": "L646",
+        "proposal_sha256": "de10c4542b34ad8a96b6fbe721c3a9d399471e9e2057f52c78f7606d8bc86aa8",
+        "approval_sha256": "eec3ee3517c9641931f79fac45b1e335062a15ee6d95448971f788e15321f1c8"
+      }
+    ],
+    "effective_status": "approved provisional community route; names remain working names",
+    "later_supersessions": [
+      "Independent community/live/paper qualification; reviewed minima apply to community only",
+      "No pooling partial route totals; valid milestone retention and League 1 permanent Diamond",
+      "Subscription, performance evidence, moderation/review appointment and holder eligibility remain distinct"
+    ],
+    "qualification": "not_run"
+  }
+]

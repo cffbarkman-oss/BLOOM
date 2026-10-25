@@ -1,0 +1,83 @@
+{
+  "status": "passed_local_checks",
+  "scope": "Synthetic Phase-A only; no runtime production acceptance or upstream application benchmark claimed",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "tools/handoff_check.py"
+      ],
+      "cwd": "phase-a",
+      "exit_code": 0,
+      "stdout_sha256": "5b0af0ff4a20bf57c950b70f293c18b2b2cec7a145bf16c1a7db45e8c39e39cb",
+      "stdout": "{\n  \"status\": \"passed\",\n  \"manifest_entries\": [\n    1094,\n    237\n  ],\n  \"message_hashes\": 1623,\n  \"user_index\": 607,\n  \"governance_pairs\": 393,\n  \"mapped_paths\": 1270,\n  \"restored_source_files\": 231,\n  \"dirty_status_diff_inventory\": \"exact_match\",\n  \"scope\": \"Source restoration only; no ignored database/caches or runtime qualification\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "tools/verify_sources.py"
+      ],
+      "cwd": "phase-a",
+      "exit_code": 0,
+      "stdout_sha256": "d8629f0ece6994f78cbd6fd58c9e68738680a142ab36b4acca0d7b37dd3ea7fb",
+      "stdout": "Verified 1623 message hashes, 5 exact-policy capsules, and 3 deterministic fixture outputs\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "npm",
+        "test"
+      ],
+      "cwd": "phase-a",
+      "exit_code": 0,
+      "stdout_sha256": "7e54e60f0399175042cea0def3103567dd4b0ada4fd0afc2c835fb41add9258d",
+      "stdout": "\n> bark-phase-a-comparison@0.0.1 test\n> npm run build && node --test test/*.test.mjs\n\n\n> bark-phase-a-comparison@0.0.1 build\n> tsc -p tsconfig.json\n\n\u2714 exact integer amounts reject lossy, signed, fractional and exponent inputs (1.391791ms)\n\u2714 reservations consume principal plus fee exactly; failed reservations change no state (1.623793ms)\n\u2714 mode, actor, account, expiry, policy and additional fields are independently enforced (1.400434ms)\n\u2714 idempotent retry after interruption returns same result even after quote expiry; payload changes reject (0.938673ms)\n\u2714 corrupt or foreign persisted records are rejected before resume (0.821761ms)\n\u2714 evidence states remain distinct and missing/stale/conflicting data never becomes a safety verdict (0.381182ms)\n\u2714 pre-149 community route retains reviewed minima separately from subscription and trading (1.770369ms)\n\u2714 original source flags stay historical while current capsule records later provisional approval (0.259533ms)\n\u2714 seven exact strategy defaults remain distinct; budgets are not fee schedules or new authority (0.243299ms)\n\u2714 privacy is a first-class inherited policy, with unselected financial duration kept open (0.159815ms)\n\u2714 interrupted process restores one reservation and one receipt without a second economic debit (93.276255ms)\n\u2139 tests 11\n\u2139 suites 0\n\u2139 pass 11\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 175.413351\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "tools/browser-check.mjs"
+      ],
+      "cwd": "phase-a",
+      "exit_code": 0,
+      "stdout_sha256": "c0d80b642639728b3cf0fb37af969c6cda5b15039ec28f423ccf82d4739db9bb",
+      "stdout": "{\n  \"status\": \"passed\",\n  \"browser\": {\n    \"protocolVersion\": \"1.3\",\n    \"product\": \"Chrome/154.0.8037.57\",\n    \"revision\": \"@73c14f6228d7cd537c855007e8f88678969cc0eb\",\n    \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36\",\n    \"jsVersion\": \"15.4.80.11\"\n  },\n  \"checks\": [\n    \"six inspectable evidence cards\",\n    \"expired quote denial\",\n    \"reservation/receipt/idempotency\",\n    \"mode persistence isolation\",\n    \"saved layout restoration\",\n    \"three layout patterns with matching DOM/visual order and no overflow at both widths\",\n    \"three original directions at both widths\",\n    \"reduced motion\",\n    \"tampered live-state rejection\",\n    \"no uncaught page exception\"\n  ],\n  \"screenshots\": [\n    {\n      \"file\": \"orchard-desktop.png\",\n      \"width\": 1360,\n      \"height\": 2687\n    },\n    {\n      \"file\": \"gallery-desktop.png\",\n      \"width\": 1360,\n      \"height\": 2687\n    },\n    {\n      \"file\": \"moon-desktop.png\",\n      \"width\": 1360,\n      \"height\": 2687\n    },\n    {\n      \"file\": \"orchard-mobile.png\",\n      \"width\": 390,\n      \"height\": 3545\n    },\n    {\n      \"file\": \"gallery-mobile.png\",\n      \"width\": 390,\n      \"height\": 3576\n    },\n    {\n      \"file\": \"moon-mobile.png\",\n      \"width\": 390,\n      \"height\": 3545\n    }\n  ],\n  \"scope\": \"Synthetic responsive browser prototype only. No native-device, provider, performance or production qualification.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-static.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout_sha256": "0947d152b33a1bbf4ecffa07666ca5f93baef78ac21656f8121f2fdd8dacfc42",
+      "stdout": "Preserved documents, historical review hashes and seven HTML/PNG pairs verified.\nVisual correctness, accessibility, interaction and product decisions require separate review.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "dependency_review": {
+    "typescript": "5.9.3",
+    "license": "Apache-2.0",
+    "production_dependencies": 0,
+    "install_hooks": "disabled",
+    "new_spend_usd": 0
+  },
+  "independent_review": "pending",
+  "CI": "not_run; skip-ci commit avoids hosted billing",
+  "recorded_at": "2026-10-25T18:23:01.988763+00:00"
+}
