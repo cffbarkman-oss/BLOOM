@@ -317,5 +317,10 @@
     "new_spend_usd": 0,
     "effective_model_effort_speed": "Unobservable; inherited context/configuration unchanged.",
     "quote_precision_correction": "F05 retains original Markdown table pipe; all12 owner/proposal excerpts checked as exact raw substrings, no normalization"
+  },
+  "current_status_supersession": {
+    "date": "2026-10-26 Europe/Stockholm",
+    "source": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-RELEASE-BOUNDARIES-2026-10-26.md",
+    "effect": "F12/awaitingapprovalsupersededfortwoOption2boundariesONLY; originalrecordedquotes/approvalsunchanged; preservebothpaths/studio/wallet/claims/support/latercommitments"
   }
 }

@@ -1,3 +1,5 @@
+> **Latest standalone release approval —26October2026:** [both Option2 boundaries are confirmed](OWNER-RELEASE-BOUNDARIES-2026-10-26.md): complete Bark-launched Solana creator-to-trader loop plus announcements/moderated public project chat/optional AI creation. Preserve visual studio, both creation paths, existing wallets, claims/support and all wider commitments. This is product scope, not live/spend/release authority.
+
 # CONFIRMED OWNER DECISION — LAUNCHPAD FIRST, MARKETPLACE SECOND
 
 25 October 2026. [Full owner directive](OWNER-DIRECTIVE.md), SHA-256 `74a43bf179167972c206472c220923e6daebf30e19d0db0f591f3d1dcca1e486`, was delivered directly to WORKING. Bloom in that directive is the same **Bark** project; the approved public brand is unchanged. This amendment is current authority for feature order, not a claim that these decisions existed during earlier audits.

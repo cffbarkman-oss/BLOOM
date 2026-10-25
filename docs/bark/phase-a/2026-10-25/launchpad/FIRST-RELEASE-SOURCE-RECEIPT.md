@@ -1,3 +1,5 @@
+> **Superseded status —26October2026:** the owner now explicitly approves both standalone Option2 boundaries. [Current approval](../../../amendments/2026-10-25-launchpad-first/OWNER-RELEASE-BOUNDARIES-2026-10-26.md) supersedes F12/awaiting-approval conclusions below for those two boundaries only. Original source analysis stays intact; preserve visual studio, both launch paths, wallet model, claims/support and approved later channels. No additional live/spend/release authority.
+
 # First standalone launchpad release: exact-source receipt
 
 25 October 2026. Focused documentation-only follow-up after `03d8145`; current task proposal is **not an owner approval**. No product choice, canonical amendment or implementation occurs here. [FIRST-RELEASE-EVIDENCE.json](FIRST-RELEASE-EVIDENCE.json) binds the twelve references below to exact source bytes, original archive hashes or Git blobs, raw owner/proposal messages and narrowly quoted wording.

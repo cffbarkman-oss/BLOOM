@@ -450,6 +450,28 @@
       "tool_task": "coordinator",
       "scope": "Fail-closed current token-marketplace/far-future-store applicability in existing reuse dispatch/acceptance gate; no product financial code",
       "authority": "Directowner currentreferencecorrection and stalehistorymustnotbeauthority; rootminimumstdlib repair"
+    },
+    {
+      "id": "LP-MIGRATION-MODEL",
+      "depends_on": [
+        "LP-RESEARCH"
+      ],
+      "state": "waiting",
+      "owner": "a02_evaluation",
+      "lease": {
+        "workspace": "/workspace/BARK-migration-qualification",
+        "base": "c9a179779d18b8eab7fa22d3fb8cf3eb0bd09780",
+        "files": [
+          "phase-a/launchpad/qualification/",
+          "docs/bark/phase-a/2026-10-25/launchpad/MIGRATION-ACCOUNTING-QUALIFICATION.md"
+        ]
+      },
+      "significant_implementation": true,
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/MIGRATION-MODEL.json",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "LP-MIGRATION-MODEL",
+      "scope": "Ownerrequestedcached-source/independentintegerqualification only; no newfinancialprotocol/SDKruntime/fees/rights/vendoraward",
+      "new_product_vote": false
     }
   ],
   "dependency_review": {

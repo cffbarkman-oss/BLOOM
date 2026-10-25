@@ -275,6 +275,62 @@
         }
       ],
       "benchmark_limit": "No UI benchmark/probe has run; source/tool fit is proposed, not production or matched performance qualification."
+    },
+    "LP-MIGRATION-MODEL": {
+      "status": "reviewed_for_bounded_local_use",
+      "task": "LP-MIGRATION-MODEL",
+      "phase": "A only",
+      "new_spend_usd": 0,
+      "permissions_expanded": false,
+      "discovery": "ExistingcachedGit/Python/filesystem suffice; no newdiscovery/install/network orSDKneeded",
+      "visibility": "Inheritedtools remainvisible; taskscope/gatesarenot universalMCPunloading orhardfilesystemisolation",
+      "lifecycle": "Readcachedobjectsastext; finite ownedstdlibchecks; preserveinputs, cleanonlyowntemporarydata",
+      "evidence": [
+        {
+          "path": "phase-a/launchpad/research/REPOSITORY-PINS.json",
+          "commit": "c53d363e1d320f277780c524f5372eef530f6700",
+          "sha256": "0775c75c864167b0d8ba6fe36b80d0a616d2629a41d985c3b75ce6d5d059b147"
+        },
+        {
+          "path": "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md",
+          "commit": "c53d363e1d320f277780c524f5372eef530f6700",
+          "sha256": "a288e48809317ceff26d5072c647287aeaa55d7ab15ebcd7e9a7aec9167fe2af"
+        },
+        {
+          "path": "phase-a/launchpad/qualification/REUSE-DECISION.json",
+          "commit": "08b07e4c6a2f57514c6e3d55d03cbd4886d7221b",
+          "sha256": "5674be72ee9caa2ab7b71ecbf9c64c38a07e8eaf3ea7d81a02b3c58aa67774b4"
+        }
+      ],
+      "tools": [
+        {
+          "name": "Git",
+          "expected_benefit": "Readexactcachedsourceobjects/pinsasdata",
+          "cost": "Existingruntime only, $0newspend; inferencecostunobservable",
+          "compatibility_permissions_security": "No provider/network/SDKprogram execution, newdeps orprotectedpaths",
+          "isolation": "Onlyownedqualification namespace; cachedsources read-only",
+          "verification": "Git/sourcehashes plusbranch-specificinteger/adversarialconservation tests",
+          "exit_plan": "Commitownedevidence; removeownedtempfiles, retainoriginalcachedobjects"
+        },
+        {
+          "name": "Pythonstdlib",
+          "expected_benefit": "Independentinteger/Fraction/unit checks",
+          "cost": "Existingruntime only, $0newspend; inferencecostunobservable",
+          "compatibility_permissions_security": "No provider/network/SDKprogram execution, newdeps orprotectedpaths",
+          "isolation": "Onlyownedqualification namespace; cachedsources read-only",
+          "verification": "Git/sourcehashes plusbranch-specificinteger/adversarialconservation tests",
+          "exit_plan": "Commitownedevidence; removeownedtempfiles, retainoriginalcachedobjects"
+        },
+        {
+          "name": "Shell/filesystem",
+          "expected_benefit": "Inspectowneddata/whitespace/commit only",
+          "cost": "Existingruntime only, $0newspend; inferencecostunobservable",
+          "compatibility_permissions_security": "No provider/network/SDKprogram execution, newdeps orprotectedpaths",
+          "isolation": "Onlyownedqualification namespace; cachedsources read-only",
+          "verification": "Git/sourcehashes plusbranch-specificinteger/adversarialconservation tests",
+          "exit_plan": "Commitownedevidence; removeownedtempfiles, retainoriginalcachedobjects"
+        }
+      ]
     }
   },
   "task_bindings": {
@@ -307,6 +363,12 @@
     ],
     "POLICY-APPLICABILITY": [
       "coordinator"
+    ],
+    "LP-MIGRATION-MODEL": [
+      "LP-MIGRATION-MODEL"
+    ],
+    "LP-MIGRATION-REVIEW": [
+      "LP-MIGRATION-MODEL"
     ]
   },
   "profile_bindings": {
@@ -323,14 +385,16 @@
     "financial_policy_fixtures": [
       "A02",
       "LP-A01",
-      "LP-A02"
+      "LP-A02",
+      "LP-MIGRATION-MODEL"
     ],
     "independent_review": [
       "UI",
       "A02",
       "coordinator",
       "LP-A01",
-      "LP-A02"
+      "LP-A02",
+      "LP-MIGRATION-MODEL"
     ],
     "bounded_metadata": [
       "coordinator"

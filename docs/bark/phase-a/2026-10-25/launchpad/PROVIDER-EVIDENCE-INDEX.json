@@ -1,0 +1,87 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "latest_source_snapshot_utc": "2026-10-25; no new livecalls",
+  "authority": "Currentownerboundaries/preservedCandidateA/numericalpilots; no vendoraward",
+  "sources": [
+    {
+      "area": "DBC/Raydium current source qualification",
+      "path": "/workspace/BARK-phase-a-2026-10-25/docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md",
+      "sha256": "a288e48809317ceff26d5072c647287aeaa55d7ab15ebcd7e9a7aec9167fe2af",
+      "origin_scope": "Git report;42samplefiles/18docs/6inventories, no deployments"
+    },
+    {
+      "area": "Exact vendor pins/licences",
+      "path": "/workspace/BARK-phase-a-2026-10-25/phase-a/launchpad/research/REPOSITORY-PINS.json",
+      "sha256": "0775c75c864167b0d8ba6fe36b80d0a616d2629a41d985c3b75ce6d5d059b147",
+      "origin_scope": "Git exactsourceobservations;DBC91e696.../CPMMf4b9.../SDKe2e8..."
+    },
+    {
+      "area": "Common launch contract",
+      "path": "/workspace/BARK/production-plan/baseline/sources/launchpad-template-specifications-2026-10-23/01_COMMON_SPECIFICATION.md",
+      "sha256": "e100876b74697d70af621e60b530dbaf1b4df48bc42a186080e2c2586ab4cc3f",
+      "origin_scope": "Originalstrategyarchive baseline/sources; owner rights/provisional values"
+    },
+    {
+      "area": "DBC->DAMMv2 / LaunchLab->CPMM / direct routes",
+      "path": "/workspace/BARK/production-plan/baseline/sources/launchpad-template-specifications-2026-10-23/02_PROVIDER_TEMPLATES.md",
+      "sha256": "8cca2b61d28d94ea6286f5b40ca1c31fbf0117d789ac1e786a48f55ae74f0d67",
+      "origin_scope": "Originalstrategyarchive baseline/sources; qualification templates not deployments"
+    },
+    {
+      "area": "Provider comparison/calculations",
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON.md",
+      "sha256": "f607885f0af3caeec57410a2a18fdcf10183e59fe3f7565bdb24e18c4480788c",
+      "origin_scope": "Historysupplement prior-artifacts; approved shortlist notvendoraward"
+    },
+    {
+      "area": "CandidateA lock/configuration",
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LIQUIDITY-LOCK-CONFIGURATION-COMPARISON.md",
+      "sha256": "4e1f1414a85601e543dc2460d353b36ed43701ed91420f5f7ca1e4cc08ea18db",
+      "origin_scope": "Historysupplement;11%timed25h+89%controllerprotection direction preserved"
+    },
+    {
+      "area": "Funding assets",
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-product-direction-2026-10-21/LAUNCH-FUNDING-ASSET-COMPARISON.md",
+      "sha256": "4769a493fbc3f50129b449e99f3691c8195d7cdc227cb62167e98e7780a06609",
+      "origin_scope": "Historysupplement;payment/reservequote/gas distinct, exactmint/decimals qualification"
+    },
+    {
+      "area": "Latest baseline lifecycle",
+      "path": "/workspace/BARK/production-plan/baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "sha256": "7a37747260ba8b4deb6857d25b9708f80a8bf9f0287e68cfacf5246da2c81c35",
+      "origin_scope": "Originalstrategyarchive; protection, net supply, rights/recovery"
+    },
+    {
+      "area": "Registry/configuration status",
+      "path": "/workspace/BARK/production-plan/baseline/sources/launchpad-template-specifications-2026-10-23/TEMPLATE_REGISTRY.json",
+      "sha256": "324380c5259ce92f53abc8878a262ab667867f831395cd50bcf4602616c2e936",
+      "origin_scope": "Originalstrategyarchive; specified-only instances and productionresolutionfields"
+    },
+    {
+      "area": "Wallet provider comparison",
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-wallet-execution-review-2026-10-23/REVIEW.md",
+      "sha256": "f37dd66199b8f655c2c4772cd98bd9c6ac9131a219b6866f2c89180c34e2bdb6",
+      "origin_scope": "Historysupplement;Privy/Turnkey comparison recommendations, no provideraward"
+    },
+    {
+      "area": "Approved wallet/control baseline",
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-release-specification-and-budget-2026-10-24/02-WALLETS-AND-EXECUTION.md",
+      "sha256": "253a675b776b76bcb63e490a9b6958b4b5c8ea240652456b9970fabd3785c998",
+      "origin_scope": "Historysupplement; laterapproved model, originalproviderpendingheaders notnewvotes"
+    },
+    {
+      "area": "Domain settlement/recovery",
+      "path": "/workspace/BARK/production-plan/baseline/DOMAIN-CONTRACTS.md",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec",
+      "origin_scope": "Originalstrategyarchive;partialfills/finality/intransit/claimrights"
+    },
+    {
+      "area": "Funding/execution provider qualifications",
+      "path": "/workspace/BARK/decision-history/prior-artifacts/bloom-execution-provider-comparison-2026-10-23/QUALIFICATION-MATRIX.json",
+      "sha256": "8b96afe98db8f15a4fcae0c2cc1826930629181ed694e0c440065e3011d2249e",
+      "origin_scope": "Historysupplement; no operationalrouteaward"
+    }
+  ],
+  "unrun": "Deployedprogram/config/upgradeauthority, actualintegerfinal-fill/netmigration, constrainedholdersecurity, walletrecovery/exit/revocation, livecost/latency/security/legal/release qualification",
+  "latest_documentation_report": "PROMPTSreportedMeteora0.2%base+quotemigrationand20%tradingprotocolshare. Cachedsourcebranchreconciliationinprogress; do not universalizebaseformula across fee modes or altertargets/stackfees."
+}

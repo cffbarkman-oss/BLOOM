@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "task": "LP-MIGRATION-MODEL",
+  "authority": "Currentowner bounded cached-source/integerqualification; originalPhaseA5day/$0; no protocol/vendor/liveauthority",
+  "status": "reviewed_for_local_synthetic_implementation",
+  "reviewed_by": "coordinator",
+  "principle": "Build original where meaningful advantage, otherwise reuse the best existing solution for quality, functional fit, performance, reliability, flexibility and total adaptation plus maintenance effort. Original code volume is NOT quality.",
+  "routes": [
+    {
+      "classification": "A",
+      "candidate": "Fork/runfinancialprotocol or SDK",
+      "decision": "excluded",
+      "evidence": "Currentstage source andindependentarithmetic only; no installs/vendorprogram execution ornewfinancialprotocol"
+    },
+    {
+      "classification": "B",
+      "candidate": "Existingapprovednet-target/CandidateA/fee basis andcapturedsource",
+      "decision": "reuseasinputs",
+      "evidence": "Preserve1bnmax/200mNET/provider-awareallocation,.68grosspilot,no newtarget/rate/rights choice"
+    },
+    {
+      "classification": "C",
+      "candidate": "ExistingGit andPython standardlibrary integer/Fraction/unittest",
+      "decision": "reuse",
+      "evidence": "No dependencies/network/runtimevendors; exactrounding andconservation finite checks"
+    },
+    {
+      "classification": "D",
+      "candidate": "ExactcachedDBC91e696 source/IDL/constants andexistingcomparisonrecords",
+      "decision": "readasdata",
+      "evidence": "Sourcefactsconditionalbyfee mode andconfiguration, notdeployedproof orprotectedholderqualification"
+    },
+    {
+      "classification": "E",
+      "candidate": "Smallindependent arithmetic/evidence checker",
+      "decision": "boundedoriginalmodel",
+      "evidence": "Need reproducebranch-labeled20bps/20%fee andlockedposition accounting withoutSDKexecution; no deployablecontract/transactionadapter"
+    }
+  ],
+  "ownership": {
+    "Bark": "experience, community product surfaces, integration boundaries and own financial permission controls",
+    "AstraSol": "shared discovery/market/wallet/social/risk/history/reasoning/temporal/regime intelligence including developer/bundle analysis; opaque/protected",
+    "implementation": "Synthetic fixtures only; no duplicate intelligence, real wallets, signing, automation engine or provider adapters",
+    "duplicates_shared_intelligence": false,
+    "protected_access_authorized": false,
+    "live_execution_authorized": false
+  },
+  "checks_before_acceptance": [
+    "Sourcehashes/lineexcerpts/data-only executionboundary",
+    "Exactbranchlabels/minimumgross/net/fixedsupply conservation",
+    "Tradingprotocol/host/creator incidence countedonce andnativegranularity limits",
+    "CandidateA controller/protectedprincipal direction preserved; plumbing notqualifiedholder",
+    "Independentreview offrozencandidate andnewtests"
+  ],
+  "not_qualified": [
+    "Production stack/framework award",
+    "Native app/device/performance acceptance",
+    "Full app security/scalability or redistribution clearance",
+    "Provider/data licensing or shared-engine readiness"
+  ],
+  "new_spend_usd": 0,
+  "phase": "A only",
+  "recommendation": "Bapprovedsourcepolicy +Cstdlib +DcachedGittext +Efiniteindependent arithmetic; noAprotocol fork/runtime",
+  "rationale": "Exact floor/Q64/transfer-fee behavior andnativecreatorpercentage granularity must be quantified independently before any provider award. Existing stdlib andcached source suffice; modeldoesnotset productionfees orreimplementa pricingprotocol.",
+  "proportionality": "Focusedsource13files/33excerpts plusminimalintegermodel; no newweb/MCP/install/providergraph",
+  "qualified": [
+    "ExistingGitobjects/retainedpins available asdata",
+    "Ownerprovider-awarenet-target/CandidateA/numericalpilotdirection preserved",
+    "No dependency/vendor runtime needed"
+  ],
+  "open_conditions": [
+    "Deployedconfig/actualDAMMv2/protectedholder/security remainsunqualified",
+    "No producerquote/finality/price orpubliccommitment",
+    "Nativeprecision/rounding/transferfee branches explicit, notsilenttargetchange"
+  ],
+  "implementation_acceptance": {
+    "requires_new_checks": true,
+    "no_prior_pass_transfer": true
+  },
+  "assessment_dimensions": {
+    "completeness": "Coversbranch-labeled fees/net inventory/vesting andevidence checks, notfullcurve/final-fill/providerqualification.",
+    "architecture": "Read-onlysource plus independentinteger/Fractionmodel; no protocol, adapter, service, signer ornewruntimegraph.",
+    "maintenance_community": "Finitecached-source/integerfixture boundary only; no productionprovider, runtime, licensing, scale orrights award.",
+    "performance_scalability": "Finitecached-source/integerfixture boundary only; no productionprovider, runtime, licensing, scale orrights award.",
+    "security": "No network/credentials/wallets/funds/vendorcode. Rightsplumbing andnewholder feasibility are evidence questions, notbypasses.",
+    "dependencies_tests": "ExistingPythonstdlib/Git only. Explicit source/tamper/rounding/conservation cases; independentreviewrequired.",
+    "licenses_terms_redistribution": "Cachedlicensedsourceasdata; minimalattributedexcerpts, noGPL/noncommercialruntime execution orcommercialreusepermission.",
+    "integration_customization": "Finitecached-source/integerfixture boundary only; no productionprovider, runtime, licensing, scale orrights award.",
+    "long_term_visual_fit": "Finitecached-source/integerfixture boundary only; no productionprovider, runtime, licensing, scale orrights award.",
+    "total_adaptation_maintenance": "Minimalarithmeticchecker avoids SDKinstall/protocolfork, preserving repeatableevidence; no inventednumericcostsavings.",
+    "ownership": "Bark-ownedintegration/financialcontrolsanalysis; noAstraSolsharedintelligence orprotectedaccess."
+  },
+  "source_evidence": [
+    {
+      "path": "phase-a/launchpad/research/REPOSITORY-PINS.json",
+      "commit": "c53d363e1d320f277780c524f5372eef530f6700",
+      "sha256": "0775c75c864167b0d8ba6fe36b80d0a616d2629a41d985c3b75ce6d5d059b147"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md",
+      "commit": "c53d363e1d320f277780c524f5372eef530f6700",
+      "sha256": "a288e48809317ceff26d5072c647287aeaa55d7ab15ebcd7e9a7aec9167fe2af"
+    },
+    {
+      "path": "phase-a/launchpad/qualification/REUSE-DECISION.json",
+      "commit": "08b07e4c6a2f57514c6e3d55d03cbd4886d7221b",
+      "sha256": "5674be72ee9caa2ab7b71ecbf9c64c38a07e8eaf3ea7d81a02b3c58aa67774b4"
+    }
+  ],
+  "dated_clarification": "2026-10-25: finite orchestration acceptance concerns host/schema/queue invariants; inherited UI-oriented checklist was inapplicable to this adapter. Original record remains in Git; no older pass is transferred."
+}
