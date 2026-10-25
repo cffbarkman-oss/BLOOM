@@ -72,6 +72,57 @@ Store(sys.argv[2],fault=fault).operate(sys.argv[4],payload,sys.argv[5],sys.argv[
         self.assertGreater(len(validate(register)), 5)
         self.assertNotIn('PUBLISH', ready(register)['ready'])
         self.assertEqual(digest((HERE / 'fixtures/TASK-REGISTER.json').read_bytes()), digest(data))
+    def test_published_current_register_compatibility_and_independent_readiness(self):
+        capsule = json.loads((HERE / 'CURRENT-REGISTER-CAPSULE.json').read_text())
+        raw = (HERE / capsule['snapshot']).read_bytes()
+        self.assertEqual(digest(raw), capsule['source_sha256'])
+        register = json.loads(raw)
+        actual = ready(register)
+        self.assertEqual(actual['preserved_pending_review'], ['UI-WORKSPACE-STUDY'])
+        self.assertNotIn('UI-WORKSPACE-STUDY', actual['dependency_ready'])
+        preserved = copy.deepcopy(next(row for row in register['dag'] if row['id'] == 'UI-WORKSPACE-STUDY'))
+        register['dag'].extend([
+            {'id': 'DEMO-AFTER-PENDING', 'owner': 'coordinator', 'state': 'waiting', 'depends_on': ['UI-WORKSPACE-STUDY']},
+            {'id': 'DEMO-INDEPENDENT', 'owner': 'coordinator', 'state': 'waiting', 'depends_on': []},
+        ])
+        self.path.write_bytes(encode(register))
+        before = self.path.read_bytes()
+        report = subprocess.run([sys.executable, str(HERE / 'queue_guard.py'), 'ready', '--register', str(self.path)], capture_output=True, text=True, timeout=20)
+        self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+        result = json.loads(report.stdout)
+        self.assertIn('DEMO-INDEPENDENT', result['ready'])
+        self.assertEqual(result['dependency_waits']['DEMO-AFTER-PENDING'], ['UI-WORKSPACE-STUDY'])
+        self.assertNotIn('DEMO-AFTER-PENDING', result['ready'])
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(next(row for row in json.loads(before)['dag'] if row['id'] == preserved['id']), preserved)
+        self.assertEqual((HERE / capsule['snapshot']).read_bytes(), raw)
+    def test_unknown_state_still_rejected(self):
+        for state in ['checkpointed', 'checkpointed_accepted', 'reviewed_pending_magic', 'arbitrary']:
+            register = example(); register['dag'][1]['state'] = state
+            with self.assertRaisesRegex(GuardError, 'Unknown task state'):
+                validate(register)
+    def test_pending_checkpoint_holds_lease_without_granting_candidate_authority(self):
+        self.claim(); context = self.context()
+        self.apply('checkpoint', {**context, 'step': 'preserved', 'evidence_sha256': EVIDENCE})
+        self.apply('submit', {**context, 'candidate_sha': CANDIDATE})
+        register = json.loads(self.path.read_text()); register['dag'][1]['state'] = 'checkpointed_pending_review'
+        register['dag'][2]['lease']['files'] = ['phase-a/evaluation/orchestration/work/nested.txt']
+        self.path.write_bytes(encode(register)); before = self.path.read_bytes()
+        for action, payload in [
+            ('accept', {**context, 'candidate_sha': CANDIDATE}),
+            ('review', {**{key: value for key, value in context.items() if key != 'owner'}, 'candidate_sha': CANDIDATE, 'reviewer': 'independent', 'outcome': 'pass', 'evidence_sha256': EVIDENCE}),
+            ('submit', {**context, 'candidate_sha': NEXT_CANDIDATE}),
+            ('resume', context),
+        ]:
+            with self.assertRaises(GuardError): self.apply(action, payload)
+            self.assertEqual(self.path.read_bytes(), before)
+        with self.assertRaisesRegex(GuardError, 'Overlapping different-owner'):
+            self.claim('OTHER', 'bob')
+        run = json.loads(self.path.read_text())['queue_guard']['runs']['WORK']
+        self.assertEqual(run['candidate_sha'], CANDIDATE)
+        self.assertEqual(run['steps'], {'preserved': EVIDENCE})
+        self.assertIsNone(run['review'])
+        self.assertNotIn('AFTER', ready(json.loads(before))['ready'])
     def test_dependency_ready_selection_is_local_and_deterministic(self):
         register = example()
         self.assertEqual(ready(register)['ready'], ['WORK', 'OTHER'])
@@ -132,8 +183,9 @@ Store(sys.argv[2],fault=fault).operate(sys.argv[4],payload,sys.argv[5],sys.argv[
         with self.assertRaises(GuardError): self.apply('accept', payload)
     def test_acceptance_rechecks_dependency_after_source_amendment(self):
         self.claim(); context = self.context(); self.apply('submit', {**context, 'candidate_sha': CANDIDATE}); self.review()
-        register = json.loads(self.path.read_text()); register['dag'][0]['state'] = 'blocked_dependency_reopened'; self.path.write_bytes(encode(register))
-        with self.assertRaises(GuardError): self.apply('accept', {**context, 'candidate_sha': CANDIDATE})
+        for state in ['blocked_dependency_reopened', 'checkpointed_pending_review']:
+            register = json.loads(self.path.read_text()); register['dag'][0]['state'] = state; self.path.write_bytes(encode(register))
+            with self.assertRaises(GuardError): self.apply('accept', {**context, 'candidate_sha': CANDIDATE})
     def test_interruption_resume_preserves_steps_and_invalidates_old_results(self):
         self.claim(); old = self.context(); self.apply('checkpoint', {**old, 'step': 'source-screen', 'evidence_sha256': EVIDENCE})
         self.apply('interrupt', {**old, 'reason': 'explicit bounded interruption'})

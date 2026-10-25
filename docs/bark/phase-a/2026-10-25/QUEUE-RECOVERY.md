@@ -56,3 +56,15 @@ python3 phase-a/evaluation/orchestration/demo.py
 ```
 
 The adversarial suite covers cyclic/missing dependencies, overlapping owners, wrong scope, stale source/epoch/candidate/review, unfinished-dependency acceptance, failed review, Phase B–F/spend/cap expansion, unknown usage, lock contention, actual interruption, partial-write recovery, committed-operation replay and preservation of unrelated valid edits. `demo.py --write` deliberately refreshes its evidence after reviewed source changes; default mode verifies recorded bytes. Independent reviewer acceptance remains required before the coordinator uses mutations on the live register.
+
+## Published checkpoint-state compatibility correction
+
+25 October 2026. Independent review reproduced a real integration failure: the published register used `checkpointed_pending_review`, which the first guard rejected. The [current-register capsule](../../../../phase-a/evaluation/orchestration/CURRENT-REGISTER-CAPSULE.json) preserves exact read-only bytes at observed Git head `7cab13ffd82d78e244d043c51b74838301d3c2ae`, including its original candidate and lease. The captured register matched that head's Git blob; this is a dated observation, not a claim that root HEAD stays fixed. The original source capsule and older demonstration input remain historical and unchanged.
+
+The guard now recognizes **only this explicit additional state**. It means a preserved checkpoint awaiting review, with these semantics:
+
+- It is incomplete, not ready for execution and never satisfies a downstream dependency. Readiness reports it separately under `preserved_pending_review`.
+- Its registered file lease remains reserved against different-owner overlaps. It is not counted as an executing context; actual host activity still requires separate observation. Existing active owners elsewhere retain their ordinary limits.
+- Its candidate, evidence and guarded progress are preserved. The label does not import an external candidate/review into the guarded run, grant acceptance, resume work or authorize replacement. Guarded review/accept/submit/resume against the frozen label are rejected. The coordinator must explicitly reconcile the source and task state before a normal guarded submission; no new owner approval is invented for already authorized bounded work.
+
+All other states observed in the capture (`accepted`, `complete`, `in_progress`, `waiting`) were already supported. Unknown near-match state strings remain rejected. The 24-test suite now includes the exact current register on a disposable copy, an independent ready node while another waits on the checkpoint, reserved-lease collision, unchanged candidate/evidence, frozen transition rejection and acceptance rejected when a dependency returns to pending review. Demonstration evidence was deliberately refreshed for the new readiness report field; no live register or root sidecar was written.

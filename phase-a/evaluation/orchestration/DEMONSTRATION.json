@@ -20,7 +20,7 @@
   "automatic_work_started": 0,
   "demo_module_sha256": "d333a69a3e75046ac541319f7ccac2ec8f16f5df704cd44ba4d0ac27cf8f4072",
   "final_register_sha256": "1f9d76fe9ced81ce824f7cbddcaadc48cdcf3d35052826f2f785276ef7199679",
-  "guard_module_sha256": "5ddbb815b9d50b26a96fa1c6c654bbbcfe96d499abfaf50f387d938d75d1105b",
+  "guard_module_sha256": "0c3bc5ebd8fc32a089ebe82cab9c48eb7d3ce94fdbab5d5bbed2951290031310",
   "initial_ready": {
     "blocked": [
       "DEMO-PALETTE"
@@ -39,6 +39,7 @@
     "engineering_days_observed": null,
     "execution": "Readiness only; unknown usage is not a measured budget pass; no tool, agent or phase is started",
     "observed_cap_reached": false,
+    "preserved_pending_review": [],
     "ready": [
       "DEMO-INDEPENDENT"
     ]

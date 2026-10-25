@@ -16,6 +16,9 @@ import tempfile
 
 COMPLETE = {'accepted', 'complete', 'verified'}
 ACTIVE = {'in_progress', 'needs_review'}
+# A published checkpoint is preserved, not accepted or actively executing. Its
+# registered files remain reserved until explicit coordinator reconciliation.
+PRESERVED = {'checkpointed_pending_review'}
 SHA = re.compile(r'^[0-9a-f]{40}$')
 DIGEST = re.compile(r'^[0-9a-f]{64}$')
 IDENT = re.compile(r'^[A-Za-z0-9_.:-]{1,160}$')
@@ -71,7 +74,7 @@ def validate(register):
         require(isinstance(row.get('owner'), str) and row['owner'], 'Registered owner required')
         require(row.get('phase', 'A') == 'A', 'Task outside Phase A')
         state = row.get('state')
-        require(isinstance(state, str) and (state in COMPLETE | ACTIVE | {'waiting', 'interrupted', 'failed'} or state.startswith('blocked')), 'Unknown task state')
+        require(isinstance(state, str) and (state in COMPLETE | ACTIVE | PRESERVED | {'waiting', 'interrupted', 'failed'} or state.startswith('blocked')), 'Unknown task state')
         require(isinstance(row.get('depends_on'), list) and all(isinstance(key, str) for key in row['depends_on']), 'Dependency IDs required')
         lease = row.get('lease', {})
         require(isinstance(lease, dict) and isinstance(lease.get('files', []), list), 'Registered lease object/list required')
@@ -122,9 +125,10 @@ def validate(register):
         require(run.get('candidate_sha') is None or isinstance(run['candidate_sha'], str) and SHA.fullmatch(run['candidate_sha']), 'Invalid candidate SHA')
     owners, leases = set(), []
     for row in rows:
-        if row['state'] not in ACTIVE:
+        if row['state'] not in ACTIVE | PRESERVED:
             continue
-        owners.add(row['owner'])
+        if row['state'] in ACTIVE:
+            owners.add(row['owner'])
         files = runs.get(row['id'], {}).get('files', row.get('lease', {}).get('files', []))
         for value in files:
             name = path_name(value)
@@ -147,6 +151,7 @@ def ready(register):
             'dependency_waits': {row['id']: [key for key in row['depends_on'] if nodes[key]['state'] not in COMPLETE]
                 for row in register['dag'] if row['state'] == 'waiting' and any(nodes[key]['state'] not in COMPLETE for key in row['depends_on'])},
             'blocked': [row['id'] for row in register['dag'] if row['state'].startswith('blocked')],
+            'preserved_pending_review': [row['id'] for row in register['dag'] if row['state'] in PRESERVED],
             'execution': 'Readiness only; unknown usage is not a measured budget pass; no tool, agent or phase is started'}
 
 
