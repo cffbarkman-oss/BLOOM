@@ -14,7 +14,35 @@
     },
     "effective_status": "owner_approved_provisional_settings; not production validation or execution authority",
     "source_status": "Original pending/selected fields remain historical; later specific approval governs",
-    "qualification": "not_run"
+    "qualification": "not_run",
+    "fixture_version": "bark-phase-a-exact-policy-v1",
+    "specification_base": "531557554966a3930994a5762107bfeeeb82c83b",
+    "current_contracts": [
+      {
+        "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec"
+      },
+      {
+        "path": "docs/bark/production-plan/2026-10-25/baseline/DATA-AI-AND-PAPER.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "eb661ff704a97e69faaff0a8ef62288a33a8810b331ca0e0575a1ae7cacc17c5"
+      }
+    ],
+    "current_acceptance": {
+      "path": "docs/bark/amendments/2026-10-25-preflight/ACCEPTANCE-MATRIX.json",
+      "case_ids": [
+        "AC-S15",
+        "AC-S16",
+        "AC-Q06"
+      ],
+      "status": "not_run"
+    },
+    "local_fixture_checks": [
+      "phase-a/tools/verify_sources.py",
+      "phase-a/test/policies.test.mjs"
+    ],
+    "acceptance_boundary": "Local source/value fixtures only; corresponding production acceptance cases remain not_run"
   },
   {
     "policy": "execution",
@@ -31,7 +59,36 @@
     },
     "effective_status": "owner_approved_provisional_settings; not production validation or execution authority",
     "source_status": "Original pending/selected fields remain historical; later specific approval governs",
-    "qualification": "not_run"
+    "qualification": "not_run",
+    "fixture_version": "bark-phase-a-exact-policy-v1",
+    "specification_base": "531557554966a3930994a5762107bfeeeb82c83b",
+    "current_contracts": [
+      {
+        "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec"
+      },
+      {
+        "path": "docs/bark/production-plan/2026-10-25/05-ARCHITECTURE.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "5004b04b442dc43bd1e90a8e9bae427c8352a5543924bb2fd6388e68140543c5"
+      }
+    ],
+    "current_acceptance": {
+      "path": "docs/bark/amendments/2026-10-25-preflight/ACCEPTANCE-MATRIX.json",
+      "case_ids": [
+        "AC-S08",
+        "AC-S09",
+        "AC-S10",
+        "AC-Q03"
+      ],
+      "status": "not_run"
+    },
+    "local_fixture_checks": [
+      "phase-a/tools/verify_sources.py",
+      "phase-a/test/policies.test.mjs"
+    ],
+    "acceptance_boundary": "Local source/value fixtures only; corresponding production acceptance cases remain not_run"
   },
   {
     "policy": "achievements",
@@ -48,7 +105,35 @@
     },
     "effective_status": "owner_approved_provisional_settings; not production validation or execution authority",
     "source_status": "Original pending/selected fields remain historical; later specific approval governs",
-    "qualification": "not_run"
+    "qualification": "not_run",
+    "fixture_version": "bark-phase-a-exact-policy-v1",
+    "specification_base": "531557554966a3930994a5762107bfeeeb82c83b",
+    "current_contracts": [
+      {
+        "path": "docs/bark/production-plan/2026-10-25/baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "7a37747260ba8b4deb6857d25b9708f80a8bf9f0287e68cfacf5246da2c81c35"
+      },
+      {
+        "path": "docs/bark/production-plan/2026-10-25/02-PRODUCT-SPECIFICATION.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "0bf76f6336969cfd282cdd874b3edfe9eb3a2e6051cb9b7ba32a1598ec6fd5dc"
+      }
+    ],
+    "current_acceptance": {
+      "path": "docs/bark/amendments/2026-10-25-preflight/ACCEPTANCE-MATRIX.json",
+      "case_ids": [
+        "AC-S22",
+        "AC-S29",
+        "AC-Q11"
+      ],
+      "status": "not_run"
+    },
+    "local_fixture_checks": [
+      "phase-a/tools/verify_sources.py",
+      "phase-a/test/policies.test.mjs"
+    ],
+    "acceptance_boundary": "Local source/value fixtures only; corresponding production acceptance cases remain not_run"
   },
   {
     "policy": "privacy",
@@ -65,7 +150,36 @@
     },
     "effective_status": "owner_approved_provisional_settings; not production validation or execution authority",
     "source_status": "Original pending/selected fields remain historical; later specific approval governs",
-    "qualification": "not_run"
+    "qualification": "not_run",
+    "fixture_version": "bark-phase-a-exact-policy-v1",
+    "specification_base": "531557554966a3930994a5762107bfeeeb82c83b",
+    "current_contracts": [
+      {
+        "path": "docs/bark/production-plan/2026-10-25/baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "7a37747260ba8b4deb6857d25b9708f80a8bf9f0287e68cfacf5246da2c81c35"
+      },
+      {
+        "path": "docs/bark/production-plan/2026-10-25/07-ANALYTICS.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "4697d3f35231583af1dda3a333962b5c5a3565e82265862e19bd6e87b8fa78ad"
+      }
+    ],
+    "current_acceptance": {
+      "path": "docs/bark/amendments/2026-10-25-preflight/ACCEPTANCE-MATRIX.json",
+      "case_ids": [
+        "AC-S23",
+        "AC-S25",
+        "AC-S37",
+        "AC-Q09"
+      ],
+      "status": "not_run"
+    },
+    "local_fixture_checks": [
+      "phase-a/tools/verify_sources.py",
+      "phase-a/test/policies.test.mjs"
+    ],
+    "acceptance_boundary": "Local source/value fixtures only; corresponding production acceptance cases remain not_run"
   },
   {
     "policy": "community",
@@ -92,6 +206,77 @@
       "No pooling partial route totals; valid milestone retention and League 1 permanent Diamond",
       "Subscription, performance evidence, moderation/review appointment and holder eligibility remain distinct"
     ],
-    "qualification": "not_run"
+    "qualification": "not_run",
+    "fixture_version": "bark-phase-a-exact-policy-v1",
+    "specification_base": "531557554966a3930994a5762107bfeeeb82c83b",
+    "current_contracts": [
+      {
+        "path": "docs/bark/production-plan/2026-10-25/baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "7a37747260ba8b4deb6857d25b9708f80a8bf9f0287e68cfacf5246da2c81c35"
+      },
+      {
+        "path": "docs/bark/production-plan/2026-10-25/baseline/CROSS-PRODUCT-EDGE-CASES.md",
+        "version": "2026-10-25 immutable strategy snapshot",
+        "sha256": "c8227d6f971e743e22fd5393b093513f6eb382b967cfe08a2c32fa413d9ac47a"
+      }
+    ],
+    "current_acceptance": {
+      "path": "docs/bark/amendments/2026-10-25-preflight/ACCEPTANCE-MATRIX.json",
+      "case_ids": [
+        "AC-S22",
+        "AC-S24",
+        "AC-S26",
+        "AC-Q09"
+      ],
+      "status": "not_run"
+    },
+    "local_fixture_checks": [
+      "phase-a/tools/verify_sources.py",
+      "phase-a/test/policies.test.mjs"
+    ],
+    "acceptance_boundary": "Local source/value fixtures only; corresponding production acceptance cases remain not_run",
+    "supersession_records": [
+      {
+        "effect": "Independent qualifying routes; no requirement to excel at all routes",
+        "source_path": "prior-artifacts/bloom-product-direction-2026-10-21/RANKS-BLOOMS-X.md",
+        "source_sha256": "5e24ae3cf7e55a3c4e365f837a3c0265eff05232f74ff385d21c39b3ddbae98e",
+        "proposal": "L6752",
+        "proposal_sha256": "cd15942b35390c71334addb4c3b0390ed6c0a26a6b4e9eab048ea512edd5b4da",
+        "approval": "L6759",
+        "approval_sha256": "8f49dd63a6495f1f1b66185eebc7c6702d73f354ada335d7c50b2225a00ed893",
+        "rule": "Read exact selected option and owner additions; adjacency alone is not approval"
+      },
+      {
+        "effect": "Permanent League 1 Diamond; retain distinct cash-PnL leagues",
+        "source_path": "prior-artifacts/bloom-product-direction-2026-10-21/MONTHLY-PNL-LEAGUES-DIRECTION.md",
+        "source_sha256": "f0a129578204022b25ab59ac52b8c1dc8cada4832b83535e6af919f5f41137de",
+        "proposal": "L8909",
+        "proposal_sha256": "f48b8de3868e8e711374d61fb5c64e11302be2d75ff96ca063bb04dc0e4a200c",
+        "approval": "L8943",
+        "approval_sha256": "684d70cb0ae498c83e305c8d3ad4df9f67dfc502c02d365c628ed1ba75eedfed",
+        "rule": "Read exact selected option and owner additions; adjacency alone is not approval"
+      },
+      {
+        "effect": "Highest independent route; no pooling partial route totals",
+        "source_path": "prior-artifacts/bloom-trading-achievements-2026-10-23/PROPOSAL.md",
+        "source_sha256": "15031dfd48230dfbe523008beb5f379dac05370a7e0603fcb280d6fe707524f2",
+        "proposal": "L14356",
+        "proposal_sha256": "f059d06e2ea5652bf7746ad81c642d4192aaa94b8067068e8eab4899ddfa1e52",
+        "approval": "L14363",
+        "approval_sha256": "e14e66b34fa3e08de725d75f834f44a47cc65a07fef237eff4f25d94efa7f914",
+        "rule": "Read exact selected option and owner additions; adjacency alone is not approval"
+      },
+      {
+        "effect": "Retained valid milestones and separate live/paper mapping; original numerical table",
+        "source_path": "prior-artifacts/bloom-achievement-thresholds-2026-10-23/PROPOSAL.md",
+        "source_sha256": "9e87bb39e9186d412e3219b829717dc8ef94aa05a2d37bd806f87b27a1166a3c",
+        "proposal": "L14421",
+        "proposal_sha256": "185c9a66fca1701b66e521c0619b6ffa4803944c7393474349842b78532944e7",
+        "approval": "L14428",
+        "approval_sha256": "9907c2b7c17dd668c45a75f79c4d51965f6d7f0e528a0ab723eb9fb6db126501",
+        "rule": "Read exact selected option and owner additions; adjacency alone is not approval"
+      }
+    ]
   }
 ]

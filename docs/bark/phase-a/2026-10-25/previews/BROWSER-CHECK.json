@@ -12,6 +12,8 @@
     "expired quote denial",
     "reservation/receipt/idempotency",
     "mode persistence isolation",
+    "storage failure rejects action without hidden reservation",
+    "disabled startup/layout storage handled",
     "saved layout restoration",
     "three layout patterns with matching DOM/visual order and no overflow at both widths",
     "three original directions at both widths",

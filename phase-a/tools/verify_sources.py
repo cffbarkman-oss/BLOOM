@@ -18,6 +18,11 @@ EXPECTED = {
 for name, digest in EXPECTED.items():
     assert hashlib.sha256((ARTIFACTS / name).read_bytes()).hexdigest() == digest, name
 history = zipfile.ZipFile(ARTIFACTS / "decision-history-supplement.zip")
+plan = zipfile.ZipFile(ARTIFACTS / "complete-plan.zip")
+plan_root = "bark-production-implementation-strategy-2026-10-25/"
+repository_plan = "docs/bark/production-plan/2026-10-25/"
+acceptance_path = "docs/bark/amendments/2026-10-25-preflight/ACCEPTANCE-MATRIX.json"
+acceptance = {row['id']: row for row in json.loads((ROOT / acceptance_path).read_text())}
 records = json.loads(history.read("conversation/MESSAGES.json"))["messages"]
 messages = {row["id"]: row for row in records}
 for row in records:
@@ -75,6 +80,47 @@ capsules.append({
     "qualification": "not_run",
 })
 policy["status"] = "Approved provisional fixture inputs; never a live mandate or production entitlement"
+contracts = {
+    'mandates': (['baseline/DOMAIN-CONTRACTS.md', 'baseline/DATA-AI-AND-PAPER.md'], ['AC-S15', 'AC-S16', 'AC-Q06']),
+    'execution': (['baseline/DOMAIN-CONTRACTS.md', '05-ARCHITECTURE.md'], ['AC-S08', 'AC-S09', 'AC-S10', 'AC-Q03']),
+    'achievements': (['baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md', '02-PRODUCT-SPECIFICATION.md'], ['AC-S22', 'AC-S29', 'AC-Q11']),
+    'privacy': (['baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md', '07-ANALYTICS.md'], ['AC-S23', 'AC-S25', 'AC-S37', 'AC-Q09']),
+    'community': (['baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md', 'baseline/CROSS-PRODUCT-EDGE-CASES.md'], ['AC-S22', 'AC-S24', 'AC-S26', 'AC-Q09']),
+}
+for capsule in capsules:
+    paths, cases = contracts[capsule['policy']]
+    capsule['fixture_version'] = 'bark-phase-a-exact-policy-v1'
+    capsule['specification_base'] = '531557554966a3930994a5762107bfeeeb82c83b'
+    capsule['current_contracts'] = []
+    for relative in paths:
+        raw = plan.read(plan_root + relative)
+        assert (ROOT / repository_plan / relative).read_bytes() == raw
+        capsule['current_contracts'].append({'path': repository_plan + relative, 'version': '2026-10-25 immutable strategy snapshot', 'sha256': hashlib.sha256(raw).hexdigest()})
+    capsule['current_acceptance'] = {'path': acceptance_path, 'case_ids': cases, 'status': 'not_run'}
+    for case in cases:
+        assert acceptance[case]['status'] == 'not_run'
+    capsule['local_fixture_checks'] = ['phase-a/tools/verify_sources.py', 'phase-a/test/policies.test.mjs']
+    capsule['acceptance_boundary'] = 'Local source/value fixtures only; corresponding production acceptance cases remain not_run'
+
+def preceding_proposal(user_id):
+    before = [row for row in records if row['source_line'] < messages[user_id]['source_line'] and row['role'] == 'assistant' and row['phase'] == 'final_answer']
+    return before[-1]['id']
+
+community_capsule = next(x for x in capsules if x['policy'] == 'community')
+community_capsule['supersession_records'] = []
+for description, source_path, user_id in [
+    ('Independent qualifying routes; no requirement to excel at all routes', 'prior-artifacts/bloom-product-direction-2026-10-21/RANKS-BLOOMS-X.md', 'L6759'),
+    ('Permanent League 1 Diamond; retain distinct cash-PnL leagues', 'prior-artifacts/bloom-product-direction-2026-10-21/MONTHLY-PNL-LEAGUES-DIRECTION.md', 'L8943'),
+    ('Highest independent route; no pooling partial route totals', 'prior-artifacts/bloom-trading-achievements-2026-10-23/PROPOSAL.md', 'L14363'),
+    ('Retained valid milestones and separate live/paper mapping; original numerical table', 'prior-artifacts/bloom-achievement-thresholds-2026-10-23/PROPOSAL.md', 'L14428'),
+]:
+    proposal = preceding_proposal(user_id)
+    community_capsule['supersession_records'].append({
+        'effect': description, 'source_path': source_path, 'source_sha256': hashlib.sha256(history.read(source_path)).hexdigest(),
+        'proposal': proposal, 'proposal_sha256': messages[proposal]['sha256'],
+        'approval': user_id, 'approval_sha256': messages[user_id]['sha256'],
+        'rule': 'Read exact selected option and owner additions; adjacency alone is not approval',
+    })
 outputs = {
     PHASE / "policies/exact-policy.json": json.dumps(policy, indent=2) + "\n",
     PHASE / "policies/decision-evidence.json": json.dumps(capsules, indent=2) + "\n",

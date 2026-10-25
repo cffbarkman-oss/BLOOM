@@ -32,6 +32,14 @@ try{
   assert.match(await evaluate("document.querySelector('#balance').textContent"),/899\.990000/);
   await evaluate("document.querySelector('#mode').value='practice';document.querySelector('#mode').dispatchEvent(new Event('change'))");
   assert.match(await evaluate("document.querySelector('#balance').textContent"),/1,000\.000000/);
+  await evaluate("window.originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('quota-test')};document.querySelector('#reserve').click()");
+  assert.match(await evaluate("document.querySelector('#notice').textContent"),/Denied: quota-test/);
+  assert.equal(await evaluate("document.querySelector('#outcome').textContent"),'No test action submitted.');
+  assert.match(await evaluate("document.querySelector('#balance').textContent"),/1,000\.000000/);
+  await evaluate("Storage.prototype.setItem=window.originalSetItem;document.querySelector('#receipt').click()");
+  assert.match(await evaluate("document.querySelector('#notice').textContent"),/Unknown fixture reservation/);
+  await evaluate("Storage.prototype.setItem=function(){throw new Error('quota-test')};document.querySelector('#save').click();Storage.prototype.setItem=window.originalSetItem");
+  assert.match(await evaluate("document.querySelector('#notice').textContent"),/Local layout storage is unavailable/);
   await evaluate("document.querySelector('#mode').value='demo';document.querySelector('#mode').dispatchEvent(new Event('change'))");
   assert.match(await evaluate("document.querySelector('#balance').textContent"),/899\.990000/);
   await evaluate("document.querySelector('#candidate').value='workspace';document.querySelector('#candidate').dispatchEvent(new Event('change'));document.querySelector('#save').click()");
@@ -63,8 +71,14 @@ try{
   await send('Page.reload');
   for(let i=0;i<200;i++){if(await evaluate("document.readyState==='complete' && !!document.querySelector('#evidence details')"))break;await new Promise(r=>setTimeout(r,25));}
   assert.match(await evaluate("document.querySelector('#notice').textContent"),/Invalid local study state rejected/);
+  const injection=await send('Page.addScriptToEvaluateOnNewDocument',{source:"Storage.prototype.getItem=function(){throw new Error('storage-disabled-test')}"});
+  await send('Page.reload');
+  for(let i=0;i<200;i++){if(await evaluate("document.readyState==='complete' && !!document.querySelector('#evidence details')"))break;await new Promise(r=>setTimeout(r,25));}
+  assert.equal(await evaluate("document.querySelectorAll('#evidence details').length"),6);
+  assert.match(await evaluate("document.querySelector('#notice').textContent"),/Invalid local study state rejected/);
+  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:injection.identifier});
   assert.deepEqual(exceptions,[]);
-  const report={status:'passed',browser:await send('Browser.getVersion'),checks:['six inspectable evidence cards','expired quote denial','reservation/receipt/idempotency','mode persistence isolation','saved layout restoration','three layout patterns with matching DOM/visual order and no overflow at both widths','three original directions at both widths','reduced motion','tampered live-state rejection','no uncaught page exception'],screenshots:shots,scope:'Synthetic responsive browser prototype only. No native-device, provider, performance or production qualification.'};
+  const report={status:'passed',browser:await send('Browser.getVersion'),checks:['six inspectable evidence cards','expired quote denial','reservation/receipt/idempotency','mode persistence isolation','storage failure rejects action without hidden reservation','disabled startup/layout storage handled','saved layout restoration','three layout patterns with matching DOM/visual order and no overflow at both widths','three original directions at both widths','reduced motion','tampered live-state rejection','no uncaught page exception'],screenshots:shots,scope:'Synthetic responsive browser prototype only. No native-device, provider, performance or production qualification.'};
   await writeFile(join(artifacts,'BROWSER-CHECK.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 }finally{
   ws?.close();chrome.kill('SIGTERM');await new Promise(r=>chrome.once('exit',r));await new Promise(r=>server.close(r));await rm(profile,{recursive:true,force:true});
