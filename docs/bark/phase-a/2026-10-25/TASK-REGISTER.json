@@ -162,7 +162,8 @@
         "A03-A05-EVAL",
         "A04-COLOUR",
         "ROUTING",
-        "UI-WORKSPACE-STUDY"
+        "UI-WORKSPACE-STUDY",
+        "LP-A02"
       ],
       "state": "in_progress",
       "owner": "phase_a_routed_review",
@@ -416,6 +417,31 @@
         }
       ],
       "limits": "Common-gate registration of completed independent reviewed guard; original preimplementation reuse record preserved; no daemon/phase/tool execution"
+    },
+    {
+      "id": "LP-A02",
+      "depends_on": [
+        "LP-A01"
+      ],
+      "state": "waiting",
+      "owner": "night_orchard_colours",
+      "lease": {
+        "workspace": "/workspace/BARK-launchpad-ui",
+        "branch": "phase-a/launchpad-ui-proposal-2026-10-25",
+        "base": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+        "files": [
+          "phase-a/launchpad/ui/",
+          "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md"
+        ]
+      },
+      "significant_implementation": true,
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/LAUNCHPAD-UI.json",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "LP-A02",
+      "scope": "Native guided local synthetic launchpad desktop/mobile using unchanged independently accepted core;12specific functional/negative/visual cases,6viewport screenshots; no new dependency/service/provider",
+      "marketplace_dependency": false,
+      "implementation_authority": "Owner explicit local launchpad slice plus coordinator accepted reuse/minimum tools after core review; originalfive-day/$0scope",
+      "source_capsule": "phase-a/launchpad/ui/EVIDENCE.json"
     }
   ],
   "findings": [
