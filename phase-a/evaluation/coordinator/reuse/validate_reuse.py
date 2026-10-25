@@ -7,23 +7,41 @@ import subprocess
 
 ROOT=Path(__file__).resolve().parents[4]
 DIMENSIONS={'completeness','architecture','maintenance_community','performance_scalability','security','dependencies_tests','licenses_terms_redistribution','integration_customization','long_term_visual_fit','total_adaptation_maintenance','ownership'}
+# Immutable source first preserved at eaabef17f4cc1403ea541d373c5dbf30c2e493ff.
+HISTORICAL_CAPSULE_PATH='phase-a/launchpad/history/CAPSULE.json'
+HISTORICAL_CAPSULE_SHA256='eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c'
+CURRENT_MARKETPLACE_MEANING='Token discovery, buying and selling; second after initial Solana launchpad'
+CURRENT_HISTORY_OVERRIDES={
+    'LP02':{'marketplace_kind':'TOKEN_DISCOVERY_BUYING_SELLING','original_vote_context':'HISTORICAL_NOT_CURRENT_TOKEN_REQUIREMENTS','store':'FAR_FUTURE_RESEARCH_TOOLS_STORE'},
+    'H13':{'implementation':'NO_MARKETPLACE_IN_LOCAL_SLICE','preserve_approved_trading_permissions':True,'store_split_applies_to_token_trades':False},
+    'G05':{'initiative':'FAR_FUTURE_RESEARCH_TOOLS_STORE','current_token_marketplace_requirement':False},
+}
+
 def validate_current_policy(root=ROOT):
     """Fail closed on stale active marketplace context; historical bytes stay unchanged."""
     root=Path(root)
     def read_relative(value):
         relative=Path(value)
         assert not relative.is_absolute() and '..' not in relative.parts
-        return json.loads((root/relative).read_text())
+        target=(root/relative).resolve()
+        assert target.is_relative_to(root.resolve()),'Policy path escapes repository'
+        return json.loads(target.read_text())
     pointer=read_relative('docs/bark/CURRENT-PLAN.json')
     current=read_relative(pointer['marketplace_current_record'])
     effective=read_relative(pointer['effective_launchpad_history_policy'])
     assert current['confirmed_meaning']=='Token discovery, buying and selling','Stale active marketplace meaning'
     assert current['research_tools_store']['status']=='FAR_FUTURE_NOT_CURRENT_MILESTONE','Store is not current marketplace scope'
     assert current['store_split_applies_to_token_trades'] is False,'Store split cannot govern trades'
-    original=effective['original_launchpad_capsule'];relative=Path(original['path'])
-    assert not relative.is_absolute() and '..' not in relative.parts
-    assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==original['sha256'],'Historical source changed'
-    assert effective['overrides']['LP02'] and effective['overrides']['H13'] and effective['overrides']['G05']
+    assert effective['current_marketplace_meaning']==CURRENT_MARKETPLACE_MEANING,'Contradictory effective marketplace meaning'
+    assert effective['far_future_initiative']=='far-future research/tools store'
+    # Exact structured override semantics, not arbitrary truthy prose or self-supplied hashes.
+    assert json.dumps(effective['overrides'],sort_keys=True)==json.dumps(CURRENT_HISTORY_OVERRIDES,sort_keys=True),'Contradictory effective overrides'
+    assert effective['governing_marketplace_record']==pointer['marketplace_current_record']
+    original=effective['original_launchpad_capsule']
+    assert original['path']==HISTORICAL_CAPSULE_PATH and original['sha256']==HISTORICAL_CAPSULE_SHA256,'Historical anchor cannot be rewritten'
+    source=(root/HISTORICAL_CAPSULE_PATH).resolve()
+    assert source.is_relative_to(root.resolve()),'Historical source escapes repository'
+    assert hashlib.sha256(source.read_bytes()).hexdigest()==HISTORICAL_CAPSULE_SHA256,'Historical source changed'
     return {'marketplace':'token discovery/buying/selling','store':'far-future research/tools store','current_record':pointer['marketplace_current_record'],'effective_history':pointer['effective_launchpad_history_policy'],'history_not_current_authority':True}
 
 def validate_record(path, root=ROOT):

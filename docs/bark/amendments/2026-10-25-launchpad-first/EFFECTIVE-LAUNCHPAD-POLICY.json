@@ -9,9 +9,20 @@
     "status": "HISTORICAL_SOURCE_ONLY wherever superseded; original LP02/H13 and purpose labels are not current authority"
   },
   "overrides": {
-    "LP02": "Current marketplace is tokens. Original143vote remains historical; research/tools formats/sellerchoices/provisional15/85 belong only to far-future research/tools store planning.",
-    "H13": "No marketplace implementation in this local slice. Preserve existing approved trading/recovery; token-marketplace second; no seller commerce or15/85tradefee.",
-    "G05": "Original catalogue/admission gap belongs to far-future research/tools store; it is not current token-marketplace scope."
+    "LP02": {
+      "marketplace_kind": "TOKEN_DISCOVERY_BUYING_SELLING",
+      "original_vote_context": "HISTORICAL_NOT_CURRENT_TOKEN_REQUIREMENTS",
+      "store": "FAR_FUTURE_RESEARCH_TOOLS_STORE"
+    },
+    "H13": {
+      "implementation": "NO_MARKETPLACE_IN_LOCAL_SLICE",
+      "preserve_approved_trading_permissions": true,
+      "store_split_applies_to_token_trades": false
+    },
+    "G05": {
+      "initiative": "FAR_FUTURE_RESEARCH_TOOLS_STORE",
+      "current_token_marketplace_requirement": false
+    }
   },
   "governing_marketplace_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
   "governing_owner_clarification": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
