@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "recordedAt": "2026-10-25T19:39:03.196Z",
+  "recordedAt": "2026-10-25T19:46:31.746Z",
   "baselineCommit": "12867b9",
   "browser": {
     "protocolVersion": "1.3",
@@ -95,6 +95,178 @@
       "sha256": "e08e90153ebcefff22975da0ed8ff89d4f27843303f3558038fc15018a2c8aa9"
     }
   ],
+  "preservationCheckpoint": "b725f78b7864a54f9d5f728276408e7011b8077e",
+  "preservedFirstTwo": [
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/gallery.svg",
+      "sha256": "ca949073d8edf65893d042c1eecea22c4d6bc6d43e05a59cdd4a5a0a1cfc5160"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/moon.svg",
+      "sha256": "168f5e8dc4b78944dfbecc427d975ac465e3619cf6855ca1338cc1b891902d73"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/orchard.svg",
+      "sha256": "c241d22d70efea029fce540c1398f1914a016364135ca26439042b6eb08803e5"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/study.css",
+      "sha256": "4e9ffe861bf228199effef5b1906fa0c2ae6f1a9e830672df83c2020fe777c18"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/obsidian-champagne-desktop.png",
+      "sha256": "c503d48d74721276b0a0f869cf523756cda78a080acc93bb6fbfb9d2275938e5"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/obsidian-champagne-mobile.png",
+      "sha256": "9bf33da21cadda6d99efb6ffecae289d4a55d5f944bcd6995a3f2f7e279d9be5"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/gallery.svg",
+      "sha256": "be7434f4a58e9cc78b32e63ef3cbe2f179803c757b82e717e5fa3d1508de88f4"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/moon.svg",
+      "sha256": "8d3c3acd92e6508b2ef7906c2ebdad1f7883d3d470da29b7b026f85945f9174f"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/orchard.svg",
+      "sha256": "4d504c914aaa75dce90e71c4175d8b65e702d76a16835b54a18858fd1b53705b"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/study.css",
+      "sha256": "56a1d4d6609bc01cfb6eed043253a5717b9931bdf0f1fbc782e7f28261431053"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/midnight-iris-desktop.png",
+      "sha256": "4e03364cc73e5af123bb4fa6a14c024963549398f1d3704d1fe62e706f0b1ec2"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/midnight-iris-mobile.png",
+      "sha256": "a534be677948682b0c63e793bed30da87e9796351457cd8b97f350fd646c2429"
+    }
+  ],
+  "paperMoonEvidence": {
+    "uiSource": "phase-a/public/study.css body[data-direction=moon]",
+    "uiOriginal": {
+      "bg": "#141b1c",
+      "surface": "#1e2929",
+      "ink": "#f0f0e6",
+      "accent": "#b3e7ab"
+    },
+    "artSource": "phase-a/public/art/moon.svg",
+    "adaptation": "Preserve original dark surfaces, ivory ink, pastel accent and artwork relative luminance; shift green to neutral slate-blue/warm ivory. No Paper Moon geometry imported. Dark UI red channels are raised by 2/4 from the suggested slate values so antialiased original ivory text cannot introduce nearly neutral green pixels.",
+    "artLuminanceReference": {
+      "sky": {
+        "original": "#283f3e",
+        "adapted": "#39394d",
+        "originalRelativeLuminance": 0.043539,
+        "adaptedRelativeLuminance": 0.043319
+      },
+      "moon": {
+        "original": "#b3e7ab",
+        "adapted": "#d8d8f0",
+        "originalRelativeLuminance": 0.696758,
+        "adaptedRelativeLuminance": 0.700019
+      },
+      "hill": {
+        "original": "#4f7771",
+        "adapted": "#6e6e86",
+        "originalRelativeLuminance": 0.160482,
+        "adaptedRelativeLuminance": 0.161881
+      },
+      "foreground": {
+        "original": "#173b33",
+        "adapted": "#333347",
+        "originalRelativeLuminance": 0.035491,
+        "adaptedRelativeLuminance": 0.035264
+      },
+      "stars": {
+        "original": "#e0f0ce",
+        "adapted": "#ececdc",
+        "originalRelativeLuminance": 0.826237,
+        "adaptedRelativeLuminance": 0.829911
+      },
+      "body": {
+        "original": "#e5e9d3",
+        "adapted": "#e8e8d6",
+        "originalRelativeLuminance": 0.79639,
+        "adaptedRelativeLuminance": 0.797241
+      },
+      "face": {
+        "original": "#e5e9d3",
+        "adapted": "#e7e7dd",
+        "originalRelativeLuminance": 0.79639,
+        "adaptedRelativeLuminance": 0.793612
+      },
+      "ears": {
+        "original": "#83a892",
+        "adapted": "#9e9eb2",
+        "originalRelativeLuminance": 0.349059,
+        "adaptedRelativeLuminance": 0.349372
+      },
+      "muzzle": {
+        "original": "#bdd9bc",
+        "adapted": "#d0d0de",
+        "originalRelativeLuminance": 0.640754,
+        "adaptedRelativeLuminance": 0.637956
+      },
+      "features": {
+        "original": "#223e33",
+        "adapted": "#373749",
+        "originalRelativeLuminance": 0.040243,
+        "adaptedRelativeLuminance": 0.040256
+      },
+      "collar": {
+        "original": "#7aa55f",
+        "adapted": "#9797b3",
+        "originalRelativeLuminance": 0.318741,
+        "adaptedRelativeLuminance": 0.319672
+      }
+    },
+    "uiLuminanceReference": {
+      "bg": {
+        "original": "#141b1c",
+        "adapted": "#19191f",
+        "originalRelativeLuminance": 0.010164,
+        "adaptedRelativeLuminance": 0.010009
+      },
+      "surface": {
+        "original": "#1e2929",
+        "adapted": "#262632",
+        "originalRelativeLuminance": 0.02022,
+        "adaptedRelativeLuminance": 0.020286
+      },
+      "ink": {
+        "original": "#f0f0e6",
+        "adapted": "#f0f0e6",
+        "originalRelativeLuminance": 0.865586,
+        "adaptedRelativeLuminance": 0.865586
+      },
+      "accent": {
+        "original": "#b3e7ab",
+        "adapted": "#d8d8f0",
+        "originalRelativeLuminance": 0.696758,
+        "adaptedRelativeLuminance": 0.700019
+      }
+    }
+  },
   "checks": [
     {
       "palette": "obsidian-champagne",
@@ -112,7 +284,7 @@
         "uniqueColours": 24,
         "violations": [],
         "allowlist": [],
-        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70–170 degrees, chroma > .015, nontransparent."
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
       },
       "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
       "overflow": false,
@@ -134,7 +306,7 @@
         "uniqueColours": 25,
         "violations": [],
         "allowlist": [],
-        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70–170 degrees, chroma > .015, nontransparent."
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
       },
       "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
       "overflow": false,
@@ -156,7 +328,7 @@
         "uniqueColours": 24,
         "violations": [],
         "allowlist": [],
-        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70–170 degrees, chroma > .015, nontransparent."
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
       },
       "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
       "overflow": false,
@@ -178,7 +350,7 @@
         "uniqueColours": 24,
         "violations": [],
         "allowlist": [],
-        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70–170 degrees, chroma > .015, nontransparent."
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
       },
       "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
       "overflow": false,
@@ -200,7 +372,7 @@
         "uniqueColours": 25,
         "violations": [],
         "allowlist": [],
-        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70–170 degrees, chroma > .015, nontransparent."
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
       },
       "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
       "overflow": false,
@@ -222,7 +394,7 @@
         "uniqueColours": 24,
         "violations": [],
         "allowlist": [],
-        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70–170 degrees, chroma > .015, nontransparent."
+        "note": "No gain values or separately marked positive-only segments exist; financial-positive token is reserved and unused. Green hue range 70\u2013170 degrees, chroma > .015, nontransparent."
       },
       "spacingNegativeControl": "h1 margin-top 80px detected; restoration exact",
       "overflow": false,
@@ -246,7 +418,7 @@
       "file": "paper-moon-slate-ivory-desktop.png",
       "width": 1360,
       "height": 2695,
-      "sha256": "0931b23e1a361a1b4ae2ae859ddcbfc666a1d71a84a799c503e85b1c7ba999c1"
+      "sha256": "4c0f2f0084da7c333ea09b7888842afa2552cc049babd6201b7c2b7496dd0290"
     },
     {
       "file": "obsidian-champagne-mobile.png",
@@ -264,7 +436,7 @@
       "file": "paper-moon-slate-ivory-mobile.png",
       "width": 390,
       "height": 3545,
-      "sha256": "6e33d017f7388f532868940c31e9b10296ddc953eb3ddf4a95e4f62261459c5d"
+      "sha256": "5cdb0fc0988a230acd1098263f888e755179e9401ab5a59c876424219b0ba63c"
     }
   ],
   "renderedPngGreenAudit": [
@@ -308,8 +480,8 @@
   "comparison": {
     "file": "comparison.png",
     "width": 1500,
-    "height": 1516,
-    "sha256": "bd3454b686eaf4202ae707ad44c3c3d22ef11d53f35fb425ef20c7b7da580acf"
+    "height": 1538,
+    "sha256": "b4745d363bb3b990ddaa19e936852f2560e8c73ac7bba972c8c5b2685a5dd254"
   },
   "requests": {
     "total": 68,
