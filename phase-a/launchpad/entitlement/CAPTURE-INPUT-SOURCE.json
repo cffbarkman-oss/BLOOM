@@ -1,0 +1,7 @@
+{
+  "sha256": "664b2f01cbd17c0ba677585bb6470e82505093d86e275565ac5d95c872a9ec9a",
+  "provider_amount_source": "phase-a/launchpad/qualification/integer_model.py trading_fee; accepted source hash verified before import",
+  "source_sha256": "7593a8059d79af699a3554ea66096ba6b902730256d237530a663594e8d9fe7f",
+  "base_commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+  "no_vendor_execution": true
+}
