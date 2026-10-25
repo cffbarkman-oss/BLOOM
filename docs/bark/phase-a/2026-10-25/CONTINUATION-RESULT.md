@@ -1,3 +1,5 @@
+> Current concise [launchpad-first readiness receipt](LAUNCHPAD-FIRST-READINESS.md) records the published head, actual mock behaviors, outstanding independent UI runner finding, complete-history availability and launchpad-first evidence gaps. Latest token-marketplace/later-store and recovered policy overlays govern; no compensation commitment.
+
 # Current bounded checkpoint receipt — 25 October 2026
 
 **Launchpad first; marketplace second; complete Home of DeFi preserved.** Actual domain implementation is published at `d5d0aa618e4afcd4278f29b98627244f8a763879`, draft [PR9](https://github.com/cffbarkman-oss/BLOOM/pull/9). Core review is closed; LP-A02 UI review is separate and pending. No production qualification is inferred.

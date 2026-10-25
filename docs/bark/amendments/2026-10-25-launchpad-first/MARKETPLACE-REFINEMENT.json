@@ -28,5 +28,15 @@
     "implementation": "Later; do not build now",
     "planning_history": "Preserve prior research/tools formats, seller choices and provisional15%/85% separately from current token-marketplace milestone",
     "token_marketplace_requirements": false
-  }
+  },
+  "settlement_fee_recovery_receipt": "SETTLEMENT-FEE-RECOVERY-RECEIPT.md",
+  "remaining_policy_gaps": [
+    "Bark-caused error financial-remediation policy/funding/authority (comparison in progress; no commitment)",
+    "Trade-specific dispute evidence/decision/appeal closure procedure, preserving general governance"
+  ],
+  "evidence_commitment_gates": [
+    "Finalproductionfee sheet",
+    "Namedqualifiedroutes withtested recovery/confirmation/costincidence",
+    "Namedhumanresponders andfundedreserves"
+  ]
 }

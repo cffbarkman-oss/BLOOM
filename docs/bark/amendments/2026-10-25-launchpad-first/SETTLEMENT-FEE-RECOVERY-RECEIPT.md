@@ -1,0 +1,22 @@
+# Recovered settlement, fee and recovery policy — 25 October 2026
+
+This is the owner/PROMPTS source-recovery receipt delivered in WORKING after the token-marketplace clarification. WORKING cannot read the cited Mac hub; the local canonical note below records that report and preserves its qualifications. A separate exact-source audit against our verified pre-149/149/strategy/C/P packs is in progress. It is reconciliation, not a new tariff, compensation commitment or permission grant. [Current marketplace meaning](MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md) governs.
+
+| Recovered planning/test policy — do not reopen | Scope and limits |
+|---|---|
+| Service0.60%; creator0.03%; ecosystem0.05% | Native curve illustration0.68%.0.80% only with an actual additional0.12% pool fee. No universal tariff or double service charging. Final economics remain evidence-gated. |
+| Extra Bark bridge pilot surcharge0 | Not a claim that provider/network/bridge costs are zero. Cost incidence and qualified route still need evidence. |
+| Cashback5/8/12/16/20/25% of eligible SERVICE FEE | Direct referral15% of post-cashback/provider contribution; qualified partner<=20%. These are not token-trade15%/85% rates or universal rebates. |
+| First accepted referral30d; welcome<=5USD30d, campaign-funded | Preserve source definitions/qualification; no new funded campaign or payout authority. |
+| Claim user-paid immediately where practical or weekly batch |5USD threshold/2% charge cap; small balances carry forward. This is not a local launchpad claim-service implementation or funded payment commitment. |
+| Advanced execution Option2 later approved in strategy-combinations APPROVAL-RECORD | Older advanced JSON says pending and is superseded by that later exact approval. One fresh retry only after conclusive nonexecution inside original budget/expiry. Unknown is not nonexecution; no opaque retries. |
+| Exit/recovery reserve1% setup equity WITHIN existing mandate reserve | Routine24h charges0.5% authorization equity. Do not apply mandate percentages indiscriminately to every manual trade or creator launch budget. |
+| DOMAIN-CONTRACTS partial fills/state/finality/in-transit/claim rights | Preserve approved user-control/external-execution authority; no atomic cross-chain assertion or unauthorized recovery. |
+| Funding delay2x estimate; unresolved human review1h; daily updates | Separate from P0 acknowledgement15min/status30min and routine1businessday in06Operations. No universal refund/finality guarantee. |
+| Essential status/recovery not paywalled | No new free/paid policy inferred for unrelated products. Named responders and operating funding still require evidence/commitments. |
+
+The owner confirms integrated token-marketplace recovery/support Option2 within existing permissions. Research/tools store remains a separate **deferred long-term initiative**: preserve prior formats, seller choices and provisional15%/85% only as its planning history; no current build or application to token trades/proceeds/approved economics.
+
+Remaining genuine policy gaps reported by the source audit: **verified Bark-caused error financial remediation (policy/funding/authority)** and **trade-specific dispute evidence/decision/appeal closure procedure**. General governance is preserved. No complete approved compensation or transaction-dispute schedule was found in the reported inspected chain; flag any later authoritative amendment before proposing choices. Compensation is currently being compared; no new commitment is authorized.
+
+Final production fee sheet, named qualified routes with tested recovery/confirmation/cost incidence, and named human responders/funded reserves are **evidence/commitment gates**, not repeat product votes. No new funds, spending, production integration, deployment, release or on-chain authority arises here. Current launchpad creator/recovery fixtures are artificial local controls; trading-mandate percentages are not silently applied to them.

@@ -14,7 +14,7 @@ This supersedes the old first-shipped-intelligence requirement and launchpad/mar
 |---|---|
 | Historical D01/D36 and intelligence-first recovery roadmap | First shippable candidate is launchpad; account/social/intelligence extension boundaries remain. Historical wording remains in Git. |
 | Decisions095–106,108 | Launchpad-related timing changes; exact prior provider/template/fee/supply/protection/recovery rights and unresolved qualification remain. Initial Solana does not promise simultaneous other chains or every later capability. |
-| Decision143 | Token discovery/buying/selling second. Historical research/tools direction and later catalogue/seller approvals are preserved but suspended in applicability pending clarification; no new economics or permissions. |
+| Decision143 | Token discovery/buying/selling second. Historical research/tools formats, catalogue/seller choices and provisional15%/85% are preserved as deferred long-term store planning, not current token-marketplace requirements; no new economics or permissions. |
 | AC-S31–AC-S34, AC-Q12 | Qualification before launchpad release; local mock checks cannot pass these production rows. All100 statuses remain not_run. |
 | Original roadmap PhaseF launchpad/marketplace references | Historical order replaced here; real protocol/financial/security/release gates retained. |
 

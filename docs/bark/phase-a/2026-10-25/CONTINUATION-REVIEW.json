@@ -155,9 +155,20 @@
     }
   ],
   "pending": [
-    "LP-A02 full measured browser/12case acceptance and corrected viewport compositing captures; source-only review does not accept fulltask"
+    "LP-A02 P2 browser-runner state/render/focus completion race at6ef8262; requires deterministic fix and exact independent rerun",
+    "Focused trade/settlement/fee/recovery source reconciliation; no new policy or financial compensation commitment"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",
-  "effective_review_model_effort_Fast": "not independently observable; requested configuration recorded only"
+  "effective_review_model_effort_Fast": "not independently observable; requested configuration recorded only",
+  "open_findings": [
+    {
+      "id": "UI-RENDER-FOCUS-BARRIER",
+      "severity": "P2",
+      "candidate": "6ef826294760b9a1a0f0331611e8a195fefeb898",
+      "evidence": "Unchanged first browser check failed mobiletouch->review; second passed12; instrumented run then failed scroll when late RAFscrollTo0 ran after state predicate",
+      "scope": "Acceptance-runner reproducibility; not an established product permission defect",
+      "owner": "night_orchard_colours"
+    }
+  ]
 }
