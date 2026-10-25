@@ -1,3 +1,5 @@
+> **Current applicability —25October2026:** this directory's CAPSULE/EVIDENCE/CHECKS are frozen source records. Original LP02/H13/ID143 research/tools wording is historical and superseded for current meaning. Read `docs/bark/CURRENT-PLAN.json` and `docs/bark/amendments/2026-10-25-launchpad-first/EFFECTIVE-LAUNCHPAD-POLICY.json` before applying any rule. Marketplace second means token discovery/buying/selling. The far-future research/tools store is separate planning;15%/85% is never token economics. Hash verification does not reactivate superseded authority.
+
 # Read-only launchpad history capsule
 
 This is exact-source recovery and a proposed provider-neutral local mock contract, not application/protocol implementation. See `docs/bark/phase-a/2026-10-25/launchpad/HISTORY-AND-LOCAL-CONTRACT.md` for the concise handoff.

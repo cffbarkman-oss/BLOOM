@@ -69,6 +69,8 @@
   "active_phase_a_register": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
   "historical_phase_f_shipping_deferral": "superseded for launchpad/marketplace order only; live/security/permission/cap boundaries retained",
   "marketplace_current_clarification": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
-  "marketplace_research_tools_applicability": "Separate deferredlongtermstore; formats/sellerchoices/provisional15%/85% preservedplanninghistory, notcurrenttokenrequirements or tradefees",
-  "marketplace_recovery_support": "Option2integrated underexistingapprovedusercontrol/externalexecutionpermissions; exactsourceaudit preserves settledrules"
+  "marketplace_research_tools_applicability": "far-future research/tools store only; priorformats/sellerchoices/provisional15/85 preservedplanning, nevercurrenttokenrequirements or fees",
+  "marketplace_recovery_support": "Option2integrated underexistingapprovedusercontrol/externalexecutionpermissions; exactsourceaudit preserves settledrules",
+  "effective_launchpad_history_policy": "docs/bark/amendments/2026-10-25-launchpad-first/EFFECTIVE-LAUNCHPAD-POLICY.json",
+  "marketplace_current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json"
 }

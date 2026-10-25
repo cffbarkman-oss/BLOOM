@@ -3906,6 +3906,8 @@
   },
   {
     "id": "143",
+    "current_marketplace_direction": "Token discovery, buying and selling; marketplace second",
+    "current_applicability": "Historical approved_direction/vote preserved below; research/tools context applies only to far-future research/tools store planning, not current token requirements",
     "decision": "Marketplace purpose and admission",
     "approved_direction": "Curated research and tools",
     "approval": "preserved; later explicit overlays govern",
@@ -3922,7 +3924,7 @@
     "reconciled_stage": "marketplace_second_after_launchpad; owner-gated release",
     "governing_overlay": "../../amendments/2026-10-25-launchpad-first/README.md",
     "historical_reconciled_stage_before_launchpad_first": "Phase F post-public-launch",
-    "current_owner_refinement": "Token discovery/buying/selling; Option2 integratedrecovery/support withinexisting approvedusercontrol/externalexecutionpermissions. Preserve settledsettlement/fee/recoveryrules. Research/toolsstore is deferredlongterm; originalpurpose/catalogue/sellerchoices/provisional15%/85% preserveddeferredplanning, nottokentradeeconomics/currentrequirements. No orderbook/OTC/newpermissions.",
+    "current_owner_refinement": "Token marketplace second; Option2 integratedsupport/recovery withinexistingpermissions. Far-future research/tools store retainsformats/sellerchoices/provisional15/85planning only. CompensationOption2 evidence-baseddirect-lossremediation subjectCOSTEDFUNDINGPOLICY beforecommitment; no payout/spend/insuranceauthority.",
     "governing_marketplace_clarification": "MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md"
   },
   {

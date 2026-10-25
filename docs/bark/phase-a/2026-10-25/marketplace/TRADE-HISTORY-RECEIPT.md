@@ -1,3 +1,5 @@
+> Latest25October2026 overlay: token marketplace second; **far-future research/tools store** retains formats/seller choices/provisional15%/85% only as planning, never trade economics. CompensationOption2 evidence-based direct-loss remediation is now confirmed **subject to COSTED FUNDING POLICY before public commitments**, with no payout/spend/insurance authority. Source quotations and their historical approvals below remain exact; remaining remediation work concerns costed controls/terms, not reopening that principle.
+
 # Token marketplace: trading-history receipt
 
 25 October 2026. Documentation/evidence only, based on `416bf57`. **The trading, user-control, external-execution and managed-recovery choices are already approved; they are not reopened here.** This receipt changes no canonical pointer, roadmap, fee policy or application code. No live operation, SDK, provider, account, installation, spending or protected-project access occurred.

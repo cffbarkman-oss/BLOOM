@@ -110,6 +110,20 @@
       "script": "phase-a/evaluation/coordinator/reviews/LP-A02-independent-review.mjs",
       "script_sha256": "5221ecb1459b0fef065ea38122e38e54ca6a21fcee3ca1b80647fb7a4e2b11be",
       "limits": "Not LP-A02 final acceptance;6aff browser/capture delta,12case matrix and all screenshots still require review; no production qualification"
+    },
+    {
+      "candidate": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
+      "integration_candidate": "ae57ee9",
+      "scope": "Final LP-A02 finite UI and deterministic render/focus race correction",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; P2 closed, no material findings;8Node tests,3fresh12case sessions andindependent compound/superseded render controls pass;capture semanticmetadata/all10artifact bytes unchanged;22active/26history/90preserved verified",
+      "task_ids": [
+        "LP-A02"
+      ],
+      "review_script": "phase-a/evaluation/coordinator/reviews/LP-A02-independent-barrier-review.mjs",
+      "script_sha256": "55ece55adee6b1184e485bfdc5598eb2987023db8965320a4c0a030d0f1518b8",
+      "repeat_run_evidence": "phase-a/evaluation/coordinator/reviews/LP-A02-independent-runs.json",
+      "limits": "Finite local UI only; all8images directly inspected at6ef andunchanged; no production/provider/native-device/accessibility ornewpolicy authority;effective model/effort/speed unobservable"
     }
   ],
   "resolved_findings": [
@@ -152,23 +166,19 @@
       "found_at": "78044348081a4392453ea6ee5ad3c6be04a2838a",
       "fix": "8509afbecd9ef31673116d50ed0904560ac9f881",
       "result": "Independent re-review closed state-only no-op negative fixture; invalid accepted status now loses receipt/evidence"
+    },
+    {
+      "id": "UI-RENDER-FOCUS-BARRIER",
+      "fix": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
+      "result": "HeldRAF proves newstate cannot release completion beforefocus/scroll/compoundcalls settle;3fresh independent12case sessions pass; supersededcallback cannot complete/move focus"
     }
   ],
   "pending": [
-    "LP-A02 P2 browser-runner state/render/focus completion race at6ef8262; requires deterministic fix and exact independent rerun",
-    "Focused trade/settlement/fee/recovery source reconciliation; no new policy or financial compensation commitment"
+    "Current policy applicability gate/terminology/compensation docs independent review",
+    "Standalone first-release exactsource reconciliation; newpublicsubset remains proposal"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",
   "effective_review_model_effort_Fast": "not independently observable; requested configuration recorded only",
-  "open_findings": [
-    {
-      "id": "UI-RENDER-FOCUS-BARRIER",
-      "severity": "P2",
-      "candidate": "6ef826294760b9a1a0f0331611e8a195fefeb898",
-      "evidence": "Unchanged first browser check failed mobiletouch->review; second passed12; instrumented run then failed scroll when late RAFscrollTo0 ran after state predicate",
-      "scope": "Acceptance-runner reproducibility; not an established product permission defect",
-      "owner": "night_orchard_colours"
-    }
-  ]
+  "open_findings": []
 }

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "kind": "current_owner_policy_overlay_not_rewritten_history",
+  "current_marketplace_meaning": "Token discovery, buying and selling; second after initial Solana launchpad",
+  "far_future_initiative": "far-future research/tools store",
+  "original_launchpad_capsule": {
+    "path": "phase-a/launchpad/history/CAPSULE.json",
+    "sha256": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+    "status": "HISTORICAL_SOURCE_ONLY wherever superseded; original LP02/H13 and purpose labels are not current authority"
+  },
+  "overrides": {
+    "LP02": "Current marketplace is tokens. Original143vote remains historical; research/tools formats/sellerchoices/provisional15/85 belong only to far-future research/tools store planning.",
+    "H13": "No marketplace implementation in this local slice. Preserve existing approved trading/recovery; token-marketplace second; no seller commerce or15/85tradefee.",
+    "G05": "Original catalogue/admission gap belongs to far-future research/tools store; it is not current token-marketplace scope."
+  },
+  "governing_marketplace_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
+  "governing_owner_clarification": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
+  "execution_authority": "No added implementation/spend/funds/insurance/deployment/release authority; old source hash identifies evidence, not a permission grant"
+}

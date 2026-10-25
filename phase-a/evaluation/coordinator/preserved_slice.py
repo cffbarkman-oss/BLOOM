@@ -11,10 +11,11 @@ plan='531557554966a3930994a5762107bfeeeb82c83b'
 # Dated owner amendment explicitly changes the active pointer and adds its own records.
 # Original recovery/baseline/artifacts/workflows and reviewed visual slice remain immutable.
 changed=git('diff','--name-only',plan,'HEAD').decode().splitlines()
-assert all(p.startswith(('phase-a/','docs/bark/phase-a/2026-10-25/')) or p in ['AGENTS.md','CLAUDE.md','docs/bark/CURRENT-PLAN.json'] or p.startswith('docs/bark/amendments/2026-10-25-launchpad-first/') for p in changed),changed
+assert all(p.startswith(('phase-a/','docs/bark/phase-a/2026-10-25/')) or p in ['AGENTS.md','CLAUDE.md','docs/bark/CURRENT-PLAN.json','docs/DECISIONS.md'] or p.startswith('docs/bark/amendments/2026-10-25-launchpad-first/') for p in changed),changed
 for path in ['AGENTS.md','CLAUDE.md']:
     original=git('show',f'{base}:{path}')
     assert (repo/path).read_bytes().endswith(original),path
+assert (repo/'docs/DECISIONS.md').read_bytes().startswith(git('show',f'{plan}:docs/DECISIONS.md')), 'Decision log must remain append-only'
 # Keep all six approved-for-review images and original art source byte-identical.
 preserved=git('ls-tree','-r','--name-only',base,'--','phase-a/public','docs/bark/phase-a/2026-10-25/previews').decode().splitlines()
 for path in preserved:

@@ -304,6 +304,9 @@
     ],
     "LP-UI-REVIEW": [
       "LP-A02"
+    ],
+    "POLICY-APPLICABILITY": [
+      "coordinator"
     ]
   },
   "profile_bindings": {

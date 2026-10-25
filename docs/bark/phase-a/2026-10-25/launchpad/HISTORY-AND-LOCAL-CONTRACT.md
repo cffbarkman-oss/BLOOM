@@ -1,3 +1,5 @@
+> Current supersession,25October2026: exact quotes and template inputs below remain historical. ID143's recorded research/tools vote is not current token-marketplace authority; marketplace second means tokens. The **far-future research/tools store** is separate planning. Apply [the effective current policy](../../../amendments/2026-10-25-launchpad-first/EFFECTIVE-LAUNCHPAD-POLICY.json) and latest owner clarification before future tasks; do not mutate the original quoted sources or corpus hashes.
+
 # Exact launchpad history and smallest local contract
 
 25 October 2026. **Research and contract recovery only; no launchpad application code has been written by this task.** Base `abf0883b8189975d4be8c05cd4744b9a700b989d`; isolated history lease. Existing UI, original source and preview checkpoints remain unchanged.

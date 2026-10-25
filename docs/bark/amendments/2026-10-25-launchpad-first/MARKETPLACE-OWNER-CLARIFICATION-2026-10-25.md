@@ -1,3 +1,5 @@
+> Latest current interpretation,25October2026: marketplace means token discovery/buying/selling, second after initial Solana launchpad. The **far-future research/tools store** is much farther in the vision; its prior formats/seller choices/provisional15%/85% are planning only, never token economics. CompensationOption2 evidence-based direct-loss remediation is confirmed **subject to COSTED FUNDING POLICY before public commitments**; no payout/spending/insurance authorization. Earlier exact relays below remain historical quotations, not competing current authority.
+
 # Confirmed owner clarification — token marketplace second
 
 25 October 2026, received in WORKING after the research/tools and seller discussions. This later explicit clarification controls current applicability. It does not retroactively rewrite the source conversations or authorize trading integration.
@@ -19,3 +21,9 @@ Original149 decision143 and pre-149 source wording remain in their immutable his
 > Owner confirms marketplace = token discovery/buying/selling, and chooses Option2 integrated recovery/support within approved user-control/external-execution permissions. Recover and preserve existing settlement, fee and recovery decisions, don't reopen settled rules or apply15%/85% to trades. NEW CLARIFICATION: research/tools store belongs in long-term Bloom/Bark vision for implementation later. Preserve prior research/tools formats, seller choices and provisional15%/85% as deferred planning history, separate from current token-marketplace milestone; don't discard it or build it now. Continue all approved launchpad work independently. PROMPTS is recovering local authoritative decision evidence and will show only genuinely undecided gaps; no added spending/deployment/release authority.
 
 Current scope: token marketplace second; integrated recovery/support as a capability intent under existing permissions; settled execution/settlement/fee/recovery rules remain authoritative. The evidence audit is reconciliation, not permission to redesign or reopen them. Research/tools store remains a separate deferred long-term initiative; its historical catalogue/seller/provisional split do not create current commerce tasks or token fees. No seller commerce or token marketplace is implemented by the Phase-A launchpad study.
+
+## Latest exact owner confirmation
+
+> OWNER CONFIRMED: compensation Option2 evidence-based direct-loss remediation, subject to COSTED FUNDING POLICY before public commitments. Preserve no new payout/spend/insurance authorization.
+
+The first standalone launchpad journey and dependencies are reconciled in the readiness receipt; only genuinely unresolved choices are presented. Settled user-control, external execution, funding, fees and recovery remain authoritative. The far-future research/tools store is not the token marketplace milestone.

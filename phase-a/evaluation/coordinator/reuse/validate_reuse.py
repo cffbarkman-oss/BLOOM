@@ -7,7 +7,27 @@ import subprocess
 
 ROOT=Path(__file__).resolve().parents[4]
 DIMENSIONS={'completeness','architecture','maintenance_community','performance_scalability','security','dependencies_tests','licenses_terms_redistribution','integration_customization','long_term_visual_fit','total_adaptation_maintenance','ownership'}
+def validate_current_policy(root=ROOT):
+    """Fail closed on stale active marketplace context; historical bytes stay unchanged."""
+    root=Path(root)
+    def read_relative(value):
+        relative=Path(value)
+        assert not relative.is_absolute() and '..' not in relative.parts
+        return json.loads((root/relative).read_text())
+    pointer=read_relative('docs/bark/CURRENT-PLAN.json')
+    current=read_relative(pointer['marketplace_current_record'])
+    effective=read_relative(pointer['effective_launchpad_history_policy'])
+    assert current['confirmed_meaning']=='Token discovery, buying and selling','Stale active marketplace meaning'
+    assert current['research_tools_store']['status']=='FAR_FUTURE_NOT_CURRENT_MILESTONE','Store is not current marketplace scope'
+    assert current['store_split_applies_to_token_trades'] is False,'Store split cannot govern trades'
+    original=effective['original_launchpad_capsule'];relative=Path(original['path'])
+    assert not relative.is_absolute() and '..' not in relative.parts
+    assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==original['sha256'],'Historical source changed'
+    assert effective['overrides']['LP02'] and effective['overrides']['H13'] and effective['overrides']['G05']
+    return {'marketplace':'token discovery/buying/selling','store':'far-future research/tools store','current_record':pointer['marketplace_current_record'],'effective_history':pointer['effective_launchpad_history_policy'],'history_not_current_authority':True}
+
 def validate_record(path, root=ROOT):
+    current_policy=validate_current_policy(root)
     record=json.loads(Path(path).read_text())
     assert record['schema']==1
     assert record['status']=='reviewed_for_local_synthetic_implementation'
@@ -31,7 +51,7 @@ def validate_record(path, root=ROOT):
         assert re.fullmatch('[0-9a-f]{40}',entry['commit'])
         raw=subprocess.check_output(['git','-C',str(root),'-c','core.hooksPath=/dev/null','show',entry['commit']+':'+relative.as_posix()],stderr=subprocess.PIPE)
         assert hashlib.sha256(raw).hexdigest()==entry['sha256'],entry['path']
-    return {'record_id':record['task'],'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest(),'evidence_files':len(record['source_evidence']),'recommendation':record['recommendation'],'limits':'Checks actual pinned evidence and receipt completeness; coordinator/independent review must judge suitability and implementation. Does not prevent direct tool calls.'}
+    return {'current_policy':current_policy,'record_id':record['task'],'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest(),'evidence_files':len(record['source_evidence']),'recommendation':record['recommendation'],'limits':'Checks actual pinned evidence and receipt completeness; coordinator/independent review must judge suitability and implementation. Does not prevent direct tool calls.'}
 def validate_tools(path,key,root=ROOT,task_id=None,profile=None):
     data=json.loads(Path(path).read_text());assert data['schema']==1
     if task_id is not None:

@@ -24,19 +24,27 @@
   "recovery_support_choice": "Option2: integrated recovery/support within existing approved user-control/external-execution permissions",
   "policy_reconciliation": "Recover and preserve existing settlement, fee and recovery decisions; do not reopen settled rules. Only genuinely undecided gaps after exact-source reconciliation need owner clarification.",
   "research_tools_store": {
-    "status": "DEFERRED_LONG_TERM_VISION",
-    "implementation": "Later; do not build now",
+    "status": "FAR_FUTURE_NOT_CURRENT_MILESTONE",
+    "implementation": "Much farther in the future; do not build now",
     "planning_history": "Preserve prior research/tools formats, seller choices and provisional15%/85% separately from current token-marketplace milestone",
-    "token_marketplace_requirements": false
+    "token_marketplace_requirements": false,
+    "name": "far-future research/tools store"
   },
   "settlement_fee_recovery_receipt": "SETTLEMENT-FEE-RECOVERY-RECEIPT.md",
   "remaining_policy_gaps": [
-    "Bark-caused error financial-remediation policy/funding/authority (comparison in progress; no commitment)",
-    "Trade-specific dispute evidence/decision/appeal closure procedure, preserving general governance"
+    "Costed funding policy and implementation controls/terms for the confirmed evidence-based direct-loss remediation approach, before public commitments",
+    "Trade-specific dispute evidence/decision/appeal closure procedure preserving existing general governance"
   ],
   "evidence_commitment_gates": [
     "Finalproductionfee sheet",
     "Namedqualifiedroutes withtested recovery/confirmation/costincidence",
     "Namedhumanresponders andfundedreserves"
-  ]
+  ],
+  "store_split_applies_to_token_trades": false,
+  "compensation": {
+    "confirmed_approach": "Option2 evidence-based direct-loss remediation",
+    "public_commitment_gate": "COSTED FUNDING POLICY required before public commitments",
+    "payout_spend_insurance_authorized": false,
+    "scope": "No new payout, spending, insurance or recovery permission; costed controls/terms remain to define before commitments"
+  }
 }

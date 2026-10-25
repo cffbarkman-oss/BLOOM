@@ -431,6 +431,25 @@
       "significant_implementation": false,
       "source_commit": "03d814512e308899350d8a19166e1e266b193e0d",
       "state": "complete"
+    },
+    {
+      "id": "POLICY-APPLICABILITY",
+      "depends_on": [],
+      "state": "checkpointed_pending_review",
+      "owner": "coordinator",
+      "lease": {
+        "workspace": "/workspace/BARK-phase-a-2026-10-25",
+        "files": [
+          "phase-a/evaluation/coordinator/reuse/validate_reuse.py",
+          "phase-a/evaluation/coordinator/reuse/test_current_policy.py"
+        ]
+      },
+      "significant_implementation": true,
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/ORCHESTRATION.json",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "coordinator",
+      "scope": "Fail-closed current token-marketplace/far-future-store applicability in existing reuse dispatch/acceptance gate; no product financial code",
+      "authority": "Directowner currentreferencecorrection and stalehistorymustnotbeauthority; rootminimumstdlib repair"
     }
   ],
   "dependency_review": {
@@ -494,7 +513,7 @@
     }
   ],
   "historical_marketplace_research_tools_context": {
-    "applicability": "Deferredlongtermstoreplanning, notcurrenttokenmilestone",
+    "applicability": "far-future research/tools store planning only; not current token marketplace",
     "previous_record": {
       "admission": "curated",
       "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
@@ -532,7 +551,8 @@
     "meaning": "Token discovery, buying and selling",
     "permissions_economics": "Unchanged; no neworderbook/OTC/custody/permission/fee inference",
     "recovery_support": "Option2 integrated withinexistingapprovedusercontrol/externalexecutionpermissions",
-    "research_tools_store": "Deferredlongterm; preservepriorformats/sellerchoices/provisional15%/85% asplanninghistory; donotbuildnow"
+    "research_tools_store": "far-future research/tools store; priorformats/sellerchoices/provisional15/85planning only, notcurrenttokenrequirements/fees",
+    "compensation": "Option2 evidence-baseddirect-lossremediation subjectCOSTEDFUNDINGPOLICY beforepubliccommitments; nopayout/spend/insuranceauthority"
   },
   "max_active_contexts": 4,
   "mechanical_trial": {
