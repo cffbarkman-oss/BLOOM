@@ -1,3 +1,7 @@
+## Current owner authorization — complete-history gate and bounded Phase A, 2026-10-25
+
+Read `docs/bark/CURRENT-PLAN.json` and `docs/bark/amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md` first. The owner conditionally authorizes bounded Phase A in Bark - WORKING AFTER full-history handoff fixes and its verification receipt. **149 is not the full decision history**: read `docs/bark/amendments/2026-10-25-complete-history/HISTORY-COVERAGE.md` and exact pre-149 source approvals before implementing affected policy. The two new archives preserve earlier decisions, experiments and paused Mac source. No blanket activation until the gate is satisfied. This dated scope supersedes earlier preflight-only wording solely for the authorized checkpoint; all excluded activities and protected ownership remain. Historical bodies below are retained, not deleted.
+
 ## Owner-approved Bark direction and preflight-only authority — 2026-10-25
 
 Read `docs/bark/CURRENT-PLAN.json` and `docs/bark/APPROVAL-2026-10-25.md` first. The owner approved the Bark production strategy and private documentation synchronization plus existing WORKING read-only preflight. Bark is now primary; the older AstraSol-waiting/CONTROL-priority gate is superseded for Bark. AstraSol/CONTROL access and duplicate shared intelligence remain prohibited. Bark/Ruff naming and launchpad/marketplace Phase F govern current planning.

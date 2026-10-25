@@ -1,3 +1,5 @@
+> **25 October complete-history correction and conditional Phase-A authorization:** read [history coverage](amendments/2026-10-25-complete-history/HISTORY-COVERAGE.md) and [bounded authorization](amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md). Earlier history and experiment sources are now preserved separately; the 149 register is not the whole product record. WORKING must verify receipt before implementation. Original strategy archive remains unchanged.
+
 # Bark current planning authority
 
 Start with [CURRENT-PLAN.json](CURRENT-PLAN.json) and [the dated owner approval](APPROVAL-2026-10-25.md), then [the full strategy index](production-plan/2026-10-25/README.md).

@@ -1,6 +1,6 @@
 {
   "version": "2026-10-25",
-  "status": "owner_approved_strategy_preflight_only",
+  "status": "owner_authorized_bounded_phase_a_after_complete_history_receipt",
   "owner_approval": "docs/bark/APPROVAL-2026-10-25.md",
   "readable_plan": "docs/bark/production-plan/2026-10-25/README.md",
   "archive": "docs/bark/artifacts/2026-10-25/complete-plan.zip",
@@ -12,16 +12,48 @@
   "authoritative_source": "Complete immutable archive plus this dated owner approval; readable mirror preserves original bytes",
   "research_delivery": "Research source snapshots and tree inventories are in complete-plan.zip; indexes/records mirrored in Git. Extract isolated artifact before local-link/hash verification.",
   "git_pin_rule": "Pin the exact commit containing this pointer and verify archive+manifest; do not substitute a moving branch during a task.",
-  "implementation_authorized": false,
+  "implementation_authorized": "conditional_bounded_phase_A_only",
   "spending_authorized": false,
   "target_thread_id": "01a15396-0e3e-73da-aa5e-4201a6ed605d",
   "target_host": "durable",
   "parent_commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
   "amendments": [
-    "docs/bark/amendments/2026-10-25-preflight/README.md"
+    "docs/bark/amendments/2026-10-25-preflight/README.md",
+    "docs/bark/amendments/2026-10-25-complete-history/README.md"
   ],
   "effective_acceptance_matrix": "docs/bark/amendments/2026-10-25-preflight/ACCEPTANCE-MATRIX.json",
   "effective_decision_register": "docs/bark/amendments/2026-10-25-preflight/DECISION-REGISTER-149.json",
   "destination_preflight": "Verified at original delivery commit 0d9f7ac101ba3b3ef990f7e9950587114e6579c7; 667 manifest entries passed. Read dated amendment for two derived phase-label corrections.",
-  "effective_register_reference_root": "docs/bark/production-plan/2026-10-25/"
+  "effective_register_reference_root": "docs/bark/production-plan/2026-10-25/",
+  "implementation_authorization": "docs/bark/amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md",
+  "phase_a_activation": "WORKING verifies complete historical source transport, reads full owner request, resolves material Phase-A handoff gaps and records receipt before implementation",
+  "history_scope": "All available pre-149 and later PROMPTS user/assistant text plus earlier artifact packs; 149 is not the full decision universe",
+  "history_read_order": "docs/bark/amendments/2026-10-25-complete-history/HISTORY-COVERAGE.md",
+  "history_artifacts": [
+    {
+      "file": "decision-history-supplement.zip",
+      "bytes": 7369290,
+      "sha256": "4c843fc38423b7e7184315597481753af40aa62ae476285d505032009bbc162a",
+      "git_blob_sha": "7e47192be55cb21230c823ced39e402a979610ba",
+      "manifest_sha256": "2d97b9fae6e625528ffdbf773664bab1b42b3f042f0e5e393d1b081d3e1061a4",
+      "manifest_files": 1094,
+      "archive_files": 1095,
+      "archive_restore_verified": true,
+      "path": "docs/bark/artifacts/2026-10-25/decision-history-supplement.zip"
+    },
+    {
+      "file": "paused-mac-scaffold.zip",
+      "bytes": 4693226,
+      "sha256": "a1a673e09b18403151520cbcfc297311dc86e08b4fc7a9ed17666a97fc21bfb4",
+      "git_blob_sha": "d4ab2572d99735079ff46a8077954313846e27ed",
+      "manifest_sha256": "07c9f3b28af63a9c61208fe51867e6a1153a736bcbfa1a741130e42ab68a8c11",
+      "manifest_files": 237,
+      "archive_files": 238,
+      "archive_restore_verified": true,
+      "path": "docs/bark/artifacts/2026-10-25/paused-mac-scaffold.zip"
+    }
+  ],
+  "raydium_research": "docs/bark/amendments/2026-10-25-complete-history/raydium/REVIEW.md",
+  "max_new_spend_usd": 0,
+  "checkpoint_cap": "Five engineering days; report incomplete work without lowering quality"
 }

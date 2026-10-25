@@ -209,3 +209,10 @@ Read [current owner direction and supersession](OWNER_DIRECTION_2026-10-23.md) a
 ## 2026-10-25 — Bark production strategy approved; preflight only
 
 Owner: “Approve the strategy and prepare WORKING”. See [dated approval](bark/APPROVAL-2026-10-25.md) and [current plan](bark/CURRENT-PLAN.json). Preserve the 149-decision register, original source settings and all stated evidence gates. Bark priority supersedes the earlier waiting gate; protected AstraSol/CONTROL resources remain excluded. Launchpad/marketplace move to Phase F. Authorize private documentation transport and read-only WORKING receipt/preflight only; no implementation, installs, spending, merge, deployment or trading.
+
+
+## 2026-10-25 — full-history handoff correction and bounded Phase A
+
+Owner: “Fix that, then I authorize bounded Phase A in WORKING”; “I did lots of decisions before the 149, remember?”
+
+The 149-item register is a later exercise, not the complete product decision universe. The private full-history supplement supplies exact earlier proposal/approval text, all available prior planning packs, model experiment files and a path map; a separate verified source snapshot preserves the paused Mac scaffold. Original strategy artifacts stay immutable. See [coverage](bark/amendments/2026-10-25-complete-history/HISTORY-COVERAGE.md), [archive receipts](bark/amendments/2026-10-25-complete-history/ARCHIVE-RECEIPTS.json) and [bounded authorization](bark/amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md). WORKING verifies complete receipt and resolves material Phase-A gaps before implementation. Five-engineering-day checkpoint; $0 new spending; A01–A05 and documentation-only A06; no merge, deployment, protected-project access or Phase B–F authority. Raydium CPMM is added as a reuse candidate with per-repository licensing and qualification, not a production selection.
