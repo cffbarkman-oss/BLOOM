@@ -1,0 +1,720 @@
+{
+  "status": "passed",
+  "recordedAt": "2026-10-25T20:21:12.543Z",
+  "scope": "Bounded Phase-A local synthetic UI study; not production qualification or accessibility certification",
+  "baseCommit": "e597d6a",
+  "build": {
+    "bundleSha256": "e3ae02a0f1509d45ba97d3ea9bc7f2676cf9794abde0cea29866dd07d2fb231f",
+    "legalSha256": "573cc95a6417c69a6ca44804f440f00965283c8cdcc50025305a7a50f53940ac",
+    "metadataSha256": "06847a72d3d526f4f09e85e92d604d92ae549f5005b1763df368fc5705ce9a90",
+    "kernelSha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+    "packageMembersVerified": 306,
+    "gridReviewSha256": "11d118cdcd2f7eed957e8c5fdcdc66f0a765eda97862e44a738b2ff374d6f40c",
+    "chartReviewSha256": "e424fe1da027ebe877673954cc1103bc51b8c853beb323509dc6befa6ab422d2",
+    "inputs": {
+      "node_modules/clsx/clsx.d.mts": "c57b441e0c0a9cbdfa7d850dae1f8a387d6f81cbffbc3cd0465d530084c2417d",
+      "node_modules/clsx/clsx.d.ts": "ef73bcfef9907c8b772a30e5a64a6bd86a5669cba3d210fcdcc6b625e3312459",
+      "node_modules/clsx/dist/clsx.js": "a2ba9f4c5fe36617aa930a5269bd910a2cafc7066398835d63cf3733f5c0651a",
+      "node_modules/clsx/dist/clsx.min.js": "232113196916be666253d1565e76e6924d82e4309bb877f0e44c07c73c32e665",
+      "node_modules/clsx/dist/clsx.mjs": "d949e5cdbfebc76a6642b1901095e900fc3f2262d8dc0373aa44850a9bc75522",
+      "node_modules/clsx/dist/lite.js": "37f4dd277cfc6fb8852e1829c611bf71cfd8f662869d29cabbe87ae72037018b",
+      "node_modules/clsx/dist/lite.mjs": "0dfb332606c719dd391e7a197be0707c4ac73ae315b04eeca93a4289fac4faa5",
+      "node_modules/clsx/license": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97",
+      "node_modules/clsx/package.json": "a5e616b9883177fb47c1fca22b6a4ab42be1c3ed6ffae8595a5c7d88630eeec2",
+      "node_modules/clsx/readme.md": "6c0057ca6bc7cc39a2ba857e114929168ce65daaa5ddb2242b40bc4de6dc573a",
+      "node_modules/fast-equals/.prettierrc": "e51419e8206a0a5493e85ef1f4dea080982dc9187992bb253220a93d0784f6b2",
+      "node_modules/fast-equals/.release-it.beta.json": "a1afdbf2eaf92fb1bd849bab4aa054936a7a536103f4e371ac4756d8287e8e0a",
+      "node_modules/fast-equals/.release-it.json": "eb1f3e043293e617c120084b5d7b4b152fdd3f9700e3153ed7f37cdfe7a0a376",
+      "node_modules/fast-equals/BUILD.md": "02ad19bd72a756bf8f61e94a48371d0c0c68fd502114d2ecfddfa860bfae0493",
+      "node_modules/fast-equals/CHANGELOG.md": "88ba611d4bd6b88b209463a89627c62372aed94d2dcaadae5b18c78d6cc207a3",
+      "node_modules/fast-equals/LICENSE": "f70545fce49626ae2659adc8a526f2355c77afa2fb8b6ca1363090db8a14ef6f",
+      "node_modules/fast-equals/README.md": "687596335acbf08ed58e70e889c14d75f8d18e4f8275b6165ff67b53480b21da",
+      "node_modules/fast-equals/dist/fast-equals.cjs.js": "f16774455290e4e91695158fc0e56c82dfc5f529cee52c3a0d931dc499cd8a97",
+      "node_modules/fast-equals/dist/fast-equals.cjs.js.map": "45836591d24c6a54a86ea1f4df8340231cfcfb4210d60711db8719b5c2f85b54",
+      "node_modules/fast-equals/dist/fast-equals.esm.js": "afbd364758a96dd93ac74c4499ef189286111622219d2a4b569afe3610eb73b0",
+      "node_modules/fast-equals/dist/fast-equals.esm.js.map": "8b42ed78731ce9256484fe3733deebee8b495bf4a111f8e659e07f4ed5fc4ab2",
+      "node_modules/fast-equals/dist/fast-equals.js": "51fce985c31315ebbb97bad1a55ba4116d513d235cfdaa04bdf585000b1ae596",
+      "node_modules/fast-equals/dist/fast-equals.js.map": "b63252d2b5b6d510a9759dfbd205a711512251a231c9401d305b018ea36a7e68",
+      "node_modules/fast-equals/dist/fast-equals.min.js": "8e88ea9c3a6759de9d80fe37cbafddd8fc0eb297429ac05df6147c1ea1879f8a",
+      "node_modules/fast-equals/dist/fast-equals.mjs": "f529b217cae4ca3c6749f7d04bff5d9ea0320a126dc4aaeb6c731181b6d24bb0",
+      "node_modules/fast-equals/dist/fast-equals.mjs.map": "bcf4f7bdfada02e66ac6bb93d1faad74f6332d95b9bc72ca24483749d2fdcb98",
+      "node_modules/fast-equals/index.d.ts": "cdffa46360c7b8fdbebfa5a77683461098b14dcf5420113162744ca428943b82",
+      "node_modules/fast-equals/package.json": "b9d0d8cd964f9835d7916d939e6cb7ba977686cc8eae93fc77296f1a5b856db9",
+      "node_modules/fast-equals/recipes/explicit-property-check.md": "c489fc1e6e31c2e9ad5b1142fa6f3a6ecb8d2af22c6bc041018208eda1558d1b",
+      "node_modules/fast-equals/recipes/legacy-circular-equal-support.md": "a8babe79968838dcb64ed5aa37a1ce3cd63a640a2ab13707998a8b89a32ed442",
+      "node_modules/fast-equals/recipes/legacy-regexp-support.md": "c3342423581ace04e508f1b68916f0cdda88d6753e252f634beb1a1412f7c64b",
+      "node_modules/fast-equals/recipes/non-standard-properties.md": "dd2440c07ce6de21f68550f73a7258d2a938e66b760cae243d4e6aa608def4f3",
+      "node_modules/fast-equals/recipes/strict-property-descriptor-check.md": "ea55cadfbf3e88f262cd18c9e76b4bd298f4683fdb00b30ec7a99bc343df11fe",
+      "node_modules/fast-equals/recipes/using-meta-in-comparison.md": "efde3d5aa4c40331a53f4bb4236ed4caa834054f5983b18fff4c359d96e353ac",
+      "node_modules/fast-equals/src/arrays.ts": "74540453cd1edce6bc883ac300ac0c9a127aa33e9b12ca64de8fd05030ebcdb2",
+      "node_modules/fast-equals/src/comparator.ts": "12e342cbd8ead621062b739b8f2f29f715ce1054cdc90fac7ddfce63fca06449",
+      "node_modules/fast-equals/src/dates.ts": "6c7cab0045eae74e598fce3e66dfeb23b7e09e608f271ecc34a61ef750c59f3a",
+      "node_modules/fast-equals/src/index.ts": "cc2c5144f1bca8bca3861c6150ad41093eb40301a7902167b0df8e15f892d2ba",
+      "node_modules/fast-equals/src/maps.ts": "52fd2e617c40a2580bca2e7da596bf905b5756561f1be310953306745d470ebb",
+      "node_modules/fast-equals/src/objects.ts": "c2e8d8b64835be976034764345630757a63b3a82176cfa66579df1582d57c9eb",
+      "node_modules/fast-equals/src/regexps.ts": "6e22338e95dbcd847f08a54dc5cb9739b9f1f83502ba3e2a7fe33431d3625634",
+      "node_modules/fast-equals/src/sets.ts": "bc421fe4c59af3aa963af38ed87ab2520432a0afd301e559495fad5b4513b0ad",
+      "node_modules/fast-equals/src/utils.ts": "995e07e80c6e1d6fd857d9fc6d05db27925d78d3436f3b052b681481a75f9900",
+      "node_modules/js-tokens/CHANGELOG.md": "79291b8c4832938501fb03ef4673fd4d4ff476216605ae412bf21973e69df6e1",
+      "node_modules/js-tokens/LICENSE": "2213d91c606205c71eb051a199478cdc2adde945893404d7f1421436dd6d5cc1",
+      "node_modules/js-tokens/README.md": "21ef7d86f3372ba08c924f07b9611a9eca0101f80fc177abe9dbd3e507f2c388",
+      "node_modules/js-tokens/index.js": "b6f81c0531fc09be2f8a26059a5cb9f47150e550471da0ace5705a26d3c6268e",
+      "node_modules/js-tokens/package.json": "47345931827b3e26db9fe690abb81f856a0d040cbca8af1e69711a64cd58ce0d",
+      "node_modules/loose-envify/LICENSE": "4eb7543b08d955a6d23fcc224601d43ff566e775be918805e26210d7f6eb4893",
+      "node_modules/loose-envify/README.md": "aa0fd3195adec32cb17d9b65498bc921eb38398cac07e091a2df097028eacdc9",
+      "node_modules/loose-envify/cli.js": "6c656109d637b5b3488d6c7ec911fb773b6f97e3ad44355aa0e143f56a596e89",
+      "node_modules/loose-envify/custom.js": "d5ff96773c0361dfa19b6abfc151a0b6933e4b3e22be4f6123853019b51f9ec8",
+      "node_modules/loose-envify/index.js": "4f69358a355fe134166716d787d47e6f6ceb7edd6a4ed271e8cca6533d822441",
+      "node_modules/loose-envify/loose-envify.js": "6bb457be810953557b1e2dc697efb5a72ea8091fb49da840c18f4af84e27903c",
+      "node_modules/loose-envify/package.json": "8c2e27dae366396ced36fe0f7c6d35d71a1440fd8e82df5f2005a5297888a0d4",
+      "node_modules/loose-envify/replace.js": "9a6e83da6f2ca08a5f88064181e8cdbff71086767dcd440e423e6e14b7a571ba",
+      "node_modules/object-assign/index.js": "e02cb9714ef6e561e971fe400644330212f07ca86120587199470d8b759a4b7c",
+      "node_modules/object-assign/license": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+      "node_modules/object-assign/package.json": "5990bbffa235fc675debd925d50f6c3f48a2b4526d8c9f7555cadec9029d0d7f",
+      "node_modules/object-assign/readme.md": "3261c0b6a6fb04216942dcf3d71e57fe0be681c1a816b1a5941dac9f81cf862d",
+      "node_modules/prop-types/LICENSE": "f657f99d3fb9647db92628e96007aabb46e5f04f33e49999075aab8e250ca7ce",
+      "node_modules/prop-types/README.md": "d16e39e91848a1d7321539bc2fd8e30a9ab719a2b66ec89fcc44108f022d4ed1",
+      "node_modules/prop-types/checkPropTypes.js": "294b20ef03d559d6e4fc8731fd50a616eda29070d46db6a7c0ccc338269a5d9c",
+      "node_modules/prop-types/factory.js": "ff450516d1c40708e30124909d949607e8838e4b60ed05f436a706d453133bc1",
+      "node_modules/prop-types/factoryWithThrowingShims.js": "29540b7e3c2bf11ac0331d69b90d67bca66d234056e61e6b538d7e3a2b4c5819",
+      "node_modules/prop-types/factoryWithTypeCheckers.js": "a9cdbdea0bc4e98e3d854201c18e3c81dbc89cc00d7e61c1fa53a643510b29a8",
+      "node_modules/prop-types/index.js": "441834c833751da7e8b3c6185d95130b99b6757cb48373c8f8939a86f9637051",
+      "node_modules/prop-types/lib/ReactPropTypesSecret.js": "c826b66b47220c8e4571bf54d56b4904b6d6061187400c969b040262311000a5",
+      "node_modules/prop-types/lib/has.js": "0616d1a60c9127617ddbd10386bb664a02be3bd46b7321319c166e8e585c73e2",
+      "node_modules/prop-types/package.json": "96aa387585c686397a80616d6a563759576e9b9fac1f80d57874aa4ee4730a2c",
+      "node_modules/prop-types/prop-types.js": "5a24e9b72f5d33eee14cbe2035717a7c92fbb51727bbf9a9944f4ed1ed6ef7e0",
+      "node_modules/prop-types/prop-types.min.js": "e653471aba824786aee5dce1bcb5a86ed30c8518d346d2ace0460a5633a9cbdb",
+      "node_modules/react-dom/LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "node_modules/react-dom/README.md": "80589e00067a57cb9b4fbc618afe7aff06ff1fec7b2840dda1c1165d8bd35080",
+      "node_modules/react-dom/cjs/react-dom-client.development.js": "c10b5e5ad37ca22c88b58bf4ada9a3b655ab79934c0b5cc6bad26f42c774584f",
+      "node_modules/react-dom/cjs/react-dom-client.production.js": "8a8147c1cebdb19d82fd11bdb76391be9b20d00edf67cc8e8b30f44e850ce693",
+      "node_modules/react-dom/cjs/react-dom-profiling.development.js": "98cd96a073ddff85aaa7d900d26be6d908a885bca90d8652ed457c729097c046",
+      "node_modules/react-dom/cjs/react-dom-profiling.profiling.js": "8a7db04afbb35f04c8eb05e352397409ae8878b96b2619cda49b7ebcbec63528",
+      "node_modules/react-dom/cjs/react-dom-server-legacy.browser.development.js": "dbb08ceb2375abe0d46ed0579ff2541da49937b0097a3057fbcaaa1fbf19badf",
+      "node_modules/react-dom/cjs/react-dom-server-legacy.browser.production.js": "5528f58d28f5e035dccbf0ebec7e593ed0b97cebae830b838756c27c100a8caa",
+      "node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js": "14b43d302d520ad3ee2c8199a285e3858e7b7f34be9020beb315e7d8030bcb84",
+      "node_modules/react-dom/cjs/react-dom-server-legacy.node.production.js": "bb015a96ed358f4054869f91ba8741b00e28b720cda5a40ec8d4a8bbc36ab50c",
+      "node_modules/react-dom/cjs/react-dom-server.browser.development.js": "7fcd669e6094719222ad340aca3c0266c54598af92e983a1e0dc2c9725a7bf90",
+      "node_modules/react-dom/cjs/react-dom-server.browser.production.js": "3e201e0287f8b51028ce52684551b32ef8fa970766a51095e6a46bdbdb55a605",
+      "node_modules/react-dom/cjs/react-dom-server.bun.development.js": "ea265c53e966d645d69614405730fd15643a6a3ba16f157839ef4798126181f5",
+      "node_modules/react-dom/cjs/react-dom-server.bun.production.js": "7788965c961f704b5a33be0360ecd5c90f72fca254e6caa4b9a44ba11a2b8ba2",
+      "node_modules/react-dom/cjs/react-dom-server.edge.development.js": "ebc6faffef703916a2d78a9230177983f5d5b255621525d7aead57d069233e8f",
+      "node_modules/react-dom/cjs/react-dom-server.edge.production.js": "44700ca18ec5fc8a3594d291fef11041f19f48a9ec643bc7f5749fd9189ec80d",
+      "node_modules/react-dom/cjs/react-dom-server.node.development.js": "d680cbb2844e9cf2465f108dcfdad717ce370be57d37a8039db6181431f13697",
+      "node_modules/react-dom/cjs/react-dom-server.node.production.js": "26b08a8d2fea78cec643ec611b55eaa5d32bfb73e82b8a4d4a9888fc51ace46d",
+      "node_modules/react-dom/cjs/react-dom-test-utils.development.js": "a691b913756753dd769c1559b8efbd3d8157feb4c9368d2cb4b79eba67441841",
+      "node_modules/react-dom/cjs/react-dom-test-utils.production.js": "d41ce0bee80299c8330fc080936da31afa5f307dfe4912bc8a6c68f9f566d344",
+      "node_modules/react-dom/cjs/react-dom.development.js": "e4ca31557a0d93a3750438e2f78905d0ce39eff1391a6ff6df12de3a2c332f11",
+      "node_modules/react-dom/cjs/react-dom.production.js": "fd016e2c887f97b82f466ca435ae259d08cf7d4e7fef37e087963336d4770c01",
+      "node_modules/react-dom/cjs/react-dom.react-server.development.js": "c6d4d2d243ca23f890f0bd5f23e679fd7d7ac88361a1eb975458942d3fa73480",
+      "node_modules/react-dom/cjs/react-dom.react-server.production.js": "1c5935e317543d9b58874e4be12a6a73093f5215d35f99abea64948b6d147ddc",
+      "node_modules/react-dom/client.js": "00e348ab3d6bc2eef908345d0bc4e008c95bcfecec060dfda5c4967953761396",
+      "node_modules/react-dom/client.react-server.js": "93fc36199826bbc50a5c79944653a6685bd3acfb9f80b587110804e92c1c964b",
+      "node_modules/react-dom/index.js": "ba1a3e33489f868371561777607e3ee5091df0f7ea3f1a10f789d6b86e4c1505",
+      "node_modules/react-dom/package.json": "136d4af63de473392ea79d6a21932b0ed9eb37fe518ce70f4621250f3d79e9bb",
+      "node_modules/react-dom/profiling.js": "8ce82daa2079581a9127bdcf2947ec4c2c87a0f12aa5db04f80a0de650e12eea",
+      "node_modules/react-dom/profiling.react-server.js": "aec5671628a9cd521026187569e2bd33e60783ab5b4b4fe6bb05ee1dbbd921a5",
+      "node_modules/react-dom/react-dom.react-server.js": "cdd8a1f284daf7eff271da65863c2e504bda04fd33c3cb89ad17ed952488d811",
+      "node_modules/react-dom/server.browser.js": "f759460eb3571d5bf1e1a9e5ef7cb033ec5c67f25d64a6bbf5a9ac43bd25831a",
+      "node_modules/react-dom/server.bun.js": "05b36175a0a2a46ffe70e9fda56a6481f10ffd42172ad2d795b82f6b0b167fbe",
+      "node_modules/react-dom/server.edge.js": "a631527404b0a7bbe10aa79db04852196fd7fd88a056c1bb84cf1a1885e1e934",
+      "node_modules/react-dom/server.js": "8a05db291adfdedb4e9509e524e4f499adec95f6ffb6b8d2e04ea73aa2950684",
+      "node_modules/react-dom/server.node.js": "f2dd93f6f91f983cd91232098d4ac55578596d33d680d7cb9438ea3b0a611b4b",
+      "node_modules/react-dom/server.react-server.js": "0b18f1c65dae3eed74e6341930d31cc68f946afb75427b1fdc65fce26b5177f3",
+      "node_modules/react-dom/static.browser.js": "34433b7ad1306a49a8c34995f505586fe0752acc0d7c94d2f8f53a1654e7cae0",
+      "node_modules/react-dom/static.edge.js": "82f7d5be1d84db14a79291edef511d1a008ddbf62822d5969865f203a4fb79dc",
+      "node_modules/react-dom/static.js": "2ed52da7c38592c3e0677b6a87ac08c3e74a365597ae7165b79231d446f11c31",
+      "node_modules/react-dom/static.node.js": "39e134ed6dc903d8972b3ae5e2aa21a8772c6a53fed34457f4dc07f6b315727b",
+      "node_modules/react-dom/static.react-server.js": "53220a11ec9a9212e3372912f4f704c6c6e12dea2ee008ea01f4f4690936892a",
+      "node_modules/react-dom/test-utils.js": "9fe1733413e1437d8602ed78ee14e932bebc8b4193657d2430f42ff0fc529cc1",
+      "node_modules/react-draggable/CHANGELOG.md": "c90af39d9336c617c3734bc8c49b6ff67f61212da089db6c6086bb371a334479",
+      "node_modules/react-draggable/LICENSE": "6de5c13fa4cb2cef3d111d6f43ef4958aa1b9ea3f6f623200dfe1300a8e1d3d4",
+      "node_modules/react-draggable/README.md": "c9b0a921e08373045de9de094af848be8fb604b246aa3a7e5b7231ea4baf752e",
+      "node_modules/react-draggable/build/cjs/Draggable-BLPL18PC.d.mts": "c0fab739a2bc2f29f9c6c99312f4def091d540ed234e932f6478b0eef5f04753",
+      "node_modules/react-draggable/build/cjs/Draggable-BLPL18PC.d.ts": "c0fab739a2bc2f29f9c6c99312f4def091d540ed234e932f6478b0eef5f04753",
+      "node_modules/react-draggable/build/cjs/Draggable.d.mts": "8c51e06582bd8aea01c62ecdfbf93a7401abcb432b0e95eb8015d3e0b1dc9dc6",
+      "node_modules/react-draggable/build/cjs/Draggable.d.ts": "42617f6beb59645f673230ffc60c33997ac5484bf722488602450221ca1b6970",
+      "node_modules/react-draggable/build/cjs/Draggable.js": "496dd2c047f56f0e24add7925b7e7b7c23eb74525257ce032dc1f36fb2f58b7e",
+      "node_modules/react-draggable/build/cjs/Draggable.js.map": "305a51fd2de720ba5bf5c6074016091183b078081cde9300ee96ca6e7433a960",
+      "node_modules/react-draggable/build/cjs/Draggable.mjs": "b88c8523c69af6a0e72fca1744ec5ce63b39c1a13f82d852d9778c18a960e332",
+      "node_modules/react-draggable/build/cjs/Draggable.mjs.map": "cba81f7ad4d5b1b629bf43823f1082e73a10d0c3114c937515e7f8c1047629b3",
+      "node_modules/react-draggable/build/cjs/chunk-ACOTSM7X.mjs": "b76988c201f7f529c48a0ce52a25bf124f309b64c7931eb672c8111321d36098",
+      "node_modules/react-draggable/build/cjs/chunk-ACOTSM7X.mjs.map": "e26545873ee6428cf5ffab612a29454de2789040706dbf11c4308017fa5fdedf",
+      "node_modules/react-draggable/build/cjs/cjs.d.mts": "901f2d49295af7a98a2335b6a3becd55b830ecf8313dee5def7c52b61bd986d4",
+      "node_modules/react-draggable/build/cjs/cjs.d.ts": "c8a693c15ab107ad261bcfafafb1e3139e3e42ac089978a3d986add7d6f8e089",
+      "node_modules/react-draggable/build/cjs/cjs.js": "195934344f022c82969479b25b69cb5b1d1cafd176968f2731cecf5626f349ef",
+      "node_modules/react-draggable/build/cjs/cjs.js.map": "f4fff557541a343f3c44dd967f972126cb09f9c2afe65181201f8ce41112dd60",
+      "node_modules/react-draggable/build/cjs/cjs.mjs": "8f0cc1522d4304cd99052dffb6ae8884e46421da5afe071ba0f5596db98e051b",
+      "node_modules/react-draggable/build/cjs/cjs.mjs.map": "c65c0c785883405a9b8488f38758d21d53af8266e822d95f526d3e434cf0a64f",
+      "node_modules/react-draggable/build/web/react-draggable.min.js": "39c5074b71b503be7501653e6af843f5cab0e660cfa024fa04951a0424bda23c",
+      "node_modules/react-draggable/build/web/react-draggable.min.js.map": "d702647581b67a509c41dcb7d5510a23637285e53b11ed003894d5d31a44b5e8",
+      "node_modules/react-draggable/package.json": "0f8c7b7c8fcbb71feada5ada4e40582b3b6e480f5bb687f77a9178a7a8fe7510",
+      "node_modules/react-grid-layout/.babelrc.js": "e7117debb517081f10087399e8f9054584f6ac211096b2739aab021d896af99e",
+      "node_modules/react-grid-layout/.browserslistrc": "205c86174eb22bc760ffe043a2cb9c519065c006506f9de1f65a8ad61947f072",
+      "node_modules/react-grid-layout/.eslintignore": "ddc3af9e7c2b6036504555101fa12864cc37d47ac52d1ec5055994d793f36aa3",
+      "node_modules/react-grid-layout/.flowconfig": "60b2175f4e6217d1f2ab0f542fcc5c2ca6fdba2038a874faaeb18f9ead9950fe",
+      "node_modules/react-grid-layout/.prettierignore": "a4c690c5b722a2b1ff289fb2c43a06fdb0911981270e2aaa84eed4d3f155e6b1",
+      "node_modules/react-grid-layout/.prettierrc": "80b68f902cd8c49b620650924f249012639fb9592573640af69c23a83be26bea",
+      "node_modules/react-grid-layout/CHANGELOG.md": "383eceaffcb53dcf98e5931a8d7abe7882dcf0d363e98dcc5e4db6d032ec4fef",
+      "node_modules/react-grid-layout/LICENSE": "3883d1bc08d302413bf1b7a65e4f699f8aa68f96a5b71df3f9a0262a76a65c17",
+      "node_modules/react-grid-layout/README.md": "15d97b0a96b4f38cecd617a782a2f7ada533b0dd5dc1ee1fbdf65d3454b6aa16",
+      "node_modules/react-grid-layout/build/GridItem.js": "4012b700cb69071488e7d8483bf5f70c139dc12a1f114a792141cc2b0b629981",
+      "node_modules/react-grid-layout/build/ReactGridLayout.js": "41ad780ce549d92e7c20e481df9df7631d064b255a85fdf374b9332ae768cd7c",
+      "node_modules/react-grid-layout/build/ReactGridLayoutPropTypes.js": "8404ef1b89a7bf303bc0518d2b3afd9a441f3c63a44217a1e93de3323b86f5cc",
+      "node_modules/react-grid-layout/build/ResponsiveReactGridLayout.js": "1deb71cc0ecca031bcb37b9d4c2bf62774dabccf87eb014b27f955b48974939d",
+      "node_modules/react-grid-layout/build/calculateUtils.js": "5589c959b703a99e003ce6793d1a336f9d79cdd0a2a228abeee5d6d05a063887",
+      "node_modules/react-grid-layout/build/components/WidthProvider.js": "266cd57bd1f972424b1e2dac2c5a336493f5ba9fb9ec2eb76153a8c016017c7b",
+      "node_modules/react-grid-layout/build/fastRGLPropsEqual.js": "ac77653bba8ec60dba4801d6076d2b3ef3f9a1fb8bd6644db0744e676b0536a4",
+      "node_modules/react-grid-layout/build/responsiveUtils.js": "6a1d8826c56bbffc809e5377463da3316a09461872fc8b689aa933015e3dc027",
+      "node_modules/react-grid-layout/build/utils.js": "5f3fa63f489b1c594c87832a76177f2e59b5eeb338ea9c3674367269976f8b8c",
+      "node_modules/react-grid-layout/css/styles.css": "9bd88e7563e53c6bf16cbf4d440abc8ff853a1703896b8f61964756c346d6425",
+      "node_modules/react-grid-layout/dist/react-grid-layout.min.js": "2a94bfbf65b9d5ee7ab2876d14cee90f81456ab2484efb587d4071a2c41fe146",
+      "node_modules/react-grid-layout/dist/react-grid-layout.min.js.map": "130dd7ef71bf0bc0f04d265e3d684f2603ab46e903ed1804901a7493e9dad94a",
+      "node_modules/react-grid-layout/index.js": "439760d8b4d96394838cfe7863d1e914afff1ea036120c43dbc54b6c5e2c3967",
+      "node_modules/react-grid-layout/index.js.flow": "a20ca2bb49338c683ec7d9ad668a5976e621a15409ec74e885b34e47c6b3c177",
+      "node_modules/react-grid-layout/lib/GridItem.jsx": "b0a7e0c49abbd002ac67b4fc7548f50a6458307d6b44c3b3c151bd28438a6c99",
+      "node_modules/react-grid-layout/lib/ReactGridLayout.jsx": "47a8880cc2ab108fcbc0a68aaa26704883c37c7294d4790ebf8fe33258d03550",
+      "node_modules/react-grid-layout/lib/ReactGridLayoutPropTypes.js": "75d01e686d858bffb363121fb110c39908b2e866e5ed16a8b47cf6751ae5602e",
+      "node_modules/react-grid-layout/lib/ResponsiveReactGridLayout.jsx": "0842823cdc220b54ab63bbc5aec31e96c66ba5f38447f56c4ae12603ed703600",
+      "node_modules/react-grid-layout/lib/calculateUtils.js": "4af5a57e6116d918f83bca7075b23fe52f330ef46c5ef166583e324a00d5c6fa",
+      "node_modules/react-grid-layout/lib/components/WidthProvider.jsx": "35fcea254ad354264f06a0658221c3a5a1d3daca75a89c28f71c97799b4aabec",
+      "node_modules/react-grid-layout/lib/fastRGLPropsEqual.js": "70df60bc4655c8a3445fa8939106f42d675fb6b1439e106a39e30f6f3f8258f3",
+      "node_modules/react-grid-layout/lib/responsiveUtils.js": "541158225d140f5024a430afba6e1a2e1d5dea0182621796b38c76c55e72f015",
+      "node_modules/react-grid-layout/lib/utils.js": "6d58db1fcd91a83d05632e15d9c7c9f3bf9c6f9e49dc834ef65acb14e64dc482",
+      "node_modules/react-grid-layout/package.json": "3fc2fad3e3c62315a218348092e51ac740e8242c2931b587297938b299e9237d",
+      "node_modules/react-is/LICENSE": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+      "node_modules/react-is/README.md": "c255107ea9a45a3938ac6d0738032e5bdbcc2719fce4d5e9199fdee86a0d2e5d",
+      "node_modules/react-is/build-info.json": "b4ac406c33019facb17bf89bb4b0b1b7af520deefb1d49d7acb95f9f2ab93c7c",
+      "node_modules/react-is/cjs/react-is.development.js": "f3d39ada5515b4ae30399fe48786c5d49a5760d4b036e04773d7f3c26e256a01",
+      "node_modules/react-is/cjs/react-is.production.min.js": "edea7246e3282e6bcfc3589a31f512343212dced2eb0f789da3e4903060b6d5d",
+      "node_modules/react-is/index.js": "d34fce01b963097a8d649b95e20aa17a63e4105b54adcce7d7daf1c8524b434e",
+      "node_modules/react-is/package.json": "06784c4340af9853928c519791684487b83076b3c84e8de6ba5f240e33700b71",
+      "node_modules/react-is/umd/react-is.development.js": "6d32337545d1d12ae207370b6b65aa662ff195d4693dad6adeb69354b676e163",
+      "node_modules/react-is/umd/react-is.production.min.js": "092e3b681fad365a891751ed760b1807cadcb99ed8c4019142b87c2180a33233",
+      "node_modules/react-resizable/LICENSE": "dfbf6bbccb9fe67c1cf0d7721605ab81b2f2adce68ee4becf02292d899d0001c",
+      "node_modules/react-resizable/README.md": "0400cbcd1cd32961fac4e6e8e56e5719e9b63b6f20698888f1395e2f64f28326",
+      "node_modules/react-resizable/build/Resizable.js": "e8cf3c0b7f9ea595af46ab42dc5a4b50febd52f56ea647ec2c994d1b6fb702b2",
+      "node_modules/react-resizable/build/Resizable.js.flow": "d9188198efd2363fb96dda00c6bc4a978baa4d7943621008ba3f1ee59d335f26",
+      "node_modules/react-resizable/build/ResizableBox.js": "e02aa4c22cfca2f7832f96ee2cb27e94aa105b083f25040037b48ac1afdb5c98",
+      "node_modules/react-resizable/build/ResizableBox.js.flow": "18c045a9bacef626acb8f188116c916411859287e4d99c03079282681324b0e3",
+      "node_modules/react-resizable/build/propTypes.js": "e188ca6e3ad033f6479385fe5a80d8fe4ed2785a3f17753a2ba158c59e3646a6",
+      "node_modules/react-resizable/build/propTypes.js.flow": "6614534e4d13565de7443bde3fe47f2658de144dd5ece78075f60704b9415a1b",
+      "node_modules/react-resizable/build/utils.js": "7285af983af815a745cce3cef2aa553bdf83f523a15bb8bfd20ec2e4d4f5aac6",
+      "node_modules/react-resizable/build/utils.js.flow": "c102383cd51e4330c2049b12175a2e1bf9093dc3b64aa1ee8a0c81e000dd9a0a",
+      "node_modules/react-resizable/css/styles.css": "08fba77b2ebcdb6d82519998bbdaf4690a4cc235d26c51aeccd70f9a4158192d",
+      "node_modules/react-resizable/index.js": "c7327efc588fa0dbbe7e4564e01652f0d90f285bb1dc74db87751b16b5868b3c",
+      "node_modules/react-resizable/package.json": "fd4e4f478878d2db119b7f0a467704806dbcc7f64e67f41200d8667ed2645421",
+      "node_modules/react/LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "node_modules/react/README.md": "faf7a5814bedadb9ecabcb8cf727a3477696bb0d3a5b57d5433110aa6094b85e",
+      "node_modules/react/cjs/react-compiler-runtime.development.js": "7ae8fa77a54c404572cba7065e14fe599a3d8cc0b68d34d649d8acc776e4e096",
+      "node_modules/react/cjs/react-compiler-runtime.production.js": "f7d518f5c043cd008514b4fd8c665a9d2fa5686bd36c6e7d44d78187c0438700",
+      "node_modules/react/cjs/react-compiler-runtime.profiling.js": "821fc2969277b5bc7814965e0ac07f815aafb3880d8bca31bcb53ce5d875edd3",
+      "node_modules/react/cjs/react-jsx-dev-runtime.development.js": "e2a2cafea5a317645d75aaad7ca10ac2ed07c178a162a7a675f17b38c6915dd8",
+      "node_modules/react/cjs/react-jsx-dev-runtime.production.js": "ba9b367119971ed746925a600256d342eb4cc3f2389de013f61e36ff1f3594a5",
+      "node_modules/react/cjs/react-jsx-dev-runtime.profiling.js": "c89fe850b7e66b6e1a10496321ea9d778a64512960d01dccf49ff0fd5d256b20",
+      "node_modules/react/cjs/react-jsx-dev-runtime.react-server.development.js": "cb9e0b05ed482d79a1389e562cef51cc3470cc1646cdee1d200a1414769fd0df",
+      "node_modules/react/cjs/react-jsx-dev-runtime.react-server.production.js": "c56f744270c8cd4d733575757eaf48de91edfa04d0f5e01ef5043bf9848263b3",
+      "node_modules/react/cjs/react-jsx-runtime.development.js": "706e324b21fcd94fb728da71b374694d0727d0baee4126011cea583f54e09106",
+      "node_modules/react/cjs/react-jsx-runtime.production.js": "1e46f15002696985e80c61d47aaa30dabb03c954270a690f5f7dfbbacfa9002b",
+      "node_modules/react/cjs/react-jsx-runtime.profiling.js": "27b2fb3d04f9878687ab58717172592650e256de727e910366340be87e0f8352",
+      "node_modules/react/cjs/react-jsx-runtime.react-server.development.js": "cde93bd719461c3a4c4bd5f68ed5a854525a79930f70071c893c6455deff54a7",
+      "node_modules/react/cjs/react-jsx-runtime.react-server.production.js": "44bdd0dbbf51d5d49ac46ece12e919151c7f27b7f5b174790c4ca6aef0b6a1eb",
+      "node_modules/react/cjs/react.development.js": "97bef56f30daa05320514ea220d7d03eb765635519ff2d5650c4887772aa5767",
+      "node_modules/react/cjs/react.production.js": "6b28feb9dbe9781ab1e1b64dea7b29a7c70f03d2dc10eaa966363053d8a9b4e5",
+      "node_modules/react/cjs/react.react-server.development.js": "fa524524548e8843f983aa83c561d85eae324bdcde54402b425f342242a75fa3",
+      "node_modules/react/cjs/react.react-server.production.js": "e4a5f60506155dae5b5b6d781a6d81c0b8c0cee4aa1e3206afb5058791e915c0",
+      "node_modules/react/compiler-runtime.js": "5c00456a0180b7b6b2366348f7218b0ea2c3a85c7fefe24c18533ed54126f601",
+      "node_modules/react/index.js": "60caffdecbdc5db3bc4ec4e83df9488345ccb271d07533b9210bf5750918d97e",
+      "node_modules/react/jsx-dev-runtime.js": "486589120a962721c8281b5acec2f6d49e60ce5f9d908cc814ddfe71c6163ace",
+      "node_modules/react/jsx-dev-runtime.react-server.js": "29cbe21640848ed3e8aebfdc47af7ff24eddcaea57b29f98958dc2c3e8fd279d",
+      "node_modules/react/jsx-runtime.js": "b392951a77d0a2e6a6bd017e49d768481ae5b63c4109c6c31f622cf7b2433edc",
+      "node_modules/react/jsx-runtime.react-server.js": "47346212fa0ec5c7f3a9ab36c658cdce7bb02d4f66f00aa5e11cadc0ee258853",
+      "node_modules/react/package.json": "6e003e4e9ed25afa7fdd55613f8aa877cefa9b359d9c13f81ee704030248e24e",
+      "node_modules/react/react.react-server.js": "ced6f228807a193b8a0ec436304b96ca44492bae8899c3e84c2a88162843dc14",
+      "node_modules/resize-observer-polyfill/LICENSE": "49fad6f35ac45600d018ee56051c63e52103820d97d5ad512fe7018ec395b3df",
+      "node_modules/resize-observer-polyfill/README.md": "823efdbd9eb1bb25df2827beee54e97fe635d0b07f81097902299b3d1f8c938e",
+      "node_modules/resize-observer-polyfill/dist/ResizeObserver.es.js": "254d4c205d23246382b2769794ea377aa6c904790d357d6b2e285e9a128f6d73",
+      "node_modules/resize-observer-polyfill/dist/ResizeObserver.global.js": "9220821a37146b6ce57a059a56001ab035a4f67da4c734c5aef119c7cd9c6399",
+      "node_modules/resize-observer-polyfill/dist/ResizeObserver.js": "2290b5c60e0cdc62851fb687800237273ac53797595b1b133860c4f1386de378",
+      "node_modules/resize-observer-polyfill/dist/ResizeObserver.js.flow": "5c89470bb3197719beb61206b5ee48399b310ec1394f96584c63b0a37242777f",
+      "node_modules/resize-observer-polyfill/package.json": "c4ae0c7a3684661179b5fda9db8f9fa45b2f0ad1840c43812374c1e1df5a3894",
+      "node_modules/resize-observer-polyfill/src/ResizeObservation.js": "04c767d53cbe54ec108386d6f45774ec008eca94b0466ca6d8900e6afad6fa3d",
+      "node_modules/resize-observer-polyfill/src/ResizeObserver.js": "165685d4a1c51e8506674a826e6472dae631fdecc15f2e286d58c52e0591bef9",
+      "node_modules/resize-observer-polyfill/src/ResizeObserverController.js": "bb31f6474f2c25de98a8e8c33e6c644548d14fd63902d11f961f4f6fa6a2d9a1",
+      "node_modules/resize-observer-polyfill/src/ResizeObserverEntry.js": "39517d4c4dfaf5d3354d7eb48ab04807281916d09714030a74c060b3c45925a8",
+      "node_modules/resize-observer-polyfill/src/ResizeObserverSPI.js": "97bfa6cf69cb68f070dc38a0e7246430f1abb96190c889d933f60cb8e253063a",
+      "node_modules/resize-observer-polyfill/src/index.d.ts": "fa568c7bfcdf1afa0682346783ad4def442ac4a0661238118423d55c28dbad81",
+      "node_modules/resize-observer-polyfill/src/index.js": "d1ed2d49e057dc0089a31125fa5f9ff0e31243064fa987e2d356864a8359c49d",
+      "node_modules/resize-observer-polyfill/src/index.js.flow": "5c89470bb3197719beb61206b5ee48399b310ec1394f96584c63b0a37242777f",
+      "node_modules/resize-observer-polyfill/src/shims/es6-collections.js": "34d602e5dfb38d9a922784bfc4224aeb2055d5315d36783e2df2c7e7ab5ace77",
+      "node_modules/resize-observer-polyfill/src/shims/global.js": "3d651fcfdcb4ebd53d295c796b0e1164b0b17e892850dcaabbc94a6970ec7e5e",
+      "node_modules/resize-observer-polyfill/src/shims/requestAnimationFrame.js": "0e44ac0b4609c8bbe4c0a67d93fa654f96d11192bc17b82d93b5bc458c45df17",
+      "node_modules/resize-observer-polyfill/src/utils/defineConfigurable.js": "c6516bdff6a7985746c9782924990485c53c3baffc1b39c008510192d92d612a",
+      "node_modules/resize-observer-polyfill/src/utils/geometry.js": "aa9418cc6bb2bf20518489180ed5c74916f1a4d72c68fc16a374ee9db577c903",
+      "node_modules/resize-observer-polyfill/src/utils/getWindowOf.js": "7266766ba295c5cc28a4ffca325f9bea84f69e7318ac137c8b83f92233fbf701",
+      "node_modules/resize-observer-polyfill/src/utils/isBrowser.js": "b2a57ad4cc1263f6667224fbc1fa956f50e7575d86817fde4248c0dd64f7553d",
+      "node_modules/resize-observer-polyfill/src/utils/throttle.js": "2a01f393951268893ab3375c7bd8b9f55facad33e9c4518610c74b9faf4a20ee",
+      "node_modules/scheduler/LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "node_modules/scheduler/README.md": "e2f3a22fb7e2e18f19e9ba386b925ad23b30db03caa031c3059941367a097225",
+      "node_modules/scheduler/cjs/scheduler-unstable_mock.development.js": "de31e2407f585fd6ba00efd420485bff8b84aa6ea3ebcb870289214d27ca34b8",
+      "node_modules/scheduler/cjs/scheduler-unstable_mock.production.js": "d49069c9cfea586989b09fe16fa2b7ebdf064fd60fb7c932e9a3799f7e95cabf",
+      "node_modules/scheduler/cjs/scheduler-unstable_post_task.development.js": "34171513f5d7662f42d42c479445c2536cc02161c245b0f5083ef595f88f0e20",
+      "node_modules/scheduler/cjs/scheduler-unstable_post_task.production.js": "88e667020933b71752478d18e3f94271e9e8eb44d6dfff95ba014b06b47329be",
+      "node_modules/scheduler/cjs/scheduler.development.js": "646eb671c8585382baff16daf92fe16a4cdd10dcf1a363c58b2ae1f6bf3a2b8d",
+      "node_modules/scheduler/cjs/scheduler.native.development.js": "26401a9da7b51e0db1f506c5d1e8579081302460212d007593acdd8c5968570b",
+      "node_modules/scheduler/cjs/scheduler.native.production.js": "f6e15b1a0f7912a8dbae536f037b9c059026742f3dfe740b37bd03fc7d816d65",
+      "node_modules/scheduler/cjs/scheduler.production.js": "679adff761d31e9426604f80c0e99be44a3e6f4c6834b0218ecf0312a67c171f",
+      "node_modules/scheduler/index.js": "145965504d60007bc25486ab930b0367867dcd5d579ccd343c148d69349a7cfb",
+      "node_modules/scheduler/index.native.js": "f1c2fea33a9252ccba1f7c7a9310ea7c0e82f3cff1bc7c693ff153bd54175b25",
+      "node_modules/scheduler/package.json": "06290718f22bcd93f29eaa1ac8d2ec9a7592ba4fec12bf1230e7cdd9a871b324",
+      "node_modules/scheduler/unstable_mock.js": "152be57d0705d6043d06bda4a5b35e7c03e4cbb2b4caf3d4ae6592db3f4c5bf8",
+      "node_modules/scheduler/unstable_post_task.js": "2aa725364b0efa1772c01cd978ac888b655711645768bdcf5e885a0c4e435ef2",
+      "src/fixtures.js": "f89fc1be672cfab15f1abec0c1100d2bc6f00a0f7a137af841be34ae3c522aba",
+      "src/kernel.ts": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+      "src/policies.ts": "dd06c60513831788249052433cb6cf6f68690359b49289f4ed48be9f8afa98c9",
+      "src/receipt-display.jsx": "a0268ddb27bdc68df9d9d5555ed1005c392b87f8cc84aeff15019d21a2e06cac",
+      "src/workspace.jsx": "a08e7523f0cd637acc3361b51d6868ba79e5f4f90f87de7f6aa752fdb3cfe7b5",
+      "tools/esbuild": "e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100"
+    },
+    "scope": "Reviewed existing bytes; no install/hooks/network; only private copied esbuild binary chmod. Runtime packages remain private and uncommitted."
+  },
+  "determinism": "Two different private staging roots produce identical JS/legal/metadata/input hashes",
+  "reuseGate": {
+    "path": "/workspace/BARK-phase-a-2026-10-25/phase-a/evaluation/coordinator/reuse/UI-STUDY.json",
+    "sha256": "ad0a30f4e101c81c65f5ce6b8d552b4d59a3fa382bd066ab4d2756afe46d8be2",
+    "status": "coordinator-reviewed prerequisite read before implementation"
+  },
+  "checks": [
+    {
+      "name": "actual qualified React/grid/chart render six dense desktop panels and 60 synthetic candles",
+      "status": "passed"
+    },
+    {
+      "name": "keyboard evidence dialog exposes six distinct source states; Escape closes and restores trigger focus",
+      "status": "passed"
+    },
+    {
+      "name": "actual library pointer resize changes chart grid geometry",
+      "status": "passed"
+    },
+    {
+      "name": "keyboard chart-focus alternative; per-context layout save/reload/reset",
+      "status": "passed"
+    },
+    {
+      "name": "canonical 100 TEST + .01 TEST exact kernel reservation/receipt/idempotency; expired quote and revoked policy deny without hidden mutation",
+      "status": "passed"
+    },
+    {
+      "name": "delivery-unknown receipt remains explicit/read-only; unavailable quote disables synthetic action without ledger change",
+      "status": "passed"
+    },
+    {
+      "name": "two identities × three modes stay isolated with no observed displayed-context mismatch",
+      "status": "passed",
+      "contexts": [
+        {
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "balance": "899990000"
+        },
+        {
+          "owner": "synthetic-alex",
+          "mode": "practice",
+          "balance": "1000000000"
+        },
+        {
+          "owner": "synthetic-alex",
+          "mode": "event_paper",
+          "balance": "1000000000"
+        },
+        {
+          "owner": "synthetic-jamie",
+          "mode": "demo",
+          "balance": "1000000000"
+        },
+        {
+          "owner": "synthetic-jamie",
+          "mode": "practice",
+          "balance": "1000000000"
+        },
+        {
+          "owner": "synthetic-jamie",
+          "mode": "event_paper",
+          "balance": "1000000000"
+        }
+      ]
+    },
+    {
+      "name": "storage write failure commits no hidden reservation; receipt and layout failure are explicit",
+      "status": "passed"
+    },
+    {
+      "name": "new reservation under revoked/version-changed fixture is denied",
+      "status": "passed"
+    },
+    {
+      "name": "existing exact-policy guardrail preview is inspectable and changes no ledger or activation state",
+      "status": "passed"
+    },
+    {
+      "name": "tampered live-mode state and startup storage-read failure show fresh synthetic context with honest notice",
+      "status": "passed"
+    },
+    {
+      "name": "mobile Investigate is explicit focused composition, not a stacked desktop grid; signature questions retained",
+      "status": "passed"
+    },
+    {
+      "name": "primary mobile navigation/context/chart/evidence/action touch targets are at least 44×44",
+      "status": "passed",
+      "targets": [
+        {
+          "id": "profile",
+          "width": 172.5,
+          "height": 44
+        },
+        {
+          "id": "mode",
+          "width": 172.5,
+          "height": 44
+        },
+        {
+          "id": "1m",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "5m",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "1h",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "inspect-evidence",
+          "width": 80.3125,
+          "height": 44
+        },
+        {
+          "id": "mobile-next",
+          "width": 354,
+          "height": 48
+        },
+        {
+          "id": "nav-investigate",
+          "width": 89.5,
+          "height": 53.5
+        },
+        {
+          "id": "nav-act",
+          "width": 89.5,
+          "height": 53.5
+        },
+        {
+          "id": "nav-portfolio",
+          "width": 89.5,
+          "height": 53.5
+        },
+        {
+          "id": "nav-plan",
+          "width": 89.5,
+          "height": 53.5
+        }
+      ]
+    },
+    {
+      "name": "mobile Act is separate ticket route; dialog Escape/focus return and exact kernel action work",
+      "status": "passed"
+    },
+    {
+      "name": "distinct mobile Portfolio/orders and Plan views preserve exposure/receipt and planning-only boundaries",
+      "status": "passed"
+    },
+    {
+      "name": "mobile expired denial is visible with unchanged empty practice ledger",
+      "status": "passed"
+    },
+    {
+      "name": "no uncaught page exception, external page request, provider connection or paid API call",
+      "status": "passed"
+    },
+    {
+      "name": "green CSS paint is limited to explicitly labelled positive financial values",
+      "status": "passed",
+      "greenAudit": {
+        "checked": 1420,
+        "violations": [],
+        "allowlist": "data-financial-positive=true only for displayed positive fixture change/PnL; chart green is actual positive OHLC candles, not generic status"
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "desktop-workspace.png",
+      "width": 1360,
+      "height": 1272,
+      "sha256": "0fb50de5e07e1afbd4c4b0478c20cf6f031676f4fa53d07eadbb2c0f1146ee82"
+    },
+    {
+      "file": "mobile-investigate.png",
+      "width": 390,
+      "height": 1767,
+      "sha256": "8e72bb76c83e68e4a6dd4077194add4ef7288edf0a8101712e0cd14240f6c879"
+    },
+    {
+      "file": "mobile-act.png",
+      "width": 390,
+      "height": 1434,
+      "sha256": "4ed4e35c40a8f1c7e01108314b325926782d5bdbd7b024d21cc0d2e824037ac2"
+    },
+    {
+      "file": "mobile-portfolio.png",
+      "width": 390,
+      "height": 929,
+      "sha256": "3e369aeaf327778e3a5735593a3615fbb5f444b838cc8df2b9e851321e354461"
+    },
+    {
+      "file": "mobile-planning.png",
+      "width": 390,
+      "height": 1080,
+      "sha256": "64744e038934df35c2ccc9f6488f7827ba13ab57a464efdd7d9bc49a37eeec58"
+    },
+    {
+      "file": "mobile-expired-denial.png",
+      "width": 390,
+      "height": 1418,
+      "sha256": "0f3ebdacda560a260222e887782a288a10512a1fca9662f4167251b78c806c12"
+    },
+    {
+      "file": "comparison.png",
+      "width": 1600,
+      "height": 1096,
+      "sha256": "42cc32dc98e637080247a2dee7c3215a97a154cbb9576fd82df12f40e47d945f"
+    }
+  ],
+  "preserved": [
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/CHECKS.json",
+      "sha256": "09ffb7170fe7ea62a9faa14bda957b6ee616040df42b98d6c4d743f7aa005c3b"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/VISUAL-INSPECTION.json",
+      "sha256": "9c54f89cf25c974c750ae9a9fdd329a5ab3c91e40f58c3ed868d36ac7921eebe"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/comparison.png",
+      "sha256": "b4745d363bb3b990ddaa19e936852f2560e8c73ac7bba972c8c5b2685a5dd254"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/index.html",
+      "sha256": "e56a9e0808c19e2819b041b2a432ba7cbfa936252c355d49a0fa2cae5c238ddb"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/midnight-iris-desktop.png",
+      "sha256": "4e03364cc73e5af123bb4fa6a14c024963549398f1d3704d1fe62e706f0b1ec2"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/midnight-iris-mobile.png",
+      "sha256": "a534be677948682b0c63e793bed30da87e9796351457cd8b97f350fd646c2429"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/obsidian-champagne-desktop.png",
+      "sha256": "c503d48d74721276b0a0f869cf523756cda78a080acc93bb6fbfb9d2275938e5"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/obsidian-champagne-mobile.png",
+      "sha256": "9bf33da21cadda6d99efb6ffecae289d4a55d5f944bcd6995a3f2f7e279d9be5"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/paper-moon-slate-ivory-desktop.png",
+      "sha256": "4c0f2f0084da7c333ea09b7888842afa2552cc049babd6201b7c2b7496dd0290"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/colour-previews/paper-moon-slate-ivory-mobile.png",
+      "sha256": "5cdb0fc0988a230acd1098263f888e755179e9401ab5a59c876424219b0ba63c"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/BROWSER-CHECK.json",
+      "sha256": "9a187b7554a8fc16e087c7632bd2a0463c0dab77903420172e9ed1fe5c170253"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/gallery-desktop.png",
+      "sha256": "ca3de92ee225dd76aad351d8e8b7ab1e21a9254ee20b73052b238eaffae2e042"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/gallery-mobile.png",
+      "sha256": "ba71ea8977d1676cc6f359a697c640a1e8f4df31ea4c44650aeebe803873565d"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/moon-desktop.png",
+      "sha256": "d3e04debcf78155ed6f7dd1a864bedf6fe4ed4f6043747330d9f882d125a8f63"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/moon-mobile.png",
+      "sha256": "7b98dd03fb9351d85dd0936f67d795163b6a6018be2f73a8b108680df836f8c6"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/orchard-desktop.png",
+      "sha256": "7025e0b0d2872075b88c934c95894fdc5374bde9347469b1773443fac993bfc8"
+    },
+    {
+      "file": "docs/bark/phase-a/2026-10-25/previews/orchard-mobile.png",
+      "sha256": "e08e90153ebcefff22975da0ed8ff89d4f27843303f3558038fc15018a2c8aa9"
+    },
+    {
+      "file": "phase-a/colour-study/README.md",
+      "sha256": "e3e9fc1099b2721f3db576cfa58bf6d4b9cd7904875645e821341efd7c6e4bf2"
+    },
+    {
+      "file": "phase-a/colour-study/generate.mjs",
+      "sha256": "52b0789c252fdd13d8aceef2734f1d4d7ba7f122a82b67d9aeef5e20609fb8c8"
+    },
+    {
+      "file": "phase-a/colour-study/render-check.mjs",
+      "sha256": "da6b61fe3c0a1100cfb7610407c05d2289edfac7af01799d62605abf61c95f28"
+    },
+    {
+      "file": "phase-a/colour-study/runtime/kernel.js",
+      "sha256": "81aa14f44d304ec758ee2c9c84296e2d6977b02c1cee996a7f8631b691bca17b"
+    },
+    {
+      "file": "phase-a/colour-study/runtime/policies.js",
+      "sha256": "b18e5fcf95fafbaca939bc35c802922ac69f52991858eb130348f344f090abce"
+    },
+    {
+      "file": "phase-a/colour-study/tokens.json",
+      "sha256": "94f7bd10d25ab50c306a50ee07c1e1829b90619bc6aad1459c541d60971eeaf2"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/gallery.svg",
+      "sha256": "be7434f4a58e9cc78b32e63ef3cbe2f179803c757b82e717e5fa3d1508de88f4"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/moon.svg",
+      "sha256": "8d3c3acd92e6508b2ef7906c2ebdad1f7883d3d470da29b7b026f85945f9174f"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/art/orchard.svg",
+      "sha256": "4d504c914aaa75dce90e71c4175d8b65e702d76a16835b54a18858fd1b53705b"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/study.css",
+      "sha256": "56a1d4d6609bc01cfb6eed043253a5717b9931bdf0f1fbc782e7f28261431053"
+    },
+    {
+      "file": "phase-a/colour-study/variants/midnight-iris/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/gallery.svg",
+      "sha256": "ca949073d8edf65893d042c1eecea22c4d6bc6d43e05a59cdd4a5a0a1cfc5160"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/moon.svg",
+      "sha256": "168f5e8dc4b78944dfbecc427d975ac465e3619cf6855ca1338cc1b891902d73"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/art/orchard.svg",
+      "sha256": "c241d22d70efea029fce540c1398f1914a016364135ca26439042b6eb08803e5"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/study.css",
+      "sha256": "4e9ffe861bf228199effef5b1906fa0c2ae6f1a9e830672df83c2020fe777c18"
+    },
+    {
+      "file": "phase-a/colour-study/variants/obsidian-champagne/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    },
+    {
+      "file": "phase-a/colour-study/variants/paper-moon-slate-ivory/art/gallery.svg",
+      "sha256": "5efa5a6cd67ce7fde7bc7d8dcfcde6fdd3622d6603d7c796f01adaf0c520bf03"
+    },
+    {
+      "file": "phase-a/colour-study/variants/paper-moon-slate-ivory/art/moon.svg",
+      "sha256": "905d7480905b3e1b5ec6f73284fd4952981defcd5c7bd2dbde375cbcc3b14f2a"
+    },
+    {
+      "file": "phase-a/colour-study/variants/paper-moon-slate-ivory/art/orchard.svg",
+      "sha256": "3a5c34ddeef4e722d1fa8e694adf31a3a443efa398366e2aca707fd726c08c47"
+    },
+    {
+      "file": "phase-a/colour-study/variants/paper-moon-slate-ivory/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/colour-study/variants/paper-moon-slate-ivory/study.css",
+      "sha256": "c2f4aefc2f55218d01c0593c082367bb491ef53b7612f6c4e2aa438e139d4d52"
+    },
+    {
+      "file": "phase-a/colour-study/variants/paper-moon-slate-ivory/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    },
+    {
+      "file": "phase-a/public/art/gallery.svg",
+      "sha256": "e32f6e8d621d4685cf5a3e513ea05e72c6f035fb1ebb9e8649fda4b4f988b7c5"
+    },
+    {
+      "file": "phase-a/public/art/moon.svg",
+      "sha256": "44858854db526f04cdd8c3e215358ce9fb087c20fd735efd6090c86e570aa0ad"
+    },
+    {
+      "file": "phase-a/public/art/orchard.svg",
+      "sha256": "b35d4d7779666c8a1f9774ce8eb7ee88b6da96846ff5747721afcfa8ad2b3db5"
+    },
+    {
+      "file": "phase-a/public/index.html",
+      "sha256": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc"
+    },
+    {
+      "file": "phase-a/public/study.css",
+      "sha256": "e2f67d88d99fad4b794184f7f85ba879627698c43c2d56bace9e7713eb192463"
+    },
+    {
+      "file": "phase-a/public/study.js",
+      "sha256": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c"
+    }
+  ],
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "requests": {
+    "total": 43,
+    "external": 0,
+    "blockedExternal": 0,
+    "embeddedData": 5
+  },
+  "uncaughtExceptions": [],
+  "settings": {
+    "continuation": "Existing evaluator context/settings retained; no model/effort/provider/global configuration changes",
+    "historicalRequestedDispatch": "gpt-6.1-sol/high via supported coordinator override",
+    "ownerSpeedIntent": "ULTRAFAST requested on WORKING; followup tool has no speed/model fields",
+    "effectiveModel": "unobservable",
+    "effectiveEffort": "unobservable",
+    "effectiveSpeed": "unobservable; no speed change inferred",
+    "paidProviderCalls": 0,
+    "newSpendUSD": 0
+  },
+  "limitations": [
+    "No live account/provider/financial action or scheduler exists. Unknown receipt examples do not infer settlement.",
+    "Chart values and fixed marked positions are display fixtures distinct from the exact reservation ledger.",
+    "Matched local build/browser checks are not native-device, production performance, stack-selection, accessibility or redistribution acceptance.",
+    "Fancy-canvas full license gap remains a production redistribution hold.",
+    "Independent review of frozen candidate remains separate."
+  ]
+}

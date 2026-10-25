@@ -1,0 +1,54 @@
+{
+  "status": "inspected",
+  "recordedAt": "2026-10-25T20:23:22.364258+00:00",
+  "screens": [
+    {
+      "file": "desktop-workspace.png",
+      "sha256": "0fb50de5e07e1afbd4c4b0478c20cf6f031676f4fa53d07eadbb2c0f1146ee82",
+      "inspection": "Direct view_image inspection of final PNG",
+      "observations": "Dense six-panel operational composition; real candle chart and ticket balance/receipt visible. Existing orchard art is small and secondary. Full positions and read-only guardrail controls remain readable without the prior panel-content truncation."
+    },
+    {
+      "file": "mobile-investigate.png",
+      "sha256": "8e72bb76c83e68e4a6dd4077194add4ef7288edf0a8101712e0cd14240f6c879",
+      "inspection": "Direct view_image inspection of final PNG",
+      "observations": "Distinct focused chart/evidence composition, not the desktop grid stacked. Signature questions, explicit uncertainty, native progressive watchlist and next-ticket action visible."
+    },
+    {
+      "file": "mobile-act.png",
+      "sha256": "4ed4e35c40a8f1c7e01108314b325926782d5bdbd7b024d21cc0d2e824037ac2",
+      "inspection": "Direct view_image inspection of final PNG",
+      "observations": "Separate canonical test ticket, frozen scenario, test amount/cost/balance and no-transaction disclosure. Focused heading has visible native keyboard focus; full-page fixed navigation appears at original viewport bottom."
+    },
+    {
+      "file": "mobile-portfolio.png",
+      "sha256": "3e369aeaf327778e3a5735593a3615fbb5f444b838cc8df2b9e851321e354461",
+      "inspection": "Direct view_image inspection of final PNG",
+      "observations": "Separate display-only positions with labelled positive/negative fixture P&L and local-orders tab. No live holdings or accounting inference."
+    },
+    {
+      "file": "mobile-planning.png",
+      "sha256": "64744e038934df35c2ccc9f6488f7827ba13ab57a464efdd7d9bc49a37eeec58",
+      "inspection": "Direct view_image inspection of final PNG",
+      "observations": "Separate planning-only view shows existing provisional thresholds, never-active state and clear no-scheduler/no-permission boundary."
+    },
+    {
+      "file": "mobile-expired-denial.png",
+      "sha256": "0f3ebdacda560a260222e887782a288a10512a1fca9662f4167251b78c806c12",
+      "inspection": "Direct view_image inspection of final PNG",
+      "observations": "Practice mode and expired fixture state visible; denial reports unchanged ledger and no submitted test action."
+    },
+    {
+      "file": "comparison.png",
+      "sha256": "42cc32dc98e637080247a2dee7c3215a97a154cbb9576fd82df12f40e47d945f",
+      "inspection": "Direct view_image inspection of final PNG",
+      "observations": "External viewer labels all six screen/state previews, describes selected palette and synthetic reuse/boundaries, and links each full-resolution PNG."
+    }
+  ],
+  "limits": [
+    "Independent review pending; no native-device or screen-reader qualification.",
+    "Full-page mobile captures show fixed bottom navigation at initial viewport position; runtime views scroll with bottom padding.",
+    "Small desktop typography and tiny installed-font arrow fallback remain visual-review refinements.",
+    "No final production design, stack award or redistribution clearance inferred."
+  ]
+}
