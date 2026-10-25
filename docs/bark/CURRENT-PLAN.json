@@ -1,0 +1,20 @@
+{
+  "version": "2026-10-25",
+  "status": "owner_approved_strategy_preflight_only",
+  "owner_approval": "docs/bark/APPROVAL-2026-10-25.md",
+  "readable_plan": "docs/bark/production-plan/2026-10-25/README.md",
+  "archive": "docs/bark/artifacts/2026-10-25/complete-plan.zip",
+  "archive_sha256": "09b2a64af3dae5505373035fc3e37cafc7c05630f9ad06705285d27117a58fdb",
+  "archive_git_blob_sha": "2c9be90fe6fe9017f1a671f717194af1ad6d1e57",
+  "manifest_sha256": "3a59a474603893a361eb3450b3e39e7ba1c638d25de48019b2fbd0be46a73298",
+  "manifest_entries": 667,
+  "archive_files_including_manifest": 668,
+  "authoritative_source": "Complete immutable archive plus this dated owner approval; readable mirror preserves original bytes",
+  "research_delivery": "Research source snapshots and tree inventories are in complete-plan.zip; indexes/records mirrored in Git. Extract isolated artifact before local-link/hash verification.",
+  "git_pin_rule": "Pin the exact commit containing this pointer and verify archive+manifest; do not substitute a moving branch during a task.",
+  "implementation_authorized": false,
+  "spending_authorized": false,
+  "target_thread_id": "01a15396-0e3e-73da-aa5e-4201a6ed605d",
+  "target_host": "durable",
+  "parent_commit": "081590ca56eabcf6e21c5b6433690598e749f2e3"
+}

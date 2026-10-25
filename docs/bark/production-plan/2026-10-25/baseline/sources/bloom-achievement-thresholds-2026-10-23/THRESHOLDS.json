@@ -1,0 +1,76 @@
+{
+  "selected": false,
+  "recommended_option": 2,
+  "block_days": 30,
+  "live_and_paper_separate": true,
+  "rows": [
+    {
+      "rank": "Bronze",
+      "blocks": 1,
+      "days": 30,
+      "net_return_percent": "1",
+      "positive_blocks_min": 1,
+      "max_drawdown_percent": "25",
+      "total_points": 50,
+      "increment": 50,
+      "status": "proposed_unvalidated"
+    },
+    {
+      "rank": "Silver",
+      "blocks": 2,
+      "days": 60,
+      "net_return_percent": "3",
+      "positive_blocks_min": 2,
+      "max_drawdown_percent": "25",
+      "total_points": 200,
+      "increment": 150,
+      "status": "proposed_unvalidated"
+    },
+    {
+      "rank": "Gold",
+      "blocks": 3,
+      "days": 90,
+      "net_return_percent": "6",
+      "positive_blocks_min": 2,
+      "max_drawdown_percent": "25",
+      "total_points": 600,
+      "increment": 400,
+      "status": "proposed_unvalidated"
+    },
+    {
+      "rank": "Platinum",
+      "blocks": 6,
+      "days": 180,
+      "net_return_percent": "12",
+      "positive_blocks_min": 4,
+      "max_drawdown_percent": "25",
+      "total_points": 1500,
+      "increment": 900,
+      "status": "proposed_unvalidated"
+    },
+    {
+      "rank": "Diamond",
+      "blocks": 12,
+      "days": 360,
+      "net_return_percent": "25",
+      "positive_blocks_min": 8,
+      "max_drawdown_percent": "25",
+      "total_points": 3500,
+      "increment": 2000,
+      "status": "proposed_unvalidated"
+    }
+  ],
+  "ordinary_paper_start_proposed_usd": 10000,
+  "activity_count_tiers": [
+    1,
+    10,
+    100,
+    1000,
+    10000,
+    100000,
+    1000000,
+    10000000
+  ],
+  "activity_points": 0,
+  "no_inactivity_decay": true
+}

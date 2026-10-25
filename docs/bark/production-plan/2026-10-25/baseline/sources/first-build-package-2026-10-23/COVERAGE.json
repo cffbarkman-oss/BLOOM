@@ -1,0 +1,970 @@
+{
+  "date": "2026-10-23",
+  "status": "planning_only_not_implemented",
+  "checkpoint_1_authorized": false,
+  "core": [
+    {
+      "network": "Solana",
+      "capability": "research",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Solana",
+      "capability": "wallet",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Solana",
+      "capability": "manual_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Solana",
+      "capability": "ai_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Solana",
+      "capability": "paper_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Solana",
+      "capability": "automatic_orders",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Solana",
+      "capability": "funding_recovery",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Robinhood Chain",
+      "capability": "research",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Robinhood Chain",
+      "capability": "wallet",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Robinhood Chain",
+      "capability": "manual_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Robinhood Chain",
+      "capability": "ai_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Robinhood Chain",
+      "capability": "paper_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Robinhood Chain",
+      "capability": "automatic_orders",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Robinhood Chain",
+      "capability": "funding_recovery",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ethereum",
+      "capability": "research",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ethereum",
+      "capability": "wallet",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ethereum",
+      "capability": "manual_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ethereum",
+      "capability": "ai_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ethereum",
+      "capability": "paper_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ethereum",
+      "capability": "automatic_orders",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ethereum",
+      "capability": "funding_recovery",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Base",
+      "capability": "research",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Base",
+      "capability": "wallet",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Base",
+      "capability": "manual_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Base",
+      "capability": "ai_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Base",
+      "capability": "paper_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Base",
+      "capability": "automatic_orders",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Base",
+      "capability": "funding_recovery",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "capability": "research",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "capability": "wallet",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "capability": "manual_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "capability": "ai_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "capability": "paper_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "capability": "automatic_orders",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "capability": "funding_recovery",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "HyperEVM",
+      "capability": "research",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "HyperEVM",
+      "capability": "wallet",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "HyperEVM",
+      "capability": "manual_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "HyperEVM",
+      "capability": "ai_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "HyperEVM",
+      "capability": "paper_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "HyperEVM",
+      "capability": "automatic_orders",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "HyperEVM",
+      "capability": "funding_recovery",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Arc",
+      "capability": "research",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Arc",
+      "capability": "wallet",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Arc",
+      "capability": "manual_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Arc",
+      "capability": "ai_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Arc",
+      "capability": "paper_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Arc",
+      "capability": "automatic_orders",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Arc",
+      "capability": "funding_recovery",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ink",
+      "capability": "research",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ink",
+      "capability": "wallet",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ink",
+      "capability": "manual_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ink",
+      "capability": "ai_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ink",
+      "capability": "paper_trading",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ink",
+      "capability": "automatic_orders",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    },
+    {
+      "network": "Ink",
+      "capability": "funding_recovery",
+      "required": true,
+      "status": "unverified",
+      "checkpoint_1": "synthetic_contract_or_fixture_only"
+    }
+  ],
+  "intelligence": [
+    {
+      "network": "Solana",
+      "area": "market",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Solana",
+      "area": "token",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Solana",
+      "area": "wallet",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Solana",
+      "area": "portfolio",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Solana",
+      "area": "social",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Robinhood Chain",
+      "area": "market",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Robinhood Chain",
+      "area": "token",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Robinhood Chain",
+      "area": "wallet",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Robinhood Chain",
+      "area": "portfolio",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Robinhood Chain",
+      "area": "social",
+      "launch_depth": "highest",
+      "status": "unverified"
+    },
+    {
+      "network": "Ethereum",
+      "area": "market",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ethereum",
+      "area": "token",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ethereum",
+      "area": "wallet",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ethereum",
+      "area": "portfolio",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ethereum",
+      "area": "social",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Base",
+      "area": "market",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Base",
+      "area": "token",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Base",
+      "area": "wallet",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Base",
+      "area": "portfolio",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Base",
+      "area": "social",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "area": "market",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "area": "token",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "area": "wallet",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "area": "portfolio",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "area": "social",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "HyperEVM",
+      "area": "market",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "HyperEVM",
+      "area": "token",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "HyperEVM",
+      "area": "wallet",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "HyperEVM",
+      "area": "portfolio",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "HyperEVM",
+      "area": "social",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Arc",
+      "area": "market",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Arc",
+      "area": "token",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Arc",
+      "area": "wallet",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Arc",
+      "area": "portfolio",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Arc",
+      "area": "social",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ink",
+      "area": "market",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ink",
+      "area": "token",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ink",
+      "area": "wallet",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ink",
+      "area": "portfolio",
+      "launch_depth": "developing",
+      "status": "unverified"
+    },
+    {
+      "network": "Ink",
+      "area": "social",
+      "launch_depth": "developing",
+      "status": "unverified"
+    }
+  ],
+  "launchpad": [
+    {
+      "network": "Solana",
+      "path": "curve_to_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Solana",
+      "path": "direct_funded_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Robinhood Chain",
+      "path": "curve_to_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Robinhood Chain",
+      "path": "direct_funded_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Ethereum",
+      "path": "curve_to_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Ethereum",
+      "path": "direct_funded_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Base",
+      "path": "curve_to_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Base",
+      "path": "direct_funded_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "BNB Smart Chain",
+      "path": "curve_to_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "BNB Smart Chain",
+      "path": "direct_funded_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "HyperEVM",
+      "path": "curve_to_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "HyperEVM",
+      "path": "direct_funded_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Arc",
+      "path": "curve_to_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Arc",
+      "path": "direct_funded_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Ink",
+      "path": "curve_to_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    },
+    {
+      "network": "Ink",
+      "path": "direct_funded_pool",
+      "required": true,
+      "status": "unqualified",
+      "variants": [
+        {
+          "name": "zero_team",
+          "status": "unqualified"
+        },
+        {
+          "name": "reviewed_vested_team",
+          "status": "unqualified"
+        }
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "C01",
+      "status": "not_run"
+    },
+    {
+      "id": "C02",
+      "status": "not_run"
+    },
+    {
+      "id": "C03",
+      "status": "not_run"
+    },
+    {
+      "id": "C04",
+      "status": "not_run"
+    },
+    {
+      "id": "C05",
+      "status": "not_run"
+    },
+    {
+      "id": "C06",
+      "status": "not_run"
+    },
+    {
+      "id": "C07",
+      "status": "not_run"
+    },
+    {
+      "id": "C08",
+      "status": "not_run"
+    },
+    {
+      "id": "C09",
+      "status": "not_run"
+    },
+    {
+      "id": "C10",
+      "status": "not_run"
+    },
+    {
+      "id": "C11",
+      "status": "not_run"
+    },
+    {
+      "id": "C12",
+      "status": "not_run"
+    },
+    {
+      "id": "C13",
+      "status": "not_run"
+    },
+    {
+      "id": "C14",
+      "status": "not_run"
+    },
+    {
+      "id": "C15",
+      "status": "not_run"
+    },
+    {
+      "id": "C16",
+      "status": "not_run"
+    }
+  ],
+  "work_person_days": {
+    "min": 21,
+    "max": 34
+  },
+  "new_service_spend_proposed_usd": 0
+}

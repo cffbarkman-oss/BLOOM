@@ -1,0 +1,2030 @@
+{
+  "status": "specification_only",
+  "inherited_case_count": 16,
+  "configurations": [
+    {
+      "id": "C01",
+      "route_mode": "Jupiter managed",
+      "signer_candidate": "Privy",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C02",
+      "route_mode": "Jupiter managed",
+      "signer_candidate": "Turnkey",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C03",
+      "route_mode": "Jupiter custom",
+      "signer_candidate": "Privy",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C04",
+      "route_mode": "Jupiter custom",
+      "signer_candidate": "Turnkey",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C05",
+      "route_mode": "0x EVM",
+      "signer_candidate": "Privy",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C06",
+      "route_mode": "0x EVM",
+      "signer_candidate": "Turnkey",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C07",
+      "route_mode": "Uniswap",
+      "signer_candidate": "Privy",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C08",
+      "route_mode": "Uniswap",
+      "signer_candidate": "Turnkey",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C09",
+      "route_mode": "Relay protocol quote",
+      "signer_candidate": "Privy",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C10",
+      "route_mode": "Relay protocol quote",
+      "signer_candidate": "Turnkey",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C11",
+      "route_mode": "LI.FI stepped route",
+      "signer_candidate": "Privy",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C12",
+      "route_mode": "LI.FI stepped route",
+      "signer_candidate": "Turnkey",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C13",
+      "route_mode": "Across direct",
+      "signer_candidate": "Privy",
+      "compatibility": "not_run"
+    },
+    {
+      "id": "C14",
+      "route_mode": "Across direct",
+      "signer_candidate": "Turnkey",
+      "compatibility": "not_run"
+    }
+  ],
+  "cases": [
+    {
+      "id": "P01",
+      "name": "recipient",
+      "scenario": "Nested swap/bridge redirects proceeds or refund",
+      "expected": "Deny unless all actual recipients and roles match grant",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "signer",
+        "contract",
+        "Bloom decoder"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P02",
+      "name": "identity",
+      "scenario": "Wrong network, token representation or decimals",
+      "expected": "Deny; exact chain and contract identity required",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "signer",
+        "Bloom asset registry"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P03",
+      "name": "allowance",
+      "scenario": "Approval targets Settler or exceeds authorized spender/amount/lifetime",
+      "expected": "Deny; login grants and token allowances remain separate",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "signer",
+        "token allowance contract"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P04",
+      "name": "net_limit",
+      "scenario": "Fee removed after reported output makes received amount violate limit",
+      "expected": "Deny; normalize net quote and validate transaction minimum",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom net quote accounting",
+        "contract"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P05",
+      "name": "rate_update",
+      "scenario": "Fresh quote lowers receipt or increases cost beyond grant",
+      "expected": "Do not autoaccept; preserve completed steps and seek required authority",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom mandate service",
+        "signer",
+        "contract"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P06",
+      "name": "concurrency",
+      "scenario": "Manual, copy and AI actions each reserve the same balance",
+      "expected": "Only permissible aggregate reservation proceeds",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom aggregate reservation ledger"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P07",
+      "name": "expiry",
+      "scenario": "Authority expires between quote and signing/submission",
+      "expected": "Revalidate and stop unsubmitted dependent action",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "signer",
+        "Bloom mandate service"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P08",
+      "name": "revocation",
+      "scenario": "Signer revoked while signed permit or venue order remains live",
+      "expected": "Stop future signing; disclose and reconcile outstanding powers; cancel only through valid supported authority",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "signer",
+        "venue order and permit state"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P09",
+      "name": "partial_bridge",
+      "scenario": "Transfer completes but purchase fails",
+      "expected": "Record actual funds and chain; recover within permission; no repeated source debit",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom reconciliation",
+        "provider settlement"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P10",
+      "name": "protection",
+      "scenario": "Private route unavailable and no public fallback grant",
+      "expected": "No silent downgrade; respect order wait/expiry and notify",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom routing",
+        "submission provider"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P11",
+      "name": "fee_configuration",
+      "scenario": "Fee recipient missing or response uses unexpected charge",
+      "expected": "Detect before execution; no unapproved surcharge or retroactive reduction of earned benefit",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom fee ledger",
+        "transaction inspection"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P12",
+      "name": "strict_limit",
+      "scenario": "New market quote satisfies slippage but breaches standing limit price",
+      "expected": "Deny; quote-relative slippage does not replace standing limit",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom order state",
+        "contract"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P13",
+      "name": "upgrade",
+      "scenario": "Allowed router points to changed implementation or unknown nested call",
+      "expected": "Requalify affected decoder/authority; allowlist alone is insufficient",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom deployment registry",
+        "decoder",
+        "signer"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P14",
+      "name": "compromised_delegate",
+      "scenario": "Trading delegate attempts export, recovery change or third-party withdrawal",
+      "expected": "Deny outside distinct valid authority",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "signer ownership and policy"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P15",
+      "name": "unknown_status",
+      "scenario": "Timeout follows submission then another provider offers a route",
+      "expected": "Reconcile previous action before economically duplicating it",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom idempotency ledger",
+        "provider status",
+        "chain state"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    },
+    {
+      "id": "P16",
+      "name": "leverage",
+      "scenario": "Spot grant used to borrow or add shared collateral",
+      "expected": "Require explicit qualified category and exposure authority",
+      "status": "not_run",
+      "intended_enforcement_layers": [
+        "Bloom exposure ledger",
+        "signer",
+        "venue"
+      ],
+      "proof_of_enforcement": null,
+      "positive_control": "A valid equivalent action inside all grant boundaries must be allowed; observed outcome required.",
+      "evidence_required": [
+        "redacted request and decoded payload",
+        "grant version and state",
+        "expected and observed result",
+        "signer audit and/or chain/venue outcome appropriate to stage",
+        "reservation and balance reconciliation",
+        "case execution timestamp and version"
+      ],
+      "test_environment": "controlled simulation or isolated authorized test configuration; malicious cases not live public attacks"
+    }
+  ],
+  "initial_case_configuration_slots": [
+    {
+      "case": "P01",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P01",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P02",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P03",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P04",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P05",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P06",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P07",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P08",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P09",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P10",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P11",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P12",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P13",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P14",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P15",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C01",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C02",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C03",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C04",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C05",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C06",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C07",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C08",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C09",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C10",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C11",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C12",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C13",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "case": "P16",
+      "configuration": "C14",
+      "applicability": "to_assess",
+      "status": "not_run",
+      "evidence": null
+    }
+  ],
+  "extensions_required": [
+    "Relay deposit-address mode separately if proposed",
+    "0x Solana if pursued",
+    "each current external-wallet connector and supported delegation mode",
+    "native launch curves, migration and graduated pools",
+    "free-to-paid and paid-to-free transitions without authority expansion",
+    "paper-to-live isolation",
+    "both mobile and web with common permission state",
+    "pause/cancel/revoke/close distinction",
+    "direct delegate bypass of UI/service",
+    "separate leverage venue tests"
+  ],
+  "no_inherited_pass": "Every concrete chain, wallet, deployed version and route requires applicable evidence; 224 slots are planning scaffolding, not complete test coverage or independent reliability trials."
+}

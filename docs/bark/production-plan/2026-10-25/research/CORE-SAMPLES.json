@@ -1,0 +1,362 @@
+[
+  {
+    "repo": "anza-xyz/kit",
+    "path": "packages/react/src/useClient.ts",
+    "sha256": "a38c2c911857d46c644a449cd6d866e18841a1d3f9cf64755c55e3973c0a0caf"
+  },
+  {
+    "repo": "anza-xyz/kit",
+    "path": "packages/codecs-core/src/bytes.ts",
+    "sha256": "2400c1b0a5e2ebe517559987cacd8299225d77641566f76e3a83f6665a8f7506"
+  },
+  {
+    "repo": "microsoft/playwright",
+    "path": "packages/playwright-core/cli.js",
+    "sha256": "7c46f799363eee3e0bb7a7d7c870a92316a1601bf6fda780b656df4209542aa9"
+  },
+  {
+    "repo": "microsoft/playwright",
+    "path": "packages/playwright-core/index.js",
+    "sha256": "a58fb2cec4293e7dcf73c58a179898a4f3986666451a19da4e731fa3af63265b"
+  },
+  {
+    "repo": "TanStack/table",
+    "path": "packages/table-core/src/index.ts",
+    "sha256": "46d83f9572b5fbc2d9535024e1a616ba760cc9b3eacef54a7df8bff6f9ffd20b"
+  },
+  {
+    "repo": "TanStack/table",
+    "path": "packages/table-core/src/utils.ts",
+    "sha256": "8345a722d59eca2a1e4127898138b3cb6173d602db39ea33ef5e58b170ce2a33"
+  },
+  {
+    "repo": "temporalio/sdk-typescript",
+    "path": "packages/client/src/client.ts",
+    "sha256": "e12183de59c4ac3be9878873cb2ab1b1e6c2bbeec0b1546aebb9762151354124"
+  },
+  {
+    "repo": "temporalio/sdk-typescript",
+    "path": "packages/core-bridge/index.js",
+    "sha256": "b8a58f8433e2b1d4eb567a6008989463b2674633d8b2f8bc89475d78edc4ed96"
+  },
+  {
+    "repo": "xyflow/xyflow",
+    "path": "packages/react/.eslintrc.js",
+    "sha256": "687179d896ce99568b2729f3dd52c8d5de631757ce06024279f16945ebdebf5b"
+  },
+  {
+    "repo": "xyflow/xyflow",
+    "path": "packages/react/src/index.ts",
+    "sha256": "edde8309d17b8579b624561f31e0f33ec4629d29374af1332e55b41900106fa7"
+  },
+  {
+    "repo": "recharts/recharts",
+    "path": "src/hooks.ts",
+    "sha256": "26807c0b218430cf7b0188d1b3f943d9da1a29256f5512316acffc1130b8a9f8"
+  },
+  {
+    "repo": "recharts/recharts",
+    "path": "src/index.ts",
+    "sha256": "d0c291c7cac7b3da033d6df60272009c9785434c3b2c48ae982675ee0ba45b09"
+  },
+  {
+    "repo": "anza-xyz/agave",
+    "path": "fs/src/lib.rs",
+    "sha256": "107f0fc75e45b4d5a2f23b06a36ecf9294a681d32d187af2264f08f7ea23ec0b"
+  },
+  {
+    "repo": "anza-xyz/agave",
+    "path": "cli/src/lib.rs",
+    "sha256": "7f064e5c0a3977b8c2cf5a529cb95eda75200ecef978ee2e61cfd983620b5114"
+  },
+  {
+    "repo": "Valkey-io/valkey",
+    "path": "src/scripting_engine.c",
+    "sha256": "fed964f7f3221835ab88b915f737b74d21b50fb0d9d9c7e6bcf95016db91ee27"
+  },
+  {
+    "repo": "Valkey-io/valkey",
+    "path": "src/modules/lua/engine_lua.c",
+    "sha256": "2538cfb5dbbb1d25b7ca8bd9db90f0dcad9b7deefdcc3d44893d1efde7608497"
+  },
+  {
+    "repo": "vitest-dev/vitest",
+    "path": "packages/snapshot/src/client.ts",
+    "sha256": "da17d33d81c6ae2e399d7d28b336ea5bf6e4b7c17880e36ca059553f50634722"
+  },
+  {
+    "repo": "vitest-dev/vitest",
+    "path": "packages/web-worker/src/worker.ts",
+    "sha256": "7240d7394f68edbf5c73a1f2fc8aa2269c6c7943f8f46577b5f4c3a1bbfcb800"
+  },
+  {
+    "repo": "0xfnzero/pumpfun-sdk",
+    "path": "src/lib.rs",
+    "sha256": "91ad0569a2f45e10cabcf826bc3e4af3d96bf8b7973fe1f3f7d082401b3bc412"
+  },
+  {
+    "repo": "0xfnzero/pumpfun-sdk",
+    "path": "src/main.rs",
+    "sha256": "b3efc280e33c43914c3fbf05f5720fe303fb341f1af98765b127aba593eb5095"
+  },
+  {
+    "repo": "TanStack/query",
+    "path": "packages/query-core/src/index.ts",
+    "sha256": "57aa200f506f0c61fa73bb96ce6a5503408cfd0e95d19a272502c041b16e306b"
+  },
+  {
+    "repo": "TanStack/query",
+    "path": "packages/query-core/src/query.ts",
+    "sha256": "7a713feaa613ae89cbb2aea2461166192520a22576c753a772275f970ab8fac1"
+  },
+  {
+    "repo": "anza-xyz/wallet-adapter",
+    "path": "packages/core/base/src/index.ts",
+    "existing": true
+  },
+  {
+    "repo": "anza-xyz/wallet-adapter",
+    "path": "packages/core/base/src/types.ts",
+    "sha256": "a79b77f5576786960cb3be3a550ab73f646069489b20a7c75b02e52af0dbaf89"
+  },
+  {
+    "repo": "radix-ui/primitives",
+    "path": "packages/core/rect/src/index.ts",
+    "sha256": "289d09c092b9f4e2e5e7a66052c70fba64a4b07b45346bb8bbcfd2f82d036af1"
+  },
+  {
+    "repo": "radix-ui/primitives",
+    "path": "packages/core/number/src/index.ts",
+    "sha256": "9970a1dd126c3ca79f2fe7c113496c3ef93356a8067f0ed4092a6479d9c48871"
+  },
+  {
+    "repo": "react-grid-layout/react-grid-layout",
+    "path": "src/core/sort.ts",
+    "sha256": "5983aa17721c45b785d239cee33b9355977adc9a320df9d1862dd665212ebc3d"
+  },
+  {
+    "repo": "react-grid-layout/react-grid-layout",
+    "path": "src/core/index.ts",
+    "sha256": "f772be222b060d9768f45c6b1125deb2e32517a437fc0b01f04ab6feb566f941"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "web/src/main.tsx",
+    "sha256": "3a7947ab2b95510ed682c0ba62fe5201e40d0db9e5aced8349e823137f5a3da2"
+  },
+  {
+    "repo": "blixvip/blixtrade",
+    "path": "web/src/lib/ui.ts",
+    "sha256": "8aaf970ba190e3e600b5ed352f16d4b36d45714bf3f66f5acccac7df7f0a84db"
+  },
+  {
+    "repo": "cytoscape/cytoscape.js",
+    "path": "src/extensions/renderer/canvas/webgl/misc-upscaler.js",
+    "sha256": "bc4de306f68e3aebd95c8c8ef6043e3089f1a610ecaf3d04dccb2d0c5e8e1e2a"
+  },
+  {
+    "repo": "solana-labs/solana",
+    "path": "cli/src/lib.rs",
+    "sha256": "d216f53e3f4bd82eb51657859faf7fe0373876ab62f19dba1c6c0f1f72efcd4c"
+  },
+  {
+    "repo": "solana-labs/solana",
+    "path": "dos/src/lib.rs",
+    "sha256": "99bc0ff96dd06065fe4d5191f7b45eca235c2b02ba7a8f177c26111a30f2e58b"
+  },
+  {
+    "repo": "morluto/rea",
+    "path": "src/mcpStartupPolicy.ts",
+    "sha256": "8fa7c9a80cfd903903d5031f2eefd5df6b5f7e9404eee025369c9b4f7867d81f"
+  },
+  {
+    "repo": "morluto/rea",
+    "path": "src/model/GgufHeader.ts",
+    "sha256": "e6ba164d7d93cd418d0eada6ee5ed7cfbfbd0e1993afb1cfc4c8e196572ff319"
+  },
+  {
+    "repo": "sendaifun/solana-agent-kit",
+    "path": "packages/core/src/index.ts",
+    "existing": true
+  },
+  {
+    "repo": "sendaifun/solana-agent-kit",
+    "path": "packages/core/src/utils/zod.ts",
+    "sha256": "b050bfe435e6f3215a9bf0804b4aaa213aac5eada09db3cb9488fe762536771c"
+  },
+  {
+    "repo": "laanito/OpenTerminalUI",
+    "path": "frontend/src/api/client.ts",
+    "sha256": "27b5c45867fce4a4504f47be5afb057d2513d1b9affdfaa23d896be80d86a0ec"
+  },
+  {
+    "repo": "laanito/OpenTerminalUI",
+    "path": "frontend/src/api/modelLab.ts",
+    "sha256": "f2a082a9a8339333d444eea550357b5d6a4c7b489a476e379085ded329fe957f"
+  },
+  {
+    "repo": "solana-foundation/explorer",
+    "path": "app/shared/lib/sentry/client.ts",
+    "sha256": "8d119ad8f3d6edea61c222444a2e6744ed2f70046c6897ee603c77eceefaa162"
+  },
+  {
+    "repo": "solana-foundation/explorer",
+    "path": "packages/idl-decode/src/client.ts",
+    "sha256": "d0751d6484aa2284a1723794236d51335cb71c7599bfba453bb8aa56fc86220b"
+  },
+  {
+    "repo": "shadcn-ui/ui",
+    "path": "packages/helpers/src/core/ids.ts",
+    "sha256": "56e3a4fc456e0267a696a6fa33e33146b692e9d39a37e637c60f12aa258d9ec2"
+  },
+  {
+    "repo": "shadcn-ui/ui",
+    "path": "packages/helpers/src/core/chat.ts",
+    "sha256": "57319b96d8a3164151e6564ae29714eb53da58ebb8768fc7514db887bcfe6562"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "web/lib/api.ts",
+    "sha256": "f77ea59cc34df2c5ca27ee44a14e602b0a9bd45521217741e24bf2720feafde9"
+  },
+  {
+    "repo": "ErTasselli/OpenTerminal",
+    "path": "server/src/db.ts",
+    "existing": true
+  },
+  {
+    "repo": "raydium-io/raydium-sdk-V2",
+    "path": "src/index.ts",
+    "sha256": "d9ead77f3b9db098367c1d5cb626d3dd888de618e27ac9724dc54c73d6a915f2"
+  },
+  {
+    "repo": "raydium-io/raydium-sdk-V2",
+    "path": "src/api/api.ts",
+    "existing": true
+  },
+  {
+    "repo": "MeteoraAg/dlmm-sdk",
+    "path": "commons/src/lib.rs",
+    "sha256": "c187a2333970287db30e3d31d3925cd83eb80f44a7ae1d0f99ff00d071a49abf"
+  },
+  {
+    "repo": "MeteoraAg/dlmm-sdk",
+    "path": "market_making/src/core.rs",
+    "sha256": "19628dc718a282d3a25de54abdc2dd196b973ffcad9df34750a610921107fc98"
+  },
+  {
+    "repo": "rckprtr/pumpdotfun-sdk",
+    "path": "src/amm.ts",
+    "existing": true
+  },
+  {
+    "repo": "rckprtr/pumpdotfun-sdk",
+    "path": "src/util.ts",
+    "sha256": "e311549ac6754c332e39ca9c58f8f16088dbcbcab039f1511c150e0c4f141eb3"
+  },
+  {
+    "repo": "lalalune/daosfun-source",
+    "path": "programs/dao-v1/src/lib.rs",
+    "sha256": "ae191cc202241e2a823278d96fd31ad1106195c52f20450eaa33c557fbaee461"
+  },
+  {
+    "repo": "lalalune/daosfun-source",
+    "path": "programs/fundraise/src/lib.rs",
+    "sha256": "cd5e5e83328fd544c58a78f9e3ad9fabc83578fd627b26d8dc119f0fd9b2e2be"
+  },
+  {
+    "repo": "wevm/viem",
+    "path": "src/tempo/Client.ts",
+    "sha256": "e9c8d6a7d167ce8c0e52f54cc8e0e113c806d5bd7582d5c2633ca70e1468f4bd"
+  },
+  {
+    "repo": "wevm/viem",
+    "path": "src/tempo/Transaction.ts",
+    "sha256": "24bd4ebd5aa7d8bb88a4fd22a842996ea96fd8aa4e5248505598746069a5dc49"
+  },
+  {
+    "repo": "wevm/viem",
+    "path": "src/LICENSE",
+    "sha256": "091d17ae5f625ffeb381e7109daaf6c492dd32502d612d8ecd24e2ddf6d16b74"
+  },
+  {
+    "repo": "lalalune/pumpfun-source",
+    "path": "programs/pump/src/lib.rs",
+    "sha256": "0634b73caafc19ce163f9ec464de7338bd7075f538d6198c67e9f68a00598281"
+  },
+  {
+    "repo": "lalalune/pumpfun-source",
+    "path": "programs/mayhem/src/lib.rs",
+    "sha256": "def14c8135f370f8657b327c2bc2da3f8802ef3223778ad29b51958ba89c3649"
+  },
+  {
+    "repo": "lalalune/pumpfun-source",
+    "path": "README.md",
+    "sha256": "53f61e91c91a3e16921fb8e5c2f28fa4875f1f25104bd7169bd1b22e0a3d942e"
+  },
+  {
+    "repo": "lalalune/pumpfun-source",
+    "path": "SECURITY.md",
+    "sha256": "ebf6f90122749cabb16ac820824340ce1aaa7bd88e5f7b9fccb5e5e7ef2cbdf2"
+  },
+  {
+    "repo": "motiondivision/motion",
+    "path": "packages/motion/src/react-client.ts",
+    "sha256": "d8ede7a3d851e6a52598507af6c9bd686ff5e546a89853e18fae243634f1cca3"
+  },
+  {
+    "repo": "motiondivision/motion",
+    "path": "packages/framer-motion/src/client.ts",
+    "sha256": "b9d20eb354ff8e21a702fce3a6fe163dec06a200a6d2f42aad3ffbcf225c772f"
+  },
+  {
+    "repo": "dexterm-xyz/dexterm",
+    "path": "packages/data/src/model.ts",
+    "sha256": "c58a6339c69215012ba69171c75c95c21df17042a0bbec2daab7dbc57bb55a28"
+  },
+  {
+    "repo": "dexterm-xyz/dexterm",
+    "path": "packages/voice/src/engines.ts",
+    "sha256": "1e05a05ee4936e578b753af6955a7780eeb535e97d066310b4993ffccacaf149"
+  },
+  {
+    "repo": "helius-labs/helius-sdk",
+    "path": "src/zk/client.ts",
+    "sha256": "c882418b25216c4a9cb6d2f2adf38ba7cdab9b5b0cf098b235897e059fa02554"
+  },
+  {
+    "repo": "helius-labs/helius-sdk",
+    "path": "src/auth/client.ts",
+    "sha256": "10dbaf8ac846f72734a8540f5df2ae6f869a4a9e1815714df19a2cd2c856356e"
+  },
+  {
+    "repo": "wagmi-dev/wagmi",
+    "path": "packages/core/src/hydrate.ts",
+    "sha256": "f04343077c14df0189a1a67698c00108f4e96be58c06334a9ef3b299c392ed4e"
+  },
+  {
+    "repo": "wagmi-dev/wagmi",
+    "path": "packages/core/src/version.ts",
+    "sha256": "4b1295b3b9d1602edf7a5c5901e0df9a4c9515d1b03888578249e02556ef9b92"
+  },
+  {
+    "repo": "tradingview/lightweight-charts",
+    "path": "src/model/bar.ts",
+    "sha256": "2b48a99a7900e8c6cff13246d13db10a64be8927355534614e55b34707749bc2"
+  },
+  {
+    "repo": "tradingview/lightweight-charts",
+    "path": "src/model/grid.ts",
+    "sha256": "ffb54e916c62a375282f31d061446d6c35b3311cdb20421723bcfed69ac7481d"
+  },
+  {
+    "repo": "solana-program/token",
+    "path": "program/src/lib.rs",
+    "sha256": "cbc9bba07dac675533fd190aa290e76678415621656dd88c7af0e335d842463c"
+  },
+  {
+    "repo": "solana-program/token",
+    "path": "interface/src/lib.rs",
+    "sha256": "897b5652c8261da299a7b512fd39744916da84a9fc937650ac6c1853aa482ee4"
+  }
+]

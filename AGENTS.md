@@ -1,3 +1,9 @@
+## Owner-approved Bark direction and preflight-only authority — 2026-10-25
+
+Read `docs/bark/CURRENT-PLAN.json` and `docs/bark/APPROVAL-2026-10-25.md` first. The owner approved the Bark production strategy and private documentation synchronization plus existing WORKING read-only preflight. Bark is now primary; the older AstraSol-waiting/CONTROL-priority gate is superseded for Bark. AstraSol/CONTROL access and duplicate shared intelligence remain prohibited. Bark/Ruff naming and launchpad/marketplace Phase F govern current planning.
+
+This is not permission to implement, install, spend, provision, trade, merge or deploy. Preserve all paused/uncommitted product work. Historical operating instructions below are retained as evidence; on the specific name/priority/approval/stage conflicts, the dated owner approval governs. Perform only the bounded preflight, then report the concrete next authorization required.
+
 # Bloom operating instructions for Codex
 
 > **Current owner authorization and direction — 2026-10-23:** Read [the current baseline and supersession map](docs/OWNER_DIRECTION_2026-10-23.md) before applying older product or access statements below. The owner approved the first-build planning package and now authorizes documentation sync plus isolated checkout preparation only (Stage A). Implementation, installations, service startup, spending, merges, deployments and resuming other chats remain unauthorized. This bounded owner-requested preservation work does not assert AstraSol readiness or authorize access to AstraSol/CONTROL. Preserve their priority, isolation and non-duplication boundaries. Older research-only Assistant, unresolved free/paid access, narrow Solana-only milestone and delayed-community/launchpad statements are historical where explicitly superseded by the current map; their present no-live-execution boundary remains in force.

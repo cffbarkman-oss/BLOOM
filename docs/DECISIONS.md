@@ -204,3 +204,8 @@ Source: Charles's explicit documentation-update instruction in this chat; see [O
 Owner instruction: “Authorize documentation sync and checkout preparation”. This accepts Stage A as defined in the implementation preflight: preserve the 152-file product-direction tree and approved first-build planning package in a new dependent draft documentation PR based on PR #6; prepare current instruction notices and an isolated local checkout only after approved Git authentication works. Keep PR #5/#6 unchanged and unmerged. No application scaffolding, dependency installation, spending, service startup, messages/resumption of other chats, merge or deployment is authorized.
 
 Read [current owner direction and supersession](OWNER_DIRECTION_2026-10-23.md) and [sync scope](DOCUMENTATION_SYNC_2026-10-23.md). Earlier proposal/status wording is retained as dated evidence, not a reversal of later explicit approvals. Preserve unresolved values rather than inferring them from option numbers. AstraSol and CONTROL remain untouched. This entry records authorization, not completion of a clone or implementation.
+
+
+## 2026-10-25 — Bark production strategy approved; preflight only
+
+Owner: “Approve the strategy and prepare WORKING”. See [dated approval](bark/APPROVAL-2026-10-25.md) and [current plan](bark/CURRENT-PLAN.json). Preserve the 149-decision register, original source settings and all stated evidence gates. Bark priority supersedes the earlier waiting gate; protected AstraSol/CONTROL resources remain excluded. Launchpad/marketplace move to Phase F. Authorize private documentation transport and read-only WORKING receipt/preflight only; no implementation, installs, spending, merge, deployment or trading.

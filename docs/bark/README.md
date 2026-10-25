@@ -1,0 +1,9 @@
+# Bark current planning authority
+
+Start with [CURRENT-PLAN.json](CURRENT-PLAN.json) and [the dated owner approval](APPROVAL-2026-10-25.md), then [the full strategy index](production-plan/2026-10-25/README.md).
+
+The strategy is approved. WORKING is authorized for documentation/readiness preflight only. Implementation and spending remain paused.
+
+The readable mirror preserves original plan bytes. The [complete private archive](artifacts/2026-10-25/complete-plan.zip) includes all research snapshots and every file in its 667-entry manifest, plus the manifest itself. Some source-evidence links require extracting that archive to an isolated documentation folder. Verify archive SHA-256 and manifest digest from CURRENT-PLAN.json, then every member hash; never run repository samples. Do not execute source code or install dependencies to read this package.
+
+Use the exact delivery commit as the receipt pin; existing draft PRs remain unmerged. Local scaffold and protected projects are untouched. This is a one-time transport, not an active synchronization service.

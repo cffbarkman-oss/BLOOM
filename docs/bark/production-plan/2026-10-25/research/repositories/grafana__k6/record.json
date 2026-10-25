@@ -1,0 +1,22 @@
+{
+  "repo": "grafana/k6",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "0b531ff2325b29e195d1e9eae31e1d159d0b53ea",
+  "truncated": false,
+  "files": 4982,
+  "samples": [
+    {
+      "path": "LICENSE.md",
+      "bytes": 34280,
+      "sha256": "45bd5efa5e66840e253253f3cc172d07213cb812206cda7bb71cd5b9dbd5a985",
+      "url": "https://github.com/grafana/k6/blob/0b531ff2325b29e195d1e9eae31e1d159d0b53ea/LICENSE.md"
+    },
+    {
+      "path": "examples/source_map/typescript_template/test1.ts",
+      "bytes": 106,
+      "sha256": "951af61368ef12338efa7c302d6c663ac3323e5af6bea4407b6b0d6fb31aeafd",
+      "url": "https://github.com/grafana/k6/blob/0b531ff2325b29e195d1e9eae31e1d159d0b53ea/examples/source_map/typescript_template/test1.ts"
+    }
+  ]
+}

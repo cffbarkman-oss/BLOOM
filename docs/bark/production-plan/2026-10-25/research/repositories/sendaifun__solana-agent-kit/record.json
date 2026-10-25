@@ -1,0 +1,64 @@
+{
+  "repo": "sendaifun/solana-agent-kit",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "1254fe550872ee48d42f168fc8ca854c87ab6eff",
+  "truncated": false,
+  "files": 2175,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 11340,
+      "sha256": "27c0124353a6f634796f679b05f6073ddabbb6218107ec14404f6994107dd421",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/LICENSE"
+    },
+    {
+      "path": "examples/defi/wormhole-nextjs-agent/app/api/chat/route.ts",
+      "bytes": 3762,
+      "sha256": "9b218077da6f206d9e8e99e0b81b352f379d8049024f075ed807b32a4c5365a5",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/examples/defi/wormhole-nextjs-agent/app/api/chat/route.ts"
+    },
+    {
+      "path": "examples/defi/wormhole-nextjs-agent/app/layout.tsx",
+      "bytes": 756,
+      "sha256": "7dd6a77ce855f62050ee5adca1fbf4df070fb258695e03a3d328b4cdffea9b6d",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/examples/defi/wormhole-nextjs-agent/app/layout.tsx"
+    },
+    {
+      "path": "examples/defi/wormhole-nextjs-agent/app/page.tsx",
+      "bytes": 8950,
+      "sha256": "de5f3bb9d0d3855a76f0f117b16ea684bb444462502ce252880b38188fc16572",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/examples/defi/wormhole-nextjs-agent/app/page.tsx"
+    },
+    {
+      "path": "examples/misc/privy-server-wallet-agent/lib/ai/models.test.ts",
+      "bytes": 2357,
+      "sha256": "9a81db0d75f77509212e18ac5333badf85ad24428d9442623f03363f4a5010ee",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/examples/misc/privy-server-wallet-agent/lib/ai/models.test.ts"
+    },
+    {
+      "path": "examples/misc/privy-server-wallet-agent/tests/artifacts.test.ts",
+      "bytes": 2229,
+      "sha256": "2f0f6ba46b773224ed6dd91eb9155cb4964a3cdc9058c5d99d85a3a8243324e5",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/examples/misc/privy-server-wallet-agent/tests/artifacts.test.ts"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2299,
+      "sha256": "9ebf5c2028c1967266f4d5c11e58202cbda023b879801f5809f76c44ddd4bfbc",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/package.json"
+    },
+    {
+      "path": "packages/core/src/index.ts",
+      "bytes": 668,
+      "sha256": "dfc4ad7b6361eb8280a51aae13f8683514e403f5eb5130c8e14dddfe33546caa",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/packages/core/src/index.ts"
+    },
+    {
+      "path": "packages/core/src/utils/zod.ts",
+      "bytes": 334,
+      "sha256": "b050bfe435e6f3215a9bf0804b4aaa213aac5eada09db3cb9488fe762536771c",
+      "url": "https://github.com/sendaifun/solana-agent-kit/blob/1254fe550872ee48d42f168fc8ca854c87ab6eff/packages/core/src/utils/zod.ts"
+    }
+  ]
+}

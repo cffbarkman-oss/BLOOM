@@ -1,0 +1,482 @@
+[
+  {
+    "rate": "0.004",
+    "cashback": "0.05",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.05",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.05",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.05",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.10",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.10",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.10",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.10",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.15",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.15",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.15",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.15",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.20",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.20",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.20",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.20",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.25",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.25",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.25",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.004",
+    "cashback": "0.25",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": false,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.05",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.05",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.05",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.05",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.10",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.10",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.10",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.10",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.15",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.15",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.15",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.15",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.20",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.20",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.20",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.20",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.25",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.25",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.25",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.006",
+    "cashback": "0.25",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.05",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.05",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.05",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.05",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.10",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.10",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.10",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.10",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.15",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.15",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.15",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.15",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.20",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.20",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.20",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.20",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.25",
+    "referral": "0.15",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.25",
+    "referral": "0.15",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.25",
+    "referral": "0.20",
+    "provider_share": "0",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  },
+  {
+    "rate": "0.008",
+    "cashback": "0.25",
+    "referral": "0.20",
+    "provider_share": "0.20",
+    "jupiter_managed_50bps_floor_met": true,
+    "conserves_fee": true
+  }
+]

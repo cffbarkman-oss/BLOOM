@@ -1,0 +1,320 @@
+[
+  {
+    "id": "J01",
+    "title": "First investigation and practice",
+    "screens": [
+      "S01",
+      "S03",
+      "S05",
+      "S06",
+      "S07",
+      "S19",
+      "S11",
+      "S18"
+    ],
+    "steps": "Create profile and paper account → search asset by address → inspect warnings/evidence → simulate buy/partial sell → explain process and export redacted result",
+    "acceptance": "Beginner can identify paper mode, fees and missing evidence without help; virtual top-up never enters real balance",
+    "negative_path": "No data, wrong network and stale price show actionable states instead of fabricated result",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J02",
+    "title": "Manual funded trade and exit",
+    "screens": [
+      "S02",
+      "S03",
+      "S04",
+      "S06",
+      "S08",
+      "S09",
+      "S11"
+    ],
+    "steps": "Enroll recovery → fund settled assets → inspect route/fees → authorize → track fill → sell/withdraw",
+    "acceptance": "Ledger and receipt reconcile net amounts and fees once; wallet authority differs from sign-in",
+    "negative_path": "User rejects signature, quote expires, chain reorgs or app dies: resume same intent, no duplicate trade",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J03",
+    "title": "Advanced limit ladder",
+    "screens": [
+      "S07",
+      "S08",
+      "S09",
+      "S16",
+      "S41"
+    ],
+    "steps": "Save and safely share device-specific layout → create multiple buys/sells with price/MC/percentage reference → reserve → trigger → partial fill → child protections → cancel remainder",
+    "acceptance": "Order count is not a silent plan cap; every accepted order has monitored status; children follow actual fill",
+    "negative_path": "Competing tabs, stale supply basis and cancel-fill race cannot overspend or over-sell",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J04",
+    "title": "Cross-chain investigation to action",
+    "screens": [
+      "S03",
+      "S06",
+      "S10",
+      "S09",
+      "S11"
+    ],
+    "steps": "Choose source assets → inspect route/destination minimum → authorize → bridge → confirm spendable → destination action",
+    "acceptance": "Four clocks remain distinguishable; funds in transit are not simultaneously spendable on either chain",
+    "negative_path": "Source succeeded/destination failed produces tracked refund or stranded destination holding with recovery",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J05",
+    "title": "AI portfolio mandate",
+    "screens": [
+      "S14",
+      "S15",
+      "S19",
+      "S16",
+      "S11",
+      "S18"
+    ],
+    "steps": "Discuss objective → choose strategy subset → edit all bounds → paper rehearsal → explicit approval → allocate among approved strategies → inspect explanation → pause/revoke",
+    "acceptance": "User can explain authority and costs; AI cannot add strategy/debt/chain outside scope; read assistant independent",
+    "negative_path": "Prompt injection, model outage, stale evidence, expiry and budget exhaustion yield no unauthorized new exposure",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J06",
+    "title": "Standalone copy",
+    "screens": [
+      "S17",
+      "S15",
+      "S16",
+      "S09",
+      "S11"
+    ],
+    "steps": "Discover source → distinguish observed/qualified → set allocation and restrictions → authorize → replay signal → execute permitted copy → stop",
+    "acceptance": "Copy has own basis/fill/cost history and does not inherit source performance",
+    "negative_path": "Inaccessible source action, late signal and source mutation produce explicit skip/unobservable result",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J07",
+    "title": "Leverage and DeFi lifecycle",
+    "screens": [
+      "S12",
+      "S13",
+      "S15",
+      "S10",
+      "S16",
+      "S11"
+    ],
+    "steps": "Choose qualified external product → inspect collateral/exit graph → approve → open → monitor funding/debt → reduce/unwind/repay",
+    "acceptance": "No Bark counterparty exposure or shared collateral implied without actual external support",
+    "negative_path": "Bridge delay, oracle gap, liquidation, unbond queue and user revocation handled as separate obligations",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J08",
+    "title": "Loss of phone/provider outage",
+    "screens": [
+      "S02",
+      "S03",
+      "S16",
+      "S38"
+    ],
+    "steps": "Lose device → revoke sessions using independent factor → recover under restrictions → inspect in-flight positions → independent exit if supplier offline",
+    "acceptance": "Root user can perform qualified exit without Bark support override; recovery does not recover unavailable DM keys",
+    "negative_path": "All factors lost is an honest unavailable recovery outcome, not a support-backdoor promise",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J09",
+    "title": "B research to community",
+    "screens": [
+      "S20",
+      "S06",
+      "S21",
+      "S22",
+      "S24"
+    ],
+    "steps": "Read attributed X/Ruff → inspect source and asset → save thesis → publish permitted Ruff → enter public/holder/tier room",
+    "acceptance": "Relevance filter and source attribution persist; token rooms exist without requiring ownership for public room",
+    "negative_path": "Deleted source, revoked audience and expired holding proof cannot leak through summary or notification",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J10",
+    "title": "Friends, calls and livestream",
+    "screens": [
+      "S22",
+      "S23",
+      "S25",
+      "S37"
+    ],
+    "steps": "Follow mutually → message → call → opt into recording → host stream attached to project/profile/group → end and delete",
+    "acceptance": "Audience and encryption/AI mode visibly correct; follows do not automatically disclose trades",
+    "negative_path": "Block/unfriend/revoke while connected updates capabilities and future notifications; recording consent is enforced",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J11",
+    "title": "Moderation and progression",
+    "screens": [
+      "S24",
+      "S26",
+      "S22"
+    ],
+    "steps": "Report issue → reviewer checks evidence/conflicts → scoped action/award → appeal → correction",
+    "acceptance": "Approved rank/award/cap rules are applied as versioned source tables; moderator role cannot manufacture its own points",
+    "negative_path": "Farming, duplicated evidence, supervisor gap and wrong award correction use existing policy rather than new recursive governance",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J12",
+    "title": "Paper tournament",
+    "screens": [
+      "S19",
+      "S27",
+      "S28",
+      "S29",
+      "S30"
+    ],
+    "steps": "Organizer sets fixed starting capital/rules → funds prize → participants join dedicated paper account → trade → provisional score → dispute → payout",
+    "acceptance": "Practice refill cannot improve event result; same simulator/rules snapshot for entrants",
+    "negative_path": "Unavailable execution/marks stop affected scoring and preserve evidence; no impossible fills or repeated liquidity",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J13",
+    "title": "Live tournament and league",
+    "screens": [
+      "S27",
+      "S29",
+      "S30",
+      "S11"
+    ],
+    "steps": "Enter competition/founding qualification → measure cash net profit → handle deposits/withdrawals → finalize → promote/relegate → confer achievement",
+    "acceptance": "Deposits are not profit; accrued Bark profit remains attributed after withdrawal; permanent Diamond preserved",
+    "negative_path": "Unsolicited transfers, self-trades, corrections and uncertain valuations do not create false winners",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J14",
+    "title": "Quick curve launch",
+    "screens": [
+      "S31",
+      "S32",
+      "S33",
+      "S34",
+      "S24"
+    ],
+    "steps": "Name/design → chain/template/quote → inspect economics/protections → optional AI → authorize → create → trade → graduate → inspect protected LP",
+    "acceptance": "Technical blockers distinguished from evidenced risk warnings; no required creator purchase; supply and net LP conserved",
+    "negative_path": "Failed final fill/migration or duplicate callback does not mint extra supply or unlock protected principal",
+    "status": "specified_not_tested",
+    "phase_override": "F"
+  },
+  {
+    "id": "J15",
+    "title": "Direct-funded and multi-chain launch",
+    "screens": [
+      "S31",
+      "S33",
+      "S34",
+      "S10"
+    ],
+    "steps": "Select primary market and representations → fund direct pool → deploy canonical supply → add qualified secondary representations → reconcile",
+    "acceptance": "Direct pool has actual funds and no fictitious curve graduation; one global economic supply",
+    "negative_path": "One-chain failure, duplicate message and bridge retry cannot mint twice; local status separate from project status",
+    "status": "specified_not_tested",
+    "phase_override": "F"
+  },
+  {
+    "id": "J16",
+    "title": "Creator rewards and boost",
+    "screens": [
+      "S35",
+      "S36",
+      "S34"
+    ],
+    "steps": "Accrue creator share → choose qualified beneficiary → preview next distribution → claim/carry → request funded boost",
+    "acceptance": "Only creator-owned rewards redirected; protected LP and user liabilities excluded from available budget",
+    "negative_path": "Dust/failed destination/payment callback preserves claim; boost ends at funded cap, no open-ended promise",
+    "status": "specified_not_tested",
+    "phase_override": "F"
+  },
+  {
+    "id": "J17",
+    "title": "Subscription lifecycle",
+    "screens": [
+      "S36",
+      "S15",
+      "S16",
+      "S37"
+    ],
+    "steps": "Subscribe → use units → renew/change plan → payment fails → protective maintenance → regain access/cancel",
+    "acceptance": "Paid tier buys capabilities, not reputation; costly model used only for quality benefit; expiry obligations funded",
+    "negative_path": "Store webhook delay/double charge/refund cannot duplicate entitlements; open debt does not vanish at day seven",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J18",
+    "title": "Privacy/export/delete",
+    "screens": [
+      "S37",
+      "S23",
+      "S20",
+      "S18",
+      "S42"
+    ],
+    "steps": "Select audiences → export reconciled data → delete/revoke shared objects → close account after obligations",
+    "acceptance": "Export matches displayed ledger; privacy covers search, push, AI, replay and media derivatives",
+    "negative_path": "On-chain facts/downloaded copies cannot be erased; retained categories are explicit and restricted",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J19",
+    "title": "Global eligibility and locale",
+    "screens": [
+      "S01",
+      "S42",
+      "S39",
+      "S36",
+      "S04"
+    ],
+    "steps": "Choose locale → receive supplied regional capability matrix → use available full experience → handle change of residence/provider eligibility",
+    "acceptance": "Simultaneous global launch preserved; language is not eligibility; prices reflect actual entitlement fairly",
+    "negative_path": "Unknown eligibility blocks affected live action, offers permitted nonfinancial/exit route, and remains a release gap",
+    "status": "specified_not_tested",
+    "phase_override": null
+  },
+  {
+    "id": "J20",
+    "title": "Operational outage and restore",
+    "screens": [
+      "S40",
+      "S39",
+      "S38",
+      "S09",
+      "S16"
+    ],
+    "steps": "Detect failure → page accountable operator → isolate component → preserve obligations → restore journal → reconcile chain → resume approved actions",
+    "acceptance": "No data loss for acknowledged financial commitments; financial signing resumes only after reconciliation",
+    "negative_path": "Queue replay, stale worker, unavailable approver and supplier outage do not bypass authority or rewrite protections",
+    "status": "specified_not_tested",
+    "phase_override": null
+  }
+]

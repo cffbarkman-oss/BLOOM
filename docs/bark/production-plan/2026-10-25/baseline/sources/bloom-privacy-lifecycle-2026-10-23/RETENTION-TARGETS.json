@@ -1,0 +1,15 @@
+{
+  "status": "proposed_initial_targets_not_law_or_measured_SLA",
+  "active_deletion_days_max": 7,
+  "backup_residual_days_max": 30,
+  "relay_undelivered_days_max": 30,
+  "default_AI_history_days": 90,
+  "default_recording_availability_days": 30,
+  "ordinary_diagnostic_days": 30,
+  "minimal_security_audit_days": 90,
+  "routine_case_evidence_days_after_closure_max_if_necessary": 180,
+  "financial_record_duration": "unselected; purpose and jurisdiction qualification required",
+  "saved_content": "ongoing authorized purpose with necessity review and deletion rights",
+  "exceptions": "record-specific justified restricted hold with review and expiry; no blanket whole-account archive",
+  "provider_retention": "must qualify exact endpoint/tool/subprocessor path; do not equate no training with zero retention"
+}

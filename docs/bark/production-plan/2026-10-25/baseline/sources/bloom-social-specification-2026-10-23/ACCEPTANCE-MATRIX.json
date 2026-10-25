@@ -1,0 +1,366 @@
+[
+  {
+    "id": "SOC-001",
+    "area": "Identity",
+    "scenario": "Watch-only wallet cannot prove holding or earn its owner achievements",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-002",
+    "area": "Identity",
+    "scenario": "Account login and mutual follow grant no trade permissions",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-003",
+    "area": "Identity",
+    "scenario": "Badge opening cannot reveal private account-wallet association",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-004",
+    "area": "Feeds",
+    "scenario": "Following, Discover and Live retain user choice across devices",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-005",
+    "area": "Feeds",
+    "scenario": "Irrelevant imported X post withheld while native personal Bloop remains permitted",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-006",
+    "area": "Feeds",
+    "scenario": "One ambiguous imported item does not block qualified posts",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-007",
+    "area": "Feeds",
+    "scenario": "Imported author, source and times remain identifiable",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-008",
+    "area": "Feeds",
+    "scenario": "Delayed source coverage not labelled instant or complete",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-009",
+    "area": "Feeds",
+    "scenario": "Muting a source cannot be bypassed by repost or AI summary",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-010",
+    "area": "Feeds",
+    "scenario": "Private holdings do not silently influence public recommendations",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-011",
+    "area": "Publishing",
+    "scenario": "Public composer cannot publish private attachment by reference",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-012",
+    "area": "Publishing",
+    "scenario": "AI draft does not publish without user authorization",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-013",
+    "area": "Publishing",
+    "scenario": "Thesis material changes preserve dated version context",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-014",
+    "area": "Publishing",
+    "scenario": "Retraction/source deletion updates eligible previews under selected lifecycle policy",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-015",
+    "area": "Publishing",
+    "scenario": "Similar ticker resolves correct network/contract",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-016",
+    "area": "Groups",
+    "scenario": "Unclaimed hub has public conversation without fabricated official team",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-017",
+    "area": "Groups",
+    "scenario": "Project representative cannot suppress independent warnings",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-018",
+    "area": "Groups",
+    "scenario": "Holder proof failure does not grant private access",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-019",
+    "area": "Groups",
+    "scenario": "Revoked room access also blocks search, notifications, media and AI retrieval",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-020",
+    "area": "Groups",
+    "scenario": "Gold earned in paper satisfies generic Gold rank gate without community reviewed minimum",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-021",
+    "area": "Groups",
+    "scenario": "Rank does not grant project/moderator/reviewer authority",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-022",
+    "area": "Groups",
+    "scenario": "Group staffing shortfall pauses admissions without expelling all members",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-023",
+    "area": "Groups",
+    "scenario": "Combined group quotas do not reset per room",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-024",
+    "area": "Notifications",
+    "scenario": "Broadcast off does not suppress separately subscribed public address observations",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-025",
+    "area": "Notifications",
+    "scenario": "Public address observation does not disclose private profile link",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-026",
+    "area": "Notifications",
+    "scenario": "Private stream existence does not leak through notification or thumbnail",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-027",
+    "area": "Notifications",
+    "scenario": "Partial fill/retry produces one coherent notification history",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-028",
+    "area": "Notifications",
+    "scenario": "Broadcast setting does not silently cancel copy mandate",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-029",
+    "area": "Notifications",
+    "scenario": "Private pending order is not a social trade announcement",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-030",
+    "area": "Media",
+    "scenario": "Private-to-public transition requires participant agreement",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-031",
+    "area": "Media",
+    "scenario": "Mixed destinations do not union incompatible audiences",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-032",
+    "area": "Media",
+    "scenario": "Late speakers see recording consent state",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-033",
+    "area": "Media",
+    "scenario": "Recording alone does not authorize private-audio AI processing",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-034",
+    "area": "Media",
+    "scenario": "Replay never silently widens audience or appears live",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-035",
+    "area": "Media",
+    "scenario": "Mobile can host and moderate; unavailable device behavior remains explicit",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-036",
+    "area": "Progression",
+    "scenario": "Shared rank uses highest independent route without pooling",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-037",
+    "area": "Progression",
+    "scenario": "Service role awards share one recurring award and existing caps",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-038",
+    "area": "Progression",
+    "scenario": "Repeated performance milestone only awards incremental credit",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-039",
+    "area": "Progression",
+    "scenario": "Ordinary loss does not erase valid milestone or permanent League 1 Diamond",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-040",
+    "area": "Progression",
+    "scenario": "Monthly paper resets cannot become continuous annual assessment",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-041",
+    "area": "Progression",
+    "scenario": "Activity count badge gives no performance points",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-042",
+    "area": "Progression",
+    "scenario": "Partial orders/retries count one parent trade",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-043",
+    "area": "Progression",
+    "scenario": "Material valuation uncertainty prevents unsupported verified award",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-044",
+    "area": "Competitions",
+    "scenario": "Group host cannot spend participant funds or Bloom prize budget",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-045",
+    "area": "Competitions",
+    "scenario": "Event visibility does not disclose unrelated private portfolios",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-046",
+    "area": "Competitions",
+    "scenario": "Deposit or withdrawn profit is accounted without distorting rank",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-047",
+    "area": "Competitions",
+    "scenario": "Fixed rules and actual funding required before secured-prize claim",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-048",
+    "area": "Cross-cutting",
+    "scenario": "Web and mobile enforce same rights with appropriate distinct layouts",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-049",
+    "area": "Cross-cutting",
+    "scenario": "Reporting/appeals remain available after posting quota",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-050",
+    "area": "Cross-cutting",
+    "scenario": "Correction preserves legitimate unrelated credit and independent review",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-051",
+    "area": "Cross-cutting",
+    "scenario": "Deleted or narrowed content unavailable through stale cached link when permission revoked",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  },
+  {
+    "id": "SOC-052",
+    "area": "Cross-cutting",
+    "scenario": "Undefined lifecycle/provider behavior is a blocker rather than fabricated guarantee",
+    "status": "not_run",
+    "applies_to": "All applicable web/mobile and derived surfaces; preserve first-build C01-C16 separately"
+  }
+]

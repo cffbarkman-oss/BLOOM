@@ -1,0 +1,94 @@
+{
+  "repo": "dexterm-xyz/dexterm",
+  "observed": "2026-10-25",
+  "executed": false,
+  "sha": "4d59eb617f54cfc81ad70935d09437e0472d2f20",
+  "truncated": false,
+  "files": 1513,
+  "samples": [
+    {
+      "path": "LICENSE",
+      "bytes": 34523,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/LICENSE"
+    },
+    {
+      "path": "package.json",
+      "bytes": 736,
+      "sha256": "d6083e817216ac7070bf2f2352da93ca68d80e8e6a1671cc25af838753a1f9a0",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/package.json"
+    },
+    {
+      "path": "packages/agents/src/audit.ts",
+      "bytes": 6885,
+      "sha256": "0ef5fe065de22ec017f808f78ba26180c2c5fe4d4a550c2de233c40190016d4f",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/agents/src/audit.ts"
+    },
+    {
+      "path": "packages/agents/src/bus.ts",
+      "bytes": 21546,
+      "sha256": "38e026a58f8e1493c0fb95a90e3485111c10ff6906e0ee15d99318f22db6cd72",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/agents/src/bus.ts"
+    },
+    {
+      "path": "packages/agents/src/executor.ts",
+      "bytes": 14704,
+      "sha256": "c058e60a3560e49880172743346594468bbaa8a50b2280b550f6a27f3d6809f3",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/agents/src/executor.ts"
+    },
+    {
+      "path": "packages/agents/src/gate.ts",
+      "bytes": 11949,
+      "sha256": "15c759af7bf8d2d150422aff00714020e673e6fe39b89b6c6a1886c9a0e7f2c1",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/agents/src/gate.ts"
+    },
+    {
+      "path": "packages/agents/src/spectator-server.ts",
+      "bytes": 6228,
+      "sha256": "52376ab416262eb20d25507dff50e0b9ab5170451a625c4fe5ca9a5ae48568bb",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/agents/src/spectator-server.ts"
+    },
+    {
+      "path": "packages/agents/src/spectator.ts",
+      "bytes": 18164,
+      "sha256": "47e5978ce9a37a0cb75864e95da039fc75d11495c43168ddeb76b0d2b8f5b374",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/agents/src/spectator.ts"
+    },
+    {
+      "path": "packages/autotrade/src/execution-port.ts",
+      "bytes": 7701,
+      "sha256": "91d0a0e915e65d50f40eabde8cc507e8d7cbf0e8249b73a636d0b90f8a4a3521",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/autotrade/src/execution-port.ts"
+    },
+    {
+      "path": "packages/autotrade/src/ledger.ts",
+      "bytes": 6103,
+      "sha256": "260d181c8210bde868af0f9522891b929ee3dfc231601a3433898aa5bb6a36fd",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/autotrade/src/ledger.ts"
+    },
+    {
+      "path": "packages/autotrade/test/compromised-1505.test.ts",
+      "bytes": 6320,
+      "sha256": "f96e82b8b9802a8f31ff0e92d4c896c5b0ef31d54f8941e67570185c0b5eec45",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/autotrade/test/compromised-1505.test.ts"
+    },
+    {
+      "path": "packages/cli/package.json",
+      "bytes": 1035,
+      "sha256": "d4b031288f8d9a6cf6d26bedbfd6270c4d8b532b13a453e658c3c55b975a47d6",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/cli/package.json"
+    },
+    {
+      "path": "packages/data/src/model.ts",
+      "bytes": 11003,
+      "sha256": "c58a6339c69215012ba69171c75c95c21df17042a0bbec2daab7dbc57bb55a28",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/data/src/model.ts"
+    },
+    {
+      "path": "packages/voice/src/engines.ts",
+      "bytes": 4677,
+      "sha256": "1e05a05ee4936e578b753af6955a7780eeb535e97d066310b4993ffccacaf149",
+      "url": "https://github.com/dexterm-xyz/dexterm/blob/4d59eb617f54cfc81ad70935d09437e0472d2f20/packages/voice/src/engines.ts"
+    }
+  ]
+}

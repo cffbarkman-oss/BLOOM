@@ -1,0 +1,22 @@
+{
+  "status": "planning_artifact_checks_passed",
+  "source_files_unchanged": 210,
+  "source_changes": [],
+  "json_files_parsed": 8,
+  "local_links_checked": 2,
+  "broken_local_links": [],
+  "matrix_arithmetic": "passed",
+  "budget_arithmetic": "passed",
+  "statistical_calculation": "passed",
+  "permission_results": "all not_run",
+  "live_quotes": 0,
+  "signatures": 0,
+  "trades": 0,
+  "provider_accounts_created": 0,
+  "provider_contacts": 0,
+  "paid_calls": 0,
+  "implementation_changes": 0,
+  "repository_mutations_by_this_task": 0,
+  "other_chat_messages": 0,
+  "scope_limit": "Validation confirms planning consistency and preservation, not execution/security/production readiness. Local preservation only, not Git commit or remote backup."
+}
