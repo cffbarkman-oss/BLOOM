@@ -98,6 +98,18 @@
         "QUEUE-GUARD"
       ],
       "limits": "Finite local controls; no new core implementation or production authority"
+    },
+    {
+      "candidate": "865e7831f6a39fbf469d38e1c9043255fc614ad9",
+      "scope": "LP-A02 native UI adapter/HTTP source only; root integration9b69fb4",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted source only;7groups/17HTTP negatives plus independently written tamper/concurrent-revision/raw-path/Host/chunked-body/replay/reconciliation controls pass; core/kernel unchanged and26source hashes match",
+      "task_ids": [
+        "LP-A02-SOURCE"
+      ],
+      "script": "phase-a/evaluation/coordinator/reviews/LP-A02-independent-review.mjs",
+      "script_sha256": "5221ecb1459b0fef065ea38122e38e54ca6a21fcee3ca1b80647fb7a4e2b11be",
+      "limits": "Not LP-A02 final acceptance;6aff browser/capture delta,12case matrix and all screenshots still require review; no production qualification"
     }
   ],
   "resolved_findings": [
@@ -143,7 +155,7 @@
     }
   ],
   "pending": [
-    "LP-A02 actual local UI implementation then frozen-candidate independent review"
+    "LP-A02 full measured browser/12case acceptance and corrected viewport compositing captures; source-only review does not accept fulltask"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",

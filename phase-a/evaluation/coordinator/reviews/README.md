@@ -1,0 +1,3 @@
+# Independent review evidence
+
+LP-A02-independent-review.mjs is the exact reviewer-written script (SHA-2565221ecb1459b0fef065ea38122e38e54ca6a21fcee3ca1b80647fb7a4e2b11be), independently executed against candidate865e7831f6a39fbf469d38e1c9043255fc614ad9. Relative imports intentionally resolve from an isolated export root: export that exact Git commit into a fresh directory, copy this script into the export root without altering it, then run `node LP-A02-independent-review.mjs` there with the existing Node24 runtime. It starts only temporary literal-loopback test infrastructure and cleans up. No installs, provider calls, wallet, signing or funds. This preserves the actual extra checks; it does not claim later screenshot/browser acceptance or production security.
