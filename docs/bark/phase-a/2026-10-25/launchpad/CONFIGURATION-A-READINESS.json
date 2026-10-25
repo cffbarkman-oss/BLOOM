@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-26 Europe/Stockholm",
+  "configuration": "A PROVISIONAL provider-awareNETtargets / existing0.68%nativecurvehypothesis",
+  "protection_direction": "CandidateA11%timed25h+89%controllerprotected; economicConfigurationAisaseparatedecision",
+  "qualification_level": "SOURCE_AND_SYNTHETIC_COMPONENTS_ONLY",
+  "historical_mock_scope": "d5/d8zero-deduction800m/200mfixture andsymbolicprotectedmigration arenotrecalibratedDBC/onchainholderacceptance",
+  "model_receipts": [
+    "phase-a/launchpad/qualification/MODEL-RESULTS.json",
+    "phase-a/launchpad/qualification/SOURCE-EVIDENCE.json",
+    "phase-a/launchpad/qualification/VALIDATION.json"
+  ],
+  "fields": [
+    {
+      "area": "Mints/token programs/decimals/extensions",
+      "established": "Sourcehandlers andfake6decimalmodel input; qualifiedassetdirection preserved",
+      "production_value": null,
+      "unrun": "Exact admittedmint/program/decimals/extensions andquote/payment/gasidentity"
+    },
+    {
+      "area": "Fixed total / net allocation",
+      "established": "Compounding6decimalcomponent model1bnmax/200mNETbase/25kNETquote recalibration; oneatombelowminimumfails",
+      "production_value": null,
+      "unrun": "Fullvalidcurve/config/prepostsupply andfee-mode-specific deployment inputs"
+    },
+    {
+      "area": "Fee mode / fee incidence",
+      "established": "Pinned20bpsmigration,20%tradingprotocolshare, CompoundingfloorversusConcentratedQ128branch; approved.68grosswaterfall2.669/1000beforeops",
+      "production_value": null,
+      "unrun": "Actual mode/extra configfees/rounding/nativecreatoru8 precision/costincidence"
+    },
+    {
+      "area": "Final fill / buffer / rounding / price continuity",
+      "established": "Sourceconstraints located; scalarboundaryfixtures only",
+      "production_value": null,
+      "unrun": "CompleteSDK/programcurve/fullfills/bufferclamps/migrationdeposits/pricecontinuity"
+    },
+    {
+      "area": "Fee claims / creator / reward rights",
+      "established": "Approvedowedentitlements retained; nativeu8creator5/6cannotexactlymatch.03%inshowncase",
+      "production_value": null,
+      "unrun": "Actualclaimrecipient/ledger/reconciliation/assets/costs/dust/rights/nondoublecharging"
+    },
+    {
+      "area": "Controller / admin / upgrade / keeper permissions",
+      "established": "NativeNFTownership/lockCPIplumbing present;89/11floorcanleavecreatorresidual; no qualifiedBarkholder",
+      "production_value": null,
+      "unrun": "Allprincipal/fee/dustpositionauthorities,privatewithdrawal/delegate/transfer/arbitrarycallescape,migrationdestinations/keeper/config/upgradecontrols"
+    },
+    {
+      "area": "Recovery / confirmation",
+      "established": "Existingapprovedusercontrol/managedrecoveryrules andlocalexactreplay/unknownfixtures",
+      "production_value": null,
+      "unrun": "Actualpartial/interruptedmigration,finality/nonce/cancel-fill/provideroutage/recovery/costreceipts"
+    }
+  ],
+  "cost_buckets": [
+    {
+      "bucket": "Refundable rent/deposits",
+      "amount": null,
+      "status": "NOT_MEASURED_OR_COMMITTED",
+      "boundary": "Conditionalonactualaccount/ownership/close/recoveryrights; notassumedallrefundable"
+    },
+    {
+      "bucket": "Spent setup/compute/priority/provider charges",
+      "amount": null,
+      "status": "NOT_MEASURED_OR_COMMITTED",
+      "boundary": "Separatefromrecoverableassets; failedoperationsmaystillincuractualcost"
+    },
+    {
+      "bucket": "Migration/keeper/retry/claims",
+      "amount": null,
+      "status": "NOT_MEASURED_OR_COMMITTED",
+      "boundary": "Exactpermission/aggregatebudget/expiryandreceiptbasis; noopaqueorunknownretry"
+    },
+    {
+      "bucket": "RPC/wallet/indexing",
+      "amount": null,
+      "status": "NOT_MEASURED_OR_COMMITTED",
+      "boundary": "Qualifiedprovider/rights/volume/costs untested; no supplieraward"
+    },
+    {
+      "bucket": "Operations/human support/reserves",
+      "amount": null,
+      "status": "NOT_MEASURED_OR_COMMITTED",
+      "boundary": "Namedstaff/fundedreserves/costedremediationpolicyrequired beforepubliccommitment"
+    }
+  ],
+  "new_spending_usd": 0,
+  "before_operations_revenue": "2.669per1000illustrativecontributionisnotprofit/.60guaranteednetmargin; LPincomeisnotBarkmargin; noexternalinterfacefeeassumedcollectible",
+  "production_fields": "Remainnull/unqualified;100acceptance/16suites unrun",
+  "authority": "No newfunds/spend/insurance/providerexecution/signing/deploy/release; firstproductscopeapproval doesnotgrantliveauthority"
+}
