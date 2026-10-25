@@ -102,10 +102,6 @@ for capsule in capsules:
     capsule['local_fixture_checks'] = ['phase-a/tools/verify_sources.py', 'phase-a/test/policies.test.mjs']
     capsule['acceptance_boundary'] = 'Local source/value fixtures only; corresponding production acceptance cases remain not_run'
 
-def preceding_proposal(user_id):
-    before = [row for row in records if row['source_line'] < messages[user_id]['source_line'] and row['role'] == 'assistant' and row['phase'] == 'final_answer']
-    return before[-1]['id']
-
 community_capsule = next(x for x in capsules if x['policy'] == 'community')
 community_capsule['supersession_records'] = []
 for description, source_path, user_id in [
@@ -114,13 +110,25 @@ for description, source_path, user_id in [
     ('Highest independent route; no pooling partial route totals', 'prior-artifacts/bloom-trading-achievements-2026-10-23/PROPOSAL.md', 'L14363'),
     ('Retained valid milestones and separate live/paper mapping; original numerical table', 'prior-artifacts/bloom-achievement-thresholds-2026-10-23/PROPOSAL.md', 'L14428'),
 ]:
-    proposal = preceding_proposal(user_id)
-    community_capsule['supersession_records'].append({
+    record = {
         'effect': description, 'source_path': source_path, 'source_sha256': hashlib.sha256(history.read(source_path)).hexdigest(),
-        'proposal': proposal, 'proposal_sha256': messages[proposal]['sha256'],
         'approval': user_id, 'approval_sha256': messages[user_id]['sha256'],
-        'rule': 'Read exact selected option and owner additions; adjacency alone is not approval',
-    })
+        'rule': 'Explicit reviewed provenance mapping; never infer the approved proposal from adjacency',
+    }
+    if user_id == 'L8943':
+        assert '"answer":"Net cash profit"' in messages['L8943']['text']
+        assert '"answer":"Permanent Diamond qualification"' in messages['L8943']['text']
+        assert messages['L8916']['role'] == 'user' and 'league' in messages['L8916']['text'].lower()
+        record.update({
+            'decision_type': 'self_contained_question_answer',
+            'question_answer_message': 'L8943', 'question_answer_sha256': messages['L8943']['sha256'],
+            'owner_context_message': 'L8916', 'owner_context_sha256': messages['L8916']['sha256'],
+            'context_rule': 'L8943 contains both exact questions and selected answers; L8916 supplies the owner-origin league direction. L8909 is unrelated tournament scope, not this proposal.',
+        })
+    else:
+        proposal = {'L6759': 'L6752', 'L14363': 'L14356', 'L14428': 'L14421'}[user_id]
+        record.update({'decision_type': 'explicit_proposal_approval', 'proposal': proposal, 'proposal_sha256': messages[proposal]['sha256']})
+    community_capsule['supersession_records'].append(record)
 outputs = {
     PHASE / "policies/exact-policy.json": json.dumps(policy, indent=2) + "\n",
     PHASE / "policies/decision-evidence.json": json.dumps(capsules, indent=2) + "\n",
