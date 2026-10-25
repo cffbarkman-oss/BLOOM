@@ -1,7 +1,7 @@
 {
   "checkpoint": "Phase A only",
   "base_commit": "531557554966a3930994a5762107bfeeeb82c83b",
-  "status": "bounded_parallel_phase_a; Night Orchard selected, palette comparison in progress",
+  "status": "launchpad_first; currentownedUI/controlcheckpoints preserved; provider-neutral local implementation starting",
   "budget_usd_new_spend": 0,
   "cap_engineering_days": 5,
   "tasks": [
@@ -25,9 +25,9 @@
     },
     {
       "id": "A04",
-      "state": "ready_for_owner_visual_review",
+      "state": "ObsidianChampagne_NightOrchard_selected; terminal_UI_checkpointed_for_reuse",
       "evidence": "DESIGN-REVIEW.md; six previews",
-      "limitations": "No aesthetic selection or native-app qualification implied"
+      "limitations": "No production acceptance; no palette-choice blocker remains"
     },
     {
       "id": "A05",
@@ -42,7 +42,7 @@
       "limitations": "No protocol implementation, live integration or launchpad acceleration"
     }
   ],
-  "next_permitted_work": "Only remaining Phase-A evaluation within original cap/limits. No Phase B\u2013F transition, merge, deployment or new spend.",
+  "next_permitted_work": "Provider-neutral local launchpad vertical slice inside originalPhaseA5day/$0caps, independent policy/protocol research and reusable review/control work; no live or blanketB-Factivation",
   "schema": 2,
   "reviewed_slice": "01bb17c35157db3ecf5f5447fc977f98572bd710",
   "coordination_policy": "OPERATING-POLICY.md",
@@ -108,7 +108,11 @@
           "phase-a/evaluation/a02/",
           "docs/bark/phase-a/2026-10-25/A02-EVALUATION.md"
         ]
-      }
+      },
+      "significant_implementation": true,
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/A02-STUDY.json",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "A02"
     },
     {
       "id": "A03-A05-EVAL",
@@ -140,7 +144,8 @@
         "A02-EVAL",
         "A03-A05-EVAL",
         "A04-COLOUR",
-        "ROUTING"
+        "ROUTING",
+        "UI-WORKSPACE-STUDY"
       ],
       "state": "in_progress",
       "owner": "phase_a_routed_review",
@@ -209,9 +214,9 @@
       "depends_on": [
         "A04-COLOUR"
       ],
-      "state": "blocked_owner_choice",
+      "state": "complete",
       "owner": "owner",
-      "question": "Which Night Orchard palette should proceed: Obsidian & Champagne, Midnight & Iris, or adapted Paper Moon slate/ivory?",
+      "question": null,
       "recommendation": "Obsidian & Champagne; recommendation only. Paper Moon adaptation removes decorative greens.",
       "blocks": [
         "Subsequent palette-dependent refinements"
@@ -221,7 +226,8 @@
         "A03-A05-EVAL",
         "HUB",
         "ROUTING"
-      ]
+      ],
+      "decision": "OwnerselectedObsidian&Champagne"
     },
     {
       "id": "ROUTING",
@@ -234,7 +240,89 @@
           "phase-a/evaluation/coordinator/routing/"
         ]
       },
-      "scope": "Supported-schema payload routing/dry-run; actual acknowledged style dispatch; no CLI/API inference calls or chat self-switch"
+      "scope": "Supported-schema payload routing/dry-run; actual acknowledged style dispatch; no CLI/API inference calls or chat self-switch",
+      "significant_implementation": true,
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/ORCHESTRATION.json",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "coordinator"
+    },
+    {
+      "id": "UI-WORKSPACE-STUDY",
+      "depends_on": [
+        "A04-PALETTE"
+      ],
+      "state": "checkpointed_pending_review",
+      "owner": "night_orchard_colours",
+      "significant_implementation": true,
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/UI-STUDY.json",
+      "lease": {
+        "workspace": "/workspace/BARK-ui-workspace-studies",
+        "branch": "phase-a/night-orchard-workspace-studies-2026-10-25",
+        "base": "e597d6ae0a4f124ebb6089f06490921881d13325",
+        "files": [
+          "phase-a/workspace-study/",
+          "docs/bark/phase-a/2026-10-25/workspace-previews/",
+          "docs/bark/phase-a/2026-10-25/UI-STUDY-ACCEPTANCE.md"
+        ]
+      },
+      "scope": "Terminalrefinementcheckpointforlaterreuse; no newterminalfeatures beforelaunchpadpriority",
+      "dispatch": "Existing-context followup; no model/effort/speed configuration changes. Ultrafast intent unobservable.",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "UI",
+      "candidate": "abf0883b8189975d4be8c05cd4744b9a700b989d"
+    },
+    {
+      "id": "LP-HISTORY",
+      "depends_on": [],
+      "state": "complete",
+      "owner": "night_orchard_colours",
+      "candidate": "7744fb7dbdbbb35a107a5cb5a5874c52ce2dacf8",
+      "scope": "Exactpre149+laterlaunchrules, notproviderselection",
+      "input_review": "Coordinator reviewed recovered proposedmockcontract and preserved18nullproductionfields; independenthistoricalsourceadjudication continues withslice review"
+    },
+    {
+      "id": "LP-RESEARCH",
+      "depends_on": [],
+      "state": "in_progress",
+      "owner": "a02_evaluation",
+      "lease": {
+        "workspace": "/workspace/BARK-launchpad-protocol-research",
+        "branch": "phase-a/launchpad-protocol-research-2026-10-25",
+        "files": [
+          "phase-a/launchpad/research/",
+          "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md"
+        ]
+      },
+      "scope": "Officialsource/docs/licensequalification only; competitorlimitsdonotblocklocalmock"
+    },
+    {
+      "id": "LP-A01",
+      "depends_on": [
+        "LP-HISTORY"
+      ],
+      "state": "in_progress",
+      "owner": "coordinator",
+      "lease": {
+        "workspace": "/workspace/BARK-phase-a-2026-10-25",
+        "branch": "phase-a/bark-foundations-2026-10-25",
+        "files": [
+          "phase-a/launchpad/local/"
+        ]
+      },
+      "scope": "Firstprovider-neutralLOCALMOCKvertical; no production SDK/transactions; first boundarysource/tests started below",
+      "marketplace_dependency": false,
+      "execution_evidence": {
+        "source": [
+          "phase-a/launchpad/local/boundary.mjs",
+          "phase-a/launchpad/local/boundary.test.mjs"
+        ],
+        "command": "node --test phase-a/launchpad/local/boundary.test.mjs",
+        "result": "2passed; actualboundaryimplementation only, fullverticalnotfinished"
+      },
+      "significant_implementation": true,
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/LAUNCHPAD-LOCAL.json",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "LP-A01"
     }
   ],
   "findings": [
@@ -320,5 +408,37 @@
     "requested_baseline": "gpt-6.1-sol/medium",
     "requested_candidate": "gpt-6-luna/medium",
     "result": "both8/8; no default promotion; pending independent adjudication"
+  },
+  "feature_order": [
+    "Launchpad initialSolana",
+    "Curatedresearch+toolsmarketplace",
+    "CompleteHomeofDeFi"
+  ],
+  "owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+  "first_launchpad_task": "LP-A01",
+  "marketplace": {
+    "first_release": "Curated research+tools together",
+    "admission": "curated",
+    "provenance": "required",
+    "listing_grants_wallet_trading_permission": false,
+    "precise_categories_prices_seller_terms": "separate; notlaunchpadblocker",
+    "research_formats": [
+      "Reports/theses",
+      "Dated living research with distinguishable past versions",
+      "Recurring briefings",
+      "Annotated charts/collections"
+    ],
+    "tool_categories": [
+      "Discovery screeners/filter presets/comparisons/watchlists",
+      "Monitoring alerts",
+      "Portfolio exposure/concentration/fees/journal analysis",
+      "Paper/replay/strategy evaluation with assumptions",
+      "Creator configuration/allocation-fee/project-template/analytics tools"
+    ],
+    "private_data": "Explicit scopedconsent separatefrompublicdata",
+    "saving_alerts_scheduling": "Separatepermissions",
+    "interactive_execution": "Bark-controlled reviewed integrations; no arbitrary uploaded executable code, signing/transfers or inherited mandates",
+    "updates": "Increasedpermissions require freshconsent",
+    "seller_standards": "Proposal discussion, notapproved; pricing/sellertermsopen"
   }
 }

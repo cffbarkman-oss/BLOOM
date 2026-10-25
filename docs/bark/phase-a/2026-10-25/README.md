@@ -1,3 +1,5 @@
+> Current first-feature order and local authority: [launchpad-first amendment](../../amendments/2026-10-25-launchpad-first/README.md). Marketplace first release is curated research+tools with curated admission/provenance and no implied execution permissions. Existing terminal studies are preserved for reuse; Obsidian & Champagne is approved.
+
 # Bark bounded Phase A — 25 October 2026
 
 Current continuation: [operating policy](OPERATING-POLICY.md), [full owner request](OWNER-REQUEST-CONTINUATION.txt), [WORKING hub/context](HUB-AND-CONTEXT.md) and [DAG/task register](TASK-REGISTER.json). Bounded parallel scheduling supersedes the original sequential-only limit; budget and scope remain. [All six original previews together](COMPARISON-VIEWER.html) are historical; Night Orchard is now selected. [The later owner overlay](OWNER-STYLE-AND-ROUTING.md) limits new green usage to financial increases and requests three colour-only palette comparisons; no final palette is selected.

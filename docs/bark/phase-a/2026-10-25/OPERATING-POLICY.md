@@ -1,3 +1,5 @@
+> Latest authority: [launchpad first, marketplace second](../../amendments/2026-10-25-launchpad-first/README.md). Obsidian & Champagne is selected. The owner adds a provider-neutral LOCAL MOCK launchpad vertical slice inside the original Phase-A cap; no live operation or blanket PhaseB–F activation. Earlier palette-open/PhaseF shipping statements below are superseded for order only.
+
 # Current bounded operating policy
 
 25 October 2026. The owner's continuation in WORKING supersedes **only** the sequential scheduling limit in the original [Phase-A authorization](../../amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md). The immutable start receipt still records the original settings. [The continuation record](OWNER-CONTINUATION.md) supplies the later authority; older no-implementation, priority and rank statements remain historical where explicitly superseded by the current plan/history.

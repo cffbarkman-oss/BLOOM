@@ -1,0 +1,54 @@
+"""Validate a proportionate reuse receipt; source hashes are evidence, not semantic approval."""
+from pathlib import Path
+import hashlib
+import json
+import re
+import subprocess
+
+ROOT=Path(__file__).resolve().parents[4]
+DIMENSIONS={'completeness','architecture','maintenance_community','performance_scalability','security','dependencies_tests','licenses_terms_redistribution','integration_customization','long_term_visual_fit','total_adaptation_maintenance','ownership'}
+def validate_record(path, root=ROOT):
+    record=json.loads(Path(path).read_text())
+    assert record['schema']==1
+    assert record['status']=='reviewed_for_local_synthetic_implementation'
+    assert record['reviewed_by'] and record['phase']=='A only'
+    assert record['recommendation'] and len(record['rationale'])>=30
+    assert record['proportionality'] and record['qualified'] and record['open_conditions']
+    assert set(record['assessment_dimensions']) >= DIMENSIONS
+    assert all(isinstance(record['assessment_dimensions'][key],str) and len(record['assessment_dimensions'][key])>=12 for key in DIMENSIONS)
+    assert record['ownership']['duplicates_shared_intelligence'] is False
+    assert record['ownership']['protected_access_authorized'] is False
+    assert record['ownership']['live_execution_authorized'] is False
+    assert record['implementation_acceptance']['requires_new_checks'] is True
+    assert record['implementation_acceptance']['no_prior_pass_transfer'] is True
+    assert record['routes'] and record['source_evidence']
+    for route in record['routes']:
+        assert route['classification'] in {'A','B','C','D','E'}
+        assert route['candidate'] and route['decision'] and len(route['evidence'])>=20
+    for entry in record['source_evidence']:
+        relative=Path(entry['path'])
+        assert not relative.is_absolute() and '..' not in relative.parts
+        assert re.fullmatch('[0-9a-f]{40}',entry['commit'])
+        raw=subprocess.check_output(['git','-C',str(root),'-c','core.hooksPath=/dev/null','show',entry['commit']+':'+relative.as_posix()],stderr=subprocess.PIPE)
+        assert hashlib.sha256(raw).hexdigest()==entry['sha256'],entry['path']
+    return {'record_id':record['task'],'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest(),'evidence_files':len(record['source_evidence']),'recommendation':record['recommendation'],'limits':'Checks actual pinned evidence and receipt completeness; coordinator/independent review must judge suitability and implementation. Does not prevent direct tool calls.'}
+def validate_tools(path,key,root=ROOT):
+    data=json.loads(Path(path).read_text());assert data['schema']==1
+    task=data['tasks'][key]
+    assert task['status']=='reviewed_for_bounded_local_use' and task['phase']=='A only'
+    assert task['new_spend_usd']==0 and task['permissions_expanded'] is False
+    assert task['discovery'] and task['visibility'] and task['lifecycle']
+    assert task['tools'] and task['evidence']
+    for tool in task['tools']:
+        for field in ['name','expected_benefit','cost','compatibility_permissions_security','isolation','verification','exit_plan']:
+            assert isinstance(tool[field],str) and tool[field].strip()
+    for entry in task['evidence']:
+        relative=Path(entry['path']);assert not relative.is_absolute() and '..' not in relative.parts
+        assert re.fullmatch('[0-9a-f]{40}',entry['commit'])
+        raw=subprocess.check_output(['git','-C',str(root),'show',entry['commit']+':'+relative.as_posix()],stderr=subprocess.PIPE)
+        assert hashlib.sha256(raw).hexdigest()==entry['sha256']
+    return {'task':key,'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest(),'tools':len(task['tools']),'visibility_enforced':False}
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('record',type=Path);args=parser.parse_args()
+    print(json.dumps({'status':'passed',**validate_record(args.record)},indent=2))

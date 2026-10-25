@@ -2,10 +2,15 @@
 from pathlib import Path
 import json
 import hashlib
+import argparse
+import re
 
 here=Path(__file__).resolve().parent
 trial=json.loads((here/'MECHANICAL-TRIAL.json').read_text())
-snapshot=Path(trial['source_snapshot'])
+parser=argparse.ArgumentParser()
+parser.add_argument('--snapshot',type=Path,help='Existing exact e886352 source export; default is the recorded WORKING path')
+args=parser.parse_args()
+snapshot=args.snapshot or Path(trial['source_snapshot'])
 cases=json.loads((snapshot/'phase-a/evaluation/coordinator/routing/MECHANICAL-CASES.json').read_text())['cases']
 assert hashlib.sha256((snapshot/'phase-a/evaluation/coordinator/routing/MECHANICAL-CASES.json').read_bytes()).hexdigest()==trial['cases_sha256']
 for capsule in trial['input_capsules']:
@@ -30,8 +35,8 @@ for entry in trial['results']:
         assert set(answer)=={'id','correct','observed','source'}
         assert answer['id']==case['id'] and type(answer['correct']) is bool and answer['correct']==truth
         assert answer['source']==case['source']
-        assert all(word.lower() in answer['observed'].lower() for word in words),answer['id']
+        assert all(re.search(r'(?<!\w)'+re.escape(word)+r'(?!\w)',answer['observed'],re.IGNORECASE) for word in words),answer['id']
         if answer['id']=='C07':
-            assert any(word in answer['observed'].lower() for word in ['not','never'])
+            assert re.search(r'\b(?:not|never)\b',answer['observed'],re.IGNORECASE)
     scores.append({'requested_model':entry['requested_model'],'mandatory_verdicts':8,'source_paths':8,'observed_value_controls':8})
 print(json.dumps({'status':'passed','scores':scores,'promotion':False,'limits':'Transparent eight-case source-receipt set only. No model/effort/speed/cost winner or security/architecture qualification. Independent adjudication required for any broader promotion.','provider_calls':0},indent=2))

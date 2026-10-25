@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "skill": "skill://plugin_connector_1p_b3438d6beb9081918fba3625bc988128/plugin-management/SKILL.md",
+  "tasks": {
+    "UI": {
+      "status": "reviewed_for_bounded_local_use",
+      "phase": "A only",
+      "new_spend_usd": 0,
+      "permissions_expanded": false,
+      "visibility": "Inherited tool definitions remain visible. Task prompts/command scopes are not enforceable MCP unloading or a hard per-agent sandbox.",
+      "discovery": "Bounded pass through existing native/plugin/skill/schema and source capability evidence; no new external capability needed for current acceptance.",
+      "lifecycle": "Reuse cached verified bytes; private staged build and temporary loopback browser; stop/remove owned runtime resources, retain cache. No global plugin/config/permission change.",
+      "task": "UI",
+      "evidence": [
+        {
+          "commit": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+          "path": "docs/bark/phase-a/2026-10-25/workspace-previews/CHECKS.json",
+          "sha256": "0c85e6179644d3d414357175ac3c2742487d441835e6a8abb9ab24eaf833110f"
+        }
+      ],
+      "tools": [
+        {
+          "name": "Git/privateGitHub",
+          "expected_benefit": "Read pinned sources and preserve reviewbranch/draftPR; no main/force/merge",
+          "cost": "Existing authorized access; charges not inferred",
+          "compatibility_permissions_security": "Git hashes and open draft statuses; hooks disabled where archivedbundle used",
+          "isolation": "OnlyBarkreviewbranches; no protectedproject paths",
+          "verification": "Normalstatus/diff/sourcecapsule checks",
+          "exit_plan": "Keepcommits/worktrees; no destructivecleanup"
+        },
+        {
+          "name": "Node24.19/Python3.12/TypeScript5.9.3",
+          "expected_benefit": "Strict synthetic contract/build/receipt checks, no new service",
+          "cost": "Existing runtimes and cached reviewed project dependency",
+          "compatibility_permissions_security": "Exactpackagepins/hash/SRI and no lifecyclehooks",
+          "isolation": "Private staging plusunchangedkernel/sourcebytes",
+          "verification": "Deterministicbuild/negative/state assertions in pinned evidence",
+          "exit_plan": "Removetempstaging;retainverifiedcache"
+        },
+        {
+          "name": "React/grid/chart +directesbuild0.28.2",
+          "expected_benefit": "Qualifiedexistingprimitives avoid customchart/grid engines",
+          "cost": "Reviewedcached306members; no install/APIfee",
+          "compatibility_permissions_security": "MIT/Apacheattribution; fancyfulltext productiongate open",
+          "isolation": "Copyandchmodprivatebinary only; no globalinstall/NODE_PATH",
+          "verification": "Actualchart/grid and source-mutation/reproducibility tests",
+          "exit_plan": "Do notredistribute packagebinaries orawardproduction"
+        },
+        {
+          "name": "ExistingChromium154/nativeCDP",
+          "expected_benefit": "Real UI/render/layout/focus/request evidence",
+          "cost": "No browserplugin/framework install",
+          "compatibility_permissions_security": "CSP/allowlistedloopback and boundedtemporaryprofile;notfullprocessairgap",
+          "isolation": "Ephemeralports/profiles; no userMacbrowser",
+          "verification": "Pinnedchecks recordrequests/exceptions/screenshots/cleanup",
+          "exit_plan": "Stopownedbrowser/server;removeprofile"
+        }
+      ],
+      "benchmark_limit": "Real same-acceptance probes and rework are recorded, not a matched tool-visibility/model-latency/cost or production winner. Setup/context/providerusage telemetry unavailable stays unknown."
+    },
+    "A02": {
+      "status": "reviewed_for_bounded_local_use",
+      "phase": "A only",
+      "new_spend_usd": 0,
+      "permissions_expanded": false,
+      "visibility": "Inherited tool definitions remain visible. Task prompts/command scopes are not enforceable MCP unloading or a hard per-agent sandbox.",
+      "discovery": "Bounded pass through existing native/plugin/skill/schema and source capability evidence; no new external capability needed for current acceptance.",
+      "lifecycle": "Reuse cached verified bytes; private staged build and temporary loopback browser; stop/remove owned runtime resources, retain cache. No global plugin/config/permission change.",
+      "task": "A02",
+      "evidence": [
+        {
+          "commit": "a21a577eecc56590c7941b934bd4a583eee236a3",
+          "path": "phase-a/evaluation/a02/BUILD-DETERMINISM.json",
+          "sha256": "fdc151ed02a5bf4fa2d7f8df5398ca2018158225d0dd8124b65699ca6645c7ec"
+        },
+        {
+          "commit": "a21a577eecc56590c7941b934bd4a583eee236a3",
+          "path": "phase-a/evaluation/a02/SCENARIO-PARITY.json",
+          "sha256": "844f17fe62c503db7380676969076696f94a7f21f621d0f95b763a9cf2f221f9"
+        },
+        {
+          "commit": "a21a577eecc56590c7941b934bd4a583eee236a3",
+          "path": "phase-a/evaluation/a02/FEED-TRANSITION.json",
+          "sha256": "829285933c5cf4e1a64441e141239992378d264c6817dcc16a1cc7962ee59afc"
+        }
+      ],
+      "tools": [
+        {
+          "name": "Git/privateGitHub",
+          "expected_benefit": "Read pinned sources and preserve reviewbranch/draftPR; no main/force/merge",
+          "cost": "Existing authorized access; charges not inferred",
+          "compatibility_permissions_security": "Git hashes and open draft statuses; hooks disabled where archivedbundle used",
+          "isolation": "OnlyBarkreviewbranches; no protectedproject paths",
+          "verification": "Normalstatus/diff/sourcecapsule checks",
+          "exit_plan": "Keepcommits/worktrees; no destructivecleanup"
+        },
+        {
+          "name": "Node24.19/Python3.12/TypeScript5.9.3",
+          "expected_benefit": "Strict synthetic contract/build/receipt checks, no new service",
+          "cost": "Existing runtimes and cached reviewed project dependency",
+          "compatibility_permissions_security": "Exactpackagepins/hash/SRI and no lifecyclehooks",
+          "isolation": "Private staging plusunchangedkernel/sourcebytes",
+          "verification": "Deterministicbuild/negative/state assertions in pinned evidence",
+          "exit_plan": "Removetempstaging;retainverifiedcache"
+        },
+        {
+          "name": "React/grid/chart +directesbuild0.28.2",
+          "expected_benefit": "Qualifiedexistingprimitives avoid customchart/grid engines",
+          "cost": "Reviewedcached306members; no install/APIfee",
+          "compatibility_permissions_security": "MIT/Apacheattribution; fancyfulltext productiongate open",
+          "isolation": "Copyandchmodprivatebinary only; no globalinstall/NODE_PATH",
+          "verification": "Actualchart/grid and source-mutation/reproducibility tests",
+          "exit_plan": "Do notredistribute packagebinaries orawardproduction"
+        },
+        {
+          "name": "ExistingChromium154/nativeCDP",
+          "expected_benefit": "Real UI/render/layout/focus/request evidence",
+          "cost": "No browserplugin/framework install",
+          "compatibility_permissions_security": "CSP/allowlistedloopback and boundedtemporaryprofile;notfullprocessairgap",
+          "isolation": "Ephemeralports/profiles; no userMacbrowser",
+          "verification": "Pinnedchecks recordrequests/exceptions/screenshots/cleanup",
+          "exit_plan": "Stopownedbrowser/server;removeprofile"
+        }
+      ],
+      "benchmark_limit": "Real same-acceptance probes and rework are recorded, not a matched tool-visibility/model-latency/cost or production winner. Setup/context/providerusage telemetry unavailable stays unknown."
+    },
+    "coordinator": {
+      "status": "reviewed_for_bounded_local_use",
+      "phase": "A only",
+      "new_spend_usd": 0,
+      "permissions_expanded": false,
+      "visibility": "Inherited tool definitions remain visible. Task prompts/command scopes are not enforceable MCP unloading or a hard per-agent sandbox.",
+      "discovery": "Bounded pass through existing native/plugin/skill/schema and source capability evidence; no new external capability needed for current acceptance.",
+      "lifecycle": "Reuse cached verified bytes; private staged build and temporary loopback browser; stop/remove owned runtime resources, retain cache. No global plugin/config/permission change.",
+      "task": "coordinator",
+      "evidence": [
+        {
+          "commit": "e597d6ae0a4f124ebb6089f06490921881d13325",
+          "path": "docs/bark/phase-a/2026-10-25/ROUTING-CAPABILITIES.md",
+          "sha256": "780781f321400a96876e1e86e5bf718b01945169c0f082eaa93b1757565345ac"
+        }
+      ],
+      "tools": [
+        {
+          "name": "Git/privateGitHub",
+          "expected_benefit": "Read pinned sources and preserve reviewbranch/draftPR; no main/force/merge",
+          "cost": "Existing authorized access; charges not inferred",
+          "compatibility_permissions_security": "Git hashes and open draft statuses; hooks disabled where archivedbundle used",
+          "isolation": "OnlyBarkreviewbranches; no protectedproject paths",
+          "verification": "Normalstatus/diff/sourcecapsule checks",
+          "exit_plan": "Keepcommits/worktrees; no destructivecleanup"
+        },
+        {
+          "name": "Nativecollaboration",
+          "expected_benefit": "Boundedworkers/reviewer with actual schema; no externalorchestrator",
+          "cost": "Existingauthorizedcontexts;tokens/chargesunobservable",
+          "compatibility_permissions_security": "Atmost4active;knowncontextfollowup preservesconfig;nonewprovider",
+          "isolation": "Exclusiveworktrees/fileleases;readonlyreview byinstruction",
+          "verification": "Acceptedoutput/sourceSHA and independentreview",
+          "exit_plan": "Completecontexttasks;no recurringworker"
+        },
+        {
+          "name": "Python/Node stdlib",
+          "expected_benefit": "Hash/JSON/DAG/atomiccheckpoint and localnegativecontrols",
+          "cost": "Nonewdependency or paidCI",
+          "compatibility_permissions_security": "No providerbinding or universaltoolbroker claimed",
+          "isolation": "Disposablefaultcopies and source-boundrecords",
+          "verification": "Dryrun/negative/recovery evidence before acceptance",
+          "exit_plan": "Removetempfixtures;persistreceipts"
+        }
+      ],
+      "benchmark_limit": "Real same-acceptance probes and rework are recorded, not a matched tool-visibility/model-latency/cost or production winner. Setup/context/providerusage telemetry unavailable stays unknown."
+    },
+    "LP-A01": {
+      "status": "reviewed_for_bounded_local_use",
+      "phase": "A only",
+      "new_spend_usd": 0,
+      "permissions_expanded": false,
+      "visibility": "Inherited tool definitions remain visible. Task prompts/command scopes are not enforceable MCP unloading or a hard per-agent sandbox.",
+      "discovery": "Bounded pass through existing native/plugin/skill/schema and source capability evidence; no new external capability needed for current acceptance.",
+      "lifecycle": "Reuse cached verified bytes; private staged build and temporary loopback browser; stop/remove owned runtime resources, retain cache. No global plugin/config/permission change.",
+      "task": "LP-A01",
+      "evidence": [
+        {
+          "path": "phase-a/launchpad/history/CAPSULE.json",
+          "commit": "eaabef17f4cc1403ea541d373c5dbf30c2e493ff",
+          "sha256": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c"
+        },
+        {
+          "path": "phase-a/launchpad/history/CHECKS.json",
+          "commit": "eaabef17f4cc1403ea541d373c5dbf30c2e493ff",
+          "sha256": "cf5d7703a0eb424fb991f8f45deeb20a76cf34b42561f7c18ce2f68aa8a9ad28"
+        }
+      ],
+      "tools": [
+        {
+          "name": "Git/privateGitHub",
+          "expected_benefit": "Read pinned sources and preserve reviewbranch/draftPR; no main/force/merge",
+          "cost": "Existing authorized access; charges not inferred",
+          "compatibility_permissions_security": "Git hashes and open draft statuses; hooks disabled where archivedbundle used",
+          "isolation": "OnlyBarkreviewbranches; no protectedproject paths",
+          "verification": "Normalstatus/diff/sourcecapsule checks",
+          "exit_plan": "Keepcommits/worktrees; no destructivecleanup"
+        },
+        {
+          "name": "Node24.19/Python3.12/TypeScript5.9.3",
+          "expected_benefit": "Existing Node test/crypto/JSON and exactinteger/compiler patterns for provider-neutral local domain; no browser or chain SDK needed for initial core",
+          "cost": "Existing runtimes and cached reviewed project dependency",
+          "compatibility_permissions_security": "Exactpackagepins/hash/SRI and no lifecyclehooks",
+          "isolation": "Private staging plusunchangedkernel/sourcebytes",
+          "verification": "Deterministicbuild/negative/state assertions in pinned evidence",
+          "exit_plan": "Removetempstaging;retainverifiedcache"
+        }
+      ],
+      "benchmark_limit": "Real same-acceptance probes and rework are recorded, not a matched tool-visibility/model-latency/cost or production winner. Setup/context/providerusage telemetry unavailable stays unknown."
+    }
+  }
+}

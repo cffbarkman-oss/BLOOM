@@ -56,19 +56,22 @@
       "risk": "medium",
       "complexity": "high",
       "model": "gpt-6.1-sol",
-      "reasoning_effort": "high"
+      "reasoning_effort": "high",
+      "requires_reuse_record": true
     },
     "colour_invariance": {
       "risk": "medium",
       "complexity": "high",
       "model": "gpt-6.1-sol",
-      "reasoning_effort": "high"
+      "reasoning_effort": "high",
+      "requires_reuse_record": true
     },
     "financial_policy_fixtures": {
       "risk": "high",
       "complexity": "high",
       "model": "gpt-6.1-sol",
-      "reasoning_effort": "xhigh"
+      "reasoning_effort": "xhigh",
+      "requires_reuse_record": true
     },
     "independent_review": {
       "risk": "high",
@@ -82,6 +85,13 @@
       "model": "gpt-6-luna",
       "reasoning_effort": "medium",
       "status": "explicit bounded candidate trial only; default mapping remains unchanged"
+    },
+    "synthetic_workspace_study": {
+      "risk": "medium",
+      "complexity": "high",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "high",
+      "requires_reuse_record": true
     }
   },
   "selection_basis": "Conservative task-risk mapping within declared GPT workhorse baseline; no matched acceptance benchmark establishes a best model, effort or cost winner",
@@ -93,7 +103,8 @@
     "requested": false,
     "supported_spawn_parameter": false,
     "observed": "unavailable",
-    "policy": "Do not send unknown Fast/service-tier fields or claim activation"
+    "policy": "Do not send unknown Fast/service-tier fields or claim activation",
+    "history": "Earlier calls did not request Fast. Current Ultrafast owner intent is recorded separately under speed."
   },
   "fallback": "If override is rejected/unavailable, record the error; use inherited available GPT context with bounded specialist prompt and independent review if supported. Never silently substitute model names or start a paid provider.",
   "execution": "Dispatcher emits validated request. Coordinator invokes the supported collaboration tool; Python has no collaboration API binding. No background launcher or provider API is introduced.",
@@ -157,5 +168,41 @@
       "status": "unsupported here",
       "reason": "No spawn argument or observed speed telemetry"
     }
-  ]
+  ],
+  "speed": {
+    "owner_requested": "ultrafast",
+    "effective_observed": null,
+    "active_turn_changed": "not established; no setting change attempted",
+    "supported_collaboration_service_tier_field": false,
+    "declared_compatible_models": [
+      "gpt-6.1-sol",
+      "gpt-6-astra"
+    ],
+    "compatibility_evidence": "Owner/PROMPTS reports official speed docs; tool description lists tiers, schema exposes no speed argument",
+    "api_evidence": "Official responses.create service_tier=ultrafast requirement reported by PROMPTS; no Responses API interface/use here",
+    "routing_rule": "Block fresh model-selection spawn when Ultrafast preservation cannot be expressed. Continue known existing contexts with no configuration changes and explicit unknown-speed receipt. No silent fallback to another model/tier."
+  },
+  "existing_contexts": {
+    "night_orchard_colours": {
+      "last_requested_model": "gpt-6.1-sol",
+      "last_requested_effort": "high",
+      "effective_speed": "unknown"
+    },
+    "a02_evaluation": {
+      "last_requested_model": "inherited/unobservable",
+      "last_requested_effort": "inherited/unobservable",
+      "effective_speed": "unknown"
+    },
+    "phase_a_routed_review": {
+      "last_requested_model": "gpt-6.1-sol",
+      "last_requested_effort": "xhigh",
+      "effective_speed": "unknown"
+    }
+  },
+  "reuse_gate": {
+    "required_for": "Significant implementation and profiles marked requires_reuse_record",
+    "record_validator": "../reuse/validate_reuse.py",
+    "acceptance_enforcement": "Coordinator validates required task records and implementation checks before accepting candidate; generator cannot prevent direct tool calls",
+    "retrospective_limit": "5fa2 published dispatcher had no record requirement; current repair is dated, not a claim it existed earlier"
+  }
 }

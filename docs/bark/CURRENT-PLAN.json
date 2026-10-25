@@ -19,10 +19,11 @@
   "parent_commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
   "amendments": [
     "docs/bark/amendments/2026-10-25-preflight/README.md",
-    "docs/bark/amendments/2026-10-25-complete-history/README.md"
+    "docs/bark/amendments/2026-10-25-complete-history/README.md",
+    "docs/bark/amendments/2026-10-25-launchpad-first/README.md"
   ],
-  "effective_acceptance_matrix": "docs/bark/amendments/2026-10-25-preflight/ACCEPTANCE-MATRIX.json",
-  "effective_decision_register": "docs/bark/amendments/2026-10-25-preflight/DECISION-REGISTER-149.json",
+  "effective_acceptance_matrix": "docs/bark/amendments/2026-10-25-launchpad-first/ACCEPTANCE-MATRIX.json",
+  "effective_decision_register": "docs/bark/amendments/2026-10-25-launchpad-first/DECISION-REGISTER-149.json",
   "destination_preflight": "Verified at original delivery commit 0d9f7ac101ba3b3ef990f7e9950587114e6579c7; 667 manifest entries passed. Read dated amendment for two derived phase-label corrections.",
   "effective_register_reference_root": "docs/bark/production-plan/2026-10-25/",
   "implementation_authorization": "docs/bark/amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md",
@@ -55,5 +56,16 @@
   ],
   "raydium_research": "docs/bark/amendments/2026-10-25-complete-history/raydium/REVIEW.md",
   "max_new_spend_usd": 0,
-  "checkpoint_cap": "Five engineering days; report incomplete work without lowering quality"
+  "checkpoint_cap": "Five engineering days; report incomplete work without lowering quality",
+  "current_owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+  "owner_directive": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-DIRECTIVE.md",
+  "owner_directive_sha256": "74a43bf179167972c206472c220923e6daebf30e19d0db0f591f3d1dcca1e486",
+  "feature_order": [
+    "Initial Solana launchpad",
+    "Curated research+tools marketplace",
+    "Complete Home of DeFi ecosystem"
+  ],
+  "phase_a_scope_addition": "Owner-authorized provider-neutral LOCAL MOCK launchpad draft/template/review/unsignedplan/scripted lifecycle/recovery; no broadcast or real protocol authority",
+  "active_phase_a_register": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+  "historical_phase_f_shipping_deferral": "superseded for launchpad/marketplace order only; live/security/permission/cap boundaries retained"
 }

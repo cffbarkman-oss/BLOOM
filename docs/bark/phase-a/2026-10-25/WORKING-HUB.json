@@ -49,7 +49,15 @@
       "sha256": "a24e92644e6688439261da939aa1a525788caca5a42a3cc62307befa8fd6cb4f"
     }
   ],
-  "current_visual_state": "Night Orchard selected; three colour-only variants requested; final palette open; original six previews historical",
+  "current_visual_state": "NightOrchard/ObsidianChampagne approved; correctedterminalUIcheckpoint abf0883 preserved; launchpadfirst",
   "published_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
-  "preview_state": "Corrected dark PaperMoon published; variants1/2 unchanged; all final palette choices open"
+  "preview_state": "Corrected dark PaperMoon published; variants1/2 unchanged; all final palette choices open",
+  "current_owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+  "published_workspace_checkpoint": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+  "feature_order": [
+    "Launchpad initialSolana",
+    "Curatedresearch+toolsmarketplace",
+    "HomeofDeFiecosystem"
+  ],
+  "local_launchpad_status": "LP-A01 boundarysource/testimplementation started; fullvertical inprogress, no liveintegration"
 }
