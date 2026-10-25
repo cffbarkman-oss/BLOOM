@@ -1,6 +1,6 @@
 # Recovered settlement, fee and recovery policy — 25 October 2026
 
-This is the owner/PROMPTS source-recovery receipt delivered in WORKING after the token-marketplace clarification. WORKING cannot read the cited Mac hub; the local canonical note below records that report and preserves its qualifications. A separate exact-source audit against our verified pre-149/149/strategy/C/P packs is in progress. It is reconciliation, not a new tariff, compensation commitment or permission grant. [Current marketplace meaning](MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md) governs.
+This is the owner/PROMPTS source-recovery receipt delivered in WORKING after the token-marketplace clarification. WORKING cannot read the cited Mac hub; the local canonical note below records that report and preserves its qualifications. The [separate exact-source audit](../../phase-a/2026-10-25/marketplace/TRADE-HISTORY-RECEIPT.md) against our verified pre-149/149/strategy/C/P packs now supplies20 manifest-backed sources,17 raw approval/proposal bindings,6 assistant context excerpts and19 selected149 lines, independently rechecked by root. It is reconciliation, not a new tariff, compensation commitment or permission grant. [Current marketplace meaning](MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md) governs.
 
 | Recovered planning/test policy — do not reopen | Scope and limits |
 |---|---|
