@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "PROPOSAL_ONLY_NOT_ACTIVE",
+  "status": "coordinator_approved_bounded_local_use",
   "task_bindings": {
     "LP-A02": [
       "LP-A02"
@@ -16,14 +16,14 @@
   },
   "tasks": {
     "LP-A02": {
-      "status": "proposed_pending_coordinator_review",
+      "status": "reviewed_for_bounded_local_use",
       "phase": "A only",
       "new_spend_usd": 0,
       "permissions_expanded": false,
       "task": "LP-A02",
       "discovery": "Read exact d5d0aa6 core, prior UI/harness/native controls/package audits and observed Node/Chromium versions; no fresh install/provider or broad sweep needed. Native path selected; React/chart/grid excluded.",
       "visibility": "Existing tool definitions remain visible; this receipt/dispatcher gate does not unload tools or prevent direct tool calls.",
-      "lifecycle": "Proposal starts no service/browser. Approved implementation may run only one bounded temporary loopback harness/browser and clean in finally; no persistent service/global config.",
+      "lifecycle": "Existing runtime/nativeCDP, literal127.0.0.1 ephemeral in-memory test harness; finally stop server/browser and remove profile; no install/global settings/provider/auth/storage service",
       "tools": [
         {
           "name": "Git/filesystem/editor",
@@ -77,5 +77,6 @@
       ],
       "benchmark_limit": "No UI benchmark/probe has run; source/tool fit is proposed, not production or matched performance qualification."
     }
-  }
+  },
+  "approvalCommit": "b8a1d3b3286dae4829cfc90b4569e56595596fbf"
 }
