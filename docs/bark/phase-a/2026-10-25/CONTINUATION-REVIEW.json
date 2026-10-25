@@ -124,6 +124,18 @@
       "script_sha256": "55ece55adee6b1184e485bfdc5598eb2987023db8965320a4c0a030d0f1518b8",
       "repeat_run_evidence": "phase-a/evaluation/coordinator/reviews/LP-A02-independent-runs.json",
       "limits": "Finite local UI only; all8images directly inspected at6ef andunchanged; no production/provider/native-device/accessibility ornewpolicy authority;effective model/effort/speed unobservable"
+    },
+    {
+      "candidate": "c9a179779d18b8eab7fa22d3fb8cf3eb0bd09780",
+      "scope": "Current effective-policy semantics and immutable history anchor",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; bothactualbypasses and11independentsemantic/type/path controls reject;9policy/9gate/17routing negatives pass;sourceanchor verified ateaab",
+      "task_ids": [
+        "POLICY-APPLICABILITY"
+      ],
+      "script": "phase-a/evaluation/coordinator/reviews/POLICY-independent-review.py",
+      "script_sha256": "af9722dd53c55829610cb32f0bdd357174c3dd3134ddc4994ff83de5bce5789a",
+      "limits": "Cooperating coordinator gate only; notuniversal directtool/semantic/security award"
     }
   ],
   "resolved_findings": [
@@ -171,11 +183,15 @@
       "id": "UI-RENDER-FOCUS-BARRIER",
       "fix": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
       "result": "HeldRAF proves newstate cannot release completion beforefocus/scroll/compoundcalls settle;3fresh independent12case sessions pass; supersededcallback cannot complete/move focus"
+    },
+    {
+      "id": "EFFECTIVE-POLICY-ANCHOR",
+      "fix": "c9a179779d18b8eab7fa22d3fb8cf3eb0bd09780",
+      "result": "Exactstructured override semantics and immutablecoded originalGitanchor; twoactualexploits+11independentcontrols reject"
     }
   ],
   "pending": [
-    "Current policy applicability gate/terminology/compensation docs independent review",
-    "Standalone first-release exactsource reconciliation; newpublicsubset remains proposal"
+    "Boundedcached-source migration/accounting qualification model and independentreview"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",

@@ -26,5 +26,12 @@
   },
   "governing_marketplace_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
   "governing_owner_clarification": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
-  "execution_authority": "No added implementation/spend/funds/insurance/deployment/release authority; old source hash identifies evidence, not a permission grant"
+  "execution_authority": "No added implementation/spend/funds/insurance/deployment/release authority; old source hash identifies evidence, not a permission grant",
+  "provider_aware_net_targets": {
+    "approved_direction": "ExistingOption2provider-awarenet-targetrecalibration",
+    "preserve": "1bmaximum/200mNETbase/25kNETquote; protectedrights/CandidateA/numericalpilots",
+    "sale_reference": "800m iszero-deductionreference, notimmutablewhenapprovedprovider-awaregrossrecalibrationneeded",
+    "source": "NET-TARGET-CLARIFICATION-2026-10-26.md",
+    "production_parameters": "UNQUALIFIED;exactinteger/fee-mode/deploymenttestsrequired"
+  }
 }
