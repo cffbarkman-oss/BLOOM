@@ -544,7 +544,7 @@
       "reuse_record": "phase-a/evaluation/coordinator/reuse/ENTITLEMENT-MODEL.json",
       "scope": "Previouslyrequestedfinite syntheticasset-bound funded-liability/claimreceipt model, notactualsettlement/custody/controller/price/permissionchange",
       "significant_implementation": true,
-      "state": "in_progress",
+      "state": "needs_review",
       "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
       "tool_task": "LP-ENTITLEMENT-MODEL"
     },
@@ -822,6 +822,19 @@
           "task": "LP-ENTITLEMENT-MODEL"
         }
       },
+      "entitlement-submit-cc052727": {
+        "fingerprint": "b8e1d67df3541a926edc32650addbb2bbcec50906daed152dad2455110469e48",
+        "receipt": {
+          "action": "submit",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 12,
+          "run_id": "entitlement-model-initial-claim-2026-10-26",
+          "state": "needs_review",
+          "task": "LP-ENTITLEMENT-MODEL"
+        }
+      },
       "model795-accept-2026-10-26": {
         "fingerprint": "d13af86ed1316a3a500bd88375c1d528fc3d78c55d0c1ab7d2ee0b8443df30f0",
         "receipt": {
@@ -862,7 +875,7 @@
         }
       }
     },
-    "revision": 11,
+    "revision": 12,
     "runs": {
       "LP-A02": {
         "candidate_sha": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
@@ -891,7 +904,7 @@
         }
       },
       "LP-ENTITLEMENT-MODEL": {
-        "candidate_sha": null,
+        "candidate_sha": "cc052727516c853d2fd7beacb7e7062bae679930",
         "checkpoints": [],
         "epoch": 1,
         "files": [
