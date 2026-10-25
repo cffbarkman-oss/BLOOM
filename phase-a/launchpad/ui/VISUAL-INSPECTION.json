@@ -1,0 +1,46 @@
+{
+  "status": "all seven actual PNGs inspected using view_image",
+  "screenshots": [
+    {
+      "file": "desktop-review-viewport.png",
+      "sha256": "cb3b5a889591f957c3632467d09b868841668461193aad9d712d684ae4546746",
+      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+    },
+    {
+      "file": "desktop-recovery-viewport.png",
+      "sha256": "d630d8756d8dff4f63bd45de4ac6c4d300c0551b90a868f203ee2cd2531bacd3",
+      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+    },
+    {
+      "file": "mobile-draft-viewport.png",
+      "sha256": "aa7d7ed2d9be019ce09aae39c3415afe660e2d973d023b597b51bb5e30e86d6f",
+      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+    },
+    {
+      "file": "mobile-review-viewport.png",
+      "sha256": "aa2835fd86a01839736e6eab6bf017c56ca3dcf0328445dd871394a216f9679c",
+      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+    },
+    {
+      "file": "mobile-unknown-viewport.png",
+      "sha256": "97e2d7866227e4011c1d8acee09389a77f7ec84e0a218073de987cf9de89acaf",
+      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+    },
+    {
+      "file": "mobile-receipt-viewport.png",
+      "sha256": "68c4be27bfc518834e64fc41c7896d4f69d0a191a2a1576a1ae995277cb53b68",
+      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+    }
+  ],
+  "comparison": {
+    "file": "comparison.png",
+    "sha256": "9c8de4372c6949aff88a1300b88d32eeac5711ff88de922775d8be0a9486f4e2",
+    "inspection": "styled browser-rendered six-state contact sheet inspected"
+  },
+  "notes": [
+    "First render exposed obscured mobile draft action and offscreen mobile review consent; compact chrome/summary corrected before this checkpoint.",
+    "Comparison inline CSS was blocked by self-only CSP; separate portable comparison.css now applies without relaxing UI CSP.",
+    "Detailed measured colour/focus/touch/negative acceptance still pending; no native-device certification."
+  ],
+  "independentReview": "PENDING"
+}

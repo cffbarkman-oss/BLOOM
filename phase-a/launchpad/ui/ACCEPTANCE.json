@@ -1,8 +1,8 @@
 {
   "schema": "Bark.LP-A02.acceptance-proposal.v1",
-  "status": "PROPOSED_NOT_RUN",
+  "status": "IMPLEMENTATION_AUTHORIZED_INITIAL_VIEWPORTS_CAPTURED_FULL_CASES_PENDING",
   "baseCommit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
-  "implementationBlocked": true,
+  "implementationBlocked": false,
   "screens": [
     {
       "id": "DRAFT",
@@ -238,5 +238,6 @@
     "evidence": "source/build/core pins, exact commands/results, network audit, measured bounds, settings unknowns, preserved-byte check, cleanup and independent-review status"
   },
   "independentAcceptance": "new frozen UI candidate requires independent review; old23core tests/oldUI passes do not transfer; no production/native-device/accessibility certification",
-  "minimumExit": "all functional/negative/transport/visual cases pass or checkpoint accurately marks blocking failures; no misleading controls; independent review remains separately recorded"
+  "minimumExit": "all functional/negative/transport/visual cases pass or checkpoint accurately marks blocking failures; no misleading controls; independent review remains separately recorded",
+  "coordinatorApprovalCommit": "b8a1d3b3286dae4829cfc90b4569e56595596fbf"
 }
