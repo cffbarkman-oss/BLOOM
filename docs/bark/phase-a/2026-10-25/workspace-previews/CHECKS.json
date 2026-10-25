@@ -1,12 +1,12 @@
 {
   "status": "passed",
-  "recordedAt": "2026-10-25T20:21:12.543Z",
+  "recordedAt": "2026-10-25T20:38:16.665Z",
   "scope": "Bounded Phase-A local synthetic UI study; not production qualification or accessibility certification",
   "baseCommit": "e597d6a",
   "build": {
-    "bundleSha256": "e3ae02a0f1509d45ba97d3ea9bc7f2676cf9794abde0cea29866dd07d2fb231f",
+    "bundleSha256": "d716edffce792342cba00fcac5d33789dbec086a2ad56bad84df71dd58b0de05",
     "legalSha256": "573cc95a6417c69a6ca44804f440f00965283c8cdcc50025305a7a50f53940ac",
-    "metadataSha256": "06847a72d3d526f4f09e85e92d604d92ae549f5005b1763df368fc5705ce9a90",
+    "metadataSha256": "99bde5501c5367f58bb189e8c48a1284f85ac5a63947f545205b625af191bf40",
     "kernelSha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
     "packageMembersVerified": 306,
     "gridReviewSha256": "11d118cdcd2f7eed957e8c5fdcdc66f0a765eda97862e44a738b2ff374d6f40c",
@@ -269,11 +269,11 @@
       "node_modules/scheduler/package.json": "06290718f22bcd93f29eaa1ac8d2ec9a7592ba4fec12bf1230e7cdd9a871b324",
       "node_modules/scheduler/unstable_mock.js": "152be57d0705d6043d06bda4a5b35e7c03e4cbb2b4caf3d4ae6592db3f4c5bf8",
       "node_modules/scheduler/unstable_post_task.js": "2aa725364b0efa1772c01cd978ac888b655711645768bdcf5e885a0c4e435ef2",
-      "src/fixtures.js": "f89fc1be672cfab15f1abec0c1100d2bc6f00a0f7a137af841be34ae3c522aba",
+      "src/fixtures.js": "af8e0db610ca06ee1bbffd4e7f223f29c3c1ec0e82803703be249f8c2be6f7d1",
       "src/kernel.ts": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
       "src/policies.ts": "dd06c60513831788249052433cb6cf6f68690359b49289f4ed48be9f8afa98c9",
       "src/receipt-display.jsx": "a0268ddb27bdc68df9d9d5555ed1005c392b87f8cc84aeff15019d21a2e06cac",
-      "src/workspace.jsx": "a08e7523f0cd637acc3361b51d6868ba79e5f4f90f87de7f6aa752fdb3cfe7b5",
+      "src/workspace.jsx": "01e592268812e14531a938d6ff9adf078fec983ca7dea405c45715062ea66146",
       "tools/esbuild": "e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100"
     },
     "scope": "Reviewed existing bytes; no install/hooks/network; only private copied esbuild binary chmod. Runtime packages remain private and uncommitted."
@@ -288,6 +288,190 @@
     {
       "name": "actual qualified React/grid/chart render six dense desktop panels and 60 synthetic candles",
       "status": "passed"
+    },
+    {
+      "name": "strict positive/negative/flat per-bar body/wick/border paint matches actual series data and actual rendered wick pixels; canonical OHLC unchanged",
+      "status": "passed",
+      "counts": {
+        "positive": 30,
+        "negative": 29,
+        "flat": 1
+      },
+      "flat": {
+        "open": 2.2272,
+        "high": 2.2422,
+        "low": 2.2152,
+        "close": 2.2272,
+        "time": 1792929120,
+        "color": "#b9b2a8",
+        "borderColor": "#b9b2a8",
+        "wickColor": "#b9b2a8"
+      },
+      "renderedSamples": [
+        {
+          "direction": "positive",
+          "index": 0,
+          "bar": {
+            "open": 2,
+            "high": 2.029,
+            "low": 1.988,
+            "close": 2.014,
+            "time": 1792926060,
+            "color": "#74bd96",
+            "borderColor": "#74bd96",
+            "wickColor": "#74bd96"
+          },
+          "x": 4.666666666666629,
+          "y": 131.10763636363652,
+          "renderedColours": [
+            "#1e1e26",
+            "#74bd96"
+          ]
+        },
+        {
+          "direction": "negative",
+          "index": 2,
+          "bar": {
+            "open": 2.0428,
+            "high": 2.0578,
+            "low": 2.021,
+            "close": 2.033,
+            "time": 1792926180,
+            "color": "#bd8289",
+            "borderColor": "#bd8289",
+            "wickColor": "#bd8289"
+          },
+          "x": 27.333333333333258,
+          "y": 119.33629090909089,
+          "renderedColours": [
+            "#1e1e26",
+            "#bd8289"
+          ]
+        },
+        {
+          "direction": "flat",
+          "index": 51,
+          "bar": {
+            "open": 2.2272,
+            "high": 2.2422,
+            "low": 2.2152,
+            "close": 2.2272,
+            "time": 1792929120,
+            "color": "#b9b2a8",
+            "borderColor": "#b9b2a8",
+            "wickColor": "#b9b2a8"
+          },
+          "x": 582.6666666666666,
+          "y": 43.966981818181736,
+          "renderedColours": [
+            "#1e1e26",
+            "#b9b2a8"
+          ]
+        }
+      ],
+      "seriesOptions": {
+        "upColor": "#74bd96",
+        "downColor": "#bd8289",
+        "wickUpColor": "#74bd96",
+        "wickDownColor": "#bd8289"
+      },
+      "canonicalOhlcSha256": "7f02763c4b6b78aef6b9df1254b50fbf54f283aa75cbb0c031ed635ac2e787ae"
+    },
+    {
+      "name": "every financial text/class predicate uses strict signed movement; positive-only green, zero neutral and negative muted red",
+      "status": "passed",
+      "signBoundaries": [
+        {
+          "value": "+0%",
+          "tone": "neutral",
+          "className": ""
+        },
+        {
+          "value": "0.00 TEST",
+          "tone": "neutral",
+          "className": ""
+        },
+        {
+          "value": "−0.000 TEST",
+          "tone": "neutral",
+          "className": ""
+        },
+        {
+          "value": "-0",
+          "tone": "neutral",
+          "className": ""
+        },
+        {
+          "value": "+0.01 TEST",
+          "tone": "positive",
+          "className": "financial-positive"
+        },
+        {
+          "value": "−0.01 TEST",
+          "tone": "negative",
+          "className": "financial-loss"
+        },
+        {
+          "value": "-3.8%",
+          "tone": "negative",
+          "className": "financial-loss"
+        },
+        {
+          "value": "Unavailable",
+          "tone": "neutral",
+          "className": ""
+        }
+      ],
+      "renderedFinancial": [
+        {
+          "value": "+12.4%",
+          "tone": "positive",
+          "className": "financial-positive",
+          "positiveAllowlist": "true"
+        },
+        {
+          "value": "—",
+          "tone": "neutral",
+          "className": "",
+          "positiveAllowlist": null
+        },
+        {
+          "value": "Stale",
+          "tone": "neutral",
+          "className": "",
+          "positiveAllowlist": null
+        },
+        {
+          "value": "−3.8%",
+          "tone": "negative",
+          "className": "financial-loss",
+          "positiveAllowlist": null
+        },
+        {
+          "value": "—",
+          "tone": "neutral",
+          "className": "",
+          "positiveAllowlist": null
+        },
+        {
+          "value": "+12.4%",
+          "tone": "positive",
+          "className": "financial-positive",
+          "positiveAllowlist": "true"
+        },
+        {
+          "value": "+24.80 TEST",
+          "tone": "positive",
+          "className": "financial-positive",
+          "positiveAllowlist": "true"
+        },
+        {
+          "value": "−2.66 TEST",
+          "tone": "negative",
+          "className": "financial-loss",
+          "positiveAllowlist": null
+        }
+      ]
     },
     {
       "name": "keyboard evidence dialog exposes six distinct source states; Escape closes and restores trigger focus",
@@ -362,6 +546,48 @@
       "status": "passed"
     },
     {
+      "name": "desktop chart, ticket action and both position rows fit within 1360×900; secondary labels at least 10px and inspect actions use SVG icons",
+      "status": "passed",
+      "bounds": {
+        "chart": {
+          "x": 244,
+          "y": 184.75,
+          "width": 762,
+          "height": 322,
+          "bottom": 506.75
+        },
+        "ticket": {
+          "x": 1014,
+          "y": 184.75,
+          "width": 322,
+          "height": 502,
+          "bottom": 686.75
+        },
+        "reserve": {
+          "x": 1026,
+          "y": 531.25,
+          "width": 298,
+          "height": 31,
+          "bottom": 562.25
+        },
+        "positions": {
+          "x": 24,
+          "y": 694.75,
+          "width": 872,
+          "height": 202,
+          "bottom": 896.75
+        },
+        "lastPositionRow": {
+          "x": 36,
+          "y": 851.59375,
+          "width": 848,
+          "height": 39.5,
+          "bottom": 891.09375
+        }
+      },
+      "minimumSecondaryLabelPx": 10
+    },
+    {
       "name": "mobile Investigate is explicit focused composition, not a stacked desktop grid; signature questions retained",
       "status": "passed"
     },
@@ -396,7 +622,7 @@
         },
         {
           "id": "inspect-evidence",
-          "width": 80.3125,
+          "width": 91,
           "height": 44
         },
         {
@@ -427,6 +653,51 @@
       ]
     },
     {
+      "name": "mobile scrolled evidence retains visible account, identity, mode and frozen source context",
+      "status": "passed",
+      "pinnedContext": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 108.6875,
+        "bottom": 108.6875
+      }
+    },
+    {
+      "name": "mobile Act removes duplicate heading and reaches review action above fixed navigation in initial 390×844 viewport",
+      "status": "passed",
+      "bounds": {
+        "title": {
+          "x": 20,
+          "y": 218.1875,
+          "width": 350,
+          "height": 35.1875,
+          "bottom": 253.375
+        },
+        "reserve": {
+          "x": 33,
+          "y": 656.375,
+          "width": 324,
+          "height": 46,
+          "bottom": 702.375
+        },
+        "navigation": {
+          "x": 0,
+          "y": 775.5,
+          "width": 390,
+          "height": 68.5,
+          "bottom": 844
+        },
+        "context": {
+          "x": 0,
+          "y": 70,
+          "width": 390,
+          "height": 108.6875,
+          "bottom": 178.6875
+        }
+      }
+    },
+    {
       "name": "mobile Act is separate ticket route; dialog Escape/focus return and exact kernel action work",
       "status": "passed"
     },
@@ -446,7 +717,7 @@
       "name": "green CSS paint is limited to explicitly labelled positive financial values",
       "status": "passed",
       "greenAudit": {
-        "checked": 1420,
+        "checked": 1440,
         "violations": [],
         "allowlist": "data-financial-positive=true only for displayed positive fixture change/PnL; chart green is actual positive OHLC candles, not generic status"
       }
@@ -454,46 +725,118 @@
   ],
   "screenshots": [
     {
+      "file": "desktop-viewport.png",
+      "width": 1360,
+      "height": 900,
+      "kind": "viewport",
+      "scrollY": 0,
+      "label": "Desktop · initial 1360×900 viewport",
+      "sha256": "e232da6d60e12ada4d8bd3a711ff7a66cfca3cbcd981be1df31607dcfa59db1b"
+    },
+    {
       "file": "desktop-workspace.png",
       "width": 1360,
-      "height": 1272,
-      "sha256": "0fb50de5e07e1afbd4c4b0478c20cf6f031676f4fa53d07eadbb2c0f1146ee82"
+      "height": 1022,
+      "sha256": "921503a65677fb281a528111ea2b78456c88f3ed1aebb336aaa2148686ae7ae6"
+    },
+    {
+      "file": "mobile-investigate-viewport.png",
+      "width": 390,
+      "height": 844,
+      "kind": "viewport",
+      "scrollY": 0,
+      "label": "Mobile Investigate · initial viewport",
+      "sha256": "38d7f33316ff1dec64675503066d9c609db4e61b14a2bc643ac83aa34ff2ac5e"
     },
     {
       "file": "mobile-investigate.png",
       "width": 390,
-      "height": 1767,
-      "sha256": "8e72bb76c83e68e4a6dd4077194add4ef7288edf0a8101712e0cd14240f6c879"
+      "height": 1650,
+      "sha256": "d918cd832581a2daa70d36769e957222e44c09eb219e9bf0621f1dd778434777"
+    },
+    {
+      "file": "mobile-investigate-scrolled.png",
+      "width": 390,
+      "height": 844,
+      "kind": "viewport",
+      "scrollY": 498,
+      "label": "Mobile Investigate · scrolled to evidence, account/mode/source pinned",
+      "sha256": "c7eccc8e3c4954782c3db7bedb5383cfa75bfac8e18df1081a550e2be3ca22a1"
+    },
+    {
+      "file": "mobile-act-viewport.png",
+      "width": 390,
+      "height": 844,
+      "kind": "viewport",
+      "scrollY": 0,
+      "label": "Mobile Act · initial viewport, review action reachable",
+      "sha256": "0479a48be9dc064388c833e9be7537efa54e288ef9aa515b66abe2c265c2520f"
     },
     {
       "file": "mobile-act.png",
       "width": 390,
-      "height": 1434,
-      "sha256": "4ed4e35c40a8f1c7e01108314b325926782d5bdbd7b024d21cc0d2e824037ac2"
+      "height": 1161,
+      "sha256": "375ca2eb704002ea1c5ae5558e32045f6402731228c47250d731f4aadb5e2129"
+    },
+    {
+      "file": "mobile-act-scrolled.png",
+      "width": 390,
+      "height": 844,
+      "kind": "viewport",
+      "scrollY": 317,
+      "label": "Mobile Act · scrolled to receipt evidence; pinned context",
+      "sha256": "8f66e727f9af85e974b8751358e41d9ad92d7506d5ec3034c76d848491991a56"
+    },
+    {
+      "file": "mobile-portfolio-viewport.png",
+      "width": 390,
+      "height": 844,
+      "kind": "viewport",
+      "scrollY": 0,
+      "label": "Mobile Portfolio · initial viewport",
+      "sha256": "ffae555324dd1b31f0a4386f28ee9d849f97c96dc3dc92cd37925aa6bfb994ce"
     },
     {
       "file": "mobile-portfolio.png",
       "width": 390,
-      "height": 929,
-      "sha256": "3e369aeaf327778e3a5735593a3615fbb5f444b838cc8df2b9e851321e354461"
+      "height": 844,
+      "sha256": "ffae555324dd1b31f0a4386f28ee9d849f97c96dc3dc92cd37925aa6bfb994ce"
+    },
+    {
+      "file": "mobile-planning-viewport.png",
+      "width": 390,
+      "height": 844,
+      "kind": "viewport",
+      "scrollY": 0,
+      "label": "Mobile Plan · initial viewport",
+      "sha256": "df1ae0f1db914449e184edf9db9bb49ee0f1b0f1c2f330a1e62be386825b1545"
     },
     {
       "file": "mobile-planning.png",
       "width": 390,
-      "height": 1080,
-      "sha256": "64744e038934df35c2ccc9f6488f7827ba13ab57a464efdd7d9bc49a37eeec58"
+      "height": 987,
+      "sha256": "ed5555d3d3823e1ecd9095ee02144b76178d645e019acc2622bc5af0b0771835"
     },
     {
       "file": "mobile-expired-denial.png",
       "width": 390,
-      "height": 1418,
-      "sha256": "0f3ebdacda560a260222e887782a288a10512a1fca9662f4167251b78c806c12"
+      "height": 1145,
+      "sha256": "12d7e1255f24dd0d250e8a99f94f2cf08f551b532cf70484b6cb934cf48dbb3b"
+    },
+    {
+      "file": "mobile-expired-denial-scrolled.png",
+      "width": 390,
+      "height": 844,
+      "kind": "viewport",
+      "scrollY": 301,
+      "label": "Mobile Act · scrolled expired denial and unchanged ledger",
+      "sha256": "7d79c4654fc555c506f1fe017c463903d89eea4b757b352d94ffb698fe144f67"
     },
     {
       "file": "comparison.png",
       "width": 1600,
-      "height": 1096,
-      "sha256": "42cc32dc98e637080247a2dee7c3215a97a154cbb9576fd82df12f40e47d945f"
+      "height": 1290,
+      "sha256": "b5421544dd87922faa98f58a773c0806a8d0e80e8ae72f4d036bbdc279a41aa1"
     }
   ],
   "preserved": [
@@ -694,10 +1037,10 @@
     "jsVersion": "15.4.80.11"
   },
   "requests": {
-    "total": 43,
+    "total": 52,
     "external": 0,
     "blockedExternal": 0,
-    "embeddedData": 5
+    "embeddedData": 6
   },
   "uncaughtExceptions": [],
   "settings": {

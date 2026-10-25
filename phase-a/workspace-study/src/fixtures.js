@@ -14,5 +14,12 @@ export const candles = Array.from({length:60},(_,i)=>{
  return {time:1792926060+i*60,open,close,high:+(Math.max(open,close)+.015).toFixed(4),low:+(Math.min(open,close)-.012).toFixed(4)};
 });
 export const positions=[{symbol:'ORBIT',quantity:'120',mark:'2.2480 TEST',pnl:'+24.80 TEST',positive:true,context:'Synthetic marked position'},{symbol:'TIDE',quantity:'80',mark:'0.8400 TEST',pnl:'−2.66 TEST',positive:false,context:'Synthetic marked position'}];
-export const defaultLayout=[{i:'watchlist',x:0,y:0,w:2,h:18},{i:'chart',x:2,y:0,w:7,h:12},{i:'ticket',x:9,y:0,w:3,h:18},{i:'evidence',x:2,y:12,w:7,h:6},{i:'positions',x:0,y:18,w:8,h:8},{i:'planning',x:8,y:18,w:4,h:8}];
-export const focusLayout=[{i:'chart',x:0,y:0,w:9,h:10},{i:'ticket',x:9,y:0,w:3,h:18},{i:'watchlist',x:0,y:10,w:3,h:6},{i:'evidence',x:3,y:10,w:6,h:6},{i:'positions',x:0,y:18,w:8,h:8},{i:'planning',x:8,y:18,w:4,h:8}];
+export const defaultLayout=[{i:'watchlist',x:0,y:0,w:2,h:17},{i:'chart',x:2,y:0,w:7,h:11},{i:'ticket',x:9,y:0,w:3,h:17},{i:'evidence',x:2,y:11,w:7,h:6},{i:'positions',x:0,y:17,w:8,h:7},{i:'planning',x:8,y:17,w:4,h:8}];
+export const focusLayout=[{i:'chart',x:0,y:0,w:9,h:11},{i:'ticket',x:9,y:0,w:3,h:17},{i:'watchlist',x:0,y:11,w:3,h:6},{i:'evidence',x:3,y:11,w:6,h:6},{i:'positions',x:0,y:17,w:8,h:7},{i:'planning',x:8,y:17,w:4,h:8}];
+// Presentation-only sign classification: no accounting, valuation or policy arithmetic.
+export function financialTone(value){
+ const match=String(value).trim().match(/^([+−-]?)(\d+(?:\.\d+)?)(?:%| TEST)?$/);
+ if(!match||!/[1-9]/.test(match[2]))return 'neutral';
+ return match[1]==='-'||match[1]==='−'?'negative':'positive';
+}
+export const financialClass=value=>financialTone(value)==='positive'?'financial-positive':financialTone(value)==='negative'?'financial-loss':'';
