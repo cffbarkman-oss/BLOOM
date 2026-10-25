@@ -1,0 +1,51 @@
+    fn lock_liquidity_position<'a>(
+        &self,
+        liquidity_distribution: &LiquidityDistributionItem,
+        position: &AccountInfo<'info>,
+        position_nft_account: &AccountInfo<'info>,
+        current_timestamp: u64,
+    ) -> Result<()> {
+        let mut called_functions: Vec<Box<dyn Fn() -> Result<()>>> = vec![];
+
+        if liquidity_distribution.permanent_locked_liquidity > 0 {
+            called_functions.push(Box::new(move || {
+                let pool_authority_seeds = pool_authority_seeds!(BUMP);
+                damm_v2::cpi::permanent_lock_position(
+                    CpiContext::new_with_signer(
+                        self.amm_program.key(),
+                        damm_v2::cpi::accounts::PermanentLockPosition {
+                            pool: self.pool.to_account_info(),
+                            position: position.clone(),
+                            position_nft_account: position_nft_account.clone(),
+                            signer: self.pool_authority.to_account_info(),
+                            event_authority: self.damm_event_authority.to_account_info(),
+                            program: self.amm_program.to_account_info(),
+                        },
+                        &[&pool_authority_seeds[..]],
+                    ),
+                    liquidity_distribution.permanent_locked_liquidity,
+                )
+            }));
+        }
+        if liquidity_distribution.vested_liquidity > 0 {
+            let vesting_params =
+                liquidity_distribution.get_damm_v2_vesting_parameters(current_timestamp)?;
+
+            called_functions.push(Box::new(move || {
+                let pool_authority_seeds = pool_authority_seeds!(BUMP);
+                damm_v2::cpi::lock_inner_position(
+                    CpiContext::new_with_signer(
+                        self.amm_program.key(),
+                        damm_v2::cpi::accounts::LockInnerPosition {
+                            pool: self.pool.to_account_info(),
+                            position: position.clone(),
+                            position_nft_account: position_nft_account.clone(),
+                            signer: self.pool_authority.to_account_info(),
+                            event_authority: self.damm_event_authority.to_account_info(),
+                            program: self.amm_program.to_account_info(),
+                        },
+                        &[&pool_authority_seeds[..]],
+                    ),
+                    vesting_params,
+                )
+            }));
