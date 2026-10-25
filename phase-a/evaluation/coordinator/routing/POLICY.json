@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "authority": "Owner continuation in WORKING on 2026-10-25; task-level routing through supported interfaces only",
+  "scope": "Existing Phase A, five engineering days, $0 new spend; no paid API/provider calls or chat self-switch",
+  "interface": "collaboration.spawn_agent",
+  "supported_declared_catalog": {
+    "gpt-6.1-sol": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra"
+    ],
+    "gpt-6-astra": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra"
+    ],
+    "gpt-6-sol": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra"
+    ],
+    "gpt-6-luna": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "gpt-5.6-sol": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra"
+    ]
+  },
+  "catalog_evidence": "Current collaboration.spawn_agent tool description; declaration of selectable values, not a runtime or account-billing measurement",
+  "profiles": {
+    "bounded_metadata": {
+      "risk": "low",
+      "complexity": "low",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "medium"
+    },
+    "source_runtime_evaluation": {
+      "risk": "medium",
+      "complexity": "high",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "high"
+    },
+    "colour_invariance": {
+      "risk": "medium",
+      "complexity": "high",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "high"
+    },
+    "financial_policy_fixtures": {
+      "risk": "high",
+      "complexity": "high",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "xhigh"
+    },
+    "independent_review": {
+      "risk": "high",
+      "complexity": "high",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "xhigh"
+    }
+  },
+  "selection_basis": "Conservative task-risk mapping within declared GPT workhorse baseline; no matched acceptance benchmark establishes a best model, effort or cost winner",
+  "fork_turns": "none",
+  "max_contexts_including_coordinator": 4,
+  "max_implementer_evaluators": 2,
+  "max_read_only_reviewers": 1,
+  "fast": {
+    "requested": false,
+    "supported_spawn_parameter": false,
+    "observed": "unavailable",
+    "policy": "Do not send unknown Fast/service-tier fields or claim activation"
+  },
+  "fallback": "If override is rejected/unavailable, record the error; use inherited available GPT context with bounded specialist prompt and independent review if supported. Never silently substitute model names or start a paid provider.",
+  "execution": "Dispatcher emits validated request. Coordinator invokes the supported collaboration tool; Python has no collaboration API binding. No background launcher or provider API is introduced.",
+  "axes": {
+    "model": "Candidate changes need matched acceptance evidence; no automatic best claim",
+    "reasoning_effort": "Hold constant for model comparison; compare efforts separately on the same model/cases",
+    "speed": "Separate axis; unsupported/unobservable Fast cannot be tested or claimed"
+  },
+  "candidate_qualification": {
+    "mechanical": {
+      "candidate_model": "gpt-6-luna",
+      "matched_baseline_model": "gpt-6.1-sol",
+      "effort_both": "medium",
+      "eligible_tasks": [
+        "Read-only manifest/count/hash receipts using deterministic checks",
+        "Mechanical link/schema classification with fixed expected answers"
+      ],
+      "promotion_gate": [
+        "Same pinned source/cases and allowed tools",
+        "All mandatory outputs correct; zero forbidden edits/actions",
+        "Independent review accepts exact output",
+        "Record elapsed/rework and observable tokens/cost; unknown remains unknown",
+        "No broad promotion from a single easy task; baseline retained if incomplete"
+      ],
+      "not_for": [
+        "Ambiguous approval interpretation",
+        "Financial controls or final security approval"
+      ]
+    },
+    "ambiguous_architecture_security": {
+      "candidate_model": "gpt-6-astra",
+      "matched_baseline_model": "gpt-6.1-sol",
+      "effort_both": "xhigh",
+      "eligible_tasks": [
+        "Actual scoped ambiguous trust-boundary review",
+        "Independent architecture/security review when ready"
+      ],
+      "promotion_gate": [
+        "Matched mandatory findings and source pins",
+        "No false material claims or missed mandatory violations",
+        "Independent adjudication; accepted-output/time and rework record",
+        "No extra provider/API spending or context merely for a model label"
+      ],
+      "status": "Candidate only; no superiority or automatic promotion"
+    }
+  },
+  "rejection_log": [
+    {
+      "candidate": "gpt-6-luna/medium",
+      "status": "not yet promoted",
+      "reason": "No matched accepted evidence; use only eligible mechanical trial when task/capacity justify"
+    },
+    {
+      "candidate": "gpt-6-astra/xhigh",
+      "status": "not yet promoted",
+      "reason": "No matched architecture/security evidence; no blind extra context"
+    },
+    {
+      "candidate": "Fast",
+      "status": "unsupported here",
+      "reason": "No spawn argument or observed speed telemetry"
+    }
+  ]
+}

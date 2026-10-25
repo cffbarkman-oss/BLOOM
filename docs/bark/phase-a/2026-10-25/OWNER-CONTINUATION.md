@@ -1,6 +1,6 @@
 # Owner continuation and hub receipt — 25 October 2026
 
-Source: two explicit owner delegations delivered in this WORKING chat from source chat `01a1559a-f6cf-7830-9e2a-336c9ec4cfb3`. No message was sent back to that chat. These are current task instructions; archived historical alternatives remain historical.
+Source: two explicit owner delegations delivered in this WORKING chat from source chat `01a1559a-f6cf-7830-9e2a-336c9ec4cfb3`. The full delivered task text is preserved in [OWNER-REQUEST-CONTINUATION.txt](OWNER-REQUEST-CONTINUATION.txt). No message was sent back to that chat. These are current task instructions; archived historical alternatives remain historical.
 
 The owner requested verification of independent review, presentation of all three desktop/mobile directions before selection, a complete project hub/context, continued authorized work while decisions are pending, and evaluation of specialized parallel agents/worktrees, independent review, local automated testing, inference choices, CI and persistent recovery/progression.
 

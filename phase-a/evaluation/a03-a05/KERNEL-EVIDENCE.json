@@ -1,8 +1,8 @@
 {
-  "started": "2026-10-25T19:21:51.703Z",
-  "finished": "2026-10-25T19:21:54.623Z",
+  "started": "2026-10-25T19:25:15.315Z",
+  "finished": "2026-10-25T19:25:18.382Z",
   "status": "passed",
-  "base_commit": "2a3d2971c72cf22922ef842b16213330fae2df49",
+  "base_commit": "12867b902417f7defe44ac64a1679b02772fa099",
   "kernel_sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
   "checks": [
     {
@@ -26,10 +26,10 @@
     "unit": "milliseconds per 100 reserve+receipt operations and one JSON resume",
     "warmup_runs_discarded": 5,
     "measured_runs": 30,
-    "p50": 41.037942000000385,
-    "p95": 45.914486000000124,
-    "min": 38.650690999999824,
-    "max": 47.54703500000005,
+    "p50": 44.45235300000013,
+    "p95": 51.026116999999886,
+    "min": 41.660466999999926,
+    "max": 70.65927600000009,
     "fixture_entries": 100,
     "qualification": "Single Node process on shared cloud host; no production latency budget, comparative framework ranking, device or load acceptance."
   },

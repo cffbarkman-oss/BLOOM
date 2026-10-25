@@ -1,0 +1,40 @@
+# Phase-A orchestration evaluation
+
+25 October 2026. This is a bounded local engineering trial, not a new autonomous service or a claim about production throughput. [Owner authority](OWNER-REQUEST-CONTINUATION.txt), [operating policy](OPERATING-POLICY.md), [DAG/leases](TASK-REGISTER.json) and [hub receipt](HUB-AND-CONTEXT.md) are durable recovery inputs.
+
+| Role | Worktree / branch | Exclusive responsibility |
+|---|---|---|
+| Coordinator | `/workspace/BARK-phase-a-2026-10-25`; `phase-a/bark-foundations-2026-10-25` | Hub, current policy, task graph, integration, UTC core fix and final review/preservation records |
+| A02 evaluator | `/workspace/BARK-a02-evaluation`; `phase-a/a02-evaluation-2026-10-25` | `phase-a/evaluation/a02/`, A02-EVALUATION.md; source/runtime feasibility independent of visual choice |
+| A03/A05 evaluator | `/workspace/BARK-a03-a05-evaluation`; `phase-a/a03-a05-evaluation-2026-10-25` | `phase-a/evaluation/a03-a05/`, A03-A05-EVALUATION.md; adversarial, provenance, browser and local CI evidence |
+| Independent reviewer | Disposable exact-commit copies; read-only shared sources | Reproduce frozen candidates, report findings; no product edits or self-approval |
+
+No agent was added solely to fill capacity. The two evaluation tasks share read-only policy/kernel inputs and own disjoint files. The coordinator alone changes the kernel and shared register. The reviewer used disposable copies for commands that write reports. Local commit integration is distinct from merging a GitHub PR. Existing TypeScript is reused; no inference model was switched.
+
+## What this trial measures
+
+Accepted outputs require an exact candidate SHA, scope check, reproducible command evidence and independent review. Source hashes, rule approvals, current contracts and supersessions remain in their capsules. Implementer completion is not acceptance. Task states identify which review applies; an older review cannot approve later code.
+
+The evaluator evidence records actual command intervals, not total agent effort or a controlled delivery benchmark. A02's first two final checks took 1.136 seconds; A03/A05's initial seven-stage runner took 12.807 seconds. The final integration receipt records its own timings. Concurrent wall time cannot be compared fairly to the older sequential slice: work, source state and review scope differ. There is no measured parallel speedup, output-per-token figure or cheaper-model winner.
+
+Observed rework: one baseline invalid-calendar defect fixed by the coordinator; two testing-harness corrections (working directory and screenshot priming); and one expected integration drift when the portability report still described the pre-fix kernel. The portability check rejected that drift before the source/emitted hashes were deliberately refreshed. Its workload result remained identical. No overlapping edited files or cherry-pick conflict occurred in this scoped split. The final receipt records any later findings and closure.
+
+New spending remains $0. Token totals, underlying inference charges, exact effective model, reasoning effort and Fast are unavailable through this runtime; they are recorded as unknown, not zero. Existing account access is not evidence that inference has no economic cost. No paid hosted CI or new provider was activated.
+
+## Inference and collaboration choices
+
+Keep the inherited GPT engineering/review baseline for this checkpoint. Separate implementation and review contexts improve independence of examination but are not a model-diversity experiment. A future Claude Code comparison would need an available authorized provider, identical pinned task inputs, independent acceptance, measured rework, time and observable charges. It is a candidate evaluation, not selected tooling, installation permission or a reason to spend now. Use task complexity and observed accepted output quality when such evidence exists; do not route solely by unverified advertised model speed/cost.
+
+## Checks and progression
+
+The local A03/A05 runner provides strict build, existing interruption/resume tests, full handoff/source checks, seeded/adversarial tests, provenance tampering controls and bounded browser controls. Visual regression checks establish same-browser repeatability and negative-control sensitivity. Security checks concern synthetic CSP, saved-layout handling and mode/value boundaries. Performance reports describe a local synthetic workload. Native hardware, production auth/concurrency, supplier rights, real traffic, accessibility qualification and cross-browser baselines remain unrun. Preserve the original 100 acceptance rows, 16 suites and 280 unsampled coverage cells.
+
+`phase-a/evaluation/coordinator/check_dag.py` validates dependencies/leases and lists ready tasks. It does not launch agents, change state, authorize a phase or run a background worker. During the authorized turn, the coordinator takes the next ready Phase-A task, holds only dependent work at a blocker, and records the exact question/recommendation. The owner later selected Night Orchard; no palette choice is inferred. Evidence gates can hold runtime/reuse work even when design-independent source analysis continues.
+
+## Interruption and recovery
+
+At a checkpoint, commit owned files, record candidate/source SHAs, checks, pending review, leases and blockers, and stop temporary listeners/browsers. Preserve dirty state rather than resetting/stashing another owner's checkout. On resume, inspect branch/head/dirty status; read current plan, owner continuation, task register and latest review. Verify source hashes and scope before reusing cached evidence. Reclaim a stale lease only after confirming its prior owner is finished; avoid two writers to a file or browser-output directory.
+
+The earlier independently reviewed separate-process interruption/resume exercise remains the runtime recovery evidence. A persistent task register and checked-in reports support engineering continuity; they do not prove unattended recovery across arbitrary failures. Hub refresh creates a new pinned snapshot and checks its manifest before changing an index; never overwrite local edits or assume remote receipt.
+
+End this checkpoint when its ready queue is exhausted, all remaining work is blocked or the original five-engineering-day cap is reached. Further work must satisfy the same Phase-A scope and evidence gates. No automatic transition to Phase B–F, PR merge, deployment or external automation is authorized.

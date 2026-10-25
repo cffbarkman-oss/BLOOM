@@ -3,7 +3,6 @@ from pathlib import Path
 import hashlib
 import json
 import subprocess
-import sys
 import zipfile
 
 repo = Path(__file__).resolve().parents[3]
@@ -25,6 +24,7 @@ for entry in archives:
     with zipfile.ZipFile(archive) as z:
         raw = z.read(entry['prefix'] + entry['manifest'])
         assert sha(raw) == entry['manifest_sha256']
+        assert (refs[entry['reference']] / entry['manifest']).read_bytes() == raw
         manifest = json.loads(raw)
         assert len(manifest) == entry['manifest_files']
         for name, digest in manifest.items():
@@ -44,8 +44,12 @@ assert sum(m['role']=='user' and m['source_line']<15004 for m in messages) == 59
 # Verify durable old decision text, current registers and experiment-pack access.
 register = repo / 'docs/recovery/2026-10-19/07_PRODUCT_DECISIONS_FOR_OWNER.md'
 assert 'D44' in register.read_text() and 'D01' in register.read_text()
-for relative in ['DECISION-REGISTER-149.json','OWNER-CLARIFICATIONS.json']:
-    assert (repo / 'docs/bark/production-plan/2026-10-25' / relative).is_file(), relative
+decisions = json.loads((repo / 'docs/bark/production-plan/2026-10-25/DECISION-REGISTER-149.json').read_text())
+assert len(decisions)==149 and {row['id'] for row in decisions}=={f'{i:03}' for i in range(1,150)}
+clarifications = json.loads((refs['decision-history']/'prior-artifacts/bloom-owner-decisions-2026-10-24/CLARIFICATIONS.json').read_text())
+assert {row['id'] for row in clarifications} == {f'C{i:02}' for i in range(1,12)}
+current_request = index['continuation_owner_request']
+assert sha((repo/current_request['path']).read_bytes()) == current_request['sha256']
 closure = json.loads((refs['decision-history']/'prior-artifacts/bloom-product-plan-closure-2026-10-25/CLOSURE-REGISTER.json').read_text())
 assert {row['id'] for row in closure} == {f'P{i:02}' for i in range(1,32)}
 by_id = {message['id']:message for message in messages}
@@ -57,4 +61,4 @@ original=Path(index['original_workspace']['path'])
 head=subprocess.check_output(['git','-C',str(original),'rev-parse','HEAD'],text=True).strip()
 assert head==index['original_workspace']['head']
 assert not subprocess.check_output(['git','-C',str(original),'status','--porcelain'])
-print(json.dumps({'status':'passed','reviewed_base':index['reviewed_base'],'hub':str(hub),'kind':index['kind'],'archives':verified,'owner_request':{'lines':1053,'sha256':sha(attachment.read_bytes()),'semantic_review':'32 sections acknowledged in START-RECEIPT.json; hash checks do not re-review all history'},'messages':1623,'user_messages':607,'pre_149_user_messages':591,'historical_D01_D44':'accessible; original snapshot retained','149_C_P':'accessible; exact current capsules remain rule-specific','experiment_groups':experiments,'original_workspace':'unchanged head and clean status','mac_access':'not available; owner-reported snapshot only','limits':'Not a self-contained backup, database backup, production acceptance or blanket historical approval'},indent=2))
+print(json.dumps({'status':'passed','reviewed_base':index['reviewed_base'],'hub':str(hub),'kind':index['kind'],'archives':verified,'owner_request':{'lines':1053,'sha256':sha(attachment.read_bytes()),'semantic_review':'32 sections acknowledged in START-RECEIPT.json; hash checks do not re-review all history'},'messages':1623,'user_messages':607,'pre_149_user_messages':591,'historical_D01_D44':'accessible; original snapshot retained','149_C_P':'149 +11 C +31 P records accessible; exact current capsules remain rule-specific','current_owner_request_sha256':current_request['sha256'],'experiment_groups':experiments,'original_workspace':'unchanged head and clean status','mac_access':'not available; owner-reported snapshot only','limits':'Not a self-contained backup, database backup, production acceptance or blanket historical approval'},indent=2))

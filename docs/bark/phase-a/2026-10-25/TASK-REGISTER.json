@@ -1,7 +1,7 @@
 {
   "checkpoint": "Phase A only",
   "base_commit": "531557554966a3930994a5762107bfeeeb82c83b",
-  "status": "bounded_parallel_phase_a_evaluation",
+  "status": "bounded_parallel_phase_a; Night Orchard selected, palette comparison in progress",
   "budget_usd_new_spend": 0,
   "cap_engineering_days": 5,
   "tasks": [
@@ -63,16 +63,24 @@
     {
       "id": "HUB",
       "depends_on": [],
-      "state": "complete",
+      "state": "in_progress",
       "owner": "coordinator",
       "lease": {
         "workspace": "/workspace/BARK-phase-a-2026-10-25",
         "files": [
+          "docs/bark/phase-a/2026-10-25/HUB-AND-CONTEXT.md",
+          "docs/bark/phase-a/2026-10-25/HUB-VERIFICATION.json",
           "docs/bark/phase-a/2026-10-25/WORKING-HUB.json",
-          "docs/bark/phase-a/2026-10-25/HUB-*",
           "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md",
           "docs/bark/phase-a/2026-10-25/OWNER-CONTINUATION.md",
+          "docs/bark/phase-a/2026-10-25/OWNER-REQUEST-CONTINUATION.txt",
+          "docs/bark/phase-a/2026-10-25/ORCHESTRATION.md",
           "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+          "docs/bark/phase-a/2026-10-25/README.md",
+          "docs/bark/phase-a/2026-10-25/CONTINUATION-RESULT.md",
+          "docs/bark/phase-a/2026-10-25/CONTINUATION-VALIDATION.json",
+          "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+          "docs/bark/phase-a/2026-10-25/COMPARISON-VIEWER.html",
           "phase-a/evaluation/coordinator/",
           "phase-a/src/kernel.ts"
         ]
@@ -103,7 +111,7 @@
     {
       "id": "A03-A05-EVAL",
       "depends_on": [],
-      "state": "in_progress",
+      "state": "accepted",
       "owner": "a03_a05_evaluation",
       "lease": {
         "workspace": "/workspace/BARK-a03-a05-evaluation",
@@ -113,14 +121,24 @@
           "phase-a/evaluation/a03-a05/",
           "docs/bark/phase-a/2026-10-25/A03-A05-EVALUATION.md"
         ]
-      }
+      },
+      "source_commit": "a73c1151b77ac0bc73a0dd41278b99f3d084191b",
+      "integrated_commit": "a026436c51dca4e0eca827fc4603ac0a56690cde",
+      "reviewed_candidate": "a026436c51dca4e0eca827fc4603ac0a56690cde",
+      "review_result": "No material findings; full seven-stage runner independently reproduced in disposable exact-commit copy",
+      "evidence": [
+        "A03-A05-EVALUATION.md",
+        "phase-a/evaluation/a03-a05/LOCAL-CI-EVIDENCE.json"
+      ]
     },
     {
       "id": "REVIEW",
       "depends_on": [
         "HUB",
         "A02-EVAL",
-        "A03-A05-EVAL"
+        "A03-A05-EVAL",
+        "A04-COLOUR",
+        "ROUTING"
       ],
       "state": "waiting_for_frozen_candidate",
       "owner": "phase_a_independent_review",
@@ -132,10 +150,10 @@
     {
       "id": "A04-CHOICE",
       "depends_on": [],
-      "state": "blocked_owner_choice",
+      "state": "complete",
       "owner": "owner",
-      "question": "Which visual direction should proceed? No art, palette, mascot or layout selected.",
-      "recommendation": "PROMPTS recommends Night Orchard; recommendation only. Existing images share structure; dense desktop, distinct mobile navigation, fast-access controls and bespoke artwork still require design development.",
+      "question": null,
+      "recommendation": "Denser desktop, separately optimized mobile and refined artwork are subsequent direction; current task colour-only",
       "blocks": [
         "visual implementation depending on final direction"
       ],
@@ -143,7 +161,8 @@
         "A02-EVAL",
         "A03-A05-EVAL",
         "HUB"
-      ]
+      ],
+      "decision": "Owner explicitly selected Option1 Night Orchard on2026-10-25; final palette not selected"
     },
     {
       "id": "PUBLISH",
@@ -153,6 +172,60 @@
       "state": "waiting",
       "owner": "coordinator",
       "limit": "Draft PR9 update only; no merge/deploy/hosted paid checks"
+    },
+    {
+      "id": "A04-COLOUR",
+      "depends_on": [
+        "A04-CHOICE"
+      ],
+      "state": "in_progress",
+      "owner": "night_orchard_colours",
+      "lease": {
+        "workspace": "/workspace/BARK-colour-evaluation",
+        "branch": "phase-a/night-orchard-colours-2026-10-25",
+        "base": "12867b9",
+        "files": [
+          "phase-a/colour-study/",
+          "docs/bark/phase-a/2026-10-25/colour-previews/",
+          "docs/bark/phase-a/2026-10-25/A04-COLOUR-REVIEW.md"
+        ]
+      },
+      "scope": "Three colour-only pairs, tokens, measurable geometry/style invariants, six inspections, viewer and compact browser render; original assets unchanged",
+      "model_requested": "gpt-6.1-sol",
+      "reasoning_effort_requested": "high",
+      "effective_settings": "unobservable; spawn accepted request only"
+    },
+    {
+      "id": "A04-PALETTE",
+      "depends_on": [
+        "A04-COLOUR"
+      ],
+      "state": "blocked_owner_choice",
+      "owner": "owner",
+      "question": "Which Night Orchard palette should proceed: Obsidian & Champagne, Midnight & Iris, or adapted Paper Moon slate/ivory?",
+      "recommendation": "Obsidian & Champagne; recommendation only. Paper Moon adaptation removes decorative greens.",
+      "blocks": [
+        "Subsequent palette-dependent refinements"
+      ],
+      "does_not_block": [
+        "A02-EVAL",
+        "A03-A05-EVAL",
+        "HUB",
+        "ROUTING"
+      ]
+    },
+    {
+      "id": "ROUTING",
+      "depends_on": [],
+      "state": "in_progress",
+      "owner": "coordinator",
+      "lease": {
+        "workspace": "/workspace/BARK-phase-a-2026-10-25",
+        "files": [
+          "phase-a/evaluation/coordinator/routing/"
+        ]
+      },
+      "scope": "Supported-schema payload routing/dry-run; actual acknowledged style dispatch; no CLI/API inference calls or chat self-switch"
     }
   ],
   "findings": [
@@ -162,9 +235,58 @@
       "severity": "P2 for synthetic validation",
       "reproduction": "Nonexistent February30 normalized by Date.parse and accepted as future quote",
       "fix": "Exact explicit UTC parse/toISOString round-trip for expiry and fresh reservation clock",
-      "state": "fixed_pending_independent_review",
+      "state": "closed_independently_reviewed",
       "owner": "coordinator",
-      "file": "phase-a/src/kernel.ts"
+      "file": "phase-a/src/kernel.ts",
+      "reviewed_candidate": "2a3d2971c72cf22922ef842b16213330fae2df49"
     }
-  ]
+  ],
+  "dependency_review": {
+    "local_runtime_probe_only": [
+      {
+        "package": "lightweight-charts",
+        "version": "5.2.1",
+        "integrity": "sha512-IVwoK1RLFiLPubaKIjNbtjWLnpPMqiABSrTay6whmNa8L1+19292VtHJ+BWyPUuLCwF0tcQlhEWd1CLB2a1nsQ==",
+        "license_observed": "Apache-2.0; attribution/NOTICE retained"
+      },
+      {
+        "package": "fancy-canvas",
+        "version": "2.1.0",
+        "integrity": "sha512-nifxXJ95JNLFR2NgRV4/MxVP45G9909wJTEKz5fg/TZS20JJZA6hfgRVh/bC9bwl2zBtBNcYPjiBE4njQHVBwQ==",
+        "license_observed": "MIT metadata; omitted full text remains unresolved distribution clearance"
+      }
+    ],
+    "coordinator_review": "Verified all39 extracted member hashes against package review; exact manifests have no scripts, peers or optional dependencies; standalone bundle source network/storage scan; local synthetic-only harness permitted, no upstream app/startup execution",
+    "authority": "Existing owner-reviewed pinned project-local dependency allowance; coordinator local dependency review, not production reuse approval",
+    "limits": "No npm/system install, no binary/tarball redistribution, no production selection; only fixed local chart bundle executed with CSP connect-none and synthetic display data"
+  },
+  "capsules": [
+    {
+      "path": "phase-a/policies/decision-evidence.json",
+      "sha256": "01e2db704fd268436e0680ffa6dc01e1dea400dc0d557b970d03411ebb98b0b1"
+    },
+    {
+      "path": "phase-a/policies/exact-policy.json",
+      "sha256": "5f7a087cbb614a5fa4b733f533f48ecf922a7ca320c4be7b7d2ab91650cd8414"
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "phase-a/evaluation/a02/SOURCE-CAPSULE.json",
+      "sha256": "c84b99f4f315f6ac558e17733dec4b30f8cdddc89e8162f9dbc746fcacd38b41"
+    }
+  ],
+  "handoffs": [
+    {
+      "file": "phase-a/evaluation/a02/PORTABILITY.json",
+      "from": "a02_evaluation",
+      "to": "coordinator integration",
+      "when": "After98f6235 immutable source commit was integrated; evaluator notified to leave this file unchanged in follow-up",
+      "reason": "Explicitly refresh source/emitted hashes after independently reviewed UTC fix; workload result unchanged",
+      "conflict": false
+    }
+  ],
+  "routing_evidence": "phase-a/evaluation/coordinator/routing/COLOUR-DISPATCH.json"
 }

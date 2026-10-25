@@ -1,5 +1,7 @@
 # Bark bounded Phase A — 25 October 2026
 
+Current continuation: [operating policy](OPERATING-POLICY.md), [full owner request](OWNER-REQUEST-CONTINUATION.txt), [WORKING hub/context](HUB-AND-CONTEXT.md) and [DAG/task register](TASK-REGISTER.json). Bounded parallel scheduling supersedes the original sequential-only limit; budget and scope remain. [All six original previews together](COMPARISON-VIEWER.html) are historical; Night Orchard is now selected. [The later owner overlay](OWNER-STYLE-AND-ROUTING.md) limits new green usage to financial increases and requests three colour-only palette comparisons; no final palette is selected.
+
 Implementation checkpoint only, pinned to `531557554966a3930994a5762107bfeeeb82c83b`. [Authorization](../../amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md) and [start receipt](START-RECEIPT.json) govern. The complete-history condition is satisfied for this synthetic scope. The 149 exercise does not replace pre-149 approvals or historical D01–D44.
 
 Five engineering days maximum, $0 new spending. No live integrations, credentials, financial activity, protected AstraSol/CONTROL access, duplicate shared intelligence, infrastructure, recurring automation, merge, deployment or Phase B–F. Launchpad/marketplace remain Phase F. All existing runtime acceptance suites remain unrun until separate corresponding evidence exists; local fixture checks do not pass them.

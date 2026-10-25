@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "valid_profile": "colour_invariance ->gpt-6.1-sol/high; fork none",
+  "rejected": [
+    "capacity",
+    "implementer_capacity",
+    "unknown_profile",
+    "invalid_task_name",
+    "negative_roles",
+    "unsupported_Fast_flag",
+    "empty_prompt"
+  ],
+  "provider_calls": 0,
+  "agent_dispatches": 0,
+  "CLI_inference_calls": 0,
+  "scope": "Dry-run payload validation only; not a model performance or billing benchmark"
+}

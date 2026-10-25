@@ -25,5 +25,18 @@
     "reported_source_evidence_files": 2518
   },
   "refresh_policy": "HUB-AND-CONTEXT.md",
-  "receipt": "HUB-VERIFICATION.json"
+  "receipt": "HUB-VERIFICATION.json",
+  "continuation_owner_request": {
+    "path": "docs/bark/phase-a/2026-10-25/OWNER-REQUEST-CONTINUATION.txt",
+    "sha256": "5817b9a3cc6241d20f06c2e785312e5737bccdccd56c588e93da7a25ca9201eb",
+    "source": "Two explicit owner delegations received in this WORKING chat on2026-10-25; text preserved without delegation markup"
+  },
+  "comparison_viewer": "docs/bark/phase-a/2026-10-25/COMPARISON-VIEWER.html",
+  "owner_overlays": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/OWNER-STYLE-AND-ROUTING.md",
+      "sha256": "72f622fd294c8c5dda6882f7ed6dd771c8ad589fdb7a794351c95c87d2217d9f"
+    }
+  ],
+  "current_visual_state": "Night Orchard selected; three colour-only variants requested; final palette open; original six previews historical"
 }

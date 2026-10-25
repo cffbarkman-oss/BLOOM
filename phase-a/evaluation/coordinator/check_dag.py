@@ -1,11 +1,16 @@
 """Validate the bounded task graph and report ready tasks; never launches work."""
 from pathlib import Path
 import json
+import hashlib
 
 root = Path(__file__).resolve().parents[3]
 register = json.loads((root/'docs/bark/phase-a/2026-10-25/TASK-REGISTER.json').read_text())
 assert register['max_active_contexts'] == 4
 assert register['budget_usd_new_spend'] == 0 and register['cap_engineering_days'] == 5
+for capsule in register.get('capsules', []):
+    path = Path(capsule['path'])
+    assert not path.is_absolute() and '..' not in path.parts
+    assert hashlib.sha256((root/path).read_bytes()).hexdigest() == capsule['sha256'], str(path)
 nodes = {row['id']:row for row in register['dag']}
 assert len(nodes)==len(register['dag'])
 visited=set(); visiting=set()
@@ -23,7 +28,8 @@ leases=[]
 for row in active:
     for path in row.get('lease',{}).get('files',[]):
         for other,owner in leases:
-            assert not (path==other or path.startswith(other.rstrip('/')+'/') or other.startswith(path.rstrip('/')+'/')), f'Overlapping owners: {owner}, {row["owner"]}'
+            if owner != row['owner']:
+                assert not (path==other or path.startswith(other.rstrip('/')+'/') or other.startswith(path.rstrip('/')+'/')), f'Overlapping owners: {owner}, {row["owner"]}'
         leases.append((path,row['owner']))
 complete={'accepted','verified','complete'}
 ready=[row['id'] for row in nodes.values() if row['state']=='waiting' and all(nodes[d]['state'] in complete for d in row['depends_on'])]

@@ -32,7 +32,8 @@
   "user_messages": 607,
   "pre_149_user_messages": 591,
   "historical_D01_D44": "accessible; original snapshot retained",
-  "149_C_P": "accessible; exact current capsules remain rule-specific",
+  "149_C_P": "149 +11 C +31 P records accessible; exact current capsules remain rule-specific",
+  "current_owner_request_sha256": "5817b9a3cc6241d20f06c2e785312e5737bccdccd56c588e93da7a25ca9201eb",
   "experiment_groups": [
     "bloom-ai-experiment-extension-2026-10-23",
     "bloom-execution-preflight-2026-10-21",
