@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "skill": "Existing native tools plus project-local runtimes; no additional skill/tool install",
+  "tasks": {
+    "LP-ENTITLEMENT-MODEL": {
+      "status": "proposed_for_coordinator_review",
+      "task": "LP-ENTITLEMENT-MODEL",
+      "phase": "A only",
+      "new_spend_usd": 0,
+      "permissions_expanded": false,
+      "discovery": "Existing pinned Bark source, Node and Python stdlib suffice; no provider discovery/network or SDK needed.",
+      "visibility": "Inherited tools remain visible; this task capsule does not claim universal tool unloading or host isolation.",
+      "lifecycle": "Preparation only now. After gate, finite trusted-preview capture and stdlib checks, then frozen review candidate.",
+      "evidence": [
+        {
+          "path": "phase-a/launchpad/local/contract.mjs",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+        },
+        {
+          "path": "phase-a/launchpad/local/primitives.mjs",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+        },
+        {
+          "path": "phase-a/launchpad/local/boundary.mjs",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "c80040fa7ff716d667a37003012331594f5db00977384959e092faeef7011dd1"
+        },
+        {
+          "path": "phase-a/src/kernel.ts",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+        },
+        {
+          "path": "phase-a/launchpad/qualification/integer_model.py",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "7593a8059d79af699a3554ea66096ba6b902730256d237530a663594e8d9fe7f"
+        },
+        {
+          "path": "phase-a/launchpad/qualification/MODEL-RESULTS.json",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "3b45cf0176a8cc7e5eec46a3ce284df1fc99d3c09d1950dfb529e05b05afea65"
+        },
+        {
+          "path": "phase-a/launchpad/qualification/SOURCE-EVIDENCE.json",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "418d80d0a60ec15a2432f6f355be6aed65c63929783cf22199ccca09505c51d8"
+        },
+        {
+          "path": "phase-a/launchpad/qualification/DAMM-V2-INTERFACE.json",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "95b2d2e200f3540cdee6d311897cac65e82cdae7b0f80dfe3d6b8727b123b879"
+        },
+        {
+          "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec"
+        },
+        {
+          "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+          "commit": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+          "sha256": "e55f34571ea21a13586a63a75a68293aa12e96a32e3230fa221d58d87d100bd6"
+        }
+      ],
+      "tools": [
+        {
+          "name": "Git",
+          "expected_benefit": "Read exact base source blobs and hashes; no fetch/network or hooks.",
+          "cost": "Existing local runtime only, $0 new spending; inference use/cost unobservable.",
+          "compatibility_permissions_security": "No real provider, network, wallet, signing, funds, dependency installation or protected access.",
+          "isolation": "Only phase-a/launchpad/entitlement/ and ENTITLEMENT-QUALIFICATION.md are writable; pinned source inputs read-only.",
+          "verification": "Exact base source SHA-256, new deterministic/negative cases and independent frozen candidate review.",
+          "exit_plan": "Preserve inputs and commit only owned proposal/evidence files."
+        },
+        {
+          "name": "Existing Node runtime",
+          "expected_benefit": "After gate only, call pinned Bark feePreview to freeze exact mock inputs/outputs; no vendor code or new JS dependency.",
+          "cost": "Existing local runtime only, $0 new spending; inference use/cost unobservable.",
+          "compatibility_permissions_security": "No real provider, network, wallet, signing, funds, dependency installation or protected access.",
+          "isolation": "Only phase-a/launchpad/entitlement/ and ENTITLEMENT-QUALIFICATION.md are writable; pinned source inputs read-only.",
+          "verification": "Exact base source SHA-256, new deterministic/negative cases and independent frozen candidate review.",
+          "exit_plan": "One finite process, exit; no application server or background worker."
+        },
+        {
+          "name": "Python standard library",
+          "expected_benefit": "After gate, finite independent integer/receipt checks reusing accepted helper or exact frozen inputs.",
+          "cost": "Existing local runtime only, $0 new spending; inference use/cost unobservable.",
+          "compatibility_permissions_security": "No real provider, network, wallet, signing, funds, dependency installation or protected access.",
+          "isolation": "Only phase-a/launchpad/entitlement/ and ENTITLEMENT-QUALIFICATION.md are writable; pinned source inputs read-only.",
+          "verification": "Exact base source SHA-256, new deterministic/negative cases and independent frozen candidate review.",
+          "exit_plan": "Finite checks only; delete owned temporary copies, retain reviewable evidence."
+        },
+        {
+          "name": "Shell/filesystem",
+          "expected_benefit": "Read owned source, check scope/whitespace and commit evidence.",
+          "cost": "Existing local runtime only, $0 new spending; inference use/cost unobservable.",
+          "compatibility_permissions_security": "No real provider, network, wallet, signing, funds, dependency installation or protected access.",
+          "isolation": "Only phase-a/launchpad/entitlement/ and ENTITLEMENT-QUALIFICATION.md are writable; pinned source inputs read-only.",
+          "verification": "Exact base source SHA-256, new deterministic/negative cases and independent frozen candidate review.",
+          "exit_plan": "No process/service left running or unrelated file changed."
+        }
+      ]
+    }
+  },
+  "task_bindings": {
+    "LP-ENTITLEMENT-MODEL": [
+      "LP-ENTITLEMENT-MODEL"
+    ],
+    "LP-ENTITLEMENT-REVIEW": [
+      "LP-ENTITLEMENT-MODEL"
+    ]
+  },
+  "profile_bindings": {
+    "financial_policy_fixtures": [
+      "LP-ENTITLEMENT-MODEL"
+    ],
+    "independent_review": [
+      "LP-ENTITLEMENT-MODEL"
+    ]
+  },
+  "binding_status": "Proposed mapping only; root owns actual registration/profile binding and guarded claim."
+}
