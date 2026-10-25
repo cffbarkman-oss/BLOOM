@@ -24,6 +24,12 @@
     "vendor_code_executed": false,
     "deployment_verified": false
   },
-  "independent_review": "pending",
+  "independent_review": {
+    "status": "ACCEPTED_SOURCE_COMPARISON_ONLY",
+    "candidate": "f64c056a379505651fa709e12cc2bded3f7192f1",
+    "receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+    "additional_negative_controls": 4,
+    "actual_holder_settlement_qualified": false
+  },
   "new_spend_usd": 0
 }

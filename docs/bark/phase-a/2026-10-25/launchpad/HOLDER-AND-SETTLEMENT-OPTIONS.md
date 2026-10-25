@@ -1,6 +1,6 @@
 # Constrained holder and exact settlement: source comparison
 
-26 October 2026 (Europe/Stockholm). Existing bounded Phase-A qualification; no provider award, controller implementation, live call, price change or new spending authority. The finite migration arithmetic has independent acceptance at `79589e5615b69a8d6089972228ad6bef039628e2`; that acceptance does not extend to an actual holder or settlement service. This comparison awaits its own independent review.
+26 October 2026 (Europe/Stockholm). Existing bounded Phase-A qualification; no provider award, controller implementation, live call, price change or new spending authority. The finite migration arithmetic has independent acceptance at `79589e5615b69a8d6089972228ad6bef039628e2`; that acceptance does not extend to an actual holder or settlement service. The source comparison at `f64c056a379505651fa709e12cc2bded3f7192f1` is independently accepted for the bounded source/text scope only: seven receipt tests, full-cache verification and four extra corruption controls pass. Actual holder and settlement qualification remain open.
 
 **Finding:** native DAMM v2 fee delegation can separate a routine fee caller from the LP NFT owner. It does **not** remove the owner's principal powers. A generic multisig adds approval controls but does not supply Bark's required principal restrictions. No inspected named component is qualified as the complete constrained holder.
 

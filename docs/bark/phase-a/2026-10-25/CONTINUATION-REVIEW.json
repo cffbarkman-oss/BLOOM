@@ -150,6 +150,36 @@
       "independent_script": "phase-a/evaluation/coordinator/reviews/MIGRATION-independent-model-review.py",
       "script_sha256": "6df63e57746fd143b3237a10d1d085d268d0bde908627c6060cec3767e423f84",
       "limits": "Only isolatedsynthetic/sourcecomponents. No fullcurve/config, nativeclaimsettlement/holder/wholecoremigration, deployment/commercialrights/security/productcost qualification; no vendor/network execution"
+    },
+    {
+      "candidate": "f64c056a379505651fa709e12cc2bded3f7192f1",
+      "scope": "Bounded public source/text comparison, not actual constrained holder or settlement qualification",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; no material source-comparison findings; 7 receipt tests + portable/full-cache verification + 4 independent corruption controls pass",
+      "task_ids": [
+        "LP-HOLDER-COMPARISON"
+      ],
+      "source_counts": {
+        "repositories": 3,
+        "files": 16,
+        "excerpts": 28,
+        "full_IDLs": 2,
+        "selected_IDL_records": 6
+      },
+      "IDL_identity": {
+        "bytes_each": 150255,
+        "metadata_version": "0.2.5",
+        "sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5"
+      },
+      "script": "phase-a/evaluation/coordinator/reviews/HOLDER-independent-source-review.py",
+      "script_sha256": "b7e87c690565fb276e383770e7edf0d047ebede05000234bed03eca827b14a10",
+      "independent_controls": [
+        "same-length excerpt mutation",
+        "resealed excerpt fails full source binding",
+        "coordinated selected IDL rewrite fails full source binding",
+        "matching-byte symlink escape"
+      ],
+      "limits": "No vendor execution/new fetch/deployment/controller/whole-core/settlement/commercial/security qualification. Portable checks establish internal receipt consistency only. Actual effective model/effort/speed unobservable."
     }
   ],
   "resolved_findings": [
@@ -212,8 +242,8 @@
     }
   ],
   "pending": [
-    "Previouslyrequested exact-entitlement/claimer feasibility preparation; no competing investigation or new liveauthority",
-    "Actualconstrainedholder/wholecore/deployment/security/fees/cost evidence gates remain unrun"
+    "Finite exact-entitlement synthetic model implementation/review in progress under existing lease",
+    "Actual constrained holder/whole-core/deployment/security/fees/cost evidence gates remain unrun"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",
