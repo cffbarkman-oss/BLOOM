@@ -1,0 +1,29 @@
+{
+  "scope": "Source text and receipt integrity only; not holder/settlement security acceptance",
+  "date": "2026-10-26 Europe/Stockholm",
+  "tests": {
+    "command": "python3 phase-a/launchpad/holder-comparison/test_check.py",
+    "passed": 7,
+    "failed": 0,
+    "controls": [
+      "portable valid",
+      "excerpt tamper",
+      "path escape",
+      "wrong pin",
+      "missing source",
+      "invalid line range",
+      "IDL inconsistency"
+    ]
+  },
+  "full_cache": {
+    "source_files": 16,
+    "excerpts": 28,
+    "selected_idl_records": 6,
+    "full_git_sources_checked": true,
+    "both_full_idls_checked": true,
+    "vendor_code_executed": false,
+    "deployment_verified": false
+  },
+  "independent_review": "pending",
+  "new_spend_usd": 0
+}

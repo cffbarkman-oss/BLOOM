@@ -1,0 +1,45 @@
+  /**
+   * Builds an instruction to claim fees accumulated by a position.
+   * @private
+   * @param {ClaimPositionFeeInstructionParams} params - Parameters for claiming position fees
+   * @returns {Promise<TransactionInstruction>} Instruction to claim position fees
+   */
+  private async buildClaimPositionFeeInstruction(
+    params: ClaimPositionFeeInstructionParams,
+  ): Promise<TransactionInstruction> {
+    const {
+      owner,
+      poolAuthority,
+      pool,
+      position,
+      positionNftAccount,
+      tokenAAccount,
+      tokenBAccount,
+      tokenAVault,
+      tokenBVault,
+      tokenAMint,
+      tokenBMint,
+      tokenAProgram,
+      tokenBProgram,
+    } = params;
+    return await this._program.methods
+      .claimPositionFee()
+      .accountsPartial({
+        poolAuthority,
+        signer: owner,
+        pool,
+        position,
+        positionNftAccount,
+        tokenAAccount,
+        tokenBAccount,
+        tokenAVault,
+        tokenBVault,
+        tokenAMint,
+        tokenBMint,
+        tokenAProgram,
+        tokenBProgram,
+      })
+      .instruction();
+  }
+
+  /**

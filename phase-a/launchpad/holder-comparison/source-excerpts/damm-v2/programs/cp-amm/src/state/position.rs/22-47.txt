@@ -1,0 +1,26 @@
+/// For each pair below, when both permissions are set, the unrestricted permission takes precedence over the `ToOwner` permission:
+/// - `RemoveLiquidity` over `RemoveLiquidityToOwner`
+/// - `ClaimPositionFee` over `ClaimPositionFeeToOwner`
+/// - `ClaimReward` over `ClaimRewardToOwner`
+#[repr(u8)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    IntoPrimitive,
+    TryFromPrimitive,
+    AnchorDeserialize,
+    AnchorSerialize,
+    VariantCount,
+)]
+pub enum PositionDelegatePermission {
+    AddLiquidity,            // 0
+    RemoveLiquidity,         // 1
+    RemoveLiquidityToOwner,  // 2
+    ClaimPositionFee,        // 3
+    ClaimPositionFeeToOwner, // 4
+    ClaimReward,             // 5
+    ClaimRewardToOwner,      // 6
+    LockPosition,            // 7
+}

@@ -131,7 +131,8 @@
         "LP-A02",
         "POLICY-APPLICABILITY",
         "LP-MIGRATION-MODEL",
-        "LP-ENTITLEMENT-MODEL"
+        "LP-ENTITLEMENT-MODEL",
+        "LP-HOLDER-COMPARISON"
       ],
       "evidence_scope": "A02 selected finite slice and terminal UI accepted; task/tool and queue P2 findings closed; local launchpad domain/history/source qualification limits under review",
       "id": "REVIEW",
@@ -525,27 +526,49 @@
       "tool_task": "LP-MIGRATION-MODEL"
     },
     {
-      "id": "LP-ENTITLEMENT-MODEL",
+      "current_authority": "ExistingboundedPhaseA source/modelqualification; repeatedstatusquestionsdonotaddauthority",
       "depends_on": [
         "LP-MIGRATION-MODEL"
       ],
-      "state": "waiting",
-      "owner": "a02_evaluation",
+      "id": "LP-ENTITLEMENT-MODEL",
       "lease": {
-        "workspace": "/workspace/BARK-entitlement-qualification",
-        "branch": "phase-a/entitlement-qualification-2026-10-25",
         "base": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+        "branch": "phase-a/entitlement-qualification-2026-10-25",
         "files": [
           "phase-a/launchpad/entitlement/",
           "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md"
-        ]
+        ],
+        "workspace": "/workspace/BARK-entitlement-qualification"
       },
-      "significant_implementation": true,
+      "owner": "a02_evaluation",
       "reuse_record": "phase-a/evaluation/coordinator/reuse/ENTITLEMENT-MODEL.json",
-      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
-      "tool_task": "LP-ENTITLEMENT-MODEL",
       "scope": "Previouslyrequestedfinite syntheticasset-bound funded-liability/claimreceipt model, notactualsettlement/custody/controller/price/permissionchange",
-      "current_authority": "ExistingboundedPhaseA source/modelqualification; repeatedstatusquestionsdonotaddauthority"
+      "significant_implementation": true,
+      "state": "in_progress",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "LP-ENTITLEMENT-MODEL"
+    },
+    {
+      "bookkeeping": "Coordinator source-review checkpoint, not an agent implementation dispatch or a queue-guard acceptance",
+      "depends_on": [
+        "LP-MIGRATION-MODEL"
+      ],
+      "execution_evidence": "16 pinned text files/28 excerpts; two byte-identical pinned IDLs, six selected records; 7 corruption checks; no vendor runtime",
+      "id": "LP-HOLDER-COMPARISON",
+      "lease": {
+        "branch": "phase-a/bark-foundations-2026-10-25",
+        "files": [
+          "phase-a/launchpad/holder-comparison/",
+          "docs/bark/phase-a/2026-10-25/launchpad/HOLDER-AND-SETTLEMENT-OPTIONS.md"
+        ],
+        "workspace": "/workspace/BARK-phase-a-2026-10-25"
+      },
+      "owner": "coordinator",
+      "reuse_record": "phase-a/launchpad/holder-comparison/SOURCE-REVIEW-BOUNDARY.json",
+      "scope": "Already requested named native/multisig/constrained-owner source feasibility comparison; no financial controller build or deployment",
+      "significant_implementation": false,
+      "source_commit": "4a51bed",
+      "state": "needs_review"
     }
   ],
   "dependency_review": {
@@ -777,6 +800,19 @@
           "task": "LP-MIGRATION-MODEL"
         }
       },
+      "entitlement-model-initial-claim-2026-10-26": {
+        "fingerprint": "11f569aa6b531b4d7cc5f87b91f5124102c619f3d1c943c5c83e245c1b74d297",
+        "receipt": {
+          "action": "claim",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 11,
+          "run_id": "entitlement-model-initial-claim-2026-10-26",
+          "state": "in_progress",
+          "task": "LP-ENTITLEMENT-MODEL"
+        }
+      },
       "model795-accept-2026-10-26": {
         "fingerprint": "d13af86ed1316a3a500bd88375c1d528fc3d78c55d0c1ab7d2ee0b8443df30f0",
         "receipt": {
@@ -817,7 +853,7 @@
         }
       }
     },
-    "revision": 10,
+    "revision": 11,
     "runs": {
       "LP-A02": {
         "candidate_sha": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
@@ -844,6 +880,21 @@
           "core_backed_controls_source": "e855c6de123e310e376484dbec5c8a97b6911b33ead31113af7c0abd14736e62",
           "frozen_browser_candidate_with_open_runner_review": "193fc5775b3e3d17d50d853e025d17d5497f0d70141b1030ec42bd1a1812bd7a"
         }
+      },
+      "LP-ENTITLEMENT-MODEL": {
+        "candidate_sha": null,
+        "checkpoints": [],
+        "epoch": 1,
+        "files": [
+          "phase-a/launchpad/entitlement",
+          "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md"
+        ],
+        "owner": "a02_evaluation",
+        "review": null,
+        "run_id": "entitlement-model-initial-claim-2026-10-26",
+        "source_capsule_sha256": "dc628cb698a6333d4a6e9de3ba39289d466d9d2901a333256898c1cc204b6342",
+        "source_sha": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+        "steps": {}
       },
       "LP-MIGRATION-MODEL": {
         "candidate_sha": "79589e5615b69a8d6089972228ad6bef039628e2",
