@@ -17,7 +17,7 @@
     },
     {
       "path": "phase-a/launchpad/ui/CHECKS.json",
-      "sha256": "159b56448e75c0e7ad3eb91912755e95c3065da783c2b46aa6b4300d32cc5513"
+      "sha256": "775376d51665e13f2cb24291d4885cc95c6d3b0f2c7594fb0a45656c01cf4dc9"
     },
     {
       "path": "phase-a/launchpad/ui/EVIDENCE.json",
@@ -37,7 +37,7 @@
     },
     {
       "path": "phase-a/launchpad/ui/app.js",
-      "sha256": "81c13a2d15d44acbd18e12bd7e24e4c01e689ca4c43d43b2b173e7f6af0ffc06"
+      "sha256": "74ab854ca52be5fbc7a928b8b71ca6c7d10b420c57be582fb8df31b728ab50d3"
     },
     {
       "path": "phase-a/launchpad/ui/browser.mjs",
@@ -45,11 +45,11 @@
     },
     {
       "path": "phase-a/launchpad/ui/capture.mjs",
-      "sha256": "87da7b8b420f53c6819328cf882dbbeec12d3179402b2f5f507f9fefc0a68cf2"
+      "sha256": "7f2479241e14928e4219aaf1fb6157af3ba4ed06735dc2cad79d5e2ed9497fa2"
     },
     {
       "path": "phase-a/launchpad/ui/check.mjs",
-      "sha256": "33fabbaa1f3de08355a807c231702f1ecc870503fd8bd50e3d0683f9f4dcfc7d"
+      "sha256": "be2c3a490e01a25bc616c66aeb13054e0a35e0d49dfb0bf493ff68d21f2e8cdb"
     },
     {
       "path": "phase-a/launchpad/ui/http.test.mjs",
@@ -85,7 +85,11 @@
     },
     {
       "path": "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md",
-      "sha256": "be4de4ee0edc80de5cfaa83224eea5e96e7b20de9fabcb75f7c66ad52b8275dc"
+      "sha256": "16c64ab9e1557fd2a83b38cb49655ce4f56c91d2e5cb909a416690b454a2e879"
+    },
+    {
+      "path": "phase-a/launchpad/ui/RACE-REGRESSION.json",
+      "sha256": "57938ad63ed839c3704b4fa9f4a7266e47e72203c41590073ba993b901ceaac7"
     }
   ],
   "artifacts": [
@@ -135,5 +139,19 @@
   "independentReview": "PENDING",
   "production": "UNQUALIFIED",
   "settings": "existing context/settings unchanged; effective model/effort/speed/ULTRAFAST unknown",
-  "limits": "hashes/in-memory fixture/token are not production auth, storage/global idempotency or proof of external delivery"
+  "limits": "hashes/in-memory fixture/token are not production auth, storage/global idempotency or proof of external delivery",
+  "renderBarrierCorrection": {
+    "priorCandidate": "6ef826294760b9a1a0f0331611e8a195fefeb898",
+    "changedSourcePaths": [
+      "phase-a/launchpad/ui/CHECKS.json",
+      "phase-a/launchpad/ui/app.js",
+      "phase-a/launchpad/ui/capture.mjs",
+      "phase-a/launchpad/ui/check.mjs",
+      "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md",
+      "phase-a/launchpad/ui/RACE-REGRESSION.json"
+    ],
+    "regression": "RACE-REGRESSION.json",
+    "frozenArtifactsAndCaptureJson": "all10artifact bytes and CAPTURE.json unchanged; optional request-total difference reported without refreshing captured evidence",
+    "independentReview": "PENDING"
+  }
 }

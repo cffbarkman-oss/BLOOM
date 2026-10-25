@@ -930,6 +930,29 @@
           "contextY": 0,
           "contextHeight": 115,
           "contextText": "mock-creatorMOCK \u00b7 CURVE \u00b7 6 decimalslocalMock.v1 \u00b7 core d5d0aa6Clock 12:00 UTC \u00b7 NO LIVE ACCOUNT"
+        },
+        "renderOrderRegression": {
+          "beforeRelease": {
+            "stateVersion": 42,
+            "renderGeneration": 59,
+            "completedRenderGeneration": 58,
+            "completedVersion": 41,
+            "busy": false,
+            "interactions": 0,
+            "settled": false
+          },
+          "afterRelease": {
+            "stateVersion": 42,
+            "renderGeneration": 59,
+            "completedRenderGeneration": 59,
+            "completedVersion": 42,
+            "busy": false,
+            "interactions": 0,
+            "settled": true
+          },
+          "scrollAfterBarrier": 220,
+          "focusAfterBarrier": "resolution",
+          "heldFrameCount": "focus and completion frames explicitly held/released, no timeout increase"
         }
       }
     },
@@ -964,5 +987,6 @@
   "sourceHashesVerified": 26,
   "preservedFileCount": 90,
   "captureDiagnostic": "CAPTURE-DIAGNOSTIC.json; original encoded header pixels already present; no original defect inferred",
-  "latestMarketplaceScope": "Owner clarified token discovery/buying/selling; earlier research/tools/seller assumptions suspended; no marketplace implementation or changed token economics."
+  "latestMarketplaceScope": "Owner clarified token discovery/buying/selling; earlier research/tools/seller assumptions suspended; no marketplace implementation or changed token economics.",
+  "renderBarrierRegression": "RACE-REGRESSION.json: three fixed fresh runs, deterministic held-frame state/render/scroll ordering; all10artifact bytes unchanged"
 }
