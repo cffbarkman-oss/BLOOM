@@ -1,0 +1,564 @@
+{
+  "meaning": "Frozen trusted Bark display-only preview; FLOOR is fixture semantics, not selected production rounding or authorization",
+  "node_version": "v24.19.0",
+  "sourceHashes": [
+    {
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/launchpad/local/boundary.mjs",
+      "sha256": "c80040fa7ff716d667a37003012331594f5db00977384959e092faeef7011dd1"
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "mock-preview-1",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1",
+        "netReserveUnits": "1",
+        "totalFeeUnits": "0",
+        "serviceUnits": "0",
+        "providerUnits": "0",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "0",
+        "referralOwedUnits": "0",
+        "operationsUnits": "0",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "e101412d9377de110aeea4b3fcb1c4e31cc0b082340528f3e005a19b667d9c77"
+      }
+    },
+    {
+      "id": "mock-preview-2",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "2",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "2",
+        "netReserveUnits": "2",
+        "totalFeeUnits": "0",
+        "serviceUnits": "0",
+        "providerUnits": "0",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "0",
+        "referralOwedUnits": "0",
+        "operationsUnits": "0",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "2615c9129eb533c8474ebe7c1eeae51fa742a83107e6cb5e3a0b950d12a97f02"
+      }
+    },
+    {
+      "id": "mock-preview-147",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "147",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "147",
+        "netReserveUnits": "147",
+        "totalFeeUnits": "0",
+        "serviceUnits": "0",
+        "providerUnits": "0",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "0",
+        "referralOwedUnits": "0",
+        "operationsUnits": "0",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "41f58e0b9e28fd8b9c3c83f2d8cb16a1de004b700028be23694c799d518862ea"
+      }
+    },
+    {
+      "id": "mock-preview-148",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "148",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "148",
+        "netReserveUnits": "148",
+        "totalFeeUnits": "0",
+        "serviceUnits": "0",
+        "providerUnits": "0",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "0",
+        "referralOwedUnits": "0",
+        "operationsUnits": "0",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "b284d605def3946810e5633b58a12d1bbb82b2b1a676eabeac697d413dc192b6"
+      }
+    },
+    {
+      "id": "mock-preview-499",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "499",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "499",
+        "netReserveUnits": "497",
+        "totalFeeUnits": "2",
+        "serviceUnits": "2",
+        "providerUnits": "0",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "0",
+        "referralOwedUnits": "0",
+        "operationsUnits": "2",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "fae6c2ffdeca3e0816e23f387b72164eb0bd0b46a92f0c3f318c0be35dde0028"
+      }
+    },
+    {
+      "id": "mock-preview-500",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "500",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "0"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "500",
+        "netReserveUnits": "497",
+        "totalFeeUnits": "3",
+        "serviceUnits": "3",
+        "providerUnits": "0",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "0",
+        "referralOwedUnits": "0",
+        "operationsUnits": "3",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "92db5b3fee25ce6626bf644489f868ed08681977a22a6bbc58eb39a4c962f228"
+      }
+    },
+    {
+      "id": "mock-preview-999",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "999",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "999",
+        "netReserveUnits": "994",
+        "totalFeeUnits": "5",
+        "serviceUnits": "5",
+        "providerUnits": "1",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "1",
+        "referralOwedUnits": "0",
+        "operationsUnits": "3",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "5bd7c8facd5527e189eb1102ab53863dc64af99cf78e3e763da5401c6c480749"
+      }
+    },
+    {
+      "id": "mock-preview-1000",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000",
+        "netReserveUnits": "994",
+        "totalFeeUnits": "6",
+        "serviceUnits": "6",
+        "providerUnits": "1",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "1",
+        "referralOwedUnits": "0",
+        "operationsUnits": "4",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "057ea83e11fcd798c301244bdb6226097e81fb6a904fc7eb6f3bf6f817cecdd9"
+      }
+    },
+    {
+      "id": "mock-preview-1001",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1001",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1001",
+        "netReserveUnits": "995",
+        "totalFeeUnits": "6",
+        "serviceUnits": "6",
+        "providerUnits": "1",
+        "creatorRetainedUnits": "0",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "0",
+        "cashbackOwedUnits": "1",
+        "referralOwedUnits": "0",
+        "operationsUnits": "4",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "61f13295bcc5b285203fef0c0219af2a9aee5c4e483079a390f9cca3a90e0861"
+      }
+    },
+    {
+      "id": "mock-preview-10000",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "10000",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "13"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "10000",
+        "netReserveUnits": "9932",
+        "totalFeeUnits": "68",
+        "serviceUnits": "60",
+        "providerUnits": "13",
+        "creatorRetainedUnits": "3",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "5",
+        "cashbackOwedUnits": "15",
+        "referralOwedUnits": "4",
+        "operationsUnits": "28",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "b525eece6445c0d6056500c402590825358a5da6cfa18c0713312c9f1e2cc4c9"
+      }
+    },
+    {
+      "id": "mock-preview-1000000000",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000000000",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1360000"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000000000",
+        "netReserveUnits": "993200000",
+        "totalFeeUnits": "6800000",
+        "serviceUnits": "6000000",
+        "providerUnits": "1360000",
+        "creatorRetainedUnits": "300000",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "500000",
+        "cashbackOwedUnits": "1500000",
+        "referralOwedUnits": "471000",
+        "operationsUnits": "2669000",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "4d6c1b37cd2d4af0882b9146e9aedcf890e6691355726572b7775a85da1dfd29"
+      }
+    },
+    {
+      "id": "mock-preview-1000000000000",
+      "input": {
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000000000000",
+        "serviceBps": "60",
+        "creatorBps": "3",
+        "supportBps": "5",
+        "provider": {
+          "treatment": "INSIDE_SERVICE",
+          "amountUnits": "1360000000"
+        },
+        "cashbackServicePercent": "25",
+        "referralPercent": "15",
+        "creatorSplit": {
+          "retainedPercent": "100",
+          "holderPercent": "0",
+          "charityPercent": "0"
+        }
+      },
+      "preview": {
+        "kind": "MOCK_FEE_PREVIEW",
+        "label": "PROVISIONAL_MOCK_FEE_MODEL",
+        "basis": "GROSS_QUOTE_INPUT",
+        "rounding": "FLOOR",
+        "grossUnits": "1000000000000",
+        "netReserveUnits": "993200000000",
+        "totalFeeUnits": "6800000000",
+        "serviceUnits": "6000000000",
+        "providerUnits": "1360000000",
+        "creatorRetainedUnits": "300000000",
+        "holderOwedUnits": "0",
+        "charityOwedUnits": "0",
+        "creatorDustOwedUnits": "0",
+        "supportUnits": "500000000",
+        "cashbackOwedUnits": "1500000000",
+        "referralOwedUnits": "471000000",
+        "operationsUnits": "2669000000",
+        "providerTreatment": "INSIDE_SERVICE",
+        "displayOnly": true,
+        "integrity": "51a6825facc0565e7a423d62db4b432fe5ca93d23676ddd59e7d6ab1a8283c61"
+      }
+    }
+  ]
+}
