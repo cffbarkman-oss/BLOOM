@@ -1,6 +1,6 @@
 /** Actual pinned React/grid/chart synthetic slice; no upstream application or install hooks. */
 import http from 'node:http';
-import { readFile, writeFile, mkdtemp, rm, chmod } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { buildGridBundle } from './grid-build.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [gridRootArg, chartRootArg, kernelArg, mode] = process.argv.slice(2);
 assert(gridRootArg && chartRootArg && kernelArg && ['--verify', '--write'].includes(mode), 'Usage: grid-runtime.mjs GRID_PACKAGES CHART_PACKAGES KERNEL_TS --verify|--write');
@@ -17,17 +18,12 @@ execFileSync('python3', [path.join(here, 'prepare-grid-package.py'), '--root', g
 execFileSync('python3', [path.join(here, 'prepare-chart-package.py'), '--root', chartRoot, '--verify'], { stdio: 'inherit' });
 const temp = await mkdtemp(path.join(tmpdir(), 'bark-a02-grid-'));
 try {
-const binary = path.join(gridRoot, 'node_modules/@esbuild/linux-x64/bin/esbuild');
-await chmod(binary, 0o700);
-assert.equal(execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim(), '0.28.2');
-const buildStarted = performance.now();
-const bundle = path.join(temp, 'grid.js'), metafile = path.join(temp, 'build.json');
-execFileSync(binary, [path.join(here, 'grid-fixture.jsx'), '--bundle', '--platform=browser', '--format=iife', '--target=es2022', '--define:process.env.NODE_ENV="production"', '--alias:bark-kernel=' + kernel, '--legal-comments=linked', '--log-level=error', '--outfile=' + bundle, '--metafile=' + metafile], { env: { ...process.env, NODE_PATH: path.join(gridRoot, 'node_modules') }, cwd: here, encoding: 'utf8' });
-const buildMilliseconds = performance.now() - buildStarted;
+const compiled = await buildGridBundle({ sourceRoot: here, packageRoot: gridRoot, kernelPath: kernel, buildRoot: path.join(temp, 'private-build') });
 const css = Buffer.concat([await readFile(path.join(gridRoot, 'node_modules/react-grid-layout/css/styles.css')), await readFile(path.join(gridRoot, 'node_modules/react-resizable/css/styles.css')), await readFile(path.join(here, 'grid-fixture.css'))]);
 const files = new Map([
   ['/', { data: await readFile(path.join(here, 'grid-fixture.html')), type: 'text/html' }],
-  ['/grid.js', { data: await readFile(bundle), type: 'text/javascript' }],
+  ['/grid.js', { data: compiled.bundle, type: 'text/javascript' }],
+  ['/grid.js.LEGAL.txt', { data: compiled.legal, type: 'text/plain' }],
   ['/grid.css', { data: css, type: 'text/css' }],
   ['/chart.js', { data: await readFile(path.join(chartRoot, 'lightweight-charts/package/dist/lightweight-charts.standalone.production.js')), type: 'text/javascript' }],
 ]);
@@ -146,8 +142,8 @@ try {
   assert.equal(await evaluate('!!document.querySelector(\'a[href="https://www.tradingview.com/"]\')'), true);
   assert.deepEqual(exceptions, []); assert.deepEqual(blocked, []); assert(requests.every(x => x.loopback || x.embeddedImage));
   const acceptance = ['React19.3 and actual grid1.5.4 render', 'actual chart5.2.1 with30 synthetic points', 'pointer resize changes grid layout', 'Enter keyboard alternative widens chart', 'saved layout restores after reload', 'exact shared-kernel receipt and idempotence', 'profile and all3 modes isolate fixtures', 'no displayed account under mismatched profile/mode labels', 'storage failure causes no hidden reservation', '390px focused layout without overflow', 'reduced-motion pointer scenario', 'matching DOM and visual panel order', 'six evidence states inspectable', 'attribution retained', 'receipt uncertainty/denial persist without kernel mutation', 'receipt live-mode and correlation mismatch rejected', 'receipt provenance and reason inspectable', 'zero uncaught page exceptions or external page requests'];
-  const fixed = { status: 'pass', acceptance, kernel_sha256: hash(await readFile(kernel)), fixture_sha256: hash(await readFile(path.join(here, 'grid-fixture.jsx'))), receipt_component_sha256: hash(await readFile(path.join(here, 'receipt-display.jsx'))), html_sha256: hash(files.get('/').data), css_sha256: hash(css), bundle_sha256: hash(files.get('/grid.js').data), chart_bundle_sha256: hash(files.get('/chart.js').data), harness_sha256: hash(await readFile(fileURLToPath(import.meta.url))), package_review_sha256: hash(await readFile(path.join(here, 'GRID-PACKAGE-REVIEW.json'))) };
-  const report = { ...fixed, start_utc: start, end_utc: new Date().toISOString(), build: { tool: 'esbuild0.28.2 pinned direct platform binary; no postinstall', milliseconds: buildMilliseconds, bytes: files.get('/grid.js').data.length, input_count: Object.keys(JSON.parse(await readFile(metafile, 'utf8')).inputs).length }, browser: await send('Browser.getVersion'), pointer_layout: pointerLayout, restored_state: restored, page_requests: requests, page_exceptions: exceptions, blocked_external_requests: blocked, scope: 'Generic synthetic selective-library slice only. Not full upstream apps, framework award, production identity/accounting, native-device or production performance qualification.' };
+  const fixed = { status: 'pass', acceptance, kernel_sha256: hash(await readFile(kernel)), fixture_sha256: hash(await readFile(path.join(here, 'grid-fixture.jsx'))), receipt_component_sha256: hash(await readFile(path.join(here, 'receipt-display.jsx'))), html_sha256: hash(files.get('/').data), css_sha256: hash(css), bundle_sha256: hash(files.get('/grid.js').data), legal_sha256: hash(compiled.legal), staged_inputs_sha256: hash(JSON.stringify(compiled.sourceHashes)), build_helper_sha256: hash(await readFile(path.join(here, 'grid-build.mjs'))), chart_bundle_sha256: hash(files.get('/chart.js').data), harness_sha256: hash(await readFile(fileURLToPath(import.meta.url))), package_review_sha256: hash(await readFile(path.join(here, 'GRID-PACKAGE-REVIEW.json'))) };
+  const report = { ...fixed, start_utc: start, end_utc: new Date().toISOString(), build: { tool: 'esbuild0.28.2 pinned direct platform binary; no postinstall', milliseconds: compiled.milliseconds, bytes: files.get('/grid.js').data.length, input_count: Object.keys(compiled.metadata.inputs).length }, browser: await send('Browser.getVersion'), pointer_layout: pointerLayout, restored_state: restored, page_requests: requests, page_exceptions: exceptions, blocked_external_requests: blocked, scope: 'Generic synthetic selective-library slice only. Not full upstream apps, framework award, production identity/accounting, native-device or production performance qualification.' };
   if (mode === '--write') { await writeFile(path.join(here, 'GRID-RUNTIME.json'), JSON.stringify(report, null, 2) + '\n'); await writeFile(path.join(here, 'grid-technical-mobile.png'), Buffer.from(mobileScreenshot.data, 'base64')); }
   else { const previous = JSON.parse(await readFile(path.join(here, 'GRID-RUNTIME.json'), 'utf8')); for (const [key, value] of Object.entries(fixed)) assert.deepEqual(previous[key], value, 'Evidence drift ' + key + '; inspect before --write'); }
   console.log(JSON.stringify({ mode, status: 'pass', acceptance, build: report.build, page_request_count: requests.length, external_page_requests: blocked.length, scope: report.scope }, null, 2));

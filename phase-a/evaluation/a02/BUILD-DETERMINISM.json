@@ -1,0 +1,61 @@
+{
+  "status": "pass",
+  "builds_compared": 3,
+  "supplied_inputs_unchanged": true,
+  "bundle_sha256": "dea9eb901f0521d5766ff6ebc5c93f0cb599e6168aeea58173fabc0e261d813d",
+  "legal_sha256": "573cc95a6417c69a6ca44804f440f00965283c8cdcc50025305a7a50f53940ac",
+  "metadata_sha256": "bdeaf89db8a9d4bec2fb1b1486f1cddcb0dd64e65ea7e43e4756f63f1aa11a16",
+  "staged_inputs_sha256": "fd9bcafabefe3f3a0e60ac8b74320f0a89e71ee91a286cb44a912c11589ae801",
+  "build_helper_sha256": "19a43676a457b73ad3f8bac3ab74a2eac21da8534346870e9ce3536999b24009",
+  "test_harness_sha256": "cf3f562ccbec290787642a0268d0f00c50393ddb4270f470f32b411c5372acf8",
+  "start_utc": "2026-10-25T19:52:13.084Z",
+  "end_utc": "2026-10-25T19:52:14.113Z",
+  "builds": [
+    {
+      "label": "actual source worktree with external kernel source",
+      "source_root": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02",
+      "kernel_path": "/workspace/BARK-phase-a-2026-10-25/phase-a/src/kernel.ts",
+      "build_root": "/tmp/bark-grid-proof-a-h9DOMJ/actual-worktree-build",
+      "package_root": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.grid-package-review",
+      "supplied_inputs_unchanged": true,
+      "bundle_sha256": "dea9eb901f0521d5766ff6ebc5c93f0cb599e6168aeea58173fabc0e261d813d",
+      "legal_sha256": "573cc95a6417c69a6ca44804f440f00965283c8cdcc50025305a7a50f53940ac",
+      "metadata_sha256": "bdeaf89db8a9d4bec2fb1b1486f1cddcb0dd64e65ea7e43e4756f63f1aa11a16",
+      "staged_inputs_sha256": "fd9bcafabefe3f3a0e60ac8b74320f0a89e71ee91a286cb44a912c11589ae801",
+      "bytes": 925021,
+      "input_count": 34,
+      "milliseconds": 36.85228799999999
+    },
+    {
+      "label": "independent-source-one",
+      "source_root": "/tmp/bark-grid-proof-a-h9DOMJ/independent-source-one",
+      "kernel_path": "/tmp/bark-grid-proof-a-h9DOMJ/independent-source-one/kernel-source-in-another-location.ts",
+      "build_root": "/tmp/bark-grid-proof-a-h9DOMJ/independent-source-one/private-build",
+      "package_root": "/tmp/bark-grid-proof-b-longer-nddKve/read-only-package-input",
+      "supplied_inputs_unchanged": true,
+      "bundle_sha256": "dea9eb901f0521d5766ff6ebc5c93f0cb599e6168aeea58173fabc0e261d813d",
+      "legal_sha256": "573cc95a6417c69a6ca44804f440f00965283c8cdcc50025305a7a50f53940ac",
+      "metadata_sha256": "bdeaf89db8a9d4bec2fb1b1486f1cddcb0dd64e65ea7e43e4756f63f1aa11a16",
+      "staged_inputs_sha256": "fd9bcafabefe3f3a0e60ac8b74320f0a89e71ee91a286cb44a912c11589ae801",
+      "bytes": 925021,
+      "input_count": 34,
+      "milliseconds": 37.46974499999999
+    },
+    {
+      "label": "deep/different-prefix/independent-source-two",
+      "source_root": "/tmp/bark-grid-proof-b-longer-nddKve/deep/different-prefix/independent-source-two",
+      "kernel_path": "/tmp/bark-grid-proof-b-longer-nddKve/deep/different-prefix/independent-source-two/kernel-source-in-another-location.ts",
+      "build_root": "/tmp/bark-grid-proof-b-longer-nddKve/deep/different-prefix/independent-source-two/private-build",
+      "package_root": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.grid-package-review",
+      "supplied_inputs_unchanged": true,
+      "bundle_sha256": "dea9eb901f0521d5766ff6ebc5c93f0cb599e6168aeea58173fabc0e261d813d",
+      "legal_sha256": "573cc95a6417c69a6ca44804f440f00965283c8cdcc50025305a7a50f53940ac",
+      "metadata_sha256": "bdeaf89db8a9d4bec2fb1b1486f1cddcb0dd64e65ea7e43e4756f63f1aa11a16",
+      "staged_inputs_sha256": "fd9bcafabefe3f3a0e60ac8b74320f0a89e71ee91a286cb44a912c11589ae801",
+      "bytes": 925021,
+      "input_count": 34,
+      "milliseconds": 35.07081600000015
+    }
+  ],
+  "method": "Same hash-checked content staged under stable relative src/node_modules/tools/out labels. Two fresh different absolute prefixes, three source locations and independent kernel paths. One independently copied package input tree has read-only files. Source/package content, modes and mtimes checked unchanged before/after each build. Private copied binary only; supplied input roots unchanged. No dropped or ignored bundle hash."
+}
