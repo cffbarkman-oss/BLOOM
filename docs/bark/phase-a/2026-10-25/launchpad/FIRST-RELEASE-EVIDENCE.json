@@ -110,7 +110,7 @@
       "owner_message": "L4927",
       "owner_source_line": 4927,
       "timestamp": "2026-10-20T16:47:15.578Z",
-      "owner_exact_quote": "Option 3, intelligence, trading plus a usable community. Also one more thing I want to add, for every coin there should be a chat, exactly like there are discord or telegram chats for coins/nft projects. There should be multiple chats per project/coin, one for the devs only to announce to the public, one for holders only, one for everyone, one for different tiers etc. Let’s decide which intelligence features should make Bloom stand out at launch—explain the options and your recommendation before I choose.",
+      "owner_exact_quote": "Option 3, intelligence, trading plus a usable community. Also one more thing I want to add, for every coin there should be a chat, exactly like there are discord or telegram chats for coins/nft projects. There should be multiple chats per project/coin, one for the devs only to announce to the public, one for holders only, one for everyone, one for different tiers etc. Let\u2019s decide which intelligence features should make Bloom stand out at launch\u2014explain the options and your recommendation before I choose.",
       "owner_full_text_sha256": "87da521525af52b1892927e27a8c29ca78f07028444257cb2cf51d0b6c572169",
       "proposal_message": "L4920",
       "proposal_role": "assistant",
@@ -157,7 +157,7 @@
       "proposal_message": "L9942",
       "proposal_role": "assistant",
       "proposal_full_text_sha256": "1b72df149879fa2f07f16aa71e2e623c84d70b75e09259e24db6a2938efbb3a6",
-      "proposal_exact_excerpt": "**Option 2: two reviewed paths—a launch curve that graduates into a pool, and a direct-pool launch for projects with funding ready.**",
+      "proposal_exact_excerpt": "**Option 2: two reviewed paths\u2014a launch curve that graduates into a pool, and a direct-pool launch for projects with funding ready.**",
       "status": "Approved capability and preserved current task requirement; no curve-only release waiver found."
     },
     {
@@ -166,12 +166,12 @@
       "owner_message": "L10029",
       "owner_source_line": 10029,
       "timestamp": "2026-10-23T00:10:36.376Z",
-      "owner_exact_quote": "Yes, you are right, i completely agree. We should show supported concerns and uncertainty—not attach every imaginable warning indiscriminately. Can you explain the blockers to launching a coin right now? Because in Bloom there should be as musch freedom as possible to launch coins (exactly like in pump.fun), however, a coin that doesn't fill certain criteria does get flagged and warned.\n\nWhen that is done, i choose option 3 and define launchpad coverage",
+      "owner_exact_quote": "Yes, you are right, i completely agree. We should show supported concerns and uncertainty\u2014not attach every imaginable warning indiscriminately. Can you explain the blockers to launching a coin right now? Because in Bloom there should be as musch freedom as possible to launch coins (exactly like in pump.fun), however, a coin that doesn't fill certain criteria does get flagged and warned.\n\nWhen that is done, i choose option 3 and define launchpad coverage",
       "owner_full_text_sha256": "abc3bbc1b1a5ca799a42085a6fd584fcc6d4b0b9184fe11d32290763c7e64934",
       "proposal_message": "L10022",
       "proposal_role": "assistant",
       "proposal_full_text_sha256": "fd113cb9cedc2bfd21b533952dfde119b30158d9189f608f5482129cdd02fe3e",
-      "proposal_exact_excerpt": "**3. Complete scope in the first integrated test** Require every agreed launch network, template and liquidity path before completing the first integrated launchpad milestone.",
+      "proposal_exact_excerpt": "**3. Complete scope in the first integrated test** | Require every agreed launch network, template and liquidity path before completing the first integrated launchpad milestone.",
       "status": "Owner explicitly selected3, not recommended2; initial-Solana/new order later supersede affected sequence only.",
       "admission_prior_approval": {
         "message": "L10002",
@@ -193,7 +193,7 @@
       "proposal_message": "L10071",
       "proposal_role": "assistant",
       "proposal_full_text_sha256": "c6401a9983d3f990317300990491b66efad7bd0b122125da448dd497cbea83b4",
-      "proposal_exact_excerpt": "Both **bonding curve → graduation** and **direct-funded pool** are coverage targets.",
+      "proposal_exact_excerpt": "Both **bonding curve \u2192 graduation** and **direct-funded pool** are coverage targets.",
       "status": "Approved coverage, expanded reviewed mechanics later; later initial-Solana shipping changes network sequence, not the remaining network ambition."
     },
     {
@@ -315,6 +315,7 @@
     "exact_raw_quotes_roles_proposal_hashes_checked": true,
     "source_only_no_code_or_scripts_created": true,
     "new_spend_usd": 0,
-    "effective_model_effort_speed": "Unobservable; inherited context/configuration unchanged."
+    "effective_model_effort_speed": "Unobservable; inherited context/configuration unchanged.",
+    "quote_precision_correction": "F05 retains original Markdown table pipe; all12 owner/proposal excerpts checked as exact raw substrings, no normalization"
   }
 }
