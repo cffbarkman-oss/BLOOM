@@ -1,0 +1,62 @@
+{
+  "status": "pass",
+  "scope": "Finite local opt-in Phase-A queue guards only; no real register mutation or tool dispatch",
+  "start_utc": "2026-10-25T20:42:38.072252+00:00",
+  "end_utc": "2026-10-25T20:42:38.491408+00:00",
+  "elapsed_seconds": 0.419157,
+  "tests": 21,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/orchestration/test_guard.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.322373,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "5958ca4fe8f8ea1eb391b9713aa51b041ad790b8bc800189904263aeb6dbd9dc"
+    },
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/orchestration/demo.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.052929,
+      "stdout_sha256": "0528487080de82306ea24303c3ecd969eb4011012248d8bd2e60fca6fc3682ae",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "python3",
+        "phase-a/evaluation/orchestration/queue_guard.py",
+        "ready",
+        "--register",
+        "phase-a/evaluation/orchestration/fixtures/TASK-REGISTER.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.043095,
+      "stdout_sha256": "dadaf4b9d5afb78c515eff99d7a4e541802e8a41b599eb81ed272bfa01f4fe1c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_capsule_sha256": "4b1f95251d32a849062a7f57fa0c309d21df123e28d90386e1a5b8d05cc9fe1b",
+  "module_sha256": "5ddbb815b9d50b26a96fa1c6c654bbbcfe96d499abfaf50f387d938d75d1105b",
+  "test_module_sha256": "8d9cc29460077c4bbc721c3664213d689e58edf793eb940ccb483e924e65a95c",
+  "real_process_interruptions": {
+    "journal_durable_exit": 75,
+    "state_committed_exit": 75,
+    "partial_main_write": "checkpoint restores no pending step; committed state preserved/idempotent after explicit recovery"
+  },
+  "real_register_written": false,
+  "demo_review": "synthetic receipt only; no actual independent acceptance claimed",
+  "new_dependencies": 0,
+  "new_spend_usd": 0,
+  "model_effort_speed_tokens_cost": "unobservable; existing context unchanged, ULTRAFAST intent only",
+  "limits": [
+    "Not universal direct-tool mediation or host identity authentication",
+    "No Git ancestry/source semantics proof",
+    "POSIX local atomic/lock/recovery test, not distributed/power-loss production qualification",
+    "No background work or source-authority change"
+  ]
+}
