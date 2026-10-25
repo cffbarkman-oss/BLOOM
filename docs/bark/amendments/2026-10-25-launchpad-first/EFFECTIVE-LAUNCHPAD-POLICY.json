@@ -32,6 +32,8 @@
     "preserve": "1bmaximum/200mNETbase/25kNETquote; protectedrights/CandidateA/numericalpilots",
     "sale_reference": "800m iszero-deductionreference, notimmutablewhenapprovedprovider-awaregrossrecalibrationneeded",
     "source": "NET-TARGET-CLARIFICATION-2026-10-26.md",
-    "production_parameters": "UNQUALIFIED;exactinteger/fee-mode/deploymenttestsrequired"
+    "production_parameters": "UNQUALIFIED;exactinteger/fee-mode/deploymenttestsrequired",
+    "provisional_owner_selection": "Configuration A: recalibrated provider-awareNETtargets +existing0.68%curveHYPOTHESIS",
+    "historical_mock_scope": "Existing800m/200mzero-deductionfixture isnotrecalibratedDBC/configuration acceptance; newbranch-specificcases separate"
   }
 }

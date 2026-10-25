@@ -1,3 +1,5 @@
+> **Current26October2026 status:** localcore/UI/current-policy gate independently accepted; standalone creator-to-trader and companion scope approved; provisional ConfigurationA net-target/.68hypothesis recorded. [Current concise readiness](LAUNCHPAD-FIRST-READINESS.md) and [model scope map](launchpad/MODEL-SCOPE-MAP.md) supersede older pending observations below. New cached-source integer/config/protection/cost qualification is in progress; no production/live authority.
+
 > Current concise [launchpad-first readiness receipt](LAUNCHPAD-FIRST-READINESS.md) records the published head, actual mock behaviors, outstanding independent UI runner finding, complete-history availability and launchpad-first evidence gaps. Latest token-marketplace/later-store and recovered policy overlays govern; no compensation commitment.
 
 # Current bounded checkpoint receipt — 25 October 2026

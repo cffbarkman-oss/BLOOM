@@ -1,3 +1,5 @@
+> **Current provisional owner selection —26October2026:** Configuration A is selected provisionally: the already-approved provider-aware net-target recalibration and existing0.68%native-curve hypothesis. It is distinct from liquidity-protection Candidate A. No final prices, vendor award, spending, signing, funds, deployment or live authority. Prior protections/decisions remain.
+
 # Existing provider-aware net-target direction —26October2026
 
 The owner confirms the earlier approved Option2 provider-aware **net targets**, already modeled in FEE-INCLUSIVE-LAUNCH-SETTINGS-VALIDATION.md and LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON.md. Raw approval L10775 follows L10768; L10905/L10898 carry the qualification shortlist. Later P22 is a no-hidden-change/configuration gate, not a reset making800m sale immutable.
