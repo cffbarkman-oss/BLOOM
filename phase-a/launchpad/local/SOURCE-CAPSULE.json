@@ -1,0 +1,146 @@
+{
+  "schema": "Bark.LP-A01.source-evidence.v1",
+  "sourcePolicy": "localMock.v1",
+  "productionQualification": "UNQUALIFIED",
+  "independentReview": "PENDING",
+  "sources": [
+    {
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a"
+    },
+    {
+      "path": "phase-a/launchpad/history/CAPSULE.json",
+      "sha256": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c"
+    },
+    {
+      "path": "phase-a/launchpad/history/EVIDENCE.json",
+      "sha256": "ada8f06a7f1803204bceaab4cb19a48aadb3afeb053a02fabe84e6209641475d"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/reuse/LAUNCHPAD-LOCAL.json",
+      "sha256": "d93db238eef58fc8760509ed6647f08b9d30442ce5d088d6175f91aa305c34f4"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "sha256": "a8ffbfdabb86dc299fb7abb6e386ae037acf419c6354acd66440beabae0766bc"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-DIRECTIVE.md",
+      "sha256": "74a43bf179167972c206472c220923e6daebf30e19d0db0f591f3d1dcca1e486"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md",
+      "sha256": "a288e48809317ceff26d5072c647287aeaa55d7ab15ebcd7e9a7aec9167fe2af"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/LOCAL-VERTICAL-SLICE.md",
+      "sha256": "1a94c50b5c3fdadadbb81eac4c33b39ba817f288962d9b20c26f2fb811966cf2"
+    },
+    {
+      "path": "phase-a/launchpad/local/boundary.mjs",
+      "sha256": "c80040fa7ff716d667a37003012331594f5db00977384959e092faeef7011dd1"
+    },
+    {
+      "path": "phase-a/launchpad/local/boundary.test.mjs",
+      "sha256": "1ff268094563fc36e73015003400cc1e03f5eabb46cbf10158e199180bb00df2"
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.test.mjs",
+      "sha256": "67e25199dc4a2524b3d29f85e8a9bebb52442ad1804a5f6dcc0e8f59b800dcb1"
+    },
+    {
+      "path": "phase-a/launchpad/local/demo.mjs",
+      "sha256": "ac1fa2b0bfa4e3aa052bda343bcc1e22e221c5309a187ba9fbd500a021be1f47"
+    },
+    {
+      "path": "phase-a/launchpad/local/fixtures.mjs",
+      "sha256": "0d5ac441fb623e0df6f2bdc6869bbdfcaa4ce97f1f841073ee740bf3e3cef5fc"
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.mjs",
+      "sha256": "33dff427d75d46ac7b24cde5633b66d87008d25f0ea0347853b710b7d4f8eb9d"
+    },
+    {
+      "path": "phase-a/launchpad/local/lifecycle.test.mjs",
+      "sha256": "d6218317c00366c87040cdf5ad6b93160fe059f6f4267cf44e0bc00ae4ed18d7"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/launchpad/local/verify.mjs",
+      "sha256": "d8246d186564819bea4d6abeab0604f49bebf05168a476268e5ac74b736d58a6"
+    },
+    {
+      "path": "phase-a/launchpad/local/DEMO.json",
+      "sha256": "1fb49cdd585ed5257d38a9cd2aaf2b53e244c1f90645be643ba6e3ce44cc0deb"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "H01",
+      "coverage": "draft revision/disclosure/roles negative controls"
+    },
+    {
+      "id": "H02",
+      "coverage": "distinct curve/direct templates and lifecycles"
+    },
+    {
+      "id": "H03",
+      "coverage": "fixed supply and positive-deduction conflict"
+    },
+    {
+      "id": "H04",
+      "coverage": "fee decomposition and provider counted once;300 inputs"
+    },
+    {
+      "id": "H05",
+      "coverage": "exact review/command consent; expiry/revocation/tamper/replay"
+    },
+    {
+      "id": "H06",
+      "coverage": "accounted net/inventory graduation; one protected successor"
+    },
+    {
+      "id": "H07",
+      "coverage": "unknown correlation; no second debit/refund-plus-completion"
+    },
+    {
+      "id": "H08",
+      "coverage": "entitled unused budget only; spent/committed excluded"
+    },
+    {
+      "id": "H09",
+      "coverage": "DBC-specific25h gate no private unlock; no actual vesting"
+    },
+    {
+      "id": "H10",
+      "coverage": "entitlements survive mock recovery/migration; holder sale/settlement deferred"
+    },
+    {
+      "id": "H11",
+      "coverage": "segregation eligibility display only; no boost/award operation"
+    },
+    {
+      "id": "H12",
+      "coverage": "inherited18null real boundary; fake IDs/programs only"
+    },
+    {
+      "id": "H13",
+      "coverage": "history purpose/scope retained; no marketplace code/authority"
+    }
+  ],
+  "reuse": {
+    "A": "no whole project fork",
+    "B": "unchanged shared exact-integer kernel and receipt/recovery patterns",
+    "C": "Node stdlib/native TypeScript plus existing reviewed compiler",
+    "D": "source-only historical/protocol interfaces; no SDK execution",
+    "E": "bounded Bark-owned mock contracts"
+  },
+  "configuration": "same requested context; effective model/effort/speed unobservable; no changes"
+}

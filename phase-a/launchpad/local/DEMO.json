@@ -1,0 +1,1494 @@
+{
+  "label": "LOCAL MOCK EVIDENCE",
+  "runs": [
+    {
+      "label": "DETERMINISTIC LOCAL MOCK / NO EXECUTION OR FUNDS",
+      "path": "curve",
+      "decimals": 6,
+      "plan": {
+        "kind": "MOCK_UNSIGNED_NONBROADCASTABLE_PLAN",
+        "policyVersion": "localMock.v1",
+        "historyDigest": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+        "boundary": {
+          "mode": "LOCAL_MOCK",
+          "chain": "solana",
+          "network": "none",
+          "signingScope": "NONE",
+          "broadcastable": false,
+          "handlesFunds": false,
+          "provider": null,
+          "realProgramAddresses": [],
+          "realAccountAddresses": [],
+          "serializedTransactions": [],
+          "production": {
+            "deployment_addresses": null,
+            "code_hashes": null,
+            "provider_version": null,
+            "quote_asset": null,
+            "quote_decimals": null,
+            "token_decimals": null,
+            "exact_curve_or_pool_parameters": null,
+            "integer_supply_allocation": null,
+            "final_fee_parameters": null,
+            "protected_position_controller": null,
+            "migration_constraints": null,
+            "vesting_parameters": null,
+            "finality_and_expiry": null,
+            "cost_and_slippage_limits": null,
+            "bridge_configuration": null,
+            "reward_settlement_controls": null,
+            "usage_license_review": null,
+            "acceptance_evidence": null
+          }
+        },
+        "familyId": "mock-family-6a1ad048dc4000f74634",
+        "operationId": "mock-operation-curve-6",
+        "configurationDigest": "bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d",
+        "reviewDigest": "08cd77d26b581ff187e28152c2446517debe1354637aa7d98a65cc6ecd6cf8b0",
+        "permissions": {
+          "actorId": "mock-creator",
+          "selectedNetworks": [
+            "none"
+          ],
+          "allowedOperations": [
+            "MOCK_CREATE_TOKEN",
+            "MOCK_START_CURVE",
+            "MOCK_SCRIPTED_CURVE_MILESTONE",
+            "MOCK_GRADUATE",
+            "MOCK_CREATE_DIRECT_POOL",
+            "MOCK_MIGRATE_PROTECTED_POOL",
+            "MOCK_CLAIM_UNUSED",
+            "MOCK_RECONCILE_UNKNOWN"
+          ],
+          "recipientAllowlist": [
+            "mock-creator",
+            "mock-successor"
+          ],
+          "tokenId": "mock-base-token",
+          "quoteId": "mock-quote-token",
+          "tokenProgram": "MOCK_TOKEN_PROGRAM"
+        },
+        "review": {
+          "kind": "MOCK_TERMS_REVIEW_REQUIRED",
+          "policyVersion": "localMock.v1",
+          "validated": {
+            "kind": "MOCK_TEMPLATE_VALIDATED",
+            "policyVersion": "localMock.v1",
+            "draft": {
+              "kind": "MOCK_DRAFT",
+              "policyVersion": "localMock.v1",
+              "historyDigest": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+              "boundary": {
+                "mode": "LOCAL_MOCK",
+                "chain": "solana",
+                "network": "none",
+                "signingScope": "NONE",
+                "broadcastable": false,
+                "handlesFunds": false,
+                "provider": null,
+                "realProgramAddresses": [],
+                "realAccountAddresses": [],
+                "serializedTransactions": [],
+                "production": {
+                  "deployment_addresses": null,
+                  "code_hashes": null,
+                  "provider_version": null,
+                  "quote_asset": null,
+                  "quote_decimals": null,
+                  "token_decimals": null,
+                  "exact_curve_or_pool_parameters": null,
+                  "integer_supply_allocation": null,
+                  "final_fee_parameters": null,
+                  "protected_position_controller": null,
+                  "migration_constraints": null,
+                  "vesting_parameters": null,
+                  "finality_and_expiry": null,
+                  "cost_and_slippage_limits": null,
+                  "bridge_configuration": null,
+                  "reward_settlement_controls": null,
+                  "usage_license_review": null,
+                  "acceptance_evidence": null
+                }
+              },
+              "id": "mock-project-curve-6",
+              "creatorId": "mock-creator",
+              "name": "MOCK Bark project",
+              "ticker": "MOCK",
+              "templateId": "MOCK-SOLANA-CURVE-V1",
+              "token": {
+                "id": "mock-base-token",
+                "tokenProgram": "MOCK_TOKEN_PROGRAM",
+                "decimals": 6,
+                "maximumUnits": "1000000000000000",
+                "teamUnits": "0",
+                "creatorBuyUnits": "0"
+              },
+              "quote": {
+                "id": "mock-quote-token",
+                "decimals": 6
+              },
+              "curve": {
+                "saleUnits": "800000000000000",
+                "grossPoolUnits": "200000000000000",
+                "netPoolUnits": "200000000000000",
+                "netQuoteUnits": "25000000000",
+                "tokenDeductionBps": "0"
+              },
+              "direct": null,
+              "lockProfile": "MOCK_NONE",
+              "description": "",
+              "revision": 1,
+              "visualSchemaVersion": "localMock.draft.v1",
+              "editRoles": [
+                "mock-creator"
+              ],
+              "authorizationRole": "mock-creator",
+              "disclosures": [
+                "LOCAL MOCK / UNSIGNED / NO LAUNCH",
+                "Provisional planning values; no provider qualification",
+                "Missing evidence is not safety; optional AI/media never grants permission"
+              ],
+              "integrity": "bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d"
+            },
+            "configurationDigest": "bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d",
+            "path": "curve_to_pool",
+            "templateVersion": 1,
+            "templateSpecificationDigest": "459db8d3ec988766bacf7d6151410b2c3827547fe7a4b4c1a6d4554a9bec4291",
+            "planningReferences": [
+              "solana-S1",
+              "solana-S2"
+            ],
+            "providerSelected": false,
+            "qualification": "mock_only_not_provider_qualified",
+            "readiness": {
+              "local": "VALIDATED",
+              "provider": "UNKNOWN",
+              "production": "UNQUALIFIED"
+            },
+            "integrity": "d9210f790ecc2022968fd312828e5bba8cf0612cd6802770c06103dd8dfaf0b5"
+          },
+          "terms": {
+            "label": "ARTIFICIAL_LOCAL_FIXTURE_NOT_PROVIDER_QUOTE",
+            "operationId": "mock-operation-curve-6",
+            "quoteId": "mock-quote-curve-6",
+            "issuedAt": "2026-10-25T12:00:00.000Z",
+            "expiresAt": "2026-10-25T12:20:00.000Z",
+            "permissionVersion": "localMock.v1",
+            "refundOwnerId": "mock-creator",
+            "allowedSuccessorId": "mock-successor",
+            "budgetUnits": "100000000",
+            "maxCostUnits": "5000000",
+            "maxDebitUnits": "5000000",
+            "minimumNetUnits": "25000000000",
+            "feeModel": {
+              "label": "PROVISIONAL_MOCK_FEE_MODEL",
+              "basis": "GROSS_QUOTE_INPUT",
+              "rounding": "FLOOR",
+              "grossUnits": "25171163913",
+              "serviceBps": "60",
+              "creatorBps": "3",
+              "supportBps": "5",
+              "provider": {
+                "treatment": "NONE",
+                "amountUnits": "0"
+              },
+              "cashbackServicePercent": "10",
+              "referralPercent": "15",
+              "creatorSplit": {
+                "retainedPercent": "100",
+                "holderPercent": "0",
+                "charityPercent": "0"
+              }
+            }
+          },
+          "fees": {
+            "kind": "MOCK_FEE_PREVIEW",
+            "label": "PROVISIONAL_MOCK_FEE_MODEL",
+            "basis": "GROSS_QUOTE_INPUT",
+            "rounding": "FLOOR",
+            "grossUnits": "25171163913",
+            "netReserveUnits": "25000000000",
+            "totalFeeUnits": "171163913",
+            "serviceUnits": "151026983",
+            "providerUnits": "0",
+            "creatorRetainedUnits": "7551349",
+            "holderOwedUnits": "0",
+            "charityOwedUnits": "0",
+            "creatorDustOwedUnits": "0",
+            "supportUnits": "12585581",
+            "cashbackOwedUnits": "15102698",
+            "referralOwedUnits": "20388642",
+            "operationsUnits": "115535643",
+            "providerTreatment": "NONE",
+            "displayOnly": true,
+            "integrity": "df35daceb8b2bc7f3c218ad1b5695eea0afb0e7c0e4867212d27120b7b13af87"
+          },
+          "maximumCreatorCommitmentUnits": "5000000",
+          "note": "Illustrated trade fee preview is separate from creator setup-cost budget and direct initial deposits. No fee or fund is handled.",
+          "integrity": "08cd77d26b581ff187e28152c2446517debe1354637aa7d98a65cc6ecd6cf8b0"
+        },
+        "consent": {
+          "actorId": "mock-creator",
+          "nonce": "mock-consent-curve-6",
+          "reviewDigest": "08cd77d26b581ff187e28152c2446517debe1354637aa7d98a65cc6ecd6cf8b0",
+          "configurationDigest": "bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d",
+          "acceptMockOnly": true
+        },
+        "integrity": "f7168858e813c5178b43cfbb033e7350f00196a600dbccd99adf41a2f66641de"
+      },
+      "state": {
+        "kind": "MOCK_LOCAL_EVENT_LEDGER",
+        "plan": {
+          "kind": "MOCK_UNSIGNED_NONBROADCASTABLE_PLAN",
+          "policyVersion": "localMock.v1",
+          "historyDigest": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+          "boundary": {
+            "mode": "LOCAL_MOCK",
+            "chain": "solana",
+            "network": "none",
+            "signingScope": "NONE",
+            "broadcastable": false,
+            "handlesFunds": false,
+            "provider": null,
+            "realProgramAddresses": [],
+            "realAccountAddresses": [],
+            "serializedTransactions": [],
+            "production": {
+              "deployment_addresses": null,
+              "code_hashes": null,
+              "provider_version": null,
+              "quote_asset": null,
+              "quote_decimals": null,
+              "token_decimals": null,
+              "exact_curve_or_pool_parameters": null,
+              "integer_supply_allocation": null,
+              "final_fee_parameters": null,
+              "protected_position_controller": null,
+              "migration_constraints": null,
+              "vesting_parameters": null,
+              "finality_and_expiry": null,
+              "cost_and_slippage_limits": null,
+              "bridge_configuration": null,
+              "reward_settlement_controls": null,
+              "usage_license_review": null,
+              "acceptance_evidence": null
+            }
+          },
+          "familyId": "mock-family-6a1ad048dc4000f74634",
+          "operationId": "mock-operation-curve-6",
+          "configurationDigest": "bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d",
+          "reviewDigest": "08cd77d26b581ff187e28152c2446517debe1354637aa7d98a65cc6ecd6cf8b0",
+          "permissions": {
+            "actorId": "mock-creator",
+            "selectedNetworks": [
+              "none"
+            ],
+            "allowedOperations": [
+              "MOCK_CREATE_TOKEN",
+              "MOCK_START_CURVE",
+              "MOCK_SCRIPTED_CURVE_MILESTONE",
+              "MOCK_GRADUATE",
+              "MOCK_CREATE_DIRECT_POOL",
+              "MOCK_MIGRATE_PROTECTED_POOL",
+              "MOCK_CLAIM_UNUSED",
+              "MOCK_RECONCILE_UNKNOWN"
+            ],
+            "recipientAllowlist": [
+              "mock-creator",
+              "mock-successor"
+            ],
+            "tokenId": "mock-base-token",
+            "quoteId": "mock-quote-token",
+            "tokenProgram": "MOCK_TOKEN_PROGRAM"
+          },
+          "review": {
+            "kind": "MOCK_TERMS_REVIEW_REQUIRED",
+            "policyVersion": "localMock.v1",
+            "validated": {
+              "kind": "MOCK_TEMPLATE_VALIDATED",
+              "policyVersion": "localMock.v1",
+              "draft": {
+                "kind": "MOCK_DRAFT",
+                "policyVersion": "localMock.v1",
+                "historyDigest": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+                "boundary": {
+                  "mode": "LOCAL_MOCK",
+                  "chain": "solana",
+                  "network": "none",
+                  "signingScope": "NONE",
+                  "broadcastable": false,
+                  "handlesFunds": false,
+                  "provider": null,
+                  "realProgramAddresses": [],
+                  "realAccountAddresses": [],
+                  "serializedTransactions": [],
+                  "production": {
+                    "deployment_addresses": null,
+                    "code_hashes": null,
+                    "provider_version": null,
+                    "quote_asset": null,
+                    "quote_decimals": null,
+                    "token_decimals": null,
+                    "exact_curve_or_pool_parameters": null,
+                    "integer_supply_allocation": null,
+                    "final_fee_parameters": null,
+                    "protected_position_controller": null,
+                    "migration_constraints": null,
+                    "vesting_parameters": null,
+                    "finality_and_expiry": null,
+                    "cost_and_slippage_limits": null,
+                    "bridge_configuration": null,
+                    "reward_settlement_controls": null,
+                    "usage_license_review": null,
+                    "acceptance_evidence": null
+                  }
+                },
+                "id": "mock-project-curve-6",
+                "creatorId": "mock-creator",
+                "name": "MOCK Bark project",
+                "ticker": "MOCK",
+                "templateId": "MOCK-SOLANA-CURVE-V1",
+                "token": {
+                  "id": "mock-base-token",
+                  "tokenProgram": "MOCK_TOKEN_PROGRAM",
+                  "decimals": 6,
+                  "maximumUnits": "1000000000000000",
+                  "teamUnits": "0",
+                  "creatorBuyUnits": "0"
+                },
+                "quote": {
+                  "id": "mock-quote-token",
+                  "decimals": 6
+                },
+                "curve": {
+                  "saleUnits": "800000000000000",
+                  "grossPoolUnits": "200000000000000",
+                  "netPoolUnits": "200000000000000",
+                  "netQuoteUnits": "25000000000",
+                  "tokenDeductionBps": "0"
+                },
+                "direct": null,
+                "lockProfile": "MOCK_NONE",
+                "description": "",
+                "revision": 1,
+                "visualSchemaVersion": "localMock.draft.v1",
+                "editRoles": [
+                  "mock-creator"
+                ],
+                "authorizationRole": "mock-creator",
+                "disclosures": [
+                  "LOCAL MOCK / UNSIGNED / NO LAUNCH",
+                  "Provisional planning values; no provider qualification",
+                  "Missing evidence is not safety; optional AI/media never grants permission"
+                ],
+                "integrity": "bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d"
+              },
+              "configurationDigest": "bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d",
+              "path": "curve_to_pool",
+              "templateVersion": 1,
+              "templateSpecificationDigest": "459db8d3ec988766bacf7d6151410b2c3827547fe7a4b4c1a6d4554a9bec4291",
+              "planningReferences": [
+                "solana-S1",
+                "solana-S2"
+              ],
+              "providerSelected": false,
+              "qualification": "mock_only_not_provider_qualified",
+              "readiness": {
+                "local": "VALIDATED",
+                "provider": "UNKNOWN",
+                "production": "UNQUALIFIED"
+              },
+              "integrity": "d9210f790ecc2022968fd312828e5bba8cf0612cd6802770c06103dd8dfaf0b5"
+            },
+            "terms": {
+              "label": "ARTIFICIAL_LOCAL_FIXTURE_NOT_PROVIDER_QUOTE",
+              "operationId": "mock-operation-curve-6",
+              "quoteId": "mock-quote-curve-6",
+              "issuedAt": "2026-10-25T12:00:00.000Z",
+              "expiresAt": "2026-10-25T12:20:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "refundOwnerId": "mock-creator",
+              "allowedSuccessorId": "mock-successor",
+              "budgetUnits": "100000000",
+              "maxCostUnits": "5000000",
+              "maxDebitUnits": "5000000",
+              "minimumNetUnits": "25000000000",
+              "feeModel": {
+                "label": "PROVISIONAL_MOCK_FEE_MODEL",
+                "basis": "GROSS_QUOTE_INPUT",
+                "rounding": "FLOOR",
+                "grossUnits": "25171163913",
+                "serviceBps": "60",
+                "creatorBps": "3",
+                "supportBps": "5",
+                "provider": {
+                  "treatment": "NONE",
+                  "amountUnits": "0"
+                },
+                "cashbackServicePercent": "10",
+                "referralPercent": "15",
+                "creatorSplit": {
+                  "retainedPercent": "100",
+                  "holderPercent": "0",
+                  "charityPercent": "0"
+                }
+              }
+            },
+            "fees": {
+              "kind": "MOCK_FEE_PREVIEW",
+              "label": "PROVISIONAL_MOCK_FEE_MODEL",
+              "basis": "GROSS_QUOTE_INPUT",
+              "rounding": "FLOOR",
+              "grossUnits": "25171163913",
+              "netReserveUnits": "25000000000",
+              "totalFeeUnits": "171163913",
+              "serviceUnits": "151026983",
+              "providerUnits": "0",
+              "creatorRetainedUnits": "7551349",
+              "holderOwedUnits": "0",
+              "charityOwedUnits": "0",
+              "creatorDustOwedUnits": "0",
+              "supportUnits": "12585581",
+              "cashbackOwedUnits": "15102698",
+              "referralOwedUnits": "20388642",
+              "operationsUnits": "115535643",
+              "providerTreatment": "NONE",
+              "displayOnly": true,
+              "integrity": "df35daceb8b2bc7f3c218ad1b5695eea0afb0e7c0e4867212d27120b7b13af87"
+            },
+            "maximumCreatorCommitmentUnits": "5000000",
+            "note": "Illustrated trade fee preview is separate from creator setup-cost budget and direct initial deposits. No fee or fund is handled.",
+            "integrity": "08cd77d26b581ff187e28152c2446517debe1354637aa7d98a65cc6ecd6cf8b0"
+          },
+          "consent": {
+            "actorId": "mock-creator",
+            "nonce": "mock-consent-curve-6",
+            "reviewDigest": "08cd77d26b581ff187e28152c2446517debe1354637aa7d98a65cc6ecd6cf8b0",
+            "configurationDigest": "bb8179e035cf7efb949b9eb390dc9ce4aef9b2c624445711bafd2d97f4d44f3d",
+            "acceptMockOnly": true
+          },
+          "integrity": "f7168858e813c5178b43cfbb033e7350f00196a600dbccd99adf41a2f66641de"
+        },
+        "events": [
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-token",
+              "type": "MOCK_CREATE_TOKEN",
+              "payload": {},
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "1000000"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "71616642f44a21d8936d3dd611fcf4d91c47cde9dff105e03b3079955591b6fa"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-open",
+              "type": "MOCK_START_CURVE",
+              "payload": {},
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "0"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "ce176c9faa029df6a49e2493c4e8e8874790ad3a36459fc3a6397e1397b2b425"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-milestone",
+              "type": "MOCK_SCRIPTED_CURVE_MILESTONE",
+              "payload": {
+                "grossUnits": "25171163913",
+                "soldUnits": "800000000000000"
+              },
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "0"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "009a3ca0a589e96f345dcf65475d2cd9c0c0dce156e547aec4acc7e74a567bef"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-graduate",
+              "type": "MOCK_GRADUATE",
+              "payload": {
+                "poolId": "mock-pool"
+              },
+              "outcome": "MOCK_UNKNOWN",
+              "costUnits": "1000000"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "10a916c0bb37f5f4ee1cc50a69d8d4597146bfed6d0fb6bfffeb2161f4ddff3b"
+            }
+          },
+          {
+            "kind": "RECONCILE",
+            "command": {
+              "id": "mock-reconcile",
+              "pendingCommandId": "mock-graduate",
+              "pendingCommandDigest": "10a916c0bb37f5f4ee1cc50a69d8d4597146bfed6d0fb6bfffeb2161f4ddff3b",
+              "outcome": "MOCK_CONFIRMED"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "35930bc31e7417cc5ab5e5664b5b76832ba9c5bbd641a2ff1d597251b68a387b"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-migration",
+              "type": "MOCK_MIGRATE_PROTECTED_POOL",
+              "payload": {
+                "successorId": "mock-successor",
+                "tokenId": "mock-base-token",
+                "quoteId": "mock-quote-token",
+                "baseUnits": "200000000000000",
+                "quoteUnits": "25000000000",
+                "rights": "MOCK_PRESERVED_RIGHTS",
+                "privateWithdrawal": false
+              },
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "1000000"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "e471c0c189d3cfc5ff05debee2aecaf4994d4f1d05b34f08f66318dd29b34d1c"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-claim",
+              "type": "MOCK_CLAIM_UNUSED",
+              "payload": {
+                "recipientId": "mock-creator",
+                "amountUnits": "97000000"
+              },
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "0"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "a3ab7ddb7e33d50731c0ca713ae1945d18ecdc71907b62b51c0d05a6a5e25a0e"
+            }
+          }
+        ],
+        "snapshot": {
+          "stage": "MOCK_CLOSED_UNUSED_CLAIMED",
+          "lastObservedAt": "2026-10-25T12:00:00.000Z",
+          "resumeStage": null,
+          "pending": null,
+          "closed": true,
+          "supply": {
+            "unissuedUnits": "0",
+            "unallocatedUnits": "0",
+            "curveUnits": "0",
+            "soldUnits": "800000000000000",
+            "migrationUnits": "0",
+            "poolUnits": "200000000000000"
+          },
+          "spentCostUnits": "3000000",
+          "committedQuoteUnits": "0",
+          "claimedUnusedUnits": "97000000",
+          "reservedUnknownCostUnits": "0",
+          "trade": {
+            "kind": "MOCK_FEE_PREVIEW",
+            "label": "PROVISIONAL_MOCK_FEE_MODEL",
+            "basis": "GROSS_QUOTE_INPUT",
+            "rounding": "FLOOR",
+            "grossUnits": "25171163913",
+            "netReserveUnits": "25000000000",
+            "totalFeeUnits": "171163913",
+            "serviceUnits": "151026983",
+            "providerUnits": "0",
+            "creatorRetainedUnits": "7551349",
+            "holderOwedUnits": "0",
+            "charityOwedUnits": "0",
+            "creatorDustOwedUnits": "0",
+            "supportUnits": "12585581",
+            "cashbackOwedUnits": "15102698",
+            "referralOwedUnits": "20388642",
+            "operationsUnits": "115535643",
+            "providerTreatment": "NONE",
+            "displayOnly": true,
+            "integrity": "df35daceb8b2bc7f3c218ad1b5695eea0afb0e7c0e4867212d27120b7b13af87"
+          },
+          "pool": {
+            "id": "mock-successor",
+            "tokenId": "mock-base-token",
+            "quoteId": "mock-quote-token",
+            "baseUnits": "200000000000000",
+            "quoteUnits": "25000000000",
+            "protected": true,
+            "privateWithdrawal": false,
+            "migrations": 1
+          },
+          "graduatedAt": "2026-10-25T12:00:00.000Z",
+          "receipts": [
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 1,
+              "id": "mock-receipt-2f1c44c078a90d1698e2",
+              "familyId": "mock-family-6a1ad048dc4000f74634",
+              "operationId": "mock-operation-curve-6",
+              "commandId": "mock-token",
+              "commandDigest": "71616642f44a21d8936d3dd611fcf4d91c47cde9dff105e03b3079955591b6fa",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_TOKEN_READY",
+              "costUnits": "1000000",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": null,
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "a67aab3211cab1411745a91f9ac6e736f45aefad618bca329d4f09bee2ca94e7"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 2,
+              "id": "mock-receipt-6a63b953a8a64502bea1",
+              "familyId": "mock-family-6a1ad048dc4000f74634",
+              "operationId": "mock-operation-curve-6",
+              "commandId": "mock-open",
+              "commandDigest": "ce176c9faa029df6a49e2493c4e8e8874790ad3a36459fc3a6397e1397b2b425",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_CURVE_ACTIVE",
+              "costUnits": "0",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "a67aab3211cab1411745a91f9ac6e736f45aefad618bca329d4f09bee2ca94e7",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "9a8114f6e069132cf8f8a9de4144ee4407e7778ac115f3842c768690d86ccf3b"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 3,
+              "id": "mock-receipt-73132365ed7bdc41d962",
+              "familyId": "mock-family-6a1ad048dc4000f74634",
+              "operationId": "mock-operation-curve-6",
+              "commandId": "mock-milestone",
+              "commandDigest": "009a3ca0a589e96f345dcf65475d2cd9c0c0dce156e547aec4acc7e74a567bef",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_GRADUATION_READY",
+              "costUnits": "0",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "9a8114f6e069132cf8f8a9de4144ee4407e7778ac115f3842c768690d86ccf3b",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "c7aa34855635790ce11b04726c7e93c1bba55333fc5b17748ba14905f42906a5"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 4,
+              "id": "mock-receipt-4dd03b88add965c6e04d",
+              "familyId": "mock-family-6a1ad048dc4000f74634",
+              "operationId": "mock-operation-curve-6",
+              "commandId": "mock-graduate",
+              "commandDigest": "10a916c0bb37f5f4ee1cc50a69d8d4597146bfed6d0fb6bfffeb2161f4ddff3b",
+              "status": "MOCK_UNKNOWN",
+              "stage": "MOCK_RECOVERY_PENDING",
+              "costUnits": "0",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "c7aa34855635790ce11b04726c7e93c1bba55333fc5b17748ba14905f42906a5",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "879df5f229fe00ec257f767f74375ca9b34cf957f02bf5fc0a97792f55981827"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 5,
+              "id": "mock-receipt-8153170354e8b8f064f2",
+              "familyId": "mock-family-6a1ad048dc4000f74634",
+              "operationId": "mock-operation-curve-6",
+              "commandId": "mock-reconcile",
+              "commandDigest": "35930bc31e7417cc5ab5e5664b5b76832ba9c5bbd641a2ff1d597251b68a387b",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_POOL_ACTIVE",
+              "costUnits": "1000000",
+              "relatedReceiptId": "mock-receipt-4dd03b88add965c6e04d",
+              "previousReceiptDigest": "879df5f229fe00ec257f767f74375ca9b34cf957f02bf5fc0a97792f55981827",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "71681bb554e80b4493c863230e0fa4935eef31048fe702bf45995c168a215366"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 6,
+              "id": "mock-receipt-65b6537d0510c348f2c1",
+              "familyId": "mock-family-6a1ad048dc4000f74634",
+              "operationId": "mock-operation-curve-6",
+              "commandId": "mock-migration",
+              "commandDigest": "e471c0c189d3cfc5ff05debee2aecaf4994d4f1d05b34f08f66318dd29b34d1c",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_POOL_ACTIVE",
+              "costUnits": "1000000",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "71681bb554e80b4493c863230e0fa4935eef31048fe702bf45995c168a215366",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "e74e6b4a3dd5a365da304900af804efaa9a46d3f5f3210e1f83e4e875a472cc2"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 7,
+              "id": "mock-receipt-8e9cb47a45c396fa34d8",
+              "familyId": "mock-family-6a1ad048dc4000f74634",
+              "operationId": "mock-operation-curve-6",
+              "commandId": "mock-claim",
+              "commandDigest": "a3ab7ddb7e33d50731c0ca713ae1945d18ecdc71907b62b51c0d05a6a5e25a0e",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_CLOSED_UNUSED_CLAIMED",
+              "costUnits": "0",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "e74e6b4a3dd5a365da304900af804efaa9a46d3f5f3210e1f83e4e875a472cc2",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "40403af5eaa9cab49a243c222e0b331d5649a66f7a027119257a723eb12c113c"
+            }
+          ]
+        },
+        "integrity": "ccf6983f23c35c76bf4676aa2c03c6da1ee8e92ff261393da787518547440333"
+      },
+      "boost": {
+        "eligibleSupportUnits": "12585581",
+        "excluded": [
+          "protected_pool_principal",
+          "creator_entitlements",
+          "holder_charity_cashback_referral_owed",
+          "claim_and_refund_budget"
+        ],
+        "awardAuthorized": false,
+        "label": "MOCK_SEGREGATION_ONLY_NO_BOOST_EXECUTION"
+      }
+    },
+    {
+      "label": "DETERMINISTIC LOCAL MOCK / NO EXECUTION OR FUNDS",
+      "path": "direct",
+      "decimals": 8,
+      "plan": {
+        "kind": "MOCK_UNSIGNED_NONBROADCASTABLE_PLAN",
+        "policyVersion": "localMock.v1",
+        "historyDigest": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+        "boundary": {
+          "mode": "LOCAL_MOCK",
+          "chain": "solana",
+          "network": "none",
+          "signingScope": "NONE",
+          "broadcastable": false,
+          "handlesFunds": false,
+          "provider": null,
+          "realProgramAddresses": [],
+          "realAccountAddresses": [],
+          "serializedTransactions": [],
+          "production": {
+            "deployment_addresses": null,
+            "code_hashes": null,
+            "provider_version": null,
+            "quote_asset": null,
+            "quote_decimals": null,
+            "token_decimals": null,
+            "exact_curve_or_pool_parameters": null,
+            "integer_supply_allocation": null,
+            "final_fee_parameters": null,
+            "protected_position_controller": null,
+            "migration_constraints": null,
+            "vesting_parameters": null,
+            "finality_and_expiry": null,
+            "cost_and_slippage_limits": null,
+            "bridge_configuration": null,
+            "reward_settlement_controls": null,
+            "usage_license_review": null,
+            "acceptance_evidence": null
+          }
+        },
+        "familyId": "mock-family-dcd69635584ad1ef7d25",
+        "operationId": "mock-operation-direct-8",
+        "configurationDigest": "6287fa108d98fcc88cbef630febe46288ce2c695569eb5164dfc4773eec07e02",
+        "reviewDigest": "163a04c2f95cdf75ab2a671e93dec4b569aa642d0e6c8b3b18ac97dcf7e6456b",
+        "permissions": {
+          "actorId": "mock-creator",
+          "selectedNetworks": [
+            "none"
+          ],
+          "allowedOperations": [
+            "MOCK_CREATE_TOKEN",
+            "MOCK_START_CURVE",
+            "MOCK_SCRIPTED_CURVE_MILESTONE",
+            "MOCK_GRADUATE",
+            "MOCK_CREATE_DIRECT_POOL",
+            "MOCK_MIGRATE_PROTECTED_POOL",
+            "MOCK_CLAIM_UNUSED",
+            "MOCK_RECONCILE_UNKNOWN"
+          ],
+          "recipientAllowlist": [
+            "mock-creator",
+            "mock-successor"
+          ],
+          "tokenId": "mock-base-token",
+          "quoteId": "mock-quote-token",
+          "tokenProgram": "MOCK_TOKEN_PROGRAM"
+        },
+        "review": {
+          "kind": "MOCK_TERMS_REVIEW_REQUIRED",
+          "policyVersion": "localMock.v1",
+          "validated": {
+            "kind": "MOCK_TEMPLATE_VALIDATED",
+            "policyVersion": "localMock.v1",
+            "draft": {
+              "kind": "MOCK_DRAFT",
+              "policyVersion": "localMock.v1",
+              "historyDigest": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+              "boundary": {
+                "mode": "LOCAL_MOCK",
+                "chain": "solana",
+                "network": "none",
+                "signingScope": "NONE",
+                "broadcastable": false,
+                "handlesFunds": false,
+                "provider": null,
+                "realProgramAddresses": [],
+                "realAccountAddresses": [],
+                "serializedTransactions": [],
+                "production": {
+                  "deployment_addresses": null,
+                  "code_hashes": null,
+                  "provider_version": null,
+                  "quote_asset": null,
+                  "quote_decimals": null,
+                  "token_decimals": null,
+                  "exact_curve_or_pool_parameters": null,
+                  "integer_supply_allocation": null,
+                  "final_fee_parameters": null,
+                  "protected_position_controller": null,
+                  "migration_constraints": null,
+                  "vesting_parameters": null,
+                  "finality_and_expiry": null,
+                  "cost_and_slippage_limits": null,
+                  "bridge_configuration": null,
+                  "reward_settlement_controls": null,
+                  "usage_license_review": null,
+                  "acceptance_evidence": null
+                }
+              },
+              "id": "mock-project-direct-8",
+              "creatorId": "mock-creator",
+              "name": "MOCK Bark project",
+              "ticker": "MOCK",
+              "templateId": "MOCK-SOLANA-DIRECT-V1",
+              "token": {
+                "id": "mock-base-token",
+                "tokenProgram": "MOCK_TOKEN_PROGRAM",
+                "decimals": 8,
+                "maximumUnits": "100000000000000",
+                "teamUnits": "0",
+                "creatorBuyUnits": "0"
+              },
+              "quote": {
+                "id": "mock-quote-token",
+                "decimals": 8
+              },
+              "curve": null,
+              "direct": {
+                "baseDepositUnits": "300000000",
+                "quoteDepositUnits": "700000000",
+                "range": "MOCK_FULL_RANGE"
+              },
+              "lockProfile": "MOCK_NONE",
+              "description": "",
+              "revision": 1,
+              "visualSchemaVersion": "localMock.draft.v1",
+              "editRoles": [
+                "mock-creator"
+              ],
+              "authorizationRole": "mock-creator",
+              "disclosures": [
+                "LOCAL MOCK / UNSIGNED / NO LAUNCH",
+                "Provisional planning values; no provider qualification",
+                "Missing evidence is not safety; optional AI/media never grants permission"
+              ],
+              "integrity": "6287fa108d98fcc88cbef630febe46288ce2c695569eb5164dfc4773eec07e02"
+            },
+            "configurationDigest": "6287fa108d98fcc88cbef630febe46288ce2c695569eb5164dfc4773eec07e02",
+            "path": "direct_pool",
+            "templateVersion": 1,
+            "templateSpecificationDigest": "e95f22f6f4b57637e25145dbe613e23ea9dc7d1039ca1e85912b99d76ca6d6dc",
+            "planningReferences": [
+              "solana-S3M",
+              "solana-S3R"
+            ],
+            "providerSelected": false,
+            "qualification": "mock_only_not_provider_qualified",
+            "readiness": {
+              "local": "VALIDATED",
+              "provider": "UNKNOWN",
+              "production": "UNQUALIFIED"
+            },
+            "integrity": "9d54b266dc09295f98ecaaeee00df1d6a2412666b1245e56f38fe0f57a829857"
+          },
+          "terms": {
+            "label": "ARTIFICIAL_LOCAL_FIXTURE_NOT_PROVIDER_QUOTE",
+            "operationId": "mock-operation-direct-8",
+            "quoteId": "mock-quote-direct-8",
+            "issuedAt": "2026-10-25T12:00:00.000Z",
+            "expiresAt": "2026-10-25T12:20:00.000Z",
+            "permissionVersion": "localMock.v1",
+            "refundOwnerId": "mock-creator",
+            "allowedSuccessorId": "mock-successor",
+            "budgetUnits": "10000000000",
+            "maxCostUnits": "500000000",
+            "maxDebitUnits": "1200000000",
+            "minimumNetUnits": "9932000000",
+            "feeModel": {
+              "label": "PROVISIONAL_MOCK_FEE_MODEL",
+              "basis": "GROSS_QUOTE_INPUT",
+              "rounding": "FLOOR",
+              "grossUnits": "10000000000",
+              "serviceBps": "60",
+              "creatorBps": "3",
+              "supportBps": "5",
+              "provider": {
+                "treatment": "NONE",
+                "amountUnits": "0"
+              },
+              "cashbackServicePercent": "10",
+              "referralPercent": "15",
+              "creatorSplit": {
+                "retainedPercent": "100",
+                "holderPercent": "0",
+                "charityPercent": "0"
+              }
+            }
+          },
+          "fees": {
+            "kind": "MOCK_FEE_PREVIEW",
+            "label": "PROVISIONAL_MOCK_FEE_MODEL",
+            "basis": "GROSS_QUOTE_INPUT",
+            "rounding": "FLOOR",
+            "grossUnits": "10000000000",
+            "netReserveUnits": "9932000000",
+            "totalFeeUnits": "68000000",
+            "serviceUnits": "60000000",
+            "providerUnits": "0",
+            "creatorRetainedUnits": "3000000",
+            "holderOwedUnits": "0",
+            "charityOwedUnits": "0",
+            "creatorDustOwedUnits": "0",
+            "supportUnits": "5000000",
+            "cashbackOwedUnits": "6000000",
+            "referralOwedUnits": "8100000",
+            "operationsUnits": "45900000",
+            "providerTreatment": "NONE",
+            "displayOnly": true,
+            "integrity": "c300a64f324ebdd0a0c8586af3cbc7b005654bcf55ca7af6db998571113d9a5b"
+          },
+          "maximumCreatorCommitmentUnits": "1200000000",
+          "note": "Illustrated trade fee preview is separate from creator setup-cost budget and direct initial deposits. No fee or fund is handled.",
+          "integrity": "163a04c2f95cdf75ab2a671e93dec4b569aa642d0e6c8b3b18ac97dcf7e6456b"
+        },
+        "consent": {
+          "actorId": "mock-creator",
+          "nonce": "mock-consent-direct-8",
+          "reviewDigest": "163a04c2f95cdf75ab2a671e93dec4b569aa642d0e6c8b3b18ac97dcf7e6456b",
+          "configurationDigest": "6287fa108d98fcc88cbef630febe46288ce2c695569eb5164dfc4773eec07e02",
+          "acceptMockOnly": true
+        },
+        "integrity": "17cd4c88d6990ecbb1110fd940281cf25a720b4d16e84d7c2846846fd677bd59"
+      },
+      "state": {
+        "kind": "MOCK_LOCAL_EVENT_LEDGER",
+        "plan": {
+          "kind": "MOCK_UNSIGNED_NONBROADCASTABLE_PLAN",
+          "policyVersion": "localMock.v1",
+          "historyDigest": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+          "boundary": {
+            "mode": "LOCAL_MOCK",
+            "chain": "solana",
+            "network": "none",
+            "signingScope": "NONE",
+            "broadcastable": false,
+            "handlesFunds": false,
+            "provider": null,
+            "realProgramAddresses": [],
+            "realAccountAddresses": [],
+            "serializedTransactions": [],
+            "production": {
+              "deployment_addresses": null,
+              "code_hashes": null,
+              "provider_version": null,
+              "quote_asset": null,
+              "quote_decimals": null,
+              "token_decimals": null,
+              "exact_curve_or_pool_parameters": null,
+              "integer_supply_allocation": null,
+              "final_fee_parameters": null,
+              "protected_position_controller": null,
+              "migration_constraints": null,
+              "vesting_parameters": null,
+              "finality_and_expiry": null,
+              "cost_and_slippage_limits": null,
+              "bridge_configuration": null,
+              "reward_settlement_controls": null,
+              "usage_license_review": null,
+              "acceptance_evidence": null
+            }
+          },
+          "familyId": "mock-family-dcd69635584ad1ef7d25",
+          "operationId": "mock-operation-direct-8",
+          "configurationDigest": "6287fa108d98fcc88cbef630febe46288ce2c695569eb5164dfc4773eec07e02",
+          "reviewDigest": "163a04c2f95cdf75ab2a671e93dec4b569aa642d0e6c8b3b18ac97dcf7e6456b",
+          "permissions": {
+            "actorId": "mock-creator",
+            "selectedNetworks": [
+              "none"
+            ],
+            "allowedOperations": [
+              "MOCK_CREATE_TOKEN",
+              "MOCK_START_CURVE",
+              "MOCK_SCRIPTED_CURVE_MILESTONE",
+              "MOCK_GRADUATE",
+              "MOCK_CREATE_DIRECT_POOL",
+              "MOCK_MIGRATE_PROTECTED_POOL",
+              "MOCK_CLAIM_UNUSED",
+              "MOCK_RECONCILE_UNKNOWN"
+            ],
+            "recipientAllowlist": [
+              "mock-creator",
+              "mock-successor"
+            ],
+            "tokenId": "mock-base-token",
+            "quoteId": "mock-quote-token",
+            "tokenProgram": "MOCK_TOKEN_PROGRAM"
+          },
+          "review": {
+            "kind": "MOCK_TERMS_REVIEW_REQUIRED",
+            "policyVersion": "localMock.v1",
+            "validated": {
+              "kind": "MOCK_TEMPLATE_VALIDATED",
+              "policyVersion": "localMock.v1",
+              "draft": {
+                "kind": "MOCK_DRAFT",
+                "policyVersion": "localMock.v1",
+                "historyDigest": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c",
+                "boundary": {
+                  "mode": "LOCAL_MOCK",
+                  "chain": "solana",
+                  "network": "none",
+                  "signingScope": "NONE",
+                  "broadcastable": false,
+                  "handlesFunds": false,
+                  "provider": null,
+                  "realProgramAddresses": [],
+                  "realAccountAddresses": [],
+                  "serializedTransactions": [],
+                  "production": {
+                    "deployment_addresses": null,
+                    "code_hashes": null,
+                    "provider_version": null,
+                    "quote_asset": null,
+                    "quote_decimals": null,
+                    "token_decimals": null,
+                    "exact_curve_or_pool_parameters": null,
+                    "integer_supply_allocation": null,
+                    "final_fee_parameters": null,
+                    "protected_position_controller": null,
+                    "migration_constraints": null,
+                    "vesting_parameters": null,
+                    "finality_and_expiry": null,
+                    "cost_and_slippage_limits": null,
+                    "bridge_configuration": null,
+                    "reward_settlement_controls": null,
+                    "usage_license_review": null,
+                    "acceptance_evidence": null
+                  }
+                },
+                "id": "mock-project-direct-8",
+                "creatorId": "mock-creator",
+                "name": "MOCK Bark project",
+                "ticker": "MOCK",
+                "templateId": "MOCK-SOLANA-DIRECT-V1",
+                "token": {
+                  "id": "mock-base-token",
+                  "tokenProgram": "MOCK_TOKEN_PROGRAM",
+                  "decimals": 8,
+                  "maximumUnits": "100000000000000",
+                  "teamUnits": "0",
+                  "creatorBuyUnits": "0"
+                },
+                "quote": {
+                  "id": "mock-quote-token",
+                  "decimals": 8
+                },
+                "curve": null,
+                "direct": {
+                  "baseDepositUnits": "300000000",
+                  "quoteDepositUnits": "700000000",
+                  "range": "MOCK_FULL_RANGE"
+                },
+                "lockProfile": "MOCK_NONE",
+                "description": "",
+                "revision": 1,
+                "visualSchemaVersion": "localMock.draft.v1",
+                "editRoles": [
+                  "mock-creator"
+                ],
+                "authorizationRole": "mock-creator",
+                "disclosures": [
+                  "LOCAL MOCK / UNSIGNED / NO LAUNCH",
+                  "Provisional planning values; no provider qualification",
+                  "Missing evidence is not safety; optional AI/media never grants permission"
+                ],
+                "integrity": "6287fa108d98fcc88cbef630febe46288ce2c695569eb5164dfc4773eec07e02"
+              },
+              "configurationDigest": "6287fa108d98fcc88cbef630febe46288ce2c695569eb5164dfc4773eec07e02",
+              "path": "direct_pool",
+              "templateVersion": 1,
+              "templateSpecificationDigest": "e95f22f6f4b57637e25145dbe613e23ea9dc7d1039ca1e85912b99d76ca6d6dc",
+              "planningReferences": [
+                "solana-S3M",
+                "solana-S3R"
+              ],
+              "providerSelected": false,
+              "qualification": "mock_only_not_provider_qualified",
+              "readiness": {
+                "local": "VALIDATED",
+                "provider": "UNKNOWN",
+                "production": "UNQUALIFIED"
+              },
+              "integrity": "9d54b266dc09295f98ecaaeee00df1d6a2412666b1245e56f38fe0f57a829857"
+            },
+            "terms": {
+              "label": "ARTIFICIAL_LOCAL_FIXTURE_NOT_PROVIDER_QUOTE",
+              "operationId": "mock-operation-direct-8",
+              "quoteId": "mock-quote-direct-8",
+              "issuedAt": "2026-10-25T12:00:00.000Z",
+              "expiresAt": "2026-10-25T12:20:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "refundOwnerId": "mock-creator",
+              "allowedSuccessorId": "mock-successor",
+              "budgetUnits": "10000000000",
+              "maxCostUnits": "500000000",
+              "maxDebitUnits": "1200000000",
+              "minimumNetUnits": "9932000000",
+              "feeModel": {
+                "label": "PROVISIONAL_MOCK_FEE_MODEL",
+                "basis": "GROSS_QUOTE_INPUT",
+                "rounding": "FLOOR",
+                "grossUnits": "10000000000",
+                "serviceBps": "60",
+                "creatorBps": "3",
+                "supportBps": "5",
+                "provider": {
+                  "treatment": "NONE",
+                  "amountUnits": "0"
+                },
+                "cashbackServicePercent": "10",
+                "referralPercent": "15",
+                "creatorSplit": {
+                  "retainedPercent": "100",
+                  "holderPercent": "0",
+                  "charityPercent": "0"
+                }
+              }
+            },
+            "fees": {
+              "kind": "MOCK_FEE_PREVIEW",
+              "label": "PROVISIONAL_MOCK_FEE_MODEL",
+              "basis": "GROSS_QUOTE_INPUT",
+              "rounding": "FLOOR",
+              "grossUnits": "10000000000",
+              "netReserveUnits": "9932000000",
+              "totalFeeUnits": "68000000",
+              "serviceUnits": "60000000",
+              "providerUnits": "0",
+              "creatorRetainedUnits": "3000000",
+              "holderOwedUnits": "0",
+              "charityOwedUnits": "0",
+              "creatorDustOwedUnits": "0",
+              "supportUnits": "5000000",
+              "cashbackOwedUnits": "6000000",
+              "referralOwedUnits": "8100000",
+              "operationsUnits": "45900000",
+              "providerTreatment": "NONE",
+              "displayOnly": true,
+              "integrity": "c300a64f324ebdd0a0c8586af3cbc7b005654bcf55ca7af6db998571113d9a5b"
+            },
+            "maximumCreatorCommitmentUnits": "1200000000",
+            "note": "Illustrated trade fee preview is separate from creator setup-cost budget and direct initial deposits. No fee or fund is handled.",
+            "integrity": "163a04c2f95cdf75ab2a671e93dec4b569aa642d0e6c8b3b18ac97dcf7e6456b"
+          },
+          "consent": {
+            "actorId": "mock-creator",
+            "nonce": "mock-consent-direct-8",
+            "reviewDigest": "163a04c2f95cdf75ab2a671e93dec4b569aa642d0e6c8b3b18ac97dcf7e6456b",
+            "configurationDigest": "6287fa108d98fcc88cbef630febe46288ce2c695569eb5164dfc4773eec07e02",
+            "acceptMockOnly": true
+          },
+          "integrity": "17cd4c88d6990ecbb1110fd940281cf25a720b4d16e84d7c2846846fd677bd59"
+        },
+        "events": [
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-token",
+              "type": "MOCK_CREATE_TOKEN",
+              "payload": {},
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "1000000"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "71616642f44a21d8936d3dd611fcf4d91c47cde9dff105e03b3079955591b6fa"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-missing-market",
+              "type": "MOCK_CREATE_DIRECT_POOL",
+              "payload": {
+                "poolId": "mock-pool"
+              },
+              "outcome": "MOCK_FAILED",
+              "costUnits": "1000000"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "615651ef84d924ebd40119369ce580b3698c5c344063fc43318ba466955760aa"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-direct-retry",
+              "type": "MOCK_CREATE_DIRECT_POOL",
+              "payload": {
+                "poolId": "mock-pool"
+              },
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "1000000"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "7af6ceae3e93a1b4fec097fa3d5cdc982dfc66fcf9d08a99cdd6987da8d6a98f"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-migration",
+              "type": "MOCK_MIGRATE_PROTECTED_POOL",
+              "payload": {
+                "successorId": "mock-successor",
+                "tokenId": "mock-base-token",
+                "quoteId": "mock-quote-token",
+                "baseUnits": "300000000",
+                "quoteUnits": "700000000",
+                "rights": "MOCK_PRESERVED_RIGHTS",
+                "privateWithdrawal": false
+              },
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "1000000"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "836ce43a2dc8fc688f6dddf1c6e0fc675d52b7eb14efc9067b53b96820c053c9"
+            }
+          },
+          {
+            "kind": "COMMAND",
+            "command": {
+              "id": "mock-claim",
+              "type": "MOCK_CLAIM_UNUSED",
+              "payload": {
+                "recipientId": "mock-creator",
+                "amountUnits": "9296000000"
+              },
+              "outcome": "MOCK_CONFIRMED",
+              "costUnits": "0"
+            },
+            "context": {
+              "actorId": "mock-creator",
+              "now": "2026-10-25T12:00:00.000Z",
+              "permissionVersion": "localMock.v1",
+              "revoked": false,
+              "commandDigest": "6a15296416beeed5e02e60fdf99076ca5e4093d394e70f8b5416991ae17e2fe2"
+            }
+          }
+        ],
+        "snapshot": {
+          "stage": "MOCK_CLOSED_UNUSED_CLAIMED",
+          "lastObservedAt": "2026-10-25T12:00:00.000Z",
+          "resumeStage": null,
+          "pending": null,
+          "closed": true,
+          "supply": {
+            "unissuedUnits": "0",
+            "unallocatedUnits": "99999700000000",
+            "curveUnits": "0",
+            "soldUnits": "0",
+            "migrationUnits": "0",
+            "poolUnits": "300000000"
+          },
+          "spentCostUnits": "4000000",
+          "committedQuoteUnits": "700000000",
+          "claimedUnusedUnits": "9296000000",
+          "reservedUnknownCostUnits": "0",
+          "trade": null,
+          "pool": {
+            "id": "mock-successor",
+            "tokenId": "mock-base-token",
+            "quoteId": "mock-quote-token",
+            "baseUnits": "300000000",
+            "quoteUnits": "700000000",
+            "protected": true,
+            "privateWithdrawal": false,
+            "migrations": 1
+          },
+          "graduatedAt": null,
+          "receipts": [
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 1,
+              "id": "mock-receipt-89ed9a6f43d32197647f",
+              "familyId": "mock-family-dcd69635584ad1ef7d25",
+              "operationId": "mock-operation-direct-8",
+              "commandId": "mock-token",
+              "commandDigest": "71616642f44a21d8936d3dd611fcf4d91c47cde9dff105e03b3079955591b6fa",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_TOKEN_READY",
+              "costUnits": "1000000",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": null,
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "c6d57711ddb0ebc267da2b18cc47c846a53289ecb46b10baf948989976ae09f3"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 2,
+              "id": "mock-receipt-ee5e0ab39accd30a758b",
+              "familyId": "mock-family-dcd69635584ad1ef7d25",
+              "operationId": "mock-operation-direct-8",
+              "commandId": "mock-missing-market",
+              "commandDigest": "615651ef84d924ebd40119369ce580b3698c5c344063fc43318ba466955760aa",
+              "status": "MOCK_FAILED",
+              "stage": "MOCK_RECOVERY_PENDING",
+              "costUnits": "1000000",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "c6d57711ddb0ebc267da2b18cc47c846a53289ecb46b10baf948989976ae09f3",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "4c8c0fb340101abb40351a218b04261952eaa012e856d733e54b83225a6f3762"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 3,
+              "id": "mock-receipt-e38c2880c87188bafbc9",
+              "familyId": "mock-family-dcd69635584ad1ef7d25",
+              "operationId": "mock-operation-direct-8",
+              "commandId": "mock-direct-retry",
+              "commandDigest": "7af6ceae3e93a1b4fec097fa3d5cdc982dfc66fcf9d08a99cdd6987da8d6a98f",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_POOL_ACTIVE",
+              "costUnits": "1000000",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "4c8c0fb340101abb40351a218b04261952eaa012e856d733e54b83225a6f3762",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "6f9caa741d5cd6db744fc874616f55d703e321373224934454f3062248bc0584"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 4,
+              "id": "mock-receipt-2aa9f198d41d1743c025",
+              "familyId": "mock-family-dcd69635584ad1ef7d25",
+              "operationId": "mock-operation-direct-8",
+              "commandId": "mock-migration",
+              "commandDigest": "836ce43a2dc8fc688f6dddf1c6e0fc675d52b7eb14efc9067b53b96820c053c9",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_POOL_ACTIVE",
+              "costUnits": "1000000",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "6f9caa741d5cd6db744fc874616f55d703e321373224934454f3062248bc0584",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "e3d6087948a98e0b247bbbb376eaeb3517572bf4d5807181badef81e4548df76"
+            },
+            {
+              "kind": "MOCK_RECEIPT",
+              "sequence": 5,
+              "id": "mock-receipt-89abfd1c0841b56b3d45",
+              "familyId": "mock-family-dcd69635584ad1ef7d25",
+              "operationId": "mock-operation-direct-8",
+              "commandId": "mock-claim",
+              "commandDigest": "6a15296416beeed5e02e60fdf99076ca5e4093d394e70f8b5416991ae17e2fe2",
+              "status": "MOCK_CONFIRMED",
+              "stage": "MOCK_CLOSED_UNUSED_CLAIMED",
+              "costUnits": "0",
+              "relatedReceiptId": null,
+              "previousReceiptDigest": "e3d6087948a98e0b247bbbb376eaeb3517572bf4d5807181badef81e4548df76",
+              "broadcastable": false,
+              "actualTransactionIds": [],
+              "integrity": "1bf2ad7520889d322a251e6a819b91eb0baee9838956569567f330634a0ba7f3"
+            }
+          ]
+        },
+        "integrity": "2cb5697ca58e2fbf2a6793a857af61dfe8af730b3038310a39df29e08ecb0a72"
+      },
+      "boost": {
+        "eligibleSupportUnits": "0",
+        "excluded": [
+          "protected_pool_principal",
+          "creator_entitlements",
+          "holder_charity_cashback_referral_owed",
+          "claim_and_refund_budget"
+        ],
+        "awardAuthorized": false,
+        "label": "MOCK_SEGREGATION_ONLY_NO_BOOST_EXECUTION"
+      }
+    }
+  ]
+}

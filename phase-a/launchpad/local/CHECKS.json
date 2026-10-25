@@ -1,0 +1,26 @@
+{
+  "schema": "Bark.LP-A01.checks.v1",
+  "nodeTests": {
+    "command": "node --test phase-a/launchpad/local/*.test.mjs",
+    "passed": 20,
+    "failed": 0,
+    "feePropertyInputs": 300,
+    "recoveryPropertyInputs": 50
+  },
+  "compiler": {
+    "command": "node /workspace/BARK-phase-a-2026-10-25/phase-a/node_modules/typescript/bin/tsc --noEmit --target es2022 --module nodenext phase-a/src/kernel.ts",
+    "exitCode": 0
+  },
+  "cli": {
+    "command": "node phase-a/launchpad/local/demo.mjs",
+    "completedMockPaths": [
+      "curve6",
+      "direct8"
+    ]
+  },
+  "production": "UNQUALIFIED",
+  "independentReview": "PENDING",
+  "networkCalls": 0,
+  "backgroundProcessesStarted": 0,
+  "spend": "0"
+}
