@@ -301,12 +301,14 @@
         "LP-HISTORY"
       ],
       "state": "in_progress",
-      "owner": "coordinator",
+      "owner": "night_orchard_colours",
       "lease": {
-        "workspace": "/workspace/BARK-phase-a-2026-10-25",
-        "branch": "phase-a/bark-foundations-2026-10-25",
+        "workspace": "/workspace/BARK-launchpad-local",
+        "branch": "phase-a/launchpad-local-first-2026-10-25",
+        "base": "c53d363e1d320f277780c524f5372eef530f6700",
         "files": [
-          "phase-a/launchpad/local/"
+          "phase-a/launchpad/local/",
+          "docs/bark/phase-a/2026-10-25/launchpad/LOCAL-VERTICAL-SLICE.md"
         ]
       },
       "scope": "Firstprovider-neutralLOCALMOCKvertical; no production SDK/transactions; first boundarysource/tests started below",
@@ -322,7 +324,8 @@
       "significant_implementation": true,
       "reuse_record": "phase-a/evaluation/coordinator/reuse/LAUNCHPAD-LOCAL.json",
       "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
-      "tool_task": "LP-A01"
+      "tool_task": "LP-A01",
+      "handoff": "Coordinator boundaryimplementation99b3ea7\u2192existinghistoryevaluator afterclean7744 checkpoint; no overlappingwrites"
     }
   ],
   "findings": [
@@ -439,6 +442,9 @@
     "saving_alerts_scheduling": "Separatepermissions",
     "interactive_execution": "Bark-controlled reviewed integrations; no arbitrary uploaded executable code, signing/transfers or inherited mandates",
     "updates": "Increasedpermissions require freshconsent",
-    "seller_standards": "Proposal discussion, notapproved; pricing/sellertermsopen"
+    "seller_standards": "Proposal discussion, notapproved; pricing/sellertermsopen",
+    "seller_admission_choice": "Option3: selleradmission thenroutineautomatedlistingchecks withsampling/complaintreview; notallOption2recommendations",
+    "seller_details_open": "Exactadmissioncriteria/routinevsmaterialchanges/sampling/remediation/pricing/sellerterms",
+    "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json"
   }
 }
