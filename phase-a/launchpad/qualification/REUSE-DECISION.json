@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-10-25T23:04:49.248137+00:00",
+  "base_commit": "c9a1797",
+  "task": "Pinned DBC migration deductions, fee incidence and protected-holder feasibility; source text plus synthetic integer model only",
+  "reuse_routes": [
+    {
+      "route": "C",
+      "choice": "Existing Python standard library integers/Fraction/unittest; no dependencies or vendor runtime."
+    },
+    {
+      "route": "D",
+      "choice": "Read existing exact Git objects and retained policy/source snapshots as data; no HTTP/RPC/provider retrieval."
+    },
+    {
+      "route": "E",
+      "choice": "Minimal independently authored arithmetic boundary and evidence verifier; no financial protocol, adapter, transaction builder or configurable production service."
+    }
+  ],
+  "limits": "Original Phase-A five-engineering-day/$0 cap; no live RPC/HTTP, signing, funds, credentials, infrastructure, installs, new agents or protected projects. No fee, target or rights change selected.",
+  "model_effort_speed": "Unobservable; existing inherited configuration unchanged."
+}
