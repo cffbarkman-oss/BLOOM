@@ -62,10 +62,13 @@
   "owner_directive_sha256": "74a43bf179167972c206472c220923e6daebf30e19d0db0f591f3d1dcca1e486",
   "feature_order": [
     "Initial Solana launchpad",
-    "Curated research+tools marketplace",
+    "Token marketplace: discovery, buying and selling",
     "Complete Home of DeFi ecosystem"
   ],
   "phase_a_scope_addition": "Owner-authorized provider-neutral LOCAL MOCK launchpad draft/template/review/unsignedplan/scripted lifecycle/recovery; no broadcast or real protocol authority",
   "active_phase_a_register": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
-  "historical_phase_f_shipping_deferral": "superseded for launchpad/marketplace order only; live/security/permission/cap boundaries retained"
+  "historical_phase_f_shipping_deferral": "superseded for launchpad/marketplace order only; live/security/permission/cap boundaries retained",
+  "marketplace_current_clarification": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
+  "marketplace_research_tools_applicability": "Separate deferredlongtermstore; formats/sellerchoices/provisional15%/85% preservedplanninghistory, notcurrenttokenrequirements or tradefees",
+  "marketplace_recovery_support": "Option2integrated underexistingapprovedusercontrol/externalexecutionpermissions; exactsourceaudit preserves settledrules"
 }

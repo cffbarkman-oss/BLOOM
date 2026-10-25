@@ -1,33 +1,32 @@
 {
   "decision_id": "143",
-  "purpose": "Curated research + tools",
-  "experience_choice": "Option2 integrated research and analytical tools (separate from historical149purposeoption1)",
-  "research_formats": [
-    "Reports/theses",
-    "Dated living research with distinguishable past versions",
-    "Recurring briefings",
-    "Annotated charts/collections"
+  "status": "current_owner_clarification_supersedes_mistaken_commerce_interpretation",
+  "confirmed_meaning": "Token discovery, buying and selling",
+  "sequence": "Marketplace second after initial Solana launchpad",
+  "preserved": "All earlier approved trading functionality and existing trading/creator/launchpad economic structures; no new permission or economic selection",
+  "not_selected": [
+    "Order-book architecture",
+    "OTC architecture",
+    "New custody/settlement/venue model",
+    "New wallet/trading/private-data/mandate permissions",
+    "New fee, proceeds haircut or commission"
   ],
-  "tool_categories": [
-    "Discovery screeners/filter presets/comparisons/watchlists",
-    "Monitoring alerts",
-    "Portfolio exposure/concentration/fee/journal analysis",
-    "Paper/replay/strategy evaluation with disclosed assumptions",
-    "Creator configuration checks/allocation-fee calculators/project templates/analytics"
-  ],
-  "seller_admission_choice": "Option3: admission, then routine listings after automatedchecks with sampling and complaint-driven review",
-  "not_approved": "Every detailed sellerOption2 recommendation; exactcriteria/routine-vs-material boundary/sampling/remediation stilltospecify",
-  "permissions": [
-    "Purchasing/listing doesnotgrant signing/trading/transfers/private-data ormandates",
-    "Publicdata separatefromexplicit scopedprivate-data consent",
-    "Saving/alerts/report scheduling separate permissions",
-    "Maydraftactions, applying usesexistingreview/permissions",
-    "Bark-controlled reviewedinteractiveintegrations, no arbitraryuploaded executablecode",
-    "Increasedpermissions inupdates requirefreshconsent",
-    "Externalconnections disclosedestination/data/additionalcost",
-    "Author/date/sources/conflicts/materialAIassistance identified"
-  ],
-  "native_bark_autonomy": "Unchanged; marketplacecannotinherit it",
-  "pricing_seller_terms_revenue_rates": null,
-  "launchpad_dependency": false
+  "historical_research_tools_record": {
+    "path": "HISTORICAL-MARKETPLACE-RESEARCH-TOOLS.json",
+    "sha256": "5fd3f74a7e69a5cea16cd702a8ac3906edd7b1fb1e9aa4aa046bca97716c113e",
+    "applicability": "Deferred research/tools-store planning only; suspended as current token-marketplace requirements",
+    "scope": "Catalogue/formats/toolcategories/experienceOption2/sellerOption3 and associated admission/commerce/payout/commission discussions are not confirmed token-marketplace requirements"
+  },
+  "provisional_15_85": "Preserved provisional deferred research/tools-store planning history only. MUST NOT become a token-trade fee, proceeds haircut or replacement for approved trading/launchpad economics.",
+  "governing_source": "MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
+  "launchpad_dependency": false,
+  "implementation_authority": "No additional implementation, spending, funds, deployment, release or live-operation authority",
+  "recovery_support_choice": "Option2: integrated recovery/support within existing approved user-control/external-execution permissions",
+  "policy_reconciliation": "Recover and preserve existing settlement, fee and recovery decisions; do not reopen settled rules. Only genuinely undecided gaps after exact-source reconciliation need owner clarification.",
+  "research_tools_store": {
+    "status": "DEFERRED_LONG_TERM_VISION",
+    "implementation": "Later; do not build now",
+    "planning_history": "Preserve prior research/tools formats, seller choices and provisional15%/85% separately from current token-marketplace milestone",
+    "token_marketplace_requirements": false
+  }
 }

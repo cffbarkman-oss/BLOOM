@@ -55,8 +55,9 @@
   "published_workspace_checkpoint": "abf0883b8189975d4be8c05cd4744b9a700b989d",
   "feature_order": [
     "Launchpad initialSolana",
-    "Curatedresearch+toolsmarketplace",
+    "Token marketplace: discovery, buying and selling",
     "HomeofDeFiecosystem"
   ],
-  "local_launchpad_status": "LP-A01 API/CLI finite local core independently accepted at d5d0aa618e4afcd4278f29b98627244f8a763879; LP-A02 nativeUI actually claimed/dispatched after26source reuse/tool gate; no liveintegration"
+  "local_launchpad_status": "LP-A01 API/CLI finite local core independently accepted at d5d0aa618e4afcd4278f29b98627244f8a763879; LP-A02 nativeUI actually claimed/dispatched after26source reuse/tool gate; no liveintegration",
+  "marketplace_context": "Tokenmarketplace second; Option2integratedrecovery/support withinexistingpermissions; research/toolsstore deferredlongterm withformerformats/sellerchoices/provisional15/85preservedplanningonly"
 }

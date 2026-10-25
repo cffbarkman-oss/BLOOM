@@ -408,6 +408,23 @@
       "state": "in_progress",
       "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
       "tool_task": "LP-A02"
+    },
+    {
+      "id": "MARKETPLACE-POLICY-EVIDENCE",
+      "depends_on": [],
+      "state": "in_progress",
+      "owner": "a02_evaluation",
+      "lease": {
+        "workspace": "/workspace/BARK-token-marketplace-evidence",
+        "mode": "read_only_sources_documentation_output",
+        "files": [
+          "docs/bark/phase-a/2026-10-25/marketplace/TRADE-HISTORY-RECEIPT.md",
+          "docs/bark/phase-a/2026-10-25/marketplace/EVIDENCE.json"
+        ]
+      },
+      "scope": "Exactsource preservation of settled trading/settlement/fee/recovery policies; no new tokenarchitecture/permissions/economics/code; researchstoredeferred",
+      "significant_implementation": false,
+      "authority": "Latest directownerclarification within originalPhaseA documentationcap; no newimplementation/spend/release"
     }
   ],
   "dependency_review": {
@@ -431,7 +448,7 @@
   },
   "feature_order": [
     "Launchpad initialSolana",
-    "Curatedresearch+toolsmarketplace",
+    "Token marketplace: discovery, buying and selling",
     "CompleteHomeofDeFi"
   ],
   "findings": [
@@ -471,32 +488,13 @@
     }
   ],
   "marketplace": {
-    "admission": "curated",
-    "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
-    "first_release": "Curated research+tools together",
-    "interactive_execution": "Bark-controlled reviewed integrations; no arbitrary uploaded executable code, signing/transfers or inherited mandates",
-    "listing_grants_wallet_trading_permission": false,
-    "precise_categories_prices_seller_terms": "Approved catalogue in current record; pricing/seller terms remain open and do not block launchpad",
-    "private_data": "Explicit scopedconsent separatefrompublicdata",
-    "provenance": "required",
-    "research_formats": [
-      "Reports/theses",
-      "Dated living research with distinguishable past versions",
-      "Recurring briefings",
-      "Annotated charts/collections"
-    ],
-    "saving_alerts_scheduling": "Separatepermissions",
-    "seller_admission_choice": "Option3: selleradmission thenroutineautomatedlistingchecks withsampling/complaintreview; notallOption2recommendations",
-    "seller_details_open": "Exactadmissioncriteria/routinevsmaterialchanges/sampling/remediation/pricing/sellerterms",
-    "seller_standards": "Seller Option3 direction confirmed; exact admission/routine-vs-material/sampling/remediation details remain open",
-    "tool_categories": [
-      "Discovery screeners/filter presets/comparisons/watchlists",
-      "Monitoring alerts",
-      "Portfolio exposure/concentration/fees/journal analysis",
-      "Paper/replay/strategy evaluation with assumptions",
-      "Creator configuration/allocation-fee/project-template/analytics tools"
-    ],
-    "updates": "Increasedpermissions require freshconsent"
+    "meaning": "Token discovery, buying and selling",
+    "recovery_support": "Option2 integrated withinexistingapprovedusercontrol/externalexecutionpermissions",
+    "existing_settlement_fee_recovery": "Preserve settledrules; exactsourceaudit, no reopening",
+    "research_tools_store": "Deferredlongterm; preservepriorformats/sellerchoices/provisional15%/85% asplanninghistory; donotbuildnow",
+    "permissions_economics": "Unchanged; no neworderbook/OTC/custody/permission/fee inference",
+    "launchpad_dependency": false,
+    "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json"
   },
   "max_active_contexts": 4,
   "mechanical_trial": {
@@ -583,7 +581,7 @@
   ],
   "schema": 2,
   "scope_expires": "ready queue exhausted, all remaining tasks blocked, or original five-engineering-day cap, whichever occurs first",
-  "status": "Launchpad-first local core independently accepted; LP-A02 preparation next; no production qualification",
+  "status": "Launchpad core accepted; UI12case candidate pending independent review; token-marketplace meaning corrected, settled trading policy evidence reconciliation only",
   "tasks": [
     {
       "evidence": "START-RECEIPT.json; phase-a/tools/handoff_check.py",
@@ -621,5 +619,37 @@
       "limitations": "Historical PhaseF shipping deferral superseded by direct owner launchpad-first instruction only for bounded local slice; live economics/security/deployment authority remains excluded",
       "state": "source_research_completed_local_only"
     }
-  ]
+  ],
+  "historical_marketplace_research_tools_context": {
+    "applicability": "Deferredlongtermstoreplanning, notcurrenttokenmilestone",
+    "previous_record": {
+      "admission": "curated",
+      "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
+      "first_release": "Curated research+tools together",
+      "interactive_execution": "Bark-controlled reviewed integrations; no arbitrary uploaded executable code, signing/transfers or inherited mandates",
+      "listing_grants_wallet_trading_permission": false,
+      "precise_categories_prices_seller_terms": "Approved catalogue in current record; pricing/seller terms remain open and do not block launchpad",
+      "private_data": "Explicit scopedconsent separatefrompublicdata",
+      "provenance": "required",
+      "research_formats": [
+        "Reports/theses",
+        "Dated living research with distinguishable past versions",
+        "Recurring briefings",
+        "Annotated charts/collections"
+      ],
+      "saving_alerts_scheduling": "Separatepermissions",
+      "seller_admission_choice": "Option3: selleradmission thenroutineautomatedlistingchecks withsampling/complaintreview; notallOption2recommendations",
+      "seller_details_open": "Exactadmissioncriteria/routinevsmaterialchanges/sampling/remediation/pricing/sellerterms",
+      "seller_standards": "Seller Option3 direction confirmed; exact admission/routine-vs-material/sampling/remediation details remain open",
+      "tool_categories": [
+        "Discovery screeners/filter presets/comparisons/watchlists",
+        "Monitoring alerts",
+        "Portfolio exposure/concentration/fees/journal analysis",
+        "Paper/replay/strategy evaluation with assumptions",
+        "Creator configuration/allocation-fee/project-template/analytics tools"
+      ],
+      "updates": "Increasedpermissions require freshconsent"
+    },
+    "reported_provisional_15_85": "Deferonly; nevertokentradefee/proceedshaircut/replacement"
+  }
 }
