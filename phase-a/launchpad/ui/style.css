@@ -5,3 +5,9 @@
 /* Compact chrome preserves readable text and makes the decision reachable. */
 @media(min-width:761px){.header{height:56px}.layout{padding-top:16px}.intro{margin-bottom:12px}.intro h1{font-size:27px}.work-pane{padding:20px}.lead-value{padding:12px 0}.facts{row-gap:7px}details{padding-top:9px;padding-bottom:9px}.check{margin:12px 0}}
 @media(max-width:760px){.intro .eyebrow,.intro p{display:none}.layout:not([data-tab=draft]) .intro>div{display:none}.layout:not([data-tab=draft]) .intro{margin:0}.work-title>.tag{display:none}.context .core-context{display:inline;font-size:8px}.context{row-gap:2px}.review-summary dt:nth-of-type(1),.review-summary dd:nth-of-type(1),.review-summary dt:nth-of-type(3),.review-summary dd:nth-of-type(3),.review-summary dt:nth-of-type(4),.review-summary dd:nth-of-type(4),.review-summary dt:nth-of-type(5),.review-summary dd:nth-of-type(5),.review-summary dt:nth-of-type(9),.review-summary dd:nth-of-type(9){display:none}}
+
+@media(max-width:760px){.check{min-height:44px;align-items:center}}
+
+.lead-value .operation-title{font-size:23px}.proof-title{margin-top:8px}
+/* A stable mobile fixed context shares the navigation's viewport painting model. */
+@media(max-width:760px){body{padding-top:115px}.context-shell{position:fixed;top:0;left:0;right:0;height:115px}}
