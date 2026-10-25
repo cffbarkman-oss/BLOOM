@@ -79,5 +79,6 @@
       "path": "phase-a/evaluation/coordinator/routing/POLICY.json",
       "sha256": "3907bc00e869bf495711ac8599aee7bfd71cfae166576a70c8e155cdb3de03b1"
     }
-  ]
+  ],
+  "cases_sha256": "d19d8c225d043cd96e527ec268b2c2c8b740b6f618f67769ec0e33f2db67e309"
 }

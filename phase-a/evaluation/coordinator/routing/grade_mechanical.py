@@ -7,6 +7,18 @@ here=Path(__file__).resolve().parent
 trial=json.loads((here/'MECHANICAL-TRIAL.json').read_text())
 snapshot=Path(trial['source_snapshot'])
 cases=json.loads((snapshot/'phase-a/evaluation/coordinator/routing/MECHANICAL-CASES.json').read_text())['cases']
+assert hashlib.sha256((snapshot/'phase-a/evaluation/coordinator/routing/MECHANICAL-CASES.json').read_bytes()).hexdigest()==trial['cases_sha256']
+for capsule in trial['input_capsules']:
+    relative=Path(capsule['path'])
+    assert not relative.is_absolute() and '..' not in relative.parts
+    source=snapshot/relative
+    if source.is_dir():
+        values={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in sorted(source.glob('*.png'))}
+        assert len(values)==capsule['files']
+        raw=json.dumps(values,sort_keys=True).encode()
+    else:
+        raw=source.read_bytes()
+    assert hashlib.sha256(raw).hexdigest()==capsule['sha256']
 expected=[True,False,True,False,True,True,False,False]
 required=[['667'],['1094'],['1053'],['false'],['Night Orchard','not selected'],['7'],['backup'],['unrun']]
 assert hashlib.sha256((here/'MECHANICAL-PROMPT.txt').read_bytes()).hexdigest()==trial['prompt_sha256']
