@@ -1,0 +1,87 @@
+/* Newly authored generic synthetic comparison slice. No upstream application code. */
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import GridLayout from 'react-grid-layout';
+import { initial, reserve, simulateReceipt, resume, spendable, evidence } from 'bark-kernel';
+const defaultLayout = [{ i: 'table', x: 0, y: 0, w: 5, h: 8 }, { i: 'chart', x: 5, y: 0, w: 7, h: 10 }, { i: 'evidence', x: 0, y: 10, w: 12, h: 8 }];
+const frozenNow = '2026-10-25T12:00:00.000Z';
+const safeClone = value => JSON.parse(JSON.stringify(value));
+const validLayout = value => Array.isArray(value) && value.length === 3 && new Set(value.map(x => x.i)).size === 3 && value.every(x => ['table', 'chart', 'evidence'].includes(x.i) && ['x', 'y', 'w', 'h'].every(k => Number.isInteger(x[k]) && x[k] >= 0) && x.w >= 2 && x.h >= 4 && x.x + x.w <= 12);
+function Chart() {
+  const holder = useRef();
+  useEffect(() => {
+    const chart = LightweightCharts.createChart(holder.current, { width: holder.current.clientWidth, height: holder.current.clientHeight, layout: { attributionLogo: true } });
+    const series = chart.addSeries(LightweightCharts.CandlestickSeries);
+    series.setData(Array.from({ length: 30 }, (_, n) => ({ time: 1792886400 + n * 60, open: 100 + n, high: 102 + n, low: 99 + n, close: 101 + n })));
+    chart.timeScale().fitContent();
+    const observer = new ResizeObserver(() => { chart.resize(holder.current.clientWidth, holder.current.clientHeight); chart.timeScale().fitContent(); });
+    observer.observe(holder.current);
+    window.gridProbe.chart = { version: LightweightCharts.version(), records: series.data().length };
+    return () => { observer.disconnect(); chart.remove(); };
+  }, []);
+  return <div ref={holder} className="chart-holder" aria-label="Synthetic OHLC display" />;
+}
+function App() {
+  const [owner, setOwner] = useState('synthetic-alex');
+  const [mode, setMode] = useState('demo');
+  const [account, setAccount] = useState(() => initial('demo', 'synthetic-alex'));
+  const [layout, setLayout] = useState(defaultLayout);
+  const [notice, setNotice] = useState('Synthetic study. No live account or provider.');
+  const [width, setWidth] = useState(960);
+  const container = useRef();
+  const mobile = width < 600;
+  const stateKey = (o = owner, m = mode) => `bark-grid-probe:v1:${o}:${m}`;
+  const layoutKey = (o = owner, m = mode) => `bark-grid-probe:layout:v1:${o}:${m}`;
+  useLayoutEffect(() => {
+    const resize = () => setWidth(container.current.clientWidth);
+    resize(); window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+  function changeContext(nextOwner, nextMode) {
+    let nextAccount, nextLayout, nextNotice;
+    try {
+      const saved = localStorage.getItem(stateKey(nextOwner, nextMode));
+      nextAccount = saved ? resume(saved) : initial(nextMode, nextOwner);
+      if (nextAccount.account.owner !== nextOwner || nextAccount.account.mode !== nextMode) throw new Error('Foreign synthetic state');
+      const savedLayout = localStorage.getItem(layoutKey(nextOwner, nextMode));
+      nextLayout = savedLayout ? JSON.parse(savedLayout) : safeClone(defaultLayout);
+      if (!validLayout(nextLayout)) throw new Error('Invalid local layout');
+      nextNotice = 'Synthetic profile/mode restored. Local storage is user-modifiable, not authentication.';
+    } catch (error) {
+      nextAccount = initial(nextMode, nextOwner); nextLayout = safeClone(defaultLayout);
+      nextNotice = `Local study state rejected: ${error.message}`;
+    }
+    // Commit identity, mode and their displayed fixture together; never render old account under a new label.
+    setOwner(nextOwner); setMode(nextMode); setAccount(nextAccount); setLayout(nextLayout); setNotice(nextNotice);
+  }
+  useEffect(() => { changeContext(owner, mode); }, []);
+  useEffect(() => {
+    window.gridProbe.snapshot = () => ({ owner, mode, accountOwner: account.account.owner, accountMode: account.account.mode, balance: spendable(account).toString(), entries: account.entries.length, receipt: account.entries.at(-1)?.receipt || null, layout: layout.map(({ i, x, y, w, h }) => ({ i, x, y, w, h })), mobile });
+    window.gridProbe.ready = true;
+  });
+  function act(receipt = false) {
+    try {
+      if (account.account.owner !== owner || account.account.mode !== mode) throw new Error('Profile/mode switch still restoring');
+      const next = receipt ? simulateReceipt(account, 'grid-order') : reserve(account, { id: 'grid-order', actor: owner, account: account.account.id, mode, amount: '1000000', fee: '1', quoteExpires: '2026-10-25T12:01:00.000Z', policyVersion: 1 }, frozenNow);
+      localStorage.setItem(stateKey(), JSON.stringify(next));
+      setAccount(next); setNotice('Synthetic action saved; no provider or financial side effect.');
+    } catch (error) { setNotice(`Denied: ${error.message}`); }
+  }
+  function saveLayout() {
+    try { localStorage.setItem(layoutKey(), JSON.stringify(layout)); setNotice('Desktop layout saved for this synthetic profile/mode.'); }
+    catch (error) { setNotice(`Layout not saved: ${error.message}`); }
+  }
+  function wider() {
+    setLayout(previous => previous.map(item => item.i === 'chart' ? { ...item, x: 0, y: 8, w: Math.min(item.w + 1, 12) } : item.i === 'evidence' ? { ...item, y: 18 } : item));
+  }
+  const shownLayout = mobile ? [...layout].sort((a, b) => a.y - b.y || a.x - b.x).map((item, index) => ({ ...item, x: 0, y: index * 10, w: 1, h: 10 })) : layout;
+  const order = [...shownLayout].sort((a, b) => a.y - b.y || a.x - b.x).map(item => item.i);
+  const panels = {
+    table: <><h2>Table / simulated action</h2><p>TEST base units: <output id="balance" data-owner={account.account.owner} data-mode={account.account.mode}>{spendable(account).toString()}</output></p><p>One TEST = 1,000,000 fixture units. Reserved cost: 1 test base unit; no product fee selected.</p><button id="reserve" onClick={() => act()}>Reserve 1 TEST</button><button id="receipt" onClick={() => act(true)}>Simulate receipt</button><p id="outcome">{account.entries.at(-1)?.receipt || 'No simulated receipt'}</p><table><caption>Synthetic assets</caption><tbody><tr><th>Asset</th><th>Display price</th></tr><tr><td>TEST</td><td>100 display units</td></tr></tbody></table></>,
+    chart: <><h2>Chart / synthetic display</h2><Chart /></>,
+    evidence: <><h2>Evidence</h2>{evidence.map(item => <details key={item.area}><summary>{item.area}: {item.state}</summary><p>{item.value}; source {item.source}; observed {item.observedAt || 'unavailable'}</p></details>)}<p>Missing evidence does not imply safety. Risk is separate from profitability.</p></>,
+  };
+  return <><h1>Generic synthetic grid comparison</h1><p>This technical slice is not a Bark art direction, a live interface or production authentication.</p><label>Profile <select id="profile" value={owner} onChange={e => changeContext(e.target.value, mode)}><option>synthetic-alex</option><option>synthetic-jamie</option></select></label><label>Mode <select id="mode" value={mode} onChange={e => changeContext(owner, e.target.value)}><option>demo</option><option>practice</option><option>event_paper</option></select></label><button id="wider" onClick={wider} disabled={mobile}>Widen chart (keyboard alternative)</button><button id="save-layout" onClick={saveLayout}>Save desktop layout</button><p id="notice" role="status">{notice}</p><div ref={container} className="grid-container"><GridLayout width={width} cols={mobile ? 1 : 12} rowHeight={30} margin={[10, 10]} layout={shownLayout} draggableHandle=".panel-handle" isDraggable={!mobile} isResizable={!mobile} onLayoutChange={next => { if (!mobile) setLayout(next.map(({ i, x, y, w, h }) => ({ i, x, y, w, h }))); }}>{order.map(id => <section key={id} data-panel={id}><div className="panel-handle">{id} panel — drag handle</div>{panels[id]}</section>)}</GridLayout></div><pre>TradingView Lightweight Charts™{`\n`}Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/</pre><p><a href="https://www.tradingview.com/" rel="noopener noreferrer">Charting by TradingView</a>; Apache-2.0. Grid/React dependency MIT texts retained with package review. No production distribution clearance claimed.</p></>;
+}
+window.gridProbe = { ready: false };
+createRoot(document.getElementById('app')).render(<App />);

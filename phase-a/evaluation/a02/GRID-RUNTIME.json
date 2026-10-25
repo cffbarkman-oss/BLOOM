@@ -1,0 +1,164 @@
+{
+  "status": "pass",
+  "acceptance": [
+    "React19.3 and actual grid1.5.4 render",
+    "actual chart5.2.1 with30 synthetic points",
+    "pointer resize changes grid layout",
+    "Enter keyboard alternative widens chart",
+    "saved layout restores after reload",
+    "exact shared-kernel receipt and idempotence",
+    "profile and all3 modes isolate fixtures",
+    "no displayed account under mismatched profile/mode labels",
+    "storage failure causes no hidden reservation",
+    "390px focused layout without overflow",
+    "reduced-motion pointer scenario",
+    "matching DOM and visual panel order",
+    "six evidence states inspectable",
+    "attribution retained",
+    "zero uncaught page exceptions or external page requests"
+  ],
+  "kernel_sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+  "fixture_sha256": "41b49ebba5f585dd627038494f27d95fef051036362f0dadf6c87b6c6f011082",
+  "html_sha256": "cb943affdcc892a81a2b9511761a41c0ab0fac34b9cb8245cd07bf46976c2578",
+  "css_sha256": "bc1e5d01527b76ec747b04ada5feeb71767b58088712931d7633223bb62850ca",
+  "bundle_sha256": "135fe332bd208c2d66f18abd4616021938e3c5c82ad7de13bd138bc2f1979364",
+  "chart_bundle_sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "harness_sha256": "3432aa2ba773b439f041f201e26d686254f141db7d7058166ade04c034a75581",
+  "package_review_sha256": "11d118cdcd2f7eed957e8c5fdcdc66f0a765eda97862e44a738b2ff374d6f40c",
+  "start_utc": "2026-10-25T19:41:35.925Z",
+  "end_utc": "2026-10-25T19:41:37.526Z",
+  "build": {
+    "tool": "esbuild0.28.2 pinned direct platform binary; no postinstall",
+    "milliseconds": 36.03673999999998,
+    "bytes": 921625,
+    "input_count": 33
+  },
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "pointer_layout": [
+    {
+      "i": "table",
+      "x": 0,
+      "y": 0,
+      "w": 5,
+      "h": 8
+    },
+    {
+      "i": "chart",
+      "x": 5,
+      "y": 0,
+      "w": 6,
+      "h": 11
+    },
+    {
+      "i": "evidence",
+      "x": 0,
+      "y": 11,
+      "w": 12,
+      "h": 8
+    }
+  ],
+  "restored_state": {
+    "owner": "synthetic-alex",
+    "mode": "demo",
+    "accountOwner": "synthetic-alex",
+    "accountMode": "demo",
+    "balance": "998999999",
+    "entries": 1,
+    "receipt": "SIMULATED:grid-order",
+    "layout": [
+      {
+        "i": "table",
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 8
+      },
+      {
+        "i": "chart",
+        "x": 0,
+        "y": 8,
+        "w": 7,
+        "h": 11
+      },
+      {
+        "i": "evidence",
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      }
+    ],
+    "mobile": false
+  },
+  "page_requests": [
+    {
+      "path": "/",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "/grid.css",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "/chart.js",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "/grid.js",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "[embedded CSS SVG]",
+      "loopback": false,
+      "embeddedImage": true
+    },
+    {
+      "path": "/favicon.ico",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "/",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "/grid.css",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "/chart.js",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "/grid.js",
+      "loopback": true,
+      "embeddedImage": false
+    },
+    {
+      "path": "[embedded CSS SVG]",
+      "loopback": false,
+      "embeddedImage": true
+    },
+    {
+      "path": "/favicon.ico",
+      "loopback": true,
+      "embeddedImage": false
+    }
+  ],
+  "page_exceptions": [],
+  "blocked_external_requests": [],
+  "scope": "Generic synthetic selective-library slice only. Not full upstream apps, framework award, production identity/accounting, native-device or production performance qualification."
+}
