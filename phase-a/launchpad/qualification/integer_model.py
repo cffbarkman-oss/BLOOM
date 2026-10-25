@@ -136,6 +136,9 @@ def cliff_locked_bps(vesting_percentage, cliff_seconds, elapsed_seconds):
     integer(vesting_percentage, 100)
     integer(cliff_seconds)
     integer(elapsed_seconds)
+    # get_damm_v2_vesting_parameters clamps zero-period cliffs to at least one
+    # second when liquidity_per_period is zero, including requested cliff zero.
+    cliff_seconds = max(1, cliff_seconds)
     vested = U128 * vesting_percentage // 100
     locked = vested if elapsed_seconds < cliff_seconds else 0
     return locked * BPS // U128
