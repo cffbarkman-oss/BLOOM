@@ -130,7 +130,8 @@
         "UI-WORKSPACE-STUDY",
         "LP-A02",
         "POLICY-APPLICABILITY",
-        "LP-MIGRATION-MODEL"
+        "LP-MIGRATION-MODEL",
+        "LP-ENTITLEMENT-MODEL"
       ],
       "evidence_scope": "A02 selected finite slice and terminal UI accepted; task/tool and queue P2 findings closed; local launchpad domain/history/source qualification limits under review",
       "id": "REVIEW",
@@ -522,6 +523,29 @@
       "state": "accepted",
       "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
       "tool_task": "LP-MIGRATION-MODEL"
+    },
+    {
+      "id": "LP-ENTITLEMENT-MODEL",
+      "depends_on": [
+        "LP-MIGRATION-MODEL"
+      ],
+      "state": "waiting",
+      "owner": "a02_evaluation",
+      "lease": {
+        "workspace": "/workspace/BARK-entitlement-qualification",
+        "branch": "phase-a/entitlement-qualification-2026-10-25",
+        "base": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+        "files": [
+          "phase-a/launchpad/entitlement/",
+          "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md"
+        ]
+      },
+      "significant_implementation": true,
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/ENTITLEMENT-MODEL.json",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "LP-ENTITLEMENT-MODEL",
+      "scope": "Previouslyrequestedfinite syntheticasset-bound funded-liability/claimreceipt model, notactualsettlement/custody/controller/price/permissionchange",
+      "current_authority": "ExistingboundedPhaseA source/modelqualification; repeatedstatusquestionsdonotaddauthority"
     }
   ],
   "dependency_review": {
