@@ -12,7 +12,7 @@ export async function startHarness(){
   const send=(status,value,type='application/json')=>{entry.status=status;res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(type==='application/json'?JSON.stringify(value):value);};
   try{
    if(req.headers.host!==origin.slice(7))return send(403,{error:'LITERAL_LOOPBACK_HOST_REQUIRED'});
-   if(req.url?.includes('?')||!['/','/app.js','/style.css','/orchard.svg','/api/session'].includes(req.url))return send(404,{error:'PATH_NOT_ALLOWED'});
+   if(req.url?.includes('?')||(!files.has(req.url)&&req.url!=='/api/session'))return send(404,{error:'PATH_NOT_ALLOWED'});
    if(req.headers.origin&&req.headers.origin!==origin)return send(403,{error:'ORIGIN_NOT_ALLOWED'});
    if(req.headers['sec-fetch-site']==='cross-site')return send(403,{error:'CROSS_SITE_DENIED'});
    if(req.headers.cookie||req.headers.authorization)return send(403,{error:'NO_CREDENTIALS'});
@@ -31,6 +31,6 @@ export async function startHarness(){
  });
  server.requestTimeout=5000;server.headersTimeout=5000;server.maxRequestsPerSocket=100;
  await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',ok);});origin='http://127.0.0.1:'+server.address().port;
- return {origin,token,audit,server,close:async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));}};
+ return {origin,token,audit,server,addFile:(path,data,type)=>{if(!/^\/[a-z0-9.-]+$/.test(path)||files.has(path)||path==='/api/session')throw Error('OWNED_STATIC_PREVIEW_PATH_ONLY');files.set(path,{data,type});},close:async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));}};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const h=await startHarness();console.log('Temporary SYNTHETIC UI: '+h.origin+' (no funds/network/provider)');const timer=setTimeout(()=>h.close(),15*60*1000);const close=async()=>{clearTimeout(timer);await h.close();};process.once('SIGTERM',close);process.once('SIGINT',close);}
