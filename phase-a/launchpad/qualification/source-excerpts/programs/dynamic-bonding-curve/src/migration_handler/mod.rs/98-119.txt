@@ -1,0 +1,22 @@
+pub fn get_migration_handler(
+    migration_option: MigrationOption,
+    migrated_collect_fee_mode: MigratedCollectFeeMode,
+    migration_sqrt_price: u128,
+) -> Box<dyn MigrationHandler> {
+    // if damm v1
+    if migration_option == MigrationOption::MeteoraDamm {
+        return Box::new(CompoundingLiquidity {
+            migration_sqrt_price,
+        });
+    }
+    // else damm v2
+    if migrated_collect_fee_mode == MigratedCollectFeeMode::Compounding {
+        Box::new(CompoundingLiquidity {
+            migration_sqrt_price,
+        })
+    } else {
+        Box::new(ConcentratedLiquidity {
+            migration_sqrt_price,
+        })
+    }
+}

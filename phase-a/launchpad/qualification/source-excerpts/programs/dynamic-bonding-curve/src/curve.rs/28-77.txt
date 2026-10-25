@@ -1,0 +1,50 @@
+/// Gets the delta amount_a for given liquidity and price range
+///
+/// # Formula
+///
+/// * `Δa = L * (1 / √P_lower - 1 / √P_upper)`
+/// * i.e. `L * (√P_upper - √P_lower) / (√P_upper * √P_lower)`
+pub fn get_delta_amount_base_unsigned(
+    lower_sqrt_price: u128,
+    upper_sqrt_price: u128,
+    liquidity: u128,
+    round: Rounding,
+) -> Result<u64> {
+    let result =
+        get_delta_amount_base_unsigned_256(lower_sqrt_price, upper_sqrt_price, liquidity, round)?;
+    require!(result <= U256::from(u64::MAX), PoolError::MathOverflow);
+    return Ok(result.try_into().map_err(|_| PoolError::TypeCastFailed)?);
+}
+
+pub fn get_delta_amount_base_unsigned_256(
+    lower_sqrt_price: u128,
+    upper_sqrt_price: u128,
+    liquidity: u128,
+    round: Rounding,
+) -> Result<U256> {
+    let result = get_delta_amount_base_unsigned_unchecked(
+        lower_sqrt_price,
+        upper_sqrt_price,
+        liquidity,
+        round,
+    )?;
+    return Ok(result);
+}
+
+/// * i.e. `L * (√P_upper - √P_lower) / (√P_upper * √P_lower)`
+pub fn get_delta_amount_base_unsigned_unchecked(
+    lower_sqrt_price: u128,
+    upper_sqrt_price: u128,
+    liquidity: u128,
+    round: Rounding,
+) -> Result<U256> {
+    let numerator_1 = U256::from(liquidity);
+    let numerator_2 = U256::from(upper_sqrt_price - lower_sqrt_price);
+
+    let denominator = U256::from(lower_sqrt_price).safe_mul(U256::from(upper_sqrt_price))?;
+
+    assert!(denominator > U256::ZERO);
+    let result = mul_div_u256(numerator_1, numerator_2, denominator, round)
+        .ok_or_else(|| PoolError::MathOverflow)?;
+    return Ok(result);
+}

@@ -1,0 +1,61 @@
+{
+  "status": "pass",
+  "tests": 15,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "phase-a/launchpad/qualification/test_model.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.075363,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "774a47b51a7eb5a781b9011068db30ef2c4dcc47c61addc6dfb0a29d1bffa022"
+    },
+    {
+      "command": [
+        "python3",
+        "phase-a/launchpad/qualification/check.py",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.036427,
+      "stdout_sha256": "77d0cf1b5c4cd2f41dbe4558bee0734cfdb6436a25ccf80aac98ac54afa3bc36",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "python3",
+        "phase-a/launchpad/qualification/check.py",
+        "--verify",
+        "--cache",
+        "/workspace/BARK-launchpad-protocol-research/phase-a/launchpad/research/.objects/MeteoraAg__dynamic-bonding-curve"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.061531,
+      "stdout_sha256": "eba86aa2cd0c3c202a9dfe2af9dc204c4157b6e07cba7d726a469190e57673da",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "portable_differing_root_verification": "pass",
+  "source_commit": "91e696eef6a3764157220f6c104f079b7830fc04",
+  "source_files": 13,
+  "source_excerpts": 33,
+  "selected_IDL_instructions": 6,
+  "model_results_sha256": "3b45cf0176a8cc7e5eec46a3ce284df1fc99d3c09d1950dfb529e05b05afea65",
+  "module_sha256": "c5083a875a07c2265b54fce0a601029f98708d8029287341e123666b929e019f",
+  "test_sha256": "808d03867bb4d816ea6dbf1708de16bc9e6bfda7f08f107f2949406e7183daa1",
+  "source_capsule_sha256": "418d80d0a60ec15a2432f6f355be6aed65c63929783cf22199ccca09505c51d8",
+  "policy_capsule_sha256": "3f8cd1890cace2ed0de9f66185cdea6e162a4946ac05eabf699d4d725c49ee18",
+  "observed_start": "2026-10-25T23:04:49.248137+00:00",
+  "observed_end": "2026-10-25T23:17:38.549297+00:00",
+  "elapsed_wall_seconds": 769.301,
+  "new_spend_usd": 0,
+  "dependencies_added": 0,
+  "vendor_code_executed": false,
+  "network_calls": 0,
+  "production_acceptance": "NOT RUN",
+  "engineering_days_tokens_provider_cost_model_effort_speed": "Unobservable; no conversion of wall time into engineering days; existing configuration unchanged.",
+  "economic_Configuration_A": "Provisionally selected owner direction via coordinator; exact deployed configuration not proven.",
+  "protection_Candidate_A": "Preserved11%cliff25h+89%protected; controller and whole-core migration unqualified."
+}
