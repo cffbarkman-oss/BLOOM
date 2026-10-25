@@ -1,6 +1,6 @@
 {
   "schema": "Bark.LP-A02.acceptance-proposal.v1",
-  "status": "IMPLEMENTATION_AUTHORIZED_INITIAL_VIEWPORTS_CAPTURED_FULL_CASES_PENDING",
+  "status": "12_LOCAL_CASES_PASSED_INDEPENDENT_UI_REVIEW_PENDING",
   "baseCommit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
   "implementationBlocked": false,
   "screens": [
@@ -93,7 +93,8 @@
         "H02"
       ],
       "requiredResult": "Create/edit synthetic draft; curve/direct and6/8decimals explicit; required disclosures preserved; edit invalidates old review/consent/plan; no new supply/team/buy policy",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U01"
     },
     {
       "id": "U02",
@@ -102,7 +103,8 @@
         "H04"
       ],
       "requiredResult": "Review displays core-returned allocation/net targets, quote basis/rates/provider accounting/rounding, units/decimals, cost/debit caps, recipient entitlements and provisional status; positive token deduction conflict rejected",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U02"
     },
     {
       "id": "U03",
@@ -111,7 +113,8 @@
         "H12"
       ],
       "requiredResult": "Prepare only after explicit exact-digest mock consent; inspect/download unsigned semantic JSON; all18production fields null, signingNONE, provider null, networknone, empty actual address/transaction arrays, broadcastablefalse",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U03"
     },
     {
       "id": "U04",
@@ -120,7 +123,8 @@
         "H06"
       ],
       "requiredResult": "Manually step both actual core paths; curve milestones/graduation distinct from explicit paired direct pool; one protected successor with same assets/principal and no private withdrawal",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U04"
     },
     {
       "id": "U05",
@@ -129,7 +133,8 @@
         "H07"
       ],
       "requiredResult": "Unknown visibly pending; fresh retry/claim unavailable and core denies forced requests; exact replay returns original receipt/no second debit; explicit correlated reconciliation; generic/uncorrelated outcomes denied",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U05"
     },
     {
       "id": "U06",
@@ -138,7 +143,8 @@
         "H08"
       ],
       "requiredResult": "Known failed fixture shows spent vs recoverable; only entitled unused/uncommitted budget claimed once; completed principal excluded; claim closes workflow and prevents refund-plus-completion",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U06"
     },
     {
       "id": "U07",
@@ -147,7 +153,8 @@
         "H09"
       ],
       "requiredResult": "Missing/expired/changed/revoked agreement and wrong actor/command/configuration digests rejected by actual core even if browser controls are forced; no time expiry private unlock",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U07"
     },
     {
       "id": "U08",
@@ -156,7 +163,8 @@
         "H11"
       ],
       "requiredResult": "Read-only core snapshots keep owed creator/holder/reward entitlements and protected principal separate from unused budget/support display; no payout/boost/trading action or end-to-end reward qualification inferred",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U08"
     },
     {
       "id": "U09",
@@ -165,25 +173,29 @@
         "H13"
       ],
       "requiredResult": "Observe every browser/harness request: only owned loopback origin, no external SDK/provider/wallet/RPC/service; marketplace purpose untouched; no persistent account/storage/credentials",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U09"
     },
     {
       "id": "U10",
       "historyCases": [],
       "requiredResult": "Keyboard-only draft\u2192review\u2192plan\u2192unknown/recovery\u2192receipt; labelled fields/errors, focus after view/error/details change, no keyboard trap; current step aria/current and live status announced without duplicate confirmations",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U10"
     },
     {
       "id": "U11",
       "historyCases": [],
       "requiredResult": "Desktop/mobile bounds, readable labels, touch targets, no horizontal overflow, no obscured primary action, distinct mobile composition; computed paint colours and rendered pixels show no decorative/general-success green or missing glyphs",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U11"
     },
     {
       "id": "U12",
       "historyCases": [],
       "requiredResult": "Thin adapter and direct core invocation on the same deterministic event sequence yield exactly equal returned plan/state/receipt/error semantics; stale/reordered browser responses cannot replace newer displayed revision; no browser accounting logic; all old source/art/preview bytes preserved",
-      "status": "NOT_RUN"
+      "status": "PASSED_LOCAL",
+      "evidence": "CHECKS.json:U12"
     }
   ],
   "requiredArtifacts": [
@@ -239,5 +251,6 @@
   },
   "independentAcceptance": "new frozen UI candidate requires independent review; old23core tests/oldUI passes do not transfer; no production/native-device/accessibility certification",
   "minimumExit": "all functional/negative/transport/visual cases pass or checkpoint accurately marks blocking failures; no misleading controls; independent review remains separately recorded",
-  "coordinatorApprovalCommit": "b8a1d3b3286dae4829cfc90b4569e56595596fbf"
+  "coordinatorApprovalCommit": "b8a1d3b3286dae4829cfc90b4569e56595596fbf",
+  "currentMarketplaceClarification": "Token discovery/buying/selling; prior research/tools applicability suspended. H13 is historical scope evidence, not current commerce policy. No marketplace implementation."
 }

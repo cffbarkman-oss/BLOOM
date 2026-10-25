@@ -1,46 +1,56 @@
 {
-  "status": "all seven actual PNGs inspected using view_image",
+  "status": "corrected six viewport PNGs, scrolled state and comparison inspected with view_image",
   "screenshots": [
     {
       "file": "desktop-review-viewport.png",
-      "sha256": "cb3b5a889591f957c3632467d09b868841668461193aad9d712d684ae4546746",
-      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+      "sha256": "ebb0b2e72d644ebadeb2f7a4eb2adea76be9d595da1e4f3bcb1127ae60ba7b71",
+      "inspection": "coherent readable viewport; header/banner/creator/source/clock visible; no missing glyphs or decorative green"
     },
     {
       "file": "desktop-recovery-viewport.png",
-      "sha256": "d630d8756d8dff4f63bd45de4ac6c4d300c0551b90a868f203ee2cd2531bacd3",
-      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+      "sha256": "d1ccaeaab616241e8df4e8cc96d80385f9778d7c5bfe95e43edf438f3d403892",
+      "inspection": "coherent readable viewport; header/banner/creator/source/clock visible; no missing glyphs or decorative green"
     },
     {
       "file": "mobile-draft-viewport.png",
       "sha256": "aa7d7ed2d9be019ce09aae39c3415afe660e2d973d023b597b51bb5e30e86d6f",
-      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+      "inspection": "coherent readable viewport; header/banner/creator/source/clock visible; no missing glyphs or decorative green"
     },
     {
       "file": "mobile-review-viewport.png",
-      "sha256": "aa2835fd86a01839736e6eab6bf017c56ca3dcf0328445dd871394a216f9679c",
-      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+      "sha256": "2b587bf1b8e1cf7d0f2f4934dd260cd1f46f2362e2106124723fa2e17d7f887f",
+      "inspection": "coherent readable viewport; header/banner/creator/source/clock visible; no missing glyphs or decorative green"
     },
     {
       "file": "mobile-unknown-viewport.png",
       "sha256": "97e2d7866227e4011c1d8acee09389a77f7ec84e0a218073de987cf9de89acaf",
-      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+      "inspection": "coherent readable viewport; header/banner/creator/source/clock visible; no missing glyphs or decorative green"
     },
     {
       "file": "mobile-receipt-viewport.png",
       "sha256": "68c4be27bfc518834e64fc41c7896d4f69d0a191a2a1576a1ae995277cb53b68",
-      "inspection": "readable coherent viewport; no missing glyphs or decorative green visible"
+      "inspection": "coherent readable viewport; header/banner/creator/source/clock visible; no missing glyphs or decorative green"
+    }
+  ],
+  "scrolled": [
+    {
+      "file": "mobile-unknown-scrolled.png",
+      "label": "Mobile unknown \u00b7 explicitly scrolled220px",
+      "scrollY": 220,
+      "pageYOffset": 220,
+      "pageTop": 220,
+      "contextY": 0,
+      "contextHeight": 115,
+      "contextText": "mock-creatorMOCK \u00b7 CURVE \u00b7 6 decimalslocalMock.v1 \u00b7 core d5d0aa6Clock 12:00 UTC \u00b7 NO LIVE ACCOUNT",
+      "sha256": "6b94122e59522f7a00f97ad19d596faaa16d0a3289b0dead32f72843119f4b15"
     }
   ],
   "comparison": {
     "file": "comparison.png",
-    "sha256": "9c8de4372c6949aff88a1300b88d32eeac5711ff88de922775d8be0a9486f4e2",
-    "inspection": "styled browser-rendered six-state contact sheet inspected"
+    "sha256": "92e34191546eb2b6218586696e3e254c75de3c3f31896da7bfb364dc11b35e55",
+    "inspection": "browser-rendered six-state comparison inspected"
   },
-  "notes": [
-    "First render exposed obscured mobile draft action and offscreen mobile review consent; compact chrome/summary corrected before this checkpoint.",
-    "Comparison inline CSS was blocked by self-only CSP; separate portable comparison.css now applies without relaxing UI CSP.",
-    "Detailed measured colour/focus/touch/negative acceptance still pending; no native-device certification."
-  ],
-  "independentReview": "PENDING"
+  "captureCorrection": "Original6aff encoded PNG headers already match current headers; no omission defect established. See CAPTURE-DIAGNOSTIC.json. Current fixed context/stable DOM is tested; pre/post measurements and actual PNG-band evidence replace hardcoded metadata.",
+  "independentReview": "PENDING",
+  "qualification": "finite local synthetic only; no native-device/accessibility/production acceptance"
 }

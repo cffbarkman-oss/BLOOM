@@ -1,12 +1,14 @@
 /** Temporary literal-loopback test harness, not an application service. */
-import http from 'node:http';import {randomBytes,timingSafeEqual} from 'node:crypto';
+import http from 'node:http';import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';import {fileURLToPath,pathToFileURL} from 'node:url';import {resolve,dirname} from 'node:path';
 import {newSession,apply,view} from './session.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 export async function startHarness(){
+ const evidence=JSON.parse(await readFile(resolve(here,'EVIDENCE.json'),'utf8'));for(const source of evidence.sources.filter(s=>s.role==='core'))if(createHash('sha256').update(await readFile(resolve(here,'../../..',source.path))).digest('hex')!==source.sha256)throw Error('PINNED_CORE_SOURCE_CHANGED');if(createHash('sha256').update(await readFile(resolve(here,'../../src/kernel.ts'))).digest('hex')!=='4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a')throw Error('PINNED_KERNEL_CHANGED');
  let session=newSession();const token=randomBytes(24).toString('hex'),audit=[];let origin;
  const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
  const files=new Map();for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{data:await readFile(resolve(here,file)),type});
+ files.set('/favicon.ico',files.get('/orchard.svg'));
  const server=http.createServer(async(req,res)=>{
   const entry={method:req.method,path:req.url,status:null};audit.push(entry);
   const send=(status,value,type='application/json')=>{entry.status=status;res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(type==='application/json'?JSON.stringify(value):value);};

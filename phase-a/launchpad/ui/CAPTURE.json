@@ -1,5 +1,5 @@
 {
-  "status": "first usable viewport capture; detailed acceptance and visual inspection pending",
+  "status": "corrected native viewport capture; actual pre/post context metrics and pixel assertions recorded in CHECKS.json",
   "shots": [
     {
       "file": "desktop-review-viewport.png",
@@ -7,9 +7,63 @@
       "height": 900,
       "label": "Desktop · explicit provisional review",
       "scrollY": 0,
+      "contextMetrics": {
+        "scrollY": 0,
+        "scrollX": 0,
+        "pageYOffset": 0,
+        "visualViewport": {
+          "pageTop": 0,
+          "offsetTop": 0,
+          "height": 900
+        },
+        "context": [
+          {
+            "className": "context-shell",
+            "x": 0,
+            "y": 0,
+            "height": 119.5,
+            "bottom": 119.5,
+            "display": "block",
+            "position": "static"
+          },
+          {
+            "className": "banner",
+            "x": 0,
+            "y": 0,
+            "height": 28,
+            "bottom": 28,
+            "display": "block",
+            "position": "static"
+          },
+          {
+            "className": "header",
+            "x": 0,
+            "y": 28,
+            "height": 56,
+            "bottom": 84,
+            "display": "flex",
+            "position": "static"
+          },
+          {
+            "className": "context",
+            "x": 0,
+            "y": 84,
+            "height": 35.5,
+            "bottom": 119.5,
+            "display": "flex",
+            "position": "static"
+          }
+        ]
+      },
+      "afterCapture": {
+        "scrollY": 0,
+        "pageYOffset": 0,
+        "pageTop": 0,
+        "contextY": 0
+      },
       "version": 4,
       "stage": "MOCK_TERMS_REVIEW_REQUIRED",
-      "sha256": "cb3b5a889591f957c3632467d09b868841668461193aad9d712d684ae4546746"
+      "sha256": "ebb0b2e72d644ebadeb2f7a4eb2adea76be9d595da1e4f3bcb1127ae60ba7b71"
     },
     {
       "file": "desktop-recovery-viewport.png",
@@ -17,9 +71,63 @@
       "height": 900,
       "label": "Desktop · unknown graduation / recovery",
       "scrollY": 0,
+      "contextMetrics": {
+        "scrollY": 0,
+        "scrollX": 0,
+        "pageYOffset": 0,
+        "visualViewport": {
+          "pageTop": 0,
+          "offsetTop": 0,
+          "height": 900
+        },
+        "context": [
+          {
+            "className": "context-shell",
+            "x": 0,
+            "y": 0,
+            "height": 119.5,
+            "bottom": 119.5,
+            "display": "block",
+            "position": "static"
+          },
+          {
+            "className": "banner",
+            "x": 0,
+            "y": 0,
+            "height": 28,
+            "bottom": 28,
+            "display": "block",
+            "position": "static"
+          },
+          {
+            "className": "header",
+            "x": 0,
+            "y": 28,
+            "height": 56,
+            "bottom": 84,
+            "display": "flex",
+            "position": "static"
+          },
+          {
+            "className": "context",
+            "x": 0,
+            "y": 84,
+            "height": 35.5,
+            "bottom": 119.5,
+            "display": "flex",
+            "position": "static"
+          }
+        ]
+      },
+      "afterCapture": {
+        "scrollY": 0,
+        "pageYOffset": 0,
+        "pageTop": 0,
+        "contextY": 0
+      },
       "version": 9,
       "stage": "MOCK_RECOVERY_PENDING",
-      "sha256": "d630d8756d8dff4f63bd45de4ac6c4d300c0551b90a868f203ee2cd2531bacd3"
+      "sha256": "d1ccaeaab616241e8df4e8cc96d80385f9778d7c5bfe95e43edf438f3d403892"
     },
     {
       "file": "mobile-draft-viewport.png",
@@ -27,6 +135,60 @@
       "height": 844,
       "label": "Mobile · draft / distinct task view",
       "scrollY": 0,
+      "contextMetrics": {
+        "scrollY": 0,
+        "scrollX": 0,
+        "pageYOffset": 0,
+        "visualViewport": {
+          "pageTop": 0,
+          "offsetTop": 0,
+          "height": 844
+        },
+        "context": [
+          {
+            "className": "context-shell",
+            "x": 0,
+            "y": 0,
+            "height": 115,
+            "bottom": 115,
+            "display": "block",
+            "position": "fixed"
+          },
+          {
+            "className": "banner",
+            "x": 0,
+            "y": 0,
+            "height": 23,
+            "bottom": 23,
+            "display": "block",
+            "position": "static"
+          },
+          {
+            "className": "header",
+            "x": 0,
+            "y": 23,
+            "height": 48,
+            "bottom": 71,
+            "display": "flex",
+            "position": "static"
+          },
+          {
+            "className": "context",
+            "x": 0,
+            "y": 71,
+            "height": 44,
+            "bottom": 115,
+            "display": "flex",
+            "position": "static"
+          }
+        ]
+      },
+      "afterCapture": {
+        "scrollY": 0,
+        "pageYOffset": 0,
+        "pageTop": 0,
+        "contextY": 0
+      },
       "version": 10,
       "stage": "DRAFT",
       "sha256": "aa7d7ed2d9be019ce09aae39c3415afe660e2d973d023b597b51bb5e30e86d6f"
@@ -37,9 +199,63 @@
       "height": 844,
       "label": "Mobile · provisional terms / consent",
       "scrollY": 0,
+      "contextMetrics": {
+        "scrollY": 0,
+        "scrollX": 0,
+        "pageYOffset": 0,
+        "visualViewport": {
+          "pageTop": 0,
+          "offsetTop": 0,
+          "height": 844
+        },
+        "context": [
+          {
+            "className": "context-shell",
+            "x": 0,
+            "y": 0,
+            "height": 115,
+            "bottom": 115,
+            "display": "block",
+            "position": "fixed"
+          },
+          {
+            "className": "banner",
+            "x": 0,
+            "y": 0,
+            "height": 23,
+            "bottom": 23,
+            "display": "block",
+            "position": "static"
+          },
+          {
+            "className": "header",
+            "x": 0,
+            "y": 23,
+            "height": 48,
+            "bottom": 71,
+            "display": "flex",
+            "position": "static"
+          },
+          {
+            "className": "context",
+            "x": 0,
+            "y": 71,
+            "height": 44,
+            "bottom": 115,
+            "display": "flex",
+            "position": "static"
+          }
+        ]
+      },
+      "afterCapture": {
+        "scrollY": 0,
+        "pageYOffset": 0,
+        "pageTop": 0,
+        "contextY": 0
+      },
       "version": 13,
       "stage": "MOCK_TERMS_REVIEW_REQUIRED",
-      "sha256": "aa2835fd86a01839736e6eab6bf017c56ca3dcf0328445dd871394a216f9679c"
+      "sha256": "2b587bf1b8e1cf7d0f2f4934dd260cd1f46f2362e2106124723fa2e17d7f887f"
     },
     {
       "file": "mobile-unknown-viewport.png",
@@ -47,6 +263,60 @@
       "height": 844,
       "label": "Mobile · pending unknown / explicit reconciliation",
       "scrollY": 0,
+      "contextMetrics": {
+        "scrollY": 0,
+        "scrollX": 0,
+        "pageYOffset": 0,
+        "visualViewport": {
+          "pageTop": 0,
+          "offsetTop": 0,
+          "height": 844
+        },
+        "context": [
+          {
+            "className": "context-shell",
+            "x": 0,
+            "y": 0,
+            "height": 115,
+            "bottom": 115,
+            "display": "block",
+            "position": "fixed"
+          },
+          {
+            "className": "banner",
+            "x": 0,
+            "y": 0,
+            "height": 23,
+            "bottom": 23,
+            "display": "block",
+            "position": "static"
+          },
+          {
+            "className": "header",
+            "x": 0,
+            "y": 23,
+            "height": 48,
+            "bottom": 71,
+            "display": "flex",
+            "position": "static"
+          },
+          {
+            "className": "context",
+            "x": 0,
+            "y": 71,
+            "height": 44,
+            "bottom": 115,
+            "display": "flex",
+            "position": "static"
+          }
+        ]
+      },
+      "afterCapture": {
+        "scrollY": 0,
+        "pageYOffset": 0,
+        "pageTop": 0,
+        "contextY": 0
+      },
       "version": 18,
       "stage": "MOCK_RECOVERY_PENDING",
       "sha256": "97e2d7866227e4011c1d8acee09389a77f7ec84e0a218073de987cf9de89acaf"
@@ -57,6 +327,60 @@
       "height": 844,
       "label": "Mobile · closed workflow / correlated receipt",
       "scrollY": 0,
+      "contextMetrics": {
+        "scrollY": 0,
+        "scrollX": 0,
+        "pageYOffset": 0,
+        "visualViewport": {
+          "pageTop": 0,
+          "offsetTop": 0,
+          "height": 844
+        },
+        "context": [
+          {
+            "className": "context-shell",
+            "x": 0,
+            "y": 0,
+            "height": 115,
+            "bottom": 115,
+            "display": "block",
+            "position": "fixed"
+          },
+          {
+            "className": "banner",
+            "x": 0,
+            "y": 0,
+            "height": 23,
+            "bottom": 23,
+            "display": "block",
+            "position": "static"
+          },
+          {
+            "className": "header",
+            "x": 0,
+            "y": 23,
+            "height": 48,
+            "bottom": 71,
+            "display": "flex",
+            "position": "static"
+          },
+          {
+            "className": "context",
+            "x": 0,
+            "y": 71,
+            "height": 44,
+            "bottom": 115,
+            "display": "flex",
+            "position": "static"
+          }
+        ]
+      },
+      "afterCapture": {
+        "scrollY": 0,
+        "pageYOffset": 0,
+        "pageTop": 0,
+        "contextY": 0
+      },
       "version": 21,
       "stage": "MOCK_CLOSED_UNUSED_CLAIMED",
       "sha256": "68c4be27bfc518834e64fc41c7896d4f69d0a191a2a1576a1ae995277cb53b68"
@@ -69,9 +393,10 @@
       "version": 4
     }
   ],
-  "requests": 35,
+  "requests": 36,
   "external": [],
   "exceptions": [],
   "consoleErrors": [],
+  "browserLogErrors": [],
   "independentReview": "PENDING"
 }
