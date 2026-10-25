@@ -27,14 +27,274 @@
     "--glob",
     "!**/policy-excerpts/**",
     "--glob",
-    "!**/MARKETPLACE-TERMINOLOGY-AUDIT.*"
+    "!**/MARKETPLACE-TERMINOLOGY-AUDIT.*",
+    "."
   ],
   "self_exclusion": "This audit output excluded from its own search; it records the classification, not a new product instruction",
-  "matched_files": 0,
-  "classifications": {},
+  "matched_files": 42,
+  "classifications": {
+    "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT": 22,
+    "FROZEN_REVIEW_INPUT": 5,
+    "HISTORICAL_INVOCATION_OR_TEST_FIXTURE": 3,
+    "HISTORICAL_SOURCE_SNAPSHOT": 12
+  },
   "remaining_unclassified": [],
   "active_interpretation": "Token discovery/buying/selling marketplace second; far-future research/tools store separate",
   "controls": "Existing significant-dispatch/reuse acceptance now validates current pointer/effective-policy and four real rejection cases; independent review pending",
   "history": "Original votes/quotes/archive and frozen source capsule bytes remain unchanged",
-  "files": []
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "5ee05401cc47f710fb0054ee8601b7573b9ca1f8b57f873d64b75df6b4573135"
+    },
+    {
+      "path": "CLAUDE.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "85c62f0e4d7ea62046448f1de556001dec9dca47548dca797f95876615789142"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "7ac78aeb436cf684ecdea165227bd185f4285d8c587939f662ada5f14a3f6ce3"
+    },
+    {
+      "path": "docs/OWNER_DIRECTION_2026-10-19.md",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "b9cfb1789b73935e1a20a0cffa20549566790fc1b370902d80b17bf18fb10a5f"
+    },
+    {
+      "path": "docs/bark/CURRENT-PLAN.json",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "ad620f3f9075ea76244189dc345e714b34d46865f08e61bdc73b475f284416f8"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "cd41197cf4b71c9b64ab9f4be54fd5b80e5997b221c7f30e1dd573374278f12e"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/CURRENT-READING-GUIDE.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "d4a884530be42eb1ae7ea7397f94887d89ddb7b51e468f2dcd910b109a984073"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/DECISION-REGISTER-149.json",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "87d24582c6157814fd5fd2b2eb84e3bb3468943426d4c743f5452837a45bd744"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/EFFECTIVE-LAUNCHPAD-POLICY.json",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "6b59754f124caab7d728f45f7f536a84a0f8ba55f79ab34a24f06282464c5823"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-OWNER-CLARIFICATION-2026-10-25.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "aeaa86103809731ebc03255284ec3746b4738e9382d98898724b4c3e10183aeb"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "45390db603e4e5152054e727e19f2aa56d0881b4abebaed869d15670ca44b90c"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "dcf00c84d5f557ad8babf4a2802c365e813b85d90048ad6c4341ce3d5aca0fba"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/SETTLEMENT-FEE-RECOVERY-RECEIPT.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "6f46387d9959949c2614d652b08992991413789a846ba3a16404de70fe12521a"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-launchpad-first/SUPERSESSION-MAP.json",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "908691d46ccf128549608d2a56c5e16275c891ff180894ab19006ed7e32d4469"
+    },
+    {
+      "path": "docs/bark/amendments/2026-10-25-preflight/DECISION-REGISTER-149.json",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "b147baba8eba394ad513c589ef7b76232238b62a53b12fc83d58732160d9da3f"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/CONTINUATION-RESULT.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "4537dce174d81d49cb7a263858d972cb0db703f7f3582eb4d24f8c77443899c4"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/LAUNCHPAD-FIRST-READINESS.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "e112f949c4acde0e89b09e964762ce0137379e63b868d0ce658eeb9a8d8528c1"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/README.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "9498c8ea9df876556332eda463315b787602b8853f247942dab12eb864560302"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "486a878ce169e830b1b19a197b3f98eb6f5fc3a537ee0fbfa215c23704e2e4d8"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/HISTORY-AND-LOCAL-CONTRACT.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "e649ae795b3f75fa4a0d2cc5201c72daf8352a4ae64f907f607d4fcd95a68792"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md",
+      "classification": "FROZEN_REVIEW_INPUT",
+      "governing_note": "Effective history/UI reading notices; not current marketplace permission",
+      "sha256_at_sweep": "16c64ab9e1557fd2a83b38cb49655ce4f56c91d2e5cb909a416690b454a2e879"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/marketplace/EVIDENCE.json",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "a70ba8f47db6b5e36ef54f6f07def890eca3e83af8105b2ae9b4e29fd1f55d6f"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/marketplace/TRADE-HISTORY-RECEIPT.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "56284bdd584e6a5b6dec3202390bc3096c324c4a2b5484d678b0dd525da0f5aa"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/DECISION-REGISTER-149.json",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "7b8cf2dcd3c7f5ce41884bbea0827203122d9973a7deabfff9a1498ab14869bb"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/DECISION-TRACE-149.json",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "32b8c688e1f2067268d73fc71c43694f0594051c44cae97ddd59dd7181060ba3"
+    },
+    {
+      "path": "docs/product-decisions/2026-10-21/implementation-preflight-2026-10-23/EVIDENCE.json",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "f0773357a3a79e23d2a8f5342a4762c5f1bce9c8a2385dcf6a08ed4ebaa91b67"
+    },
+    {
+      "path": "docs/recovery/2026-10-19/01_RECOVERY_REPORT.md",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "f4d1c382d177b4a043c9abbe1e78cf10e6f0c969257a48ee20205e7f467f32ec"
+    },
+    {
+      "path": "docs/recovery/2026-10-19/02_HISTORICAL_DECISION_REGISTER.md",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "5d95afffd5624e3adebc98490fab37d3b91387f7df5a221b5843ddeff5e002e0"
+    },
+    {
+      "path": "docs/recovery/2026-10-19/04_COMPLETE_SCREEN_AND_UX_BLUEPRINT.md",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "e931dba9bbafe126cf3a8bd25ab82cb8446713a149e0248c1092b5fb4b49fa28"
+    },
+    {
+      "path": "docs/recovery/2026-10-19/06_BUSINESS_AND_COMPETITIVE_STRATEGY.md",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "94b71ed8b8506669592f19b736e7da4837cbab020876e59bd1f4411a68b97560"
+    },
+    {
+      "path": "docs/recovery/2026-10-19/07_PRODUCT_DECISIONS_FOR_OWNER.md",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "5f8b60cc3050fa11b4a541f342911837c45940345ce3fcc5716d4db058d9e320"
+    },
+    {
+      "path": "docs/recovery/2026-10-19/08_DEVELOPMENT_ROADMAP.md",
+      "classification": "HISTORICAL_SOURCE_SNAPSHOT",
+      "governing_note": "Current reading guide and owner overlays; unsuperseded approved rules preserved",
+      "sha256_at_sweep": "f1d3d234a930c8f2e382664ecae91f09cbc783d33f0e49397e5bd711128ede05"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/HISTORICAL-DISPATCH-NOTICE.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "9f7a5f8d4d254b3d2b788eb95aa77f7ca778cbda3b8eb1391642976921459930"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/INTEGRATED-REVIEW-DISPATCH.json",
+      "classification": "HISTORICAL_INVOCATION_OR_TEST_FIXTURE",
+      "governing_note": "Historical dispatch notice/current live register; captured payload is not new instruction",
+      "sha256_at_sweep": "ed8bb7ebbf455425952d9f567c39f565c39b8650134ba41ee1975cff25a4d2cd"
+    },
+    {
+      "path": "phase-a/evaluation/coordinator/routing/INTEGRATED-REVIEW-PROMPT.txt",
+      "classification": "HISTORICAL_INVOCATION_OR_TEST_FIXTURE",
+      "governing_note": "Historical dispatch notice/current live register; captured payload is not new instruction",
+      "sha256_at_sweep": "3a03b81fb79d0ea1ccd99ce15438b5d616c8dbf0b09c22677bc57342eaab3274"
+    },
+    {
+      "path": "phase-a/evaluation/orchestration/fixtures/TASK-REGISTER-CURRENT.json",
+      "classification": "HISTORICAL_INVOCATION_OR_TEST_FIXTURE",
+      "governing_note": "Historical dispatch notice/current live register; captured payload is not new instruction",
+      "sha256_at_sweep": "bc986071cb20f220b87e6935c08f62b9d9c5b2373b2404caca12c2d679878da0"
+    },
+    {
+      "path": "phase-a/launchpad/history/CAPSULE.json",
+      "classification": "FROZEN_REVIEW_INPUT",
+      "governing_note": "Effective history/UI reading notices; not current marketplace permission",
+      "sha256_at_sweep": "eff432bb89278ddcfc01cb616e953e6fca7ffe0c4c5e1106847074dae20f691c"
+    },
+    {
+      "path": "phase-a/launchpad/history/EVIDENCE.json",
+      "classification": "FROZEN_REVIEW_INPUT",
+      "governing_note": "Effective history/UI reading notices; not current marketplace permission",
+      "sha256_at_sweep": "ada8f06a7f1803204bceaab4cb19a48aadb3afeb053a02fabe84e6209641475d"
+    },
+    {
+      "path": "phase-a/launchpad/history/README.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "21b878055aa29255022566373d3e224f8348f274f906d2cbfff1a915ac0cfb2d"
+    },
+    {
+      "path": "phase-a/launchpad/ui/ACCEPTANCE.json",
+      "classification": "FROZEN_REVIEW_INPUT",
+      "governing_note": "Effective history/UI reading notices; not current marketplace permission",
+      "sha256_at_sweep": "e6eb67e2f0519260928b696b6026c5a59c23eb5256bb7cf83709ebee0ba1ca8b"
+    },
+    {
+      "path": "phase-a/launchpad/ui/CHECKS.json",
+      "classification": "FROZEN_REVIEW_INPUT",
+      "governing_note": "Effective history/UI reading notices; not current marketplace permission",
+      "sha256_at_sweep": "775376d51665e13f2cb24291d4885cc95c6d3b0f2c7594fb0a45656c01cf4dc9"
+    },
+    {
+      "path": "phase-a/launchpad/ui/README.md",
+      "classification": "CURRENT_TOKEN_OR_EXPLICIT_HISTORICAL_FAR_FUTURE_CONTEXT",
+      "governing_note": "Current token meaning, exclusions, labelled historical quote/nested record or far-future store only",
+      "sha256_at_sweep": "cb7f3332f97af919c76335ab3842bac365e151fb3ef1f67e0438912dceea60a5"
+    }
+  ],
+  "capture_correction": "Initial Python report generation inherited exhausted stdin and recorded0files despite separate actual shell sweep. Corrected command explicitly searches . with DEVNULL input and asserts nonempty known inventory; no source files altered by audit."
 }
