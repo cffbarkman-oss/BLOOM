@@ -1,0 +1,46 @@
+{
+  "checkpoint": "Phase A only",
+  "base_commit": "531557554966a3930994a5762107bfeeeb82c83b",
+  "status": "active_reviewable_slice; full A02 qualification incomplete",
+  "budget_usd_new_spend": 0,
+  "cap_engineering_days": 5,
+  "tasks": [
+    {
+      "id": "A01",
+      "state": "verified",
+      "evidence": "START-RECEIPT.json; phase-a/tools/handoff_check.py",
+      "limitations": "No ignored Mac database/cache backup; original checkouts untouched"
+    },
+    {
+      "id": "A02",
+      "state": "partial",
+      "evidence": "COMPARISON-AND-REUSE.md; common synthetic slice and three pattern variants",
+      "remaining": "Actual upstream framework/fork comparison, cold/warm device/performance measurements and native evidence not established; no framework award based on shared-kernel tests"
+    },
+    {
+      "id": "A03",
+      "state": "implemented_fixture_slice_independently_reviewed",
+      "evidence": "phase-a/policies/decision-evidence.json; 5 exact-policy families; strict TypeScript synthetic state kernel",
+      "limitations": "Fixture subset does not implement all product policies or production authentication/accounting"
+    },
+    {
+      "id": "A04",
+      "state": "ready_for_owner_visual_review",
+      "evidence": "DESIGN-REVIEW.md; six previews",
+      "limitations": "No aesthetic selection or native-app qualification implied"
+    },
+    {
+      "id": "A05",
+      "state": "verified_for_this_slice",
+      "evidence": "VALIDATION.json; INDEPENDENT-REVIEW.json; separate-process interrupted/resume exercise",
+      "limitations": "No unattended orchestration, hosted CI or production reliability claim"
+    },
+    {
+      "id": "A06",
+      "state": "documentation_prepared",
+      "evidence": "COMPARISON-AND-REUSE.md Raydium section",
+      "limitations": "No protocol implementation, live integration or launchpad acceleration"
+    }
+  ],
+  "next_permitted_work": "Only remaining Phase-A evaluation within original cap/limits. No Phase B\u2013F transition, merge, deployment or new spend."
+}

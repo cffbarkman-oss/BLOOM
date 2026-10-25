@@ -78,13 +78,19 @@
     "new_spend_usd": 0
   },
   "independent_review": {
-    "initial_candidate": "f608dd2efdd24c4300bf6b6b6f10f18dcccf9214",
-    "findings": [
-      "P2 storage atomicity and unavailable storage handling",
-      "P2 current contract/acceptance/supersession links"
-    ],
-    "fixes": "implemented and regression checked; re-review pending"
+    "status": "no_remaining_material_findings_in_reviewed_scope",
+    "record": "INDEPENDENT-REVIEW.json",
+    "accepted_code_candidate": "c16113d47ad9e6a625db395be4297196e0b37885"
   },
   "CI": "not_run; skip-ci commit avoids hosted billing",
-  "recorded_at": "2026-10-25T18:30:04.086742+00:00"
+  "recorded_at": "2026-10-25T18:30:04.086742+00:00",
+  "latest_source_verification": {
+    "command": [
+      "python3",
+      "tools/verify_sources.py"
+    ],
+    "exit_code": 0,
+    "candidate": "c16113d47ad9e6a625db395be4297196e0b37885",
+    "independently_repeated": true
+  }
 }
