@@ -1,2 +1,3 @@
 body{font-family:sans-serif;margin:16px}label,button{margin-right:8px}button,select{min-height:36px}section{box-sizing:border-box;border:1px solid #aaa;padding:10px;background:#fafafa;overflow:auto}.panel-handle{cursor:move;background:#ddd;padding:8px}section h2{font-size:16px;margin:8px 0}.chart-holder{height:calc(100% - 80px);min-height:180px}.grid-container{width:100%}details{margin:8px 0}pre{white-space:pre-wrap}table{text-align:left;width:100%}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2244aa}
 @media(prefers-reduced-motion:reduce){.react-grid-item,.react-grid-layout{transition:none}}
+.chart-panel{display:flex;flex-direction:column}.chart-panel .chart-holder{flex:1;min-height:180px;height:auto}

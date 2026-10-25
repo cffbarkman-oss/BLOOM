@@ -10,13 +10,13 @@
     "art/gallery.svg": "e32f6e8d621d4685cf5a3e513ea05e72c6f035fb1ebb9e8649fda4b4f988b7c5",
     "art/moon.svg": "44858854db526f04cdd8c3e215358ce9fb087c20fd735efd6090c86e570aa0ad"
   },
-  "grid_bundle_sha256": "b7ac6ae016cee762d7fecbfd2d33cb18219f9ed545ced98ddd75e36e2d1df4ed",
+  "grid_bundle_sha256": "a9bb307208673202125a155ccbebba2badd9d9cf211b43c40c66ecae5815d32c",
   "grid_html_sha256": "f4f539ecf41584476a78789472d7d46a62d88425d4068bb34aa93a00b85ff413",
   "harness_sha256": "7cda46ce06357d0eea6b294b5dc993aab3a3527fd9eeff457ccb6e6e73e3f698",
-  "browser_helper_sha256": "4626373a210ada589ccf04290e6323f111dfbb0be4246ca9eab7e8cab71031e2",
-  "build_helper_sha256": "19a43676a457b73ad3f8bac3ab74a2eac21da8534346870e9ce3536999b24009",
-  "start_utc": "2026-10-25T20:03:47.341Z",
-  "end_utc": "2026-10-25T20:03:51.588Z",
+  "browser_helper_sha256": "821bf915c9896987909ea44ea57684cf896f2af4a66febd771cfdbe8a7c90a21",
+  "build_helper_sha256": "2e034f1057aeab8f93e98921c4f59a2fc09c13ff128d5c23598a97e563920d84",
+  "start_utc": "2026-10-25T20:15:51.474Z",
+  "end_utc": "2026-10-25T20:15:55.644Z",
   "results": [
     {
       "candidate": "baseline",

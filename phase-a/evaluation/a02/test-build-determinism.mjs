@@ -21,7 +21,7 @@ try {
   for (const [prefix, suffix] of [[a, 'independent-source-one'], [b, 'deep/different-prefix/independent-source-two']]) {
     const sourceRoot = path.join(prefix, suffix), copiedKernel = path.join(prefix, suffix, 'kernel-source-in-another-location.ts');
     await mkdir(sourceRoot, { recursive: true });
-    for (const name of ['grid-fixture.jsx', 'receipt-display.jsx', 'GRID-PACKAGE-REVIEW.json']) await writeFile(path.join(sourceRoot, name), await readFile(path.join(here, name)));
+    for (const name of ['grid-fixture.jsx', 'receipt-display.jsx', 'synthetic-feed-cases.js', 'GRID-PACKAGE-REVIEW.json']) await writeFile(path.join(sourceRoot, name), await readFile(path.join(here, name)));
     await writeFile(copiedKernel, await readFile(kernelPath));
     cases.push({ label: suffix, sourceRoot, kernelPath: copiedKernel, buildRoot: path.join(sourceRoot, 'private-build') });
   }
@@ -37,7 +37,7 @@ try {
   }
   cases[1].packageRoot = copiedPackages;
   async function inputSnapshot(item) {
-    const inputs = [path.join(item.sourceRoot, 'grid-fixture.jsx'), path.join(item.sourceRoot, 'receipt-display.jsx'), path.join(item.sourceRoot, 'GRID-PACKAGE-REVIEW.json'), item.kernelPath, ...review.packages.flatMap(pkg => pkg.members.map(member => path.join(item.packageRoot || packageRoot, member.path)))];
+    const inputs = [path.join(item.sourceRoot, 'grid-fixture.jsx'), path.join(item.sourceRoot, 'receipt-display.jsx'), path.join(item.sourceRoot, 'synthetic-feed-cases.js'), path.join(item.sourceRoot, 'GRID-PACKAGE-REVIEW.json'), item.kernelPath, ...review.packages.flatMap(pkg => pkg.members.map(member => path.join(item.packageRoot || packageRoot, member.path)))];
     const result = {};
     for (const file of inputs) { const info = await stat(file); result[file] = { mode: info.mode, mtimeMs: info.mtimeMs, sha256: hash(await readFile(file)) }; }
     return result;

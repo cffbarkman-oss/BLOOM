@@ -1,27 +1,89 @@
 {
   "scope": "Selected bounded A02 source, primitive runtime, receipt workflow and common-scenario evaluation; full foundation qualification remains partial",
   "selected_queue": [
-    {"task": "Exact source/lock/startup screening", "state": "complete", "evidence": "SOURCE-AUDIT.json"},
-    {"task": "Existing kernel platform boundary probe", "state": "complete in earlier slice", "evidence": "PORTABILITY.json; coordinator updates actual integrated kernel hashes"},
-    {"task": "Actual pinned chart runtime and integrity gate", "state": "complete", "evidence": "CHART-RUNTIME.json"},
-    {"task": "Actual React/grid/chart/kernel generic slice", "state": "complete for stated local slice", "evidence": "GRID-RUNTIME.json"},
-    {"task": "Blix source closure and pure receipt presentation", "state": "complete for stated local slice", "evidence": "BLIX-SOURCE-AUDIT.json; receipt-display.jsx; GRID-RUNTIME.json"},
-    {"task": "Cross-root deterministic private build", "state": "complete", "evidence": "BUILD-DETERMINISM.json"},
-    {"task": "Controlled common economic/evidence scenario plus revocation/recovery matrix", "state": "complete, awaiting follow-up independent review", "evidence": "SCENARIO-PARITY.json"}
+    {
+      "task": "Exact source/lock/startup screening",
+      "state": "complete",
+      "evidence": "SOURCE-AUDIT.json"
+    },
+    {
+      "task": "Existing kernel platform boundary probe",
+      "state": "complete in earlier slice",
+      "evidence": "PORTABILITY.json; coordinator updates actual integrated kernel hashes"
+    },
+    {
+      "task": "Actual pinned chart runtime and integrity gate",
+      "state": "complete",
+      "evidence": "CHART-RUNTIME.json"
+    },
+    {
+      "task": "Actual React/grid/chart/kernel generic slice",
+      "state": "complete for stated local slice",
+      "evidence": "GRID-RUNTIME.json"
+    },
+    {
+      "task": "Blix source closure and pure receipt presentation",
+      "state": "complete for stated local slice",
+      "evidence": "BLIX-SOURCE-AUDIT.json; receipt-display.jsx; GRID-RUNTIME.json"
+    },
+    {
+      "task": "Cross-root deterministic private build",
+      "state": "complete",
+      "evidence": "BUILD-DETERMINISM.json"
+    },
+    {
+      "task": "Controlled common economic/evidence scenario plus revocation/recovery matrix",
+      "state": "complete, awaiting follow-up independent review",
+      "evidence": "SCENARIO-PARITY.json"
+    },
+    {
+      "task": "Finite manual empty/mock/stale/disconnected chart transition probe",
+      "state": "complete for six labelled synthetic events; awaiting follow-up independent review",
+      "evidence": "FEED-REUSE-DECISION.md; FEED-TRANSITION.json"
+    }
   ],
   "genuinely_environment_or_evidence_blocked": [
-    {"item": "Native/physical-device qualification", "reason": "No qualified native SDK/device capability in this environment; browser emulation is not native evidence"},
-    {"item": "Production chart redistribution qualification", "reason": "fancy-canvas published package has MIT metadata but lacks license text/source provenance; local private experiment was accepted, production distribution was not cleared"},
-    {"item": "Production supplier/data/identity qualification", "reason": "No live interfaces, rights, operator or production evidence exercised; those activities are excluded from this checkpoint"}
+    {
+      "item": "Native/physical-device qualification",
+      "reason": "No qualified native SDK/device capability in this environment; browser emulation is not native evidence"
+    },
+    {
+      "item": "Production chart redistribution qualification",
+      "reason": "fancy-canvas published package has MIT metadata but lacks license text/source provenance; local private experiment was accepted, production distribution was not cleared"
+    },
+    {
+      "item": "Production supplier/data/identity qualification",
+      "reason": "No live interfaces, rights, operator or production evidence exercised; those activities are excluded from this checkpoint"
+    }
   ],
   "still_technically_ready_authorized_desktop_work": [
-    {"item": "Finite synthetic feed-state transition probe", "readiness": "Can use the reviewed React/chart graph without new packages or owner product decisions", "precise_scope": "Add a fixture-only finite event sequence for empty/mock/stale/disconnected source states and bounded synthetic chart updates, retaining explicit provenance and no real feed/collector/automatic trading", "qualification": "Not performed in this selected source/runtime/parity slice; would address the initial live-like-stream/empty-state comparison gap. It is not an access or permission block."},
-    {"item": "Additional small upstream UI primitive closure", "readiness": "Read-only pinned source/package screening remains possible", "precise_scope": "Only if a concrete unresolved foundation requirement justifies it; do not install a large new graph merely to chase benchmark numbers", "qualification": "Not needed to repeat already-passing selected primitive checks"}
+    {
+      "item": "Broader matched-runtime/frame/input comparison",
+      "readiness": "Technically possible as a larger selected desktop experiment, not an access or owner-permission block",
+      "precise_scope": "First select genuinely equivalent chart/catalogue/layout workloads and source/build closures; current preserved baseline SVG and actual grid chart are not equivalent. Do not derive a winner from those differences or install a broad graph merely for a score.",
+      "qualification": "Not required to close this explicitly selected primitive/workflow/feed queue; full A02 foundation qualification remains incomplete."
+    }
   ],
   "unstarted_larger_comparison": [
-    {"item": "Equivalent full React/Next or upstream application builds", "status": "unrun, not an access block", "reason": "Would require a broader reviewed dependency/startup closure and synthetic replacement of live/service edges. No whole-app execution or result follows from primitive probes."},
-    {"item": "Controlled equal-effort framework delivery/performance comparison", "status": "unrun", "reason": "Equivalent passing runtime/chart workloads, controlled devices and measured review/rework effort are not established. Current charts and catalogues differ."}
+    {
+      "item": "Equivalent full React/Next or upstream application builds",
+      "status": "unrun, not an access block",
+      "reason": "Would require a broader reviewed dependency/startup closure and synthetic replacement of live/service edges. No whole-app execution or result follows from primitive probes."
+    },
+    {
+      "item": "Controlled equal-effort framework delivery/performance comparison",
+      "status": "unrun",
+      "reason": "Equivalent passing runtime/chart workloads, controlled devices and measured review/rework effort are not established. Current charts and catalogues differ."
+    }
   ],
-  "recommendation": "Retain the approved Bark-owned modular direction with selectively qualified primitives. No framework/performance winner or production dependency award. If continuing this checkpoint's desktop queue, the finite synthetic feed-state probe is the precise next ready task; broader whole-app work is not silently required or declared blocked.",
-  "bounds": {"new_spend_usd": 0, "new_packages_for_final_parity": 0, "phase_b_f": false, "merge": false, "deploy": false, "protected_projects_accessed": false}
+  "recommendation": "Retain the approved Bark-owned modular direction with selectively qualified primitives. The selected source/primitive/workflow/determinism/parity/feed queue is complete pending independent review. No framework/performance winner or production dependency award. Full Next/upstream-app/native and controlled equivalent-workload qualification remain unrun; desktop source/build screening is possible, not falsely declared inaccessible or requiring fresh owner strategy approval.",
+  "bounds": {
+    "new_spend_usd": 0,
+    "new_packages_for_final_parity": 0,
+    "phase_b_f": false,
+    "merge": false,
+    "deploy": false,
+    "protected_projects_accessed": false
+  },
+  "selected_queue_next_ready_required_tasks": []
 }

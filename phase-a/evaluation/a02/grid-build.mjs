@@ -20,7 +20,7 @@ export async function buildGridBundle({ sourceRoot, packageRoot, kernelPath, bui
     sourceHashes[label] = digest;
     return target;
   }
-  for (const name of ['grid-fixture.jsx', 'receipt-display.jsx']) await stage('src/' + name, await readFile(path.join(sourceRoot, name)));
+  for (const name of ['grid-fixture.jsx', 'receipt-display.jsx', 'synthetic-feed-cases.js']) await stage('src/' + name, await readFile(path.join(sourceRoot, name)));
   await stage('src/kernel.ts', await readFile(kernelPath));
   for (const pkg of review.packages.filter(item => item.role === 'runtime')) {
     for (const member of pkg.members) await stage(member.path, await readFile(path.join(packageRoot, member.path)), member.sha256);

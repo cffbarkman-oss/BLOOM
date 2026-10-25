@@ -24,7 +24,7 @@ export async function withSyntheticBrowser(origin, callback) {
     ws.addEventListener('message', async event => {
       const message = JSON.parse(event.data);
       if (message.id) { const promise = pending.get(message.id); if (promise) { clearTimeout(promise.timer); pending.delete(message.id); message.error ? promise.reject(new Error(JSON.stringify(message.error))) : promise.resolve(message.result); } }
-      if (message.method === 'Runtime.exceptionThrown') exceptions.push(message.params.exceptionDetails.text);
+      if (message.method === 'Runtime.exceptionThrown') exceptions.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
       if (message.method === 'Network.requestWillBeSent') { const url = new URL(message.params.request.url); requests.push({ path: url.protocol === 'data:' ? '[embedded CSS SVG]' : url.pathname, loopback: url.origin === origin, embeddedImage: message.params.request.url.startsWith('data:image/svg+xml;base64,') }); }
       if (message.method === 'Fetch.requestPaused') {
         const { requestId, request } = message.params;
