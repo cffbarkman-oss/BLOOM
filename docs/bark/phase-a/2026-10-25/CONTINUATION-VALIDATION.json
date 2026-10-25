@@ -114,9 +114,9 @@
     "phase-a/launchpad/local/CHECKS.json": "a4acaf2927e29ca47bafb6d03998099f0f967223b6a74d135639c328c6e77574",
     "phase-a/launchpad/local/PROVENANCE.json": "063e25b160bec97bb0c230fb23a5ab3f614369440280360628842065353213e5",
     "phase-a/evaluation/coordinator/routing/DRY-RUN-CHECKS.json": "0339d76bcaf1b19f57d630df450a993ed2d163ffd0a1a503d5a9c8df0c4ab7ff",
-    "phase-a/evaluation/coordinator/reuse/GATE-NEGATIVE-CHECKS.json": "1886ceeda334c320d1ed4985aa76c857fa0efe6517aefaefbc402d2a777a2db1"
+    "phase-a/evaluation/coordinator/reuse/GATE-NEGATIVE-CHECKS.json": "cef8ab16f35baeedf805e64f7a0c8f41d750eb8a4ec7c490b77bdcd2fc091b70"
   },
-  "review_status": "Core source-level review pending; prior UI/selectedA02/tool-binding/queue findings independently closed",
+  "review_status": "Core d5 and control8509 finite independent reviews accepted; LP-A02 UI in progress",
   "production_rows": "100 unrun",
   "qualification_suites": "16 unrun",
   "coverage_cells": "280 unsampled",
@@ -125,5 +125,32 @@
   "original_cap_engineering_days": 5,
   "effective_model_effort_speed_cost": "unknown; no inferred zero costs or speed",
   "pr_status_source": "GitHub connector read: PR5-9 open/draft/unmerged; gh GraphQL read returned403; Git push confirmed d5d0aa6",
-  "limits": "Commands verify bounded local synthetic behavior/source integrity only; no live protocol/security/financial/release qualification."
+  "limits": "Commands verify bounded local synthetic behavior/source integrity only; no live protocol/security/financial/release qualification.",
+  "later_checks": [
+    {
+      "command": "python3 phase-a/evaluation/coordinator/reuse/test_gates.py",
+      "exit": 0,
+      "result": "State-independent premature-accept fixture corrected;9 negativecases pass and independent reviewer closed regression at8509"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/reuse/check_acceptance.py",
+      "exit": 0,
+      "result": "Matching candidate/task/evidence for5accepted significanttasks; LP-A02 gate record is separate proposednexttask"
+    },
+    {
+      "command": "validate_reuse.py LAUNCHPAD-UI.json + task/profile TOOL-CAPSULES binding",
+      "exit": 0,
+      "result": "26 exactGit sources and nativeforms/core/harness fit; no additionalpackages"
+    },
+    {
+      "command": "queue_guard apply claim LP-A02",
+      "exit": 0,
+      "result": "Rejected mismatched source first; registered d5source+capsule/CAS applied exactlyonce, epoch1; no externalexecution"
+    },
+    {
+      "command": "dispatch.py --interface followup --target night_orchard_colours --task-id LP-A02 ...",
+      "exit": 0,
+      "result": "Supported payload emitted then exact native followup accepted; no model/effort/speed fields"
+    }
+  ]
 }

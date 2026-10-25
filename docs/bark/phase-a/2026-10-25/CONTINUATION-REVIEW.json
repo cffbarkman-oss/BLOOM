@@ -87,6 +87,17 @@
         "Wrong actor, immutable input, late expired/revoked historical reconciliation without fresh authority, single replay debit, unknown/failed migration principal preservation, unknown claims blocked and reserved/spent/committed accounting"
       ],
       "limits": "H10/realvesting/partialdelivery/global auth-storage/provider compatibility deferred; no SDK/RPC/wallet/keypair/signing/broadcast/network/funds runtime route; not production/protocol/release qualification"
+    },
+    {
+      "candidate": "8509afbecd9ef31673116d50ed0904560ac9f881",
+      "scope": "State-independent negative gate fixtures and explicit common-gate queue registration",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; premature acceptance fixture genuinely removes review/evidence even when live task already accepted;9gate/17routing controls and5accepted significant task receipts pass; queue receipt-deleted control rejects",
+      "task_ids": [
+        "ROUTING",
+        "QUEUE-GUARD"
+      ],
+      "limits": "Finite local controls; no new core implementation or production authority"
     }
   ],
   "resolved_findings": [
@@ -123,11 +134,16 @@
       "id": "STRICT-POSITIVE-CHART-GREEN",
       "fix": "abf0883b8189975d4be8c05cd4744b9a700b989d",
       "result": "Canonical flat candle neutral and only positive financial marks green; independently reproduced"
+    },
+    {
+      "id": "ACCEPTANCE-NEGATIVE-LIVE-STATE",
+      "found_at": "78044348081a4392453ea6ee5ad3c6be04a2838a",
+      "fix": "8509afbecd9ef31673116d50ed0904560ac9f881",
+      "result": "Independent re-review closed state-only no-op negative fixture; invalid accepted status now loses receipt/evidence"
     }
   ],
   "pending": [
-    "Coordinator-only receipts at7804434 and current reuse/task clarifications",
-    "LP-A02 proposed local UI preparation, not yet implementation"
+    "LP-A02 actual local UI implementation then frozen-candidate independent review"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",

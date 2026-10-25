@@ -1,493 +1,8 @@
 {
-  "checkpoint": "Phase A only",
+  "active_reviewer": "/root/phase_a_routed_review",
   "base_commit": "531557554966a3930994a5762107bfeeeb82c83b",
-  "status": "Launchpad-first local core independently accepted; LP-A02 preparation next; no production qualification",
   "budget_usd_new_spend": 0,
   "cap_engineering_days": 5,
-  "tasks": [
-    {
-      "id": "A01",
-      "state": "verified",
-      "evidence": "START-RECEIPT.json; phase-a/tools/handoff_check.py",
-      "limitations": "No ignored Mac database/cache backup; original checkouts untouched"
-    },
-    {
-      "id": "A02",
-      "state": "partial",
-      "evidence": "COMPARISON-AND-REUSE.md; common synthetic slice and three pattern variants",
-      "remaining": "Actual upstream framework/fork comparison, cold/warm device/performance measurements and native evidence not established; no framework award based on shared-kernel tests"
-    },
-    {
-      "id": "A03",
-      "state": "implemented_fixture_slice_independently_reviewed",
-      "evidence": "phase-a/policies/decision-evidence.json; 5 exact-policy families; strict TypeScript synthetic state kernel",
-      "limitations": "Fixture subset does not implement all product policies or production authentication/accounting"
-    },
-    {
-      "id": "A04",
-      "state": "ObsidianChampagne_NightOrchard_selected; terminal_UI_checkpointed_for_reuse",
-      "evidence": "DESIGN-REVIEW.md; six previews",
-      "limitations": "No production acceptance; no palette-choice blocker remains"
-    },
-    {
-      "id": "A05",
-      "state": "verified_for_this_slice",
-      "evidence": "VALIDATION.json; INDEPENDENT-REVIEW.json; separate-process interrupted/resume exercise",
-      "limitations": "No unattended orchestration, hosted CI or production reliability claim"
-    },
-    {
-      "id": "A06",
-      "state": "source_research_completed_local_only",
-      "evidence": "launchpad/PROTOCOL-QUALIFICATION.md; 42 source samples/18 docs; no runtime award",
-      "limitations": "Historical PhaseF shipping deferral superseded by direct owner launchpad-first instruction only for bounded local slice; live economics/security/deployment authority remains excluded"
-    }
-  ],
-  "next_permitted_work": "Provider-neutral local launchpad vertical slice inside originalPhaseA5day/$0caps, independent policy/protocol research and reusable review/control work; no live or blanketB-Factivation",
-  "schema": 2,
-  "reviewed_slice": "01bb17c35157db3ecf5f5447fc977f98572bd710",
-  "coordination_policy": "OPERATING-POLICY.md",
-  "owner_request": "OWNER-CONTINUATION.md",
-  "max_active_contexts": 4,
-  "checkpoint_started_at": "2026-10-25T18:08:45.779851+00:00",
-  "continuation_started_at": "2026-10-25T19:17:19.390528+00:00",
-  "scope_expires": "ready queue exhausted, all remaining tasks blocked, or original five-engineering-day cap, whichever occurs first",
-  "model_accounting": {
-    "baseline": "GPT-only inherited runtime",
-    "effective_model": "not observable",
-    "effort": "not observable",
-    "Fast": "not observable",
-    "token_cost": "not observable; no fabricated totals",
-    "new_spend_usd": 0
-  },
-  "dag": [
-    {
-      "id": "HUB",
-      "depends_on": [],
-      "state": "in_progress",
-      "owner": "coordinator",
-      "lease": {
-        "workspace": "/workspace/BARK-phase-a-2026-10-25",
-        "files": [
-          "docs/bark/phase-a/2026-10-25/HUB-AND-CONTEXT.md",
-          "docs/bark/phase-a/2026-10-25/HUB-VERIFICATION.json",
-          "docs/bark/phase-a/2026-10-25/WORKING-HUB.json",
-          "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md",
-          "docs/bark/phase-a/2026-10-25/OWNER-CONTINUATION.md",
-          "docs/bark/phase-a/2026-10-25/OWNER-REQUEST-CONTINUATION.txt",
-          "docs/bark/phase-a/2026-10-25/ORCHESTRATION.md",
-          "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
-          "docs/bark/phase-a/2026-10-25/README.md",
-          "docs/bark/phase-a/2026-10-25/CONTINUATION-RESULT.md",
-          "docs/bark/phase-a/2026-10-25/CONTINUATION-VALIDATION.json",
-          "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
-          "docs/bark/phase-a/2026-10-25/COMPARISON-VIEWER.html",
-          "phase-a/evaluation/coordinator/",
-          "phase-a/src/kernel.ts",
-          "AGENTS.md",
-          "CLAUDE.md"
-        ]
-      },
-      "evidence": [
-        "WORKING-HUB.json",
-        "HUB-VERIFICATION.json",
-        "HUB-AND-CONTEXT.md",
-        "OPERATING-POLICY.md",
-        "OWNER-CONTINUATION.md"
-      ]
-    },
-    {
-      "id": "A02-EVAL",
-      "depends_on": [],
-      "state": "accepted",
-      "owner": "a02_evaluation",
-      "lease": {
-        "workspace": "/workspace/BARK-a02-evaluation",
-        "branch": "phase-a/a02-evaluation-2026-10-25",
-        "base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
-        "files": [
-          "phase-a/evaluation/a02/",
-          "docs/bark/phase-a/2026-10-25/A02-EVALUATION.md"
-        ]
-      },
-      "significant_implementation": true,
-      "reuse_record": "phase-a/evaluation/coordinator/reuse/A02-STUDY.json",
-      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
-      "tool_task": "A02",
-      "review_candidate": "a21a577eecc56590c7941b934bd4a583eee236a3",
-      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
-      "acceptance_evidence": [
-        {
-          "path": "phase-a/evaluation/a02/COMMON-SCENARIO.json",
-          "sha256": "2a78c4d18815c76ae94a0b4a3456af105e60e6285e85befa21948a1face24a6b"
-        },
-        {
-          "path": "phase-a/evaluation/a02/GRID-CHECKS.json",
-          "sha256": "1dab7f867cb1cc823f7e3c0fbf178b2989cc0bc86d6adfc8d02733ab65249394"
-        },
-        {
-          "path": "phase-a/evaluation/a02/FEED-TRANSITION.json",
-          "sha256": "829285933c5cf4e1a64441e141239992378d264c6817dcc16a1cc7962ee59afc"
-        }
-      ],
-      "acceptance_scope": "Selected finite chart/grid/common-journal/feed probes only; full framework/fork/native/performance/vendor award unrun"
-    },
-    {
-      "id": "A03-A05-EVAL",
-      "depends_on": [],
-      "state": "accepted",
-      "owner": "a03_a05_evaluation",
-      "lease": {
-        "workspace": "/workspace/BARK-a03-a05-evaluation",
-        "branch": "phase-a/a03-a05-evaluation-2026-10-25",
-        "base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
-        "files": [
-          "phase-a/evaluation/a03-a05/",
-          "docs/bark/phase-a/2026-10-25/A03-A05-EVALUATION.md"
-        ]
-      },
-      "source_commit": "a73c1151b77ac0bc73a0dd41278b99f3d084191b",
-      "integrated_commit": "a026436c51dca4e0eca827fc4603ac0a56690cde",
-      "reviewed_candidate": "a026436c51dca4e0eca827fc4603ac0a56690cde",
-      "review_result": "No material findings; full seven-stage runner independently reproduced in disposable exact-commit copy",
-      "evidence": [
-        "A03-A05-EVALUATION.md",
-        "phase-a/evaluation/a03-a05/LOCAL-CI-EVIDENCE.json"
-      ]
-    },
-    {
-      "id": "REVIEW",
-      "depends_on": [
-        "HUB",
-        "A02-EVAL",
-        "A03-A05-EVAL",
-        "A04-COLOUR",
-        "ROUTING",
-        "UI-WORKSPACE-STUDY",
-        "LP-A02"
-      ],
-      "state": "in_progress",
-      "owner": "phase_a_routed_review",
-      "lease": {
-        "mode": "read_only",
-        "files": []
-      },
-      "staged_review": true,
-      "evidence_scope": "A02 selected finite slice and terminal UI accepted; task/tool and queue P2 findings closed; local launchpad domain/history/source qualification limits under review"
-    },
-    {
-      "id": "A04-CHOICE",
-      "depends_on": [],
-      "state": "complete",
-      "owner": "owner",
-      "question": null,
-      "recommendation": "Denser desktop, separately optimized mobile and refined artwork are subsequent direction; current task colour-only",
-      "blocks": [],
-      "does_not_block": [
-        "A02-EVAL",
-        "A03-A05-EVAL",
-        "HUB"
-      ],
-      "decision": "Owner explicitly selected Night Orchard and later Obsidian & Champagne on2026-10-25; green only positive financial movements"
-    },
-    {
-      "id": "PUBLISH",
-      "depends_on": [
-        "REVIEW"
-      ],
-      "state": "waiting",
-      "owner": "coordinator",
-      "limit": "Draft PR9 update only; no merge/deploy/hosted paid checks"
-    },
-    {
-      "id": "A04-COLOUR",
-      "depends_on": [
-        "A04-CHOICE"
-      ],
-      "state": "accepted",
-      "owner": "night_orchard_colours",
-      "lease": {
-        "workspace": "/workspace/BARK-colour-evaluation",
-        "branch": "phase-a/night-orchard-colours-2026-10-25",
-        "base": "12867b9",
-        "files": [
-          "phase-a/colour-study/",
-          "docs/bark/phase-a/2026-10-25/colour-previews/",
-          "docs/bark/phase-a/2026-10-25/A04-COLOUR-REVIEW.md"
-        ]
-      },
-      "scope": "Three colour-only pairs, tokens, measurable geometry/style invariants, six inspections, viewer and compact browser render; original assets unchanged",
-      "model_requested": "gpt-6.1-sol",
-      "reasoning_effort_requested": "high",
-      "effective_settings": "unobservable; spawn accepted request only",
-      "first_preview_checkpoint": "3426e888c3667d874f93cd841d2b45a25bac3703",
-      "correction": "Variant3 only: restore original PaperMoon dark hierarchy; keep variants1/2 byte-identical",
-      "corrected_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
-      "source_correction_commit": "17c2fa0227f88f8caef04854369f4f3416fb6615",
-      "independent_reviewed_candidate": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b"
-    },
-    {
-      "id": "A04-PALETTE",
-      "depends_on": [
-        "A04-COLOUR"
-      ],
-      "state": "complete",
-      "owner": "owner",
-      "question": null,
-      "recommendation": "Selected by owner; no remaining palette choice",
-      "blocks": [],
-      "does_not_block": [
-        "A02-EVAL",
-        "A03-A05-EVAL",
-        "HUB",
-        "ROUTING"
-      ],
-      "decision": "Owner selected Obsidian & Champagne on Night Orchard"
-    },
-    {
-      "id": "ROUTING",
-      "depends_on": [],
-      "state": "accepted",
-      "owner": "coordinator",
-      "lease": {
-        "workspace": "/workspace/BARK-phase-a-2026-10-25",
-        "files": [
-          "phase-a/evaluation/coordinator/routing/"
-        ]
-      },
-      "scope": "Supported-schema payload routing/dry-run; actual acknowledged style dispatch; no CLI/API inference calls or chat self-switch",
-      "significant_implementation": true,
-      "reuse_record": "phase-a/evaluation/coordinator/reuse/ORCHESTRATION.json",
-      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
-      "tool_task": "coordinator",
-      "review_candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
-      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
-      "acceptance_evidence": [
-        {
-          "path": "phase-a/evaluation/coordinator/routing/DRY-RUN-CHECKS.json",
-          "sha256": "0339d76bcaf1b19f57d630df450a993ed2d163ffd0a1a503d5a9c8df0c4ab7ff"
-        },
-        {
-          "path": "phase-a/evaluation/coordinator/reuse/GATE-NEGATIVE-CHECKS.json",
-          "sha256": "cef8ab16f35baeedf805e64f7a0c8f41d750eb8a4ec7c490b77bdcd2fc091b70"
-        }
-      ]
-    },
-    {
-      "id": "UI-WORKSPACE-STUDY",
-      "depends_on": [
-        "A04-PALETTE"
-      ],
-      "state": "accepted",
-      "owner": "night_orchard_colours",
-      "significant_implementation": true,
-      "reuse_record": "phase-a/evaluation/coordinator/reuse/UI-STUDY.json",
-      "lease": {
-        "workspace": "/workspace/BARK-ui-workspace-studies",
-        "branch": "phase-a/night-orchard-workspace-studies-2026-10-25",
-        "base": "e597d6ae0a4f124ebb6089f06490921881d13325",
-        "files": [
-          "phase-a/workspace-study/",
-          "docs/bark/phase-a/2026-10-25/workspace-previews/",
-          "docs/bark/phase-a/2026-10-25/UI-STUDY-ACCEPTANCE.md"
-        ]
-      },
-      "scope": "Terminalrefinementcheckpointforlaterreuse; no newterminalfeatures beforelaunchpadpriority",
-      "dispatch": "Existing-context followup; no model/effort/speed configuration changes. Ultrafast intent unobservable.",
-      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
-      "tool_task": "UI",
-      "candidate": "abf0883b8189975d4be8c05cd4744b9a700b989d",
-      "review_candidate": "abf0883b8189975d4be8c05cd4744b9a700b989d",
-      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
-      "acceptance_evidence": [
-        {
-          "path": "docs/bark/phase-a/2026-10-25/workspace-previews/CHECKS.json",
-          "sha256": "be8a61103ce2e79528f15d099f8896701aed79f12bbac1aa90dcb0299248e28b"
-        },
-        {
-          "path": "docs/bark/phase-a/2026-10-25/workspace-previews/VISUAL-INSPECTION.json",
-          "sha256": "602d8853e093898dfe78b6c55f9d9f235e423fb79ee43b56bfe84d20db744ac2"
-        }
-      ]
-    },
-    {
-      "id": "LP-HISTORY",
-      "depends_on": [],
-      "state": "complete",
-      "owner": "night_orchard_colours",
-      "candidate": "7744fb7dbdbbb35a107a5cb5a5874c52ce2dacf8",
-      "scope": "Exactpre149+laterlaunchrules, notproviderselection",
-      "input_review": "Coordinator reviewed recovered proposedmockcontract and preserved18nullproductionfields; independenthistoricalsourceadjudication continues withslice review"
-    },
-    {
-      "id": "LP-RESEARCH",
-      "depends_on": [],
-      "state": "complete",
-      "owner": "a02_evaluation",
-      "lease": {
-        "workspace": "/workspace/BARK-launchpad-protocol-research",
-        "branch": "phase-a/launchpad-protocol-research-2026-10-25",
-        "files": [
-          "phase-a/launchpad/research/",
-          "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md"
-        ]
-      },
-      "scope": "Officialsource/docs/licensequalification only; competitorlimitsdonotblocklocalmock",
-      "candidate": "c53d363e1d320f277780c524f5372eef530f6700",
-      "source_commit": "bb5017fa43abd3e375f06de601db1e6ba03e5d73",
-      "result": "42 pinned source samples,18 docs,4 policies,6 tree inventories and3 evidence checks pass; deployment/runtime unverified; no vendor award"
-    },
-    {
-      "id": "LP-A01",
-      "depends_on": [
-        "LP-HISTORY"
-      ],
-      "state": "accepted",
-      "owner": "night_orchard_colours",
-      "lease": {
-        "workspace": "/workspace/BARK-launchpad-local",
-        "branch": "phase-a/launchpad-local-first-2026-10-25",
-        "base": "c53d363e1d320f277780c524f5372eef530f6700",
-        "files": [
-          "phase-a/launchpad/local/",
-          "docs/bark/phase-a/2026-10-25/launchpad/LOCAL-VERTICAL-SLICE.md"
-        ]
-      },
-      "scope": "Importable local mock domain API, CLI and two deterministic draft/review/unsigned-plan/launch/migration/receipt/recovery paths; no provider SDK, network or real transactions",
-      "marketplace_dependency": false,
-      "execution_evidence": {
-        "source": [
-          "phase-a/launchpad/local/contract.mjs",
-          "phase-a/launchpad/local/lifecycle.mjs",
-          "phase-a/launchpad/local/provenance.mjs"
-        ],
-        "commands": [
-          "node --test phase-a/launchpad/local/*.test.mjs",
-          "node phase-a/launchpad/local/verify.mjs"
-        ],
-        "result": "23 pass; 19 historical Git-source hashes,14 active hashes,2 deterministic demos,13 history cases; source-level independent review pending"
-      },
-      "significant_implementation": true,
-      "reuse_record": "phase-a/evaluation/coordinator/reuse/LAUNCHPAD-LOCAL.json",
-      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
-      "tool_task": "LP-A01",
-      "handoff": "Coordinator boundaryimplementation99b3ea7\u2192existinghistoryevaluator afterclean7744 checkpoint; no overlappingwrites",
-      "candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
-      "source_commit": "3d29537275b5158b5026e1d9eeae69418a68056b",
-      "review_candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
-      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
-      "acceptance_evidence": [
-        {
-          "path": "phase-a/launchpad/local/CHECKS.json",
-          "sha256": "a4acaf2927e29ca47bafb6d03998099f0f967223b6a74d135639c328c6e77574"
-        },
-        {
-          "path": "phase-a/launchpad/local/PROVENANCE.json",
-          "sha256": "063e25b160bec97bb0c230fb23a5ab3f614369440280360628842065353213e5"
-        }
-      ],
-      "review_result": "Independent source-level review: no material findings for stated finite fixture vertical; added actor/replay/late reconciliation/unknown migration/segregation checks passed"
-    },
-    {
-      "id": "QUEUE-GUARD",
-      "depends_on": [],
-      "state": "accepted",
-      "owner": "a02_evaluation",
-      "lease": {
-        "workspace": "/workspace/BARK-orchestration-guards",
-        "branch": "phase-a/orchestration-guards-2026-10-25",
-        "files": [
-          "phase-a/evaluation/orchestration/",
-          "docs/bark/phase-a/2026-10-25/QUEUE-RECOVERY.md"
-        ]
-      },
-      "significant_implementation": true,
-      "reuse_record": "phase-a/evaluation/coordinator/reuse/QUEUE-GUARD.json",
-      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
-      "tool_task": "coordinator",
-      "review_candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
-      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
-      "acceptance_evidence": [
-        {
-          "path": "phase-a/evaluation/orchestration/DEMONSTRATION.json",
-          "sha256": "1dcb012a8f36edf1efef44ee4788428c78ec0490816277cb6130f18874ec9ffe"
-        },
-        {
-          "path": "phase-a/evaluation/orchestration/CURRENT-REGISTER-CAPSULE.json",
-          "sha256": "5f173be07d0d5846b5dabca803e93e1edc6e27def6df4be1f783daf1bcb568f7"
-        }
-      ],
-      "limits": "Common-gate registration of completed independent reviewed guard; original preimplementation reuse record preserved; no daemon/phase/tool execution"
-    },
-    {
-      "id": "LP-A02",
-      "depends_on": [
-        "LP-A01"
-      ],
-      "state": "waiting",
-      "owner": "night_orchard_colours",
-      "lease": {
-        "workspace": "/workspace/BARK-launchpad-ui",
-        "branch": "phase-a/launchpad-ui-proposal-2026-10-25",
-        "base": "d5d0aa618e4afcd4278f29b98627244f8a763879",
-        "files": [
-          "phase-a/launchpad/ui/",
-          "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md"
-        ]
-      },
-      "significant_implementation": true,
-      "reuse_record": "phase-a/evaluation/coordinator/reuse/LAUNCHPAD-UI.json",
-      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
-      "tool_task": "LP-A02",
-      "scope": "Native guided local synthetic launchpad desktop/mobile using unchanged independently accepted core;12specific functional/negative/visual cases,6viewport screenshots; no new dependency/service/provider",
-      "marketplace_dependency": false,
-      "implementation_authority": "Owner explicit local launchpad slice plus coordinator accepted reuse/minimum tools after core review; originalfive-day/$0scope",
-      "source_capsule": "phase-a/launchpad/ui/EVIDENCE.json"
-    }
-  ],
-  "findings": [
-    {
-      "id": "UTC-CALENDAR",
-      "reported_by": "a03_a05_evaluation",
-      "severity": "P2 for synthetic validation",
-      "reproduction": "Nonexistent February30 normalized by Date.parse and accepted as future quote",
-      "fix": "Exact explicit UTC parse/toISOString round-trip for expiry and fresh reservation clock",
-      "state": "closed_independently_reviewed",
-      "owner": "coordinator",
-      "file": "phase-a/src/kernel.ts",
-      "reviewed_candidate": "2a3d2971c72cf22922ef842b16213330fae2df49"
-    },
-    {
-      "id": "GRID-BUILD-PATH",
-      "reported_by": "coordinator; independently confirmed by phase_a_routed_review",
-      "severity": "P2 reproducibility",
-      "reproduction": "Grid runtime assertions pass, but esbuild bundle SHA varies with absolute fixture/kernel/package paths across worktrees",
-      "state": "closed_independently_reviewed",
-      "owner": "a02_evaluation",
-      "scope": "A02 grid/controlled comparison only; colour previews unaffected",
-      "required_fix": "Stable private staging hierarchy and fixed outfile; exact bundle proof across differing absolute prefixes, no evidence refresh hiding drift",
-      "fix": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
-      "proof": "three-root exact bundle/legal/metadata/stagedinput hash equality and source/package mode/mtime preservation"
-    }
-  ],
-  "dependency_review": {
-    "local_runtime_probe_only": [
-      {
-        "package": "lightweight-charts",
-        "version": "5.2.1",
-        "integrity": "sha512-IVwoK1RLFiLPubaKIjNbtjWLnpPMqiABSrTay6whmNa8L1+19292VtHJ+BWyPUuLCwF0tcQlhEWd1CLB2a1nsQ==",
-        "license_observed": "Apache-2.0; attribution/NOTICE retained"
-      },
-      {
-        "package": "fancy-canvas",
-        "version": "2.1.0",
-        "integrity": "sha512-nifxXJ95JNLFR2NgRV4/MxVP45G9909wJTEKz5fg/TZS20JJZA6hfgRVh/bC9bwl2zBtBNcYPjiBE4njQHVBwQ==",
-        "license_observed": "MIT metadata; omitted full text remains unresolved distribution clearance"
-      }
-    ],
-    "coordinator_review": "Verified all39 extracted member hashes against package review; exact manifests have no scripts, peers or optional dependencies; standalone bundle source network/storage scan; local synthetic-only harness permitted, no upstream app/startup execution",
-    "authority": "Existing owner-reviewed pinned project-local dependency allowance; coordinator local dependency review, not production reuse approval",
-    "limits": "No npm/system install, no binary/tarball redistribution, no production selection; only fixed local chart bundle executed with CSP connect-none and synthetic display data"
-  },
   "capsules": [
     {
       "path": "phase-a/policies/decision-evidence.json",
@@ -506,47 +21,474 @@
       "sha256": "c84b99f4f315f6ac558e17733dec4b30f8cdddc89e8162f9dbc746fcacd38b41"
     }
   ],
-  "handoffs": [
+  "checkpoint": "Phase A only",
+  "checkpoint_started_at": "2026-10-25T18:08:45.779851+00:00",
+  "continuation_started_at": "2026-10-25T19:17:19.390528+00:00",
+  "coordination_policy": "OPERATING-POLICY.md",
+  "dag": [
     {
-      "file": "phase-a/evaluation/a02/PORTABILITY.json",
-      "from": "a02_evaluation",
-      "to": "coordinator integration",
-      "when": "After98f6235 immutable source commit was integrated; evaluator notified to leave this file unchanged in follow-up",
-      "reason": "Explicitly refresh source/emitted hashes after independently reviewed UTC fix; workload result unchanged",
-      "conflict": false
+      "depends_on": [],
+      "evidence": [
+        "WORKING-HUB.json",
+        "HUB-VERIFICATION.json",
+        "HUB-AND-CONTEXT.md",
+        "OPERATING-POLICY.md",
+        "OWNER-CONTINUATION.md"
+      ],
+      "id": "HUB",
+      "lease": {
+        "files": [
+          "docs/bark/phase-a/2026-10-25/HUB-AND-CONTEXT.md",
+          "docs/bark/phase-a/2026-10-25/HUB-VERIFICATION.json",
+          "docs/bark/phase-a/2026-10-25/WORKING-HUB.json",
+          "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md",
+          "docs/bark/phase-a/2026-10-25/OWNER-CONTINUATION.md",
+          "docs/bark/phase-a/2026-10-25/OWNER-REQUEST-CONTINUATION.txt",
+          "docs/bark/phase-a/2026-10-25/ORCHESTRATION.md",
+          "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+          "docs/bark/phase-a/2026-10-25/README.md",
+          "docs/bark/phase-a/2026-10-25/CONTINUATION-RESULT.md",
+          "docs/bark/phase-a/2026-10-25/CONTINUATION-VALIDATION.json",
+          "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+          "docs/bark/phase-a/2026-10-25/COMPARISON-VIEWER.html",
+          "phase-a/evaluation/coordinator/",
+          "phase-a/src/kernel.ts",
+          "AGENTS.md",
+          "CLAUDE.md"
+        ],
+        "workspace": "/workspace/BARK-phase-a-2026-10-25"
+      },
+      "owner": "coordinator",
+      "state": "in_progress"
+    },
+    {
+      "acceptance_evidence": [
+        {
+          "path": "phase-a/evaluation/a02/COMMON-SCENARIO.json",
+          "sha256": "2a78c4d18815c76ae94a0b4a3456af105e60e6285e85befa21948a1face24a6b"
+        },
+        {
+          "path": "phase-a/evaluation/a02/GRID-CHECKS.json",
+          "sha256": "1dab7f867cb1cc823f7e3c0fbf178b2989cc0bc86d6adfc8d02733ab65249394"
+        },
+        {
+          "path": "phase-a/evaluation/a02/FEED-TRANSITION.json",
+          "sha256": "829285933c5cf4e1a64441e141239992378d264c6817dcc16a1cc7962ee59afc"
+        }
+      ],
+      "acceptance_scope": "Selected finite chart/grid/common-journal/feed probes only; full framework/fork/native/performance/vendor award unrun",
+      "depends_on": [],
+      "id": "A02-EVAL",
+      "lease": {
+        "base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+        "branch": "phase-a/a02-evaluation-2026-10-25",
+        "files": [
+          "phase-a/evaluation/a02/",
+          "docs/bark/phase-a/2026-10-25/A02-EVALUATION.md"
+        ],
+        "workspace": "/workspace/BARK-a02-evaluation"
+      },
+      "owner": "a02_evaluation",
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/A02-STUDY.json",
+      "review_candidate": "a21a577eecc56590c7941b934bd4a583eee236a3",
+      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+      "significant_implementation": true,
+      "state": "accepted",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "A02"
+    },
+    {
+      "depends_on": [],
+      "evidence": [
+        "A03-A05-EVALUATION.md",
+        "phase-a/evaluation/a03-a05/LOCAL-CI-EVIDENCE.json"
+      ],
+      "id": "A03-A05-EVAL",
+      "integrated_commit": "a026436c51dca4e0eca827fc4603ac0a56690cde",
+      "lease": {
+        "base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+        "branch": "phase-a/a03-a05-evaluation-2026-10-25",
+        "files": [
+          "phase-a/evaluation/a03-a05/",
+          "docs/bark/phase-a/2026-10-25/A03-A05-EVALUATION.md"
+        ],
+        "workspace": "/workspace/BARK-a03-a05-evaluation"
+      },
+      "owner": "a03_a05_evaluation",
+      "review_result": "No material findings; full seven-stage runner independently reproduced in disposable exact-commit copy",
+      "reviewed_candidate": "a026436c51dca4e0eca827fc4603ac0a56690cde",
+      "source_commit": "a73c1151b77ac0bc73a0dd41278b99f3d084191b",
+      "state": "accepted"
+    },
+    {
+      "depends_on": [
+        "HUB",
+        "A02-EVAL",
+        "A03-A05-EVAL",
+        "A04-COLOUR",
+        "ROUTING",
+        "UI-WORKSPACE-STUDY",
+        "LP-A02"
+      ],
+      "evidence_scope": "A02 selected finite slice and terminal UI accepted; task/tool and queue P2 findings closed; local launchpad domain/history/source qualification limits under review",
+      "id": "REVIEW",
+      "lease": {
+        "files": [],
+        "mode": "read_only"
+      },
+      "owner": "phase_a_routed_review",
+      "staged_review": true,
+      "state": "in_progress"
+    },
+    {
+      "blocks": [],
+      "decision": "Owner explicitly selected Night Orchard and later Obsidian & Champagne on2026-10-25; green only positive financial movements",
+      "depends_on": [],
+      "does_not_block": [
+        "A02-EVAL",
+        "A03-A05-EVAL",
+        "HUB"
+      ],
+      "id": "A04-CHOICE",
+      "owner": "owner",
+      "question": null,
+      "recommendation": "Denser desktop, separately optimized mobile and refined artwork are subsequent direction; current task colour-only",
+      "state": "complete"
+    },
+    {
+      "depends_on": [
+        "REVIEW"
+      ],
+      "id": "PUBLISH",
+      "limit": "Draft PR9 update only; no merge/deploy/hosted paid checks",
+      "owner": "coordinator",
+      "state": "waiting"
+    },
+    {
+      "corrected_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
+      "correction": "Variant3 only: restore original PaperMoon dark hierarchy; keep variants1/2 byte-identical",
+      "depends_on": [
+        "A04-CHOICE"
+      ],
+      "effective_settings": "unobservable; spawn accepted request only",
+      "first_preview_checkpoint": "3426e888c3667d874f93cd841d2b45a25bac3703",
+      "id": "A04-COLOUR",
+      "independent_reviewed_candidate": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
+      "lease": {
+        "base": "12867b9",
+        "branch": "phase-a/night-orchard-colours-2026-10-25",
+        "files": [
+          "phase-a/colour-study/",
+          "docs/bark/phase-a/2026-10-25/colour-previews/",
+          "docs/bark/phase-a/2026-10-25/A04-COLOUR-REVIEW.md"
+        ],
+        "workspace": "/workspace/BARK-colour-evaluation"
+      },
+      "model_requested": "gpt-6.1-sol",
+      "owner": "night_orchard_colours",
+      "reasoning_effort_requested": "high",
+      "scope": "Three colour-only pairs, tokens, measurable geometry/style invariants, six inspections, viewer and compact browser render; original assets unchanged",
+      "source_correction_commit": "17c2fa0227f88f8caef04854369f4f3416fb6615",
+      "state": "accepted"
+    },
+    {
+      "blocks": [],
+      "decision": "Owner selected Obsidian & Champagne on Night Orchard",
+      "depends_on": [
+        "A04-COLOUR"
+      ],
+      "does_not_block": [
+        "A02-EVAL",
+        "A03-A05-EVAL",
+        "HUB",
+        "ROUTING"
+      ],
+      "id": "A04-PALETTE",
+      "owner": "owner",
+      "question": null,
+      "recommendation": "Selected by owner; no remaining palette choice",
+      "state": "complete"
+    },
+    {
+      "acceptance_evidence": [
+        {
+          "path": "phase-a/evaluation/coordinator/routing/DRY-RUN-CHECKS.json",
+          "sha256": "0339d76bcaf1b19f57d630df450a993ed2d163ffd0a1a503d5a9c8df0c4ab7ff"
+        },
+        {
+          "path": "phase-a/evaluation/coordinator/reuse/GATE-NEGATIVE-CHECKS.json",
+          "sha256": "cef8ab16f35baeedf805e64f7a0c8f41d750eb8a4ec7c490b77bdcd2fc091b70"
+        }
+      ],
+      "depends_on": [],
+      "id": "ROUTING",
+      "lease": {
+        "files": [
+          "phase-a/evaluation/coordinator/routing/"
+        ],
+        "workspace": "/workspace/BARK-phase-a-2026-10-25"
+      },
+      "owner": "coordinator",
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/ORCHESTRATION.json",
+      "review_candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+      "scope": "Supported-schema payload routing/dry-run; actual acknowledged style dispatch; no CLI/API inference calls or chat self-switch",
+      "significant_implementation": true,
+      "state": "accepted",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "coordinator"
+    },
+    {
+      "acceptance_evidence": [
+        {
+          "path": "docs/bark/phase-a/2026-10-25/workspace-previews/CHECKS.json",
+          "sha256": "be8a61103ce2e79528f15d099f8896701aed79f12bbac1aa90dcb0299248e28b"
+        },
+        {
+          "path": "docs/bark/phase-a/2026-10-25/workspace-previews/VISUAL-INSPECTION.json",
+          "sha256": "602d8853e093898dfe78b6c55f9d9f235e423fb79ee43b56bfe84d20db744ac2"
+        }
+      ],
+      "candidate": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+      "depends_on": [
+        "A04-PALETTE"
+      ],
+      "dispatch": "Existing-context followup; no model/effort/speed configuration changes. Ultrafast intent unobservable.",
+      "id": "UI-WORKSPACE-STUDY",
+      "lease": {
+        "base": "e597d6ae0a4f124ebb6089f06490921881d13325",
+        "branch": "phase-a/night-orchard-workspace-studies-2026-10-25",
+        "files": [
+          "phase-a/workspace-study/",
+          "docs/bark/phase-a/2026-10-25/workspace-previews/",
+          "docs/bark/phase-a/2026-10-25/UI-STUDY-ACCEPTANCE.md"
+        ],
+        "workspace": "/workspace/BARK-ui-workspace-studies"
+      },
+      "owner": "night_orchard_colours",
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/UI-STUDY.json",
+      "review_candidate": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+      "scope": "Terminalrefinementcheckpointforlaterreuse; no newterminalfeatures beforelaunchpadpriority",
+      "significant_implementation": true,
+      "state": "accepted",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "UI"
+    },
+    {
+      "candidate": "7744fb7dbdbbb35a107a5cb5a5874c52ce2dacf8",
+      "depends_on": [],
+      "id": "LP-HISTORY",
+      "input_review": "Coordinator reviewed recovered proposedmockcontract and preserved18nullproductionfields; independenthistoricalsourceadjudication continues withslice review",
+      "owner": "night_orchard_colours",
+      "scope": "Exactpre149+laterlaunchrules, notproviderselection",
+      "state": "complete"
+    },
+    {
+      "candidate": "c53d363e1d320f277780c524f5372eef530f6700",
+      "depends_on": [],
+      "id": "LP-RESEARCH",
+      "lease": {
+        "branch": "phase-a/launchpad-protocol-research-2026-10-25",
+        "files": [
+          "phase-a/launchpad/research/",
+          "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md"
+        ],
+        "workspace": "/workspace/BARK-launchpad-protocol-research"
+      },
+      "owner": "a02_evaluation",
+      "result": "42 pinned source samples,18 docs,4 policies,6 tree inventories and3 evidence checks pass; deployment/runtime unverified; no vendor award",
+      "scope": "Officialsource/docs/licensequalification only; competitorlimitsdonotblocklocalmock",
+      "source_commit": "bb5017fa43abd3e375f06de601db1e6ba03e5d73",
+      "state": "complete"
+    },
+    {
+      "acceptance_evidence": [
+        {
+          "path": "phase-a/launchpad/local/CHECKS.json",
+          "sha256": "a4acaf2927e29ca47bafb6d03998099f0f967223b6a74d135639c328c6e77574"
+        },
+        {
+          "path": "phase-a/launchpad/local/PROVENANCE.json",
+          "sha256": "063e25b160bec97bb0c230fb23a5ab3f614369440280360628842065353213e5"
+        }
+      ],
+      "candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "depends_on": [
+        "LP-HISTORY"
+      ],
+      "execution_evidence": {
+        "commands": [
+          "node --test phase-a/launchpad/local/*.test.mjs",
+          "node phase-a/launchpad/local/verify.mjs"
+        ],
+        "result": "23 pass; 19 historical Git-source hashes,14 active hashes,2 deterministic demos,13 history cases; source-level independent review pending",
+        "source": [
+          "phase-a/launchpad/local/contract.mjs",
+          "phase-a/launchpad/local/lifecycle.mjs",
+          "phase-a/launchpad/local/provenance.mjs"
+        ]
+      },
+      "handoff": "Coordinator boundaryimplementation99b3ea7\u2192existinghistoryevaluator afterclean7744 checkpoint; no overlappingwrites",
+      "id": "LP-A01",
+      "lease": {
+        "base": "c53d363e1d320f277780c524f5372eef530f6700",
+        "branch": "phase-a/launchpad-local-first-2026-10-25",
+        "files": [
+          "phase-a/launchpad/local/",
+          "docs/bark/phase-a/2026-10-25/launchpad/LOCAL-VERTICAL-SLICE.md"
+        ],
+        "workspace": "/workspace/BARK-launchpad-local"
+      },
+      "marketplace_dependency": false,
+      "owner": "night_orchard_colours",
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/LAUNCHPAD-LOCAL.json",
+      "review_candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+      "review_result": "Independent source-level review: no material findings for stated finite fixture vertical; added actor/replay/late reconciliation/unknown migration/segregation checks passed",
+      "scope": "Importable local mock domain API, CLI and two deterministic draft/review/unsigned-plan/launch/migration/receipt/recovery paths; no provider SDK, network or real transactions",
+      "significant_implementation": true,
+      "source_commit": "3d29537275b5158b5026e1d9eeae69418a68056b",
+      "state": "accepted",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "LP-A01"
+    },
+    {
+      "acceptance_evidence": [
+        {
+          "path": "phase-a/evaluation/orchestration/DEMONSTRATION.json",
+          "sha256": "1dcb012a8f36edf1efef44ee4788428c78ec0490816277cb6130f18874ec9ffe"
+        },
+        {
+          "path": "phase-a/evaluation/orchestration/CURRENT-REGISTER-CAPSULE.json",
+          "sha256": "5f173be07d0d5846b5dabca803e93e1edc6e27def6df4be1f783daf1bcb568f7"
+        }
+      ],
+      "depends_on": [],
+      "id": "QUEUE-GUARD",
+      "lease": {
+        "branch": "phase-a/orchestration-guards-2026-10-25",
+        "files": [
+          "phase-a/evaluation/orchestration/",
+          "docs/bark/phase-a/2026-10-25/QUEUE-RECOVERY.md"
+        ],
+        "workspace": "/workspace/BARK-orchestration-guards"
+      },
+      "limits": "Common-gate registration of completed independent reviewed guard; original preimplementation reuse record preserved; no daemon/phase/tool execution",
+      "owner": "a02_evaluation",
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/QUEUE-GUARD.json",
+      "review_candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "review_receipt": "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+      "significant_implementation": true,
+      "state": "accepted",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "coordinator"
+    },
+    {
+      "depends_on": [
+        "LP-A01"
+      ],
+      "id": "LP-A02",
+      "implementation_authority": "Owner explicit local launchpad slice plus coordinator accepted reuse/minimum tools after core review; originalfive-day/$0scope",
+      "lease": {
+        "base": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+        "branch": "phase-a/launchpad-ui-proposal-2026-10-25",
+        "files": [
+          "phase-a/launchpad/ui/",
+          "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md"
+        ],
+        "workspace": "/workspace/BARK-launchpad-ui"
+      },
+      "marketplace_dependency": false,
+      "owner": "night_orchard_colours",
+      "reuse_record": "phase-a/evaluation/coordinator/reuse/LAUNCHPAD-UI.json",
+      "scope": "Native guided local synthetic launchpad desktop/mobile using unchanged independently accepted core;12specific functional/negative/visual cases,6viewport screenshots; no new dependency/service/provider",
+      "significant_implementation": true,
+      "source_capsule": "phase-a/launchpad/ui/EVIDENCE.json",
+      "state": "in_progress",
+      "tool_capsules": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+      "tool_task": "LP-A02"
     }
   ],
-  "routing_evidence": [
-    "phase-a/evaluation/coordinator/routing/COLOUR-DISPATCH.json",
-    "phase-a/evaluation/coordinator/routing/REVIEW-DISPATCH.json"
-  ],
-  "active_reviewer": "/root/phase_a_routed_review",
-  "mechanical_trial": {
-    "source_commit": "e886352b31c9fd564956d8de7d404f21d699828f",
-    "evidence": "phase-a/evaluation/coordinator/routing/MECHANICAL-TRIAL.json",
-    "requested_baseline": "gpt-6.1-sol/medium",
-    "requested_candidate": "gpt-6-luna/medium",
-    "result": "Both8/8 on one matched mechanical correctness set; independently checked grader/tampering controls; no default promotion or telemetry/cost/speed winner"
+  "dependency_review": {
+    "authority": "Existing owner-reviewed pinned project-local dependency allowance; coordinator local dependency review, not production reuse approval",
+    "coordinator_review": "Verified all39 extracted member hashes against package review; exact manifests have no scripts, peers or optional dependencies; standalone bundle source network/storage scan; local synthetic-only harness permitted, no upstream app/startup execution",
+    "limits": "No npm/system install, no binary/tarball redistribution, no production selection; only fixed local chart bundle executed with CSP connect-none and synthetic display data",
+    "local_runtime_probe_only": [
+      {
+        "integrity": "sha512-IVwoK1RLFiLPubaKIjNbtjWLnpPMqiABSrTay6whmNa8L1+19292VtHJ+BWyPUuLCwF0tcQlhEWd1CLB2a1nsQ==",
+        "license_observed": "Apache-2.0; attribution/NOTICE retained",
+        "package": "lightweight-charts",
+        "version": "5.2.1"
+      },
+      {
+        "integrity": "sha512-nifxXJ95JNLFR2NgRV4/MxVP45G9909wJTEKz5fg/TZS20JJZA6hfgRVh/bC9bwl2zBtBNcYPjiBE4njQHVBwQ==",
+        "license_observed": "MIT metadata; omitted full text remains unresolved distribution clearance",
+        "package": "fancy-canvas",
+        "version": "2.1.0"
+      }
+    ]
   },
   "feature_order": [
     "Launchpad initialSolana",
     "Curatedresearch+toolsmarketplace",
     "CompleteHomeofDeFi"
   ],
-  "owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+  "findings": [
+    {
+      "file": "phase-a/src/kernel.ts",
+      "fix": "Exact explicit UTC parse/toISOString round-trip for expiry and fresh reservation clock",
+      "id": "UTC-CALENDAR",
+      "owner": "coordinator",
+      "reported_by": "a03_a05_evaluation",
+      "reproduction": "Nonexistent February30 normalized by Date.parse and accepted as future quote",
+      "reviewed_candidate": "2a3d2971c72cf22922ef842b16213330fae2df49",
+      "severity": "P2 for synthetic validation",
+      "state": "closed_independently_reviewed"
+    },
+    {
+      "fix": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "id": "GRID-BUILD-PATH",
+      "owner": "a02_evaluation",
+      "proof": "three-root exact bundle/legal/metadata/stagedinput hash equality and source/package mode/mtime preservation",
+      "reported_by": "coordinator; independently confirmed by phase_a_routed_review",
+      "reproduction": "Grid runtime assertions pass, but esbuild bundle SHA varies with absolute fixture/kernel/package paths across worktrees",
+      "required_fix": "Stable private staging hierarchy and fixed outfile; exact bundle proof across differing absolute prefixes, no evidence refresh hiding drift",
+      "scope": "A02 grid/controlled comparison only; colour previews unaffected",
+      "severity": "P2 reproducibility",
+      "state": "closed_independently_reviewed"
+    }
+  ],
   "first_launchpad_task": "LP-A01",
+  "handoffs": [
+    {
+      "conflict": false,
+      "file": "phase-a/evaluation/a02/PORTABILITY.json",
+      "from": "a02_evaluation",
+      "reason": "Explicitly refresh source/emitted hashes after independently reviewed UTC fix; workload result unchanged",
+      "to": "coordinator integration",
+      "when": "After98f6235 immutable source commit was integrated; evaluator notified to leave this file unchanged in follow-up"
+    }
+  ],
   "marketplace": {
-    "first_release": "Curated research+tools together",
     "admission": "curated",
-    "provenance": "required",
+    "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
+    "first_release": "Curated research+tools together",
+    "interactive_execution": "Bark-controlled reviewed integrations; no arbitrary uploaded executable code, signing/transfers or inherited mandates",
     "listing_grants_wallet_trading_permission": false,
     "precise_categories_prices_seller_terms": "Approved catalogue in current record; pricing/seller terms remain open and do not block launchpad",
+    "private_data": "Explicit scopedconsent separatefrompublicdata",
+    "provenance": "required",
     "research_formats": [
       "Reports/theses",
       "Dated living research with distinguishable past versions",
       "Recurring briefings",
       "Annotated charts/collections"
     ],
+    "saving_alerts_scheduling": "Separatepermissions",
+    "seller_admission_choice": "Option3: selleradmission thenroutineautomatedlistingchecks withsampling/complaintreview; notallOption2recommendations",
+    "seller_details_open": "Exactadmissioncriteria/routinevsmaterialchanges/sampling/remediation/pricing/sellerterms",
+    "seller_standards": "Seller Option3 direction confirmed; exact admission/routine-vs-material/sampling/remediation details remain open",
     "tool_categories": [
       "Discovery screeners/filter presets/comparisons/watchlists",
       "Monitoring alerts",
@@ -554,13 +496,113 @@
       "Paper/replay/strategy evaluation with assumptions",
       "Creator configuration/allocation-fee/project-template/analytics tools"
     ],
-    "private_data": "Explicit scopedconsent separatefrompublicdata",
-    "saving_alerts_scheduling": "Separatepermissions",
-    "interactive_execution": "Bark-controlled reviewed integrations; no arbitrary uploaded executable code, signing/transfers or inherited mandates",
-    "updates": "Increasedpermissions require freshconsent",
-    "seller_standards": "Seller Option3 direction confirmed; exact admission/routine-vs-material/sampling/remediation details remain open",
-    "seller_admission_choice": "Option3: selleradmission thenroutineautomatedlistingchecks withsampling/complaintreview; notallOption2recommendations",
-    "seller_details_open": "Exactadmissioncriteria/routinevsmaterialchanges/sampling/remediation/pricing/sellerterms",
-    "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json"
-  }
+    "updates": "Increasedpermissions require freshconsent"
+  },
+  "max_active_contexts": 4,
+  "mechanical_trial": {
+    "evidence": "phase-a/evaluation/coordinator/routing/MECHANICAL-TRIAL.json",
+    "requested_baseline": "gpt-6.1-sol/medium",
+    "requested_candidate": "gpt-6-luna/medium",
+    "result": "Both8/8 on one matched mechanical correctness set; independently checked grader/tampering controls; no default promotion or telemetry/cost/speed winner",
+    "source_commit": "e886352b31c9fd564956d8de7d404f21d699828f"
+  },
+  "model_accounting": {
+    "Fast": "not observable",
+    "baseline": "GPT-only inherited runtime",
+    "effective_model": "not observable",
+    "effort": "not observable",
+    "new_spend_usd": 0,
+    "token_cost": "not observable; no fabricated totals"
+  },
+  "next_permitted_work": "Provider-neutral local launchpad vertical slice inside originalPhaseA5day/$0caps, independent policy/protocol research and reusable review/control work; no live or blanketB-Factivation",
+  "owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
+  "owner_request": "OWNER-CONTINUATION.md",
+  "queue_guard": {
+    "operations": {
+      "LP-A02-initial-claim-2026-10-25": {
+        "fingerprint": "4481f53f7f3b62a4304b5420e9e860c59d45f57058d84c9322ca929feb9f5528",
+        "receipt": {
+          "action": "claim",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 1,
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "state": "in_progress",
+          "task": "LP-A02"
+        }
+      }
+    },
+    "revision": 1,
+    "runs": {
+      "LP-A02": {
+        "candidate_sha": null,
+        "checkpoints": [],
+        "epoch": 1,
+        "files": [
+          "phase-a/launchpad/ui",
+          "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md"
+        ],
+        "owner": "night_orchard_colours",
+        "review": null,
+        "run_id": "LP-A02-initial-claim-2026-10-25",
+        "source_capsule_sha256": "aae8b3c366e207663ac481e91abe1e272810be3bcbf29c8a455664393eb8c81a",
+        "source_sha": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+        "steps": {}
+      }
+    },
+    "schema": 1,
+    "usage": {
+      "engineering_days": null,
+      "inference_cost_usd": null,
+      "observation": "unknown unless explicitly supplied; guard cannot measure provider billing or engineering effort",
+      "tokens": null
+    }
+  },
+  "reviewed_slice": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+  "routing_evidence": [
+    "phase-a/evaluation/coordinator/routing/COLOUR-DISPATCH.json",
+    "phase-a/evaluation/coordinator/routing/REVIEW-DISPATCH.json"
+  ],
+  "schema": 2,
+  "scope_expires": "ready queue exhausted, all remaining tasks blocked, or original five-engineering-day cap, whichever occurs first",
+  "status": "Launchpad-first local core independently accepted; LP-A02 preparation next; no production qualification",
+  "tasks": [
+    {
+      "evidence": "START-RECEIPT.json; phase-a/tools/handoff_check.py",
+      "id": "A01",
+      "limitations": "No ignored Mac database/cache backup; original checkouts untouched",
+      "state": "verified"
+    },
+    {
+      "evidence": "COMPARISON-AND-REUSE.md; common synthetic slice and three pattern variants",
+      "id": "A02",
+      "remaining": "Actual upstream framework/fork comparison, cold/warm device/performance measurements and native evidence not established; no framework award based on shared-kernel tests",
+      "state": "partial"
+    },
+    {
+      "evidence": "phase-a/policies/decision-evidence.json; 5 exact-policy families; strict TypeScript synthetic state kernel",
+      "id": "A03",
+      "limitations": "Fixture subset does not implement all product policies or production authentication/accounting",
+      "state": "implemented_fixture_slice_independently_reviewed"
+    },
+    {
+      "evidence": "DESIGN-REVIEW.md; six previews",
+      "id": "A04",
+      "limitations": "No production acceptance; no palette-choice blocker remains",
+      "state": "ObsidianChampagne_NightOrchard_selected; terminal_UI_checkpointed_for_reuse"
+    },
+    {
+      "evidence": "VALIDATION.json; INDEPENDENT-REVIEW.json; separate-process interrupted/resume exercise",
+      "id": "A05",
+      "limitations": "No unattended orchestration, hosted CI or production reliability claim",
+      "state": "verified_for_this_slice"
+    },
+    {
+      "evidence": "launchpad/PROTOCOL-QUALIFICATION.md; 42 source samples/18 docs; no runtime award",
+      "id": "A06",
+      "limitations": "Historical PhaseF shipping deferral superseded by direct owner launchpad-first instruction only for bounded local slice; live economics/security/deployment authority remains excluded",
+      "state": "source_research_completed_local_only"
+    }
+  ]
 }
