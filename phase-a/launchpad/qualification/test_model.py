@@ -113,6 +113,12 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(cliff_locked_bps(11, 90_000, 90_000), 0)
         self.assertFalse(report()['candidate_a']['expiry_authorizes_private_withdrawal'])
 
+    def test_zero_period_zero_cliff_uses_source_one_second_minimum(self):
+        self.assertEqual(cliff_locked_bps(11, 0, 0), 1099)
+        self.assertEqual(cliff_locked_bps(11, 0, 1), 0)
+        self.assertEqual(cliff_locked_bps(11, 1, 0), 1099)
+        self.assertEqual(cliff_locked_bps(11, 1, 1), 0)
+
     def test_candidate_a_allocation_rounding_exposes_creator_residual(self):
         self.assertEqual(candidate_a_distribution(1000)['creator_unlocked_residual'], 0)
         self.assertEqual(candidate_a_distribution(1001)['creator_unlocked_residual'], 1)
