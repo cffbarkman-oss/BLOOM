@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "reviewed_base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+  "hub": "/workspace/BARK",
+  "kind": "local_reference_hub_not_self_contained_backup",
+  "archives": [
+    {
+      "archive": "complete-plan.zip",
+      "sha256": "09b2a64af3dae5505373035fc3e37cafc7c05630f9ad06705285d27117a58fdb",
+      "manifest_sha256": "3a59a474603893a361eb3450b3e39e7ba1c638d25de48019b2fbd0be46a73298",
+      "extracted_files": 667
+    },
+    {
+      "archive": "decision-history-supplement.zip",
+      "sha256": "4c843fc38423b7e7184315597481753af40aa62ae476285d505032009bbc162a",
+      "manifest_sha256": "2d97b9fae6e625528ffdbf773664bab1b42b3f042f0e5e393d1b081d3e1061a4",
+      "extracted_files": 1094
+    },
+    {
+      "archive": "paused-mac-scaffold.zip",
+      "sha256": "a1a673e09b18403151520cbcfc297311dc86e08b4fc7a9ed17666a97fc21bfb4",
+      "manifest_sha256": "07c9f3b28af63a9c61208fe51867e6a1153a736bcbfa1a741130e42ab68a8c11",
+      "extracted_files": 237
+    }
+  ],
+  "owner_request": {
+    "lines": 1053,
+    "sha256": "d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43",
+    "semantic_review": "32 sections acknowledged in START-RECEIPT.json; hash checks do not re-review all history"
+  },
+  "messages": 1623,
+  "user_messages": 607,
+  "pre_149_user_messages": 591,
+  "historical_D01_D44": "accessible; original snapshot retained",
+  "149_C_P": "accessible; exact current capsules remain rule-specific",
+  "experiment_groups": [
+    "bloom-ai-experiment-extension-2026-10-23",
+    "bloom-execution-preflight-2026-10-21",
+    "bloom-model-evaluation-2026-10-21",
+    "bloom-model-evaluation-2026-10-21-reviewed",
+    "bloom-model-research-2026-10-21",
+    "bloom-remaining-checks-2026-10-21",
+    "bloom-service-evaluation-2026-10-21"
+  ],
+  "original_workspace": "unchanged head and clean status",
+  "mac_access": "not available; owner-reported snapshot only",
+  "limits": "Not a self-contained backup, database backup, production acceptance or blanket historical approval"
+}

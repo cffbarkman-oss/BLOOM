@@ -10,6 +10,11 @@ export type State = { version: 1; account: Account; policyVersion: number; entri
 export class Denied extends Error {}
 const modes: readonly string[] = ['demo', 'practice', 'event_paper'];
 const fail = (condition: boolean, reason: string): void => { if (!condition) throw new Denied(reason); };
+function utc(value: string): boolean {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.000Z$/.test(value)) return false;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) && new Date(parsed).toISOString() === value;
+}
 export function amount(value: string): bigint {
   fail(typeof value === 'string' && /^(0|[1-9][0-9]{0,77})$/.test(value), 'Exact nonnegative base-unit string required');
   return BigInt(value);
@@ -39,7 +44,7 @@ function validateIntent(intent: Intent): void {
   fail(modes.includes(intent.mode), 'Live mode is unavailable');
   fail(amount(intent.amount) > 0n, 'Positive fixture amount required'); amount(intent.fee);
   fail(Number.isSafeInteger(intent.policyVersion) && intent.policyVersion > 0, 'Invalid policy version');
-  fail(typeof intent.quoteExpires === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.000Z$/.test(intent.quoteExpires) && Number.isFinite(Date.parse(intent.quoteExpires)), 'Explicit UTC quote expiry required');
+  fail(utc(intent.quoteExpires), 'Valid explicit UTC quote expiry required');
 }
 export function spendable(state: State): bigint {
   return amount(state.account.settled) - state.entries.reduce((sum, x) => sum + amount(x.intent.amount) + amount(x.intent.fee), 0n);
@@ -52,7 +57,7 @@ export function reserve(state: State, intent: Intent, now: string): State {
   fail(intent.actor === state.account.owner && intent.account === state.account.id && intent.mode === state.account.mode, 'Actor/account/mode denied');
   const previous = state.entries.find(x => x.intent.id === intent.id);
   if (previous) { fail(same(previous.intent, intent), 'Idempotency key reused with different payload'); return structuredClone(state); }
-  fail(Number.isFinite(Date.parse(now)) && Date.parse(intent.quoteExpires) > Date.parse(now), 'Quote expired');
+  fail(utc(now) && Date.parse(intent.quoteExpires) > Date.parse(now), 'Quote expired or invalid UTC clock');
   fail(intent.policyVersion === state.policyVersion, 'Policy changed');
   fail(amount(intent.amount) + amount(intent.fee) <= spendable(state), 'Insufficient unreserved fixture balance');
   const next = structuredClone(state); next.entries.push({ intent: structuredClone(intent), status: 'reserved', receipt: null }); return next;

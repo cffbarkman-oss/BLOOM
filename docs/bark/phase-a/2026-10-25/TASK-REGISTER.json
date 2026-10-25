@@ -1,7 +1,7 @@
 {
   "checkpoint": "Phase A only",
   "base_commit": "531557554966a3930994a5762107bfeeeb82c83b",
-  "status": "active_reviewable_slice; full A02 qualification incomplete",
+  "status": "bounded_parallel_phase_a_evaluation",
   "budget_usd_new_spend": 0,
   "cap_engineering_days": 5,
   "tasks": [
@@ -42,5 +42,129 @@
       "limitations": "No protocol implementation, live integration or launchpad acceleration"
     }
   ],
-  "next_permitted_work": "Only remaining Phase-A evaluation within original cap/limits. No Phase B\u2013F transition, merge, deployment or new spend."
+  "next_permitted_work": "Only remaining Phase-A evaluation within original cap/limits. No Phase B\u2013F transition, merge, deployment or new spend.",
+  "schema": 2,
+  "reviewed_slice": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+  "coordination_policy": "OPERATING-POLICY.md",
+  "owner_request": "OWNER-CONTINUATION.md",
+  "max_active_contexts": 4,
+  "checkpoint_started_at": "2026-10-25T18:08:45.779851+00:00",
+  "continuation_started_at": "2026-10-25T19:17:19.390528+00:00",
+  "scope_expires": "ready queue exhausted, all remaining tasks blocked, or original five-engineering-day cap, whichever occurs first",
+  "model_accounting": {
+    "baseline": "GPT-only inherited runtime",
+    "effective_model": "not observable",
+    "effort": "not observable",
+    "Fast": "not observable",
+    "token_cost": "not observable; no fabricated totals",
+    "new_spend_usd": 0
+  },
+  "dag": [
+    {
+      "id": "HUB",
+      "depends_on": [],
+      "state": "complete",
+      "owner": "coordinator",
+      "lease": {
+        "workspace": "/workspace/BARK-phase-a-2026-10-25",
+        "files": [
+          "docs/bark/phase-a/2026-10-25/WORKING-HUB.json",
+          "docs/bark/phase-a/2026-10-25/HUB-*",
+          "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md",
+          "docs/bark/phase-a/2026-10-25/OWNER-CONTINUATION.md",
+          "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+          "phase-a/evaluation/coordinator/",
+          "phase-a/src/kernel.ts"
+        ]
+      },
+      "evidence": [
+        "WORKING-HUB.json",
+        "HUB-VERIFICATION.json",
+        "HUB-AND-CONTEXT.md",
+        "OPERATING-POLICY.md",
+        "OWNER-CONTINUATION.md"
+      ]
+    },
+    {
+      "id": "A02-EVAL",
+      "depends_on": [],
+      "state": "in_progress",
+      "owner": "a02_evaluation",
+      "lease": {
+        "workspace": "/workspace/BARK-a02-evaluation",
+        "branch": "phase-a/a02-evaluation-2026-10-25",
+        "base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+        "files": [
+          "phase-a/evaluation/a02/",
+          "docs/bark/phase-a/2026-10-25/A02-EVALUATION.md"
+        ]
+      }
+    },
+    {
+      "id": "A03-A05-EVAL",
+      "depends_on": [],
+      "state": "in_progress",
+      "owner": "a03_a05_evaluation",
+      "lease": {
+        "workspace": "/workspace/BARK-a03-a05-evaluation",
+        "branch": "phase-a/a03-a05-evaluation-2026-10-25",
+        "base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+        "files": [
+          "phase-a/evaluation/a03-a05/",
+          "docs/bark/phase-a/2026-10-25/A03-A05-EVALUATION.md"
+        ]
+      }
+    },
+    {
+      "id": "REVIEW",
+      "depends_on": [
+        "HUB",
+        "A02-EVAL",
+        "A03-A05-EVAL"
+      ],
+      "state": "waiting_for_frozen_candidate",
+      "owner": "phase_a_independent_review",
+      "lease": {
+        "mode": "read_only",
+        "files": []
+      }
+    },
+    {
+      "id": "A04-CHOICE",
+      "depends_on": [],
+      "state": "blocked_owner_choice",
+      "owner": "owner",
+      "question": "Which visual direction should proceed? No art, palette, mascot or layout selected.",
+      "recommendation": "PROMPTS recommends Night Orchard; recommendation only. Existing images share structure; dense desktop, distinct mobile navigation, fast-access controls and bespoke artwork still require design development.",
+      "blocks": [
+        "visual implementation depending on final direction"
+      ],
+      "does_not_block": [
+        "A02-EVAL",
+        "A03-A05-EVAL",
+        "HUB"
+      ]
+    },
+    {
+      "id": "PUBLISH",
+      "depends_on": [
+        "REVIEW"
+      ],
+      "state": "waiting",
+      "owner": "coordinator",
+      "limit": "Draft PR9 update only; no merge/deploy/hosted paid checks"
+    }
+  ],
+  "findings": [
+    {
+      "id": "UTC-CALENDAR",
+      "reported_by": "a03_a05_evaluation",
+      "severity": "P2 for synthetic validation",
+      "reproduction": "Nonexistent February30 normalized by Date.parse and accepted as future quote",
+      "fix": "Exact explicit UTC parse/toISOString round-trip for expiry and fresh reservation clock",
+      "state": "fixed_pending_independent_review",
+      "owner": "coordinator",
+      "file": "phase-a/src/kernel.ts"
+    }
+  ]
 }

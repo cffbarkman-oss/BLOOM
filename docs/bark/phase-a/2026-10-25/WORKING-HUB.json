@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "kind": "local_reference_hub_not_self_contained_backup",
+  "repository": "cffbarkman-oss/BLOOM",
+  "authority": "Private Git repository; docs/bark/CURRENT-PLAN.json plus dated owner authorizations",
+  "reviewed_base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+  "active_repository": "/workspace/BARK-phase-a-2026-10-25",
+  "hub": "/workspace/BARK",
+  "references": {
+    "production-plan": "/workspace/bark-preflight-2026-10-25.iiT7ms/extracted/bark-production-implementation-strategy-2026-10-25",
+    "decision-history": "/workspace/bark-preflight-2026-10-25.iiT7ms/complete-history-receipt/decision-history-supplement",
+    "paused-scaffold": "/workspace/bark-preflight-2026-10-25.iiT7ms/complete-history-receipt/paused-mac-scaffold",
+    "restored-scaffold-reference": "/workspace/bark-preflight-2026-10-25.iiT7ms/complete-history-receipt/restored-mac-reference"
+  },
+  "original_workspace": {
+    "path": "/workspace/BLOOM",
+    "head": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+    "must_remain_unchanged": true
+  },
+  "mac_hub": {
+    "path": "/Users/charlesbarkman/Documents/Codex/BARK",
+    "status": "owner-reported snapshot; inaccessible from this environment; not independently verified",
+    "reported_review_base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+    "reported_git_blobs": 507,
+    "reported_source_evidence_files": 2518
+  },
+  "refresh_policy": "HUB-AND-CONTEXT.md",
+  "receipt": "HUB-VERIFICATION.json"
+}
