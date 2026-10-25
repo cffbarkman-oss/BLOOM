@@ -2,6 +2,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import GridLayout from 'react-grid-layout';
+import { ReceiptDisplay, assertReceiptObservation } from './receipt-display.jsx';
 import { initial, reserve, simulateReceipt, resume, spendable, evidence } from 'bark-kernel';
 const defaultLayout = [{ i: 'table', x: 0, y: 0, w: 5, h: 8 }, { i: 'chart', x: 5, y: 0, w: 7, h: 10 }, { i: 'evidence', x: 0, y: 10, w: 12, h: 8 }];
 const frozenNow = '2026-10-25T12:00:00.000Z';
@@ -26,6 +27,7 @@ function App() {
   const [mode, setMode] = useState('demo');
   const [account, setAccount] = useState(() => initial('demo', 'synthetic-alex'));
   const [layout, setLayout] = useState(defaultLayout);
+  const [receiptView, setReceiptView] = useState('actual');
   const [notice, setNotice] = useState('Synthetic study. No live account or provider.');
   const [width, setWidth] = useState(960);
   const container = useRef();
@@ -52,11 +54,12 @@ function App() {
       nextNotice = `Local study state rejected: ${error.message}`;
     }
     // Commit identity, mode and their displayed fixture together; never render old account under a new label.
-    setOwner(nextOwner); setMode(nextMode); setAccount(nextAccount); setLayout(nextLayout); setNotice(nextNotice);
+    setOwner(nextOwner); setMode(nextMode); setAccount(nextAccount); setLayout(nextLayout); setNotice(nextNotice); setReceiptView('actual');
   }
   useEffect(() => { changeContext(owner, mode); }, []);
   useEffect(() => {
     window.gridProbe.snapshot = () => ({ owner, mode, accountOwner: account.account.owner, accountMode: account.account.mode, balance: spendable(account).toString(), entries: account.entries.length, receipt: account.entries.at(-1)?.receipt || null, layout: layout.map(({ i, x, y, w, h }) => ({ i, x, y, w, h })), mobile });
+    window.gridProbe.assertReceiptObservation = assertReceiptObservation;
     window.gridProbe.ready = true;
   });
   function act(receipt = false) {
@@ -76,8 +79,11 @@ function App() {
   }
   const shownLayout = mobile ? [...layout].sort((a, b) => a.y - b.y || a.x - b.x).map((item, index) => ({ ...item, x: 0, y: index * 10, w: 1, h: 10 })) : layout;
   const order = [...shownLayout].sort((a, b) => a.y - b.y || a.x - b.x).map(item => item.i);
+  const latest = account.entries.at(-1);
+  const receiptStatus = receiptView !== 'actual' ? receiptView : latest?.status === 'simulated' ? 'simulated' : latest ? 'reserved' : 'not_submitted';
+  const receiptObservation = { profile: owner, mode, correlationId: 'grid-order', status: receiptStatus, receiptId: receiptStatus === 'simulated' ? latest.receipt : null, source: 'synthetic-receipt-fixture', observedAt: latest ? frozenNow : null, detail: receiptView !== 'actual' ? 'Manual display-only uncertainty/denial example; the synthetic ledger is unchanged and no provider was queried.' : 'Read-only presentation of the local synthetic kernel result; no external transaction was submitted.' };
   const panels = {
-    table: <><h2>Table / simulated action</h2><p>TEST base units: <output id="balance" data-owner={account.account.owner} data-mode={account.account.mode}>{spendable(account).toString()}</output></p><p>One TEST = 1,000,000 fixture units. Reserved cost: 1 test base unit; no product fee selected.</p><button id="reserve" onClick={() => act()}>Reserve 1 TEST</button><button id="receipt" onClick={() => act(true)}>Simulate receipt</button><p id="outcome">{account.entries.at(-1)?.receipt || 'No simulated receipt'}</p><table><caption>Synthetic assets</caption><tbody><tr><th>Asset</th><th>Display price</th></tr><tr><td>TEST</td><td>100 display units</td></tr></tbody></table></>,
+    table: <><h2>Table / simulated action</h2><p>TEST base units: <output id="balance" data-owner={account.account.owner} data-mode={account.account.mode}>{spendable(account).toString()}</output></p><p>One TEST = 1,000,000 fixture units. Reserved cost: 1 test base unit; no product fee selected.</p><button id="reserve" onClick={() => act()}>Reserve 1 TEST</button><button id="receipt" onClick={() => act(true)}>Simulate receipt</button><p id="outcome">{account.entries.at(-1)?.receipt || 'No simulated receipt'}</p><label>Display-only example <select id="receipt-view" value={receiptView} onChange={e => setReceiptView(e.target.value)}><option value="actual">Current synthetic kernel result</option><option value="unknown">Manual unknown example</option><option value="denied">Manual denial example</option></select></label><ReceiptDisplay observation={receiptObservation} /><table><caption>Synthetic assets</caption><tbody><tr><th>Asset</th><th>Display price</th></tr><tr><td>TEST</td><td>100 display units</td></tr></tbody></table></>,
     chart: <><h2>Chart / synthetic display</h2><Chart /></>,
     evidence: <><h2>Evidence</h2>{evidence.map(item => <details key={item.area}><summary>{item.area}: {item.state}</summary><p>{item.value}; source {item.source}; observed {item.observedAt || 'unavailable'}</p></details>)}<p>Missing evidence does not imply safety. Risk is separate from profitability.</p></>,
   };

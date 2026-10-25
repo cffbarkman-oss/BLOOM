@@ -24,7 +24,7 @@ The generic three-panel slice passes these bounded checks:
 
 The listener exposes only an allowlisted synthetic page, generated local JS/CSS and pinned chart bundle. CSP denies connections; page requests are intercepted. The ledger explicitly distinguishes loopback resources from the package CSS's embedded SVG image, which is data rather than external network traffic. Browser/profile/listener/build output are temporary and cleaned up. This is not a network/security audit of an upstream server or a proof about all browser-process background activity.
 
-The report records one local build's duration, 921,625 unminified JS bytes and 33 build inputs. These are descriptive artifact facts, **not framework or cold/warm performance comparisons**. Native/hardware, production authentication, durability and full financial accounting remain unqualified. The technical mobile screenshot is separate from the owner's existing six art previews, which remain unchanged.
+The report records one local build's duration, the emitted JS byte count and build-input count in the current report. These are descriptive artifact facts, **not framework or cold/warm performance comparisons**. Native/hardware, production authentication, durability and full financial accounting remain unqualified. The technical mobile screenshot is separate from the owner's existing six art previews, which remain unchanged.
 
 ## Rework and review status
 
@@ -44,4 +44,4 @@ node phase-a/evaluation/a02/grid-runtime.mjs /tmp/bark-grid-packages-new /tmp/ba
 
 For existing verified directories use each preparation script's `--verify` option. The runtime command verifies every package file again before the build. `--verify` reruns all assertions and checks recorded source/package/bundle hashes without overwriting evidence; `--write` deliberately updates the report/screenshot after reviewing source drift. The direct build binary receives executable permission only in the explicitly chosen package directory. No npm lifecycle hook is needed.
 
-Next ready A02 work remains a narrowly scoped Blix display-only workflow source/import/API/store analysis, reusing these reviewed primitives where appropriate. A full application startup, dependency award or transition beyond Phase A does not follow from this result. New spending remains $0; model/effort/Fast/token telemetry is not observable.
+The subsequent [Blix display-only closure](BLIX-WORKFLOW-REVIEW.md) adds a newly authored pure receipt observation component using the same reviewed primitives; current runtime evidence includes its source hash and display-only assertions. No Blix module is executed. A full application startup, dependency award or transition beyond Phase A does not follow from this result. New spending remains $0; model/effort/Fast/token telemetry is not observable.
