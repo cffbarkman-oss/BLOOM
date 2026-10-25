@@ -40,6 +40,34 @@
       "reviewer": "phase_a_routed_review",
       "result": "accepted; three-root reproduction and18 runtime assertions; no remaining material findings",
       "precision": "Dynamic receipt test at this pin compared exposed financial snapshot fields, not full serialized journal; source confirms props-only; next controlled-scenario revision strengthens coverage"
+    },
+    {
+      "candidate": "a21a577eecc56590c7941b934bd4a583eee236a3",
+      "scope": "A02 selected finite common-scenario/full-journal/grid/feed comparison",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; independently reproduced bounded selected slice; broad framework/native/production qualification remains unrun",
+      "task_ids": [
+        "A02-EVAL"
+      ]
+    },
+    {
+      "candidate": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+      "scope": "Corrected terminal desktop/mobile study; strict-positive financial green and refined viewport captures",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; 23 browser groups and 15 image hashes reproduced; all images directly inspected",
+      "task_ids": [
+        "UI-WORKSPACE-STUDY"
+      ]
+    },
+    {
+      "candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "scope": "Tool task/profile binding and pending-review queue-state compatibility",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted for these two finding closures; 9 gate,17 routing negatives and24 queue tests plus exact demo independently reproduced; LP core review still pending",
+      "task_ids": [
+        "ROUTING",
+        "QUEUE-GUARD"
+      ]
     }
   ],
   "resolved_findings": [
@@ -59,11 +87,28 @@
       "found_at": "9ac0edcb9cee3e2eb03757393c73787e9811fa08",
       "fix": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
       "result": "stable staging and private binary, no bundle hash dropped; three-root byte equality independently verified"
+    },
+    {
+      "id": "TOOL-TASK-BINDING",
+      "fix": "b73840f",
+      "reviewed_at": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "result": "Wrong tool key/task/profile combinations rejected; prior P2 closed"
+    },
+    {
+      "id": "QUEUE-PENDING-REVIEW-STATE",
+      "fix": "cf33d3c0582c4f3e967a8c0977d0a5d6c43bde62",
+      "reviewed_at": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "result": "Exact current-register compatibility; preserved checkpoint remains incomplete and reserves lease; prior P2 closed"
+    },
+    {
+      "id": "STRICT-POSITIVE-CHART-GREEN",
+      "fix": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+      "result": "Canonical flat candle neutral and only positive financial marks green; independently reproduced"
     }
   ],
   "pending": [
-    "New common-scenario comparison and strengthened full-journal diagnostic",
-    "Mechanical model-routing trial final independent adjudication"
+    "LP-A01 source-level accounting/recovery/adversarial and history/protocol-limits review at d5d0aa618e4afcd4278f29b98627244f8a763879",
+    "Final coordinator documentation/current readiness and any next approved local UI candidate"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",

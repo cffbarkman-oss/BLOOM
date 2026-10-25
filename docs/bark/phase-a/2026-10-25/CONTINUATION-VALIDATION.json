@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "observed_at": "2026-10-25T21:58:17.386400+00:00",
+  "implementation_candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+  "coordinator_docs": "Working amendments over candidate; final commit pins these records",
+  "commands": [
+    {
+      "command": "node --test phase-a/launchpad/local/*.test.mjs",
+      "exit": 0,
+      "result": "23 passed; includes300 fee and50 recovery/property cases"
+    },
+    {
+      "command": "node phase-a/launchpad/local/verify.mjs",
+      "exit": 0,
+      "result": "19 historical source hashes,14 active hashes,current LP bindings,2 demos,13 cases pass; independent review pending"
+    },
+    {
+      "command": "python3 phase-a/launchpad/history/verify.py",
+      "exit": 0,
+      "result": "27 rules,37 sources,64 quotes,28 owner/proposal bindings,19 instances x18null fields;2 negative controls pass"
+    },
+    {
+      "command": "python3 phase-a/launchpad/research/collect_sources.py",
+      "exit": 0,
+      "result": "42 existing source samples verified; no capture/network/vendor execution"
+    },
+    {
+      "command": "python3 phase-a/launchpad/research/verify_evidence.py",
+      "exit": 0,
+      "result": "18 docs,4 policy files,6 tree inventories; source/interface conflicts retained"
+    },
+    {
+      "command": "python3 -m unittest discover -s phase-a/launchpad/research -p 'test_*.py' -v",
+      "exit": 0,
+      "result": "3 passed, including same-length mutation and path escape"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/routing/check_routing.py",
+      "exit": 0,
+      "result": "17 rejected negative cases; unchanged existing-context followup valid; fresh model selection blocked for unexpressible Ultrafast preservation"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/reuse/test_gates.py",
+      "exit": 0,
+      "result": "9 rejected negative cases incl wrong tool-task key, stale review, spend/permission and evidence drift"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/routing/test_grade_negative.py",
+      "exit": 0,
+      "result": "9 tampered model-trial receipts rejected"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/reuse/check_acceptance.py",
+      "exit": 0,
+      "result": "Registered significant-task reuse/tools/review/evidence checks pass; LP core not yet accepted"
+    },
+    {
+      "command": "python3 phase-a/evaluation/orchestration/test_guard.py",
+      "exit": 0,
+      "result": "24 passed including current-register state, real crash, partial write, CAS, stale candidate/source, cap and dependent progression"
+    },
+    {
+      "command": "python3 phase-a/evaluation/orchestration/demo.py",
+      "exit": 0,
+      "result": "Recorded actual-format disposable demo reproduced; simulated review not actual acceptance"
+    },
+    {
+      "command": "python3 phase-a/evaluation/orchestration/queue_guard.py ready --register docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+      "exit": 0,
+      "result": "Side-effect-free read succeeds; LP-A01 awaits independent review, unrelated completed tasks no longer stale palette-blocked"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/verify_hub.py",
+      "exit": 0,
+      "result": "Three original archives/manifests/extracted files,1053line attachment,1623messages/pre149/149/C/P/experiments and original clean checkout pass"
+    },
+    {
+      "command": "python3 phase-a/tools/handoff_check.py",
+      "exit": 0,
+      "result": "1094/237 manifested files;393 governance pairs;1270 mapped paths;231 restored sources and dirty status/diff exact"
+    },
+    {
+      "command": "python3 phase-a/tools/verify_sources.py",
+      "exit": 0,
+      "result": "1623 message hashes,5 exact-policy capsules,3 deterministic fixtures"
+    },
+    {
+      "command": "npm test (cwd phase-a)",
+      "exit": 0,
+      "result": "Existing strict TypeScript build and11 baseline tests including separate-process resume pass"
+    },
+    {
+      "command": "python3 scripts/check-static.py",
+      "exit": 0,
+      "result": "Historical reviewer hashes and7 historical HTML/PNG pairs preserved"
+    },
+    {
+      "command": "python3 phase-a/evaluation/coordinator/preserved_slice.py",
+      "exit": 0,
+      "result": "Original operating bodies and13 reviewed browser/art/preview files unchanged; only intended checkpoint/dated amendment paths"
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0,
+      "result": "No whitespace errors in current authored working diff"
+    },
+    {
+      "command": "Local Markdown link checks in current README/result/external receipts",
+      "exit": 0,
+      "result": "27 paths resolve"
+    }
+  ],
+  "source_fingerprint": {
+    "phase-a/launchpad/local/CHECKS.json": "a4acaf2927e29ca47bafb6d03998099f0f967223b6a74d135639c328c6e77574",
+    "phase-a/launchpad/local/PROVENANCE.json": "063e25b160bec97bb0c230fb23a5ab3f614369440280360628842065353213e5",
+    "phase-a/evaluation/coordinator/routing/DRY-RUN-CHECKS.json": "0339d76bcaf1b19f57d630df450a993ed2d163ffd0a1a503d5a9c8df0c4ab7ff",
+    "phase-a/evaluation/coordinator/reuse/GATE-NEGATIVE-CHECKS.json": "1886ceeda334c320d1ed4985aa76c857fa0efe6517aefaefbc402d2a777a2db1"
+  },
+  "review_status": "Core source-level review pending; prior UI/selectedA02/tool-binding/queue findings independently closed",
+  "production_rows": "100 unrun",
+  "qualification_suites": "16 unrun",
+  "coverage_cells": "280 unsampled",
+  "new_spend_usd": 0,
+  "engineering_days_observed": null,
+  "original_cap_engineering_days": 5,
+  "effective_model_effort_speed_cost": "unknown; no inferred zero costs or speed",
+  "pr_status_source": "GitHub connector read: PR5-9 open/draft/unmerged; gh GraphQL read returned403; Git push confirmed d5d0aa6",
+  "limits": "Commands verify bounded local synthetic behavior/source integrity only; no live protocol/security/financial/release qualification."
+}

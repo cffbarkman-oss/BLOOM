@@ -24,10 +24,9 @@
     "reported_git_blobs": 507,
     "reported_source_evidence_files": 2518,
     "latest_reported_snapshot": {
-      "path": "/Users/charlesbarkman/Documents/Codex/BARK/snapshots/5fa2b2a9/repository",
-      "commit": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
-      "reported_checked_git_blobs": 612,
-      "source": "PROMPTS report delivered by owner delegation in this chat",
+      "commit": "490ec86dee8eeb691d06b20d745e79a26c7c7844",
+      "reported_checked_git_blobs": 680,
+      "source": "PROMPTS owner delegation; snapshot preserved locally according to sender",
       "verification_by_WORKING": "Not remotely accessed or independently verified; no automatic sync claim"
     }
   },
@@ -51,7 +50,7 @@
   ],
   "current_visual_state": "NightOrchard/ObsidianChampagne approved; correctedterminalUIcheckpoint abf0883 preserved; launchpadfirst",
   "published_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
-  "preview_state": "Corrected dark PaperMoon published; variants1/2 unchanged; all final palette choices open",
+  "preview_state": "Historical colour comparison preserved; owner selected NightOrchard/ObsidianChampagne; no palette-choice blocker",
   "current_owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
   "published_workspace_checkpoint": "abf0883b8189975d4be8c05cd4744b9a700b989d",
   "feature_order": [
@@ -59,5 +58,5 @@
     "Curatedresearch+toolsmarketplace",
     "HomeofDeFiecosystem"
   ],
-  "local_launchpad_status": "LP-A01 boundarysource/testimplementation started; fullvertical inprogress, no liveintegration"
+  "local_launchpad_status": "LP-A01 importableAPI/CLI and two deterministic lifecycle demos implemented at d5d0aa618e4afcd4278f29b98627244f8a763879; 23 tests pass; independent core review pending; no live integration"
 }
