@@ -88,5 +88,12 @@
   "new_spending_usd": 0,
   "before_operations_revenue": "2.669per1000illustrativecontributionisnotprofit/.60guaranteednetmargin; LPincomeisnotBarkmargin; noexternalinterfacefeeassumedcollectible",
   "production_fields": "Remainnull/unqualified;100acceptance/16suites unrun",
-  "authority": "No newfunds/spend/insurance/providerexecution/signing/deploy/release; firstproductscopeapproval doesnotgrantliveauthority"
+  "authority": "No newfunds/spend/insurance/providerexecution/signing/deploy/release; firstproductscopeapproval doesnotgrantliveauthority",
+  "independent_model_review": {
+    "candidate": "79589e5615b69a8d6089972228ad6bef039628e2",
+    "tests": 16,
+    "status": "ACCEPTED_FINITE_ARITHMETIC_SOURCE_ONLY",
+    "actual_holder_settlement": "NOT_QUALIFIED",
+    "result_sha256": "3b45cf0176a8cc7e5eec46a3ce284df1fc99d3c09d1950dfb529e05b05afea65"
+  }
 }
