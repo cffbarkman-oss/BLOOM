@@ -40,13 +40,11 @@
     "live_execution_authorized": false
   },
   "checks_before_acceptance": [
-    "Exact dependencies/source pins and license/attribution retained",
-    "Reuse decision classifications and total adaptation tradeoff recorded",
-    "Desktop dense workflow and separate mobile investigate/act states",
-    "Visible synthetic data; unknown/unavailable/stale/conflicting evidence distinct",
-    "No external page requests, provider calls, funds or automation activation",
-    "Keyboard/touch/overflow/focus tests proportional to study",
-    "Independent review of frozen candidate and reproducible preview assets"
+    "Actual supported schema/pinned source evidence and declared role limits",
+    "Task/profile/reuse binding and meaningful rejection controls",
+    "Source/epoch/candidate/review/permission/spend/cap bounds remain fail-closed",
+    "Exact local claim/checkpoint/interruption/resume/recovery evidence where implemented",
+    "Independent exact-candidate review; no universal tool mediation or unattended reliability claim"
   ],
   "not_qualified": [
     "Production stack/framework award",
@@ -102,5 +100,6 @@
       "commit": "e597d6ae0a4f124ebb6089f06490921881d13325",
       "sha256": "409b7935a013793415e6411deea50a2d5ffbfe7ab520434478b7c04ab32ab2df"
     }
-  ]
+  ],
+  "dated_clarification": "2026-10-25: finite orchestration acceptance concerns host/schema/queue invariants; inherited UI-oriented checklist was inapplicable to this adapter. Original record remains in Git; no older pass is transferred."
 }

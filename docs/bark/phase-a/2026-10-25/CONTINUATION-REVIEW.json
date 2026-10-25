@@ -68,6 +68,25 @@
         "ROUTING",
         "QUEUE-GUARD"
       ]
+    },
+    {
+      "candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+      "scope": "Provider-neutral LOCAL_MOCK launchpad vertical and exact history boundary",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; no material findings for finite stated slice; source-level contract/lifecycle/primitives/boundary/provenance and independent actor/replay/reconciliation/protected-migration/accounting controls pass",
+      "task_ids": [
+        "LP-A01",
+        "LP-HISTORY"
+      ],
+      "reproduced": [
+        "23 core tests",
+        "2 deterministic demos",
+        "19 historical Git hashes and14 active hashes/currentLPbindings",
+        "37 history sources/64 exact quotes/28 owner bindings/27 rules/19 specified-only instances x18nulls",
+        "Unchanged kernel compiler",
+        "Wrong actor, immutable input, late expired/revoked historical reconciliation without fresh authority, single replay debit, unknown/failed migration principal preservation, unknown claims blocked and reserved/spent/committed accounting"
+      ],
+      "limits": "H10/realvesting/partialdelivery/global auth-storage/provider compatibility deferred; no SDK/RPC/wallet/keypair/signing/broadcast/network/funds runtime route; not production/protocol/release qualification"
     }
   ],
   "resolved_findings": [
@@ -107,8 +126,8 @@
     }
   ],
   "pending": [
-    "LP-A01 source-level accounting/recovery/adversarial and history/protocol-limits review at d5d0aa618e4afcd4278f29b98627244f8a763879",
-    "Final coordinator documentation/current readiness and any next approved local UI candidate"
+    "Coordinator-only receipts at7804434 and current reuse/task clarifications",
+    "LP-A02 proposed local UI preparation, not yet implementation"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",

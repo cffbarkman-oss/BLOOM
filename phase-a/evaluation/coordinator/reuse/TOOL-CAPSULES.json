@@ -233,6 +233,9 @@
     ],
     "LP-REVIEW": [
       "LP-A01"
+    ],
+    "QUEUE-GUARD": [
+      "coordinator"
     ]
   },
   "profile_bindings": {

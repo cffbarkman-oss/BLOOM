@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "valid_registered_preflight": "accepted as preflight, not implementation acceptance",
+  "valid_registered_preflight": "Current registered states pass only their actual reuse/tools and accepted-candidate evidence requirements",
   "rejected": [
     "missing_reuse",
     "missing_tools",

@@ -7,6 +7,12 @@ import sys
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[3]
 register=json.loads((ROOT/'docs/bark/phase-a/2026-10-25/TASK-REGISTER.json').read_text())
 checks=[]
+def premature_accept(task):
+    # This fixture must be invalid even when the live task already has acceptance.
+    # A state-only update becomes a no-op as the coordinator completes real work.
+    task['state']='accepted'
+    for field in ['review_candidate','review_receipt','acceptance_evidence']:
+        task.pop(field,None)
 with tempfile.TemporaryDirectory(prefix='bark-acceptance-negative-') as directory:
     directory=Path(directory)
     def run(value):
@@ -17,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='bark-acceptance-negative-') as director
         ('missing_reuse',lambda t:t.pop('reuse_record')),
         ('missing_tools',lambda t:t.pop('tool_capsules')),
         ('wrong_task_tool_key',lambda t:t.update(tool_task='coordinator')),
-        ('premature_accept',lambda t:t.update(state='accepted')),
+        ('premature_accept',premature_accept),
         ('stale_review',lambda t:t.update(state='accepted',review_candidate='0'*40,review_receipt='docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json',acceptance_evidence=[])),
     ]:
         value=json.loads(json.dumps(register));task=next(t for t in value['dag'] if t.get('significant_implementation'));mutation(task)
@@ -33,4 +39,4 @@ with tempfile.TemporaryDirectory(prefix='bark-acceptance-negative-') as director
         try:validate_tools(target,'UI')
         except (AssertionError,KeyError):checks.append(name)
         else:raise AssertionError(name)
-print(json.dumps({'status':'passed','valid_registered_preflight':'accepted as preflight, not implementation acceptance','rejected':checks,'global_or_product_changes':0,'provider_calls':0,'limits':'Declared records and registered coordinator acceptance only, no universal tool mediation'},indent=2))
+print(json.dumps({'status':'passed','valid_registered_preflight':'Current registered states pass only their actual reuse/tools and accepted-candidate evidence requirements','rejected':checks,'global_or_product_changes':0,'provider_calls':0,'limits':'Declared records and registered coordinator acceptance only, no universal tool mediation'},indent=2))

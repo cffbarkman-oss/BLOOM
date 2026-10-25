@@ -46,13 +46,13 @@
     "live_execution_authorized": false
   },
   "checks_before_acceptance": [
-    "Exact dependencies/source pins and license/attribution retained",
-    "Reuse decision classifications and total adaptation tradeoff recorded",
-    "Desktop dense workflow and separate mobile investigate/act states",
-    "Visible synthetic data; unknown/unavailable/stale/conflicting evidence distinct",
-    "No external page requests, provider calls, funds or automation activation",
-    "Keyboard/touch/overflow/focus tests proportional to study",
-    "Independent review of frozen candidate and reproducible preview assets"
+    "Exact history/source-policy/Git pins and provisional-vs-production distinction",
+    "Importable and CLI draft/validate/fee+quote+permissionreview/nonbroadcastable semanticplan flows",
+    "Curve/direct path separation; fixed supply/net tokens and exact fee conservation",
+    "Append-only mock receipt/replay/unknown reconciliation/unused-budget claims with protected/owed segregation",
+    "All18 production fields null; no real provider/network/transaction/signing/funds path",
+    "Independent candidate review and reproducible deterministic/negative/property/source checks",
+    "Desktop/mobile interaction belongs to separately gated LP-A02; core acceptance does not claim a UI"
   ],
   "not_qualified": [
     "Production stack/framework award",
@@ -71,9 +71,9 @@
     "Owner directlocalmockauthority; no provider award"
   ],
   "open_conditions": [
-    "Wholecoremigration/vendor economics/security/license/deployment unresolved",
-    "Initialboundary2tests do not prove full13case vertical; independent review required",
-    "All18productionfields remainnull; no live permissions frommarketplacelistings"
+    "Production vendor/economics/security/licence/deployment and whole-core migration rights unresolved",
+    "Local tests are not all-product/financial/protocol acceptance; H10 reward settlement/real DBCvesting remain outside slice",
+    "All18 production fields remain null; no listing/payment/consent grants live authority"
   ],
   "implementation_acceptance": {
     "requires_new_checks": true,
@@ -108,5 +108,6 @@
       "commit": "eaabef17f4cc1403ea541d373c5dbf30c2e493ff",
       "sha256": "1d59d79eabb6498f348ce457ee7b1692b7ce2ccbf456035bea830b15ccf740e7"
     }
-  ]
+  ],
+  "dated_clarification": "2026-10-25: API/CLI finite vertical acceptance clarified before acceptance. Historical template/core/fee/rights limits unchanged; desktop/mobile UI is separate LP-A02. Original preimplementation record remains in Git."
 }
