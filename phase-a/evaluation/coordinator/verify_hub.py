@@ -15,6 +15,8 @@ hub = Path(index['hub'])
 assert (hub / 'repository').resolve() == repo
 for name, path in refs.items():
     assert path.is_dir() and (hub / name).resolve() == path.resolve(), name
+for overlay in index.get('owner_overlays', []):
+    assert sha((repo/overlay['path']).read_bytes()) == overlay['sha256']
 pointer = json.loads((repo / 'docs/bark/CURRENT-PLAN.json').read_text())
 archives = [dict(path=pointer['archive'], sha256=pointer['archive_sha256'], manifest_sha256=pointer['manifest_sha256'], manifest_files=pointer['manifest_entries'], reference='production-plan', manifest='SHA256.json', prefix='bark-production-implementation-strategy-2026-10-25/')] + [dict(**item, reference='decision-history' if item['file'].startswith('decision') else 'paused-scaffold', manifest='MANIFEST.json', prefix='') for item in pointer['history_artifacts']]
 verified = []

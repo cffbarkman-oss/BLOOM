@@ -75,6 +75,13 @@
       "complexity": "high",
       "model": "gpt-6.1-sol",
       "reasoning_effort": "xhigh"
+    },
+    "mechanical_candidate_trial": {
+      "risk": "low",
+      "complexity": "low",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "status": "explicit bounded candidate trial only; default mapping remains unchanged"
     }
   },
   "selection_basis": "Conservative task-risk mapping within declared GPT workhorse baseline; no matched acceptance benchmark establishes a best model, effort or cost winner",

@@ -140,12 +140,14 @@
         "A04-COLOUR",
         "ROUTING"
       ],
-      "state": "waiting_for_frozen_candidate",
-      "owner": "phase_a_independent_review",
+      "state": "in_progress",
+      "owner": "phase_a_routed_review",
       "lease": {
         "mode": "read_only",
         "files": []
-      }
+      },
+      "staged_review": true,
+      "evidence_scope": "Source/chart at3426 accepted; originalcolour structuralchecks at3426 accepted; darkcorrection5fa andgridbuild reproducibility under review"
     },
     {
       "id": "A04-CHOICE",
@@ -178,7 +180,7 @@
       "depends_on": [
         "A04-CHOICE"
       ],
-      "state": "in_progress",
+      "state": "implemented_pending_review",
       "owner": "night_orchard_colours",
       "lease": {
         "workspace": "/workspace/BARK-colour-evaluation",
@@ -193,7 +195,11 @@
       "scope": "Three colour-only pairs, tokens, measurable geometry/style invariants, six inspections, viewer and compact browser render; original assets unchanged",
       "model_requested": "gpt-6.1-sol",
       "reasoning_effort_requested": "high",
-      "effective_settings": "unobservable; spawn accepted request only"
+      "effective_settings": "unobservable; spawn accepted request only",
+      "first_preview_checkpoint": "3426e888c3667d874f93cd841d2b45a25bac3703",
+      "correction": "Variant3 only: restore original PaperMoon dark hierarchy; keep variants1/2 byte-identical",
+      "corrected_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
+      "source_correction_commit": "17c2fa0227f88f8caef04854369f4f3416fb6615"
     },
     {
       "id": "A04-PALETTE",
@@ -239,6 +245,16 @@
       "owner": "coordinator",
       "file": "phase-a/src/kernel.ts",
       "reviewed_candidate": "2a3d2971c72cf22922ef842b16213330fae2df49"
+    },
+    {
+      "id": "GRID-BUILD-PATH",
+      "reported_by": "coordinator; independently confirmed by phase_a_routed_review",
+      "severity": "P2 reproducibility",
+      "reproduction": "Grid runtime assertions pass, but esbuild bundle SHA varies with absolute fixture/kernel/package paths across worktrees",
+      "state": "fix_in_progress",
+      "owner": "a02_evaluation",
+      "scope": "A02 grid/controlled comparison only; colour previews unaffected",
+      "required_fix": "Stable private staging hierarchy and fixed outfile; exact bundle proof across differing absolute prefixes, no evidence refresh hiding drift"
     }
   ],
   "dependency_review": {
@@ -288,5 +304,9 @@
       "conflict": false
     }
   ],
-  "routing_evidence": "phase-a/evaluation/coordinator/routing/COLOUR-DISPATCH.json"
+  "routing_evidence": [
+    "phase-a/evaluation/coordinator/routing/COLOUR-DISPATCH.json",
+    "phase-a/evaluation/coordinator/routing/REVIEW-DISPATCH.json"
+  ],
+  "active_reviewer": "/root/phase_a_routed_review"
 }
