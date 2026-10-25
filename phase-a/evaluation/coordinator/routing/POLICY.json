@@ -143,8 +143,9 @@
   "rejection_log": [
     {
       "candidate": "gpt-6-luna/medium",
-      "status": "not yet promoted",
-      "reason": "No matched accepted evidence; use only eligible mechanical trial when task/capacity justify"
+      "status": "mechanical trial passed; default not promoted",
+      "reason": "8/8 same-case verdicts at requested medium for both models; one transparent set, no performance/cost telemetry or generalization proof",
+      "evidence": "MECHANICAL-TRIAL.json"
     },
     {
       "candidate": "gpt-6-astra/xhigh",

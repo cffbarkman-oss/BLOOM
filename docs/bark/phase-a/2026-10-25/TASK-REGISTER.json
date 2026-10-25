@@ -82,7 +82,9 @@
           "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
           "docs/bark/phase-a/2026-10-25/COMPARISON-VIEWER.html",
           "phase-a/evaluation/coordinator/",
-          "phase-a/src/kernel.ts"
+          "phase-a/src/kernel.ts",
+          "AGENTS.md",
+          "CLAUDE.md"
         ]
       },
       "evidence": [
@@ -180,7 +182,7 @@
       "depends_on": [
         "A04-CHOICE"
       ],
-      "state": "implemented_pending_review",
+      "state": "accepted",
       "owner": "night_orchard_colours",
       "lease": {
         "workspace": "/workspace/BARK-colour-evaluation",
@@ -199,7 +201,8 @@
       "first_preview_checkpoint": "3426e888c3667d874f93cd841d2b45a25bac3703",
       "correction": "Variant3 only: restore original PaperMoon dark hierarchy; keep variants1/2 byte-identical",
       "corrected_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
-      "source_correction_commit": "17c2fa0227f88f8caef04854369f4f3416fb6615"
+      "source_correction_commit": "17c2fa0227f88f8caef04854369f4f3416fb6615",
+      "independent_reviewed_candidate": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b"
     },
     {
       "id": "A04-PALETTE",
@@ -251,10 +254,12 @@
       "reported_by": "coordinator; independently confirmed by phase_a_routed_review",
       "severity": "P2 reproducibility",
       "reproduction": "Grid runtime assertions pass, but esbuild bundle SHA varies with absolute fixture/kernel/package paths across worktrees",
-      "state": "fix_in_progress",
+      "state": "closed_independently_reviewed",
       "owner": "a02_evaluation",
       "scope": "A02 grid/controlled comparison only; colour previews unaffected",
-      "required_fix": "Stable private staging hierarchy and fixed outfile; exact bundle proof across differing absolute prefixes, no evidence refresh hiding drift"
+      "required_fix": "Stable private staging hierarchy and fixed outfile; exact bundle proof across differing absolute prefixes, no evidence refresh hiding drift",
+      "fix": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "proof": "three-root exact bundle/legal/metadata/stagedinput hash equality and source/package mode/mtime preservation"
     }
   ],
   "dependency_review": {
@@ -308,5 +313,12 @@
     "phase-a/evaluation/coordinator/routing/COLOUR-DISPATCH.json",
     "phase-a/evaluation/coordinator/routing/REVIEW-DISPATCH.json"
   ],
-  "active_reviewer": "/root/phase_a_routed_review"
+  "active_reviewer": "/root/phase_a_routed_review",
+  "mechanical_trial": {
+    "source_commit": "e886352b31c9fd564956d8de7d404f21d699828f",
+    "evidence": "phase-a/evaluation/coordinator/routing/MECHANICAL-TRIAL.json",
+    "requested_baseline": "gpt-6.1-sol/medium",
+    "requested_candidate": "gpt-6-luna/medium",
+    "result": "both8/8; no default promotion; pending independent adjudication"
+  }
 }

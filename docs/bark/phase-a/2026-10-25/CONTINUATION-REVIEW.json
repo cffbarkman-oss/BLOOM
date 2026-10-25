@@ -1,0 +1,71 @@
+{
+  "scope": "Bounded Phase-A continuation; per-candidate acceptance only, not production qualification",
+  "initial_reviewed_base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+  "reviews": [
+    {
+      "candidate": "2a3d2971c72cf22922ef842b16213330fae2df49",
+      "scope": "hub/policy/UTC calendar fix",
+      "reviewer": "phase_a_independent_review",
+      "result": "accepted; no material findings"
+    },
+    {
+      "candidate": "a026436c51dca4e0eca827fc4603ac0a56690cde",
+      "scope": "A03/A05 seven-stage runner/adversarial/provenance/visual checks",
+      "reviewer": "phase_a_independent_review",
+      "result": "accepted; no material findings"
+    },
+    {
+      "candidate": "ab0695296f43d4aba2a335114f8bb75b6745d66f",
+      "scope": "owner overlay/routing schema+dry-run/current hub",
+      "reviewer": "phase_a_independent_review",
+      "result": "accepted; no material contradictions"
+    },
+    {
+      "candidate": "3426e888c3667d874f93cd841d2b45a25bac3703",
+      "scope": "A02 source/portability/chart; initial colour structural invariants",
+      "reviewer": "phase_a_routed_review",
+      "requested_model": "gpt-6.1-sol",
+      "requested_effort": "xhigh",
+      "result": "accepted for bounded scopes; light variant3 superseded by later instruction correction"
+    },
+    {
+      "candidate": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
+      "scope": "dark PaperMoon correction/all six PNGs+viewer/first-two byte preservation",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; all six assets and viewer reproduced byte-identically; no palette selected"
+    },
+    {
+      "candidate": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "scope": "grid build determinism/runtime/Blix props-only receipt",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; three-root reproduction and18 runtime assertions; no remaining material findings",
+      "precision": "Dynamic receipt test at this pin compared exposed financial snapshot fields, not full serialized journal; source confirms props-only; next controlled-scenario revision strengthens coverage"
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "UTC-CALENDAR",
+      "fix": "2a3d2971c72cf22922ef842b16213330fae2df49",
+      "result": "exact calendar validation, leap day and invalid now tests pass"
+    },
+    {
+      "id": "PORTABILITY-INTEGRATION",
+      "found_at": "12f7419c9a4a352a95e17494132ae74eadb3faa8",
+      "fix": "ab0695296f43d4aba2a335114f8bb75b6745d66f",
+      "result": "current source/emitted hashes, identical workload output"
+    },
+    {
+      "id": "GRID-BUILD-PATH",
+      "found_at": "9ac0edcb9cee3e2eb03757393c73787e9811fa08",
+      "fix": "aa10c99afd9da9adc0ae0b95d3b4ff5e20aa9fa9",
+      "result": "stable staging and private binary, no bundle hash dropped; three-root byte equality independently verified"
+    }
+  ],
+  "pending": [
+    "New common-scenario comparison and strengthened full-journal diagnostic",
+    "Mechanical model-routing trial final independent adjudication"
+  ],
+  "production_acceptance_rows": "100 unrun",
+  "qualification_suites": "16 unrun",
+  "effective_review_model_effort_Fast": "not independently observable; requested configuration recorded only"
+}

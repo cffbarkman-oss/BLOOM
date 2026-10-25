@@ -22,7 +22,14 @@
     "status": "owner-reported snapshot; inaccessible from this environment; not independently verified",
     "reported_review_base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
     "reported_git_blobs": 507,
-    "reported_source_evidence_files": 2518
+    "reported_source_evidence_files": 2518,
+    "latest_reported_snapshot": {
+      "path": "/Users/charlesbarkman/Documents/Codex/BARK/snapshots/5fa2b2a9/repository",
+      "commit": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
+      "reported_checked_git_blobs": 612,
+      "source": "PROMPTS report delivered by owner delegation in this chat",
+      "verification_by_WORKING": "Not remotely accessed or independently verified; no automatic sync claim"
+    }
   },
   "refresh_policy": "HUB-AND-CONTEXT.md",
   "receipt": "HUB-VERIFICATION.json",
