@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "status": "PROPOSAL_ONLY_NOT_ACTIVE",
+  "task_bindings": {
+    "LP-A02": [
+      "LP-A02"
+    ]
+  },
+  "profile_bindings": {
+    "synthetic_workspace_study": [
+      "LP-A02"
+    ],
+    "financial_policy_fixtures": [
+      "LP-A02"
+    ]
+  },
+  "tasks": {
+    "LP-A02": {
+      "status": "proposed_pending_coordinator_review",
+      "phase": "A only",
+      "new_spend_usd": 0,
+      "permissions_expanded": false,
+      "task": "LP-A02",
+      "discovery": "Read exact d5d0aa6 core, prior UI/harness/native controls/package audits and observed Node/Chromium versions; no fresh install/provider or broad sweep needed. Native path selected; React/chart/grid excluded.",
+      "visibility": "Existing tool definitions remain visible; this receipt/dispatcher gate does not unload tools or prevent direct tool calls.",
+      "lifecycle": "Proposal starts no service/browser. Approved implementation may run only one bounded temporary loopback harness/browser and clean in finally; no persistent service/global config.",
+      "tools": [
+        {
+          "name": "Git/filesystem/editor",
+          "expected_benefit": "read pinned sources; write owned UI records/code only after approval; commit checkpoints [skip ci]",
+          "cost": "Existing local runtime/access only; $0new spend, original PhaseA cap unchanged",
+          "compatibility_permissions_security": "no push/merge/protected paths; no actual provider/credential/funds access",
+          "isolation": "Owned UI files; read-only core; ephemeral literal127.0.0.1 harness only after approval",
+          "verification": "Pinned source hashes plus new functional/negative/request/visual checks; prior passes do not transfer",
+          "exit_plan": "No process started in proposal. Later finally-stop Chromium/server, remove temp profiles/staging, retain committed owned evidence"
+        },
+        {
+          "name": "existing Node24.19.0 stdlib",
+          "expected_benefit": "actual unchanged core calls; bounded local http harness; crypto/test/files/evidence",
+          "cost": "Existing local runtime/access only; $0new spend, original PhaseA cap unchanged",
+          "compatibility_permissions_security": "loopback127.0.0.1 ephemeral listener; one in-memory fixture; no production service; no actual provider/credential/funds access",
+          "isolation": "Owned UI files; read-only core; ephemeral literal127.0.0.1 harness only after approval",
+          "verification": "Pinned source hashes plus new functional/negative/request/visual checks; prior passes do not transfer",
+          "exit_plan": "No process started in proposal. Later finally-stop Chromium/server, remove temp profiles/staging, retain committed owned evidence"
+        },
+        {
+          "name": "existing Chromium154 native CDP",
+          "expected_benefit": "functional interaction, accessibility proxies, request capture, native screenshot rendering",
+          "cost": "Existing local runtime/access only; $0new spend, original PhaseA cap unchanged",
+          "compatibility_permissions_security": "temporary profile; external requests blocked; bounded readiness/calls; finally cleanup; no actual provider/credential/funds access",
+          "isolation": "Owned UI files; read-only core; ephemeral literal127.0.0.1 harness only after approval",
+          "verification": "Pinned source hashes plus new functional/negative/request/visual checks; prior passes do not transfer",
+          "exit_plan": "No process started in proposal. Later finally-stop Chromium/server, remove temp profiles/staging, retain committed owned evidence"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "phase-a/launchpad/local/contract.mjs",
+          "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+          "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+        },
+        {
+          "path": "phase-a/launchpad/local/lifecycle.mjs",
+          "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+          "sha256": "33dff427d75d46ac7b24cde5633b66d87008d25f0ea0347853b710b7d4f8eb9d"
+        },
+        {
+          "path": "phase-a/workspace-study/check.mjs",
+          "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+          "sha256": "c9d8a61e08471eaeb9f50bf4f4df1061dc940c8d779e3dd4ebf3c42caf11a285"
+        },
+        {
+          "path": "phase-a/evaluation/coordinator/reuse/TOOL-CAPSULES.json",
+          "commit": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+          "sha256": "f31fb3c5551541e95f5a28d60eb065deb41381c07776e7aa4f9f7a0f0b0bb6c1"
+        }
+      ],
+      "benchmark_limit": "No UI benchmark/probe has run; source/tool fit is proposed, not production or matched performance qualification."
+    }
+  }
+}
