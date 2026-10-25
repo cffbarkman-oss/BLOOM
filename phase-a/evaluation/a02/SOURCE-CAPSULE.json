@@ -1,0 +1,106 @@
+{
+  "retrieved_at": "2026-10-25T19:17:41.451258+00:00",
+  "purpose": "Narrow read-only dependency/startup feasibility inspection; quarantined as text; none executed or installed",
+  "sources": [
+    {
+      "repository": "ErTasselli/OpenTerminal",
+      "commit": "aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+      "path": "server/package.json",
+      "url": "https://raw.githubusercontent.com/ErTasselli/OpenTerminal/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/package.json",
+      "git_blob_sha1": "0bbee89b0c637572944509f4c975b20520ab3680",
+      "sha256": "2186f47e7faf8b5e16368ccb1fe5adf3e6dabae45eba29d1e7e3913f8ba6d136",
+      "bytes": 654,
+      "local": "quarantine/ErTasselli__OpenTerminal/server/package.json.txt"
+    },
+    {
+      "repository": "ErTasselli/OpenTerminal",
+      "commit": "aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+      "path": "server/src/index.ts",
+      "url": "https://raw.githubusercontent.com/ErTasselli/OpenTerminal/aed097c680cd8ec1c391ae06966babe7d6d91fc6/server/src/index.ts",
+      "git_blob_sha1": "493d807f9d7e39ccc2c82be9ff84d0349cb8301b",
+      "sha256": "b1014e2109d5e3982015509b063a5bd88f041498c3a9240438ffe92cf6e4d74d",
+      "bytes": 2744,
+      "local": "quarantine/ErTasselli__OpenTerminal/server/src/index.ts.txt"
+    },
+    {
+      "repository": "ErTasselli/OpenTerminal",
+      "commit": "aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+      "path": "package-lock.json",
+      "url": "https://raw.githubusercontent.com/ErTasselli/OpenTerminal/aed097c680cd8ec1c391ae06966babe7d6d91fc6/package-lock.json",
+      "git_blob_sha1": "ac8e0359e0efebd0d5818cf0140fe29096e554bb",
+      "sha256": "ea53b5ddb62cf7f8180bc81ae72e4d00b81e7fe8e127926cbf728f528f5a3f87",
+      "bytes": 208920,
+      "local": "quarantine/ErTasselli__OpenTerminal/package-lock.json.txt"
+    },
+    {
+      "repository": "ErTasselli/OpenTerminal",
+      "commit": "aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+      "path": "LICENSE",
+      "url": "https://github.com/ErTasselli/OpenTerminal/blob/aed097c680cd8ec1c391ae06966babe7d6d91fc6/LICENSE",
+      "git_blob_sha1": "326ef69d8dee9e9c3e95e0c0ad0f95c95e0ce2a2",
+      "sha256": "fc4c6ba276448615c3bc38a151030c130cf775ced3ea599e3b026e1cfe544f50",
+      "bytes": 1082,
+      "local": "quarantine/ErTasselli__OpenTerminal/LICENSE.txt"
+    },
+    {
+      "repository": "blixvip/blixtrade",
+      "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+      "path": "web/package.json",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/package.json",
+      "git_blob_sha1": "39f530b2b8cb972e2f78a3bfe4bdef353ac62010",
+      "sha256": "f8da45cf6137d55bf9bd9f749356c35f0f4c6ef2471ed709ba459e6690ec89ca",
+      "bytes": 970,
+      "local": "quarantine/blixvip__blixtrade/web/package.json.txt"
+    },
+    {
+      "repository": "blixvip/blixtrade",
+      "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+      "path": "web/package-lock.json",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/package-lock.json",
+      "git_blob_sha1": "85494c8fa8a62782902511821115cb5d290c0b38",
+      "sha256": "9fdcd3338eadbbbfb9924e25bd24e84a452e4a3b69a97351b4ca1ac26ed36c61",
+      "bytes": 69534,
+      "local": "quarantine/blixvip__blixtrade/web/package-lock.json.txt"
+    },
+    {
+      "repository": "blixvip/blixtrade",
+      "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+      "path": "web/vite.config.ts",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/web/vite.config.ts",
+      "git_blob_sha1": "811e3b937ac177468a2f5f80dd9cda5caa173c1b",
+      "sha256": "68a15385c8a0b1d72b0e2eebd2af983f01aba0b027399ea7c942c1fd9511afbd",
+      "bytes": 4731,
+      "local": "quarantine/blixvip__blixtrade/web/vite.config.ts.txt"
+    },
+    {
+      "repository": "blixvip/blixtrade",
+      "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+      "path": "server/server.js",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/server/server.js",
+      "git_blob_sha1": "1bc36975d783a4ec729edfe083209f739035826a",
+      "sha256": "c3f949ef521b786690c0b9f25e8d3b4aeb732f6907344fbdf8a0f24ed8e876e5",
+      "bytes": 178503,
+      "local": "quarantine/blixvip__blixtrade/server/server.js.txt"
+    },
+    {
+      "repository": "blixvip/blixtrade",
+      "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+      "path": "package-lock.json",
+      "url": "https://raw.githubusercontent.com/blixvip/blixtrade/f37ddcc89557a2eeb4de8e30ac916bffc547d015/package-lock.json",
+      "git_blob_sha1": "2f052dd6f618a0bce95605d49b3be6985a949a34",
+      "sha256": "92fe2a15565667205e6d35d81bdc3e6cd27a7be71a31d7012d246d38805953af",
+      "bytes": 263,
+      "local": "quarantine/blixvip__blixtrade/package-lock.json.txt"
+    },
+    {
+      "repository": "blixvip/blixtrade",
+      "commit": "f37ddcc89557a2eeb4de8e30ac916bffc547d015",
+      "path": "LICENSE",
+      "url": "https://github.com/blixvip/blixtrade/blob/f37ddcc89557a2eeb4de8e30ac916bffc547d015/LICENSE",
+      "git_blob_sha1": "a5188c4cadab37de680409029afb78603db3a455",
+      "sha256": "ad3fbc66bef601064bfa7cd2d1762af1e7ac2e04929632cd3d41a82895bd10d7",
+      "bytes": 1064,
+      "local": "quarantine/blixvip__blixtrade/LICENSE.txt"
+    }
+  ]
+}

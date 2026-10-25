@@ -1,0 +1,20 @@
+{
+  "kind": "existing-kernel-platform-boundary-probe",
+  "status": "pass",
+  "compiler": "Version 5.9.3",
+  "node": "v24.19.0",
+  "source_sha256": "b398f95127ae2f3c31bf8c5cc4c6e0a7c267bb43327eb4eef14b128f98585fc3",
+  "emitted_sha256": "a128aa8bc3102f01556788768213fe910b5035529092908fb0d3bd90a9d2ee15",
+  "result_sha256": "0567fa7e972c06324b734c0fc3926623508d75f84984682aa4aad1587b6e0e98",
+  "modes": 3,
+  "reservations_and_receipts": 60,
+  "duplicate_replays_after_expiry": 60,
+  "checks": [
+    "same exact outputs in ordinary CommonJS and isolated VM context",
+    "no process/require/fetch globals in probe context",
+    "no runtime imports required",
+    "live mode and foreign actor denied",
+    "JSON interruption/resume preserves exact base units"
+  ],
+  "limits": "VM receives structuredClone from host. It is a portability probe, not a security boundary. No React/Next/Expo/native/upstream runtime, build performance, UI performance or production acceptance claim."
+}
