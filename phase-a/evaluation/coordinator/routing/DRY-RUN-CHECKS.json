@@ -7,6 +7,8 @@
     "unknown_profile",
     "malformed_task",
     "foreign_context",
+    "wrong_task_tool_key",
+    "wrong_task_id",
     "unsupported_Fast_flag",
     "missing_significant_reuse_record",
     "missing_task_tool_capsule",

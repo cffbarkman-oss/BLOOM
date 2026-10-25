@@ -32,8 +32,12 @@ def validate_record(path, root=ROOT):
         raw=subprocess.check_output(['git','-C',str(root),'-c','core.hooksPath=/dev/null','show',entry['commit']+':'+relative.as_posix()],stderr=subprocess.PIPE)
         assert hashlib.sha256(raw).hexdigest()==entry['sha256'],entry['path']
     return {'record_id':record['task'],'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest(),'evidence_files':len(record['source_evidence']),'recommendation':record['recommendation'],'limits':'Checks actual pinned evidence and receipt completeness; coordinator/independent review must judge suitability and implementation. Does not prevent direct tool calls.'}
-def validate_tools(path,key,root=ROOT):
+def validate_tools(path,key,root=ROOT,task_id=None,profile=None):
     data=json.loads(Path(path).read_text());assert data['schema']==1
+    if task_id is not None:
+        assert key in data['task_bindings'][task_id],'Tool capsule not bound to registered task'
+    if profile is not None:
+        assert key in data['profile_bindings'][profile],'Tool capsule not bound to routing profile'
     task=data['tasks'][key]
     assert task['status']=='reviewed_for_bounded_local_use' and task['phase']=='A only'
     assert task['new_spend_usd']==0 and task['permissions_expanded'] is False

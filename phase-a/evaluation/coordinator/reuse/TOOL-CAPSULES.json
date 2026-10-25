@@ -214,5 +214,52 @@
       ],
       "benchmark_limit": "Real same-acceptance probes and rework are recorded, not a matched tool-visibility/model-latency/cost or production winner. Setup/context/providerusage telemetry unavailable stays unknown."
     }
+  },
+  "task_bindings": {
+    "UI-WORKSPACE-STUDY": [
+      "UI"
+    ],
+    "A02-EVAL": [
+      "A02"
+    ],
+    "ROUTING": [
+      "coordinator"
+    ],
+    "LP-A01": [
+      "LP-A01"
+    ],
+    "REVIEW": [
+      "UI"
+    ],
+    "LP-REVIEW": [
+      "LP-A01"
+    ]
+  },
+  "profile_bindings": {
+    "synthetic_workspace_study": [
+      "UI"
+    ],
+    "colour_invariance": [
+      "UI"
+    ],
+    "source_runtime_evaluation": [
+      "A02"
+    ],
+    "financial_policy_fixtures": [
+      "A02",
+      "LP-A01"
+    ],
+    "independent_review": [
+      "UI",
+      "A02",
+      "coordinator",
+      "LP-A01"
+    ],
+    "bounded_metadata": [
+      "coordinator"
+    ],
+    "mechanical_candidate_trial": [
+      "coordinator"
+    ]
   }
 }

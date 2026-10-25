@@ -12,7 +12,7 @@ for task in register['dag']:
     assert task.get('reuse_record'),task['id']+' missing reuse record'
     receipt=validate_record(ROOT/task['reuse_record'])
     assert task.get('tool_capsules') and task.get('tool_task'),task['id']+' missing tool capsule'
-    tools=validate_tools(ROOT/task['tool_capsules'],task['tool_task'])
+    tools=validate_tools(ROOT/task['tool_capsules'],task['tool_task'],task_id=task['id'])
     if task['state']=='accepted':
         assert re.fullmatch('[0-9a-f]{40}',task['review_candidate'])
         receipt_path=Path(task['review_receipt'])

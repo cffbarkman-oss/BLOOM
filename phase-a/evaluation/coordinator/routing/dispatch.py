@@ -24,6 +24,7 @@ parser.add_argument('--reuse-justification')
 parser.add_argument('--no-implementation-reason')
 parser.add_argument('--tool-capsules',type=Path)
 parser.add_argument('--tool-task')
+parser.add_argument('--task-id',help='Registered task ID for task-specific tool binding')
 args=parser.parse_args()
 policy=json.loads(Path(__file__).with_name('POLICY.json').read_text())
 assert re.fullmatch('[a-z0-9_]+',args.task_name)
@@ -45,8 +46,8 @@ elif needs_reuse:
 else:
     assert args.no_implementation_reason and len(args.no_implementation_reason)>=20,'Small/read-only task needs an explicit no-implementation reason or justified existing record'
 if args.tool_capsules:
-    assert args.tool_task
-    tools=validate_tools(args.tool_capsules,args.tool_task)
+    assert args.tool_task and args.task_id
+    tools=validate_tools(args.tool_capsules,args.tool_task,task_id=args.task_id,profile=args.profile)
 elif needs_reuse:
     raise AssertionError('Significant implementation needs a real task-specific tool capsule')
 base={'profile':args.profile,'role':args.role,'prompt_sha256':hashlib.sha256(prompt.encode()).hexdigest(),'reuse':reuse,'tools':tools,'significant_implementation':bool(needs_reuse),'owner_speed_intent':policy['speed']['owner_requested'],'observed_effective_model_effort_speed':'unobservable','setting_mutation':False,'limits':'Emitter only; coordinator acceptance and independent review enforce suitability. No direct tool calls can be prevented by this script.'}

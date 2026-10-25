@@ -4,6 +4,7 @@
   "rejected": [
     "missing_reuse",
     "missing_tools",
+    "wrong_task_tool_key",
     "premature_accept",
     "stale_review",
     "permission_expansion",

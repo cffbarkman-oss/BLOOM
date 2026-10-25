@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory(prefix='bark-acceptance-negative-') as director
     for name,mutation in [
         ('missing_reuse',lambda t:t.pop('reuse_record')),
         ('missing_tools',lambda t:t.pop('tool_capsules')),
+        ('wrong_task_tool_key',lambda t:t.update(tool_task='coordinator')),
         ('premature_accept',lambda t:t.update(state='accepted')),
         ('stale_review',lambda t:t.update(state='accepted',review_candidate='0'*40,review_receipt='docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json',acceptance_evidence=[])),
     ]:

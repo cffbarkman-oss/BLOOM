@@ -9,7 +9,7 @@ here=Path(__file__).resolve().parent
 record=here.parent/'reuse/UI-STUDY.json'
 with tempfile.TemporaryDirectory(prefix='bark-routing-dry-') as temp:
     temp=Path(temp);prompt=temp/'prompt.txt';prompt.write_text('Bounded synthetic UI work only; no live actions.\n')
-    args=[sys.executable,str(here/'dispatch.py'),'--profile','synthetic_workspace_study','--task-name','dry_fixture','--prompt-file',str(prompt),'--active-contexts','2','--active-implementers','1','--active-reviewers','0','--role','implementer','--interface','followup','--target','night_orchard_colours','--reuse-record',str(record),'--reuse-justification','Existing qualified primitives and original bounded Bark composition apply to this synthetic study.','--tool-capsules',str(here.parent/'reuse/TOOL-CAPSULES.json'),'--tool-task','UI']
+    args=[sys.executable,str(here/'dispatch.py'),'--profile','synthetic_workspace_study','--task-name','dry_fixture','--prompt-file',str(prompt),'--active-contexts','2','--active-implementers','1','--active-reviewers','0','--role','implementer','--interface','followup','--target','night_orchard_colours','--reuse-record',str(record),'--reuse-justification','Existing qualified primitives and original bounded Bark composition apply to this synthetic study.','--tool-capsules',str(here.parent/'reuse/TOOL-CAPSULES.json'),'--tool-task','UI','--task-id','UI-WORKSPACE-STUDY']
     def run(arguments):return subprocess.run(arguments,capture_output=True,text=True)
     valid=run(args);assert valid.returncode==0,valid.stderr
     result=json.loads(valid.stdout);assert result['status']=='dry_run_validated_request'
@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory(prefix='bark-routing-dry-') as temp:
     assert set(result['payload'])=={'target','message'}
     assert result['setting_mutation'] is False and result['owner_speed_intent']=='ultrafast'
     rejected=[]
-    for name,key,value in [('role_overflow','--active-contexts','5'),('implementer_overflow','--active-implementers','3'),('unknown_profile','--profile','invented_winner'),('malformed_task','--task-name','../bad'),('foreign_context','--target','some_other_chat')]:
+    for name,key,value in [('role_overflow','--active-contexts','5'),('implementer_overflow','--active-implementers','3'),('unknown_profile','--profile','invented_winner'),('malformed_task','--task-name','../bad'),('foreign_context','--target','some_other_chat'),('wrong_task_tool_key','--tool-task','coordinator'),('wrong_task_id','--task-id','ROUTING')]:
         copy=args.copy();copy[copy.index(key)+1]=value;assert run(copy).returncode!=0,name;rejected.append(name)
     assert run(args+['--Fast','true']).returncode!=0;rejected.append('unsupported_Fast_flag')
     missing=args.copy();i=missing.index('--reuse-record');del missing[i:i+2]
