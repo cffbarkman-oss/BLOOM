@@ -1,0 +1,81 @@
+{
+  "started": "2026-10-25T19:21:49.804Z",
+  "finished": "2026-10-25T19:22:02.615Z",
+  "status": "passed",
+  "results": [
+    {
+      "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/BARK-phase-a-2026-10-25/phase-a/node_modules/typescript/bin/tsc -p /workspace/BARK-phase-a-2026-10-25/phase-a/tsconfig.json",
+      "cwd": "/workspace/BARK-phase-a-2026-10-25/phase-a",
+      "exit": 0,
+      "error": null,
+      "elapsed_ms": 1018.8418139999999,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": "python3 /workspace/BARK-phase-a-2026-10-25/phase-a/tools/handoff_check.py",
+      "cwd": "/workspace/BARK-phase-a-2026-10-25/phase-a",
+      "exit": 0,
+      "error": null,
+      "elapsed_ms": 539.473712,
+      "stdout_sha256": "5b0af0ff4a20bf57c950b70f293c18b2b2cec7a145bf16c1a7db45e8c39e39cb",
+      "stdout": "{\n  \"status\": \"passed\",\n  \"manifest_entries\": [\n    1094,\n    237\n  ],\n  \"message_hashes\": 1623,\n  \"user_index\": 607,\n  \"governance_pairs\": 393,\n  \"mapped_paths\": 1270,\n  \"restored_source_files\": 231,\n  \"dirty_status_diff_inventory\": \"exact_match\",\n  \"scope\": \"Source restoration only; no ignored database/caches or runtime qualification\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": "python3 /workspace/BARK-phase-a-2026-10-25/phase-a/tools/verify_sources.py",
+      "cwd": "/workspace/BARK-phase-a-2026-10-25/phase-a",
+      "exit": 0,
+      "error": null,
+      "elapsed_ms": 83.5313779999999,
+      "stdout_sha256": "d8629f0ece6994f78cbd6fd58c9e68738680a142ab36b4acca0d7b37dd3ea7fb",
+      "stdout": "Verified 1623 message hashes, 5 exact-policy capsules, and 3 deterministic fixture outputs\n",
+      "stderr": ""
+    },
+    {
+      "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node --test /workspace/BARK-phase-a-2026-10-25/phase-a/test/kernel.test.mjs /workspace/BARK-phase-a-2026-10-25/phase-a/test/policies.test.mjs /workspace/BARK-phase-a-2026-10-25/phase-a/test/resume.test.mjs",
+      "cwd": "/workspace/BARK-phase-a-2026-10-25/phase-a",
+      "exit": 0,
+      "error": null,
+      "elapsed_ms": 212.83179799999994,
+      "stdout_sha256": "1819ecd83f30b441cb6cc7ac62c219b5f0b876b46ddaee7e3cc4cbc27a40b3c8",
+      "stdout": "✔ exact integer amounts reject lossy, signed, fractional and exponent inputs (1.390432ms)\n✔ reservations consume principal plus fee exactly; failed reservations change no state (1.87712ms)\n✔ mode, actor, account, expiry, policy and additional fields are independently enforced (1.807377ms)\n✔ idempotent retry after interruption returns same result even after quote expiry; payload changes reject (1.092152ms)\n✔ corrupt or foreign persisted records are rejected before resume (1.000937ms)\n✔ evidence states remain distinct and missing/stale/conflicting data never becomes a safety verdict (0.733813ms)\n✔ pre-149 community route retains reviewed minima separately from subscription and trading (2.007221ms)\n✔ original source flags stay historical while current capsule records later provisional approval (0.197461ms)\n✔ seven exact strategy defaults remain distinct; budgets are not fee schedules or new authority (0.238152ms)\n✔ privacy is a first-class inherited policy, with unselected financial duration kept open (0.200085ms)\n✔ interrupted process restores one reservation and one receipt without a second economic debit (105.580787ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 175.162724\n",
+      "stderr": ""
+    },
+    {
+      "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/BARK-a03-a05-evaluation/phase-a/evaluation/a03-a05/evaluate.mjs",
+      "cwd": "/workspace/BARK-phase-a-2026-10-25/phase-a",
+      "exit": 0,
+      "error": null,
+      "elapsed_ms": 2972.0432560000004,
+      "stdout_sha256": "690d9a4a6aabee2b93c86621cba5a879add1ce4ab869a6a90d3626acf3341ab9",
+      "stdout": "{\n  \"started\": \"2026-10-25T19:21:51.703Z\",\n  \"finished\": \"2026-10-25T19:21:54.623Z\",\n  \"status\": \"passed\",\n  \"base_commit\": \"2a3d2971c72cf22922ef842b16213330fae2df49\",\n  \"kernel_sha256\": \"4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a\",\n  \"checks\": [\n    {\n      \"name\": \"300 seeded multi-entry traces preserve exact conservation and replay identity\",\n      \"status\": \"passed\"\n    },\n    {\n      \"name\": \"all same-id economic and authority changes reject without mutation\",\n      \"status\": \"passed\"\n    },\n    {\n      \"name\": \"cross-mode transplant, oversized costs, malformed values and corrupted journals reject\",\n      \"status\": \"passed\"\n    },\n    {\n      \"name\": \"nonexistent calendar dates reject rather than normalize into a later quote\",\n      \"status\": \"passed\"\n    }\n  ],\n  \"timing\": {\n    \"unit\": \"milliseconds per 100 reserve+receipt operations and one JSON resume\",\n    \"warmup_runs_discarded\": 5,\n    \"measured_runs\": 30,\n    \"p50\": 41.037942000000385,\n    \"p95\": 45.914486000000124,\n    \"min\": 38.650690999999824,\n    \"max\": 47.54703500000005,\n    \"fixture_entries\": 100,\n    \"qualification\": \"Single Node process on shared cloud host; no production latency budget, comparative framework ranking, device or load acceptance.\"\n  },\n  \"runtime\": {\n    \"node\": \"v24.19.0\",\n    \"model\": \"unobservable\",\n    \"effort\": \"unobservable\",\n    \"fast\": \"unobservable\"\n  },\n  \"new_spend_usd\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": "python3 /workspace/BARK-a03-a05-evaluation/phase-a/evaluation/a03-a05/provenance-negative.py",
+      "cwd": "/workspace/BARK-phase-a-2026-10-25/phase-a",
+      "exit": 0,
+      "error": null,
+      "elapsed_ms": 541.3916419999996,
+      "stdout_sha256": "0b3599535185c15742319e7aeb1cd82b25eae4e420efa85631a856a9a50f4df9",
+      "stdout": "{\n  \"recorded_at\": \"2026-10-25T19:21:55.169564+00:00\",\n  \"status\": \"passed\",\n  \"checks\": [\n    {\n      \"case\": \"unaltered isolated source tree\",\n      \"result\": \"passed\"\n    },\n    {\n      \"case\": \"fixture value drift\",\n      \"result\": \"rejected\",\n      \"exit\": 1\n    },\n    {\n      \"case\": \"approval identity drift\",\n      \"result\": \"rejected\",\n      \"exit\": 1\n    },\n    {\n      \"case\": \"self-contained supersession attribution drift\",\n      \"result\": \"rejected\",\n      \"exit\": 1\n    },\n    {\n      \"case\": \"current contract byte drift\",\n      \"result\": \"rejected\",\n      \"exit\": 1\n    },\n    {\n      \"case\": \"production acceptance falsely passed\",\n      \"result\": \"rejected\",\n      \"exit\": 1\n    },\n    {\n      \"case\": \"immutable archive byte drift\",\n      \"result\": \"rejected\",\n      \"exit\": 1\n    }\n  ],\n  \"verifier_sha256\": \"f0e69f8c253a7c9526c51750c2c3d8e46202d6a5285fad071e574114d513efb9\",\n  \"scope\": \"Negative regression of the actual local source verifier, not semantic approval or production acceptance. Original files never modified.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/BARK-a03-a05-evaluation/phase-a/evaluation/a03-a05/browser-evaluate.mjs",
+      "cwd": "/workspace/BARK-phase-a-2026-10-25/phase-a",
+      "exit": 0,
+      "error": null,
+      "elapsed_ms": 7438.813107,
+      "stdout_sha256": "e1106439f02846450bc2862be87d4c512a192457d5e2550bd9f1d8a78705b979",
+      "stdout": "{\n  \"recorded_at\": \"2026-10-25T19:22:02.572Z\",\n  \"status\": \"passed\",\n  \"browser\": {\n    \"protocolVersion\": \"1.3\",\n    \"product\": \"Chrome/154.0.8037.57\",\n    \"revision\": \"@73c14f6228d7cd537c855007e8f88678969cc0eb\",\n    \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36\",\n    \"jsVersion\": \"15.4.80.11\"\n  },\n  \"checks\": [\n    {\n      \"name\": \"browser CSP blocks injected inline script and same-origin fetch before server dispatch\",\n      \"status\": \"passed\"\n    },\n    {\n      \"name\": \"unrecognized persisted layout is ignored and not interpreted as markup\",\n      \"status\": \"passed\"\n    },\n    {\n      \"name\": \"six desktop/mobile direction renders reproduce exact pixels; each detects and restores deliberate CSS mutation\",\n      \"status\": \"passed\"\n    },\n    {\n      \"name\": \"six owner-review previews remain byte-identical to reviewed 01bb17c\",\n      \"status\": \"passed\"\n    },\n    {\n      \"name\": \"observed application request targets remain loopback-only\",\n      \"status\": \"passed\"\n    }\n  ],\n  \"csp_violations\": [\n    \"script-src-elem\",\n    \"connect-src\"\n  ],\n  \"render_repeatability\": [\n    {\n      \"direction\": \"orchard\",\n      \"viewport\": \"desktop\",\n      \"width\": 1360,\n      \"priming_height\": 2687,\n      \"stable_height\": 2695,\n      \"baseline_sha256\": \"995946a9471c4d173037951e8f75b641d3474c8952829c5313989596c5ae66b6\",\n      \"repeat_sha256\": \"995946a9471c4d173037951e8f75b641d3474c8952829c5313989596c5ae66b6\",\n      \"mutation_sha256\": \"8040b954f946d8d8c96745d62e75a3d8189837bdad6e44128efa3239dfb566e7\",\n      \"negative_control\": \"h1 opacity 0.5 detected; original pixels restored\"\n    },\n    {\n      \"direction\": \"gallery\",\n      \"viewport\": \"desktop\",\n      \"width\": 1360,\n      \"priming_height\": 2687,\n      \"stable_height\": 2695,\n      \"baseline_sha256\": \"b17daaea5bcdf0ea09c6e340363a2aa496d31bd5c5f698bccab9a3ba30ea20f8\",\n      \"repeat_sha256\": \"b17daaea5bcdf0ea09c6e340363a2aa496d31bd5c5f698bccab9a3ba30ea20f8\",\n      \"mutation_sha256\": \"cb2c65ddabc371cd957d6bada204636c352fa87d1acb6bb0862420edc607f903\",\n      \"negative_control\": \"h1 opacity 0.5 detected; original pixels restored\"\n    },\n    {\n      \"direction\": \"moon\",\n      \"viewport\": \"desktop\",\n      \"width\": 1360,\n      \"priming_height\": 2687,\n      \"stable_height\": 2695,\n      \"baseline_sha256\": \"2d89d94f146a2a57c89a6a46314c075e01589d0ba0d7240036fbdebe9895e452\",\n      \"repeat_sha256\": \"2d89d94f146a2a57c89a6a46314c075e01589d0ba0d7240036fbdebe9895e452\",\n      \"mutation_sha256\": \"0f59b2c53b69770a84b2abb5b8d6ccc73b9c2773b9d0382bf4149658db424e7e\",\n      \"negative_control\": \"h1 opacity 0.5 detected; original pixels restored\"\n    },\n    {\n      \"direction\": \"orchard\",\n      \"viewport\": \"mobile\",\n      \"width\": 390,\n      \"priming_height\": 3545,\n      \"stable_height\": 3545,\n      \"baseline_sha256\": \"26264fb63811d9fc097c07731513f4fb762c42d2a057559c909390009064e032\",\n      \"repeat_sha256\": \"26264fb63811d9fc097c07731513f4fb762c42d2a057559c909390009064e032\",\n      \"mutation_sha256\": \"ef3632b77d360650486eba1478a54f5d46c485f2188a9571de037d1a1b47d32d\",\n      \"negative_control\": \"h1 opacity 0.5 detected; original pixels restored\"\n    },\n    {\n      \"direction\": \"gallery\",\n      \"viewport\": \"mobile\",\n      \"width\": 390,\n      \"priming_height\": 3576,\n      \"stable_height\": 3576,\n      \"baseline_sha256\": \"51003a67212e262afb101f1eb73df3c260c9298f8aad817cfd34850ee5b180bf\",\n      \"repeat_sha256\": \"51003a67212e262afb101f1eb73df3c260c9298f8aad817cfd34850ee5b180bf\",\n      \"mutation_sha256\": \"684b21077ae6642328675671d4bf093a8b17f2017b96a323b185333a6bb75903\",\n      \"negative_control\": \"h1 opacity 0.5 detected; original pixels restored\"\n    },\n    {\n      \"direction\": \"moon\",\n      \"viewport\": \"mobile\",\n      \"width\": 390,\n      \"priming_height\": 3545,\n      \"stable_height\": 3545,\n      \"baseline_sha256\": \"884619caeab3fce3cd99a4d97e27b04a6cc44b5d1f509dc85e98a2eb148f0351\",\n      \"repeat_sha256\": \"884619caeab3fce3cd99a4d97e27b04a6cc44b5d1f509dc85e98a2eb148f0351\",\n      \"mutation_sha256\": \"b488a0131055d4ec4a6d7ab899a68bba75671067486c1708a1a2974f56929c82\",\n      \"negative_control\": \"h1 opacity 0.5 detected; original pixels restored\"\n    }\n  ],\n  \"preserved_previews\": [\n    {\n      \"file\": \"docs/bark/phase-a/2026-10-25/previews/orchard-desktop.png\",\n      \"sha256\": \"7025e0b0d2872075b88c934c95894fdc5374bde9347469b1773443fac993bfc8\",\n      \"width\": 1360,\n      \"height\": 2687\n    },\n    {\n      \"file\": \"docs/bark/phase-a/2026-10-25/previews/orchard-mobile.png\",\n      \"sha256\": \"e08e90153ebcefff22975da0ed8ff89d4f27843303f3558038fc15018a2c8aa9\",\n      \"width\": 390,\n      \"height\": 3545\n    },\n    {\n      \"file\": \"docs/bark/phase-a/2026-10-25/previews/gallery-desktop.png\",\n      \"sha256\": \"ca3de92ee225dd76aad351d8e8b7ab1e21a9254ee20b73052b238eaffae2e042\",\n      \"width\": 1360,\n      \"height\": 2687\n    },\n    {\n      \"file\": \"docs/bark/phase-a/2026-10-25/previews/gallery-mobile.png\",\n      \"sha256\": \"ba71ea8977d1676cc6f359a697c640a1e8f4df31ea4c44650aeebe803873565d\",\n      \"width\": 390,\n      \"height\": 3576\n    },\n    {\n      \"file\": \"docs/bark/phase-a/2026-10-25/previews/moon-desktop.png\",\n      \"sha256\": \"d3e04debcf78155ed6f7dd1a864bedf6fe4ed4f6043747330d9f882d125a8f63\",\n      \"width\": 1360,\n      \"height\": 2687\n    },\n    {\n      \"file\": \"docs/bark/phase-a/2026-10-25/previews/moon-mobile.png\",\n      \"sha256\": \"7b98dd03fb9351d85dd0936f67d795163b6a6018be2f73a8b108680df836f8c6\",\n      \"width\": 390,\n      \"height\": 3545\n    }\n  ],\n  \"scope\": \"Same-browser same-session synthetic regression after one priming full-page capture, with negative controls. Initial capture changed desktop content height by 8px in this harness; no historical screenshot or first-paint parity claim. Not cross-platform visual parity, accessibility certification, authenticated security, production performance or release acceptance. CDP probes deliberately test page policy; Chromium --no-sandbox is a constrained cloud-test limitation.\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "source_commit": "2a3d2971c72cf22922ef842b16213330fae2df49",
+  "source_kernel_sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+  "boundary": "Local bounded checks only. Production acceptance rows, qualification suites, coverage sampling, hosted CI and native/device/security/performance certification are not run or satisfied by this report.",
+  "new_spend_usd": 0
+}

@@ -1,0 +1,43 @@
+{
+  "started": "2026-10-25T19:21:51.703Z",
+  "finished": "2026-10-25T19:21:54.623Z",
+  "status": "passed",
+  "base_commit": "2a3d2971c72cf22922ef842b16213330fae2df49",
+  "kernel_sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+  "checks": [
+    {
+      "name": "300 seeded multi-entry traces preserve exact conservation and replay identity",
+      "status": "passed"
+    },
+    {
+      "name": "all same-id economic and authority changes reject without mutation",
+      "status": "passed"
+    },
+    {
+      "name": "cross-mode transplant, oversized costs, malformed values and corrupted journals reject",
+      "status": "passed"
+    },
+    {
+      "name": "nonexistent calendar dates reject rather than normalize into a later quote",
+      "status": "passed"
+    }
+  ],
+  "timing": {
+    "unit": "milliseconds per 100 reserve+receipt operations and one JSON resume",
+    "warmup_runs_discarded": 5,
+    "measured_runs": 30,
+    "p50": 41.037942000000385,
+    "p95": 45.914486000000124,
+    "min": 38.650690999999824,
+    "max": 47.54703500000005,
+    "fixture_entries": 100,
+    "qualification": "Single Node process on shared cloud host; no production latency budget, comparative framework ranking, device or load acceptance."
+  },
+  "runtime": {
+    "node": "v24.19.0",
+    "model": "unobservable",
+    "effort": "unobservable",
+    "fast": "unobservable"
+  },
+  "new_spend_usd": 0
+}
