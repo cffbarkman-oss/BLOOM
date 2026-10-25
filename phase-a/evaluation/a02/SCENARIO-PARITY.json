@@ -1,0 +1,720 @@
+{
+  "status": "pass",
+  "scenario_sha256": "2a78c4d18815c76ae94a0b4a3456af105e60e6285e85befa21948a1face24a6b",
+  "kernel_sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+  "baseline_source_hashes": {
+    "index.html": "39a7ac7a5212bd7208f37919f86a950e50b67817d3af51af730dfd4c73a750bc",
+    "study.js": "1659ec16809b95c67a6e7acbb2fc75741860562374d1f0a1a46918258cc5486c",
+    "study.css": "e2f67d88d99fad4b794184f7f85ba879627698c43c2d56bace9e7713eb192463",
+    "art/orchard.svg": "b35d4d7779666c8a1f9774ce8eb7ee88b6da96846ff5747721afcfa8ad2b3db5",
+    "art/gallery.svg": "e32f6e8d621d4685cf5a3e513ea05e72c6f035fb1ebb9e8649fda4b4f988b7c5",
+    "art/moon.svg": "44858854db526f04cdd8c3e215358ce9fb087c20fd735efd6090c86e570aa0ad"
+  },
+  "grid_bundle_sha256": "b7ac6ae016cee762d7fecbfd2d33cb18219f9ed545ced98ddd75e36e2d1df4ed",
+  "grid_html_sha256": "f4f539ecf41584476a78789472d7d46a62d88425d4068bb34aa93a00b85ff413",
+  "harness_sha256": "7cda46ce06357d0eea6b294b5dc993aab3a3527fd9eeff457ccb6e6e73e3f698",
+  "browser_helper_sha256": "4626373a210ada589ccf04290e6323f111dfbb0be4246ca9eab7e8cab71031e2",
+  "build_helper_sha256": "19a43676a457b73ad3f8bac3ab74a2eac21da8534346870e9ce3536999b24009",
+  "start_utc": "2026-10-25T20:03:47.341Z",
+  "end_utc": "2026-10-25T20:03:51.588Z",
+  "results": [
+    {
+      "candidate": "baseline",
+      "status": "pass",
+      "revoked_pending_journal": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 2,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "reserved",
+            "receipt": null
+          }
+        ]
+      },
+      "historical_journal_after_revocation": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 2,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "simulated",
+            "receipt": "SIMULATED:study-order"
+          }
+        ]
+      },
+      "corrupt_state_recovery": {
+        "fresh_displayed_base_units": "1000000000",
+        "invalid_live_mode_rejected": true,
+        "persisted_record_erased": false
+      },
+      "reserved_journal": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 1,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "reserved",
+            "receipt": null
+          }
+        ]
+      },
+      "simulated_journal": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 1,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "simulated",
+            "receipt": "SIMULATED:study-order"
+          }
+        ]
+      },
+      "restored_journal": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 1,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "simulated",
+            "receipt": "SIMULATED:study-order"
+          }
+        ]
+      },
+      "visible_remaining_base_units": "899990000",
+      "layout_save_reload": "pass via candidate-specific controls",
+      "mobile_no_horizontal_overflow": true,
+      "common_checks": [
+        "same economic payload and canonical clock",
+        "explicit missing evidence states",
+        "expired quote denied without persistence",
+        "one reservation and one simulated receipt",
+        "duplicate replay has one economic effect",
+        "all three modes isolate accounts",
+        "storage failure leaves no hidden reservation",
+        "unknown receipt denied after failed storage",
+        "reload preserves exact journal",
+        "saved nondefault layout restored",
+        "policy revocation denies new receipt with journal retained",
+        "already recorded historical receipt survives revocation without new effect",
+        "corrupt live-mode stored record rejected without pretending deletion"
+      ],
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/154.0.8037.57",
+        "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "jsVersion": "15.4.80.11"
+      },
+      "page_requests": [
+        {
+          "path": "/baseline/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/art/orchard.svg",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/runtime/kernel.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/art/orchard.svg",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/runtime/kernel.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/art/orchard.svg",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/runtime/kernel.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/art/orchard.svg",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/runtime/kernel.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/art/orchard.svg",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/runtime/kernel.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/study.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/art/orchard.svg",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/baseline/runtime/kernel.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        }
+      ],
+      "exceptions": [],
+      "blocked_external_requests": []
+    },
+    {
+      "candidate": "grid",
+      "status": "pass",
+      "revoked_pending_journal": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 2,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "reserved",
+            "receipt": null
+          }
+        ]
+      },
+      "historical_journal_after_revocation": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 2,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "simulated",
+            "receipt": "SIMULATED:study-order"
+          }
+        ]
+      },
+      "corrupt_state_recovery": {
+        "fresh_displayed_base_units": "1000000000",
+        "invalid_live_mode_rejected": true,
+        "persisted_record_erased": false
+      },
+      "reserved_journal": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 1,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "reserved",
+            "receipt": null
+          }
+        ]
+      },
+      "simulated_journal": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 1,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "simulated",
+            "receipt": "SIMULATED:study-order"
+          }
+        ]
+      },
+      "restored_journal": {
+        "version": 1,
+        "account": {
+          "id": "demo:test-account",
+          "owner": "synthetic-alex",
+          "mode": "demo",
+          "settled": "1000000000"
+        },
+        "policyVersion": 1,
+        "entries": [
+          {
+            "intent": {
+              "id": "study-order",
+              "actor": "synthetic-alex",
+              "account": "demo:test-account",
+              "mode": "demo",
+              "amount": "100000000",
+              "fee": "10000",
+              "quoteExpires": "2026-10-25T12:01:00.000Z",
+              "policyVersion": 1
+            },
+            "status": "simulated",
+            "receipt": "SIMULATED:study-order"
+          }
+        ]
+      },
+      "visible_remaining_base_units": "899990000",
+      "layout_save_reload": "pass via candidate-specific controls",
+      "mobile_no_horizontal_overflow": true,
+      "common_checks": [
+        "same economic payload and canonical clock",
+        "explicit missing evidence states",
+        "expired quote denied without persistence",
+        "one reservation and one simulated receipt",
+        "duplicate replay has one economic effect",
+        "all three modes isolate accounts",
+        "storage failure leaves no hidden reservation",
+        "unknown receipt denied after failed storage",
+        "reload preserves exact journal",
+        "saved nondefault layout restored",
+        "policy revocation denies new receipt with journal retained",
+        "already recorded historical receipt survives revocation without new effect",
+        "corrupt live-mode stored record rejected without pretending deletion"
+      ],
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/154.0.8037.57",
+        "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "jsVersion": "15.4.80.11"
+      },
+      "page_requests": [
+        {
+          "path": "/grid/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/chart.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "[embedded CSS SVG]",
+          "loopback": false,
+          "embeddedImage": true
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/chart.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "[embedded CSS SVG]",
+          "loopback": false,
+          "embeddedImage": true
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/chart.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "[embedded CSS SVG]",
+          "loopback": false,
+          "embeddedImage": true
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/chart.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "[embedded CSS SVG]",
+          "loopback": false,
+          "embeddedImage": true
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/chart.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "[embedded CSS SVG]",
+          "loopback": false,
+          "embeddedImage": true
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid/index.html",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.css",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/chart.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "/grid.js",
+          "loopback": true,
+          "embeddedImage": false
+        },
+        {
+          "path": "[embedded CSS SVG]",
+          "loopback": false,
+          "embeddedImage": true
+        },
+        {
+          "path": "/favicon.ico",
+          "loopback": true,
+          "embeddedImage": false
+        }
+      ],
+      "exceptions": [],
+      "blocked_external_requests": []
+    }
+  ],
+  "limits": "Same economic and evidence inputs; charts, table catalogues and layout controls differ. Not an equivalent whole-application, design, native or comparative performance benchmark.",
+  "conclusion": "Both pass the same explicitly bounded economic/evidence scenario with byte-identical kernel source and deep-equal persisted journals. This is functional parity, not equal whole-app chart/catalogue/layout behavior, delivery effort, benchmark or framework winner."
+}

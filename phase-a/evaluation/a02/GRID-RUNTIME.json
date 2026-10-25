@@ -21,23 +21,23 @@
     "zero uncaught page exceptions or external page requests"
   ],
   "kernel_sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
-  "fixture_sha256": "65948befea96b0dc70ffacfe67c1f51d62f9bd9c5924af5372aa40aa1f7eaef9",
+  "fixture_sha256": "ee12a17ec9222cfa7ea85bef707c13ce6af8b6586e61445a73179a054890c40f",
   "receipt_component_sha256": "a0268ddb27bdc68df9d9d5555ed1005c392b87f8cc84aeff15019d21a2e06cac",
   "html_sha256": "cb943affdcc892a81a2b9511761a41c0ab0fac34b9cb8245cd07bf46976c2578",
   "css_sha256": "bc1e5d01527b76ec747b04ada5feeb71767b58088712931d7633223bb62850ca",
-  "bundle_sha256": "dea9eb901f0521d5766ff6ebc5c93f0cb599e6168aeea58173fabc0e261d813d",
+  "bundle_sha256": "b7ac6ae016cee762d7fecbfd2d33cb18219f9ed545ced98ddd75e36e2d1df4ed",
   "legal_sha256": "573cc95a6417c69a6ca44804f440f00965283c8cdcc50025305a7a50f53940ac",
-  "staged_inputs_sha256": "fd9bcafabefe3f3a0e60ac8b74320f0a89e71ee91a286cb44a912c11589ae801",
+  "staged_inputs_sha256": "5c892188c7b724bd5ab17131a2ef39a7418ec80502a80bc233b70f641087639d",
   "build_helper_sha256": "19a43676a457b73ad3f8bac3ab74a2eac21da8534346870e9ce3536999b24009",
   "chart_bundle_sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
   "harness_sha256": "9a673c67ecb736d20410e60d279fdb01bcfaeadaa7b31943a9f33c19e779d185",
   "package_review_sha256": "11d118cdcd2f7eed957e8c5fdcdc66f0a765eda97862e44a738b2ff374d6f40c",
-  "start_utc": "2026-10-25T19:51:09.008Z",
-  "end_utc": "2026-10-25T19:51:10.684Z",
+  "start_utc": "2026-10-25T19:59:13.679Z",
+  "end_utc": "2026-10-25T19:59:15.388Z",
   "build": {
     "tool": "esbuild0.28.2 pinned direct platform binary; no postinstall",
-    "milliseconds": 36.06955800000003,
-    "bytes": 925021,
+    "milliseconds": 35.42633999999998,
+    "bytes": 925740,
     "input_count": 34
   },
   "browser": {
@@ -101,7 +101,8 @@
         "h": 8
       }
     ],
-    "mobile": false
+    "mobile": false,
+    "serializedJournal": "{\"version\":1,\"account\":{\"id\":\"demo:test-account\",\"owner\":\"synthetic-alex\",\"mode\":\"demo\",\"settled\":\"1000000000\"},\"policyVersion\":1,\"entries\":[{\"intent\":{\"id\":\"grid-order\",\"actor\":\"synthetic-alex\",\"account\":\"demo:test-account\",\"mode\":\"demo\",\"amount\":\"1000000\",\"fee\":\"1\",\"quoteExpires\":\"2026-10-25T12:01:00.000Z\",\"policyVersion\":1},\"status\":\"simulated\",\"receipt\":\"SIMULATED:grid-order\"}]}"
   },
   "page_requests": [
     {
