@@ -22,5 +22,28 @@
   "independentReview": "PENDING",
   "networkCalls": 0,
   "backgroundProcessesStarted": 0,
-  "spend": "0"
+  "spend": "0",
+  "provenanceCorrection": {
+    "command": "node --test phase-a/launchpad/local/*.test.mjs",
+    "passed": 23,
+    "failed": 0,
+    "historicalSourceHashes": 19,
+    "activeSourceHashes": 14,
+    "verifyCommand": "node phase-a/launchpad/local/verify.mjs --current-tools PATH_TO_CURRENT_TOOL_CAPSULE",
+    "currentToolCapsuleSha256Observed": "f31fb3c5551541e95f5a28d60eb065deb41381c07776e7aa4f9f7a0f0b0bb6c1",
+    "lpEntryUnchanged": true,
+    "requiredTaskAndProfileBindings": true,
+    "negativeControls": [
+      "forged historical bytes",
+      "altered original manifest",
+      "nonimmutable revision",
+      "nonrelative source path",
+      "changed LP tools",
+      "missing or widened LP task binding",
+      "missing financial-policy profile membership"
+    ],
+    "defaultAtOldWorktree": "expected fail: coordinator bindings not present before integration",
+    "production": "UNQUALIFIED",
+    "independentReview": "PENDING"
+  }
 }
