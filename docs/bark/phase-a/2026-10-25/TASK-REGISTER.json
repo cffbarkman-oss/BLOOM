@@ -519,6 +519,21 @@
   "owner_request": "OWNER-CONTINUATION.md",
   "queue_guard": {
     "operations": {
+      "LP-A02-core-controls-checkpoint-2026-10-25": {
+        "fingerprint": "eafdaedf857f6d02bae23679e2f50ffb1d97a10496a8f30fbcabfca2e1248b15",
+        "receipt": {
+          "action": "checkpoint",
+          "completed_steps": [
+            "core_backed_controls_source"
+          ],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 2,
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "state": "in_progress",
+          "task": "LP-A02"
+        }
+      },
       "LP-A02-initial-claim-2026-10-25": {
         "fingerprint": "4481f53f7f3b62a4304b5420e9e860c59d45f57058d84c9322ca929feb9f5528",
         "receipt": {
@@ -533,7 +548,7 @@
         }
       }
     },
-    "revision": 1,
+    "revision": 2,
     "runs": {
       "LP-A02": {
         "candidate_sha": null,
@@ -548,7 +563,9 @@
         "run_id": "LP-A02-initial-claim-2026-10-25",
         "source_capsule_sha256": "aae8b3c366e207663ac481e91abe1e272810be3bcbf29c8a455664393eb8c81a",
         "source_sha": "d5d0aa618e4afcd4278f29b98627244f8a763879",
-        "steps": {}
+        "steps": {
+          "core_backed_controls_source": "e855c6de123e310e376484dbec5c8a97b6911b33ead31113af7c0abd14736e62"
+        }
       }
     },
     "schema": 1,
