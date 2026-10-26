@@ -1,0 +1,15 @@
+✔ only admitted fixed V1/V2 workspace and A-H pane routes allow same-origin frames; original stays unframeable/read-only (90.775715ms)
+✔ canonical selectors bind distinct project datasets with exact source/display units, not Moss events (6.437876ms)
+✔ missing/duplicate/unknown fields and stale schema/revision fail before any fallback (1.20712ms)
+✔ bound presentation roundtrip uses original validator and detached exact matching instrument/revision (1.079172ms)
+✔ strict wrapper rejects accessors, symbols, extra authority and invalid nested presentation (0.445236ms)
+✔ largest representable text-drawing fixture preserves original byte policy inside bound envelope (433.890581ms)
+✔ only fixed project parent/child routes admit self frames; existing roots remain unframeable and cross-origin credentials denied (88.868035ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 555.887576
