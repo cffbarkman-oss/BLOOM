@@ -145,6 +145,13 @@
       "issue": "Section fragment links discard selected project/network and reload can select another tradable fixture",
       "candidate_fix": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
       "status": "Independently closed at9c55b52; review7e3daef"
+    },
+    {
+      "id": "INDEPENDENT-N12-REVIEW-CONTEXT",
+      "kind": "independent P2",
+      "issue": "Private reviewer panel omitted restricted current/original revisions before allowing Restore",
+      "candidate_fix": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
+      "status": "Fix integrated; actual corrected private capture inspected; independent closure pending"
     }
   ],
   "new_packages": 0,

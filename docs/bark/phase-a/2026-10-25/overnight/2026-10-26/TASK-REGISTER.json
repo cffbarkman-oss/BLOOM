@@ -420,7 +420,7 @@
       "id": "N12",
       "title": "Synthetic public discussion and creator announcements",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -429,7 +429,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COMMUNITY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e",
+      "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
       "independent_review": null,
       "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
       "resource_dependency": "N11 frozen; review corrections retain priority",
@@ -437,15 +437,16 @@
       "branch": "overnight/community-study-2026-10-26",
       "base": "dd4c035",
       "integration": "4fc1fe0",
-      "implementer_tests": "13 model/journal +10browser groups;3 captures",
+      "implementer_tests": "13 model/journal +11browser groups after reviewer-context correction",
       "root_checks": "13model tests passed;desktop/mobile captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "open",
+        "status": "fixed; independent closure pending",
         "summary": "Private reviewer panel omits restricted original/current revisions while allowing Restore",
         "boundary": "No public JSON leak; authorized decision context missing",
         "fix_owner": "overnight_journal"
-      }
+      },
+      "previous_candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e"
     },
     {
       "id": "N13",
@@ -472,7 +473,7 @@
       "id": "N14",
       "title": "Unsent transaction support draft",
       "owner": "overnight_journal",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N02",
         "N08"
@@ -674,6 +675,10 @@
     {
       "event": "N12 independent review-context finding routed to owner;N14 paused for correction",
       "no_new_task_or_policy": true
+    },
+    {
+      "event": "Private revision context shown before restore;public projection unchanged;N14 resumed",
+      "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39"
     }
   ],
   "rolling_supply": {
