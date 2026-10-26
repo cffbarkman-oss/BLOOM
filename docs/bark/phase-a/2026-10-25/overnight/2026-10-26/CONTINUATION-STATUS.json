@@ -1,5 +1,5 @@
 {
-  "observed_utc": "2026-10-26T09:58:19.889708+00:00",
+  "observed_utc": "2026-10-26T10:11:15.118490+00:00",
   "original_deadline_utc": "2026-10-26T11:43:19Z",
   "prior_stopped_checkpoint": "EXECUTION-CHECKPOINT.json historical08:14",
   "packet": "inbox/PS02-A/RECEIPT.json",
@@ -25,9 +25,9 @@
     },
     {
       "id": "N46",
-      "state": "in_progress",
+      "state": "narrow_correction_in_progress_after_confirmed_proof",
       "candidate": null,
-      "proof_candidate": null
+      "proof_candidate": "195a8db55131cc067977cf63f421c7e0f42b12c4"
     }
   ],
   "combined_runtime_assembly": "Accepted1df29b9/review93ba11a scopedentrypoint/history/navonly",
@@ -38,5 +38,6 @@
   },
   "financial_stages_activated": false,
   "new_spend_authorized": 0,
-  "new_clock": false
+  "new_clock": false,
+  "N46_limit": "No backend bypass; false UIrevocation acknowledgement witholdsameactorview. Sharedverifieradaptation admitted; independentreviewpending."
 }
