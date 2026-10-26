@@ -454,8 +454,9 @@
       "previous_candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496",
       "current_runtime_addendum": {
         "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
-        "status": "independent compatibility review pending",
-        "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
+        "status": "export-only correction independently accepted",
+        "scope": "Export-only canonical boundary,758 independent URL vectors/4 startup corruption controls; not full importer acceptance",
+        "review_commit": "e3348cefa904bb6963b245b5fe83feb7e2b86576"
       }
     },
     {
@@ -747,8 +748,9 @@
       ],
       "current_runtime_addendum": {
         "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
-        "status": "independent compatibility review pending",
-        "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
+        "status": "export-only correction independently accepted",
+        "scope": "Export-only canonical boundary,758 independent URL vectors/4 startup corruption controls; not full importer acceptance",
+        "review_commit": "e3348cefa904bb6963b245b5fe83feb7e2b86576"
       }
     },
     {
@@ -947,7 +949,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N11"
@@ -961,7 +963,17 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+        "review_commit": "fa0483eb1635fdbbfd0a1cde470ea739d54c3f07",
+        "combined_node_tests": 43,
+        "focused_browser_groups": 5,
+        "retained_browser_groups": 15,
+        "independent_boundary_vectors": 68,
+        "runtime_corruption_controls": 7,
+        "material_findings_open": 0,
+        "scope": "Finite local new-save admission and slot-binding correction, exact historical retry/replay. Existing long-canonical legacy slot remains load409/unavailable; no repair or production claim."
+      },
       "integration_dependencies": [
         "N18"
       ],
@@ -973,11 +985,12 @@
       "activity": "Frozen; pure N11 runtime unchanged and default stateless behavior retained",
       "current_runtime_addendum": {
         "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
-        "status": "independent compatibility review pending",
-        "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
+        "status": "export-only correction independently accepted",
+        "scope": "Export-only canonical boundary,758 independent URL vectors/4 startup corruption controls; not full importer acceptance",
+        "review_commit": "e3348cefa904bb6963b245b5fe83feb7e2b86576"
       },
       "fix_base": "40f81d2645880475d0df5d4aa58f1ae4a7face62",
-      "review_finding": "New-save and per-slot metadata fixes frozen; explicit runtime compatibility verified; independent closure pending",
+      "review_finding": "Both original new-save and slot-binding reproductions independently close; preserved legacy limitation explicit",
       "previous_candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
       "prior_candidates": [
         "82dde6fd93021d17aca0289ca8aaa58d401f943b"
@@ -1246,7 +1259,11 @@
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-creator-handoff",
       "branch": "overnight/creator-appearance-handoff-2026-10-26",
-      "base": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc"
+      "base": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
+      "acceptance": [
+        "Close measured small-text contrast in owned interface style without changing behavior/palette family"
+      ],
+      "root_additional_evidence": "ROOT-CONTRAST-INTERFACE.json:4explore,1activity,11positions measured text failures; assigned to current owner"
     },
     {
       "id": "N33",
@@ -1709,6 +1726,10 @@
       "tasks": [
         "N33"
       ]
+    },
+    {
+      "event": "N24 persistence correction and export-only6dce addendum independently accepted; full importer remains under review",
+      "review": "fa0483eb1635fdbbfd0a1cde470ea739d54c3f07"
     }
   ],
   "rolling_supply": {

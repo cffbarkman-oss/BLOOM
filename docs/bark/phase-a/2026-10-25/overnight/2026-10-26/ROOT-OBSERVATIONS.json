@@ -619,14 +619,14 @@
       "kind": "independent P2",
       "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
       "issue": "New short Unicode URL save is acknowledged as744-character canonical output; later load rejects and blocks metadata adoption",
-      "status": "New-write guard and compatibility correction frozen at619a;43 integration checks pass; independent original-repro/legacy closure pending. Old unloadable legacy slot retained unchanged."
+      "status": "Independently closed at619a; reviewfa0483e. Exact legacy retry/replay preserved, pre-existing744-character slot still unavailable onload; no silent repair."
     },
     {
       "id": "INDEPENDENT-N24-SLOT-BINDING",
       "kind": "independent P3",
       "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
       "issue": "Same slot revision can adopt changed body when other slot advances global revision, creating false saved acknowledgement display",
-      "status": "Per-slot revision/body binding corrected at82dde6 and final619a; independent closure pending."
+      "status": "Independently closed at619a; reviewfa0483e. Exact legacy retry/replay preserved, pre-existing744-character slot still unavailable onload; no silent repair."
     },
     {
       "id": "INDEPENDENT-N27-CURRENT-BINDING",
