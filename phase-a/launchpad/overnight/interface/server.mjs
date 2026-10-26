@@ -7,7 +7,7 @@ import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {openJournal} from '../journal/index.mjs';
 import {newAppState,reduceApp,present} from './model.mjs';
-import {buildSupportDraft,supportChoices} from './support-draft.mjs';
+import {buildSupportDraft,supportChoices,archivedSupportChoices} from './support-draft.mjs';
 import {studyNavigation} from './study-navigation.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 export async function startHarness({directory}={}){
@@ -17,7 +17,7 @@ export async function startHarness({directory}={}){
  try{for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/activity-ui.js','activity-ui.js','text/javascript'],['/discovery-ui.js','discovery-ui.js','text/javascript'],['/presets-ui.js','presets-ui.js','text/javascript'],['/support-ui.js','support-ui.js','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{data:await readFile(resolve(here,file)),type});
  files.set('/favicon.ico',files.get('/orchard.svg'));}catch(error){await journal.close();if(temporary)await rm(directory,{recursive:true,force:true});throw error;}
  const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
- const view=()=>({...present(journal.getState()),journal:{durable:true,recovery:journal.recovery??null},navigation,supportChoices:supportChoices(journal.getState())});
+ const view=()=>({...present(journal.getState()),journal:{durable:true,recovery:journal.recovery??null},navigation,supportChoices:supportChoices(journal.getState()),archivedSupportChoices:archivedSupportChoices(journal.getState())});
  const server=http.createServer(async(req,res)=>{
   const entry={method:req.method,path:req.url,status:null};audit.push(entry);
   const send=(status,data,type='application/json')=>{entry.status=status;res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(type==='application/json'?JSON.stringify(data):data);};

@@ -1,0 +1,298 @@
+{
+  "task": "N27_ARCHIVED_SUPPORT_DRAFTS",
+  "as_of": "2026-10-26T05:38:41.278843+00:00",
+  "base_commit": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+  "initial_state_digest": "1a822dcff5efde41936a3b846a8375bb5bc4717c7aac6860d2d90ed32f955312",
+  "source_mapping": {
+    "N27": "Explicit immutable archive study/operation selection; preserve N14 and N26; no case/mutation/financial authority",
+    "N14": "Existing selected allowlist/redaction/digest/read-only unsent export reused; legacy current bytes unchanged",
+    "N26": "Derived exact identities and both path history; archived commands never resume"
+  },
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "e2ffb34208af9fed63d34222d8983752a410b783",
+      "sha256": "2711baf17a3407d3ec54d0d30472e7e07888609c23aedb32e83d4d82ecbc6c8d",
+      "current_worktree_bytes_required": false
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "fdeaacfc687d2372336eda439208f653168c6612",
+      "sha256": "083bd80d6dbdff5b9c1d5918d9d2d5068f10b027689bbc8b9754f94fff81b315",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "eddf9a60fe56dae96c86010c082bc00540b2b346",
+      "sha256": "bc6aa5258ba96e2ea6dad68dfcb401156bbcd0aaaf9b313aca23c052dfb8f453",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/DOMAIN-CONTRACTS.md",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "3867870e942f67dbed6e0bd1c76e3d5e012b067e",
+      "sha256": "52055e9bf39d39632b31cfef2eb96a239ef1ae4c661374f7992f8d282b34acec",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/ui/session.mjs",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "86b75813f3bed51c75e210866c627f068b63fb9e",
+      "sha256": "d8703da31c2af90fad6eea70d4b8eb03c1ff339cda747949fa600cca6ae56115",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "0c701da560d88cfd75e154a47ae245fb4f5b7ea7",
+      "sha256": "a9fd5296f13f95a145fe0590035829521667c8c25013e115d7774151f80c2da0",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "8b93f077583de490b0376850f50baccfb084acbd",
+      "sha256": "011385f2fd069c4c8a88aa8b2bda515a6245c71dec204201f294470d986ea6a5",
+      "current_worktree_bytes_required": false
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/activity.mjs",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "3f99a2a0af083841bf281deedffd35f69e84e8f7",
+      "sha256": "4e53aca9e98bc875e9999de84edf91e965be21c64e0743eb355c75524dee868d",
+      "current_worktree_bytes_required": false
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "revision": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "git_blob": "59209e7210a3b967c3840311c6ae15aca82a55f5",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "current_worktree_bytes_required": true
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ARCHIVED-SUPPORT-REPORT.md",
+      "sha256": "84335145be41bc821bc3c582375797c117bc346f8977e0ae2ada779c04e6a9af"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/ARCHIVED-SUPPORT-CHECKS.json",
+      "sha256": "0d58475058d6e04e9a75240addc9ab943b002462523c687eebfe3cfc7b513acf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/activity-ui.js",
+      "sha256": "5bc4bef03ca519ebf10ef861e79a301867e24025c49142ed26894526cee3094f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/activity.mjs",
+      "sha256": "8e5b4aa787b48cc1f5322eb2656bff24681c97a1ba4c5b9fc1e1d6761bc4d76e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "933b50767470cd0d83d2cd0cc7be8ff46d49ccb05abadfc20706ac16d5c88335"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/archived-support-check.mjs",
+      "sha256": "d3852656f7274321c2941cf3a7cf04be4e709122771ac3b15e43a81b3644b9c9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/archived-support-source-check.mjs",
+      "sha256": "f9490ea0b5653239f0b26e2ed439b87484acbd902e6e20e91450ecb26659e500"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/archived-support.test.mjs",
+      "sha256": "b4184a91df7a7c4b449f74c06d82e031aa624613904d388789823eba28ffa762"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-desktop-curve.png",
+      "sha256": "607181e964ace29418370d43df6a786852b8be5fc3ce3c26196dc539c7897659"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-mobile-direct.png",
+      "sha256": "c3c2d0a2e41d896462b28c4e070ed9281fa9e9b0cd22706b038d4dbd72efc2e8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/archived-support-mobile-max-description-320.png",
+      "sha256": "587e31da13c093b3b9d1216511d41cf69d0fba006e0721c421a894f40a0e4651"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "d3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-draft.mjs",
+      "sha256": "bc1d932452daf873f22e61fc3cedbe2a9cbcb793e98a761579062cb8054b1e0f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "6e8f35a8af08600785d0b87f11262ca94f32bac0f1ff643a85a982d23af8f8a4"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/WORKSPACE-CHECKS.json",
+      "sha256": "ae5f711eace5f420affb9bbab9a30c1c9ef7e4762e748bdafd825d1ac6245ac8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-EVIDENCE.json",
+      "sha256": "d18c203f4caecb2cb8d6dae2da00341e5efa6166b67e9b5d4c7748a24f88dc6b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-CHECKS.json",
+      "sha256": "fec9135d7fe87b3f5dbb880e0afd21ac87b4b98c482529982790e9bb396a9f5f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-ROUTE-CHECKS.json",
+      "sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-LONG-TEXT-CHECKS.json",
+      "sha256": "9c6d00fdda50c0b0b803e320ec718c47ad3dca95b45d64431c8d0ffd83c4b09a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-EVIDENCE.json",
+      "sha256": "8f10afad4ad4a8475b3c1d9e059f7dfa96174a8ce93b9bcedd3d9d1a44a028f2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-LONG-TEXT-EVIDENCE.json",
+      "sha256": "4b051ebebc6547fe44ed6142fb2ef28cceec6e7508594a2df764c80281962383"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-ROUTE-FIX.json",
+      "sha256": "77333293c2dc40353864b6ed9184f031c3633ed6bd19abeb7b0406c3ed15acbd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-REUSE.json",
+      "sha256": "61daab1a0f4df20c8f922baa029cbb03622472a7e1ec2fe043d9504a31bbd783"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/EVIDENCE.json",
+      "sha256": "f2121f7802eef3ec5d458a58ced48b0ee52967eb983fc96fd54f7a591a54cb28"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/ACTIVITY-EVIDENCE.json",
+      "sha256": "cc6f8ac1b3df2e15d892d6302cf2df8b2ed8f293622bac22b3201f88466e40bf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/CHECKS.json",
+      "sha256": "896b6b77c42ba3dee245c0bda9c11416f6e2c915addff450f9f8e250fe243aa3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/WORKSPACE-EVIDENCE.json",
+      "sha256": "57953da71b1fe31626c52887ad12c6c66b64b29688ea0b4e02b78bf9a54accd7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/ACTIVITY-CHECKS.json",
+      "sha256": "9525e4f5290e00ce428c335c31774070747644213fb5bdac9356232b8d82afd0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/SUPPORT-CHECKS.json",
+      "sha256": "022b6639b2f4e1990880e00ee9d12e03922a90f99b205c0d755ba8ad2032789f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/DISCOVERY-CHECKS.json",
+      "sha256": "0ec1b8f2bb48bd27e099c7c6040de15c61e3aad44677b4d4828cc48c388b0c9b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-mobile-evidence.png",
+      "sha256": "a0bbbcd76664e19a7036c0dd02cb4970c450e677aa17031e498fd3f3f0b105c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace-desktop-remaining-exposure.png",
+      "sha256": "12329f98c063f42737ad3a93eb2b1eef94871bb6671a3b0f415d4d290818bd75"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/workspace-mobile-cancel-pending.png",
+      "sha256": "80e4e7946f8118c291c6bd9d894c1220bb6729bad7f3a21b472b76a5c68ae960"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-creator-draft.png",
+      "sha256": "1f6fed460667ed18efbccc5c1014d1d7757efb77eb19c026d5ed3bc937553301"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-mobile-max-text-320.png",
+      "sha256": "092c7c0ed6062d5047e71a85c45800ab8b582cd9048c02b13f5c77081e6131cc"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-desktop-rules.png",
+      "sha256": "139e1d3a43cf0afc8414c2763408e5587d7d5b3e57fdf4b2379429d4aa44e670"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-desktop-current-unknown.png",
+      "sha256": "6e9effa2d1b2b1f87a505f65b938cf092d2c3104eda57b6cb704f2fdd5747c0a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-desktop-unknown.png",
+      "sha256": "74cb4b749a784188d74b9414f09e49375a33dede27c08a9886c70f5d57bdddb4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/activity-mobile-archive-details.png",
+      "sha256": "9ee2e6593e73efe5058cccd144a5557dafc3b1603ebde3a6ab03e3319ff7f66f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-trade-review.png",
+      "sha256": "a208cd1ddc168ef3be39526f92a86ebf0fdeaabd2f854624790bb74037872888"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-direct-review.png",
+      "sha256": "25afd5dec8b81629daf1650f679500b146570bd94f07624b31c8c56624bf6a9b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-customized.png",
+      "sha256": "b4b9be4c8ab5c76ef884e7681c0b9b039588f8dc48f9b9e3ede5a5e91c9d6d6d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/mobile-trade-unknown.png",
+      "sha256": "490cde3d23efc34a41e711040ef2cec259337551de049f6643bba653feb71fd9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-mobile-filter-controls.png",
+      "sha256": "9469702b7691e2fb8166084e428bb2ef02a922bcc29f9cf9d522a691f6aa13f7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-creator-unknown.png",
+      "sha256": "33bf06ddf3034dca937f4ad31220976ae6c414691830f4bace526f4def8b1267"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-max-text-320.png",
+      "sha256": "a7ecf9ed96ae043dcd20619457dc87b42ec56b66da384f0112a3fc08f0aa6581"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-mobile-evidence-context.png",
+      "sha256": "03e2da92145d6bc1d25e773399e46742da06c83288dc3e1be888e998488862db"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/desktop-explore.png",
+      "sha256": "4382900a502c86e8ad7a8734987297ba78129da1aab136eb72521ff7fdc9f0d0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/support-mobile-confirmed.png",
+      "sha256": "a0d119ed499cc16554d079d64e57fb6cd4461340b97f58597c41af3149cb7b7d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-restart-delete.png",
+      "sha256": "281e9e49ddd82da3f1794b0c412afbab2b584985cd7890bbc3fb82c959531117"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/discovery-desktop-exact-search.png",
+      "sha256": "77e70154deacd2bf35bc94b9605701b941cdc32dc40e4e59459257d7a574d9df"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/mobile-activity-receipt.png",
+      "sha256": "e5f1a2fd4e65a67f2041b669d7bc8ef486fcf17c4bc31f2cdef858acdccd608d"
+    }
+  ],
+  "checks": {
+    "interfaceNode": 57,
+    "newArchiveBrowser": 11,
+    "existingActivityBrowser": 8,
+    "existingPresetsBrowser": 10,
+    "externalTransport": 0,
+    "financialAuthority": false,
+    "draftJournalWrites": false,
+    "independentReview": "PENDING"
+  }
+}
