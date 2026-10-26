@@ -23,5 +23,19 @@
   },
   "test_scope": "Read-only source/fixture assessment only; no duplicate lifecycle/qualification run",
   "deadline_unchanged": "2026-10-26T11:43:19Z",
-  "implementation_owner": "overnight_journal"
+  "implementation_owner": "overnight_journal",
+  "read_integrity_refinement": {
+    "observed_utc": "2026-10-26T08:30:31.342911+00:00",
+    "evidence": "ExistingGETmetadata usescached storage.view(); live diskchanges require independent readonly comparison",
+    "admitted": "Narrow opt-in read receipt on sameGET, bounded safe diskread against trustedstartup evidence; default endpointbehavior unchanged",
+    "limitations": "Response digest/contextchecksum is not cryptographic auth against fully forged response. Do not learn baselinefromunverifiedbytes; failinspectioncloseduntilreopen if postwriteintegrity cannotbe safelyestablished",
+    "unchanged": [
+      "originalvalidator",
+      "originalreducer",
+      "originaladmission/replay/exactretrybehavior",
+      "normalvalidsave/load",
+      "noinspectionjournalappend"
+    ],
+    "review_required": true
+  }
 }
