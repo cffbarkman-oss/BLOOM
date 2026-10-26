@@ -332,6 +332,14 @@
       "log": "ROOT-NODE-ASSEMBLY-0501.txt",
       "log_sha256": "82f3ab4fc24ca6ea543c1f992fb6a56709bbd7b9ddc2e165d264fb53cbc2ff60",
       "limits": "Priorfailuresretained;nooldfinancialmodelrerunorproductionacceptance"
+    },
+    {
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "assembly": "86b98b9",
+      "command": "node --test creator-studio/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 25,
+      "scope": "16studio/storage+9N18 compatibility; independent persistence review pending"
     }
   ],
   "findings": [

@@ -847,7 +847,7 @@
       "id": "N22",
       "title": "Read-only synthetic cash statement",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "in_progress",
       "depends_on": [],
       "resource_dependency": "N20 freeze; prior review corrections first",
       "files": [
@@ -863,7 +863,8 @@
       "integration": "6e519ec",
       "implementer_tests": "12modelHTTP+9browsergroups;4captures",
       "root_checks": "12tests passed;desktop/mobile unknown captures inspected",
-      "review_finding": "Independent P3: valid bounded signed inputs produce61-digit exact result that formatter rejects using input60-character bound; original fixed15scenarios unaffected"
+      "review_finding": "Independent P3: valid bounded signed inputs produce61-digit exact result that formatter rejects using input60-character bound; original fixed15scenarios unaffected",
+      "activity": "Existing owner correcting derived-result formatting P3 in original cash-statement scope"
     },
     {
       "id": "N23",
@@ -896,7 +897,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "paused_for_owner_review_fix",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N11"
@@ -908,14 +909,17 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-DRAFT-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
       "independent_review": null,
       "integration_dependencies": [
         "N18"
       ],
       "worktree": "/workspace/BARK-overnight-appearance-draft",
       "branch": "overnight/appearance-draft-2026-10-26",
-      "base": "6e519ec"
+      "base": "6e519ec",
+      "integration": "86b98b9",
+      "implementer_tests": "16studio/storage+9N18 compatibility;15browser groups",
+      "activity": "Frozen; pure N11 runtime unchanged and default stateless behavior retained"
     },
     {
       "id": "N25",
@@ -1290,6 +1294,10 @@
     },
     {
       "event": "N22 derived-output formatter boundary found independently; owner correction pending, N24 preserved"
+    },
+    {
+      "event": "Appearance persistence frozen; original owner now corrects cash-statement formatter before reserved import work",
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe"
     }
   ],
   "rolling_supply": {
