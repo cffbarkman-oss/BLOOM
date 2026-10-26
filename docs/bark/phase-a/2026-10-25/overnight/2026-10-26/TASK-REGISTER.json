@@ -1662,7 +1662,7 @@
       "id": "N38",
       "title": "Private synthetic watchlist membership foundation",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N02",
@@ -1679,7 +1679,16 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "922087c85006207ccff136811c64ce5d46db854c",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "922087c85006207ccff136811c64ce5d46db854c",
+        "commit": "904332230b9ed14190edbbf34b0ccc4a587f9edd",
+        "node_tests": 87,
+        "browser_groups": 9,
+        "independent_operations": 180,
+        "independent_refusals": 184,
+        "material_findings_open": 0,
+        "scope": "Private local fixture membership only; no real authentication, automation or financial qualification"
+      },
       "gap_evidence": "Approved intelligence preset catalogue includes Watchlist; social privacy contract protects watchlists. Existing saved filter definitions do not store membership. New window permits following token-marketplace foundations.",
       "acceptance": [
         "Explicit add/remove of supported synthetic project identity, no ticker-only binding",
@@ -1692,14 +1701,14 @@
       "implementer_tests": "87Node;9newbrowsergroups;11N32+11N27regressions;sourceguard58files63preserved",
       "integration": "4f4ee38",
       "server_sha256": "67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e",
-      "review_finding": "P3 separately labelled capture correction frozen; original evidence retained, independent closure pending",
+      "review_finding": "P3 projection label independently closed; original evidence retained",
       "initial_candidate": "85da875d3bcad705da156ed3f4b0aceeb4360bca"
     },
     {
       "id": "N39",
       "title": "Named local chart presentation library",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N13",
         "N35",
@@ -1712,7 +1721,7 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "base": "cd2c8425486de3689acaf8d5c052424448d291a2",
-      "candidate": null,
+      "candidate": "3521ad8399b23d9b485070c5f04ea0b519b7962f",
       "independent_review": null,
       "gap_evidence": "First-release saved desktop layouts / CH17; current accepted chart offers one presentation slot only",
       "acceptance": [
@@ -1722,13 +1731,14 @@
         "Focused unit/browser/storage/race checks and separate independent review"
       ],
       "worktree": "/workspace/BARK-overnight-chart-library",
-      "branch": "overnight/chart-library-2026-10-26"
+      "branch": "overnight/chart-library-2026-10-26",
+      "implementer_tests": "56Node;6newbrowser;16retainedbrowser;3captures"
     },
     {
       "id": "N40",
       "title": "Inspectable synthetic cost and allocation breakdown",
       "owner": "overnight_interface",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N02",
         "N08",
@@ -1747,7 +1757,9 @@
         "Buy/sell review versus actual outcome units and unknown real costs explicit",
         "No economic model/journal/server changes or consent regression",
         "Focused display/browser checks, source preservation, independent review"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-cost-breakdown",
+      "branch": "overnight/cost-breakdown-2026-10-26"
     }
   ],
   "usage": {
