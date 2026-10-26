@@ -1,0 +1,64 @@
+{
+  "task": "N29",
+  "inlineIcons": [
+    {
+      "study": "charts",
+      "type": "Image",
+      "sha256": "b333e83383614b195d4b6dac917b57ad7505ed8c7274b467726e75bc906e9145"
+    }
+  ],
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "only the twelve actually started studies appear; no iframe, shared state or continuing-health claim",
+    "all twelve links have exact started origins, accessible names, no token/query/fragment and no-referrer navigation",
+    "actual desktop,390px and320px index reflow has no horizontal overflow or decorative green pixels",
+    "trusted keyboardEnter on every index link navigates to its real started harness and reaches that harness ready state",
+    "native Tab reaches a named study link without a mouse",
+    "reading index and navigating all studies never changes any creator/order/community/notification/wallet/boost log or acknowledged manifest",
+    "network requests stay within exact started loopback origins; an inline SVG calendar icon has no network transport; no external request or console/JavaScript/CSP error"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-companion-index.png",
+      "width": 1440,
+      "height": 1050,
+      "greenPixels": 0,
+      "sha256": "eca5cfc296595d131defb6500cfca1383e2c466bbd95124428db4e6c2bebacd1"
+    },
+    {
+      "file": "previews/mobile-companion-index.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "b80c37395d0b9e37099c3880ae977b86556d6583306669abb1d099f75104c539"
+    },
+    {
+      "file": "previews/narrow-companion-index.png",
+      "width": 320,
+      "height": 900,
+      "greenPixels": 0,
+      "sha256": "6cbb6a989465aa29258bf7d4065b43ba097ead98afb84c487251d7bf6ae51a52"
+    },
+    {
+      "file": "previews/narrow-started-links.png",
+      "width": 320,
+      "height": 900,
+      "greenPixels": 0,
+      "sha256": "b12e056b1bbb282b78261866f16456f02adc66a70d7e8db5248e0743df498579"
+    }
+  ],
+  "indexReadOnly": true,
+  "sharedAccounts": false,
+  "sharedTokens": false,
+  "sharedFinancialState": false,
+  "productionAcceptance": false,
+  "N28Compatibility": "SEPARATE_REVIEW_REQUIRED",
+  "chartBundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "nodeChecks": 17,
+  "nodeCheckReceipt": "assembly-studio-assistance/NODE-RESULTS.txt",
+  "assembly": "RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json",
+  "realDevices": "NOT_RUN",
+  "participants": 0,
+  "additionalSpendAuthorized": 0,
+  "cleanup": "Browser and temporary profile, all handles/listeners and synthetic test directory closed/removed in finally."
+}
