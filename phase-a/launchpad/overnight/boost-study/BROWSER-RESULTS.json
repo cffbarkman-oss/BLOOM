@@ -1,0 +1,50 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "task": "N20",
+  "results": [
+    "named actor/evidence form and fixed unknown/unapproved funding; protected/owed funds explicitly excluded",
+    "keyboard nomination with lost reply recovers same durable request once; text stays literal and no duplicate record",
+    "self-review, known project conflict and unknown conflict checks denied at server/model boundary",
+    "unknown eligibility cannot recommend; explicit needs-information/declined reasons retained without funding decision",
+    "amendment preserves same nomination and prior evidence/reasons; stale review and unresolved critical controls cannot recommend",
+    "supplied-card recommendation remains later-review only; literal evidence and every funding/cap/payment/activation field remain unchanged",
+    "late actor response cannot enable an earlier reviewer role after switching to a conflicted actor",
+    "server/browser restart restores original nomination, amended evidence, complete review history and fixed unfunded status",
+    "desktop/390px accessible view has no page overflow/decorative green, external request, exception or campaign endpoint"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-unfunded-recommendation.png",
+      "width": 1440,
+      "height": 1050,
+      "greenPixels": 0,
+      "sha256": "7a33a749fa7e7a8c77bf0a2f5c78e123545ee5644d7f0f819f0f76f9fa4e8833"
+    },
+    {
+      "file": "previews/mobile-review-only.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "e5ac503e176e52343fb0ee6e165d66f730860e05ae137c57c8e0176a495e831f"
+    },
+    {
+      "file": "previews/mobile-unfunded-boundary.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "58441c99c6962e24cd1449cff964117859d9b818dd82eca875051591c0563309"
+    }
+  ],
+  "modelHttpTests": 12,
+  "financialCalculations": false,
+  "budget": null,
+  "awardCap": null,
+  "payment": null,
+  "campaignAuthorized": false,
+  "realActorsAppointed": false,
+  "participants": 0,
+  "pilot": "NOT_RUN",
+  "nativeDevices": "NOT_RUN",
+  "additionalSpendAuthorized": 0,
+  "cleanup": "Browser/profile, harness and temporary synthetic journal directory closed/removed in finally"
+}
