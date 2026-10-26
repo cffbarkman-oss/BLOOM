@@ -1,0 +1,40 @@
+✔ source trade disclosure defaults off; recipient buy toggle cannot authorize it (2.918172ms)
+✔ source and recipient gates independently permit eligible completed trade (1.002398ms)
+✔ pending and unsigned events never become completed trade announcements (0.415663ms)
+✔ revoked source between queue and delivery suppresses without private preview leak (0.578422ms)
+✔ recipient opt-out between queue and delivery is rechecked (0.39304ms)
+✔ stale membership stops future delivery and render; visitor cannot infer private existence (0.365539ms)
+✔ delivery/render recheck hides access-revoked delivered content but preserves external history (0.357908ms)
+✔ own private recovery survives social mute while external opt-in is separate (0.53632ms)
+✔ public address watch remains independent of profile broadcast and never links private identity (0.390095ms)
+✔ duplicate/reordered event revisions do not duplicate records or regress classification (1.69591ms)
+✔ read state is own, visible and delivered only (0.809724ms)
+✔ wrong actors cannot alter disclosure, ingress or membership; projection is detached (0.46792ms)
+✔ non-boolean preferences, extra fields and accessor payload reject before access (0.347633ms)
+✔ buy and sell category choices remain independent (0.309406ms)
+✔ material correction marks an existing delivered record unread without re-delivery; old revision cannot repeat it (0.392739ms)
+✔ nested adapter accepts safe request-bound response and returns detached projection (8.52639ms)
+✔ different request identity, action, actor and payload are rejected even with genuine prior ACK (3.236781ms)
+✔ view/status/accepted/current/duplicate integrity is verified before adoption (11.632659ms)
+✔ verified deterministic rejection is distinct from uncertain HTTP outcomes (7.221035ms)
+✔ missing envelope/accessor and symbol surprises reject without executing them (1.259937ms)
+✔ HTTP ACK binds safe current and accepted projection versions; exact retry survives intervening action and real restart (123.717699ms)
+✔ prior same-reader genuine ACK cannot bind a later preference action (41.172946ms)
+✔ actual storage uncertainty is HTTP503 unknown, never verified rejection/safe ACK (48.867363ms)
+✔ matching safe projections validate for all fixed contexts and detach (9.640882ms)
+✔ wrong actor, stale version, malformed successful projection and hidden accessors reject (1.076627ms)
+✔ nested private-row accessors and relabeled source controls reject without evaluation (0.511915ms)
+✔ only safe actor projections are exposed; raw journal export does not exist (118.312171ms)
+✔ actor binding, origin, credentials and body boundaries are retained (35.851892ms)
+✔ durable restart preserves source prefs, pending queue, membership and read state (91.485881ms)
+✔ exact retry after later action does not repeat delivery or regress current view (47.344568ms)
+✔ stale request refuses with current safe projection rather than replaying permissions (16.538751ms)
+✔ broken acknowledged journal blocks reopening and preserves directory bytes (22.976701ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 656.906891
