@@ -1,0 +1,51 @@
+{
+  "status": "IMPLEMENTER_CHECKS_PASS_INDEPENDENT_REVIEW_PENDING",
+  "task": "N18",
+  "results": [
+    "initial appearance remains independent, assistance optional/free and no apply without a current explicit review",
+    "exact original/proposed fields stay unapplied until keyboard-accessible confirmation; application leaves all five disclosures and economic/permission context identical",
+    "text edits invalidate consent and prior review; explicit decline retains the accepted local draft",
+    "economic/permission/recipient/hide-section/external-art/script/unsupported-claim fixtures reject atomically and remain visibly unsupported literal text",
+    "manual text is escaped safely; direct-funded path uses its separate unchanged context and the same explicit-review boundary",
+    "late review cannot replace a newer fixture selection or re-enable stale confirmation",
+    "late apply cannot overwrite a newer edit; the stateless response is discarded without financial or publication effect",
+    "generation guard covers the entire reset read/preview chain; held or failed reset cannot replace newer accepted text",
+    "late context-preview response cannot roll back a newer path selection or its immutable context",
+    "390px review/confirmation and immutable disclosure preview remain readable without page overflow or decorative green",
+    "only literal-loopback fixture calls; expected rejected-fixture409 responses only, no runtime, CSP or console errors"
+  ],
+  "shots": [
+    {
+      "file": "previews/desktop-review-diff.png",
+      "width": 1440,
+      "height": 1050,
+      "greenPixels": 0,
+      "sha256": "d80e4b1f349f04f15f51d1feffdf331d8207c3ea8c07114a7d4bda05b4a0dbb8"
+    },
+    {
+      "file": "previews/mobile-review-confirmation.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "6e0f877d3b269214d5f09675f39ac380710377bf47639e478d326822e4cf210d"
+    },
+    {
+      "file": "previews/mobile-immutable-disclosures.png",
+      "width": 390,
+      "height": 844,
+      "greenPixels": 0,
+      "sha256": "1babbac03eb4b66228fc7c8c3ef7af26d350413151a4e612aa422e2b7a3ce585"
+    }
+  ],
+  "modelHttpTests": 9,
+  "inferenceCalls": 0,
+  "promptTransmission": "NONE",
+  "modelSelection": "NONE",
+  "newDependencies": 0,
+  "additionalSpendAuthorized": 0,
+  "productionAIQuality": "UNQUALIFIED",
+  "nativeDevices": "NOT_RUN",
+  "participants": 0,
+  "financialContextChanged": false,
+  "cleanup": "Browser/profile and stateless harness closed in finally; no persistent state created"
+}
