@@ -1,0 +1,7 @@
+# N21 legacy presentation capacity correction
+
+The independent review found that an accepted v1 layout with 300 text drawings and 65,520 UTF-8 bytes upgraded to 65,544 bytes, exceeding the former blanket 65,536-byte check. The original legacy input bound and drawing capacity remain intact. Version 2 admits only the fixed 24-byte maximum overhead for the EMA/RSI flags, and validates the corresponding legacy payload against the original bound. Oversized legacy input and oversized equivalent v2 payload still reject.
+
+Exports now use compact canonical JSON, matching validated save bytes, so compatible large layouts can be exported and re-imported. File admission uses the versioned maximum, then parsing applies the appropriate legacy or current bound. There is no truncation, automatic reset or financial effect.
+
+Implementer checks: 28 Node tests pass, including the exact 65,520 → 65,544 counterexample, preserved 300 drawing objects and rejected old/new over-bound vectors. Three actual Chromium groups cover old same-origin startup restore without rewriting old saved bytes, explicit v2 Save and reload, and an actual exact download followed by import at a fresh server origin. Existing nine common-study browser groups also pass. Original receipts and PNGs remain unchanged. `chart-study/SIZE-COMPAT-EVIDENCE.json` records source hashes and preservation evidence. Independent closure remains pending.
