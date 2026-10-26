@@ -15,6 +15,7 @@ Add `--include-previews` to also print separate URLs for the accepted read-only 
 - [Creator/trader workspace](interface/README.md): durable synthetic creation and buy/sell recovery.
 - [Creator visual studio](creator-studio/README.md): independently reviewed appearance-only editor with fixed material disclosures.
 - [Fictional community](community-study/README.md): local public discussion, creator announcements and private review; no real identities or service.
+- [Supplied progression](progression-study/README.md): read-only fictional evidence and retained earned status; no scoring or awards.
 - [Journal](journal/README.md): bounded single-host persistence, replay and corruption handling.
 - [Beneficiary activity](beneficiary-study/README.md): read-only synthetic entitlement/backing/pending/paid and prospective versions.
 - [Conditional-order model](orders/README.md): pure manual synthetic conditions, intents and shared exposure.

@@ -188,6 +188,21 @@
       ],
       "state": "FINITE_BROWSER_AND_LOCAL_CHECKS_ONLY",
       "limits": "Actual assistive-user studies, native devices and16languages NOT_RUN"
+    },
+    {
+      "journeys": [
+        "shared progression and rewards"
+      ],
+      "screens": [
+        "S22",
+        "S36"
+      ],
+      "tasks": [
+        "N17"
+      ],
+      "state": "ACCEPTED_READ_ONLY_SUPPLIED_PROGRESSION",
+      "evidence": "reviews/N17-INDEPENDENT-REVIEW.md",
+      "limits": "No real performance history, rank awards, subscription billing or paper qualification clock"
     }
   ],
   "pilot_gates": {

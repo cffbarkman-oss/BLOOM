@@ -120,8 +120,8 @@
         "N23",
         "N24"
       ],
-      "current_frozen_scope": "N17 ata8f46171d9595e49cacaab63846ff2db05ba24c8",
-      "activity": "N17 progression review;N15/N18/N19/N20queued;N21/N22active",
+      "current_frozen_scope": "N15 at83e8743d08a8311fbe3714677fe89096279da1a5",
+      "activity": "N15 notification review;N18/N19/N20queued;N21/N22active",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -625,7 +625,7 @@
       "id": "N17",
       "title": "Read-only supplied-evidence progression view",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [],
       "resource_dependency": "N14 frozen; earlier review corrections first",
       "files": [
@@ -634,7 +634,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "1e739fbd37e48fd7aad9def4d75c7949d176d3c9",
+        "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
+        "node_tests": 11,
+        "browser_groups": 10,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Supplied synthetic comparison only; no rank award or authentic performance"
+      },
       "worktree": "/workspace/BARK-overnight-progression",
       "branch": "overnight/progression-study-2026-10-26",
       "base": "9e1f6b1",
@@ -642,7 +650,7 @@
       "implementer_tests": "11model/HTTP+10browser reported; integrated root10pass/1source-reference failure",
       "review_finding": {
         "priority": "integration blocker",
-        "status": "integration corrected; independent review pending",
+        "status": "closed through independent source corruption and base-pin checks",
         "summary": "Test hashes mutable planning source from current tree instead of recorded base revision",
         "fix_owner": "overnight_journal",
         "product_model_failure_observed": false
@@ -982,6 +990,10 @@
     {
       "event": "N14 support draft accepted; exact download and immutable journal evidence retained",
       "review": "b20ede2f27736d16421db4e7dc45a82f86de70fe"
+    },
+    {
+      "event": "N17 supplied progression independently accepted; source-pin failure closed without rewriting historical evidence",
+      "review": "1e739fbd37e48fd7aad9def4d75c7949d176d3c9"
     }
   ],
   "rolling_supply": {
