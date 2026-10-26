@@ -835,7 +835,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N06",
         "N13"
@@ -854,7 +854,7 @@
       "integration": "501624b",
       "implementer_tests": "28Node+8geometry browser groups+9study/3size regressions",
       "root_checks": "27Node pass;desktop chart inspected",
-      "review_finding": "Legacy size and actual plot geometry corrections frozen; independent closure pending",
+      "review_finding": "Same pixel-alignment P2 remains after native price-axis drag: main gutter80 vs other54 shifts time coordinates25.882px; renderer size-change synchronization needed",
       "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
       "prior_candidates": [
         "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7"
@@ -1021,7 +1021,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01",
         "N02",
@@ -1472,6 +1472,9 @@
       "observed_utc": "2026-10-26T05:30:00Z",
       "event": "Current34-file Node assembly passes310 checks; review and two active tasks continue",
       "receipt": "WINDOW-CHECKPOINT-0530.json"
+    },
+    {
+      "event": "Independent native price-axis gesture still breaks plot alignment; same chart review remains open, archive-support work preserved"
     }
   ],
   "rolling_supply": {

@@ -515,7 +515,7 @@
       "kind": "independent P2",
       "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
       "issue": "Price/RSI plot widths differ6px despite equal logical ranges, shifting matching timestamps by up to5.525px",
-      "status": "Original owner correcting actual geometry; no formula or vendor change"
+      "status": "Initial/resized alignment corrected at687; native price-axis drag still differs25.882px, same finding open"
     }
   ],
   "new_packages": 0,
