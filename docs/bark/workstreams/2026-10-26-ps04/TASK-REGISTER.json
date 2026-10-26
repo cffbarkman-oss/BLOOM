@@ -120,7 +120,7 @@
       "lane": "architecture",
       "title": "PS06 focused crosswalk/amendment of frozen architecture policies",
       "owner": "overnight_interface",
-      "state": "focused_amendment_frozen",
+      "state": "focused_policy_preparation_complete",
       "base": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
       "files": [
         "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/"
@@ -135,7 +135,8 @@
       "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
       "candidate": "af9326b59d77b5149107cf01d110e9363eca2928",
       "review": null,
-      "author_stop_utc": "2026-10-26T12:30:25Z"
+      "author_stop_utc": "2026-10-26T12:30:25Z",
+      "root_check": "PS06-CONSISTENCY-CHECK.json"
     },
     {
       "id": "PS04-P03",
