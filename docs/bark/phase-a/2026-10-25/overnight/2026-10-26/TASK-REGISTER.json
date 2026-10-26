@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "N43accepted; N45shared/ordercorrectionindependentreview",
+      "activity": "N43/N44/N45accepted; combinedentrypoint/source/navreview active",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -2019,7 +2019,7 @@
       "id": "N45",
       "title": "Check same response-binding pattern in manual order workbench",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N04",
         "N05",
@@ -2032,7 +2032,14 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-RESPONSE-BINDING-REPORT.md"
       ],
       "candidate": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+        "commit": "2a38138a8a422a722f593b9d7ad3792192f5a679",
+        "node_tests": 124,
+        "browser_groups": 38,
+        "material_findings_open": 0,
+        "scope": "Orderresponseconsistency/recovery and sharedN44verificationcompatibility only; no engine/journal/economics/fullforgeryauth/productionaward"
+      },
       "gap_evidence": "order-study/app.js send has same unbound200/snapshot/pendingclear pattern as independentlyconfirmedN44; server returns view/duplicate withoutrequestack. Actual order-domainimpact not yet reproduced.",
       "acceptance": [
         "AfterN44ownerrelease, one exact acceptedmanualorder action fault reproduction +positivecontrol",
