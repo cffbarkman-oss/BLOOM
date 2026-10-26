@@ -837,7 +837,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N06",
         "N13"
@@ -849,14 +849,24 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
+        "commit": "41051c1d9627e52df3be26bac88d2ab0ba2213f3",
+        "node_tests": 28,
+        "independent_browser_provenance_groups": 6,
+        "independent_rational_cases": 30,
+        "independent_values": 8810,
+        "independent_geometry_states": 14,
+        "material_findings_open": 0,
+        "scope": "Finite local chart calculations/presentation and legacy/native gesture compatibility; no production, selected defaults or license award"
+      },
       "worktree": "/workspace/BARK-overnight-chart-studies",
       "branch": "overnight/chart-studies-2026-10-26",
       "base": "dd07ffc",
       "integration": "d6617bd",
       "implementer_tests": "Final:28Node,4native-gesture+9study+16drawing browser groups. Earlier8geometry/3size receipts retained.",
       "root_checks": "27Node pass;desktop chart inspected",
-      "review_finding": "Native renderer size-change synchronization corrected; independent closure pending",
+      "review_finding": "Legacy size and native renderer geometry P2s independently closed",
       "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
       "prior_candidates": [
         "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
@@ -1580,6 +1590,10 @@
     {
       "event": "Positions view frozen; reviewed display-only appearance handoff admitted; final companion runtime binding waits remaining interface changes",
       "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc"
+    },
+    {
+      "event": "Chart study accepted after legacy layout and native geometry closure",
+      "review": "41051c1d9627e52df3be26bac88d2ab0ba2213f3"
     }
   ],
   "rolling_supply": {
