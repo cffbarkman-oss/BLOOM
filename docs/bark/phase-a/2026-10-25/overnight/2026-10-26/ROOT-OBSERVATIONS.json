@@ -261,6 +261,23 @@
       "log_sha256": "a5c22d2bb1aef5ec035256eddbdb96f047b8915cc58cafc6d5a1eb51f8c66216",
       "failure": "Absent-owner race test rejected a loser with JOURNAL_LOCK_INVALID while exactly one process acquired; oracle expected WRITER_ACTIVE/RECOVERY_GUARD_PRESENT",
       "disposition": "Owner investigating incomplete lock publication versus diagnostic expectation; no blind rerun or single-writer failure inferred"
+    },
+    {
+      "candidate": "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6",
+      "assembly": "5fb3cf9",
+      "command": "node --test phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 9,
+      "scope": "Current validator/runtime and frozen pattern pins; no independent acceptance inferred"
+    },
+    {
+      "assembly": "5fb3cf9",
+      "command": "node ROOT-REFLOW-SUPPLEMENT-0449.mjs",
+      "exit": 0,
+      "result": "ROOT-REFLOW-SUPPLEMENT-FIXED.json",
+      "result_sha256": "e7d7fc017df8a0eab332eca6b7ecabda9d6ea159343258cc23b04956c6433c5a",
+      "passed_states": 5,
+      "scope": "Same320CSS initial/firstTab/reduced-motion probe;N18 now fits, independent closure pending"
     }
   ],
   "findings": [
@@ -332,7 +349,7 @@
     {
       "id": "ROOT-N18-REFLOW-320",
       "issue": "Assistance form causes page-level horizontal overflow at320CSS pixels",
-      "status": "Reproduced; original owner correcting; no change to original390px test result"
+      "status": "Corrected at99a9ec5; root5state probe passes; independent closure pending"
     },
     {
       "id": "INDEPENDENT-N20-STALE-VIEW",
