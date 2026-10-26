@@ -379,7 +379,8 @@
     "operation nonce and expected state version bound to original project/beneficiary terms",
     "actual principal/fee/reservation conservation and constrained destinations",
     "no arbitrary remaining accounts, arbitrary CPI, operator-supplied signer seeds or unrestricted address lists",
-    "all actual addresses and upgrade authorities remain null; no action is runnable from this manifest"
+    "all actual addresses and upgrade authorities remain null; no action is runnable from this manifest",
+    "PS06 settlement finalization requires finalized/authentic/reconciled evidence; ordinary RPC and construction steps need their own appropriate qualified semantics, not universally finalized commitment"
   ],
   "forbidden_powers": [
     "private principal removal at any time including native expiry",
@@ -391,5 +392,26 @@
     "use protected principal/customer/other owed/earmarked money for funding or operations",
     "automatic fallback or retry of unknown economic outcome",
     "new wallet custody or private key access"
-  ]
+  ],
+  "policy_overlay": {
+    "authority": "PS06",
+    "frozen_design_base": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+    "abstract_policies_status": "OWNER_APPROVED",
+    "mechanics_and_deployed_identity_status": "UNQUALIFIED",
+    "policy_ids": [
+      "PS06-P1",
+      "PS06-P2",
+      "PS06-P3",
+      "PS06-P4",
+      "PS06-P5",
+      "PS06-P6",
+      "PS06-P7",
+      "PS06-P8"
+    ],
+    "reviewer_preference": [
+      "Neodyme",
+      "Sec3 alternative"
+    ],
+    "qualified_reviewer": null
+  }
 }

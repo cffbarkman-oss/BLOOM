@@ -79,7 +79,7 @@
       "missing_inputs": [
         "exact native payment evidence and destination behavior",
         "authentic accrual and collection proof",
-        "rounding/carry/conversion/finality commitments",
+        "exact account/display arithmetic, asset/quote/finality implementation under approved PS06 policies",
         "safe exclusive mechanism transition"
       ]
     },
@@ -319,12 +319,15 @@
       3,
       6
     ],
-    "selected_horizon": null,
+    "selected_horizon": 3,
     "O_3_months": null,
     "O_6_months": null,
     "D": null,
     "W": null,
-    "note": "Use actual dated cash schedule and same workload assumptions. If constant monthly O is only an assumption, label 3*O_month and 6*O_month as sensitivities, never observed cost. Do not multiply event W by horizon unless actually replenished/consumed."
+    "note": "PS06: three-month normal operating runway planning target; six-month comparison. No amount/assets/funding/spend approval. Match actual dated per-asset cash schedule and workload; do not multiply event W by horizon unless actually consumed/replenished.",
+    "target_months": 3,
+    "comparison_months": 6,
+    "funded_horizon": null
   },
   "root_owned_funding_context": {
     "B1_dedicated_liquid_Bark_reserve_and_replenishment": "SELECTED_PLANNING_DIRECTION",
@@ -337,7 +340,16 @@
     "Q_applicable_other_restricted_need": null,
     "A_accessible_Bark_cash": null,
     "total_additional_funding_need": null,
-    "note": "Do not total this directory separately with a duplicated root schedule. D/O/W inputs feed the root D+O+W+R+J+C+Q minus A reconciliation, matched by asset and time."
+    "note": "Do not total this directory separately with a duplicated root schedule. D/O/W inputs feed the root D+O+W+R+J+C+Q minus A reconciliation, matched by asset and time.",
+    "no_new_pilot_deductible": true,
+    "verified_uncontested_portions": "Pay subject to funded controls; no new numerical cap, unlimited guarantee or fixed payout deadline",
+    "payment_preparation_and_approval": "Separate; stronger existing quorum/recovery/independent appeals and named primary/backup requirements preserved",
+    "reviewer_preference": [
+      "Neodyme",
+      "Sec3 alternative"
+    ],
+    "qualified_reviewer": null,
+    "reviewer_contact_source_disclosure_or_funding_authorized": false
   },
   "excluded_available_capital": [
     "protected LP principal",
@@ -362,5 +374,6 @@
     "source top-up belongs to same creator entitlement, not second fee",
     "liability/backing shortage C determined only after real reconciliation",
     "future revenue/insurance/provider recovery not opening cash A"
-  ]
+  ],
+  "policy_overlay": "PS06 approved abstract policies; exact mechanisms/prices/amounts unqualified"
 }
