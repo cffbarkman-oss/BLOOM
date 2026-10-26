@@ -1197,7 +1197,19 @@
       "implementer_tests": "16Node+7fresh assembly browser groups",
       "activity": "Explicit current runtime manifest verifies original evidence and N27 integration; independent review pending",
       "previous_candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
-      "runtime_refresh_pending": "Refresh final explicit manifest after N32 and N24 admission freeze; N27 manifest remains preserved, no runtime exemption"
+      "runtime_refresh_pending": "Refresh final explicit manifest after N32 and N24 admission freeze; N27 manifest remains preserved, no runtime exemption",
+      "current_runtime_followup": {
+        "owner": "root",
+        "state": "preparing verifier; final manifest waits N32 frozen source",
+        "worktree": "/workspace/BARK-overnight-current-assembly",
+        "branch": "overnight/current-assembly-2026-10-26",
+        "files": [
+          "phase-a/launchpad/overnight/workspace-index/",
+          "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CURRENT-ASSEMBLY-REPORT.md"
+        ],
+        "scope": "Exact original receipt preservation, explicit changed server bindings, current assembly tests. Historical N29 candidate remains under separate review.",
+        "base": "26786a450202eee04824806bb89c2f82ffeb9266"
+      }
     },
     {
       "id": "N30",
