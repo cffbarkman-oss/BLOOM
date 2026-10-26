@@ -45,7 +45,7 @@
       "id": "N02",
       "title": "Persistent creator/trader/recovery interface",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [],
       "worktree": "/workspace/BARK-overnight-interface",
       "branch": "overnight/mock-interface-2026-10-26",
@@ -60,15 +60,23 @@
         "Desktop/mobile keyboard/visual browser checks",
         "All external transport denied; processes cleaned"
       ],
-      "candidate": "dd49ddbbee3530924c82cd0b157d97f345c79ffd",
-      "independent_review": null,
+      "candidate": "16b7db28fa4d37d01100e917f4a19ab93e75e2bb",
+      "independent_review": {
+        "assembly": "e188ceefe0e29ed3ffad7fbaed1270ddadd5f946",
+        "review_commit": "dae58f593c9f589038a4a021a7ea1e7e49ce6fe0",
+        "node_tests": 11,
+        "browser_groups": 14,
+        "independent_checks": 10,
+        "material_findings_open": 0,
+        "scope": "Persistent synthetic creator/trader workspace only"
+      },
       "integration_dependencies": [
         "N01"
       ],
       "integration": "9f2560fbf6f2353bd10cf23eb780cf3d3c16f992",
       "implementer_tests": "11Node+13Chromium groups, three fresh post-fix sessions reported",
       "previous_candidate": "34c84e2d5a271f222ac7fe387529d706e4b111aa",
-      "review_finding": "Root browser consent/settlement race corrected; independent closure pending"
+      "review_finding": "Render/consent and unnamed-dialog findings independently closed"
     },
     {
       "id": "N03",
@@ -94,7 +102,7 @@
         "N05",
         "N06"
       ],
-      "current_frozen_scope": "N02 corrected assembly then N04"
+      "current_frozen_scope": "N04, then N05, then corrected N06"
     },
     {
       "id": "N04",
@@ -122,7 +130,7 @@
       "id": "N05",
       "title": "Durable synthetic conditional-order workbench",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [],
       "integration_dependencies": [
         "N01",
@@ -140,14 +148,15 @@
         "Persist unknown/partial/cancel across restart without duplicate fill",
         "Accessible actual desktop/mobile browser checks"
       ],
-      "candidate": null,
-      "independent_review": null
+      "candidate": "119509a63d5586a93546dea4902cc149ff17d812",
+      "independent_review": null,
+      "implementer_tests": "10Node+13browser groups;3screens"
     },
     {
       "id": "N06",
       "title": "Reusable synthetic candle/volume chart study",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [],
       "worktree": "/workspace/BARK-overnight-chart",
       "branch": "overnight/mock-chart-2026-10-26",
@@ -162,8 +171,11 @@
         "Accessible responsive controls and real browser evidence",
         "All page transport local and resources disposed"
       ],
-      "candidate": null,
-      "independent_review": null
+      "candidate": "f424fef4eeead5013815bcf06a5f015ad32a8c15",
+      "independent_review": null,
+      "previous_candidate": "95d29ded270bd14d288b933f2af14725782adfdc",
+      "review_finding": "Root decorative-green palette finding corrected; independent review pending",
+      "implementer_tests": "7data+9browser groups;2screens"
     }
   ],
   "usage": {
@@ -182,6 +194,11 @@
     {
       "event": "N01 independent acceptance; N02 render-race correction; N04 frozen; focused chart reuse work begins",
       "review_commit": "bfd0ff8193c56d5296085e2b182f5de16ef99c29",
+      "new_spending": 0
+    },
+    {
+      "event": "N02 independently accepted; order and chart prototypes frozen for review",
+      "observed_at_utc": "2026-10-26T02:53:00Z",
       "new_spending": 0
     }
   ]

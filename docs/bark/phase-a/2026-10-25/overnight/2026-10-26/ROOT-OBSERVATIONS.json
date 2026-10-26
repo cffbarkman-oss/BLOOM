@@ -60,13 +60,20 @@
       "id": "ROOT-N02-RENDER",
       "kind": "integration failure",
       "issue": "Consent enabled while quote request/render still pending; compound interaction lacks settled boundary",
-      "status": "Corrected dd49ddb; root13browser groups passed; independent review passed regression, other review ongoing"
+      "status": "Independently closed at N02 assembly e188cee; review dae58f5"
     },
     {
       "id": "INDEPENDENT-N02-AX",
       "kind": "independent P2",
       "issue": "Archive dialog missing accessible name in real Chromium AX tree",
-      "status": "Owner implementing labelled heading and actual AX regression"
+      "status": "Independently closed at N02 assembly e188cee; review dae58f5"
+    },
+    {
+      "id": "ROOT-N06-PALETTE",
+      "kind": "visual review",
+      "issue": "Chart candidate95d29 used decorative green background outside financial marks",
+      "candidate_fix": "f424fef4eeead5013815bcf06a5f015ad32a8c15",
+      "status": "Neutral Obsidian palette restored; root re-viewed; independent review pending"
     }
   ],
   "new_packages": 0,
