@@ -65,6 +65,14 @@
       "exit": 0,
       "passed": 8,
       "visual_observation": "Root inspected actual desktop and mobile captures; full five mandatory disclosures retained; not independent acceptance"
+    },
+    {
+      "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3",
+      "assembly": "68e8b6e",
+      "command": "node --test phase-a/launchpad/overnight/workspace-integration.test.mjs phase-a/launchpad/overnight/interface/navigation.test.mjs",
+      "exit": 0,
+      "passed": 5,
+      "scope": "Navigation/isolated journals,100/40/late10/restart and frozenN05journal replay; actual desktop/mobile captures inspected"
     }
   ],
   "findings": [
