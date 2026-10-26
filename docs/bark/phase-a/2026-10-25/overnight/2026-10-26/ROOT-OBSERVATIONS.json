@@ -661,6 +661,16 @@
         "ROOT-AX-POST-INTEGRATIONS.json"
       ],
       "limits": "Basic320px reflow/Tab/reduced-motion request; selected accessibility-tree roles only. No all-state/native/assistive-user/locale/participant certification."
+    },
+    {
+      "observed_utc": "2026-10-26T08:13:07.812695+00:00",
+      "command": "node --test --test-concurrency=2 (all59overnighttestfiles)",
+      "candidate": "6c3e19446cd0ff50b85499ec8d7b23995fc0a454",
+      "result": "PASS",
+      "passed": 434,
+      "files": 59,
+      "receipt": "ROOT-NODE-N42.txt",
+      "scope": "All current local tests including N42 deterministic methods, no exclusions; benchmark acceptance separate"
     }
   ],
   "findings": [
