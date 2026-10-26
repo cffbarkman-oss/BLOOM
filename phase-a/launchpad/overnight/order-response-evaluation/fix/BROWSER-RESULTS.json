@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "scope": "N45_ORDER_RESPONSE_CORRECTION",
+  "checks": [
+    {
+      "name": "original old200 proof closes; fresh mutation blocked; exact retry restores same pending intent",
+      "status": "PASS"
+    },
+    {
+      "name": "ACKed pending restart keeps revoke/reconcile/cancel and late fill available with transport state settled",
+      "status": "PASS"
+    },
+    {
+      "name": "reject missingACK before adoption and recover exact request",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongID before adoption and recover exact request",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongAction before adoption and recover exact request",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongPayload before adoption and recover exact request",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongBody before adoption and recover exact request",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongCurrentVersion before adoption and recover exact request",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongAcceptedVersion before adoption and recover exact request",
+      "status": "PASS"
+    },
+    {
+      "name": "reject wrongDuplicate before adoption and recover exact request",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown503 then original duplicate after later state does not relabel current lastResult as original result",
+      "status": "PASS"
+    },
+    {
+      "name": "matched stale409 remains conclusive and separate from unknown",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed200 preserves exact uncertainty until real reload restores current book",
+      "status": "PASS"
+    }
+  ],
+  "images": [
+    "old200-unreconciled-book-desktop.png",
+    "old200-last-verified-320.png",
+    "acknowledged-pending-revoke-cancel-late-fill.png"
+  ],
+  "modelEngineJournalUnchanged": true,
+  "unrelatedCreatorUIImported": false,
+  "externalTransport": 0
+}
