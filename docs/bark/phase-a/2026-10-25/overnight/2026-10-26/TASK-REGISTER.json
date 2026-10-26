@@ -151,7 +151,7 @@
         "N46",
         "N47"
       ],
-      "activity": "N43/N44/N45 andcontinuationassembly accepted; N46proofaccepted, awaitnarrowfixandwalletassembly",
+      "activity": "N46fix frozenforreview; N47proof frozen/correctionactive; await combinedresponseassembly",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -1305,11 +1305,11 @@
       },
       "wallet_runtime_followup": {
         "owner": "root",
-        "state": "dependency_blocked_N46_freeze",
+        "state": "waiting_N47_freeze_to_batch_source_receipt",
         "worktree": "/workspace/BARK-overnight-wallet-assembly",
         "branch": "overnight/wallet-assembly-2026-10-26",
-        "base": "a2ba5e7",
-        "scope": "Explicit N46safeprojectionackwalletserver successor with six prior manifests retained; source/navigation/cleanup only",
+        "base": "a2ba5e74dab510db476476af62d6d19194fac688",
+        "scope": "Explicit N46andfutureacceptedN47response-source pins; twelveentrypoints/sixpreviousmanifests/source-navigation-cleanup only",
         "files": [
           "phase-a/launchpad/overnight/workspace-index/",
           "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-ASSEMBLY-REPORT.md"
@@ -2097,7 +2097,7 @@
       "id": "N46",
       "title": "Bounded same-actor wallet action acknowledgement check",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "review_pending",
       "depends_on": [
         "N19",
         "N45"
@@ -2110,7 +2110,7 @@
         "phase-a/launchpad/overnight/wallet-response-evaluation/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RESPONSE-INVESTIGATION.md"
       ],
-      "candidate": null,
+      "candidate": "ca57ca50c76355edb414b677bb9b535f310222ee",
       "independent_review": null,
       "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
       "gap_evidence": "Frozen195a8db confirms genuine prior same-actor grant response can falsely acknowledge accepted revoke while UI retains unlocked projection. Backend revocation/BLOCKED policy/exact retry remain correct; no authority bypass.",
@@ -2129,7 +2129,14 @@
       "proof_candidate": "195a8db55131cc067977cf63f421c7e0f42b12c4",
       "confirmed_finding": "UIrevocationnotice witholdunlockedview aftergenuineoldsameactorgrantresponse; backendactuallyrevoked/BLOCKED/exactretryeffective; no runtimebypass",
       "initial_proof_completed_inside_bound": true,
-      "proof_review_commit": "ebc3ca7d1d56d160d174890a7ee8b9ba11ea4d02"
+      "proof_review_commit": "ebc3ca7d1d56d160d174890a7ee8b9ba11ea4d02",
+      "integration": "634e3ee",
+      "implementer_checks": {
+        "node": 39,
+        "new_browser": 11,
+        "existing_browser": 13
+      },
+      "runtime_server_sha256": "e379d2955b6c476ec5eedae74f31c72b8182a09954e507ef25aa2ad317e9d7fe"
     },
     {
       "id": "N47",
