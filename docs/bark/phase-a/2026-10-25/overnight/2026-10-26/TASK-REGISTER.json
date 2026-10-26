@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "ReviewN43readonlyinspection first, thenN44actionresponsecorrection",
+      "activity": "N44accepted; N45proofconfirmed; await N43freshnesscorrection and N45fix",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -156,7 +156,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "N43 23ffeb5; N44 c092528 queued",
+      "current_frozen_scope": "No current frozen correctivecandidate",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
       "continuation_final_checks": {
         "status": "pending_N43",
@@ -1950,7 +1950,7 @@
       "id": "N44",
       "title": "Correct generic action acknowledgement binding after reproduced stale response",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N02",
         "N38",
@@ -1965,7 +1965,14 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ACK-INVESTIGATION.md"
       ],
       "candidate": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
+        "commit": "157393ea095d9976726c925ac0f9d9e70c28e468",
+        "node_tests": 101,
+        "browser_groups": 32,
+        "material_findings_open": 0,
+        "scope": "Generic response consistency/recovery only; originalproofclosed,no fullforgeryauth/productionaward"
+      },
       "gap_evidence": "Sourcehypothesis: generic app.send clears pending on any200 after version/watchlist validation; only watchlist route has action/request acknowledgement. Actual user-visible stale/misbound response impact not yet established.",
       "acceptance": [
         "One actual loopback/browser reproduction using old coherent response for accepted pending action",
@@ -1992,13 +1999,14 @@
         "runtime_correction_accepted": false
       },
       "implementer_tests": "101Node;12closurebrowser;9watchlist+11appearance regressions;97current89preservedsourceguard",
-      "server_sha256": "0371dd31bfd2c8d539ca67eb5e9448bcf27978405136ef5cdc1f67b9f7d6a533"
+      "server_sha256": "0371dd31bfd2c8d539ca67eb5e9448bcf27978405136ef5cdc1f67b9f7d6a533",
+      "reuse_followup": "N45 mayextract pureverifier module; currentacceptedcandidate remainsc092, extractionrequiresN45review"
     },
     {
       "id": "N45",
       "title": "Check same response-binding pattern in manual order workbench",
       "owner": "overnight_interface",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N04",
         "N05",
@@ -2019,13 +2027,19 @@
         "Only ifdemonstrated, coordinatoradmitsnarroworderadapterfix withindependentreview; otherwiseclose/reject",
         "Sameoriginal11:43:19UTCdeadline/$0/no financialintegration"
       ],
-      "implementation_dependency": "N44independentacceptance+coordinatorruntimeadmission; proofcomplete,no runtimeedits",
-      "lease_stage": "read_only_proof_no_order_runtime_edits",
+      "implementation_dependency": "N44accepted; coordinatorcorrectionadmitted",
+      "lease_stage": "narrow_correction_after_independently_confirmed_proof",
       "worktree": "/workspace/BARK-overnight-order-response",
       "branch": "overnight/order-response-2026-10-26",
       "base": "35ed0cafd02c72a5b3ca887aaa679f4e1467dd6a",
       "proof_candidate": "10db1432da6283d3206f120bc31fb0952bf86d66",
-      "confirmed_finding": "Actual stale200 hides journalv4 onepending/reserved100 behindUIv3 nointent/reserved0/oldorder-addednotice; backendstale/duplicateguards effective,no secondintent/fill/debit"
+      "confirmed_finding": "Actual stale200 hides journalv4 onepending/reserved100 behindUIv3 nointent/reserved0/oldorder-addednotice; backendstale/duplicateguards effective,no secondintent/fill/debit",
+      "proof_review": {
+        "candidate": "10db1432da6283d3206f120bc31fb0952bf86d66",
+        "commit": "74d81b5c86d5430b259aec91046f4a3b0103a538",
+        "status": "P2UIgapconfirmed;runtimefixunaccepted"
+      },
+      "reuse": "Extract pureN44client verifier into interface/action-response.mjs with compatible reexports; serve same module toorderharness; thin serverenvelopeadapter, no newengine"
     }
   ],
   "usage": {
