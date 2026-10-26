@@ -1436,7 +1436,7 @@
       "id": "N34",
       "title": "Fictional case review and independent appeal rehearsal",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N14"
@@ -1448,7 +1448,17 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "acb389cf8542736c3bf76e22c96de6194e8ed9b3",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "acb389cf8542736c3bf76e22c96de6194e8ed9b3",
+        "review_commit": "699eff11f8ed5a2db4caa40c45d4f4d139db50ed",
+        "node_tests": 20,
+        "browser_groups": 12,
+        "independent_states": 62,
+        "valid_role_projections": 744,
+        "denials": 29,
+        "material_findings_open": 0,
+        "scope": "Canned local case/appeal rehearsal and first-response anchor correction only; no actual auth, staffing, money or production qualification"
+      },
       "gap_evidence": "N14/N27 prepare an unsent evidence draft only; no implemented local case lifecycle/independent appeal rehearsal exists. S38 already requires approved support/dispute flow.",
       "acceptance": [
         "Fictional fixture cases only; no real case submission or identity/financial authority",
@@ -1462,7 +1472,7 @@
       "base": "da486b4958afaf88a6897d1ddc878679a906b5e5",
       "integration": "5d311f7",
       "implementer_tests": "20Node +original9browser +3focused correction browser groups; exact old initial/view/journal/retry preserved",
-      "review_finding": "Root first-response anchor P3 corrected; fixed public anchor/target contract and browser rejection tested; independent review pending",
+      "review_finding": "First-anchor fidelity gap and preserved case behavior independently closed",
       "initial_candidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
       "root_repro": "ROOT-N34-ANCHOR-REPRO.mjs",
       "prior_candidates": [
@@ -1970,6 +1980,10 @@
     },
     {
       "event": "N32 new-revision refresh binding discrepancy found independently; originalowner correction active; no acceptance inferred"
+    },
+    {
+      "event": "Fictional case and independent-appeal rehearsal accepted after initial-anchor correction",
+      "review": "699eff11f8ed5a2db4caa40c45d4f4d139db50ed"
     }
   ],
   "rolling_supply": {

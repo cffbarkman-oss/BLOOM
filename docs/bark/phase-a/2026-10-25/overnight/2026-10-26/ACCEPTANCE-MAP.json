@@ -315,6 +315,18 @@
       "evidence": "reviews/N30-INDEPENDENT-REVIEW.md",
       "limits": "Supplied marks and held/available/reserved only; no live balances, valuation, liquidation/PnL. Later N32 extension reviewed separately.",
       "mapping_note": "S11 screen requirement; no additional rehearsal identifier assigned"
+    },
+    {
+      "journeys": [],
+      "screens": [
+        "S38"
+      ],
+      "tasks": [
+        "N34"
+      ],
+      "state": "ACCEPTED_FICTIONAL_CASE_AND_INDEPENDENT_APPEAL_REHEARSAL",
+      "evidence": "reviews/N34-INDEPENDENT-REVIEW.md",
+      "limits": "Three canned cases, supplied clocks and fictional role selectors; no real identity, intake, staff, monetary assessment/payment or production calendar."
     }
   ],
   "pilot_gates": {
