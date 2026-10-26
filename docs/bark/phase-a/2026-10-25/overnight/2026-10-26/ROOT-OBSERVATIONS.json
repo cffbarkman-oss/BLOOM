@@ -197,6 +197,13 @@
       "exit": 0,
       "passed": 12,
       "visual_observation": "Actual positive-A02 desktop and unknown-debt mobile captures inspected; not authentic financial evidence or independent acceptance"
+    },
+    {
+      "candidate": "18dd087ff4ce404a7674a70124fb603134df9191",
+      "command": "node --test phase-a/launchpad/overnight/notification-study/*.test.mjs",
+      "exit": 0,
+      "passed": 24,
+      "scope": "Corrected synthetic actor-projection validation; independent closure pending"
     }
   ],
   "findings": [

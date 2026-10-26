@@ -567,7 +567,7 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -577,21 +577,22 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5",
+      "candidate": "18dd087ff4ce404a7674a70124fb603134df9191",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-notifications",
       "branch": "overnight/notification-study-2026-10-26",
       "base": "14737b6",
       "integration": "95ff760",
-      "implementer_tests": "21Node+11browser groups;3captures",
+      "implementer_tests": "24Node+13browser groups after actor-context correction",
       "root_checks": "21Node pass;desktop/mobile captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "open",
+        "status": "fixed; independent closure pending",
         "summary": "Failed actor switch displays prior private projection under new actor label",
         "fix_owner": "overnight_interface",
         "scope": "Synthetic privacy/context fidelity, not production authentication"
-      }
+      },
+      "previous_candidate": "83e8743d08a8311fbe3714677fe89096279da1a5"
     },
     {
       "id": "N16",
@@ -1031,6 +1032,10 @@
     {
       "event": "Prewritten assistance review independently accepted; no AI provider qualification inferred",
       "review": "4c2dafaafe8434006cbf76f1abfa9a835fccf15d"
+    },
+    {
+      "event": "N15 transactional actor-context correction integrated; same-class N19 reproduction requested before any change",
+      "candidate": "18dd087ff4ce404a7674a70124fb603134df9191"
     }
   ],
   "rolling_supply": {
