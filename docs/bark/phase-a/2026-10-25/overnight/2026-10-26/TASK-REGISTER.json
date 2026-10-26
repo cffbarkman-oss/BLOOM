@@ -1605,7 +1605,7 @@
       "id": "N37",
       "title": "Persistent drawing edit lock with legacy layout compatibility",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N13",
         "N35",
@@ -1617,7 +1617,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-LOCK-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "5957f00c254f8f5d5abb4549edca2437522c9c41",
+      "candidate": "82fc201411af99c920927ab6e51578769d74fc9f",
       "independent_review": null,
       "gap_evidence": "Approved CH14 names lock; current drawing object model has no edit-lock state. This is a visual editing aid, never financial protection.",
       "acceptance": [
@@ -1630,14 +1630,17 @@
       "worktree": "/workspace/BARK-overnight-drawing-lock",
       "branch": "overnight/drawing-lock-2026-10-26",
       "base": "e6e5d6a538b110714bf88a0f686f6bd1069a7041",
-      "implementer_tests": "50Node+6newbrowser+16existingdrawinggroups; exactlegacycapacity/lockedstate",
+      "implementer_tests": "50Node,3focusedbrowser,6originalbrowser; model/schema unchanged",
       "root_tests": {
         "passed": 401,
         "files": 51,
         "receipt": "ROOT-NODE-N37.txt"
       },
-      "review_finding": "Independent P3: native keyboard selection of locked object drops focus toBODY after rerender then disablededitorfocus; originalownerfixactive",
-      "initial_candidate": "5957f00c254f8f5d5abb4549edca2437522c9c41"
+      "review_finding": "Locked selection keyboard focus correction frozen; exactrepro and3focusedbrowsergroups pass; independentclosurepending",
+      "initial_candidate": "5957f00c254f8f5d5abb4549edca2437522c9c41",
+      "prior_candidates": [
+        "5957f00c254f8f5d5abb4549edca2437522c9c41"
+      ]
     },
     {
       "id": "N38",
