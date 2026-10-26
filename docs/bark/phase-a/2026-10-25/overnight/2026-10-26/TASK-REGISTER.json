@@ -135,7 +135,7 @@
         "N30"
       ],
       "current_frozen_scope": "N20 accepted; N22 next",
-      "activity": "N22, N25, N21, N01 test addendum and N23 independent reviews",
+      "activity": "N21 chart closure, then N01 addendum/N23/N24/N26/N28/N27 frozen candidates",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -1022,7 +1022,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02",
@@ -1037,11 +1037,13 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
-      "candidate": null,
+      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-archived-support",
       "branch": "overnight/archived-support-2026-10-26",
-      "base": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1"
+      "base": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
+      "integration": "b223655",
+      "implementer_tests": "57Node;11newbrowser+8activity/10preset regressions"
     },
     {
       "id": "N28",
@@ -1116,7 +1118,7 @@
       "id": "N30",
       "title": "Read-only synthetic positions and reservations",
       "owner": "overnight_interface",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -1132,7 +1134,10 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N27 frozen and exclusive interface files released; all prior review corrections first",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-positions",
+      "branch": "overnight/positions-study-2026-10-26",
+      "base": "b223655a6e3c3042cd073a61344a3fe282da08a7"
     },
     {
       "id": "N31",
@@ -1513,6 +1518,10 @@
     {
       "event": "Chart native-gesture geometry correction frozen; archived-support final verification resumes",
       "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41"
+    },
+    {
+      "event": "Archived support evidence frozen; existing-balance positions view admitted without new accounting",
+      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa"
     }
   ],
   "rolling_supply": {

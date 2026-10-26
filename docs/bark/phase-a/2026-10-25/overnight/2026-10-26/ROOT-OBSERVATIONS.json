@@ -408,6 +408,14 @@
       "command": "node --check phase-a/launchpad/overnight/chart-study/app.js",
       "exit": 0,
       "scope": "Syntax only; native gesture checks are implementer evidence awaiting independent closure"
+    },
+    {
+      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+      "assembly": "b223655",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 57,
+      "scope": "Archived/current support and retained interface regressions; independent acceptance pending"
     }
   ],
   "findings": [
