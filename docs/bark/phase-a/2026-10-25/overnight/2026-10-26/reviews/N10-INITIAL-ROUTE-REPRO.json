@@ -1,0 +1,19 @@
+{
+  "before": {
+    "hash": "#project=mock-orchard-echo&network=mock-solana",
+    "title": "Orchard Echo",
+    "tradeForm": false
+  },
+  "afterNavigation": {
+    "hash": "#discovery-controls",
+    "title": "Orchard Echo",
+    "tradeForm": false
+  },
+  "afterReload": {
+    "hash": "#discovery-controls",
+    "title": "Night Orchard",
+    "tradeForm": true
+  },
+  "external": [],
+  "errors": []
+}
