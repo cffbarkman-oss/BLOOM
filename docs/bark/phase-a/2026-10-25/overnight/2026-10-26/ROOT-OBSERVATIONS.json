@@ -1,0 +1,56 @@
+{
+  "scope": "New offline window; observed integration checks and review/rework, not production performance",
+  "checks": [
+    {
+      "candidate": "52fb47d",
+      "command": "node --test phase-a/launchpad/overnight/journal/journal.test.mjs",
+      "exit": 0,
+      "passed": 25,
+      "limits": "Before independently reported strict-array P2 fix; no independent acceptance inferred"
+    },
+    {
+      "candidate": "9f2560fbf6f2353bd10cf23eb780cf3d3c16f992",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 11
+    },
+    {
+      "candidate": "9f2560fbf6f2353bd10cf23eb780cf3d3c16f992",
+      "command": "node phase-a/launchpad/overnight/interface/check.mjs",
+      "exit": 1,
+      "error": "Condition not met: window.studyProbe.snapshot().trader.pending !== null",
+      "location": "check.mjs:20:61",
+      "disposition": "Reported to interface owner and independent reviewer; correction required, no unmodified retry"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ROOT-JOURNAL-LOCK",
+      "kind": "pre-freeze",
+      "issue": "Concurrent stale-lock reclaimer may remove replacement lock",
+      "status": "Corrected before N01 freeze; independent review pending"
+    },
+    {
+      "id": "ROOT-JOURNAL-MISSING",
+      "kind": "pre-freeze",
+      "issue": "Missing log could silently reinitialize; clean suffix truncation invisible to single hash chain",
+      "status": "Manifest/head anchor added before N01 freeze; independent review pending"
+    },
+    {
+      "id": "INDEPENDENT-N01-ARRAY",
+      "kind": "independent P2",
+      "issue": "Array hidden map accessor invoked during encoding",
+      "candidate_fix": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+      "status": "Implementer corrected; independent closure pending"
+    },
+    {
+      "id": "ROOT-N02-RENDER",
+      "kind": "integration failure",
+      "issue": "Consent enabled while quote request/render still pending; compound interaction lacks settled boundary",
+      "status": "Owner implementing fix; independent review pending"
+    }
+  ],
+  "new_packages": 0,
+  "new_spend_authorized": 0,
+  "production_acceptance": false
+}

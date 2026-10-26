@@ -27,16 +27,18 @@
         "Corruption/torn-tail failure visible and closed",
         "Concurrency/writer isolation and meaningful failure tests"
       ],
-      "candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
+      "candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
       "independent_review": null,
       "integration": "52fb47d",
-      "implementer_tests": "25 passed; not independently accepted yet"
+      "implementer_tests": "26 passed after fix",
+      "previous_candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
+      "review_finding": "P2 strict-array hidden accessor; implementer fixed, independent closure pending"
     },
     {
       "id": "N02",
       "title": "Persistent creator/trader/recovery interface",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [],
       "worktree": "/workspace/BARK-overnight-interface",
       "branch": "overnight/mock-interface-2026-10-26",
@@ -51,11 +53,13 @@
         "Desktop/mobile keyboard/visual browser checks",
         "All external transport denied; processes cleaned"
       ],
-      "candidate": null,
+      "candidate": "34c84e2d5a271f222ac7fe387529d706e4b111aa",
       "independent_review": null,
       "integration_dependencies": [
         "N01"
-      ]
+      ],
+      "integration": "9f2560fbf6f2353bd10cf23eb780cf3d3c16f992",
+      "implementer_tests": "11 Node tests and10 Chromium groups,7newcaptures; independent review pending"
     },
     {
       "id": "N03",
@@ -77,7 +81,8 @@
       "review_dependencies": [
         "N01",
         "N02",
-        "N04"
+        "N04",
+        "N05"
       ],
       "current_frozen_scope": "N01 only"
     },
@@ -98,6 +103,31 @@
         "Limit/ladder/linked protection and partial/unknown/cancel behavior",
         "Idempotent stale/duplicate event handling and exposure conservation",
         "No production economics/permissions or automatic provider work"
+      ],
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N05",
+      "title": "Durable synthetic conditional-order workbench",
+      "owner": "overnight_interface",
+      "state": "in_progress",
+      "depends_on": [],
+      "integration_dependencies": [
+        "N01",
+        "N04"
+      ],
+      "worktree": "/workspace/BARK-overnight-order-ui",
+      "branch": "overnight/mock-order-ui-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/order-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-UI-REPORT.md"
+      ],
+      "acceptance": [
+        "Manual synthetic tick/fill/reconcile UI, no provider/automation",
+        "Visible conditions, reference values, reservations and exposure",
+        "Persist unknown/partial/cancel across restart without duplicate fill",
+        "Accessible actual desktop/mobile browser checks"
       ],
       "candidate": null,
       "independent_review": null
