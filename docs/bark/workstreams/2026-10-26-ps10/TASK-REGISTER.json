@@ -397,7 +397,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "first_real_attempt_liveness_and_transport_diagnosis",
+      "state": "controlled_cancel_requested_reconcile_before_same_session_recovery",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -433,7 +433,9 @@
         "effort": "xhigh",
         "source": "Own-session turn_context metadata; not response/completion proof"
       },
-      "real_model_usage": null
+      "real_model_usage": null,
+      "cancel_intent": "docs/bark/engineering/2026-10-26-ae-pilot/AE04-CANCEL-INTENT.json",
+      "actual_task_completion": false
     },
     {
       "id": "AE03",
@@ -518,7 +520,7 @@
       "id": "AE-T01",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only interface/order static-module closure",
-      "state": "real_sdk_attempt_started_on_unaccepted_manual_baseline",
+      "state": "controlled_cancel_requested_reconcile_before_same_session_recovery",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -555,7 +557,9 @@
         "No repeated accepted browser interaction campaign"
       ],
       "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
-      "manual_baseline": "93439b8931981c2907683d1ae8a2c1b9f969a0f2"
+      "manual_baseline": "93439b8931981c2907683d1ae8a2c1b9f969a0f2",
+      "cancel_intent": "docs/bark/engineering/2026-10-26-ae-pilot/AE04-CANCEL-INTENT.json",
+      "actual_task_completion": false
     },
     {
       "id": "AE-T02",
