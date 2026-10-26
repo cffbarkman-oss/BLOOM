@@ -33,3 +33,5 @@ The private DOM clears immediately on actor/load change. A delayed authorized pr
 Thirteen model/journal tests and10 browser groups cover safe text, current/stale actors, recovery/conflict scope, moderator scope, uninvolved appeal, public/private JSON and DOM separation, duplicate requests, lost-response retry, keyboard/AX, restart and responsive rendering. Three [screenshots](previews/index.html) were visually inspected; PNG scans found zero green pixels. All content is synthetic and no positive financial indicator is needed.
 
 The accepted journal's local-harness limits remain harness bounds. Real retention/deletion schedules, abuse-rate enforcement, staffing, encryption, authentication, independent live security, native devices,16locales and participant gates remain unqualified. No actual report, message, appointment, support contact, public deployment or financial stage occurred.
+
+The private appeal workspace includes the current restricted text and recorded revision history, escaped as text, so an uninvolved reviewer can inspect what restoring the message would publish. This content remains absent from ordinary public projections while restricted.
