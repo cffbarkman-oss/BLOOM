@@ -473,7 +473,7 @@
       "id": "N13",
       "title": "Chart drawings and saved local presentation",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N06"
       ],
@@ -507,6 +507,12 @@
           "counterexample": "900719925473.9002 ->900719925473.9001",
           "fix_owner": "overnight_interface",
           "scope": "Annotation-only presentation, no market price/financial authority"
+        },
+        {
+          "priority": "P2",
+          "status": "open",
+          "summary": "Startup saved-layout restore can overwrite early native form input while initial renderer refresh awaits",
+          "fix_owner": "overnight_interface"
         }
       ],
       "previous_candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084"
@@ -539,7 +545,7 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01"
       ],
@@ -594,7 +600,7 @@
       "id": "N17",
       "title": "Read-only supplied-evidence progression view",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [],
       "resource_dependency": "N14 frozen; earlier review corrections first",
       "files": [
@@ -602,7 +608,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PROGRESSION-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe",
+      "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-progression",
       "branch": "overnight/progression-study-2026-10-26",
@@ -611,17 +617,19 @@
       "implementer_tests": "11model/HTTP+10browser reported; integrated root10pass/1source-reference failure",
       "review_finding": {
         "priority": "integration blocker",
-        "status": "open",
+        "status": "integration corrected; independent review pending",
         "summary": "Test hashes mutable planning source from current tree instead of recorded base revision",
         "fix_owner": "overnight_journal",
         "product_model_failure_observed": false
-      }
+      },
+      "previous_candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe",
+      "root_checks": "11/11 pass after recorded-base source resolution correction;desktop capture inspected"
     },
     {
       "id": "N18",
       "title": "Fixture creation-assistance proposal review boundary",
       "owner": "overnight_journal",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N11"
       ],
@@ -805,6 +813,9 @@
     {
       "event": "N17 frozen;N18 assigned to freed owner, then paused for N17 source-pin integration correction",
       "candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe"
+    },
+    {
+      "event": "N17 recorded-base verification passes;N18 resumed. N13 remaining startup-restore race under correction;N15 paused."
     }
   ],
   "rolling_supply": {

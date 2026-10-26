@@ -131,6 +131,14 @@
       "failed": 1,
       "failure": "Mutable NEXT-FRONTIER source actual070389b3... differs from expected8647243f... recorded atbase9e1f6b1",
       "disposition": "Fix source-pin resolution, preserve old receipt/hash; no unchanged retry"
+    },
+    {
+      "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
+      "assembly": "2e9102a",
+      "command": "node --test phase-a/launchpad/overnight/progression-study/model.test.mjs",
+      "exit": 0,
+      "passed": 11,
+      "scope": "Frozen planning source resolved by recorded Git base, immutable sources still checked; independent review pending"
     }
   ],
   "findings": [
