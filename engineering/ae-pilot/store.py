@@ -151,6 +151,21 @@ class Store:
             if not effect or effect['status']!='pending':raise PilotError('RECONCILE_BEFORE_DELIVERY')
             self.db.execute("UPDATE outbox SET status='sending' WHERE effect=?",(effect['effect'],))
             self.db.execute("UPDATE attempts SET state='reconciling',revision=revision+1 WHERE id=?",(attempt,))
+    def resume_intent(self,attempt,revision,fence,payload):
+        key=attempt+':resume';h=digest(payload)
+        with self.transaction():
+            row=self._attempt(attempt,fence,revision)
+            if self.effect(key):raise PilotError('RESUME_ALREADY_RECORDED_RECONCILE_NO_DUPLICATE')
+            if row['state']!='reconciling' or not row['session']:raise PilotError('KNOWN_SESSION_RECONCILIATION_REQUIRED')
+            self.db.execute("INSERT INTO outbox VALUES(?,?,'resume',?,'sending',?)",(key,attempt,h,row['session']))
+            self.db.execute('UPDATE attempts SET revision=revision+1 WHERE id=?',(attempt,))
+            self._audit('resume_intent',{'attempt':attempt,'session':row['session'],'effect':key})
+    def resume_receipt(self,attempt,revision,fence,session):
+        with self.transaction():
+            row=self._attempt(attempt,fence,revision);effect=self.effect(attempt+':resume')
+            if not effect or effect['status'] not in ['sending','unknown'] or row['session']!=session:raise PilotError('EXACT_RESUME_RECEIPT_REQUIRED')
+            self.db.execute("UPDATE outbox SET status='acknowledged' WHERE effect=?",(attempt+':resume',))
+            self._audit('resume_receipt',{'attempt':attempt,'session':session})
     def observe(self,attempt,revision,fence,*,event,sequence,kind,session=None,turn=None,worker_pid=None,usage=None):
         identity(event)
         if not isinstance(sequence,int) or sequence<0:raise PilotError('INVALID_SEQUENCE')
@@ -174,15 +189,25 @@ class Store:
             if row['state']=='cancel_requested' and kind=='completed':new='checks' # completed work preserved; cancellation was not terminal yet
             self.db.execute('UPDATE attempts SET state=?,revision=revision+1,last_seq=?,session=COALESCE(?,session),turn=COALESCE(?,turn),worker_pid=COALESCE(?,worker_pid),observed=? WHERE id=?',(new,sequence,session,turn,worker_pid,canonical({'usage':usage}),attempt))
             self.db.execute("UPDATE outbox SET status='acknowledged',identity=COALESCE(?,identity) WHERE effect=?",(session,attempt+':dispatch'))
-            if new=='cancelled':self.db.execute('DELETE FROM reservations WHERE attempt=?',(attempt,))
+            if new=='cancelled':
+                self.db.execute('DELETE FROM reservations WHERE attempt=?',(attempt,))
+                self.db.execute("UPDATE outbox SET status='acknowledged' WHERE effect=?",(attempt+':cancel',))
             self._audit('execution_event',{'attempt':attempt,'event':event,'sequence':sequence,'state':new})
         return {'duplicate':False,'state':self.inspect(attempt)}
     def cancel(self,attempt,revision,fence):
         with self.transaction():
             row=self._attempt(attempt,fence,revision)
             if row['state'] in ['integrated_verified','cancelled','failed']:raise PilotError('TERMINAL_ATTEMPT')
+            self.db.execute("INSERT OR IGNORE INTO outbox VALUES(?,?,'cancel',?,'pending',NULL)",(attempt+':cancel',attempt,digest({'attempt':attempt,'effect':'cancel'})))
             self.db.execute("UPDATE attempts SET state='cancel_requested',revision=revision+1 WHERE id=?",(attempt,))
             self._audit('cancel_requested',{'attempt':attempt})
+    def mark_uncertain(self,attempt,revision,fence,reason):
+        if reason not in ['STREAM_WITHOUT_VERIFIED_TERMINAL','TERMINAL_EVIDENCE_REQUIRED']:raise PilotError('KNOWN_UNCERTAINTY_REASON_REQUIRED')
+        with self.transaction():
+            row=self._attempt(attempt,fence,revision)
+            if row['state'] in ['integrated_verified','cancelled','failed']:return
+            state='cancel_requested' if row['state']=='cancel_requested' else 'reconciling'
+            self.db.execute('UPDATE attempts SET state=?,revision=revision+1 WHERE id=?',(state,attempt));self._audit('unverified_stream',{'attempt':attempt,'reason':reason})
     def freeze(self,attempt,revision,fence,sha,checks_hash):
         candidate(sha)
         if len(checks_hash)!=64:raise PilotError('CHECKS_EVIDENCE_REQUIRED')

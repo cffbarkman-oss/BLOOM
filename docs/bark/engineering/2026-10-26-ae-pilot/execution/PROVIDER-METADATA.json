@@ -1,0 +1,28 @@
+{
+  "scope": "AE_PILOT_04_PROVIDER_METADATA_ONLY",
+  "observedUtc": "2026-10-26T18:41:57.728327+00:00",
+  "sources": [
+    {
+      "source": "system",
+      "present": true,
+      "model_provider": null
+    },
+    {
+      "source": "user-reference",
+      "present": true,
+      "model_provider": null
+    }
+  ],
+  "existingUserAndSystemSelection": {
+    "identifier": "openai",
+    "name": null,
+    "requiredEnvironmentKeyNames": []
+  },
+  "ignoredUserSelection": {
+    "identifier": "openai",
+    "name": null,
+    "requiredEnvironmentKeyNames": []
+  },
+  "rawValuesURLsHeadersAuthRecorded": false,
+  "helperSha256": "8fd8b7dce4619a6ad85a23419bb3d0ac7b3b444ad258e20e9d52e6c2f576ec35"
+}

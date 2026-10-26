@@ -1,0 +1,93 @@
+{
+  "scope": "OWN_LIVE_SELECTOR_NAME_PRESENCE_ONLY",
+  "observedUtc": "2026-10-26T18:47:08.475619+00:00",
+  "helperSha256": "0ce3e4ed3bc331749a7988e95813e8b0b78e6d2583ff9babd49f2ce5f2751680",
+  "processes": [
+    {
+      "pid": 414888,
+      "role": "controller",
+      "keys": [
+        {
+          "name": "OPENAI_BASE_URL",
+          "present": false
+        },
+        {
+          "name": "CODEX_BASE_URL",
+          "present": false
+        },
+        {
+          "name": "CHATGPT_BASE_URL",
+          "present": false
+        },
+        {
+          "name": "CODEX_CAAS_SESSION_ID",
+          "present": true
+        },
+        {
+          "name": "CODEX_SESSION_ID",
+          "present": true
+        },
+        {
+          "name": "CODEX_THREAD_ID",
+          "present": true
+        },
+        {
+          "name": "CODEX_TOOL_CALL_ID",
+          "present": true
+        },
+        {
+          "name": "CODEX_EXEC_SERVER_URL",
+          "present": false
+        },
+        {
+          "name": "CODEX_EXEC_SERVER_REMOTE_BASE_URL",
+          "present": true
+        }
+      ]
+    },
+    {
+      "pid": 414921,
+      "role": "trusted CLI",
+      "keys": [
+        {
+          "name": "OPENAI_BASE_URL",
+          "present": false
+        },
+        {
+          "name": "CODEX_BASE_URL",
+          "present": false
+        },
+        {
+          "name": "CHATGPT_BASE_URL",
+          "present": false
+        },
+        {
+          "name": "CODEX_CAAS_SESSION_ID",
+          "present": false
+        },
+        {
+          "name": "CODEX_SESSION_ID",
+          "present": false
+        },
+        {
+          "name": "CODEX_THREAD_ID",
+          "present": false
+        },
+        {
+          "name": "CODEX_TOOL_CALL_ID",
+          "present": false
+        },
+        {
+          "name": "CODEX_EXEC_SERVER_URL",
+          "present": false
+        },
+        {
+          "name": "CODEX_EXEC_SERVER_REMOTE_BASE_URL",
+          "present": true
+        }
+      ]
+    }
+  ],
+  "valuesRecorded": false,
+  "authFilesRead": false
+}
