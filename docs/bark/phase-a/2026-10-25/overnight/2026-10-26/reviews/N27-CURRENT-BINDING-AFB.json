@@ -1,0 +1,14 @@
+{
+  "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d",
+  "actualPendingReference": "mock-trade-1",
+  "result": {
+    "selected": "study-1:mock-trade-1",
+    "ready": false,
+    "reference": null,
+    "downloadDisabled": true,
+    "summary": "",
+    "status": "Evidence unavailable or selection superseded. Refresh saved evidence; no replacement outcome is inferred."
+  },
+  "wrongCurrentOperationRejected": true,
+  "financialStateMutated": false
+}
