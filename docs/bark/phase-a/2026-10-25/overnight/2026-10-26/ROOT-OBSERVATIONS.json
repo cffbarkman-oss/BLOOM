@@ -636,6 +636,16 @@
       "separate_non_touch_setup_operations": 13,
       "receipt": "phase-a/launchpad/overnight/mobile-check/post-cost-details-20261026/RESULTS.json",
       "limits": "Root integration rerun only; prior independent N31 acceptance retained, no physical/native/participant acceptance. Initial short-SHA invocation rejected by argument guard before browser started."
+    },
+    {
+      "observed_utc": "2026-10-26T08:08:53.956846+00:00",
+      "command": "node --test --test-concurrency=2 (all58overnighttestfiles)",
+      "candidate": "463b7eb97a1ff28fb31200a82c71bb75c868567c",
+      "result": "PASS",
+      "passed": 432,
+      "files": 58,
+      "receipt": "ROOT-NODE-N41.txt",
+      "scope": "Current local assembly including N40/N41 and new studio entrypoint manifest; N41 review pending; no exclusions"
     }
   ],
   "findings": [

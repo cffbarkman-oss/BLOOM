@@ -1,6 +1,6 @@
 # Offline window report — in progress
 
-This is a live handoff draft, **not a completion receipt**. The authorized window is 26 October 2026, 02:43:19–11:43:19 UTC. The [task register](TASK-REGISTER.json), exact candidate reviews and dated checkpoints control status. After the N38 review, 37 component tasks were independently accepted; named chart layouts and cost-display work await review, while optional studio fixture assistance is being integrated. The original exhausted Phase A is unchanged.
+This is a live handoff draft, **not a completion receipt**. The authorized window is 26 October 2026, 02:43:19–11:43:19 UTC. The [task register](TASK-REGISTER.json), exact candidate reviews and dated checkpoints control status. After the N40 review, 39 component tasks were independently accepted; optional studio fixture assistance awaits review and a bounded local chart-timing probe is in progress. The original exhausted Phase A is unchanged.
 
 ## A. Work actually accepted
 
@@ -29,7 +29,7 @@ One coordinator, two existing implementation contexts and one existing independe
 
 ## F. Validation and limits
 
-The latest full local Node assembly at `61d4e5a7d9379accf9e54da98e1e22f2c1ddd273` passed **418 checks across 55 files**, including the named-layout implementation and explicit runtime successor, with no test exclusions. Named layouts and that successor remain independently under review. The register's ten tests and its structural check passed. The [current launcher receipt](../../../../../../phase-a/launchpad/overnight/workspace-index/assembly-current/VERIFICATION.json) records 17 focused checks and seven browser groups. [Root observations](ROOT-OBSERVATIONS.json) retain earlier failures and passing subsets; overlapping reruns are not summed into a fictitious unique test total.
+The latest full local Node assembly at `463b7eb97a1ff28fb31200a82c71bb75c868567c` passed **432 checks across 58 files**, including N40/N41 and the explicit studio runtime successor, with no test exclusions. N41 and that successor remain independently under review. The register's ten tests and its structural check passed. The [current launcher receipt](../../../../../../phase-a/launchpad/overnight/workspace-index/assembly-current/VERIFICATION.json) records 17 focused checks and seven browser groups. [Root observations](ROOT-OBSERVATIONS.json) retain earlier failures and passing subsets; overlapping reruns are not summed into a fictitious unique test total.
 
 Fifteen narrow-screen states across twelve surfaces passed basic 320px reflow and Tab-focus checks with a reduced-motion request. The unchanged [current touch run](CURRENT-TOUCH-REPORT.md) passed five flows, with 25 trusted taps and 19 scrolls; thirteen setup operations are explicitly not touch evidence. The three-component contrast correction and source-only compatibility addendum are independently accepted within their measured scope. Review subsequently found that the selected touch source list omitted an imported kernel and a directly served owned SVG. Actual kernel bytes remained unchanged; the source-guard correction and separate55-file touch rerun are independently accepted within that finite project-source/emulation scope. These are browser measurements, not physical-device, screen-reader-user, all-locale, participant or general accessibility certification.
 
@@ -45,7 +45,7 @@ No new product-policy choice is requested for the current offline work. Protecti
 
 ## I. Precise continuation
 
-Finish N39’s named-layout review and current runtime successor, the cost display and optional studio fixture-assistance integration. Earlier admitted component reviews are complete. Correct demonstrated findings within the same ownership; preserve blocked or unaccepted work honestly. Then freeze and record a final exact assembly, retained source boundaries and cleanup. Any later SDK/provider/funded testing, custom financial enforcement, appointments, deployment or release needs its applicable separate authority. This report grants none and does not convert the earlier 3.5–6-day slice or conditional 38–66 person-week scenario into a full programme or model-runtime forecast.
+Finish N41’s fixture-assistance review and its current runtime successor, then the bounded chart timing observations and review. Earlier admitted component reviews are complete. Correct demonstrated findings within the same ownership; preserve blocked or unaccepted work honestly. Then freeze and record a final exact assembly, retained source boundaries and cleanup. Any later SDK/provider/funded testing, custom financial enforcement, appointments, deployment or release needs its applicable separate authority. This report grants none and does not convert the earlier 3.5–6-day slice or conditional 38–66 person-week scenario into a full programme or model-runtime forecast.
 
 ## J. Observed operation and resources
 

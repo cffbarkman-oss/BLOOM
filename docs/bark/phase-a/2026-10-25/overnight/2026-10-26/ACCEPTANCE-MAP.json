@@ -339,6 +339,27 @@
       "state": "ACCEPTED_FICTIONAL_CASE_AND_INDEPENDENT_APPEAL_REHEARSAL",
       "evidence": "reviews/N34-INDEPENDENT-REVIEW.md",
       "limits": "Three canned cases, supplied clocks and fictional role selectors; no real identity, intake, staff, monetary assessment/payment or production calendar."
+    },
+    {
+      "journeys": [
+        "C2",
+        "C3",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "screens": [
+        "S08",
+        "S09",
+        "S31",
+        "S33"
+      ],
+      "tasks": [
+        "N40"
+      ],
+      "state": "ACCEPTED_READ_ONLY_RECORDED_COST_BREAKDOWN",
+      "evidence": "reviews/N40-REVIEW.md",
+      "limits": "Existing synthetic snapshots only; no production tariffs, authentic collection, funded settlement or new economic rules"
     }
   ],
   "pilot_gates": {
