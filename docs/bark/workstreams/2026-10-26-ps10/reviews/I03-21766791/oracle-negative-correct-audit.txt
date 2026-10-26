@@ -1,0 +1,9 @@
+{
+  "scope": "EXPECTED_OLD_APP_REJECTION",
+  "oldAppSha256": "471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e",
+  "sourceGuardRejected": true,
+  "browserExitCode": 1,
+  "stdout": "{\n  \"status\": \"FAIL\",\n  \"boundary\": \"I02_PROJECT_READER_AND_ORDER_HANDOFF\",\n  \"checks\": [],\n  \"screenshots\": [],\n  \"error\": {\n    \"name\": \"AssertionError\",\n    \"message\": \"MANUAL_DISPLAY_RETAINS_CURRENT_WINDOW\",\n    \"stack\": \"AssertionError [ERR_ASSERTION]: MANUAL_DISPLAY_RETAINS_CURRENT_WINDOW\\n    at verifyManualViewport (file:///tmp/bark-i03-review/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:37:41)\\n    at async chart (file:///tmp/bark-i03-review/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:41:475)\\n    at async file:///tmp/bark-i03-review/phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs:46:118\"\n  },\n  \"cleanup\": {\n    \"browserClosed\": true,\n    \"workspaceClosed\": true,\n    \"temporaryDataRemoved\": true\n  }\n}\n",
+  "stderr": ""
+}
+{"status": "PASS_NEGATIVE_CONTROL", "restoredAppSha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9", "restoredSourceGuardPass": true}
