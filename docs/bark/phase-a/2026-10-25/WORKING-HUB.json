@@ -86,5 +86,13 @@
   "supplied_source_context": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/README.md",
   "first_release_sequencing_approval": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
   "first_release_delivery_assessment": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
-  "founding_and_cohorts": "Live history from standalone release; paper qualification with separate account; cumulative15/30/60unique participants, no sessions authorized"
+  "founding_and_cohorts": "Live history from standalone release; paper qualification with separate account; cumulative15/30/60unique participants, no sessions authorized",
+  "bounded_mechanism_funding_response": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RESPONSE.md",
+  "funding_coverage_received": {
+    "receipt": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RECEIPT.json",
+    "operating_coverage": "Option2 hybrid approved direction only",
+    "reserve_selection": "not approved by similarly numbered coverage option",
+    "funding_total": null,
+    "engineering_queue": "exhausted, unchanged; no new qualification tests/tasks"
+  }
 }

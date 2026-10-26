@@ -117,5 +117,17 @@
     "status": "OWNER_SELECTED_OPTION2_AND_BOTH_CLARIFICATIONS",
     "delivery_assessment": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
     "stage_or_new_implementation_authority": false
+  },
+  "bounded_mechanism_funding_planning_response": {
+    "path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RESPONSE.md",
+    "sources_and_receipt": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RECEIPT.json",
+    "status": "ONE_NEW_PLANNING_RESPONSE_NO_ENGINEERING_QUEUE_RESTART",
+    "reviewed_base": "6bc8dffd9a1e067b353b2774513a8c5877c2a5e7",
+    "operating_coverage": "Option2 hybrid selected; no roster/contracts/funding",
+    "reserve_architecture": "recommended only; no method/amount selection inferred",
+    "full_mechanism_and_release_cash_duration": null,
+    "supplied_source_hash_matches": 3,
+    "received_transport_hash_discrepancies": 2,
+    "implementation_spending_stage_authorized": false
   }
 }
