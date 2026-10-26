@@ -1,0 +1,107 @@
+{
+  "type": "N32_REUSED_ROOT_RENDERED_TEXT_CONTRAST_PROBE",
+  "faint": "#96919b",
+  "results": [
+    {
+      "folder": "interface",
+      "state": "initial",
+      "checked": 47,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "explore-initial",
+      "checked": 153,
+      "failures": [],
+      "skipped": [
+        {
+          "text": "LOCAL FIXTURE",
+          "reason": "opacity or background-image requires separate paint analysis"
+        },
+        {
+          "text": "Price history is unavailable.",
+          "reason": "opacity or background-image requires separate paint analysis"
+        },
+        {
+          "text": "No invented chart, return or safety score.",
+          "reason": "opacity or background-image requires separate paint analysis"
+        }
+      ],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "activity-initial",
+      "checked": 35,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "positions-initial",
+      "checked": 134,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "creator-reviewed",
+      "checked": 61,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "creator-planned",
+      "checked": 54,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "appearance-dialog-unreviewed",
+      "checked": 76,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "folder": "interface",
+      "state": "appearance-reviewed-display",
+      "checked": 102,
+      "failures": [],
+      "skipped": [],
+      "scope": "Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.",
+      "externalRequests": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ]
+}
