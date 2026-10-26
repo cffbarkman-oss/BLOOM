@@ -765,6 +765,13 @@
       "candidate": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
       "issue": "At15-minute/8bars, ROCxshift36.25px andRSIrange/xnull; price/MACD aligned. Same inherited issue onbase1f30.",
       "status": "Independently closed at4910d9c; review0349add preservesinherited baseline failure"
+    },
+    {
+      "id": "INDEPENDENT-N38-PROJECTION-CAPTURE",
+      "kind": "independent P3",
+      "candidate": "85da875d3bcad705da156ed3f4b0aceeb4360bca",
+      "issue": "Unavailable-identity capture crops read-only projection/not-saved label; report overstates visible disclosure",
+      "status": "Assigned to original owner for evidence-only correction; original retained"
     }
   ],
   "new_packages": 0,

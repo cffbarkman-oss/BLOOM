@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "Independent N38 watchlist review; N39 implementation separate",
+      "activity": "N38 functional review and N29 successor; evidence-only P3 assigned to owner",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -1662,7 +1662,7 @@
       "id": "N38",
       "title": "Private synthetic watchlist membership foundation",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01",
         "N02",
@@ -1691,7 +1691,8 @@
       "server_change_notice": "Owner reports two local static routes and explicit watchlist-only acknowledgement; exact server hash required atfreeze for N29followup",
       "implementer_tests": "87Node;9newbrowsergroups;11N32+11N27regressions;sourceguard58files63preserved",
       "integration": "4f4ee38",
-      "server_sha256": "67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e"
+      "server_sha256": "67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e",
+      "review_finding": "P3 screenshot of injected read-only unavailable identity crops explicit projection label; source/model unchanged. Preserve original and correct separate evidence."
     },
     {
       "id": "N39",
