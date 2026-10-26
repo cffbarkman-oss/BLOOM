@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":9,"columnNumber":115,"scriptId":"4","stackTrace":{"callFrames":[{"functionName":"capture","scriptId":"4","url":"http://127.0.0.1:38251/workspace-v2.js","lineNumber":17,"columnNumber":69},{"functionName":"snapshot","scriptId":"4","url":"http://127.0.0.1:38251/workspace-v2.js","lineNumber":86,"columnNumber":118},{"functionName":"","scriptId":"44","url":"","lineNumber":0,"columnNumber":28}]},"exception":{"type":"object","subtype":"error","className":"DOMException","description":"SecurityError: Failed to read a named property 'chartWorkspacePane' from 'Window': Blocked a frame with origin \"http://127.0.0.1:38251\" from accessing a cross-origin frame.\n    at capture (http://127.0.0.1:38251/workspace-v2.js:18:70)\n    at Object.snapshot (http://127.0.0.1:38251/workspace-v2.js:87:119)\n    at <anonymous>:1:29","objectId":"2963606050599864205.2.2","preview":{"type":"object","subtype":"error","description":"SecurityError: Failed to read a named property 'chartWorkspacePane' from 'Window': Blocked a frame with origin \"http://127.0.0.1:38251\" from accessing a cross-origin frame.\n    at capture (http://127.0.0.1:38251/workspace-v2.js:18:70)\n    at Object.snapshot (http://127.0.0.1:38251/workspace-v2.js:87:119)\n    at <anonymous>:1:29","overflow":false,"properties":[{"name":"stack","type":"string","value":"SecurityError: Failed to read a named property 'ch…1/workspace-v2.js:87:119)\n    at <anonymous>:1:29"},{"name":"code","type":"number","value":"18"},{"name":"name","type":"string","value":"SecurityError"},{"name":"message","type":"string","value":"Failed to read a named property 'chartWorkspacePan…0.0.1:38251\" from accessing a cross-origin frame."}]}}}
+    at Object.evaluate (file:///tmp/bark-ps10-p01-review/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p01-failed-mount-retry.mjs:4:542 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

@@ -1,0 +1,17 @@
+file:///tmp/bark-ps10-p01-review/phase-a/launchpad/ui/browser.mjs:10
+ ws.addEventListener('message',async event=>{const m=JSON.parse(event.data);if(m.id){const p=pending.get(m.id);if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}}if(m.method==='Log.entryAdded')logEntries.push(m.params.entry);if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails);if(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error')consoleErrors.push(m.params.args);if(m.method==='Network.requestWillBeSent')requests.push(m.params.request.url);if(m.method==='Fetch.requestPaused'){const {requestId,request}=m.params;try{if(!request.url.startsWith(origin+'/')){blocked.push(request.url);await send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'});}else await send('Fetch.continueRequest',{requestId});}catch(error){errors.push({cdpInterception:error.message});}}});
+                                                                                                                                                                                 ^
+
+Error: {"code":-32603,"message":"Internal error"}
+    at WebSocket.<anonymous> (file:///tmp/bark-ps10-p01-review/phase-a/launchpad/ui/browser.mjs:10:178)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:856:20)
+    at WebSocket.dispatchEvent (node:internal/event_target:789:26)
+    at fireEvent (node:internal/deps/undici/undici:14403:14)
+    at #onMessage (node:internal/deps/undici/undici:15726:9)
+    at Object.onMessage (node:internal/deps/undici/undici:15433:76)
+    at websocketMessageReceived (node:internal/deps/undici/undici:14407:15)
+    at node:internal/deps/undici/undici:15135:21
+    at node:internal/deps/undici/undici:14915:11
+    at afterWrite (node:internal/streams/writable:708:5)
+
+Node.js v24.19.0
