@@ -27,6 +27,11 @@ export function changeDrawing(state,action,payload,bounds){
  else if(action==='edit'){record(payload,['id','type','anchors','text','tone']);s.drawings[index]=drawing({...payload,hidden:s.drawings[index].hidden},bounds);s.selectedId=payload.id;}
  else fail('UNKNOWN_DRAWING_ACTION');return changed(state,s);
 }
+// Duplicate is admitted only if the complete current presentation still fits.
+export function duplicateDrawing(state,id,controls,bounds){
+ const s=clone(state),source=s.drawings.find(d=>d.id===id);if(!source)fail('DRAWING_NOT_FOUND');if(s.drawings.length>=1000)fail('LOCAL_PRESENTATION_SIZE_LIMIT');
+ const value=drawing({...source,id:'drawing-'+s.nextId},bounds);s.drawings.push(value);s.selectedId=value.id;s.nextId++;presentation(controls,s.drawings,bounds);return changed(state,s);
+}
 export function validatePresentation(value,bounds){
  record(value,['mode','version','controls','drawings']);if(value.mode!=='LOCAL_SYNTHETIC_CHART_PRESENTATION'||![1,2,3].includes(value.version))fail('UNSUPPORTED_PRESENTATION_VERSION');
  const base=['interval','scale','sma','roc','showAnnotations'],v2=[...base,'ema','rsi'];record(value.controls,value.version===1?base:value.version===2?v2:[...v2,'bollinger','macd']);
