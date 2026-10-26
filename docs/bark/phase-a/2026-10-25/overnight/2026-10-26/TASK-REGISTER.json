@@ -1685,6 +1685,33 @@
         "No newdata source, intelligenceengine, notification/trade automation or financial authority"
       ],
       "server_change_notice": "Owner reports two local static routes and explicit watchlist-only acknowledgement; exact server hash required atfreeze for N29followup"
+    },
+    {
+      "id": "N39",
+      "title": "Named local chart presentation library",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [
+        "N13",
+        "N35",
+        "N36",
+        "N37"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-LIBRARY-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "base": "4054514",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "First-release saved desktop layouts / CH17; current accepted chart offers one presentation slot only",
+      "acceptance": [
+        "Independent named snapshots and explicit load/replace/delete; legacy slot unchanged",
+        "Validated origin-local storage, corrupt/write-failure preservation and latest-intent race safety",
+        "No trading/financial/schema-right changes; current drawing/study behavior retained",
+        "Focused unit/browser/storage/race checks and separate independent review"
+      ]
     }
   ],
   "usage": {
