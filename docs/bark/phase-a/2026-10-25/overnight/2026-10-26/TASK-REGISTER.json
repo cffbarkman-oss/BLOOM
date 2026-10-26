@@ -127,7 +127,10 @@
         "N22",
         "N23",
         "N24",
-        "N25"
+        "N25",
+        "N26",
+        "N27",
+        "N28"
       ],
       "current_frozen_scope": "N20 corrected19eeefe;N22,N25,N21 queued",
       "activity": "N20 stale-response finding routed to owner;N22/N25/N21 queued",
@@ -856,7 +859,7 @@
       "id": "N23",
       "title": "Private saved discovery presets",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N10"
@@ -867,7 +870,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-PRESETS-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "6da35fefa9d76537f77f3b8dc93707e12d26ad5f",
+      "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00",
       "independent_review": null,
       "integration_dependencies": [
         "N14"
@@ -875,9 +878,9 @@
       "worktree": "/workspace/BARK-overnight-discovery-presets",
       "branch": "overnight/discovery-presets-2026-10-26",
       "base": "f5a9aae",
-      "integration": "4ebc938",
-      "implementer_tests": "36 relevantNode+9newbrowser;14N02+11discovery+6route regressions",
-      "activity": "Initial candidate integrated; owner adding320px maximum valid preset label check before final freeze"
+      "integration": "085df26",
+      "implementer_tests": "37 relevantNode+10newbrowser;14N02/11discovery/6route regressions",
+      "activity": "Frozen and queued for independent review"
     },
     {
       "id": "N24",
@@ -930,7 +933,7 @@
       "id": "N26",
       "title": "Read-only creator/trader activity and archived history",
       "owner": "overnight_interface",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02"
@@ -952,7 +955,10 @@
       "integration_dependencies": [
         "N14",
         "N23"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-activity",
+      "branch": "overnight/activity-history-2026-10-26",
+      "base": "085df2686228943a08ff7e2b4451e666a816a752"
     },
     {
       "id": "N27",
@@ -1258,6 +1264,10 @@
     {
       "event": "N18 max-valid text reflow independently accepted; historical finite model evidence retained",
       "review": "b5acbf02c5264d9995d14ede38bbe2b5d49ab3aa"
+    },
+    {
+      "event": "N23 final max-text candidate frozen; N26 existing-record activity work admitted on released owner",
+      "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00"
     }
   ],
   "rolling_supply": {
