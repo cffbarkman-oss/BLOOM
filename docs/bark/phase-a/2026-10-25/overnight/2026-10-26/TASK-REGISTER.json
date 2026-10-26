@@ -420,7 +420,7 @@
       "id": "N12",
       "title": "Synthetic public discussion and creator announcements",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01"
       ],
@@ -438,7 +438,14 @@
       "base": "dd4c035",
       "integration": "4fc1fe0",
       "implementer_tests": "13 model/journal +10browser groups;3 captures",
-      "root_checks": "13model tests passed;desktop/mobile captures inspected"
+      "root_checks": "13model tests passed;desktop/mobile captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "open",
+        "summary": "Private reviewer panel omits restricted original/current revisions while allowing Restore",
+        "boundary": "No public JSON leak; authorized decision context missing",
+        "fix_owner": "overnight_journal"
+      }
     },
     {
       "id": "N13",
@@ -465,7 +472,7 @@
       "id": "N14",
       "title": "Unsent transaction support draft",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N02",
         "N08"
@@ -663,6 +670,10 @@
     {
       "event": "Optional launcher accepted includingactual4/5origin signals and later-startup-failure cleanup",
       "review": "eae72e8f14e1e764ed991fd8bc6a38e711561f31"
+    },
+    {
+      "event": "N12 independent review-context finding routed to owner;N14 paused for correction",
+      "no_new_task_or_policy": true
     }
   ],
   "rolling_supply": {
