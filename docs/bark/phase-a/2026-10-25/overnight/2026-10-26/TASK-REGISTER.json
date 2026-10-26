@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "N39 and library assembly review; N40 presentation refinement pending; N41 active separately",
+      "activity": "N39 independent review with active-label finding; owner correcting; library assembly and N40 follow",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -1723,7 +1723,7 @@
       "id": "N39",
       "title": "Named local chart presentation library",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N13",
         "N35",
@@ -1747,7 +1747,8 @@
       ],
       "worktree": "/workspace/BARK-overnight-chart-library",
       "branch": "overnight/chart-library-2026-10-26",
-      "implementer_tests": "56Node;6newbrowser;16retainedbrowser;3captures"
+      "implementer_tests": "56Node;6newbrowser;16retainedbrowser;3captures",
+      "review_finding": "P3 active snapshot label remains matching after explicit refresh observes changed/deleted entry; current chart must remain intact, label must reconcile"
     },
     {
       "id": "N40",
@@ -1783,7 +1784,7 @@
       "id": "N41",
       "title": "Optional fixture assistance in creator visual studio",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N11",
         "N18",
@@ -1806,7 +1807,8 @@
       ],
       "worktree": "/workspace/BARK-overnight-studio-assistance",
       "branch": "overnight/studio-assistance-2026-10-26",
-      "base": "e58f374844226b4235c21435c725ad3a0ea354e4"
+      "base": "e58f374844226b4235c21435c725ad3a0ea354e4",
+      "pause_reason": "Sameowner correcting N39; disjoint studio work preserved at safecheckpoint"
     }
   ],
   "usage": {
