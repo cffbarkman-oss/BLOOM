@@ -113,7 +113,7 @@
       "lane": "product",
       "title": "Existing named layout to explicitly chosen workspace pane",
       "owner": "overnight_journal",
-      "state": "implementation_admitted",
+      "state": "frozen_waiting_serial_review",
       "depends_on": [
         "PS04-P01"
       ],
@@ -121,11 +121,12 @@
         "phase-a/launchpad/overnight/chart-study/"
       ],
       "scope": "Read existing named library; review selected identity/version and destination/device; confirm through unchanged parser/bridge, preserve old saves and other panes/device, no new library engine.",
-      "candidate": null,
+      "candidate": "3249d061837e36d65213eb363f7d1a42a46e0705",
       "review": null,
       "base": "a7656796ce704c4919551dc43a4d02eebfdecd20",
       "hard_stop_utc": "2026-10-26T13:08:01.017363+00:00",
-      "review_reserve_seconds": 1200
+      "review_reserve_seconds": 1200,
+      "author_stop_utc": "2026-10-26T13:01:48Z"
     },
     {
       "id": "PS04-A03",
@@ -155,7 +156,7 @@
       "lane": "product",
       "title": "N48minimalactor/study-boundreceipt versus existingcompatiblelookup comparison",
       "owner": "overnight_interface",
-      "state": "bounded_implementation_admitted",
+      "state": "frozen_in_review",
       "base": "abfd3d26287fc61dc2f674f79e34de9453b0bffc",
       "files": [
         "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
@@ -173,11 +174,12 @@
         "No runtime/server/model/journal/sharedverifier changes admitted at this phase",
         "No legal/sourcecandidate/financialmechanismwork; productallowanceonly"
       ],
-      "candidate": null,
+      "candidate": "b3d34162eb90699aba0c8d751cb19329db288b9f",
       "review": null,
       "comparison_candidate": "abfd3d26287fc61dc2f674f79e34de9453b0bffc",
       "review_reserve_seconds": 1200,
-      "scope": "Fixed revoke-session empty-payload descriptor and positive exact readonly lookup; no dispatch from lookup, negative remains unknown, no automatic retry."
+      "scope": "Fixed revoke-session empty-payload descriptor and positive exact readonly lookup; no dispatch from lookup, negative remains unknown, no automatic retry.",
+      "author_stop_utc": "2026-10-26T13:01:57Z"
     }
   ],
   "reserve_B1": {

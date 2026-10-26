@@ -249,7 +249,7 @@
       "contributor": "overnight_interface",
       "task": "P03-revoke-only-positive-receipt-recovery",
       "start_utc": "2026-10-26T12:45:18.371918+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:01:57Z",
       "hard_stop_utc": "2026-10-26T13:10:18.371918+00:00",
       "kind": "25 minute conservative implementation/test/freeze lease; no model/journal changes"
     },
@@ -277,7 +277,7 @@
       "contributor": "overnight_journal",
       "task": "P02 named layout to chosen pane",
       "start_utc": "2026-10-26T12:48:01.017363+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:01:48Z",
       "hard_stop_utc": "2026-10-26T13:08:01.017363+00:00",
       "kind": "20 minute implementation/tests/freeze lease; existing library/parser reuse"
     },
@@ -289,6 +289,34 @@
       "start_utc": "2026-10-26T12:52:03.152979+00:00",
       "stop_utc": "2026-10-26T12:52:19.326955+00:00",
       "kind": "Exact reviewed commit integration only"
+    },
+    {
+      "id": "PS04-P-C12",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P02/P03 final source-assembly dependency inspection",
+      "start_utc": "2026-10-26T12:55:18.863038+00:00",
+      "stop_utc": "2026-10-26T12:55:31.553792+00:00",
+      "kind": "Inspect accepted manifest boundaries before frozen successor; no new runtime edits"
+    },
+    {
+      "id": "PS04-P-C13",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P03 review admission and frozen successor integration",
+      "start_utc": "2026-10-26T13:02:17.963849+00:00",
+      "stop_utc": "2026-10-26T13:03:50.365842+00:00",
+      "kind": "Exact candidate integration/source bindings"
+    },
+    {
+      "id": "PS04-P03-R1",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "P03 focused independent nonfinancial recovery review",
+      "start_utc": "2026-10-26T13:02:17.963849+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T13:22:17.963849+00:00",
+      "kind": "20 minute review/finding/freeze ceiling; not production security appointment"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -351,8 +379,20 @@
     {
       "contributor": "root",
       "start_utc": "2026-10-26T12:52:19.326955+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:55:18.863038+00:00",
       "reason": "Accepted P01/assembly integrated; waiting on independent P02/P03 frozen candidates; no duplicate work"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:55:31.553792+00:00",
+      "stop_utc": "2026-10-26T13:02:17.963849+00:00",
+      "reason": "Source assembly follow-up mapped; await exact P02/P03 filenames and frozen candidates before edits"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:03:50.365842+00:00",
+      "stop_utc": null,
+      "reason": "Both component candidates frozen; waiting for serial independent reviews before further assembly changes"
     }
   ]
 }
