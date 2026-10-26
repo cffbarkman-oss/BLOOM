@@ -17,8 +17,8 @@
       "lane": "product",
       "title": "Existing product walkthrough and first chart/device integration",
       "owner": "overnight_journal",
-      "state": "admitted_walkthrough_only",
-      "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+      "state": "implementation_admitted",
+      "base": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
       "worktree": "/workspace/BARK-ps04-product",
       "branch": "workstreams/ps04-product-2026-10-26",
       "files": [
@@ -33,7 +33,11 @@
       ],
       "candidate": null,
       "review": null,
-      "next_ready": "Inspect unfinishedapproved pane/device/integration requirements after P01acceptance, withinremainingproductcap; no autoactivationofspeculativefeatures"
+      "next_ready": "Inspect unfinishedapproved pane/device/integration requirements after P01acceptance, withinremainingproductcap; no autoactivationofspeculativefeatures",
+      "walkthrough_candidate": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
+      "selected_boundary": "CH17/S07/S41 two independent desktoppricepanes, focusedmobilemode, separate saveddevice settings; existingstudies/drawings/v1-v4/import/legacykeys preserved",
+      "implementation_lease_stop_utc": "2026-10-26T12:55:25Z",
+      "focused_review_reserved_max_seconds": 1800
     },
     {
       "id": "PS04-A01",
@@ -57,6 +61,19 @@
       "candidate": null,
       "review": null,
       "next_ready": "Independentqualifiedverdictonlyafteractualappointment; preparationmayfinishwithoutverdict"
+    },
+    {
+      "id": "PS04-A02",
+      "lane": "architecture",
+      "title": "B1 reserve direction, three/six-month funding comparison and exact remaining inputs",
+      "owner": "root",
+      "state": "in_progress",
+      "files": [
+        "docs/bark/workstreams/2026-10-26-ps04/FUNDING-AND-RUNWAY.md",
+        "docs/bark/workstreams/2026-10-26-ps04/FUNDING-INPUTS.json"
+      ],
+      "qualified_verdict": false,
+      "candidate": null
     }
   ],
   "reserve_B1": {

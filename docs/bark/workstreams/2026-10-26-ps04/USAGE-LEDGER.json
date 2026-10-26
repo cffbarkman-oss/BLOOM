@@ -33,8 +33,8 @@
       "contributor": "root",
       "task": "PS04-P01-admission/coordination",
       "start_utc": "2026-10-26T11:48:25.099674+00:00",
-      "stop_utc": null,
-      "kind": "Productrequirements/ownership/integrationcoordination"
+      "stop_utc": "2026-10-26T11:55:25Z",
+      "kind": "Initialsharedadmission/requirementscoordination; conservativelychargedbothlanes"
     },
     {
       "id": "PS04-P01-W1",
@@ -42,7 +42,7 @@
       "contributor": "overnight_journal",
       "task": "PS04-P01-walkthrough",
       "start_utc": "2026-10-26T11:48:26Z",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T11:54:22Z",
       "kind": "Actualsource/browserwalkthrough; codeadmissionpending; conservativeleaseprecedesdispatch"
     },
     {
@@ -55,10 +55,50 @@
       "kind": "Designpreparation; phase-specificsourceintervalstobereported; no qualifiedverdict",
       "hard_stop_utc": "2026-10-26T13:28:26Z",
       "candidate_subset_max_seconds": 3900
+    },
+    {
+      "id": "PS04-A-C1",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-P01-admission/coordination",
+      "start_utc": "2026-10-26T11:48:25.099674+00:00",
+      "stop_utc": "2026-10-26T11:55:25Z",
+      "kind": "Initialsharedadmission/requirementscoordination; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-P01-W2",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "PS04-P01-code/tests/evidence",
+      "start_utc": "2026-10-26T11:55:25Z",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T12:55:25Z",
+      "kind": "Exclusivechartworkspaceimplementation+focusedtests; conservativeleaseprecedesdispatch"
+    },
+    {
+      "id": "PS04-A-C2",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-A02-B1/runway/cost-reconciliation",
+      "start_utc": "2026-10-26T11:55:25Z",
+      "stop_utc": null,
+      "kind": "Reserveplanninganddesign-preparationconsistency; NOTqualifiedindependentverdict"
     }
   ],
   "actual_model_tool_cash_cost": null,
   "active_effort_telemetry": null,
   "new_spend_authorized_usd": 0,
-  "qualified_review_usage_seconds": 0
+  "qualified_review_usage_seconds": 0,
+  "subset_intervals": [
+    {
+      "id": "PS04-A01-S1",
+      "parent_interval": "PS04-A01-W1",
+      "lane": "architecture",
+      "contributor": "overnight_interface",
+      "kind": "cached_candidate_subset",
+      "start_utc": "2026-10-26T11:50:23Z",
+      "stop_utc": "2026-10-26T11:51:52Z",
+      "notes": "Bothnominatedcachedsourcesandclientinterfaceevidence; read-onlyphaseincludesbaseline/sourceinspection; no qualificationverdict"
+    }
+  ]
 }
