@@ -687,7 +687,7 @@
       "id": "N18",
       "title": "Fixture creation-assistance proposal review boundary",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N11"
       ],
@@ -698,14 +698,23 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
+        "commit": "b5acbf02c5264d9995d14ede38bbe2b5d49ab3aa",
+        "node_tests": 9,
+        "browser_states": 12,
+        "independent_groups": 6,
+        "independent_text_breakpoint_states": 25,
+        "material_findings_open": 0,
+        "scope": "N18 reflow supplement plus unchanged prior finite model/fixture review; no N24, AI inference or production acceptance"
+      },
       "worktree": "/workspace/BARK-overnight-creation-assistance",
       "branch": "overnight/creation-assistance-2026-10-26",
       "base": "d8f09e6",
       "integration": "9fa1c46",
       "implementer_tests": "9modelHTTP+11browsergroups;3captures",
       "root_checks": "9modelHTTP pass;desktop/mobile captures inspected",
-      "additional_finding": "Default and maximum valid text320px fixes integrated; independent supplemental closure pending",
+      "additional_finding": "320px default and maximum valid text regressions independently closed; prior finite model/fixture limits retained",
       "previous_candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
       "review_history": [
         {
@@ -1242,6 +1251,10 @@
         "N27",
         "N28"
       ]
+    },
+    {
+      "event": "N18 max-valid text reflow independently accepted; historical finite model evidence retained",
+      "review": "b5acbf02c5264d9995d14ede38bbe2b5d49ab3aa"
     }
   ],
   "rolling_supply": {
