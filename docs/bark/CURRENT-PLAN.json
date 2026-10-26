@@ -193,7 +193,8 @@
     "substantive_restrictions_unchanged": true,
     "latest_accepted_code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
     "accepted_integrated_requirement_count": 8,
-    "latest_integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d"
+    "latest_integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
+    "scheduling_priority": "Complete full approved standalone creator-to-trader launchpad first; preserve active product authors/reviews; optional blocked SDK pilot never delays product."
   },
   "ae_pilot": {
     "packet_id": "AE-PILOT-01",
@@ -266,5 +267,12 @@
     "latest_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
     "latest_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
     "authentication_dependency": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/AUTH-DEPENDENCY-8f72.json"
+  },
+  "latest_launchpad_priority": {
+    "packet": "docs/bark/workstreams/2026-10-26-ps10/received/OWNER-PRIORITY-LAUNCHPAD-01.txt",
+    "sha256": "f8a2d806e8bfb8588b48c136e69b58ed53eff1948b66054fe6109940f43b3414",
+    "receipt": "docs/bark/workstreams/2026-10-26-ps10/OWNER-PRIORITY-LAUNCHPAD-01-RECEIPT.json",
+    "sdk_pilot_is_prerequisite": false,
+    "permissions_unchanged": true
   }
 }

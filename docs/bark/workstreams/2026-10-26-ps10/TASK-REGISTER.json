@@ -1525,13 +1525,16 @@
       ],
       "scope": "Optional OHLC control/persistence added to same existing integration driver; no chart runtime edits or new harness. Actual run NOT RUN until exact assembly.",
       "candidate": null,
-      "review": null
+      "review": null,
+      "driver_candidate": "630f30b91e8aebf9660c47da743f531cfd4d8dde",
+      "check_artifact": "integration/ohlc-preparation/README.md"
     }
   ],
   "ready_successors": [
-    "P10review\u2192I06actualsaved-viewjourney\u2192P12OHLC afterchartrelease",
-    "P11review\u2192I06actualbeneficiaryjourney; eligibility/adapterstillunknown",
-    "Verifiedcontinuation owns pilotactualtrials; sourceonlyshares review/evidence, no nativedispatch"
+    "P12 actualOHLCconsumer freeze\u2192independentreview\u2192I07actualstartedjourney",
+    "P15 selectedorder/intent supportadapter\u2192independentreview\u2192actualintegration",
+    "P14 evidencedrestoreresponsiveness waitsP12runtimelease; preserveexactrecovery",
+    "OptionalSDKpilot issource-relinquished/externalAUTH401blocked, notproductprerequisite"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [
@@ -1539,7 +1542,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 6,
+  "integrated_requirement_count": 8,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -1584,6 +1587,12 @@
       "source_commit": null,
       "scope": "Trusted CLI chatgpt.com:443 HTTPS/WSS only; does not activate task AE06",
       "host_applied": false
+    },
+    {
+      "id": "OWNER-PRIORITY-LAUNCHPAD-01",
+      "receipt": "docs/bark/workstreams/2026-10-26-ps10/OWNER-PRIORITY-LAUNCHPAD-01-RECEIPT.json",
+      "sha256": "f8a2d806e8bfb8588b48c136e69b58ed53eff1948b66054fe6109940f43b3414",
+      "scope": "Scheduling priority only; all active ownership and substantive gates preserved"
     }
   ],
   "acceptance_targets": {
@@ -1597,8 +1606,7 @@
     "CH17_remaining": [
       "Linked-symbol groups",
       "Mobile comparison",
-      "Full saved viewport semantics",
-      "Full CH17/S07/S41 acceptance"
+      "Vertical/specialist viewport semantics and full CH17/S07/S41 acceptance"
     ]
   },
   "accepted_integrated_requirement_outcomes": [
@@ -1661,6 +1669,39 @@
       "review": "8796bdbcd0ce86cd06d609912f8987313050da11",
       "integration_review": "44fe9672970ce242d95a81ee05108e350880ff1e",
       "scope": "Actualoptionalstartedstudio entry for both savedcreationpaths, no context/consent/authority transfer; existingN32/N41semanticchain preserved. Not liveAI or productioncreation."
+    },
+    {
+      "id": "CH03-CH17-source-bound-saved-horizontal-views",
+      "tasks": [
+        "PS10-P10",
+        "PS10-I06"
+      ],
+      "code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "review": "6dd0741a9445289cca619254f7d12998170f2bf1",
+      "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
+      "scope": "Explicit exact native horizontal windows/source binding, reviewed load and full refusal rollback; not vertical/fullCH17 or performancequalification."
+    },
+    {
+      "id": "J16-S35-unscheduled-beneficiary-proposal-preparation",
+      "tasks": [
+        "PS10-P11",
+        "PS10-I06"
+      ],
+      "code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "review": "9d8bf41dd2a0c5fa232edbc3fa83ed36dcf9f281",
+      "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
+      "scope": "Blank unscheduled fictional draft/review; no eligibility/adapter/funding qualification, claim, payment, entitlementmath or operation."
     }
-  ]
+  ],
+  "scheduling_priority": {
+    "source": "docs/bark/workstreams/2026-10-26-ps10/received/OWNER-PRIORITY-LAUNCHPAD-01.txt",
+    "sha256": "f8a2d806e8bfb8588b48c136e69b58ed53eff1948b66054fe6109940f43b3414",
+    "order": [
+      "Full approved standalone creator-to-trader launchpad gaps",
+      "Supporting infrastructure required for that release",
+      "Following token marketplace and later platform"
+    ],
+    "preserve_existing_ownership": true,
+    "sdk_pilot_gates_product": false
+  }
 }
