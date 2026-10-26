@@ -130,7 +130,9 @@
         "N25",
         "N26",
         "N27",
-        "N28"
+        "N28",
+        "N29",
+        "N30"
       ],
       "current_frozen_scope": "N20 accepted; N22 next",
       "activity": "N22, N25, N21, N01 test addendum and N23 independent reviews",
@@ -849,7 +851,7 @@
       "worktree": "/workspace/BARK-overnight-chart-studies",
       "branch": "overnight/chart-studies-2026-10-26",
       "base": "dd07ffc",
-      "integration": "b8a0a5e",
+      "integration": "501624b",
       "implementer_tests": "28Node+8geometry browser groups+9study/3size regressions",
       "root_checks": "27Node pass;desktop chart inspected",
       "review_finding": "Legacy size and actual plot geometry corrections frozen; independent closure pending",
