@@ -910,7 +910,7 @@
       "id": "N23",
       "title": "Private saved discovery presets",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N10"
@@ -922,7 +922,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00",
+        "commit": "1d1d25d1219abfb7a1698df71f94c480a4d7cdff",
+        "relevant_node_tests": 37,
+        "new_browser_groups": 10,
+        "independent_groups": 5,
+        "material_findings_open": 0,
+        "scope": "Private synthetic saved definitions only; no stock/community/public/default or production qualification"
+      },
       "integration_dependencies": [
         "N14"
       ],
@@ -1604,6 +1612,10 @@
       "observed_utc": "2026-10-26T05:59:47Z",
       "event": "22 accepted tasks; final companion runtime binding awaits current interface freeze; active work and reviews continue",
       "receipt": "WINDOW-CHECKPOINT-0559.json"
+    },
+    {
+      "event": "Private synthetic presets independently accepted with preserved financial/support state",
+      "review": "1d1d25d1219abfb7a1698df71f94c480a4d7cdff"
     }
   ],
   "rolling_supply": {
