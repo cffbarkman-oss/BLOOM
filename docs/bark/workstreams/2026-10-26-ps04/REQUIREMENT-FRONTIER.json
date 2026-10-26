@@ -121,5 +121,16 @@
     "remaining_runtime_estimate": null,
     "historical_66_94_minute_estimate": "Included now-accepted codec; not an estimate of remaining effort",
     "discovery_context_lead": "Retained, not assessed or dispatched by PS08/R02"
+  },
+  "PS09_update": {
+    "assessment": "PS09-ASSESSMENT.md",
+    "chart_smallest_coherent_runtime_boundary": "Two-visible-pane V2 review/load/save, hiddenC-H retained, oldV1 preserved;32\u201347 aggregate minutes inclreview/fixes/integration; not admitted against30 cap",
+    "full_layout_remaining_conditional_minutes": [
+      48,
+      68
+    ],
+    "external_context_seam": "Missing exact network/asset/dataset/version association: discovery mock-orchard/mock-lantern/mock-orchard-echo; chart Moss unboundbars; orders mock-base/mock-quote. Existing root links preserve separate contexts and carry no selected project.",
+    "within_interface_path": "Exact discovery\u2192project\u2192immediate trade already exists",
+    "no_implementation_dispatched": true
   }
 }

@@ -464,6 +464,17 @@
       "start_utc": "2026-10-26T14:06:04Z",
       "stop_utc": "2026-10-26T14:09:20.331543+00:00",
       "kind": "Same configured model resume; accepted tests not restarted"
+    },
+    {
+      "id": "PS09-C1",
+      "batch": "PS09",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS09 source-only gap reconciliation and preservation",
+      "start_utc": "2026-10-26T14:17:30Z",
+      "stop_utc": "2026-10-26T14:22:11.217001+00:00",
+      "hard_stop_utc": "2026-10-26T14:22:30Z",
+      "kind": "At most5 aggregate minutes; no other contributor or implementation"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -483,7 +494,7 @@
     }
   ],
   "lane_status": {
-    "product": "Stopped after specific PS08 codec acceptance and R02 integration; existing runtime unchanged; no new feature dispatch",
+    "product": "Stopped after PS09 two-gap source reconciliation; no implementation admitted",
     "architecture": "Stopped: design preparation delivered; qualified reviewer appointment blocked"
   },
   "interruptions": [
@@ -617,9 +628,17 @@
       "review_including_closure_cap_seconds": 720,
       "root_including_admission_integration_cap_seconds": 780,
       "outer_stop_utc": "2026-10-26T23:43:19Z"
+    },
+    {
+      "id": "PS09",
+      "max_aggregate_product_seconds": 1800,
+      "inspection_cap_seconds": 300,
+      "implementation_admitted": false,
+      "prior_reported_residual_after_reserves_seconds": 2007.311501
     }
   ],
   "PS08_final_admin_reserve_seconds": 90,
   "PS08_actual_measured_seconds": 1386.823439,
-  "PS08_reserve_note": "Final receipt commit/push/PR metadata only; not a new engineering allowance or claimed precise active effort."
+  "PS08_reserve_note": "Final receipt commit/push/PR metadata only; not a new engineering allowance or claimed precise active effort.",
+  "PS09_final_admin_reserve_seconds": 15
 }

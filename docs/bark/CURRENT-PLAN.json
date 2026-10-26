@@ -154,7 +154,7 @@
     "authority": "docs/bark/workstreams/2026-10-26-ps04/RECEIPT.json",
     "register": "docs/bark/workstreams/2026-10-26-ps04/TASK-REGISTER.json",
     "usage": "docs/bark/workstreams/2026-10-26-ps04/USAGE-LEDGER.json",
-    "status": "PS08 codec prerequisite and prior product components accepted; existing runtime remains V1; no new feature dispatch",
+    "status": "PS09 source-only checkpoint complete; no fitting runtime consumer or identity-compatible external handoff admitted; accepted code unchanged",
     "product_cap_aggregate_hours": 4,
     "architecture_cap_aggregate_hours": 8,
     "combined_cap_aggregate_hours": 12,
@@ -182,6 +182,7 @@
     "combined_acceptance": "docs/bark/workstreams/2026-10-26-ps04/reviews/PS04-INTEGRATION-REVIEW.md",
     "PS08": "docs/bark/workstreams/2026-10-26-ps04/PS08-RECEIPT.json",
     "PS08_completion": "docs/bark/workstreams/2026-10-26-ps04/PS08-COMPLETION.md",
-    "R02": "docs/bark/workstreams/2026-10-26-ps04/R02-RECEIPT.json"
+    "R02": "docs/bark/workstreams/2026-10-26-ps04/R02-RECEIPT.json",
+    "PS09_reconciliation": "docs/bark/workstreams/2026-10-26-ps04/PS09-ASSESSMENT.md"
   }
 }
