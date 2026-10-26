@@ -2013,6 +2013,7 @@
         "N08"
       ],
       "files": [
+        "phase-a/launchpad/overnight/interface/",
         "phase-a/launchpad/overnight/order-study/",
         "phase-a/launchpad/overnight/order-response-evaluation/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-RESPONSE-BINDING-REPORT.md"
@@ -2039,7 +2040,8 @@
         "commit": "74d81b5c86d5430b259aec91046f4a3b0103a538",
         "status": "P2UIgapconfirmed;runtimefixunaccepted"
       },
-      "reuse": "Extract pureN44client verifier into interface/action-response.mjs with compatible reexports; serve same module toorderharness; thin serverenvelopeadapter, no newengine"
+      "reuse": "Extract pureN44client verifier into interface/action-response.mjs with compatible reexports; serve same module toorderharness; thin serverenvelopeadapter, no newengine",
+      "interface_scope": "Pure protocolextraction/reexport/staticmapping/tests/explicitcurrent sourcecompatibility only; no unrelatedinterfacefeatures"
     }
   ],
   "usage": {
