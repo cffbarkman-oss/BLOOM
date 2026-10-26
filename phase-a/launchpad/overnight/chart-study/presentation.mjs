@@ -37,3 +37,5 @@ export function timeAtLogical(logical,bars,interval,bounds){if(!Number.isFinite(
 // Interpolate adjacent supported coordinates to preserve canonical sub-bar time.
 export function coordinateAtLogical(logical,coordinateForIndex){if(!Number.isFinite(logical))return null;const i=Math.floor(logical),a=coordinateForIndex(i),b=coordinateForIndex(i+1);return Number.isFinite(a)&&Number.isFinite(b)?a+(logical-i)*(b-a):null;}
 export function logicalAtCoordinate(x,coordinateForIndex){const a=coordinateForIndex(0),b=coordinateForIndex(1);return Number.isFinite(x)&&Number.isFinite(a)&&Number.isFinite(b)&&a!==b?(x-a)/(b-a):null;}
+
+export function formatPriceUnits(value){if(!Number.isSafeInteger(value)||value<=0)fail('POSITIVE_EXACT_ANCHOR_PRICE_REQUIRED');const units=BigInt(value);return (units/10000n).toString()+'.'+(units%10000n).toString().padStart(4,'0');}
