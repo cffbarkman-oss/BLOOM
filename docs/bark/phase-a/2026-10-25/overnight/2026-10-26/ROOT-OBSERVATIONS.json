@@ -48,6 +48,15 @@
       "exit": 0,
       "passed": 19,
       "scope": "New discovery compatibility plus retained local UI tests; independent review pending"
+    },
+    {
+      "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+      "assembly": "a901a2b",
+      "command": "node phase-a/launchpad/overnight/interface/discovery-route-check.mjs",
+      "exit": 0,
+      "browser_cases": 6,
+      "result_sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09",
+      "scope": "All three in-page links preserve exact readonly/unsupported identity across actual reload; independent closure pending"
     }
   ],
   "findings": [
@@ -95,6 +104,13 @@
       "issue": "Unchanged-price bars inherited green positive colour",
       "candidate_fix": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
       "status": "Independent actual pixel/data validation closed; review8ca9305"
+    },
+    {
+      "id": "INDEPENDENT-N10-ROUTE",
+      "kind": "independent P2",
+      "issue": "Section fragment links discard selected project/network and reload can select another tradable fixture",
+      "candidate_fix": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+      "status": "Root six-case browser regression passes; independent closure pending"
     }
   ],
   "new_packages": 0,
