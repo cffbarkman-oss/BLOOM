@@ -109,7 +109,7 @@
         "N12",
         "N13"
       ],
-      "current_frozen_scope": "N11 at d5560cecc881d113b24f1bc3e49a0a93f9358496",
+      "current_frozen_scope": "N11 corrected151a4f5509a3dc449a307fe54c6dae13c6f22414",
       "activity": "N11 creator-studio review; N08/N12 implementation active"
     },
     {
@@ -358,7 +358,7 @@
       "id": "N11",
       "title": "Safe editable launch-page preview components",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02"
@@ -376,26 +376,27 @@
         "Draft visual changes preserve exact economic core input",
         "Keyboard/mobile preview with actual browser evidence"
       ],
-      "candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496",
+      "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-creator-studio",
       "branch": "overnight/creator-studio-2026-10-26",
       "integration": "dd4c035",
-      "implementer_tests": "8 model tests +11 browser groups;2 captures",
+      "implementer_tests": "8 model tests +13 browser groups; unchanged2PNG hashes",
       "root_checks": "8 model tests pass;desktop/mobile captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "open",
+        "status": "fixed; independent closure pending",
         "summary": "Delayed Reset /api/initial response overwrites newer accepted appearance",
         "fix_owner": "overnight_journal",
         "economic_or_permission_change": false
-      }
+      },
+      "previous_candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496"
     },
     {
       "id": "N12",
       "title": "Synthetic public discussion and creator announcements",
       "owner": "overnight_journal",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01"
       ],
@@ -511,6 +512,10 @@
     {
       "event": "N11 independent reset-response race reported; same owner prioritizes narrow fix, preserving N12 partial work",
       "no_new_task_or_authority": true
+    },
+    {
+      "event": "N11 reset fix integrated and awaiting independent closure;N12 resumed",
+      "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414"
     }
   ],
   "rolling_supply": {
