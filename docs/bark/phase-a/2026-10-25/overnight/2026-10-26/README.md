@@ -1,3 +1,5 @@
+Latest intermediate receipt: [04:51 UTC](WINDOW-CHECKPOINT-0451.json). The current assembly has two UI corrections and one journal-test diagnostic investigation open; it is not an all-pass or completion receipt. The rolling window continues.
+
 Latest intermediate receipt: [04:27 UTC](WINDOW-CHECKPOINT-0427.json). At that snapshot 233 Node checks passed; pending reviews and active work remain separate.
 
 Latest intermediate receipt: [04:00 UTC](WINDOW-CHECKPOINT-0400.json). At that checkpoint 154 Node checks passed; later candidates and findings are tracked in TASK-REGISTER.json.
