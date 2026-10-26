@@ -32,3 +32,22 @@ The source/implementation receipts and new evidence are under `case-study/`:
 The exact consolidated policy and incident-context source hashes are preserved at base `05d173de610659907197885deace5948d639c637`. New source files reuse only existing journal/CDP/actor-isolation and neutral style patterns; no package installation or provider call occurred. Internal request/JSON bounds and three canned cases are study constraints, not product case/order quotas.
 
 Independent review of this frozen candidate remains pending. Production intake, actual evidence adjudication, calendars, legal/retention implementation, staffed coverage, funding/payment, native devices and participant criteria are not implemented or qualified. No spending, provider award, signing, financial Q-stage, public deployment/publication or merge is authorized. The final N29 assembly binding remains with the coordinator; this task does not add itself to another launcher or dispatch further work.
+
+## Initial-anchor and fixed-target response correction
+
+The root first-response probe found that an incoming receipt minute altered64805→0 could pass before the browser had a known state. `case-contract.mjs` now provides one shared public fixed-data source for original anchors, deadline wording and the existing complex-review fixture. The model imports those same values; the response validator checks them on every frame, including first load, plus the original receipt-history marker. No second reducer, timing policy, financial logic or clock is added.
+
+The original root reproduction now records `accepted:false`. It is preserved byte-for-byte and executed with its original local import destinations mapped to this worktree. **20 Node checks pass** (original16 plus4 focused); **three focused browser groups pass** for first-response anchor/target spoof rejection, unchanged valid initial load and held initial response supersession. Original4ec initial state and public snapshots compare equal. A saved pre-fix journal with acknowledged clock/review/complex events replays and exact-retries with identical log/manifest bytes and unchanged state.
+
+Original4ec EVIDENCE/NODE/BROWSER results, fixtures/app/data/style and old captures are retained. New correction evidence resides under `case-study/anchor-review-fix-2026-10-26/`:
+
+- `INTEGRATION.json` SHA-256 `66cc2a3d39d4c863627ebc3fc9477276af1ebb98321de358532e5c3b78a08c24`.
+- `SOURCE-RECORD.json` SHA-256 `1fe6e9381052ff5f0cb7f498de8f5a5d3612093424c445bbc980b45f91aafada`.
+- `LEGACY-BASELINE.json` SHA-256 `43dbde19824d8dade4a736e15b041452c08f8780f947ac8dd6dccd0614f20244`.
+- `ROOT-REPRO-RESULT.json` SHA-256 `409f08c2e0dfbd678c8c14918122ccf4ce8456e98726ee30f1e050032d2dc4cb`.
+- `NODE-RESULTS.txt` SHA-256 `cb3ad568a63be6f2571fdba68b6ea9bccf3f045ab588ddfc44100ec11d164648`.
+- `BROWSER-RESULTS.json` SHA-256 `263179e8d4985986bc2a35b86cac262331ac91c542db594374c403c4207e9441`.
+- `previews/rejected-first-anchor.png` SHA-256 `29fcc862ae451ebce3b758bc9919503423020cd33eb802e9ddd5641bf6d7301f`.
+- `previews/valid-first-source-restored.png` SHA-256 `ec53edd6c336e71168f61967f6e9e53f05cbb41e1383e687d466958c872fc3fd`.
+
+Independent closure remains pending. Existing policy, journal compatibility, fictional/private projection boundaries and all no-production/no-spend limits are unchanged.
