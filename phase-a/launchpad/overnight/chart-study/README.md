@@ -42,3 +42,20 @@ node phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs /absolut
 ```
 
 The new browser runner does not rewrite old captures. Add `--capture` only to refresh the separate `DRAWINGS-BROWSER-RESULTS.json` and `previews/drawings-*.png` evidence. [New annotation captures](previews/drawings.html) and `DRAWINGS-EVIDENCE.json` preserve the changed scope separately from the original receipt/PNGs. Source mapping covers a bounded subset of CH12/14/17/21, not the complete chart catalogue. Independent acceptance, native devices/assistive technology and production source-use qualification remain separate.
+
+## N21 optional EMA and Wilder RSI
+
+Optional EMA10 and Wilder RSI14 extend the CH05/CH06 common-study families only. Both plots start off for a new view. These fixture periods do not select production defaults or the final indicator count. Values always remain available in the accessible data table, independent of plot visibility. There is no order/alert/financial dependency, signal, recommendation, backtest or live feed.
+
+`common-studies.mjs` defines completed-close formulas at the existing scale 10,000. EMA10 uses an SMA seed of 10 contiguous closes, then alpha = 2/(10+1). Wilder RSI14 seeds mean gain/loss over 14 contiguous close changes (15 closes), then alpha = 1/14 smoothing. The explicit fixture convention is 100 with gains/no loss, 0 with loss/no gains, 50 when both are zero; no universal library convention is implied. Version identifiers are `FIXTURE_EMA_SMA_SEED_V1` and `FIXTURE_RSI_WILDER_SMA_SEED_V1`. Recurrences use binary64 without internal decimal rounding; EMA displays 4 decimals and RSI to 2. These are display calculations, not exact money/settlement arithmetic.
+
+Missing/invalid close, missing interval and incomplete aggregate buckets restart the independent span and full warm-up. They never become zero. Each valid span has its own renderer line, preventing a line across unavailable segments. Whitespace entries retain observed timestamps, including warm-up, so RSI's logical time indexes align with the main chart; no missing OHLC bar is synthesized. Seed/warm-up/available counts and limitations remain visible; full formulas are in expandable details.
+
+Presentation version 2 adds `ema`/`rsi` flags. Version 1 files explicitly normalize to version 2 with both flags false and all prior controls/drawings retained. The existing storage key remains for compatibility; old saved bytes are not rewritten until explicit Save. Version 2 reload/export/import and invalid-data retention use the existing latest-intent/startup race protections. A new port still requires explicit portable import; no automatic cross-origin restoration.
+
+```sh
+node --test phase-a/launchpad/overnight/chart-study/data.test.mjs phase-a/launchpad/overnight/chart-study/presentation.test.mjs phase-a/launchpad/overnight/chart-study/common-studies.test.mjs
+node phase-a/launchpad/overnight/chart-study/studies-browser-check.mjs /absolute/path/to/reviewed/lightweight-charts.standalone.production.js
+```
+
+`--capture` on the **new** runner updates only `STUDIES-BROWSER-RESULTS.json` and `previews/studies-*.png`. [Common-study captures](previews/studies.html) and `STUDIES-EVIDENCE.json` remain separate from every older receipt/PNG. 27 Node tests, nine new Chromium groups and the existing 16 drawing/import/startup regression groups pass. The tests include hand-calculated golden vectors, rising/falling/flat/gaps, unknown and partial input, stream-prefix/batch equality and no look-ahead. Fixed completed bars do not qualify a production forming-bar update protocol. Independent review and the prior renderer/source-use limitations still apply.
