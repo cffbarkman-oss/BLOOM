@@ -225,6 +225,14 @@
       "exit": 0,
       "passed": 27,
       "visual_observation": "Actual desktop EMA/RSI chart inspected; no market signal/performance claim"
+    },
+    {
+      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
+      "assembly": "e5808e3",
+      "command": "node --test phase-a/launchpad/overnight/boost-study/*.test.mjs",
+      "exit": 0,
+      "passed": 16,
+      "scope": "Fictional role response validation; independent closure pending"
     }
   ],
   "findings": [

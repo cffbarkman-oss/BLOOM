@@ -121,8 +121,8 @@
         "N24",
         "N25"
       ],
-      "current_frozen_scope": "N20 original4031800 awaitingcorrection",
-      "activity": "N20 response-binding review;N22/N25queued;N21active/N24 correction pause",
+      "current_frozen_scope": "N20 corrected19eeefe;N22,N25,N21 queued",
+      "activity": "Independent N20 response-binding closure then frozen candidate reviews",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -757,7 +757,7 @@
       "id": "N20",
       "title": "Fictional unfunded boost nomination and review",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -767,21 +767,16 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BOOST-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2",
+      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-boost",
       "branch": "overnight/boost-study-2026-10-26",
       "base": "547f7bc",
-      "integration": "61e781a",
-      "implementer_tests": "12Node+9browser groups;3captures",
+      "integration": "e5808e3",
+      "implementer_tests": "16 Node and10 browser groups after response-binding correction",
       "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected",
-      "review_finding": {
-        "priority": "P2",
-        "status": "open",
-        "summary": "Mismatched successful actor response can show reviewer controls under observer selector",
-        "fix_owner": "overnight_journal",
-        "scope": "Fictional review context, no financial bypass"
-      }
+      "review_finding": "P2 mismatched200 actor projection corrected; independent closure pending",
+      "previous_candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
     },
     {
       "id": "N21",
@@ -856,7 +851,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N11"
@@ -1131,6 +1126,10 @@
     {
       "event": "Common chart studies frozen;private saved-discovery presets admitted on freed owner",
       "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
+    },
+    {
+      "event": "N20 actor projection correction integrated;N24 resumed on existing owner;N23 continues",
+      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a"
     }
   ],
   "rolling_supply": {
