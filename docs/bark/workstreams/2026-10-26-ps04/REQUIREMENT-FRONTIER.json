@@ -113,5 +113,13 @@
   ],
   "legal_work_owner": "owner/hiredlegalteam; notaproductblock",
   "stop_policy": "Atcomponentcompletion/blockage re-checkfullmap/owners/evidence/caps; emptyqueueisnotBarkcomplete",
-  "search_conclusion": "Not Bark completion. Existing prototype tasks do not justify duplication; full chart expansion needs more implementation/review headroom, other registered first-release families depend on actual providers/funding/shared-data/operating evidence or lack an established independent local gap."
+  "search_conclusion": "Not Bark completion. Existing prototype tasks do not justify duplication; full chart expansion needs more implementation/review headroom, other registered first-release families depend on actual providers/funding/shared-data/operating evidence or lack an established independent local gap.",
+  "PS08_update": {
+    "candidate": "e5c8fef943cb427875348f1ae656d63c51ce3a95",
+    "review": "3147d3f9088612fa13a983a566c300c09bd560b4",
+    "scope": "Pure versioned workspace codec and explicit V1 conversion prerequisite accepted; runtime still V1",
+    "remaining_runtime_estimate": null,
+    "historical_66_94_minute_estimate": "Included now-accepted codec; not an estimate of remaining effort",
+    "discovery_context_lead": "Retained, not assessed or dispatched by PS08/R02"
+  }
 }

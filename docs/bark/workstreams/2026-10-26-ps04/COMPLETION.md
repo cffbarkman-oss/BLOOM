@@ -44,3 +44,7 @@ These are local synthetic captures, not live service screenshots. The draft revi
 ## PS08 continuation — later owner direction
 
 The preceding stop remains historical. PS08 identifies the separately useful versioned presentation-workspace codec dependency from P04. It is admitted as PS04-P05 within the original residual product allowance, with a fifty aggregate-minute ceiling including implementation, review, fixes and coordination. Full4/8 runtime remains deferred. See PS08-RECEIPT.json and the live task/usage registers; admission is not implementation or independent acceptance.
+
+## PS08 result — later checkpoint
+
+[PS08 completion](PS08-COMPLETION.md) now supersedes the admission-only status above: pure V2 codec and explicit in-memory V1 conversion independently accepted at3147d3f9 for candidatee5c8fef9. Runtime remains V1. R02 preserved the completed reviewer verdict and finished integration without rerunning tests. The historical full-layout estimate includes this prerequisite and is not a remaining-work estimate.

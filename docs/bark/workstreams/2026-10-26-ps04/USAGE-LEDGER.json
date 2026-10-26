@@ -451,9 +451,19 @@
       "contributor": "phase_a_routed_review",
       "task": "PS04-P05 independent codec compatibility review",
       "start_utc": "2026-10-26T13:52:17.395204+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:57:46.694044+00:00",
       "hard_stop_utc": "2026-10-26T14:04:17.395204+00:00",
       "kind": "Max12 aggregate reviewer minutes including closure/findings; original resource and cap limits"
+    },
+    {
+      "id": "PS08-C3",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "root",
+      "task": "R02 receipt verification/integration/reporting",
+      "start_utc": "2026-10-26T14:06:04Z",
+      "stop_utc": null,
+      "kind": "Same configured model resume; accepted tests not restarted"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -495,6 +505,16 @@
       "model_or_effort_override": false,
       "resume_attempt_limit": 1,
       "original_hard_stop_unchanged": true
+    },
+    {
+      "id": "R02",
+      "contributor": "root",
+      "reported_stop_utc": "2026-10-26T13:58:21Z",
+      "first_observed_resumed_tool_utc": "2026-10-26T14:06:04Z",
+      "unallocated_gap_seconds": 463,
+      "basis": "Externally verified capacity failure; root was awaiting reviewer freeze, all author/reviewer work stopped by13:57:46.694044; no gap charged",
+      "model_or_effort_override": false,
+      "retry_loop": false
     }
   ],
   "known_idle_intervals": [
@@ -579,7 +599,7 @@
     {
       "contributor": "root",
       "start_utc": "2026-10-26T13:53:31.268439+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:58:21Z",
       "reason": "Frozen purecodec integrated; independent reviewer owns assessment; correction capacity retained"
     }
   ],
