@@ -76,5 +76,15 @@
   "first_standalone_release_approval": "docs/bark/amendments/2026-10-25-launchpad-first/OWNER-RELEASE-BOUNDARIES-2026-10-26.md",
   "net_target_clarification": "docs/bark/amendments/2026-10-25-launchpad-first/NET-TARGET-CLARIFICATION-2026-10-26.md",
   "provisional_configuration": "ConfigurationAprovider-awarenet-target/.68curveHYPOTHESIS; allpriorprotectionspreserved; no finalprice/live/spend/vendoraward",
-  "transaction_dispute_pilot": "docs/bark/amendments/2026-10-25-launchpad-first/TRANSACTION-DISPUTE-PILOT-2026-10-26.md"
+  "transaction_dispute_pilot": "docs/bark/amendments/2026-10-25-launchpad-first/TRANSACTION-DISPUTE-PILOT-2026-10-26.md",
+  "consolidated_dispute_compensation_pilot": "docs/bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+  "unapproved_next_stage_proposal": {
+    "source": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage/OWNER-DELIVERY-PROPOSAL.md",
+    "sha256": "f2962745f5372b277c08a82eaffbb1c29f8b06c5c189224d1bb1a2bc60bda6f5",
+    "working_feasibility_response": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage/WORKING-FEASIBILITY-RESPONSE.md",
+    "status": "PROPOSED_ONLY_NOT_ACTIVATED",
+    "owner_confirmed_clarification_principles": true,
+    "extends_or_resets_phase_a_cap": false,
+    "implementation_installation_spending_authority_added": false
+  }
 }

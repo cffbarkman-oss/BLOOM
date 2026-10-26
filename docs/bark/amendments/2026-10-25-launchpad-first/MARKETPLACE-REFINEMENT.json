@@ -32,7 +32,7 @@
   },
   "settlement_fee_recovery_receipt": "SETTLEMENT-FEE-RECOVERY-RECEIPT.md",
   "remaining_policy_gaps": [
-    "Costed funding policy and implementation controls/terms for the confirmed evidence-based direct-loss remediation approach, before public commitments"
+    "Costed funding/reserves/replenishment, responsible operators and payment authority before public commitments; any proposed numerical caps/deductibles/payout deadlines require evidence and owner approval. The complete dispute/remediation programme is approved provisional policy, not an open approach selection."
   ],
   "evidence_commitment_gates": [
     "Finalproductionfee sheet",
@@ -44,7 +44,11 @@
     "confirmed_approach": "Option2 evidence-based direct-loss remediation",
     "public_commitment_gate": "COSTED FUNDING POLICY required before public commitments",
     "payout_spend_insurance_authorized": false,
-    "scope": "No new payout, spending, insurance or recovery permission; costed controls/terms remain to define before commitments"
+    "scope": "No new payout, spending, insurance or recovery permission; costed controls/terms remain to define before commitments",
+    "confirmed_programme": "Complete Option 2 provisional pilot programme, consolidated with existing dispute process",
+    "source": "CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
+    "funding_direction": "Explicitly allocated Bark operating funds only; no protected liquidity, user balances, owed rewards or other earmarked funds",
+    "open_commitments": "Amounts/caps/deductibles/reserves/replenishment/payout timing/operators/payment authority require evidence and owner approval; no unlimited promise"
   },
   "first_standalone_release_boundary": "Approved26October2026: fullcreator-to-traderloopforBark-launchedSolana tokens +companionannouncements/moderatedpublicchat/optionalAI; bothpaths/wallets/claims/support preserved",
   "release_boundary_source": "OWNER-RELEASE-BOUNDARIES-2026-10-26.md",
@@ -54,6 +58,7 @@
     "source": "TRANSACTION-DISPUTE-PILOT-2026-10-26.md",
     "implementation_authority_added": false,
     "financial_authority_added": false,
-    "remaining_commitments": "Compensation amounts, funding, payout arrangements, responsible operators and discretionary limits remain unresolved; additional proposals not approved"
+    "remaining_commitments": "Compensation amounts, funding, payout arrangements, responsible operators and discretionary limits remain unresolved; additional proposals not approved",
+    "consolidated_reading": "CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md"
   }
 }

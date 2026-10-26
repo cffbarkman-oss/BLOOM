@@ -1,3 +1,5 @@
+> **Later 26 October 2026 consolidation:** [complete compensation/dispute provisional policy](CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md) is now supplied and approved. The historical audit gap below no longer means that the programme or procedure is undecided. Costed operating funding, reserves, operators, numerical limits and payment authority remain separate commitments.
+
 > **26 October 2026 supersession:** the [complete transaction-dispute Option 2 provisional pilot](TRANSACTION-DISPUTE-PILOT-2026-10-26.md) is now approved. The earlier missing-procedure finding below remains a dated source-audit observation, not a current open product vote. Costed compensation funding/amounts/operators/payment authority remain separate; no new implementation or funds are authorized.
 
 # Recovered settlement, fee and recovery policy — 25 October 2026
