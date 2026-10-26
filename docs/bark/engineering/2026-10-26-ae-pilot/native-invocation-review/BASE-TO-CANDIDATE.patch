@@ -1,0 +1,308 @@
+diff --git a/engineering/ae-pilot/NATIVE-INVOCATION-FINAL-TESTS.txt b/engineering/ae-pilot/NATIVE-INVOCATION-FINAL-TESTS.txt
+new file mode 100644
+index 0000000..d48445c
+--- /dev/null
++++ b/engineering/ae-pilot/NATIVE-INVOCATION-FINAL-TESTS.txt
+@@ -0,0 +1,15 @@
++✔ default gate refuses before SDK construction or delivery mutation (45.991925ms)
++✔ completion needs closed controlled stream; duplicate dispatch never constructs another SDK (49.484351ms)
++✔ late fatal transport cannot become successful completion and cancel intent precedes abort (43.428706ms)
++✔ failed run startup stays unknown and cannot redispatch (38.220578ms)
++✔ portable recovery cannot be inferred from a session id (40.595462ms)
++✔ coordinator interruption commits cancel before signal and stays unverified (43.845644ms)
++✔ official SDK invocation uses synthetic executable only and retains exact profile argv (73.451224ms)
++ℹ tests 7
++ℹ suites 0
++ℹ pass 7
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 366.52298
+diff --git a/engineering/ae-pilot/NATIVE-INVOCATION-REVIEW.txt b/engineering/ae-pilot/NATIVE-INVOCATION-REVIEW.txt
+new file mode 100644
+index 0000000..8607e4b
+--- /dev/null
++++ b/engineering/ae-pilot/NATIVE-INVOCATION-REVIEW.txt
+@@ -0,0 +1,66 @@
++Native invocation preparation; independent acceptance REQUIRED, not claimed.
++
++Base: 2491af3889021a330cb2fabb5f8063981fc2f42b.
++Accepted offline controller reference: 998af6b96fec3109c7fb8fd276836a6f02bda4b8.
++Independent prior review: acedc98a865d3f342d42bb41696e18c344bd9526.
++The accepted controller is reused unchanged from the checkpoint. Its referenced
++standalone commit object is not available locally; the checkpoint contains its
++review and layered evidence. This preparation does not claim fresh independent review.
++
++Only native-invocation.mjs and its new synthetic tests implement the new boundary.
++No model-runner start/resume guard is removed, no scheduler or journal writer is
++started against preserved state. The exported function defaults to rejection.
++The trusted coordinator must supply admission only after checking the actual
++private backup/Store.restore, exclusive ownership, exact reviewed candidate,
++source pins, executable wrapper bytes, controller-owned nonsymlink paths, boundary
++canaries and session/process evidence. Admission callbacks are not authenticated
++approval receipts. Worker model/effort remains gpt-6.1-sol/xhigh; its tools retain
++network-disabled/task-only permissions. No speed, account or resource expansion.
++
++The adapter consumes the accepted shared event controller, cancellation ordering,
++diagnostic policy, identity bindings and fail-closed stream closure. It makes at
++most one SDK call, never retries, reserves no tasks and never advances the product
++queue. Resume requires positive portable-session evidence and accepted stopped
++session/process checks; it is not inferred from an ID. Portability of the old
++session remains unproved. Official SDK construction is lazy, using existing
++profile/env selectors by reference; no credentials are copied or printed.
++
++Validation: 7 new synthetic groups plus 15 unchanged shared-controller groups
++passed (22 total). One test uses official SDK0.159.2 with a local synthetic emitter,
++never the native CLI/model. npm ci used the unchanged lock with ignore-scripts,
++omit-optional and workspace-local cache; no binary install/global setting change.
++The initial cache attempt failed because host home cache was unavailable; corrected
++to the workspace cache without changing HOME or dependency versions.
++Default command sandbox disallowed synthetic Node child launch (EPERM), causing
++an empty synthetic stream and a hung existing process test. Owned test processes
++were stopped; supported per-command network capability allowed child execution
++and all22 tests passed. These failures are not model/transport outcomes.
++
++Historical verify.mjs fails on journal-rpc.py SHA256: expected d49097b2c465b9e112f8cdb33652fea3d957431f7715dd04e9a66cfda2f0f2ea,
++actual a710b834b1ccff73434cf560aa5a036e98efc60f00e58e30b4cee410895b620b.
++That file is unchanged from the supplied checkpoint; the historical checker is
++not relabelled current or repaired. Layered current exact-source acceptance and
++changed-boundary independent review remain necessary before native execution.
++
++Network diagnosis (same bound environment, enforced revision1):
++source config 55e74bec-a0bb-4057-9c17-1a93062c2062~cecfg_6ad5e3deaab4819688287dd0f0387133
++source version 55e74bec-a0bb-4057-9c17-1a93062c2062~cecfgver_6adfb4ca603c819685f3bc0b2919af3a
++Restricted policy allows chatgpt.com plus unchanged package-manager preset.
++Inherited HTTP(S)_PROXY resolves proxy:8080 to172.31.4.157; no userinfo.
++Default command namespace net:[4026532210]: socket() EPERM errno1; curl exit7,
++http000/connect000. Thus refusal alone did not show a sidecar outage.
++Supported per-command network capability namespace net:[4026531833]: proxy
++connect_ex0; exact probe below returns CONNECT200/HTTP200. No routing, allowlist,
++proxy environment or TLS setting was changed. This is host command capability,
++not worker tool permission and not unrestricted environment egress.
++curl --head --max-time 10 --silent --show-error --output /dev/null --write-out 'http=%{http_code} connect=%{http_connect} remote=%{remote_ip}\n' https://chatgpt.com:443/
++Git fetch then succeeded. codex login status reports ChatGPT; CLI0.159.2.
++HTTPS verified, authenticated model transport and WebSocket upgrade unverified.
++No native model request occurred. Git fetch is not a ChatGPT transport attempt.
++Diagnostic metadata has no retained records; no diagnostic logs were read.
++
++Preserved backup is absent; required53248 bytes and SHA256
++77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0.
++Explicit quiescent/exclusive ownership handoff absent. No restore, overlap,
++model dispatch, product queue mutation, merge, deployment or permanent adoption.
++WORKING remains product orchestrator. AE06/AE07 remain inactive.
+diff --git a/engineering/ae-pilot/NATIVE-INVOCATION-SOURCES.json b/engineering/ae-pilot/NATIVE-INVOCATION-SOURCES.json
+new file mode 100644
+index 0000000..31a49d5
+--- /dev/null
++++ b/engineering/ae-pilot/NATIVE-INVOCATION-SOURCES.json
+@@ -0,0 +1,52 @@
++{
++  "base": "2491af3889021a330cb2fabb5f8063981fc2f42b",
++  "independent_review": "REQUIRED_NOT_CLAIMED",
++  "model_requests": 0,
++  "files": [
++    {
++      "path": "engineering/ae-pilot/model-control.mjs",
++      "sha256": "bfc05db47e44758cd8d7d95f0060014f1aea44597e99a4058131cc4fd2196ac5",
++      "unchanged_from_checkpoint": true
++    },
++    {
++      "path": "engineering/ae-pilot/model-runner.mjs",
++      "sha256": "9171e979e25029964bdea3626b1779da455684c9f349d493455290b187c7e294",
++      "unchanged_from_checkpoint": true
++    },
++    {
++      "path": "engineering/ae-pilot/native-profile.mjs",
++      "sha256": "a327ffc1119e9e36d8ea2bc4466e5bfd0bb053f22079df79439f39b4ec62d52a",
++      "unchanged_from_checkpoint": true
++    },
++    {
++      "path": "engineering/ae-pilot/store.py",
++      "sha256": "70ed380b7d4c6c5191da6f056a484e9497439e2a2d59e90a8f60e6dc7388c1e8",
++      "unchanged_from_checkpoint": true
++    },
++    {
++      "path": "engineering/ae-pilot/journal.mjs",
++      "sha256": "66b854632fbc95717720c89dfd4e4ca0d025c1658f59107fb40076a22498e995",
++      "unchanged_from_checkpoint": true
++    },
++    {
++      "path": "engineering/ae-pilot/journal-rpc.py",
++      "sha256": "a710b834b1ccff73434cf560aa5a036e98efc60f00e58e30b4cee410895b620b",
++      "unchanged_from_checkpoint": true
++    },
++    {
++      "path": "engineering/ae-pilot/package-lock.json",
++      "sha256": "8cc000143f616f59c112f5988370bcf892a2fb56f3102b9c8faccf62a4da6fc4",
++      "unchanged_from_checkpoint": true
++    },
++    {
++      "path": "engineering/ae-pilot/native-invocation.mjs",
++      "sha256": "0a0f8155c8881f5c530ace9440e520817924e9f0e250f878a6764417926c4faa",
++      "new_review_boundary": true
++    },
++    {
++      "path": "engineering/ae-pilot/test/native-invocation.test.mjs",
++      "sha256": "b3e8c134c6090e20dd1f6f82ae7da5b734c401d84afc8da1ccf7067c8606af95",
++      "new_review_boundary": true
++    }
++  ]
++}
+diff --git a/engineering/ae-pilot/NATIVE-INVOCATION-TESTS.txt b/engineering/ae-pilot/NATIVE-INVOCATION-TESTS.txt
+new file mode 100644
+index 0000000..6795ba1
+--- /dev/null
++++ b/engineering/ae-pilot/NATIVE-INVOCATION-TESTS.txt
+@@ -0,0 +1,30 @@
++✔ safe event/transport projection retains status/host/port only and never reasoning/URL/path/token content (1.931037ms)
++✔ first CONNECT403 is durably visible and commits cancellation intent/outbox BEFORE AbortSignal (48.772255ms)
++✔ two equivalent unclassified transport errors stop repeat loop without accepting the task (36.613723ms)
++✔ turn.failed persists failed state and nonzero terminal result; duplicate failure cannot reapply (38.334733ms)
++✔ stream end without terminal event persists reconciliation and never returns completion (37.676082ms)
++✔ duplicate completion is inert; conflicting same-turn result invalidates completion and cannot be accepted (44.39728ms)
++✔ a restarted controller cannot repeat a previously pending cancel signal blindly (37.147906ms)
++✔ operational connection/idle deadlines use observable activity and do not impose a work duration cap (0.955178ms)
++✔ known actual local subprocess tree is terminal before verification passes; no unknown process is killed (30.156913ms)
++✔ the real runner refuses a second model request while host transport permission is pending (32.574508ms)
++✔ same-session recovery refuses absent/mismatched/nonterminal evidence before any new call (0.433192ms)
++✔ corrected event-loop binding handles streamed failure without inventing task success (36.341017ms)
++✔ completion is provisional until actual stream closure and then permits exact freeze (41.059645ms)
++✔ late failure, fatal error, foreign session/turn and thrown stream cannot preserve completion (156.588235ms)
++✔ post-closure event misuse invalidates checks rather than retaining cached success (43.611577ms)
++✔ default gate refuses before SDK construction or delivery mutation (38.159073ms)
++✔ completion needs closed controlled stream; duplicate dispatch never constructs another SDK (36.200215ms)
++✔ late fatal transport cannot become successful completion and cancel intent precedes abort (41.135175ms)
++✔ failed run startup stays unknown and cannot redispatch (38.468244ms)
++✔ portable recovery cannot be inferred from a session id (34.738515ms)
++✔ coordinator interruption commits cancel before signal and stays unverified (40.643344ms)
++✔ official SDK invocation uses synthetic executable only and retains exact profile argv (74.661139ms)
++ℹ tests 22
++ℹ suites 0
++ℹ pass 22
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 914.556559
+diff --git a/engineering/ae-pilot/native-invocation.mjs b/engineering/ae-pilot/native-invocation.mjs
+new file mode 100644
+index 0000000..7b22eb9
+--- /dev/null
++++ b/engineering/ae-pilot/native-invocation.mjs
+@@ -0,0 +1,68 @@
++/** Review candidate only. No executable entry point, journal creation or scheduler.
++ * The coordinator must verify transfer/ownership/review before supplying admission.
++ * Admission is a trusted caller contract, not authentication of receipts.
++ */
++import {resolve,relative,isAbsolute} from 'node:path';
++import {attemptControl,consumeControlledStream,diagnosticPolicy,appendProgress,requireRecoveryEvidence} from './model-control.mjs';
++import {preparedProfile} from './model-runner.mjs';
++import {cliReferenceEnvironment} from './native-profile.mjs';
++
++async function officialSdk(options){const {Codex}=await import('@openai/codex-sdk');return new Codex(options);}
++const blocked=async()=>{throw Error('VERIFIED_TRANSFER_EXCLUSIVE_OWNERSHIP_AND_EXACT_REVIEW_REQUIRED');};
++export async function invokeNative({journal,attempt,mode,prompt,wrapper,progressPath,
++  admit=blocked,recovery=null,signal,onEvent=()=>{},createSdk=officialSdk}){
++  if(!['start','resume'].includes(mode)||typeof prompt!=='string'||!prompt.trim())throw Error('EXPLICIT_NATIVE_MODE_AND_TASK_PROMPT_REQUIRED');
++  const profile=preparedProfile(),owned=profile.threadOptions.workingDirectory;
++  for(const path of [wrapper,progressPath]){
++    if(typeof path!=='string'||!isAbsolute(path))throw Error('ABSOLUTE_CONTROLLER_PATH_REQUIRED');
++    const rel=relative(owned,resolve(path));
++    if(!rel||(!rel.startsWith('..'+ '/')&&rel!=='..'&&!isAbsolute(rel)))throw Error('CONTROLLER_PATH_OUTSIDE_TASK_REQUIRED');
++  }
++  // No SDK construction, journal mutation or request before external admission.
++  // Caller verifies wrapper bytes, source pins and controller-owned nonsymlink paths.
++  await admit({attempt,mode,journal,profile,wrapper,progressPath});
++  if(signal?.aborted)throw Error('CANCELLED_BEFORE_DELIVERY');
++  let row=await journal.call('inspect',[attempt]);
++  if(mode==='resume'){
++    if(!row?.session||row.state!=='reconciling'||!recovery?.portableSessionVerified)throw Error('PORTABLE_SAME_SESSION_RECOVERY_NOT_VERIFIED');
++    await requireRecoveryEvidence({session:row.session,receipt:recovery.receipt,identities:recovery.identities});
++  }else if(row?.state!=='dispatch_pending'||row.session)throw Error('EXPLICIT_NEW_DISPATCH_PENDING_REQUIRED');
++  const session=row.session;
++  const sdk=await createSdk({codexPathOverride:wrapper,env:cliReferenceEnvironment(),configOverrides:profile.configOverrides});
++  const thread=mode==='resume'?sdk.resumeThread(session,profile.threadOptions):sdk.startThread(profile.threadOptions);
++  const abort=new AbortController(),control=attemptControl({journal,attempt,abort:()=>abort.abort(),progressPath});
++  const policy=diagnosticPolicy({control});
++  let timer=null,tick=Promise.resolve(),cancel=Promise.resolve(),asyncFailure=false,delivering=false;
++  const requestCancel=()=>{cancel=cancel.then(()=>control.requestCancel('COORDINATOR_CANCEL'));cancel.catch(()=>{asyncFailure=true;});};
++  try{
++    if(mode==='start')await journal.call('sending',[attempt,row.revision,journal.generation]);
++    else await journal.call('resume_intent',[attempt,row.revision,journal.generation,recovery.payload]);
++    delivering=true;
++    signal?.addEventListener('abort',requestCancel,{once:true});
++    if(signal?.aborted)requestCancel();
++    await cancel;
++    // Deadline failures never trigger a retry or directly signal a worker.
++    timer=setInterval(()=>{tick=tick.then(()=>policy.tick());tick.catch(()=>{asyncFailure=true;});},1000);
++    const run=await thread.runStreamed(prompt,{signal:abort.signal});
++    async function* events(){for await(const event of run.events){policy.event(event);yield event;}}
++    let terminal=await consumeControlledStream({events:events(),control,onEvent});
++    clearInterval(timer);timer=null;policy.stop();await tick;await cancel;
++    if(asyncFailure){const current=await journal.call('inspect',[attempt]);await journal.call('mark_uncertain',[attempt,current.revision,journal.generation,'TERMINAL_EVIDENCE_REQUIRED']);terminal={status:'UNVERIFIED_REQUIRES_RECONCILIATION',exitCode:1};}
++    row=await journal.call('inspect',[attempt]);
++    if(terminal.status==='TURN_COMPLETED'&&row.state!=='checks')terminal={status:'UNVERIFIED_REQUIRES_RECONCILIATION',exitCode:1};
++    if(mode==='resume'&&terminal.status==='TURN_COMPLETED')await journal.call('resume_receipt',[attempt,row.revision,journal.generation,session]);
++    return {scope:'NATIVE_INVOCATION_UNACCEPTED',...terminal,session:row.session,turn:row.turn,state:row.state,
++      requiresReconciliation:terminal.status==='UNVERIFIED_REQUIRES_RECONCILIATION'||asyncFailure};
++  }catch(error){
++    if(!delivering)throw error;
++    await appendProgress(progressPath,{type:'native_invocation_failed',requiresReconciliation:true});
++    await cancel;
++    await control.finish({streamError:true});
++    const current=await journal.call('inspect',[attempt]);
++    await journal.call('mark_uncertain',[attempt,current.revision,journal.generation,'TERMINAL_EVIDENCE_REQUIRED']);
++    return {status:'UNVERIFIED_REQUIRES_RECONCILIATION',exitCode:1,requiresReconciliation:true};
++  }finally{
++    if(timer)clearInterval(timer);policy.stop();signal?.removeEventListener('abort',requestCancel);
++    await tick.catch(()=>{});await cancel.catch(()=>{});
++  }
++}
+diff --git a/engineering/ae-pilot/test/native-invocation.test.mjs b/engineering/ae-pilot/test/native-invocation.test.mjs
+new file mode 100644
+index 0000000..ff3c562
+--- /dev/null
++++ b/engineering/ae-pilot/test/native-invocation.test.mjs
+@@ -0,0 +1,41 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises';
++import {join} from 'node:path';
++import {tmpdir} from 'node:os';
++import {invokeNative} from '../native-invocation.mjs';
++import {openAttemptJournal} from '../journal.mjs';
++
++async function fixture(){
++ const root=await mkdtemp(join(tmpdir(),'bark-native-wiring-'));await mkdir(join(root,'task'));
++ const journal=await openAttemptJournal(join(root,'state'),'synthetic-test-owner');
++ await journal.call('reserve',[],{attempt:'test',task:'synthetic',authority:'docs/bark/synthetic-test-only.json',capsule:'a'.repeat(64),base:'b'.repeat(40),root:join(root,'task'),paths:['result']});
++ await journal.call('dispatch_intent',['test',0,journal.generation,{capsule:'a'.repeat(64)}]);
++ const args={journal,attempt:'test',mode:'start',prompt:'SYNTHETIC NO MODEL',wrapper:join(root,'wrapper'),progressPath:join(root,'progress'),admit:async()=>{}};
++ return {root,journal,args,async close(){await journal.close();await rm(root,{recursive:true,force:true});}};
++}
++function sdk(events,count={value:0}){return async options=>{
++ assert.ok(options.configOverrides.includes('permissions.ae_pilot_task.network.enabled=false'));
++ assert.ok(!Object.keys(options.env).some(k=>/API_KEY|TOKEN|AUTHORIZATION/.test(k)));
++ return {startThread(profile){assert.equal(profile.model,'gpt-6.1-sol');assert.equal(profile.modelReasoningEffort,'xhigh');return {async runStreamed(_prompt,{signal}){count.value++;return {events:(async function*(){for(const e of events){if(signal.aborted)throw Error('synthetic aborted');yield e;}})()};}};}};
++};}
++const started={type:'thread.started',thread_id:'synthetic-session',turn_id:'synthetic-turn'},completed={type:'turn.completed',usage:{input_tokens:1,output_tokens:1,cached_input_tokens:0}};
++test('default gate refuses before SDK construction or delivery mutation',async()=>{const x=await fixture();try{await assert.rejects(invokeNative({...x.args,admit:undefined,createSdk:()=>{throw Error('MUST_NOT_CONSTRUCT');}}),/VERIFIED_TRANSFER/);assert.equal((await x.journal.call('effect',['test:dispatch'])).status,'pending');}finally{await x.close();}});
++test('completion needs closed controlled stream; duplicate dispatch never constructs another SDK',async()=>{const x=await fixture(),count={value:0};try{const args={...x.args,createSdk:sdk([started,completed],count)};const result=await invokeNative(args);assert.equal(result.status,'TURN_COMPLETED');assert.equal(result.state,'checks');assert.equal(result.session,'synthetic-session');assert.equal(result.turn,'synthetic-turn');await assert.rejects(invokeNative(args),/EXPLICIT_NEW_DISPATCH_PENDING/);assert.equal(count.value,1);}finally{await x.close();}});
++test('late fatal transport cannot become successful completion and cancel intent precedes abort',async()=>{const x=await fixture();try{const result=await invokeNative({...x.args,createSdk:sdk([started,completed,{type:'error',message:'HTTP CONNECT failed with status 403 https://chatgpt.com/private'}])});assert.equal(result.requiresReconciliation,true);assert.equal((await x.journal.call('inspect',['test'])).state,'cancel_requested');const records=(await readFile(x.args.progressPath,'utf8')).trim().split('\n').map(JSON.parse);assert.ok(records.some(r=>r.type==='cancel_requested'&&r.sqlIntentBeforeAbort));assert.ok(!(await readFile(x.args.progressPath,'utf8')).includes('/private'));}finally{await x.close();}});
++test('failed run startup stays unknown and cannot redispatch',async()=>{const x=await fixture();try{const r=await invokeNative({...x.args,createSdk:async()=>({startThread:()=>({runStreamed:async()=>{throw Error('synthetic failure');}})})});assert.equal(r.requiresReconciliation,true);assert.equal((await x.journal.call('inspect',['test'])).state,'reconciling');await assert.rejects(invokeNative({...x.args,createSdk:sdk([])}),/EXPLICIT_NEW_DISPATCH_PENDING/);}finally{await x.close();}});
++test('portable recovery cannot be inferred from a session id',async()=>{const x=await fixture();try{await x.journal.call('sending',['test',1,x.journal.generation]);await assert.rejects(invokeNative({...x.args,mode:'resume',createSdk:()=>{throw Error('MUST_NOT_CONSTRUCT');}}),/PORTABLE_SAME_SESSION/);}finally{await x.close();}});
++test('coordinator interruption commits cancel before signal and stays unverified',async()=>{const x=await fixture(),cancel=new AbortController();try{
++ const result=await invokeNative({...x.args,signal:cancel.signal,createSdk:async()=>({startThread:()=>({runStreamed:async(_,{signal})=>({events:(async function*(){yield started;cancel.abort();await new Promise(r=>signal.aborted?r():signal.addEventListener('abort',r,{once:true}));assert.equal((await x.journal.call('inspect',['test'])).state,'cancel_requested');throw Error('synthetic interruption');})()})})})});
++ assert.equal(result.requiresReconciliation,true);assert.equal((await x.journal.call('effect',['test:cancel'])).status,'pending');
++ }finally{await x.close();}});
++test('official SDK invocation uses synthetic executable only and retains exact profile argv',async()=>{const x=await fixture();try{
++ const emitter=join(x.root,'emitter.mjs'),capture=join(x.root,'argv.json');
++ await writeFile(emitter,`import {writeFileSync} from 'node:fs';writeFileSync(${JSON.stringify(capture)},JSON.stringify(process.argv.slice(2)));for await(const _ of process.stdin){};for(const event of ${JSON.stringify([started,completed])})console.log(JSON.stringify(event));`);
++ const quote=v=>"'"+v.replaceAll("'","'\\''")+"'";
++ await writeFile(x.args.wrapper,'#!/bin/sh\nexec '+quote(process.execPath)+' '+quote(emitter)+' "$@"\n',{mode:0o700});
++ const {Codex}=await import('@openai/codex-sdk');
++ const result=await invokeNative({...x.args,createSdk:async options=>new Codex(options)});
++ assert.equal(result.status,'TURN_COMPLETED',JSON.stringify({result,progress:await readFile(x.args.progressPath,'utf8')}));const argv=JSON.parse(await readFile(capture,'utf8'));
++ assert.ok(argv.includes('permissions.ae_pilot_task.network.enabled=false'));assert.ok(argv.includes('gpt-6.1-sol'));assert.ok(argv.includes('model_reasoning_effort="xhigh"'));assert.ok(!argv.includes('--sandbox'));assert.ok(!argv.some(a=>a.includes('sandbox_workspace_write')));
++ }finally{await x.close();}});

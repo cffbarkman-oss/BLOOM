@@ -1,0 +1,16 @@
+{
+  "base": "2491af3889021a330cb2fabb5f8063981fc2f42b",
+  "candidate": "740022b783d1b7b46470cb98de106ed4de4919ac",
+  "file": "engineering/ae-pilot/journal-rpc.py",
+  "base_candidate_bytes_identical": true,
+  "original_manifest_unchanged": true,
+  "historical_expected_sha256": "d49097b2c465b9e112f8cdb33652fea3d957431f7715dd04e9a66cfda2f0f2ea",
+  "actual_base_and_candidate_sha256": "a710b834b1ccff73434cf560aa5a036e98efc60f00e58e30b4cee410895b620b",
+  "last_change_commit": "c075896e3d1a79030819e15b67f6d17bfadfba6e",
+  "change_is_ancestor_of_base": true,
+  "disposition": "Pre-existing source evolution after original receipt; no expected hash rewritten. Historical checker failure retained for both exact Git revisions. Layered correction verifier is assessed separately.",
+  "historical_expected_matches_pre_correction_commit": "56a5766bac388067caa24789e9dec310a3b06c09",
+  "historical_commit_sha256": "d49097b2c465b9e112f8cdb33652fea3d957431f7715dd04e9a66cfda2f0f2ea",
+  "pre_existing_change_detail": "c075896 adds close_stream to RPC method allowlist; base already includes it.",
+  "layered_verifier_status": "UNAVAILABLE_HISTORICAL_OBJECT: original187b73 reference not served by remote; cannot claim layered pass. Exact raw failure preserved."
+}

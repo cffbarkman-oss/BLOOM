@@ -1,0 +1,21 @@
+commit c075896e3d1a79030819e15b67f6d17bfadfba6e
+Author:     Charles Barkman <cffbarkman@gmail.com>
+AuthorDate: Mon Oct 26 19:52:17 2026 +0000
+Commit:     Charles Barkman <cffbarkman@gmail.com>
+CommitDate: Mon Oct 26 20:04:58 2026 +0000
+
+    fix: quarantine incoherent SDK terminal and identity receipts [skip ci]
+
+diff --git a/engineering/ae-pilot/journal-rpc.py b/engineering/ae-pilot/journal-rpc.py
+index ae807ca..ed3a9d5 100644
+--- a/engineering/ae-pilot/journal-rpc.py
++++ b/engineering/ae-pilot/journal-rpc.py
+@@ -1,7 +1,7 @@
+ """One long-lived locked writer; local private pipe, never a network endpoint."""
+ import json,sys,pathlib
+ from store import Store
+-allowed={'inspect','reserve','dispatch_intent','sending','observe','cancel','freeze','review','integrated','backup','effect','resume_intent','resume_receipt','mark_uncertain'}
++allowed={'inspect','reserve','dispatch_intent','sending','observe','cancel','freeze','review','integrated','backup','effect','resume_intent','resume_receipt','mark_uncertain','close_stream'}
+ store=Store(sys.argv[1],sys.argv[2])
+ try:
+  print(json.dumps({'ready':True,'generation':store.generation}),flush=True)

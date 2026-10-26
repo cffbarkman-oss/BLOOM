@@ -1,0 +1,49 @@
+fatal: path 'docs/bark/engineering/2026-10-26-ae-pilot/execution/EVIDENCE.json' exists on disk, but not in '187b73ab2c3a5a128bf2e8e76abdbfa0135b381e'
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: git show 187b73ab2c3a5a128bf2e8e76abdbfa0135b381e:docs/bark/engineering/2026-10-26-ae-pilot/execution/EVIDENCE.json
+fatal: path 'docs/bark/engineering/2026-10-26-ae-pilot/execution/EVIDENCE.json' exists on disk, but not in '187b73ab2c3a5a128bf2e8e76abdbfa0135b381e'
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:942:11)
+    at execFileSync (node:child_process:978:15)
+    at git (file:///workspace/work/BARK-pilot-continuation/docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/verify.mjs:3:244)
+    at file:///workspace/work/BARK-pilot-continuation/docs/bark/engineering/2026-10-26-ae-pilot/execution/review-correction-02/verify.mjs:4:27 {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(150) [Uint8Array] [
+      102,  97, 116,  97, 108,  58,  32, 112,  97, 116, 104,  32,
+       39, 100, 111,  99, 115,  47,  98,  97, 114, 107,  47, 101,
+      110, 103, 105, 110, 101, 101, 114, 105, 110, 103,  47,  50,
+       48,  50,  54,  45,  49,  48,  45,  50,  54,  45,  97, 101,
+       45, 112, 105, 108, 111, 116,  47, 101, 120, 101,  99, 117,
+      116, 105, 111, 110,  47,  69,  86,  73,  68,  69,  78,  67,
+       69,  46, 106, 115, 111, 110,  39,  32, 101, 120, 105, 115,
+      116, 115,  32, 111, 110,  32, 100, 105, 115, 107,  44,  32,
+       98, 117, 116,  32,
+      ... 50 more items
+    ]
+  ],
+  pid: 2632,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(150) [Uint8Array] [
+    102,  97, 116,  97, 108,  58,  32, 112,  97, 116, 104,  32,
+     39, 100, 111,  99, 115,  47,  98,  97, 114, 107,  47, 101,
+    110, 103, 105, 110, 101, 101, 114, 105, 110, 103,  47,  50,
+     48,  50,  54,  45,  49,  48,  45,  50,  54,  45,  97, 101,
+     45, 112, 105, 108, 111, 116,  47, 101, 120, 101,  99, 117,
+    116, 105, 111, 110,  47,  69,  86,  73,  68,  69,  78,  67,
+     69,  46, 106, 115, 111, 110,  39,  32, 101, 120, 105, 115,
+    116, 115,  32, 111, 110,  32, 100, 105, 115, 107,  44,  32,
+     98, 117, 116,  32,
+    ... 50 more items
+  ]
+}
+
+Node.js v24.19.0
