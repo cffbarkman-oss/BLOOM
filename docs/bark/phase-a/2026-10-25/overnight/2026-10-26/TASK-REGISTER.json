@@ -116,7 +116,9 @@
         "N19",
         "N20",
         "N21",
-        "N22"
+        "N22",
+        "N23",
+        "N24"
       ],
       "current_frozen_scope": "N14 at6143af7f894dc3825c15b5d51f469dae1b6ae307",
       "activity": "N14 support review;N17/N15/N18 queued;N19/N20 implementation active",
@@ -746,6 +748,45 @@
       "worktree": "/workspace/BARK-overnight-cash-statement",
       "branch": "overnight/cash-statement-2026-10-26",
       "base": "dd07ffc"
+    },
+    {
+      "id": "N23",
+      "title": "Private saved discovery presets",
+      "owner": "overnight_interface",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N01",
+        "N10",
+        "N14"
+      ],
+      "resource_dependency": "N21 freeze; prior review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-PRESETS-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N24",
+      "title": "Durable safe appearance drafts",
+      "owner": "overnight_journal",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N01",
+        "N11",
+        "N18"
+      ],
+      "resource_dependency": "N22 freeze and N18 dependency review clear; prior corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-DRAFT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
