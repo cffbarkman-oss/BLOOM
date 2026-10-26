@@ -710,7 +710,7 @@
       "id": "N19",
       "title": "Fictional account wallet and recovery boundary study",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -720,13 +720,13 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef",
+      "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-wallet-boundary",
       "branch": "overnight/wallet-boundary-2026-10-26",
       "base": "95ff760",
       "integration": "dd07ffc",
-      "implementer_tests": "29Node+13browser groups after actor-context correction",
+      "implementer_tests": "32Node+13browser groups; legacyjournal replay preserved",
       "root_checks": "Combined N19/N20 Node run38passed;desktop captures inspected",
       "review_finding": {
         "priority": "P2",
@@ -735,11 +735,11 @@
         "scope": "Synthetic context fidelity; no real auth or wallet access",
         "fix_owner": "overnight_interface"
       },
-      "previous_candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+      "previous_candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef",
       "additional_review_findings": [
         {
           "priority": "P2",
-          "status": "open",
+          "status": "fixed; independent closure pending",
           "summary": "Operator dry-run nested result exposes private user clock despite redacted top-level projection",
           "fix_owner": "overnight_interface"
         }
@@ -749,7 +749,7 @@
       "id": "N20",
       "title": "Fictional unfunded boost nomination and review",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01"
       ],
@@ -766,13 +766,20 @@
       "base": "547f7bc",
       "integration": "61e781a",
       "implementer_tests": "12Node+9browser groups;3captures",
-      "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected"
+      "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "open",
+        "summary": "Mismatched successful actor response can show reviewer controls under observer selector",
+        "fix_owner": "overnight_journal",
+        "scope": "Fictional review context, no financial bypass"
+      }
     },
     {
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N06",
         "N13"
@@ -835,7 +842,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01",
         "N11"
@@ -1098,6 +1105,10 @@
     {
       "event": "N25 read-only checker frozen;N19 nested private-clock projection finding under correction;N21 paused",
       "candidate": "4864eacec85333c9a142a9aa323013412e761ed1"
+    },
+    {
+      "event": "N19 clock/replay correction ready;N20 response-binding finding routed to owner and N24 paused",
+      "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226"
     }
   ],
   "rolling_supply": {
