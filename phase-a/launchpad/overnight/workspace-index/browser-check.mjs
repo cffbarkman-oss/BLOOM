@@ -5,6 +5,7 @@ const modes={
  '--assembly-current':{dir:'assembly-current',manifest:'RUNTIME-ASSEMBLY-CURRENT.json',nodeChecks:17,nodeReceipt:'assembly-current/NODE-RESULTS.txt'},
  '--assembly-watchlist':{dir:'assembly-watchlist',manifest:'RUNTIME-ASSEMBLY-WATCHLIST.json',nodeChecks:17,nodeReceipt:'assembly-watchlist/NODE-RESULTS.txt'},
  '--assembly-library':{dir:'assembly-library/receipt-fix',manifest:'RUNTIME-ASSEMBLY-LIBRARY.json',nodeChecks:17,nodeReceipt:'assembly-library/NODE-RESULTS.txt'},
+ '--assembly-continuation':{dir:'assembly-continuation',manifest:'RUNTIME-ASSEMBLY-CONTINUATION.json',nodeChecks:17,nodeReceipt:'assembly-continuation/NODE-RESULTS.txt'},
  '--assembly-studio-assistance':{dir:'assembly-studio-assistance',manifest:'RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json',nodeChecks:17,nodeReceipt:'assembly-studio-assistance/NODE-RESULTS.txt'}
 };assert.ok(process.argv.length<=3&&Object.hasOwn(modes,process.argv[2]??''),'Only explicit assembly evidence switches are accepted');const mode=modes[process.argv[2]??''];
 const here=dirname(fileURLToPath(import.meta.url)),evidenceRoot=mode.dir?join(here,mode.dir):here,results=[],shots=[],bundle='/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js';let w,b;const directory=await mkdtemp(join(tmpdir(),'bark-companion-browser-')),sha=bytes=>createHash('sha256').update(bytes).digest('hex');
