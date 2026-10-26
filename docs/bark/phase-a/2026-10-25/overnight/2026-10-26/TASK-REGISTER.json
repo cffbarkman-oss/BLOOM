@@ -111,7 +111,8 @@
         "N14",
         "N15",
         "N16",
-        "N17"
+        "N17",
+        "N18"
       ],
       "current_frozen_scope": "N12 correctedb8ae2a9;N13 queued",
       "activity": "N12 community review;N13/N14 implementation active"
@@ -559,6 +560,23 @@
       "files": [
         "phase-a/launchpad/overnight/progression-study/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PROGRESSION-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N18",
+      "title": "Fixture creation-assistance proposal review boundary",
+      "owner": "overnight_interface",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N11"
+      ],
+      "resource_dependency": "N15 freeze; existing review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/creation-assistance-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATION-ASSISTANCE-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
