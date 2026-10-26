@@ -118,14 +118,16 @@
       ],
       "tasks": [
         "N10",
-        "N23"
+        "N23",
+        "N38"
       ],
-      "state": "ACCEPTED_SYNTHETIC_DISCOVERY_AND_PRIVATE_PRESETS",
+      "state": "ACCEPTED_SYNTHETIC_DISCOVERY_PRESETS_AND_WATCHLIST",
       "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
-      "limits": "Synthetic exact identities, optional filters/private saved rules and evidence; no live index, public preset market or safety classification",
+      "limits": "Synthetic exact identities, optional filters/private saved rules and evidence; no live index, public preset market or safety classification Watchlist is one private local fixture set, not production account authentication; projection-capture caveat corrected separately.",
       "evidence": [
         "reviews/N10-REVIEW.md",
-        "reviews/N23-INDEPENDENT-REVIEW.md"
+        "reviews/N23-INDEPENDENT-REVIEW.md",
+        "reviews/N38-INDEPENDENT-FINAL-REVIEW.md"
       ]
     },
     {
