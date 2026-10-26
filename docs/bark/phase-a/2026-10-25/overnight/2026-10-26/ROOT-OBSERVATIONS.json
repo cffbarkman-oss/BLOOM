@@ -701,6 +701,13 @@
       "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
       "issue": "Current-mode support response with unchanged selection/study but wrong intent reference enables preview/download affordance; final export revalidation rejects it",
       "status": "Runtime corrected atafb32c; independent original repro closes. Advertised source checker still needs explicit temporal correction receipt before acceptance."
+    },
+    {
+      "id": "INDEPENDENT-N32-REFRESH-BINDING",
+      "kind": "independent P2",
+      "candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
+      "issue": "Previously unseen revision with foreign attachmentstudy accepted asCURRENT; journalunchanged",
+      "status": "Originalowner correcting; independentclosurepending"
     }
   ],
   "new_packages": 0,

@@ -1355,7 +1355,7 @@
       "id": "N32",
       "title": "Reviewed appearance handoff into creator workspace",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -1382,7 +1382,9 @@
       "root_additional_evidence": "ROOT-CONTRAST-INTERFACE.json:4explore,1activity,11positions measured text failures; assigned to current owner",
       "integration": "af7e6c6",
       "implementer_tests": "76Node,11new+37retainedbrowser,8contraststates; exactsource and N27layeredverifier pass",
-      "activity": "Frozen; initialdigest/legacyreplay retained; sharedstudio unchanged"
+      "activity": "Frozen; initialdigest/legacyreplay retained; sharedstudio unchanged",
+      "review_finding": "Independent P2: unseen saved revision can carry binding.study999 while current study1 and statusCURRENT; wrong current attachment displayed, actualjournalunchanged. Same-response binding/status correction assigned.",
+      "initial_candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46"
     },
     {
       "id": "N33",
@@ -1965,6 +1967,9 @@
     {
       "event": "Three-component text contrast and historical source-test addendum independently accepted",
       "review": "9fee928dc4e8a8a84ec158cf159ef7d3387337d1"
+    },
+    {
+      "event": "N32 new-revision refresh binding discrepancy found independently; originalowner correction active; no acceptance inferred"
     }
   ],
   "rolling_supply": {
