@@ -1463,6 +1463,11 @@
     {
       "event": "Appearance import frozen; explicit companion index admitted on released owner with existing harnesses only",
       "candidate": "306f22cb0004e1cb96cc7abffe4037eca1c185af"
+    },
+    {
+      "observed_utc": "2026-10-26T05:30:00Z",
+      "event": "Current34-file Node assembly passes310 checks; review and two active tasks continue",
+      "receipt": "WINDOW-CHECKPOINT-0530.json"
     }
   ],
   "rolling_supply": {
