@@ -1,0 +1,11 @@
+{
+  "candidateRoot": "/tmp/bark-n35-review",
+  "vectors": 12,
+  "comparedAvailable": 5383,
+  "checkedUnavailable": 1529,
+  "maxAbsoluteDifference": 2.2898349882893854e-15,
+  "inputSha256": "1e0b59ebedd125bf3aa322581abf1977b1dd291365d687dbcb40bba1f989f9b3",
+  "actualOutputSha256": "ee6ed924e1151807764c22fe7d23738b9fd45a95e58e443de6c3d93e61774906",
+  "oracle": "independent closed-form rational EMA, rational population variance with Decimal70 square root; only final display units converted to float",
+  "productionPrecisionClaim": false
+}
