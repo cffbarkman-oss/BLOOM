@@ -152,14 +152,16 @@
       ],
       "tasks": [
         "N06",
-        "N13"
+        "N13",
+        "N21"
       ],
-      "state": "ACCEPTED_LOCAL_CHART_AND_ANNOTATIONS",
+      "state": "ACCEPTED_LOCAL_CHART_STUDIES_AND_ANNOTATIONS",
       "evidence": [
         "reviews/N06-REVIEW.md",
-        "reviews/N13-REVIEW.md"
+        "reviews/N13-REVIEW.md",
+        "reviews/N21-INDEPENDENT-REVIEW.md"
       ],
-      "limits": "Finite synthetic OHLC/studies/annotations/presentation only; no live data, full catalogue, native runtime or license award"
+      "limits": "Finite synthetic OHLC/SMA/ROC/EMA/RSI, annotations, saved layouts and tested native browser gestures; no live data, full catalogue, physical/native-app or license-completeness award"
     },
     {
       "journeys": [
