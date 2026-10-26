@@ -1046,7 +1046,7 @@
       "id": "N28",
       "title": "Safe appearance export re-import",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N11"
@@ -1063,29 +1063,34 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
-      "candidate": null,
+      "candidate": "306f22cb0004e1cb96cc7abffe4037eca1c185af",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-appearance-import",
       "branch": "overnight/appearance-import-2026-10-26",
       "base": "e33cd96c19825c044003588fed5e4f09807766c9",
       "compatibility_gate": "Legacy short-Unicode URL save reproduces persistent canonical expansion; validator/replay remain unchanged. Minimal exporter refusal and explicit N28 current-model pin receipt/startup selector require fresh compatibility review; no silent rewrite of historical data.",
-      "export_boundary_candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80"
+      "export_boundary_candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+      "integration": "5c5f550",
+      "implementer_tests": "27studio/import/export/storage+9N18 compatibility;11browser groups"
     },
     {
       "id": "N29",
       "title": "Explicit companion-study launcher and read-only index",
       "owner": "overnight_journal",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N07",
         "N16",
         "N12",
         "N15",
         "N17",
-        "N19"
+        "N19",
+        "N20",
+        "N22"
       ],
       "integration_dependencies": [
-        "N28"
+        "N28",
+        "N27"
       ],
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
@@ -1097,7 +1102,10 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N28 frozen and owner released; no active producer files changed; final review before acceptance",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-companions",
+      "branch": "overnight/companion-index-2026-10-26",
+      "base": "5c5f550f31b79b15a615a08cb0a4332f5319ef32"
     },
     {
       "id": "N30",
@@ -1451,6 +1459,10 @@
     {
       "event": "Matching timestamp pixel geometry corrected in chart panes; archived support resumed",
       "candidate": "687c75f18e8f81596a02be699e01e9c417dd1b51"
+    },
+    {
+      "event": "Appearance import frozen; explicit companion index admitted on released owner with existing harnesses only",
+      "candidate": "306f22cb0004e1cb96cc7abffe4037eca1c185af"
     }
   ],
   "rolling_supply": {

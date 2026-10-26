@@ -383,6 +383,14 @@
       "exit": 0,
       "passed": 28,
       "scope": "Bounded legacy-layout schema overhead; independent closure pending"
+    },
+    {
+      "candidate": "306f22cb0004e1cb96cc7abffe4037eca1c185af",
+      "assembly": "5c5f550",
+      "command": "node --test creator-studio/*.test.mjs creator-studio/export-boundary-2026-10-26/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 36,
+      "scope": "New import plus export/storage/fixture compatibility; independent review pending"
     }
   ],
   "findings": [
