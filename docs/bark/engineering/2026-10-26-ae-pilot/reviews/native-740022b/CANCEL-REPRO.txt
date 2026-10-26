@@ -1,0 +1,20 @@
+{"case":"ordinary-control","sdkRunCalls":[{"signalAlreadyAborted":false}],"state":"checks","resultStatus":"TURN_COMPLETED","cancelIntentPresent":false,"actualModelOrNetworkRequests":0}
+{"case":"cancel-during-SDK-construction","sdkRunCalls":[{"signalAlreadyAborted":true}],"state":"cancel_requested","resultStatus":"UNVERIFIED_REQUIRES_RECONCILIATION","cancelIntentPresent":true,"actualModelOrNetworkRequests":0}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: No SDK delivery call may be issued after coordinator cancellation was already observed before delivery
+
+1 !== 0
+
+    at file:///workspace/BARK-overnight-review/docs/bark/engineering/2026-10-26-ae-pilot/reviews/native-740022b/native-cancel-before-delivery.mjs:18:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
