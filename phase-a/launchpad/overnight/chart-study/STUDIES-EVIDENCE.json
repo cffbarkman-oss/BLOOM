@@ -1,0 +1,435 @@
+{
+  "task": "N21_DISPLAY_ONLY_EMA_WILDER_RSI",
+  "as_of": "2026-10-26T04:44:46.812761+00:00",
+  "base_commit": "dd07ffcd3bb5844e325b118cff4b488c77d708fb",
+  "source_mapping": {
+    "CH05": "Pinned period/seed/input/warm-up/rounding; unknown input unavailable",
+    "CH06": "Independent golden vectors, stream-vs-batch, no-look-ahead; bounded EMA/RSI subset only"
+  },
+  "sources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "revision": "dd07ffcd3bb5844e325b118cff4b488c77d708fb",
+      "git_blob": "8e36e5ff916de1adff4da1a0ecac6987fb46a62d",
+      "sha256": "040ead734bc5f2f6b399ea6d6d3b7542647d38d513761b91179fd5bc1ba285ad",
+      "verification": "git show dd07ffcd3bb5844e325b118cff4b488c77d708fb:docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md",
+      "current_worktree_bytes_required": true
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "revision": "dd07ffcd3bb5844e325b118cff4b488c77d708fb",
+      "git_blob": "a4a8366e81f1550d607947b92eef5242b518fcc3",
+      "sha256": "0250e7c2188a145b510631b52043bc3a90dee60e7150b6d7d97af63ea56266bc",
+      "verification": "git show dd07ffcd3bb5844e325b118cff4b488c77d708fb:docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "current_worktree_bytes_required": false
+    }
+  ],
+  "formulas": {
+    "ema": "FIXTURE_EMA_SMA_SEED_V1; completed-close EMA10 with SMA10 seed, alpha2/11",
+    "rsi": "FIXTURE_RSI_WILDER_SMA_SEED_V1; completed-close WilderRSI14 over14 changes/15 closes, SMAgain/loss seed then1/14 smoothing",
+    "flat_convention": "No losses with gain100; no gains with loss0; bothzero50. Explicit fixture convention.",
+    "display_rounding": "Binary64 recurrence without intermediate decimal rounding; EMA4 andRSI2 displaydecimals",
+    "gaps": "Unknown close, missing time and partial aggregate restart full independent-span warm-up; separate line per span and no zero-fill",
+    "time_alignment": "Whitespace for observed warm-up timestamps retains main/RSI logical indexes; browser firstsourceindex0 / firstRSIvalue14 / matchingranges"
+  },
+  "checks": {
+    "node": {
+      "passed": 27,
+      "failed": 0,
+      "command": "node --test phase-a/launchpad/overnight/chart-study/data.test.mjs phase-a/launchpad/overnight/chart-study/presentation.test.mjs phase-a/launchpad/overnight/chart-study/common-studies.test.mjs"
+    },
+    "new_browser": {
+      "status": "PASS",
+      "scope": "N21_DISPLAY_ONLY_EMA_WILDER_RSI",
+      "checks": [
+        {
+          "name": "v1-real-browser-compatible-restore",
+          "status": "PASS",
+          "detail": "Actual old v1 save restores controls/drawings with optional studies off; stored v1 bytes unchanged"
+        },
+        {
+          "name": "data-and-warmup-values",
+          "status": "PASS",
+          "detail": "Fixture first EMA seed 0.11975 and RSI gain 73/loss 37 =>66.36 match accessible table; warm-up stays unavailable"
+        },
+        {
+          "name": "keyboard-and-optional-renderer-lines",
+          "status": "PASS",
+          "detail": "Native Space enables optional EMA; RSI has named region, correct span lengths and unchanged candles"
+        },
+        {
+          "name": "insufficient-bars-visible-unknown",
+          "status": "PASS",
+          "detail": "15-minute 8-bar view cannot seed EMA10/RSI14; visible status/table stay unavailable, no zero line"
+        },
+        {
+          "name": "browser-module-gap-contract",
+          "status": "PASS",
+          "detail": "Browser module returns separate valid spans around missing source time; no synthesized zero bar or bridge"
+        },
+        {
+          "name": "responsive-values-and-disclosure",
+          "status": "PASS",
+          "detail": "Desktop/narrow resize preserves calculation data; visible formula/warm-up and optional focused RSI retained"
+        },
+        {
+          "name": "v2-save-real-reload",
+          "status": "PASS",
+          "detail": "New v2 save retains new toggles and prior annotations across actual reload"
+        },
+        {
+          "name": "bad-new-control-preserves-view",
+          "status": "PASS",
+          "detail": "Unsupported v2 study flag rejects without replacing current presentation or stored bytes"
+        },
+        {
+          "name": "portable-v2-explicit-restart",
+          "status": "PASS",
+          "detail": "Actual v2 export/import restores optional controls and old drawings across a new server/browser origin"
+        }
+      ],
+      "shots": [
+        "studies-desktop.png",
+        "studies-mobile-rsi.png",
+        "studies-mobile-data.png"
+      ],
+      "externalTransport": 0,
+      "vendorChanged": false,
+      "financialOrOrderEffect": false
+    },
+    "existing_drawing_browser": {
+      "status": "PASS",
+      "scope": "N13_LOCAL_DRAWINGS_PRESENTATION_ONLY",
+      "checks": [
+        {
+          "name": "exact-bundle-fail-closed",
+          "status": "PASS",
+          "detail": "Missing path and unavailable/wrong renderer bytes reject without install or download"
+        },
+        {
+          "name": "named-form-and-renderer-gate",
+          "status": "PASS",
+          "detail": "Admitted 5.2.1 renderer and required attribution retained; native AX form name present"
+        },
+        {
+          "name": "drawings-and-safe-text",
+          "status": "PASS",
+          "detail": "Horizontal, two-anchor trend and literal text create no HTML/network or data changes"
+        },
+        {
+          "name": "edit-history-visibility",
+          "status": "PASS",
+          "detail": "Edit, drawing-only undo/redo and hide/show preserve anchors and chart data"
+        },
+        {
+          "name": "delete-and-focus",
+          "status": "PASS",
+          "detail": "Delete moves focus to the named object list heading; undo restores the exact annotation"
+        },
+        {
+          "name": "canonical-coordinate-resize",
+          "status": "PASS",
+          "detail": "Canonical time/price anchors roundtrip through renderer after 5-minute/log/mobile resize"
+        },
+        {
+          "name": "invalid-coordinate-refusal",
+          "status": "PASS",
+          "detail": "Invalid price visibly rejects without altering last valid presentation"
+        },
+        {
+          "name": "explicit-chart-pick",
+          "status": "PASS",
+          "detail": "Pointer selection fills editable anchor fields; it does not auto-create drawings or orders"
+        },
+        {
+          "name": "same-origin-browser-restore",
+          "status": "PASS",
+          "detail": "Explicit browser save restores controls/drawings on real same-origin reload"
+        },
+        {
+          "name": "corrupt-save-retained",
+          "status": "PASS",
+          "detail": "Rejected corrupt browser save does not reset current valid presentation or silently replace saved bytes"
+        },
+        {
+          "name": "latest-import-edit-restore-wins",
+          "status": "PASS",
+          "detail": "Actual held older File.text completion cannot replace a newer import, edit or browser restore; saved bytes remain intact"
+        },
+        {
+          "name": "safe-integer-editor-roundtrip",
+          "status": "PASS",
+          "detail": "900719925473.9002 remains canonical9007199254739002 units through editor/list and unchanged Update"
+        },
+        {
+          "name": "startup-restore-respects-newer-user-intent",
+          "status": "PASS",
+          "detail": "Held initial renderer frames plus native Enter drawing creation: startup saved restore cannot overwrite newer user drawing or saved bytes"
+        },
+        {
+          "name": "export-and-invalid-import",
+          "status": "PASS",
+          "detail": "Actual JSON download roundtrips; unsupported import leaves valid view and browser save intact"
+        },
+        {
+          "name": "portable-explicit-restart-restore",
+          "status": "PASS",
+          "detail": "Fresh server/browser starts clean; explicit saved-file import restores presentation across origins"
+        },
+        {
+          "name": "no-external-transport",
+          "status": "PASS",
+          "detail": "Only local chart assets/renderer/notices requested; temporary resources cleaned"
+        }
+      ],
+      "shots": [],
+      "requestEvidence": [
+        {
+          "origin": "http://127.0.0.1:40991",
+          "loopbackRequests": 24,
+          "embeddedNativeImages": 3,
+          "externalTransport": 0
+        },
+        {
+          "origin": "http://127.0.0.1:43821",
+          "loopbackRequests": 8,
+          "embeddedNativeImages": 1,
+          "externalTransport": 0
+        }
+      ],
+      "bundleHash": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+      "production": false
+    },
+    "visual_inspection": "3final screenshots1440x1050/390x844 inspected, source-time aligned plots and warm-up\u2192value data; no document overflow",
+    "syntax_diff": "node --check app.js/common-studies.mjs and git diff --check pass"
+  },
+  "presentation_compatibility": "v1 accepted with EMA/RSI false and all prior fields preserved; old saved bytes unchanged until explicit Save; v2 reload/export/import and invalid retention; same intent/startup fences",
+  "adapted_sources": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/README.md",
+      "base_sha256": "3ccee740cf08a5f573653840513879024da775c9e587dbf344f199d41f85cc80",
+      "current_sha256": "1a3fa0c871466556caa1094c6dd54e4b2ce35a6d3636ed8dadd1bd46bfb57842"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "base_sha256": "f9fe53a853482a7b35b75f86b337b0e0b1e439e292b4de58b50761087c4d3907",
+      "current_sha256": "4a59f8d4666bbc530ef2a06eec3708a8e4b3ffcdba6a052a3ea9cd54773de4e9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "base_sha256": "830b1d5fe7a3507e494f045674b1d631b1e91074256c869e68e4eb2b34cd9ef1",
+      "current_sha256": "697f03a5f68893bbfed3f98e57a31adb0ff2fc735043533d0855b84048cc8b00"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "base_sha256": "54ccafbbdcfa93b46f8bccd300bcec9c11d3b952722483c13616047ae7431085",
+      "current_sha256": "c3531c6b7deae2b7f0172cf9ade9ef789eb3f477bde7e596bd0f9b6608a68949"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.test.mjs",
+      "base_sha256": "02124855992de9e7ff70a281f08386c0d61b2874be1484ef4da70ed87319b273",
+      "current_sha256": "8cec6ae5cd146f7a3ec628c385efb39fce2595b3f00ee611ec4a33200c673701"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/index.html",
+      "base_sha256": "7f5f2778b92bdda0c44c00ea2f7be939bdd6a3368b525760b26778f46a8f6148",
+      "current_sha256": "7f5f2778b92bdda0c44c00ea2f7be939bdd6a3368b525760b26778f46a8f6148"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "base_sha256": "eb4ac3cad5621851ddef3bd1f185c8b70e417bbab3c2bd1c7b0e750a68e4200f",
+      "current_sha256": "99b6f4d0edc9c18def47453755b43582ed76954d92efd56f1fddcb1e36571907"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "base_sha256": "6c6906ae9c62a67c9d0366fe1f0747e4aff8f34537ea3593049e0789a302cfa8",
+      "current_sha256": "8411f7c43b0c6377eb47dd526d867197c999fc2bf5d3941e85b939432c2d66fc"
+    }
+  ],
+  "new_owned_files": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/STUDIES-BROWSER-RESULTS.json",
+      "sha256": "2f0d2bad85e9b3c00895771d19ab5adbea9195783e5af92c10251bf66ca1d19d",
+      "bytes": 2088
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "28e2666be1b7855a0b560573f84300b10baf22d0566e4c722773ca75d9cc8f72",
+      "bytes": 4699
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.test.mjs",
+      "sha256": "071224b573b93dee3b602d9e2705157d52b892d0b17e943a94a3f3b7fc41d298",
+      "bytes": 4485
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/studies-desktop.png",
+      "sha256": "789d1d824395245b38abca7416e2ae1c04b04ab75bf965c6b35c55cf4cecf128",
+      "bytes": 144089
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/studies-mobile-data.png",
+      "sha256": "2f07e766f6a0c22b73c743245609fc87f893bd9ea67252cdb3229eced91f9494",
+      "bytes": 54569
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/studies-mobile-rsi.png",
+      "sha256": "eb0c0c1b9e73d7c85b94176135b5552f4ba5d5446a55465b346cf3a48119179f",
+      "bytes": 79462
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/studies.html",
+      "sha256": "6136142d9af21da3709aa7dad6d5762e0486d2576c70a9bb6cfe5557b6fa1614",
+      "bytes": 1722
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/studies-browser-check.mjs",
+      "sha256": "71bfe0476518be84948652ad261b4f1a1a68af049a0bda3a98d4361bbed02634",
+      "bytes": 10012
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-STUDIES-REPORT.md",
+      "sha256": "59036279c6aa9a7248f9131be9b42d6fed5497759c2ba7c6b2bb90fd714f9a45",
+      "bytes": 3825
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/BROWSER-RESULTS.json",
+      "sha256": "a5f809cf2862f5d70f16b6e190b6fd47b63faf07d437c08bc1baefd1e92aec44",
+      "bytes": 1654,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-BROWSER-RESULTS.json",
+      "sha256": "cddad3e10c499e53803e2ad5d3ff232ff79ef3fc646739535083fa893091e218",
+      "bytes": 3022,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-EVIDENCE.json",
+      "sha256": "8709ae294913a226d849c8213ca99fb31ea3117e932a97950ec5ae0e86c88c29",
+      "bytes": 9100,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-REVIEW-FIX.json",
+      "sha256": "0dfa6c5e9195c857608791c1991e459a72cd4e039c2e4505830fecc2201cc83b",
+      "bytes": 7518,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/REUSE-RECEIPT.json",
+      "sha256": "ec622a11fdbeebdbabb7a8d1ec6097c52e5b65ef24be3850c70a136cb72d8a05",
+      "bytes": 2836,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/STARTUP-REVIEW-FIX.json",
+      "sha256": "60038ee35544675c459035bfca430b08915be2bf156ea4a680ffb5804dc62180",
+      "bytes": 6673,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/browser-check.mjs",
+      "sha256": "2efa45c9b328eeefae686957901c345499ea59db9b7f357c0a71aae4bda5c3c8",
+      "bytes": 8490,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8",
+      "bytes": 3167,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.test.mjs",
+      "sha256": "305e78f007f39f37676ecede4453f006c6fe9e3c79475f794fb1e04e5c5262ba",
+      "bytes": 2330,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs",
+      "sha256": "f3106a14445ef8306bc1725866bb697b3069de49795b9dc832b950f5a442289a",
+      "bytes": 18275,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/EMBEDDED-PACKAGE.json",
+      "sha256": "9b204f723c7986396eb03d091067f6ce82bcd851e43a3498fd0793d3a6d9b227",
+      "bytes": 536,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/LICENSE.txt",
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
+      "bytes": 11347,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt",
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
+      "bytes": 101,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/PACKAGE.json",
+      "sha256": "c6535c33425f81748d8ccbeed8d98fe71dd4a17157d7c04561cac2a2a180abe1",
+      "bytes": 1368,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/notices/UPSTREAM-README.md",
+      "sha256": "e32aae65b24825b9368a25c6de05e7a93c0fe9fff45e5c02cd24fa7e1de81db5",
+      "bytes": 7412,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/desktop.png",
+      "sha256": "865a97fa52cd78aba5d5cbf35d34cc694d403817ca488e45cfd3f42197521138",
+      "bytes": 117848,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-desktop-log.png",
+      "sha256": "3e8cc5ae69b17fea8c0165af8f5afc6a95eff2f4338159fc0c1b8004c064dc29",
+      "bytes": 107404,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-mobile-chart.png",
+      "sha256": "3b2c427d1908fa461b0b10f13b17f94f51377f7c77e01218db3bf52fddfd4ffa",
+      "bytes": 52972,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-mobile-controls.png",
+      "sha256": "73ec62af09e96ea5f8e4267ad7f1acfffa4389402af01a8ba24a98ac01b03092",
+      "bytes": 43320,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings.html",
+      "sha256": "9d8f687c9faa2fd21db15022f741bed66e787e57face00bcf273536516df9aaa",
+      "bytes": 1627,
+      "byte_identical_to_base": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/mobile.png",
+      "sha256": "f57e255f2d2fbff241061a6f254d3140777913f9980d579abcf0d97c990b99cb",
+      "bytes": 48980,
+      "byte_identical_to_base": true
+    }
+  ],
+  "renderer": {
+    "version": "5.2.1",
+    "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+    "vendor_bytes_changed": false,
+    "download_or_install": false,
+    "source_use_qualification": "Prior unresolved production/redistribution notice boundary retained"
+  },
+  "new_dependency_or_spending": false,
+  "order_or_financial_dependency": false,
+  "complete_chart_catalogue_or_production_default_chosen": false,
+  "independent_review": "PENDING"
+}
