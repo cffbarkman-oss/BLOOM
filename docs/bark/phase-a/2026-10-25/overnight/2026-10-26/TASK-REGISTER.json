@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -138,7 +138,7 @@
         "N33",
         "N34"
       ],
-      "activity": "Prior accepted reviews retained; N31 source gap open; N33/N32/N34 independent review pending",
+      "activity": "Bounded same-context resumption requested with new frozen N31 correction80b; then N33/N32; N34 first-anchor fix active",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -152,8 +152,8 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "N24 final619a correction; N27 runtimeafb plus pending checker addendum; N28 export/import; N29 companion assembly; N30 positions; N31 touch. N32 awaits freeze.",
-      "blocking_dependency": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
+      "current_frozen_scope": "N31 corrected guard80b plus original/current evidence; N33 9918 +N17test-only1d98; N32a346. N34correction not yetfrozen.",
+      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
       "id": "N04",
@@ -1981,6 +1981,14 @@
       "task": "N03",
       "event": "Second selected-model capacity failure; incomplete N31 reproduction preserved verbatim",
       "response": "Review dependency paused; continue independent authorized fixes/case tests; no immediate repeated retry, no model/settings change",
+      "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T07:13:10.693602Z",
+      "owner": "phase_a_routed_review",
+      "task": "N03",
+      "event": "New corrected candidate/evidence ready after pause; one bounded same-context review resumption requested",
+      "response": "No model/settings or resource-cap changes; acceptance still pending",
       "interruption_duration_seconds": null
     }
   ]
