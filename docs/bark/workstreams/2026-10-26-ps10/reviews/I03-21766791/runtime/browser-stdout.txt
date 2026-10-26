@@ -1,0 +1,63 @@
+{
+  "status": "PASS_CHANGED_PROJECT_JOURNEY_NOT_INDEPENDENT_ACCEPTANCE",
+  "boundary": "I02_PROJECT_READER_AND_ORDER_HANDOFF",
+  "checks": [
+    {
+      "name": "mock-orchard-combined-project-chain",
+      "status": "PASS",
+      "detail": "Actual launcher index→creator Explore→exact chart selector→grounded renderer→exact order selector→unmatched existing book; no manual setter or injected destination."
+    },
+    {
+      "name": "mock-lantern-combined-project-chain",
+      "status": "PASS",
+      "detail": "Actual launcher index→creator Explore→exact chart selector→grounded renderer→exact order selector→unmatched existing book; no manual setter or injected destination."
+    },
+    {
+      "name": "echo-no-fallback",
+      "status": "PASS",
+      "detail": "Same ORCH symbol retains exact Echo identity. Missing data yields no plot, zero price, Moss substitution or active order handoff."
+    },
+    {
+      "name": "echo-smallest-viewport-reflow",
+      "status": "PASS",
+      "detail": "Complete inert missing-evidence status wraps within configured320px and actual clientWidth; expanded innerWidth cannot hide clipping."
+    },
+    {
+      "name": "read-only-combined-invariants",
+      "status": "PASS",
+      "detail": "All launched journal/manifest bytes, creator/manual-book state and observed browser profiles unchanged; GET-only audits and started-loopback-only traffic."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "desktop-mock-orchard-actual-chart.png",
+      "sha256": "eafb4d39679b59f6d39effab582af564912c96e2b0298f74ef45641fe5709574"
+    },
+    {
+      "path": "desktop-mock-orchard-unmatched-order-card.png",
+      "sha256": "0561a3046a4e1fcf382c5eb8270157bc4bb772591acc286ec7cfbdc49a44e49b"
+    },
+    {
+      "path": "mobile-mock-lantern-actual-chart.png",
+      "sha256": "6667a21ec7192e09843ad09f954eb347dc6cd40ed982638112e19d0962e4ad10"
+    },
+    {
+      "path": "mobile-mock-lantern-unmatched-order-card.png",
+      "sha256": "9f1e0c07c368a3e077d20ec15b6ee6da1d0ab69abfb697e40f57656299d8d804"
+    },
+    {
+      "path": "mobile-echo-missing-no-fallback.png",
+      "sha256": "abb5901a24fb0c94d5f046dfdbe1239913f3fc8aad9228cd91df6f7fc04c81d9"
+    },
+    {
+      "path": "mobile-320-echo-missing-no-fallback.png",
+      "sha256": "d9d92255467bf9debcdafcc795cde2cc477c77e6bff7e10491f1ddef2eaeea5a"
+    }
+  ],
+  "error": null,
+  "cleanup": {
+    "browserClosed": true,
+    "workspaceClosed": true,
+    "temporaryDataRemoved": true
+  }
+}

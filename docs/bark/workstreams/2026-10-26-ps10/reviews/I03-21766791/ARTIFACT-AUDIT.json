@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "exactCode": "21766791f0ba0d14506aecf50ab281664a722ffd",
+  "ownSourcePinsVerified": 70,
+  "savedEvidenceCommit": "bbbe58f670520f60b016b9f6fa03e90c424f91d2",
+  "savedSourcePinsMatch": true,
+  "savedStageTranscriptHashes": true,
+  "ownAndSavedScreenshotsHashesVerified": 6,
+  "viewportRecords": [
+    {
+      "fixtureIdentity": "mock-orchard",
+      "before": {
+        "from": 0,
+        "to": 119
+      },
+      "zoomed": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "after": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "emaVisible": true,
+      "sourceDataAndBindingUnchanged": true
+    },
+    {
+      "fixtureIdentity": "mock-lantern",
+      "before": {
+        "from": 0,
+        "to": 119
+      },
+      "zoomed": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "after": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "emaVisible": true,
+      "sourceDataAndBindingUnchanged": true
+    }
+  ],
+  "pngComparison": [
+    {
+      "path": "desktop-mock-orchard-actual-chart.png",
+      "savedMatchesOwnPng": true
+    },
+    {
+      "path": "desktop-mock-orchard-unmatched-order-card.png",
+      "savedMatchesOwnPng": true
+    },
+    {
+      "path": "mobile-mock-lantern-actual-chart.png",
+      "savedMatchesOwnPng": true
+    },
+    {
+      "path": "mobile-mock-lantern-unmatched-order-card.png",
+      "savedMatchesOwnPng": true
+    },
+    {
+      "path": "mobile-echo-missing-no-fallback.png",
+      "savedMatchesOwnPng": true
+    },
+    {
+      "path": "mobile-320-echo-missing-no-fallback.png",
+      "savedMatchesOwnPng": true
+    }
+  ],
+  "allOwnPngsVisuallyInspected": true
+}

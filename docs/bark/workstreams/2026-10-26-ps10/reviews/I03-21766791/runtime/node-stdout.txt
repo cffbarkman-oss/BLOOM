@@ -1,0 +1,29 @@
+✔ one launcher starts isolated creator/order studies, closes both and preserves restart state (202.457459ms)
+✔ unadmitted optional renderer fails startup and releases already opened journals (22.515784ms)
+✔ corrupt order journal remains intact and failed startup releases creator writer (24.481875ms)
+✔ directory and CLI inputs are explicit; unknown switches do not start services (2.102651ms)
+✔ opt-in previews retain separate origins, tokens, read-only backing and joint cleanup (54.964462ms)
+✔ preview option is explicit, unique and does not weaken the reviewed chart gate (53.614606ms)
+✔ companion index lists only started isolated handles, never tokens or shared contexts (142.572257ms)
+✔ companion durable histories survive restart separately and optional previews remain absent (129.119953ms)
+✔ late renderer failure closes every companion listener and retains durable files (170.116262ms)
+✔ explicit companion mode retains the exact admitted renderer gate (76.916917ms)
+✔ CLI SIGINT jointly stops companion listeners and keeps restart data (331.600651ms)
+✔ CLI SIGTERM jointly stops companion listeners and keeps restart data (327.037936ms)
+✔ project readers receive exact started loopback destinations, while absent renderer stays disconnected (70.218917ms)
+✔ original evidence and explicitly updated active runtime assembly remain verified (468.272029ms)
+✔ active runtime corruption is rejected, including admitted N27 and unchanged servers (982.435132ms)
+✔ current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests (1985.977114ms)
+✔ index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks (1.395829ms)
+✔ navigation server exposes only its read-only local projection with no proxy or credentials (42.610127ms)
+✔ selected response-supporting sources require exact membership, candidate and active bytes (2177.06564ms)
+✔ PS04 chart source additions are explicit while prior manifests stay immutable (7132.633138ms)
+✔ PS10 project context sources require exact dependency and consumer bindings (4948.829462ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17842.590821
