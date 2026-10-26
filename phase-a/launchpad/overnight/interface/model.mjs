@@ -8,6 +8,7 @@ import {presetTransition,presetView} from './presets.mjs';
 import {activityView} from './activity.mjs';
 import {positionsView} from './positions.mjs';
 import {appearanceHandoffView,attachAppearanceHandoff} from './appearance-handoff.mjs';
+import {watchlistTransition,watchlistView} from './watchlist.mjs';
 
 export const SCALE=1000000n;
 export const projects=Object.freeze([
@@ -56,7 +57,8 @@ function reduceTrader(t,action,p){
 export function reduceApp(state,request){
  keys(request,['action','version','payload']);need(request.version===state.version,'STALE_APPLICATION_REVISION_REFRESH_REQUIRED');need(typeof request.action==='string','ACTION_REQUIRED');
  const n=clone(state);
- if(request.action==='appearance.attach')n.creatorAppearance=attachAppearanceHandoff(state,request.payload);
+ if(request.action.startsWith('watchlist.'))n.watchlist=watchlistTransition(state.watchlist,request.action.slice(10),request.payload,catalogue(projects));
+ else if(request.action==='appearance.attach')n.creatorAppearance=attachAppearanceHandoff(state,request.payload);
  else if(request.action.startsWith('creator.')){
   need(request.action!=='creator.reset','USE_ARCHIVE_ACTION_TO_PRESERVE_CURRENT_STUDY');
   n.creator=creatorApply(state.creator,{action:request.action.slice(8),version:state.creator.version,payload:request.payload});
@@ -72,7 +74,8 @@ export function reduceApp(state,request){
  n.version=state.version+1;return n;
 }
 export function present(state){
+ const watched=watchlistView(state.watchlist,catalogue(projects));
  const trader=clone(state.trader);trader.available=clone(trader.balances);
  if(trader.pending){const q=trader.pending.quote,k=q.side==='buy'?'quote':q.tokenId;trader.available[k]=(units(trader.available[k])-units(q.debitUnits)).toString();}
- return {version:state.version,study:state.study,activity:activityView(state),positions:positionsView(state,projects),appearanceHandoff:appearanceHandoffView(state),creator:creatorView(state.creator),trader,projects:catalogue(projects),discovery:{...discoveryView(projects,state.discovery?.preferences),presets:presetView(state.discoveryPresets,state.discovery?.preferences)},linkedWallet:clone(linkedWalletFixture),archives:state.archives.map(a=>({study:a.study,unresolved:a.unresolved,creatorStage:a.creator.state?.snapshot.stage??'DRAFT',trades:a.trader.receipts.length})),simulation:true,network:'none',signing:'NONE'};
+ return {version:state.version,study:state.study,watchlist:{...watched,integrity:digest(watched.state)},activity:activityView(state),positions:positionsView(state,projects),appearanceHandoff:appearanceHandoffView(state),creator:creatorView(state.creator),trader,projects:catalogue(projects),discovery:{...discoveryView(projects,state.discovery?.preferences),presets:presetView(state.discoveryPresets,state.discovery?.preferences)},linkedWallet:clone(linkedWalletFixture),archives:state.archives.map(a=>({study:a.study,unresolved:a.unresolved,creatorStage:a.creator.state?.snapshot.stage??'DRAFT',trades:a.trader.receipts.length})),simulation:true,network:'none',signing:'NONE'};
 }
