@@ -1941,7 +1941,7 @@
       "id": "N44",
       "title": "Correct generic action acknowledgement binding after reproduced stale response",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N02",
         "N38",
@@ -1955,7 +1955,7 @@
         "phase-a/launchpad/overnight/response-binding-evaluation/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ACK-INVESTIGATION.md"
       ],
-      "candidate": null,
+      "candidate": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
       "independent_review": null,
       "gap_evidence": "Sourcehypothesis: generic app.send clears pending on any200 after version/watchlist validation; only watchlist route has action/request acknowledgement. Actual user-visible stale/misbound response impact not yet established.",
       "acceptance": [
@@ -1981,7 +1981,9 @@
         "status": "confirmed_actual_UI_status_and_availability_defect",
         "backend_double_debit": false,
         "runtime_correction_accepted": false
-      }
+      },
+      "implementer_tests": "101Node;12closurebrowser;9watchlist+11appearance regressions;97current89preservedsourceguard",
+      "server_sha256": "0371dd31bfd2c8d539ca67eb5e9448bcf27978405136ef5cdc1f67b9f7d6a533"
     },
     {
       "id": "N45",
