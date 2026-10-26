@@ -221,7 +221,10 @@
         "N18"
       ],
       "state": "ACCEPTED_FIXTURE_PROPOSAL_REVIEW",
-      "evidence": "reviews/N18-INDEPENDENT-REVIEW.md",
+      "evidence": [
+        "reviews/N18-INDEPENDENT-REVIEW.md",
+        "reviews/N18-REFLOW-INDEPENDENT-REVIEW.md"
+      ],
       "limits": "No AI/model/provider quality or cost qualification; prewritten fixtures only"
     },
     {
@@ -237,6 +240,20 @@
       "state": "ACCEPTED_FICTIONAL_NOTIFICATION_PRIVACY",
       "evidence": "reviews/N15-INDEPENDENT-REVIEW.md",
       "limits": "No live data, real notification service, OS permission, production authentication or delivery qualification"
+    },
+    {
+      "journeys": [
+        "creator support nomination"
+      ],
+      "screens": [
+        "S35"
+      ],
+      "tasks": [
+        "N20"
+      ],
+      "state": "ACCEPTED_FICTIONAL_UNFUNDED_NOMINATION",
+      "evidence": "reviews/N20-INDEPENDENT-REVIEW.md",
+      "limits": "No budget, provider award, payment, campaign activation or operator appointment; fixed fictional evidence/roles only"
     }
   ],
   "pilot_gates": {
