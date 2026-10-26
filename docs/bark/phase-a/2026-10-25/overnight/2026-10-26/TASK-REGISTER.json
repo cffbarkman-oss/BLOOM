@@ -1274,7 +1274,19 @@
       "base": "ff8d1e87328d19c33966bf71e37720de9fbcdbba",
       "integration": "f1074aa",
       "implementer_tests": "2 source checks;5 flows,25 trusted taps/19touch scrolls on explicitff8d1e8 baseline",
-      "activity": "Frozen; final assembly rerun must explicitly name its runtime commit"
+      "activity": "Frozen; final assembly rerun must explicitly name its runtime commit",
+      "current_runtime_addendum": {
+        "owner": "overnight_interface",
+        "state": "in_progress",
+        "base": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+        "worktree": "/workspace/BARK-overnight-current-touch",
+        "branch": "overnight/current-touch-2026-10-26",
+        "files": [
+          "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/",
+          "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CURRENT-TOUCH-REPORT.md"
+        ],
+        "scope": "Run unchanged trusted-touch script against exact current assembly, separate artifact folder; no script/product changes or native-device claims"
+      }
     },
     {
       "id": "N32",
