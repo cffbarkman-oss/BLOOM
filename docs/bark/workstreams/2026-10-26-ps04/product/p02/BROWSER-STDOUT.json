@@ -1,0 +1,44 @@
+{
+  "scope": "PS04_P02_READONLY_N39_TO_CHOSEN_PANE",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "actual-library-to-chosen-pane",
+      "status": "PASS",
+      "detail": "Real N39 name/id/version selected, inert hostile-looking name reviewed and applied only to desktop B; other pane/device and all saved bytes unchanged."
+    },
+    {
+      "name": "cancel-selection-focus-and-edit",
+      "status": "PASS",
+      "detail": "Cancel, destination selection, focus and actual pane edit invalidate the reviewed handoff without applying it."
+    },
+    {
+      "name": "same-id-library-replacement",
+      "status": "PASS",
+      "detail": "Actual libraryStore.write replacement invalidates stale review by exact raw snapshot/version/body; fresh explicit read/review uses version2."
+    },
+    {
+      "name": "mobile-explicit-keyboard-destination",
+      "status": "PASS",
+      "detail": "Device change invalidates desktop review; fresh mobile review and actual Enter apply only to mobile B with A inert; desktop preserved."
+    },
+    {
+      "name": "corrupt-unavailable-and-storage-change",
+      "status": "PASS",
+      "detail": "Corrupt/unavailable library fails closed with current panes and bytes retained; cross-tab storage notification invalidates confirmation."
+    },
+    {
+      "name": "narrow-and-AX",
+      "status": "PASS",
+      "detail": "320px outer reflow and named native selection controls; browser AX only, not human screen-reader/native acceptance."
+    },
+    {
+      "name": "trusted-touch-cancel",
+      "status": "PASS",
+      "detail": "Measured trusted CDP touch cancels review without changing panes or saved workspace. Browser emulation only."
+    }
+  ],
+  "libraryWrites": "Only fixture setup uses existing store.write; handoff calls read only",
+  "serverChanged": false,
+  "newSchema": false
+}
