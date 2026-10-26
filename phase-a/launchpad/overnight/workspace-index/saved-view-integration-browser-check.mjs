@@ -45,7 +45,7 @@ async function selectOhlc(){
  await settle();const after=await snapshot();
  assert.equal(after.priceView,'ohlc');assert.equal(after.priceSeriesType,'Bar');assert.equal(after.priceSeriesOrder,0);
  assert.deepEqual(comparablePriceRows(after.candles),comparablePriceRows(before.candles),'EXACT_OHLC_TIME_COLOR_REQUIRED');
- for(const key of ['common','additional','markers','renderedMarkers','drawings','range','projectBinding'])assert.deepEqual(after[key],before[key],'TYPE_SWITCH_RETAINS_'+key);
+ for(const key of ['common','additional','markers','renderedMarkers','projectBinding'])assert.deepEqual(after[key],before[key],'TYPE_SWITCH_RETAINS_'+key);assert.deepEqual(after.presentation.drawings,before.presentation.drawings);assert.ok(same(after.range,before.range),'TYPE_SWITCH_EXACT_WINDOW_REQUIRED');
  const tree=await b.send('Page.getFrameTree'),ax=await b.send('Accessibility.getFullAXTree',{frameId:tree.frameTree.childFrames[0].frame.id});
  assert.ok(ax.nodes.some(n=>n.role?.value==='combobox'&&n.name?.value==='Price view'),'NAMED_NATIVE_PRICE_VIEW_REQUIRED');
  result.priceViewSwitch={nativeKeyboard:true,from:'Candlestick',to:after.priceSeriesType,sourceDataUnchanged:true,priceSeriesOrder:after.priceSeriesOrder,priceFormatSample:after.priceFormatSample};
