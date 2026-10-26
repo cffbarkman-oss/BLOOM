@@ -10,7 +10,7 @@
       "id": "PS10-P01",
       "owner": "overnight_journal",
       "title": "Actual1/2/4/8 chart workspace V2 runtime",
-      "state": "correction_in_independent_review",
+      "state": "component_independently_accepted_integration_pending",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/chart-study/",
@@ -22,7 +22,7 @@
       ],
       "reviewer": "phase_a_routed_review",
       "candidate": "d695575cb5d0636063225552d2842f851e642094",
-      "review": null,
+      "review": "a1a84524d98245b6228d2d2cedae7e1b5b881477",
       "worktree": "/workspace/BARK-ps10-charts",
       "branch": "workstreams/ps10-chart-runtime-2026-10-26",
       "reuse": [
@@ -43,7 +43,7 @@
         "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
         "review_ready_utc": "2026-10-26T17:12:18Z",
         "review_start_utc": "2026-10-26T17:21:47.160823+00:00",
-        "accepted_utc": null,
+        "accepted_utc": "2026-10-26T17:44:27.526956+00:00",
         "integrated_utc": null,
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
@@ -51,7 +51,9 @@
         "actual_author_start_utc": "2026-10-26T16:19:31Z",
         "revision_requested_utc": "2026-10-26T17:37:57.311083+00:00",
         "correction_author_start_utc": "2026-10-26T17:37:34.449472+00:00",
-        "correction_review_ready_utc": "2026-10-26T17:39:38.667986+00:00"
+        "correction_review_ready_utc": "2026-10-26T17:39:38.667986+00:00",
+        "actual_review_start_utc": "2026-10-26T17:21:53.274983Z",
+        "review_resumed_utc": "2026-10-26T17:35:32Z"
       },
       "material_findings": [
         {
@@ -66,7 +68,7 @@
           "candidate": "96ac348d4415be917931950e287160dc57fb024f",
           "review_commit": "7d8d014c5b0582b97cc6052d2472d842604ad185",
           "summary": "Fail-once valid pane-c leaves opaque error iframe; retained 2-pane snapshot/save and explicit expansion retry throw SecurityError",
-          "state": "author_corrected_independent_retest_pending",
+          "state": "CLOSED_ON_EXACT_CORRECTION",
           "evidence": "reviews/P01-MOUNT-FINDING.md"
         }
       ],
@@ -86,7 +88,8 @@
           "result": "material independent finding retained",
           "review": "7d8d014c5b0582b97cc6052d2472d842604ad185"
         }
-      ]
+      ],
+      "review_scope": "Finite nonfinancial product workspace; separate integration and project-context acceptance pending. Existing CH22 pilot targets retained and unqualified. No production/native/fullWCAG/security/financial award."
     },
     {
       "id": "PS10-P02",
@@ -210,7 +213,7 @@
       "id": "PS10-P04",
       "owner": "overnight_journal",
       "title": "Existing chart consumer of explicitly grounded selected-project data",
-      "state": "implementation_resumed_preserving_WIP",
+      "state": "frozen_independent_review_queued",
       "dependencies": [
         "PS10-P01 independent acceptance/file release",
         "PS10-P02 independent contract acceptance"
@@ -227,7 +230,7 @@
         "ready_utc": "2026-10-26T17:14:17.026584+00:00",
         "start_utc": "2026-10-26T17:14:17.026584+00:00",
         "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
-        "review_ready_utc": null,
+        "review_ready_utc": "2026-10-26T17:47:20.678555Z",
         "review_start_utc": null,
         "accepted_utc": null,
         "integrated_utc": null,
@@ -238,7 +241,7 @@
       },
       "material_findings": [],
       "rework_evidence": [],
-      "blocker_reason": "Final acceptance depends on independently accepted P01 correction",
+      "blocker_reason": "P01 accepted; own independent review queued after I01",
       "effective_model_speed_cost_telemetry": null,
       "base": "09fd25fbfa2074ae6f37e2435fcc11bc3d3fddcf",
       "worktree": "/workspace/BARK-ps10-project-chart",
@@ -249,7 +252,14 @@
         "Existing LightweightCharts, presentation/library/codec services"
       ],
       "original_work_reason": "Grounded selected-project reader and explicit presentation-context binding absent from standaloneMoss runtime",
-      "acceptance_gate": "P01 independent acceptance +P02 accepted dependency +P04 independent review before integrated journey acceptance"
+      "acceptance_gate": "P01 independent acceptance +P02 accepted dependency +P04 independent review before integrated journey acceptance",
+      "candidate": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+      "required_commits": [
+        "65af8c4d468e3225b80127335060d84f25d471f4",
+        "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb"
+      ],
+      "dependency_duplicate_do_not_cherry_pick": "00e9577",
+      "check_artifact": "project-chart/RECEIPT.json"
     },
     {
       "id": "PS10-A01",
@@ -294,7 +304,7 @@
       "id": "PS10-I01",
       "owner": "root",
       "title": "Versioned runtime source and navigation assembly for integrated slices",
-      "state": "local_pass_unaccepted_dependency_revision_needed",
+      "state": "local_validation_pass_independent_review",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
         "phase-a/launchpad/overnight/workspace-index/",
@@ -307,7 +317,7 @@
         "Existing verifyAssembly/index/browser harness and immutable predecessor manifests"
       ],
       "original_work_reason": "Bind changed runtime components and context navigation to exact reviewed sources, preserving earlier receipts",
-      "candidate": "ce8dba73c76cd5cbe7c0c30844969011ee920e9b",
+      "candidate": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
       "review": null,
       "requirement_refs": [
         "PS12 exact integrated-code checks"
@@ -323,11 +333,13 @@
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
         "integration_wait_seconds": null,
-        "locally_validated_integration_utc": "2026-10-26T17:27:03.196Z"
+        "locally_validated_integration_utc": "2026-10-26T17:27:03.196Z",
+        "correction_review_ready_utc": "2026-10-26T17:42:03.556Z",
+        "correction_review_ready_basis": "Exact completed local integration check; review dispatch separately observed, not reconstructed"
       },
       "material_findings": [],
       "rework_evidence": [],
-      "blocker_reason": "P01 independent review found failure recovery gap after local integration pass; old PASS retained for ce8 code only, next runtime revision requires changed-boundary source/integration recheck",
+      "blocker_reason": null,
       "effective_model_speed_cost_telemetry": null,
       "local_entrypoint": "node phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs --commit <exact40hex> --output <newabsoluteevidencedir> --chart-bundle <existingpinnedbundle>",
       "local_entrypoint_status": "Executedat exactcommit;Node20+browserPASS, wrongcommitnegativeFAILbeforestages expected; independent assembly review pending",
@@ -338,7 +350,7 @@
         "P02": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
         "P03": "cd29f2172e6c5171dfb7c94c9b762529399b27a9"
       },
-      "check_artifact": "integration/runtime-01/CHECKS.json",
+      "check_artifact": "integration/runtime-02/CHECKS.json",
       "reuse_code_paths": [
         "Existing startWorkspace/browser helper/verifyAssembly",
         "Node builtin test runner and installedChromium",
@@ -558,6 +570,45 @@
         "No new parser/library or renderer",
         "No copied credentials or fallback paid inference",
         "No repeated accepted browser interaction campaign"
+      ]
+    },
+    {
+      "id": "PS10-P05",
+      "title": "Grounded project-chart to existing read-only advanced-order context handoff",
+      "owner": "overnight_journal",
+      "state": "admitted_gap_check_and_contract",
+      "base": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/project handoff files and server registration on dedicated successor branch",
+        "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/"
+      ],
+      "dependencies": [
+        "Frozen P04 contract; independent P04 acceptance before integration",
+        "Accepted P02 canonical selector and P03 read-only order consumer",
+        "Root explicit loopback-handle injection; default disconnected"
+      ],
+      "requirement_refs": [
+        "PS10 selected-project chart/advanced-order context seam",
+        "S06/S07/S08 identity and source continuity"
+      ],
+      "reuse": [
+        "Accepted canonical context encode/decode",
+        "Existing P03 navigation handle/route validator",
+        "Existing order reader; no order engine duplication"
+      ],
+      "original_work_reason": "Frozen project reader exposes fixture/standalone navigation but no same-project route to existing read-only advanced-order context; close actual journey transition",
+      "reviewer": "phase_a_routed_review",
+      "candidate": null,
+      "review": null,
+      "lifecycle": {
+        "ready_utc": "2026-10-26T17:49:01.252427+00:00",
+        "started_utc": null
+      },
+      "exclusions": [
+        "No pre-arming or financial inputs",
+        "No account or journal merge",
+        "No new renderer or data source",
+        "No active broken link when disconnected"
       ]
     }
   ],
