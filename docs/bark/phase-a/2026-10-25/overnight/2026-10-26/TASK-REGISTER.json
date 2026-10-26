@@ -1233,7 +1233,7 @@
       "id": "N30",
       "title": "Read-only synthetic positions and reservations",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N02",
@@ -1249,12 +1249,22 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N27 frozen and exclusive interface files released; all prior review corrections first",
       "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
+        "review_commit": "47a926e923c8ed1482df9ecf84c5b8a3a46f44be",
+        "supplied_node_tests": 66,
+        "browser_groups": 8,
+        "independent_model_vectors": 72,
+        "independent_tiny_core_refusals": 8,
+        "material_findings_open": 0,
+        "scope": "Read-only synthetic held/available/reserved and illustrative marks at exact N30 candidate; no PnL/basis/liquidation/live qualification"
+      },
       "worktree": "/workspace/BARK-overnight-positions",
       "branch": "overnight/positions-study-2026-10-26",
       "base": "b223655a6e3c3042cd073a61344a3fe282da08a7",
       "integration": "bd9ea80",
-      "implementer_tests": "66Node;8newbrowser+29prior browser regressions"
+      "implementer_tests": "66Node;8newbrowser+29prior browser regressions",
+      "current_integration_note": "N32model extension remains separately pending independent review"
     },
     {
       "id": "N31",
@@ -1888,6 +1898,10 @@
       "observed_utc": "2026-10-26T06:57:28.930361Z",
       "event": "28 accepted components; current fulltests/touch/reflow preserved; remaining reviews and isolated fictional-case work continue",
       "receipt": "WINDOW-CHECKPOINT-0657.json"
+    },
+    {
+      "event": "Read-only positions independently accepted at exactcandidate; N32extension remains separate",
+      "review": "47a926e923c8ed1482df9ecf84c5b8a3a46f44be"
     }
   ],
   "rolling_supply": {

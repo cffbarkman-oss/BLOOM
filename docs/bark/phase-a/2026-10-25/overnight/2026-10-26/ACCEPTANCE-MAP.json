@@ -302,6 +302,20 @@
       "state": "ACCEPTED_READ_ONLY_CURRENT_AND_ARCHIVED_ACTIVITY",
       "evidence": "reviews/N26-INDEPENDENT-REVIEW.md",
       "limits": "Synthetic recorded sources only; no archive resume, real settlement, financial mutation or support submission"
+    },
+    {
+      "journeys": [
+        "T3"
+      ],
+      "screens": [
+        "S11"
+      ],
+      "tasks": [
+        "N30"
+      ],
+      "state": "ACCEPTED_READ_ONLY_SYNTHETIC_POSITIONS_AT_N30",
+      "evidence": "reviews/N30-INDEPENDENT-REVIEW.md",
+      "limits": "Supplied marks and held/available/reserved only; no live balances, valuation, liquidation/PnL. Later N32 extension reviewed separately."
     }
   ],
   "pilot_gates": {
