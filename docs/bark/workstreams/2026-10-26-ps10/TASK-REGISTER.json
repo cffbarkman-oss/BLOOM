@@ -274,7 +274,7 @@
       "id": "PS10-I01",
       "owner": "root",
       "title": "Versioned runtime source and navigation assembly for integrated slices",
-      "state": "exact_code_candidate_preparing_local_validation",
+      "state": "local_validation_pass_component_review_pending",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
         "phase-a/launchpad/overnight/workspace-index/",
@@ -287,7 +287,7 @@
         "Existing verifyAssembly/index/browser harness and immutable predecessor manifests"
       ],
       "original_work_reason": "Bind changed runtime components and context navigation to exact reviewed sources, preserving earlier receipts",
-      "candidate": null,
+      "candidate": "ce8dba73c76cd5cbe7c0c30844969011ee920e9b",
       "review": null,
       "requirement_refs": [
         "PS12 exact integrated-code checks"
@@ -302,21 +302,28 @@
         "integrated_utc": null,
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
-        "integration_wait_seconds": null
+        "integration_wait_seconds": null,
+        "locally_validated_integration_utc": "2026-10-26T17:27:03.196Z"
       },
       "material_findings": [],
       "rework_evidence": [],
-      "blocker_reason": null,
+      "blocker_reason": "P01 component review pending; then frozen assembly independent review",
       "effective_model_speed_cost_telemetry": null,
       "local_entrypoint": "node phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs --commit <exact40hex> --output <newabsoluteevidencedir> --chart-bundle <existingpinnedbundle>",
-      "local_entrypoint_status": "Full driver/manifest prepared; exact committed code validation follows; componentP01 and thisassembly independentreview stillpending",
+      "local_entrypoint_status": "Executedat exactcommit;Node20+browserPASS, wrongcommitnegativeFAILbeforestages expected; independent assembly review pending",
       "hosted_ci": "Existing quality.yml structuraljob; no enabled/required/coststatus inference or global/workflow change",
       "source_manifest": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-RUNTIME.json",
       "component_candidates": {
         "P01": "96ac348d4415be917931950e287160dc57fb024f",
         "P02": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
         "P03": "cd29f2172e6c5171dfb7c94c9b762529399b27a9"
-      }
+      },
+      "check_artifact": "integration/runtime-01/CHECKS.json",
+      "reuse_code_paths": [
+        "Existing startWorkspace/browser helper/verifyAssembly",
+        "Node builtin test runner and installedChromium",
+        "No newpackages or hostedservices"
+      ]
     }
   ],
   "ready_successors": [
