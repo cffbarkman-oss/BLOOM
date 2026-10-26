@@ -1,0 +1,3 @@
+Initial correction source-check invocation failed before reading project artifacts:
+fatal: not a git repository (or any of the parent directories): .git
+Cause: the new checker's repository-root calculation ascended eight directories instead of six from its nested receipt directory. Corrected only that path calculation, regenerated its successor hash and reran successfully. This is a local evidence-driver failure, not a model/product or transport attempt. Original 187 artifacts were not modified.

@@ -1,0 +1,6 @@
+{"name":"LF","rejected":true,"moduleCount":null,"evaluated":false}
+{"name":"CR","rejected":true,"moduleCount":null,"evaluated":false}
+{"name":"CRLF","rejected":true,"moduleCount":null,"evaluated":false}
+{"name":"LS","rejected":true,"moduleCount":null,"evaluated":false}
+{"name":"PS","rejected":true,"moduleCount":null,"evaluated":false}
+{"scope":"PURE_PARSER_NO_REQUEST_NO_EVALUATION","failures":[]}

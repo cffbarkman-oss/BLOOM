@@ -157,13 +157,15 @@ class Store:
             row=self._attempt(attempt,fence,revision)
             if self.effect(key):raise PilotError('RESUME_ALREADY_RECORDED_RECONCILE_NO_DUPLICATE')
             if row['state']!='reconciling' or not row['session']:raise PilotError('KNOWN_SESSION_RECONCILIATION_REQUIRED')
+            if not isinstance(payload,dict) or payload.get('session')!=row['session']:raise PilotError('EXACT_RESUME_PAYLOAD_SESSION_REQUIRED')
+            observed=json.loads(row['observed']);observed.update({'resumeTurnPending':True,'previousTurn':row['turn'],'streamClosed':False})
             self.db.execute("INSERT INTO outbox VALUES(?,?,'resume',?,'sending',?)",(key,attempt,h,row['session']))
-            self.db.execute('UPDATE attempts SET revision=revision+1 WHERE id=?',(attempt,))
+            self.db.execute('UPDATE attempts SET revision=revision+1,turn=NULL,observed=? WHERE id=?',(canonical(observed),attempt))
             self._audit('resume_intent',{'attempt':attempt,'session':row['session'],'effect':key})
     def resume_receipt(self,attempt,revision,fence,session):
         with self.transaction():
             row=self._attempt(attempt,fence,revision);effect=self.effect(attempt+':resume')
-            if not effect or effect['status'] not in ['sending','unknown'] or row['session']!=session:raise PilotError('EXACT_RESUME_RECEIPT_REQUIRED')
+            if not effect or effect['status'] not in ['sending','unknown'] or row['session']!=session or effect['identity']!=session:raise PilotError('EXACT_RESUME_RECEIPT_REQUIRED')
             self.db.execute("UPDATE outbox SET status='acknowledged' WHERE effect=?",(attempt+':resume',))
             self._audit('resume_receipt',{'attempt':attempt,'session':session})
     def observe(self,attempt,revision,fence,*,event,sequence,kind,session=None,turn=None,worker_pid=None,usage=None):
@@ -183,17 +185,36 @@ class Store:
             if revision!=row['revision']:raise PilotError('STALE_REVISION')
             stale=sequence<=row['last_seq'];self.db.execute('INSERT INTO events VALUES(?,?,?,?,?)',(event,attempt,sequence,h,'reordered' if stale else 'applied'))
             if stale:return {'duplicate':False,'reordered':True,'state':self.inspect(attempt)}
-            if row['state'] not in ['dispatch_pending','reconciling','running','cancel_requested']:raise PilotError('EXECUTION_EVENT_IN_WRONG_STATE')
+            if row['state'] not in ['dispatch_pending','reconciling','running','cancel_requested','completion_pending']:raise PilotError('EXECUTION_EVENT_IN_WRONG_STATE')
             if kind in ['started','running'] and row['state']=='cancel_requested':raise PilotError('CANCEL_MUST_TERMINATE')
-            new={'started':'running','running':'running','completed':'checks','failed':'failed','cancelled':'cancelled'}[kind]
-            if row['state']=='cancel_requested' and kind=='completed':new='checks' # completed work preserved; cancellation was not terminal yet
-            self.db.execute('UPDATE attempts SET state=?,revision=revision+1,last_seq=?,session=COALESCE(?,session),turn=COALESCE(?,turn),worker_pid=COALESCE(?,worker_pid),observed=? WHERE id=?',(new,sequence,session,turn,worker_pid,canonical({'usage':usage}),attempt))
+            observed=json.loads(row['observed'])
+            if row['session'] is not None and session is not None and session!=row['session']:raise PilotError('SESSION_IDENTITY_CONFLICT')
+            if row['turn'] is not None and turn is not None and turn!=row['turn']:raise PilotError('TURN_IDENTITY_CONFLICT')
+            if row['turn'] is None and turn is not None and kind!='started':raise PilotError('TURN_START_REQUIRED')
+            if observed.get('resumeTurnPending') and turn is not None:
+                if kind!='started':raise PilotError('RESUMED_TURN_START_REQUIRED')
+                observed['resumeTurnPending']=False
+            if row['state']=='completion_pending':raise PilotError('TERMINAL_EVENT_REQUIRES_STREAM_RECONCILIATION')
+            new={'started':'running','running':'running','completed':'completion_pending','failed':'failed','cancelled':'cancelled'}[kind]
+            if row['state']=='cancel_requested' and kind=='completed':raise PilotError('CANCELLED_STREAM_REQUIRES_RECONCILIATION')
+            observed.update({'usage':usage,'streamClosed':False,'terminalKind':kind if kind in ['completed','failed','cancelled'] else None})
+            self.db.execute('UPDATE attempts SET state=?,revision=revision+1,last_seq=?,session=COALESCE(?,session),turn=COALESCE(?,turn),worker_pid=COALESCE(?,worker_pid),observed=? WHERE id=?',(new,sequence,session,turn,worker_pid,canonical(observed),attempt))
             self.db.execute("UPDATE outbox SET status='acknowledged',identity=COALESCE(?,identity) WHERE effect=?",(session,attempt+':dispatch'))
             if new=='cancelled':
                 self.db.execute('DELETE FROM reservations WHERE attempt=?',(attempt,))
                 self.db.execute("UPDATE outbox SET status='acknowledged' WHERE effect=?",(attempt+':cancel',))
             self._audit('execution_event',{'attempt':attempt,'event':event,'sequence':sequence,'state':new})
         return {'duplicate':False,'state':self.inspect(attempt)}
+    def close_stream(self,attempt,revision,fence,session=None,turn=None):
+        # Trusted adapter calls only after iterator closure, never on a completion event.
+        with self.transaction():
+            row=self._attempt(attempt,fence,revision);observed=json.loads(row['observed'])
+            if row['state']!='completion_pending' or observed.get('terminalKind')!='completed':raise PilotError('COHERENT_PENDING_COMPLETION_REQUIRED')
+            if session!=row['session'] or turn!=row['turn']:raise PilotError('EXACT_STREAM_IDENTITY_REQUIRED')
+            observed['streamClosed']=True
+            self.db.execute("UPDATE attempts SET state='checks',revision=revision+1,observed=? WHERE id=?",(canonical(observed),attempt))
+            self._audit('stream_closed',{'attempt':attempt,'session':session,'turn':turn})
+        return self.inspect(attempt)
     def cancel(self,attempt,revision,fence):
         with self.transaction():
             row=self._attempt(attempt,fence,revision)
@@ -213,7 +234,7 @@ class Store:
         if len(checks_hash)!=64:raise PilotError('CHECKS_EVIDENCE_REQUIRED')
         with self.transaction():
             row=self._attempt(attempt,fence,revision)
-            if row['state'] not in ['checks','revision_needed']:raise PilotError('CHECKS_REQUIRED')
+            if row['state'] not in ['checks','revision_needed'] or json.loads(row['observed']).get('streamClosed') is not True:raise PilotError('CHECKS_AND_CLOSED_STREAM_REQUIRED')
             self.db.execute("UPDATE attempts SET state='review_ready',candidate=?,review=NULL,revision=revision+1 WHERE id=?",(sha,attempt));self._audit('candidate_frozen',{'attempt':attempt,'candidate':sha,'checks_hash':checks_hash})
     def review(self,attempt,revision,fence,sha,reviewer,receipt,accepted):
         candidate(sha);identity(reviewer)

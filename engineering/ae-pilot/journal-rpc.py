@@ -1,7 +1,7 @@
 """One long-lived locked writer; local private pipe, never a network endpoint."""
 import json,sys,pathlib
 from store import Store
-allowed={'inspect','reserve','dispatch_intent','sending','observe','cancel','freeze','review','integrated','backup','effect','resume_intent','resume_receipt','mark_uncertain'}
+allowed={'inspect','reserve','dispatch_intent','sending','observe','cancel','freeze','review','integrated','backup','effect','resume_intent','resume_receipt','mark_uncertain','close_stream'}
 store=Store(sys.argv[1],sys.argv[2])
 try:
  print(json.dumps({'ready':True,'generation':store.generation}),flush=True)

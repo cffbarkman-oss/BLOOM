@@ -10,7 +10,10 @@ class RecoveryTests(unittest.TestCase):
  def dispatch(self):
   self.reserve();self.s.dispatch_intent('a',0,self.s.generation,{'capsule':'a'*64});self.s.sending('a',1,self.s.generation)
  def event(self,event='start',seq=1,kind='started',**kw):
-  return self.s.observe('a',self.s.inspect('a')['revision'],self.s.generation,event=event,sequence=seq,kind=kind,**kw)
+  result=self.s.observe('a',self.s.inspect('a')['revision'],self.s.generation,event=event,sequence=seq,kind=kind,**kw)
+  if kind=='completed' and not result.get('duplicate'):
+   row=self.s.inspect('a');self.s.close_stream('a',row['revision'],self.s.generation,row['session'],row['turn']) # explicit closed synthetic fixture
+  return result
  def test_atomic_rollback_before_outbox_commit(self):
   self.reserve()
   with self.assertRaises(OSError):self.s.dispatch_intent('a',0,self.s.generation,{'capsule':'x'},fault=True)
@@ -108,5 +111,28 @@ class RecoveryTests(unittest.TestCase):
   self.s.close();p=self.root/'state'/'attempts.sqlite';p.write_bytes(b'not sqlite');before=p.read_bytes()
   with self.assertRaises(sqlite3.DatabaseError):Store(self.root/'state','new')
   self.assertEqual(p.read_bytes(),before)
+
+ def test_pending_completion_cannot_freeze_before_verified_stream_close(self):
+  self.dispatch();self.event(session='s',turn='t');r=self.s.inspect('a')
+  self.s.observe('a',r['revision'],self.s.generation,event='pending',sequence=2,kind='completed',session='s',turn='t')
+  r=self.s.inspect('a');self.assertEqual(r['state'],'completion_pending')
+  with self.assertRaisesRegex(PilotError,'CLOSED_STREAM'):self.s.freeze('a',r['revision'],self.s.generation,'b'*40,'c'*64)
+  with self.assertRaisesRegex(PilotError,'EXACT_STREAM'):self.s.close_stream('a',r['revision'],self.s.generation,'foreign','t')
+  self.s.close_stream('a',r['revision'],self.s.generation,'s','t');self.assertEqual(self.s.inspect('a')['state'],'checks')
+ def test_foreign_session_turn_and_resume_payload_are_atomic_rejections(self):
+  self.dispatch();self.event(session='s',turn='t');before=self.s.inspect('a')
+  for session,turn in [('foreign','t'),('s','foreign')]:
+   with self.assertRaisesRegex(PilotError,'IDENTITY_CONFLICT'):self.event('foreign-'+session+'-'+turn,2,'running',session=session,turn=turn)
+   self.assertEqual(self.s.inspect('a'),before)
+  self.s.close();self.s=Store(self.root/'state','replacement');r=self.s.inspect('a')
+  with self.assertRaisesRegex(PilotError,'EXACT_RESUME_PAYLOAD'):self.s.resume_intent('a',r['revision'],self.s.generation,{'session':'foreign'})
+  self.assertEqual(self.s.inspect('a'),r);self.assertIsNone(self.s.effect('a:resume'))
+ def test_explicit_same_session_resume_can_bind_one_new_started_turn(self):
+  self.dispatch();self.event(session='s',turn='old-turn');self.s.close();self.s=Store(self.root/'state','replacement');r=self.s.inspect('a')
+  self.s.resume_intent('a',r['revision'],self.s.generation,{'session':'s'});r=self.s.inspect('a');self.assertIsNone(r['turn'])
+  with self.assertRaisesRegex(PilotError,'TURN_START_REQUIRED'):self.event('foreign-terminal',2,'completed',session='s',turn='unstarted')
+  self.event('same-thread',2,'started',session='s');self.event('new-turn',3,'started',session='s',turn='new-turn')
+  self.event('done-new',4,'completed',session='s',turn='new-turn');r=self.s.inspect('a')
+  self.assertEqual((r['session'],r['turn'],r['state']),('s','new-turn','checks'));self.assertTrue(__import__('json').loads(r['observed'])['streamClosed'])
 
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -1,0 +1,27 @@
+test_atomic_rollback_before_outbox_commit (__main__.RecoveryTests.test_atomic_rollback_before_outbox_commit) ... ok
+test_cancellation_retains_ownership_until_terminal_evidence (__main__.RecoveryTests.test_cancellation_retains_ownership_until_terminal_evidence) ... ok
+test_corrupt_disk_never_resets_state (__main__.RecoveryTests.test_corrupt_disk_never_resets_state) ... ok
+test_duplicate_reordered_events_and_identity_conflict (__main__.RecoveryTests.test_duplicate_reordered_events_and_identity_conflict) ... ok
+test_exact_candidate_independent_review_and_integration_gate (__main__.RecoveryTests.test_exact_candidate_independent_review_and_integration_gate) ... ok
+test_explicit_same_session_resume_can_bind_one_new_started_turn (__main__.RecoveryTests.test_explicit_same_session_resume_can_bind_one_new_started_turn) ... ok
+test_failed_execution_is_not_complete_or_retried (__main__.RecoveryTests.test_failed_execution_is_not_complete_or_retried) ... ok
+test_foreign_session_turn_and_resume_payload_are_atomic_rejections (__main__.RecoveryTests.test_foreign_session_turn_and_resume_payload_are_atomic_rejections) ... ok
+test_live_writer_stale_lease_cannot_be_reclaimed (__main__.RecoveryTests.test_live_writer_stale_lease_cannot_be_reclaimed) ... ok
+test_missing_or_cleanly_empty_acknowledged_database_is_not_reinitialized (__main__.RecoveryTests.test_missing_or_cleanly_empty_acknowledged_database_is_not_reinitialized) ... ok
+test_normalization_prevents_symlink_and_parent_escape (__main__.RecoveryTests.test_normalization_prevents_symlink_and_parent_escape) ... ok
+test_outbox_duplicate_does_not_repeat_effect (__main__.RecoveryTests.test_outbox_duplicate_does_not_repeat_effect) ... ok
+test_pending_completion_cannot_freeze_before_verified_stream_close (__main__.RecoveryTests.test_pending_completion_cannot_freeze_before_verified_stream_close) ... ok
+test_restart_after_sent_before_receipt_is_unknown_no_redispatch (__main__.RecoveryTests.test_restart_after_sent_before_receipt_is_unknown_no_redispatch) ... ok
+test_review_loss_or_revision_does_not_infer_acceptance (__main__.RecoveryTests.test_review_loss_or_revision_does_not_infer_acceptance) ... ok
+test_same_attempt_id_immutable_and_overlap_denied (__main__.RecoveryTests.test_same_attempt_id_immutable_and_overlap_denied) ... ok
+test_same_session_resume_intent_is_durable_and_never_blindly_repeated (__main__.RecoveryTests.test_same_session_resume_intent_is_durable_and_never_blindly_repeated) ... ok
+test_sigkill_after_start_preserves_dirty_artifact_and_session (__main__.RecoveryTests.test_sigkill_after_start_preserves_dirty_artifact_and_session) ... ok
+test_sigkill_coordinator_before_start_keeps_atomic_outbox (__main__.RecoveryTests.test_sigkill_coordinator_before_start_keeps_atomic_outbox) ... ok
+test_state_directory_and_named_database_lock_symlinks_are_rejected_before_open (__main__.RecoveryTests.test_state_directory_and_named_database_lock_symlinks_are_rejected_before_open) ... ok
+test_unknown_unstarted_delivery_cannot_manufacture_resume_identity (__main__.RecoveryTests.test_unknown_unstarted_delivery_cannot_manufacture_resume_identity) ... ok
+test_valid_backup_restore_preserves_ids_and_unknown_effect (__main__.RecoveryTests.test_valid_backup_restore_preserves_ids_and_unknown_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.149s
+
+OK
