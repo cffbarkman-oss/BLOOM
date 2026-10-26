@@ -619,21 +619,21 @@
       "kind": "independent P2",
       "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
       "issue": "New short Unicode URL save is acknowledged as744-character canonical output; later load rejects and blocks metadata adoption",
-      "status": "New-write admission guard assigned; legacy retry/replay and bytes must remain intact"
+      "status": "New-write guard and compatibility correction frozen at619a;43 integration checks pass; independent original-repro/legacy closure pending. Old unloadable legacy slot retained unchanged."
     },
     {
       "id": "INDEPENDENT-N24-SLOT-BINDING",
       "kind": "independent P3",
       "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
       "issue": "Same slot revision can adopt changed body when other slot advances global revision, creating false saved acknowledgement display",
-      "status": "Current N24 owner correcting; server load validation already prevents wrong activation"
+      "status": "Per-slot revision/body binding corrected at82dde6 and final619a; independent closure pending."
     },
     {
       "id": "INDEPENDENT-N27-CURRENT-BINDING",
       "kind": "independent P3",
       "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
       "issue": "Current-mode support response with unchanged selection/study but wrong intent reference enables preview/download affordance; final export revalidation rejects it",
-      "status": "Owner correcting current lane/operation binding; no incorrect export or financial action demonstrated"
+      "status": "Runtime corrected atafb32c; independent original repro closes. Advertised source checker still needs explicit temporal correction receipt before acceptance."
     }
   ],
   "new_packages": 0,

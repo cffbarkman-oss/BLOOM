@@ -1669,6 +1669,11 @@
     },
     {
       "event": "N27 runtime reproduction closes; artifact source verification needs corrected-candidate binding before acceptance"
+    },
+    {
+      "observed_utc": "2026-10-26T06:21:03.844523Z",
+      "event": "24 accepted components; current draft/support fixes await independent closure and N32 remains active",
+      "receipt": "WINDOW-CHECKPOINT-0624.json"
     }
   ],
   "rolling_supply": {
