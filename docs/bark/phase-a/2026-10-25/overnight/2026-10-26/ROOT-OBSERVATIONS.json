@@ -110,6 +110,17 @@
       "command": "python scripts/check-static.py",
       "exit": 0,
       "scope": "Historical documents/review hashes/seven original HTML/PNG pairs only; no visual or production acceptance"
+    },
+    {
+      "assembly": "6448351f74a293e90bf4ec85c88c80de1ea11eab",
+      "observed_utc": "2026-10-26T04:00:46Z",
+      "command": "node --test [all17 overnight *.test.mjs files]",
+      "passed": 154,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0400.txt",
+      "log_sha256": "8c8e0776575995726688807ff56d5233081f83d52f338a0f0ac08b5614639feb",
+      "limits": "Local Node assembly only; no new independent/production acceptance inferred"
     }
   ],
   "findings": [

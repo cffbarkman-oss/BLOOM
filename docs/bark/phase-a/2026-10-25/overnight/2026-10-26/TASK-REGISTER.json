@@ -766,6 +766,11 @@
     {
       "event": "Chart import ordering and exact-unit labels corrected;N15 resumed",
       "candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626"
+    },
+    {
+      "observed_utc": "2026-10-26T04:00:46Z",
+      "event": "Intermediate receipt:12accepted components, N13/N14review, N15/N17active, N18reserve;154Node checks pass",
+      "receipt": "WINDOW-CHECKPOINT-0400.json"
     }
   ],
   "rolling_supply": {
