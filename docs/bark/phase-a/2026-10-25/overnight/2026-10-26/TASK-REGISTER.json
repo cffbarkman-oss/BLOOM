@@ -1261,6 +1261,14 @@
         "receipt_addendum": "8b6ab31f3055449468ff53814f242f7fef076955",
         "review_commit": "e60700d5a0b2b51b9a7ce6be2a9d5a9c8abfdfee",
         "material_findings_open": 0
+      },
+      "studio_assistance_runtime_followup": {
+        "owner": "root",
+        "state": "in_progress",
+        "worktree": "/workspace/BARK-overnight-studio-assistance-assembly",
+        "branch": "overnight/studio-assistance-assembly-2026-10-26",
+        "base": "d01011e8ab7f3409318ca62d4c3f2e328bd5e11a",
+        "scope": "Explicit changed studio entrypoint and preserved historical source chain; consistent browser receipt metadata"
       }
     },
     {
@@ -1848,7 +1856,9 @@
         "No real-device/production threshold or execution-speed claim"
       ],
       "worktree": "/workspace/BARK-overnight-performance",
-      "branch": "overnight/performance-observations-2026-10-26"
+      "branch": "overnight/performance-observations-2026-10-26",
+      "base": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
+      "measurement_contract": "Three1440x1050 profiles;120bars;0/12/derived515validdrawings;2warmup then20control samples;3secondrAF interval each;raw/readback overhead separate;max10min runtime"
     }
   ],
   "usage": {
