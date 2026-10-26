@@ -769,6 +769,42 @@
       "original_failure_proof": "53a474394eee2f276862fcbdd61117d4d78b1a10",
       "worktree": "/workspace/BARK-ps10-chart-viewport",
       "check_artifact": "chart-viewport/RECEIPT.json"
+    },
+    {
+      "id": "PS10-P07",
+      "title": "Verify actual mobile chart touch pan under supported browser emulation",
+      "state": "admitted_reproducer_and_harness_check_first",
+      "owner": "overnight_journal",
+      "base": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+      "files": [
+        "new chart-study/*touch*check.mjs tests only",
+        "docs/bark/workstreams/2026-10-26-ps10/chart-touch/"
+      ],
+      "dependencies": [
+        "Frozen P06 source; independently accepted renderer and CDP browser helpers"
+      ],
+      "requirement_refs": [
+        "CH21 mobile chart gestures",
+        "PS06 applicable web keyboard/reflow/touch acceptance"
+      ],
+      "reuse": [
+        "Existing Emulation.setTouchEmulationEnabled and trusted CDP button fixtures",
+        "Existing Lightweight Charts native gesture support",
+        "Existing project reader and source/math contracts"
+      ],
+      "original_work_reason": "Existing accepted touch proofs cover buttons; P06 embedded chart touch sequence produced trusted events without actual pan. Diagnose supported fixture before any product defect/fix claim.",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T19:05:53.979588+00:00",
+        "actual_author_start_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "exclusions": [
+        "No product runtime/CSS edits without proven gap and lease",
+        "No physical/native/battery/thermal claim",
+        "No new packages/renderer/model/network/service",
+        "No duplicate accepted campaigns"
+      ]
     }
   ],
   "ready_successors": [
