@@ -249,6 +249,18 @@
       "exit": 1,
       "error": "Invalid state/owner:N26; coordinator used dependency_blocked instead of registered blocked_dependency",
       "disposition": "Corrected spelling only; no task dispatched or checker relaxed"
+    },
+    {
+      "assembly": "f9393eb",
+      "command": "node --test [all29 overnight *.test.mjs files]",
+      "exit": 1,
+      "passed": 267,
+      "failed": 1,
+      "total": 268,
+      "log": "ROOT-NODE-ASSEMBLY-0449.txt",
+      "log_sha256": "a5c22d2bb1aef5ec035256eddbdb96f047b8915cc58cafc6d5a1eb51f8c66216",
+      "failure": "Absent-owner race test rejected a loser with JOURNAL_LOCK_INVALID while exactly one process acquired; oracle expected WRITER_ACTIVE/RECOVERY_GUARD_PRESENT",
+      "disposition": "Owner investigating incomplete lock publication versus diagnostic expectation; no blind rerun or single-writer failure inferred"
     }
   ],
   "findings": [

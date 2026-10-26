@@ -39,7 +39,8 @@
       "integration": "52fb47d",
       "implementer_tests": "26 passed after fix",
       "previous_candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
-      "review_finding": "P2 strict-array hidden accessor fixed; independent closure recorded"
+      "review_finding": "P2 strict-array hidden accessor fixed; independent closure recorded",
+      "integration_observation": "Current combined268-test suite: one race-diagnostic oracle mismatch under investigation; exactly one acquirer observed, no new safety verdict"
     },
     {
       "id": "N02",
