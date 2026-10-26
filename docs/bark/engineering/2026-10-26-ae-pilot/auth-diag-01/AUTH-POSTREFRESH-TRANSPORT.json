@@ -1,0 +1,28 @@
+{
+  "scope": "POST_SUPPORTED_REFRESH_NO_INFERENCE_AUTH_TRANSPORT_CHECK",
+  "exit": 0,
+  "checks": [
+    {
+      "id": "auth.credentials",
+      "status": "ok",
+      "messageClassifiers": [],
+      "rawValuesRecorded": false
+    },
+    {
+      "id": "network.provider_reachability",
+      "status": "ok",
+      "messageClassifiers": [],
+      "rawValuesRecorded": false
+    },
+    {
+      "id": "network.websocket_reachability",
+      "status": "warning",
+      "messageClassifiers": [
+        "401",
+        "unauthorized",
+        "failed"
+      ],
+      "rawValuesRecorded": false
+    }
+  ]
+}

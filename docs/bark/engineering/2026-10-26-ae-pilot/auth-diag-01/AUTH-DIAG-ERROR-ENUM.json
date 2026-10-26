@@ -1,0 +1,6 @@
+{
+  "scope": "SAFE_CODEX_ERROR_ENUM_PROJECTION",
+  "codex_error_info_known_enum": "unauthorized",
+  "unknown_enum_value_recorded": false,
+  "explicit_request_id": null
+}

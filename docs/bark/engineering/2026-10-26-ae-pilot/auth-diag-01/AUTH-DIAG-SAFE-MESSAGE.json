@@ -1,0 +1,15 @@
+{
+  "scope": "EXACT_V2_SAFE_AUTH_ERROR_MESSAGE_PROJECTION",
+  "session": "01a17a13-a92a-7093-b64b-199145c0767e",
+  "errors": [
+    {
+      "timestamp": "2026-10-26T21:17:52.420Z",
+      "error_shape": "dict",
+      "verified_message_fragments": [
+        "access token could not be refreshed"
+      ]
+    }
+  ],
+  "headersTokensRawPayloadsReadOrRecorded": false,
+  "request_id_availability": "Only explicit error request_id field projected when present"
+}
