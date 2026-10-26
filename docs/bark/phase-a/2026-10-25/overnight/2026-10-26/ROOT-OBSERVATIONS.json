@@ -544,6 +544,16 @@
       "errors": 0,
       "receipt": "ROOT-REFLOW-B0FB813.json",
       "scope": "Basic Tab focus and no horizontal page overflow on default visible states; not exhaustive keyboard/animation/contrast/native/participant acceptance"
+    },
+    {
+      "candidate": "a301c31",
+      "observed_utc": "2026-10-26T07:15:19.809628Z",
+      "command": "node --test --test-concurrency=2 (all44overnighttestfiles)",
+      "exit": 0,
+      "passed": 379,
+      "failed": 0,
+      "receipt": "ROOT-NODE-ASSEMBLY-A301C31.txt",
+      "scope": "Current frozen implementation; independent/production status remain separate"
     }
   ],
   "findings": [

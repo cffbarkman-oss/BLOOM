@@ -1932,6 +1932,11 @@
     {
       "event": "Read-only positions independently accepted at exactcandidate; N32extension remains separate",
       "review": "47a926e923c8ed1482df9ecf84c5b8a3a46f44be"
+    },
+    {
+      "observed_utc": "2026-10-26T07:15:19.809628Z",
+      "event": "Allimplementationfrozen; fullcurrentNode379/44passes; independentreviewsofN31/N32/N33/N34pending",
+      "receipt": "WINDOW-CHECKPOINT-0715.json"
     }
   ],
   "rolling_supply": {
