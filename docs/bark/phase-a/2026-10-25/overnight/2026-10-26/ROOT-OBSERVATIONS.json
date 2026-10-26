@@ -153,6 +153,16 @@
       "exit": 0,
       "passed": 9,
       "visual_observation": "Actual desktop/mobile suggestion review captures inspected; no AI/model operation or independent acceptance inferred"
+    },
+    {
+      "candidates": [
+        "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+        "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
+      ],
+      "command": "node --test phase-a/launchpad/overnight/wallet-boundary-study/*.test.mjs phase-a/launchpad/overnight/boost-study/*.test.mjs",
+      "exit": 0,
+      "passed": 38,
+      "scope": "Fictional wallet/recovery and unfunded nomination only; desktop captures inspected; independent review pending"
     }
   ],
   "findings": [

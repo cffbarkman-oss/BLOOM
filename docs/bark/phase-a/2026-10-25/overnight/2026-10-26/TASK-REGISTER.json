@@ -666,7 +666,7 @@
       "id": "N19",
       "title": "Fictional account wallet and recovery boundary study",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -676,17 +676,20 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-wallet-boundary",
       "branch": "overnight/wallet-boundary-2026-10-26",
-      "base": "95ff760"
+      "base": "95ff760",
+      "integration": "dd07ffc",
+      "implementer_tests": "26Node+11browser groups;3captures",
+      "root_checks": "Combined N19/N20 Node run38passed;desktop captures inspected"
     },
     {
       "id": "N20",
       "title": "Fictional unfunded boost nomination and review",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -696,17 +699,20 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BOOST-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-boost",
       "branch": "overnight/boost-study-2026-10-26",
-      "base": "547f7bc"
+      "base": "547f7bc",
+      "integration": "61e781a",
+      "implementer_tests": "12Node+9browser groups;3captures",
+      "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected"
     },
     {
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [
         "N06",
         "N13"
@@ -718,13 +724,16 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-chart-studies",
+      "branch": "overnight/chart-studies-2026-10-26",
+      "base": "dd07ffc"
     },
     {
       "id": "N22",
       "title": "Read-only synthetic cash statement",
       "owner": "overnight_journal",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [],
       "resource_dependency": "N20 freeze; prior review corrections first",
       "files": [
@@ -733,7 +742,10 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-cash-statement",
+      "branch": "overnight/cash-statement-2026-10-26",
+      "base": "dd07ffc"
     }
   ],
   "usage": {
@@ -905,6 +917,13 @@
     {
       "event": "N13 chart annotations accepted after both async races and exact-unit formatting correction",
       "review": "08c28b2c3f3e8d9e51b0398ab93b65bdc332dd93"
+    },
+    {
+      "event": "N19/N20 frozen;source-defined common chart studies and read-only cash statement admitted on freed owners",
+      "candidates": [
+        "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+        "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
+      ]
     }
   ],
   "rolling_supply": {
