@@ -894,6 +894,31 @@
       "candidate": "4864eacec85333c9a142a9aa323013412e761ed1",
       "independent_review": null,
       "implementer_tests": "8 corruption controls and actual-register read-only validation pass"
+    },
+    {
+      "id": "N26",
+      "title": "Read-only creator/trader activity and archived history",
+      "owner": "overnight_interface",
+      "state": "dependency_blocked",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N23"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ACTIVITY-HISTORY-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md#n26--creator-and-trader-activity-inspection",
+      "resource_dependency": "N23 final freeze and exclusive interface file release; any correction first",
+      "candidate": null,
+      "independent_review": null,
+      "acceptance": [
+        "Read-only projection of existing creator/trader records and archives",
+        "Pending/unknown/failed/confirmed and study identities remain distinct",
+        "No journal/financial mutation, invented receipt or production claim",
+        "Both paths, keyboard320/390desktop and independent review"
+      ]
     }
   ],
   "usage": {
@@ -1135,6 +1160,9 @@
     {
       "event": "Root supplemental320CSS probe finds N18 overflow; original owner correcting, N24 paused; N15 and threeN19 states pass",
       "evidence": "ROOT-REFLOW-SUPPLEMENT-0449.json"
+    },
+    {
+      "event": "N26 reserved against observed missing creator/archived activity detail; dependency blocked on N23, no extra worker or stage"
     }
   ],
   "rolling_supply": {
