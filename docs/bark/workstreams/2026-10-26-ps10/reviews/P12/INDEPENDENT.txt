@@ -1,0 +1,39 @@
+{
+  "status": "PASS_PURE_CODEC_DEPENDENCY_ONLY",
+  "legacyDifferentialCases": 48,
+  "strictRejectionControls": 61,
+  "byteControls": [
+    {
+      "version": 1,
+      "exactRawBytes": 65536,
+      "plusOneRejectedByBoth": true
+    },
+    {
+      "version": 2,
+      "exactRawBytes": 65560,
+      "plusOneRejectedByBoth": true
+    },
+    {
+      "version": 3,
+      "exactRawBytes": 65591,
+      "plusOneRejectedByBoth": true
+    },
+    {
+      "version": 4,
+      "exactRawBytes": 65591,
+      "plusOneRejectedByBoth": true
+    },
+    {
+      "version": 5,
+      "actualRows": 0,
+      "exactRawBytes": 65613,
+      "plusOneRejected": true
+    }
+  ],
+  "newOverheadBytes": 22,
+  "gettersInvoked": 0,
+  "inputDetached": true,
+  "legacyParserRefusesV5": true,
+  "consumerOrVisibleOhlcQualification": false,
+  "browserStorageFinancialModelOrNetworkCalls": 0
+}
