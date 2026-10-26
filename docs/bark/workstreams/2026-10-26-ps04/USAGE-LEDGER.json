@@ -81,8 +81,26 @@
       "contributor": "root",
       "task": "PS04-A02-B1/runway/cost-reconciliation",
       "start_utc": "2026-10-26T11:55:25Z",
+      "stop_utc": "2026-10-26T12:01:09.601845+00:00",
+      "kind": "Initialsharedproduct-admission/crosslanecoordination; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-P-C2",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-A02-B1/runway/cost-reconciliation",
+      "start_utc": "2026-10-26T11:55:25Z",
+      "stop_utc": "2026-10-26T12:01:09.601845+00:00",
+      "kind": "Initialsharedproduct-admission/crosslanecoordination; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-A-C3",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-A02-B1/runway/cost-reconciliation",
+      "start_utc": "2026-10-26T12:01:09.601845+00:00",
       "stop_utc": null,
-      "kind": "Reserveplanninganddesign-preparationconsistency; NOTqualifiedindependentverdict"
+      "kind": "Reserveplanning/design-docconsistency; NOTqualifiedindependentverdict"
     }
   ],
   "actual_model_tool_cash_cost": null,

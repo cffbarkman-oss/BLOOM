@@ -74,6 +74,22 @@
       ],
       "qualified_verdict": false,
       "candidate": null
+    },
+    {
+      "id": "PS04-P02",
+      "lane": "product",
+      "title": "Next eligible CH17/S41 workspace gap after P01 acceptance",
+      "owner": "overnight_journal",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "PS04-P01"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/"
+      ],
+      "scope": "Inspect actualremaining4/8desktop, device/layoutconflict andnamedlayout\u2192pane seams; admitonehighestvalueconcretegapwithremainingcap, notrepeatP01orclaimallcomplete",
+      "candidate": null,
+      "review": null
     }
   ],
   "reserve_B1": {
