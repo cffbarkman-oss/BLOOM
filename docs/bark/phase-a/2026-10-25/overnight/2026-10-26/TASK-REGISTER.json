@@ -137,7 +137,8 @@
         "N32",
         "N33",
         "N34",
-        "N35"
+        "N35",
+        "N36"
       ],
       "activity": "Review N35 frozen candidate; earlier33componentreviews complete",
       "final_window_checks": {
@@ -1521,6 +1522,32 @@
         "Independent frozen-candidate review; exact source and limits retained"
       ],
       "implementer_tests": "39Node,7browsergroups,8geometrysamples; exactv1/v2 maxlayouts migratev3"
+    },
+    {
+      "id": "N36",
+      "title": "Duplicate existing chart annotations safely",
+      "owner": "overnight_journal",
+      "state": "planned",
+      "depends_on": [
+        "N13",
+        "N35"
+      ],
+      "resource_dependency": "N35 independently accepted; current chart corrections take priority",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-DUPLICATION-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "CH14 explicitly includes duplicate. Current object tree supports edit/hide/delete and undo/redo but no duplication action. Existing undo/redo was checked and is not duplicated as work.",
+      "acceptance": [
+        "Deep-copy selected drawing into new canonical ID at identical anchors; source remains unchanged",
+        "Existing count/size bounds, drawing-only undo/redo and export/import remain valid",
+        "Keyboard/touch-accessible named duplicate controls with explicit identical-coordinate copy status",
+        "No order, price/data/study/permission change; no new schema field or package",
+        "Focused edge, pending-import race, browser and independent review checks"
+      ]
     }
   ],
   "usage": {
