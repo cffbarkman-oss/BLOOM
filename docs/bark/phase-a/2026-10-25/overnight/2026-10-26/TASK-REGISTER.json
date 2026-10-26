@@ -1282,11 +1282,11 @@
       },
       "legacy_inspection_runtime_followup": {
         "owner": "root",
-        "state": "blocked_on_N43_freeze",
+        "state": "blocked_on_N43_correction_and_N45_freeze",
         "worktree": "/workspace/BARK-overnight-legacy-assembly",
         "branch": "overnight/legacy-inspection-assembly-2026-10-26",
         "base": "1afae62954838c2896e29f6355b22f429a3894c4",
-        "scope": "Explicit N43studio/N44interface source successors when frozen, preserved prior runtime manifests and focused source/navigation/cleanup checks"
+        "scope": "Explicit N43studio and N45shared/interface/order source successors; acceptedN44contract reused, prior manifests preserved; focused source/navigation/cleanup checks"
       }
     },
     {
@@ -1911,7 +1911,7 @@
       "packet_task": "PS02-A",
       "title": "Read-only inspection of unavailable legacy appearance slot",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "in_progress",
       "depends_on": [
         "N24",
         "N28",
@@ -1943,7 +1943,7 @@
         "priority": "P2",
         "commit": "e3768f6ea30c56a284c8a1e1943de5c46d4f08b7",
         "summary": "Genuineoldinspectionreceipt acceptedbelow knownnormaldraftmetadata v3/r2; separatewatermarkmissesnormalwrite/metadataobservations",
-        "status": "Originalowner correcting; priorcandidateunaccepted"
+        "status": "Originalowner actively correcting; initialcandidate remainsunaccepted"
       }
     },
     {
