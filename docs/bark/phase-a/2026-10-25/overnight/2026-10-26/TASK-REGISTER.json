@@ -110,7 +110,8 @@
         "N13",
         "N14",
         "N15",
-        "N16"
+        "N16",
+        "N17"
       ],
       "current_frozen_scope": "N12 at18f0acce82c17ad7b86c57e5b83d113a6c169c6e",
       "activity": "N12 community review;N13/N14 implementation active"
@@ -532,6 +533,21 @@
       },
       "base": "92fa46d",
       "implementer_tests": "6 launcher +3 cross-study tests;actual CLI4origins/SIGTERM close"
+    },
+    {
+      "id": "N17",
+      "title": "Read-only supplied-evidence progression view",
+      "owner": "overnight_journal",
+      "state": "ready_after_owner_release",
+      "depends_on": [],
+      "resource_dependency": "N14 freeze; review corrections take priority",
+      "files": [
+        "phase-a/launchpad/overnight/progression-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PROGRESSION-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
