@@ -10,12 +10,14 @@ import {newAppState,reduceApp,present} from './model.mjs';
 import {buildSupportDraft,supportChoices,archivedSupportChoices} from './support-draft.mjs';
 import {studyNavigation} from './study-navigation.mjs';
 import {reviewAppearanceHandoff} from './appearance-handoff.mjs';
+import {watchlistState} from './watchlist.mjs';
+import {digest} from '../../local/primitives.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 export async function startHarness({directory}={}){
  const temporary=!directory;if(temporary)directory=await mkdtemp(join(tmpdir(),'bark-overnight-study-'));
  let journal;try{journal=await openJournal({directory,initialState:newAppState(),reduce:reduceApp});}catch(error){if(temporary)await rm(directory,{recursive:true,force:true});throw error;}
  const token=randomBytes(24).toString('hex'),audit=[];let origin,navigation=null;const files=new Map();
- try{for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/activity-ui.js','activity-ui.js','text/javascript'],['/positions-ui.js','positions-ui.js','text/javascript'],['/discovery-ui.js','discovery-ui.js','text/javascript'],['/presets-ui.js','presets-ui.js','text/javascript'],['/support-ui.js','support-ui.js','text/javascript'],['/appearance-handoff-ui.js','appearance-handoff-ui.js','text/javascript'],['/import-contract.mjs','../creator-studio/import-contract.mjs','text/javascript'],['/appearance.mjs','../creator-studio/appearance.mjs','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{data:await readFile(resolve(here,file)),type});
+ try{for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/activity-ui.js','activity-ui.js','text/javascript'],['/positions-ui.js','positions-ui.js','text/javascript'],['/discovery-ui.js','discovery-ui.js','text/javascript'],['/presets-ui.js','presets-ui.js','text/javascript'],['/support-ui.js','support-ui.js','text/javascript'],['/watchlist-ui.js','watchlist-ui.js','text/javascript'],['/watchlist.mjs','watchlist.mjs','text/javascript'],['/appearance-handoff-ui.js','appearance-handoff-ui.js','text/javascript'],['/import-contract.mjs','../creator-studio/import-contract.mjs','text/javascript'],['/appearance.mjs','../creator-studio/appearance.mjs','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{data:await readFile(resolve(here,file)),type});
  files.set('/favicon.ico',files.get('/orchard.svg'));}catch(error){await journal.close();if(temporary)await rm(directory,{recursive:true,force:true});throw error;}
  const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
  const view=()=>({...present(journal.getState()),journal:{durable:true,recovery:journal.recovery??null},navigation,supportChoices:supportChoices(journal.getState()),archivedSupportChoices:archivedSupportChoices(journal.getState())});
@@ -39,7 +41,7 @@ export async function startHarness({directory}={}){
    let request;try{request=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'VALID_JSON_REQUIRED'});}
    if(req.url==='/api/appearance-review'){try{return send(200,reviewAppearanceHandoff(journal.getState(),request));}catch(error){return send(409,{error:error.message});}}
    if(req.url.startsWith('/api/support-')){try{if(req.url==='/api/support-export'&&request.expectedEvidenceDigest===null)throw Error('SUPPORT_PREVIEW_REQUIRED_BEFORE_EXPORT');return send(200,buildSupportDraft(journal.getState(),request));}catch(error){return send(409,{error:error.message});}}
-   try{const result=await journal.dispatch(request);return send(200,{...view(),duplicate:result.duplicate});}catch(error){return send(409,{error:error.message,...view()});}
+   try{const result=await journal.dispatch(request);const accepted=request.action.startsWith('watchlist.')?watchlistState(result.resultState.watchlist):null;return send(200,{...view(),duplicate:result.duplicate,...(accepted?{watchlistAck:{requestId:request.requestId,action:request.action,payload:request.payload,acceptedVersion:result.resultState.version,acceptedState:accepted,integrity:digest(accepted)}}:{})});}catch(error){return send(409,{error:error.message,...view()});}
   }catch{if(!res.headersSent)send(503,{error:'LOCAL_JOURNAL_UNAVAILABLE_NO_REPLACEMENT_CREATED'});else res.destroy();}
  });
  server.requestTimeout=5000;server.headersTimeout=5000;server.maxRequestsPerSocket=100;
