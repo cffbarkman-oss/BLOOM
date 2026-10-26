@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "scope": "N26_EXISTING_RECORD_READ_ONLY_ACTIVITY",
+  "checks": [
+    {
+      "name": "derived-both-paths-and-current-warning",
+      "status": "PASS",
+      "detail": "Current creator/trader unresolved paths visible; curve/direct archives retained; named read-only filter form"
+    },
+    {
+      "name": "filter-reset-no-hidden-pending",
+      "status": "PASS",
+      "detail": "View filters hide rows/studies only; two current pending warnings remain; reset restores all rows and focus"
+    },
+    {
+      "name": "existing-recovery-navigation-only",
+      "status": "PASS",
+      "detail": "Creator/trader links reach existing controls through active discovery exclusions without executing a recovery or changing identity"
+    },
+    {
+      "name": "keyboard-details-exact-unknown-context",
+      "status": "PASS",
+      "detail": "Native Enter expands current command IDs/amounts; recorded unknown cost and current reservation remain distinct"
+    },
+    {
+      "name": "archive-inspection-and-cross-study-identity",
+      "status": "PASS",
+      "detail": "Archived creator/trader details preserve failed/unknown/confirmed linkage and reused IDs without resume or archived support selection"
+    },
+    {
+      "name": "read-filter-expand-never-writes",
+      "status": "PASS",
+      "detail": "390px inspection/navigation/filters/details leave exact journal files, current finances and N23 rules/presets unchanged"
+    },
+    {
+      "name": "max-name-and-local-ID-320px",
+      "status": "PASS",
+      "detail": "Renderer vector retains full80-character name and68-character valid localID at320px without trimming/overflow or state writes"
+    },
+    {
+      "name": "reload-and-real-restart-read-only",
+      "status": "PASS",
+      "detail": "Actual reload/server/browser restart reproduces current/archived inspection without resetting old journals or presets"
+    }
+  ],
+  "images": [],
+  "journalBytesChangedByInspection": false,
+  "newLifecycle": false,
+  "archivedSupportImplemented": false,
+  "externalTransport": 0
+}
