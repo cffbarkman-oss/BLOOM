@@ -1722,6 +1722,31 @@
       ],
       "worktree": "/workspace/BARK-overnight-chart-library",
       "branch": "overnight/chart-library-2026-10-26"
+    },
+    {
+      "id": "N40",
+      "title": "Inspectable synthetic cost and allocation breakdown",
+      "owner": "overnight_interface",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N02",
+        "N08",
+        "N38"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COST-BREAKDOWN-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "Creator/trader reviews currently show total fees; approved cost-review journey and existing sealed fee snapshots support exact read-only decomposition",
+      "acceptance": [
+        "Snapshot-bound components versus allocations without double count",
+        "Buy/sell review versus actual outcome units and unknown real costs explicit",
+        "No economic model/journal/server changes or consent regression",
+        "Focused display/browser checks, source preservation, independent review"
+      ]
     }
   ],
   "usage": {
