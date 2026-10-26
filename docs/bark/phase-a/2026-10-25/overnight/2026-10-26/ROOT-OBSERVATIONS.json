@@ -441,6 +441,13 @@
       "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
       "issue": "Exact valid calculated61-digit result rejected by formatter input-length guard",
       "status": "Independently closed at80cd672; reviewcf990d0"
+    },
+    {
+      "id": "INDEPENDENT-N25-BINDING",
+      "kind": "independent P2",
+      "candidate_fix": "47e98b617f854461c0138bd1143a93ef5fe991d2",
+      "issue": "Present falsy candidate and ignored source_candidate alias could pass structural receipt validation",
+      "status": "Strict present-field validation fixed; 10 groups/current register pass; independent closure pending"
     }
   ],
   "new_packages": 0,

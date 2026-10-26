@@ -948,9 +948,11 @@
         "Accepted rows require clean review and preserved commits",
         "Report only; no scheduling, authorization, mutation or cap reset"
       ],
-      "candidate": "4864eacec85333c9a142a9aa323013412e761ed1",
+      "candidate": "47e98b617f854461c0138bd1143a93ef5fe991d2",
       "independent_review": null,
-      "implementer_tests": "8 corruption controls and actual-register read-only validation pass"
+      "implementer_tests": "10 corruption groups and current real register pass after binding fix",
+      "previous_candidate": "4864eacec85333c9a142a9aa323013412e761ed1",
+      "review_finding": "Present falsy/alias source bindings now checked; independent closure pending"
     },
     {
       "id": "N26",
@@ -1021,7 +1023,8 @@
       "files": [
         "phase-a/launchpad/overnight/creator-studio/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-IMPORT-REPORT.md",
-        "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs"
+        "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+        "phase-a/launchpad/overnight/creation-assistance-study/server.mjs"
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
@@ -1030,7 +1033,7 @@
       "worktree": "/workspace/BARK-overnight-appearance-import",
       "branch": "overnight/appearance-import-2026-10-26",
       "base": "e33cd96c19825c044003588fed5e4f09807766c9",
-      "compatibility_gate": "Investigate inherited non-idempotent URL normalization against old saved drafts before any validation change. Prefer minimal exporter-boundary refusal if stricter validation would break legacy replay; retain original receipts and add explicit current-runtime compatibility evidence."
+      "compatibility_gate": "Legacy short-Unicode URL save reproduces persistent canonical expansion; validator/replay remain unchanged. Minimal exporter refusal and explicit N28 current-model pin receipt/startup selector require fresh compatibility review; no silent rewrite of historical data."
     },
     {
       "id": "N29",
