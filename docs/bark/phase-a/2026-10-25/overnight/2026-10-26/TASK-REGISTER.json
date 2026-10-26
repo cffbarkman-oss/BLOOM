@@ -114,8 +114,8 @@
         "N17",
         "N18"
       ],
-      "current_frozen_scope": "N12 correctedb8ae2a9;N13 queued",
-      "activity": "N12 community review;N13/N14 implementation active"
+      "current_frozen_scope": "N13 atcbd2b3b13ea153e8e6980d7ef72673464098c084",
+      "activity": "N13 chart review;N14 next;N15/N17 active"
     },
     {
       "id": "N04",
@@ -421,7 +421,7 @@
       "id": "N12",
       "title": "Synthetic public discussion and creator announcements",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01"
       ],
@@ -431,7 +431,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "880058a2a9272bb63bae111c538151b9dea0bbf0",
+        "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
+        "model_tests": 13,
+        "browser_groups": 11,
+        "independent_groups": 10,
+        "material_findings_open": 0,
+        "scope": "Fictional public room/private moderation projection only; not production identity or service"
+      },
       "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
       "resource_dependency": "N11 frozen; review corrections retain priority",
       "worktree": "/workspace/BARK-overnight-community",
@@ -442,7 +450,7 @@
       "root_checks": "13model tests passed;desktop/mobile captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "fixed; independent closure pending",
+        "status": "closed independently",
         "summary": "Private reviewer panel omits restricted original/current revisions while allowing Restore",
         "boundary": "No public JSON leak; authorized decision context missing",
         "fix_owner": "overnight_journal"
@@ -718,6 +726,10 @@
     {
       "event": "N14 unsent support draft frozen; N17 supplied-evidence progression starts separately",
       "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307"
+    },
+    {
+      "event": "N12 community candidate accepted after review context fix;historical static preservation passes",
+      "review": "880058a2a9272bb63bae111c538151b9dea0bbf0"
     }
   ],
   "rolling_supply": {

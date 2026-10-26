@@ -105,6 +105,11 @@
       "exit": 0,
       "passed": 9,
       "visual_observation": "Actual unknown-desktop and confirmed-mobile draft captures inspected; no independent acceptance inferred"
+    },
+    {
+      "command": "python scripts/check-static.py",
+      "exit": 0,
+      "scope": "Historical documents/review hashes/seven original HTML/PNG pairs only; no visual or production acceptance"
     }
   ],
   "findings": [
@@ -165,7 +170,7 @@
       "kind": "independent P2",
       "issue": "Private reviewer panel omitted restricted current/original revisions before allowing Restore",
       "candidate_fix": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
-      "status": "Fix integrated; actual corrected private capture inspected; independent closure pending"
+      "status": "Independently closed atb8ae2a9;review880058a"
     }
   ],
   "new_packages": 0,

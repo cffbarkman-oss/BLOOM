@@ -89,8 +89,12 @@
         "S24",
         "S26"
       ],
-      "state": "NOT_IMPLEMENTED_ANNOUNCEMENT_OR_PUBLIC_CHAT",
-      "limits": "Prior policy retained; no live content moderation or publication"
+      "state": "ACCEPTED_FICTIONAL_PUBLIC_ROOM_AND_PRIVATE_REVIEW",
+      "limits": "No real accounts, publication, operator appointments or live moderation service",
+      "tasks": [
+        "N12"
+      ],
+      "evidence": "reviews/N12-REVIEW.md"
     },
     {
       "journeys": [
