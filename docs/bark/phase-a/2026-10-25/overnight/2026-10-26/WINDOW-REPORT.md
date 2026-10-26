@@ -45,7 +45,7 @@ No new product-policy choice is requested for the current offline work. Protecti
 
 ## I. Precise continuation
 
-Finish existing independent reviews and N34's bounded fictional case/appeal validation. Correct demonstrated findings within the same ownership; preserve blocked or unaccepted work honestly. Then freeze and record a final exact assembly, retained source boundaries and cleanup. Any later SDK/provider/funded testing, custom financial enforcement, appointments, deployment or release needs its applicable separate authority. This report grants none and does not convert the earlier 3.5–6-day slice or conditional 38–66 person-week scenario into a full programme or model-runtime forecast.
+Finish N35’s two specified chart studies and their independent review. Earlier admitted component reviews are complete. Correct demonstrated findings within the same ownership; preserve blocked or unaccepted work honestly. Then freeze and record a final exact assembly, retained source boundaries and cleanup. Any later SDK/provider/funded testing, custom financial enforcement, appointments, deployment or release needs its applicable separate authority. This report grants none and does not convert the earlier 3.5–6-day slice or conditional 38–66 person-week scenario into a full programme or model-runtime forecast.
 
 ## J. Observed operation and resources
 
