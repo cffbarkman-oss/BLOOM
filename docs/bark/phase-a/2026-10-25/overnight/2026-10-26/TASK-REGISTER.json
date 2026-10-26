@@ -2097,7 +2097,7 @@
       "id": "N46",
       "title": "Bounded same-actor wallet action acknowledgement check",
       "owner": "overnight_interface",
-      "state": "review_pending",
+      "state": "needs_review",
       "depends_on": [
         "N19",
         "N45"
@@ -2171,7 +2171,8 @@
         "Freeze candidate; focused response/fault/privacy and existingN15checks; independentreview; originalproof immutable"
       ],
       "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60",
-      "confirmed_finding": "Same-reader genuineprior ACK leavesUIbuyfalse whileactualbuytrue allowsonein-appsyntheticdelivery. Feedbackgeneric; exactretryenabled/effective; noexternaldelivery/backendbypass."
+      "confirmed_finding": "Same-reader genuineprior ACK leavesUIbuyfalse whileactualbuytrue allowsonein-appsyntheticdelivery. Feedbackgeneric; exactretryenabled/effective; noexternaldelivery/backendbypass.",
+      "proof_review_commit": "faaf9c22298386e7e95baa49165e7897c7090bb0"
     }
   ],
   "usage": {
