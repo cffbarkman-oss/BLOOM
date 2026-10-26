@@ -1,0 +1,13 @@
+# P10 additional bounded rich-workspace rejection control
+
+Exact original candidate `714e1e0426f4db1c1e43c198b924a14b61977bfa`. **PASS for this control; no additional finding.** The independent natural final-gutter P2 froma405 remains open, so714 remains NOT_ACCEPTED. This addendum does not promote the initial candidate or duplicate the38 Node/14 browser-group campaign.
+
+The single adjacent script `p10-rich-workspace-repro.mjs` saves a natural wide two-pane workspace after18 trusted keyboard Zoom-outs through the existing pane-tools UI. Reload/review/confirm at the same1452px width is an exact positive control, with no saved-body edits. The script then creates independent mobileB5m, hidden desktopH5m/EMA, desktop count4/activeC, three actual drawing-history actions inA and an unsaved editor draft.
+
+At900px, loading the same saved wide view genuinely fails native representability. The full before/after snapshot is identical: all eight desktop/two mobile content/window slots, active grid/device, mounted panes, per-pane controls/drawings/windows/editor fields/undo-redo controls, grid columns and local storage. All six behavioral undo/redo steps across the three-action history then match their recorded original states. A newer trusted keyboard Zoom-in through actual pane tools changes the native window and remains stable across four subsequent paired animation frames. No error or external request is observed, and browser/server cleanup completes.
+
+This original714 case reaches **early** representability rejection before pane mutation. It does not produce or qualify rollback following a late partially applied pane failure, and no such failure is invented by disposing a renderer, corrupting saved bytes or substituting a synthetic exception. The author-reported late-commit risk still needs the corrected candidate's actual transaction/rollback audit within the original P2 contract. The unchanged script is suitable as an additional retention regression on that candidate.
+
+The first reviewer harness tried keyboard activation while pane controls were compact/hidden; it observed zero trusted clicks and stopped before saving. That raw diagnostic is preserved separately. Opening the existing pane-tools UI before keyboard activation corrects the driver, with no product edit or permission change.
+
+First observed tool for this admitted addendum: 2026-10-26T21:45:36Z. Exact completion, source/script/raw hashes and scope are in `RICH-WORKSPACE-RECEIPT.json`. No model/native transport/provider request, financial operation, new storage engine, install, additional agent or setting change occurred. No production/native-device/security-specialist qualification is inferred.

@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 18
+
+    at file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/P10/p10-rich-workspace-repro.mjs:14:176 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 18,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

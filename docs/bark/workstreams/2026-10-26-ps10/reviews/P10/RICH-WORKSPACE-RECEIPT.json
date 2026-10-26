@@ -1,0 +1,34 @@
+{
+  "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "controlDisposition": "PASS_EARLY_RICH_REPRESENTABILITY_REJECTION_NOT_CANDIDATE_ACCEPTANCE",
+  "firstObservedToolUtc": "2026-10-26T21:45:36Z",
+  "checksStoppedUtc": "2026-10-26T21:51:13.376455+00:00",
+  "soleOpenMaterialFinding": "P2_CURRENT_VIEW_FINAL_GUTTER_CLAMPS_ACCEPTED_WINDOW",
+  "normalWideLoadControl": {
+    "exact": true,
+    "sourceCount": 2,
+    "savedA": {
+      "kind": "logical",
+      "interval": 1,
+      "from": 118,
+      "to": 1397
+    }
+  },
+  "genuineNarrowRejected": true,
+  "fullTenSlotOuterPaneEditorWindowStorageRetained": true,
+  "drawingHistoryBehaviorSteps": 6,
+  "newerTrustedInputStableFramePairs": 4,
+  "latePartialApplyRollbackQualified": false,
+  "savedBytesTampered": false,
+  "newNativeModelOrFinancialCalls": 0,
+  "sourceSha256": {
+    "phase-a/launchpad/overnight/chart-study/app.js": "8cb7012256f2ae90eaf71b5aeb2cb525479a67c4bd8caef435ca45e5d70db0d4",
+    "phase-a/launchpad/overnight/chart-study/workspace-v2.js": "f1b19d68c4d9db37d6a1a3d4bccd7cf14ac88a90bc0b41bb86da12f58725cf8d"
+  },
+  "artifactSha256": {
+    "p10-rich-workspace-repro.mjs": "c9fbe34e8e9a7689c486708912ff29256d47878bdf7be8a0fc88d05255bb989c",
+    "RICH-WORKSPACE-CONTROL.md": "eaa71243a2e80ae5637bf0c5a179e28665a9487370d945fb72ed90ef416afdef",
+    "RICH-WORKSPACE-ORIGINAL.txt": "5aca39acc3863dfebc821ed2f62a5631c9ef0ff799cebf32ade3ba7050226ad9",
+    "RICH-WORKSPACE-INITIAL-HIDDEN-KEYBOARD.txt": "f0cb337bd3a48a0452bc44d33e7537e757e99353c02ad96df033f1021e424f1a"
+  }
+}
