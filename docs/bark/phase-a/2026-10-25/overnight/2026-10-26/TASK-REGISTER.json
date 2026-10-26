@@ -680,7 +680,7 @@
       "id": "N18",
       "title": "Fixture creation-assistance proposal review boundary",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N11"
       ],
@@ -690,15 +690,15 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATION-ASSISTANCE-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6",
+      "candidate": "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-creation-assistance",
       "branch": "overnight/creation-assistance-2026-10-26",
       "base": "d8f09e6",
-      "integration": "5fb3cf9",
+      "integration": "9fa1c46",
       "implementer_tests": "9modelHTTP+11browsergroups;3captures",
       "root_checks": "9modelHTTP pass;desktop/mobile captures inspected",
-      "additional_finding": "Default320px fixed at99a9; independent valid56-character unbroken name makes accepted preview overflow947/320; further wrap correction pending",
+      "additional_finding": "Default and maximum valid text320px fixes integrated; independent supplemental closure pending",
       "previous_candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
       "review_history": [
         {
@@ -710,6 +710,9 @@
           "material_findings_open": 0,
           "scope": "Prewritten fixture review only; no AI/inference/production capability"
         }
+      ],
+      "prior_candidates": [
+        "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6"
       ]
     },
     {
@@ -763,7 +766,7 @@
       "id": "N20",
       "title": "Fictional unfunded boost nomination and review",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -773,18 +776,19 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BOOST-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "9c1b2c2e269d9a8ace9b6d50502b732d2bf75ec0",
+      "candidate": "01af7666f5a5cd0925ce769421380184c030baf1",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-boost",
       "branch": "overnight/boost-study-2026-10-26",
       "base": "547f7bc",
-      "integration": "cbb0a3a",
+      "integration": "d3cec0c",
       "implementer_tests": "16 Node and10 browser groups after response-binding correction",
       "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected",
-      "review_finding": "Actor/stale projection fixes integrated; copied N18 pattern source pin resolves current changedCSS and needs recorded-base correction; independent closure pending",
+      "review_finding": "Actor binding, persistent version floor and historical pattern pins corrected; independent closure pending",
       "previous_candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2",
       "prior_candidates": [
-        "19eeefeca47686f14c7aae541cf625afc95a786a"
+        "19eeefeca47686f14c7aae541cf625afc95a786a",
+        "9c1b2c2e269d9a8ace9b6d50502b732d2bf75ec0"
       ]
     },
     {
@@ -1177,6 +1181,9 @@
     },
     {
       "event": "Independent N20 stale valid response regression found at19ee; same owner correction pending, no acceptance"
+    },
+    {
+      "event": "N18 full narrow-text and N20 source compatibility corrections frozen;26rootNode checks pass; independent final closure pending"
     }
   ],
   "rolling_supply": {

@@ -288,6 +288,17 @@
       "failed": 1,
       "failure": "Copied N18 style pattern expected3411baa, current87690bb after authorized reflow fix",
       "disposition": "Resolve copied source at recorded base, do not alter old hash or relax runtime/policy checks"
+    },
+    {
+      "assembly": "d3cec0c",
+      "candidates": [
+        "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
+        "01af7666f5a5cd0925ce769421380184c030baf1"
+      ],
+      "command": "node --test creation-assistance-study/model.test.mjs boost-study/*.test.mjs",
+      "exit": 0,
+      "passed": 26,
+      "scope": "Reflow/runtime/pattern compatibility plus nomination state tests; independent closure pending"
     }
   ],
   "findings": [
