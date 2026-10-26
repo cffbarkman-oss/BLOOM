@@ -1,0 +1,26 @@
+{
+  "launcherSha256": "d3f08f7c5fdb61b585cc0f786f70adf7b71750514b10ffcae6a3a02afc553885",
+  "checks": [
+    "explicit unique option handling, both flag orders and invalid boolean values preserve default argument contract",
+    "default starts exactly two listeners, no preview/chart handles, and closes both without deleting storage",
+    "late wrong-chart rejection closes all four already opened listeners including both previews; saved journal bytes unchanged",
+    "injected studio listen failure closes creator/order/beneficiary listeners and leaves existing journals unchanged",
+    "actual four-origin CLI roots work with three separate tokens and read-only beneficiary API; no cross-token access",
+    "real SIGTERM closes four, exact-bundle five-origin restart preserves both states, SIGINT closes all five with byte-identical saved journals",
+    "actual duplicate/value/missing CLI flags and wrong chart emit no usable origins and preserve saved studies"
+  ],
+  "laterFailureListenersChecked": 4,
+  "studioFailureEarlierListenersChecked": 3,
+  "signals": [
+    "SIGTERM",
+    "SIGINT"
+  ],
+  "actualCliOrigins": [
+    4,
+    5
+  ],
+  "automaticStopMinutesSourceInspected": 60,
+  "automaticStopWaited": false,
+  "network": "temporary literal-loopback only",
+  "production": false
+}
