@@ -10,7 +10,7 @@
       "id": "PS10-P01",
       "owner": "overnight_journal",
       "title": "Actual1/2/4/8 chart workspace V2 runtime",
-      "state": "admitted",
+      "state": "implementation_active",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/chart-study/",
@@ -22,13 +22,15 @@
       ],
       "reviewer": "phase_a_routed_review",
       "candidate": null,
-      "review": null
+      "review": null,
+      "worktree": "/workspace/BARK-ps10-charts",
+      "branch": "workstreams/ps10-chart-runtime-2026-10-26"
     },
     {
       "id": "PS10-P02",
       "owner": "overnight_interface",
       "title": "Grounded read-only selected-project context contract and matching fixtures",
-      "state": "admitted",
+      "state": "implementation_active",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/context-contract/",
@@ -40,7 +42,9 @@
       ],
       "reviewer": "phase_a_routed_review",
       "candidate": null,
-      "review": null
+      "review": null,
+      "worktree": "/workspace/BARK-ps10-context",
+      "branch": "workstreams/ps10-context-contract-2026-10-26"
     },
     {
       "id": "PS10-P03",

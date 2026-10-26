@@ -7,6 +7,18 @@
       "contributor": "root",
       "start_utc": "2026-10-26T16:16:44Z",
       "stop_utc": null
+    },
+    {
+      "task": "PS10-P01",
+      "contributor": "overnight_journal",
+      "start_utc": "2026-10-26T16:19:01.866502+00:00",
+      "stop_utc": null
+    },
+    {
+      "task": "PS10-P02",
+      "contributor": "overnight_interface",
+      "start_utc": "2026-10-26T16:19:01.866502+00:00",
+      "stop_utc": null
     }
   ],
   "actual_existing_compute_cost": null,
