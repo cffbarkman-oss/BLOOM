@@ -1055,7 +1055,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02",
@@ -1070,14 +1070,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
-      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+      "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-archived-support",
       "branch": "overnight/archived-support-2026-10-26",
       "base": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
-      "integration": "b223655",
-      "implementer_tests": "57Node;11newbrowser+8activity/10preset regressions",
-      "review_finding": "Independent P3: current support preview accepts changed intent reference under same selection/study; export still rejects mismatch. Current lane/operation binding correction in progress."
+      "integration": "8142056",
+      "implementer_tests": "57Node at owner base;22binding browser cases+11archive/10preset; root66current interface tests",
+      "review_finding": "Current-mode preview identity binding corrected; independent closure pending",
+      "previous_candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa"
     },
     {
       "id": "N28",
@@ -1220,7 +1221,7 @@
       "id": "N32",
       "title": "Reviewed appearance handoff into creator workspace",
       "owner": "overnight_interface",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -1654,6 +1655,10 @@
     {
       "event": "Draft admission correction integrated; focused HTTP tests pass, broader N28 runtime pin update required",
       "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b"
+    },
+    {
+      "event": "Current support preview binding fix integrated; creator handoff resumes with same correction",
+      "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d"
     }
   ],
   "rolling_supply": {

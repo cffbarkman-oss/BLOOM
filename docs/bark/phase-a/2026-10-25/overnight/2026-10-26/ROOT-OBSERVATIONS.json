@@ -475,6 +475,14 @@
       "exit": 0,
       "passed": 6,
       "scope": "Targeted admission/legacy HTTP cases; independent closure pending"
+    },
+    {
+      "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d",
+      "assembly": "8142056",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 66,
+      "scope": "Current support identity correction plus interface regression; independent closure pending"
     }
   ],
   "findings": [
