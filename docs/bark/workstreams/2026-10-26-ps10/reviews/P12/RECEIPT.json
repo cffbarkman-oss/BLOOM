@@ -1,0 +1,27 @@
+{
+  "candidate": "8b22222dee875870f2ac085494ec0b254ad33152",
+  "verdict": "ACCEPTED_PURE_V5_PRICE_VIEW_CODEC_DEPENDENCY_ONLY",
+  "materialFindings": [],
+  "firstObservedToolUtc": "2026-10-26T21:40:08Z",
+  "checksStoppedUtc": "2026-10-26T21:42:57.663832+00:00",
+  "nodeGroups": 19,
+  "independentLegacyDifferentialCases": 48,
+  "independentStrictRejectionControls": 61,
+  "independentExactByteBoundaries": 5,
+  "actualSourceCorruptionsRejected": 2,
+  "sourceEvidenceEntries": 7,
+  "predecessorPins": 3,
+  "unchangedRuntimePins": 11,
+  "parserSha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e",
+  "visibleOhlcConsumerOrRootRuntimeAcceptance": false,
+  "browserStorageNativeModelProviderFinancialCampaignCalls": 0,
+  "configuration": "EXISTING_UNCHANGED_EFFECTIVE_SETTINGS_UNOBSERVABLE",
+  "artifactSha256": {
+    "INDEPENDENT.txt": "d265baf1db2931dbc6aa0b65ef45a7d98a575b381110b9d829598eb34e165a37",
+    "NODE.txt": "bb8078281fb50ae0a4b374c7db0e7e0f43f457528385bb2281edeee8245fff53",
+    "SOURCE-AUDIT.txt": "99f8074a2846a59b961ea03f92be73db5f739d4c5ee348ee6d8aae0051251587",
+    "VERDICT.md": "e990cab3d1a938b09237534c25aeaba5752761e0c94f70341550339eef31131c",
+    "p12-independent.mjs": "1b80bd399b9bef6c7db967da3a92a4a15dbed7013c430c5d0ad0e7b0660393cf",
+    "p12-source-audit.py": "977d12cd0b085be9b1d2591f238df94d31dfcedfec62eb8c4ae655a54e263747"
+  }
+}
