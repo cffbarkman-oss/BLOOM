@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {verify} from './watchlist-source-check.mjs';
-const receipt=JSON.parse(await readFile(new URL('./COST-BREAKDOWN-EVIDENCE.json',import.meta.url),'utf8'));
+const receipt=JSON.parse(await readFile(new URL('./COST-RECORD-DETAILS-EVIDENCE.json',import.meta.url),'utf8'));
 test('successor inventory verifies new runtime and preserved historical receipts',async()=>{assert.equal((await verify(receipt)).status,'PASS');});
 test('modified server runtime fails successor inventory',async()=>{await assert.rejects(verify(receipt,async path=>{const bytes=await readFile(path);return path.endsWith('/server.mjs')?Buffer.concat([bytes,Buffer.from('changed')]):bytes;}),/Current inventory/);});
 test('modified historical receipt cannot be disguised as successor runtime',async()=>{await assert.rejects(verify(receipt,async path=>{const bytes=await readFile(path);return path.endsWith('/CREATOR-APPEARANCE-REFRESH-FIX-EVIDENCE.json')?Buffer.concat([bytes,Buffer.from('changed')]):bytes;}),/Historical receipt changed/);});

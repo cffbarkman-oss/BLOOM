@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "N40_COST_RECORD_DETAILS_PRESENTATION",
+  "checks": [
+    {
+      "name": "creator technical references hidden initially and exact through native keyboard expansion",
+      "status": "PASS"
+    },
+    {
+      "name": "exact long identifier wraps at320 without replacing human amounts or caveats",
+      "status": "PASS"
+    },
+    {
+      "name": "trader exact quote reference remains accessible without resetting consent or writing journal",
+      "status": "PASS"
+    }
+  ],
+  "images": [
+    "creator-cost-record-collapsed-desktop.png",
+    "creator-cost-record-expanded-320.png",
+    "creator-cost-record-collapsed-320.png",
+    "trader-cost-record-collapsed-320.png"
+  ],
+  "externalTransport": 0,
+  "inspectionJournalWrites": false
+}
