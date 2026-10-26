@@ -47,4 +47,18 @@ export function reduceApp(state,request){
  else throw Error('UNKNOWN_ORDER_STUDY_ACTION');
  n.version++;return n;
 }
-export function present(state){return {schema:state.schema,version:state.version,book:inspect(state.book),permission:state.book.permission,review:state.review,lastResult:state.lastResult,mode:'MANUAL_SYNTHETIC_ORDER_STUDY',network:'none',signing:'NONE'};}
+function presentationContext(state,book){
+ const eligible=o=>!['filled','canceled','expired'].includes(o.status),sum=list=>list.reduce((n,x)=>n+BigInt(x),0n).toString();
+ const buys=book.orders.filter(o=>eligible(o)&&o.side==='buy'),standaloneSells=book.orders.filter(o=>eligible(o)&&o.side==='sell'&&o.groupId===null),parents=new Set();
+ const linked=book.groups.filter(g=>{if(parents.has(g.parentOrderId))return false;parents.add(g.parentOrderId);return true;}).map(g=>{
+  const groups=book.groups.filter(x=>x.parentOrderId===g.parentOrderId).map(x=>x.id),pending=book.intents.filter(i=>!i.resolved&&book.orders.some(o=>o.id===i.orderId&&groups.includes(o.groupId)));
+  const reserved=sum(pending.map(i=>(BigInt(i.quantityUnits)-BigInt(i.filledUnits)).toString()));
+  const capacity=BigInt(g.availableUnits)+BigInt(reserved),requested=BigInt(sum(book.orders.filter(o=>groups.includes(o.groupId)&&eligible(o)).map(o=>o.remainingUnits)));
+  return {parentOrderId:g.parentOrderId,unreservedUnits:g.availableUnits,reservedUnits:reserved,remainingParentCapacityUnits:capacity.toString(),remainingSharedUnits:(capacity<requested?capacity:requested).toString()};
+ });
+ const exposure={contingentBuyBaseUnits:sum(buys.map(o=>o.remainingUnits)),contingentBuyQuoteUnits:sum(buys.map(o=>(BigInt(o.quoteBudgetUnits)-BigInt(o.quoteFilledUnits)).toString())),standaloneSellBaseUnits:sum(standaloneSells.map(o=>o.remainingUnits)),linked,semantics:'Unfilled authorized quantities include cancellation-pending exposure. Contingent orders are not already reserved or executed holdings.'};
+ const source=book.lastTick?{status:'QUALIFIED_MANUAL_FIXTURE',observedAt:book.lastTick.observedAt,now:book.now,sequence:book.lastTick.sequence,supplyBasis:book.lastTick.supplyBasis,supplyUnits:book.lastTick.supplyUnits,priceUnits:book.lastTick.priceUnits}:{status:'UNKNOWN_NO_OBSERVATION',observedAt:null,now:book.now,sequence:null,supplyBasis:null,supplyUnits:null,priceUnits:null};
+ const legs=state.review?state.review.operations.flatMap(op=>op.action==='add-order'?[op.payload]:op.action==='add-ladder'?op.payload.orders:[]).map(o=>({...structuredClone(o),referenceObservedAt:o.condition.type==='percentage'?o.condition.referenceObservedAt:null,supplyBasis:o.condition.type==='market-cap'?o.condition.supplyBasis:null,permissionExpiresAt:state.book.permission.expiresAt,permissionRevoked:state.book.permission.revoked,costStatus:'UNAVAILABLE_NOT_ZERO'})):[];
+ return {exposure,source,legs,costStatus:'UNAVAILABLE_NOT_ZERO'};
+}
+export function present(state){const book=inspect(state.book);return {schema:state.schema,version:state.version,book,context:presentationContext(state,book),permission:structuredClone(state.book.permission),review:structuredClone(state.review),lastResult:structuredClone(state.lastResult),mode:'MANUAL_SYNTHETIC_ORDER_STUDY',network:'none',signing:'NONE'};}

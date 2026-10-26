@@ -43,3 +43,9 @@ node phase-a/launchpad/overnight/interface/discovery-check.mjs
 ```
 
 The existing N02 browser check remains a regression check. Its seven original screenshots and receipt are retained as historical N02 evidence, not recaptured as N10. [N10's three new screenshots](previews/discovery.html) and 11 browser groups are in [DISCOVERY-CHECKS.json](DISCOVERY-CHECKS.json) and [DISCOVERY-EVIDENCE.json](DISCOVERY-EVIDENCE.json). The combined Node suite has 19 checks. This is English browser-study evidence only; no participants, real wallet, native-device or multilingual acceptance is claimed. Full first-release obligations, including preset/community capabilities not built in this finite study, remain preserved.
+
+## N08 linked local studies
+
+Starting the existing `overnight/launcher.mjs --directory /absolute/synthetic-data` now supplies discoverable links between this workspace and the existing manual order workbench. Links are runtime-only, strictly validated literal-loopback origins. The two studies retain separate journals, balances, request tokens and permission contexts; navigation transfers no asset or authority. Standalone harnesses do not invent a destination.
+
+[Linked-study browser evidence](WORKSPACE-CHECKS.json) checks real navigation in both directions and restart with refreshed ports, alongside the exact 100/40/60 cancellation/late-fill scenario. [Current integration hashes](WORKSPACE-EVIDENCE.json) supplement the historical N02/N10 receipts; prior captures remain preserved. This is no shared wallet/account integration or live order service.
