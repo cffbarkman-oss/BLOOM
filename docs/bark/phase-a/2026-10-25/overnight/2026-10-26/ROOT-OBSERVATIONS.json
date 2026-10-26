@@ -681,6 +681,37 @@
       "files": 66,
       "receipt": "ROOT-NODE-CONTINUATION.txt",
       "scope": "Current acceptedN43/N44/N45code and combinedmanifest; no exclusions, no productionqualification"
+    },
+    {
+      "observed_utc": "2026-10-26T10:46:15.014159+00:00",
+      "command": "node --test --test-concurrency=2 (all70currentovernighttestfiles)",
+      "candidate": "e50026697db0352069a0f2df4586c300d90c3907",
+      "passed": 480,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 17378.369352,
+      "receipt": "ROOT-NODE-RESPONSE-CONTINUATION.txt",
+      "scope": "CurrentlocalNodeprototype suite only; overlapping reruns not addedasuniquetests; no unchangedfinancialmodelcampaign"
+    },
+    {
+      "observed_utc": "2026-10-26T10:46:15.014159+00:00",
+      "scope": "Current12surfaces/15states 320pxreflow/basicTab/reducedmotionrequest;13surfaces/16states/272namedcontrolinstances AXtree; browseronlynotnative/participant/WCAG",
+      "source_head": "e50026697db0352069a0f2df4586c300d90c3907",
+      "receipts": [
+        "ROOT-REFLOW-RESPONSE-CONTINUATION.json",
+        "ROOT-AX-RESPONSE-CONTINUATION.json"
+      ]
+    },
+    {
+      "observed_utc": "2026-10-26T10:46:15.014159+00:00",
+      "command": "unchanged N31touchrunner --runtime-commit 678eb71a456304ad012d4127a2e98cee80fecca1 --evidence-subdir response-continuation-20261026",
+      "flows": 5,
+      "trusted_taps": 25,
+      "trusted_scrolls": 22,
+      "non_touch_setups": 13,
+      "enumerated_runtime_files": 65,
+      "receipt": "phase-a/launchpad/overnight/mobile-check/response-continuation-20261026/RESULTS.json",
+      "scope": "Fivebrowseremulatedtouchflows onexplicitcurrentassembly; notwallet/notificationcompletecoverage/physicaldevices/humanparticipants"
     }
   ],
   "findings": [
