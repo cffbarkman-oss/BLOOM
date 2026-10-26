@@ -426,6 +426,14 @@
       "failed": 1,
       "failure": "Active interface/server.mjs hash differs after N27: expected2691a8484daa87d3b7094e4a57087b1c34fce8dd1779b3fc6b8030b896fe342d, actuald3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5",
       "disposition": "Preserve original source receipt; create explicit current-runtime assembly receipt and verify it independently"
+    },
+    {
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463",
+      "assembly": "ff8d1e8",
+      "command": "node --test launcher.test.mjs workspace-index/*.test.mjs",
+      "exit": 0,
+      "passed": 16,
+      "scope": "Original sources plus explicit current runtime manifest; independent acceptance pending"
     }
   ],
   "findings": [

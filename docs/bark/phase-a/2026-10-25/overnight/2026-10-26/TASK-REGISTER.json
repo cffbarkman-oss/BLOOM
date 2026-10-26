@@ -132,7 +132,9 @@
         "N27",
         "N28",
         "N29",
-        "N30"
+        "N30",
+        "N31",
+        "N32"
       ],
       "current_frozen_scope": "N20 accepted; N22 next",
       "activity": "N21 chart closure, then N01 addendum/N23/N24/N26/N28/N27 frozen candidates",
@@ -1084,7 +1086,7 @@
       "id": "N29",
       "title": "Explicit companion-study launcher and read-only index",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N07",
         "N16",
@@ -1108,16 +1110,17 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N28 frozen and owner released; no active producer files changed; final review before acceptance",
-      "candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-companion-integration",
       "branch": "overnight/companion-integration-2026-10-26",
       "base": "e9c163dc15b670e504262a569513ce7738b323f9",
-      "integration": "e9c163d",
+      "integration": "ff8d1e8",
       "previous_worktree": "/workspace/BARK-overnight-companions",
       "previous_branch": "overnight/companion-index-2026-10-26",
-      "implementer_tests": "15Node+7browser at frozen base; root integrated assembly14pass/1runtime-pin mismatch",
-      "activity": "Explicit active-runtime integration receipt update after N27; old REUSE preserved"
+      "implementer_tests": "16Node+7fresh assembly browser groups",
+      "activity": "Explicit current runtime manifest verifies original evidence and N27 integration; independent review pending",
+      "previous_candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f"
     },
     {
       "id": "N30",
@@ -1148,7 +1151,7 @@
       "id": "N31",
       "title": "Trusted emulated-touch journey checks",
       "owner": "overnight_journal",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N02",
         "N05",
@@ -1169,7 +1172,10 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N29 frozen; existing owner free; no product files assigned, route actual defects to their owner",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-touch",
+      "branch": "overnight/emulated-touch-2026-10-26",
+      "base": "ff8d1e87328d19c33966bf71e37720de9fbcdbba"
     },
     {
       "id": "N32",
@@ -1560,6 +1566,10 @@
     {
       "event": "Companion index integrated; current N27 server hash requires explicit runtime receipt update, not an exemption",
       "candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f"
+    },
+    {
+      "event": "Companion runtime integration frozen; bounded trusted emulated-touch checks admitted separately",
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463"
     }
   ],
   "rolling_supply": {
