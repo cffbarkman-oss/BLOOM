@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "N27_TEMPORAL_SOURCE_AND_CURRENT_RUNTIME",
+  "mode": "CURRENT_WORKSPACE_LAYERED_RECEIPTS",
+  "originalCandidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+  "currentSupportCorrection": "afb32c21cc240175ac761cc2f609b89394809e6d",
+  "successorReceiptCommit": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
+  "successorReceipt": "phase-a/launchpad/overnight/interface/CREATOR-APPEARANCE-HANDOFF-EVIDENCE.json",
+  "historicalFiles": 14,
+  "preservedArtifacts": 53,
+  "currentFiles": 48,
+  "initialStateUnchanged": true
+}
