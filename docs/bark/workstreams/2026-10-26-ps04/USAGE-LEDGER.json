@@ -314,9 +314,28 @@
       "contributor": "phase_a_routed_review",
       "task": "P03 focused independent nonfinancial recovery review",
       "start_utc": "2026-10-26T13:02:17.963849+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:11:00Z",
       "hard_stop_utc": "2026-10-26T13:22:17.963849+00:00",
       "kind": "20 minute review/finding/freeze ceiling; not production security appointment"
+    },
+    {
+      "id": "PS04-P-C14",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P03 capacity interruption recovery",
+      "start_utc": "2026-10-26T13:11:05.600638+00:00",
+      "stop_utc": null,
+      "kind": "Preserve partial reviewer source; one same-configuration resume, no loop/reset"
+    },
+    {
+      "id": "PS04-P03-R1-resumed",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "P03 review same configuration resumed once",
+      "start_utc": "2026-10-26T13:11:05.600638+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T13:22:17.963849+00:00",
+      "kind": "Single same-model resume after capacity interruption; prior stop retained"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -349,6 +368,15 @@
       "basis": "Externalfailure report plus observedlocaltoolcheckpoint; exactactiveeffort unobservable. No idle gap charged and no cap reset.",
       "model_or_effort_override": false,
       "retry_loop": false
+    },
+    {
+      "id": "P03_REVIEW_CAPACITY",
+      "observed_stop_utc": "2026-10-26T13:11:00Z",
+      "contributor": "phase_a_routed_review",
+      "error": "Selected model is at capacity. Please try a different model.",
+      "model_or_effort_override": false,
+      "resume_attempt_limit": 1,
+      "original_hard_stop_unchanged": true
     }
   ],
   "known_idle_intervals": [
@@ -391,7 +419,7 @@
     {
       "contributor": "root",
       "start_utc": "2026-10-26T13:03:50.365842+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:11:05.600638+00:00",
       "reason": "Both component candidates frozen; waiting for serial independent reviews before further assembly changes"
     }
   ]
