@@ -373,7 +373,7 @@
       "contributor": "phase_a_routed_review",
       "task": "P02 component then combined source/navigation review",
       "start_utc": "2026-10-26T13:14:23.687426+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:25:44.262700+00:00",
       "hard_stop_utc": "2026-10-26T13:34:23.687426+00:00",
       "kind": "20 minute bounded review lease; no P03 rerun or financial review"
     },
@@ -392,8 +392,17 @@
       "contributor": "root",
       "task": "P02 acceptance integration/final readiness checkpoint",
       "start_utc": "2026-10-26T13:21:16.251458+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:21:44.993647+00:00",
       "kind": "No new runtime admission; pending combined assembly review"
+    },
+    {
+      "id": "PS04-P-C19",
+      "lane": "product",
+      "contributor": "root",
+      "task": "Final integration/receipts/PR and stop checkpoint",
+      "start_utc": "2026-10-26T13:26:02.926025+00:00",
+      "stop_utc": "2026-10-26T13:26:52.529477+00:00",
+      "kind": "No further runtime implementation or test campaigns"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -413,8 +422,8 @@
     }
   ],
   "lane_status": {
-    "architecture": "A01preparation/A03policiescomplete; qualifiedverdictblocked; no activearchitectureinterval",
-    "product": "P01 corrected candidate a7656796 and assembly f3d36d7 in independent review; P03 comparison active; root checkpoint/integration"
+    "product": "Stopped: admitted components and assembly independently accepted; no next meaningful candidate fits remaining measured headroom plus review/closure",
+    "architecture": "Stopped: design preparation delivered; qualified reviewer appointment blocked"
   },
   "interruptions": [
     {
@@ -503,6 +512,15 @@
       "start_utc": "2026-10-26T13:17:01.631146+00:00",
       "stop_utc": "2026-10-26T13:21:16.251458+00:00",
       "reason": "Current full-frontier search and next-batch sizing preserved; await P02/combined review before final closure"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:21:44.993647+00:00",
+      "stop_utc": "2026-10-26T13:26:02.926025+00:00",
+      "reason": "Component acceptances/protected baseline integrated; wait only for combined assembly review"
     }
-  ]
+  ],
+  "measurement_cutoff_utc": "2026-10-26T13:26:52.529477+00:00",
+  "administrative_closure_reserve_seconds": 60,
+  "administrative_closure_reserve_note": "Conservative budget reservation for final commit/push/PR metadata after cutoff, not claimed measured engineering or exact inference usage. No new engineering under this reserve."
 }

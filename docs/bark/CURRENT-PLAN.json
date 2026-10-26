@@ -154,7 +154,7 @@
     "authority": "docs/bark/workstreams/2026-10-26-ps04/RECEIPT.json",
     "register": "docs/bark/workstreams/2026-10-26-ps04/TASK-REGISTER.json",
     "usage": "docs/bark/workstreams/2026-10-26-ps04/USAGE-LEDGER.json",
-    "status": "P01/P02/P03 components accepted; combined source/navigation review pending; architecture preparation complete with qualified verdict blocked",
+    "status": "P01/P02/P03 and combined assembly independently accepted in finite local scopes; closure checkpoint; no financial implementation",
     "product_cap_aggregate_hours": 4,
     "architecture_cap_aggregate_hours": 8,
     "combined_cap_aggregate_hours": 12,
@@ -177,6 +177,8 @@
     "architecture_preparation": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
     "named_layout_acceptance": "docs/bark/workstreams/2026-10-26-ps04/reviews/P02-FINAL-REVIEW.md",
     "revoke_recovery_acceptance": "docs/bark/workstreams/2026-10-26-ps04/reviews/P03-FINAL-REVIEW.md",
-    "remaining_desktop_scope": "docs/bark/workstreams/2026-10-26-ps04/product/p04/FEASIBILITY.md"
+    "remaining_desktop_scope": "docs/bark/workstreams/2026-10-26-ps04/product/p04/FEASIBILITY.md",
+    "completion": "docs/bark/workstreams/2026-10-26-ps04/COMPLETION.md",
+    "combined_acceptance": "docs/bark/workstreams/2026-10-26-ps04/reviews/PS04-INTEGRATION-REVIEW.md"
   }
 }

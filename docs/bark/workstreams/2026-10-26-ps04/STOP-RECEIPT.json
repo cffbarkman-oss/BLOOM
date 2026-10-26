@@ -1,0 +1,42 @@
+{
+  "status": "STOPPED_WITH_ACCEPTED_LOCAL_WORK_AND_EXPLICIT_REMAINING_GATES",
+  "as_of": "2026-10-26T13:26:52.529477+00:00",
+  "measurement_cutoff_utc": "2026-10-26T13:26:52.529477+00:00",
+  "measured_conservative_contributor_seconds": {
+    "product": 10806.466756,
+    "architecture": 4094.062722
+  },
+  "administrative_closure_reserve_seconds": 60,
+  "remaining_seconds_after_closure_reserve": {
+    "product": 3533.533244,
+    "architecture": 24705.937278
+  },
+  "cached_source_subset_seconds": 89,
+  "new_external_spend_authorized_usd": 0,
+  "new_external_spend_incurred_usd": 0,
+  "actual_existing_compute_cost": null,
+  "exact_active_effort": null,
+  "all_engineering_intervals_closed": true,
+  "original_phase_a_reset": false,
+  "outer_stop_utc": "2026-10-26T23:43:19Z",
+  "runtime_candidate": "8b84bfda441ae870296fab0c1234e1b6ce1eb140",
+  "independent_assembly_review": "86771690dbb3558b47e55da4eb1d7069b1a0b65c",
+  "component_candidates": {
+    "P01": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+    "P02": "3249d061837e36d65213eb363f7d1a42a46e0705",
+    "P03": "b3d34162eb90699aba0c8d751cb19329db288b9f"
+  },
+  "outstanding": [
+    "Full1/2/4/8desktop compatibility/resource/acceptance work: conditional66\u201394 aggregate minutes, not admitted",
+    "Qualified Solana/security reviewer appointment; P1/P2 remain design-only",
+    "Real provider/wallet/data/configuration/funding/beneficiary/coverage and native/language/pilot qualification"
+  ],
+  "next_permission": "Separate bounded nonfinancial 1/2/4/8 workspace implementation with sufficient author/review/fix/integration headroom; no financial stage activation follows.",
+  "branch": "workstreams/ps04-integration-2026-10-26",
+  "draft_pr": "https://github.com/cffbarkman-oss/BLOOM/pull/10",
+  "merged": false,
+  "deployed": false,
+  "financial_actions": false,
+  "protected_projects_modified": false,
+  "temporary_root_processes": "Root browser/launcher checks returned and closed through finally; reviewer reports cleanup and clean clone; no public preview service created."
+}

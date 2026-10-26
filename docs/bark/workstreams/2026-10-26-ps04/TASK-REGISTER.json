@@ -235,5 +235,16 @@
   "qualified_reviewer": null,
   "PS07": "Approvedqualificationdirectionsrecorded; no evidencefact/appointment/valueinferred; fullmapsearchandproductcontinuity preserved",
   "R01_reconciliation": "R01-RECEIPT.json",
-  "last_ownership_check_utc": "2026-10-26T12:36:49.354297+00:00"
+  "last_ownership_check_utc": "2026-10-26T12:36:49.354297+00:00",
+  "combined_assembly": {
+    "candidate": "8b84bfda441ae870296fab0c1234e1b6ce1eb140",
+    "review": "86771690dbb3558b47e55da4eb1d7069b1a0b65c",
+    "state": "independently_accepted",
+    "scope": "Pinned local chart/wallet source bindings and navigation only"
+  },
+  "current_ready_runtime_tasks": [],
+  "stop_reason": "All admitted implementations independently accepted; full first-release search retained. Next full1/2/4/8 candidate requires66\u201394 aggregate minutes, exceeds remaining product allowance after review/closure. No meaningful smaller nonduplicate task established; architecture qualified review blocked on appointment.",
+  "status": "STOPPED",
+  "stop_receipt": "STOP-RECEIPT.json",
+  "active_tasks": []
 }

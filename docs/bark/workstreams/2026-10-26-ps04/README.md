@@ -15,4 +15,4 @@ Old46acceptedruntimeitems and N48proof-only remain unchanged history. No new pac
 
 PS05–PS07 and R01 are preserved with separate source hashes and dispositions. Legal work belongs to the owner’s hired team. Neodyme/Sec3 are reviewer preferences, not appointments. R01’s capacity interruption is retained in the ledger; no model setting, allowance or old deadline was reset.
 
-The [remaining desktop layout assessment](product/p04/FEASIBILITY.md) preserves full 1/2/4/8 requirements and estimates 66–94 aggregate minutes including review/fixes/integration. It is not activated or a completion promise. Current reservations prioritize finishing P02 and the combined assembly review.
+The [remaining desktop layout assessment](product/p04/FEASIBILITY.md) preserves full 1/2/4/8 requirements and estimates 66–94 aggregate minutes including review/fixes/integration. It is not activated or a completion promise. P02 and the combined assembly review are now independently accepted. [Completion and continuation](COMPLETION.md) records the retained gaps and honest stop.

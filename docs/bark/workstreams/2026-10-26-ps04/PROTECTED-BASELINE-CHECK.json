@@ -1,0 +1,11 @@
+{
+  "as_of": "2026-10-26T13:21:44.993647+00:00",
+  "original_workspace": "/workspace/BLOOM",
+  "original_head": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+  "original_worktree_clean": true,
+  "PR9_branch_unchanged": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+  "financial_model_journal_wallet_model_projection_shared_verifier_paths_unchanged_from_PR9": true,
+  "method": "git diff --name-only on exact protected paths; empty output; git status and diff --check clean",
+  "production_tests": false,
+  "new_external_spend_authorized_usd": 0
+}
