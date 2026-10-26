@@ -1,0 +1,16 @@
+[
+  {
+    "name": "codex-sdk",
+    "version": "0.159.2",
+    "sha512IntegrityMatched": true,
+    "installedFileMembersMatched": 6,
+    "copiedToDisposable": true
+  },
+  {
+    "name": "codex",
+    "version": "0.159.2",
+    "sha512IntegrityMatched": true,
+    "installedFileMembersMatched": 3,
+    "copiedToDisposable": true
+  }
+]
