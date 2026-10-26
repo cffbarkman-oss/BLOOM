@@ -1,0 +1,126 @@
+{
+  "task": "N46_WALLET_SAFE_ACTION_RESPONSE_CORRECTION",
+  "proof_commit": "195a8db55131cc067977cf63f421c7e0f42b12c4",
+  "as_of": "2026-10-26T10:24:38.530728+00:00",
+  "source_scope": "Only wallet transport adapter/server/client controls; original model/projection/shared module/journal unchanged.",
+  "files": [
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "sha256": "a8bdac6f8fa910a4b1787645b4c349b3f6e97355663686cad45d9f00b4855ae4",
+      "bytes": 11396
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sha256": "e379d2955b6c476ec5eedae74f31c72b8182a09954e507ef25aa2ad317e9d7fe",
+      "bytes": 6957
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+      "sha256": "088aa6150b983d21c7fe569d62667fe3b8dc2f3eeb6b2e4a382be47e62602fab",
+      "bytes": 12365
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/wallet-action-response.mjs",
+      "sha256": "5c07df823902a383496c50ca84326a7ef943b749908e0d967f3e758b43b0a613",
+      "bytes": 1014
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/action-response.test.mjs",
+      "sha256": "ad04ff8fe3ad8a306dbf59886163dccd3ef07b6f2af424f902d4cba4573866bd",
+      "bytes": 6492
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/model.mjs",
+      "sha256": "2ad9d9e6d425f3e60c758e30b5f3649017216ec5ff1dff3d4b96b81902ad2f4b",
+      "bytes": 15372
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+      "sha256": "c09dd1f9f61fd87d515dee0af799dbcb3b220e49cf58634ee68b4abc9d2477c8",
+      "bytes": 4849
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+      "bytes": 3962
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "bytes": 13891
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "bytes": 4003
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d",
+      "bytes": 3018
+    },
+    {
+      "path": "phase-a/src/kernel.ts",
+      "sha256": "4830b32d834780b4861470d1ff2ca9670b43521829ddd15c4ee27a4eca2b309a",
+      "bytes": 6961
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RESPONSE-INVESTIGATION.md",
+      "sha256": "f2dd77a548f7ded9c6c5ea5d471ead5d6a797e7e1fdef891cfdf892c89fa3ae0",
+      "bytes": 10997
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/fix/NODE-RESULTS.txt",
+      "sha256": "f4ab1eb9bf40d57a62dac4bf7ef51e3c55db9d4b9e27e77cb605f170eba008fa",
+      "bytes": 4148
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/fix/RESULTS.json",
+      "sha256": "f06a643cc926ceb0636031c6b8cff39c0be1b9e9ea634284f711a716363db0c5",
+      "bytes": 17540
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/fix/audit.mjs",
+      "sha256": "fc200e67adca9445a012ddd261a6ce2ca611b22176552a5fbc8b28cf9eae012f",
+      "bytes": 3486
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/fix/check.mjs",
+      "sha256": "5c087a8e05f61aa56099b5595f9dc7c65627b7a8075f8af239e31d42bb5b8ab3",
+      "bytes": 13949
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/fix/old-response-retained-as-last-verified.png",
+      "sha256": "120fbd56a13569a7f280dd9f56db434e3ba74673d01d84d16bae4ab9e5838c10",
+      "bytes": 166903
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/fix/operator-has-no-user-pending-context.png",
+      "sha256": "5a5513655e2cd4ffef020ff03bb5f36f8a18082eb6c87c1e958c4e1e4e766888",
+      "bytes": 55946
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/fix/reconciled-mobile-safe-projection.png",
+      "sha256": "bc8679350c1610463a5afd8c05c52d7bedf3e7d6d57c8c5fa3e12d30205fa36a",
+      "bytes": 55689
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-response-evaluation/fix/user-request-retained-after-actor-switch-and-refresh.png",
+      "sha256": "ac6b9214ee1765e3dc5cdaff5f7b0bf7a5a832df9444133d8278e818a3429eb0",
+      "bytes": 51005
+    }
+  ],
+  "unchangedRuntime": [
+    "phase-a/launchpad/overnight/wallet-boundary-study/model.mjs",
+    "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+    "phase-a/launchpad/overnight/journal/index.mjs",
+    "phase-a/launchpad/overnight/interface/action-response.mjs"
+  ],
+  "node_tests": 39,
+  "new_browser_checks": 11,
+  "unchanged_N19_browser_checks": 13,
+  "independent_acceptance": "REQUIRED_NOT_CLAIMED",
+  "new_spending_authorized": 0,
+  "actual_resource_cost": null,
+  "model_or_policy_changed": false
+}
