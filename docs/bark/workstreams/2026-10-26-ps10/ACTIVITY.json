@@ -89,9 +89,20 @@
       "start_utc": "2026-10-26T17:26:36.009897+00:00",
       "stop_utc": "2026-10-26T17:29:20.861913+00:00",
       "kind": "Exactcommit localautomation on changedlauncher/chart/context seams; nothostedCI orindependentacceptance"
+    },
+    {
+      "task": "AE01 and active product coordination",
+      "contributor": "root",
+      "start_utc": "2026-10-26T17:32:47Z",
+      "stop_utc": null,
+      "kind": "Observed resumed session; mixed inventory/source verification/review routing, not inference-active or precise per-task billing"
     }
   ],
   "actual_existing_compute_cost": null,
   "new_external_spend_usd": 0,
-  "root_wait_reason": "Sourceguard preparation checked; exact incoming runtime and contract candidates await freeze. No duplicateimplementation."
+  "root_wait_reason": null,
+  "measurement_caveats": [
+    "Overlapping legacy root planning intervals are not additive; no exact aggregate model usage derived",
+    "Only observed resumes/checkpoints logged; unsampled availability and idle intervals unknown"
+  ]
 }

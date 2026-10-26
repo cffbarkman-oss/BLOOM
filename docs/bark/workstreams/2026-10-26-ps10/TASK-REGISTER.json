@@ -10,7 +10,7 @@
       "id": "PS10-P01",
       "owner": "overnight_journal",
       "title": "Actual1/2/4/8 chart workspace V2 runtime",
-      "state": "in_independent_review",
+      "state": "revision_needed",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/chart-study/",
@@ -48,7 +48,8 @@
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
         "integration_wait_seconds": null,
-        "actual_author_start_utc": "2026-10-26T16:19:31Z"
+        "actual_author_start_utc": "2026-10-26T16:19:31Z",
+        "revision_requested_utc": "2026-10-26T17:37:57.311083+00:00"
       },
       "material_findings": [
         {
@@ -56,6 +57,15 @@
           "summary": "Obsolete review panel retained after refused load",
           "state": "author_corrected_pending_frozen_evidence",
           "severity": null
+        },
+        {
+          "id": "P01-R1",
+          "severity": "P2",
+          "candidate": "96ac348d4415be917931950e287160dc57fb024f",
+          "review_commit": "7d8d014c5b0582b97cc6052d2472d842604ad185",
+          "summary": "Fail-once valid pane-c leaves opaque error iframe; retained 2-pane snapshot/save and explicit expansion retry throw SecurityError",
+          "state": "author_correction_admitted",
+          "evidence": "reviews/P01-MOUNT-FINDING.md"
         }
       ],
       "rework_evidence": [
@@ -191,7 +201,7 @@
       "id": "PS10-P04",
       "owner": "overnight_journal",
       "title": "Existing chart consumer of explicitly grounded selected-project data",
-      "state": "implementation_against_frozen_runtime_acceptance_pending",
+      "state": "wip_preserved_dependency_correction",
       "dependencies": [
         "PS10-P01 independent acceptance/file release",
         "PS10-P02 independent contract acceptance"
@@ -214,11 +224,12 @@
         "integrated_utc": null,
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
-        "integration_wait_seconds": null
+        "integration_wait_seconds": null,
+        "actual_author_start_utc": "2026-10-26T17:14:56Z"
       },
       "material_findings": [],
       "rework_evidence": [],
-      "blocker_reason": null,
+      "blocker_reason": "Same chart owner correcting P01 material review finding; P04 candidate awaits accepted P01 base",
       "effective_model_speed_cost_telemetry": null,
       "base": "09fd25fbfa2074ae6f37e2435fcc11bc3d3fddcf",
       "worktree": "/workspace/BARK-ps10-project-chart",
@@ -274,7 +285,7 @@
       "id": "PS10-I01",
       "owner": "root",
       "title": "Versioned runtime source and navigation assembly for integrated slices",
-      "state": "local_validation_pass_component_review_pending",
+      "state": "local_pass_unaccepted_dependency_revision_needed",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
         "phase-a/launchpad/overnight/workspace-index/",
@@ -307,7 +318,7 @@
       },
       "material_findings": [],
       "rework_evidence": [],
-      "blocker_reason": "P01 component review pending; then frozen assembly independent review",
+      "blocker_reason": "P01 independent review found failure recovery gap after local integration pass; old PASS retained for ce8 code only, next runtime revision requires changed-boundary source/integration recheck",
       "effective_model_speed_cost_telemetry": null,
       "local_entrypoint": "node phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs --commit <exact40hex> --output <newabsoluteevidencedir> --chart-bundle <existingpinnedbundle>",
       "local_entrypoint_status": "Executedat exactcommit;Node20+browserPASS, wrongcommitnegativeFAILbeforestages expected; independent assembly review pending",
@@ -323,13 +334,14 @@
         "Existing startWorkspace/browser helper/verifyAssembly",
         "Node builtin test runner and installedChromium",
         "No newpackages or hostedservices"
-      ]
+      ],
+      "independent_acceptance": false
     },
     {
       "id": "AE01",
       "packet": "AE-PILOT-01",
       "title": "Host inventory and measured existing orchestration baseline",
-      "state": "running",
+      "state": "baseline_recorded_pilot_in_progress",
       "owner": "root",
       "dependencies": [],
       "files": [
@@ -346,13 +358,14 @@
         "existing Node/Python test tooling",
         "existing Codex runtime first"
       ],
-      "external_spend_authorized": 0
+      "external_spend_authorized": 0,
+      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/inventory/HOST-BASELINE.json"
     },
     {
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "approved_dependency_gated",
+      "state": "local_adapter_in_progress_model_access_gated",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -372,7 +385,10 @@
         "existing Node/Python test tooling",
         "existing Codex runtime first"
       ],
-      "external_spend_authorized": 0
+      "external_spend_authorized": 0,
+      "worktree": "/workspace/BARK-ae-pilot",
+      "branch": "engineering/ae-pilot-2026-10-26",
+      "blocker_reason": "Existing CLI auth category known; model-access credential boundary not yet demonstrated"
     },
     {
       "id": "AE03",
