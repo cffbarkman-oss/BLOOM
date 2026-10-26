@@ -1,0 +1,17 @@
+✔ P10 explicit current overlay and natural-width successor preserve provenance, active byte checks and corruption controls (273.132176ms)
+✔ fractional native range roundtrips detached with exact source; legacy parser rejects envelope (3.063796ms)
+✔ binding includes actual bars digest/domain, identity, kind and interval; no alias/clamp (3.359071ms)
+✔ known-field accessors, symbols, nonenumerable extras reject before invoking getter (1.443337ms)
+✔ all ten hidden/device windows retain explicit Fit or exact qualified range; counts stay old strict contract (4.197823ms)
+✔ same library engine preserves original defaults/raw key and explicit new shelf CRUD (3.030948ms)
+✔ new shelf unknown-after-write is typed; quota and conflicting raw never claim confirmed save (1.175122ms)
+✔ legacy v1–v4 nested content normalizes only in explicit new envelope; source raw remains exact (0.832848ms)
+✔ maximum accepted legacy presentation and ten-slot capacity pass unchanged through new envelope (1682.410591ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1798.906263
