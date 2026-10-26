@@ -1797,7 +1797,7 @@
       "id": "N41",
       "title": "Optional fixture assistance in creator visual studio",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N11",
         "N18",
@@ -1809,7 +1809,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/STUDIO-ASSISTANCE-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "58305bb1b95e96dc27607063de4e3e7568514120",
       "independent_review": null,
       "gap_evidence": "N18 accepted stateless fixture assistance remains separate from accepted visual studio/persistence; integrate existing contract without inference",
       "acceptance": [
@@ -1821,7 +1821,9 @@
       "worktree": "/workspace/BARK-overnight-studio-assistance",
       "branch": "overnight/studio-assistance-2026-10-26",
       "base": "e58f374844226b4235c21435c725ad3a0ea354e4",
-      "pause_reason": "Resumed after freezing N39 correction; original studio work retained"
+      "pause_reason": "Resumed after freezing N39 correction; original studio work retained",
+      "implementer_tests": "35Node;8focusedbrowser;13studio15draft11importregressions",
+      "server_sha256": "9d911dceea3267d0276cad232d4ef8a4d5d31d122af44781b10e25570e8fdd21"
     },
     {
       "id": "N42",
