@@ -1,0 +1,140 @@
+{
+  "scope": "New synthetic UI only; existing accepted files are unchanged",
+  "journal_candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
+  "sources": [
+    {
+      "path": "phase-a/launchpad/ui/session.mjs",
+      "sha256": "d8703da31c2af90fad6eea70d4b8eb03c1ff339cda747949fa600cca6ae56115"
+    },
+    {
+      "path": "phase-a/launchpad/ui/style.css",
+      "sha256": "2ff03bc53540681bb5db438c09aa38e6ac0eb0781454d11b36d29a41a9a3dad4"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/local/contract.mjs",
+      "sha256": "f4b7436f784b7bde62a6270b0cdfbcdd62da1107e265741cd5355340f26782b5"
+    },
+    {
+      "path": "phase-a/launchpad/local/fixtures.mjs",
+      "sha256": "0d5ac441fb623e0df6f2bdc6869bbdfcaa4ce97f1f841073ee740bf3e3cef5fc"
+    },
+    {
+      "path": "phase-a/launchpad/local/primitives.mjs",
+      "sha256": "9ef4e0d920d647e0b6acd9f986c467126f9061d389fa8211fdb4c5b6cb8ee32d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "55d2d8a74fdb2cf3c4135864bd4f07c1972f3899fdc1559646615dca9acf7992"
+    }
+  ],
+  "files": [
+    {
+      "path": "CHECKS.json",
+      "sha256": "b9bb56dc24a97cf7e8b0ad8a02192a110046e69efe68d97c4032028f2abc4b2b",
+      "bytes": 2024
+    },
+    {
+      "path": "README.md",
+      "sha256": "7223609a8aa70b5c2b8256fbd075df47dadd41c57643b06aa8b5e9bd46aa8f18",
+      "bytes": 3133
+    },
+    {
+      "path": "app.js",
+      "sha256": "ee64b21d8f55a4f07267df95293f94d5427129f2d644706acccdacb5efe82e56",
+      "bytes": 20525
+    },
+    {
+      "path": "check.mjs",
+      "sha256": "3e82ef13c6e736045e9e3f6bc9ba5b28b71c966ab171a644042fc1fb20950c62",
+      "bytes": 8388
+    },
+    {
+      "path": "http.test.mjs",
+      "sha256": "606bb0948fc212c87d1325ba79cac09d48b478789280454d68a8a54f6a79ed68",
+      "bytes": 5216
+    },
+    {
+      "path": "index.html",
+      "sha256": "51face75b853d9e6e9c71547a361ad9855bda8c830835b655fbcfae609685f70",
+      "bytes": 512
+    },
+    {
+      "path": "model.mjs",
+      "sha256": "92bea7ed373af7d60abd1e0c3ee054f7009a965dd49d72948e4b01f85fc6a4f1",
+      "bytes": 6958
+    },
+    {
+      "path": "model.test.mjs",
+      "sha256": "36e89e6e168096b726fc6f1d7e1d05fb7de146c2a373533389cabcb91867a655",
+      "bytes": 4142
+    },
+    {
+      "path": "previews/desktop-creator-draft.png",
+      "sha256": "1f6fed460667ed18efbccc5c1014d1d7757efb77eb19c026d5ed3bc937553301",
+      "bytes": 121435
+    },
+    {
+      "path": "previews/desktop-creator-unknown.png",
+      "sha256": "33bf06ddf3034dca937f4ad31220976ae6c414691830f4bace526f4def8b1267",
+      "bytes": 132469
+    },
+    {
+      "path": "previews/desktop-direct-review.png",
+      "sha256": "25afd5dec8b81629daf1650f679500b146570bd94f07624b31c8c56624bf6a9b",
+      "bytes": 135972
+    },
+    {
+      "path": "previews/desktop-explore.png",
+      "sha256": "4382900a502c86e8ad7a8734987297ba78129da1aab136eb72521ff7fdc9f0d0",
+      "bytes": 127685
+    },
+    {
+      "path": "previews/desktop-trade-review.png",
+      "sha256": "a208cd1ddc168ef3be39526f92a86ebf0fdeaabd2f854624790bb74037872888",
+      "bytes": 153851
+    },
+    {
+      "path": "previews/index.html",
+      "sha256": "0e47654c971ceac25abfc35b3bfb6e4ca97969b37224eb6b3f9c24fc41fd46b0",
+      "bytes": 1411
+    },
+    {
+      "path": "previews/mobile-activity-receipt.png",
+      "sha256": "e5f1a2fd4e65a67f2041b669d7bc8ef486fcf17c4bc31f2cdef858acdccd608d",
+      "bytes": 56633
+    },
+    {
+      "path": "previews/mobile-trade-unknown.png",
+      "sha256": "490cde3d23efc34a41e711040ef2cec259337551de049f6643bba653feb71fd9",
+      "bytes": 54846
+    },
+    {
+      "path": "server.mjs",
+      "sha256": "d135ec73eb9cf7531203d26a4a44898cf2e2621c886a9f4693691f52f1cb289f",
+      "bytes": 5577
+    },
+    {
+      "path": "style.css",
+      "sha256": "cf74b1b93b9854eeaab812b39efa982a4d53fb87f0b53ade38c7a5c14b2e13f7",
+      "bytes": 16623
+    }
+  ],
+  "tests": {
+    "node_tests": 11,
+    "browser_groups": 10,
+    "screenshots": 7
+  },
+  "production_acceptance": false,
+  "new_packages": 0,
+  "limitations": [
+    "No actual market data, provider SDK, signing or money",
+    "No partial fill or conditional order implementation",
+    "Historical creator model remains separate from Configuration A",
+    "Local journal is not production account storage or cryptographic authenticity",
+    "No live charity/holder distribution, AI or wallet integration"
+  ]
+}
