@@ -1,0 +1,13 @@
+{
+  "packet": "PS03-A",
+  "received_utc": "2026-10-26T11:25:51.714517+00:00",
+  "source_path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS03-A/TASK-SUPPLY.md",
+  "sha256": "bcf42aa02e353b48b1810f5cffe3bc69f2c24db4531e60e6ec9442a7eb4ba0ee",
+  "hash_scope": "Received UTF8sourcewithfinalnewline, transport delimiters excluded; no sender hash supplied",
+  "disposition": "Admitted N48 proof-only; narrowfix requires later admission after meaningfulproof/timecheck",
+  "canonical_task": "N48",
+  "base": "6b869c9ea873a1f7cfb97abba68e657fab7c720a",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "new_clock": false,
+  "additional_spend_authorized": 0
+}
