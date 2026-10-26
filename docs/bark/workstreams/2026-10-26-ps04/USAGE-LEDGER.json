@@ -403,6 +403,15 @@
       "start_utc": "2026-10-26T13:26:02.926025+00:00",
       "stop_utc": "2026-10-26T13:26:52.529477+00:00",
       "kind": "No further runtime implementation or test campaigns"
+    },
+    {
+      "id": "PS04-P-C20",
+      "lane": "product",
+      "contributor": "root",
+      "task": "Final commit/push/PR metadata and attachment cleanup",
+      "start_utc": "2026-10-26T13:26:52.529477+00:00",
+      "stop_utc": "2026-10-26T13:28:11.927781+00:00",
+      "kind": "Administrative elapsed interval includes slow redundant attachment call; no engineering or model override"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -520,7 +529,7 @@
       "reason": "Component acceptances/protected baseline integrated; wait only for combined assembly review"
     }
   ],
-  "measurement_cutoff_utc": "2026-10-26T13:26:52.529477+00:00",
-  "administrative_closure_reserve_seconds": 60,
-  "administrative_closure_reserve_note": "Conservative budget reservation for final commit/push/PR metadata after cutoff, not claimed measured engineering or exact inference usage. No new engineering under this reserve."
+  "measurement_cutoff_utc": "2026-10-26T13:28:11.927781+00:00",
+  "administrative_closure_reserve_seconds": 30,
+  "administrative_closure_reserve_note": "Final receipt commit/push only; prior60-second reserve replaced by actual observed administrative interval, not counted twice."
 }
