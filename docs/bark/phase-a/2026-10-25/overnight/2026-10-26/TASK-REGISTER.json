@@ -847,7 +847,7 @@
       "id": "N22",
       "title": "Read-only synthetic cash statement",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [],
       "resource_dependency": "N20 freeze; prior review corrections first",
       "files": [
@@ -855,16 +855,17 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASH-STATEMENT-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
+      "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-cash-statement",
       "branch": "overnight/cash-statement-2026-10-26",
       "base": "dd07ffc",
-      "integration": "6e519ec",
-      "implementer_tests": "12modelHTTP+9browsergroups;4captures",
+      "integration": "e33cd96",
+      "implementer_tests": "13 model/HTTP tests pass; 15 earlier browser fixtures unchanged",
       "root_checks": "12tests passed;desktop/mobile unknown captures inspected",
-      "review_finding": "Independent P3: valid bounded signed inputs produce61-digit exact result that formatter rejects using input60-character bound; original fixed15scenarios unaffected",
-      "activity": "Existing owner correcting derived-result formatting P3 in original cash-statement scope"
+      "review_finding": "Derived-output formatting fixed; input bounds and calculations unchanged; independent closure pending",
+      "activity": "Existing owner correcting derived-result formatting P3 in original cash-statement scope",
+      "previous_candidate": "4c302f6dd76738266478694fdee97b31e034c209"
     },
     {
       "id": "N23",
@@ -1000,7 +1001,7 @@
       "id": "N28",
       "title": "Safe appearance export re-import",
       "owner": "overnight_journal",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N11"
@@ -1016,7 +1017,10 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-appearance-import",
+      "branch": "overnight/appearance-import-2026-10-26",
+      "base": "e33cd96c19825c044003588fed5e4f09807766c9"
     }
   ],
   "usage": {
@@ -1298,6 +1302,10 @@
     {
       "event": "Appearance persistence frozen; original owner now corrects cash-statement formatter before reserved import work",
       "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe"
+    },
+    {
+      "event": "Cash-statement output formatting corrected; safe appearance re-import admitted after N24 freeze",
+      "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca"
     }
   ],
   "rolling_supply": {

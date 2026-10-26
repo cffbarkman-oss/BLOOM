@@ -340,6 +340,14 @@
       "exit": 0,
       "passed": 25,
       "scope": "16studio/storage+9N18 compatibility; independent persistence review pending"
+    },
+    {
+      "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca",
+      "assembly": "e33cd96",
+      "command": "node --test cash-statement-study/model.test.mjs",
+      "exit": 0,
+      "passed": 13,
+      "scope": "Derived output formatting with unchanged input/calculation bounds; independent closure pending"
     }
   ],
   "findings": [
