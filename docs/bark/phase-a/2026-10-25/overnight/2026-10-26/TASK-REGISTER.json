@@ -1970,8 +1970,10 @@
       "confirmed_finding": {
         "observed_utc": "2026-10-26T08:42:30.867451+00:00",
         "summary": "Actualsubmit journalv3pending whileoldcoherentv2response200 makesUIclaimSaved, clearretry, show500available vs490reserved. Nextserverstaleguardrejects; exactretryduplicate; no seconddebit.",
-        "implementation_admitted": "Narrow additive successreceipt +clientverification before adoption/pendingclear; model/journal/economics unchanged"
-      }
+        "implementation_admitted": "Narrow additive successreceipt +clientverification before adoption/pendingclear; model/journal/economics unchanged",
+        "proof_status": "Frozen actualrepro/positivecontrol/rawsnapshots before runtimeedits"
+      },
+      "proof_candidate": "698c2f9830a67691630171213814b35f196da25b"
     }
   ],
   "usage": {
