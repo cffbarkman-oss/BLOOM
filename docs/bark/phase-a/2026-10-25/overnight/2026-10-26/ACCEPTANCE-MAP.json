@@ -48,7 +48,7 @@
         "N28"
       ],
       "state": "ACCEPTED_SAFE_APPEARANCE_PREVIEW_PERSISTENCE_AND_EXPLICIT_IMPORT",
-      "limits": "Appearance only; financial/permission context unchanged. Pre-existing oversized canonical legacy slot replays but remains unavailable onload. N32handoff and N33contrast have separate pending reviews.",
+      "limits": "Appearance only; financial/permission context unchanged. Pre-existing oversized canonical legacy slot replays but remains unavailable onload. N33contrast is separately accepted; N32handoff review remains pending.",
       "evidence": [
         "reviews/N11-REVIEW.md",
         "reviews/N24-INDEPENDENT-REVIEW.md",
