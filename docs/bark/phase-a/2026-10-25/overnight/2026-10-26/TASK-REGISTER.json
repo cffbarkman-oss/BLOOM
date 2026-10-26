@@ -1753,7 +1753,7 @@
       "id": "N40",
       "title": "Inspectable synthetic cost and allocation breakdown",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N02",
         "N08",
@@ -1764,7 +1764,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COST-BREAKDOWN-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "efe13a64d4f1afff5ea9b63721f585a18236b969",
       "independent_review": null,
       "gap_evidence": "Creator/trader reviews currently show total fees; approved cost-review journey and existing sealed fee snapshots support exact read-only decomposition",
       "acceptance": [
@@ -1775,7 +1775,8 @@
       ],
       "worktree": "/workspace/BARK-overnight-cost-breakdown",
       "branch": "overnight/cost-breakdown-2026-10-26",
-      "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19"
+      "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19",
+      "implementer_tests": "95combinedNode,6newbrowser,9watchlist+11appearancebrowser; no server/model/journal changes"
     },
     {
       "id": "N41",
