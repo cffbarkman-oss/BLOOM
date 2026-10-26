@@ -27,3 +27,18 @@ All data comes from this repository's fixed fixture. UI controls and HTML tables
 Implementer checks cover deterministic calculations, malformed bars, exact aggregation/volume, warm-up, control interactions, table/markers, desktop/mobile sizing, keyboard controls, missing/wrong runtime rejection and absence of external requests. Screenshots are in [previews](previews/index.html). This is browser-level evidence only; independent review, native devices, assistive technology, full catalogue, production performance and licensing qualification remain separate.
 
 Visual identity follows the admitted Obsidian & Champagne tokens: neutral page/card/control surfaces and borders, champagne accents, Arial wordmark. Green is confined to strictly positive price candles and corresponding volume bars; unchanged open/close candles, their borders/wicks and their volume bars are neutral. Browser checks inspect computed backgrounds and actual screenshot pixels outside that financial plot.
+
+## N13 annotations and saved presentation
+
+Horizontal price levels, two-anchor trend segments and literal text annotations use exact UTC seconds and four-decimal fixture prices. The accessible object list supports selection, editing, deletion, hide/show and drawing-only undo/redo. Pointer picking only fills editable coordinates; it never creates an object or an order automatically. Invalid coordinates reject visibly. Neutral/champagne SVG presentation sits outside the renderer's series data and cannot modify candles or financial state.
+
+The admitted renderer maps integer bar indexes and rounds its inverse. The owned adapter interpolates adjacent supported coordinates to retain anchors between bars, including aggregation and missing-bar gaps. Overlay projection is refreshed after renderer layout, resize, scale and pointer interactions. Objects outside the current view remain listed with their original coordinates.
+
+Explicit browser Save stores a versioned presentation for that origin: interval, linear/log scale, SMA/ROC visibility, annotation visibility and annotation objects. Reload at the same origin restores it. A random-port server restart creates a different origin; **export/import is the explicit portable restore path**, not automatic cross-origin persistence. Unsupported/corrupt input leaves the valid view intact and never silently replaces saved bytes. Imports do not change browser saves until explicit Save. Viewport zoom/pan, selection and undo history are temporary; they are not part of this supported saved format. The local 64-KiB/1,000-object defensive file bounds are harness resource limits, not product limits or pane counts.
+
+```sh
+node --test phase-a/launchpad/overnight/chart-study/data.test.mjs phase-a/launchpad/overnight/chart-study/presentation.test.mjs
+node phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs /absolute/path/to/reviewed/lightweight-charts.standalone.production.js
+```
+
+The new browser runner does not rewrite old captures. Add `--capture` only to refresh the separate `DRAWINGS-BROWSER-RESULTS.json` and `previews/drawings-*.png` evidence. [New annotation captures](previews/drawings.html) and `DRAWINGS-EVIDENCE.json` preserve the changed scope separately from the original receipt/PNGs. Source mapping covers a bounded subset of CH12/14/17/21, not the complete chart catalogue. Independent acceptance, native devices/assistive technology and production source-use qualification remain separate.
