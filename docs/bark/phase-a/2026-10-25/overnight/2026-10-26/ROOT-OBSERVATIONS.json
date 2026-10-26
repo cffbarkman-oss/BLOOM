@@ -402,6 +402,12 @@
       "log": "ROOT-NODE-ASSEMBLY-0530.txt",
       "log_sha256": "04a839f1858bd1b8fade2b2eff4f67c816ded73f820ce82b0c5646d04db17354",
       "limits": "No original financial qualification suite rerun; no independent/native/production acceptance inferred"
+    },
+    {
+      "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
+      "command": "node --check phase-a/launchpad/overnight/chart-study/app.js",
+      "exit": 0,
+      "scope": "Syntax only; native gesture checks are implementer evidence awaiting independent closure"
     }
   ],
   "findings": [

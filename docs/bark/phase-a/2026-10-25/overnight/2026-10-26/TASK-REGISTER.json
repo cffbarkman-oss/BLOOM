@@ -835,7 +835,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N06",
         "N13"
@@ -846,18 +846,19 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-STUDIES-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "687c75f18e8f81596a02be699e01e9c417dd1b51",
+      "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-chart-studies",
       "branch": "overnight/chart-studies-2026-10-26",
       "base": "dd07ffc",
-      "integration": "501624b",
-      "implementer_tests": "28Node+8geometry browser groups+9study/3size regressions",
+      "integration": "d6617bd",
+      "implementer_tests": "28Node;4nativegesture+8geometry+9study+3size/16drawing browser regressions",
       "root_checks": "27Node pass;desktop chart inspected",
-      "review_finding": "Same pixel-alignment P2 remains after native price-axis drag: main gutter80 vs other54 shifts time coordinates25.882px; renderer size-change synchronization needed",
+      "review_finding": "Native renderer size-change synchronization corrected; independent closure pending",
       "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
       "prior_candidates": [
-        "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7"
+        "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
+        "687c75f18e8f81596a02be699e01e9c417dd1b51"
       ]
     },
     {
@@ -1021,7 +1022,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -1508,6 +1509,10 @@
       "tasks": [
         "N31"
       ]
+    },
+    {
+      "event": "Chart native-gesture geometry correction frozen; archived-support final verification resumes",
+      "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41"
     }
   ],
   "rolling_supply": {
