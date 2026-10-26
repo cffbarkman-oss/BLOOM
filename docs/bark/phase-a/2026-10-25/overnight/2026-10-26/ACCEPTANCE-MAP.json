@@ -43,11 +43,17 @@
         "S32"
       ],
       "tasks": [
-        "N11"
+        "N11",
+        "N24",
+        "N28"
       ],
-      "state": "ACCEPTED_SAFE_VISUAL_PREVIEW",
-      "limits": "Appearance must not alter economics or suppress material disclosures; no publication",
-      "evidence": "reviews/N11-REVIEW.md",
+      "state": "ACCEPTED_SAFE_APPEARANCE_PREVIEW_PERSISTENCE_AND_EXPLICIT_IMPORT",
+      "limits": "Appearance only; financial/permission context unchanged. Pre-existing oversized canonical legacy slot replays but remains unavailable onload. N32handoff and N33contrast have separate pending reviews.",
+      "evidence": [
+        "reviews/N11-REVIEW.md",
+        "reviews/N24-INDEPENDENT-REVIEW.md",
+        "reviews/N28-INDEPENDENT-REVIEW.md"
+      ],
       "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414"
     },
     {
@@ -177,11 +183,15 @@
       "tasks": [
         "N09",
         "N08",
-        "N14"
+        "N14",
+        "N27"
       ],
-      "state": "ACCEPTED_UNSENT_SUPPORT_DRAFT_AND_HELP",
-      "limits": "No support queue, operators, decisions, appeal adjudication or payout",
-      "evidence": "reviews/N14-INDEPENDENT-REVIEW.md"
+      "state": "ACCEPTED_UNSENT_CURRENT_AND_ARCHIVED_SUPPORT_DRAFT",
+      "limits": "Local unsent/exported fixture evidence only; no real case creation/payment/coverage. N34rehearsal remains unaccepted.",
+      "evidence": [
+        "reviews/N14-REVIEW.md",
+        "reviews/N27-INDEPENDENT-REVIEW.md"
+      ]
     },
     {
       "journeys": [
