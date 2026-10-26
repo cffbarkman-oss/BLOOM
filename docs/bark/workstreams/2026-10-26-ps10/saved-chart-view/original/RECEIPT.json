@@ -1,0 +1,42 @@
+{
+  "task": "PS10-P10-original-proof",
+  "state": "FROZEN_MISSING_CAPABILITY_PROOF_BEFORE_RUNTIME_EDITS",
+  "baseCommit": "43f165d29687859f3e89055b9e089774180ff6d5",
+  "worktreeCreatedUtc": "2026-10-26T20:18:09.686716+00:00",
+  "proofStartedUtc": "2026-10-26T20:20:44.982Z",
+  "proofFinishedUtc": "2026-10-26T20:20:49.421Z",
+  "frozenUtc": "2026-10-26T20:25:14.913238+00:00",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/chart-study/saved-view-proof-check.mjs",
+    "sha256": "680d997eb274c8e0a7193e90fc82dbeb8863b7425672c6015eef7bba470a93a9"
+  },
+  "sourcePins": [
+    {
+      "file": "app.js",
+      "sha256": "6aecf1656d5aec6a32d98dedeef56607ce9e7e121bc111e57bb1769480aed3f9"
+    },
+    {
+      "file": "presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "file": "library.mjs",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54"
+    },
+    {
+      "file": "device-workspace-v2.mjs",
+      "sha256": "9c7d08b9df8f287e7e0ea5705c33dd333b1cf596aaedc58d3b48b9bc60476e43"
+    },
+    {
+      "file": "workspace-v2.js",
+      "sha256": "99b5a240f3f91543372f5018cae3e849a53b9fd275cd499b664d077f4da83c6d"
+    },
+    {
+      "file": "project-controls.js",
+      "sha256": "3a009ac1c5a01dfaa2b56b8ee3c20890c90d260d129ee10a0e2b4590c4797a51"
+    }
+  ],
+  "runtimeEdits": false,
+  "legacyRawBytesUnchanged": true,
+  "resultsSha256": "9482e9c5e6b1147525511c07449660a30cba2b2083dcd3f0be9c431c1ca7c291"
+}
