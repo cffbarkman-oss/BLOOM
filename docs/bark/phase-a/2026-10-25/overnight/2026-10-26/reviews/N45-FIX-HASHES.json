@@ -1,0 +1,54 @@
+[
+  {
+    "path": "N45-FIX-AUDIT.json",
+    "sha256": "6cf1dee836d5f14a31aeab280cfa84de66861ff50e30fe3e147d06815a581368"
+  },
+  {
+    "path": "N45-FIX-BROWSER.json",
+    "sha256": "ef7eaabd67b34e734b99535c621c1c6cfcbc7bed7d3b2d6091f1767151516f65"
+  },
+  {
+    "path": "N45-FIX-EVIDENCE.json",
+    "sha256": "601ec8897be58a3be8078cda4520ee3230a42dd56bfbe89cc0f526b85d6fbfca"
+  },
+  {
+    "path": "N45-FIX-INDEPENDENT.json",
+    "sha256": "0e80841b550d7819e152d657ed1ab5332253191b6d5925ad3cc93cdb369691b5"
+  },
+  {
+    "path": "N45-FIX-N27.json",
+    "sha256": "c3576546a55ebff44a55247b7ac3331f89988f06fa3820fd4e16dbe4c7f0ce40"
+  },
+  {
+    "path": "N45-FIX-N44-COMPAT-RAW.json",
+    "sha256": "79c2b67808b2cba2d101d161eefa7ff20db40a704209ed6fa7c7a84eb9326f31"
+  },
+  {
+    "path": "N45-FIX-N44-COMPAT.json",
+    "sha256": "79c2b67808b2cba2d101d161eefa7ff20db40a704209ed6fa7c7a84eb9326f31"
+  },
+  {
+    "path": "N45-FIX-NODE.txt",
+    "sha256": "5f3a7ac4ffde2edebe2ea25384ebc343e9bdd547bcb3440a9d0137bde7b845e4"
+  },
+  {
+    "path": "N45-FIX-ORDER-REGRESSION.json",
+    "sha256": "3011b102bfb6d0e045af9b3e51f856514cd75ae5290274ec143a7ae329e4133c"
+  },
+  {
+    "path": "N45-FIX-REVIEW.md",
+    "sha256": "99a2727affe3164b1c40c9122e059abdaf41dd16ba83cef536b787aed607aba1"
+  },
+  {
+    "path": "N45-FIX-SOURCE.json",
+    "sha256": "53435e56fc9207ffe46a0610bf4df71cbcf6fb29eeed54aa65374b18630c850c"
+  },
+  {
+    "path": "n45-fixed-evidence.py",
+    "sha256": "e5766eae2e99c87441b313e0757b8f1a2e2b25d43b70b1a7e8dc5fbdac0c689c"
+  },
+  {
+    "path": "n45-fixed-independent.mjs",
+    "sha256": "8015ed2434bd27f6c6c9b31bc405bdc7f544493eb124ad553310aaaddf387013"
+  }
+]
