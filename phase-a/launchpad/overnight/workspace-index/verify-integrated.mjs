@@ -11,7 +11,7 @@ const args=process.argv.slice(2),options={};
 for(let i=0;i<args.length;i+=2){assert.ok(['--commit','--output','--chart-bundle','--boundary'].includes(args[i])&&!Object.hasOwn(options,args[i])&&typeof args[i+1]==='string','EXPLICIT_UNIQUE_OPTIONS_REQUIRED');options[args[i]]=args[i+1];}
 assert.match(options['--commit']??'',/^[a-f0-9]{40}$/,'EXACT_INTEGRATED_COMMIT_REQUIRED');
 assert.ok(isAbsolute(options['--output']??'')&&isAbsolute(options['--chart-bundle']??''),'EXPLICIT_ABSOLUTE_OUTPUT_AND_EXISTING_BUNDLE_REQUIRED');
-const boundary=options['--boundary']??'runtime';assert.ok(['runtime','project'].includes(boundary),'EXPLICIT_KNOWN_CHANGED_BOUNDARY_REQUIRED');
+const boundary=options['--boundary']??'runtime';assert.ok(['runtime','project','viewport'].includes(boundary),'EXPLICIT_KNOWN_CHANGED_BOUNDARY_REQUIRED');
 const commit=options['--commit'],output=options['--output'];await mkdir(output,{recursive:true});assert.equal((await readdir(output)).length,0,'EMPTY_NEW_EVIDENCE_DIRECTORY_REQUIRED');
 const result={status:'RUNNING',integratedCodeCommit:commit,observedHead:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),startedUtc:new Date().toISOString(),nodeVersion:process.version,changedBoundary:boundary,scope:'Selected runtime/source and changed front-door integration; not full product, hosted CI, native or production qualification',sourcePins:[],stages:[],hostedCi:{existingWorkflow:'.github/workflows/quality.yml',execution:'NOT_VERIFIED_BY_THIS_LOCAL_RUN',settingsChanged:false},effectiveModelSpeedCost:null};
 try{
@@ -25,7 +25,7 @@ try{
   assert.equal(hash(current),hash(frozen),'CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT '+path);result.sourcePins.push({path,sha256:hash(current)});
  }
  result.sourceIntegrity={manifest:integrity.manifest,entrypoints:integrity.runtimeFiles,chartSources:integrity.chartSources.length,responseSources:integrity.responseSources.length,contextSources:integrity.contextSources.length};
- const stages=[['node',['--test','phase-a/launchpad/overnight/launcher.test.mjs','phase-a/launchpad/overnight/workspace-index/index.test.mjs']],['browser',['phase-a/launchpad/overnight/workspace-index/'+(boundary==='project'?'project-integration-browser-check.mjs':'integration-browser-check.mjs'),'--output',join(output,'browser'),'--chart-bundle',options['--chart-bundle']]]];
+ const stages=[['node',['--test','phase-a/launchpad/overnight/launcher.test.mjs','phase-a/launchpad/overnight/workspace-index/index.test.mjs']],['browser',['phase-a/launchpad/overnight/workspace-index/'+(['project','viewport'].includes(boundary)?'project-integration-browser-check.mjs':'integration-browser-check.mjs'),'--output',join(output,'browser'),'--chart-bundle',options['--chart-bundle'],...(boundary==='viewport'?['--viewport-retention','on']:[])]]];
  for(const [name,argv]of stages){
   const startedUtc=new Date().toISOString(),run=spawnSync(process.execPath,argv,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});
   await writeFile(join(output,name+'-stdout.txt'),run.stdout??'');await writeFile(join(output,name+'-stderr.txt'),run.stderr??'');

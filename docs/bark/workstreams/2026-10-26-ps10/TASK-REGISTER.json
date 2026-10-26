@@ -874,6 +874,37 @@
         "No fallback for Lantern/Echo/unknown",
         "No new packages/provider/services/economic scope"
       ]
+    },
+    {
+      "id": "PS10-I03",
+      "title": "Compose accepted manual viewport preservation with current project journey/CSS",
+      "owner": "root",
+      "state": "candidate_prepared_exact_commit_checks_pending",
+      "base": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "source_candidate": "48c71ad104f8eb6cecd864bc77d9a6cd46d8debe",
+      "files": [
+        "workspace-index manifest/checker/tests/project driver/entrypoint only"
+      ],
+      "dependencies": [
+        "P06 accepted19bb/09b53b4",
+        "I02 accepted651/2adfb39 retained CSS and all other source"
+      ],
+      "reuse": [
+        "Existing exact-SHA wrapper and project journey/browser helper",
+        "Existing native renderer and P06 window behavior"
+      ],
+      "original_work_reason": "P06 component snapshot predates I02 CSS fix; compose per-file source and verify current actual journey/manual zoom rather than replace/revert whole snapshot",
+      "requirement_refs": [
+        "CH17 user view retention",
+        "S06/S07/S08 coherent source continuity",
+        "PS12 exact code acceptance"
+      ],
+      "lifecycle": {
+        "started_utc": "2026-10-26T19:38:59.627468+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "check_artifact": null
     }
   ],
   "ready_successors": [
