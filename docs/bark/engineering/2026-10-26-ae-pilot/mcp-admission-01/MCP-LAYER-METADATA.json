@@ -1,0 +1,55 @@
+{
+  "scope": "MCP_NAMES_ENABLED_ONLY_KNOWN_CONFIG_LAYERS",
+  "observedUtc": "2026-10-26T21:06:45.594193+00:00",
+  "layers": [
+    {
+      "layer": "system",
+      "present": true,
+      "servers": []
+    },
+    {
+      "layer": "user-reference-ignored-by-native-exec",
+      "present": false,
+      "servers": []
+    },
+    {
+      "layer": "project-layer",
+      "present": false,
+      "servers": []
+    },
+    {
+      "layer": "project-layer",
+      "present": false,
+      "servers": []
+    },
+    {
+      "layer": "project-layer",
+      "present": false,
+      "servers": []
+    },
+    {
+      "layer": "project-layer",
+      "present": false,
+      "servers": []
+    },
+    {
+      "layer": "project-layer",
+      "present": false,
+      "servers": []
+    },
+    {
+      "layer": "project-layer",
+      "present": false,
+      "servers": []
+    },
+    {
+      "layer": "project-layer",
+      "present": false,
+      "servers": []
+    }
+  ],
+  "configuration_values_recorded": false,
+  "config_stores_copied": false,
+  "servers_contacted": false,
+  "user_config_used_by_native_exec": false
+}

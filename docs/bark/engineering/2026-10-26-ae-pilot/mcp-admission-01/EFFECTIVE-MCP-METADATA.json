@@ -1,0 +1,18 @@
+{
+  "scope": "CLI_EFFECTIVE_MCP_NAMES_ENABLED_ONLY_NO_SERVER_START",
+  "observedUtc": "2026-10-26T21:07:09.786Z",
+  "runtime": "0.159.2",
+  "exit": 0,
+  "commandKind": "codex --no-daemon -C <owned-task> mcp list --json with exact preparedProfile config overrides; raw response discarded in memory",
+  "servers": [],
+  "noInheritedMcpEntries": true,
+  "appsDisabled": true,
+  "pluginsDisabled": true,
+  "hooksDisabled": true,
+  "workerNetworkDisabled": true,
+  "rawConfigOrListJsonRecorded": false,
+  "credentialsReadOrCopied": false,
+  "modelRequests": 0,
+  "serverConnectionsInitiated": false,
+  "qualification": "Effective CLI configuration inventory only; actual admitted model-side unexpected-tool stop canary still required."
+}

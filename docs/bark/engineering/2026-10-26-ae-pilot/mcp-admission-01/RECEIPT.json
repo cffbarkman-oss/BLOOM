@@ -1,0 +1,30 @@
+{
+  "observed_utc": "2026-10-26T21:07:35.717561+00:00",
+  "kind": "EVIDENCE_SUPPLEMENT_ONLY_NO_INVOCATION_CHANGE",
+  "native_candidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "bound_environment": "ccarenv_b64_Y2NhcmVudl85MmVmODYwNTQzZGM4MTkxYmZlZGM4YTdlZTg1Y2YwYw",
+  "runtime": "0.159.2",
+  "inherited_mcp_server_names_and_enabled_states": [],
+  "system_projection_helper": "engineering/ae-pilot/system-mcp-metadata.py",
+  "helper_sha256": "7b6b93a3f7967762f031183b6010ec82d9095b172c21e6b67126d3a205ed4879",
+  "evidence": [
+    "Default and trusted context approved helper both report no system MCP entries",
+    "Known user-reference config absent; native exec ignores user config",
+    "Known task/project config layers absent",
+    "CLI configuration-list with exact prepared worker overrides reports no MCP entries; raw response values discarded before output or saving",
+    "Apps/plugins/hooks disabled in exact profile; no server contact/model request"
+  ],
+  "empty_table_semantics": "mcp_servers={} does not remove inherited entries. No removal claim is made: there are zero inherited entries to disable. Explicit per-entry enabled=false overrides would be required if inventory changes.",
+  "no_unintended_mcp_tools": "Effective configured inventory is empty. Actual model-side offered-tool canary remains part of admitted trial; no real-execution acceptance claimed.",
+  "invocation_changes": false,
+  "per_server_overrides_added": false,
+  "raw_configuration_values_or_raw_list_json_saved": false,
+  "auth_config_stores_copied": false,
+  "credentials_retrieved": false,
+  "services_enabled_or_started": false,
+  "global_changes": false,
+  "worker_network_enabled": false,
+  "model_requests": 0,
+  "review_request": "Same existing WORKING reviewer: assess this supplement with8750422 correction andac5eb7d runtime evidence. No duplicate review. Exact-review closure still gates dispatch.",
+  "writer": "Existing exclusive fence3; old acknowledged outbox preserved"
+}

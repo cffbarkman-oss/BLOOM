@@ -1,0 +1,14 @@
+{
+  "scope": "SYSTEM_MCP_NAME_BOOLEAN_METADATA_ONLY",
+  "observedUtc": "2026-10-26T21:06:23.429461+00:00",
+  "sourcePath": "/etc/codex/config.toml",
+  "whitelist": [
+    "mcp_servers keys",
+    "enabled boolean or null only"
+  ],
+  "servers": [],
+  "sourceConfigValuesRecorded": false,
+  "sourceConfigHashRecorded": false,
+  "contactedServers": false,
+  "helperSha256": "7b6b93a3f7967762f031183b6010ec82d9095b172c21e6b67126d3a205ed4879"
+}
