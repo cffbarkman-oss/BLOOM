@@ -1,7 +1,7 @@
 {
   "observed_utc": "2026-10-26T07:15:19.809628Z",
   "state": "ALL_CURRENT_IMPLEMENTATION_FROZEN_INDEPENDENT_REVIEW_ACTIVE",
-  "source_head": "a301c31",
+  "source_head": "a301c3147e5d8251a41904e5d4b4c51b59f16c4e",
   "start_utc": "2026-10-26T02:43:19Z",
   "deadline_utc": "2026-10-26T11:43:19Z",
   "accepted_component_tasks": [
