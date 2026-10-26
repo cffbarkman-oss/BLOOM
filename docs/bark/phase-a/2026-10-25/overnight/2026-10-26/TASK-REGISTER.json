@@ -1286,7 +1286,7 @@
         "worktree": "/workspace/BARK-overnight-legacy-assembly",
         "branch": "overnight/legacy-inspection-assembly-2026-10-26",
         "base": "1afae62954838c2896e29f6355b22f429a3894c4",
-        "scope": "Explicit N43 server successor, preserved prior runtime manifests, focused launcher/source evidence"
+        "scope": "Explicit N43studio/N44interface source successors when frozen, preserved prior runtime manifests and focused source/navigation/cleanup checks"
       }
     },
     {
@@ -1965,7 +1965,8 @@
         "Reject/close if duplicative or no meaningful defect; preserve source/results; samewindow andscope",
         "Missing/stale/foreign successreceipt retains exactrequest uncertainty, no falseSaved/balance",
         "Legitimate duplicate/currentlater response and 409/500 semantics retained",
-        "Original reproduction and accepted source receipts preserved; frozen independent review"
+        "Original reproduction and accepted source receipts preserved; frozen independent review",
+        "Uncertain lastverified snapshot/balance labelled unreconciled; freshgeneric requests cannot replace unresolved request identity"
       ],
       "confirmed_finding": {
         "observed_utc": "2026-10-26T08:42:30.867451+00:00",
