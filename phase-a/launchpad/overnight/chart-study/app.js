@@ -1,19 +1,19 @@
 import {fixture,aggregate,sma,roc,markers,events,PRICE_SCALE} from './data.mjs';
 const L=window.LightweightCharts;if(!L)throw Error('VERIFIED_LOCAL_RENDERER_REQUIRED');
 const $=id=>document.getElementById(id),source=fixture();let interval=1,current,ma,momentum,rendered=Promise.resolve();
-const options={layout:{background:{type:L.ColorType.Solid,color:'#161c19'},textColor:'#aeb6ac',fontSize:11,attributionLogo:true},grid:{vertLines:{color:'#222e26'},horzLines:{color:'#273129'}},rightPriceScale:{borderColor:'#354235'},timeScale:{borderColor:'#354235',timeVisible:true,secondsVisible:false},crosshair:{mode:L.CrosshairMode.Normal},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true}};
+const options={layout:{background:{type:L.ColorType.Solid,color:'#1e1e26'},textColor:'#b9b2a8',fontFamily:'Arial, sans-serif',fontSize:11,attributionLogo:true},grid:{vertLines:{color:'#2b2a34'},horzLines:{color:'#32313d'}},rightPriceScale:{borderColor:'#ffffff1d'},timeScale:{borderColor:'#ffffff1d',timeVisible:true,secondsVisible:false},crosshair:{mode:L.CrosshairMode.Normal},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true}};
 const chart=L.createChart($('chart'),{...options,width:$('chart').clientWidth,height:$('chart').clientHeight});
-const candles=chart.addSeries(L.CandlestickSeries,{upColor:'#74bd96',downColor:'#d9826f',borderUpColor:'#74bd96',borderDownColor:'#d9826f',wickUpColor:'#74bd96',wickDownColor:'#d9826f',priceFormat:{type:'price',precision:4,minMove:.0001}});
+const candles=chart.addSeries(L.CandlestickSeries,{upColor:'#74bd96',downColor:'#bd8289',borderUpColor:'#74bd96',borderDownColor:'#bd8289',wickUpColor:'#74bd96',wickDownColor:'#bd8289',priceFormat:{type:'price',precision:4,minMove:.0001}});
 const volume=chart.addSeries(L.HistogramSeries,{priceScaleId:'',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});volume.priceScale().applyOptions({scaleMargins:{top:.8,bottom:0}});candles.priceScale().applyOptions({scaleMargins:{top:.08,bottom:.24}});
 const average=chart.addSeries(L.LineSeries,{color:'#d6ba89',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
-const mchart=L.createChart($('momentum'),{...options,width:$('momentum').clientWidth,height:$('momentum').clientHeight,rightPriceScale:{borderColor:'#354235'},timeScale:{visible:false},handleScroll:false,handleScale:false});
+const mchart=L.createChart($('momentum'),{...options,width:$('momentum').clientWidth,height:$('momentum').clientHeight,rightPriceScale:{borderColor:'#ffffff1d'},timeScale:{visible:false},handleScroll:false,handleScale:false});
 const mseries=mchart.addSeries(L.LineSeries,{color:'#aebbd2',lineWidth:2,priceLineVisible:false,priceFormat:{type:'custom',minMove:.01,formatter:v=>v.toFixed(2)+'%'}});
 const mark=L.createSeriesMarkers(candles,[]);const formatted=n=>(n/PRICE_SCALE).toFixed(4),time=t=>new Date(t*1000).toISOString().slice(11,16);
 function schedule(){rendered=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return rendered;}
 function refresh(){
  interval=Number($('interval').value);current=aggregate(source,interval);ma=sma(current);momentum=roc(current);
  candles.setData(current.map(b=>({time:b.time,open:b.open/PRICE_SCALE,high:b.high/PRICE_SCALE,low:b.low/PRICE_SCALE,close:b.close/PRICE_SCALE})));
- volume.setData(current.map(b=>({time:b.time,value:b.volume,color:b.close>=b.open?'#355842':'#654339'})));
+ volume.setData(current.map(b=>({time:b.time,value:b.volume,color:b.close>=b.open?'#355842':'#65434a'})));
  average.setData(ma.map(b=>b.value===undefined?{time:b.time}:{time:b.time,value:b.value}));average.applyOptions({visible:$('sma').checked});
  mseries.setData(momentum.map(b=>b.value===undefined?{time:b.time}:{time:b.time,value:b.value}));$('momentum-section').hidden=!$('roc').checked;
  mark.setMarkers(markers(interval).map(e=>({time:e.time,position:'aboveBar',color:'#d6ba89',shape:e.kind==='launch'?'circle':'arrowDown',text:e.text})));

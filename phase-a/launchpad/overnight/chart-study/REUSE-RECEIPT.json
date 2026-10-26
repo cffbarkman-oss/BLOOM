@@ -25,6 +25,10 @@
     {
       "path": "phase-a/launchpad/ui/browser.mjs",
       "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/ui/style.css",
+      "sha256": "2ff03bc53540681bb5db438c09aa38e6ac0eb0781454d11b36d29a41a9a3dad4"
     }
   ],
   "notices": [
@@ -53,5 +57,11 @@
   "production_or_runtime_redistribution_license_complete": false,
   "unresolved_notice": "Declared embedded fancy-canvas MIT metadata has no separate full license text in existing tarball; no new fetch or invented text",
   "new_dependencies_or_spend": false,
-  "scope": "Private local wrapper and deterministic synthetic data only, not production library selection or chart qualification"
+  "scope": "Private local wrapper and deterministic synthetic data only, not production library selection or chart qualification",
+  "visual_correction": {
+    "palette": "Exact admitted Obsidian backgrounds #131319/#1e1e26/#27262f, champagne #d6ba89, neutral borders; Arial bold wordmark",
+    "green_scope": "Only positive candlestick/price-direction volume plot pixels",
+    "original_palette_snapshot": "95d29ded270bd14d288b933f2af14725782adfdc preserved in Git",
+    "new_screenshots": "BROWSER-RESULTS.json"
+  }
 }
