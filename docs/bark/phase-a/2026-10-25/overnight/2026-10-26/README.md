@@ -1,5 +1,7 @@
 Latest intermediate receipt: [accepted duplication batch](WINDOW-CHECKPOINT-DUPLICATION.json). There are35independently accepted components and396passing Node checks across49files. N37 adds the specified drawing-edit lock within the same offline window; it grants no financial protection or authority.
 
+**PS02-A component accepted:** [N43 source/body/preview receipt](inbox/PS02-A/RESULT.json) records894cf5e and independentclosure. Combined runtime checks await N45; original11:43:19UTC deadline remains.
+
 **08:23UTC continuation:** PS02-A supplies a concrete remaining local recovery gap, admitted asN43. [Packet receipt](inbox/PS02-A/RECEIPT.json) and current register govern. The08:14 checkpoint below remains historical; the11:43:19UTC deadline and $0spend limit are unchanged.
 
 **08:14:30 UTC execution checkpoint:** [41 scoped items accepted; current ready queue closed](EXECUTION-CHECKPOINT.json). [Full A–J report](WINDOW-REPORT.md). This is an early checkpoint, not nine elapsed hours or production acceptance; the original11:43:19UTC deadline is unchanged.
