@@ -1049,6 +1049,28 @@
       "resource_dependency": "N28 frozen and owner released; no active producer files changed; final review before acceptance",
       "candidate": null,
       "independent_review": null
+    },
+    {
+      "id": "N30",
+      "title": "Read-only synthetic positions and reservations",
+      "owner": "overnight_interface",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N10"
+      ],
+      "integration_dependencies": [
+        "N27"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/POSITIONS-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "N27 frozen and exclusive interface files released; all prior review corrections first",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -1339,6 +1361,12 @@
       "event": "Reserve one optional navigation/cleanup integration for already implemented companion studies after current feature work; no new scheduler or production architecture",
       "tasks": [
         "N29"
+      ]
+    },
+    {
+      "event": "Reserve S11 read-only holdings projection after activity/support work; reuse existing balances, no new ledger or valuation model",
+      "tasks": [
+        "N30"
       ]
     }
   ],
