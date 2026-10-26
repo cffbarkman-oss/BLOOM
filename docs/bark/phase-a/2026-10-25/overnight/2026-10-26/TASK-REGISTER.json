@@ -115,7 +115,18 @@
         "N18"
       ],
       "current_frozen_scope": "N13 atcbd2b3b13ea153e8e6980d7ef72673464098c084",
-      "activity": "N13 chart review;N14 next;N15/N17 active"
+      "activity": "N13 chart review;N14 next;N15/N17 active",
+      "final_window_checks": {
+        "status": "pending_final_candidate",
+        "scope": [
+          "Combined current local Node suite",
+          "320-CSS-pixel reflow of critical visible actions",
+          "Keyboard dialog focus/return in current integrated views",
+          "Reduced-motion rendering where implemented",
+          "Exact prior-source preservation and own-process cleanup"
+        ],
+        "limits": "No native-device, human assistive-user, participant, locale or WCAG certification implied; same existing reviewer/owner loop, not a new QA team."
+      }
     },
     {
       "id": "N04",
