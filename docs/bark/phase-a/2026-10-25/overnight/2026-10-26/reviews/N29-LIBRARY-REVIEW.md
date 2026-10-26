@@ -1,0 +1,9 @@
+# N29 library assembly follow-on
+
+Accepted bounded source/navigation/cleanup follow-on: `ca3d51cd13108f0c5f427282c20278efcb40c3eb` plus receipt correction `8b6ab31f3055449468ff53814f242f7fef076955`. No remaining material findings in this scope. The original browser report's incorrect original-assembly/15-test metadata is preserved; the separately named corrected run selects `RUNTIME-ASSEMBLY-LIBRARY.json` and references an existing 17-test transcript whose bytes match its receipt.
+
+Actual disposable-copy runs: 17 launcher/index Node tests; seven browser groups, twelve study links on thirteen distinct origins; four captures inspected; nine independent source corruption controls; and a real CLI launch/SIGTERM check confirming all thirteen listeners close while primed watchlist and order journals remain byte-identical. The standard tests also cover failure after opening companion listeners, rejected optional chart bytes, unknown arguments, exact origins and no credentials in navigation. Browser probes report no external requests or JS/console errors; the admitted inline SVG icon is separately classified.
+
+The checker binds twelve current server entrypoints and their Git source objects. The library manifest adds the N39 server pin and preserves the WATCHLIST → CURRENT → N27 chain and original receipt. Independently checked six original artifacts, all four corrected capture hashes, transcript/report hashes and unchanged product runtime in the metadata addendum. Existing N39 server bytes remain equal after its separately reviewed association fix; this does not make the assembly checker a transitive component validator.
+
+No account/context unification, ongoing health monitor, financial authority, whole-app/component acceptance, production deployment or native-device claim is granted. Model/effort/speed settings remain inherited and unobservable. `N29-LIBRARY-HASHES.json` binds independent scripts and outputs.
