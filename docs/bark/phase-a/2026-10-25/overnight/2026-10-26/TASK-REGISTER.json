@@ -1753,5 +1753,15 @@
       "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-S/RECEIPT.json",
       "disposition": "Future pinned analysis reference; no current task/tool admission"
     }
+  ],
+  "resource_observations": [
+    {
+      "observed_utc": "2026-10-26T06:31:17.565882Z",
+      "owner": "overnight_journal",
+      "task": "N33",
+      "event": "Selected model at capacity; agent turn failed with local partial edits retained",
+      "response": "One resume request to same context; no model/speed/global change or clock reset",
+      "interruption_duration_seconds": null
+    }
   ]
 }
