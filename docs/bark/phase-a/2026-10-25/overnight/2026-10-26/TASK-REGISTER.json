@@ -13,7 +13,7 @@
       "id": "N01",
       "title": "Durable synthetic journal",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [],
       "worktree": "/workspace/BARK-overnight-journal",
       "branch": "overnight/mock-journal-2026-10-26",
@@ -27,8 +27,10 @@
         "Corruption/torn-tail failure visible and closed",
         "Concurrency/writer isolation and meaningful failure tests"
       ],
-      "candidate": null,
-      "independent_review": null
+      "candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
+      "independent_review": null,
+      "integration": "52fb47d",
+      "implementer_tests": "25 passed; not independently accepted yet"
     },
     {
       "id": "N02",
@@ -59,11 +61,8 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "waiting",
-      "depends_on": [
-        "N01",
-        "N02"
-      ],
+      "state": "in_progress",
+      "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
       ],
@@ -74,7 +73,34 @@
       ],
       "candidate": null,
       "independent_review": null,
-      "preparation_status": "Independent review plan requested; no candidate accepted"
+      "preparation_status": "Independent review plan requested; no candidate accepted",
+      "review_dependencies": [
+        "N01",
+        "N02",
+        "N04"
+      ],
+      "current_frozen_scope": "N01 only"
+    },
+    {
+      "id": "N04",
+      "title": "Deterministic mock conditioned-order foundation",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [],
+      "worktree": "/workspace/BARK-overnight-orders",
+      "branch": "overnight/mock-orders-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/orders/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDERS-REPORT.md"
+      ],
+      "acceptance": [
+        "Explicit synthetic price/percent/market-cap reference inputs",
+        "Limit/ladder/linked protection and partial/unknown/cancel behavior",
+        "Idempotent stale/duplicate event handling and exposure conservation",
+        "No production economics/permissions or automatic provider work"
+      ],
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -83,5 +109,12 @@
     "tokens": null,
     "inference_cost": null
   },
-  "checkpoints": []
+  "checkpoints": [
+    {
+      "event": "N01 frozen; independent review started; same worker advances separate mock-order foundation",
+      "candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
+      "new_spending": 0,
+      "new_contexts": 0
+    }
+  ]
 }
