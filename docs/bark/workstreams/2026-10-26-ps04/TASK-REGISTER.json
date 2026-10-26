@@ -211,7 +211,7 @@
       "lane": "product",
       "owner": "overnight_journal",
       "title": "Pure versioned chart workspace codec and explicit V1 compatibility",
-      "state": "independently_accepted_integration_closure",
+      "state": "independently_accepted",
       "base": "a3e7174d60cd0f8d7ccbe08f3df6867df4b286df",
       "worktree": "/workspace/BARK-ps08-codec",
       "branch": "workstreams/ps08-codec-2026-10-26",
@@ -234,7 +234,8 @@
       "reviewer": "phase_a_routed_review",
       "author_stop_utc": "2026-10-26T13:51:03Z",
       "review_hard_stop_utc": "2026-10-26T14:04:17.395204+00:00",
-      "review_stop_utc": "2026-10-26T13:57:46.694044Z"
+      "review_stop_utc": "2026-10-26T13:57:46.694044Z",
+      "completion": "PS08-COMPLETION.md"
     }
   ],
   "reserve_B1": {
@@ -274,13 +275,10 @@
     "scope": "Pinned local chart/wallet source bindings and navigation only"
   },
   "current_ready_runtime_tasks": [],
-  "stop_reason": "All admitted implementations independently accepted; full first-release search retained. Next full1/2/4/8 candidate requires66\u201394 aggregate minutes, exceeds remaining product allowance after review/closure. No meaningful smaller nonduplicate task established; architecture qualified review blocked on appointment.",
-  "status": "ACTIVE_PS08_BOUNDED_DEPENDENCY",
+  "stop_reason": "Specific PS08 prerequisite and R02 integration complete; unused original allowance retained; R02 authorizes no new feature dispatch",
+  "status": "STOPPED_AFTER_PS08_ACCEPTANCE",
   "stop_receipt": "STOP-RECEIPT.json",
-  "active_tasks": [
-    "PS04-P05"
-  ],
-  "ready_dependency_tasks": [
-    "PS04-P05"
-  ]
+  "active_tasks": [],
+  "ready_dependency_tasks": [],
+  "current_stop_receipt": "PS08-RESULT.json"
 }
