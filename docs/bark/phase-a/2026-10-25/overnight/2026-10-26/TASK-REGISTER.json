@@ -2083,20 +2083,29 @@
       "worktree": "/workspace/BARK-overnight-wallet-response",
       "branch": "overnight/wallet-response-2026-10-26",
       "files": [
+        "phase-a/launchpad/overnight/wallet-boundary-study/",
         "phase-a/launchpad/overnight/wallet-response-evaluation/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RESPONSE-INVESTIGATION.md"
       ],
       "candidate": null,
       "independent_review": null,
-      "lease_stage": "proof_only_no_wallet_runtime_edits",
+      "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
       "gap_evidence": "wallet app.request checks actor/projection/minimumversion and duplicateboolean, but no request/action acknowledgement. A genuine oldsameactor actionresponse may falselyconfirmrevocation whileviewstaysold; actual impact not yet established.",
       "acceptance": [
         "One normalrevoke control andsame-actorheldresponse case using existingacceptedfake-session setup",
         "CompareUI/sessionprojection vsactualuserprojection and backenddry-run/refusal/exactretry; no realsigning/credential/transaction",
         "Preserveactorprivacy/scopedclock, do not useglobalversion or inventexecutionauthority",
         "Freezeproofbeforeanyfix; <=15min initialproof effort thenreport/stopifambiguous; originaldeadlineunchanged",
-        "No runtime/model/journal edits untilcoordinatoradmissionafterconcreteimpact"
-      ]
+        "No runtime/model/journal edits untilcoordinatoradmissionafterconcreteimpact",
+        "Admitted correction: sharedJSON/checksum/ack verifier through thin existing-view adapter; projection/model/journal unchanged",
+        "Preserveactor generation andredaction; no newprivateclock/rawjournalcounter fields; versiononlyexistingwalletView",
+        "Uncertainrequest exactidentity retained and scopedtocorrectactor; no private pendingdata in operatorcontext",
+        "Normalactorselection/reads/retry/duplicate-after-interveningcheck andtyped503vsverified409 regression evidence",
+        "Frozen independentproof/fixreview and currentruntime/source successor required"
+      ],
+      "proof_candidate": "195a8db55131cc067977cf63f421c7e0f42b12c4",
+      "confirmed_finding": "UIrevocationnotice witholdunlockedview aftergenuineoldsameactorgrantresponse; backendactuallyrevoked/BLOCKED/exactretryeffective; no runtimebypass",
+      "initial_proof_completed_inside_bound": true
     }
   ],
   "usage": {
