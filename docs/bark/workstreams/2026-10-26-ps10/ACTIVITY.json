@@ -54,6 +54,13 @@
       "start_utc": "2026-10-26T16:45:41.508147+00:00",
       "stop_utc": null,
       "kind": "Existing-surface consumers against frozen contract; independent acceptance remains integration gate"
+    },
+    {
+      "task": "PS10-I01 exact-code local entrypoint preparation",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:55:27.696879+00:00",
+      "stop_utc": null,
+      "kind": "Thin existing Node/browser orchestration; waits frozen runtime/driver beforeexecution, syntaxcheckonly sofar"
     }
   ],
   "actual_existing_compute_cost": null,

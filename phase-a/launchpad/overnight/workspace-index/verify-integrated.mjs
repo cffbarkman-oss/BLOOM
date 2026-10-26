@@ -1,0 +1,36 @@
+/** Explicit local integration entrypoint; never enables hosted CI or installs tools. */
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile,readdir} from 'node:fs/promises';
+import {resolve,dirname,isAbsolute,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {verifyAssembly} from './source-check.mjs';
+const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'../../../..'),hash=b=>createHash('sha256').update(b).digest('hex');
+const args=process.argv.slice(2),options={};
+for(let i=0;i<args.length;i+=2){assert.ok(['--commit','--output','--chart-bundle'].includes(args[i])&&!Object.hasOwn(options,args[i])&&typeof args[i+1]==='string','EXPLICIT_UNIQUE_OPTIONS_REQUIRED');options[args[i]]=args[i+1];}
+assert.match(options['--commit']??'',/^[a-f0-9]{40}$/,'EXACT_INTEGRATED_COMMIT_REQUIRED');
+assert.ok(isAbsolute(options['--output']??'')&&isAbsolute(options['--chart-bundle']??''),'EXPLICIT_ABSOLUTE_OUTPUT_AND_EXISTING_BUNDLE_REQUIRED');
+const commit=options['--commit'],output=options['--output'];await mkdir(output,{recursive:true});assert.equal((await readdir(output)).length,0,'EMPTY_NEW_EVIDENCE_DIRECTORY_REQUIRED');
+const result={status:'RUNNING',integratedCodeCommit:commit,observedHead:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),startedUtc:new Date().toISOString(),nodeVersion:process.version,scope:'Selected runtime/source and changed front-door integration; not full product, hosted CI, native or production qualification',sourcePins:[],stages:[],hostedCi:'NOT_ENABLED_OR_INFERRED',effectiveModelSpeedCost:null};
+try{
+ assert.equal(execFileSync('git',['cat-file','-t',commit],{cwd:root,encoding:'utf8'}).trim(),'commit');
+ const integrity=await verifyAssembly(),manifestPath='phase-a/launchpad/overnight/workspace-index/'+integrity.manifest,manifest=JSON.parse(await readFile(resolve(root,manifestPath)));
+ const paths=new Set([manifestPath,...['runtime','chartSources','responseSources','contextSources'].flatMap(key=>(manifest[key]??[]).map(row=>row.path)),...['source-check.mjs','verify-integrated.mjs','integration-browser-check.mjs','browser.mjs','server.mjs','index.test.mjs'].map(file=>'phase-a/launchpad/overnight/workspace-index/'+file),'phase-a/launchpad/overnight/launcher.mjs','phase-a/launchpad/overnight/launcher.test.mjs']);
+ for(const path of [...paths].sort()){
+  assert.ok(typeof path==='string'&&!isAbsolute(path)&&!path.split('/').includes('..')&&path.startsWith('phase-a/launchpad/'),'EXPLICIT_LOCAL_SOURCE_PATH_REQUIRED');
+  const current=await readFile(resolve(root,path)),frozen=execFileSync('git',['show',commit+':'+path],{cwd:root,stdio:['ignore','pipe','pipe']});
+  assert.equal(hash(current),hash(frozen),'CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT '+path);result.sourcePins.push({path,sha256:hash(current)});
+ }
+ result.sourceIntegrity={manifest:integrity.manifest,entrypoints:integrity.runtimeFiles,chartSources:integrity.chartSources.length,responseSources:integrity.responseSources.length};
+ const stages=[['node',['--test','phase-a/launchpad/overnight/launcher.test.mjs','phase-a/launchpad/overnight/workspace-index/index.test.mjs']],['browser',['phase-a/launchpad/overnight/workspace-index/integration-browser-check.mjs','--output',join(output,'browser'),'--chart-bundle',options['--chart-bundle']]]];
+ for(const [name,argv]of stages){
+  const startedUtc=new Date().toISOString(),run=spawnSync(process.execPath,argv,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});
+  await writeFile(join(output,name+'-stdout.txt'),run.stdout??'');await writeFile(join(output,name+'-stderr.txt'),run.stderr??'');
+  result.stages.push({name,command:[process.execPath,...argv],startedUtc,finishedUtc:new Date().toISOString(),exitCode:run.status,stdoutSha256:hash(run.stdout??''),stderrSha256:hash(run.stderr??'')});
+  if(run.error)throw run.error;assert.equal(run.status,0,'INTEGRATION_STAGE_FAILED '+name);
+ }
+ for(const row of result.sourcePins)assert.equal(hash(await readFile(resolve(root,row.path))),row.sha256,'CHECKED_SOURCE_CHANGED_DURING_RUN '+row.path);
+ result.status='PASS_LOCAL_INTEGRATION_NOT_INDEPENDENT_ACCEPTANCE';
+}catch(error){result.status='FAIL';result.error=error.message;process.exitCode=1;}
+finally{result.finishedUtc=new Date().toISOString();await writeFile(join(output,'CHECKS.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({status:result.status,integratedCodeCommit:commit,result:join(output,'CHECKS.json'),stages:result.stages.map(x=>({name:x.name,exitCode:x.exitCode})),error:result.error},null,2));}

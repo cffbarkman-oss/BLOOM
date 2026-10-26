@@ -288,7 +288,10 @@
       "material_findings": [],
       "rework_evidence": [],
       "blocker_reason": null,
-      "effective_model_speed_cost_telemetry": null
+      "effective_model_speed_cost_telemetry": null,
+      "local_entrypoint": "node phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs --commit <exact40hex> --output <newabsoluteevidencedir> --chart-bundle <existingpinnedbundle>",
+      "local_entrypoint_status": "Prepared+syntaxchecked; requires frozen incomingruntime manifest/driver and independent acceptance; notexecutedyet",
+      "hosted_ci": "Existing quality.yml structuraljob; no enabled/required/coststatus inference or global/workflow change"
     }
   ],
   "ready_successors": [
