@@ -1232,7 +1232,15 @@
       "prior_candidates": [
         "3098c3cd0f8e5578d88f39ea09b48343253a3463"
       ],
-      "review_finding": "No material launcher/index findings; exact current entrypoint manifest accepted within declared scope"
+      "review_finding": "No material launcher/index findings; exact current entrypoint manifest accepted within declared scope",
+      "watchlist_runtime_followup": {
+        "owner": "root",
+        "state": "waiting for frozen N38 server",
+        "worktree": "/workspace/BARK-overnight-watchlist-assembly",
+        "branch": "overnight/watchlist-assembly-2026-10-26",
+        "base": "582425ade9f393860c1721076aacd7e4d34193f2",
+        "scope": "Preserve earlier manifests; explicitly bind changed N38 server after freeze, rerun local index mechanics; no product runtime changes"
+      }
     },
     {
       "id": "N30",
