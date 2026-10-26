@@ -1,0 +1,85 @@
+{
+  "packet": "PS01",
+  "sources": [
+    {
+      "file": "received/OWNER-DIRECTIVE.txt",
+      "bytes": 6187,
+      "sha256": "fe4431271aa42dc1d76366475408b0741c1d65fcdb0db154f234d4af4325244f",
+      "expected_sha256": "02bbb0897df2885e0e37c5ef24cf4bbad7b37cd668085bf7f7ae77df0cf8b0df",
+      "matches": false,
+      "matching_diagnostic_transformations": [
+        "omit-final-newline"
+      ]
+    },
+    {
+      "file": "received/OWNER-CLARIFICATION.txt",
+      "bytes": 1196,
+      "sha256": "22af329514a917acee42b2e3c93076e36441fb9db0c38705822ac8f4286d9180",
+      "expected_sha256": "22af329514a917acee42b2e3c93076e36441fb9db0c38705822ac8f4286d9180",
+      "matches": true,
+      "matching_diagnostic_transformations": [
+        "HTML-decode-once"
+      ]
+    },
+    {
+      "file": "received/TASK-SUPPLY.md",
+      "bytes": 11263,
+      "sha256": "2a4dca9217abc1f883d5539d9dcc596ff56dc58ebafb6333336a78d60f017723",
+      "expected_sha256": "d261632b3e0eded24398c33e01478c3e84e250fc058efb60cc29c98e72a52c03",
+      "matches": false,
+      "matching_diagnostic_transformations": [
+        "HTML-decode-once"
+      ]
+    },
+    {
+      "file": "received/REVIEW.md",
+      "bytes": 4874,
+      "sha256": "17f026ac5a3f6bd814abf3672188b9021bfc972229bd7dfef53adf4622b39256",
+      "expected_sha256": "392cd76e376e076eaabfa6e2a0829046b4994d5fea7f6c9c2cf12b9210defc27",
+      "matches": false,
+      "matching_diagnostic_transformations": [
+        "HTML-decode-once"
+      ]
+    }
+  ],
+  "raw_preserved": true,
+  "mismatches_explicit": true,
+  "mac_access": false,
+  "dispositions": {
+    "PS01-A": {
+      "status": "partly_covered_follow_on_dependency_blocked",
+      "existing": [
+        "N01",
+        "N02",
+        "N04",
+        "N05"
+      ],
+      "follow_on": "N08",
+      "gap": "Integrate accepted order surface/navigation and exact cancel-race/reference/cost/help acceptance with N02; do not build another engine"
+    },
+    "PS01-B": {
+      "status": "ready_admitted",
+      "task": "N09",
+      "gap": "No beneficiary activity view exists; use immutable synthetic snapshots/accepted entitlement results"
+    },
+    "PS01-C": {
+      "status": "ready_admitted",
+      "task": "N10",
+      "gap": "N02 has two cards but no optional filters, exact-identity search/deep-link or duplicate-ticker coverage"
+    },
+    "PS01-D": {
+      "status": "embedded_feature_acceptance",
+      "tasks": [
+        "N08",
+        "N09",
+        "N10"
+      ],
+      "not_a_new_QA_team": true
+    }
+  },
+  "deadline_unchanged": "2026-10-26T11:43:19Z",
+  "phase_A_not_reopened": true,
+  "financial_Q1_Q6": false,
+  "new_spend": 0,
+  "models_or_global_settings_changed": false
+}

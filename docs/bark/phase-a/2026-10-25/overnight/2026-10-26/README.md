@@ -1,3 +1,5 @@
+> PS01 rolling supply is incorporated: [packet/dispositions](inbox/PS01/README.md). Continue eligible follow-ons beyond the initial batch; deadline and limits unchanged.
+
 # New bounded offline development window
 
 Start: 2026-10-26T02:43:19Z. Deadline: 2026-10-26T11:43:19Z. [Explicit new owner authorization](OWNER-AUTHORIZATION.md) permits a fresh finite local engineering queue; this does not reset the exhausted historical Phase A register or activate financial Q1–Q6. $0 additional spending, existing admitted local tools only, no funds/signing/provider calls, deployments or merges. The original [overnight directive](../../owner-directives/2026-10-26-overnight/OWNER-DIRECTIVE.txt) supplies permanent intelligent-reuse and verified-throughput principles; prior standing-scope exhaustion was explicitly superseded for this new window.

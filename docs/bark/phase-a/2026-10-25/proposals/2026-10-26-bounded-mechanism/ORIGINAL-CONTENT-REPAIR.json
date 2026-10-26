@@ -1,0 +1,22 @@
+{
+  "authority": "PS01 owner-authorized source repair",
+  "repairs": [
+    {
+      "raw_path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/received/first-release-funding-readiness-2026-10-26/README.md",
+      "raw_sha256": "0d1e428ad684f2e75c66625906797172d7bc8fa2acea72dfcba37e2321f450a1",
+      "original_content_path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/original-content/first-release-funding-readiness-2026-10-26/README.md",
+      "original_content_sha256": "99306b4529242cb0098617c8d894f82daf6f68f6ae6510d3a322fb7adb2c22d3",
+      "transformation": "Replace the sole literal &gt; with >; raw unchanged",
+      "verification": "Matches supplied original hash; no Mac access"
+    },
+    {
+      "raw_path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/received/first-release-funding-readiness-2026-10-26/OWNER-APPROVAL.md",
+      "raw_sha256": "798cb0c40c15084ed2134be88104ed5a447cdcfb31a7c6c9ecd85c582f48694d",
+      "original_content_path": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/original-content/first-release-funding-readiness-2026-10-26/OWNER-APPROVAL.md",
+      "original_content_sha256": "ff24af4dc49393fefd3b415a3b59d6b2ffd9a098edf15e26d05a64c5e5f8cbdc",
+      "transformation": "Replace the sole literal &gt; with >; raw unchanged",
+      "verification": "Matches supplied original hash; no Mac access"
+    }
+  ],
+  "historical_receipt_unchanged": true
+}

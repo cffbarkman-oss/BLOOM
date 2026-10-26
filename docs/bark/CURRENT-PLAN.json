@@ -138,6 +138,8 @@
     "scope": "Local mock creator/trader/recovery implementation only",
     "Q1_Q6_activated": false,
     "new_spend_limit_usd": 0,
-    "historical_phase_A_reset": false
+    "historical_phase_A_reset": false,
+    "rolling_packet_PS01": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/RECEIPT.json",
+    "original_funding_content_repair": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/ORIGINAL-CONTENT-REPAIR.json"
   }
 }

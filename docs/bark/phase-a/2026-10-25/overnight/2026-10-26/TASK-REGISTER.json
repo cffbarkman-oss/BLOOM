@@ -101,7 +101,10 @@
         "N04",
         "N05",
         "N06",
-        "N07"
+        "N07",
+        "N08",
+        "N09",
+        "N10"
       ],
       "current_frozen_scope": "N04, then N05, then corrected N06"
     },
@@ -204,6 +207,81 @@
       "implementer_tests": "4 Node integration tests passed",
       "candidate": null,
       "independent_review": null
+    },
+    {
+      "id": "N08",
+      "packet_task": "PS01-A",
+      "title": "Follow-on conditional-order workspace integration",
+      "owner": "overnight_interface",
+      "state": "waiting",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N04",
+        "N05",
+        "N10"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/"
+      ],
+      "acceptance": [
+        "Reuse N04/N05 without duplicate engine",
+        "100/40/60 cancel then10 latefill yields50/50; duplicates no second fill",
+        "Reference and cost unknowns explicit; same desktop/mobile meaning",
+        "PS01-D contextual help and traceability"
+      ],
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N09",
+      "packet_task": "PS01-B",
+      "title": "Read-only synthetic beneficiary and reward activity",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [
+        "N01"
+      ],
+      "worktree": "/workspace/BARK-overnight-beneficiaries",
+      "branch": "overnight/mock-beneficiaries-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/beneficiary-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BENEFICIARY-REPORT.md"
+      ],
+      "acceptance": [
+        "5owed=3available+2unfunded; pendingnotpaid",
+        "100 at60/40 then100 at50/50 preserves110/90",
+        "Explicit identity/version/unknowneligibility and correction lineage",
+        "Read-only or display-only scenarios; no P1/P2",
+        "PS01-D accessibility/help and existing source-model limits"
+      ],
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N10",
+      "packet_task": "PS01-C",
+      "title": "Persistent discovery filters and exact evidence context",
+      "owner": "overnight_interface",
+      "state": "in_progress",
+      "depends_on": [
+        "N02"
+      ],
+      "worktree": "/workspace/BARK-overnight-discovery",
+      "branch": "overnight/discovery-context-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-REPORT.md"
+      ],
+      "acceptance": [
+        "Optional filters clearable; direct identity/wallet context bypassfeedfilter",
+        "Duplicate tickers resolvebyfixtureidentity",
+        "Warning/speculative/missing evidence unchanged acrossentryroute",
+        "Preference restart preservesfinancialstate and priorjournals",
+        "PS01-D help/AX and responsivebrowsercases"
+      ],
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -228,6 +306,18 @@
       "event": "N02 independently accepted; order and chart prototypes frozen for review",
       "observed_at_utc": "2026-10-26T02:53:00Z",
       "new_spending": 0
+    },
+    {
+      "event": "PS01 durably incorporated; B/C admitted as two active follow-ons, A deferred to dependency/file release, D embedded",
+      "packet_receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/RECEIPT.json",
+      "new_clock_or_spending": false
     }
-  ]
+  ],
+  "rolling_supply": {
+    "packet": "PS01",
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/RECEIPT.json",
+    "owner_control": "WORKING",
+    "stop": "deadline/current authority or resource exhaustion; not merely first finite batch complete",
+    "deadline_unchanged": true
+  }
 }
