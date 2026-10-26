@@ -1521,7 +1521,12 @@
         "All visible panels preserve same timestamp geometry under native axis/zoom gestures and narrow layouts",
         "Independent frozen-candidate review; exact source and limits retained"
       ],
-      "implementer_tests": "39Node,7browsergroups,8geometrysamples; exactv1/v2 maxlayouts migratev3"
+      "implementer_tests": "39Node,7browsergroups,8geometrysamples; exactv1/v2 maxlayouts migratev3",
+      "root_tests": {
+        "passed": 390,
+        "files": 47,
+        "receipt": "ROOT-NODE-N35.txt"
+      }
     },
     {
       "id": "N36",

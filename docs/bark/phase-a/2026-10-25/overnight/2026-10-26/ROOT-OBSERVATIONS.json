@@ -566,6 +566,16 @@
       "unnamed_listed_controls": 0,
       "receipt": "ROOT-AX-FROZEN-CANDIDATES.json",
       "scope": "Names for the listed button/link/form-control roles, document language and main landmark in13default local surfaces/16states. Not all interactive roles/states or complete accessibility/human assistive-user acceptance."
+    },
+    {
+      "candidate": "618393363e1637c0384b206b658e065f31786dff",
+      "observed_utc": "2026-10-26T07:34:45.493435Z",
+      "command": "node --test --test-concurrency=2 (all47overnighttestfiles)",
+      "exit": 0,
+      "passed": 390,
+      "files": 47,
+      "receipt": "ROOT-NODE-N35.txt",
+      "scope": "Current N35 integrated local tests; N35independentacceptance pending"
     }
   ],
   "findings": [
