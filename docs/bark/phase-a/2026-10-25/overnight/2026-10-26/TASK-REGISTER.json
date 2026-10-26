@@ -151,7 +151,7 @@
         "N46",
         "N47"
       ],
-      "activity": "N46accepted; N47typedpreprojectionP3fixactive; rootresponseassembly initial6cepreservedpendingnewN47pin",
+      "activity": "N43\u2013N47accepted; finalresponseassembly review and rootintegrity/cleanup pending",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -1305,7 +1305,7 @@
       },
       "wallet_runtime_followup": {
         "owner": "root",
-        "state": "dependency_blocked_N47_P3",
+        "state": "needs_review",
         "worktree": "/workspace/BARK-overnight-wallet-assembly",
         "branch": "overnight/wallet-assembly-2026-10-26",
         "base": "a2ba5e74dab510db476476af62d6d19194fac688",
@@ -1314,12 +1314,17 @@
           "phase-a/launchpad/overnight/workspace-index/",
           "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-ASSEMBLY-REPORT.md"
         ],
-        "candidate": null,
+        "candidate": "65837b4146bc4b86f1200533773342be79478497",
         "review_commit": null,
         "initial_candidate": "6ce0d155647c14a8f8a632f56cde9094da01502d",
         "initial_archive_commit": "9687904",
         "report": "RESPONSE-ASSEMBLY-REPORT.md",
-        "initial_report": "RESPONSE-ASSEMBLY-INITIAL-REPORT.md"
+        "initial_report": "RESPONSE-ASSEMBLY-INITIAL-REPORT.md",
+        "integration": "e500266",
+        "node_tests": 18,
+        "browser_groups": 7,
+        "response_supporting_files": 9,
+        "runtime_entrypoints": 12
       }
     },
     {
@@ -2154,7 +2159,7 @@
       "id": "N47",
       "title": "Bounded recipient-preference response consistency check",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "accepted",
       "depends_on": [
         "N15",
         "N45"
@@ -2167,8 +2172,18 @@
         "phase-a/launchpad/overnight/notification-response-evaluation/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md"
       ],
-      "candidate": "1946c65fb167f32184deb3238aaff8af124debd9",
-      "independent_review": null,
+      "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "independent_review": {
+        "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+        "commit": "37cd7940b5b0604bd0c4d22c19848e7fc39a2e6d",
+        "initial_finding_commit": "569122309917f3e37f67af39eb9d12407d9792ff",
+        "material_findings_open": 0,
+        "node_tests": 33,
+        "new_browser_groups": 8,
+        "retained_regression_groups": 13,
+        "current_poisoned_storage_browser": "PASS",
+        "scope": "Finite local response consistency/privacy/recovery only. Genericreaderfeedback preserved; no externaldelivery/authentication/production acceptance"
+      },
       "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
       "gap_evidence": "Sourceapp.request accepts same-actor matched projection with minimumversion/duplicateboolean but no action/request binding; unlikewallet, readerstatus is deliberatelygeneric. Need assess actual preference/receipt impact before deciding defect/correction. Community/boost/case reload separately, so no blanket propagation assumed.",
       "acceptance": [
@@ -2185,15 +2200,16 @@
       "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60",
       "confirmed_finding": "Same-reader genuineprior ACK leavesUIbuyfalse whileactualbuytrue allowsonein-appsyntheticdelivery. Feedbackgeneric; exactretryenabled/effective; noexternaldelivery/backendbypass.",
       "proof_review_commit": "faaf9c22298386e7e95baa49165e7897c7090bb0",
-      "integration": "78b550f",
+      "integration": "af7117c",
       "implementer_checks": {
         "node": 32,
         "explicit_integration": 1,
         "new_browser_groups": 8,
         "existing_browser_regression": "PASS"
       },
-      "runtime_server_sha256": "1a80a20129f668e9b7baf1271d96f3f0c300677610558bb03f733d29f10b2cc9",
-      "review_finding": "P3: poisonedgetState afterstorageuncertain mapped validreader retry/GETto403unknownactor. Clientretainsuncertainty; no backendbypass. Ownernarrowtypedpreprojectionfix pending."
+      "runtime_server_sha256": "e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa",
+      "review_finding": "P3closedatb025: validactor poisonedPOST/retry/refresh typed503; genuineunknown403 retained. Originalfailure preserved.",
+      "previous_candidate": "1946c65fb167f32184deb3238aaff8af124debd9"
     }
   ],
   "usage": {
