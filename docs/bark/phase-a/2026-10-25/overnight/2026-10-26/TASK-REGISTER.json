@@ -934,6 +934,50 @@
         "N14",
         "N23"
       ]
+    },
+    {
+      "id": "N27",
+      "title": "Unsent support evidence from archived activity",
+      "owner": "overnight_interface",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N14"
+      ],
+      "integration_dependencies": [
+        "N26"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ARCHIVED-SUPPORT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N28",
+      "title": "Safe appearance export re-import",
+      "owner": "overnight_journal",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N01",
+        "N11"
+      ],
+      "integration_dependencies": [
+        "N18",
+        "N24"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-IMPORT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -1184,6 +1228,13 @@
     },
     {
       "event": "N18 full narrow-text and N20 source compatibility corrections frozen;26rootNode checks pass; independent final closure pending"
+    },
+    {
+      "event": "Two concrete portability/history gaps reserved behind current owners; no new simultaneous worker, provider or stage",
+      "tasks": [
+        "N27",
+        "N28"
+      ]
     }
   ],
   "rolling_supply": {
