@@ -50,7 +50,7 @@ const activeIntent=(s,o)=>s.intents.find(i=>i.orderId===o.id&&active(i));
 const order=(s,key)=>{const found=s.orders.find(o=>o.id===key);need(found,'MOCK_ORDER_UNKNOWN');return found;};
 const group=(s,key)=>{const found=s.groups.find(g=>g.id===key);need(found,'MOCK_GROUP_UNKNOWN');return found;};
 function reserved(s,side){return s.intents.filter(i=>active(i)&&order(s,i.orderId).side===side).reduce((sum,i)=>sum+units(side==='sell'?sub(i.quantityUnits,i.filledUnits):sub(i.quoteBudgetUnits,i.quoteUnits)),0n);}
-function groupCapacity(s,g){const parent=order(s,g.parentOrderId);let used=0n;for(const o of s.orders.filter(o=>o.groupId===g.id)){used+=units(o.filledUnits);const pending=activeIntent(s,o);if(pending)used+=units(sub(pending.quantityUnits,pending.filledUnits));}need(units(parent.filledUnits)>=used,'MOCK_GROUP_EXPOSURE_EXCEEDED');return (units(parent.filledUnits)-used).toString();}
+function groupCapacity(s,g){const parent=order(s,g.parentOrderId),related=new Set(s.groups.filter(x=>x.parentOrderId===g.parentOrderId).map(x=>x.id));let used=0n;for(const o of s.orders.filter(o=>related.has(o.groupId))){used+=units(o.filledUnits);const pending=activeIntent(s,o);if(pending)used+=units(sub(pending.quantityUnits,pending.filledUnits));}need(units(parent.filledUnits)>=used,'MOCK_GROUP_EXPOSURE_EXCEEDED');return (units(parent.filledUnits)-used).toString();}
 function check(s){
  need(s.mode==='OFFLINE_SYNTHETIC_ORDERS'&&Number.isSafeInteger(s.version)&&s.version>0,'MOCK_BOOK_INVALID');
  need(reserved(s,'sell')<=units(s.baseUnits)&&reserved(s,'buy')<=units(s.quoteUnits),'MOCK_RESERVATION_EXCEEDED');

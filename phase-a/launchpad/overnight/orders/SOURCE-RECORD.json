@@ -33,7 +33,7 @@
     }
   ],
   "runtime": "Node built-ins and previously admitted core; no new dependency",
-  "tests": "26 node:test cases including 100 varied-quantity exact conservation sequences",
+  "tests": "28 node:test cases including 100 varied-quantity conservation sequences and cross-group parent-exposure regressions",
   "independent_review": "pending",
   "production_qualification": false,
   "no_new_fees_permissions_or_customer_order_cap": true
