@@ -191,8 +191,9 @@
     "time_caps_and_deadline_superseded": true,
     "status": "Ongoing authorized offline product implementation",
     "substantive_restrictions_unchanged": true,
-    "latest_accepted_code": "c1c226cb6039bab45cba4637b506745a76576826",
-    "accepted_integrated_requirement_count": 6
+    "latest_accepted_code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+    "accepted_integrated_requirement_count": 8,
+    "latest_integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d"
   },
   "ae_pilot": {
     "packet_id": "AE-PILOT-01",

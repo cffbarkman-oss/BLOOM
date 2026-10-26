@@ -1176,7 +1176,7 @@
       "id": "PS10-P10",
       "title": "Explicit saved current chart view with exact dataset/window context",
       "owner": "overnight_journal",
-      "state": "component_independently_accepted_integration_pending",
+      "state": "integrated_verified_scoped_outcome",
       "base": "43f165d29687859f3e89055b9e089774180ff6d5",
       "files": [
         "Chart presentation/current-view/library/workspace adapters and focused tests/evidence only; no interface/launcher/sourceguard files"
@@ -1200,7 +1200,8 @@
       "lifecycle": {
         "observed_author_start_utc": "2026-10-26T20:18:10Z",
         "review_ready_utc": "2026-10-26T20:54:15Z",
-        "accepted_utc": "2026-10-26T22:03:01.318892Z"
+        "accepted_utc": "2026-10-26T22:03:01.318892Z",
+        "integrated_utc": "2026-10-26T22:21:09.606570+00:00"
       },
       "candidate": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
       "review": "6dd0741a9445289cca619254f7d12998170f2bf1",
@@ -1228,7 +1229,9 @@
         }
       ],
       "previous_candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
-      "performance_limit": "Descriptive settled-load latency regression retained; input responsiveness/CH22 not qualified"
+      "performance_limit": "Descriptive settled-load latency regression retained; input responsiveness/CH22 not qualified",
+      "integrated_code_sha": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d"
     },
     {
       "id": "PS10-I05",
@@ -1283,7 +1286,7 @@
       "id": "PS10-P11",
       "title": "Unscheduled creator-share proposal/review on existing beneficiary surface",
       "owner": "overnight_interface",
-      "state": "component_independently_accepted_integration_pending",
+      "state": "integrated_verified_scoped_outcome",
       "files": [
         "beneficiary-study app/index/style, newproposal-form helper/tests, onefixedGETmodule route only; docs beneficiary-proposal"
       ],
@@ -1305,7 +1308,8 @@
       "review": "9d8bf41dd2a0c5fa232edbc3fa83ed36dcf9f281",
       "lifecycle": {
         "admitted_observed_utc": "2026-10-26T20:51:00.784934+00:00",
-        "accepted_utc": "2026-10-26T21:31:03.971739Z"
+        "accepted_utc": "2026-10-26T21:31:03.971739Z",
+        "integrated_utc": "2026-10-26T22:21:09.606570+00:00"
       },
       "exclusions": [
         "No payout/entitlementmath/state/API/apply/claim/payment",
@@ -1317,13 +1321,15 @@
       "branch": "workstreams/ps10-beneficiary-proposal-2026-10-26",
       "worktree": "/workspace/BARK-ps10-beneficiary-proposal",
       "source_published": true,
-      "check_artifact": "beneficiary-proposal/EVIDENCE.json"
+      "check_artifact": "beneficiary-proposal/EVIDENCE.json",
+      "integrated_code_sha": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d"
     },
     {
       "id": "PS10-I06",
       "title": "One frozen runtime for source-bound saved views and unscheduled beneficiary proposals",
       "owner": "root sourceassembly/wrapper; overnight_journal saved-viewdriver; overnight_interface beneficiarydriver",
-      "state": "local_pass_independent_composition_review_ready",
+      "state": "independently_accepted_integrated",
       "base": "c1c226cb6039bab45cba4637b506745a76576826",
       "files": [
         "Root workspace-index manifest/checker/wrapper only",
@@ -1347,11 +1353,14 @@
       ],
       "original_work_reason": "Two frozen independent current runtime boundaries can share one source/history and integration checkpoint; avoid duplicated rootcampaigns while retaining each componentreview.",
       "candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
-      "review": null,
+      "review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
       "lifecycle": {
         "started_observed_utc": "2026-10-26T21:21:00.410977+00:00",
         "checks_start_utc": "2026-10-26T22:09:56.045Z",
-        "review_ready_utc": "2026-10-26T22:10:36.788Z"
+        "review_ready_utc": "2026-10-26T22:10:36.788Z",
+        "actual_review_start_utc": "2026-10-26T22:11:54Z",
+        "accepted_utc": "2026-10-26T22:20:17.277384+00:00",
+        "integrated_utc": "2026-10-26T22:21:09.606570+00:00"
       },
       "material_findings": [],
       "rework_evidence": [
@@ -1363,7 +1372,7 @@
       ],
       "source_candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
       "blocker_reason": null,
-      "check_artifact": "integration/views-proposals-01/RECEIPT.json",
+      "check_artifact": "reviews/I06/RECEIPT.json",
       "scope": "Exact composition/source wrapper and actual started journeys only; reuse accepted component reviews"
     },
     {
@@ -1406,7 +1415,7 @@
       "id": "PS10-P13",
       "title": "Changed saved-view input responsiveness measurement",
       "owner": "overnight_journal",
-      "state": "test_driver_preparation_no_runtime_changes",
+      "state": "measurement_proof_frozen_independent_review_queued",
       "files": [
         "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
         "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/"
@@ -1418,9 +1427,70 @@
         "Existing browser/CDP harness and native timestamps/longtask instrumentation"
       ],
       "original_work_reason": "Measured settled-load latency rose on exact recovery correction; actual queued-input effect unknown, measurement required before optimization",
+      "candidate": "58b01e44dc2b1f0291f637f1ae72c4af904b3aa9",
+      "review": null,
+      "scope": "One eight-pane restore, actual trusted queued input with clock validation; no broad benchmark or CH22 qualification",
+      "evidence_commit": "71faafb53c87d728cc564afac6150279e2bc582c",
+      "check_artifact": "saved-view-responsiveness/RECEIPT.json",
+      "reviewer": "phase_a_routed_review",
+      "runtime_commit": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "lifecycle": {
+        "observation_start_utc": "2026-10-26T22:12:19.514Z",
+        "observation_stop_utc": "2026-10-26T22:12:23.820Z",
+        "review_ready_utc": "2026-10-26T22:16:41.089216+00:00"
+      },
+      "limits": "One validated trusted-input observation; no CH22/p95/native qualification and no runtime correction"
+    },
+    {
+      "id": "PS10-P14",
+      "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
+      "owner": "unassigned pending chart lease release",
+      "state": "dependency_blocked_no_runtime_lease",
+      "dependencies": [
+        "P12 chart runtime freeze/release and exact compatibility",
+        "P13 finite evidence review",
+        "Concrete safe transaction-boundary design before edits"
+      ],
+      "reuse": [
+        "Existing per-pane native flush and full owned-generation rollback",
+        "Existing P13 trusted-input driver; original width/rich/newer-input regressions"
+      ],
+      "source_evidence": "saved-view-responsiveness/NATIVE-API-SUCCESSOR.md",
+      "scope": "Potential yielding between pane transactions with strict owned-generation guards; not selected implementation. Same-size forced resize is rejected by cached native source. No private API, geometry nudge, renderer/vendor change or loss of exactness.",
       "candidate": null,
       "review": null,
-      "scope": "One eight-pane restore, actual trusted queued input with clock validation; no broad benchmark or CH22 qualification"
+      "blocker_reason": "P12 owns chart runtime; safe responsiveness correction requires a separate frozen candidate and independent regression review",
+      "requirement_refs": [
+        "CH22/AC-CH22 pilot target p95 input response <=100ms, not measured distribution or current result",
+        "CH03/CH17 exact saved windows and retained device work"
+      ]
+    },
+    {
+      "id": "PS10-P15",
+      "title": "Selected advanced-order support evidence adapter reuse assessment",
+      "owner": "overnight_journal",
+      "state": "source_only_gap_and_reuse_assessment_no_runtime_admission",
+      "dependencies": [
+        "P13 report frozen",
+        "Current accepted separate order book/intents and existing N14/N27 support contracts"
+      ],
+      "requirement_refs": [
+        "S08/S09 order uncertainty and partial outcomes",
+        "S38 selected evidence and support recovery"
+      ],
+      "reuse": [
+        "Existing order workbench/journal exported view",
+        "Existing interface support redaction, explicit preview/freshness and modal patterns"
+      ],
+      "source_gap": "Order UI exports whole synthetic journal; current N14/N27 scoped draft accepts separate creator/fixed trader only and explicitly has no partial-fill representation.",
+      "scope": "Assess smallest selected order/intent read-only unsent adapter without aliasing selected-project context or inventing account/case authority. No implementation until concrete contract/base/lease admission.",
+      "candidate": null,
+      "review": null,
+      "exclusions": [
+        "No reducer/model/journal/shared verifier changes",
+        "No case submission, staff promise, retry, economic calculation or new engine",
+        "No credentials, real data, storage or provider"
+      ]
     }
   ],
   "ready_successors": [

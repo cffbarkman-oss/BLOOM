@@ -1,7 +1,7 @@
 {
-  "observed_at": "2026-10-26T20:08:56.456875+00:00",
-  "accepted_integrated_requirements": 4,
-  "basis": "Existing canonical lifecycle only; no invented historical times. Minute-reported timestamps retain that precision; waits are not inference usage or employee effort. Missing or inconsistent pair remains null. Correction loops remain in task findings.",
+  "observed_at": "2026-10-26T22:21:09.606570+00:00",
+  "accepted_integrated_requirements": 8,
+  "basis": "Existing canonical lifecycle only; no invented historical timestamps. Durations are wall-clock intervals, not utilization, inference usage or employee effort; correction loops/findings remain explicit. Missing/inconsistent pairs stay null. Eight accepted integrated scoped outcomes, excluding codecs and measurement proofs. Model billing/speed tier unknown.",
   "actual_model_cost": null,
   "speed_tier": null,
   "rows": [
@@ -14,7 +14,9 @@
         "review_wait": 575.274983,
         "cycle_to_accept": 5096.526956,
         "integration_wait": 485.035912
-      }
+      },
+      "material_findings": 2,
+      "blocker_reason": null
     },
     {
       "task": "PS10-P02",
@@ -25,7 +27,9 @@
         "review_wait": 103.083929,
         "cycle_to_accept": 1919.368797,
         "integration_wait": 3641.194071
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "PS10-P03",
@@ -36,7 +40,9 @@
         "review_wait": 163.699666,
         "cycle_to_accept": 2049.523801,
         "integration_wait": 1930.039067
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "PS10-P04",
@@ -47,7 +53,9 @@
         "review_wait": null,
         "cycle_to_accept": 2806.950206,
         "integration_wait": 3418.716162
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "PS10-A01",
@@ -58,7 +66,9 @@
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "PS10-I01",
@@ -67,9 +77,11 @@
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
-        "cycle_to_accept": null,
+        "cycle_to_accept": 1453.920895,
         "integration_wait": 102.632076
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "AE01",
@@ -80,73 +92,87 @@
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "AE02",
       "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
-      "state": "offline_candidate_independently_accepted_real_execution_host_blocked",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 4,
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used."
     },
     {
       "task": "AE03",
       "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
-      "state": "offline_candidate_independently_accepted_real_execution_host_blocked",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 4,
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used."
     },
     {
       "task": "AE04",
       "candidate": null,
-      "state": "in_progress_reusing_PS10_I01",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used."
     },
     {
       "task": "AE05",
       "candidate": null,
-      "state": "interim_report_saved_pilot_incomplete_host_blocked",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used."
     },
     {
       "task": "AE-T01",
       "candidate": null,
-      "state": "blocked_model_transport_CONNECT403_reconciled",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used."
     },
     {
       "task": "AE-T02",
       "candidate": null,
-      "state": "approved_dependency_gated",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used."
     },
     {
       "task": "PS10-P05",
@@ -157,7 +183,9 @@
         "review_wait": null,
         "cycle_to_accept": 1145.214304,
         "integration_wait": 2877.452064
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "PS10-I02",
@@ -168,7 +196,9 @@
         "review_wait": 106.954,
         "cycle_to_accept": null,
         "integration_wait": 654.917733
-      }
+      },
+      "material_findings": 2,
+      "blocker_reason": null
     },
     {
       "task": "PS10-P06",
@@ -179,7 +209,9 @@
         "review_wait": null,
         "cycle_to_accept": 3829.256827,
         "integration_wait": 1453.734926
-      }
+      },
+      "material_findings": 1,
+      "blocker_reason": null
     },
     {
       "task": "PS10-P07",
@@ -190,18 +222,22 @@
         "review_wait": null,
         "cycle_to_accept": 3308.718508,
         "integration_wait": 35.329984
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "PS10-P08",
       "candidate": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
-      "state": "frozen_component_independent_review_queued",
+      "state": "integrated_verified_scoped_outcome",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": null,
-        "integration_wait": null
-      }
+        "integration_wait": 719.123801
+      },
+      "material_findings": 0,
+      "blocker_reason": "Independent finite review pending; runtime files explicitly released for dependent P09"
     },
     {
       "task": "PS10-I03",
@@ -212,31 +248,141 @@
         "review_wait": 504.772162,
         "cycle_to_accept": null,
         "integration_wait": 57.072381
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "PS10-P09",
-      "candidate": null,
-      "state": "in_progress",
+      "candidate": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+      "state": "integrated_verified_scoped_outcome",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
-        "cycle_to_accept": null,
-        "integration_wait": null
-      }
+        "cycle_to_accept": 1709.496872,
+        "integration_wait": 1236.288062
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     },
     {
       "task": "PS10-I04",
       "candidate": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
-      "state": "exact_code_local_pass_independent_review_queued",
+      "state": "independently_accepted_integrated",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": null,
+        "cycle_to_accept": null,
+        "integration_wait": 375.650172
+      },
+      "material_findings": 0,
+      "blocker_reason": null
+    },
+    {
+      "task": "PS10-P10",
+      "candidate": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+      "state": "integrated_verified_scoped_outcome",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": null,
+        "cycle_to_accept": 6291.318892,
+        "integration_wait": 1088.287678
+      },
+      "material_findings": 1,
+      "blocker_reason": null
+    },
+    {
+      "task": "PS10-I05",
+      "candidate": "c1c226cb6039bab45cba4637b506745a76576826",
+      "state": "independently_accepted_integrated",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": null,
+        "cycle_to_accept": null,
+        "integration_wait": 667.522928
+      },
+      "material_findings": 0,
+      "blocker_reason": null
+    },
+    {
+      "task": "PS10-P11",
+      "candidate": "f059e16c2340ac3747b152871e56992d4e4cec2c",
+      "state": "integrated_verified_scoped_outcome",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": null,
+        "cycle_to_accept": null,
+        "integration_wait": 3005.634831
+      },
+      "material_findings": 0,
+      "blocker_reason": null
+    },
+    {
+      "task": "PS10-I06",
+      "candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "state": "independently_accepted_integrated",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": 77.212,
+        "cycle_to_accept": null,
+        "integration_wait": 52.329186
+      },
+      "material_findings": 0,
+      "blocker_reason": null
+    },
+    {
+      "task": "PS10-P12",
+      "candidate": null,
+      "state": "runtime_consumer_in_progress_codec_independently_accepted",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": null,
         "integration_wait": null
-      }
+      },
+      "material_findings": 0,
+      "blocker_reason": null
+    },
+    {
+      "task": "PS10-P13",
+      "candidate": "58b01e44dc2b1f0291f637f1ae72c4af904b3aa9",
+      "state": "measurement_proof_frozen_independent_review_queued",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": null,
+        "cycle_to_accept": null,
+        "integration_wait": null
+      },
+      "material_findings": 0,
+      "blocker_reason": null
+    },
+    {
+      "task": "PS10-P14",
+      "candidate": null,
+      "state": "dependency_blocked_no_runtime_lease",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": null,
+        "cycle_to_accept": null,
+        "integration_wait": null
+      },
+      "material_findings": 0,
+      "blocker_reason": "P12 owns chart runtime; safe responsiveness correction requires a separate frozen candidate and independent regression review"
+    },
+    {
+      "task": "PS10-P15",
+      "candidate": null,
+      "state": "source_only_gap_and_reuse_assessment_no_runtime_admission",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": null,
+        "cycle_to_accept": null,
+        "integration_wait": null
+      },
+      "material_findings": 0,
+      "blocker_reason": null
     }
   ],
-  "accepted_runtime_code": "21766791f0ba0d14506aecf50ab281664a722ffd",
-  "last_integration_review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f"
+  "accepted_runtime_code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "last_integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d"
 }
