@@ -1,3 +1,5 @@
+Latest intermediate receipt: [05:59 UTC](WINDOW-CHECKPOINT-0559.json). There are 22 accepted tasks and two active implementations. The final companion runtime manifest must be refreshed after current interface work before another full-assembly pass is claimed; the last full passing receipt remains 05:30.
+
 Latest intermediate receipt: [05:30 UTC](WINDOW-CHECKPOINT-0530.json). The recorded assembly passed 310 Node checks across 34 files. Independent candidate reviews and runtime addenda remain open; archived support and companion navigation continue.
 
 Latest intermediate receipt: [05:20 UTC](WINDOW-CHECKPOINT-0520.json). The recorded assembly passed 303 Node checks across 33 files. Independent candidate reviews and runtime addenda remain open; active work continues within the original deadline.

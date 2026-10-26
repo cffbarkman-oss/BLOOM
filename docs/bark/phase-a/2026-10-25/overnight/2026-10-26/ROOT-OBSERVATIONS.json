@@ -457,13 +457,13 @@
       "id": "ROOT-JOURNAL-LOCK",
       "kind": "pre-freeze",
       "issue": "Concurrent stale-lock reclaimer may remove replacement lock",
-      "status": "Corrected before N01 freeze; independent review pending"
+      "status": "Corrected before N01 freeze and accepted at ab4; test-only publication addendum accepted at1419ff3 without runtime change"
     },
     {
       "id": "ROOT-JOURNAL-MISSING",
       "kind": "pre-freeze",
       "issue": "Missing log could silently reinitialize; clean suffix truncation invisible to single hash chain",
-      "status": "Manifest/head anchor added before N01 freeze; independent review pending"
+      "status": "Corrected before N01 freeze and accepted at ab4; test-only publication addendum accepted at1419ff3 without runtime change"
     },
     {
       "id": "INDEPENDENT-N01-ARRAY",
