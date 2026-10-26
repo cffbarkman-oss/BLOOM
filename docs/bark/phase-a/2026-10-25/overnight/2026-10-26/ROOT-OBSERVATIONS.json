@@ -518,6 +518,16 @@
       "failed": 0,
       "receipt": "ROOT-NODE-SUBSET-AFTER-PATTERN-FIX.txt",
       "scope": "Current tested subset only. N29 manifest remains pending; N32/N34 not integrated. No complete current-assembly claim."
+    },
+    {
+      "candidate": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+      "observed_utc": "2026-10-26T06:47:43.773021Z",
+      "command": "node --test --test-concurrency=2 (all41overnighttestfiles)",
+      "exit": 0,
+      "passed": 357,
+      "failed": 0,
+      "receipt": "ROOT-NODE-ASSEMBLY-B0FB813.txt",
+      "scope": "Full current local assembly; component independence and production status separate"
     }
   ],
   "findings": [

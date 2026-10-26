@@ -1,0 +1,89 @@
+{
+  "observed_utc": "2026-10-26T06:47:43.773021Z",
+  "state": "ACTIVE_CURRENT_ASSEMBLY_LOCAL_TESTS_PASS_REVIEW_PENDING",
+  "source_head": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "node": {
+    "passed": 357,
+    "failed": 0,
+    "files": 41,
+    "concurrency": 2,
+    "receipt": "ROOT-NODE-ASSEMBLY-B0FB813.txt"
+  },
+  "python_register_tests": 10,
+  "register_status": "PASS",
+  "source_checks": {
+    "N32": {
+      "pins": 19,
+      "preserved": 53,
+      "initial_state_unchanged": true
+    },
+    "N27_current_layered": {
+      "current_files": 48,
+      "preserved": 53,
+      "initial_state_unchanged": true
+    }
+  },
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N18",
+    "N19",
+    "N20",
+    "N21",
+    "N22",
+    "N23",
+    "N24",
+    "N25",
+    "N26",
+    "N27",
+    "N28"
+  ],
+  "review_pending": [
+    {
+      "id": "N29",
+      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463"
+    },
+    {
+      "id": "N30",
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc"
+    },
+    {
+      "id": "N31",
+      "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8"
+    },
+    {
+      "id": "N32",
+      "candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46"
+    },
+    {
+      "id": "N33",
+      "candidate": "9918b294c8c3e4b7b58d9adcadca6a83c4577503"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N34"
+  ],
+  "current_touch_check": "Unchanged N31 script running in separate output folder against exactb0fb813; result pending",
+  "new_packages_installed": 0,
+  "additional_spend_authorized": 0,
+  "actual_model_usage_cost_and_speed": null,
+  "original_phase_a_unchanged": true,
+  "production_qualification": false,
+  "receipt_does_not_stop_or_extend_window": true
+}
