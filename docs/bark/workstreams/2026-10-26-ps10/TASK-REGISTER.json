@@ -222,7 +222,7 @@
       "id": "PS10-P04",
       "owner": "overnight_journal",
       "title": "Existing chart consumer of explicitly grounded selected-project data",
-      "state": "component_independently_accepted_integration_pending",
+      "state": "integrated_verified_scoped_components",
       "dependencies": [
         "PS10-P01 independent acceptance/file release",
         "PS10-P02 independent contract acceptance"
@@ -242,7 +242,7 @@
         "review_ready_utc": "2026-10-26T17:47:20.678555Z",
         "review_start_utc": null,
         "accepted_utc": "2026-10-26T18:01:42.950206Z",
-        "integrated_utc": null,
+        "integrated_utc": "2026-10-26T18:58:41.666368+00:00",
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
         "integration_wait_seconds": null,
@@ -269,7 +269,9 @@
       ],
       "dependency_duplicate_do_not_cherry_pick": "00e9577",
       "check_artifact": "project-chart/RECEIPT.json",
-      "review": "f088b525ed770dd182d021eeeafd0692466aadd1"
+      "review": "f088b525ed770dd182d021eeeafd0692466aadd1",
+      "integrated_code_sha": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "integration_review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7"
     },
     {
       "id": "PS10-A01",
@@ -397,7 +399,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "controlled_cancel_requested_reconcile_before_same_session_recovery",
+      "state": "blocked_model_transport_CONNECT403_reconciled",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -420,8 +422,8 @@
       "external_spend_authorized": 0,
       "worktree": "/workspace/BARK-ae-pilot",
       "branch": "engineering/ae-pilot-2026-10-26",
-      "blocker_reason": null,
-      "continuation_packet": "AE-PILOT-04",
+      "blocker_reason": "Existing trusted CLI model transport rejected by HTTP CONNECT403; no task canary/checkpoint/model response. No host-network policy change or retry authorized.",
+      "continuation_packet": "AE-PILOT-05",
       "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing",
       "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
       "model_execution_confirmed": false,
@@ -435,7 +437,11 @@
       },
       "real_model_usage": null,
       "cancel_intent": "docs/bark/engineering/2026-10-26-ae-pilot/AE04-CANCEL-INTENT.json",
-      "actual_task_completion": false
+      "actual_task_completion": false,
+      "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
+      "reported_attempt_elapsed_seconds": 1751.689,
+      "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
+      "network_permission": "PENDING; not requested again"
     },
     {
       "id": "AE03",
@@ -520,7 +526,7 @@
       "id": "AE-T01",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only interface/order static-module closure",
-      "state": "controlled_cancel_requested_reconcile_before_same_session_recovery",
+      "state": "blocked_model_transport_CONNECT403_reconciled",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -559,7 +565,15 @@
       "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
       "manual_baseline": "93439b8931981c2907683d1ae8a2c1b9f969a0f2",
       "cancel_intent": "docs/bark/engineering/2026-10-26-ae-pilot/AE04-CANCEL-INTENT.json",
-      "actual_task_completion": false
+      "actual_task_completion": false,
+      "model_execution_confirmed": false,
+      "real_model_usage": null,
+      "blocker_reason": "Existing trusted CLI model transport rejected by HTTP CONNECT403; no task canary/checkpoint/model response. No host-network policy change or retry authorized.",
+      "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
+      "reported_attempt_elapsed_seconds": 1751.689,
+      "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
+      "network_permission": "PENDING; not requested again",
+      "continuation_packet": "AE-PILOT-05"
     },
     {
       "id": "AE-T02",
@@ -606,7 +620,7 @@
       "id": "PS10-P05",
       "title": "Grounded project-chart to existing read-only advanced-order context handoff",
       "owner": "overnight_journal",
-      "state": "component_independently_accepted_integration_pending",
+      "state": "integrated_verified_scoped_components",
       "base": "2ed78c7334dd97f4d52e2fd560d3ce32cc771416",
       "files": [
         "phase-a/launchpad/overnight/chart-study/project handoff files and server registration on dedicated successor branch",
@@ -635,7 +649,8 @@
         "started_utc": null,
         "actual_author_start_utc": "2026-10-26T17:51:39Z",
         "review_ready_utc": "2026-10-26T17:56:45.620463Z",
-        "accepted_utc": "2026-10-26T18:10:44.214304Z"
+        "accepted_utc": "2026-10-26T18:10:44.214304Z",
+        "integrated_utc": "2026-10-26T18:58:41.666368+00:00"
       },
       "exclusions": [
         "No pre-arming or financial inputs",
@@ -645,12 +660,14 @@
       ],
       "worktree": "/workspace/BARK-ps10-project-orders",
       "branch": "workstreams/ps10-project-order-handoff-2026-10-26",
-      "check_artifact": "project-order-handoff/RECEIPT.json"
+      "check_artifact": "project-order-handoff/RECEIPT.json",
+      "integrated_code_sha": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "integration_review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7"
     },
     {
       "id": "PS10-I02",
       "title": "Integrated discovery\u2192grounded chart\u2192read-only order context journey",
-      "state": "reflow_corrected_exact_code_local_pass_independent_closure",
+      "state": "integrated_verified",
       "owner": "root integrator; overnight_journal owns only new project-integration-browser-check.mjs/driver docs",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
@@ -682,10 +699,14 @@
         "component_dependencies_accepted_observed_utc": "2026-10-26T18:13:13.119016+00:00",
         "review_ready_utc": "2026-10-26T18:21:46.046Z",
         "review_dispatched_observed_utc": "2026-10-26T18:26:24.099142+00:00",
-        "correction_review_ready_utc": "2026-10-26T18:36:35.956Z"
+        "correction_review_ready_utc": "2026-10-26T18:36:35.956Z",
+        "actual_review_start_utc": "2026-10-26T18:23:33Z",
+        "review_resumed_utc": "2026-10-26T18:37:03Z",
+        "accepted_utc": "2026-10-26T18:47:46.748635+00:00",
+        "integrated_utc": "2026-10-26T18:58:41.666368+00:00"
       },
       "candidate": "651c7e28944a1915a9a5e06121b525929df103d1",
-      "review": null,
+      "review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7",
       "blocker_reason": null,
       "driver_candidate": "20ee6b184e35910bc15ec5faa4d22c8a4c08434c",
       "material_findings": [
@@ -703,7 +724,7 @@
           "summary": "Missing Echo status overflowed390/320 and innerWidth-expanded driver assertion missed clipping",
           "original_candidate": "ff98084bb1773e86e1adeb85be4fe442586ed435",
           "finding_commit": "27559dacf2877b6c98b36176011bd699646b4ebe",
-          "state": "root_corrected_css_and_device_width_oracle_independent_retest_pending",
+          "state": "CLOSED_ON_EXACT_CORRECTION",
           "source_candidate": "753d92a9181a42443f26d285101766c880d17214"
         }
       ],
@@ -713,7 +734,7 @@
       "id": "PS10-P06",
       "title": "Reproduce and preserve chart viewport across same-interval study/scale changes",
       "owner": "overnight_journal",
-      "state": "admitted_reproducer_first",
+      "state": "frozen_independent_review",
       "base": "ff98084bb1773e86e1adeb85be4fe442586ed435",
       "files": [
         "phase-a/launchpad/overnight/chart-study/app.js",
@@ -734,16 +755,20 @@
       "original_work_reason": "Actual source refresh calls fitContent unconditionally for both timeframe and manual study/scale changes; reproduce user-visible context loss before deciding a correction",
       "lifecycle": {
         "admitted_utc": "2026-10-26T18:26:24.099142+00:00",
-        "actual_author_start_utc": null
+        "actual_author_start_utc": "2026-10-26T18:25:55Z",
+        "review_ready_utc": "2026-10-26T18:47:07.760952Z"
       },
-      "candidate": null,
+      "candidate": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
       "review": null,
       "exclusions": [
         "No saved viewport schema/library/key changes",
         "No timeframe/load/Fit semantic change",
         "No financial data/formula/model changes",
         "No new packages, renderer or external source"
-      ]
+      ],
+      "original_failure_proof": "53a474394eee2f276862fcbdd61117d4d78b1a10",
+      "worktree": "/workspace/BARK-ps10-chart-viewport",
+      "check_artifact": "chart-viewport/RECEIPT.json"
     }
   ],
   "ready_successors": [
@@ -756,7 +781,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 2,
+  "integrated_requirement_count": 3,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -786,6 +811,13 @@
       "source_commit": "f3544d8211819f67a934f7377e5326b3aca7a7e4",
       "sha256": "638663127356c9317f8bc9452073e8e5be1ab0cd45ae5cd5dff7ff618ba9ac02",
       "scope": "Diagnose existing first real SDK attempt only"
+    },
+    {
+      "id": "AE-PILOT-05",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-05-RECEIPT.json",
+      "source_commit": "0ae43d4296f784163a6f3d0be1b739a73c509f42",
+      "sha256": "9d3f516caf91cf899743e971b8e88b83272f45fab0ffd8db49c9d370aac3cd1c",
+      "scope": "Existing controller defect closure; model-host egress permission explicitly pending"
     }
   ],
   "acceptance_targets": {
@@ -819,6 +851,17 @@
       "review": "e3d15248c70e3c8a3e1eab93ea3dd4e4ca7102da",
       "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c",
       "scope": "Exact readonly identity/dataset card; no account/book/permission binding"
+    },
+    {
+      "id": "S05-S07-S08-grounded-chart-to-readonly-order-journey",
+      "tasks": [
+        "PS10-P04",
+        "PS10-P05",
+        "PS10-I02"
+      ],
+      "code": "651c7e28944a1915a9a5e06121b525929df103d1",
+      "review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7",
+      "scope": "Actual grounded Orchard/Lantern chart with readonly advanced-order handoff; missing Echo remains unknown. One coherent journey, not two duplicate requirement counts."
     }
   ]
 }
