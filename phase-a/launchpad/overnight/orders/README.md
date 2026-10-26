@@ -1,0 +1,25 @@
+# Manual synthetic conditional-order state machine
+
+New offline-window prototype; no timers, real monitoring, quote feed, SDK, signer, broker, wallet or financial transaction. It uses admitted core JSON/seal/amount primitives and exact integer arithmetic, with no new dependencies or fee engine. No feature here is production qualification.
+
+`newOrderBook(input)` creates a sealed book. `transition(book, {id, expectedVersion, action, payload})` returns `{state, result, duplicate}`. `inspect(book)` returns detached presentation data and exact balance/reservation totals. No input is mutated. Request IDs start `mock-`; exact retries return the current book with the original result and no new version. Changed retries and stale versions reject. A journal adapter can persist these deterministic transitions; this module itself does not provide persistence.
+
+Initial input: distinct `assetId` / `quoteAssetId`, `priceScale`, `baseUnits`, `quoteUnits`, `now`, `maxTickAge`, and `permission:{version,expiresAt,revoked}`. Financial quantities, prices, timestamps, supply, permission versions and tick sequences are exact nonnegative integer strings. `priceUnits / priceScale` means quote atomic units per base atomic unit. Real token decimals are not selected here. The book's own optimistic version and confirmation count are safe integer counters.
+
+Actions:
+
+- `add-order`: id, buy/sell side, quantityUnits, limitPriceUnits, quoteBudgetUnits, condition, confirmation, expiresAt (null means good-until-cancelled), permissionVersion, groupId (null if standalone). Sell quoteBudgetUnits is zero; buy budget covers quantity at its limit. Orders are explicitly contingent until a qualified trigger can reserve funds.
+- `add-ladder`: `{orders:[...]}`, added atomically. Each leg retains its own limit/condition/quantity and permission.
+- `add-group`: `{id,parentOrderId,cancelSiblingsOn}`. Parent must be a buy. Sell children share only confirmed parent quantity, net of closed and reserved exits. `cancelSiblingsOn` is explicit `first-fill` or `complete-fill` simulation policy, not a selected production OCO rule.
+- `tick`: `{id,sequence,chainUpdate,observedAt,now,priceUnits,supplyUnits,supplyBasis,assetId,quoteAssetId}`. All clocks/data are manually supplied synthetic observations. Freshness/order/asset checks precede evaluation. Two consecutive qualifying observations spanning a chain update is the preserved source default; `explicit-fast-single` is visibly selected per order. No trigger guarantees a fill.
+- `outcome`: `{intentId,receiptId,filledUnits,quoteUnits,status}`. Amounts are cumulative per intent. Status is partial, confirmed, failed, unknown or canceled. Each positive delta must independently satisfy the limit and available reservation; favorable earlier fills cannot hide a later bad price. Partial/unknown keeps unresolved reservation. Confirmed/failed/canceled reconciles it, preserving any actual simulated partial fill and unfilled order quantity.
+- `cancel`: `{orderId}` requests cancellation only. `confirm-cancel:{orderId,receiptId}` completes it only when no unresolved intent remains. Pending or unknown fills must first reconcile through outcome; cancellation never undoes a fill.
+- `permission`: explicitly newer mock `{version,expiresAt,revoked}`. It blocks old-grant new triggers while permitting prior outcome reconciliation. This is not real authorization or recovery.
+
+Conditions: price `{type:'price',direction:'above'|'below',priceUnits}`; percentage adds saved `referencePriceUnits`, `referenceObservedAt`, `changeBps`; market-cap uses `marketCapUnits` and explicitly `circulating` or `fully-diluted` supply. All compare by integer cross multiplication, including fractional implied market cap, without rounding it into a false trigger. There is no edit that silently resets a saved reference.
+
+A tick creates a nonbroadcastable synthetic intent. No submission or auto-retry occurs. Unknown reserves cannot fund another order. Group sibling cancellation is best effort until manually reconciled; shared reservation plus confirmed-parent checks still prevent overselling when a late sibling fills. Unfilled confirmed/failed remainder stays open under the existing partial policy unless canceled/expired. Trigger evaluation is deterministic insertion order; this is not qualified production scheduling or capacity.
+
+Fees are deliberately not computed or labeled zero production charges. Supplied quote outcomes exclude a modeled fee component; actual cost/requote integration remains separate. There is no customer order cap or paid priority. JSON depth/node safety bounds are local input-harness bounds, not product workload qualification. Quantities have the admitted core's integer parsing limits. Full 10,000/100,000-order monitoring/load, providers, slippage/fees, enforcement, native clients, recovery and chain finality remain unqualified.
+
+Run `node --test phase-a/launchpad/overnight/orders/orders.test.mjs`. Source requirements and exact hashes are in SOURCE-RECORD.json; this is implementation evidence pending independent acceptance.
