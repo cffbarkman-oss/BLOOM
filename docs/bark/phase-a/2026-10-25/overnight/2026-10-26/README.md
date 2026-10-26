@@ -1,3 +1,5 @@
+Current review follow-up: N32 appearance refresh has an open P2 binding finding; the original owner is correcting it. N31 and N33 reviews are accepted; N34 review continues. The earlier passing assembly receipts remain scoped to their recorded checks and do not close this newly found case. See [task states](TASK-REGISTER.json).
+
 Latest intermediate receipt: [07:15 UTC](WINDOW-CHECKPOINT-0715.json). All current implementation candidates are frozen. The full local assembly passes379checks across44files;29components are independently accepted andN31/N32/N33/N34 await review. Source-guard and first-case-anchor corrections have passing focused checks; neither is silently accepted. The original deadline remains unchanged.
 
 Latest intermediate receipt: [06:57 UTC](WINDOW-CHECKPOINT-0657.json). Twenty-eight components are independently accepted. Current runtime has357passingNode checks,15narrow-screen states and5trusted-touch flows; respective review/coverage limits remain explicit. Remaining candidate reviews and isolated fictional-case work continue.

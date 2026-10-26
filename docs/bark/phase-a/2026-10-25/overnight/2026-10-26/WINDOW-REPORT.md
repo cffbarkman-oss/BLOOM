@@ -10,7 +10,7 @@ The creator appearance handoff still awaits its own final independent receipt at
 
 ## B. Launchpad improvements
 
-Both historical curve and direct-funded creator fixtures remain visible. Review and consent precede synthetic execution; unknown outcomes retain identity and reservations through reload/server restart. Users can inspect selected transaction evidence, current and archived activity, appearance-only drafts and imported previews. The new optional appearance handoff is frozen for review; it must not change token identity, financial configuration or signing authority. Historical zero-migration figures remain labelled historical, not relabelled Configuration A validation.
+Both historical curve and direct-funded creator fixtures remain visible. Review and consent precede synthetic execution; unknown outcomes retain identity and reservations through reload/server restart. Users can inspect selected transaction evidence, current and archived activity, appearance-only drafts and imported previews. The optional appearance handoff has an open P2 refresh-response binding finding: a new revision can be displayed as current despite a mismatched study identity. The actual journal is unchanged. The original owner is correcting the validator; independent closure is required. Token identity, financial configuration and signing authority remain protected. Historical zero-migration figures remain labelled historical, not relabelled Configuration A validation.
 
 ## C. Reusable token-marketplace foundations
 
