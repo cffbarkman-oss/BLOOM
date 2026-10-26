@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "Independent N43 freshnessclosure at894cf5; await frozenN45shared/ordercorrection",
+      "activity": "N43accepted; await frozenN45shared/ordercorrection and combinedassembly",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -156,7 +156,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "N43 894cf5e",
+      "current_frozen_scope": "Nonecurrentlyfrozen",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
       "continuation_final_checks": {
         "status": "pending_N43",
@@ -1911,7 +1911,7 @@
       "packet_task": "PS02-A",
       "title": "Read-only inspection of unavailable legacy appearance slot",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N24",
         "N28",
@@ -1926,7 +1926,16 @@
       ],
       "specification": "inbox/PS02-A/TASK-SUPPLY.md",
       "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+        "commit": "d6810e0745bde3a8d68a3c0d495668bbb2b7ba67",
+        "node_tests": 48,
+        "browser_groups": 25,
+        "independent_contract_controls": 17,
+        "independent_actual_disk_controls": 4,
+        "material_findings_open": 0,
+        "scope": "Bounded inert legacyinspection/export only; originalLoad409/retry semantics/coreunchanged; no repair/editoradmission/auth/productionaward"
+      },
       "gap_evidence": "Current GETmetadata retains exact legacy canonical slot; preview validation makes load409; draft-ui.adopt rejects canonicalURL and offers no read-only view",
       "acceptance": [
         "Exact frozen N24 journal/manifest fixture hashes and replay/retry unchanged",
@@ -1943,7 +1952,7 @@
         "priority": "P2",
         "commit": "e3768f6ea30c56a284c8a1e1943de5c46d4f08b7",
         "summary": "Genuineoldinspectionreceipt acceptedbelow knownnormaldraftmetadata v3/r2; separatewatermarkmissesnormalwrite/metadataobservations",
-        "status": "Correctionfrozen;independentclosurepending"
+        "status": "Independentlyclosed at894cf5; originalfailure preserved"
       }
     },
     {
