@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "complete",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,9 +142,9 @@
         "N37",
         "N38"
       ],
-      "activity": "N42 measurement-method/source review; all implementation and assembly reviews accepted",
+      "activity": "All admitted implementation/measurement and assembly reviews complete; no open findings",
       "final_window_checks": {
-        "status": "pending_final_candidate",
+        "status": "complete_with_documented_limits",
         "scope": [
           "Combined current local Node suite",
           "320-CSS-pixel reflow of critical visible actions",
@@ -156,7 +156,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "All 36 completed component tasks accepted; N38 under implementation",
+      "current_frozen_scope": "All admitted scopes closed; no frozen review waiting",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
@@ -1208,9 +1208,9 @@
       "previous_worktree": "/workspace/BARK-overnight-companions",
       "previous_branch": "overnight/companion-index-2026-10-26",
       "implementer_tests": "16Node+7fresh assembly browser groups",
-      "activity": "Earlier N29 accepted; N38 entrypoint successor independently pending",
+      "activity": "All declared runtime successors independently accepted",
       "previous_candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
-      "runtime_refresh_pending": "Refresh final explicit manifest after N32 and N24 admission freeze; N27 manifest remains preserved, no runtime exemption",
+      "runtime_refresh_pending": "None; original and all explicit successors preserved",
       "current_runtime_followup": {
         "owner": "root",
         "state": "accepted",
@@ -1862,7 +1862,7 @@
       "id": "N42",
       "title": "Bounded local chart interaction performance observations",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N39"
       ],
@@ -1872,7 +1872,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "0a5ef58332b2edd45f260fd8ec7645295946441f",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "0a5ef58332b2edd45f260fd8ec7645295946441f",
+        "commit": "4aac020f321d5a9eb9d964b37c82310c2d156e8d",
+        "deterministic_tests": 2,
+        "independent_current_control_samples": 60,
+        "independent_excluded_control_samples": 20,
+        "material_findings_open": 0,
+        "scope": "Measurement method, frozen source and retained statistics only; no production performance acceptance"
+      },
       "gap_evidence": "CH22 measurement requirement; existing chart suites assert geometry/correctness but no local frame/input baseline",
       "acceptance": [
         "Exactly three disclosed valid fixture scenarios; no app mutation",
@@ -2503,5 +2511,8 @@
       "response": "No model/settings or resource-cap changes; acceptance still pending",
       "interruption_duration_seconds": null
     }
-  ]
+  ],
+  "checkpoint_status": "STOPPED_CURRENT_READY_QUEUE_EXHAUSTED",
+  "execution_checkpoint_utc": "2026-10-26T08:14:30Z",
+  "stop_reason": "All42registerednodesclosed;41scopeditemsacceptedandreviewcoordinationcomplete. Structuredreassessmentfoundnoremainingmeaningfulreadytask;productiondependenciesremainblocked.Originaldeadlineunchanged."
 }

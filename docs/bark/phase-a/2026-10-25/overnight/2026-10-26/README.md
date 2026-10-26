@@ -1,5 +1,7 @@
 Latest intermediate receipt: [accepted duplication batch](WINDOW-CHECKPOINT-DUPLICATION.json). There are35independently accepted components and396passing Node checks across49files. N37 adds the specified drawing-edit lock within the same offline window; it grants no financial protection or authority.
 
+**08:14:30 UTC execution checkpoint:** [41 scoped items accepted; current ready queue closed](EXECUTION-CHECKPOINT.json). [Full A–J report](WINDOW-REPORT.md). This is an early checkpoint, not nine elapsed hours or production acceptance; the original11:43:19UTC deadline is unchanged.
+
 Current in-progress checkpoint: [37 accepted components; active review and studio assistance](WINDOW-CHECKPOINT-0804.json). The latest complete assembly run is 418 checks across 55 files before the later N40 display addition. This is not a completion or production receipt.
 
 Latest intermediate receipt: [07:39 UTC](WINDOW-CHECKPOINT-0739.json). N35 is independently accepted after the unavailable-pane alignment correction. There are34acceptedcomponents; N36implements the specified annotation-duplication gap. The current local suite passes390checks across47files; production and next-stage gates remain unchanged.
