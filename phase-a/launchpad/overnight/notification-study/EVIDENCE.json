@@ -1,0 +1,217 @@
+{
+  "task": "N15_FICTIONAL_NOTIFICATION_PRIVACY",
+  "as_of": "2026-10-26T04:07:06.558673+00:00",
+  "base_commit": "14737b618e4525aca7390f7ad4c884ee8af0c3c6",
+  "source_mapping": {
+    "S37": "Per-event preference, owner+recipient consent, mobile grouped review; no notification access grant",
+    "disclosure_matrix": "Source trade disclosure off; separate buy/sell recipient choices; private own attention survives social mute; public address observation not private identity",
+    "audience_lifecycle": "Check queue/delivery/render; stale membership cannot mint access; no claim of external recall",
+    "N15": "Bounded local fictional study only; no service/OS notification integration"
+  },
+  "sources": [
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "sha256": "bc6aa5258ba96e2ea6dad68dfcb401156bbcd0aaaf9b313aca23c052dfb8f453",
+      "bytes": 26226
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SOCIAL-LAUNCHPAD-AND-LIFECYCLE.md",
+      "sha256": "7a37747260ba8b4deb6857d25b9708f80a8bf9f0287e68cfacf5246da2c81c35",
+      "bytes": 11771
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-social-specification-2026-10-23/SOCIAL-SPECIFICATION.md",
+      "sha256": "7a4b5f9176b6bb60bbaa5163a6245a9834a3d62d03eaa8fb46ecf7d398669594",
+      "bytes": 27414
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "f412a3bd01becfc6b679ad3bf19e2e7c0e85752bd063eb4493583518c2028d45",
+      "bytes": 10715
+    }
+  ],
+  "reuse_unchanged": [
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "bytes": 13891
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "538defa9ce7fb7ca839422a44464cab549bdcb412830ea68900b0e93f6cbe96b",
+      "bytes": 5895
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e",
+      "bytes": 4003
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "6c6906ae9c62a67c9d0366fe1f0747e4aff8f34537ea3593049e0789a302cfa8",
+      "bytes": 7915
+    }
+  ],
+  "owned_files": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/BROWSER-RESULTS.json",
+      "sha256": "fa0113c88e0802347482d849be53b0ebc41d43691210c7fd1cad809e9e464665",
+      "bytes": 2506
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/README.md",
+      "sha256": "57cd1e954bc694942a02ffb61f16c197984da16123580f5eb038d8036cb81804",
+      "bytes": 5318
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sha256": "a3b555cbac8fb401645c236f5b9e801b4ce2162c2541584ee195d607d593b835",
+      "bytes": 6191
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/browser-check.mjs",
+      "sha256": "8ae6c4616e294923949ecb677e3a9f0ad34f0f3c363d0f557f3bdc3ac0db299d",
+      "bytes": 10558
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/index.html",
+      "sha256": "6102084b10abec133b72290602b475b33d79cdb6ca9fbd0bc058feec243e6bdd",
+      "bytes": 5847
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/model.mjs",
+      "sha256": "9aaa68f53c5469e5cca901c4161d383b37f0841840ba701b4f90c9a51725c4ef",
+      "bytes": 11143
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/model.test.mjs",
+      "sha256": "fdcdd62df28fa27081b8df93ea7569709fca59a3ec69a5cae5ab014cccf124de",
+      "bytes": 7721
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/previews/desktop-correction-history.png",
+      "sha256": "bac0ed38069ddbdd591c91187b42fbea0c1c8ec36daecc954afcbb50124dfd9c",
+      "bytes": 144820
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/previews/index.html",
+      "sha256": "a1f42d5260b098aff1388363008d6dedc39ba2837cb52759c89c57661ea1ab7d",
+      "bytes": 1676
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/previews/mobile-private-recovery.png",
+      "sha256": "0bb02fc0ee0aab67cccd3d455879ee9724e534e23a31abc41ef0f9e4557f0b06",
+      "bytes": 64083
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/previews/mobile-recipient-preferences.png",
+      "sha256": "c2b57b14b84e980adf7f31251abbcabd39b44159e3579fb30840c705aaabbff6",
+      "bytes": 51988
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "669242ad426c9b75c077d3852ae6c064b044cb372b09863c55a23f7d5acdf77c",
+      "bytes": 5699
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.test.mjs",
+      "sha256": "6649a19e07d5435c28bc7a5f9ca2ddd3655dc79b1ffbe44ab67bc524c5de19ef",
+      "bytes": 6017
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/style.css",
+      "sha256": "de9808b88acf2e8997c1d3f2841cd4dd10d41e75d5cb46f53f2e3dae1f2137f2",
+      "bytes": 7857
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-REPORT.md",
+      "sha256": "cdbcc39d456479b26b69d7a184ecf36e511773e7f928c615e597571ffa953fbe",
+      "bytes": 4226
+    }
+  ],
+  "checks": {
+    "node": {
+      "passed": 21,
+      "failed": 0,
+      "command": "node --test phase-a/launchpad/overnight/notification-study/model.test.mjs phase-a/launchpad/overnight/notification-study/server.test.mjs"
+    },
+    "browser": {
+      "status": "PASS",
+      "scope": "N15_FICTIONAL_NOTIFICATION_PRIVACY_ONLY",
+      "checks": [
+        {
+          "name": "named-safe-context",
+          "status": "PASS",
+          "detail": "Native AX forms/regions named; actor selector explicitly fictional, trade alerts initially off"
+        },
+        {
+          "name": "keyboard-preferences",
+          "status": "PASS",
+          "detail": "Actual Space checkbox and Enter save operate independent buy/sell categories"
+        },
+        {
+          "name": "source-off-no-bypass",
+          "status": "PASS",
+          "detail": "Recipient opt-in cannot make a source-off trade appear"
+        },
+        {
+          "name": "queue-deliver-read",
+          "status": "PASS",
+          "detail": "Explicit manual delivery, limited preview and read state; read focus returns to named inbox heading"
+        },
+        {
+          "name": "revoked-source-at-delivery-render",
+          "status": "PASS",
+          "detail": "Queued sell refuses delivery after source revocation; earlier delivered buy is safely redacted at render"
+        },
+        {
+          "name": "correction-and-reordered-dedup",
+          "status": "PASS",
+          "detail": "Material correction is explicit; older/repeated fixture revision cannot regress or duplicate notification history"
+        },
+        {
+          "name": "stale-membership-private-existence",
+          "status": "PASS",
+          "detail": "Stale membership blocks delivery/render; ineligible visitor has no private item or explanation payload"
+        },
+        {
+          "name": "private-recovery-during-mute",
+          "status": "PASS",
+          "detail": "Own private recovery stays visible during social mute; external preview remains separately opted out"
+        },
+        {
+          "name": "public-evidence-and-external-history",
+          "status": "PASS",
+          "detail": "Public-address watch is independent of profile disclosure; later mute hides preview without claiming external recall"
+        },
+        {
+          "name": "pending-request-controls",
+          "status": "PASS",
+          "detail": "Held local response disables actor/preferences until deterministic settlement; no stale context or lost change"
+        },
+        {
+          "name": "exact-retry-and-real-restart",
+          "status": "PASS",
+          "detail": "Exact request retry preserves current view; real server/browser restart restores queue, corrected history and preferences"
+        }
+      ],
+      "shots": [
+        "desktop-correction-history.png",
+        "mobile-private-recovery.png",
+        "mobile-recipient-preferences.png"
+      ],
+      "externalTransport": 0,
+      "realNotifications": 0,
+      "productionAuthentication": false
+    },
+    "syntax_diff": "node --check model.mjs/app.js/server.mjs and git diff --check pass",
+    "visual_inspection": "3 screenshots inspected at1440x1050/390x844; named/stacked controls, safe private recovery and correction history visible"
+  },
+  "persistence": "Distinct initial state in explicit synthetic directory; existing accepted journals untouched; damaged state blocks open and is preserved",
+  "actor_security_boundary": "Local fixture selector is not authentication; safe projections/action fixtures are prototype evidence only",
+  "financial_state_changed": false,
+  "new_dependencies_or_spending": false,
+  "real_notifications_or_provider_calls": false,
+  "production_qualified": false,
+  "independent_review": "PENDING"
+}
