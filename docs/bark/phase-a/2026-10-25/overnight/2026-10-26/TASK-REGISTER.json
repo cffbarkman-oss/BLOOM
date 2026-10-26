@@ -376,8 +376,7 @@
       "owner": "overnight_journal",
       "state": "ready_after_owner_release",
       "depends_on": [
-        "N01",
-        "N11"
+        "N01"
       ],
       "files": [
         "phase-a/launchpad/overnight/community-study/",
@@ -386,7 +385,8 @@
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
       "independent_review": null,
-      "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch."
+      "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
+      "resource_dependency": "N11 implementation freeze and exclusive owner release; N11 review corrections take priority"
     },
     {
       "id": "N13",
@@ -394,8 +394,7 @@
       "owner": "overnight_interface",
       "state": "ready_after_owner_release",
       "depends_on": [
-        "N06",
-        "N08"
+        "N06"
       ],
       "files": [
         "phase-a/launchpad/overnight/chart-study/",
@@ -404,7 +403,8 @@
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
       "independent_review": null,
-      "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch."
+      "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
+      "resource_dependency": "N08 implementation freeze and exclusive owner release; N08/N10 review corrections take priority"
     }
   ],
   "usage": {
