@@ -945,7 +945,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N11"
@@ -954,7 +954,8 @@
       "files": [
         "phase-a/launchpad/overnight/creator-studio/",
         "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
-        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-DRAFT-REPORT.md"
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-DRAFT-REPORT.md",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAFT-ADMISSION-REVIEW-FIX.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
@@ -962,8 +963,8 @@
       "integration_dependencies": [
         "N18"
       ],
-      "worktree": "/workspace/BARK-overnight-appearance-draft",
-      "branch": "overnight/appearance-draft-2026-10-26",
+      "worktree": "/workspace/BARK-overnight-draft-guard",
+      "branch": "overnight/draft-admission-2026-10-26",
       "base": "6e519ec",
       "integration": "86b98b9",
       "implementer_tests": "16studio/storage+9N18 compatibility;15browser groups",
@@ -972,7 +973,9 @@
         "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
         "status": "independent compatibility review pending",
         "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
-      }
+      },
+      "fix_base": "40f81d2645880475d0df5d4aa58f1ae4a7face62",
+      "review_finding": "New non-roundtripping Unicode URL save acknowledges a record that load rejects; independent P2, narrow admission guard in progress"
     },
     {
       "id": "N25",
@@ -1623,6 +1626,9 @@
     {
       "event": "Bounded trusted emulated-touch check frozen; original runtime evidence preserved, no physical-device claim",
       "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8"
+    },
+    {
+      "event": "Independent N24 new-save/load consistency finding confirmed; original owner correcting admission while preserving exact legacy retry/replay"
     }
   ],
   "rolling_supply": {

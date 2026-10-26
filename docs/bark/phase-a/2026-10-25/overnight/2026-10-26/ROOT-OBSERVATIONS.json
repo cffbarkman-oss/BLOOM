@@ -572,6 +572,13 @@
       "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
       "issue": "Price/RSI plot widths differ6px despite equal logical ranges, shifting matching timestamps by up to5.525px",
       "status": "Independently closed at59649d6; review41051c1 preserves original and intermediate failures"
+    },
+    {
+      "id": "INDEPENDENT-N24-NONROUNDTRIP-SAVE",
+      "kind": "independent P2",
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "issue": "New short Unicode URL save is acknowledged as744-character canonical output; later load rejects and blocks metadata adoption",
+      "status": "New-write admission guard assigned; legacy retry/replay and bytes must remain intact"
     }
   ],
   "new_packages": 0,
