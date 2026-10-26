@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "scope": "READ_ONLY_RETAINED_N44_PROOF",
+  "frozenSourcePins": 6,
+  "positiveControl": true,
+  "staleSuccessConfirmed": true,
+  "hiddenPendingConfirmed": true,
+  "serverSecondAttemptGuardPreserved": true,
+  "exactRetryPreserved": true,
+  "runtimeEdited": false
+}
