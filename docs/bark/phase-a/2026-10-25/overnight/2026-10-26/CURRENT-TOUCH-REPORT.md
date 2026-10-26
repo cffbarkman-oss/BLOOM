@@ -27,3 +27,17 @@ The verifier now adds two explicitly reviewed shared dependencies outside the se
 Four source tests pass, including explicit reads and negative corruption controls for both newly pinned files. The retained independent review reproduction also passes against the corrected local verifier: kernel listed/read/rejected, ordinary app corruption rejected, and actual kernel hash still equal to the pinned source. The reproduction was rerun by the implementer; this is not independent acceptance. No kernel, artwork, product or financial model was edited or newly qualified.
 
 The verifier reports its own source hash and candidate separately from the product runtime commit. A fresh result subdirectory will identify the strengthened-guard run; it cannot replace or relabel the earlier 53-file evidence. `mobile-check/kernel-guard-fix-20261026/` retains the bounded dependency review, test output, precommit reproduction and correction hashes. Independent closure remains pending.
+
+## Strengthened-guard current run
+
+The unchanged touch driver was rerun successfully against the same product runtime, after committing verifier correction `d5141785997cec9cc8c1446a04eb569aa6f7b536`:
+
+```sh
+node phase-a/launchpad/overnight/mobile-check/check.mjs --runtime-commit b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d --evidence-subdir current-assembly-kernel-guard-20261026
+```
+
+The new run verifies 55 named runtime files, including the unchanged kernel and shared local SVG. It records verifier SHA-256 `bd68c91e391468d1b7dce205ada0471a650f158116e3e09ceadc1e46ce07e302`, candidate `d5141785997cec9cc8c1446a04eb569aa6f7b536`, and `matchesCandidate: true` separately from runtime `b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d`.
+
+All five flows pass again with 25 trusted touch taps, 19 touch scrolls and 13 explicitly non-touch setup steps. All six new screenshots were inspected. The existing outcome/reservation/appearance/support/filter invariants pass unchanged; the source-guard change does not alter product behavior. The retained reviewer reproduction was rerun against the frozen correction and reports kernel listed/read/rejected plus app-corruption rejection; this remains implementer rerun evidence, not independent closure.
+
+The new `current-assembly-kernel-guard-20261026/RESULTS.json`, `RECEIPT.json` and `KERNEL-REPRO-RESULT.json` preserve this run. All prior baseline/current 53-file results and captures remain unchanged, as do the frozen guard/test sources. Serial browser/profile/harness cleanup completed and disposable directories were removed. Physical/native/participant/production qualification remains unperformed; independent acceptance of the correction remains pending.
