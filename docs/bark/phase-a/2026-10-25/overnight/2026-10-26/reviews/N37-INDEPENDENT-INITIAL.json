@@ -1,0 +1,18 @@
+{
+  "root": "/tmp/bark-n37-review",
+  "lockVariants": 12,
+  "deniedControls": 123,
+  "maxCapacityCases": 10,
+  "allOldVersionsPreserved": true,
+  "actualRowBudgetVerified": [
+    0,
+    1,
+    2,
+    300,
+    400
+  ],
+  "moreThan300RowsAccepted": true,
+  "perRowAllowance": 15,
+  "absoluteEnvelope": 80591,
+  "financialMeaning": false
+}
