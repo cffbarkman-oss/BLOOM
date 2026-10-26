@@ -1,0 +1,9 @@
+# N35 unavailable-pane alignment correction
+
+The frozen candidate `cac617b097157eaf06c980dadc7e8a87cd3daf35` did not align ROC/RSI with price and MACD when all study values were unavailable. The reviewer reproduced a 36.25px ROC displacement and no RSI coordinate on an eight-bar fifteen-minute view at 390px. This finding also occurred in the preceding base. Earlier receipts remain unchanged; this correction closes the inherited gap within the admitted all-visible-plot acceptance requirement.
+
+ROC and RSI now use the same invisible, autoscale-excluded actual-close timestamp carrier as MACD. Every pane retains its observed domain while hidden too: clearing a carrier on hide could leave an all-unavailable pane with no domain when re-enabled. Carriers never supply a visible study value, line, zero or scale bound. No calculation, warm-up, saved layout schema, economic state or renderer bundle changed.
+
+`reviewer-repro.mjs` is the exact unchanged reviewer source from `eab0f8c3a53afb7db9e92e421380054621b2bb40`; its result is retained separately. `browser-check.mjs` covers all-unavailable fifteen-minute alignment, actual native wheel/pan, each pane off/on, 320px, partially available five-minute and one-minute return, hidden/autoscale-excluded carrier properties and no manufactured study output. Its three groups contain thirteen recorded geometry samples. The one-minute study and renderer data are byte-equivalent before and after changing intervals.
+
+The original full N35 browser runner is executed from a temporary sibling directory with source bytes unchanged, so its new results/captures do not overwrite the original evidence. `full-regression/` contains those outputs. This is still local Chromium evidence, not native-device or production qualification. Independent acceptance remains pending.
