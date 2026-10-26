@@ -246,14 +246,16 @@
         "S32"
       ],
       "tasks": [
-        "N18"
+        "N18",
+        "N41"
       ],
-      "state": "ACCEPTED_FIXTURE_PROPOSAL_REVIEW",
+      "state": "ACCEPTED_FIXTURE_ASSISTANCE_AND_STUDIO_INTEGRATION",
       "evidence": [
         "reviews/N18-INDEPENDENT-REVIEW.md",
-        "reviews/N18-REFLOW-INDEPENDENT-REVIEW.md"
+        "reviews/N18-REFLOW-INDEPENDENT-REVIEW.md",
+        "reviews/N41-REVIEW.md"
       ],
-      "limits": "No AI/model/provider quality or cost qualification; prewritten fixtures only"
+      "limits": "Optional prewritten suggestions only with explicitdiff/consent; no actualmodel/inference/providerquality/cost/allowance or financial authority"
     },
     {
       "journeys": [

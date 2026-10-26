@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "N39 and library assembly accepted; N40 independent review; N41 final implementation checks; N42 observation preparation",
+      "activity": "All frozen scopes through N41 accepted; await frozen N42 timing observations",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -1264,7 +1264,7 @@
       },
       "studio_assistance_runtime_followup": {
         "owner": "root",
-        "state": "needs_review",
+        "state": "accepted",
         "worktree": "/workspace/BARK-overnight-studio-assistance-assembly",
         "branch": "overnight/studio-assistance-assembly-2026-10-26",
         "base": "d01011e8ab7f3409318ca62d4c3f2e328bd5e11a",
@@ -1272,7 +1272,9 @@
         "candidate": "9a88155b817608f8dcdb3e57ef67c86dc1ac45f8",
         "node_tests": 17,
         "browser_groups": 7,
-        "report": "STUDIO-ASSISTANCE-ASSEMBLY-REPORT.md"
+        "report": "STUDIO-ASSISTANCE-ASSEMBLY-REPORT.md",
+        "review_commit": "348a6c460491f97d435c8dec27eb5f5d12c76dba",
+        "material_findings_open": 0
       }
     },
     {

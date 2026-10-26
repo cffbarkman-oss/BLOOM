@@ -646,6 +646,21 @@
       "files": 58,
       "receipt": "ROOT-NODE-N41.txt",
       "scope": "Current local assembly including N40/N41 and new studio entrypoint manifest; N41 review pending; no exclusions"
+    },
+    {
+      "observed_utc": "2026-10-26T08:11:35.623349+00:00",
+      "candidate": "5087930a61e03121bc1a47bc7664d08d7400670f",
+      "result": "PASS",
+      "reflow_states": 15,
+      "reflow_surfaces": 12,
+      "accessibility_states": 16,
+      "accessibility_surfaces": 13,
+      "named_control_instances": 271,
+      "receipts": [
+        "ROOT-REFLOW-POST-INTEGRATIONS.json",
+        "ROOT-AX-POST-INTEGRATIONS.json"
+      ],
+      "limits": "Basic320px reflow/Tab/reduced-motion request; selected accessibility-tree roles only. No all-state/native/assistive-user/locale/participant certification."
     }
   ],
   "findings": [
