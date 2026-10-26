@@ -1,3 +1,5 @@
+**Latest PS03-A checkpoint:** [N48 proof reviewed; persistence deferred](inbox/PS03-A/RESULT.json). Actual reload restores correct revoked state but loses the tab-local exact retry identity. No runtime change or new clock; original 11:43:19 UTC stop remains. Earlier checkpoints below are dated history.
+
 **Current continuation checkpoint:** [46 accepted scoped items; review complete;480Node tests/70files](CONTINUATION-EXECUTION-CHECKPOINT.json). [Continuation A–J report](CONTINUATION-REPORT.md) · [PS02-A exact source/body/preview receipt](inbox/PS02-A/RESULT.json). The original11:43:19UTC deadline/$0 boundary remains; unused allowance is recorded, not represented as a nine-hour run. Earlier checkpoint notes below are historical.
 
 Historical intermediate receipt: [accepted duplication batch](WINDOW-CHECKPOINT-DUPLICATION.json). There are35independently accepted components and396passing Node checks across49files. N37 adds the specified drawing-edit lock within the same offline window; it grants no financial protection or authority.

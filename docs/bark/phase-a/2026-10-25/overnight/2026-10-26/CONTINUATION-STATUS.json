@@ -1,5 +1,5 @@
 {
-  "observed_utc": "2026-10-26T10:54:52.425690+00:00",
+  "observed_utc": "2026-10-26T11:34:50.567488+00:00",
   "original_deadline_utc": "2026-10-26T11:43:19Z",
   "prior_stopped_checkpoint": "EXECUTION-CHECKPOINT.json historical08:14",
   "packet": "inbox/PS02-A/RECEIPT.json",
@@ -34,6 +34,13 @@
       "state": "accepted",
       "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
       "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60"
+    },
+    {
+      "id": "N48",
+      "state": "deferred_for_time",
+      "candidate": "2ab260664395718599920249ba24351b988001e2",
+      "candidate_kind": "PROOF_ONLY",
+      "runtime_candidate": null
     }
   ],
   "combined_runtime_assembly": "Accepted65837b/review9674ee; enumeratedsource/history/navigation/cleanuponly",
@@ -46,6 +53,8 @@
   "new_spend_authorized": 0,
   "new_clock": false,
   "N46_limit": "Acceptedfiniteactor-safeconsistency only; no serverauthentication/realwallet claim",
-  "status": "STOPPED_CURRENT_READY_FRONTIER_CLOSED",
-  "execution_checkpoint": "CONTINUATION-EXECUTION-CHECKPOINT.json"
+  "status": "STOPPED_PS03_A_PROOF_ONLY_IMPLEMENTATION_DEFERRED",
+  "execution_checkpoint": "CONTINUATION-EXECUTION-CHECKPOINT.json",
+  "PS03_A_result": "inbox/PS03-A/RESULT.json",
+  "current_checkpoint": "inbox/PS03-A/RESULT.json"
 }
