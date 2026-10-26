@@ -718,6 +718,13 @@
       "candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
       "issue": "Previously unseen revision with foreign attachmentstudy accepted asCURRENT; journalunchanged",
       "status": "Originalowner correcting; independentclosurepending"
+    },
+    {
+      "id": "INDEPENDENT-N35-SHORT-HISTORY-DOMAIN",
+      "kind": "independent geometry finding",
+      "candidate": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
+      "issue": "At15-minute/8bars, ROCxshift36.25px andRSIrange/xnull; price/MACD aligned. Same inherited issue onbase1f30.",
+      "status": "Originalowner correcting; all-four acceptance held"
     }
   ],
   "new_packages": 0,

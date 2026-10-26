@@ -1497,7 +1497,7 @@
       "id": "N35",
       "title": "Specified common chart studies: Bollinger bands and MACD",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "in_progress",
       "depends_on": [
         "N06",
         "N13",
@@ -1526,7 +1526,8 @@
         "passed": 390,
         "files": 47,
         "receipt": "ROOT-NODE-N35.txt"
-      }
+      },
+      "review_finding": "Inherited all-unavailable ROC/RSI timestamp geometry gap observed at15-minute/8-bar view; MACDcarrier aligns. Ownercorrectingallvisiblepanes; no waiver."
     },
     {
       "id": "N36",
@@ -2073,6 +2074,9 @@
     {
       "observed_utc": "2026-10-26T07:27:24.909892Z",
       "event": "All33previouscomponenttasks accepted; N35specifiedchartworkactive; post-refreshcurrenttouch5flowspass"
+    },
+    {
+      "event": "N35short-historyall-panealignmentgapfoundindependently; ownercorrectionactive,N36blocked"
     }
   ],
   "rolling_supply": {
