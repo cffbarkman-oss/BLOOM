@@ -1,0 +1,40 @@
+{
+  "status": "FAIL",
+  "integratedCodeCommit": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+  "observedHead": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+  "startedUtc": "2026-10-26T18:25:20.127Z",
+  "nodeVersion": "v24.19.0",
+  "changedBoundary": "project",
+  "scope": "Selected runtime/source and changed front-door integration; not full product, hosted CI, native or production qualification",
+  "sourcePins": [
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "5d43bbc72deea23324ea154468b9bc5b6f806f090aa4e68b90aba49fc6b2f6d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/server.mjs",
+      "sha256": "31430078dc0cbbeef618f31441cc853bfcac45812515bdd1fea1bc5bda7eb515"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/cash-statement-study/server.mjs",
+      "sha256": "93b4d795b6c55b2f9bbf26cb9a786787adb74bbe417e0960216eb098b5614e2c"
+    }
+  ],
+  "stages": [],
+  "hostedCi": {
+    "existingWorkflow": ".github/workflows/quality.yml",
+    "execution": "NOT_VERIFIED_BY_THIS_LOCAL_RUN",
+    "settingsChanged": false
+  },
+  "effectiveModelSpeedCost": null,
+  "externalInputs": {
+    "chartBundle": {
+      "path": "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js",
+      "bytes": 197922,
+      "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+      "admission": "Existing chart harness enforces its pinned bundle hash; no package download or install"
+    }
+  },
+  "error": "CHECKED_CODE_DIFFERS_FROM_INTEGRATED_COMMIT phase-a/launchpad/overnight/chart-study/app.js\n+ actual - expected\n\n+ '471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e'\n- 'bd9689664c23b7cbc224aeca216aeaec0447034fce2374c6a95150e5b6a7a466'\n",
+  "finishedUtc": "2026-10-26T18:25:20.540Z"
+}

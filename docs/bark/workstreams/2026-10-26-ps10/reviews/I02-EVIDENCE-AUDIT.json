@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "code": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+  "evidenceCommit": "57d3b6ff2b8aa5e5201b5119666bf46a0af1a255",
+  "keyboardFixEvidenceFiles": 12,
+  "keyboardFixUnchangedPins": 11,
+  "saved": {
+    "label": "saved-project02",
+    "pins": 70,
+    "node": 21,
+    "groups": 4,
+    "journeys": 3,
+    "images": 5,
+    "cleanup": true
+  },
+  "own": {
+    "label": "independent-current-replay",
+    "pins": 70,
+    "node": 21,
+    "groups": 4,
+    "journeys": 3,
+    "images": 5,
+    "cleanup": true
+  },
+  "initialRun": {
+    "code": "1a0f7746a93b099595904555598082b9ae7dedf9",
+    "status": "FAIL",
+    "nodeExit": 0,
+    "browserExit": 1,
+    "cleanup": true
+  },
+  "onlyDriverChangedSinceFailure": [
+    "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs"
+  ],
+  "docsOnlyEvidenceCommit": true,
+  "wrongCodeRejectedBeforeStages": true,
+  "preservedOlderEvidenceFiles": 20,
+  "limits": "Selected source/raw evidence/navigation only; native-popup proof is reused from components, not newly claimed; no transitive/security/financial/native/CH22 qualification."
+}
