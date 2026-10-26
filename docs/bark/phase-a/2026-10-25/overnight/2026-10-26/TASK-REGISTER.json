@@ -2113,6 +2113,11 @@
       "tasks": [
         "N36"
       ]
+    },
+    {
+      "observed_utc": "2026-10-26T07:39:31.444717Z",
+      "event": "N35accepted,N36active; matchedsource/geometryscopepreserved",
+      "receipt": "WINDOW-CHECKPOINT-0739.json"
     }
   ],
   "rolling_supply": {

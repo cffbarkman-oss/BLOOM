@@ -1,3 +1,5 @@
+Latest intermediate receipt: [07:39 UTC](WINDOW-CHECKPOINT-0739.json). N35 is independently accepted after the unavailable-pane alignment correction. There are34acceptedcomponents; N36implements the specified annotation-duplication gap. The current local suite passes390checks across47files; production and next-stage gates remain unchanged.
+
 Latest intermediate receipt: [corrected chart assembly](WINDOW-CHECKPOINT-0738.json). The current local suite passes390checks across47files. N35 short-history alignment correction is frozen for review; N36 waits for its acceptance. The33 previously accepted components and the fixed window deadline remain unchanged.
 
 Latest intermediate receipt: [current accepted batch](WINDOW-CHECKPOINT-0730.json). All33priorcomponenttasks have scoped independent acceptance, including correctedN32. The current Node suite passes379checks and post-refresh touch passes5flows. N35adds the two specified optionalchartstudies within the same unchanged window; no production gate is accepted.
