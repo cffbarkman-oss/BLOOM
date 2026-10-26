@@ -112,8 +112,8 @@
         "N15",
         "N16"
       ],
-      "current_frozen_scope": "N16 at1aae26f",
-      "activity": "N16 preview-launcher review; N12/N13 implementation active"
+      "current_frozen_scope": "N12 at18f0acce82c17ad7b86c57e5b83d113a6c169c6e",
+      "activity": "N12 community review;N13/N14 implementation active"
     },
     {
       "id": "N04",
@@ -502,7 +502,7 @@
       "id": "N16",
       "title": "Opt-in launch of accepted read-only/appearance previews",
       "owner": "coordinator",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N07",
         "N08",
@@ -522,7 +522,14 @@
         "No dependency install, service framework or external operation"
       ],
       "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "eae72e8f14e1e764ed991fd8bc6a38e711561f31",
+        "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3",
+        "node_tests": 9,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Opt-in local preview launcher, not full application or custody"
+      },
       "base": "92fa46d",
       "implementer_tests": "6 launcher +3 cross-study tests;actual CLI4origins/SIGTERM close"
     }
@@ -636,6 +643,10 @@
     {
       "event": "N12 frozen for independent review;existing owner starts N14 unsent support draft in free interface files",
       "candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e"
+    },
+    {
+      "event": "Optional launcher accepted includingactual4/5origin signals and later-startup-failure cleanup",
+      "review": "eae72e8f14e1e764ed991fd8bc6a38e711561f31"
     }
   ],
   "rolling_supply": {
