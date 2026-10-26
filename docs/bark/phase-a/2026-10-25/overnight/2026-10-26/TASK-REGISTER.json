@@ -136,7 +136,8 @@
         "N31",
         "N32",
         "N33",
-        "N34"
+        "N34",
+        "N35"
       ],
       "activity": "Bounded same-context resumption requested with new frozen N31 correction80b; then N33/N32; N34 first-anchor fix active",
       "final_window_checks": {
@@ -1355,7 +1356,7 @@
       "id": "N32",
       "title": "Reviewed appearance handoff into creator workspace",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02",
@@ -1371,7 +1372,7 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N30 frozen and interface owner released; reuse frozen N28 contract; all review corrections first",
-      "candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
+      "candidate": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-creator-handoff",
       "branch": "overnight/creator-appearance-handoff-2026-10-26",
@@ -1380,11 +1381,14 @@
         "Close measured small-text contrast in owned interface style without changing behavior/palette family"
       ],
       "root_additional_evidence": "ROOT-CONTRAST-INTERFACE.json:4explore,1activity,11positions measured text failures; assigned to current owner",
-      "integration": "af7e6c6",
+      "integration": "28b8068",
       "implementer_tests": "76Node,11new+37retainedbrowser,8contraststates; exactsource and N27layeredverifier pass",
       "activity": "Frozen; initialdigest/legacyreplay retained; sharedstudio unchanged",
-      "review_finding": "Independent P2: unseen saved revision can carry binding.study999 while current study1 and statusCURRENT; wrong current attachment displayed, actualjournalunchanged. Same-response binding/status correction assigned.",
-      "initial_candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46"
+      "review_finding": "P2 same-response binding correction frozen; unchanged independentrepro and16newbrowser cases pass; independentclosurepending",
+      "initial_candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
+      "prior_candidates": [
+        "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46"
+      ]
     },
     {
       "id": "N33",
@@ -1477,6 +1481,35 @@
       "root_repro": "ROOT-N34-ANCHOR-REPRO.mjs",
       "prior_candidates": [
         "4ec859fdd9f99e1c293a9e730303bc86c3a1142d"
+      ]
+    },
+    {
+      "id": "N35",
+      "title": "Specified common chart studies: Bollinger bands and MACD",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [
+        "N06",
+        "N13",
+        "N21"
+      ],
+      "worktree": "/workspace/BARK-overnight-chart-common",
+      "branch": "overnight/chart-common-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-COMMON-STUDIES-REPORT.md"
+      ],
+      "base": "28b8068d116474017942d1a303b11bb61fdc7e70",
+      "candidate": null,
+      "independent_review": null,
+      "specification": "NEXT-FRONTIER.md",
+      "gap_evidence": "Approved CH05 names Bollinger bands; CH06 names MACD. Existing local chart has SMA/EMA and ROC/RSI but neither of these common studies. First-release approved families include trend/momentum studies.",
+      "acceptance": [
+        "Deterministic disclosed calculation/warm-up/gaps and boundary tests on supplied synthetic bars",
+        "Reuse admitted renderer and existing study/layout functions; no trade signals, forecasts, data/provider calls or packages",
+        "Legacy v1/v2 layouts, annotations and exact export/import size admission preserved through explicit compatibility",
+        "All visible panels preserve same timestamp geometry under native axis/zoom gestures and narrow layouts",
+        "Independent frozen-candidate review; exact source and limits retained"
       ]
     }
   ],
@@ -1984,6 +2017,12 @@
     {
       "event": "Fictional case and independent-appeal rehearsal accepted after initial-anchor correction",
       "review": "699eff11f8ed5a2db4caa40c45d4f4d139db50ed"
+    },
+    {
+      "event": "N32responsefixfrozen; releasejournalowner to bounded already-specified CH05/CH06 common-study gap",
+      "tasks": [
+        "N35"
+      ]
     }
   ],
   "rolling_supply": {
