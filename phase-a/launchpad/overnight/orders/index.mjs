@@ -147,4 +147,4 @@ export function transition(book,request){
  }else throw Error('MOCK_ACTION_UNKNOWN');
  s.version++;check(s);s.requests.push({id:request.id,digest:fingerprint,result});return {state:seal(s),result,duplicate:false};
 }
-export function inspect(book){plainJSON(book);const s=verify(book);check(s);return {mode:s.mode,version:s.version,baseUnits:s.baseUnits,quoteUnits:s.quoteUnits,reservedBaseUnits:reserved(s,'sell').toString(),reservedQuoteUnits:reserved(s,'buy').toString(),orders:s.orders,intents:s.intents,groups:s.groups.map(g=>({...g,availableUnits:groupCapacity(s,g)})),now:s.now,lastTick:s.lastTick};}
+export function inspect(book){plainJSON(book);const s=verify(book);check(s);return structuredClone({mode:s.mode,version:s.version,baseUnits:s.baseUnits,quoteUnits:s.quoteUnits,reservedBaseUnits:reserved(s,'sell').toString(),reservedQuoteUnits:reserved(s,'buy').toString(),orders:s.orders,intents:s.intents,groups:s.groups.map(g=>({...g,availableUnits:groupCapacity(s,g)})),now:s.now,lastTick:s.lastTick});}
