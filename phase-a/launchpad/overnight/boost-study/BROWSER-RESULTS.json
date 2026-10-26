@@ -11,7 +11,8 @@
     "wrong-actor, forged-capability, malformed200, HTTP and fetch failures leave matched selection with no verified projection/actions; valid retry recovers",
     "late actor response cannot enable an earlier reviewer role after switching to a conflicted actor",
     "server/browser restart restores original nomination, amended evidence, complete review history and fixed unfunded status",
-    "desktop/390px accessible view has no page overflow/decorative green, external request, exception or campaign endpoint"
+    "desktop/390px accessible view has no page overflow/decorative green, external request, exception or campaign endpoint",
+    "known version/content floor survives actor switches and failed loads; old same-actor and equivocal same-version snapshots cannot erase newer critical evidence or re-enable recommendation"
   ],
   "shots": [
     {
@@ -36,7 +37,7 @@
       "sha256": "58441c99c6962e24cd1449cff964117859d9b818dd82eca875051591c0563309"
     }
   ],
-  "modelHttpTests": 16,
+  "modelHttpTests": 17,
   "financialCalculations": false,
   "budget": null,
   "awardCap": null,
