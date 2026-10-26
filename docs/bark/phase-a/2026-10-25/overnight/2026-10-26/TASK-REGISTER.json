@@ -1939,6 +1939,14 @@
       "event": "Same-context resume succeeded; candidate frozen9918b29",
       "response": "No model/settings change, one retry only",
       "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T07:07:09.887455Z",
+      "owner": "phase_a_routed_review",
+      "task": "N03",
+      "event": "Selected-model capacity error; committed N30 review preserved; same-context resume confirmed with pending N31 copies intact",
+      "response": "One same-context resume, no model/speed/global setting changes; no unreviewed task accepted",
+      "interruption_duration_seconds": null
     }
   ]
 }

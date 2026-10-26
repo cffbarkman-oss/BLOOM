@@ -49,6 +49,6 @@ Finish existing independent reviews and N34's bounded fictional case/appeal vali
 
 ## J. Observed operation and resources
 
-The actual operating interval remains open at this draft. One N33 implementer turn reported a model-capacity error; its saved work resumed in the same context after one retry, without a model/speed/global-setting change. Exact interruption duration, aggregate effort, inference usage, effective speed and monetary runtime cost are not observable. No nine-hour unattended execution claim is made in advance.
+The actual operating interval remains open at this draft. An N33 implementer turn and a later reviewer turn reported model-capacity errors. Their saved work resumed in the same respective contexts after one retry each, without model/speed/global-setting changes. Unreviewed work remained unaccepted. Exact interruption duration, aggregate effort, inference usage, effective speed and monetary runtime cost are not observable. No nine-hour unattended execution claim is made in advance.
 
 There were no new package installations or authorized additional external spending. No live token creation, wallet signing, custody, provider/chain financial calls, financial Q1–Q6/P1/P2 activation, hiring, public deployment or merge occurred. AstraSol/CONTROL and the original clean BLOOM checkout remain outside the work. Final interval, stop reason, unresolved task states and own-process cleanup will be reported only from actual observations.
