@@ -94,5 +94,13 @@
     "reserve_selection": "not approved by similarly numbered coverage option",
     "funding_total": null,
     "engineering_queue": "exhausted, unchanged; no new qualification tests/tasks"
+  },
+  "new_offline_development_window": {
+    "authority": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/OWNER-AUTHORIZATION.md",
+    "register": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json",
+    "status": "ACTIVE_NEW_SEPARATE_LOCAL_WINDOW",
+    "deadline_utc": "2026-10-26T11:43:19Z",
+    "old_Phase_A_register_unchanged": true,
+    "financial_qualification_or_new_spending": false
   }
 }

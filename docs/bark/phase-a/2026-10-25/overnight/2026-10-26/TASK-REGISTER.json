@@ -35,9 +35,7 @@
       "title": "Persistent creator/trader/recovery interface",
       "owner": "overnight_interface",
       "state": "in_progress",
-      "depends_on": [
-        "N01 interface contract; implementation can proceed independently"
-      ],
+      "depends_on": [],
       "worktree": "/workspace/BARK-overnight-interface",
       "branch": "overnight/mock-interface-2026-10-26",
       "files": [
@@ -52,12 +50,15 @@
         "All external transport denied; processes cleaned"
       ],
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "integration_dependencies": [
+        "N01"
+      ]
     },
     {
       "id": "N03",
       "title": "Independent integrated review and fixes",
-      "owner": "unassigned_reviewer",
+      "owner": "phase_a_routed_review",
       "state": "waiting",
       "depends_on": [
         "N01",
@@ -72,7 +73,8 @@
         "Accepted behavior separated from production qualification"
       ],
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "preparation_status": "Independent review plan requested; no candidate accepted"
     }
   ],
   "usage": {
