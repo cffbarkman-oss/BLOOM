@@ -434,6 +434,22 @@
       "exit": 0,
       "passed": 16,
       "scope": "Original sources plus explicit current runtime manifest; independent acceptance pending"
+    },
+    {
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
+      "assembly": "bd9ea80",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 66,
+      "scope": "New read-only positions and all current interface regressions; independent review pending"
+    },
+    {
+      "kind": "runtime pin observation",
+      "scope": "Companion assembly after admitted N30 integration",
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "actual_sha256": "374d14aed6b99e5790203aebf884efff0591c4055e8cb93f4771a1f1b5010df1",
+      "existing_N27_manifest_sha256": "d3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5",
+      "disposition": "Refresh explicit assembly receipt after remaining N32 interface change; no runtime exemption or old receipt rewrite"
     }
   ],
   "findings": [

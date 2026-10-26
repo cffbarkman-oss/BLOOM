@@ -1120,13 +1120,14 @@
       "previous_branch": "overnight/companion-index-2026-10-26",
       "implementer_tests": "16Node+7fresh assembly browser groups",
       "activity": "Explicit current runtime manifest verifies original evidence and N27 integration; independent review pending",
-      "previous_candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f"
+      "previous_candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "runtime_refresh_pending": "N30 changes interface server hash to374d14ae...; preserve N27 manifest and refresh explicitly after N32 freezes, before final assembly acceptance"
     },
     {
       "id": "N30",
       "title": "Read-only synthetic positions and reservations",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02",
@@ -1141,11 +1142,13 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N27 frozen and exclusive interface files released; all prior review corrections first",
-      "candidate": null,
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-positions",
       "branch": "overnight/positions-study-2026-10-26",
-      "base": "b223655a6e3c3042cd073a61344a3fe282da08a7"
+      "base": "b223655a6e3c3042cd073a61344a3fe282da08a7",
+      "integration": "bd9ea80",
+      "implementer_tests": "66Node;8newbrowser+29prior browser regressions"
     },
     {
       "id": "N31",
@@ -1181,7 +1184,7 @@
       "id": "N32",
       "title": "Reviewed appearance handoff into creator workspace",
       "owner": "overnight_interface",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -1198,7 +1201,10 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N30 frozen and interface owner released; reuse frozen N28 contract; all review corrections first",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-creator-handoff",
+      "branch": "overnight/creator-appearance-handoff-2026-10-26",
+      "base": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc"
     }
   ],
   "usage": {
@@ -1570,6 +1576,10 @@
     {
       "event": "Companion runtime integration frozen; bounded trusted emulated-touch checks admitted separately",
       "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463"
+    },
+    {
+      "event": "Positions view frozen; reviewed display-only appearance handoff admitted; final companion runtime binding waits remaining interface changes",
+      "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc"
     }
   ],
   "rolling_supply": {
