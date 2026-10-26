@@ -385,6 +385,15 @@
       "start_utc": "2026-10-26T13:16:45.926845+00:00",
       "stop_utc": "2026-10-26T13:17:01.631146+00:00",
       "kind": "Read exact remaining implementation requirements and reserve necessary independent review/closure"
+    },
+    {
+      "id": "PS04-P-C18",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P02 acceptance integration/final readiness checkpoint",
+      "start_utc": "2026-10-26T13:21:16.251458+00:00",
+      "stop_utc": null,
+      "kind": "No new runtime admission; pending combined assembly review"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -492,7 +501,7 @@
     {
       "contributor": "root",
       "start_utc": "2026-10-26T13:17:01.631146+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:21:16.251458+00:00",
       "reason": "Current full-frontier search and next-batch sizing preserved; await P02/combined review before final closure"
     }
   ]

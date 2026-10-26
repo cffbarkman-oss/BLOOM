@@ -113,7 +113,7 @@
       "lane": "product",
       "title": "Existing named layout to explicitly chosen workspace pane",
       "owner": "overnight_journal",
-      "state": "in_independent_review",
+      "state": "independently_accepted",
       "depends_on": [
         "PS04-P01"
       ],
@@ -122,11 +122,12 @@
       ],
       "scope": "Read existing named library; review selected identity/version and destination/device; confirm through unchanged parser/bridge, preserve old saves and other panes/device, no new library engine.",
       "candidate": "3249d061837e36d65213eb363f7d1a42a46e0705",
-      "review": null,
+      "review": "b09ec3cf8971ea2cd4acb4fb54f607fb7a8b849a",
       "base": "a7656796ce704c4919551dc43a4d02eebfdecd20",
       "hard_stop_utc": "2026-10-26T13:08:01.017363+00:00",
       "review_reserve_seconds": 1200,
-      "author_stop_utc": "2026-10-26T13:01:48Z"
+      "author_stop_utc": "2026-10-26T13:01:48Z",
+      "review_component_stop_utc": "2026-10-26T13:20:59.179675Z"
     },
     {
       "id": "PS04-A03",
