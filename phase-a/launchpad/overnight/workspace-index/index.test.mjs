@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'../../../..');
 import {verifyAssembly} from './source-check.mjs';
 test('original evidence and explicitly updated active runtime assembly remain verified',async()=>{
- const report=await verifyAssembly();assert.equal(report.runtimeFiles,12);assert.equal(report.manifest,'RUNTIME-ASSEMBLY-WATCHLIST.json');assert.deepEqual(report.changedCandidates.map(r=>r.task).sort(),['N24','N38']);
+ const report=await verifyAssembly();assert.equal(report.runtimeFiles,12);assert.equal(report.manifest,'RUNTIME-ASSEMBLY-LIBRARY.json');assert.deepEqual(report.changedCandidates.map(r=>r.task).sort(),['N24','N38','N39']);
 });
 test('active runtime corruption is rejected, including admitted N27 and unchanged servers',async()=>{
  for(const target of ['phase-a/launchpad/overnight/interface/server.mjs','phase-a/launchpad/overnight/creator-studio/server.mjs','phase-a/launchpad/overnight/order-study/server.mjs']){
@@ -10,11 +10,11 @@ test('active runtime corruption is rejected, including admitted N27 and unchange
  }
 });
 test('current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests',async()=>{
- const target=resolve(here,'RUNTIME-ASSEMBLY-WATCHLIST.json');
+ const target=resolve(here,'RUNTIME-ASSEMBLY-LIBRARY.json');
  for(const mutate of [m=>m.changedCandidates.pop(),m=>m.changedCandidates.push(m.changedCandidates[0]),m=>m.changedCandidates[0].commit='0'.repeat(40),m=>m.changedCandidates[0].sha256='0'.repeat(64),m=>m.changedCandidates[0].task='unassigned',m=>m.runtime.pop()]){
   await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);if(path!==target)return bytes;const changed=JSON.parse(bytes);mutate(changed);return Buffer.from(JSON.stringify(changed));}}));
  }
- for(const name of ['RUNTIME-ASSEMBLY-N27.json','RUNTIME-ASSEMBLY-CURRENT.json','REUSE-RECORD.json'])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(here,name)?Buffer.concat([bytes,Buffer.from('\n')]):bytes;}}),/PREVIOUS_MANIFEST_BYTES_CHANGED|ORIGINAL_RECEIPT_BYTES_CHANGED/);
+ for(const name of ['RUNTIME-ASSEMBLY-N27.json','RUNTIME-ASSEMBLY-CURRENT.json','RUNTIME-ASSEMBLY-WATCHLIST.json','REUSE-RECORD.json'])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(here,name)?Buffer.concat([bytes,Buffer.from('\n')]):bytes;}}),/PREVIOUS_MANIFEST_BYTES_CHANGED|ORIGINAL_RECEIPT_BYTES_CHANGED/);
  await assert.rejects(verifyAssembly({manifestName:'../unreviewed.json'}),/EXPLICIT_KNOWN_MANIFEST_REQUIRED/);
 });
 test('index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks',()=>{
