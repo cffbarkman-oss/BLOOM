@@ -135,7 +135,8 @@
         "N30",
         "N31",
         "N32",
-        "N33"
+        "N33",
+        "N34"
       ],
       "activity": "N24/N26/N27/N28 compatibility and importer/N29/N30/N31; N32 still active",
       "final_window_checks": {
@@ -1294,6 +1295,32 @@
       "independent_review": null,
       "evidence": "ROOT-CONTRAST-INITIAL.json:beneficiary7 and creator-studio11 rendered failures; interface/order initial views0; ROOT-CONTRAST-COMPANIONS.json:community2;other6defaultcompanions0,3opacity exclusions",
       "limits": "Three demonstrated style files and bounded check/report; interface remains N32-exclusive; no new library/tool"
+    },
+    {
+      "id": "N34",
+      "title": "Fictional case review and independent appeal rehearsal",
+      "owner": "overnight_journal",
+      "state": "planned",
+      "depends_on": [
+        "N01",
+        "N14"
+      ],
+      "resource_dependency": "N33 freeze; existing review corrections and final runtime binding take priority",
+      "files": [
+        "phase-a/launchpad/overnight/case-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASE-REHEARSAL-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "N14/N27 prepare an unsent evidence draft only; no implemented local case lifecycle/independent appeal rehearsal exists. S38 already requires approved support/dispute flow.",
+      "acceptance": [
+        "Fictional fixture cases only; no real case submission or identity/financial authority",
+        "Durable case state, one evidence history, preserved original clock and outstanding asset claims",
+        "Awaiting-user/provider and inactive/resolved meanings distinct; policy timing from supplied synthetic clocks only",
+        "Original decision maker cannot decide own appeal; no case action authorizes payment, signing, freezing or loss of owed rights",
+        "Focused reducer/restart/privacy/browser checks; existing independent review; no duplicate policy proposal"
+      ]
     }
   ],
   "usage": {
@@ -1733,6 +1760,12 @@
     {
       "event": "N24 persistence correction and export-only6dce addendum independently accepted; full importer remains under review",
       "review": "fa0483eb1635fdbbfd0a1cde470ea739d54c3f07"
+    },
+    {
+      "event": "Reserve meaningful S38 gap: current local support ends at unsent export; fictional case/appeal rehearsal follows current fixes, no real operations",
+      "tasks": [
+        "N34"
+      ]
     }
   ],
   "rolling_supply": {
