@@ -756,8 +756,7 @@
       "state": "ready_after_owner_release",
       "depends_on": [
         "N01",
-        "N10",
-        "N14"
+        "N10"
       ],
       "resource_dependency": "N21 freeze; prior review corrections first",
       "files": [
@@ -766,7 +765,10 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "integration_dependencies": [
+        "N14"
+      ]
     },
     {
       "id": "N24",
@@ -775,10 +777,9 @@
       "state": "ready_after_owner_release",
       "depends_on": [
         "N01",
-        "N11",
-        "N18"
+        "N11"
       ],
-      "resource_dependency": "N22 freeze and N18 dependency review clear; prior corrections first",
+      "resource_dependency": "N22 freeze; N18 compatibility must be reviewed before final integration/acceptance; prior corrections first",
       "files": [
         "phase-a/launchpad/overnight/creator-studio/",
         "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
@@ -786,7 +787,10 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "integration_dependencies": [
+        "N18"
+      ]
     }
   ],
   "usage": {
