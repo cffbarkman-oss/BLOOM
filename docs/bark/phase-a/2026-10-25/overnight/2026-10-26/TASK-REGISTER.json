@@ -1791,6 +1791,11 @@
       "tasks": [
         "N34"
       ]
+    },
+    {
+      "observed_utc": "2026-10-26T06:34:42.938062Z",
+      "event": "26 accepted components; fixed contrast candidate and new canned-case rehearsal remain explicitly unaccepted",
+      "receipt": "WINDOW-CHECKPOINT-0635.json"
     }
   ],
   "rolling_supply": {

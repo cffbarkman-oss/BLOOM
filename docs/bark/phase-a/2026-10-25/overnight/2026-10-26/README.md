@@ -1,3 +1,5 @@
+Latest intermediate receipt: [06:35 UTC](WINDOW-CHECKPOINT-0635.json). Twenty-six components are independently accepted. Current interface and fictional-case work continue; contrast and other frozen candidates remain under review. A transient model-capacity interruption resumed in the same context without settings changes. The latest complete passing assembly remains 05:30; current assembly verification awaits its explicit runtime binding.
+
 Latest intermediate receipt: [06:24 UTC](WINDOW-CHECKPOINT-0624.json). Twenty-four components are independently accepted. N24/N27 corrections, the import/companion/positions/touch reviews and active creator appearance handoff remain separate from acceptance. The final runtime manifest and combined check wait for the interface freeze; the last full passing assembly remains 05:30.
 
 Latest intermediate receipt: [05:59 UTC](WINDOW-CHECKPOINT-0559.json). There are 22 accepted tasks and two active implementations. The final companion runtime manifest must be refreshed after current interface work before another full-assembly pass is claimed; the last full passing receipt remains 05:30.
