@@ -1106,7 +1106,7 @@
       "id": "N28",
       "title": "Safe appearance export re-import",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N11"
@@ -1124,7 +1124,16 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
       "candidate": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d",
+        "review_commit": "8346d4420250230c9926beb14d458ea7c5a76dec",
+        "supplied_node_tests": 36,
+        "browser_groups": 11,
+        "independent_groups": 4,
+        "malformed_boundary_cases": 42,
+        "material_findings_open": 0,
+        "scope": "Local untrusted appearance-v1 inspection and explicit preview application; N24 persistence assembly619a separate; contrast study not included"
+      },
       "worktree": "/workspace/BARK-overnight-appearance-import",
       "branch": "overnight/appearance-import-2026-10-26",
       "base": "e33cd96c19825c044003588fed5e4f09807766c9",
@@ -1136,7 +1145,8 @@
         "306f22cb0004e1cb96cc7abffe4037eca1c185af"
       ],
       "copy_clarification": "Local preview receives validated appearance; no remote upload or automatic save. Logic unchanged.",
-      "pending_runtime_compatibility": "N24 admission compatibility now has explicit receipt and43passing tests; independent review pending"
+      "pending_runtime_compatibility": "N24 admission compatibility now has explicit receipt and43passing tests; independent review pending",
+      "review_finding": "No material importer findings; explicit source and active-runtime receipts retained"
     },
     {
       "id": "N29",
@@ -1766,6 +1776,10 @@
       "tasks": [
         "N34"
       ]
+    },
+    {
+      "event": "Appearance import independently accepted with exact source/runtime and legacy-slot limits",
+      "review": "8346d4420250230c9926beb14d458ea7c5a76dec"
     }
   ],
   "rolling_supply": {
