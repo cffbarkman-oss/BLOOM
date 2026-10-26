@@ -59,8 +59,14 @@ def validate(data, commit_exists, now):
             require(isinstance(review, dict) and type(review.get('material_findings_open')) is int
                     and review['material_findings_open'] == 0, 'Acceptance lacks clean review: ' + key)
             refs = [row.get('candidate'), review.get('commit', review.get('review_commit'))]
-            if review.get('candidate'):
-                require(review['candidate'] == row.get('candidate'), 'Review/candidate mismatch: ' + key)
+            # Legacy receipts can omit a source binding. A present binding is
+            # evidence data, including falsy values; never silently skip it.
+            for binding in ('candidate', 'source_candidate'):
+                if binding in review:
+                    value = review[binding]
+                    require(isinstance(value, str) and re.fullmatch(r'[0-9a-f]{7,40}', value),
+                            'Invalid review source binding: ' + key + '/' + binding)
+                    require(value == row.get('candidate'), 'Review/candidate mismatch: ' + key)
             for ref in refs:
                 require(isinstance(ref, str) and re.fullmatch(r'[0-9a-f]{7,40}', ref) and commit_exists(ref), 'Missing accepted commit: ' + key)
         nodes[key] = row

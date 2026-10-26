@@ -14,3 +14,10 @@ python phase-a/launchpad/overnight/check_window.py
 ```
 
 The checker does not inspect private credentials, call a provider, rerun financial models, alter source flags, reset capacity, authenticate review content or qualify production. Its commit-existence checks are local Git reads. Independent review of this bounded tool remains pending.
+
+
+## Source-binding correction
+
+Independent review found that a present but false-like `review.candidate` was skipped and the legacy `source_candidate` field was ignored. The checker now requires every present binding to be a nonempty hexadecimal reference matching the task candidate. If both are present, both must match. A distinct integration `assembly` is deliberately not compared. Legacy receipts with neither source-binding field remain accepted under the existing documented schema; this checker does not authenticate review prose.
+
+Ten test groups pass, including invalid null/empty/boolean/number/collection values, malformed references, matching/mismatching aliases, dual fields, unchanged-input assertions and a distinct assembly. The current real register also passes. No actual incorrect acceptance is inferred from the defect, and the tool still never dispatches or authorizes work. Original eight-group evidence remains preserved separately. Independent closure is pending.

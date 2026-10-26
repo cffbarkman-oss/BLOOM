@@ -54,6 +54,28 @@ class CheckTests(unittest.TestCase):
         self.reject(lambda d: d['tasks'][2].update(state='in_progress', files=['b/child.mjs']), 'Overlapping')
         self.reject(lambda d: d['tasks'][1].update(files=['../escape']), 'Unsafe lease')
 
+    def test_present_source_bindings_cannot_be_falsy_or_malformed(self):
+        for binding in ('candidate', 'source_candidate'):
+            for value in (None, '', False, 0, [], {}, 'not-a-ref', 'a' * 41):
+                with self.subTest(binding=binding, value=value):
+                    self.reject(lambda d: d['tasks'][0]['independent_review'].update({binding: value}),
+                                'Invalid review source binding')
+
+    def test_alias_binding_and_dual_bindings_match_without_conflating_assembly(self):
+        data = sample()
+        review = data['tasks'][0]['independent_review']
+        review['source_candidate'] = review.pop('candidate')
+        review['assembly'] = 'b' * 40
+        self.assertEqual(self.run_check(data)['status'], 'PASS')
+        review['candidate'] = REF
+        self.assertEqual(self.run_check(data)['status'], 'PASS')
+        review['source_candidate'] = 'b' * 40
+        with self.assertRaisesRegex(WindowError, 'Review/candidate mismatch'):
+            self.run_check(data)
+        del review['source_candidate']
+        del review['candidate']
+        self.assertEqual(self.run_check(data)['status'], 'PASS')
+
     def test_window_and_financial_boundaries_cannot_change(self):
         self.reject(lambda d: d.update(new_spend_usd_limit=1), 'Spending')
         self.reject(lambda d: d.update(Q1_Q6_activated=True), 'boundary')
