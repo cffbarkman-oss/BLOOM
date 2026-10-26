@@ -222,7 +222,7 @@
       "id": "PS10-P04",
       "owner": "overnight_journal",
       "title": "Existing chart consumer of explicitly grounded selected-project data",
-      "state": "frozen_independent_review_queued",
+      "state": "component_independently_accepted_integration_pending",
       "dependencies": [
         "PS10-P01 independent acceptance/file release",
         "PS10-P02 independent contract acceptance"
@@ -241,7 +241,7 @@
         "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
         "review_ready_utc": "2026-10-26T17:47:20.678555Z",
         "review_start_utc": null,
-        "accepted_utc": null,
+        "accepted_utc": "2026-10-26T18:01:42.950206Z",
         "integrated_utc": null,
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
@@ -250,7 +250,7 @@
       },
       "material_findings": [],
       "rework_evidence": [],
-      "blocker_reason": "P01 accepted; own independent review queued after I01",
+      "blocker_reason": null,
       "effective_model_speed_cost_telemetry": null,
       "base": "09fd25fbfa2074ae6f37e2435fcc11bc3d3fddcf",
       "worktree": "/workspace/BARK-ps10-project-chart",
@@ -268,7 +268,8 @@
         "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb"
       ],
       "dependency_duplicate_do_not_cherry_pick": "00e9577",
-      "check_artifact": "project-chart/RECEIPT.json"
+      "check_artifact": "project-chart/RECEIPT.json",
+      "review": "f088b525ed770dd182d021eeeafd0692466aadd1"
     },
     {
       "id": "PS10-A01",
@@ -396,7 +397,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "native_minimal_profile_and_launch_precedence_resolution",
+      "state": "minimal_native_boundary_pass_launch_argument_and_tool_profile_audit",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -419,7 +420,7 @@
       "external_spend_authorized": 0,
       "worktree": "/workspace/BARK-ae-pilot",
       "branch": "engineering/ae-pilot-2026-10-26",
-      "blocker_reason": "Earlier manual runtime closure failed before canary command; does not establish missing account or entitlement",
+      "blocker_reason": "Actual SDK model tool/environment profile proof and launch precedence audit before real dispatch; not absent account",
       "continuation_packet": "AE-PILOT-02"
     },
     {
@@ -587,7 +588,7 @@
       "id": "PS10-P05",
       "title": "Grounded project-chart to existing read-only advanced-order context handoff",
       "owner": "overnight_journal",
-      "state": "frozen_independent_review_queued",
+      "state": "component_independently_accepted_integration_pending",
       "base": "2ed78c7334dd97f4d52e2fd560d3ce32cc771416",
       "files": [
         "phase-a/launchpad/overnight/chart-study/project handoff files and server registration on dedicated successor branch",
@@ -610,12 +611,13 @@
       "original_work_reason": "Frozen project reader exposes fixture/standalone navigation but no same-project route to existing read-only advanced-order context; close actual journey transition",
       "reviewer": "phase_a_routed_review",
       "candidate": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "review": null,
+      "review": "3b3409f0268538f8f9dd389d7b3b1a215523155f",
       "lifecycle": {
         "ready_utc": "2026-10-26T17:49:01.252427+00:00",
         "started_utc": null,
         "actual_author_start_utc": "2026-10-26T17:51:39Z",
-        "review_ready_utc": "2026-10-26T17:56:45.620463Z"
+        "review_ready_utc": "2026-10-26T17:56:45.620463Z",
+        "accepted_utc": "2026-10-26T18:10:44.214304Z"
       },
       "exclusions": [
         "No pre-arming or financial inputs",
@@ -626,6 +628,45 @@
       "worktree": "/workspace/BARK-ps10-project-orders",
       "branch": "workstreams/ps10-project-order-handoff-2026-10-26",
       "check_artifact": "project-order-handoff/RECEIPT.json"
+    },
+    {
+      "id": "PS10-I02",
+      "title": "Integrated discovery\u2192grounded chart\u2192read-only order context journey",
+      "state": "candidate_prepared_exact_commit_checks_pending",
+      "owner": "root integrator; overnight_journal owns only new project-integration-browser-check.mjs/driver docs",
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "phase-a/launchpad/overnight/workspace-index/source-check.mjs",
+        "phase-a/launchpad/overnight/workspace-index/index.test.mjs",
+        "phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs",
+        "phase-a/launchpad/overnight/workspace-index/new project manifest and project-integration-browser-check.mjs"
+      ],
+      "dependencies": [
+        "Accepted P04/0638 chart reader",
+        "Frozen P05/0762; independent review in progress",
+        "Accepted P02/P03 selectors and readonly reader",
+        "Existing I01 exact-SHA wrapper and source-history checks"
+      ],
+      "reuse": [
+        "Existing launcher/isolated harnesses",
+        "Existing native browser helper",
+        "P04/P05 accepted component interaction proofs; no repeated layout/financial campaign"
+      ],
+      "requirement_refs": [
+        "S05/S06\u2192S07\u2192S08 exact identity/source continuity",
+        "PS10 coherent integrated selected-project journey",
+        "PS12 exact-SHA local acceptance"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T18:03:38.671803+00:00",
+        "started_utc": "2026-10-26T18:03:38.671803+00:00",
+        "component_dependencies_accepted_observed_utc": "2026-10-26T18:13:13.119016+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "blocker_reason": null,
+      "driver_candidate": "ff384a29c411347fbf90598cff657fa44098de2f"
     }
   ],
   "ready_successors": [

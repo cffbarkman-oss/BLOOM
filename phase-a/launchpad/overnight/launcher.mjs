@@ -61,7 +61,11 @@ export async function startWorkspace({directory, chartBundle, includePreviews = 
       Object.freeze(companions);
     }
     const charts = chartBundle === undefined ? null : await startChartHarness({bundlePath: chartBundle});
-    if (charts) handles.push(charts);
+    if (charts) {
+      handles.push(charts);
+      charts.setRelatedOrdersStudy({kind:'orders',origin:orders.origin});
+      creator.setRelatedChartStudy({kind:'chart',origin:charts.origin});
+    }
     const origins = {creator: creator.origin, orders: orders.origin, beneficiaries: beneficiaries?.origin ?? null,
       studio: studio?.origin ?? null, charts: charts?.origin ?? null};
     const index = includeCompanions ? await startWorkspaceIndex([

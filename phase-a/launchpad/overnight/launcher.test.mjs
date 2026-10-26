@@ -174,3 +174,14 @@ for(const signal of ['SIGINT','SIGTERM'])test('CLI '+signal+' jointly stops comp
   const reopened=await startWorkspace({directory,includeCompanions:true});await reopened.close();
  }finally{clearTimeout(timer);if(child.exitCode===null){child.kill('SIGKILL');await exited;}}
 }));
+
+// Only the actual started handles are admitted; this adds no shared account or proxy.
+test('project readers receive exact started loopback destinations, while absent renderer stays disconnected',()=>withDirectory(async directory=>{
+ const without=await startWorkspace({directory});try{assert.equal((await getState(without.creator)).relatedChartStudy,null);}finally{await without.close();}
+ const withChart=await startWorkspace({directory,chartBundle:bundle});try{
+  const creator=await getState(withChart.creator),navigation=await(await fetch(withChart.charts.origin+'/project-navigation.json')).json();
+  assert.equal(creator.relatedChartStudy.kind,'chart');assert.equal(creator.relatedChartStudy.href,withChart.charts.origin+'/');
+  assert.equal(navigation.relatedOrdersStudy.kind,'orders');assert.equal(navigation.relatedOrdersStudy.href,withChart.orders.origin+'/');
+  assert.notEqual(withChart.charts.origin,withChart.orders.origin);assert.ok(withChart.creator.audit.every(row=>row.method==='GET'));assert.ok(withChart.orders.audit.every(row=>row.method==='GET'));
+ }finally{await withChart.close();}
+}));
