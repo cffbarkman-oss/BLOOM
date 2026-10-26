@@ -87,3 +87,20 @@ node phase-a/launchpad/overnight/interface/presets-check.mjs
 ```
 
 36 relevant Node checks and nine new native Chromium groups pass, including actual support export and real server/browser restart. Existing N02/N10 checks pass separately without capture. `presets-check.mjs --capture` writes only new `PRESETS-CHECKS.json` / `previews/presets-*.png`. [Preset captures](previews/presets.html) and `PRESETS-EVIDENCE.json` preserve the new scope separately; older receipts/PNGs remain unchanged. No real users, native-device qualification, production private account service or independent acceptance is claimed.
+
+## N26 read-only Activity and archived detail
+
+Activity now derives creator and trader records from current state and retained archives. It does not append an event, construct another lifecycle/ledger or compute new financial results. Each key includes study/lane/local identity, so reused mock command/intent IDs across studies stay distinct. Creator curve/direct paths, unsigned preparation, commands, unknown observations, confirmed/failed receipts and reconciliation links remain separately labelled. Identical source observations show their recorded positions rather than imply extra attempts; conflicting records are unknown without inferred actual amounts.
+
+Creator event context supplies a synthetic UTC string, not measured execution time. Unsigned-plan preparation exposes quote issuance only and explicitly lacks a preparation timestamp. Trader quote/submission/reconciliation ticks are labelled only where retained; historical submission and unknown-observation timestamps stay unavailable when not stored. Creator and trader preserve their own source order, with no invented cross-lane clock. Only recorded requested/actual/reserved fields are displayed, with exact declared decimal formatting. Zero appears only for a supplied zero; missing is unknown. Mock receipts are not chain IDs, paid claims, finality or deployed protection proof.
+
+View filters affect rows only. Current pending warnings remain above them, and Reset restores all retained rows. Current recovery links navigate to the existing creator/trader controls without executing an action or inheriting discovery exclusions. Archive sections expose original versus actual context and linkage but provide no resume/mutation controls. Filter choices are temporary view state and reset on reload; persisted records and N23 preferences/presets do not reset.
+
+The current raw diagnostic export and N14 support flow are unchanged. **Archived support selection remains unavailable**; N26 does not claim that later capability. Original application/reducer/journal schema and initial canonical digest remain unchanged. GET/render/filter/expand are read-only; durable event/manifest bytes remain unchanged across restart (the temporary writer-lock ownership metadata legitimately changes).
+
+```sh
+node --test phase-a/launchpad/overnight/interface/*.test.mjs
+node phase-a/launchpad/overnight/interface/activity-check.mjs
+```
+
+49 Node tests, eight new Chromium groups and prior 14/11/10/six interface/discovery/preset/route groups pass. New checks cover both paths, unknown→confirmed/failed linkage, exact replay, cross-study IDs, missing fields, archive inspection, current navigation, immutable journal bytes and native Enter/AX. Three new captures include 390px archived details and a 320px maximum 80-character name / 68-character valid local-ID **renderer vector**, explicitly not journal evidence. [Activity captures](previews/activity.html) and `ACTIVITY-EVIDENCE.json` preserve new results separately. `activity-check.mjs --capture` writes only `ACTIVITY-CHECKS.json` / `previews/activity-*.png`; no earlier receipt/capture is rewritten. Independent review and production/native-device qualification remain separate.
