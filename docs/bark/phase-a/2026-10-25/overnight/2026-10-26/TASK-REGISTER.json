@@ -907,15 +907,14 @@
       "state": "blocked_dependency",
       "depends_on": [
         "N01",
-        "N02",
-        "N23"
+        "N02"
       ],
       "files": [
         "phase-a/launchpad/overnight/interface/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ACTIVITY-HISTORY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md#n26--creator-and-trader-activity-inspection",
-      "resource_dependency": "N23 final freeze and exclusive interface file release; any correction first",
+      "resource_dependency": "N23 frozen candidate and exclusive interface file release; final acceptance waits N23 independent closure; its corrections take priority",
       "candidate": null,
       "independent_review": null,
       "acceptance": [
@@ -923,6 +922,10 @@
         "Pending/unknown/failed/confirmed and study identities remain distinct",
         "No journal/financial mutation, invented receipt or production claim",
         "Both paths, keyboard320/390desktop and independent review"
+      ],
+      "integration_dependencies": [
+        "N14",
+        "N23"
       ]
     }
   ],
