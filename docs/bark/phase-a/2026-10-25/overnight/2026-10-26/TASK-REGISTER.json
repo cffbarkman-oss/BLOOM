@@ -358,7 +358,7 @@
       "id": "N11",
       "title": "Safe editable launch-page preview components",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01",
         "N02"
@@ -382,13 +382,20 @@
       "branch": "overnight/creator-studio-2026-10-26",
       "integration": "dd4c035",
       "implementer_tests": "8 model tests +11 browser groups;2 captures",
-      "root_checks": "8 model tests pass;desktop/mobile captures inspected"
+      "root_checks": "8 model tests pass;desktop/mobile captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "open",
+        "summary": "Delayed Reset /api/initial response overwrites newer accepted appearance",
+        "fix_owner": "overnight_journal",
+        "economic_or_permission_change": false
+      }
     },
     {
       "id": "N12",
       "title": "Synthetic public discussion and creator announcements",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01"
       ],
@@ -500,6 +507,10 @@
     {
       "event": "N10 accepted after exact route correction; all seven independent groups pass;N11 review and N08/N12 work continue",
       "review": "7e3daeff436e180c7d69602d9f7e4eb61722e1a3"
+    },
+    {
+      "event": "N11 independent reset-response race reported; same owner prioritizes narrow fix, preserving N12 partial work",
+      "no_new_task_or_authority": true
     }
   ],
   "rolling_supply": {
