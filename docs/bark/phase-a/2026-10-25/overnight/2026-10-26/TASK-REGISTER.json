@@ -1277,7 +1277,7 @@
       "activity": "Frozen; final assembly rerun must explicitly name its runtime commit",
       "current_runtime_addendum": {
         "owner": "overnight_interface",
-        "state": "in_progress",
+        "state": "needs_review",
         "base": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
         "worktree": "/workspace/BARK-overnight-current-touch",
         "branch": "overnight/current-touch-2026-10-26",
@@ -1285,7 +1285,14 @@
           "phase-a/launchpad/overnight/mobile-check/current-assembly-20261026/",
           "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CURRENT-TOUCH-REPORT.md"
         ],
-        "scope": "Run unchanged trusted-touch script against exact current assembly, separate artifact folder; no script/product changes or native-device claims"
+        "scope": "Run unchanged trusted-touch script against exact current assembly, separate artifact folder; no script/product changes or native-device claims",
+        "candidate": "a67415982578ea9d7212962748472a937a371939",
+        "runtime_commit": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
+        "flows": 5,
+        "trusted_taps": 25,
+        "trusted_scrolls": 19,
+        "original_files_unchanged": 14,
+        "report": "CURRENT-TOUCH-REPORT.md"
       }
     },
     {
@@ -1855,6 +1862,10 @@
       "observed_utc": "2026-10-26T06:47:43.773021Z",
       "event": "FullcurrentlocalNodeassembly357/41passes; independentreviews and newcasework remain separate",
       "receipt": "WINDOW-CHECKPOINT-0647.json"
+    },
+    {
+      "event": "Current unchanged-script touch rerun passes all5flows; no new behavior or native claim",
+      "candidate": "a67415982578ea9d7212962748472a937a371939"
     }
   ],
   "rolling_supply": {
