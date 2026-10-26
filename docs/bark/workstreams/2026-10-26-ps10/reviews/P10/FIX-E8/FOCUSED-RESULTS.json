@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "startedUtc": "2026-10-26T21:56:22.314Z",
+  "sources": [
+    {
+      "file": "app.js",
+      "sha256": "be42a6ff984c6d40d1c96d1c7e452f36a6b37467e5222d082f614b957d38d6e4"
+    },
+    {
+      "file": "workspace-v2.js",
+      "sha256": "e24014ea44ca1c31492becb2182498cca7beaee6a7ce902cea1f3bf6bdd00260"
+    },
+    {
+      "file": "presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "file": "current-view.mjs",
+      "sha256": "a2e7252ae9bee0c88021f1c5f7cbf76043239323716e0dae8a4156e464fdc3aa"
+    },
+    {
+      "file": "library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    }
+  ],
+  "groups": [
+    {
+      "name": "rich-single-rejection",
+      "priorWindow": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "retainedWindow": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "controlsDrawingsSourceEditorSelectionUndoRedoRetained": true,
+      "rawSavedViewUnchanged": true
+    },
+    {
+      "name": "normal-load-newer-native-wheel",
+      "saved": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "immediate": {
+        "from": 21.614593301435406,
+        "to": 104.91459330143542
+      },
+      "late": [
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        },
+        {
+          "from": 21.61459330143542,
+          "to": 104.91459330143542
+        }
+      ],
+      "events": [
+        {
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "newerInputNotRolledBack": true
+    },
+    {
+      "name": "workspace-natural-rejection-atomic-all-slots",
+      "targetRange": {
+        "kind": "logical",
+        "interval": 1,
+        "from": -1077.9408280000002,
+        "to": 1625.0591719999998
+      },
+      "nativeWheelCount": 30,
+      "retainedOuterState": true,
+      "tenProfileSlotsUnchanged": true,
+      "visibleAndHiddenPaneHistoryEditorWindowsRetained": true,
+      "rawCurrentAndLegacyKeysUnchanged": true
+    }
+  ],
+  "fixtureSetup": "Fixed synthetic controls/editor inputs are assigned explicitly; natural zoom gestures and load actions use existing UI. No source bars or saved view bodies are forged.",
+  "cleanup": "browser and loopback harness closed",
+  "finishedUtc": "2026-10-26T21:56:32.606Z"
+}
