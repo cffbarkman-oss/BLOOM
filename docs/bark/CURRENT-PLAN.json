@@ -129,5 +129,15 @@
     "supplied_source_hash_matches": 3,
     "received_transport_hash_discrepancies": 2,
     "implementation_spending_stage_authorized": false
+  },
+  "new_offline_window": {
+    "authority": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/OWNER-AUTHORIZATION.md",
+    "register": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json",
+    "start_utc": "2026-10-26T02:43:19Z",
+    "deadline_utc": "2026-10-26T11:43:19Z",
+    "scope": "Local mock creator/trader/recovery implementation only",
+    "Q1_Q6_activated": false,
+    "new_spend_limit_usd": 0,
+    "historical_phase_A_reset": false
   }
 }

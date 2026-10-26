@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "window": "NEW_OFFLINE_9H_2026_10_26",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "base": "2d1d4d68a0c11794d4ccc2babd932a1d6e4f0231",
+  "new_spend_usd_limit": 0,
+  "aggregate_effort_cap": "not inferred; nine elapsed hours only",
+  "prior_phase_A_unchanged": true,
+  "Q1_Q6_activated": false,
+  "tasks": [
+    {
+      "id": "N01",
+      "title": "Durable synthetic journal",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [],
+      "worktree": "/workspace/BARK-overnight-journal",
+      "branch": "overnight/mock-journal-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/journal/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/JOURNAL-REPORT.md"
+      ],
+      "acceptance": [
+        "Durable restart/replay of synthetic state",
+        "Duplicate and stale request safety",
+        "Corruption/torn-tail failure visible and closed",
+        "Concurrency/writer isolation and meaningful failure tests"
+      ],
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N02",
+      "title": "Persistent creator/trader/recovery interface",
+      "owner": "overnight_interface",
+      "state": "in_progress",
+      "depends_on": [
+        "N01 interface contract; implementation can proceed independently"
+      ],
+      "worktree": "/workspace/BARK-overnight-interface",
+      "branch": "overnight/mock-interface-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/UI-REPORT.md"
+      ],
+      "acceptance": [
+        "Both synthetic creation paths and trader review",
+        "Unknown outcomes restored across reload/server restart",
+        "No duplicate attempt or hidden reset",
+        "Desktop/mobile keyboard/visual browser checks",
+        "All external transport denied; processes cleaned"
+      ],
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N03",
+      "title": "Independent integrated review and fixes",
+      "owner": "unassigned_reviewer",
+      "state": "waiting",
+      "depends_on": [
+        "N01",
+        "N02"
+      ],
+      "files": [
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
+      ],
+      "acceptance": [
+        "Frozen candidate examined independently",
+        "Material findings closed or blocked honestly",
+        "Accepted behavior separated from production qualification"
+      ],
+      "candidate": null,
+      "independent_review": null
+    }
+  ],
+  "usage": {
+    "model": null,
+    "effective_speed": null,
+    "tokens": null,
+    "inference_cost": null
+  },
+  "checkpoints": []
+}
