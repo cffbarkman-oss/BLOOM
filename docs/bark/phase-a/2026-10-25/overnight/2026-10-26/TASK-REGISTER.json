@@ -114,7 +114,9 @@
         "N17",
         "N18",
         "N19",
-        "N20"
+        "N20",
+        "N21",
+        "N22"
       ],
       "current_frozen_scope": "N14 at6143af7f894dc3825c15b5d51f469dae1b6ae307",
       "activity": "N14 support review;N17/N15/N18 queued;N19/N20 implementation active",
@@ -699,6 +701,39 @@
       "worktree": "/workspace/BARK-overnight-boost",
       "branch": "overnight/boost-study-2026-10-26",
       "base": "547f7bc"
+    },
+    {
+      "id": "N21",
+      "title": "Optional EMA and RSI chart studies",
+      "owner": "overnight_interface",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N06",
+        "N13"
+      ],
+      "resource_dependency": "N19 freeze; prior review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-STUDIES-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N22",
+      "title": "Read-only synthetic cash statement",
+      "owner": "overnight_journal",
+      "state": "ready_after_owner_release",
+      "depends_on": [],
+      "resource_dependency": "N20 freeze; prior review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/cash-statement-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASH-STATEMENT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
