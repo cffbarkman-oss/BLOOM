@@ -105,3 +105,17 @@ test('late sibling fill after cancel request stays within shared confirmed-paren
  r.send('outcome',outcome('mock-intent-2','mock-first-fill','4','40','confirmed'));assert.equal(r.view.orders.find(o=>o.id==='mock-two').status,'cancel_requested');rejectWithoutMutation(r,'confirm-cancel',{orderId:'mock-two',receiptId:'mock-cancel'},/NOT_RECONCILED/);
  r.send('outcome',outcome('mock-intent-3','mock-late-fill','6','60','confirmed'));assert.equal(r.view.baseUnits,'0');assert.equal(r.view.groups[0].availableUnits,'0');assert.equal(r.view.reservedBaseUnits,'0');
 });
+
+
+test('multiple groups share one confirmed parent exposure even with unrelated holdings',()=>{
+ const r=runner();r.send('add-order',buy('mock-parent',{confirmation:'explicit-fast-single'}));
+ for(const id of ['mock-g1','mock-g2'])r.send('add-group',{id,parentOrderId:'mock-parent',cancelSiblingsOn:'first-fill'});
+ r.send('add-ladder',{orders:[order('mock-one',{groupId:'mock-g1',confirmation:'explicit-fast-single'}),order('mock-two',{groupId:'mock-g2',confirmation:'explicit-fast-single'})]});
+ r.send('tick',tick(1));r.send('outcome',outcome('mock-intent-1','mock-parent-fill','10','100','confirmed'));r.send('tick',tick(2));
+ assert.equal(r.view.baseUnits,'110');assert.equal(r.view.reservedBaseUnits,'10');assert.equal(r.view.intents.length,2);assert.equal(r.view.orders.find(o=>o.id==='mock-two').blockedReason,'no-unreserved-confirmed-base');assert.ok(r.view.groups.every(g=>g.availableUnits==='0'));
+ r.send('outcome',outcome('mock-intent-2','mock-first-exit','10','100','confirmed'));r.send('tick',tick(3));assert.equal(r.view.baseUnits,'100');assert.equal(r.view.intents.length,2);assert.equal(r.view.reservedBaseUnits,'0');
+});
+test('new group cannot reuse parent fills already closed by an earlier group',()=>{
+ const r=runner();r.send('add-order',buy('mock-parent',{confirmation:'explicit-fast-single'}));r.send('add-group',{id:'mock-g1',parentOrderId:'mock-parent',cancelSiblingsOn:'complete-fill'});r.send('add-order',order('mock-one',{groupId:'mock-g1',confirmation:'explicit-fast-single'}));r.send('tick',tick(1));r.send('outcome',outcome('mock-intent-1','mock-parent-fill','10','100','confirmed'));r.send('tick',tick(2));r.send('outcome',outcome('mock-intent-2','mock-exit','10','100','confirmed'));
+ r.send('add-group',{id:'mock-g2',parentOrderId:'mock-parent',cancelSiblingsOn:'first-fill'});r.send('add-order',order('mock-two',{groupId:'mock-g2',confirmation:'explicit-fast-single'}));r.send('tick',tick(3));assert.equal(r.view.baseUnits,'100');assert.equal(r.view.reservedBaseUnits,'0');assert.equal(r.view.intents.length,2);assert.ok(r.view.groups.every(g=>g.availableUnits==='0'));
+});
