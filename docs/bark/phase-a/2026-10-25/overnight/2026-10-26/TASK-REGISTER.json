@@ -314,7 +314,7 @@
       "packet_task": "PS01-C",
       "title": "Persistent discovery filters and exact evidence context",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N02"
       ],
@@ -331,23 +331,24 @@
         "Preference restart preservesfinancialstate and priorjournals",
         "PS01-D help/AX and responsivebrowsercases"
       ],
-      "candidate": "56c124eb13b8188a906b185990ae035795a5dfb6",
+      "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
       "independent_review": null,
       "implementer_tests": "19 Node;14 existing browser +11 discovery groups;3 new captures",
       "review_finding": {
         "priority": "P2",
-        "status": "open",
+        "status": "fix awaiting independent closure",
         "summary": "Fragment section navigation loses selected project/network; reload can restore a different tradable project",
         "reported_by": "phase_a_routed_review",
         "fix_owner": "overnight_interface",
-        "fix_location": "N08 worktree; isolate correction for exact-candidate review"
+        "fix_location": "N08 worktree; isolate correction for exact-candidate review",
+        "fix": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36"
       }
     },
     {
       "id": "N11",
       "title": "Safe editable launch-page preview components",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02"
@@ -365,16 +366,19 @@
         "Draft visual changes preserve exact economic core input",
         "Keyboard/mobile preview with actual browser evidence"
       ],
-      "candidate": null,
+      "candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-creator-studio",
-      "branch": "overnight/creator-studio-2026-10-26"
+      "branch": "overnight/creator-studio-2026-10-26",
+      "integration": "dd4c035",
+      "implementer_tests": "8 model tests +11 browser groups;2 captures",
+      "root_checks": "8 model tests pass;desktop/mobile captures inspected"
     },
     {
       "id": "N12",
       "title": "Synthetic public discussion and creator announcements",
       "owner": "overnight_journal",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [
         "N01"
       ],
@@ -386,7 +390,10 @@
       "candidate": null,
       "independent_review": null,
       "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
-      "resource_dependency": "N11 implementation freeze and exclusive owner release; N11 review corrections take priority"
+      "resource_dependency": "N11 frozen; review corrections retain priority",
+      "worktree": "/workspace/BARK-overnight-community",
+      "branch": "overnight/community-study-2026-10-26",
+      "base": "dd4c035"
     },
     {
       "id": "N13",
@@ -472,6 +479,13 @@
     {
       "event": "Independent N10 review found route-identity loss through section link/reload; existing owner correcting before acceptance",
       "new_task_created": false
+    },
+    {
+      "event": "N11 frozen and integrated;N12 admitted in separate subtree using freed implementer;N10 route fix passes6root browser cases, independent closure pending",
+      "candidates": [
+        "d5560cecc881d113b24f1bc3e49a0a93f9358496",
+        "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36"
+      ]
     }
   ],
   "rolling_supply": {

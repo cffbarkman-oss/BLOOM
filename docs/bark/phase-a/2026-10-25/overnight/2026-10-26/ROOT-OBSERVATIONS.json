@@ -57,6 +57,14 @@
       "browser_cases": 6,
       "result_sha256": "ef480d45e37d1f9cedf52172021b55ee53aa5327226b3bf51526cfdcadd12a09",
       "scope": "All three in-page links preserve exact readonly/unsupported identity across actual reload; independent closure pending"
+    },
+    {
+      "candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496",
+      "assembly": "dd4c035",
+      "command": "node --test phase-a/launchpad/overnight/creator-studio/model.test.mjs",
+      "exit": 0,
+      "passed": 8,
+      "visual_observation": "Root inspected actual desktop and mobile captures; full five mandatory disclosures retained; not independent acceptance"
     }
   ],
   "findings": [
