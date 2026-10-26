@@ -357,6 +357,13 @@
       "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
       "issue": "Valid older same-actor200 regresses known amendment and enables recommendation over current critical discrepancy",
       "status": "Owner correction pending; backend stale mutation still rejects"
+    },
+    {
+      "id": "INDEPENDENT-N18-UNBROKEN-TEXT",
+      "kind": "independent reflow P2",
+      "candidate": "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6",
+      "issue": "Valid56-character unbroken name causes accepted preview width947 at320CSS; default-state rootcheck was narrower",
+      "status": "Same owner correction pending; preserve valid input range"
     }
   ],
   "new_packages": 0,
