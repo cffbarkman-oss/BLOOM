@@ -17,7 +17,7 @@
       "lane": "product",
       "title": "Existing product walkthrough and first chart/device integration",
       "owner": "overnight_journal",
-      "state": "component_independently_accepted_assembly_review_pending",
+      "state": "independently_accepted",
       "base": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
       "worktree": "/workspace/BARK-ps04-product",
       "branch": "workstreams/ps04-product-2026-10-26",
@@ -40,13 +40,14 @@
       "focused_review_reserved_max_seconds": 1800,
       "assembly_followup": {
         "owner": "root",
-        "state": "frozen_in_review",
+        "state": "independently_accepted",
         "files": [
           "phase-a/launchpad/overnight/workspace-index/",
           "docs/bark/workstreams/2026-10-26-ps04/integration/CHART-ASSEMBLY.md"
         ],
         "scope": "Versionedsourceguard successor for changedchartstaticroutes; preserveallprioracceptedmanifests, no broad480rerun or unrelated13-studycampaign",
-        "candidate": "f3d36d7"
+        "candidate": "f3d36d7",
+        "review": "ee8e0f2c5fc347cecd772e7d3c42c9ce7df254e6"
       },
       "author_stop_utc": "2026-10-26T12:28:08Z",
       "reviewer": "phase_a_routed_review",

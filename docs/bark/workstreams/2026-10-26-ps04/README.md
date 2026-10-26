@@ -4,7 +4,7 @@ New authority starts after the original overnight11:43:19UTC stop. A1 gives four
 
 [Received owner authority](RECEIPT.json) · [Selections](OWNER-DECISIONS.md) · [Task register](TASK-REGISTER.json) · [Usage](USAGE-LEDGER.json).
 
-PS04-P01 is independently accepted at `a7656796ce704c4919551dc43a4d02eebfdecd20` for two desktop price panes, focused mobile mode and separately saved device profiles. [The finite review](reviews/P01-FINAL-REVIEW.md) closes both reproduced save/review findings. The separate [launcher assembly](integration/CHART-ASSEMBLY.md) is under focused review. This is partial CH17/S07/S41 delivery; full 1/2/4/8 desktop, broader linking and complete release acceptance remain obligations.
+PS04-P01 is independently accepted at `a7656796ce704c4919551dc43a4d02eebfdecd20` for two desktop price panes, focused mobile mode and separately saved device profiles. [The finite review](reviews/P01-FINAL-REVIEW.md) closes both reproduced save/review findings. The separate [launcher assembly](integration/CHART-ASSEMBLY.md) is independently accepted for its pinned source/navigation scope. This is partial CH17/S07/S41 delivery; full 1/2/4/8 desktop, broader linking and complete release acceptance remain obligations.
 
 Two dependency-aware successors are admitted under the same shared product cap: P02 reuses the existing named library for explicit review/load into a chosen pane; P03 restores a minimum fictional revoke descriptor and reconciles only a positively matched existing receipt through a read-only lookup. Missing receipts remain unknown. Neither author owns the other's files, and independent review is reserved for both.
 

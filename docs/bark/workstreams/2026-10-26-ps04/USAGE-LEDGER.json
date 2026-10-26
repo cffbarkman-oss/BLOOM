@@ -163,7 +163,7 @@
       "contributor": "phase_a_routed_review",
       "task": "PS04-P01focusedindependentproductreview",
       "start_utc": "2026-10-26T12:29:51.739512+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:51:39.952492+00:00",
       "hard_stop_utc": "2026-10-26T12:59:51.739512+00:00",
       "kind": "Nonfinancialproductengineeringreview; notSolana/securityappointment"
     },
@@ -280,6 +280,15 @@
       "stop_utc": null,
       "hard_stop_utc": "2026-10-26T13:08:01.017363+00:00",
       "kind": "20 minute implementation/tests/freeze lease; existing library/parser reuse"
+    },
+    {
+      "id": "PS04-P-C11",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01 assembly review integration/checkpoint",
+      "start_utc": "2026-10-26T12:52:03.152979+00:00",
+      "stop_utc": "2026-10-26T12:52:19.326955+00:00",
+      "kind": "Exact reviewed commit integration only"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -336,8 +345,14 @@
     {
       "contributor": "root",
       "start_utc": "2026-10-26T12:48:45.218563+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:52:03.152979+00:00",
       "reason": "Both exclusive implementation leases and independent assembly review are active; await frozen outputs without duplicate work"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:52:19.326955+00:00",
+      "stop_utc": null,
+      "reason": "Accepted P01/assembly integrated; waiting on independent P02/P03 frozen candidates; no duplicate work"
     }
   ]
 }
