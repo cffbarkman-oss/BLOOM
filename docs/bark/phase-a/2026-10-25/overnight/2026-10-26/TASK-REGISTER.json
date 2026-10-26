@@ -108,7 +108,8 @@
         "N11",
         "N12",
         "N13",
-        "N14"
+        "N14",
+        "N15"
       ],
       "current_frozen_scope": "N08 atd65e128ea15fca5cde08c0e4f7504829e34736a3",
       "activity": "N08 independent review;N12/N13 implementation active"
@@ -459,6 +460,23 @@
       "files": [
         "phase-a/launchpad/overnight/interface/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N15",
+      "title": "Synthetic notification privacy and preference study",
+      "owner": "overnight_interface",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N01"
+      ],
+      "resource_dependency": "N13 freeze; existing review corrections take priority",
+      "files": [
+        "phase-a/launchpad/overnight/notification-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
