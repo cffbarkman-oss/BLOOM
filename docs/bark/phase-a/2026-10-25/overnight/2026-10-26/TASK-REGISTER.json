@@ -1811,6 +1811,29 @@
       "branch": "overnight/studio-assistance-2026-10-26",
       "base": "e58f374844226b4235c21435c725ad3a0ea354e4",
       "pause_reason": "Resumed after freezing N39 correction; original studio work retained"
+    },
+    {
+      "id": "N42",
+      "title": "Bounded local chart interaction performance observations",
+      "owner": "overnight_interface",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N39"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/performance-check/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-PERFORMANCE-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "CH22 measurement requirement; existing chart suites assert geometry/correctness but no local frame/input baseline",
+      "acceptance": [
+        "Exactly three disclosed valid fixture scenarios; no app mutation",
+        "Raw measured event/frame intervals, definitions and denominators",
+        "Current source/runtime/bundle pins, local transport and cleanup",
+        "No real-device/production threshold or execution-speed claim"
+      ]
     }
   ],
   "usage": {
