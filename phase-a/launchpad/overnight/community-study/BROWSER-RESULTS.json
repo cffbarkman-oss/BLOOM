@@ -5,6 +5,7 @@
     "duplicate posts/reports deduplicate durably; ordinary server JSON excludes reporter/evidence even for reporter",
     "public keyboard posting without tokens/rank/payment and safe literal text",
     "creator control plus current role, recovery denial, stale fence and announcement-only conflict scope",
+    "reviewer sees escaped original/current restricted revisions before restore; correction remains absent from public server JSON and DOM",
     "scoped restriction, public-safe history and uninvolved appeal preserve warnings/rights and private evidence",
     "delayed private response cannot repopulate DOM after public actor switch",
     "keyboard report dialog and assistive labels",
@@ -35,7 +36,7 @@
       "height": 1050,
       "actor": "mock-moderator",
       "greenPixels": 0,
-      "sha256": "f60805a256d931a966081a4e5fea2cb03e826a60688f33c9f3f654c232507b55"
+      "sha256": "0fcd15e03f822a374dbb98e6c5a191d59d5d475a62ce66138316b97f29c360ce"
     }
   ],
   "modelTests": 13,
