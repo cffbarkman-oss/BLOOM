@@ -120,8 +120,8 @@
         "N23",
         "N24"
       ],
-      "current_frozen_scope": "N19 original9b7e1fe1;N15 correction awaiting",
-      "activity": "N19 wallet review;N15 correction pending;N20/N22queued;N21/N24active",
+      "current_frozen_scope": "N19 finala1f461bb",
+      "activity": "N19 wallet original/final review;N20/N22queued;N21/N24active",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -567,7 +567,7 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01"
       ],
@@ -578,7 +578,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "18dd087ff4ce404a7674a70124fb603134df9191",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "50147902987a71410e47c5f4b38746cb93dc145b",
+        "candidate": "18dd087ff4ce404a7674a70124fb603134df9191",
+        "node_tests": 24,
+        "browser_groups": 13,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Fictional notification/privacy study only; no real delivery or production auth"
+      },
       "worktree": "/workspace/BARK-overnight-notifications",
       "branch": "overnight/notification-study-2026-10-26",
       "base": "14737b6",
@@ -587,7 +595,7 @@
       "root_checks": "21Node pass;desktop/mobile captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "fixed; independent closure pending",
+        "status": "closed independently",
         "summary": "Failed actor switch displays prior private projection under new actor label",
         "fix_owner": "overnight_interface",
         "scope": "Synthetic privacy/context fidelity, not production authentication"
@@ -1051,6 +1059,10 @@
     {
       "event": "Reproduced N19 actor-context failure corrected;N21 resumes",
       "candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef"
+    },
+    {
+      "event": "N15 actor-context correction independently accepted; original raw legacy-oracle result retained",
+      "review": "50147902987a71410e47c5f4b38746cb93dc145b"
     }
   ],
   "rolling_supply": {
