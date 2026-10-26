@@ -1379,7 +1379,7 @@
       "id": "PS10-P12",
       "title": "Optional OHLC bar presentation using existing renderer",
       "owner": "overnight_interface after P10 chartlease release",
-      "state": "runtime_consumer_in_progress_codec_independently_accepted",
+      "state": "frozen_consumer_independent_review_active",
       "dependencies": [
         "P10 exactcomponent acceptance/chart lease release",
         "Preserve current-view compatibility and I06 frozenassembly"
@@ -1390,7 +1390,7 @@
       ],
       "source_check_result": "Existing OHLC data/table covered; actualrendererchoice isCandlestickSeries-only in714. Cached5.2.1 BarSeries/genericISeriesApi alreadyadmitted; no vendor/mathdependency.",
       "proposed_scope": "OptionalCandles/OHLCbar control, legacyCandlesdefault, explicitv5presentation compatibility andunchangeddata/studies/drawings/windows/source/8desktop2mobile contexts. No fullcatalogue orprice/order/authoritychange.",
-      "candidate": null,
+      "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
       "review": null,
       "implementation_started": true,
       "reuse": [
@@ -1406,16 +1406,19 @@
       "runtime_consumer_started": true,
       "lifecycle": {
         "phase_start_basis": "Authorreportedisolatedworktree; exact first-tool timestamp inauthorreceipt, not reconstructed",
-        "runtime_continuation_confirmed_utc": "2026-10-26T22:08:55Z"
+        "runtime_continuation_confirmed_utc": "2026-10-26T22:08:55Z",
+        "review_ready_utc": "2026-10-26T22:27:21.592497+00:00"
       },
       "codec_candidate": "8b22222dee875870f2ac085494ec0b254ad33152",
-      "codec_review": "a9048bc57d005aef8f276224b113f576e1430dd1"
+      "codec_review": "a9048bc57d005aef8f276224b113f576e1430dd1",
+      "check_artifact": "chart-price-view/EVIDENCE.json",
+      "reviewer": "phase_a_routed_review"
     },
     {
       "id": "PS10-P13",
       "title": "Changed saved-view input responsiveness measurement",
       "owner": "overnight_journal",
-      "state": "measurement_proof_frozen_independent_review_queued",
+      "state": "independently_accepted_finite_measurement_proof",
       "files": [
         "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
         "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/"
@@ -1428,7 +1431,7 @@
       ],
       "original_work_reason": "Measured settled-load latency rose on exact recovery correction; actual queued-input effect unknown, measurement required before optimization",
       "candidate": "58b01e44dc2b1f0291f637f1ae72c4af904b3aa9",
-      "review": null,
+      "review": "921fbdf119e1e2a87358184428ea49b5b27ade72",
       "scope": "One eight-pane restore, actual trusted queued input with clock validation; no broad benchmark or CH22 qualification",
       "evidence_commit": "71faafb53c87d728cc564afac6150279e2bc582c",
       "check_artifact": "saved-view-responsiveness/RECEIPT.json",
@@ -1437,15 +1440,16 @@
       "lifecycle": {
         "observation_start_utc": "2026-10-26T22:12:19.514Z",
         "observation_stop_utc": "2026-10-26T22:12:23.820Z",
-        "review_ready_utc": "2026-10-26T22:16:41.089216+00:00"
+        "review_ready_utc": "2026-10-26T22:16:41.089216+00:00",
+        "accepted_utc": "2026-10-26T22:28:45.237764Z"
       },
       "limits": "One validated trusted-input observation; no CH22/p95/native qualification and no runtime correction"
     },
     {
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
-      "owner": "unassigned pending chart lease release",
-      "state": "source_design_lead_waiting_P12_chart_lease",
+      "owner": "overnight_interface",
+      "state": "source_only_transaction_safety_design_no_runtime_admission",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1463,6 +1467,9 @@
       "requirement_refs": [
         "CH22/AC-CH22 pilot target p95 input response <=100ms, not measured distribution or current result",
         "CH03/CH17 exact saved windows and retained device work"
+      ],
+      "exclusive_files": [
+        "Disjoint design note only; P12 frozen runtime remains unchanged"
       ]
     },
     {
@@ -1510,7 +1517,7 @@
       "id": "PS10-I07",
       "owner": "root",
       "title": "Actual started project OHLC saved-view integration",
-      "state": "driver_preparation_pending_P12_frozen_acceptance",
+      "state": "isolated_assembly_and_driver_prepared_actual_checks_wait_P12_acceptance",
       "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
       "worktree": "/workspace/BARK-ps10-ohlc-integration",
       "files": [
@@ -1527,7 +1534,12 @@
       "candidate": null,
       "review": null,
       "driver_candidate": "630f30b91e8aebf9660c47da743f531cfd4d8dde",
-      "check_artifact": "integration/ohlc-preparation/README.md"
+      "check_artifact": "integration/ohlc-preparation/README.md",
+      "preparation_commit": "8c655dd87c89f13ba1b8a638d8c40c5f854b894c",
+      "driver_commits": [
+        "630f30b91e8aebf9660c47da743f531cfd4d8dde",
+        "d66ab9e"
+      ]
     }
   ],
   "ready_successors": [
