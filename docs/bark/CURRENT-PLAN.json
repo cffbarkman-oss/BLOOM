@@ -247,6 +247,10 @@
       "no_global_or_local_policy_edit": true,
       "independent_controller_correction_candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
       "controller_correction_review": "PENDING; separate prerequisite before any dispatch"
-    }
+    },
+    "current_checkpoint_report": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CHECKPOINT-REPORT.md",
+    "offline_candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+    "offline_acceptance": "acedc98a865d3f342d42bb41696e18c344bd9526",
+    "live_host_status": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-READINESS-CONFIG01.json"
   }
 }
