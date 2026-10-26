@@ -51,7 +51,7 @@
       "contributor": "overnight_interface",
       "task": "PS04-A01-preparation",
       "start_utc": "2026-10-26T11:48:26Z",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:12:56Z",
       "kind": "Designpreparation; phase-specificsourceintervalstobereported; no qualifiedverdict",
       "hard_stop_utc": "2026-10-26T13:28:26Z",
       "candidate_subset_max_seconds": 3900
@@ -108,8 +108,26 @@
       "contributor": "root",
       "task": "PS04-full-first-release-frontier/nextadmission",
       "start_utc": "2026-10-26T12:08:37.584019+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:14:27.525875+00:00",
       "kind": "Fullapprovedrequirement/reuse/ownershipsearch; futureproductreviewcoordination"
+    },
+    {
+      "id": "PS04-A-C4",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-A01-integration/decision-consistency",
+      "start_utc": "2026-10-26T12:14:27.525875+00:00",
+      "stop_utc": "2026-10-26T12:16:35.705786+00:00",
+      "kind": "Documentation/source/decisionconsistency only; no qualifiedsecurityverdict"
+    },
+    {
+      "id": "PS04-P-C4",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-P01-integration/sourceguard/review-coordination",
+      "start_utc": "2026-10-26T12:16:35.705786+00:00",
+      "stop_utc": null,
+      "kind": "Necessarychangedchartassembly/sourcebindings; targetedchecksandreviewcoordination"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -127,5 +145,9 @@
       "stop_utc": "2026-10-26T11:51:52Z",
       "notes": "Bothnominatedcachedsourcesandclientinterfaceevidence; read-onlyphaseincludesbaseline/sourceinspection; no qualificationverdict"
     }
-  ]
+  ],
+  "lane_status": {
+    "architecture": "Preparationcomplete;qualifiedverdictBLOCKED_NO_APPOINTED_REVIEWER; no furtherarchworkactive",
+    "product": "P01implementationactive;rootintegrationpreparation;existingrevieweridleuntilfrozen"
+  }
 }

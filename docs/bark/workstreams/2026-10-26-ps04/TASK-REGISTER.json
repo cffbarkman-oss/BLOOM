@@ -37,14 +37,23 @@
       "walkthrough_candidate": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
       "selected_boundary": "CH17/S07/S41 two independent desktoppricepanes, focusedmobilemode, separate saveddevice settings; existingstudies/drawings/v1-v4/import/legacykeys preserved",
       "implementation_lease_stop_utc": "2026-10-26T12:55:25Z",
-      "focused_review_reserved_max_seconds": 1800
+      "focused_review_reserved_max_seconds": 1800,
+      "assembly_followup": {
+        "owner": "root",
+        "state": "preparing_waiting_frozen_chart_source",
+        "files": [
+          "phase-a/launchpad/overnight/workspace-index/",
+          "docs/bark/workstreams/2026-10-26-ps04/product/ASSEMBLY.md"
+        ],
+        "scope": "Versionedsourceguard successor for changedchartstaticroutes; preserveallprioracceptedmanifests, no broad480rerun or unrelated13-studycampaign"
+      }
     },
     {
       "id": "PS04-A01",
       "lane": "architecture",
       "title": "P1/P2 authority, failure/recovery, reuse/source-rights and cost-input design preparation",
       "owner": "overnight_interface",
-      "state": "admitted_preparation_only",
+      "state": "preparation_complete_qualified_verdict_blocked",
       "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
       "worktree": "/workspace/BARK-ps04-architecture",
       "branch": "workstreams/ps04-architecture-2026-10-26",
@@ -58,9 +67,15 @@
       "source_subset_cap_seconds": 7200,
       "qualified_reviewer": null,
       "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
-      "candidate": null,
+      "candidate": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
       "review": null,
-      "next_ready": "Independentqualifiedverdictonlyafteractualappointment; preparationmayfinishwithoutverdict"
+      "next_ready": "Independentqualifiedverdictonlyafteractualappointment; preparationmayfinishwithoutverdict",
+      "author_stop_utc": "2026-10-26T12:12:56Z",
+      "cached_source_phase_seconds": 89,
+      "documentation_checks": 15,
+      "independent_qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+      "root_consistency_check": "ARCHITECTURE-PREPARATION-CHECKPOINT.json",
+      "remaining_permission": "Actual qualifiedreviewer appointment and concreteadmittedsource/config/evidenceinputs; no P1/P2build"
     },
     {
       "id": "PS04-A02",
