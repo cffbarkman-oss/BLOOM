@@ -1,0 +1,16 @@
+{
+  "root": "/tmp/bark-n36-review",
+  "variants": 12,
+  "rejectedControls": 49,
+  "exactByteFit": {
+    "priorLegacyBytes": 65403,
+    "copiedLegacyBytes": 65536,
+    "rows": 301
+  },
+  "oneByteOverflowRefused": true,
+  "sourceHashPins": 9,
+  "currentRuntimePins": 2,
+  "deepCopiedDrawingAndLatestUndoSnapshot": true,
+  "selectionHistoryPreserved": true,
+  "production": false
+}

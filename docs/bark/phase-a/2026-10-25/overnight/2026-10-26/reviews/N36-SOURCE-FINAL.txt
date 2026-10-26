@@ -1,0 +1,10 @@
+✔ catalogue/reuse provenance and unchanged bundle gate, license, data and browser sources remain exact (62.209268ms)
+✔ N36 source history and explicit current runtime manifest retain old pins and reject changed bytes (30.880807ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.176354
