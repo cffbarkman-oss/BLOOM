@@ -899,7 +899,7 @@
       "id": "N26",
       "title": "Read-only creator/trader activity and archived history",
       "owner": "overnight_interface",
-      "state": "dependency_blocked",
+      "state": "blocked_dependency",
       "depends_on": [
         "N01",
         "N02",

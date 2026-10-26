@@ -242,6 +242,13 @@
       "script_sha256": "36bba0c52bd32e810349ee678159dcfbc492c7ea18bdeed9b9bbfaba20740c3e",
       "scope": "320CSS pixels; N15and3N19 states pass;N18 scroll369/client320",
       "disposition": "N18 owner correction and independent closure pending; original390px acceptance retained"
+    },
+    {
+      "assembly": "a196b48",
+      "command": "python phase-a/launchpad/overnight/check_window.py",
+      "exit": 1,
+      "error": "Invalid state/owner:N26; coordinator used dependency_blocked instead of registered blocked_dependency",
+      "disposition": "Corrected spelling only; no task dispatched or checker relaxed"
     }
   ],
   "findings": [
