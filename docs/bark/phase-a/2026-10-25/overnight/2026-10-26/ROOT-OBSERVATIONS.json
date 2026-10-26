@@ -348,6 +348,14 @@
       "exit": 0,
       "passed": 13,
       "scope": "Derived output formatting with unchanged input/calculation bounds; independent closure pending"
+    },
+    {
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
+      "assembly": "f30b51e",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 49,
+      "scope": "New read-only activity plus retained interface regressions; independent review pending"
     }
   ],
   "findings": [

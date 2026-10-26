@@ -958,7 +958,7 @@
       "id": "N26",
       "title": "Read-only creator/trader activity and archived history",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02"
@@ -969,7 +969,7 @@
       ],
       "specification": "NEXT-FRONTIER.md#n26--creator-and-trader-activity-inspection",
       "resource_dependency": "N23 frozen candidate and exclusive interface file release; final acceptance waits N23 independent closure; its corrections take priority",
-      "candidate": null,
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
       "independent_review": null,
       "acceptance": [
         "Read-only projection of existing creator/trader records and archives",
@@ -983,13 +983,15 @@
       ],
       "worktree": "/workspace/BARK-overnight-activity",
       "branch": "overnight/activity-history-2026-10-26",
-      "base": "085df2686228943a08ff7e2b4451e666a816a752"
+      "base": "085df2686228943a08ff7e2b4451e666a816a752",
+      "integration": "f30b51e",
+      "implementer_tests": "49Node+8newbrowser;14/11/10/6 previous browser groups"
     },
     {
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -1005,7 +1007,10 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-archived-support",
+      "branch": "overnight/archived-support-2026-10-26",
+      "base": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1"
     },
     {
       "id": "N28",
@@ -1388,6 +1393,10 @@
     },
     {
       "event": "Appearance import uncovered an inherited non-roundtripping URL export; legacy replay compatibility gate precedes any fix, no input policy or historical state silently changed"
+    },
+    {
+      "event": "Read-only activity frozen; explicitly selected archived support draft admitted on released interface owner",
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed"
     }
   ],
   "rolling_supply": {
