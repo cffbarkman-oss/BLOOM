@@ -2144,20 +2144,27 @@
       "worktree": "/workspace/BARK-overnight-notification-response",
       "branch": "overnight/notification-response-2026-10-26",
       "files": [
+        "phase-a/launchpad/overnight/notification-study/",
         "phase-a/launchpad/overnight/notification-response-evaluation/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md"
       ],
       "candidate": null,
       "independent_review": null,
-      "lease_stage": "proof_only_max_15_min",
+      "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
       "gap_evidence": "Sourceapp.request accepts same-actor matched projection with minimumversion/duplicateboolean but no action/request binding; unlikewallet, readerstatus is deliberatelygeneric. Need assess actual preference/receipt impact before deciding defect/correction. Community/boost/case reload separately, so no blanket propagation assumed.",
       "acceptance": [
         "One normal recipient-preference control and one held genuine same-reader response case; no fabricated projection/privatefixture disclosure",
         "Compare UIpreference/feedback vs actualreadersafeprojection and subsequent synthetic delivery eligibility/exactretry; no external delivery",
         "No notificationruntime/projection/model/journal edits before concreteimpact/coordinatoradmission",
         "Preserve actor privacy/version semantics and original proof/sourcepins; no new privatefields",
-        "Stop/report after <=15min initial proof if unsupported/ambiguous; original11:43:19deadline unchanged"
-      ]
+        "Stop/report after <=15min initial proof if unsupported/ambiguous; original11:43:19deadline unchanged",
+        "Admitted correction: reuse unchanged sharedN45actionverifier through thin safe notificationProjection adapter; no model/projection/journal/privateclock changes",
+        "Server ACKderived onlyfrom existing notificationView current/accepted projections; typed503unknownvsverified409",
+        "Peractor unresolved exactrequest survives switch/refresh, actor/generation checks afterhashing, no pending data in unrelated actor/scenario context",
+        "Freeze candidate; focused response/fault/privacy and existingN15checks; independentreview; originalproof immutable"
+      ],
+      "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60",
+      "confirmed_finding": "Same-reader genuineprior ACK leavesUIbuyfalse whileactualbuytrue allowsonein-appsyntheticdelivery. Feedbackgeneric; exactretryenabled/effective; noexternaldelivery/backendbypass."
     }
   ],
   "usage": {
