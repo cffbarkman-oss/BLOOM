@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "scope": "N32_OPTIONAL_DISPLAY_ONLY_CREATOR_HANDOFF",
+  "checks": [
+    {
+      "name": "real-file-review-named-dialog-no-write",
+      "status": "PASS",
+      "detail": "Actual N28 export read through shared parser; named dialog, literal malicious-looking text, five immutable disclosures, no automatic attach or journal write"
+    },
+    {
+      "name": "explicit-attach-preserves-financial-DOM-and-state",
+      "status": "PASS",
+      "detail": "Native checkbox confirmation persists displaymetadata only; exact financial states and original checked creator-consent DOM/control remain unchanged"
+    },
+    {
+      "name": "malformed-context-and-cancel-retain-attachment",
+      "status": "PASS",
+      "detail": "Extra economic field and wrongpath reject; cancel clears ephemeral review without replacing savedmetadata or core"
+    },
+    {
+      "name": "latest-file-read-wins",
+      "status": "PASS",
+      "detail": "Held earlier File.text response cannot replace newer actual-file review; readiness follows latest intent"
+    },
+    {
+      "name": "latest-preview-response-wins",
+      "status": "PASS",
+      "detail": "Delayed older readonly server review cannot replace a newer selected file"
+    },
+    {
+      "name": "acknowledged-body-and-saved-revision-cannot-change",
+      "status": "PASS",
+      "detail": "Wrong-body200 with echoed reviewDigest/higher globalversion is not acknowledged; same savedrevision bodymutation on refresh rejects without replacing priorview; exactretry recoversactual acknowledgedbody"
+    },
+    {
+      "name": "lost-ack-exact-request-recovery",
+      "status": "PASS",
+      "detail": "Postcommit lost response keeps new-save controls blocked; exact acknowledged retry adds nojournalrecord or financial/consent change"
+    },
+    {
+      "name": "draft-change-invalidates-read-and-attachment",
+      "status": "PASS",
+      "detail": "Explicit relevant core save leaves prior metadata intact but visibly stale; held old file never attaches to the new draft"
+    },
+    {
+      "name": "archive-separation-and-direct-path",
+      "status": "PASS",
+      "detail": "Archive retains prior displaymetadata only; newstudy starts empty; direct export attaches under exactpairedfunding context without renamingactualtoken"
+    },
+    {
+      "name": "maximum-supported64KiB-file-and320px",
+      "status": "PASS",
+      "detail": "Actual64KiB whitespacepadded export normalizes through sharedcontract; maximumvaliddisplay fields wrap at320px, five disclosures retained, previewwritesnothing"
+    },
+    {
+      "name": "real-restart-positions-support-and-no-inheritance",
+      "status": "PASS",
+      "detail": "Server/browser restart restores exactcurrent directattachment+archived curve metadata anddurablejournal; existingpositions/current support remainusable"
+    }
+  ],
+  "images": [],
+  "sharedStudioEdited": false,
+  "financialStateChangedByMetadata": false,
+  "creationBarrierAdded": false,
+  "externalTransport": 0
+}
