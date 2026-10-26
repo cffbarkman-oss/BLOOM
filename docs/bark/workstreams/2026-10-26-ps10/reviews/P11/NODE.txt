@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: blank default and explicit existing fictional template facts do not select qualified recipients
+ok 1 - blank default and explicit existing fictional template facts do not select qualified recipients
+  ---
+  duration_ms: 9.346845
+  type: 'test'
+  ...
+# Subtest: whole percentage syntax and sum validation do not calculate any asset allocation
+ok 2 - whole percentage syntax and sum validation do not calculate any asset allocation
+  ---
+  duration_ms: 4.972959
+  type: 'test'
+  ...
+# Subtest: review binds exact draft/source/facts and all qualification/schedule/effect states stay unknown or absent
+ok 3 - review binds exact draft/source/facts and all qualification/schedule/effect states stay unknown or absent
+  ---
+  duration_ms: 12.215493
+  type: 'test'
+  ...
+# Subtest: same-ID changed source body, changed draft/facts and foreign review cannot match
+ok 4 - same-ID changed source body, changed draft/facts and foreign review cannot match
+  ---
+  duration_ms: 17.365334
+  type: 'test'
+  ...
+# Subtest: hidden/symbol/accessor fields, sparse or custom source arrays fail without invoking getters
+ok 5 - hidden/symbol/accessor fields, sparse or custom source arrays fail without invoking getters
+  ---
+  duration_ms: 18.293721
+  type: 'test'
+  ...
+# Subtest: unavailable or supposedly qualified recipient facts block drafting rather than manufacture compatibility
+ok 6 - unavailable or supposedly qualified recipient facts block drafting rather than manufacture compatibility
+  ---
+  duration_ms: 15.797492
+  type: 'test'
+  ...
+# Subtest: draft/review over every source card leaves all earned/backed/pending/paid/version/activity evidence unchanged
+ok 7 - draft/review over every source card leaves all earned/backed/pending/paid/version/activity evidence unchanged
+  ---
+  duration_ms: 16.852737
+  type: 'test'
+  ...
+# Subtest: only fixed helper GET route added; original study payload and nonGET/query/claim absence remain
+ok 8 - only fixed helper GET route added; original study payload and nonGET/query/claim absence remain
+  ---
+  duration_ms: 55.922879
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 301.438148
