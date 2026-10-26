@@ -1,0 +1,199 @@
+{
+  "purpose": "PS01-D technical window subset; does not replace full first-release acceptance map or certify participant outcomes",
+  "authority": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+  "rehearsal_source": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/02-REHEARSAL-SCRIPTS.md",
+  "rows": [
+    {
+      "journeys": [
+        "C1"
+      ],
+      "screens": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "state": "NOT_IMPLEMENTED_REAL_ACCOUNT_OR_WALLET",
+      "limits": "Simulation boundaries only; no account/provider/wallet qualification"
+    },
+    {
+      "journeys": [
+        "C2",
+        "C3"
+      ],
+      "screens": [
+        "S31",
+        "S33"
+      ],
+      "tasks": [
+        "N02"
+      ],
+      "state": "ACCEPTED_SYNTHETIC_CREATOR_REVIEW",
+      "evidence": "reviews/N02-REVIEW.md",
+      "limits": "Both historical curve/direct fixtures; actual Configuration A and financial permissions remain unqualified"
+    },
+    {
+      "journeys": [
+        "C2"
+      ],
+      "screens": [
+        "S32"
+      ],
+      "tasks": [
+        "N11"
+      ],
+      "state": "IMPLEMENTING_SAFE_VISUAL_PREVIEW",
+      "limits": "Appearance must not alter economics or suppress material disclosures; no publication"
+    },
+    {
+      "journeys": [
+        "C4",
+        "T4"
+      ],
+      "screens": [
+        "S09",
+        "S34",
+        "S40"
+      ],
+      "tasks": [
+        "N01",
+        "N02"
+      ],
+      "state": "ACCEPTED_LOCAL_DURABILITY_AND_UNKNOWN_RECOVERY",
+      "evidence": [
+        "reviews/N01-REVIEW.md",
+        "reviews/N02-REVIEW.md"
+      ],
+      "limits": "No chain finality, real migration or production database acceptance"
+    },
+    {
+      "journeys": [
+        "C5"
+      ],
+      "screens": [
+        "S35"
+      ],
+      "tasks": [
+        "N09"
+      ],
+      "state": "ACCEPTED_READ_ONLY_SYNTHETIC_REWARD_VIEW",
+      "evidence": "reviews/N09-REVIEW.md",
+      "limits": "No earned-fee authentication, claim engine, P1/P2 or actual payment"
+    },
+    {
+      "journeys": [
+        "C6"
+      ],
+      "screens": [
+        "S24",
+        "S26"
+      ],
+      "state": "NOT_IMPLEMENTED_ANNOUNCEMENT_OR_PUBLIC_CHAT",
+      "limits": "Prior policy retained; no live content moderation or publication"
+    },
+    {
+      "journeys": [
+        "T1"
+      ],
+      "screens": [
+        "S05",
+        "S06"
+      ],
+      "tasks": [
+        "N10"
+      ],
+      "state": "FROZEN_AWAITING_INDEPENDENT_REVIEW",
+      "candidate": "56c124eb13b8188a906b185990ae035795a5dfb6",
+      "limits": "Synthetic exact identities, filters and evidence; no live index or safety classification"
+    },
+    {
+      "journeys": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "screens": [
+        "S08",
+        "S09",
+        "S41"
+      ],
+      "tasks": [
+        "N02",
+        "N04",
+        "N05",
+        "N08"
+      ],
+      "state": "CORE_AND_WORKBENCH_ACCEPTED_INTEGRATION_ACTIVE",
+      "evidence": [
+        "reviews/N02-REVIEW.md",
+        "reviews/N04-REVIEW.md",
+        "reviews/N05-REVIEW.md"
+      ],
+      "limits": "Manual synthetic observations/outcomes only; no standing signing, price/execution guarantee or production order capacity"
+    },
+    {
+      "journeys": [
+        "T1",
+        "T2"
+      ],
+      "screens": [
+        "S07"
+      ],
+      "tasks": [
+        "N06"
+      ],
+      "state": "ACCEPTED_LOCAL_SYNTHETIC_CHART",
+      "evidence": "reviews/N06-REVIEW.md",
+      "limits": "Finite OHLC/volume/SMA/ROC controls only; no live data/full catalogue/native runtime/license award"
+    },
+    {
+      "journeys": [
+        "T6"
+      ],
+      "screens": [
+        "S38"
+      ],
+      "tasks": [
+        "N09",
+        "N08"
+      ],
+      "state": "CONTEXTUAL_HELP_AND_UNSENT_DRAFT_ONLY",
+      "limits": "No support queue, operators, decisions, appeal adjudication or payout"
+    },
+    {
+      "journeys": [
+        "shared recovery and accessibility"
+      ],
+      "tasks": [
+        "N01",
+        "N02",
+        "N05",
+        "N06",
+        "N09",
+        "N10",
+        "N11"
+      ],
+      "state": "FINITE_BROWSER_AND_LOCAL_CHECKS_ONLY",
+      "limits": "Actual assistive-user studies, native devices and16languages NOT_RUN"
+    }
+  ],
+  "pilot_gates": {
+    "unaided_each_critical_journey": "at least90%; NOT_MEASURED",
+    "risk_and_permission_understanding": "at least95%; NOT_MEASURED",
+    "critical_financial_privacy_defects": "none unresolved requirement; production NOT_ASSESSED",
+    "voluntary_useful_return": "at least70%within14days; NOT_MEASURED",
+    "cumulative_unique_cohorts": [
+      15,
+      30,
+      60
+    ],
+    "final_role_mix": [
+      30,
+      15,
+      10,
+      5
+    ],
+    "participant_sessions_or_recruitment_authorized": false
+  },
+  "financial_production_qualification": "NOT_RUN",
+  "no_scope_removed": true
+}
