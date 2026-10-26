@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "N37 accepted; await frozen N38 and explicit runtime assembly follow-on",
+      "activity": "Independent N38 watchlist review; N39 implementation separate",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -1658,7 +1658,7 @@
       "id": "N38",
       "title": "Private synthetic watchlist membership foundation",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02",
@@ -1674,7 +1674,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WATCHLIST-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "85da875d3bcad705da156ed3f4b0aceeb4360bca",
       "independent_review": null,
       "gap_evidence": "Approved intelligence preset catalogue includes Watchlist; social privacy contract protects watchlists. Existing saved filter definitions do not store membership. New window permits following token-marketplace foundations.",
       "acceptance": [
@@ -1684,7 +1684,10 @@
         "Reload/restart/duplicate/stale-response/private-state tests and responsivekeyboard browser checks",
         "No newdata source, intelligenceengine, notification/trade automation or financial authority"
       ],
-      "server_change_notice": "Owner reports two local static routes and explicit watchlist-only acknowledgement; exact server hash required atfreeze for N29followup"
+      "server_change_notice": "Owner reports two local static routes and explicit watchlist-only acknowledgement; exact server hash required atfreeze for N29followup",
+      "implementer_tests": "87Node;9newbrowsergroups;11N32+11N27regressions;sourceguard58files63preserved",
+      "integration": "4f4ee38",
+      "server_sha256": "67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e"
     },
     {
       "id": "N39",
@@ -1702,7 +1705,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-LIBRARY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "base": "4054514",
+      "base": "cd2c8425486de3689acaf8d5c052424448d291a2",
       "candidate": null,
       "independent_review": null,
       "gap_evidence": "First-release saved desktop layouts / CH17; current accepted chart offers one presentation slot only",
@@ -1711,7 +1714,9 @@
         "Validated origin-local storage, corrupt/write-failure preservation and latest-intent race safety",
         "No trading/financial/schema-right changes; current drawing/study behavior retained",
         "Focused unit/browser/storage/race checks and separate independent review"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-chart-library",
+      "branch": "overnight/chart-library-2026-10-26"
     }
   ],
   "usage": {
