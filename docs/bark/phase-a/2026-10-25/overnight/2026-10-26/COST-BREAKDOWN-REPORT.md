@@ -43,3 +43,12 @@ node phase-a/launchpad/overnight/interface/archived-support-source-check.mjs --r
 No server byte or route changed, so no new server pin is required by this task. The coordinator still owns any combined-runtime inventory update. The unchanged server SHA-256 is `67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e`.
 
 Work remains within the existing 02:43:19–11:43:19 UTC window and $0 additional authorized spend. Actual model/runtime cash usage is unmeasured. No package, SDK, provider call, signing, payment, custody, financial qualification stage, deployment, publication or merge was introduced. This report starts no follow-on task.
+
+
+## Record-reference presentation correction
+
+The coordinator's visual review identified that the first N40 candidate printed full creator review/operation identifiers inline. The current view moves those technical identifiers into **Inspect original creator cost record**. Trader quote and intent references likewise use **Inspect original trade cost record**. The native details are closed initially, keyboard operable, and retain the exact selectable text when expanded. Human amounts, asset/decimal information, historical/current fixture context and cost caveats remain visible.
+
+Original `efe13a64d4f1afff5ea9b63721f585a18236b969` captures, `COST-BREAKDOWN-CHECKS.json` and `COST-BREAKDOWN-EVIDENCE.json` are unchanged. New screenshots and three focused passing browser groups are in `cost-record-details-evidence/`; the focused check verifies actual hidden/visible behavior, exact digest/operation values after native Enter, 320px wrapping and unchanged consent/journal. Native closed-details geometry can retain a layout box in Chromium, so visibility is checked with `checkVisibility()` rather than assuming a zero bounding box. The existing six cost-browser groups and the 95-test Node suite still pass.
+
+The explicit current receipt is now `COST-RECORD-DETAILS-EVIDENCE.json`. Use it with the same source checker `--runtime-receipt` argument, or with N27's exact-commit layered command. Only markup and validation/evidence/documentation changed; no fee calculation, model, server, journal or action changed. The original source and all earlier receipts remain available at their pinned commits.
