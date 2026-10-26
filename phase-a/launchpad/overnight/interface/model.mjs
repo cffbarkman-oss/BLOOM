@@ -3,6 +3,7 @@ import {newSession, apply as creatorApply, view as creatorView} from '../../ui/s
 import {feePreview} from '../../local/contract.mjs';
 import {feeModel} from '../../local/fixtures.mjs';
 import {digest, need, keys, units} from '../../local/primitives.mjs';
+import {catalogue,discoveryView,preferences,linkedWalletFixture} from './discovery.mjs';
 
 export const SCALE=1000000n;
 export const projects=Object.freeze([
@@ -55,6 +56,7 @@ export function reduceApp(state,request){
   need(request.action!=='creator.reset','USE_ARCHIVE_ACTION_TO_PRESERVE_CURRENT_STUDY');
   n.creator=creatorApply(state.creator,{action:request.action.slice(8),version:state.creator.version,payload:request.payload});
  }else if(request.action.startsWith('trader.'))n.trader=reduceTrader(state.trader,request.action.slice(7),request.payload);
+ else if(request.action==='discovery.preferences'){n.discovery={preferences:preferences(request.payload)};}
  else if(request.action==='archive'){
   keys(request.payload,['confirm']);need(request.payload.confirm===true,'EXPLICIT_ARCHIVE_CONFIRMATION_REQUIRED');need(!state.creator.state?.snapshot.pending&&!state.trader.pending,'RECONCILE_PENDING_OUTCOMES_BEFORE_ARCHIVE');need(state.archives.length<20,'LOCAL_STUDY_ARCHIVE_LIMIT_EXPORT_BEFORE_NEW_STUDY');
   n.archives.push({study:state.study,creator:clone(state.creator),trader:clone(state.trader),unresolved:Boolean(state.creator.state?.snapshot.pending||state.trader.pending)});
@@ -65,5 +67,5 @@ export function reduceApp(state,request){
 export function present(state){
  const trader=clone(state.trader);trader.available=clone(trader.balances);
  if(trader.pending){const q=trader.pending.quote,k=q.side==='buy'?'quote':q.tokenId;trader.available[k]=(units(trader.available[k])-units(q.debitUnits)).toString();}
- return {version:state.version,study:state.study,creator:creatorView(state.creator),trader,projects,archives:state.archives.map(a=>({study:a.study,unresolved:a.unresolved,creatorStage:a.creator.state?.snapshot.stage??'DRAFT',trades:a.trader.receipts.length})),simulation:true,network:'none',signing:'NONE'};
+ return {version:state.version,study:state.study,creator:creatorView(state.creator),trader,projects:catalogue(projects),discovery:discoveryView(projects,state.discovery?.preferences),linkedWallet:clone(linkedWalletFixture),archives:state.archives.map(a=>({study:a.study,unresolved:a.unresolved,creatorStage:a.creator.state?.snapshot.stage??'DRAFT',trades:a.trader.receipts.length})),simulation:true,network:'none',signing:'NONE'};
 }

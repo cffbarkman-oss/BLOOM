@@ -28,3 +28,18 @@ The creator fixture remains the historical 800m/200m zero-deduction model and in
 The journal hash chain detects ordinary corruption; it is not authentication against an attacker controlling the filesystem or executable. No production Postgres integration, shared account system, deployment, security audit or full first-release acceptance follows.
 
 [Rendered evidence](previews/index.html) · [Browser checks](CHECKS.json) · [Source receipt](EVIDENCE.json)
+
+## N10 discovery extension — PS01-C/D
+
+The same workspace now adds optional discovery filters, direct identity search and a fictional observed-wallet context. Approved composition is ALL active groups (AND), ANY selected value within each group (OR), recovered from `OPTIONAL-LAUNCH-FILTERS-PRESETS-PROPOSAL.md`. Zero filters is valid. An optional available-price rule explicitly keeps unknown price with a label or excludes it from this filtered feed only. No numerical threshold, default safety screen, live index or expanded network is selected.
+
+All entry routes render the same warning, speculative-risk and missing-evidence explanations. Two fixtures share ORCH but have different exact network/fixture identities. The additional Orchard Echo fixture has no price or trade support; it is read-only. A fictional observed-wallet holding is separate from the trade-study account and cannot change its balance or permission. Search/direct/wallet context bypass feed filters. Missing price remains unavailable, not zero value.
+
+Preferences are added lazily by a new explicit action. The original initial-state bytes and financial branches remain compatible. The regression suite creates a real journal with frozen N02 `16b7db2`, stores an unknown trade, then reopens it under this reducer and persists preferences without changing that financial snapshot. There is no destructive reset or implicit schema migration.
+
+```sh
+node --test phase-a/launchpad/overnight/interface/*.test.mjs
+node phase-a/launchpad/overnight/interface/discovery-check.mjs
+```
+
+The existing N02 browser check remains a regression check. Its seven original screenshots and receipt are retained as historical N02 evidence, not recaptured as N10. [N10's three new screenshots](previews/discovery.html) and 11 browser groups are in [DISCOVERY-CHECKS.json](DISCOVERY-CHECKS.json) and [DISCOVERY-EVIDENCE.json](DISCOVERY-EVIDENCE.json). The combined Node suite has 19 checks. This is English browser-study evidence only; no participants, real wallet, native-device or multilingual acceptance is claimed. Full first-release obligations, including preset/community capabilities not built in this finite study, remain preserved.
