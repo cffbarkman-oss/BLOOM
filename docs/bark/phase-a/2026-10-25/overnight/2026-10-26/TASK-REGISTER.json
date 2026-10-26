@@ -39,7 +39,7 @@
       "integration": "52fb47d",
       "implementer_tests": "26 passed after fix",
       "previous_candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
-      "review_finding": "P2 strict-array hidden accessor; implementer fixed, independent closure pending"
+      "review_finding": "P2 strict-array hidden accessor fixed; independent closure recorded"
     },
     {
       "id": "N02",
@@ -94,7 +94,7 @@
       ],
       "candidate": null,
       "independent_review": null,
-      "preparation_status": "Independent review plan requested; no candidate accepted",
+      "preparation_status": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "review_dependencies": [
         "N01",
         "N02",
@@ -105,9 +105,11 @@
         "N08",
         "N09",
         "N10",
-        "N11"
+        "N11",
+        "N12",
+        "N13"
       ],
-      "current_frozen_scope": "N07 launcher; rolling N09/N10 candidates awaited",
+      "current_frozen_scope": "N10 at 56c124eb13b8188a906b185990ae035795a5dfb6",
       "activity": "N10 discovery review; N08/N11 implementations active"
     },
     {
@@ -136,7 +138,7 @@
         "material_findings_open": 0,
         "scope": "Pure manual synthetic order model, no real execution"
       },
-      "implementer_tests": "26, including100 varied-quantity sequences"
+      "implementer_tests": "29 supplied tests, including100 varied-quantity sequences"
     },
     {
       "id": "N05",
@@ -203,8 +205,8 @@
         "scope": "Private synthetic chart with explicit previously admitted renderer; no production/license completeness award"
       },
       "previous_candidate": "95d29ded270bd14d288b933f2af14725782adfdc",
-      "review_finding": "Decorative-green and flat-candle issues corrected; independent closure pending",
-      "implementer_tests": "7data+9browser groups;2screens"
+      "review_finding": "Decorative-green and flat-candle findings corrected and independently closed",
+      "implementer_tests": "7 data tests +10 browser groups; independent5 groups"
     },
     {
       "id": "N07",
@@ -268,7 +270,7 @@
       "integration_dependencies": [
         "N10"
       ],
-      "resource_dependency": "Wait for N10 implementation freeze / interface owner release; final review must cover both",
+      "resource_dependency": "N10 frozen; owner released interface files. Any N10 review correction takes priority.",
       "worktree": "/workspace/BARK-overnight-order-integration",
       "branch": "overnight/order-integration-2026-10-26",
       "base": "5c30a1660ee907cf5e3c862c58f817b4d31d637d"
@@ -305,7 +307,7 @@
         "material_findings_open": 0,
         "scope": "Read-only synthetic beneficiary display; no claims engine or real funding"
       },
-      "implementer_tests": "9 fixture/display tests,10 browser groups,3 captures; independent review pending"
+      "implementer_tests": "9 fixture/display tests +10 browser groups +8 independent groups; accepted"
     },
     {
       "id": "N10",
@@ -342,7 +344,7 @@
         "N01",
         "N02"
       ],
-      "resource_dependency": "Wait for N09 implementation freeze and file-owner availability; review fixes take priority",
+      "resource_dependency": "N09 frozen and independently accepted; owner available for separate studio files.",
       "source": "Approved S32 and launchpad baseline configurable sections; no economics or unreviewed mechanics",
       "files": [
         "phase-a/launchpad/overnight/creator-studio/",
@@ -359,6 +361,42 @@
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-creator-studio",
       "branch": "overnight/creator-studio-2026-10-26"
+    },
+    {
+      "id": "N12",
+      "title": "Synthetic public discussion and creator announcements",
+      "owner": "overnight_journal",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N01",
+        "N11"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/community-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COMMUNITY-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch."
+    },
+    {
+      "id": "N13",
+      "title": "Chart drawings and saved local presentation",
+      "owner": "overnight_interface",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N06",
+        "N08"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-DRAWINGS-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch."
     }
   ],
   "usage": {
@@ -414,6 +452,14 @@
     {
       "event": "PS01-B/D read-only beneficiary study independently accepted; rolling A/C/studio work continues",
       "review": "9ab78da3033a8768b89714ac01f1816808b9c3bd"
+    },
+    {
+      "event": "Reserved two source-mapped offline follow-ons after current file owners freeze; no additional simultaneous implementation",
+      "tasks": [
+        "N12",
+        "N13"
+      ],
+      "source": "NEXT-FRONTIER.md"
     }
   ],
   "rolling_supply": {
