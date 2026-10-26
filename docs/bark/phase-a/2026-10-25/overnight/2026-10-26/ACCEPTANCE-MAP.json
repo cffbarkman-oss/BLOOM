@@ -165,15 +165,19 @@
       "tasks": [
         "N06",
         "N13",
-        "N21"
+        "N21",
+        "N35",
+        "N36"
       ],
-      "state": "ACCEPTED_LOCAL_CHART_STUDIES_AND_ANNOTATIONS",
+      "state": "ACCEPTED_LOCAL_STUDIES_ANNOTATIONS_AND_DUPLICATION",
       "evidence": [
         "reviews/N06-REVIEW.md",
         "reviews/N13-REVIEW.md",
-        "reviews/N21-INDEPENDENT-REVIEW.md"
+        "reviews/N21-INDEPENDENT-REVIEW.md",
+        "reviews/N35-INDEPENDENT-FINAL-REVIEW.md",
+        "reviews/N36-INDEPENDENT-REVIEW.md"
       ],
-      "limits": "Finite synthetic OHLC/SMA/ROC/EMA/RSI, annotations, saved layouts and tested native browser gestures; no live data, full catalogue, physical/native-app or license-completeness award"
+      "limits": "Synthetic chart-only behavior; not full specialist catalogue, strategies, live data or trading authority. N37lock remains in progress."
     },
     {
       "journeys": [

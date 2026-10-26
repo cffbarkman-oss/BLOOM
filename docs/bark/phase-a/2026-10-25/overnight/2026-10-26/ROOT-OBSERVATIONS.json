@@ -586,6 +586,16 @@
       "files": 47,
       "receipt": "ROOT-NODE-N35-ALIGNED.txt",
       "scope": "N35correctedcurrentassembly; independentgeometryclosurepending"
+    },
+    {
+      "candidate": "da76665ff2eb31413da7d0c6609ab4243334afe8",
+      "recorded_utc": "2026-10-26T07:43:58.388252Z",
+      "command": "node --test --test-concurrency=2 (all49overnighttestfiles)",
+      "exit": 0,
+      "passed": 396,
+      "files": 49,
+      "receipt": "ROOT-NODE-N36.txt",
+      "scope": "N36integratedlocalassembly, no production acceptance"
     }
   ],
   "findings": [
@@ -727,14 +737,14 @@
       "kind": "independent P2",
       "candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
       "issue": "Previously unseen revision with foreign attachmentstudy accepted asCURRENT; journalunchanged",
-      "status": "Originalowner correcting; independentclosurepending"
+      "status": "Independently closed at9b15c32; review40dcc90 preservesoriginal failure"
     },
     {
       "id": "INDEPENDENT-N35-SHORT-HISTORY-DOMAIN",
       "kind": "independent geometry finding",
       "candidate": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
       "issue": "At15-minute/8bars, ROCxshift36.25px andRSIrange/xnull; price/MACD aligned. Same inherited issue onbase1f30.",
-      "status": "Originalowner correcting; all-four acceptance held"
+      "status": "Independently closed at4910d9c; review0349add preservesinherited baseline failure"
     }
   ],
   "new_packages": 0,

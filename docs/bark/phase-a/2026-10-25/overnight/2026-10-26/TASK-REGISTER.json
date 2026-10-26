@@ -2167,6 +2167,11 @@
       "tasks": [
         "N37"
       ]
+    },
+    {
+      "observed_utc": "2026-10-26T07:43:58.388252Z",
+      "event": "N36accepted; N37editlockactive; no changedwindowauthority",
+      "receipt": "WINDOW-CHECKPOINT-DUPLICATION.json"
     }
   ],
   "rolling_supply": {
