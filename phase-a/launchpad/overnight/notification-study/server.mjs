@@ -1,5 +1,5 @@
 /** Temporary fictional notification harness. Only actor-scoped safe projections leave the server. */
-import http from 'node:http';import {readFile,mkdtemp,rm} from 'node:fs/promises';import {randomBytes,timingSafeEqual} from 'node:crypto';import {join,resolve,dirname} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath,pathToFileURL} from 'node:url';import {openJournal} from '../journal/index.mjs';import {keys,digest} from '../../local/primitives.mjs';import {createActionAck} from '../interface/action-response.mjs';import {initialNotifications,reduceNotifications,notificationView} from './model.mjs';
+import http from 'node:http';import {readFile,mkdtemp,rm} from 'node:fs/promises';import {randomBytes,timingSafeEqual} from 'node:crypto';import {join,resolve,dirname} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath,pathToFileURL} from 'node:url';import {openJournal} from '../journal/index.mjs';import {keys,digest} from '../../local/primitives.mjs';import {createActionAck} from '../interface/action-response.mjs';import {ACTORS,initialNotifications,reduceNotifications,notificationView} from './model.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 export async function startNotificationHarness({directory}={}){
  const temporary=!directory;if(temporary)directory=await mkdtemp(join(tmpdir(),'bark-notification-study-'));let journal;
@@ -14,7 +14,7 @@ export async function startNotificationHarness({directory}={}){
    if(files.has(req.url)){if(req.method!=='GET')return send(405,{error:'METHOD_NOT_ALLOWED'});const f=files.get(req.url);return send(200,req.url==='/'?f.bytes.toString().replace('__REQUEST_TOKEN__',token):f.bytes,f.type);}
    if(req.url==='/favicon.ico')return send(204,'','text/plain');if(!['/api/view','/api/action'].includes(req.url))return send(404,{error:'PATH_NOT_ALLOWED'});
    const supplied=req.headers['x-bark-fixture-token'];if(typeof supplied!=='string'||supplied.length!==token.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(token)))return send(403,{error:'FIXTURE_TOKEN_REQUIRED'});
-   const selected=req.headers['x-bark-study-actor']??'mock-reader';let publicProjection;try{publicProjection=notificationView(journal.getState(),selected);}catch{return send(403,{error:'KNOWN_FIXTURE_ACTOR_REQUIRED'});}
+   const selected=req.headers['x-bark-study-actor']??'mock-reader';if(!ACTORS.some(actor=>actor.id===selected))return send(403,{error:'KNOWN_FIXTURE_ACTOR_REQUIRED'});let publicProjection;try{publicProjection=notificationView(journal.getState(),selected);}catch(error){return send(503,{error:['JOURNAL_WRITE_UNCERTAIN','JOURNAL_CLOSED'].includes(error.message)?error.message:'LOCAL_JOURNAL_UNAVAILABLE_NO_REPLACEMENT_CREATED'});}
    if(req.url==='/api/view'&&req.method==='GET')return send(200,publicProjection);
 
    if(req.url!=='/api/action'||req.method!=='POST'||req.headers.origin!==origin)return send(405,{error:'EXPLICIT_LOCAL_ACTION_REQUIRED'});
