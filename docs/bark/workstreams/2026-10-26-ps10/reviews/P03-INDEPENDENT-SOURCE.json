@@ -1,0 +1,11 @@
+{
+  "candidate": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+  "status": "PASS",
+  "candidateArtifacts": 27,
+  "inheritedSourcePins": 12,
+  "independentSourceCorruptionControls": 6,
+  "scopedChangedFiles": 29,
+  "contractUnchanged": true,
+  "modelJournalSharedVerifierAndChartUnchanged": true,
+  "scope": "Finite selected source/result audit, not full transitive/security qualification"
+}
