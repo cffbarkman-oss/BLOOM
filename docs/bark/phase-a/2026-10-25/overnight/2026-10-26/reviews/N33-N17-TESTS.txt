@@ -1,0 +1,19 @@
+✔ exact approved community and live tables match retained source bytes and historical approval supersession (16.558193ms)
+✔ independent Gold can meet while shorter Silver window fails; community minima are not live prerequisites (1.036057ms)
+✔ partial route progress never pools to produce a higher earned status (0.553706ms)
+✔ missing reviewed minimum stays unknown, reviewed credit is never added twice or exceeds total (0.570641ms)
+✔ complete days and high returns never replace accounting, valuation, precision, signs or review (0.89546ms)
+✔ all numeric boundary comparisons retain exact tier thresholds (0.839848ms)
+✔ ordinary losses/inactivity retain historical valid earned Gold separately from current failures (0.274104ms)
+✔ pending correction is not applied; supplied final correction preserves unrelated independent live status (0.496822ms)
+✔ paid plan grants no rank or role; paper remains later and no synthetic clock or financial data ingest exists (4.045162ms)
+✔ presentations and tables are detached; unknown scenario never falls back to a claimed rank (0.993374ms)
+✔ loopback server is read-only and contains only fixed aggregate fixture output, never rank/payment/ingestion routes (56.691463ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.66032
