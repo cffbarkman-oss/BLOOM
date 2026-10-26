@@ -1021,6 +1021,34 @@
       "worktree": "/workspace/BARK-overnight-appearance-import",
       "branch": "overnight/appearance-import-2026-10-26",
       "base": "e33cd96c19825c044003588fed5e4f09807766c9"
+    },
+    {
+      "id": "N29",
+      "title": "Explicit companion-study launcher and read-only index",
+      "owner": "overnight_journal",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N07",
+        "N16",
+        "N12",
+        "N15",
+        "N17",
+        "N19"
+      ],
+      "integration_dependencies": [
+        "N28"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "phase-a/launchpad/overnight/README.md",
+        "phase-a/launchpad/overnight/workspace-index/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COMPANION-INDEX-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "N28 frozen and owner released; no active producer files changed; final review before acceptance",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -1306,6 +1334,12 @@
     {
       "event": "Cash-statement output formatting corrected; safe appearance re-import admitted after N24 freeze",
       "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca"
+    },
+    {
+      "event": "Reserve one optional navigation/cleanup integration for already implemented companion studies after current feature work; no new scheduler or production architecture",
+      "tasks": [
+        "N29"
+      ]
     }
   ],
   "rolling_supply": {
