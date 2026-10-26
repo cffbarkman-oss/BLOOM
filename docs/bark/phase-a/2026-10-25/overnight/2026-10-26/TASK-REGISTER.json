@@ -1074,7 +1074,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N02",
@@ -1090,13 +1090,23 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
       "candidate": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
+        "review_commit": "549699730e3235994bbcf143ab8e014c5cf3602b",
+        "runtime_node_tests": 57,
+        "focused_browser_groups": 22,
+        "archive_browser_groups": 11,
+        "temporal_node_groups": 3,
+        "independent_temporal_controls": 12,
+        "material_findings_open": 0,
+        "scope": "Finite archived/current unsent support and temporal receipt correction; explicit successor receipt does not grant admission or current full-assembly acceptance"
+      },
       "worktree": "/workspace/BARK-overnight-archived-support",
       "branch": "overnight/archived-support-2026-10-26",
       "base": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
       "integration": "da4b1e7",
       "implementer_tests": "60 relevant Node tests, historical/current-source corruption controls; explicit current successor receipt needed on later N30/N32 assembly",
-      "review_finding": "Runtime P3 fix and artifact-only temporal source-check fix frozen; independent final closure pending",
+      "review_finding": "Original current-preview P3 and temporal source verification independently closed",
       "previous_candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
       "prior_candidates": [
         "afb32c21cc240175ac761cc2f609b89394809e6d"
@@ -1804,6 +1814,10 @@
       "observed_utc": "2026-10-26T06:34:42.938062Z",
       "event": "26 accepted components; fixed contrast candidate and new canned-case rehearsal remain explicitly unaccepted",
       "receipt": "WINDOW-CHECKPOINT-0635.json"
+    },
+    {
+      "event": "Current/archive unsent support and temporal source correction independently accepted",
+      "review": "549699730e3235994bbcf143ab8e014c5cf3602b"
     }
   ],
   "rolling_supply": {
