@@ -1,0 +1,16 @@
+{
+  "candidate": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+  "checks": [
+    "16 additional nonliteral/external/path/token/credential/argument forms reject; handle accessors never execute",
+    "actual13-origin full CLI (12 links) starts with retained unknown trade/new tokens/no directory or token projection; real SIGTERM closes all origins and preserves12 durable log/manifest hashes",
+    "private import-wiring diagnostic: actual last index-file failure after12 component listeners closes all12, keeps acknowledged unknown/journal bytes and releases all writer locks; restored source reopens successfully with cached repeated cleanup"
+  ],
+  "malformedControls": 16,
+  "fullCliOrigins": 13,
+  "indexLinks": 12,
+  "lateFailureListeners": 12,
+  "retainedDurableFiles": 12,
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "currentAssemblyAward": false,
+  "financialAuthority": false
+}

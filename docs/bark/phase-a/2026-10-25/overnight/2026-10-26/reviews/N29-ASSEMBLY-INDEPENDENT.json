@@ -1,0 +1,40 @@
+{
+  "candidate": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+  "checks": [
+    "all12 current server hashes and declared Git blobs verify",
+    "N24/N27/N28/N32 exact declared dependency source pins independently compared",
+    "25 independent active-file/membership/historical-chain/selector corruptions reject",
+    "launcher/index runtime source byte-identical to reviewed3098 baseline"
+  ],
+  "rejectedControls": [
+    "active phase-a/launchpad/overnight/interface/server.mjs",
+    "active phase-a/launchpad/overnight/order-study/server.mjs",
+    "active phase-a/launchpad/overnight/chart-study/server.mjs",
+    "active phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+    "active phase-a/launchpad/overnight/creator-studio/server.mjs",
+    "active phase-a/launchpad/overnight/community-study/server.mjs",
+    "active phase-a/launchpad/overnight/notification-study/server.mjs",
+    "active phase-a/launchpad/overnight/progression-study/server.mjs",
+    "active phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+    "active phase-a/launchpad/overnight/boost-study/server.mjs",
+    "active phase-a/launchpad/overnight/cash-statement-study/server.mjs",
+    "active phase-a/launchpad/overnight/creation-assistance-study/server.mjs",
+    "schema",
+    "membership-missing",
+    "membership-duplicate",
+    "declared-missing",
+    "declared-duplicate",
+    "declared-source-mismatch",
+    "declared-hash-mismatch",
+    "original-chain",
+    "historical REUSE-RECORD.json",
+    "historical RUNTIME-ASSEMBLY-N27.json",
+    "selector ../unreviewed.json",
+    "selector /tmp/arbitrary.json",
+    "selector UNKNOWN.json"
+  ],
+  "manifestSha256": "6aacde2e232cde3545755da88482772c3f2cfa93593e0dce7567e234e825c877",
+  "scope": "Twelve imported entrypoints and declared source facts only; not exhaustive transitive source or component admission",
+  "n32ComponentAcceptance": "SEPARATE_PENDING",
+  "financialAuthority": false
+}
