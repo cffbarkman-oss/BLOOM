@@ -1939,7 +1939,7 @@
     },
     {
       "id": "N44",
-      "title": "Bounded check of generic UI action acknowledgement binding",
+      "title": "Correct generic action acknowledgement binding after reproduced stale response",
       "owner": "overnight_interface",
       "state": "in_progress",
       "depends_on": [
@@ -1947,10 +1947,11 @@
         "N38",
         "N40"
       ],
-      "base": "c60e52119b2929c6bc12f07da57317ca16a44d2f",
+      "base": "41d778244918d2ff6fe4bb1cba010b58eb01aa9e",
       "worktree": "/workspace/BARK-overnight-response-check",
       "branch": "overnight/response-ack-check-2026-10-26",
       "files": [
+        "phase-a/launchpad/overnight/interface/",
         "phase-a/launchpad/overnight/response-binding-evaluation/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ACK-INVESTIGATION.md"
       ],
@@ -1961,8 +1962,16 @@
         "One actual loopback/browser reproduction using old coherent response for accepted pending action",
         "Record currentUI vs durablejournal and retry/secondattempt behavior",
         "No runtime changes until demonstrated defect assessed bycoordinator",
-        "Reject/close if duplicative or no meaningful defect; preserve source/results; samewindow andscope"
-      ]
+        "Reject/close if duplicative or no meaningful defect; preserve source/results; samewindow andscope",
+        "Missing/stale/foreign successreceipt retains exactrequest uncertainty, no falseSaved/balance",
+        "Legitimate duplicate/currentlater response and 409/500 semantics retained",
+        "Original reproduction and accepted source receipts preserved; frozen independent review"
+      ],
+      "confirmed_finding": {
+        "observed_utc": "2026-10-26T08:42:30.867451+00:00",
+        "summary": "Actualsubmit journalv3pending whileoldcoherentv2response200 makesUIclaimSaved, clearretry, show500available vs490reserved. Nextserverstaleguardrejects; exactretryduplicate; no seconddebit.",
+        "implementation_admitted": "Narrow additive successreceipt +clientverification before adoption/pendingclear; model/journal/economics unchanged"
+      }
     }
   ],
   "usage": {
