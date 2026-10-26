@@ -67,3 +67,7 @@ node phase-a/launchpad/overnight/chart-study/studies-browser-check.mjs /absolute
 ## N36 drawing duplication
 
 The object-tree Duplicate action creates a selected independent copy at unchanged canonical coordinates, preserving hidden/type/text/tone fields. Existing history, byte limits and presentation schema apply. [The scoped receipt](drawing-duplicate-2026-10-26/README.md) records keyboard/emulated-touch, storage, rejection and import-race evidence.
+
+## N37 drawing edit locks
+
+[The v4 lock receipt](drawing-lock-2026-10-26/README.md) adds model-enforced drawing edit/delete locks, preserving viewing/hiding and lock state on copies. Legacy layouts restore unlocked with unchanged content/capacity. This is an editing convenience, not a security or financial control.
