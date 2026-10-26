@@ -1293,7 +1293,9 @@
         "phase-a/launchpad/overnight/creator-studio/style.css",
         "phase-a/launchpad/overnight/community-study/style.css",
         "phase-a/launchpad/overnight/contrast-check/",
-        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTRAST-REPORT.md"
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTRAST-REPORT.md",
+        "phase-a/launchpad/overnight/progression-study/model.test.mjs",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTRAST-PATTERN-COMPATIBILITY.md"
       ],
       "acceptance": [
         "Correct observed visible small muted text ratio4.3425:1 on#1e1e26; retain selected Obsidian/Champagne hierarchy and green policy",
@@ -1306,7 +1308,13 @@
       "evidence": "ROOT-CONTRAST-INITIAL.json:beneficiary7 and creator-studio11 rendered failures; interface/order initial views0; ROOT-CONTRAST-COMPANIONS.json:community2;other6defaultcompanions0,3opacity exclusions",
       "limits": "Three demonstrated style files and bounded check/report; interface remains N32-exclusive; no new library/tool",
       "integration": "29e8a52",
-      "implementer_tests": "20 observed failing nodes perlayout now0 at1440/390/320; nine captures; fullCSS exactone-token delta; model/journalunchanged"
+      "implementer_tests": "20 observed failing nodes perlayout now0 at1440/390/320; nine captures; fullCSS exactone-token delta; model/journalunchanged",
+      "compatibility_addendum": {
+        "status": "independent review pending",
+        "owner": "root integration",
+        "reason": "N17 historical borrowed-style comparison; no runtime change"
+      },
+      "root_integration_test": "344/345 current Node subset; only N17 old pattern-style hash failed. N29 source gate separately pending."
     },
     {
       "id": "N34",
