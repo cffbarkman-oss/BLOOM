@@ -1414,7 +1414,7 @@
       "id": "N34",
       "title": "Fictional case review and independent appeal rehearsal",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N14"
@@ -1439,7 +1439,10 @@
       "branch": "overnight/case-rehearsal-2026-10-26",
       "base": "da486b4958afaf88a6897d1ddc878679a906b5e5",
       "integration": "5d311f7",
-      "implementer_tests": "16Node +9browser groups;4screenshots; exactpolicy/journal pins; independentreviewpending"
+      "implementer_tests": "16Node +9browser groups;4screenshots; exactpolicy/journal pins; independentreviewpending",
+      "review_finding": "Root P3 response fidelity: initial view accepts altered fixed receipt anchor64805\u21920. Server output correct; focused first-view binding correction assigned.",
+      "initial_candidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
+      "root_repro": "ROOT-N34-ANCHOR-REPRO.mjs"
     }
   ],
   "usage": {

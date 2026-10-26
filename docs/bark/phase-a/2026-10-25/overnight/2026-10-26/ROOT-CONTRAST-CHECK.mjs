@@ -15,6 +15,7 @@ if(process.argv.includes('--remaining-companions'))cases.splice(0,cases.length,
  ['cash-statement-study','startStatementHarness','window.statementProbe?.ready'],
  ['creation-assistance-study','startAssistanceHarness','window.assistanceProbe?.ready']);
 if(process.argv.includes('--interface-states'))cases.splice(0,cases.length,['interface','startHarness','window.studyProbe?.ready']);
+if(process.argv.includes('--case-only'))cases.splice(0,cases.length,['case-study','startCaseHarness','window.caseStudyProbe?.ready']);
 const probe=()=>{
  const rgba=s=>{const v=s.match(/[\d.]+/g)?.map(Number);return v?.length>=3?[...v.slice(0,3),v[3]??1]:null;};
  const blend=(a,b)=>a.slice(0,3).map((x,i)=>x*a[3]+b[i]*(1-a[3]));
