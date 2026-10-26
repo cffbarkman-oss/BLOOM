@@ -28,3 +28,7 @@ node --test phase-a/launchpad/overnight/journal/journal.test.mjs
 ```
 
 The checks include original accepted curve/direct session reducers, unknown-state restart, exact/conflicting retries, stale/concurrent requests, abrupt process exit, racing processes, hash/replay corruption, missing log/suffix, torn-tail preservation, strict JSON, symlink refusal and close/poison behavior. Independent review remains separate from implementer checks.
+
+Lock-publication diagnostic clarification
+
+A contender can observe `writer.lock` after the owner creates it with exclusive-create but before owner metadata is written/synced. That contender fails closed with `JOURNAL_LOCK_INVALID`; it does not remove the incomplete lock or acquire a second writer. The multiprocess race oracle now permits this safe refusal alongside active-writer/recovery-guard refusal, while still requiring exactly one acquired writer and exactly one final record/value1. A deterministic empty/partial/invalid lock fixture verifies refusal preserves lock bytes, acknowledged log/manifest and guard cleanup; a completed live-owner lock remains protected. Only explicit test-owned cleanup allows subsequent acquisition. No lock algorithm was changed.
