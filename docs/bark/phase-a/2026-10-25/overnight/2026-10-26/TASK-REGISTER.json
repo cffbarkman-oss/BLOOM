@@ -108,7 +108,7 @@
         "N11"
       ],
       "current_frozen_scope": "N07 launcher; rolling N09/N10 candidates awaited",
-      "activity": "Initial batch accepted; waiting for next frozen N09/N10 candidates"
+      "activity": "Reviewing N09; N10 awaited; N11 active independent implementation"
     },
     {
       "id": "N04",
@@ -248,8 +248,7 @@
         "N01",
         "N02",
         "N04",
-        "N05",
-        "N10"
+        "N05"
       ],
       "files": [
         "phase-a/launchpad/overnight/interface/"
@@ -261,14 +260,18 @@
         "PS01-D contextual help and traceability"
       ],
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "integration_dependencies": [
+        "N10"
+      ],
+      "resource_dependency": "Wait for N10 implementation freeze / interface owner release; final review must cover both"
     },
     {
       "id": "N09",
       "packet_task": "PS01-B",
       "title": "Read-only synthetic beneficiary and reward activity",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -285,8 +288,9 @@
         "Read-only or display-only scenarios; no P1/P2",
         "PS01-D accessibility/help and existing source-model limits"
       ],
-      "candidate": null,
-      "independent_review": null
+      "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
+      "independent_review": null,
+      "implementer_tests": "9 fixture/display tests,10 browser groups,3 captures; independent review pending"
     },
     {
       "id": "N10",
@@ -317,7 +321,7 @@
       "id": "N11",
       "title": "Safe editable launch-page preview components",
       "owner": "overnight_journal",
-      "state": "waiting",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02"
@@ -336,7 +340,9 @@
         "Keyboard/mobile preview with actual browser evidence"
       ],
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-creator-studio",
+      "branch": "overnight/creator-studio-2026-10-26"
     }
   ],
   "usage": {
@@ -380,6 +386,10 @@
       "event": "N01-N07 finite initial batch accepted; rolling PS01 frontier remains active",
       "root_combined_node_tests": 87,
       "production_qualification": false
+    },
+    {
+      "event": "PS01-B frozen for independent review; creator-studio follow-on admitted on free owner; PS01-C continues",
+      "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f"
     }
   ],
   "rolling_supply": {
