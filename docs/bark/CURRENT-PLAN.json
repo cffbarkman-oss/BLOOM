@@ -154,7 +154,7 @@
     "authority": "docs/bark/workstreams/2026-10-26-ps04/RECEIPT.json",
     "register": "docs/bark/workstreams/2026-10-26-ps04/TASK-REGISTER.json",
     "usage": "docs/bark/workstreams/2026-10-26-ps04/USAGE-LEDGER.json",
-    "status": "NewseparateA1product+architecturepreparationadmitted; no financialimplementation",
+    "status": "P01 finite component accepted; assembly review and P02/P03 bounded implementation active; architecture preparation complete with qualified verdict blocked",
     "product_cap_aggregate_hours": 4,
     "architecture_cap_aggregate_hours": 8,
     "combined_cap_aggregate_hours": 12,
@@ -170,6 +170,10 @@
     "reviewer_preference_only": [
       "Neodyme",
       "Sec3alternative"
-    ]
+    ],
+    "PS07": "docs/bark/workstreams/2026-10-26-ps04/PS07-RECEIPT.json",
+    "R01": "docs/bark/workstreams/2026-10-26-ps04/R01-RECEIPT.json",
+    "product_acceptance": "docs/bark/workstreams/2026-10-26-ps04/reviews/P01-FINAL-REVIEW.md",
+    "architecture_preparation": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md"
   }
 }

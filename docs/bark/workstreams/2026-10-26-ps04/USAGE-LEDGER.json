@@ -268,7 +268,7 @@
       "contributor": "root",
       "task": "P01 acceptance integration/P02 admission",
       "start_utc": "2026-10-26T12:48:01.017363+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:48:45.218563+00:00",
       "kind": "Accepted candidate integration, next concrete requirement admission"
     },
     {
@@ -332,6 +332,12 @@
       "start_utc": "2026-10-26T12:47:42.990558+00:00",
       "stop_utc": "2026-10-26T12:48:01.017363+00:00",
       "reason": "Waiting for component review release; implementation/reviewer proceed with exclusive leases"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:48:45.218563+00:00",
+      "stop_utc": null,
+      "reason": "Both exclusive implementation leases and independent assembly review are active; await frozen outputs without duplicate work"
     }
   ]
 }
