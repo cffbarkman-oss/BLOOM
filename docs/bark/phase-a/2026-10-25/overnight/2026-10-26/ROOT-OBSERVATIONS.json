@@ -616,6 +616,16 @@
       "files": 53,
       "receipt": "ROOT-NODE-N38.txt",
       "scope": "Current local assembly after N38 plus explicit N29 runtime successor; pending independent component review; no exclusions"
+    },
+    {
+      "observed_utc": "2026-10-26T07:59:55.898273+00:00",
+      "command": "node --test --test-concurrency=2 (all55overnighttestfiles)",
+      "candidate": "61d4e5a7d9379accf9e54da98e1e22f2c1ddd273",
+      "result": "PASS",
+      "passed": 418,
+      "files": 55,
+      "receipt": "ROOT-NODE-N39.txt",
+      "scope": "Current local assembly after N39 and explicit runtime successor; component review pending; no exclusions"
     }
   ],
   "findings": [

@@ -1772,6 +1772,32 @@
       ],
       "worktree": "/workspace/BARK-overnight-cost-breakdown",
       "branch": "overnight/cost-breakdown-2026-10-26"
+    },
+    {
+      "id": "N41",
+      "title": "Optional fixture assistance in creator visual studio",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [
+        "N11",
+        "N18",
+        "N24",
+        "N28"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/STUDIO-ASSISTANCE-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "N18 accepted stateless fixture assistance remains separate from accepted visual studio/persistence; integrate existing contract without inference",
+      "acceptance": [
+        "Explicit current/proposed diff and consent, optional manual path",
+        "Reuse exact N18 text patch validation; retain appearance/context/saved metadata",
+        "Latest-intent response binding across edit/import/load/reset",
+        "No auto-save/export/attach, financial change or real AI claim; focused browser and independent review"
+      ]
     }
   ],
   "usage": {
