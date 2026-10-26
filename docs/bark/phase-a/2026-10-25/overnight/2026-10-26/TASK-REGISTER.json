@@ -1020,7 +1020,8 @@
       ],
       "files": [
         "phase-a/launchpad/overnight/creator-studio/",
-        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-IMPORT-REPORT.md"
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-IMPORT-REPORT.md",
+        "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs"
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
@@ -1028,7 +1029,8 @@
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-appearance-import",
       "branch": "overnight/appearance-import-2026-10-26",
-      "base": "e33cd96c19825c044003588fed5e4f09807766c9"
+      "base": "e33cd96c19825c044003588fed5e4f09807766c9",
+      "compatibility_gate": "Investigate inherited non-idempotent URL normalization against old saved drafts before any validation change. Prefer minimal exporter-boundary refusal if stricter validation would break legacy replay; retain original receipts and add explicit current-runtime compatibility evidence."
     },
     {
       "id": "N29",
@@ -1380,6 +1382,9 @@
     {
       "event": "Read-only cash statement accepted after derived-output formatting correction",
       "review": "cf990d0193a90090b1b8e6555fd80e8be5b84800"
+    },
+    {
+      "event": "Appearance import uncovered an inherited non-roundtripping URL export; legacy replay compatibility gate precedes any fix, no input policy or historical state silently changed"
     }
   ],
   "rolling_supply": {
