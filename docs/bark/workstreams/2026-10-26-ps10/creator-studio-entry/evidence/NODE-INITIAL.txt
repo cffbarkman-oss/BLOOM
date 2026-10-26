@@ -1,0 +1,19 @@
+✔ context links are exact role/literal-loopback fixed routes and canonical read-only request only (2.288654ms)
+✔ unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary (1.856938ms)
+✔ order document parser allows only canonical root plus one supported context envelope (2.110711ms)
+✔ runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed (111.39849ms)
+✔ card keeps unavailable/unknown disposition and existing book recovery visible (0.326021ms)
+✔ typed fixed-root studio entry carries no creator context or authority (1.660878ms)
+✔ missing/invalid/unknown context stays disconnected without a broken active link (0.352419ms)
+✔ server relatedStudioStudy is runtime metadata only; every setter and initial handle uses reused validator (74.218596ms)
+✔ unchanged strict v1 import boundaries remain exact for both saved path families (2.904471ms)
+✔ related-study links are normalized literal-loopback roots of the expected role only (1.4783ms)
+✔ navigation does not invoke accessor fields or permit hidden/symbol data (0.276838ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.769113
