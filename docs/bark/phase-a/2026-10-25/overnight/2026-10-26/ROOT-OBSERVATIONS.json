@@ -214,6 +214,12 @@
       "issue": "Private reviewer panel omitted restricted current/original revisions before allowing Restore",
       "candidate_fix": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
       "status": "Independently closed atb8ae2a9;review880058a"
+    },
+    {
+      "id": "INDEPENDENT-N13-ASYNC-AND-EXACT",
+      "kind": "P2 import/startup races and P3 exact annotation formatting",
+      "candidate_fix": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
+      "status": "Independently closed; review08c28b2 retains separate original/final reproductions"
     }
   ],
   "new_packages": 0,

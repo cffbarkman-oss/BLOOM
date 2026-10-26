@@ -147,11 +147,15 @@
         "S07"
       ],
       "tasks": [
-        "N06"
+        "N06",
+        "N13"
       ],
-      "state": "ACCEPTED_LOCAL_SYNTHETIC_CHART",
-      "evidence": "reviews/N06-REVIEW.md",
-      "limits": "Finite OHLC/volume/SMA/ROC controls only; no live data/full catalogue/native runtime/license award"
+      "state": "ACCEPTED_LOCAL_CHART_AND_ANNOTATIONS",
+      "evidence": [
+        "reviews/N06-REVIEW.md",
+        "reviews/N13-REVIEW.md"
+      ],
+      "limits": "Finite synthetic OHLC/studies/annotations/presentation only; no live data, full catalogue, native runtime or license award"
     },
     {
       "journeys": [

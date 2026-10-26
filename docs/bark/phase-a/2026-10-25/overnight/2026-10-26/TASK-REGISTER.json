@@ -116,8 +116,8 @@
         "N19",
         "N20"
       ],
-      "current_frozen_scope": "N13 final00064cca;N14/N17queued",
-      "activity": "N13 chart review;N14 next;N15/N17 active",
+      "current_frozen_scope": "N14 at6143af7f894dc3825c15b5d51f469dae1b6ae307",
+      "activity": "N14 support review;N17/N15/N18 queued;N19/N20 implementation active",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -474,7 +474,7 @@
       "id": "N13",
       "title": "Chart drawings and saved local presentation",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N06"
       ],
@@ -484,7 +484,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "08c28b2c3f3e8d9e51b0398ab93b65bdc332dd93",
+        "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
+        "node_tests": 17,
+        "browser_groups": 16,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Local chart presentation/annotations only; no financial or full catalogue qualification"
+      },
       "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
       "resource_dependency": "N08 frozen; review corrections take priority",
       "worktree": "/workspace/BARK-overnight-chart-drawings",
@@ -496,14 +504,14 @@
       "root_checks": "16Node tests pass;actual desktop/mobile chart captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "fixed; independent closure pending",
+        "status": "closed independently",
         "summary": "Delayed earlier layout file import overwrites newer imported/edited presentation",
         "fix_owner": "overnight_interface"
       },
       "additional_review_findings": [
         {
           "priority": "P3",
-          "status": "fixed; independent closure pending",
+          "status": "closed independently",
           "summary": "Float-based annotation editor/list formatting changes valid safe-integer price by one unit on unchanged Update",
           "counterexample": "900719925473.9002 ->900719925473.9001",
           "fix_owner": "overnight_interface",
@@ -511,7 +519,7 @@
         },
         {
           "priority": "P2",
-          "status": "fixed; independent closure pending",
+          "status": "closed independently",
           "summary": "Startup saved-layout restore can overwrite early native form input while initial renderer refresh awaits",
           "fix_owner": "overnight_interface"
         }
@@ -858,6 +866,10 @@
     {
       "event": "Fixture assistance review frozen;unfunded boost nomination study admitted separately",
       "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126"
+    },
+    {
+      "event": "N13 chart annotations accepted after both async races and exact-unit formatting correction",
+      "review": "08c28b2c3f3e8d9e51b0398ab93b65bdc332dd93"
     }
   ],
   "rolling_supply": {
