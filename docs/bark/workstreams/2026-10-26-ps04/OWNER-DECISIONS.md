@@ -1,0 +1,7 @@
+# PS04 owner selections — 26 October 2026
+
+The supplied PS04 packet explicitly authorizes A1: separate nonfinancial product integration (four aggregate contributor hours including focused independent review) and mechanism design/review (eight aggregate hours; twelve combined). New work cannot start before11:43:19UTC and must stop by23:43:19UTC or earlier cap/stop. No transfers, per-agent multiplication or reset. Architecture preparation may proceed; no appointed qualified Solana/security reviewer exists, so a qualified independent verdict is blocked. AI product review is not such an appointment.
+
+B1 newly selects a dedicated liquid Bark-owned compensation reserve with explicit replenishment as planning direction. Compare three- and six-month operating runway. Amount, assets, actual funding, replenishment controls, cash/runway, caps/deductibles and payout deadlines remain undecided. D/O/W/R/J/C/Q/A stay separate; protected/owed/restricted funds cannot fund Bark operations or compensation. No spending/payment commitment follows.
+
+The exact received source and hash are in RECEIPT.json and received/PS04.txt. The referenced Mac owner-approval/decision-review files were not accessed; the full supplied packet is the operational authority. Existing rights, scope/economics, hybrid coverage selection and all unappointed roles remain unchanged. Older recommendation-only reserve wording remains historical; this dated B1 selection governs the planning direction now.

@@ -1,0 +1,79 @@
+{
+  "schema": "PS04_WORKSTREAMS_V1",
+  "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+  "receipt": "docs/bark/workstreams/2026-10-26-ps04/RECEIPT.json",
+  "usage_ledger": "docs/bark/workstreams/2026-10-26-ps04/USAGE-LEDGER.json",
+  "outer_stop_utc": "2026-10-26T23:43:19Z",
+  "caps_seconds": {
+    "product": 14400,
+    "architecture": 28800,
+    "combined": 43200,
+    "architecture_cached_candidate_subset": 7200
+  },
+  "old_window_status": "Closed11:43:19UTC;46acceptedruntimeitems;N48proofonly;oldcheckpointsunchanged",
+  "tasks": [
+    {
+      "id": "PS04-P01",
+      "lane": "product",
+      "title": "Existing product walkthrough and first chart/device integration",
+      "owner": "overnight_journal",
+      "state": "admitted_walkthrough_only",
+      "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+      "worktree": "/workspace/BARK-ps04-product",
+      "branch": "workstreams/ps04-product-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/workstreams/2026-10-26-ps04/product/"
+      ],
+      "acceptance": [
+        "Inspectactualcombinedexistingproductpathandmapmissingtransitionsbeforeedits",
+        "PreferCH17/S07/S41two-desktop-pane/focused-mobile slice afterwalkthrough; preserve1/2/4/8fullscope",
+        "ReuseN32/N41/N39/N08; no independentjournal/account merger",
+        "Frozen desktop/mobile scenario, focused changed-boundaryregression, exact requirementmap, existingindependentproductreview"
+      ],
+      "candidate": null,
+      "review": null,
+      "next_ready": "Inspect unfinishedapproved pane/device/integration requirements after P01acceptance, withinremainingproductcap; no autoactivationofspeculativefeatures"
+    },
+    {
+      "id": "PS04-A01",
+      "lane": "architecture",
+      "title": "P1/P2 authority, failure/recovery, reuse/source-rights and cost-input design preparation",
+      "owner": "overnight_interface",
+      "state": "admitted_preparation_only",
+      "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+      "worktree": "/workspace/BARK-ps04-architecture",
+      "branch": "workstreams/ps04-architecture-2026-10-26",
+      "files": [
+        "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/"
+      ],
+      "source_candidates": [
+        "DAMMv2program5398b5c7c534de014091132da37c6478cce671a8 with pinnedclient7ba4162ed925c609b6737010ecd73835edf7b2cd as interface evidence",
+        "Squads4 af94153ff77a28b6effe46b9c94baaa93742b48c comparator"
+      ],
+      "source_subset_cap_seconds": 7200,
+      "qualified_reviewer": null,
+      "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+      "candidate": null,
+      "review": null,
+      "next_ready": "Independentqualifiedverdictonlyafteractualappointment; preparationmayfinishwithoutverdict"
+    }
+  ],
+  "reserve_B1": {
+    "selected_planning_direction": true,
+    "amount": null,
+    "assets": null,
+    "funded": false,
+    "replenishment_controls": null,
+    "runway_month_scenarios": [
+      3,
+      6
+    ],
+    "cash_A": null,
+    "compensation_cap": null,
+    "payout_promise": false
+  },
+  "resource_policy": "Reuseexisting2implementers+coordinator+productreviewer maximum; no newcontexts/paidcapacity/settings",
+  "financial_implementation_activated": false,
+  "new_external_spend_authorized_usd": 0
+}

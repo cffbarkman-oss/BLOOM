@@ -1,0 +1,44 @@
+{
+  "schema": "PS04_ATTRIBUTABLE_ELAPSED_V1",
+  "policy": "Conservative elapsed contributor intervals; parallel contributors charged separately; no lane transfers/resets. Initial shared root admission charged in full to both lanes as conservative over-count, disclosed rather than claimed precise activeeffort. Open intervals debit through currentUTC when deciding headroom.",
+  "caps_seconds": {
+    "product": 14400,
+    "architecture": 28800,
+    "combined": 43200,
+    "architecture_cached_candidate_subset": 7200
+  },
+  "outer_stop_utc": "2026-10-26T23:43:19Z",
+  "intervals": [
+    {
+      "id": "PS04-C0-P",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-C0",
+      "start_utc": "2026-10-26T11:44:25Z",
+      "stop_utc": "2026-10-26T11:48:25.099674+00:00",
+      "kind": "sharedreceipt/reconciliation/planning; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-C0-A",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS04-C0",
+      "start_utc": "2026-10-26T11:44:25Z",
+      "stop_utc": "2026-10-26T11:48:25.099674+00:00",
+      "kind": "sharedreceipt/reconciliation/baseline; conservativelychargedbothlanes"
+    },
+    {
+      "id": "PS04-P-C1",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-P01-admission/coordination",
+      "start_utc": "2026-10-26T11:48:25.099674+00:00",
+      "stop_utc": null,
+      "kind": "Productrequirements/ownership/integrationcoordination"
+    }
+  ],
+  "actual_model_tool_cash_cost": null,
+  "active_effort_telemetry": null,
+  "new_spend_authorized_usd": 0,
+  "qualified_review_usage_seconds": 0
+}
