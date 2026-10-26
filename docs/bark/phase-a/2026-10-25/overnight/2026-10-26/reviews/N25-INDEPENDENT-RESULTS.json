@@ -1,0 +1,245 @@
+{
+  "candidate": "47e98b617f854461c0138bd1143a93ef5fe991d2",
+  "checks": [
+    "27 independent malformed/unknown/cycle/lease/owner/boundary/review/Git controls reject, all inputs preserved",
+    "16 independent invalid/unknown binding variants reject; source alias/dual matching bind correctly; explicitly legacy unbound receipts and distinct assembly retain documented compatibility",
+    "exact start/deadline microsecond boundaries and naive time checked; expiry returns no candidates, never cancels/starts or changes records",
+    "actual frozen register plus real CLI failure protocol checked; register/temporary inputs remain byte-identical; shell-shaped ref never executes"
+  ],
+  "negative_cases": [
+    {
+      "case": "duplicate task",
+      "rejected": true,
+      "error": "Duplicate task: A"
+    },
+    {
+      "case": "unknown build dependency",
+      "rejected": true,
+      "error": "Unknown dependency: missing"
+    },
+    {
+      "case": "unknown integration dependency",
+      "rejected": true,
+      "error": "Unknown dependency: missing"
+    },
+    {
+      "case": "integration/build cycle",
+      "rejected": true,
+      "error": "Dependency cycle: A"
+    },
+    {
+      "case": "malformed dependency",
+      "rejected": true,
+      "error": "Invalid dependency value: B"
+    },
+    {
+      "case": "malformed files",
+      "rejected": true,
+      "error": "Invalid list: B/files"
+    },
+    {
+      "case": "absolute lease",
+      "rejected": true,
+      "error": "Unsafe lease path: B"
+    },
+    {
+      "case": "parent traversal lease",
+      "rejected": true,
+      "error": "Unsafe lease path: B"
+    },
+    {
+      "case": "normalized nested overlap",
+      "rejected": true,
+      "error": "Overlapping active files: C/B"
+    },
+    {
+      "case": "duplicate active owner",
+      "rejected": true,
+      "error": "Owner has multiple active tasks"
+    },
+    {
+      "case": "missing clean review",
+      "rejected": true,
+      "error": "Acceptance lacks clean review: A"
+    },
+    {
+      "case": "open finding",
+      "rejected": true,
+      "error": "Acceptance lacks clean review: A"
+    },
+    {
+      "case": "boolean is not review count",
+      "rejected": true,
+      "error": "Acceptance lacks clean review: A"
+    },
+    {
+      "case": "absent review Git object",
+      "rejected": true,
+      "error": "Missing accepted commit: A"
+    },
+    {
+      "case": "absent matched candidate Git object",
+      "rejected": true,
+      "error": "Missing accepted commit: A"
+    },
+    {
+      "case": "moving ref",
+      "rejected": true,
+      "error": "Review/candidate mismatch: A"
+    },
+    {
+      "case": "shell-shaped ref",
+      "rejected": true,
+      "error": "Review/candidate mismatch: A"
+    },
+    {
+      "case": "changed boundary schemaTrue",
+      "rejected": true,
+      "error": "Wrong window/schema"
+    },
+    {
+      "case": "changed boundary new_spend_usd_limitFalse",
+      "rejected": true,
+      "error": "Spending boundary changed"
+    },
+    {
+      "case": "changed boundary new_spend_usd_limit1",
+      "rejected": true,
+      "error": "Spending boundary changed"
+    },
+    {
+      "case": "changed boundary Q1_Q6_activatedTrue",
+      "rejected": true,
+      "error": "Historical/financial boundary changed"
+    },
+    {
+      "case": "changed boundary prior_phase_A_unchangedFalse",
+      "rejected": true,
+      "error": "Historical/financial boundary changed"
+    },
+    {
+      "case": "changed boundary deadline_utc'2026-10-27T11:43:19Z'",
+      "rejected": true,
+      "error": "Window clock changed"
+    },
+    {
+      "case": "active incomplete dependency",
+      "rejected": true,
+      "error": "Active task lacks accepted build dependency: B"
+    },
+    {
+      "case": "accepted incomplete dependency",
+      "rejected": true,
+      "error": "Accepted task has incomplete dependency: A"
+    },
+    {
+      "case": "implementer ceiling",
+      "rejected": true,
+      "error": "Registered implementer ceiling exceeded"
+    },
+    {
+      "case": "context ceiling",
+      "rejected": true,
+      "error": "Registered context ceiling exceeded"
+    },
+    {
+      "case": "present binding candidateNone",
+      "rejected": true,
+      "error": "Invalid review source binding: A/candidate"
+    },
+    {
+      "case": "present binding candidate''",
+      "rejected": true,
+      "error": "Invalid review source binding: A/candidate"
+    },
+    {
+      "case": "present binding candidateFalse",
+      "rejected": true,
+      "error": "Invalid review source binding: A/candidate"
+    },
+    {
+      "case": "present binding candidate0",
+      "rejected": true,
+      "error": "Invalid review source binding: A/candidate"
+    },
+    {
+      "case": "present binding candidate[]",
+      "rejected": true,
+      "error": "Invalid review source binding: A/candidate"
+    },
+    {
+      "case": "present binding candidate{}",
+      "rejected": true,
+      "error": "Invalid review source binding: A/candidate"
+    },
+    {
+      "case": "present binding candidate'HEAD'",
+      "rejected": true,
+      "error": "Invalid review source binding: A/candidate"
+    },
+    {
+      "case": "present binding candidate'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'",
+      "rejected": true,
+      "error": "Review/candidate mismatch: A"
+    },
+    {
+      "case": "present binding source_candidateNone",
+      "rejected": true,
+      "error": "Invalid review source binding: A/source_candidate"
+    },
+    {
+      "case": "present binding source_candidate''",
+      "rejected": true,
+      "error": "Invalid review source binding: A/source_candidate"
+    },
+    {
+      "case": "present binding source_candidateFalse",
+      "rejected": true,
+      "error": "Invalid review source binding: A/source_candidate"
+    },
+    {
+      "case": "present binding source_candidate0",
+      "rejected": true,
+      "error": "Invalid review source binding: A/source_candidate"
+    },
+    {
+      "case": "present binding source_candidate[]",
+      "rejected": true,
+      "error": "Invalid review source binding: A/source_candidate"
+    },
+    {
+      "case": "present binding source_candidate{}",
+      "rejected": true,
+      "error": "Invalid review source binding: A/source_candidate"
+    },
+    {
+      "case": "present binding source_candidate'HEAD'",
+      "rejected": true,
+      "error": "Invalid review source binding: A/source_candidate"
+    },
+    {
+      "case": "present binding source_candidate'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'",
+      "rejected": true,
+      "error": "Review/candidate mismatch: A"
+    }
+  ],
+  "actual_snapshot": {
+    "status": "PASS",
+    "tasks": 30,
+    "accepted": 20,
+    "registered_active_owners": [
+      "overnight_interface",
+      "overnight_journal",
+      "phase_a_routed_review"
+    ],
+    "window_open": true,
+    "dependency_ready_only": [],
+    "manual_admission_required": true,
+    "limits": "Checks declared structure/receipts only; not actual agents, code scope, authorization, security or production readiness. Never dispatches work."
+  },
+  "source_sha256": "641310447381de706290cccd22b9c9d170304848b2db3f063ece1de1b25a278c",
+  "register_sha256": "cf6b837ef2261d05e3a33b95290fae9fff3706814fc7ef53bb69b723bc31101a",
+  "no_dispatch": true,
+  "no_admission": true,
+  "semantic_review_authentication": false
+}

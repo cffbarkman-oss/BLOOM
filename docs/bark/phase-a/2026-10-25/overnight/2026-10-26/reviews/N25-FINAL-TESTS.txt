@@ -1,0 +1,15 @@
+test_acceptance_requires_clean_pinned_review (test_window_check.CheckTests.test_acceptance_requires_clean_pinned_review) ... ok
+test_alias_binding_and_dual_bindings_match_without_conflating_assembly (test_window_check.CheckTests.test_alias_binding_and_dual_bindings_match_without_conflating_assembly) ... ok
+test_conflicting_owners_leases_and_paths_rejected (test_window_check.CheckTests.test_conflicting_owners_leases_and_paths_rejected) ... ok
+test_context_and_implementer_bounds (test_window_check.CheckTests.test_context_and_implementer_bounds) ... ok
+test_duplicate_unknown_and_cycle_rejected (test_window_check.CheckTests.test_duplicate_unknown_and_cycle_rejected) ... ok
+test_expiry_removes_candidates_without_mutating_history (test_window_check.CheckTests.test_expiry_removes_candidates_without_mutating_history) ... ok
+test_incomplete_dependency_cannot_be_active_or_accepted (test_window_check.CheckTests.test_incomplete_dependency_cannot_be_active_or_accepted) ... ok
+test_present_source_bindings_cannot_be_falsy_or_malformed (test_window_check.CheckTests.test_present_source_bindings_cannot_be_falsy_or_malformed) ... ok
+test_valid_receipt_is_read_only_and_candidates_are_not_dispatch (test_window_check.CheckTests.test_valid_receipt_is_read_only_and_candidates_are_not_dispatch) ... ok
+test_window_and_financial_boundaries_cannot_change (test_window_check.CheckTests.test_window_and_financial_boundaries_cannot_change) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+OK

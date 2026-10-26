@@ -1,0 +1,49 @@
+{
+  "candidate": "4864eacec85333c9a142a9aa323013412e761ed1",
+  "results": [
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": null,
+      "rejected": false,
+      "status": "PASS"
+    },
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": "",
+      "rejected": false,
+      "status": "PASS"
+    },
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": false,
+      "rejected": false,
+      "status": "PASS"
+    },
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": 0,
+      "rejected": false,
+      "status": "PASS"
+    },
+    {
+      "task": "N01",
+      "field": "candidate",
+      "value": [],
+      "rejected": false,
+      "status": "PASS"
+    },
+    {
+      "task": "N05",
+      "field": "source_candidate",
+      "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "rejected": false,
+      "status": "PASS"
+    }
+  ],
+  "passed": false,
+  "no_input_mutation": true
+}
