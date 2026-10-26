@@ -4,6 +4,7 @@
     "missing, unadmitted and mismatched renderer fail closed",
     "loopback static path/method/origin/credential controls",
     "renderer, synthetic OHLC/volume, warm-up and equivalent table render",
+    "flat candle bodies/borders/wicks and volume use neutral renderer data",
     "interval, scale and visible-range controls",
     "optional study controls do not invent missing warm-up values",
     "keyboard control, semantic table and event alternatives",
@@ -17,14 +18,16 @@
       "width": 1440,
       "height": 1050,
       "outsideFinancialGreenPixels": 0,
-      "sha256": "bca4d98922d30ffe6b1e8a73c32ba394bfdabf0da516c88b74fe049e58107d1a"
+      "neutralFlatSamplesChecked": 8,
+      "sha256": "865a97fa52cd78aba5d5cbf35d34cc694d403817ca488e45cfd3f42197521138"
     },
     {
       "file": "previews/mobile.png",
       "width": 390,
       "height": 844,
       "outsideFinancialGreenPixels": 0,
-      "sha256": "d5e15e87435fb469eebba6c5539d33f9e80205b7fcb31ba32d443a6a14d0d8c1"
+      "neutralFlatSamplesChecked": 1,
+      "sha256": "f57e255f2d2fbff241061a6f254d3140777913f9980d579abcf0d97c990b99cb"
     }
   ],
   "bundleHash": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
