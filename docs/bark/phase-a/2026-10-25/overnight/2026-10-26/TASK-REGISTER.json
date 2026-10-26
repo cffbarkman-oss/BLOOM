@@ -1264,11 +1264,15 @@
       },
       "studio_assistance_runtime_followup": {
         "owner": "root",
-        "state": "in_progress",
+        "state": "needs_review",
         "worktree": "/workspace/BARK-overnight-studio-assistance-assembly",
         "branch": "overnight/studio-assistance-assembly-2026-10-26",
         "base": "d01011e8ab7f3409318ca62d4c3f2e328bd5e11a",
-        "scope": "Explicit changed studio entrypoint and preserved historical source chain; consistent browser receipt metadata"
+        "scope": "Explicit changed studio entrypoint and preserved historical source chain; consistent browser receipt metadata",
+        "candidate": "9a88155b817608f8dcdb3e57ef67c86dc1ac45f8",
+        "node_tests": 17,
+        "browser_groups": 7,
+        "report": "STUDIO-ASSISTANCE-ASSEMBLY-REPORT.md"
       }
     },
     {
