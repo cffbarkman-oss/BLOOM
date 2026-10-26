@@ -1323,7 +1323,7 @@
       "id": "PS10-I06",
       "title": "One frozen runtime for source-bound saved views and unscheduled beneficiary proposals",
       "owner": "root sourceassembly/wrapper; overnight_journal saved-viewdriver; overnight_interface beneficiarydriver",
-      "state": "frozen_corrected_composition_actual_checks_next",
+      "state": "local_pass_independent_composition_review_ready",
       "base": "c1c226cb6039bab45cba4637b506745a76576826",
       "files": [
         "Root workspace-index manifest/checker/wrapper only",
@@ -1346,10 +1346,12 @@
         "ExistingP10library engine and P11readonlyscenario model"
       ],
       "original_work_reason": "Two frozen independent current runtime boundaries can share one source/history and integration checkpoint; avoid duplicated rootcampaigns while retaining each componentreview.",
-      "candidate": null,
+      "candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
       "review": null,
       "lifecycle": {
-        "started_observed_utc": "2026-10-26T21:21:00.410977+00:00"
+        "started_observed_utc": "2026-10-26T21:21:00.410977+00:00",
+        "checks_start_utc": "2026-10-26T22:09:56.045Z",
+        "review_ready_utc": "2026-10-26T22:10:36.788Z"
       },
       "material_findings": [],
       "rework_evidence": [
@@ -1359,8 +1361,10 @@
           "evidence": "integration/views-proposals-preflight/INITIAL-NODE.txt"
         }
       ],
-      "source_candidate": null,
-      "blocker_reason": null
+      "source_candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+      "blocker_reason": null,
+      "check_artifact": "integration/views-proposals-01/RECEIPT.json",
+      "scope": "Exact composition/source wrapper and actual started journeys only; reuse accepted component reviews"
     },
     {
       "id": "PS10-P12",
