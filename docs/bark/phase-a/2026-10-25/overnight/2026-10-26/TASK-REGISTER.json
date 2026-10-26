@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "Review N36 frozen drawing duplication",
+      "activity": "Review N37 frozen edit lock; await N38 watchlist",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -157,8 +157,7 @@
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
       "current_frozen_scope": "Completed through correctedN32; N35underimplementation",
-      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
-      "blocking_dependency": "Await N37 frozen candidate; all prior scopes accepted"
+      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
       "id": "N04",
@@ -1598,7 +1597,7 @@
       "id": "N37",
       "title": "Persistent drawing edit lock with legacy layout compatibility",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N13",
         "N35",
@@ -1610,7 +1609,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-LOCK-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "5957f00c254f8f5d5abb4549edca2437522c9c41",
       "independent_review": null,
       "gap_evidence": "Approved CH14 names lock; current drawing object model has no edit-lock state. This is a visual editing aid, never financial protection.",
       "acceptance": [
@@ -1622,7 +1621,8 @@
       ],
       "worktree": "/workspace/BARK-overnight-drawing-lock",
       "branch": "overnight/drawing-lock-2026-10-26",
-      "base": "e6e5d6a538b110714bf88a0f686f6bd1069a7041"
+      "base": "e6e5d6a538b110714bf88a0f686f6bd1069a7041",
+      "implementer_tests": "50Node+6newbrowser+16existingdrawinggroups; exactlegacycapacity/lockedstate"
     },
     {
       "id": "N38",
