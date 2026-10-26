@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Retry must not append a duplicate failed pane
+
+2 !== 1
+
+    at file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p01-http-mount-retry.mjs:9:574 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

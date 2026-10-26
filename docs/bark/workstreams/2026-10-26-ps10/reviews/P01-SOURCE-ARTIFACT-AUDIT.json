@@ -1,0 +1,120 @@
+{
+  "candidate": "96ac348d4415be917931950e287160dc57fb024f",
+  "status": "PASS",
+  "artifacts": 52,
+  "runtime": 14,
+  "testSources": 9,
+  "immutable": 19,
+  "historicalOverlays": 3,
+  "metricsPins": 17,
+  "rawSamples": 23,
+  "summaryGroups": 8,
+  "negatives": [
+    "runtime changed-byte control",
+    "testSources changed-byte control",
+    "unchangedReuse changed-byte control",
+    "artifact changed-byte control",
+    "measurement-source changed-byte control"
+  ],
+  "http": [
+    {
+      "path": "/workspace-v2",
+      "status": 200
+    },
+    {
+      "path": "/workspace",
+      "status": 200
+    },
+    {
+      "path": "/pane-a",
+      "status": 200
+    },
+    {
+      "path": "/pane-h",
+      "status": 200
+    },
+    {
+      "path": "/pane-i",
+      "status": 404
+    },
+    {
+      "path": "/pane-C",
+      "status": 404
+    },
+    {
+      "path": "/%70ane-c",
+      "status": 404
+    },
+    {
+      "path": "/pane-c?source=x",
+      "status": 404
+    },
+    {
+      "path": "//pane-c",
+      "status": 404
+    },
+    {
+      "path": "/workspace-v2/",
+      "status": 404
+    },
+    {
+      "path": "/workspace-v2?source=x",
+      "status": 404
+    },
+    {
+      "path": "/workspace-v2.js?x=1",
+      "status": 404
+    },
+    {
+      "path": "/unknown",
+      "status": 404
+    },
+    {
+      "method": "POST",
+      "status": 405
+    },
+    {
+      "method": "HEAD",
+      "status": 405
+    },
+    {
+      "method": "PUT",
+      "status": 405
+    },
+    {
+      "method": "OPTIONS",
+      "status": 405
+    },
+    {
+      "headers": {
+        "Host": "localhost:46349"
+      },
+      "status": 403
+    },
+    {
+      "headers": {
+        "Origin": "http://localhost:46349"
+      },
+      "status": 403
+    },
+    {
+      "headers": {
+        "Cookie": "x=1"
+      },
+      "status": 403
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer fictional"
+      },
+      "status": 403
+    },
+    {
+      "headers": {
+        "Sec-Fetch-Site": "cross-site"
+      },
+      "status": 403
+    }
+  ],
+  "limits": "Pinned source/artifact and static local boundary only; source integrity is not security authentication. Metrics are local observations, not cold8 independent baseline or production/native qualification."
+}
