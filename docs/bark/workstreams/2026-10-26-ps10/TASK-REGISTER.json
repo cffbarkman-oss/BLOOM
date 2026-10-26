@@ -396,7 +396,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "local_adapter_in_progress_model_access_gated",
+      "state": "native_minimal_profile_and_launch_precedence_resolution",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -419,7 +419,8 @@
       "external_spend_authorized": 0,
       "worktree": "/workspace/BARK-ae-pilot",
       "branch": "engineering/ae-pilot-2026-10-26",
-      "blocker_reason": "Existing CLI auth category known; model-access credential boundary not yet demonstrated"
+      "blocker_reason": "Earlier manual runtime closure failed before canary command; does not establish missing account or entitlement",
+      "continuation_packet": "AE-PILOT-02"
     },
     {
       "id": "AE03",
@@ -586,8 +587,8 @@
       "id": "PS10-P05",
       "title": "Grounded project-chart to existing read-only advanced-order context handoff",
       "owner": "overnight_journal",
-      "state": "admitted_gap_check_and_contract",
-      "base": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+      "state": "frozen_independent_review_queued",
+      "base": "2ed78c7334dd97f4d52e2fd560d3ce32cc771416",
       "files": [
         "phase-a/launchpad/overnight/chart-study/project handoff files and server registration on dedicated successor branch",
         "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/"
@@ -608,18 +609,23 @@
       ],
       "original_work_reason": "Frozen project reader exposes fixture/standalone navigation but no same-project route to existing read-only advanced-order context; close actual journey transition",
       "reviewer": "phase_a_routed_review",
-      "candidate": null,
+      "candidate": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
       "review": null,
       "lifecycle": {
         "ready_utc": "2026-10-26T17:49:01.252427+00:00",
-        "started_utc": null
+        "started_utc": null,
+        "actual_author_start_utc": "2026-10-26T17:51:39Z",
+        "review_ready_utc": "2026-10-26T17:56:45.620463Z"
       },
       "exclusions": [
         "No pre-arming or financial inputs",
         "No account or journal merge",
         "No new renderer or data source",
         "No active broken link when disconnected"
-      ]
+      ],
+      "worktree": "/workspace/BARK-ps10-project-orders",
+      "branch": "workstreams/ps10-project-order-handoff-2026-10-26",
+      "check_artifact": "project-order-handoff/RECEIPT.json"
     }
   ],
   "ready_successors": [
@@ -632,7 +638,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 0,
+  "integrated_requirement_count": 2,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -641,6 +647,13 @@
       "sha256": "b456241da6c2c58557f3dfdd6d7328f0f7c552360bf4fc5390fdbe2353ab4a66",
       "source_commit": "5fe03b2530d4b7c35db02f028d4df035556f0b6f",
       "scope": "AE01\u2013AE05 only"
+    },
+    {
+      "id": "AE-PILOT-02",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-02-RECEIPT.json",
+      "source_commit": "27021670221780344c1cbfa8f4cfaa7ebde40b35",
+      "sha256": "730d408c0cc8b87f8209036c87bae321f2b13465284537e78661a2232a45a450",
+      "scope": "Continue existing AE02/AE03 with installed minimal-runtime profile and launch precedence proof"
     }
   ],
   "acceptance_targets": {
@@ -675,6 +688,5 @@
       "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c",
       "scope": "Exact readonly identity/dataset card; no account/book/permission binding"
     }
-  ],
-  "accepted_integrated_requirement_count": 2
+  ]
 }
