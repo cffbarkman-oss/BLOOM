@@ -1,0 +1,172 @@
+{
+  "schema": "PS04_A01_DOCUMENT_VALIDATION_V1",
+  "checked_at": "2026-10-26T12:11:59.509169+00:00",
+  "status": "PASS_DOCUMENTATION_ONLY",
+  "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "checks": [
+    {
+      "name": "parse-json",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Documentation only"
+    },
+    {
+      "name": "qualified-review-blocked",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "No AI reviewer appointment/security verdict inferred"
+    },
+    {
+      "name": "actual-identities-null",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Sixteen logical roles; no invented authority addresses"
+    },
+    {
+      "name": "paths-preserved",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Curve/direct and primary/fallback specified, not implemented"
+    },
+    {
+      "name": "amounts-null",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Eleven D/W/O driver rows, not measured cash prices"
+    },
+    {
+      "name": "B1-and-runway",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Reserve planning selected, amounts/assets/available cash unknown"
+    },
+    {
+      "name": "two-nominated-candidates-only",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Client is supporting interface evidence; inherited DBC/model not new source candidate"
+    },
+    {
+      "name": "frozen-project-inputs",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Sixteen existing project/authority sources; PS05 checked at exact shared Git object, no queue cherry-pick"
+    },
+    {
+      "name": "new-document-hashes",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "New document bytes; original source receipts not overwritten"
+    },
+    {
+      "name": "local-links-exist",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Markdown paths only; no external renderer installed or executed"
+    },
+    {
+      "name": "required-invariants-present",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Coverage presence only, not correctness/security proof"
+    },
+    {
+      "name": "PS05-and-full-frontier",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Owner/legal-team work separated; full approved family search and existing successors recorded"
+    },
+    {
+      "name": "two-negative-document-controls",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Changed bytes and invented authority detected in memory; runtime untouched"
+    },
+    {
+      "name": "exclusive-file-lease",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Only author design directory edited; no shared ledger/register or runtime files"
+    },
+    {
+      "name": "recorded-phase-and-lease",
+      "status": "PASS_DOCUMENTATION_ONLY",
+      "scope": "Conservative timing maintained; no cap reset; final handoff overhead to root ledger"
+    }
+  ],
+  "local_link_count": 20,
+  "links": [
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RESPONSE.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/workstreams/2026-10-26-ps04/received/PS04.txt"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/AUTHORITY-MANIFEST.json"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/TYPED-ACTIONS.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PATH-INVARIANTS.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/MIGRATION-RECOVERY-UPGRADE.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/REUSE-AND-RIGHTS.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/COST-INPUTS.json"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/REVIEW-INPUTS.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS05-DISPOSITION.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/FRONTIER-DISPOSITION.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/EVIDENCE.json"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/VALIDATION.json"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PREPARATION-RECEIPT.json"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/README.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/MIGRATION-RECOVERY-UPGRADE.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS05-DISPOSITION.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/FRONTIER-DISPOSITION.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/FRONTIER-DISPOSITION.md",
+      "target": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/FRONTIER-DISPOSITION.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/RESPONSE.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/FRONTIER-DISPOSITION.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS05-DISPOSITION.md"
+    },
+    {
+      "from": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/FRONTIER-DISPOSITION.md",
+      "target": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/REVIEW-INPUTS.md"
+    }
+  ],
+  "financial_model_tests_rerun": false,
+  "SDK_or_vendor_execution": false,
+  "independent_security_review_performed": false,
+  "deployment_or_provider_verified": false,
+  "negative_controls": 2,
+  "prior_generation_order_failure": "VALIDATION-INITIAL-FAILURE.json"
+}

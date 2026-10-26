@@ -1,0 +1,395 @@
+{
+  "schema": "PS04_A01_DESIGN_MANIFEST_V1",
+  "as_of": "2026-10-26",
+  "document_only": true,
+  "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+  "qualified_reviewer": null,
+  "programs_implemented": false,
+  "deployed_program_ids": null,
+  "account_layouts_and_pda_seeds_selected": false,
+  "responsibilities": [
+    "P1 position policy authority",
+    "P2 restricted authentic earned-fee funding and exact claims"
+  ],
+  "creation_paths": [
+    "curve",
+    "separately-funded-direct"
+  ],
+  "settlement_paths": [
+    "Option3-primary",
+    "Option2-native-plus-exact-funded-top-up-fallback"
+  ],
+  "accounts": [
+    {
+      "id": "P1_EXECUTABLE",
+      "scope": "shared",
+      "kind": "proposed invariant executable",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "admitted loader; deployment unknown",
+      "proposed_signer": "no routine operator signing key",
+      "required_bindings": [
+        "code hash",
+        "program ID",
+        "loader",
+        "program-data/upgrade chain",
+        "existing-position policy immutability"
+      ],
+      "allowed_destination": "specific typed actions only",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "No code/program/deployment exists; immutable or equivalently non-bypassable existing-rights upgrade policy not selected or reviewed."
+    },
+    {
+      "id": "PROJECT_POLICY",
+      "scope": "per project/version",
+      "kind": "proposed immutable protection manifest",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "P1 executable",
+      "proposed_signer": "P1 validates authorized creation only",
+      "required_bindings": [
+        "project identity",
+        "curve/direct path",
+        "original creator consent",
+        "protection terms",
+        "timing source",
+        "program/config/mints",
+        "fees and beneficiary versions",
+        "position lineage root"
+      ],
+      "allowed_destination": "no asset transfer",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Exact account layout, program identity and admission source unknown; terms cannot be rewritten by operator."
+    },
+    {
+      "id": "P1_OWNER",
+      "scope": "per admitted authority domain",
+      "kind": "proposed PDA signing authority",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "P1 executable",
+      "proposed_signer": "P1 program-derived signing only",
+      "required_bindings": [
+        "PROJECT_POLICY",
+        "authority domain",
+        "verified derivation",
+        "complete signer graph"
+      ],
+      "allowed_destination": "no external key or arbitrary signing",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "PDA seeds/addresses null; actual protocol acceptance and equivalent rights-preserving recovery unknown."
+    },
+    {
+      "id": "CURVE_SOURCE",
+      "scope": "curve before graduation",
+      "kind": "protocol config/inventory/quote reserve and fee accounts",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "actual DBC program; inherited source only",
+      "proposed_signer": "actual protocol create/trade/migration authority unknown",
+      "required_bindings": [
+        "source config",
+        "mint/program/decimals",
+        "maximum supply",
+        "curve endpoint/final fill",
+        "fee mode",
+        "original recipient/refund identity"
+      ],
+      "allowed_destination": "qualified migration destination or entitled refund/fee account only",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Full curve authority graph, reserve ownership, runtime config, source upgrade/recovery paths and deployed identity remain unknown."
+    },
+    {
+      "id": "POOL_POSITION",
+      "scope": "each actual native position including every branch/residual/successor",
+      "kind": "native pool and position state",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "admitted native pool program",
+      "proposed_signer": "P1_OWNER for owner-authorized operations",
+      "required_bindings": [
+        "pool",
+        "position",
+        "position NFT mint/account",
+        "program/config",
+        "category quantities",
+        "lineage",
+        "protection terms"
+      ],
+      "allowed_destination": "verified protected successor; principal never private",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Native program data, all actual recipient positions and token extensions must be mapped. A residual category may share a position; no invented third NFT."
+    },
+    {
+      "id": "POSITION_NFT_ACCOUNT",
+      "scope": "each actual position authority",
+      "kind": "token account holding one native position NFT",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "admitted NFT token program; token-account authority P1_OWNER",
+      "proposed_signer": "P1_OWNER only; limited routine delegate if qualified",
+      "required_bindings": [
+        "NFT mint",
+        "amount one",
+        "token program/extensions",
+        "owner",
+        "delegate permission",
+        "zero transfer allowance",
+        "close authority"
+      ],
+      "allowed_destination": "only equally constrained successor through admitted transition",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Actual owner/delegate/close/transfer-hook/permanent-delegate behavior and PDA acceptance unproven; creator does not retain a private NFT."
+    },
+    {
+      "id": "NATIVE_POOL_VAULTS",
+      "scope": "each pool x asset",
+      "kind": "native principal/fee vaults",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "native token program; native pool authority",
+      "proposed_signer": "native pool authority under admitted program",
+      "required_bindings": [
+        "pool",
+        "asset mint/program/decimals",
+        "vault derivation",
+        "native code/upgrade authority"
+      ],
+      "allowed_destination": "typed native claim/removal destinations verified by P1",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Local wrapper cannot neutralize hostile upstream code; actual deployment and upgrade graph unknown."
+    },
+    {
+      "id": "FEE_RECEIVING_ACCOUNTS",
+      "scope": "P1 authority x actual fee asset",
+      "kind": "proposed fee-only owner destinations",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "admitted asset token program; authority P1_OWNER",
+      "proposed_signer": "claim-only native delegate or P1 typed collection",
+      "required_bindings": [
+        "owner ATA or exactly admitted equivalent",
+        "mint/program",
+        "native claim-only effect",
+        "collection operation identity",
+        "pre/post deltas"
+      ],
+      "allowed_destination": "restricted P2 funding for approved allocations only",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Owner destination route exists as source primitive; ATA derivation compatibility, authentic deltas, transfer fees/extensions and no principal mixing remain unproven."
+    },
+    {
+      "id": "MIGRATION_TRANSIT",
+      "scope": "each admitted migration x asset, only if staging needed",
+      "kind": "proposed restricted transit accounts",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "admitted token program; constrained transition authority",
+      "proposed_signer": "P1 typed migration continuation only",
+      "required_bindings": [
+        "source lineage",
+        "destination/program/config/mints",
+        "minimum net receipts",
+        "cost/expiry bounds",
+        "step identity",
+        "successor policy"
+      ],
+      "allowed_destination": "protected destination or separately approved constrained rollback",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "No generic escrow/custody service selected. Atomic route preferred where proven; staged account/recovery compatibility unknown. No private admin refund."
+    },
+    {
+      "id": "P2_EXECUTABLE",
+      "scope": "shared",
+      "kind": "proposed funding/claim invariant executable",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "admitted loader; deployment unknown",
+      "proposed_signer": "specific typed receipt/allocation/claim actions",
+      "required_bindings": [
+        "code/upgrade chain",
+        "asset/beneficiary policy",
+        "authentic source-proof rules",
+        "serializable reservations"
+      ],
+      "allowed_destination": "restricted beneficiary payment only",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "No implementation or authentic accrual verification primitive qualified; ordinary operator signature/root cannot create financial truth."
+    },
+    {
+      "id": "COLLECTION_RECEIPT",
+      "scope": "each economic collection source, exact uniqueness domain to qualify",
+      "kind": "proposed consumed/assigned receipt",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "P2 or compatible immutable receipt authority",
+      "proposed_signer": "validated typed collection/proof action",
+      "required_bindings": [
+        "environment",
+        "source program/pool/position",
+        "transaction/instruction or atomic invocation identity",
+        "mint/program/decimals",
+        "actual received delta",
+        "source fee mode",
+        "finality",
+        "source consumption range"
+      ],
+      "allowed_destination": "available restricted funding; never a second credit",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Atomic CPI may authenticate collection only if actually supported. Historical accrual/transaction proof remains unknown; UI labels/balances alone insufficient."
+    },
+    {
+      "id": "RESTRICTED_FUNDING",
+      "scope": "each actual payable asset and isolated obligation domain",
+      "kind": "proposed restricted funding token account",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "admitted asset token program; authority P2",
+      "proposed_signer": "P2 typed claim/reconciliation only",
+      "required_bindings": [
+        "receipt provenance",
+        "backing allocation",
+        "mint/program/decimals",
+        "all beneficiaries and earmarks",
+        "available/reserved/paid partition"
+      ],
+      "allowed_destination": "fixed entitled beneficiary account or qualified claim fee under existing terms",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "No discretionary Bark withdrawal or principal/customer/other-reward funding. Mint extension/close/delegate/upgrade escape paths unknown."
+    },
+    {
+      "id": "OBLIGATION",
+      "scope": "beneficiary x asset x accrued terms version with source linkage",
+      "kind": "proposed exact liability and carry record",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "P2 or equivalently constrained authoritative accounting",
+      "proposed_signer": "verified accrual/adjustment writer; no unilateral operator rewrite",
+      "required_bindings": [
+        "source event",
+        "exact approved formula basis",
+        "beneficiary control",
+        "asset",
+        "rational carry",
+        "native confirmed paid",
+        "claims confirmed paid",
+        "reservation/attempt identity",
+        "mechanism active version"
+      ],
+      "allowed_destination": "same accrued beneficiary; prospective changes affect future accrual only",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "State placement/serialization/authentic accrual source not selected. Off-chain journal does not enforce backing or destination by itself."
+    },
+    {
+      "id": "CLAIM_INTENT",
+      "scope": "each economic claim plus separate attempts",
+      "kind": "proposed durable reservation/reconciliation record",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "P2 or compatible constrained state",
+      "proposed_signer": "entitled beneficiary/preauthorized destination; relayer only bounded",
+      "required_bindings": [
+        "obligation IDs",
+        "destination ownership",
+        "asset",
+        "maximum transferable units",
+        "request/attempt/event identity",
+        "status and confirmed cumulative delta"
+      ],
+      "allowed_destination": "recorded beneficiary; no caller-selected unrelated recipient",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Unknown/partial payment remains reserved until authoritative reconciliation; actual finality and transaction format unknown."
+    },
+    {
+      "id": "BENEFICIARY_DESTINATION",
+      "scope": "each accrued beneficiary/version/asset",
+      "kind": "user/charity/holder entitled token account",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "admitted token program; actual beneficiary-controlled authority",
+      "proposed_signer": "actual entitled recipient or narrowly preauthorized claimant",
+      "required_bindings": [
+        "beneficiary proof",
+        "mint/program",
+        "destination ownership",
+        "prospective terms",
+        "claim control/recovery"
+      ],
+      "allowed_destination": "final payment to accrued entitled recipient",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Exact charities/holder eligibility/adapters, destination/token controls and independent claims recovery unqualified. Native fallback must not bypass distributions."
+    },
+    {
+      "id": "GOVERNANCE_AND_OPERATIONS",
+      "scope": "separate scoped roles",
+      "kind": "routine keeper/collector/pauser/reviewer configuration",
+      "actual_address": null,
+      "actual_owner": null,
+      "actual_authority": null,
+      "actual_upgrade_authority": null,
+      "proposed_owner": "no direct protected asset ownership",
+      "proposed_signer": "named actors not appointed",
+      "required_bindings": [
+        "permitted typed actions",
+        "rotation/revocation",
+        "conflict separation",
+        "pause/restart",
+        "no P1/P2 or upstream bypass"
+      ],
+      "allowed_destination": "no private principal or owed-fund destination",
+      "compatibility_status": "UNQUALIFIED",
+      "missing_evidence": "Squads comparator alone insufficient; actual actors, custody of operational keys, calendars, response and payment authority null."
+    }
+  ],
+  "global_validation_before_any_future_CPI": [
+    "admitted program/loader/config/mint/token program and extension set",
+    "exact instruction discriminator and account order from reviewed interface",
+    "owner/signer/delegate/writable privileges exactly bounded",
+    "P1/P2-derived authority and lineage identity; no account alias/substitution privilege escalation",
+    "operation nonce and expected state version bound to original project/beneficiary terms",
+    "actual principal/fee/reservation conservation and constrained destinations",
+    "no arbitrary remaining accounts, arbitrary CPI, operator-supplied signer seeds or unrestricted address lists",
+    "all actual addresses and upgrade authorities remain null; no action is runnable from this manifest"
+  ],
+  "forbidden_powers": [
+    "private principal removal at any time including native expiry",
+    "operator transfer/approval/close of position NFT",
+    "unrestricted delegate fee destination or nonzero NFT transfer allowance",
+    "arbitrary CPI/signer service",
+    "upgrade/admin rewrite of accrued protection/beneficiary/debt",
+    "spend uncollected accrual or subatomic carry",
+    "use protected principal/customer/other owed/earmarked money for funding or operations",
+    "automatic fallback or retry of unknown economic outcome",
+    "new wallet custody or private key access"
+  ]
+}
