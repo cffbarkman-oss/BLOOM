@@ -1,0 +1,35 @@
+{
+  "appSha256": "7b594e6cb5c98c2b3f8f47ca308390a1afa6d20bba06aa3988db0832e12fa458",
+  "modelSha256": "87e982eee77cd57ebb8130d8d174397a11a9734126b9f279ef369cf3ec4db616",
+  "checks": [
+    "28 current-control/role/actor combinations enforce announcements while public discussion, warnings and financial rights remain intact",
+    "exact report retry records once, changed same-ID evidence rejects, restricted author correction and appeal preserve explicit lineage",
+    "all7 actor public responses exclude private canaries/keys; only two correctly scoped fixture roles receive private evidence",
+    "corrected private UI shows escaped original/current revision context before enabled review, then removes every canary on public actor selection",
+    "delayed moderator public-role and private-evidence responses both fail generation fence after visitor switch",
+    "late successful moderator action reloads current visitor projection and never repopulates private DOM",
+    "stale control snapshot and old-appeal restore reject without erasing newer restriction or changing rights/warnings",
+    "lost private-report response retries one exact durable request; server/browser restart preserves full projections and private count without public leakage",
+    "ten raw transport/export/body controls plus actor-header mismatch reject without state change",
+    "all3 current saved community views have zero green pixels"
+  ],
+  "browserAudits": [
+    {
+      "requests": 22,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "requests": 5,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ],
+  "fictionalActorsOnly": true,
+  "productionAuthentication": false,
+  "network": "temporary literal-loopback only"
+}
