@@ -1,8 +1,8 @@
 {
   "schema": "BARK_LOCAL_COMPANION_RUNTIME_V2",
-  "assemblyBase": "0d10fa49a65571e43c624b3fdc5fdc76991135e5",
+  "assemblyBase": "eab1aad72a38b79c02051bf5b4248155c6461c22",
   "originalReuseSha256": "134844ec2ebef0db6bd72a3730e76ae3864dac0f5a54a662130da211265b9267",
-  "reason": "N46wallet and N47notification exact actor-safe response adaptations; six prior manifests preserved. Selected response-supporting source inventory added explicitly; not full transitive closure.",
+  "reason": "N46wallet and N47notification exact actor-safe response adaptations; six prior manifests preserved. Selected response-supporting source inventory added explicitly; not full transitive closure. N47typedpreprojectionP3corrected; initial6ceunacceptedassembly retained separately.",
   "independentAcceptance": "Frozen source/navigation candidate; effective independent verdict is recorded separately in canonical task register.",
   "runtime": [
     {
@@ -43,8 +43,8 @@
     },
     {
       "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
-      "sourceCommit": "1946c65fb167f32184deb3238aaff8af124debd9",
-      "sha256": "1a80a20129f668e9b7baf1271d96f3f0c300677610558bb03f733d29f10b2cc9",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa",
       "sourceTask": "N47"
     },
     {
@@ -117,9 +117,9 @@
     },
     {
       "task": "N47",
-      "commit": "1946c65fb167f32184deb3238aaff8af124debd9",
+      "commit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
       "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
-      "sha256": "1a80a20129f668e9b7baf1271d96f3f0c300677610558bb03f733d29f10b2cc9"
+      "sha256": "e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa"
     }
   ],
   "dependencies": {
@@ -134,7 +134,7 @@
     "N44": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
     "N45": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
     "N46": "ca57ca50c76355edb414b677bb9b535f310222ee",
-    "N47": "1946c65fb167f32184deb3238aaff8af124debd9"
+    "N47": "b025d92adb77936b77b26b07a4baf86bd96ec65c"
   },
   "responseSources": [
     {
@@ -170,25 +170,25 @@
     {
       "path": "phase-a/launchpad/overnight/notification-study/app.js",
       "sourceTask": "N47",
-      "sourceCommit": "1946c65fb167f32184deb3238aaff8af124debd9",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
       "sha256": "336e567454e5129a7bcfb402a86c43217515892e00d6b2c460a89c9130eb9822"
     },
     {
       "path": "phase-a/launchpad/overnight/notification-study/index.html",
       "sourceTask": "N47",
-      "sourceCommit": "1946c65fb167f32184deb3238aaff8af124debd9",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
       "sha256": "6102084b10abec133b72290602b475b33d79cdb6ca9fbd0bc058feec243e6bdd"
     },
     {
       "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
       "sourceTask": "N47",
-      "sourceCommit": "1946c65fb167f32184deb3238aaff8af124debd9",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
       "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810"
     },
     {
       "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
       "sourceTask": "N47",
-      "sourceCommit": "1946c65fb167f32184deb3238aaff8af124debd9",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
       "sha256": "a960dc7327868450bedcabbd1f58ff3fe5f7175f606d6c18dab608419a7710e5"
     }
   ]
