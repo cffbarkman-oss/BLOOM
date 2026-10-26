@@ -945,7 +945,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N11"
@@ -958,7 +958,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAFT-ADMISSION-REVIEW-FIX.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b",
+      "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
       "independent_review": null,
       "integration_dependencies": [
         "N18"
@@ -966,8 +966,8 @@
       "worktree": "/workspace/BARK-overnight-draft-guard",
       "branch": "overnight/draft-admission-2026-10-26",
       "base": "6e519ec",
-      "integration": "103a546",
-      "implementer_tests": "19targetedNode+5browser; root6admission tests pass; wider35/36 pending explicit runtime-pin update",
+      "integration": "b74ce0c",
+      "implementer_tests": "43full studio/import/export/admission/N18 tests pass; original5focused browser groups retained",
       "activity": "Frozen; pure N11 runtime unchanged and default stateless behavior retained",
       "current_runtime_addendum": {
         "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
@@ -975,8 +975,11 @@
         "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
       },
       "fix_base": "40f81d2645880475d0df5d4aa58f1ae4a7face62",
-      "review_finding": "New-write and slot-body corrections frozen; N28 current draft-ui runtime pin requires explicit compatibility update",
-      "previous_candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe"
+      "review_finding": "New-save and per-slot metadata fixes frozen; explicit runtime compatibility verified; independent closure pending",
+      "previous_candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "prior_candidates": [
+        "82dde6fd93021d17aca0289ca8aaa58d401f943b"
+      ]
     },
     {
       "id": "N25",
@@ -1114,7 +1117,7 @@
         "306f22cb0004e1cb96cc7abffe4037eca1c185af"
       ],
       "copy_clarification": "Local preview receives validated appearance; no remote upload or automatic save. Logic unchanged.",
-      "pending_runtime_compatibility": "N24 admission changes draft-ui/server; original N28 receipt preserved, explicit N24 current-runtime pin update pending"
+      "pending_runtime_compatibility": "N24 admission compatibility now has explicit receipt and43passing tests; independent review pending"
     },
     {
       "id": "N29",
@@ -1659,6 +1662,10 @@
     {
       "event": "Current support preview binding fix integrated; creator handoff resumes with same correction",
       "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d"
+    },
+    {
+      "event": "Draft admission correction and import compatibility frozen for independent closure; no next implementation dispatched",
+      "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b"
     }
   ],
   "rolling_supply": {

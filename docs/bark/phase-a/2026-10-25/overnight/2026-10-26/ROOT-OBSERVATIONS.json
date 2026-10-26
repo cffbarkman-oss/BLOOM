@@ -483,6 +483,14 @@
       "exit": 0,
       "passed": 66,
       "scope": "Current support identity correction plus interface regression; independent closure pending"
+    },
+    {
+      "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+      "assembly": "b74ce0c",
+      "command": "node --test creator-studio/*.test.mjs creator-studio/export-boundary-2026-10-26/*.test.mjs creator-studio/draft-admission-2026-10-26/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 43,
+      "scope": "Current import/storage/export runtime compatibility and admission controls; independent closure pending"
     }
   ],
   "findings": [
