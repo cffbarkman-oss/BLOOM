@@ -1,0 +1,24 @@
+{
+  "sourceModelSha256": "7af8180cb36b870e15b5ee547147b53ddf2e38200ae99459ae280f13c108d854",
+  "acceptedResultsSha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
+  "checks": [
+    "all key card amounts and separate accepted-recorded figures match exact vectors; no funding/eligibility inference",
+    "deep detached views, identical-event dedup, changed-ID conflict and explicit correction lineage",
+    "six meaningful malformed conservation/unknown-part/asset/eligibility controls reject",
+    "tampered recorded model fails before server startup; accepted source bytes unchanged and engine not executed",
+    "native keyboard selector and repeated seven-card UI preserve exact totals/evidence; no mutation requests or changed API state",
+    {
+      "name": "actual paid/unknown pixel controls",
+      "paidGreenPixels": 112,
+      "outsideGreenPixels": 0,
+      "unknownGreenPixels": 0
+    },
+    "native named support dialog contains original/correction IDs, closes with focus return, and sends no case",
+    "ten raw route/method/host/origin/credential negatives preserve read-only data; no claim route"
+  ],
+  "browserRequests": 5,
+  "externalRequests": 0,
+  "errors": 0,
+  "acceptedEngineExecuted": false,
+  "production": false
+}
