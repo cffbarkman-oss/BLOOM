@@ -1,0 +1,42 @@
+{
+  "task": "N20",
+  "base": "547f7bcca3ed14125a1bff96b3af9113f3d97299",
+  "scope": "Unfunded fictional boost nomination, needs-information/declined/later recommendation; no campaign/funding/payment",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "77f795f9e3133a044b672182d88354f6f7c9e291a3859deff476e2da62c6ae92"
+    },
+    {
+      "path": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+      "sha256": "546c3abd8ca60671341326d3d755715ac37472098244c5259cc62e4714abdebf"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/05-LAUNCHPAD-AND-COMMERCIAL.md",
+      "sha256": "e55f34571ea21a13586a63a75a68293aa12e96a32e3230fa221d58d87d100bd6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "538defa9ce7fb7ca839422a44464cab549bdcb412830ea68900b0e93f6cbe96b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/app.js",
+      "sha256": "7b594e6cb5c98c2b3f8f47ca308390a1afa6d20bba06aa3988db0832e12fa458"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/style.css",
+      "sha256": "3411baa3940824ef2f99b3fd9e24da4d608565b75ce6b28240da15c9b12338db",
+      "pin_timing": "Supplemental style-reuse pin added at implementation readback; reused bytes exist unchanged in the recorded base."
+    }
+  ],
+  "authority": "Later standalone sequencing permits eligibility/nomination/review only. Historical proposed award-cap text is not promoted to a numerical approval.",
+  "reuse": "Accepted durable local journal, scoped fictional-role/loopback server and CDP patterns, neutral Obsidian palette; no new package/art/provider"
+}
