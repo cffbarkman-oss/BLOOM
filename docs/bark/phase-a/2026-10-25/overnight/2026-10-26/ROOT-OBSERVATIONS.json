@@ -528,6 +528,22 @@
       "failed": 0,
       "receipt": "ROOT-NODE-ASSEMBLY-B0FB813.txt",
       "scope": "Full current local assembly; component independence and production status separate"
+    },
+    {
+      "candidate": "0a73bc3802cd7e31c5e29b30e6c3ddbaee9f6abc",
+      "observed_utc": "2026-10-26T06:48:31.194437Z",
+      "command": "node ROOT-REFLOW-B0FB813.mjs",
+      "exit": 0,
+      "passed_states": 15,
+      "surfaces": 12,
+      "viewport": [
+        320,
+        900
+      ],
+      "reduced_motion_request": true,
+      "errors": 0,
+      "receipt": "ROOT-REFLOW-B0FB813.json",
+      "scope": "Basic Tab focus and no horizontal page overflow on default visible states; not exhaustive keyboard/animation/contrast/native/participant acceptance"
     }
   ],
   "findings": [
