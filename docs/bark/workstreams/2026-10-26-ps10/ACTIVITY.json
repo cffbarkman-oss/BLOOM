@@ -19,6 +19,13 @@
       "contributor": "overnight_interface",
       "start_utc": "2026-10-26T16:19:01.866502+00:00",
       "stop_utc": null
+    },
+    {
+      "task": "PS10-A01",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:25:45Z",
+      "stop_utc": "2026-10-26T16:29:39.471219+00:00",
+      "kind": "Read-only pinned-source compatibility preparation; not qualified security review"
     }
   ],
   "actual_existing_compute_cost": null,

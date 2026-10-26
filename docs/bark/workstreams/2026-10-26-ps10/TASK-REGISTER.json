@@ -24,7 +24,13 @@
       "candidate": null,
       "review": null,
       "worktree": "/workspace/BARK-ps10-charts",
-      "branch": "workstreams/ps10-chart-runtime-2026-10-26"
+      "branch": "workstreams/ps10-chart-runtime-2026-10-26",
+      "reuse": [
+        "Lightweight Charts5.2.1 exact admitted bundle; window.LightweightCharts",
+        "Accepted device-workspace-v2.mjs",
+        "presentation.mjs/library.mjs and existing pane bridge/browser harness"
+      ],
+      "original_work_reason": "Missing runtime orchestration for approved counts, device profiles and guarded V1/V2 persistence; existing renderer and validation reused"
     },
     {
       "id": "PS10-P02",
@@ -44,7 +50,13 @@
       "candidate": null,
       "review": null,
       "worktree": "/workspace/BARK-ps10-context",
-      "branch": "workstreams/ps10-context-contract-2026-10-26"
+      "branch": "workstreams/ps10-context-contract-2026-10-26",
+      "reuse": [
+        "Existing data.mjs fixture/validateBars where compatible",
+        "Exact discovery/model source facts",
+        "Existing readonly contract/test conventions"
+      ],
+      "original_work_reason": "No accepted cross-study identity/dataset/instrument binding; explicit new synthetic associations required rather than falsealiasing"
     },
     {
       "id": "PS10-P03",
@@ -76,6 +88,23 @@
         "docs/bark/workstreams/2026-10-26-ps10/project-chart/"
       ],
       "scope": "Reuse existing renderer for matching readonlyproject dataset; standaloneMoss preserved; unknown/version mismatch visible; no duplicatechartengine"
+    },
+    {
+      "id": "PS10-A01",
+      "owner": "root",
+      "title": "Pinned Pump no-op/recipient/holder-source compatibility mapping",
+      "state": "preparation_complete_not_qualified",
+      "files": [
+        "docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/",
+        "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md"
+      ],
+      "reuse": [
+        "Pump repository-owned MIT source at507ac062, evidence-only specimens"
+      ],
+      "original_work_reason": "Map newly supplied concrete source counterexamples onto existing approved settlement/recovery design, no financial code execution",
+      "qualified_verdict": false,
+      "evidence": "reuse/pump-507ac062/EVIDENCE.json",
+      "mapping": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md"
     }
   ],
   "ready_successors": [
