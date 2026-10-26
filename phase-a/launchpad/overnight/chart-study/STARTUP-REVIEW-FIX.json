@@ -1,0 +1,165 @@
+{
+  "task": "N13_STARTUP_RESTORE_REVIEW_FIX",
+  "as_of": "2026-10-26T04:05:29.547836+00:00",
+  "reviewed_candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626",
+  "finding": "P2 initial saved restore could overwrite user input made while initial renderer frames were pending",
+  "fix": "Capture startup presentation intent before first await; skip stale startup restore after any newer user intent. Existing import/edit/restore fences remain.",
+  "browser": {
+    "status": "PASS",
+    "scope": "N13_LOCAL_DRAWINGS_PRESENTATION_ONLY",
+    "checks": [
+      {
+        "name": "exact-bundle-fail-closed",
+        "status": "PASS",
+        "detail": "Missing path and unavailable/wrong renderer bytes reject without install or download"
+      },
+      {
+        "name": "named-form-and-renderer-gate",
+        "status": "PASS",
+        "detail": "Admitted 5.2.1 renderer and required attribution retained; native AX form name present"
+      },
+      {
+        "name": "drawings-and-safe-text",
+        "status": "PASS",
+        "detail": "Horizontal, two-anchor trend and literal text create no HTML/network or data changes"
+      },
+      {
+        "name": "edit-history-visibility",
+        "status": "PASS",
+        "detail": "Edit, drawing-only undo/redo and hide/show preserve anchors and chart data"
+      },
+      {
+        "name": "delete-and-focus",
+        "status": "PASS",
+        "detail": "Delete moves focus to the named object list heading; undo restores the exact annotation"
+      },
+      {
+        "name": "canonical-coordinate-resize",
+        "status": "PASS",
+        "detail": "Canonical time/price anchors roundtrip through renderer after 5-minute/log/mobile resize"
+      },
+      {
+        "name": "invalid-coordinate-refusal",
+        "status": "PASS",
+        "detail": "Invalid price visibly rejects without altering last valid presentation"
+      },
+      {
+        "name": "explicit-chart-pick",
+        "status": "PASS",
+        "detail": "Pointer selection fills editable anchor fields; it does not auto-create drawings or orders"
+      },
+      {
+        "name": "same-origin-browser-restore",
+        "status": "PASS",
+        "detail": "Explicit browser save restores controls/drawings on real same-origin reload"
+      },
+      {
+        "name": "corrupt-save-retained",
+        "status": "PASS",
+        "detail": "Rejected corrupt browser save does not reset current valid presentation or silently replace saved bytes"
+      },
+      {
+        "name": "latest-import-edit-restore-wins",
+        "status": "PASS",
+        "detail": "Actual held older File.text completion cannot replace a newer import, edit or browser restore; saved bytes remain intact"
+      },
+      {
+        "name": "safe-integer-editor-roundtrip",
+        "status": "PASS",
+        "detail": "900719925473.9002 remains canonical9007199254739002 units through editor/list and unchanged Update"
+      },
+      {
+        "name": "startup-restore-respects-newer-user-intent",
+        "status": "PASS",
+        "detail": "Held initial renderer frames plus native Enter drawing creation: startup saved restore cannot overwrite newer user drawing or saved bytes"
+      },
+      {
+        "name": "export-and-invalid-import",
+        "status": "PASS",
+        "detail": "Actual JSON download roundtrips; unsupported import leaves valid view and browser save intact"
+      },
+      {
+        "name": "portable-explicit-restart-restore",
+        "status": "PASS",
+        "detail": "Fresh server/browser starts clean; explicit saved-file import restores presentation across origins"
+      },
+      {
+        "name": "no-external-transport",
+        "status": "PASS",
+        "detail": "Only local chart assets/renderer/notices requested; temporary resources cleaned"
+      }
+    ],
+    "shots": [],
+    "requestEvidence": [
+      {
+        "origin": "http://127.0.0.1:34837",
+        "loopbackRequests": 21,
+        "embeddedNativeImages": 3,
+        "externalTransport": 0
+      },
+      {
+        "origin": "http://127.0.0.1:39209",
+        "loopbackRequests": 7,
+        "embeddedNativeImages": 1,
+        "externalTransport": 0
+      }
+    ],
+    "bundleHash": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+    "production": false
+  },
+  "node_scope": "Pure model unchanged; prior17Node result retained, not rerun for this app-only fix",
+  "source_hashes": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "f9fe53a853482a7b35b75f86b337b0e0b1e439e292b4de58b50761087c4d3907"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/drawings-browser-check.mjs",
+      "sha256": "f3106a14445ef8306bc1725866bb697b3069de49795b9dc832b950f5a442289a"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-REVIEW-FIX.json",
+      "sha256": "0dfa6c5e9195c857608791c1991e459a72cd4e039c2e4505830fecc2201cc83b",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-EVIDENCE.json",
+      "sha256": "8709ae294913a226d849c8213ca99fb31ea3117e932a97950ec5ae0e86c88c29",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/DRAWINGS-BROWSER-RESULTS.json",
+      "sha256": "cddad3e10c499e53803e2ad5d3ff232ff79ef3fc646739535083fa893091e218",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-desktop-log.png",
+      "sha256": "3e8cc5ae69b17fea8c0165af8f5afc6a95eff2f4338159fc0c1b8004c064dc29",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-mobile-chart.png",
+      "sha256": "3b2c427d1908fa461b0b10f13b17f94f51377f7c77e01218db3bf52fddfd4ffa",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/drawings-mobile-controls.png",
+      "sha256": "73ec62af09e96ea5f8e4267ad7f1acfffa4389402af01a8ba24a98ac01b03092",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/desktop.png",
+      "sha256": "865a97fa52cd78aba5d5cbf35d34cc694d403817ca488e45cfd3f42197521138",
+      "byte_identical_to_prior_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/previews/mobile.png",
+      "sha256": "f57e255f2d2fbff241061a6f254d3140777913f9980d579abcf0d97c990b99cb",
+      "byte_identical_to_prior_candidate": true
+    }
+  ],
+  "financial_or_vendor_changes": false,
+  "independent_verification": "PENDING"
+}
