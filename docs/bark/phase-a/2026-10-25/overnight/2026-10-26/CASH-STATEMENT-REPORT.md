@@ -27,3 +27,7 @@ Browser/profile and read-only server close in finally; no persistent application
 Actual valuation, debt/accrual adapters, authenticated events, complete financial record handling, conversion and financial/production security acceptance remain unqualified. This is not qualifying founding/rank history, a return metric or production accounting readiness. The existing live-history preservation contract and later separate paper-account start remain visible; no clock/account is activated. Native devices, 16-language qualification, actual participants and operating coverage remain unrun/unestablished.
 
 Next action is independent review of the frozen supplied-data calculation/display candidate. No financial implementation or new qualification stage follows automatically.
+
+## Independent-review formatting correction
+
+The reviewer found a P3: valid beginning/ending input magnitudes could yield an exact derived result longer than the record-input60-character bound, which the formatting helper incorrectly reapplied to outputs. Result formatting now checks canonical signed integer text independently, preserving the entire derived value. Input validation, arithmetic, rounding, schema and current fifteen UI fixtures are unchanged. **13 model/HTTP tests pass**, including the reported extreme positive difference, reversed negative sign, decimal carry/zero/cent formatting, and explicit proof that a61-character input remains rejected. No capture or source receipt was rewritten; no broader numeric input policy or financial qualification is introduced.
