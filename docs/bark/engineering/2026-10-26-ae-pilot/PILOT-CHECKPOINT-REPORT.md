@@ -1,6 +1,6 @@
 # SDK pilot checkpoint: offline controller accepted, host lifecycle blocked
 
-26 October 2026. Interim evidence report for existing AE01–AE05. The pilot is **not complete**, and permanent adoption is not recommended yet.
+26 October 2026. Interim evidence report for existing AE01–AE05. The pilot is **not complete**, and permanent adoption is not recommended yet. Current supersession: [verified exclusive continuation handoff](handoff/RECEIPT.json), destination receipt3013ee9/fence3, and native875 finite preparation revieweec0d6f now supersede the former lifecycle/code-review blockers below. The continuation owns actual trials; source WORKING performs no native dispatch. No actual model-task/recovery/progression result is asserted here.
 
 The exact corrected offline candidate `998af6b96fec3109c7fb8fd276836a6f02bda4b8` has [finite independent acceptance](reviews/ae02-03-998af6/REVIEW.md) at `acedc98a865d3f342d42bb41696e18c344bd9526`. Its source was incorporated into the canonical branch, where the layered composition guard checked 122 file bindings. This does not establish real model execution or recovery.
 

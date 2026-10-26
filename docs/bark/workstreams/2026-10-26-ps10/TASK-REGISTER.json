@@ -396,14 +396,15 @@
       "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/inventory/HOST-BASELINE.json",
       "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
       "source_native_dispatch_enabled": false,
-      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
-      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627"
     },
     {
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
+      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -430,7 +431,7 @@
       "external_spend_authorized": 0,
       "worktree": "/workspace/BARK-ae-pilot",
       "branch": "engineering/ae-pilot-2026-10-26",
-      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof.",
+      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
       "continuation_packet": "AE-PILOT-05",
       "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing",
       "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
@@ -492,14 +493,16 @@
       "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
       "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
       "source_native_dispatch_enabled": false,
-      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
-      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
     },
     {
       "id": "AE03",
       "packet": "AE-PILOT-01",
       "title": "Fenced ownership/outbox and recovery pilot",
-      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
+      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
       "owner": "overnight_interface",
       "dependencies": [
         "AE02"
@@ -564,18 +567,20 @@
         "eab2710cb7796dd6915eff7cd4bcd163e0c728fb"
       ],
       "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN",
-      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof.",
+      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
       "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
       "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
       "source_native_dispatch_enabled": false,
-      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
-      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
     },
     {
       "id": "AE04",
       "packet": "AE-PILOT-01",
       "title": "Exact candidate/integration acceptance using PS12",
-      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
+      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
       "owner": "root and existing independent reviewer",
       "dependencies": [
         "PS10-P01 independent review",
@@ -598,9 +603,11 @@
       "external_spend_authorized": 0,
       "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
       "source_native_dispatch_enabled": false,
-      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
-      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof."
+      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
     },
     {
       "id": "AE05",
@@ -633,14 +640,15 @@
       "adoption_recommendation": "Defer permanent adoption until real useful execution/recovery/progression and measured acceptance evidence.",
       "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
       "source_native_dispatch_enabled": false,
-      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
-      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627"
     },
     {
       "id": "AE-T01",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only interface/order static-module closure",
-      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
+      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -682,7 +690,7 @@
       "actual_task_completion": false,
       "model_execution_confirmed": false,
       "real_model_usage": null,
-      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof.",
+      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
       "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
       "reported_attempt_elapsed_seconds": 1751.689,
       "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
@@ -692,14 +700,16 @@
       "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
       "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
       "source_native_dispatch_enabled": false,
-      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
-      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
     },
     {
       "id": "AE-T02",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only project-chart static-module closure",
-      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
+      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -740,9 +750,11 @@
       "base_basis": "Accepted chart source available; actual AE-T01 still gates dispatch. No task execution.",
       "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
       "source_native_dispatch_enabled": false,
-      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
-      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof."
+      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
     },
     {
       "id": "PS10-P05",
@@ -1151,7 +1163,7 @@
       "id": "PS10-P10",
       "title": "Explicit saved current chart view with exact dataset/window context",
       "owner": "overnight_journal",
-      "state": "actual_missing_capability_proved_common_contract_preparation",
+      "state": "frozen_component_independent_review_in_progress",
       "base": "43f165d29687859f3e89055b9e089774180ff6d5",
       "files": [
         "Chart presentation/current-view/library/workspace adapters and focused tests/evidence only; no interface/launcher/sourceguard files"
@@ -1173,9 +1185,10 @@
       ],
       "original_work_reason": "Actual explicit single/named/project/workspace save+reviewed load all lose native30.345..88.655 toFit0..119 while legacy bytes remain valid. Missing capability, not legacy regression.",
       "lifecycle": {
-        "observed_author_start_utc": "2026-10-26T20:18:10Z"
+        "observed_author_start_utc": "2026-10-26T20:18:10Z",
+        "review_ready_utc": "2026-10-26T20:54:15Z"
       },
-      "candidate": null,
+      "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
       "review": null,
       "exclusions": [
         "No implicit write/migration/old-key replacement",
@@ -1183,7 +1196,11 @@
         "No new package/renderer/backend/network",
         "No codec-only or wholeCH17 acceptance claim"
       ],
-      "proof_status": "Author-reproduced; frozen proof/source receipt and independent review pending"
+      "proof_status": "Author-reproduced; frozen proof/source receipt and independent review pending",
+      "branch": "workstreams/ps10-saved-chart-view-2026-10-26",
+      "worktree": "/workspace/BARK-ps10-saved-chart-view",
+      "source_published": true,
+      "check_artifact": "saved-chart-view/current/SOURCE-INTEGRATION.json"
     },
     {
       "id": "PS10-I05",
@@ -1238,7 +1255,7 @@
       "id": "PS10-P11",
       "title": "Unscheduled creator-share proposal/review on existing beneficiary surface",
       "owner": "overnight_interface",
-      "state": "admitted_nonfinancial_draft_only",
+      "state": "frozen_component_independent_review_queued",
       "files": [
         "beneficiary-study app/index/style, newproposal-form helper/tests, onefixedGETmodule route only; docs beneficiary-proposal"
       ],
@@ -1256,7 +1273,7 @@
         "ExistingGET-onlyloopbackstaticserver; no newAPI/storage/service"
       ],
       "original_work_reason": "Currentview onlyselects fixed60/40\u219250/50 examples; safeunscheduled proposal preparation/review is missing. Actualqualification remainsdependent.",
-      "candidate": null,
+      "candidate": "f059e16c2340ac3747b152871e56992d4e4cec2c",
       "review": null,
       "lifecycle": {
         "admitted_observed_utc": "2026-10-26T20:51:00.784934+00:00"
@@ -1267,13 +1284,82 @@
         "No notices/effective date started",
         "No journal/storage/export/download",
         "No model/TRACEABILITY/oldartifact changes; no newstudy/engine/package"
+      ],
+      "branch": "workstreams/ps10-beneficiary-proposal-2026-10-26",
+      "worktree": "/workspace/BARK-ps10-beneficiary-proposal",
+      "source_published": true,
+      "check_artifact": "beneficiary-proposal/EVIDENCE.json"
+    },
+    {
+      "id": "PS10-I06",
+      "title": "One frozen runtime for source-bound saved views and unscheduled beneficiary proposals",
+      "owner": "root sourceassembly/wrapper; overnight_journal saved-viewdriver; overnight_interface beneficiarydriver",
+      "state": "source_preflight_ready_actual_batched_journeys_pending",
+      "base": "c1c226cb6039bab45cba4637b506745a76576826",
+      "files": [
+        "Root workspace-index manifest/checker/wrapper only",
+        "Journal new saved-view-integration-browser-check.mjs and its evidence",
+        "Interface new beneficiary-proposal-integration-browser-check.mjs and its evidence"
+      ],
+      "dependencies": [
+        "P10 exact714 independentacceptance",
+        "P11 exactf059 independentacceptance",
+        "Combinedactualbuild frozen +two actualbrowserjourneys +independent I06 review"
+      ],
+      "requirement_refs": [
+        "CH03/CH17 explicit source-bound currentview persistence",
+        "J16/S35 unscheduled proposal preparation without qualification or financial effect",
+        "PS11/PS12 coherent exact-code integration/reuse"
+      ],
+      "reuse": [
+        "Existing actualstartWorkspace/index/browser and exactsource wrapper",
+        "Unchanged acceptedI05 creator/community/order boundaries",
+        "ExistingP10library engine and P11readonlyscenario model"
+      ],
+      "original_work_reason": "Two frozen independent current runtime boundaries can share one source/history and integration checkpoint; avoid duplicated rootcampaigns while retaining each componentreview.",
+      "candidate": null,
+      "review": null,
+      "lifecycle": {
+        "started_observed_utc": "2026-10-26T21:21:00.410977+00:00"
+      },
+      "material_findings": [],
+      "rework_evidence": [
+        {
+          "kind": "SOURCE_GUARD_TEST_ONLY",
+          "summary": "Initialnegative test mutated inactiveI03 dependency afteractivechart source movedtoP10; focusedtest corrected to activeP10. Originalfailedlog retained, no productruntime change.",
+          "evidence": "integration/views-proposals-preflight/INITIAL-NODE.txt"
+        }
       ]
+    },
+    {
+      "id": "PS10-P12",
+      "title": "Optional OHLC bar presentation using existing renderer",
+      "owner": "overnight_interface after P10 chartlease release",
+      "state": "source_gap_confirmed_dependency_waiting_chart_release",
+      "dependencies": [
+        "P10 exactcomponent acceptance/chart lease release",
+        "Preserve current-view compatibility and I06 frozenassembly"
+      ],
+      "requirement_refs": [
+        "Approvedfirstrelease Candles/OHLC family",
+        "CH01 explicitlyOHLCbars"
+      ],
+      "source_check_result": "Existing OHLC data/table covered; actualrendererchoice isCandlestickSeries-only in714. Cached5.2.1 BarSeries/genericISeriesApi alreadyadmitted; no vendor/mathdependency.",
+      "proposed_scope": "OptionalCandles/OHLCbar control, legacyCandlesdefault, explicitv5presentation compatibility andunchangeddata/studies/drawings/windows/source/8desktop2mobile contexts. No fullcatalogue orprice/order/authoritychange.",
+      "candidate": null,
+      "review": null,
+      "implementation_started": false,
+      "reuse": [
+        "PinnedLightweightCharts5.2.1 BarSeries API",
+        "Existingpresentation/library/workspace/current-view contracts"
+      ],
+      "original_work_reason": "ExplicitinitialOHLCbar displaychoice ismissing; data/table arealreadycovered and mustnotberebuilt."
     }
   ],
   "ready_successors": [
-    "P10 saved-view coherentcandidate freeze andindependentreview",
-    "P11 existing-beneficiary draft/review prototype, qualification staysunknown",
-    "Pilot: existingreviewer exact740/nativehandoff acknowledgement, targetonlyexecution aftergates"
+    "P10review\u2192I06actualsaved-viewjourney\u2192P12OHLC afterchartrelease",
+    "P11review\u2192I06actualbeneficiaryjourney; eligibility/adapterstillunknown",
+    "Verifiedcontinuation owns pilotactualtrials; sourceonlyshares review/evidence, no nativedispatch"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [

@@ -35,7 +35,7 @@
   "initial_classifier_stop": "TRANSFER-CONTENT-AUDIT-INITIAL.json; canonicaldocsreference/casefoldedownedpaths were unclassified, not credential findings; source bytes never edited",
   "source_dispatch": "QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION; no more native dispatch in this WORKING task",
   "destination_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
-  "destination_verified_receipt": null,
+  "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
   "raw_binary_github_reader": "Bothfetch_blob/fetch_file UTF8decodefail; exactASCIIencoding inside BACKUP-INSPECTION.connector_transport.chunks verifiedthroughconnector",
   "base64_command_output_emitted": false,
   "private_attachment_tool_available": false,
@@ -45,5 +45,14 @@
   "native_wiring_evidence": "6fa881b0097ad17756505676b1c3262b41b44c5b",
   "native_review_owner": "phase_a_routed_review; existing resources",
   "product_ownership": "Unchanged WORKING queue/two authors/rootintegration/reviewer; no producttask migration",
-  "credential_config_environment_values_transferred": false
+  "credential_config_environment_values_transferred": false,
+  "status": "TRANSFERRED_VERIFIED_DESTINATION_EXCLUSIVE_FENCE3_SOURCE_RELINQUISHED",
+  "destination_fence": 3,
+  "destination_revision": 6,
+  "source_native_dispatch_enabled": false,
+  "native_wiring_accepted_candidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "native_wiring_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+  "native_review_branch": "review/ae-native-875-2026-10-26",
+  "native_review_scope": "Finiteinvocationpreparation; not modeltask/recovery or productionqualification",
+  "model_execution_observed_by_working": false
 }

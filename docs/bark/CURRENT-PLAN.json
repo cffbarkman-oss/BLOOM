@@ -257,7 +257,10 @@
     "continuation_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
     "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
     "source_native_dispatch_enabled": false,
-    "native_wiring_candidate": "740022b783d1b7b46470cb98de106ed4de4919ac",
-    "native_review": "Pending existingindependentreviewer; not modelacceptance"
+    "native_wiring_candidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+    "native_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+    "handoff_status": "TRANSFERRED_VERIFIED_DESTINATION_EXCLUSIVE_FENCE3_SOURCE_RELINQUISHED",
+    "destination_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+    "native_review_scope": "Finiteinvocationpreparation; not modeltask/recovery or productionqualification"
   }
 }
