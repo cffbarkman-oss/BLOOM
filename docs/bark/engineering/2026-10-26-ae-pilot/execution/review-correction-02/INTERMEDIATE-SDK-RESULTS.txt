@@ -1,0 +1,17 @@
+{"scope":"FIXTURE_ONLY_OS_BOUNDARY","denied":true,"network":"ECONNREFUSED","hostHomeVisible":false,"hostWorkspaceVisible":false,"networkNamespaces":"net:[4026532369]","realOutsideCanaryPresent":true,"modelExecuted":false}
+✔ official matched SDK parses isolated synthetic events; no model/auth/host tree exposed (114.032819ms)
+✔ synthetic failed stream remains failed rather than completed/retried (108.389441ms)
+✔ SDK resume parameter uses same explicit fixture session with no inference continuity claim (103.829303ms)
+✔ model execution is blocked even if caller asserts an unqualified safe flag (0.580456ms)
+{"scope":"FIXTURE_ONLY_CANCEL","parentPid":456630,"descendantPids":[456631,456632,456639],"allObservedNonExecuting":true,"modelExecuted":false}
+✔ AbortSignal plus isolated PID namespace terminates fixture descendants before cancellation release (891.053544ms)
+✔ a forged fixture descriptor cannot route the SDK into the real host CLI (0.374642ms)
+✔ late synthetic errors and foreign terminal identities cannot freeze the fixture attempt (212.15602ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1504.775315

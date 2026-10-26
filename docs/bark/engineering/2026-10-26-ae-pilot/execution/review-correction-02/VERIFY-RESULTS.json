@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "scope": "SYNTHETIC_SDK_ADAPTER_SHARED_TERMINAL_GUARD_CORRECTION",
+  "predecessor": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
+  "boundFiles": 122,
+  "nodeGroups": 22,
+  "negativeControls": 2,
+  "modelRequests": 0,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED",
+  "hostRuleApplied": false
+}
