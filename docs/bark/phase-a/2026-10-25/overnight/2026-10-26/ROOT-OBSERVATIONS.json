@@ -233,6 +233,15 @@
       "exit": 0,
       "passed": 16,
       "scope": "Fictional role response validation; independent closure pending"
+    },
+    {
+      "assembly": "22a7aacc21b36e09dcbd0b24cce977d55d513b67",
+      "command": "node ROOT-REFLOW-SUPPLEMENT-0449.mjs",
+      "exit": 1,
+      "result": "ROOT-REFLOW-SUPPLEMENT-0449.json",
+      "script_sha256": "36bba0c52bd32e810349ee678159dcfbc492c7ea18bdeed9b9bbfaba20740c3e",
+      "scope": "320CSS pixels; N15and3N19 states pass;N18 scroll369/client320",
+      "disposition": "N18 owner correction and independent closure pending; original390px acceptance retained"
     }
   ],
   "findings": [
@@ -300,6 +309,11 @@
       "kind": "P2 import/startup races and P3 exact annotation formatting",
       "candidate_fix": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
       "status": "Independently closed; review08c28b2 retains separate original/final reproductions"
+    },
+    {
+      "id": "ROOT-N18-REFLOW-320",
+      "issue": "Assistance form causes page-level horizontal overflow at320CSS pixels",
+      "status": "Reproduced; original owner correcting; no change to original390px test result"
     }
   ],
   "new_packages": 0,

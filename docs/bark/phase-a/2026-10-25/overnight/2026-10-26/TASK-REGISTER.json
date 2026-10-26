@@ -679,7 +679,7 @@
       "id": "N18",
       "title": "Fixture creation-assistance proposal review boundary",
       "owner": "overnight_journal",
-      "state": "accepted",
+      "state": "changes_requested",
       "depends_on": [
         "N11"
       ],
@@ -704,7 +704,8 @@
       "base": "d8f09e6",
       "integration": "547f7bc",
       "implementer_tests": "9modelHTTP+11browsergroups;3captures",
-      "root_checks": "9modelHTTP pass;desktop/mobile captures inspected"
+      "root_checks": "9modelHTTP pass;desktop/mobile captures inspected",
+      "additional_finding": "Root320CSS reflow:369px document width; original390px acceptance retained, narrow-layout correction pending"
     },
     {
       "id": "N19",
@@ -851,7 +852,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01",
         "N11"
@@ -1130,6 +1131,10 @@
     {
       "event": "N20 actor projection correction integrated;N24 resumed on existing owner;N23 continues",
       "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a"
+    },
+    {
+      "event": "Root supplemental320CSS probe finds N18 overflow; original owner correcting, N24 paused; N15 and threeN19 states pass",
+      "evidence": "ROOT-REFLOW-SUPPLEMENT-0449.json"
     }
   ],
   "rolling_supply": {
