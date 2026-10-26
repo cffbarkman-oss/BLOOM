@@ -18,6 +18,7 @@ Add `--include-previews` to also print separate URLs for the accepted read-only 
 - [Supplied progression](progression-study/README.md): read-only fictional evidence and retained earned status; no scoring or awards.
 - [Fixture assistance review](creation-assistance-study/README.md): prewritten appearance proposals and explicit confirmation; no AI inference.
 - [Notification privacy](notification-study/README.md): fictional source/recipient delivery gates and safe previews; no external delivery.
+- [Wallet boundaries](wallet-boundary-study/README.md): fictional account, session and recovery rules; no wallet connection or signing.
 - [Journal](journal/README.md): bounded single-host persistence, replay and corruption handling.
 - [Beneficiary activity](beneficiary-study/README.md): read-only synthetic entitlement/backing/pending/paid and prospective versions.
 - [Conditional-order model](orders/README.md): pure manual synthetic conditions, intents and shared exposure.

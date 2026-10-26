@@ -12,8 +12,12 @@
         "S02",
         "S03"
       ],
-      "state": "NOT_IMPLEMENTED_REAL_ACCOUNT_OR_WALLET",
-      "limits": "Simulation boundaries only; no account/provider/wallet qualification"
+      "state": "ACCEPTED_FICTIONAL_BOUNDARY_REAL_WALLET_NOT_IMPLEMENTED",
+      "limits": "Fixture sign-in/linked/embedded/session/recovery policy only; no actual account, key, wallet connection or cryptographic recovery qualification",
+      "tasks": [
+        "N19"
+      ],
+      "evidence": "reviews/N19-INDEPENDENT-REVIEW.md"
     },
     {
       "journeys": [

@@ -121,8 +121,8 @@
         "N24",
         "N25"
       ],
-      "current_frozen_scope": "N19 finala1f461bb",
-      "activity": "N19 wallet original/final review;N20/N22queued;N21/N24active",
+      "current_frozen_scope": "N20 original4031800 awaitingcorrection",
+      "activity": "N20 response-binding review;N22/N25queued;N21active/N24 correction pause",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -710,7 +710,7 @@
       "id": "N19",
       "title": "Fictional account wallet and recovery boundary study",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01"
       ],
@@ -721,7 +721,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "d8dc8ec383324a58852390c10c120b11009c6764",
+        "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
+        "node_tests": 32,
+        "browser_groups": 13,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Fictional policy/permission view only; not wallet or cryptographic recovery qualification"
+      },
       "worktree": "/workspace/BARK-overnight-wallet-boundary",
       "branch": "overnight/wallet-boundary-2026-10-26",
       "base": "95ff760",
@@ -730,7 +738,7 @@
       "root_checks": "Combined N19/N20 Node run38passed;desktop captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "fixed; independent closure pending",
+        "status": "closed independently",
         "summary": "Failed actor switch leaves prior user private account and controls under operator label",
         "scope": "Synthetic context fidelity; no real auth or wallet access",
         "fix_owner": "overnight_interface"
@@ -739,7 +747,7 @@
       "additional_review_findings": [
         {
           "priority": "P2",
-          "status": "fixed; independent closure pending",
+          "status": "closed independently",
           "summary": "Operator dry-run nested result exposes private user clock despite redacted top-level projection",
           "fix_owner": "overnight_interface"
         }
@@ -1109,6 +1117,10 @@
     {
       "event": "N19 clock/replay correction ready;N20 response-binding finding routed to owner and N24 paused",
       "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226"
+    },
+    {
+      "event": "Fictional wallet policy study accepted after context/clock fixes and real legacy journal replay",
+      "review": "d8dc8ec383324a58852390c10c120b11009c6764"
     }
   ],
   "rolling_supply": {
