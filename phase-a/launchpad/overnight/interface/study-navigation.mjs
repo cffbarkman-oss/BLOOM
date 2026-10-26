@@ -1,5 +1,5 @@
 /** Runtime-only local navigation. Never a proxy, shared wallet or persisted port. */
-const names={creator:'Creator and trader study',orders:'Manual order study'};
+const names={creator:'Creator and trader study',orders:'Manual order study',chart:'Project chart study'};
 export function studyNavigation(input,expectedKind){
  if(!input||Object.getPrototypeOf(input)!==Object.prototype||Object.keys(input).sort().join('|')!=='kind|origin')throw Error('EXACT_RELATED_STUDY_REQUIRED');
  const descriptors=Object.getOwnPropertyDescriptors(input);if(Reflect.ownKeys(input).length!==2||Object.values(descriptors).some(d=>!Object.hasOwn(d,'value')))throw Error('PLAIN_RELATED_STUDY_DATA_REQUIRED');

@@ -10,12 +10,13 @@ import {newAppState,reduceApp,present} from './model.mjs';
 import {studyNavigation} from '../interface/study-navigation.mjs';
 import {createActionAck} from '../interface/action-response.mjs';
 import {digest} from '../../local/primitives.mjs';
+import {orderContextRoute} from './context-route.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 export async function startHarness({directory}={}){
  const temporary=!directory;if(temporary)directory=await mkdtemp(join(tmpdir(),'bark-order-study-'));
  let journal;try{journal=await openJournal({directory,initialState:newAppState(),reduce:reduceApp});}catch(error){if(temporary)await rm(directory,{recursive:true,force:true});throw error;}
  const token=randomBytes(24).toString('hex'),audit=[];let origin,navigation=null;const files=new Map();
- try{for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/action-response.mjs','../interface/action-response.mjs','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{data:await readFile(resolve(here,file)),type});
+ try{for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/context-card.mjs','context-card.mjs','text/javascript'],['/context-style.css','context-style.css','text/css'],['/context-route.mjs','context-route.mjs','text/javascript'],['/context-contract/index.mjs','../context-contract/index.mjs','text/javascript'],['/context-contract/facts.mjs','../context-contract/facts.mjs','text/javascript'],['/chart-study/data.mjs','../chart-study/data.mjs','text/javascript'],['/interface/action-response.mjs','../interface/action-response.mjs','text/javascript'],['/action-response.mjs','../interface/action-response.mjs','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{data:await readFile(resolve(here,file)),type});
  files.set('/favicon.ico',files.get('/orchard.svg'));}catch(error){await journal.close();if(temporary)await rm(directory,{recursive:true,force:true});throw error;}
  const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
  const view=()=>({...present(journal.getState()),journal:{durable:true,recovery:journal.recovery??null},navigation});
@@ -27,6 +28,7 @@ export async function startHarness({directory}={}){
    if(req.headers.host!==origin.slice(7))return send(403,{error:'LITERAL_LOOPBACK_HOST_REQUIRED'});
    if(req.headers.origin&&req.headers.origin!==origin)return send(403,{error:'ORIGIN_NOT_ALLOWED'});
    if(req.headers['sec-fetch-site']==='cross-site'||req.headers.cookie||req.headers.authorization)return send(403,{error:'EXTERNAL_CONTEXT_OR_CREDENTIALS_DENIED'});
+   if(req.url.startsWith('/?')){if(req.method!=='GET')return send(405,{error:'METHOD_NOT_ALLOWED'});try{orderContextRoute(req.url);return send(200,files.get('/').data.toString().replace('__REQUEST_TOKEN__',token),'text/html');}catch{return send(400,'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Context selector unavailable</title><link rel="stylesheet" href="/style.css"></head><body><main class="layout"><section class="card"><h1>Context selector rejected</h1><p>The selected context is malformed or unsupported in this format. No project was substituted and the existing journal was not changed.</p><a href="/">Open the existing manual book and recovery</a></section></main></body></html>','text/html');}}
    if(files.has(req.url)){if(req.method!=='GET')return send(405,{error:'METHOD_NOT_ALLOWED'});const f=files.get(req.url);return send(200,req.url==='/'?f.data.toString().replace('__REQUEST_TOKEN__',token):f.data,f.type);}
    if(!['/api/state','/api/action','/api/export'].includes(req.url))return send(404,{error:'PATH_NOT_ALLOWED'});
    const supplied=req.headers['x-bark-fixture-token'];if(typeof supplied!=='string'||supplied.length!==token.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(token)))return send(403,{error:'FIXTURE_REQUEST_TOKEN_REQUIRED'});

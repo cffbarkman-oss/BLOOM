@@ -1,0 +1,81 @@
+{
+  "scope": "PS10_P03_EXISTING_DISCOVERY_AND_ORDER_READONLY_CONTEXT",
+  "startedUtc": "2026-10-26T17:03:48.116Z",
+  "checks": [
+    {
+      "name": "exact-link-unconfigured-chart",
+      "status": "PASS",
+      "detail": "Existing project page links only canonical exact readonly context; chart has no broken active link before reader readiness."
+    },
+    {
+      "name": "native-new-view-preserves-reviewed-quote",
+      "status": "PASS",
+      "detail": "Actual context anchor opens separate exact destination; source quote, checked consent and full creator journal remain byte-identical."
+    },
+    {
+      "name": "actual-order-reader-no-prearm",
+      "status": "PASS",
+      "detail": "Existing order document resolves exact Orchard card; no order, quantity/reference transfer or permission change."
+    },
+    {
+      "name": "context-patch-preserves-reviewed-book",
+      "status": "PASS",
+      "detail": "Async readonly card patches only its slot; existing exact manual-book review, checked consent and journal are unchanged."
+    },
+    {
+      "name": "held-stale-context-cannot-replace-selection",
+      "status": "PASS",
+      "detail": "Held older Orchard validation cannot overwrite later Echo; review/consent remain untouched, duplicate ORCH remains missing."
+    },
+    {
+      "name": "unknown-partial-recovery-remains-visible",
+      "status": "PASS",
+      "detail": "Existing 40/100 partial then unknown intent/reservation remains exact across context change; recovery anchor/form remain reachable with no action call."
+    },
+    {
+      "name": "reload-missing-unknown-max-identity",
+      "status": "PASS",
+      "detail": "Actual reload resolves Echo as missing, max128-character unknown identity wraps at320px, no fallback or journal change."
+    },
+    {
+      "name": "bad-selector-explicit-recovery-route",
+      "status": "PASS",
+      "detail": "Malformed root selector is rejected with explicit standalone-book/recovery link; return requires deliberate click and retains original pending state."
+    },
+    {
+      "name": "duplicate-ticker-link-does-not-relabel-quote",
+      "status": "PASS",
+      "detail": "Echo link carries its exact identity, missing data remains explicit and old Orchard quote is neither relabelled nor consent-enabled."
+    },
+    {
+      "name": "keyboard-and-accessible-context-region",
+      "status": "PASS",
+      "detail": "Native Enter activates recovery anchor without altering book; context region and existing scenario form retain explicit AX names."
+    }
+  ],
+  "shots": [
+    "desktop-orchard-readonly-book-unmatched.png",
+    "mobile-orchard-context-pending-book-preserved.png",
+    "narrow-max-unknown-identity-wraps.png",
+    "mobile-echo-exact-readonly-link.png"
+  ],
+  "transport": {
+    "creator": {
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    "orders": {
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  },
+  "status": "PASS",
+  "finishedUtc": "2026-10-26T17:03:51.032Z",
+  "cleanup": {
+    "browsersClosed": true,
+    "serversClosed": true,
+    "tempJournalsRemoved": true
+  }
+}
