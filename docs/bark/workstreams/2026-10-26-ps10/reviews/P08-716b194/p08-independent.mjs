@@ -1,0 +1,23 @@
+/** Focused real local consumer negatives; no producer financial operation. */
+import assert from 'node:assert/strict';import {resolve,join} from 'node:path';import {pathToFileURL} from 'node:url';import {mkdtemp,rm,readFile} from 'node:fs/promises';import {tmpdir} from 'node:os';
+const root=resolve(process.argv[2]),load=p=>import(pathToFileURL(join(root,p))),{startCommunityHarness}=await load('phase-a/launchpad/overnight/community-study/server.mjs'),{encodeContextRequest}=await load('phase-a/launchpad/overnight/context-contract/index.mjs'),{browser}=await load('phase-a/launchpad/ui/browser.mjs');
+const temp=await mkdtemp(join(tmpdir(),'p08-independent-'));let h,b;const checks=[];
+const route=id=>'/project?context='+encodeURIComponent(encodeContextRequest({network:'mock-solana',fixtureIdentity:id}));
+try{
+ h=await startCommunityHarness({directory:join(temp,'state')});const initial=await readFile(join(h.directory,'events.ndjson'));
+ for(const path of [route('mock-orchard')+'&',route('mock-orchard').replace('%7B','%7b'),route('mock-orchard')+'&actor=mock-reviewer','/project?context=x','/project?context='+encodeURIComponent(encodeContextRequest({network:'mock-solana',fixtureIdentity:'mock-orchard'}))+'&context=x']){const r=await fetch(h.origin+path);assert.equal(r.status,400);assert.ok(!(await r.text()).includes('fixture-token'));checks.push('reject-'+path.slice(0,35));}
+ assert.deepEqual(await readFile(join(h.directory,'events.ndjson')),initial);
+ b=await browser(h.origin);await b.viewport(320,900);await b.send('Page.navigate',{url:h.origin+route('x'.repeat(128))});await b.wait('document.readyState==="complete"');await b.settle();
+ const geometry=await b.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,inner:innerWidth,token:!!document.querySelector("meta[name=fixture-token]"),app:!!window.communityProbe,body:document.body.textContent})');
+ assert.equal(geometry.client,320);assert.ok(geometry.scroll<=321);assert.equal(geometry.token,false);assert.equal(geometry.app,false);assert.ok(!geometry.body.includes('Night Orchard'));checks.push('actual-320-max-identity-reflow-and-no-app');
+ await b.send('Page.navigate',{url:h.origin+route('mock-orchard')});await b.wait('window.communityProbe?.ready');await b.evaluate('communityProbe.whenSettled()');const before=await b.evaluate('communityProbe.snapshot()');assert.equal(before.actor.id,'mock-visitor');
+ // One ordinary fictional post solely establishes a genuinely newer authoritative version.
+ const r=await fetch(h.origin+'/api/action',{method:'POST',headers:{'X-Bark-Fixture-Token':h.token,'X-Bark-Study-Actor':'mock-visitor','Content-Type':'application/json',Origin:h.origin},body:JSON.stringify({requestId:'independent-version-fixture',expectedVersion:before.version,actorId:'mock-visitor',roleEpoch:before.roleEpoch,action:'post',payload:{kind:'discussion',text:'Independent synthetic version control'}})});assert.equal(r.status,200);
+ await b.evaluate('communityProbe.load()');await b.evaluate('communityProbe.whenSettled()');assert.equal((await b.evaluate('communityProbe.snapshot()')).version,before.version+1);
+ await b.evaluate(`window.p08SavedFetch=window.fetch;window.fetch=async(...args)=>args[0]==='/api/view'?new Response(${JSON.stringify(JSON.stringify(before))},{status:200,headers:{'Content-Type':'application/json'}}):p08SavedFetch(...args);`);
+ assert.equal(await b.evaluate('communityProbe.load()'),false);assert.equal(await b.evaluate('communityProbe.snapshot()'),null);assert.equal(await b.evaluate('document.querySelector("main").hidden'),true);assert.equal(await b.evaluate('communityProbe.privateSnapshot()'),null);checks.push('genuine-prior-version200-rejected-after-newer-view');
+ await b.evaluate('window.fetch=p08SavedFetch;communityProbe.load()');await b.evaluate('communityProbe.whenSettled()');assert.equal((await b.evaluate('communityProbe.snapshot()')).version,before.version+1);
+ await b.evaluate('location.hash="actor=mock-moderator"');await b.wait('communityProbe.ready===false');await b.evaluate('communityProbe.whenSettled()');assert.equal(await b.evaluate('communityProbe.snapshot()'),null);assert.equal(await b.evaluate('document.querySelector("main").hidden'),true);checks.push('role-fragment-clears-current-projection');
+ assert.deepEqual(b.errors,[]);assert.deepEqual(b.consoleErrors,[]);assert.deepEqual(b.blocked,[]);
+ console.log(JSON.stringify({status:'PASS',checks,geometry:{client:geometry.client,scroll:geometry.scroll,inner:geometry.inner},newerVersion:before.version+1,fictionalPostsForSetup:1,scope:'P08_LOCAL_CONTEXT_AND_VISIBILITY_ONLY'}));
+}finally{await b?.close();await h?.close();await rm(temp,{recursive:true,force:true});}

@@ -1,0 +1,72 @@
+{
+  "candidate": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+  "verdict": "ACCEPTED_FINITE_LOCAL_CONTEXT_ROLE_PRIVACY",
+  "materialFindings": [],
+  "firstToolUtc": "2026-10-26T20:04:30.951988155Z",
+  "stopUtc": "2026-10-26T20:12:39.189022+00:00",
+  "nodeGroups": 26,
+  "browserGroups": 8,
+  "ownSupplementalChecks": 8,
+  "selectedFilePins": 25,
+  "inheritedGitAndCurrentPins": 13,
+  "actualFileNegativeControls": 2,
+  "screenshotsInspected": 4,
+  "settingsChanged": false,
+  "effectiveSettings": "UNOBSERVABLE",
+  "assemblyAcceptance": false,
+  "productionSecurityFinancialQualification": false,
+  "files": [
+    {
+      "path": "BROWSER-RAW.txt",
+      "sha256": "9514142a78d9802d797c16f457499cb51a8cda3d9bca0889517b81681c6e0629"
+    },
+    {
+      "path": "INDEPENDENT.txt",
+      "sha256": "74f262696c09a8002a0ccb373149edcbf229bf62f65404a7b50a81b4b279f747"
+    },
+    {
+      "path": "NODE.txt",
+      "sha256": "6600378a4ea9032d1df300f7c8e7924dd3064331b14d369a5179e321fad2a87a"
+    },
+    {
+      "path": "REVIEW.md",
+      "sha256": "ea4d43fb94b696d515577f00d87326778a4063e095dbf538e12e36060b08364b"
+    },
+    {
+      "path": "SOURCE-CONTROLS.txt",
+      "sha256": "f9e40fd1df0240acc3ed0a89a01895d7939e66b5af6d78a9ca890386bb7f045e"
+    },
+    {
+      "path": "SOURCE.txt",
+      "sha256": "1c39b0bd28eb6963c5e76f6e6434a063653034564be0db872e6188ca28254f78"
+    },
+    {
+      "path": "browser/RESULTS.json",
+      "sha256": "f316e4078324812ada3c03a5e2be5cd9bdacd27cb3939afc5dabdb4eee31c412"
+    },
+    {
+      "path": "browser/desktop-orchard-public-scope.png",
+      "sha256": "9a530e7d01831c0a019977ebce5a464fc768ed58d0bd84a78be01948f72df9f2"
+    },
+    {
+      "path": "browser/mobile390-orchard-context.png",
+      "sha256": "3b10bfdb677a51cc5e7a773ff3ae35f32bc5430b15459798eb741fe2d218f5b3"
+    },
+    {
+      "path": "browser/narrow320-max-unknown-unavailable.png",
+      "sha256": "11ed90267b4ebf3796382865dcdb98ba96d7ffa200b0ba17dd5fa9db74a2a0a8"
+    },
+    {
+      "path": "browser/narrow320-orchard-context.png",
+      "sha256": "64dd9ac3ba5a38dbf5472e74fce09772fb9a3b4c5bfa3be8670ed0266926cbdf"
+    },
+    {
+      "path": "p08-independent.mjs",
+      "sha256": "c4f5a5379767b154772dc5fd03cdf7a68b708ac320abad4d257f09f2f23da81c"
+    },
+    {
+      "path": "p08-source-controls.py",
+      "sha256": "7f347a1625b8524315c8a192277faa47ead78e192822132ddca351b7ea8f0af1"
+    }
+  ]
+}
