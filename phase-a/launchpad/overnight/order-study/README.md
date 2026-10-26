@@ -28,3 +28,11 @@ node phase-a/launchpad/overnight/order-study/check.mjs
 `check.mjs --capture` also updates only this study's [screenshots](previews/index.html) and CHECKS.json. Browser tests use actual form interactions, consent, manual ticks, partial fills, unknown reload, cancellation, bracket exposure and server restart. Native accessibility-tree naming, keyboard focus, delayed-response controls and no horizontal page overflow are checked. Tests close temporary server/browser/profile/directory resources. These checks are finite local evidence, not complete accessibility/security or production acceptance.
 
 [Source receipt](EVIDENCE.json) · [Browser checks](CHECKS.json)
+
+## N08 review and workspace integration
+
+The existing launcher supplies an optional validated link back to the creator/trader study. Both studies explicitly retain separate synthetic journals, balances and authority; no proxy or shared wallet was introduced. Runtime ports are never stored in an order journal.
+
+Review now shows each leg's condition/reference/time or explicit lack of an observation, supply basis where applicable, expiry, mock permission and **cost unavailable, not zero**. Remaining contingent buy/sell quantities are separated from confirmed holdings and current reservations. Linked exits show outstanding exposure bounded by each confirmed parent once, distinct from unused parent capacity. Cancellation-pending amounts remain potential exposure until reconciled.
+
+Contextual help explains manual versus standing permission, partial fills, unknown outcomes, late cancellation races and linked-exit limitations. A frozen N05 journal is replayed without reset under this presentation extension. No initial-state bytes, fee model or underlying order engine changed. Current integration source/test receipts are in `../interface/WORKSPACE-EVIDENCE.json`; historical N05 source/captures remain intact.

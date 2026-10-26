@@ -24,6 +24,8 @@ export async function startWorkspace({directory, chartBundle} = {}) {
     handles.push(creator);
     const orders = await startOrders({directory: join(directory, 'order-study')});
     handles.push(orders);
+    creator.setNavigation({kind:'orders',origin:orders.origin});
+    orders.setNavigation({kind:'creator',origin:creator.origin});
     const charts = chartBundle === undefined ? null : await startChartHarness({bundlePath: chartBundle});
     if (charts) handles.push(charts);
     return {creator, orders, charts, close,

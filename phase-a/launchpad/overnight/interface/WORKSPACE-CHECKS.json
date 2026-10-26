@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "scope": "N08_EXISTING_STUDY_INTEGRATION",
+  "checks": [
+    {
+      "name": "real-local-navigation",
+      "status": "PASS",
+      "detail": "Creator link opens separate manual order study with no shared wallet claim"
+    },
+    {
+      "name": "review-reference-cost-permission",
+      "status": "PASS",
+      "detail": "Per-leg expiry/permission/source and unavailable-cost meaning visible before consent"
+    },
+    {
+      "name": "late-fill-cancellation",
+      "status": "PASS",
+      "detail": "100 requested/40 filled/60 pending cancel accepts late10 ->50filled/50remaining; no false cancellation"
+    },
+    {
+      "name": "mobile-remaining-meaning",
+      "status": "PASS",
+      "detail": "Pending cancellation, cumulative50fill and manual reconciliation remain accessible on narrow viewport"
+    },
+    {
+      "name": "return-keeps-separate-balances",
+      "status": "PASS",
+      "detail": "Order activity does not change creator/trader-study balances"
+    },
+    {
+      "name": "restart-refreshes-links-not-intents",
+      "status": "PASS",
+      "detail": "Fresh runtime URLs point to restored same intent, revocation and50remaining; ports never enter journal"
+    },
+    {
+      "name": "two-origin-boundary",
+      "status": "PASS",
+      "detail": "Native browser requests stay within precisely the two admitted literal-loopback origins"
+    }
+  ],
+  "images": [
+    "workspace-desktop-remaining-exposure.png",
+    "workspace-mobile-cancel-pending.png"
+  ],
+  "production": false
+}
