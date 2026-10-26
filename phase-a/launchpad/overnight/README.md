@@ -19,6 +19,8 @@ Add `--include-previews` to also print separate URLs for the accepted read-only 
 - [Fixture assistance review](creation-assistance-study/README.md): prewritten appearance proposals and explicit confirmation; no AI inference.
 - [Notification privacy](notification-study/README.md): fictional source/recipient delivery gates and safe previews; no external delivery.
 - [Wallet boundaries](wallet-boundary-study/README.md): fictional account, session and recovery rules; no wallet connection or signing.
+- [Unfunded nomination](boost-study/README.md): fictional eligibility evidence and review; no campaign or budget.
+- [Supplied cash statement](cash-statement-study/README.md): read-only flow-neutral arithmetic with explicit unknowns; no real ledger or rank qualification.
 - [Journal](journal/README.md): bounded single-host persistence, replay and corruption handling.
 - [Beneficiary activity](beneficiary-study/README.md): read-only synthetic entitlement/backing/pending/paid and prospective versions.
 - [Conditional-order model](orders/README.md): pure manual synthetic conditions, intents and shared exposure.
