@@ -112,7 +112,8 @@
         "N15",
         "N16",
         "N17",
-        "N18"
+        "N18",
+        "N19"
       ],
       "current_frozen_scope": "N13 correctedca2a113;N14 queued",
       "activity": "N13 chart review;N14 next;N15/N17 active",
@@ -619,6 +620,23 @@
       "files": [
         "phase-a/launchpad/overnight/creation-assistance-study/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATION-ASSISTANCE-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N19",
+      "title": "Fictional account wallet and recovery boundary study",
+      "owner": "overnight_interface",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N01"
+      ],
+      "resource_dependency": "N15 freeze; existing review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/wallet-boundary-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
