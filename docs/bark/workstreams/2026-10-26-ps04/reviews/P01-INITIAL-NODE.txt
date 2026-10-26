@@ -1,0 +1,27 @@
+✔ only fixed workspace/pane routes admit same-origin frames; original stays unframeable and read-only (75.406784ms)
+✔ explicit PS04 source overlay verifies active runtime and immutable reused renderer contracts; altered active bytes fail (91.584801ms)
+✔ device/pane profiles seed detached and roundtrip unchanged existing v4 presentations (8.047297ms)
+✔ strict shape/schema/device/pane controls reject unknown/private metadata atomically (1.422156ms)
+✔ legacy v1/v2/v3 presentations normalize through existing parser without changing old versions (2.859173ms)
+✔ corrupt/oversize data and accessor/symbol shape fail closed (1.464518ms)
+✔ four independently maximal accepted presentation payloads retain original per-layout bound (1299.493479ms)
+✔ canonical time/price anchors survive safe edit, hide, undo, redo and delete (3.656487ms)
+✔ missing/nonfinite/out-of-history coordinates and same-time trend reject without mutation (0.757146ms)
+✔ presentation keeps supported controls/drawings only and rejects corrupt/unknown layouts (1.853125ms)
+✔ time mapping remains canonical across supported aggregation without rebasing anchors (3.066518ms)
+✔ new annotation after undo clears redo; visibility and selection affect no chart data (0.5905ms)
+✔ strict arrays and text data reject accessor or hidden payloads (0.496972ms)
+✔ coordinate mapping respects a real missing-bar gap instead of rebasing later anchors (0.170902ms)
+✔ fractional annotation positions interpolate the admitted integer-only renderer API (0.414732ms)
+✔ local object bound rejects before creating an unexportable presentation (0.538494ms)
+✔ safe-integer annotation price formatting retains exact quotient and remainder (0.337237ms)
+✔ v1 presentation explicitly upgrades to v4 with new studies off and prior drawing/control bytes retained (1.072581ms)
+✔ near-limit accepted v1 drawings upgrade, save/export/reimport with only fixed schema overhead (29.099657ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1412.942592
