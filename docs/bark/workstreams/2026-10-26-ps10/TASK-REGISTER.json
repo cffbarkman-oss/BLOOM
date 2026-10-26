@@ -30,13 +30,32 @@
         "Accepted device-workspace-v2.mjs",
         "presentation.mjs/library.mjs and existing pane bridge/browser harness"
       ],
-      "original_work_reason": "Missing runtime orchestration for approved counts, device profiles and guarded V1/V2 persistence; existing renderer and validation reused"
+      "original_work_reason": "Missing runtime orchestration for approved counts, device profiles and guarded V1/V2 persistence; existing renderer and validation reused",
+      "requirement_refs": [
+        "CH17",
+        "S07",
+        "S41",
+        "PS10 runtime acceptance"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T16:19:01.866502+00:00",
+        "start_utc": "2026-10-26T16:19:01.866502+00:00",
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": null,
+        "review_start_utc": null,
+        "accepted_utc": null,
+        "integrated_utc": null
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null
     },
     {
       "id": "PS10-P02",
       "owner": "overnight_interface",
       "title": "Grounded read-only selected-project context contract and matching fixtures",
-      "state": "implementation_active",
+      "state": "frozen_in_independent_review",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/context-contract/",
@@ -47,7 +66,7 @@
         "Existing discovery/presentation/order contract source only"
       ],
       "reviewer": "phase_a_routed_review",
-      "candidate": null,
+      "candidate": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
       "review": null,
       "worktree": "/workspace/BARK-ps10-context",
       "branch": "workstreams/ps10-context-contract-2026-10-26",
@@ -56,23 +75,77 @@
         "Exact discovery/model source facts",
         "Existing readonly contract/test conventions"
       ],
-      "original_work_reason": "No accepted cross-study identity/dataset/instrument binding; explicit new synthetic associations required rather than falsealiasing"
+      "original_work_reason": "No accepted cross-study identity/dataset/instrument binding; explicit new synthetic associations required rather than falsealiasing",
+      "requirement_refs": [
+        "PS09 identity mismatch",
+        "S05/S06/S08 readonlycontext",
+        "PS10 source grounding"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T16:19:01.866502+00:00",
+        "start_utc": "2026-10-26T16:19:01.866502+00:00",
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": "2026-10-26T16:42:08Z",
+        "review_start_utc": "2026-10-26T16:43:19.480270+00:00",
+        "accepted_utc": null,
+        "integrated_utc": null,
+        "actual_author_start_utc": "2026-10-26T16:19:52Z"
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null,
+      "actual_code_paths": [
+        "phase-a/launchpad/overnight/context-contract/index.mjs"
+      ],
+      "check_artifact": "context-contract/EVIDENCE.json"
     },
     {
       "id": "PS10-P03",
       "owner": "overnight_interface",
       "title": "Selected-project context consumers",
-      "state": "dependency_blocked",
+      "state": "implementation_against_frozen_contract_acceptance_pending",
       "dependencies": [
         "PS10-P02 acceptance",
         "PS10-P01 chart file release for any chart consumer"
       ],
       "files": [
-        "phase-a/launchpad/overnight/interface/ (specific files admitted after contract freeze)",
-        "phase-a/launchpad/overnight/order-study/ (read-only context UI/static route only)",
+        "phase-a/launchpad/overnight/interface/app.js",
+        "phase-a/launchpad/overnight/interface/server.mjs",
+        "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+        "phase-a/launchpad/overnight/interface/context-*",
+        "phase-a/launchpad/overnight/order-study/app.js",
+        "phase-a/launchpad/overnight/order-study/index.html",
+        "phase-a/launchpad/overnight/order-study/server.mjs",
+        "phase-a/launchpad/overnight/order-study/context-*",
         "docs/bark/workstreams/2026-10-26-ps10/context-consumers/"
       ],
-      "scope": "Discovery and advanced-order read-only context consumers using accepted new contract; no state/model/financial/journal changes, pre-arm or oldbalance alias"
+      "scope": "Discovery and advanced-order read-only context consumers using accepted new contract; no state/model/financial/journal changes, pre-arm or oldbalance alias",
+      "requirement_refs": [
+        "S05/S06/S08 context continuity and recovery"
+      ],
+      "lifecycle": {
+        "ready_utc": "2026-10-26T16:45:41.508147+00:00",
+        "start_utc": "2026-10-26T16:45:41.508147+00:00",
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": null,
+        "review_start_utc": null,
+        "accepted_utc": null,
+        "integrated_utc": null
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null,
+      "worktree": "/workspace/BARK-ps10-context-consumers",
+      "branch": "workstreams/ps10-context-consumers-2026-10-26",
+      "base": "0c2b593a319aa6d83128f382ba33adc84b6de8e4",
+      "reuse": [
+        "Frozen context-contract eb23f220 API",
+        "Existing literal-loopback study-navigation, current views and DOM/browser harness"
+      ],
+      "original_work_reason": "Selected-project read-only navigation/card seam absent; keep existing account/model/journal behavior",
+      "acceptance_gate": "No integration/acceptance until PS10-P02 independent acceptance and this consumer independent review"
     },
     {
       "id": "PS10-P04",
@@ -87,7 +160,23 @@
         "phase-a/launchpad/overnight/chart-study/ (specific boundary admitted after P01 release)",
         "docs/bark/workstreams/2026-10-26-ps10/project-chart/"
       ],
-      "scope": "Reuse existing renderer for matching readonlyproject dataset; standaloneMoss preserved; unknown/version mismatch visible; no duplicatechartengine"
+      "scope": "Reuse existing renderer for matching readonlyproject dataset; standaloneMoss preserved; unknown/version mismatch visible; no duplicatechartengine",
+      "requirement_refs": [
+        "S07 readonlyprojectchart source identity"
+      ],
+      "lifecycle": {
+        "ready_utc": null,
+        "start_utc": null,
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": null,
+        "review_start_utc": null,
+        "accepted_utc": null,
+        "integrated_utc": null
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": "Await required candidate acceptance/file release",
+      "effective_model_speed_cost_telemetry": null
     },
     {
       "id": "PS10-A01",
@@ -106,7 +195,24 @@
       "evidence": "reuse/pump-507ac062/EVIDENCE.json",
       "mapping": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md",
       "additional_candidate_comparison": "reuse/dockview-c26490bf/COMPARISON.md",
-      "adoption_status": "Evidence/specimen reuse only; no financial handler or docking package admitted"
+      "adoption_status": "Evidence/specimen reuse only; no financial handler or docking package admitted",
+      "requirement_refs": [
+        "Existing P1/P2 design preserved-rights invariants",
+        "PS11 exactsourcecounterexamples"
+      ],
+      "lifecycle": {
+        "ready_utc": null,
+        "start_utc": null,
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": null,
+        "review_start_utc": null,
+        "accepted_utc": null,
+        "integrated_utc": null
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null
     },
     {
       "id": "PS10-I01",
@@ -126,7 +232,23 @@
       ],
       "original_work_reason": "Bind changed runtime components and context navigation to exact reviewed sources, preserving earlier receipts",
       "candidate": null,
-      "review": null
+      "review": null,
+      "requirement_refs": [
+        "PS12 exact integrated-code checks"
+      ],
+      "lifecycle": {
+        "ready_utc": null,
+        "start_utc": null,
+        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "review_ready_utc": null,
+        "review_start_utc": null,
+        "accepted_utc": null,
+        "integrated_utc": null
+      },
+      "material_findings": [],
+      "rework_evidence": [],
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null
     }
   ],
   "ready_successors": [
@@ -138,5 +260,7 @@
     "phase-a/launchpad/overnight/launcher.mjs",
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
-  ]
+  ],
+  "integrated_requirement_count": 0,
+  "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed."
 }
