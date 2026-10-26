@@ -1,0 +1,47 @@
+{
+  "candidate": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+  "status": "PASS",
+  "independentNegativeControls": 37,
+  "gettersInvoked": 0,
+  "rowsChecked": 240,
+  "rawAndDisplayUnitsExact": true,
+  "heldAsyncInputMutationCapturedOriginal": true,
+  "immutableOutputs": true,
+  "matched": [
+    {
+      "identity": "mock-orchard",
+      "firstRaw": {
+        "time": 1793016000,
+        "open": 2000000,
+        "high": 2000700,
+        "low": 1998300,
+        "close": 1998800,
+        "volume": 300
+      },
+      "lastClose": 2034200,
+      "priceScale": "1000000",
+      "displayScale": 10000,
+      "bookMatch": "UNMATCHED"
+    },
+    {
+      "identity": "mock-lantern",
+      "firstRaw": {
+        "time": 1793016000,
+        "open": 500000,
+        "high": 500700,
+        "low": 498300,
+        "close": 498800,
+        "volume": 600
+      },
+      "lastClose": 534200,
+      "priceScale": "1000000",
+      "displayScale": 10000,
+      "bookMatch": "UNMATCHED"
+    }
+  ],
+  "sourcePins": 11,
+  "artifacts": 11,
+  "onlyNewScopedFiles": 14,
+  "consumerQueryMultiplicity": "NOT_IMPLEMENTED_HERE; future consumer must reject duplicate URL context parameters",
+  "scope": "Contract/explicit synthetic facts only; no consumer or financial authority acceptance"
+}
