@@ -1,0 +1,1385 @@
+{
+  "scope": "PS12_SAME_BUILD_BROWSER_EMULATION",
+  "runStartedUtc": "2026-10-26T17:37:25.274Z",
+  "measurementCompletedUtc": "2026-10-26T17:37:31.255Z",
+  "buildPins": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "bd9689664c23b7cbc224aeca216aeaec0447034fce2374c6a95150e5b6a7a466"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "2bd99b76251717ef96ecff4599cf779739c95a93abe99640f0ac2a7aca73f78e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/pane.css",
+      "sha256": "73341e7f672cf69cabd8e21aba1ef04f2536158a1ddfb34e9d6a86d9b196fe92"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "3a6d4c64d7fd3b99e398d15b016d77e0cfe0a768751a9bc2b84135724e2e733e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
+      "sha256": "f0ca90bb75e47146cde170cc94a08d28e4ce8f30b64611b03ae1cd57c17419f3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.html",
+      "sha256": "2c09655f20d3f46d2b169d5a7138b66261b53d796f1afdc1b44b81ca217ba8d6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.css",
+      "sha256": "0a958c59dde3f93c156c20bc3e2f36b746f8d3e2ac783a1aad6cdd46b2710861"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-storage.mjs",
+      "sha256": "12b5f50c5f420f5b697f2798dc6a12c23a3381297e7d2089ac56dc0ab406e316"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+      "sha256": "9c7d08b9df8f287e7e0ea5705c33dd333b1cf596aaedc58d3b48b9bc60476e43"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
+      "sha256": "2db86a58296b90378c7dede489692b35266d531e7b8a9a20a5655bcf13bc06b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
+      "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-browser-check.mjs",
+      "sha256": "db93b1dd896e75aa736488d7542759b3181a9f8bdb82c83c7a57d9fd4bd111fa"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-metrics.mjs",
+      "sha256": "6e4ca00ebb3302161f7997e5cc828c2991b7def7c3673bb0a2262f78925663c8"
+    }
+  ],
+  "rendererSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.57",
+    "revision": "@73c14f6228d7cd537c855007e8f88678969cc0eb",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.11"
+  },
+  "browserReadinessDefinition": "From action click to controller completion, all visible existing pane render promises, and two root animation frames",
+  "resizeDefinition": "Same definition plus actual CDP viewport round trip",
+  "coldVsWarm": "Initial2 and first8 include first mounting; warm repetitions retain all8 documents even when2 visible. No forced GC.",
+  "metricsUnits": {
+    "JSHeap": "bytes",
+    "durations": "cumulative seconds, deltas recorded",
+    "counts": "CDP gauge/counter values as returned"
+  },
+  "repetitions": 3,
+  "thresholds": null,
+  "productionSpeedClaim": false,
+  "samples": [
+    {
+      "label": "cold-initial-2",
+      "observedUtc": "2026-10-26T17:37:26.406Z",
+      "elapsedMs": 547,
+      "before": {
+        "JSHeapUsedSize": 1102384,
+        "JSHeapTotalSize": 2883584,
+        "TaskDuration": 0.078419,
+        "ScriptDuration": 0.009989,
+        "LayoutDuration": 0.0111,
+        "RecalcStyleDuration": 0.009768,
+        "Nodes": 423,
+        "Documents": 4,
+        "Frames": 4,
+        "LayoutCount": 7,
+        "RecalcStyleCount": 11
+      },
+      "after": {
+        "JSHeapUsedSize": 9278732,
+        "JSHeapTotalSize": 12845056,
+        "TaskDuration": 0.593342,
+        "ScriptDuration": 0.200185,
+        "LayoutDuration": 0.073132,
+        "RecalcStyleDuration": 0.069581,
+        "Nodes": 17987,
+        "Documents": 10,
+        "Frames": 7,
+        "LayoutCount": 141,
+        "RecalcStyleCount": 217
+      },
+      "delta": {
+        "JSHeapUsedSize": 8176348,
+        "JSHeapTotalSize": 9961472,
+        "TaskDuration": 0.514923,
+        "ScriptDuration": 0.190196,
+        "LayoutDuration": 0.062032000000000004,
+        "RecalcStyleDuration": 0.059813000000000005,
+        "Nodes": 17564,
+        "Documents": 6,
+        "Frames": 3,
+        "LayoutCount": 134,
+        "RecalcStyleCount": 206
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 2,
+        "rootElements": 127,
+        "frameElements": 4752,
+        "frameCanvases": 56,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      }
+    },
+    {
+      "label": "first-layout-1",
+      "observedUtc": "2026-10-26T17:37:26.585Z",
+      "elapsedMs": 97,
+      "before": {
+        "JSHeapUsedSize": 6364112,
+        "JSHeapTotalSize": 13631488,
+        "TaskDuration": 0.613468,
+        "ScriptDuration": 0.202919,
+        "LayoutDuration": 0.074207,
+        "RecalcStyleDuration": 0.070079,
+        "Nodes": 18019,
+        "Documents": 10,
+        "Frames": 7,
+        "LayoutCount": 147,
+        "RecalcStyleCount": 223
+      },
+      "after": {
+        "JSHeapUsedSize": 7351804,
+        "JSHeapTotalSize": 13631488,
+        "TaskDuration": 0.66016,
+        "ScriptDuration": 0.21936,
+        "LayoutDuration": 0.076857,
+        "RecalcStyleDuration": 0.073164,
+        "Nodes": 18100,
+        "Documents": 10,
+        "Frames": 7,
+        "LayoutCount": 164,
+        "RecalcStyleCount": 246
+      },
+      "delta": {
+        "JSHeapUsedSize": 987692,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.046691999999999956,
+        "ScriptDuration": 0.01644100000000001,
+        "LayoutDuration": 0.0026499999999999996,
+        "RecalcStyleDuration": 0.0030850000000000044,
+        "Nodes": 81,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 17,
+        "RecalcStyleCount": 23
+      },
+      "dom": {
+        "visiblePricePanes": 1,
+        "mountedFrames": 2,
+        "rootElements": 125,
+        "frameElements": 4752,
+        "frameCanvases": 56,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      }
+    },
+    {
+      "label": "first-layout-2",
+      "observedUtc": "2026-10-26T17:37:26.852Z",
+      "elapsedMs": 97.20000000298023,
+      "before": {
+        "JSHeapUsedSize": 7465388,
+        "JSHeapTotalSize": 13631488,
+        "TaskDuration": 0.67265,
+        "ScriptDuration": 0.220647,
+        "LayoutDuration": 0.078243,
+        "RecalcStyleDuration": 0.073859,
+        "Nodes": 18139,
+        "Documents": 10,
+        "Frames": 7,
+        "LayoutCount": 168,
+        "RecalcStyleCount": 250
+      },
+      "after": {
+        "JSHeapUsedSize": 8761672,
+        "JSHeapTotalSize": 14680064,
+        "TaskDuration": 0.741688,
+        "ScriptDuration": 0.244022,
+        "LayoutDuration": 0.083246,
+        "RecalcStyleDuration": 0.078262,
+        "Nodes": 18244,
+        "Documents": 10,
+        "Frames": 7,
+        "LayoutCount": 202,
+        "RecalcStyleCount": 289
+      },
+      "delta": {
+        "JSHeapUsedSize": 1296284,
+        "JSHeapTotalSize": 1048576,
+        "TaskDuration": 0.06903800000000004,
+        "ScriptDuration": 0.02337499999999998,
+        "LayoutDuration": 0.0050030000000000074,
+        "RecalcStyleDuration": 0.004403000000000004,
+        "Nodes": 105,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 34,
+        "RecalcStyleCount": 39
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 2,
+        "rootElements": 127,
+        "frameElements": 4752,
+        "frameCanvases": 56,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      }
+    },
+    {
+      "label": "first-layout-4",
+      "observedUtc": "2026-10-26T17:37:27.501Z",
+      "elapsedMs": 480.5,
+      "before": {
+        "JSHeapUsedSize": 8868512,
+        "JSHeapTotalSize": 14942208,
+        "TaskDuration": 0.754849,
+        "ScriptDuration": 0.244986,
+        "LayoutDuration": 0.084933,
+        "RecalcStyleDuration": 0.079065,
+        "Nodes": 18295,
+        "Documents": 10,
+        "Frames": 7,
+        "LayoutCount": 206,
+        "RecalcStyleCount": 293
+      },
+      "after": {
+        "JSHeapUsedSize": 9044420,
+        "JSHeapTotalSize": 19660800,
+        "TaskDuration": 1.191474,
+        "ScriptDuration": 0.383051,
+        "LayoutDuration": 0.14239,
+        "RecalcStyleDuration": 0.122531,
+        "Nodes": 26929,
+        "Documents": 7,
+        "Frames": 7,
+        "LayoutCount": 350,
+        "RecalcStyleCount": 506
+      },
+      "delta": {
+        "JSHeapUsedSize": 175908,
+        "JSHeapTotalSize": 4718592,
+        "TaskDuration": 0.43662499999999993,
+        "ScriptDuration": 0.13806499999999997,
+        "LayoutDuration": 0.057456999999999994,
+        "RecalcStyleDuration": 0.043466000000000005,
+        "Nodes": 8634,
+        "Documents": -3,
+        "Frames": 0,
+        "LayoutCount": 144,
+        "RecalcStyleCount": 213
+      },
+      "dom": {
+        "visiblePricePanes": 4,
+        "mountedFrames": 4,
+        "rootElements": 133,
+        "frameElements": 9504,
+        "frameCanvases": 112,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      }
+    },
+    {
+      "label": "first-layout-8",
+      "observedUtc": "2026-10-26T17:37:28.470Z",
+      "elapsedMs": 799.4000000059605,
+      "before": {
+        "JSHeapUsedSize": 9187016,
+        "JSHeapTotalSize": 19660800,
+        "TaskDuration": 1.204728,
+        "ScriptDuration": 0.383892,
+        "LayoutDuration": 0.143473,
+        "RecalcStyleDuration": 0.122927,
+        "Nodes": 27004,
+        "Documents": 7,
+        "Frames": 7,
+        "LayoutCount": 354,
+        "RecalcStyleCount": 510
+      },
+      "after": {
+        "JSHeapUsedSize": 15877436,
+        "JSHeapTotalSize": 33554432,
+        "TaskDuration": 1.972329,
+        "ScriptDuration": 0.619844,
+        "LayoutDuration": 0.224095,
+        "RecalcStyleDuration": 0.201876,
+        "Nodes": 53408,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 625,
+        "RecalcStyleCount": 916
+      },
+      "delta": {
+        "JSHeapUsedSize": 6690420,
+        "JSHeapTotalSize": 13893632,
+        "TaskDuration": 0.767601,
+        "ScriptDuration": 0.23595199999999994,
+        "LayoutDuration": 0.080622,
+        "RecalcStyleDuration": 0.078949,
+        "Nodes": 26404,
+        "Documents": 3,
+        "Frames": 3,
+        "LayoutCount": 271,
+        "RecalcStyleCount": 406
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      }
+    },
+    {
+      "label": "warm-layout-2",
+      "observedUtc": "2026-10-26T17:37:28.668Z",
+      "elapsedMs": 78.3999999910593,
+      "before": {
+        "JSHeapUsedSize": 16088252,
+        "JSHeapTotalSize": 33554432,
+        "TaskDuration": 1.984736,
+        "ScriptDuration": 0.620485,
+        "LayoutDuration": 0.225178,
+        "RecalcStyleDuration": 0.202267,
+        "Nodes": 53447,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 628,
+        "RecalcStyleCount": 919
+      },
+      "after": {
+        "JSHeapUsedSize": 18333760,
+        "JSHeapTotalSize": 33554432,
+        "TaskDuration": 2.054586,
+        "ScriptDuration": 0.654058,
+        "LayoutDuration": 0.228156,
+        "RecalcStyleDuration": 0.206872,
+        "Nodes": 53552,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 664,
+        "RecalcStyleCount": 993
+      },
+      "delta": {
+        "JSHeapUsedSize": 2245508,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.06984999999999997,
+        "ScriptDuration": 0.033573000000000075,
+        "LayoutDuration": 0.0029780000000000084,
+        "RecalcStyleDuration": 0.004604999999999998,
+        "Nodes": 105,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 36,
+        "RecalcStyleCount": 74
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 1
+    },
+    {
+      "label": "warm-focus-2",
+      "observedUtc": "2026-10-26T17:37:28.768Z",
+      "elapsedMs": 96.1000000089407,
+      "before": {
+        "JSHeapUsedSize": 18336388,
+        "JSHeapTotalSize": 33554432,
+        "TaskDuration": 2.055357,
+        "ScriptDuration": 0.654058,
+        "LayoutDuration": 0.228156,
+        "RecalcStyleDuration": 0.206872,
+        "Nodes": 53552,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 664,
+        "RecalcStyleCount": 993
+      },
+      "after": {
+        "JSHeapUsedSize": 19452020,
+        "JSHeapTotalSize": 33554432,
+        "TaskDuration": 2.105676,
+        "ScriptDuration": 0.672475,
+        "LayoutDuration": 0.231065,
+        "RecalcStyleDuration": 0.209275,
+        "Nodes": 53657,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 690,
+        "RecalcStyleCount": 1020
+      },
+      "delta": {
+        "JSHeapUsedSize": 1115632,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.050319,
+        "ScriptDuration": 0.018417000000000017,
+        "LayoutDuration": 0.002908999999999995,
+        "RecalcStyleDuration": 0.0024029999999999885,
+        "Nodes": 105,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 26,
+        "RecalcStyleCount": 27
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 1
+    },
+    {
+      "label": "warm-resize-2",
+      "observedUtc": "2026-10-26T17:37:28.819Z",
+      "elapsedMs": 45.79999999701977,
+      "includesCdpViewportRoundTrip": true,
+      "before": {
+        "JSHeapUsedSize": 19454648,
+        "JSHeapTotalSize": 33554432,
+        "TaskDuration": 2.10675,
+        "ScriptDuration": 0.672475,
+        "LayoutDuration": 0.231065,
+        "RecalcStyleDuration": 0.209275,
+        "Nodes": 53657,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 690,
+        "RecalcStyleCount": 1020
+      },
+      "after": {
+        "JSHeapUsedSize": 19957640,
+        "JSHeapTotalSize": 33554432,
+        "TaskDuration": 2.132455,
+        "ScriptDuration": 0.682601,
+        "LayoutDuration": 0.23354,
+        "RecalcStyleDuration": 0.211614,
+        "Nodes": 53665,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 714,
+        "RecalcStyleCount": 1056
+      },
+      "delta": {
+        "JSHeapUsedSize": 502992,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.02570500000000031,
+        "ScriptDuration": 0.010125999999999968,
+        "LayoutDuration": 0.002475000000000005,
+        "RecalcStyleDuration": 0.0023390000000000077,
+        "Nodes": 8,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 24,
+        "RecalcStyleCount": 36
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "repetition": 1
+    },
+    {
+      "label": "warm-layout-8",
+      "observedUtc": "2026-10-26T17:37:29.068Z",
+      "elapsedMs": 173.90000000596046,
+      "before": {
+        "JSHeapUsedSize": 20618740,
+        "JSHeapTotalSize": 33554432,
+        "TaskDuration": 2.181993,
+        "ScriptDuration": 0.695693,
+        "LayoutDuration": 0.236542,
+        "RecalcStyleDuration": 0.214056,
+        "Nodes": 53748,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 740,
+        "RecalcStyleCount": 1094
+      },
+      "after": {
+        "JSHeapUsedSize": 18452772,
+        "JSHeapTotalSize": 34865152,
+        "TaskDuration": 2.361937,
+        "ScriptDuration": 0.765517,
+        "LayoutDuration": 0.249735,
+        "RecalcStyleDuration": 0.230386,
+        "Nodes": 53997,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 893,
+        "RecalcStyleCount": 1284
+      },
+      "delta": {
+        "JSHeapUsedSize": -2165968,
+        "JSHeapTotalSize": 1310720,
+        "TaskDuration": 0.17994400000000033,
+        "ScriptDuration": 0.069824,
+        "LayoutDuration": 0.01319300000000001,
+        "RecalcStyleDuration": 0.01633000000000001,
+        "Nodes": 249,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 153,
+        "RecalcStyleCount": 190
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 1
+    },
+    {
+      "label": "warm-focus-8",
+      "observedUtc": "2026-10-26T17:37:29.168Z",
+      "elapsedMs": 95.3999999910593,
+      "before": {
+        "JSHeapUsedSize": 18455400,
+        "JSHeapTotalSize": 34865152,
+        "TaskDuration": 2.362852,
+        "ScriptDuration": 0.765517,
+        "LayoutDuration": 0.249735,
+        "RecalcStyleDuration": 0.230386,
+        "Nodes": 53997,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 893,
+        "RecalcStyleCount": 1284
+      },
+      "after": {
+        "JSHeapUsedSize": 21416496,
+        "JSHeapTotalSize": 34865152,
+        "TaskDuration": 2.428275,
+        "ScriptDuration": 0.792179,
+        "LayoutDuration": 0.254315,
+        "RecalcStyleDuration": 0.233356,
+        "Nodes": 54246,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 931,
+        "RecalcStyleCount": 1311
+      },
+      "delta": {
+        "JSHeapUsedSize": 2961096,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.06542300000000001,
+        "ScriptDuration": 0.026661999999999964,
+        "LayoutDuration": 0.004580000000000001,
+        "RecalcStyleDuration": 0.0029700000000000004,
+        "Nodes": 249,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 38,
+        "RecalcStyleCount": 27
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 1
+    },
+    {
+      "label": "warm-resize-8",
+      "observedUtc": "2026-10-26T17:37:29.251Z",
+      "elapsedMs": 70.59999999403954,
+      "includesCdpViewportRoundTrip": true,
+      "before": {
+        "JSHeapUsedSize": 21419124,
+        "JSHeapTotalSize": 34865152,
+        "TaskDuration": 2.433266,
+        "ScriptDuration": 0.792179,
+        "LayoutDuration": 0.254315,
+        "RecalcStyleDuration": 0.233356,
+        "Nodes": 54246,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 931,
+        "RecalcStyleCount": 1311
+      },
+      "after": {
+        "JSHeapUsedSize": 22750200,
+        "JSHeapTotalSize": 34865152,
+        "TaskDuration": 2.497278,
+        "ScriptDuration": 0.817178,
+        "LayoutDuration": 0.261237,
+        "RecalcStyleDuration": 0.242314,
+        "Nodes": 54254,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1021,
+        "RecalcStyleCount": 1425
+      },
+      "delta": {
+        "JSHeapUsedSize": 1331076,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.06401199999999996,
+        "ScriptDuration": 0.024998999999999993,
+        "LayoutDuration": 0.006921999999999984,
+        "RecalcStyleDuration": 0.008957999999999994,
+        "Nodes": 8,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 90,
+        "RecalcStyleCount": 114
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "repetition": 1
+    },
+    {
+      "label": "warm-layout-2",
+      "observedUtc": "2026-10-26T17:37:29.519Z",
+      "elapsedMs": 109.70000000298023,
+      "before": {
+        "JSHeapUsedSize": 26466532,
+        "JSHeapTotalSize": 37486592,
+        "TaskDuration": 2.617803,
+        "ScriptDuration": 0.865007,
+        "LayoutDuration": 0.268992,
+        "RecalcStyleDuration": 0.249582,
+        "Nodes": 54301,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1129,
+        "RecalcStyleCount": 1541
+      },
+      "after": {
+        "JSHeapUsedSize": 28711548,
+        "JSHeapTotalSize": 39583744,
+        "TaskDuration": 2.689736,
+        "ScriptDuration": 0.902,
+        "LayoutDuration": 0.272475,
+        "RecalcStyleDuration": 0.253379,
+        "Nodes": 54406,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1165,
+        "RecalcStyleCount": 1616
+      },
+      "delta": {
+        "JSHeapUsedSize": 2245016,
+        "JSHeapTotalSize": 2097152,
+        "TaskDuration": 0.07193300000000002,
+        "ScriptDuration": 0.036993000000000054,
+        "LayoutDuration": 0.003483000000000014,
+        "RecalcStyleDuration": 0.0037970000000000226,
+        "Nodes": 105,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 36,
+        "RecalcStyleCount": 75
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 2
+    },
+    {
+      "label": "warm-focus-2",
+      "observedUtc": "2026-10-26T17:37:29.619Z",
+      "elapsedMs": 94.3999999910593,
+      "before": {
+        "JSHeapUsedSize": 28714176,
+        "JSHeapTotalSize": 39583744,
+        "TaskDuration": 2.691107,
+        "ScriptDuration": 0.902,
+        "LayoutDuration": 0.272475,
+        "RecalcStyleDuration": 0.253379,
+        "Nodes": 54406,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1165,
+        "RecalcStyleCount": 1616
+      },
+      "after": {
+        "JSHeapUsedSize": 16317268,
+        "JSHeapTotalSize": 40632320,
+        "TaskDuration": 2.741518,
+        "ScriptDuration": 0.919791,
+        "LayoutDuration": 0.276081,
+        "RecalcStyleDuration": 0.255717,
+        "Nodes": 54511,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1191,
+        "RecalcStyleCount": 1643
+      },
+      "delta": {
+        "JSHeapUsedSize": -12396908,
+        "JSHeapTotalSize": 1048576,
+        "TaskDuration": 0.050410999999999984,
+        "ScriptDuration": 0.017791,
+        "LayoutDuration": 0.003605999999999998,
+        "RecalcStyleDuration": 0.0023380000000000067,
+        "Nodes": 105,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 26,
+        "RecalcStyleCount": 27
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 2
+    },
+    {
+      "label": "warm-resize-2",
+      "observedUtc": "2026-10-26T17:37:29.670Z",
+      "elapsedMs": 43.099999994039536,
+      "includesCdpViewportRoundTrip": true,
+      "before": {
+        "JSHeapUsedSize": 16319896,
+        "JSHeapTotalSize": 40632320,
+        "TaskDuration": 2.74238,
+        "ScriptDuration": 0.919791,
+        "LayoutDuration": 0.276081,
+        "RecalcStyleDuration": 0.255717,
+        "Nodes": 54511,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1191,
+        "RecalcStyleCount": 1643
+      },
+      "after": {
+        "JSHeapUsedSize": 16606884,
+        "JSHeapTotalSize": 40632320,
+        "TaskDuration": 2.763232,
+        "ScriptDuration": 0.927603,
+        "LayoutDuration": 0.278267,
+        "RecalcStyleDuration": 0.257995,
+        "Nodes": 54519,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1215,
+        "RecalcStyleCount": 1679
+      },
+      "delta": {
+        "JSHeapUsedSize": 286988,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.020852000000000093,
+        "ScriptDuration": 0.00781199999999993,
+        "LayoutDuration": 0.0021859999999999657,
+        "RecalcStyleDuration": 0.0022779999999999467,
+        "Nodes": 8,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 24,
+        "RecalcStyleCount": 36
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "repetition": 2
+    },
+    {
+      "label": "warm-layout-8",
+      "observedUtc": "2026-10-26T17:37:29.952Z",
+      "elapsedMs": 176,
+      "before": {
+        "JSHeapUsedSize": 17527580,
+        "JSHeapTotalSize": 40632320,
+        "TaskDuration": 2.81809,
+        "ScriptDuration": 0.945503,
+        "LayoutDuration": 0.281454,
+        "RecalcStyleDuration": 0.260758,
+        "Nodes": 54602,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1243,
+        "RecalcStyleCount": 1717
+      },
+      "after": {
+        "JSHeapUsedSize": 21900408,
+        "JSHeapTotalSize": 40632320,
+        "TaskDuration": 2.990848,
+        "ScriptDuration": 1.010277,
+        "LayoutDuration": 0.293965,
+        "RecalcStyleDuration": 0.275324,
+        "Nodes": 54851,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1393,
+        "RecalcStyleCount": 1906
+      },
+      "delta": {
+        "JSHeapUsedSize": 4372828,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.17275799999999997,
+        "ScriptDuration": 0.06477400000000011,
+        "LayoutDuration": 0.012510999999999994,
+        "RecalcStyleDuration": 0.014566000000000023,
+        "Nodes": 249,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 150,
+        "RecalcStyleCount": 189
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 2
+    },
+    {
+      "label": "warm-focus-8",
+      "observedUtc": "2026-10-26T17:37:30.053Z",
+      "elapsedMs": 94.59999999403954,
+      "before": {
+        "JSHeapUsedSize": 21903036,
+        "JSHeapTotalSize": 40632320,
+        "TaskDuration": 2.991936,
+        "ScriptDuration": 1.010277,
+        "LayoutDuration": 0.293965,
+        "RecalcStyleDuration": 0.275324,
+        "Nodes": 54851,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1393,
+        "RecalcStyleCount": 1906
+      },
+      "after": {
+        "JSHeapUsedSize": 24551908,
+        "JSHeapTotalSize": 40894464,
+        "TaskDuration": 3.059995,
+        "ScriptDuration": 1.036818,
+        "LayoutDuration": 0.297725,
+        "RecalcStyleDuration": 0.278367,
+        "Nodes": 55100,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1431,
+        "RecalcStyleCount": 1933
+      },
+      "delta": {
+        "JSHeapUsedSize": 2648872,
+        "JSHeapTotalSize": 262144,
+        "TaskDuration": 0.06805899999999987,
+        "ScriptDuration": 0.026540999999999926,
+        "LayoutDuration": 0.003760000000000041,
+        "RecalcStyleDuration": 0.0030429999999999624,
+        "Nodes": 249,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 38,
+        "RecalcStyleCount": 27
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 2
+    },
+    {
+      "label": "warm-resize-8",
+      "observedUtc": "2026-10-26T17:37:30.155Z",
+      "elapsedMs": 90.70000000298023,
+      "includesCdpViewportRoundTrip": true,
+      "before": {
+        "JSHeapUsedSize": 24554536,
+        "JSHeapTotalSize": 40894464,
+        "TaskDuration": 3.06111,
+        "ScriptDuration": 1.036818,
+        "LayoutDuration": 0.297725,
+        "RecalcStyleDuration": 0.278367,
+        "Nodes": 55100,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1431,
+        "RecalcStyleCount": 1933
+      },
+      "after": {
+        "JSHeapUsedSize": 26078664,
+        "JSHeapTotalSize": 42205184,
+        "TaskDuration": 3.147518,
+        "ScriptDuration": 1.071876,
+        "LayoutDuration": 0.306488,
+        "RecalcStyleDuration": 0.288615,
+        "Nodes": 55108,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1521,
+        "RecalcStyleCount": 2047
+      },
+      "delta": {
+        "JSHeapUsedSize": 1524128,
+        "JSHeapTotalSize": 1310720,
+        "TaskDuration": 0.0864079999999996,
+        "ScriptDuration": 0.035058000000000034,
+        "LayoutDuration": 0.008762999999999965,
+        "RecalcStyleDuration": 0.010248000000000035,
+        "Nodes": 8,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 90,
+        "RecalcStyleCount": 114
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "repetition": 2
+    },
+    {
+      "label": "warm-layout-2",
+      "observedUtc": "2026-10-26T17:37:30.435Z",
+      "elapsedMs": 107.79999999701977,
+      "before": {
+        "JSHeapUsedSize": 29246704,
+        "JSHeapTotalSize": 45350912,
+        "TaskDuration": 3.301072,
+        "ScriptDuration": 1.129792,
+        "LayoutDuration": 0.317747,
+        "RecalcStyleDuration": 0.297278,
+        "Nodes": 55155,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1629,
+        "RecalcStyleCount": 2163
+      },
+      "after": {
+        "JSHeapUsedSize": 18380272,
+        "JSHeapTotalSize": 45875200,
+        "TaskDuration": 3.390867,
+        "ScriptDuration": 1.168594,
+        "LayoutDuration": 0.322396,
+        "RecalcStyleDuration": 0.302696,
+        "Nodes": 55260,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1665,
+        "RecalcStyleCount": 2238
+      },
+      "delta": {
+        "JSHeapUsedSize": -10866432,
+        "JSHeapTotalSize": 524288,
+        "TaskDuration": 0.08979500000000007,
+        "ScriptDuration": 0.038802,
+        "LayoutDuration": 0.004649000000000014,
+        "RecalcStyleDuration": 0.005418000000000034,
+        "Nodes": 105,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 36,
+        "RecalcStyleCount": 75
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 3
+    },
+    {
+      "label": "warm-focus-2",
+      "observedUtc": "2026-10-26T17:37:30.535Z",
+      "elapsedMs": 94.30000001192093,
+      "before": {
+        "JSHeapUsedSize": 18382900,
+        "JSHeapTotalSize": 45875200,
+        "TaskDuration": 3.39179,
+        "ScriptDuration": 1.168594,
+        "LayoutDuration": 0.322396,
+        "RecalcStyleDuration": 0.302696,
+        "Nodes": 55260,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1665,
+        "RecalcStyleCount": 2238
+      },
+      "after": {
+        "JSHeapUsedSize": 19461508,
+        "JSHeapTotalSize": 45875200,
+        "TaskDuration": 3.447993,
+        "ScriptDuration": 1.187942,
+        "LayoutDuration": 0.32636,
+        "RecalcStyleDuration": 0.305343,
+        "Nodes": 55365,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1691,
+        "RecalcStyleCount": 2265
+      },
+      "delta": {
+        "JSHeapUsedSize": 1078608,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.056203,
+        "ScriptDuration": 0.019348000000000143,
+        "LayoutDuration": 0.0039639999999999675,
+        "RecalcStyleDuration": 0.002646999999999955,
+        "Nodes": 105,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 26,
+        "RecalcStyleCount": 27
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 3
+    },
+    {
+      "label": "warm-resize-2",
+      "observedUtc": "2026-10-26T17:37:30.588Z",
+      "elapsedMs": 45.79999999701977,
+      "includesCdpViewportRoundTrip": true,
+      "before": {
+        "JSHeapUsedSize": 19464136,
+        "JSHeapTotalSize": 45875200,
+        "TaskDuration": 3.448983,
+        "ScriptDuration": 1.187942,
+        "LayoutDuration": 0.32636,
+        "RecalcStyleDuration": 0.305343,
+        "Nodes": 55365,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1691,
+        "RecalcStyleCount": 2265
+      },
+      "after": {
+        "JSHeapUsedSize": 19971804,
+        "JSHeapTotalSize": 45875200,
+        "TaskDuration": 3.478352,
+        "ScriptDuration": 1.199703,
+        "LayoutDuration": 0.329403,
+        "RecalcStyleDuration": 0.307948,
+        "Nodes": 55373,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1715,
+        "RecalcStyleCount": 2301
+      },
+      "delta": {
+        "JSHeapUsedSize": 507668,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.02936899999999998,
+        "ScriptDuration": 0.01176099999999991,
+        "LayoutDuration": 0.003043000000000018,
+        "RecalcStyleDuration": 0.002605000000000024,
+        "Nodes": 8,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 24,
+        "RecalcStyleCount": 36
+      },
+      "dom": {
+        "visiblePricePanes": 2,
+        "mountedFrames": 8,
+        "rootElements": 133,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "repetition": 3
+    },
+    {
+      "label": "warm-layout-8",
+      "observedUtc": "2026-10-26T17:37:30.903Z",
+      "elapsedMs": 207.29999999701977,
+      "before": {
+        "JSHeapUsedSize": 20635360,
+        "JSHeapTotalSize": 45875200,
+        "TaskDuration": 3.537552,
+        "ScriptDuration": 1.214969,
+        "LayoutDuration": 0.333154,
+        "RecalcStyleDuration": 0.311169,
+        "Nodes": 55456,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1743,
+        "RecalcStyleCount": 2339
+      },
+      "after": {
+        "JSHeapUsedSize": 24854228,
+        "JSHeapTotalSize": 45875200,
+        "TaskDuration": 3.742144,
+        "ScriptDuration": 1.291614,
+        "LayoutDuration": 0.35084,
+        "RecalcStyleDuration": 0.330231,
+        "Nodes": 55705,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1893,
+        "RecalcStyleCount": 2528
+      },
+      "delta": {
+        "JSHeapUsedSize": 4218868,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.20459200000000033,
+        "ScriptDuration": 0.07664500000000007,
+        "LayoutDuration": 0.01768599999999998,
+        "RecalcStyleDuration": 0.019062000000000023,
+        "Nodes": 249,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 150,
+        "RecalcStyleCount": 189
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 3
+    },
+    {
+      "label": "warm-focus-8",
+      "observedUtc": "2026-10-26T17:37:31.002Z",
+      "elapsedMs": 92.70000000298023,
+      "before": {
+        "JSHeapUsedSize": 24856856,
+        "JSHeapTotalSize": 45875200,
+        "TaskDuration": 3.742959,
+        "ScriptDuration": 1.291614,
+        "LayoutDuration": 0.35084,
+        "RecalcStyleDuration": 0.330231,
+        "Nodes": 55705,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1893,
+        "RecalcStyleCount": 2528
+      },
+      "after": {
+        "JSHeapUsedSize": 27485248,
+        "JSHeapTotalSize": 46137344,
+        "TaskDuration": 3.807507,
+        "ScriptDuration": 1.317344,
+        "LayoutDuration": 0.354855,
+        "RecalcStyleDuration": 0.333433,
+        "Nodes": 55954,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1931,
+        "RecalcStyleCount": 2555
+      },
+      "delta": {
+        "JSHeapUsedSize": 2628392,
+        "JSHeapTotalSize": 262144,
+        "TaskDuration": 0.06454800000000027,
+        "ScriptDuration": 0.02573000000000003,
+        "LayoutDuration": 0.004014999999999991,
+        "RecalcStyleDuration": 0.0032019999999999826,
+        "Nodes": 249,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 38,
+        "RecalcStyleCount": 27
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        }
+      },
+      "repetition": 3
+    },
+    {
+      "label": "warm-resize-8",
+      "observedUtc": "2026-10-26T17:37:31.099Z",
+      "elapsedMs": 88.70000000298023,
+      "includesCdpViewportRoundTrip": true,
+      "before": {
+        "JSHeapUsedSize": 27487876,
+        "JSHeapTotalSize": 46137344,
+        "TaskDuration": 3.8085,
+        "ScriptDuration": 1.317344,
+        "LayoutDuration": 0.354855,
+        "RecalcStyleDuration": 0.333433,
+        "Nodes": 55954,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 1931,
+        "RecalcStyleCount": 2555
+      },
+      "after": {
+        "JSHeapUsedSize": 28878208,
+        "JSHeapTotalSize": 46137344,
+        "TaskDuration": 3.888656,
+        "ScriptDuration": 1.352463,
+        "LayoutDuration": 0.364202,
+        "RecalcStyleDuration": 0.344459,
+        "Nodes": 55962,
+        "Documents": 10,
+        "Frames": 10,
+        "LayoutCount": 2021,
+        "RecalcStyleCount": 2669
+      },
+      "delta": {
+        "JSHeapUsedSize": 1390332,
+        "JSHeapTotalSize": 0,
+        "TaskDuration": 0.08015600000000012,
+        "ScriptDuration": 0.0351189999999999,
+        "LayoutDuration": 0.00934700000000005,
+        "RecalcStyleDuration": 0.011026000000000036,
+        "Nodes": 8,
+        "Documents": 0,
+        "Frames": 0,
+        "LayoutCount": 90,
+        "RecalcStyleCount": 114
+      },
+      "dom": {
+        "visiblePricePanes": 8,
+        "mountedFrames": 8,
+        "rootElements": 145,
+        "frameElements": 19008,
+        "frameCanvases": 224,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "repetition": 3
+    }
+  ]
+}

@@ -1,0 +1,797 @@
+{
+  "fixture": {
+    "description": "Existing native CDP helper fulfills exactly the first fixed /pane-c request with same-origin503 and self-frameable empty document; all later requests continue. Product URLs/source/timers unchanged.",
+    "failed": 1
+  },
+  "before": {
+    "device": "desktop",
+    "desired": "desktop",
+    "state": {
+      "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+      "revision": 0,
+      "desktop": {
+        "count": 2,
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "c": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "d": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "e": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "f": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "g": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "h": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      },
+      "mobile": {
+        "active": "a",
+        "panes": {
+          "a": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          },
+          "b": {
+            "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+            "version": 4,
+            "controls": {
+              "interval": 1,
+              "scale": "normal",
+              "sma": true,
+              "roc": true,
+              "showAnnotations": true,
+              "ema": false,
+              "rsi": false,
+              "bollinger": false,
+              "macd": false
+            },
+            "drawings": []
+          }
+        }
+      }
+    },
+    "busy": false,
+    "dirty": true,
+    "saveUnknown": false,
+    "review": false,
+    "namedReview": false,
+    "tools": null,
+    "mounted": [
+      "a",
+      "b"
+    ]
+  },
+  "first": {
+    "snapshot": {
+      "device": "desktop",
+      "desired": "desktop",
+      "state": {
+        "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+        "revision": 0,
+        "desktop": {
+          "count": 2,
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "c": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "d": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "e": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "f": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "g": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "h": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        },
+        "mobile": {
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        }
+      },
+      "busy": false,
+      "dirty": true,
+      "saveUnknown": false,
+      "review": false,
+      "namedReview": false,
+      "tools": null,
+      "mounted": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    "snapshotError": null,
+    "status": "The action could not be confirmed: a required chart renderer is unavailable. Current saved data has not been reset. Retry the desired view explicitly.",
+    "cFrames": [],
+    "allFrames": 3,
+    "v1": null,
+    "v2": null
+  },
+  "afterSave": {
+    "snapshot": {
+      "device": "desktop",
+      "desired": "desktop",
+      "state": {
+        "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+        "revision": 1,
+        "desktop": {
+          "count": 2,
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "c": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "d": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "e": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "f": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "g": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "h": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        },
+        "mobile": {
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        }
+      },
+      "busy": false,
+      "dirty": false,
+      "saveUnknown": false,
+      "review": false,
+      "namedReview": false,
+      "tools": null,
+      "mounted": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    "snapshotError": null,
+    "status": "Saved V2 revision 1. Original V1, single-chart and named-library bytes unchanged.",
+    "cFrames": [],
+    "allFrames": 3,
+    "v1": null,
+    "v2": "{\"schema\":\"LOCAL_CHART_DEVICE_WORKSPACE_V2\",\"revision\":1,\"desktop\":{\"count\":2,\"active\":\"a\",\"panes\":{\"a\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"b\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"c\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"d\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"e\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"f\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"g\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"h\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]}}},\"mobile\":{\"active\":\"a\",\"panes\":{\"a\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"b\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]}}}}"
+  },
+  "retry": {
+    "snapshot": {
+      "device": "desktop",
+      "desired": "desktop",
+      "state": {
+        "schema": "LOCAL_CHART_DEVICE_WORKSPACE_V2",
+        "revision": 1,
+        "desktop": {
+          "count": 4,
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "c": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "d": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "e": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "f": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "g": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "h": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        },
+        "mobile": {
+          "active": "a",
+          "panes": {
+            "a": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            },
+            "b": {
+              "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+              "version": 4,
+              "controls": {
+                "interval": 1,
+                "scale": "normal",
+                "sma": true,
+                "roc": true,
+                "showAnnotations": true,
+                "ema": false,
+                "rsi": false,
+                "bollinger": false,
+                "macd": false
+              },
+              "drawings": []
+            }
+          }
+        }
+      },
+      "busy": false,
+      "dirty": true,
+      "saveUnknown": false,
+      "review": false,
+      "namedReview": false,
+      "tools": null,
+      "mounted": [
+        "a",
+        "b",
+        "d",
+        "c"
+      ]
+    },
+    "snapshotError": null,
+    "status": "Applied 4 desktop price panes. Hidden presentations retained; nothing saved.",
+    "cFrames": [
+      {
+        "id": "v2-frame-c",
+        "path": "/pane-c",
+        "ready": true,
+        "error": null
+      }
+    ],
+    "allFrames": 4,
+    "v1": null,
+    "v2": "{\"schema\":\"LOCAL_CHART_DEVICE_WORKSPACE_V2\",\"revision\":1,\"desktop\":{\"count\":2,\"active\":\"a\",\"panes\":{\"a\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"b\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"c\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"d\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"e\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"f\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"g\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"h\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]}}},\"mobile\":{\"active\":\"a\",\"panes\":{\"a\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]},\"b\":{\"mode\":\"LOCAL_SYNTHETIC_CHART_PRESENTATION\",\"version\":4,\"controls\":{\"interval\":1,\"scale\":\"normal\",\"sma\":true,\"roc\":true,\"showAnnotations\":true,\"ema\":false,\"rsi\":false,\"bollinger\":false,\"macd\":false},\"drawings\":[]}}}}"
+  }
+}
