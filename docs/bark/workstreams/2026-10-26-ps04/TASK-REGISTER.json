@@ -17,7 +17,7 @@
       "lane": "product",
       "title": "Existing product walkthrough and first chart/device integration",
       "owner": "overnight_journal",
-      "state": "implementation_admitted",
+      "state": "frozen_for_product_review",
       "base": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
       "worktree": "/workspace/BARK-ps04-product",
       "branch": "workstreams/ps04-product-2026-10-26",
@@ -31,7 +31,7 @@
         "ReuseN32/N41/N39/N08; no independentjournal/account merger",
         "Frozen desktop/mobile scenario, focused changed-boundaryregression, exact requirementmap, existingindependentproductreview"
       ],
-      "candidate": null,
+      "candidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15",
       "review": null,
       "next_ready": "Inspect unfinishedapproved pane/device/integration requirements after P01acceptance, withinremainingproductcap; no autoactivationofspeculativefeatures",
       "walkthrough_candidate": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
@@ -46,7 +46,10 @@
           "docs/bark/workstreams/2026-10-26-ps04/product/ASSEMBLY.md"
         ],
         "scope": "Versionedsourceguard successor for changedchartstaticroutes; preserveallprioracceptedmanifests, no broad480rerun or unrelated13-studycampaign"
-      }
+      },
+      "author_stop_utc": "2026-10-26T12:28:08Z",
+      "reviewer": "phase_a_routed_review",
+      "review_scope": "Focusednonfinancialchangedboundaryonly; no externalSolanareviewerappointment"
     },
     {
       "id": "PS04-A01",
@@ -111,7 +114,7 @@
       "lane": "architecture",
       "title": "PS06 focused crosswalk/amendment of frozen architecture policies",
       "owner": "overnight_interface",
-      "state": "admitted_focused_documentation",
+      "state": "focused_amendment_frozen",
       "base": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
       "files": [
         "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/"
@@ -124,6 +127,28 @@
         "3monthtarget6comparisonB1selected; cash/inputsunresolved; allcaps unchanged"
       ],
       "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+      "candidate": "af9326b59d77b5149107cf01d110e9363eca2928",
+      "review": null,
+      "author_stop_utc": "2026-10-26T12:30:25Z"
+    },
+    {
+      "id": "PS04-P03",
+      "lane": "product",
+      "title": "N48minimalactor/study-boundreceipt versus existingcompatiblelookup comparison",
+      "owner": "overnight_interface",
+      "state": "read_only_comparison_admitted",
+      "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+      "files": [
+        "docs/bark/workstreams/2026-10-26-ps04/product/recovery/"
+      ],
+      "hard_stop_utc": "2026-10-26T12:46:51.346887+00:00",
+      "acceptance": [
+        "ReuseacceptedN48proof; do notreruncontrol/fault",
+        "Inspectexistingwallet/journal/read-safeinterfaces; compareminimumlocalreceipt and existinglookup",
+        "Identifyexactprivacy/stale/corrupt/unavailable/reload/retryboundary andsmallestsafeimplementation, orpreciseblockeddependency",
+        "No runtime/server/model/journal/sharedverifier changes admitted at this phase",
+        "No legal/sourcecandidate/financialmechanismwork; productallowanceonly"
+      ],
       "candidate": null,
       "review": null
     }
@@ -154,5 +179,6 @@
     "Neodyme",
     "Sec3alternative"
   ],
-  "qualified_reviewer": null
+  "qualified_reviewer": null,
+  "PS07": "Approvedqualificationdirectionsrecorded; no evidencefact/appointment/valueinferred; fullmapsearchandproductcontinuity preserved"
 }

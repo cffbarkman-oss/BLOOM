@@ -71,7 +71,7 @@
       "contributor": "overnight_journal",
       "task": "PS04-P01-code/tests/evidence",
       "start_utc": "2026-10-26T11:55:25Z",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:28:08Z",
       "hard_stop_utc": "2026-10-26T12:55:25Z",
       "kind": "Exclusivechartworkspaceimplementation+focusedtests; conservativeleaseprecedesdispatch"
     },
@@ -135,7 +135,7 @@
       "contributor": "root",
       "task": "PS06authority/funding/designpolicycoordination",
       "start_utc": "2026-10-26T12:21:24Z",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:29:51.739512+00:00",
       "kind": "Focusednewownerpolicyamendments; no sourcecandidate recheck orqualifiedverdict"
     },
     {
@@ -144,9 +144,47 @@
       "contributor": "overnight_interface",
       "task": "PS04-A03PS06frozendesignpolicycrosswalk",
       "start_utc": "2026-10-26T12:23:29.395631+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:30:25Z",
       "hard_stop_utc": "2026-10-26T12:43:29.395631+00:00",
       "kind": "Focusedpolicyreconciliationonly; no qualifiedverdict/newsourcecandidates"
+    },
+    {
+      "id": "PS04-P-C5",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01frozenintegration+PS07naturalcheckpoint",
+      "start_utc": "2026-10-26T12:29:51.739512+00:00",
+      "stop_utc": "2026-10-26T12:31:35Z",
+      "kind": "Frozencomponentintegration/necessaryPS07handoffrecord/changedsourceguard"
+    },
+    {
+      "id": "PS04-P01-R1",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "PS04-P01focusedindependentproductreview",
+      "start_utc": "2026-10-26T12:29:51.739512+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T12:59:51.739512+00:00",
+      "kind": "Nonfinancialproductengineeringreview; notSolana/securityappointment"
+    },
+    {
+      "id": "PS04-A-C6",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS07preservation/PS06amendmentconsistency",
+      "start_utc": "2026-10-26T12:31:35Z",
+      "stop_utc": null,
+      "kind": "Minimalowner-source/reconciliationcheckpoint; NOTqualifiedverdict"
+    },
+    {
+      "id": "PS04-P03-W1",
+      "lane": "product",
+      "contributor": "overnight_interface",
+      "task": "PS04-P03N48minimalrecoverycomparison",
+      "start_utc": "2026-10-26T12:34:51.346887+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T12:46:51.346887+00:00",
+      "kind": "Read-onlyexistingproof/lookupcomparison; no duplicatebrowsercampaign/runtimeadmission"
     }
   ],
   "actual_model_tool_cash_cost": null,
