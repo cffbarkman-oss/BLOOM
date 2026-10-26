@@ -1,0 +1,50 @@
+{
+  "task": "N43 normal evidence P2 correction",
+  "base": "23ffeb5d2f0bd0359ecabf7db410edf11f43ef23",
+  "status": "independent review pending",
+  "currentRuntime": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "before": "cd749fb47cbb93e168f91f51c52dc9c84b49cbf4ad802005c05237ce175fff70",
+      "sha256": "0eb3c71ee171aa52109feba0b47d23c561c42083fdda3c02429d01c7c12ef785"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "before": "539904417389383eb719baeedd73fc577d35449b2c853cef5ddcd7afae33fc8e",
+      "sha256": "ba71b2cd208a31e6461b7de12f3bb1faedd4509ee1ac571a6980f642109b533f"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-contract.mjs",
+      "before": "1e23b9e3f223a8cfbdde72629b2efdcf6f69fe6099e4fd7ffd005a882c21596b",
+      "sha256": "ad3787272c46e2b16f064fd53455f038b3352dbf6ba1a322089b4e4942ff06f1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-ui.js",
+      "before": "6dd8de44ad67c2792f578dfbad91ff8149134b8c8e390df553d82686294c9d10",
+      "sha256": "b28d6b18430333c639876f42ee387b26f9f405bd8f4283eff8800ea3b64eab54"
+    }
+  ],
+  "compatibilityTests": [
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/runtime-check.mjs",
+      "before": "e62508ae2fcfd5db270901ad8a65d3927532984a7703b22569df47f396f77ad8",
+      "sha256": "f6bb06a3fd12595915d945b050f86a0cd91f5ca2ec5ec919eeec5546cfdebfe8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-admission-2026-10-26/admission.test.mjs",
+      "before": "ef35b676dd64d6fc6d1ad7233c42a1bed4cdade11c2e715bbb9c71594feb9315",
+      "sha256": "8a10ff2edd2e3509e93177c31e9d5aed1ac77d4b62b0857baf5ce113ffbd3e91"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/source.test.mjs",
+      "before": "d23bbd459f98fda9dfe577461ae685b0025c2f6ffcd2cc9c8da521e9d4c3590a",
+      "sha256": "b696e73b6fc8e891f4331e03db926a04f2a26e6979f605f2c704cf75d26cf7b0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/legacy-inspection-2026-10-26/source.test.mjs",
+      "before": "9a2d15c787353a8e24a7be7b190d3c03c7d5d901991b8dfa9de082ceaf1ce740",
+      "sha256": "75c91fee9303029dea2800e68bcd796448111b2576e8f4a3b146b69fb607b229"
+    }
+  ],
+  "boundary": "Read-only observational callback and shared opaque freshness floors; no normal adoption/editor/ACK mutations; no server/core changes"
+}
