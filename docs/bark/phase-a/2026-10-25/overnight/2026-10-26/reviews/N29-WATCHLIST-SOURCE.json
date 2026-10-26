@@ -1,0 +1,22 @@
+{
+  "status": "SOURCE_INTEGRITY_VERIFIED_NOT_ACCEPTANCE",
+  "manifest": "RUNTIME-ASSEMBLY-WATCHLIST.json",
+  "originalSources": 18,
+  "runtimeFiles": 12,
+  "changedCandidates": [
+    {
+      "task": "N38",
+      "commit": "85da875d3bcad705da156ed3f4b0aceeb4360bca",
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e"
+    },
+    {
+      "task": "N24",
+      "commit": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "a4ae4eb895be463dc46f3326c0486944d472831574e39ddfeda38b70d47b44a4"
+    }
+  ],
+  "changedCandidate": null,
+  "independentAcceptance": "N38 and this assembly update pending exact-candidate review; earlier component acceptance remains scoped to its separate receipt"
+}
