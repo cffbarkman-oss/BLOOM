@@ -9,6 +9,8 @@
     "invalid links block export and retain last valid preview; safe links do not navigate",
     "undo restores appearance without changing original context",
     "late preview response cannot replace newer accepted appearance or source context",
+    "delayed reset cannot overwrite newer accepted form/preview state",
+    "rejected reset is contained and preserves last valid appearance/context",
     "direct funding remains separate; exported JSON is appearance only, not a launch plan",
     "editor controls and mandatory disclosure region expose accessible names",
     "desktop/mobile preview, neutral palette, local-only requests and no uncaught/CSP errors"
