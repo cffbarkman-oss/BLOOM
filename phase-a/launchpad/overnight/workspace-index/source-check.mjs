@@ -1,8 +1,8 @@
 /** Integration evidence checker, not production acceptance or a runtime permission gate. */
 import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import {fileURLToPath,pathToFileURL} from 'node:url';import {dirname,resolve} from 'node:path';
 const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'../../../..'),sha=b=>createHash('sha256').update(b).digest('hex');
-const manifestOrder=['RUNTIME-ASSEMBLY-N27.json','RUNTIME-ASSEMBLY-CURRENT.json','RUNTIME-ASSEMBLY-WATCHLIST.json','RUNTIME-ASSEMBLY-LIBRARY.json','RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json','RUNTIME-ASSEMBLY-CONTINUATION.json','RUNTIME-ASSEMBLY-RESPONSE.json','RUNTIME-ASSEMBLY-PS04-CHART.json','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json'];
-export async function verifyAssembly({read=readFile,manifestName='RUNTIME-ASSEMBLY-PS10-RUNTIME.json'}={}){
+const manifestOrder=['RUNTIME-ASSEMBLY-N27.json','RUNTIME-ASSEMBLY-CURRENT.json','RUNTIME-ASSEMBLY-WATCHLIST.json','RUNTIME-ASSEMBLY-LIBRARY.json','RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json','RUNTIME-ASSEMBLY-CONTINUATION.json','RUNTIME-ASSEMBLY-RESPONSE.json','RUNTIME-ASSEMBLY-PS04-CHART.json','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json','RUNTIME-ASSEMBLY-PS10-RECOVERY.json'];
+export async function verifyAssembly({read=readFile,manifestName='RUNTIME-ASSEMBLY-PS10-RECOVERY.json'}={}){
  assert.ok(manifestOrder.includes(manifestName),'EXPLICIT_KNOWN_MANIFEST_REQUIRED');
  const originalBytes=await read(resolve(here,'REUSE-RECORD.json')),receipt=JSON.parse(originalBytes),manifest=JSON.parse(await read(resolve(here,manifestName)));
  assert.ok(['BARK_LOCAL_COMPANION_RUNTIME_V1','BARK_LOCAL_COMPANION_RUNTIME_V2'].includes(manifest.schema),'KNOWN_MANIFEST_SCHEMA_REQUIRED');assert.match(manifest.originalReceiptCommit,/^[a-f0-9]{40}$/);assert.equal(sha(execFileSync('git',['show',manifest.originalReceiptCommit+':phase-a/launchpad/overnight/workspace-index/REUSE-RECORD.json'],{cwd:root})),sha(originalBytes),'ORIGINAL_RECEIPT_BYTES_CHANGED');assert.equal(manifest.originalReuseSha256,sha(originalBytes),'ORIGINAL_REUSE_CHAIN_CHANGED');
@@ -13,27 +13,27 @@ export async function verifyAssembly({read=readFile,manifestName='RUNTIME-ASSEMB
  const expected=receipt.sources.filter(r=>r.path.endsWith('/server.mjs')).map(r=>r.path).sort();assert.deepEqual(manifest.runtime.map(r=>r.path).sort(),expected,'EXACT_RUNTIME_SET_REQUIRED');
  for(const row of manifest.runtime){assert.match(row.sourceCommit,/^[a-f0-9]{40}$/);assert.match(row.sha256,/^[a-f0-9]{64}$/);const frozen=execFileSync('git',['show',row.sourceCommit+':'+row.path],{cwd:root});assert.equal(sha(frozen),row.sha256,'DECLARED_RUNTIME_SOURCE_CHANGED '+row.path);assert.equal(sha(await read(resolve(root,row.path))),row.sha256,'ACTIVE_RUNTIME_CHANGED '+row.path);}
  let responseSources=[];
- if(['RUNTIME-ASSEMBLY-RESPONSE.json','RUNTIME-ASSEMBLY-PS04-CHART.json','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json'].includes(manifestName)){
+ if(['RUNTIME-ASSEMBLY-RESPONSE.json','RUNTIME-ASSEMBLY-PS04-CHART.json','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json','RUNTIME-ASSEMBLY-PS10-RECOVERY.json'].includes(manifestName)){
   const expectedSupporting={
    'phase-a/launchpad/overnight/interface/action-response.mjs':'N45',
    ...Object.fromEntries(['app.js','index.html','projection.mjs','wallet-action-response.mjs'].map(file=>['phase-a/launchpad/overnight/wallet-boundary-study/'+file,'N46'])),
    ...Object.fromEntries(['app.js','index.html','projection.mjs','notification-action-response.mjs'].map(file=>['phase-a/launchpad/overnight/notification-study/'+file,'N47']))
   };
-  if(['RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json'].includes(manifestName)){for(const file of ['app.js','index.html','revoke-recovery.mjs'])expectedSupporting['phase-a/launchpad/overnight/wallet-boundary-study/'+file]='PS04-P03';}
+  if(['RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json','RUNTIME-ASSEMBLY-PS10-RECOVERY.json'].includes(manifestName)){for(const file of ['app.js','index.html','revoke-recovery.mjs'])expectedSupporting['phase-a/launchpad/overnight/wallet-boundary-study/'+file]='PS04-P03';}
   assert.ok(Array.isArray(manifest.responseSources),'RESPONSE_SOURCES_REQUIRED');assert.deepEqual(manifest.responseSources.map(r=>r.path).sort(),Object.keys(expectedSupporting).sort(),'EXACT_RESPONSE_SOURCES_REQUIRED');
   for(const row of manifest.responseSources){assert.equal(row.sourceTask,expectedSupporting[row.path],'RESPONSE_TASK_MISMATCH');assert.equal(row.sourceCommit,manifest.dependencies[row.sourceTask],'RESPONSE_CANDIDATE_MISMATCH');assert.match(row.sourceCommit,/^[a-f0-9]{40}$/);assert.match(row.sha256,/^[a-f0-9]{64}$/);assert.equal(sha(execFileSync('git',['show',row.sourceCommit+':'+row.path],{cwd:root})),row.sha256,'RESPONSE_GIT_CHANGED '+row.path);assert.equal(sha(await read(resolve(root,row.path))),row.sha256,'ACTIVE_RESPONSE_SOURCE_CHANGED '+row.path);}
   responseSources=manifest.responseSources;
  }
  let chartSources=[];
- if(['RUNTIME-ASSEMBLY-PS04-CHART.json','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json'].includes(manifestName)){
-  const task={'RUNTIME-ASSEMBLY-PS04-CHART.json':'PS04-P01','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json':'PS04-P02','RUNTIME-ASSEMBLY-PS10-RUNTIME.json':'PS10-P01'}[manifestName],candidate=manifest.dependencies?.[task];assert.match(candidate??'',/^[a-f0-9]{40}$/,'EXPLICIT_CHART_CANDIDATE_REQUIRED');
+ if(['RUNTIME-ASSEMBLY-PS04-CHART.json','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json','RUNTIME-ASSEMBLY-PS10-RECOVERY.json'].includes(manifestName)){
+  const task={'RUNTIME-ASSEMBLY-PS04-CHART.json':'PS04-P01','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json':'PS04-P02','RUNTIME-ASSEMBLY-PS10-RUNTIME.json':'PS10-P01','RUNTIME-ASSEMBLY-PS10-RECOVERY.json':'PS10-P01'}[manifestName],candidate=manifest.dependencies?.[task];assert.match(candidate??'',/^[a-f0-9]{40}$/,'EXPLICIT_CHART_CANDIDATE_REQUIRED');
   const prefix='phase-a/launchpad/overnight/chart-study/';const expectedChart=execFileSync('git',['ls-tree','-r','--name-only',candidate,'--',prefix],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(path=>path.startsWith(prefix)&&!path.slice(prefix.length).includes('/')&&/\.(?:js|mjs|html|css)$/.test(path)&&!/(?:test|check|browser|metrics)/.test(path.split('/').at(-1))).sort();
   assert.ok(expectedChart.length>=8,'CHART_RUNTIME_INVENTORY_REQUIRED');assert.ok(Array.isArray(manifest.chartSources),'CHART_SOURCES_REQUIRED');assert.deepEqual(manifest.chartSources.map(r=>r.path).sort(),expectedChart,'EXACT_CHART_SOURCES_REQUIRED');
   for(const row of manifest.chartSources){assert.equal(row.sourceTask,task);assert.equal(row.sourceCommit,candidate,'CHART_CANDIDATE_MISMATCH');assert.match(row.sha256,/^[a-f0-9]{64}$/);assert.equal(sha(execFileSync('git',['show',candidate+':'+row.path],{cwd:root})),row.sha256,'CHART_GIT_CHANGED '+row.path);assert.equal(sha(await read(resolve(root,row.path))),row.sha256,'ACTIVE_CHART_SOURCE_CHANGED '+row.path);}
   const entry=manifest.changedCandidates?.find(r=>r.path===prefix+'server.mjs');assert.equal(entry?.task,task);assert.equal(entry?.commit,candidate);chartSources=manifest.chartSources;
  }
  let contextSources=[];
- if(manifestName==='RUNTIME-ASSEMBLY-PS10-RUNTIME.json'){
+ if(['RUNTIME-ASSEMBLY-PS10-RUNTIME.json','RUNTIME-ASSEMBLY-PS10-RECOVERY.json'].includes(manifestName)){
   const expectedContext={
    ...Object.fromEntries(['index.mjs','facts.mjs'].map(file=>['phase-a/launchpad/overnight/context-contract/'+file,'PS10-P02'])),
    ...Object.fromEntries(['app.js','server.mjs','study-navigation.mjs','context-links.mjs','context-style.css'].map(file=>['phase-a/launchpad/overnight/interface/'+file,'PS10-P03'])),
