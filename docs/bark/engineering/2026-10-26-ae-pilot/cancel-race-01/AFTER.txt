@@ -1,0 +1,32 @@
+✔ safe event/transport projection retains status/host/port only and never reasoning/URL/path/token content (1.717165ms)
+✔ first CONNECT403 is durably visible and commits cancellation intent/outbox BEFORE AbortSignal (42.943473ms)
+✔ two equivalent unclassified transport errors stop repeat loop without accepting the task (35.910812ms)
+✔ turn.failed persists failed state and nonzero terminal result; duplicate failure cannot reapply (34.761062ms)
+✔ stream end without terminal event persists reconciliation and never returns completion (32.118538ms)
+✔ duplicate completion is inert; conflicting same-turn result invalidates completion and cannot be accepted (41.793333ms)
+✔ a restarted controller cannot repeat a previously pending cancel signal blindly (32.728562ms)
+✔ operational connection/idle deadlines use observable activity and do not impose a work duration cap (0.946965ms)
+✔ known actual local subprocess tree is terminal before verification passes; no unknown process is killed (31.700811ms)
+✔ the real runner refuses a second model request while host transport permission is pending (33.612978ms)
+✔ same-session recovery refuses absent/mismatched/nonterminal evidence before any new call (0.357769ms)
+✔ corrected event-loop binding handles streamed failure without inventing task success (32.818413ms)
+✔ completion is provisional until actual stream closure and then permits exact freeze (32.124873ms)
+✔ late failure, fatal error, foreign session/turn and thrown stream cannot preserve completion (127.37613ms)
+✔ post-closure event misuse invalidates checks rather than retaining cached success (30.982409ms)
+✔ cancellation during awaited SDK construction never hands off a stream or dispatch intent (32.284575ms)
+✔ default gate refuses before SDK construction or delivery mutation (27.058097ms)
+✔ cancellation during awaited sending transition also prevents SDK handoff (32.200433ms)
+✔ completion needs closed controlled stream; duplicate dispatch never constructs another SDK (32.773831ms)
+✔ late fatal transport cannot become successful completion and cancel intent precedes abort (35.091098ms)
+✔ failed run startup stays unknown and cannot redispatch (31.466033ms)
+✔ portable recovery cannot be inferred from a session id (29.421314ms)
+✔ coordinator interruption commits cancel before signal and stays unverified (36.140348ms)
+✔ official SDK invocation uses synthetic executable only and retains exact profile argv (72.535279ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 862.526989

@@ -28,19 +28,29 @@ export async function invokeNative({journal,attempt,mode,prompt,wrapper,progress
     await requireRecoveryEvidence({session:row.session,receipt:recovery.receipt,identities:recovery.identities});
   }else if(row?.state!=='dispatch_pending'||row.session)throw Error('EXPLICIT_NEW_DISPATCH_PENDING_REQUIRED');
   const session=row.session;
-  const sdk=await createSdk({codexPathOverride:wrapper,env:cliReferenceEnvironment(),configOverrides:profile.configOverrides});
-  const thread=mode==='resume'?sdk.resumeThread(session,profile.threadOptions):sdk.startThread(profile.threadOptions);
   const abort=new AbortController(),control=attemptControl({journal,attempt,abort:()=>abort.abort(),progressPath});
   const policy=diagnosticPolicy({control});
-  let timer=null,tick=Promise.resolve(),cancel=Promise.resolve(),asyncFailure=false,delivering=false;
-  const requestCancel=()=>{cancel=cancel.then(()=>control.requestCancel('COORDINATOR_CANCEL'));cancel.catch(()=>{asyncFailure=true;});};
+  let timer=null,tick=Promise.resolve(),cancel=Promise.resolve(),asyncFailure=false,delivering=false,cancellationRequested=false;
+  const requestCancel=()=>{if(cancellationRequested)return;cancellationRequested=true;cancel=cancel.then(()=>control.requestCancel('COORDINATOR_CANCEL'));cancel.catch(()=>{asyncFailure=true;});};
+  const noHandoff=async()=>{
+    requestCancel();await cancel;
+    await appendProgress(progressPath,{type:'native_not_dispatched',reason:'COORDINATOR_CANCEL_BEFORE_HANDOFF',sdkInvoked:false});
+    const current=await journal.call('inspect',[attempt]);
+    return {status:'NOT_DISPATCHED_CANCEL_REQUESTED',exitCode:1,sdkInvoked:false,state:current.state,session:current.session,turn:current.turn,requiresReconciliation:true};
+  };
   try{
+    signal?.addEventListener('abort',requestCancel,{once:true});
+    if(signal?.aborted)return await noHandoff();
+    const sdk=await createSdk({codexPathOverride:wrapper,env:cliReferenceEnvironment(),configOverrides:profile.configOverrides});
+    if(signal?.aborted||abort.signal.aborted)return await noHandoff();
+    const thread=mode==='resume'?sdk.resumeThread(session,profile.threadOptions):sdk.startThread(profile.threadOptions);
+    if(signal?.aborted||abort.signal.aborted)return await noHandoff();
     if(mode==='start')await journal.call('sending',[attempt,row.revision,journal.generation]);
     else await journal.call('resume_intent',[attempt,row.revision,journal.generation,recovery.payload]);
     delivering=true;
-    signal?.addEventListener('abort',requestCancel,{once:true});
-    if(signal?.aborted)requestCancel();
-    await cancel;
+    // Cancellation may arrive during the awaited durable delivery transition.
+    // No await separates this guard from the SDK handoff below.
+    if(signal?.aborted||abort.signal.aborted)return await noHandoff();
     // Deadline failures never trigger a retry or directly signal a worker.
     timer=setInterval(()=>{tick=tick.then(()=>policy.tick());tick.catch(()=>{asyncFailure=true;});},1000);
     const run=await thread.runStreamed(prompt,{signal:abort.signal});

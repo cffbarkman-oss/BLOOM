@@ -1,0 +1,29 @@
+✖ cancellation during awaited SDK construction never hands off a stream or dispatch intent (44.978733ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.365363
+
+✖ failing tests:
+
+test at engineering/ae-pilot/test/native-invocation.test.mjs:23:1
+✖ cancellation during awaited SDK construction never hands off a stream or dispatch intent (44.978733ms)
+  AssertionError [ERR_ASSERTION]: no SDK stream call even with an already-aborted signal
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/work/BARK-pilot-continuation/engineering/ae-pilot/test/native-invocation.test.mjs:30:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

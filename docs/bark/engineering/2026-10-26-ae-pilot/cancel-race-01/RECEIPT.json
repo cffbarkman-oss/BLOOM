@@ -1,0 +1,48 @@
+{
+  "observed_utc": "2026-10-26T20:57:13.109346+00:00",
+  "finding_source": {
+    "reviewer_thread": "01a17494-131a-75c8-a835-4f1c1930305c",
+    "commentary": "msg_0eb52cb73068a111016adfbe02ec1081918f96c9e74e9ec101",
+    "relay": "PROMPTS owner-authorized scoped correction"
+  },
+  "predecessor": "ac5eb7dc4cec51ac86ba025982711ddf367b5244",
+  "original_candidate": "740022b783d1b7b46470cb98de106ed4de4919ac",
+  "scope": "PRE_HANDOFF_CANCELLATION_RACE_FIX",
+  "before": "Local paused SDK factory regression reproduced one runStreamed call after cancellation; no real SDK/model transport used",
+  "correction": "Register cancel listener before awaited SDK construction. Commit intent before abort through accepted controller. Refuse stream handoff after construction, synchronous thread setup, or awaited journal delivery transition when cancelled. No automatic retry.",
+  "result": "24 targeted tests pass:9 native invocation and15 shared controller groups. Regression asserts zero stream calls and zero delivery transition for construction cancellation; post-transition cancellation preserves sending effect for reconciliation but no stream call.",
+  "pre_handoff_result": "NOT_DISPATCHED_CANCEL_REQUESTED; sdkInvoked=false; cancel_requested and pending cancel effect retained for coordinator reconciliation; not a verified terminal cancellation",
+  "unchanged_security_sources": [
+    "model-control.mjs",
+    "store.py",
+    "native-profile.mjs",
+    "model-runner.mjs",
+    "journal.mjs",
+    "journal-rpc.py",
+    "package-lock.json"
+  ],
+  "files": [
+    {
+      "path": "engineering/ae-pilot/native-invocation.mjs",
+      "sha256": "4d6c97293fff7a3c79fcc0731d41a6aba33fab0ef40a8efd366686674bc4ed28"
+    },
+    {
+      "path": "engineering/ae-pilot/test/native-invocation.test.mjs",
+      "sha256": "5d25586038df3e1e46a65aa13e995d3e613f1a6554da618af0e7c3a9da437ba5"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/cancel-race-01/BEFORE.txt",
+      "sha256": "90393bbfd2ccd5a7a5e1c1d48a8325f481c63d64102ae6b8bfaaf31f2ea5c2e4"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/cancel-race-01/AFTER.txt",
+      "sha256": "ae7953991ae5d7efc8898dd4ad770c5288c5874c10ab00de6c6a0e46e8a576da"
+    }
+  ],
+  "independent_acceptance": "REQUIRED_NOT_CLAIMED; request same assigned reviewer closure on corrected exact candidate plus runtime01 evidence; no duplicate reviewer",
+  "runtime_context_evidence": "ac5eb7dc4cec51ac86ba025982711ddf367b5244",
+  "fence3_and_old_outbox": "Untouched by source correction; single writer retained",
+  "native_model_requests": 0,
+  "worker_network_enabled": false,
+  "global_or_resource_changes": false
+}
