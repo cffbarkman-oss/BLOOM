@@ -1,0 +1,12 @@
+{
+  "root": "/tmp/bark-n46-fixed",
+  "genuinePriorGrantRejected": true,
+  "userRevokeUncertaintyRetained": true,
+  "operatorCannotSeeUserUncertaintyOrPrivateProjection": true,
+  "distinctOperatorUnknownPreserved": true,
+  "userNativeExactRetryAfterSafeRefreshAndInterveningAction": true,
+  "userProjectionHistoryUnchangedByRetry": true,
+  "operatorRetriesOnlyOwnRequest": true,
+  "rawJournalNotExposed": true,
+  "production": false
+}
