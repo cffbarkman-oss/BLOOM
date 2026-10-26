@@ -1282,11 +1282,15 @@
       },
       "legacy_inspection_runtime_followup": {
         "owner": "root",
-        "state": "blocked_on_N43_correction_and_N45_freeze",
+        "state": "needs_review",
         "worktree": "/workspace/BARK-overnight-legacy-assembly",
         "branch": "overnight/legacy-inspection-assembly-2026-10-26",
         "base": "1afae62954838c2896e29f6355b22f429a3894c4",
-        "scope": "Explicit N43studio and N45shared/interface/order source successors; acceptedN44contract reused, prior manifests preserved; focused source/navigation/cleanup checks"
+        "scope": "Explicit N43studio and N45shared/interface/order source successors; acceptedN44contract reused, prior manifests preserved; focused source/navigation/cleanup checks",
+        "candidate": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+        "node_tests": 17,
+        "browser_groups": 7,
+        "report": "CONTINUATION-ASSEMBLY-REPORT.md"
       }
     },
     {
