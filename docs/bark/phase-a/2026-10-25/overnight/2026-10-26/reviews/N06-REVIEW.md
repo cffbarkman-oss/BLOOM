@@ -1,0 +1,23 @@
+# N06 independent review — corrected local chart study accepted
+
+26 October 2026. Final source **1b0a577a6bb6115f3d60a958f9752aafb9ed5595** was exercised in a disposable exact worktree. Source, browser controls, fixture calculations, server, styling, notices and reuse receipt were inspected. This is acceptance of a private local synthetic wrapper, not production chart/library qualification.
+
+**P2 closed:** initial corrected-palette source `f424fef4eeead5013815bcf06a5f015ad32a8c15` still rendered unchanged-price bars green. Four canonical one-minute candles at indices 8/39/70/101 have equal open/close (1208/1301/1394/1487 at scale 10,000). The actual admitted renderer produced respectively **14/12/15/13 green wick pixels**, and their volume data was green `#355842`. The old browser check excluded the entire financial plot, so passing it did not establish strictly positive green. The final source supplies three-way per-bar body/border/wick and volume colors; neutral flats now have **zero green wick pixels**. All 120 candles and volume colors match strict sign, with actual positive/negative pixel controls. Source OHLC values are unchanged.
+
+Actually ran:
+
+```sh
+node --test phase-a/launchpad/overnight/chart-study/data.test.mjs
+node phase-a/launchpad/overnight/chart-study/browser-check.mjs /workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js
+node docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n06-independent.mjs /tmp/bark-n06-review.XIwaI9 /workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js --expect-flat-neutral
+```
+
+All **7** source data tests, **10** final browser groups and **5** independent groups pass. Independently recomputed all **152** interval aggregates (120/24/8 bars), every available SMA/ROC numerator/denominator and warm-up, and checked input immutability. The actual renderer receives all 120 canonical OHLC values. Missing/wrong caller-supplied bundle, methods, raw paths, origin and credentials fail closed. Interval/scale/zoom/study controls, equivalent table/events, keyboard control, desktop/mobile overflow and browser network/errors were exercised. The current browser run found eight desktop and one mobile neutral flat pixel samples, and no green outside the plot.
+
+Directly viewed both final PNGs. Neutral Obsidian/champagne page and control surfaces, positive-only financial green, legible desktop plot/ROC and compact mobile controls are consistent with the stated finite study. On mobile the plot shows a narrower time window and the lower data/ROC sections require scrolling; no complete native-device or assistive-technology claim is made. Screenshot/report regeneration preserved bytes. All **5** recorded reused source hashes and **5** notice hashes match. The old initial green palette/source remains historical in Git.
+
+Final app SHA-256 `d82e4db46831178d9c330bd53af276026145f943e95fda9b4bd16a9607bca916`. Exact previously admitted caller-supplied Lightweight Charts 5.2.1 bundle: `e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf` (197,922 bytes). No runtime vendoring, install, new source fetch or external provider was used. The source retains Apache 2.0, TradingView NOTICE/logo/link and existing embedded metadata. Complete embedded fancy-canvas MIT text/source-use/redistribution qualification remains explicitly open; no missing text was invented.
+
+Independent [script](n06-independent.mjs) SHA-256 `b764794452767ddab37b75cbd208fdb467107ef885d72f1994421d0708eeeab5`; [final result](N06-INDEPENDENT-CHECKS.json) `9c8be3b8415ce73dd0f65744e3873f14e2ab6ec5cee59bae6d8ed52547ba1046`; [initial actual-renderer reproduction](N06-INITIAL-FLAT-REPRO.json) `3f9eac8ef0498de1164ac1fd170082bebcdb1918bd6754f4b989994d57e14aaa`. The independent coordinate-only probe was appended solely to a private copy; it changes no fixture, series input or runtime bundle. An initial driver used an undeclared readiness identifier and was corrected to `window.chartStudy` before recorded results.
+
+No remaining material finding in this bounded study. No live feeds, orders, price prediction, validated market analytics, finality, replay/backtest, Pine, production performance/security, complete accessibility, deployment or library redistribution acceptance. The loopback CSP's inline style allowance is disclosed for renderer layout; scripts are self-only and no external requests or errors occurred. Original accepted interfaces and historical assets were not edited. No setting/model/tier change; effective settings remain unobservable.

@@ -1,0 +1,91 @@
+{
+  "sourceAppSha256": "93a0bf2f4559edf224ef7fe893302eac749d20ec3de4110698d571547251b53d",
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "privateProbeOnly": true,
+  "checks": [
+    "all152 aggregate bars and every SMA/ROC fraction independently match; fixture unchanged",
+    "all120 actual renderer OHLC values equal canonical source",
+    "four actual flat candles measured; initial defect is recorded, no acceptance",
+    "actual instrumented renderer has only loopback requests and no browser errors"
+  ],
+  "flat": [
+    {
+      "index": 8,
+      "time": 1793016480,
+      "open": 1208,
+      "close": 1208,
+      "candle": {
+        "open": 0.1208,
+        "high": 0.1223,
+        "low": 0.1201,
+        "close": 0.1208,
+        "time": 1793016480
+      },
+      "volume": {
+        "value": 644,
+        "time": 1793016480,
+        "color": "#355842"
+      },
+      "greenWickPixels": 14
+    },
+    {
+      "index": 39,
+      "time": 1793018340,
+      "open": 1301,
+      "close": 1301,
+      "candle": {
+        "open": 0.1301,
+        "high": 0.1311,
+        "low": 0.1293,
+        "close": 0.1301,
+        "time": 1793018340
+      },
+      "volume": {
+        "value": 577,
+        "time": 1793018340,
+        "color": "#355842"
+      },
+      "greenWickPixels": 12
+    },
+    {
+      "index": 70,
+      "time": 1793020200,
+      "open": 1394,
+      "close": 1394,
+      "candle": {
+        "open": 0.1394,
+        "high": 0.1408,
+        "low": 0.1385,
+        "close": 0.1394,
+        "time": 1793020200
+      },
+      "volume": {
+        "value": 510,
+        "time": 1793020200,
+        "color": "#355842"
+      },
+      "greenWickPixels": 15
+    },
+    {
+      "index": 101,
+      "time": 1793022060,
+      "open": 1487,
+      "close": 1487,
+      "candle": {
+        "open": 0.1487,
+        "high": 0.1496,
+        "low": 0.1477,
+        "close": 0.1487,
+        "time": 1793022060
+      },
+      "volume": {
+        "value": 443,
+        "time": 1793022060,
+        "color": "#355842"
+      },
+      "greenWickPixels": 13
+    }
+  ],
+  "requests": 6,
+  "production": false
+}
