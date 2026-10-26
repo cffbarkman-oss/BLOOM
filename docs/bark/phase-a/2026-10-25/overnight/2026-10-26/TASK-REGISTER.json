@@ -103,7 +103,6 @@
       ],
       "candidate": null,
       "independent_review": null,
-      "preparation_status": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "review_dependencies": [
         "N01",
         "N02",
@@ -137,7 +136,6 @@
         "N31",
         "N32"
       ],
-      "current_frozen_scope": "N20 accepted; N22 next",
       "activity": "N24/N26/N27/N28 compatibility and importer/N29/N30/N31; N32 still active",
       "final_window_checks": {
         "status": "pending_final_candidate",
@@ -149,7 +147,10 @@
           "Exact prior-source preservation and own-process cleanup"
         ],
         "limits": "No native-device, human assistive-user, participant, locale or WCAG certification implied; same existing reviewer/owner loop, not a new QA team."
-      }
+      },
+      "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
+      "current_frozen_scope_history": "N20 accepted; N22 next",
+      "current_frozen_scope": "N24 final619a correction; N27 runtimeafb plus pending checker addendum; N28 export/import; N29 companion assembly; N30 positions; N31 touch. N32 awaits freeze."
     },
     {
       "id": "N04",
