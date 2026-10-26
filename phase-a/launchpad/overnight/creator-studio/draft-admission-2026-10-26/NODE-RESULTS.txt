@@ -1,0 +1,27 @@
+✔ new runtime receipt binds guard/server/UI and preserves original legacy reducer/validator/model bytes (62.005059ms)
+✔ new Unicode expansion is rejected over actual HTTP before append on both paths and after restart (171.923066ms)
+✔ new ordinary and supported Unicode saves load/retry on both paths without changing request identity (187.707835ms)
+✔ exact independently captured legacy retry is acknowledged; conflict/new ID reject with identical journal bytes (52.554899ms)
+✔ legacy acknowledged retry returns historical acknowledgement and current newer other-slot state (62.697461ms)
+✔ legacy duplicate still invokes journal integrity validation and does not accept tampered storage (14.443135ms)
+✔ reuse/runtime pins unchanged; mutable sources and studio pattern bytes resolved from original base (79.420371ms)
+✔ curve/direct save separately, retain both after restart, and store only validated appearance fields (47.061451ms)
+✔ exact duplicate replay returns original acknowledgement plus current saved state, not an old appearance (26.621522ms)
+✔ global stale save, same-path stale revision and stale load never replace a newer acknowledged draft (7.354651ms)
+✔ economic, permission, hidden/accessor and unsafe appearance schema fields reject without journal changes (14.61929ms)
+✔ acknowledged log deletion, torn/corrupt records and incompatible initialized journals fail closed without replacement (80.602804ms)
+✔ default stateless API remains compatible; explicit invalid storage path cannot silently become stateless (65.500192ms)
+✔ HTTP save/load require token/current revision; two clients cannot silently overwrite; corrupted live write is503 unknown (137.091201ms)
+✔ original model bytes/prefix and unchanged validator/reducer are verified alongside explicit current-model pin (56.173022ms)
+✔ normal/canonical and supported Unicode URLs export and revalidate identically on both fixture paths (18.772142ms)
+✔ non-roundtripping normalized URL is rejected only at export boundary, without truncation or validator change (0.796313ms)
+✔ preserved acknowledged legacy journal replays byte-for-byte; no automatic reset, truncation or import occurs (34.194169ms)
+✔ actual N18 startup still rejects corrupted active model or validator bytes before serving (536.461855ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 866.181785
