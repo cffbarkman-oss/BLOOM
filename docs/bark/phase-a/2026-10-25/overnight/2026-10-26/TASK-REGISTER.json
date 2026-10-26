@@ -1754,7 +1754,7 @@
       "id": "N40",
       "title": "Inspectable synthetic cost and allocation breakdown",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N02",
         "N08",
@@ -1765,7 +1765,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COST-BREAKDOWN-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "efe13a64d4f1afff5ea9b63721f585a18236b969",
+      "candidate": "f78ce23df10af2226e8859ea626394262b197561",
       "independent_review": null,
       "gap_evidence": "Creator/trader reviews currently show total fees; approved cost-review journey and existing sealed fee snapshots support exact read-only decomposition",
       "acceptance": [
@@ -1778,7 +1778,8 @@
       "branch": "overnight/cost-breakdown-2026-10-26",
       "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19",
       "implementer_tests": "95combinedNode,6newbrowser,9watchlist+11appearancebrowser; no server/model/journal changes",
-      "review_finding": "Root visual review: move raw snapshot digest/reference behind expandable record details; preserve human cost context"
+      "review_finding": "Technical record identifiers moved into expandable details; original imagery retained; independent review pending",
+      "initial_candidate": "efe13a64d4f1afff5ea9b63721f585a18236b969"
     },
     {
       "id": "N41",
