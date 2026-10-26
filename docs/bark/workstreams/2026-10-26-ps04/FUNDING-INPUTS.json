@@ -64,7 +64,8 @@
   "new_external_spend_limit_usd": 0,
   "actual_existing_compute_cost": null,
   "qualified_security_reviewer": null,
-  "entity_legal_adviser": null,
+  "entity_legal_adviser": "Ownerreports hiredlegalteam; owner/legalteamownslegalwork (PS05)",
   "incident_financial_operators": null,
-  "reserve_funding_evidence_available": false
+  "reserve_funding_evidence_available": false,
+  "legal_clearance_or_entity_formation_evidence": null
 }

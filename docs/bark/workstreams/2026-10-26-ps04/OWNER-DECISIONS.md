@@ -5,3 +5,8 @@ The supplied PS04 packet explicitly authorizes A1: separate nonfinancial product
 B1 newly selects a dedicated liquid Bark-owned compensation reserve with explicit replenishment as planning direction. Compare three- and six-month operating runway. Amount, assets, actual funding, replenishment controls, cash/runway, caps/deductibles and payout deadlines remain undecided. D/O/W/R/J/C/Q/A stay separate; protected/owed/restricted funds cannot fund Bark operations or compensation. No spending/payment commitment follows.
 
 The exact received source and hash are in RECEIPT.json and received/PS04.txt. The referenced Mac owner-approval/decision-review files were not accessed; the full supplied packet is the operational authority. Existing rights, scope/economics, hybrid coverage selection and all unappointed roles remain unchanged. Older recommendation-only reserve wording remains historical; this dated B1 selection governs the planning direction now.
+
+
+## PS05 clarification
+
+The owner reports Stockholm and a hired legal team, explicitly keeping the approved ceilings. Legal/adviser work belongs to the owner/legal team; the earlier no-team status is superseded. Do not investigate law, create legal tasks or block unrelated product work on those deliverables. Entity formation, legal clearance and release are not inferred. No qualified Solana/security reviewer or operational appointments follow. PS04 starts, usage, caps, file ownership and outer stop remain unchanged. Every completion/blockage requires a structured search across the full approved first-release map and reuse/ownership records, with one or two useful eligible successors. No duplicate engine, accepted-test campaign or speculative infrastructure is justified.

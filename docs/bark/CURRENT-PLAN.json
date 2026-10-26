@@ -161,6 +161,8 @@
     "outer_stop_utc": "2026-10-26T23:43:19Z",
     "qualified_security_reviewer": null,
     "reserve_B1": "SelecteddedicatedliquidBark-ownedreserve/replenishmentPLANNING; amount/assets/fundingundecided;3/6monthrunwaycomparison",
-    "new_external_spend_usd": 0
+    "new_external_spend_usd": 0,
+    "PS05_clarification": "docs/bark/workstreams/2026-10-26-ps04/PS05-RECEIPT.json",
+    "legal_work_owner": "Owner/legalteam hired; no legaldevelopmenttasks or inferredclearance"
   }
 }

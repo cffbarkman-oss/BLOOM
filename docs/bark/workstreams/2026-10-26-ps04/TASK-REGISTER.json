@@ -108,5 +108,8 @@
   },
   "resource_policy": "Reuseexisting2implementers+coordinator+productreviewer maximum; no newcontexts/paidcapacity/settings",
   "financial_implementation_activated": false,
-  "new_external_spend_authorized_usd": 0
+  "new_external_spend_authorized_usd": 0,
+  "PS05_clarification": "Legalteamhired/owner-owned; no legalresearch/tasks;caps/ownershipunchanged; fullfirst-releasefrontiersearch ateverycompletion/blockage",
+  "legal_work_owner": "owner/legalteam",
+  "successor_selection_policy": "Fullapprovedfirst-release requirementmap+acceptedreuse/ownershipregistry; oneortwoeligibleconcretesuccessors, notonly currentchartqueue"
 }
