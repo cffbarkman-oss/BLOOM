@@ -1723,7 +1723,7 @@
       "id": "N39",
       "title": "Named local chart presentation library",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N13",
         "N35",
@@ -1736,7 +1736,7 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "base": "cd2c8425486de3689acaf8d5c052424448d291a2",
-      "candidate": "3521ad8399b23d9b485070c5f04ea0b519b7962f",
+      "candidate": "7d11075484973ac7425b47961ee5c372761b675c",
       "independent_review": null,
       "gap_evidence": "First-release saved desktop layouts / CH17; current accepted chart offers one presentation slot only",
       "acceptance": [
@@ -1748,7 +1748,8 @@
       "worktree": "/workspace/BARK-overnight-chart-library",
       "branch": "overnight/chart-library-2026-10-26",
       "implementer_tests": "56Node;6newbrowser;16retainedbrowser;3captures",
-      "review_finding": "P3 active snapshot label remains matching after explicit refresh observes changed/deleted entry; current chart must remain intact, label must reconcile"
+      "review_finding": "Refresh association correction frozen; exact originalrepro passes; independent closure pending",
+      "initial_candidate": "3521ad8399b23d9b485070c5f04ea0b519b7962f"
     },
     {
       "id": "N40",
@@ -1785,7 +1786,7 @@
       "id": "N41",
       "title": "Optional fixture assistance in creator visual studio",
       "owner": "overnight_journal",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N11",
         "N18",
@@ -1809,7 +1810,7 @@
       "worktree": "/workspace/BARK-overnight-studio-assistance",
       "branch": "overnight/studio-assistance-2026-10-26",
       "base": "e58f374844226b4235c21435c725ad3a0ea354e4",
-      "pause_reason": "Sameowner correcting N39; disjoint studio work preserved at safecheckpoint"
+      "pause_reason": "Resumed after freezing N39 correction; original studio work retained"
     }
   ],
   "usage": {
