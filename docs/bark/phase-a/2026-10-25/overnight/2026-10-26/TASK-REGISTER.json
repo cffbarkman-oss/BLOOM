@@ -1162,7 +1162,7 @@
       "id": "N29",
       "title": "Explicit companion-study launcher and read-only index",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N07",
         "N16",
@@ -1186,8 +1186,16 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N28 frozen and owner released; no active producer files changed; final review before acceptance",
-      "candidate": "3098c3cd0f8e5578d88f39ea09b48343253a3463",
-      "independent_review": null,
+      "candidate": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+      "independent_review": {
+        "candidate": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+        "review_commit": "bedc9f1803e579ce6eec783665015f71ca142b66",
+        "current_node_tests": 17,
+        "current_browser_groups": 7,
+        "independent_current_manifest_controls": 25,
+        "material_findings_open": 0,
+        "scope": "Declared entrypoint integrity, launcher/index isolation/navigation/cleanup only. N32 semantics and whole-release readiness remain separate."
+      },
       "worktree": "/workspace/BARK-overnight-companion-integration",
       "branch": "overnight/companion-integration-2026-10-26",
       "base": "e9c163dc15b670e504262a569513ce7738b323f9",
@@ -1200,7 +1208,7 @@
       "runtime_refresh_pending": "Refresh final explicit manifest after N32 and N24 admission freeze; N27 manifest remains preserved, no runtime exemption",
       "current_runtime_followup": {
         "owner": "root",
-        "state": "needs_review",
+        "state": "accepted",
         "worktree": "/workspace/BARK-overnight-current-assembly",
         "branch": "overnight/current-assembly-2026-10-26",
         "files": [
@@ -1213,8 +1221,13 @@
         "integration": "694dcdfd3a6d96ca173792c0c8662a00b4dab661",
         "node_tests": 17,
         "browser_groups": 7,
-        "report": "CURRENT-ASSEMBLY-REPORT.md"
-      }
+        "report": "CURRENT-ASSEMBLY-REPORT.md",
+        "review_commit": "bedc9f1803e579ce6eec783665015f71ca142b66"
+      },
+      "prior_candidates": [
+        "3098c3cd0f8e5578d88f39ea09b48343253a3463"
+      ],
+      "review_finding": "No material launcher/index findings; exact current entrypoint manifest accepted within declared scope"
     },
     {
       "id": "N30",
@@ -1866,6 +1879,10 @@
     {
       "event": "Current unchanged-script touch rerun passes all5flows; no new behavior or native claim",
       "candidate": "a67415982578ea9d7212962748472a937a371939"
+    },
+    {
+      "event": "Current launcher/index and declared entrypoint integrity independently accepted; component semantics remain separate",
+      "review": "bedc9f1803e579ce6eec783665015f71ca142b66"
     }
   ],
   "rolling_supply": {
