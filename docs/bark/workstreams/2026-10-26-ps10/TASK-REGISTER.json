@@ -48,19 +48,44 @@
     },
     {
       "id": "PS10-P03",
-      "owner": null,
+      "owner": "overnight_interface",
       "title": "Selected-project context consumers",
       "state": "dependency_blocked",
       "dependencies": [
         "PS10-P02 acceptance",
         "PS10-P01 chart file release for any chart consumer"
       ],
-      "files": [],
-      "scope": "Read-only selected-project context across discovery/chart/advanced orders; no pre-arm or balance reinterpretation"
+      "files": [
+        "phase-a/launchpad/overnight/interface/ (specific files admitted after contract freeze)",
+        "phase-a/launchpad/overnight/order-study/ (read-only context UI/static route only)",
+        "docs/bark/workstreams/2026-10-26-ps10/context-consumers/"
+      ],
+      "scope": "Discovery and advanced-order read-only context consumers using accepted new contract; no state/model/financial/journal changes, pre-arm or oldbalance alias"
+    },
+    {
+      "id": "PS10-P04",
+      "owner": "overnight_journal",
+      "title": "Existing chart consumer of explicitly grounded selected-project data",
+      "state": "dependency_blocked",
+      "dependencies": [
+        "PS10-P01 independent acceptance/file release",
+        "PS10-P02 independent contract acceptance"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/ (specific boundary admitted after P01 release)",
+        "docs/bark/workstreams/2026-10-26-ps10/project-chart/"
+      ],
+      "scope": "Reuse existing renderer for matching readonlyproject dataset; standaloneMoss preserved; unknown/version mismatch visible; no duplicatechartengine"
     }
   ],
   "ready_successors": [
-    "PS10-P03 after exact contract acceptance and file admission"
+    "PS10-P03 after P02 contract acceptance; interface/order exclusive admission",
+    "PS10-P04 after P01 chart release and P02 contract acceptance"
   ],
-  "qualified_security_reviewer": null
+  "qualified_security_reviewer": null,
+  "root_integration_lease": [
+    "phase-a/launchpad/overnight/launcher.mjs",
+    "phase-a/launchpad/overnight/workspace-index/",
+    "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
+  ]
 }
