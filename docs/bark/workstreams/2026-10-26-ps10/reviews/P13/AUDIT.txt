@@ -1,0 +1,33 @@
+{
+  "status": "PASS_ONE_FROZEN_OBSERVATION_ONLY",
+  "driverCommit": "58b01e44dc2b1f0291f637f1ae72c4af904b3aa9",
+  "evidenceCommit": "71faafb53c87d728cc564afac6150279e2bc582c",
+  "runtimeCommit": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+  "driverSha256": "c698d87a067d0ab3bef7003d677798d4234eca612703fb3c93e35f1f2c30ea11",
+  "runtimeSourcePins": 39,
+  "evidenceArtifacts": 5,
+  "recomputed": {
+    "ordinaryDelayMs": 3.60009765625,
+    "queuedDelayMs": 424.0,
+    "eventTimingProcessingDelayMs": 423.90000000596046,
+    "restoreElapsedMs": 722.099853515625,
+    "probeScheduleMs": 26,
+    "positiveNormalizedTaskIntervals": 9,
+    "naiveDuplicateTaskSumMs": 3985.7998046875,
+    "mergedLongtaskUnionMs": 442.900146484375,
+    "elapsedNotCoveredMs": 279.19970703125
+  },
+  "tamperingControlsRejected": [
+    "wrong probe timestamp",
+    "ambiguous event matching",
+    "naive duplicated task sum"
+  ],
+  "cachedNativeSourceHashesVerified": {
+    "lightweight-charts.standalone.development.js": "d7b74180a63bde3d282e78f8b0bee5a648a85777c21dfa8a5090593a6db8d84a",
+    "typings.d.ts": "e3d7cd2e718e92c4f61413f1b15aebb39f20c9e987a138b30e575c7843cc8c71",
+    "lightweight-charts.standalone.production.js": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf"
+  },
+  "vendorCodeExecuted": false,
+  "browserModelOrNetworkCampaigns": 0,
+  "p95FpsNativeOrProductionPerformanceQualified": false
+}
