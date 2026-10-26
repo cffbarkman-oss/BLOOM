@@ -1,0 +1,189 @@
+{
+  "cases": [
+    {
+      "spec": {
+        "interval": 1,
+        "scale": "log",
+        "rsi": true,
+        "macd": true
+      },
+      "proposedWindow": {
+        "kind": "logical",
+        "interval": 1,
+        "from": 0,
+        "to": 2531
+      },
+      "before": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 1,
+            "scale": "normal",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": false,
+            "bollinger": false,
+            "macd": false
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": -1.4210854715202004e-14,
+          "to": 119
+        }
+      },
+      "after": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 1,
+            "scale": "log",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": true,
+            "bollinger": false,
+            "macd": true
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": 28,
+          "to": 2531
+        },
+        "status": "Loaded Boundary explicitly. Original save slot unchanged."
+      },
+      "rejected": false,
+      "unchanged": false
+    },
+    {
+      "spec": {
+        "interval": 15,
+        "scale": "normal",
+        "rsi": true,
+        "macd": true
+      },
+      "proposedWindow": {
+        "kind": "logical",
+        "interval": 15,
+        "from": 0,
+        "to": 2531
+      },
+      "before": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 1,
+            "scale": "normal",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": false,
+            "bollinger": false,
+            "macd": false
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": -1.4210854715202004e-14,
+          "to": 119
+        }
+      },
+      "after": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 15,
+            "scale": "normal",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": true,
+            "bollinger": false,
+            "macd": true
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": 6,
+          "to": 2509
+        },
+        "status": "Loaded Boundary explicitly. Original save slot unchanged."
+      },
+      "rejected": false,
+      "unchanged": false
+    },
+    {
+      "spec": {
+        "interval": 5,
+        "scale": "log",
+        "rsi": false,
+        "macd": false
+      },
+      "proposedWindow": {
+        "kind": "logical",
+        "interval": 5,
+        "from": 0,
+        "to": 2531
+      },
+      "before": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 1,
+            "scale": "normal",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": false,
+            "bollinger": false,
+            "macd": false
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": -1.4210854715202004e-14,
+          "to": 119
+        }
+      },
+      "after": {
+        "presentation": {
+          "mode": "LOCAL_SYNTHETIC_CHART_PRESENTATION",
+          "version": 4,
+          "controls": {
+            "interval": 5,
+            "scale": "log",
+            "sma": true,
+            "roc": true,
+            "showAnnotations": true,
+            "ema": false,
+            "rsi": false,
+            "bollinger": false,
+            "macd": false
+          },
+          "drawings": []
+        },
+        "range": {
+          "from": 4,
+          "to": 2531
+        },
+        "status": "Loaded Boundary explicitly. Original save slot unchanged."
+      },
+      "rejected": false,
+      "unchanged": false
+    }
+  ],
+  "errors": [],
+  "externalBlocked": []
+}
