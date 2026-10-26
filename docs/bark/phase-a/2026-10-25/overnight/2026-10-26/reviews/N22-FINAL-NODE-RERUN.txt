@@ -1,0 +1,21 @@
+✔ exact source pins and A01/A02 domain examples survive; mutable planning source resolved at recorded base (13.029192ms)
+✔ A01 flow-neutral cash result is150, not650 (1.663391ms)
+✔ A02 withdrawal preserves95 gain after5 included costs; fee/gain context never applied twice (1.123446ms)
+✔ loss and flat are explicit, while internal transfer within included wallets is not external flow (0.798046ms)
+✔ unknown valuation/debt/conversion/scope/flow coverage and wrong asset/basis never become zero or profit (0.797596ms)
+✔ one original mark and linked corrected mark are retained; only active ending version contributes (0.386379ms)
+✔ identical event IDs count once; changed duplicate IDs and ambiguous correction lineage reject (1.885179ms)
+✔ missing or ambiguous beginning/ending marks reject qualification; sign/scope misclassification cannot fabricate a flow (0.672962ms)
+✔ arithmetic preserves exact integer units beyond safe JS numbers and flow-neutral metamorphic changes (9.373786ms)
+✔ strict own-data records/arrays reject accessors/symbol/hidden method surprises and noninteger monetary values (0.886166ms)
+✔ read-only projections and fixture copies remain detached with no authority/rank/tax claim (0.404385ms)
+✔ server serves fixed projected statements only; mutation/data-ingest/payment/credential contexts denied (45.579948ms)
+✔ derived carry/sign results format exactly beyond input-length bound while input policy stays unchanged (0.71238ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203.5936
