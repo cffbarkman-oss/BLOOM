@@ -420,7 +420,7 @@
       "contributor": "root",
       "task": "PS04-P05 admission/source preservation",
       "start_utc": "2026-10-26T13:38:56Z",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:42:34.506362+00:00",
       "kind": "Bounded existing-allowance codec dependency admission; no cap reset"
     },
     {
@@ -548,6 +548,12 @@
       "start_utc": "2026-10-26T13:21:44.993647+00:00",
       "stop_utc": "2026-10-26T13:26:02.926025+00:00",
       "reason": "Component acceptances/protected baseline integrated; wait only for combined assembly review"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:42:34.506362+00:00",
+      "stop_utc": null,
+      "reason": "PS08 author exclusive codec implementation; root reserves integration/review capacity and avoids duplicate work"
     }
   ],
   "measurement_cutoff_utc": "2026-10-26T13:28:11.927781+00:00",

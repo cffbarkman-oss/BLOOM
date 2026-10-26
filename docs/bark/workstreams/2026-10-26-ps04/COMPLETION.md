@@ -40,3 +40,7 @@ The architecture lane stops with preparation delivered and its qualified-review 
 - [Fictional wallet entry](../../../../phase-a/launchpad/overnight/workspace-index/assembly-ps04-integration/wallet-frontdoor.png)
 
 These are local synthetic captures, not live service screenshots. The draft review is PR10; PR9 remains unchanged and neither is merged.
+
+## PS08 continuation — later owner direction
+
+The preceding stop remains historical. PS08 identifies the separately useful versioned presentation-workspace codec dependency from P04. It is admitted as PS04-P05 within the original residual product allowance, with a fifty aggregate-minute ceiling including implementation, review, fixes and coordination. Full4/8 runtime remains deferred. See PS08-RECEIPT.json and the live task/usage registers; admission is not implementation or independent acceptance.

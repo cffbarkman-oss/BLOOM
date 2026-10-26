@@ -40,5 +40,6 @@
   "protected_projects_modified": false,
   "temporary_root_processes": "Root browser/launcher checks returned and closed through finally; reviewer reports cleanup and clean clone; no public preview service created.",
   "PR_updated_head": "2d9ea2e23fe07a611b940fa1f4c5bdbb44b34973",
-  "final_note": "PR body updated successfully; redundant attachment call was slow and terminated, earlier successful PR attachment remains. No further work."
+  "final_note": "PR body updated successfully; redundant attachment call was slow and terminated, earlier successful PR attachment remains. No further work.",
+  "later_continuation": "PS08-RECEIPT.json; prior stop historical, no allowance reset"
 }

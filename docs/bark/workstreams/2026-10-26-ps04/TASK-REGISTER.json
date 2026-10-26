@@ -211,7 +211,7 @@
       "lane": "product",
       "owner": "overnight_journal",
       "title": "Pure versioned chart workspace codec and explicit V1 compatibility",
-      "state": "admitted",
+      "state": "implementation_active",
       "base": "a3e7174d60cd0f8d7ccbe08f3df6867df4b286df",
       "worktree": "/workspace/BARK-ps08-codec",
       "branch": "workstreams/ps08-codec-2026-10-26",
@@ -227,7 +227,10 @@
       "candidate": null,
       "review": null,
       "batch_max_aggregate_seconds": 3000,
-      "author_initial_hard_stop_utc": "2026-10-26T14:01:34.186541+00:00"
+      "author_initial_hard_stop_utc": "2026-10-26T14:01:34.186541+00:00",
+      "depends_on": [
+        "PS04-P04 source assessment"
+      ]
     }
   ],
   "reserve_B1": {
@@ -271,6 +274,9 @@
   "status": "ACTIVE_PS08_BOUNDED_DEPENDENCY",
   "stop_receipt": "STOP-RECEIPT.json",
   "active_tasks": [
+    "PS04-P05"
+  ],
+  "ready_dependency_tasks": [
     "PS04-P05"
   ]
 }
