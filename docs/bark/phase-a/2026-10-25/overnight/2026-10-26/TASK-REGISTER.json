@@ -833,7 +833,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N06",
         "N13"
@@ -851,7 +851,8 @@
       "base": "dd07ffc",
       "integration": "f5a9aae",
       "implementer_tests": "27Node+9newbrowser+16drawingregressions;3captures",
-      "root_checks": "27Node pass;desktop chart inspected"
+      "root_checks": "27Node pass;desktop chart inspected",
+      "review_finding": "Independent P2: valid65520-byte v1 layout becomes65544bytes after24-byte v2 settings and fails size limit; preserve accepted legacy layouts"
     },
     {
       "id": "N22",
@@ -1014,7 +1015,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01",
         "N02",
@@ -1430,6 +1431,9 @@
       "observed_utc": "2026-10-26T05:20:32Z",
       "event": "Current 33-file Node assembly passes 303 checks; active work and independent addenda remain separate",
       "receipt": "WINDOW-CHECKPOINT-0520.json"
+    },
+    {
+      "event": "N21 saved-layout schema-overhead regression found; original owner correction prioritized, N27 preserved"
     }
   ],
   "rolling_supply": {

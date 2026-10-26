@@ -475,6 +475,13 @@
       "candidate_fix": "47e98b617f854461c0138bd1143a93ef5fe991d2",
       "issue": "Present falsy candidate and ignored source_candidate alias could pass structural receipt validation",
       "status": "Independently closed at47e98b6; review3bdf084"
+    },
+    {
+      "id": "INDEPENDENT-N21-LEGACY-SIZE",
+      "kind": "independent P2",
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+      "issue": "Valid v1 layout can exceed fixed size check only after adding new study settings",
+      "status": "Owner correction pending; no formula or production limit change"
     }
   ],
   "new_packages": 0,
