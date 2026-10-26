@@ -1,0 +1,29 @@
+{
+  "candidate": "e5c8fef943cb427875348f1ae656d63c51ce3a95",
+  "artifacts": [
+    {
+      "path": "PS08-FINAL-REVIEW.md",
+      "sha256": "7b41a72d597d630e6480f90cfa21c237bf3c68e98159462618374988745f7a1b"
+    },
+    {
+      "path": "PS08-INDEPENDENT-ERROR.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "PS08-INDEPENDENT.json",
+      "sha256": "49fe189e55fbe046cd7c1367cf7eb59f6bd03a1419b952c1be27b475adb1b627"
+    },
+    {
+      "path": "PS08-NODE.txt",
+      "sha256": "e25b91fa978b6891aba249d9fbb30b124cf4aa647c3a7e33a17b5c48251f75d1"
+    },
+    {
+      "path": "PS08-REVIEW-TIMING.json",
+      "sha256": "bcf3f9ea85deb345ba7ad3928eed6c3da53102f71d7dc85cf1f11af0718d365b"
+    },
+    {
+      "path": "ps08-independent.mjs",
+      "sha256": "19aa11ef3da8f79a4e6a34596fefe0774739b8ddb5cb52da77efb8086a57ad90"
+    }
+  ]
+}
