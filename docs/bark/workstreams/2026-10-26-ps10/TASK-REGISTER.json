@@ -397,7 +397,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "real_sdk_attempt_started_boundary_turn_pending",
+      "state": "first_real_attempt_liveness_and_transport_diagnosis",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -421,11 +421,19 @@
       "worktree": "/workspace/BARK-ae-pilot",
       "branch": "engineering/ae-pilot-2026-10-26",
       "blocker_reason": null,
-      "continuation_packet": "AE-PILOT-03",
+      "continuation_packet": "AE-PILOT-04",
       "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing",
       "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
       "model_execution_confirmed": false,
-      "actual_artifact_reference": "Separate AE worktree execution/ACTUAL-PLAN.json; no real completion claimed before stream evidence"
+      "actual_artifact_reference": "Separate AE worktree execution/ACTUAL-PLAN.json; no real completion claimed before stream evidence",
+      "actual_session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+      "actual_turn": "01a17975-114f-7072-99da-623de339c943",
+      "observed_request_config": {
+        "model": "gpt-6.1-sol",
+        "effort": "xhigh",
+        "source": "Own-session turn_context metadata; not response/completion proof"
+      },
+      "real_model_usage": null
     },
     {
       "id": "AE03",
@@ -638,7 +646,7 @@
     {
       "id": "PS10-I02",
       "title": "Integrated discovery\u2192grounded chart\u2192read-only order context journey",
-      "state": "reflow_correction_exact_commit_checks_pending",
+      "state": "reflow_corrected_exact_code_local_pass_independent_closure",
       "owner": "root integrator; overnight_journal owns only new project-integration-browser-check.mjs/driver docs",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
@@ -669,9 +677,10 @@
         "started_utc": "2026-10-26T18:03:38.671803+00:00",
         "component_dependencies_accepted_observed_utc": "2026-10-26T18:13:13.119016+00:00",
         "review_ready_utc": "2026-10-26T18:21:46.046Z",
-        "review_dispatched_observed_utc": "2026-10-26T18:26:24.099142+00:00"
+        "review_dispatched_observed_utc": "2026-10-26T18:26:24.099142+00:00",
+        "correction_review_ready_utc": "2026-10-26T18:36:35.956Z"
       },
-      "candidate": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+      "candidate": "651c7e28944a1915a9a5e06121b525929df103d1",
       "review": null,
       "blocker_reason": null,
       "driver_candidate": "20ee6b184e35910bc15ec5faa4d22c8a4c08434c",
@@ -694,7 +703,7 @@
           "source_candidate": "753d92a9181a42443f26d285101766c880d17214"
         }
       ],
-      "check_artifact": "integration/project-02/CHECKS.json"
+      "check_artifact": "integration/project-03/CHECKS.json"
     },
     {
       "id": "PS10-P06",
@@ -766,6 +775,13 @@
       "source_commit": "bb4bf08d84ed639a2bb50a231543af94abbc8617",
       "sha256": "5e05430c60e8debe152f51b3e4ad2ab98856d8b751c83afc2d56e929f2a1fbb1",
       "scope": "Resolve inherited-tool configuration within existing AE02/AE03; covered by sanitized empty-system-MCP metadata and source proofs"
+    },
+    {
+      "id": "AE-PILOT-04",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-04-RECEIPT.json",
+      "source_commit": "f3544d8211819f67a934f7377e5326b3aca7a7e4",
+      "sha256": "638663127356c9317f8bc9452073e8e5be1ab0cd45ae5cd5dff7ff618ba9ac02",
+      "scope": "Diagnose existing first real SDK attempt only"
     }
   ],
   "acceptance_targets": {
