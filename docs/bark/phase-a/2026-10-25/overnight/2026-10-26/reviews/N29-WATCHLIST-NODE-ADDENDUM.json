@@ -1,0 +1,10 @@
+{
+  "observed_utc": "2026-10-26T08:00:19.290161+00:00",
+  "reason": "Independent P3: browser report referenced a Node transcript not saved at original freeze",
+  "scope": "Current unchanged17-test source/navigation/cleanup suite; N38 evidence-only correction retains server bytes",
+  "path": "phase-a/launchpad/overnight/workspace-index/assembly-watchlist/NODE-RESULTS.txt",
+  "sha256": "f27b6674ce8d22b712c6bf0d3abd53eafbd8b868aee0f8a4025ea9bf7a71a7e6",
+  "passed": 17,
+  "original_browser_report_unchanged": true,
+  "production": false
+}
