@@ -9,12 +9,13 @@ import {openJournal} from '../journal/index.mjs';
 import {newAppState,reduceApp,present} from './model.mjs';
 import {buildSupportDraft,supportChoices,archivedSupportChoices} from './support-draft.mjs';
 import {studyNavigation} from './study-navigation.mjs';
+import {reviewAppearanceHandoff} from './appearance-handoff.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 export async function startHarness({directory}={}){
  const temporary=!directory;if(temporary)directory=await mkdtemp(join(tmpdir(),'bark-overnight-study-'));
  let journal;try{journal=await openJournal({directory,initialState:newAppState(),reduce:reduceApp});}catch(error){if(temporary)await rm(directory,{recursive:true,force:true});throw error;}
  const token=randomBytes(24).toString('hex'),audit=[];let origin,navigation=null;const files=new Map();
- try{for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/activity-ui.js','activity-ui.js','text/javascript'],['/positions-ui.js','positions-ui.js','text/javascript'],['/discovery-ui.js','discovery-ui.js','text/javascript'],['/presets-ui.js','presets-ui.js','text/javascript'],['/support-ui.js','support-ui.js','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{data:await readFile(resolve(here,file)),type});
+ try{for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/activity-ui.js','activity-ui.js','text/javascript'],['/positions-ui.js','positions-ui.js','text/javascript'],['/discovery-ui.js','discovery-ui.js','text/javascript'],['/presets-ui.js','presets-ui.js','text/javascript'],['/support-ui.js','support-ui.js','text/javascript'],['/appearance-handoff-ui.js','appearance-handoff-ui.js','text/javascript'],['/import-contract.mjs','../creator-studio/import-contract.mjs','text/javascript'],['/appearance.mjs','../creator-studio/appearance.mjs','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{data:await readFile(resolve(here,file)),type});
  files.set('/favicon.ico',files.get('/orchard.svg'));}catch(error){await journal.close();if(temporary)await rm(directory,{recursive:true,force:true});throw error;}
  const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
  const view=()=>({...present(journal.getState()),journal:{durable:true,recovery:journal.recovery??null},navigation,supportChoices:supportChoices(journal.getState()),archivedSupportChoices:archivedSupportChoices(journal.getState())});
@@ -26,16 +27,17 @@ export async function startHarness({directory}={}){
    if(req.headers.origin&&req.headers.origin!==origin)return send(403,{error:'ORIGIN_NOT_ALLOWED'});
    if(req.headers['sec-fetch-site']==='cross-site'||req.headers.cookie||req.headers.authorization)return send(403,{error:'EXTERNAL_CONTEXT_OR_CREDENTIALS_DENIED'});
    if(files.has(req.url)){if(req.method!=='GET')return send(405,{error:'METHOD_NOT_ALLOWED'});const f=files.get(req.url);return send(200,req.url==='/'?f.data.toString().replace('__REQUEST_TOKEN__',token):f.data,f.type);}
-   if(!['/api/state','/api/action','/api/export','/api/support-preview','/api/support-export'].includes(req.url))return send(404,{error:'PATH_NOT_ALLOWED'});
+   if(!['/api/state','/api/action','/api/export','/api/support-preview','/api/support-export','/api/appearance-review'].includes(req.url))return send(404,{error:'PATH_NOT_ALLOWED'});
    const supplied=req.headers['x-bark-fixture-token'];if(typeof supplied!=='string'||supplied.length!==token.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(token)))return send(403,{error:'FIXTURE_REQUEST_TOKEN_REQUIRED'});
    if(req.url==='/api/state'&&req.method==='GET')return send(200,view());
    if(req.url==='/api/export'&&req.method==='GET')return send(200,{label:'SYNTHETIC_LOCAL_JOURNAL_NO_SECRETS',state:journal.getState(),records:journal.exportRecords()});
-   if(!['/api/action','/api/support-preview','/api/support-export'].includes(req.url)||req.method!=='POST')return send(405,{error:'METHOD_NOT_ALLOWED'});
+   if(!['/api/action','/api/support-preview','/api/support-export','/api/appearance-review'].includes(req.url)||req.method!=='POST')return send(405,{error:'METHOD_NOT_ALLOWED'});
    if(req.headers.origin!==origin)return send(403,{error:'EXPLICIT_LOCAL_ORIGIN_REQUIRED'});
    if(req.headers['content-type']!=='application/json')return send(415,{error:'JSON_ONLY'});
    if(req.headers['content-length']&&(!/^\d+$/.test(req.headers['content-length'])||Number(req.headers['content-length'])>32768)){req.resume();return send(413,{error:'BOUNDED_JSON_BODY_REQUIRED'});}
    let bytes=0;const chunks=[];for await(const chunk of req){bytes+=chunk.length;if(bytes>32768){send(413,{error:'BOUNDED_JSON_BODY_REQUIRED'});req.destroy();return;}chunks.push(chunk);}
    let request;try{request=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(400,{error:'VALID_JSON_REQUIRED'});}
+   if(req.url==='/api/appearance-review'){try{return send(200,reviewAppearanceHandoff(journal.getState(),request));}catch(error){return send(409,{error:error.message});}}
    if(req.url.startsWith('/api/support-')){try{if(req.url==='/api/support-export'&&request.expectedEvidenceDigest===null)throw Error('SUPPORT_PREVIEW_REQUIRED_BEFORE_EXPORT');return send(200,buildSupportDraft(journal.getState(),request));}catch(error){return send(409,{error:error.message});}}
    try{const result=await journal.dispatch(request);return send(200,{...view(),duplicate:result.duplicate});}catch(error){return send(409,{error:error.message,...view()});}
   }catch{if(!res.headersSent)send(503,{error:'LOCAL_JOURNAL_UNAVAILABLE_NO_REPLACEMENT_CREATED'});else res.destroy();}
