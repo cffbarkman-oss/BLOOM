@@ -1,0 +1,140 @@
+{
+  "task": "N15_ACTOR_CONTEXT_INDEPENDENT_REVIEW_FIX",
+  "as_of": "2026-10-26T04:32:44.108841+00:00",
+  "reviewed_candidate": "83e8743d08a8311fbe3714677fe89096279da1a5",
+  "finding": "P2 failed actor view request left prior private projection under newly selected actor/hash",
+  "correction": "Actor/hash/view commit transactionally only after shape, actor binding, monotonic version and request-generation validation; failed switches keep entire old context. Pending select shows old actor disabled. No invalid response assigns view.",
+  "node": {
+    "passed": 24,
+    "failed": 0
+  },
+  "browser": {
+    "status": "PASS",
+    "scope": "N15_FICTIONAL_NOTIFICATION_PRIVACY_ONLY",
+    "checks": [
+      {
+        "name": "named-safe-context",
+        "status": "PASS",
+        "detail": "Native AX forms/regions named; actor selector explicitly fictional, trade alerts initially off"
+      },
+      {
+        "name": "keyboard-preferences",
+        "status": "PASS",
+        "detail": "Actual Space checkbox and Enter save operate independent buy/sell categories"
+      },
+      {
+        "name": "source-off-no-bypass",
+        "status": "PASS",
+        "detail": "Recipient opt-in cannot make a source-off trade appear"
+      },
+      {
+        "name": "queue-deliver-read",
+        "status": "PASS",
+        "detail": "Explicit manual delivery, limited preview and read state; read focus returns to named inbox heading"
+      },
+      {
+        "name": "revoked-source-at-delivery-render",
+        "status": "PASS",
+        "detail": "Queued sell refuses delivery after source revocation; earlier delivered buy is safely redacted at render"
+      },
+      {
+        "name": "correction-and-reordered-dedup",
+        "status": "PASS",
+        "detail": "Material correction is explicit; older/repeated fixture revision cannot regress or duplicate notification history"
+      },
+      {
+        "name": "stale-membership-private-existence",
+        "status": "PASS",
+        "detail": "Stale membership blocks delivery/render; ineligible visitor has no private item or explanation payload"
+      },
+      {
+        "name": "private-recovery-during-mute",
+        "status": "PASS",
+        "detail": "Own private recovery stays visible during social mute; external preview remains separately opted out"
+      },
+      {
+        "name": "failed-actor-switch-transaction",
+        "status": "PASS",
+        "detail": "HTTP/fetch/malformed/wrong-actor/relabeled-private/stale responses keep the entire prior actor, hash and safe projection; no cross-context private view"
+      },
+      {
+        "name": "held-valid-actor-context-commit",
+        "status": "PASS",
+        "detail": "During held valid fetch the old label remains; only a validated matching response atomically commits actor/hash/view and removes old private controls"
+      },
+      {
+        "name": "public-evidence-and-external-history",
+        "status": "PASS",
+        "detail": "Public-address watch is independent of profile disclosure; later mute hides preview without claiming external recall"
+      },
+      {
+        "name": "pending-request-controls",
+        "status": "PASS",
+        "detail": "Held local response disables actor/preferences until deterministic settlement; no stale context or lost change"
+      },
+      {
+        "name": "exact-retry-and-real-restart",
+        "status": "PASS",
+        "detail": "Exact request retry preserves current view; real server/browser restart restores queue, corrected history and preferences"
+      }
+    ],
+    "shots": [],
+    "externalTransport": 0,
+    "realNotifications": 0,
+    "productionAuthentication": false
+  },
+  "source_hashes": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sha256": "d653f294ea16983d9d1af6b72b189345f2a30ab2c370d22a4917d64a3646c58d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "fd7509bca020604c141c2b4d2e65a2c1caadd5b26303afad24f50e94e3158af0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.test.mjs",
+      "sha256": "2d9e2fd3c98a184c9f9bc24599b80abe088b7a4a4466efe97ca4116a570149a3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/browser-check.mjs",
+      "sha256": "7ac750f1b3136e69dcda1a6902c198c31cc7b67a0d1816284b42afd99ad0073d"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/EVIDENCE.json",
+      "sha256": "5fbfdfc1a77699aa5c29f44d3d739b34e11f531a6ed23e179e563b823d2cfc69",
+      "byte_identical_to_frozen_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/BROWSER-RESULTS.json",
+      "sha256": "fa0113c88e0802347482d849be53b0ebc41d43691210c7fd1cad809e9e464665",
+      "byte_identical_to_frozen_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/previews/desktop-correction-history.png",
+      "sha256": "bac0ed38069ddbdd591c91187b42fbea0c1c8ec36daecc954afcbb50124dfd9c",
+      "byte_identical_to_frozen_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/previews/mobile-private-recovery.png",
+      "sha256": "0bb02fc0ee0aab67cccd3d455879ee9724e534e23a31abc41ef0f9e4557f0b06",
+      "byte_identical_to_frozen_candidate": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/previews/mobile-recipient-preferences.png",
+      "sha256": "c2b57b14b84e980adf7f31251abbcabd39b44159e3579fb30840c705aaabbff6",
+      "byte_identical_to_frozen_candidate": true
+    }
+  ],
+  "capture_refreshed": false,
+  "model_or_financial_state_changed": false,
+  "new_dependencies_or_spending": false,
+  "production_authentication": false,
+  "independent_verification": "PENDING"
+}
