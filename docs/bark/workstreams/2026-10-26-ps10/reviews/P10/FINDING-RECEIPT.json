@@ -1,0 +1,23 @@
+{
+  "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "verdict": "NOT_ACCEPTED",
+  "finding": "P2_CURRENT_VIEW_FINAL_GUTTER_CLAMPS_ACCEPTED_WINDOW",
+  "firstToolUtc": "2026-10-26T21:15:34Z",
+  "findingFrozenUtc": "2026-10-26T21:23:11.467007+00:00",
+  "originalReproExit": 1,
+  "savedBytesTampered": false,
+  "sameWidthPositiveControl": true,
+  "nativeKeyboardZoomOuts": 18,
+  "normalSavedRange": [
+    118,
+    2645
+  ],
+  "narrowRestoredRange": [
+    118,
+    2621
+  ],
+  "scriptSha256": "f9572e277c16e5d8c4941155e9b5f3b5cbc668a8eee4f0c4b83d0f9e3dcff033",
+  "rawSha256": "098ae689a1b7dfef8520ab6bb6d5bc5576dd4c75e29e044ef171968c0d69f03a",
+  "newNativeModelCalls": 0,
+  "remainingReview": "BOUNDED_AUDIT_CONTINUES_NOT_ACCEPTANCE"
+}
