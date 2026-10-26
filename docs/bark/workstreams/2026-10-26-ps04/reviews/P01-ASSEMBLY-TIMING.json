@@ -1,0 +1,12 @@
+{
+  "coordinator_conservative_start_utc": "2026-10-26T12:29:51.739512+00:00",
+  "actual_first_tool_utc": "2026-10-26T12:30:26.277155+00:00",
+  "component_phase_stop_utc": "2026-10-26T12:47:41.765955+00:00",
+  "assembly_phase_first_tool_utc": "2026-10-26T12:48:01Z",
+  "final_review_stop_utc": "2026-10-26T12:51:39.952492+00:00",
+  "conservative_elapsed_seconds": 1308.21298,
+  "actual_first_tool_to_stop_seconds": 1273.675337,
+  "assigned_hard_stop_utc": "2026-10-26T12:59:51.739512Z",
+  "stopped_early": true,
+  "successor_preparation": false
+}

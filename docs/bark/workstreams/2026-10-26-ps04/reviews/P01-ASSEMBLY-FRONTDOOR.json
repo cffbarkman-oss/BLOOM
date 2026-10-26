@@ -1,0 +1,18 @@
+{
+  "status": "ROOT_INTEGRATION_PASS_NOT_INDEPENDENT_ACCEPTANCE",
+  "results": [
+    "Trusted keyboard navigation from actual launcher index through legacy chart to workspace reaches both fixed price panes",
+    "390px front-door workspace reaches one focused price pane via trusted keyboard without overflow",
+    "Navigation and focus preserve all launched journals/manifests; browser traffic stays on started loopback origins"
+  ],
+  "shots": [
+    {
+      "path": "desktop-frontdoor.png",
+      "sha256": "67af992156092fac02c80c23af6334d748feaf5b12edc2173291fdb066e61407"
+    },
+    {
+      "path": "mobile-frontdoor.png",
+      "sha256": "fc5db31b5c76b29f3e4afd41d0d1ac9f7f6c46051e6102f475f1c770ec0a4c2a"
+    }
+  ]
+}
