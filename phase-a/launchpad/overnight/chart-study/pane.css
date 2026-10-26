@@ -3,3 +3,5 @@
 .device-pane .annotation-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.device-pane .annotation-two label,.device-pane .annotation-two select{min-width:0;max-width:100%}@media(max-width:350px){.device-pane .annotation-two{grid-template-columns:minmax(0,1fr)}}
 
 .device-pane .workspace-entry{display:none}
+/* PS10 compact price-first grid reuses the same chart/annotation renderer. */
+.device-pane.workspace-compact{overflow:hidden}.workspace-compact main{padding:0!important;margin:0!important;height:100vh;max-width:none!important}.workspace-compact main>*:not(.workspace){display:none!important}.workspace-compact .workspace{padding:0!important;margin:0!important;border:0!important;border-radius:0!important;height:100vh;overflow:hidden}.workspace-compact .workspace>*:not(.plot-wrap):not(.sr-only){display:none!important}.workspace-compact .plot-wrap,.workspace-compact #chart{height:100vh!important;width:100%!important;margin:0!important}.workspace-compact #drawing-overlay{height:100%!important}
