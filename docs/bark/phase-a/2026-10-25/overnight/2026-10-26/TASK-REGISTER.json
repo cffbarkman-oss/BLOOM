@@ -497,7 +497,17 @@
         "status": "open",
         "summary": "Delayed earlier layout file import overwrites newer imported/edited presentation",
         "fix_owner": "overnight_interface"
-      }
+      },
+      "additional_review_findings": [
+        {
+          "priority": "P3",
+          "status": "open",
+          "summary": "Float-based annotation editor/list formatting changes valid safe-integer price by one unit on unchanged Update",
+          "counterexample": "900719925473.9002 ->900719925473.9001",
+          "fix_owner": "overnight_interface",
+          "scope": "Annotation-only presentation, no market price/financial authority"
+        }
+      ]
     },
     {
       "id": "N14",
