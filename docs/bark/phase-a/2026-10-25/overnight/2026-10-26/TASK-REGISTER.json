@@ -1936,6 +1936,33 @@
         "Optional distinct recovery-record download, never standard import/repair; independent review"
       ],
       "design": "Separate deliberate read-only inspector on existingGETmetadata; selectedslot/revision/bodywatermark andcurrentpath/epoch; no adoption/load/save/apply; optional distinctrecoveryrecord"
+    },
+    {
+      "id": "N44",
+      "title": "Bounded check of generic UI action acknowledgement binding",
+      "owner": "overnight_interface",
+      "state": "in_progress",
+      "depends_on": [
+        "N02",
+        "N38",
+        "N40"
+      ],
+      "base": "c60e52119b2929c6bc12f07da57317ca16a44d2f",
+      "worktree": "/workspace/BARK-overnight-response-check",
+      "branch": "overnight/response-ack-check-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/response-binding-evaluation/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ACK-INVESTIGATION.md"
+      ],
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "Sourcehypothesis: generic app.send clears pending on any200 after version/watchlist validation; only watchlist route has action/request acknowledgement. Actual user-visible stale/misbound response impact not yet established.",
+      "acceptance": [
+        "One actual loopback/browser reproduction using old coherent response for accepted pending action",
+        "Record currentUI vs durablejournal and retry/secondattempt behavior",
+        "No runtime changes until demonstrated defect assessed bycoordinator",
+        "Reject/close if duplicative or no meaningful defect; preserve source/results; samewindow andscope"
+      ]
     }
   ],
   "usage": {
