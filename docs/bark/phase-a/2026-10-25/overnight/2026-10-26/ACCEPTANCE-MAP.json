@@ -304,9 +304,7 @@
       "limits": "Synthetic recorded sources only; no archive resume, real settlement, financial mutation or support submission"
     },
     {
-      "journeys": [
-        "T3"
-      ],
+      "journeys": [],
       "screens": [
         "S11"
       ],
@@ -315,7 +313,8 @@
       ],
       "state": "ACCEPTED_READ_ONLY_SYNTHETIC_POSITIONS_AT_N30",
       "evidence": "reviews/N30-INDEPENDENT-REVIEW.md",
-      "limits": "Supplied marks and held/available/reserved only; no live balances, valuation, liquidation/PnL. Later N32 extension reviewed separately."
+      "limits": "Supplied marks and held/available/reserved only; no live balances, valuation, liquidation/PnL. Later N32 extension reviewed separately.",
+      "mapping_note": "S11 screen requirement; no additional rehearsal identifier assigned"
     }
   ],
   "pilot_gates": {
