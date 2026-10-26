@@ -1818,7 +1818,7 @@
       "id": "N41",
       "title": "Optional fixture assistance in creator visual studio",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N11",
         "N18",
@@ -1831,7 +1831,17 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "58305bb1b95e96dc27607063de4e3e7568514120",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "58305bb1b95e96dc27607063de4e3e7568514120",
+        "commit": "4158c2bb31126e08be2cadc1050296cc0f011e4f",
+        "node_tests": 35,
+        "focused_browser_groups": 8,
+        "regression_browser_groups": 39,
+        "independent_mutated_leaf_rejections": 844,
+        "independent_http_negatives": 7,
+        "material_findings_open": 0,
+        "scope": "Optional prewritten fixture assistance only; no inference or financial qualification"
+      },
       "gap_evidence": "N18 accepted stateless fixture assistance remains separate from accepted visual studio/persistence; integrate existing contract without inference",
       "acceptance": [
         "Explicit current/proposed diff and consent, optional manual path",
