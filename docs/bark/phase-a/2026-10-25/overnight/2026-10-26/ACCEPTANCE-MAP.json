@@ -170,18 +170,20 @@
         "N21",
         "N35",
         "N36",
-        "N37"
+        "N37",
+        "N39"
       ],
-      "state": "ACCEPTED_LOCAL_STUDIES_ANNOTATIONS_DUPLICATION_AND_EDIT_LOCK",
+      "state": "ACCEPTED_LOCAL_STUDIES_DRAWINGS_AND_NAMED_LAYOUTS",
       "evidence": [
         "reviews/N06-REVIEW.md",
         "reviews/N13-REVIEW.md",
         "reviews/N21-INDEPENDENT-REVIEW.md",
         "reviews/N35-INDEPENDENT-FINAL-REVIEW.md",
         "reviews/N36-INDEPENDENT-REVIEW.md",
-        "reviews/N37-INDEPENDENT-FINAL-REVIEW.md"
+        "reviews/N37-INDEPENDENT-FINAL-REVIEW.md",
+        "reviews/N39-FINAL-REVIEW.md"
       ],
-      "limits": "Synthetic chart-only behavior; not full specialist catalogue, strategies, live data or trading authority. Edit lock is a visual aid, not asset protection."
+      "limits": "Synthetic chart-only behavior; not full specialist catalogue, strategies, live data or trading authority. Edit lock is a visual aid, not asset protection. Named library remains origin-local, explicit save/load, without cross-tab transactional guarantee."
     },
     {
       "journeys": [
