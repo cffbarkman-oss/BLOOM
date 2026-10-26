@@ -1,3 +1,5 @@
+Latest intermediate receipt: [corrected chart assembly](WINDOW-CHECKPOINT-0738.json). The current local suite passes390checks across47files. N35 short-history alignment correction is frozen for review; N36 waits for its acceptance. The33 previously accepted components and the fixed window deadline remain unchanged.
+
 Latest intermediate receipt: [current accepted batch](WINDOW-CHECKPOINT-0730.json). All33priorcomponenttasks have scoped independent acceptance, including correctedN32. The current Node suite passes379checks and post-refresh touch passes5flows. N35adds the two specified optionalchartstudies within the same unchanged window; no production gate is accepted.
 
 Current review follow-up: N32 appearance refresh has an open P2 binding finding; the original owner is correcting it. N31 and N33 reviews are accepted; N34 review continues. The earlier passing assembly receipts remain scoped to their recorded checks and do not close this newly found case. See [task states](TASK-REGISTER.json).

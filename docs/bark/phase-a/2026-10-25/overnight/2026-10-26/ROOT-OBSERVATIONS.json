@@ -576,6 +576,16 @@
       "files": 47,
       "receipt": "ROOT-NODE-N35.txt",
       "scope": "Current N35 integrated local tests; N35independentacceptance pending"
+    },
+    {
+      "candidate": "032090ae7835344aa9dd63bdafeb949edc4e66ea",
+      "observed_utc": "2026-10-26T07:37:54.883967Z",
+      "command": "node --test --test-concurrency=2 (all47overnighttestfiles)",
+      "exit": 0,
+      "passed": 390,
+      "files": 47,
+      "receipt": "ROOT-NODE-N35-ALIGNED.txt",
+      "scope": "N35correctedcurrentassembly; independentgeometryclosurepending"
     }
   ],
   "findings": [

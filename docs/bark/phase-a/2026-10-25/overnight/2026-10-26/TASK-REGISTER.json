@@ -2090,6 +2090,11 @@
     },
     {
       "event": "N35short-historyall-panealignmentgapfoundindependently; ownercorrectionactive,N36blocked"
+    },
+    {
+      "observed_utc": "2026-10-26T07:37:54.883967Z",
+      "event": "Correctedchartassembly390/47passes; N35reviewpending,N36blocked",
+      "receipt": "WINDOW-CHECKPOINT-0738.json"
     }
   ],
   "rolling_supply": {
