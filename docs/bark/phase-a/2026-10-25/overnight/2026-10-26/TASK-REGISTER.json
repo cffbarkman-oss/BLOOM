@@ -958,7 +958,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAFT-ADMISSION-REVIEW-FIX.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b",
       "independent_review": null,
       "integration_dependencies": [
         "N18"
@@ -966,8 +966,8 @@
       "worktree": "/workspace/BARK-overnight-draft-guard",
       "branch": "overnight/draft-admission-2026-10-26",
       "base": "6e519ec",
-      "integration": "86b98b9",
-      "implementer_tests": "16studio/storage+9N18 compatibility;15browser groups",
+      "integration": "103a546",
+      "implementer_tests": "19targetedNode+5browser; root6admission tests pass; wider35/36 pending explicit runtime-pin update",
       "activity": "Frozen; pure N11 runtime unchanged and default stateless behavior retained",
       "current_runtime_addendum": {
         "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
@@ -975,7 +975,8 @@
         "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
       },
       "fix_base": "40f81d2645880475d0df5d4aa58f1ae4a7face62",
-      "review_finding": "Independent P2 new non-roundtripping save/load; P3 unchanged-slot revision with changed body accepted under higher global revision. Both corrections in progress; legacy retry/replay preserved."
+      "review_finding": "New-write and slot-body corrections frozen; N28 current draft-ui runtime pin requires explicit compatibility update",
+      "previous_candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe"
     },
     {
       "id": "N25",
@@ -1111,7 +1112,8 @@
       "prior_candidates": [
         "306f22cb0004e1cb96cc7abffe4037eca1c185af"
       ],
-      "copy_clarification": "Local preview receives validated appearance; no remote upload or automatic save. Logic unchanged."
+      "copy_clarification": "Local preview receives validated appearance; no remote upload or automatic save. Logic unchanged.",
+      "pending_runtime_compatibility": "N24 admission changes draft-ui/server; original N28 receipt preserved, explicit N24 current-runtime pin update pending"
     },
     {
       "id": "N29",
@@ -1152,7 +1154,7 @@
       "implementer_tests": "16Node+7fresh assembly browser groups",
       "activity": "Explicit current runtime manifest verifies original evidence and N27 integration; independent review pending",
       "previous_candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
-      "runtime_refresh_pending": "N30 changes interface server hash to374d14ae...; preserve N27 manifest and refresh explicitly after N32 freezes, before final assembly acceptance"
+      "runtime_refresh_pending": "Refresh final explicit manifest after N32 and N24 admission freeze; N27 manifest remains preserved, no runtime exemption"
     },
     {
       "id": "N30",
@@ -1648,6 +1650,10 @@
     },
     {
       "event": "Current support preview identity mismatch routed to original owner; creator handoff work preserved at checkpoint"
+    },
+    {
+      "event": "Draft admission correction integrated; focused HTTP tests pass, broader N28 runtime pin update required",
+      "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b"
     }
   ],
   "rolling_supply": {

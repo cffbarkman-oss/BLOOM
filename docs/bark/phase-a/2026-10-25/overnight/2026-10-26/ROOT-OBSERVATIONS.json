@@ -458,6 +458,23 @@
       "exit": 0,
       "passed": 2,
       "scope": "Immutable provenance and explicit-runtime corruption controls only; five touch flows are implementer evidence pending review"
+    },
+    {
+      "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b",
+      "assembly": "103a546",
+      "command": "node --test creator-studio/*.test.mjs creator-studio/export-boundary-2026-10-26/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 1,
+      "passed": 35,
+      "failed": 1,
+      "failure": "N28 current draft-ui pin expectedc9b4a877, actual53990441 after admitted N24 change",
+      "disposition": "Explicit current-runtime receipt update requested; old hashes preserved"
+    },
+    {
+      "candidate": "82dde6fd93021d17aca0289ca8aaa58d401f943b",
+      "command": "node --test creator-studio/draft-admission-2026-10-26/*.test.mjs",
+      "exit": 0,
+      "passed": 6,
+      "scope": "Targeted admission/legacy HTTP cases; independent closure pending"
     }
   ],
   "findings": [
