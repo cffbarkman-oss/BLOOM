@@ -32,8 +32,7 @@
   },
   "settlement_fee_recovery_receipt": "SETTLEMENT-FEE-RECOVERY-RECEIPT.md",
   "remaining_policy_gaps": [
-    "Costed funding policy and implementation controls/terms for the confirmed evidence-based direct-loss remediation approach, before public commitments",
-    "Trade-specific dispute evidence/decision/appeal closure procedure preserving existing general governance"
+    "Costed funding policy and implementation controls/terms for the confirmed evidence-based direct-loss remediation approach, before public commitments"
   ],
   "evidence_commitment_gates": [
     "Finalproductionfee sheet",
@@ -48,5 +47,13 @@
     "scope": "No new payout, spending, insurance or recovery permission; costed controls/terms remain to define before commitments"
   },
   "first_standalone_release_boundary": "Approved26October2026: fullcreator-to-traderloopforBark-launchedSolana tokens +companionannouncements/moderatedpublicchat/optionalAI; bothpaths/wallets/claims/support preserved",
-  "release_boundary_source": "OWNER-RELEASE-BOUNDARIES-2026-10-26.md"
+  "release_boundary_source": "OWNER-RELEASE-BOUNDARIES-2026-10-26.md",
+  "transaction_dispute": {
+    "status": "OWNER_APPROVED_COMPLETE_PROVISIONAL_PILOT_PACKAGE",
+    "choice": "Option 2 structured cases with independent appeals",
+    "source": "TRANSACTION-DISPUTE-PILOT-2026-10-26.md",
+    "implementation_authority_added": false,
+    "financial_authority_added": false,
+    "remaining_commitments": "Compensation amounts, funding, payout arrangements, responsible operators and discretionary limits remain unresolved; additional proposals not approved"
+  }
 }

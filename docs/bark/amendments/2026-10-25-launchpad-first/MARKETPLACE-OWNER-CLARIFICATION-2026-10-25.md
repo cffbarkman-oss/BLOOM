@@ -1,3 +1,5 @@
+> **26 October 2026 current policy:** [transaction-dispute Option 2](TRANSACTION-DISPUTE-PILOT-2026-10-26.md) is approved as the complete provisional pilot package. Earlier quoted intentions to clarify dispute handling below are historical. Costed compensation commitments and payment authority remain unresolved; no engineering or financial expansion.
+
 > Latest current interpretation,25October2026: marketplace means token discovery/buying/selling, second after initial Solana launchpad. The **far-future research/tools store** is much farther in the vision; its prior formats/seller choices/provisional15%/85% are planning only, never token economics. CompensationOption2 evidence-based direct-loss remediation is confirmed **subject to COSTED FUNDING POLICY before public commitments**; no payout/spending/insurance authorization. Earlier exact relays below remain historical quotations, not competing current authority.
 
 # Confirmed owner clarification — token marketplace second

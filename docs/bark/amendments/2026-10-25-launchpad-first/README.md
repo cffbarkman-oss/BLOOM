@@ -1,3 +1,5 @@
+> **Latest policy approval — 26 October 2026:** [transaction-dispute Option 2](TRANSACTION-DISPUTE-PILOT-2026-10-26.md) is approved as the complete provisional pilot package: structured transaction cases and independent appeals. This closes procedure selection only; compensation funding/amounts/operators and payment authority remain separate. No added engineering, price, spending or production authority.
+
 > **Latest standalone release approval —26October2026:** [both Option2 boundaries are confirmed](OWNER-RELEASE-BOUNDARIES-2026-10-26.md): complete Bark-launched Solana creator-to-trader loop plus announcements/moderated public project chat/optional AI creation. Preserve visual studio, both creation paths, existing wallets, claims/support and all wider commitments. This is product scope, not live/spend/release authority.
 
 # CONFIRMED OWNER DECISION — LAUNCHPAD FIRST, MARKETPLACE SECOND
