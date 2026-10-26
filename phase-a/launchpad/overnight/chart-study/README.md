@@ -63,3 +63,7 @@ node phase-a/launchpad/overnight/chart-study/studies-browser-check.mjs /absolute
 ## N35 optional Bollinger bands and MACD
 
 [The new study receipt](bands-macd-2026-10-26/README.md) specifies Bollinger20/2 population deviation and SMA-seeded MACD12/26/9, both off by default. Presentation v3 preserves exact v1/v2 maximum-size acceptance and adds only those flags. Separate tests and captures retain all earlier receipts; synthetic calculations are not trading signals or production qualification.
+
+## N36 drawing duplication
+
+The object-tree Duplicate action creates a selected independent copy at unchanged canonical coordinates, preserving hidden/type/text/tone fields. Existing history, byte limits and presentation schema apply. [The scoped receipt](drawing-duplicate-2026-10-26/README.md) records keyboard/emulated-touch, storage, rejection and import-race evidence.
