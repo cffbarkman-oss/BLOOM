@@ -1662,7 +1662,7 @@
       "id": "N38",
       "title": "Private synthetic watchlist membership foundation",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02",
@@ -1678,7 +1678,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WATCHLIST-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "85da875d3bcad705da156ed3f4b0aceeb4360bca",
+      "candidate": "922087c85006207ccff136811c64ce5d46db854c",
       "independent_review": null,
       "gap_evidence": "Approved intelligence preset catalogue includes Watchlist; social privacy contract protects watchlists. Existing saved filter definitions do not store membership. New window permits following token-marketplace foundations.",
       "acceptance": [
@@ -1692,7 +1692,8 @@
       "implementer_tests": "87Node;9newbrowsergroups;11N32+11N27regressions;sourceguard58files63preserved",
       "integration": "4f4ee38",
       "server_sha256": "67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e",
-      "review_finding": "P3 screenshot of injected read-only unavailable identity crops explicit projection label; source/model unchanged. Preserve original and correct separate evidence."
+      "review_finding": "P3 separately labelled capture correction frozen; original evidence retained, independent closure pending",
+      "initial_candidate": "85da875d3bcad705da156ed3f4b0aceeb4360bca"
     },
     {
       "id": "N39",
