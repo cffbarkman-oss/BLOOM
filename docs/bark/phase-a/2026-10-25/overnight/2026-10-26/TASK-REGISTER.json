@@ -338,5 +338,12 @@
     "owner_control": "WORKING",
     "stop": "deadline/current authority or resource exhaustion; not merely first finite batch complete",
     "deadline_unchanged": true
-  }
+  },
+  "informational_packets": [
+    {
+      "packet": "PS01-R",
+      "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-R/RECEIPT.json",
+      "disposition": "Study-only reserve; no new task or component admitted"
+    }
+  ]
 }
