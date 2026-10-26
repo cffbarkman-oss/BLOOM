@@ -314,7 +314,7 @@
       "packet_task": "PS01-C",
       "title": "Persistent discovery filters and exact evidence context",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N02"
       ],
@@ -333,7 +333,15 @@
       ],
       "candidate": "56c124eb13b8188a906b185990ae035795a5dfb6",
       "independent_review": null,
-      "implementer_tests": "19 Node;14 existing browser +11 discovery groups;3 new captures"
+      "implementer_tests": "19 Node;14 existing browser +11 discovery groups;3 new captures",
+      "review_finding": {
+        "priority": "P2",
+        "status": "open",
+        "summary": "Fragment section navigation loses selected project/network; reload can restore a different tradable project",
+        "reported_by": "phase_a_routed_review",
+        "fix_owner": "overnight_interface",
+        "fix_location": "N08 worktree; isolate correction for exact-candidate review"
+      }
     },
     {
       "id": "N11",
@@ -460,6 +468,10 @@
         "N13"
       ],
       "source": "NEXT-FRONTIER.md"
+    },
+    {
+      "event": "Independent N10 review found route-identity loss through section link/reload; existing owner correcting before acceptance",
+      "new_task_created": false
     }
   ],
   "rolling_supply": {
