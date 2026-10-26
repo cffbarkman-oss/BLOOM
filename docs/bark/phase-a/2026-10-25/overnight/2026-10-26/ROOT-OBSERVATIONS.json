@@ -499,6 +499,25 @@
       "exit": 1,
       "failure": "Old support-ui hash expected despite explicit correction receipt",
       "disposition": "Preserve original hashes; add corrected runtime/candidate verification, no exemption"
+    },
+    {
+      "candidate": "fb5d2021d5d70e1044c56b303db6f590a7e8ca11",
+      "command": "node --test --test-concurrency=2 (39 overnight test files excluding workspace-index)",
+      "exit": 1,
+      "passed": 344,
+      "failed": 1,
+      "receipt": "ROOT-NODE-SUBSET-0637.txt",
+      "scope": "Known N29 source gate excluded explicitly; sole additional failure was N17 historical borrowed-style assertion after N33 CSS change."
+    },
+    {
+      "candidate": "1d98e1d",
+      "observed_utc": "2026-10-26T06:36:19.606382Z",
+      "command": "node --test --test-concurrency=2 (39 overnight test files excluding workspace-index)",
+      "exit": 0,
+      "passed": 345,
+      "failed": 0,
+      "receipt": "ROOT-NODE-SUBSET-AFTER-PATTERN-FIX.txt",
+      "scope": "Current tested subset only. N29 manifest remains pending; N32/N34 not integrated. No complete current-assembly claim."
     }
   ],
   "findings": [
