@@ -2090,11 +2090,11 @@
       "candidate": null,
       "independent_review": null,
       "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
-      "gap_evidence": "wallet app.request checks actor/projection/minimumversion and duplicateboolean, but no request/action acknowledgement. A genuine oldsameactor actionresponse may falselyconfirmrevocation whileviewstaysold; actual impact not yet established.",
+      "gap_evidence": "Frozen195a8db confirms genuine prior same-actor grant response can falsely acknowledge accepted revoke while UI retains unlocked projection. Backend revocation/BLOCKED policy/exact retry remain correct; no authority bypass.",
       "acceptance": [
         "One normalrevoke control andsame-actorheldresponse case using existingacceptedfake-session setup",
         "CompareUI/sessionprojection vsactualuserprojection and backenddry-run/refusal/exactretry; no realsigning/credential/transaction",
-        "Preserveactorprivacy/scopedclock, do not useglobalversion or inventexecutionauthority",
+        "Preserveactorprivacy/scopedclock, do not newly expose rawjournal/globalcounter fields; retain existingwalletViewversion semantics or inventexecutionauthority",
         "Freezeproofbeforeanyfix; <=15min initialproof effort thenreport/stopifambiguous; originaldeadlineunchanged",
         "No runtime/model/journal edits untilcoordinatoradmissionafterconcreteimpact",
         "Admitted correction: sharedJSON/checksum/ack verifier through thin existing-view adapter; projection/model/journal unchanged",
