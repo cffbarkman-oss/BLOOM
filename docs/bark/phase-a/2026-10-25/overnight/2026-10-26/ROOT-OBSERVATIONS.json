@@ -626,6 +626,16 @@
       "files": 55,
       "receipt": "ROOT-NODE-N39.txt",
       "scope": "Current local assembly after N39 and explicit runtime successor; component review pending; no exclusions"
+    },
+    {
+      "observed_utc": "2026-10-26T08:05:53.441835+00:00",
+      "command": "unchanged mobile-check/check.mjs with full --runtime-commit ab3f3097c31ac4caabed75a4c99ddf4f78ebcf43 and separate evidence subdir",
+      "result": "PASS",
+      "flows": 5,
+      "touch_actions": 47,
+      "separate_non_touch_setup_operations": 13,
+      "receipt": "phase-a/launchpad/overnight/mobile-check/post-cost-details-20261026/RESULTS.json",
+      "limits": "Root integration rerun only; prior independent N31 acceptance retained, no physical/native/participant acceptance. Initial short-SHA invocation rejected by argument guard before browser started."
     }
   ],
   "findings": [
