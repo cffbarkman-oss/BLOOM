@@ -1998,7 +1998,7 @@
       "id": "N45",
       "title": "Check same response-binding pattern in manual order workbench",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [
         "N04",
         "N05",
@@ -2019,11 +2019,13 @@
         "Only ifdemonstrated, coordinatoradmitsnarroworderadapterfix withindependentreview; otherwiseclose/reject",
         "Sameoriginal11:43:19UTCdeadline/$0/no financialintegration"
       ],
-      "implementation_dependency": "N44independentacceptance +coordinatoradmissionafteractualorderproof",
+      "implementation_dependency": "N44independentacceptance+coordinatorruntimeadmission; proofcomplete,no runtimeedits",
       "lease_stage": "read_only_proof_no_order_runtime_edits",
       "worktree": "/workspace/BARK-overnight-order-response",
       "branch": "overnight/order-response-2026-10-26",
-      "base": "35ed0cafd02c72a5b3ca887aaa679f4e1467dd6a"
+      "base": "35ed0cafd02c72a5b3ca887aaa679f4e1467dd6a",
+      "proof_candidate": "10db1432da6283d3206f120bc31fb0952bf86d66",
+      "confirmed_finding": "Actual stale200 hides journalv4 onepending/reserved100 behindUIv3 nointent/reserved0/oldorder-addednotice; backendstale/duplicateguards effective,no secondintent/fill/debit"
     }
   ],
   "usage": {
