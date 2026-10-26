@@ -3,3 +3,5 @@
 .workspace>*,.diff-columns>*{min-width:0}input,textarea,select{min-width:0}button{max-width:100%;white-space:normal}@media(max-width:760px){.workspace,.diff-columns{grid-template-columns:minmax(0,1fr)}}
 .tag{overflow-wrap:anywhere}
 #notice,#error{overflow-wrap:anywhere}
+/* Accepted appearance text can be an unbroken word; wrap without truncation. */
+#preview{overflow-wrap:anywhere}
