@@ -1108,11 +1108,16 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N28 frozen and owner released; no active producer files changed; final review before acceptance",
-      "candidate": null,
+      "candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
       "independent_review": null,
-      "worktree": "/workspace/BARK-overnight-companions",
-      "branch": "overnight/companion-index-2026-10-26",
-      "base": "5c5f550f31b79b15a615a08cb0a4332f5319ef32"
+      "worktree": "/workspace/BARK-overnight-companion-integration",
+      "branch": "overnight/companion-integration-2026-10-26",
+      "base": "e9c163dc15b670e504262a569513ce7738b323f9",
+      "integration": "e9c163d",
+      "previous_worktree": "/workspace/BARK-overnight-companions",
+      "previous_branch": "overnight/companion-index-2026-10-26",
+      "implementer_tests": "15Node+7browser at frozen base; root integrated assembly14pass/1runtime-pin mismatch",
+      "activity": "Explicit active-runtime integration receipt update after N27; old REUSE preserved"
     },
     {
       "id": "N30",
@@ -1551,6 +1556,10 @@
       "tasks": [
         "N32"
       ]
+    },
+    {
+      "event": "Companion index integrated; current N27 server hash requires explicit runtime receipt update, not an exemption",
+      "candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f"
     }
   ],
   "rolling_supply": {

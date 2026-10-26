@@ -416,6 +416,16 @@
       "exit": 0,
       "passed": 57,
       "scope": "Archived/current support and retained interface regressions; independent acceptance pending"
+    },
+    {
+      "candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "assembly": "e9c163d",
+      "command": "node --test launcher.test.mjs workspace-index/*.test.mjs",
+      "exit": 1,
+      "passed": 14,
+      "failed": 1,
+      "failure": "Active interface/server.mjs hash differs after N27: expected2691a8484daa87d3b7094e4a57087b1c34fce8dd1779b3fc6b8030b896fe342d, actuald3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5",
+      "disposition": "Preserve original source receipt; create explicit current-runtime assembly receipt and verify it independently"
     }
   ],
   "findings": [
