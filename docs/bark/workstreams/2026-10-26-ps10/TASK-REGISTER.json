@@ -1,0 +1,62 @@
+{
+  "authority": "RECEIPT.json",
+  "status": "ACTIVE",
+  "time_caps_superseded": true,
+  "engineering_deadline_utc": null,
+  "new_external_spend_usd": 0,
+  "resource_policy": "Same existing two implementers, coordinator and independent reviewer; no settings/capacity expansion",
+  "tasks": [
+    {
+      "id": "PS10-P01",
+      "owner": "overnight_journal",
+      "title": "Actual1/2/4/8 chart workspace V2 runtime",
+      "state": "admitted",
+      "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/"
+      ],
+      "dependencies": [
+        "Accepted PS08 V2 codec/e5c8fef9 and3147d3f9 review",
+        "Accepted P01/P02 renderer/presentation/library boundaries"
+      ],
+      "reviewer": "phase_a_routed_review",
+      "candidate": null,
+      "review": null
+    },
+    {
+      "id": "PS10-P02",
+      "owner": "overnight_interface",
+      "title": "Grounded read-only selected-project context contract and matching fixtures",
+      "state": "admitted",
+      "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
+      "files": [
+        "phase-a/launchpad/overnight/context-contract/",
+        "docs/bark/workstreams/2026-10-26-ps10/context-contract/"
+      ],
+      "dependencies": [
+        "PS09 exact identity mismatch evidence",
+        "Existing discovery/presentation/order contract source only"
+      ],
+      "reviewer": "phase_a_routed_review",
+      "candidate": null,
+      "review": null
+    },
+    {
+      "id": "PS10-P03",
+      "owner": null,
+      "title": "Selected-project context consumers",
+      "state": "dependency_blocked",
+      "dependencies": [
+        "PS10-P02 acceptance",
+        "PS10-P01 chart file release for any chart consumer"
+      ],
+      "files": [],
+      "scope": "Read-only selected-project context across discovery/chart/advanced orders; no pre-arm or balance reinterpretation"
+    }
+  ],
+  "ready_successors": [
+    "PS10-P03 after exact contract acceptance and file admission"
+  ],
+  "qualified_security_reviewer": null
+}

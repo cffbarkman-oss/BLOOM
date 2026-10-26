@@ -184,5 +184,12 @@
     "PS08_completion": "docs/bark/workstreams/2026-10-26-ps04/PS08-COMPLETION.md",
     "R02": "docs/bark/workstreams/2026-10-26-ps04/R02-RECEIPT.json",
     "PS09_reconciliation": "docs/bark/workstreams/2026-10-26-ps04/PS09-ASSESSMENT.md"
+  },
+  "PS10": {
+    "authority": "docs/bark/workstreams/2026-10-26-ps10/RECEIPT.json",
+    "active_register": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+    "time_caps_and_deadline_superseded": true,
+    "status": "Ongoing authorized offline product implementation",
+    "substantive_restrictions_unchanged": true
   }
 }

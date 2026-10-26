@@ -640,5 +640,11 @@
   "PS08_final_admin_reserve_seconds": 90,
   "PS08_actual_measured_seconds": 1386.823439,
   "PS08_reserve_note": "Final receipt commit/push/PR metadata only; not a new engineering allowance or claimed precise active effort.",
-  "PS09_final_admin_reserve_seconds": 15
+  "PS09_final_admin_reserve_seconds": 15,
+  "effective_supersession": {
+    "authority": "docs/bark/workstreams/2026-10-26-ps10/RECEIPT.json",
+    "time_caps_suballocations_and_outer_stop_superseded": true,
+    "historical_intervals_unchanged": true,
+    "effective_utc": "2026-10-26T16:18:42.781148+00:00"
+  }
 }

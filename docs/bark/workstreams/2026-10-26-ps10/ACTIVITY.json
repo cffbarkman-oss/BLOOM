@@ -1,0 +1,14 @@
+{
+  "policy": "Observable contributor intervals for progress, not time caps or exact inference billing",
+  "historical_ledger": "../2026-10-26-ps04/USAGE-LEDGER.json",
+  "intervals": [
+    {
+      "task": "PS10-coordination",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:16:44Z",
+      "stop_utc": null
+    }
+  ],
+  "actual_existing_compute_cost": null,
+  "new_external_spend_usd": 0
+}
