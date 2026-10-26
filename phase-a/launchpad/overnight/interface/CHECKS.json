@@ -8,9 +8,19 @@
       "details": "No wallet/provider controls or undisclosed live asset"
     },
     {
+      "name": "compound-save-validate-settlement",
+      "status": "PASS",
+      "details": "A held validation response keeps the outer form interaction unsettled"
+    },
+    {
       "name": "direct-creator-reload",
       "status": "PASS",
       "details": "Actual form/review/consent/unknown event survives Page.reload"
+    },
+    {
+      "name": "held-review-disables-stale-consent",
+      "status": "PASS",
+      "details": "Delayed response cannot expose an enabled stale consent or submit control"
     },
     {
       "name": "edit-invalidates-confirmation",
@@ -41,6 +51,11 @@
       "name": "keyboard-and-layout",
       "status": "PASS",
       "details": "Keyboard focus present; no horizontal overflow at desktop/mobile"
+    },
+    {
+      "name": "error-settlement-focus",
+      "status": "PASS",
+      "details": "Rejected input settles and focuses the current error without action"
     },
     {
       "name": "server-restart",

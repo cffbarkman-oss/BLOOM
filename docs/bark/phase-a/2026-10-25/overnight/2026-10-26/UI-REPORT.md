@@ -17,3 +17,11 @@ Root source review identified that an archive-only pending snapshot would be ina
 Limitations: fixed synthetic prices and balances, no partial fills/conditioned orders/chart engine, no live discovery, wallet/AI/distribution adapter or actual payment. The historical creator fixture's zero migration deduction and 10% test cashback are disclosed; the new trader illustration uses Rookie 5% service-fee cashback. Neither is a production price or qualified economic configuration. Journal hashes are integrity checks, not protection against a malicious filesystem owner. Current schema/defaults are pinned by journal initial-state integrity; future schema changes need an explicit compatible migration or distinct study version, never an automatic reset.
 
 Independent acceptance is pending. Commands above establish implementer evidence only; they do not certify complete first-release coverage, security, accessibility or production performance.
+
+## Delayed-response correction before acceptance
+
+Root reproduced a real browser race in the initial candidate: a second quote review rebuilt an enabled consent while its HTTP response was pending. The browser runner could consume it before the latest render, then lose the confirmation. The candidate is not accepted on those initial passing sessions.
+
+The correction disables transient consent and trade-form controls while saving, adds an explicit `whenSettled` contract with an outer interaction counter for creator save→validate, and keeps error completion/focus deterministic. New browser cases deliberately hold the validation and quote-review responses; they prove no premature settlement or enabled stale consent. Error handling is also checked.
+
+After the correction, 11 Node tests and 13 browser groups pass. The browser groups passed in three fresh sessions (one recaptured, two read-only repeats); no sleep is used as a correctness condition. Seven captures and their hashes are refreshed only in the new overnight namespace. Independent review remains pending.
