@@ -1,0 +1,7 @@
+# Native viewport and current project journey composition
+
+Exact code21766791f0ba0d14506aecf50ab281664a722ffd passes21 Node checks and five current project-journey browser groups with70 selected source pins. `--boundary viewport` explicitly supplies `--viewport-retention on`. Actual keyboard Zoom and Space/EMA controls preserve17.85–101.15 for both desktop Orchard and390px Lantern; source candles and exact project binding remain unchanged. Echo320/390 wrapping and read-only orders/recovery remain covered by the coherent journey.
+
+The composite source48c71ad retains accepted I02 CSS/server/navigation and accepted P06 app6aec. It does not replace the chart tree from P06's older snapshot. Twelve accepted predecessor manifests remain immutable. New repro/diagnostic helpers are test artifacts, not served chart runtime; source inventory classification excludes them explicitly.
+
+P06 component review09b53b4 closes the newer-wheel race using native renderer window state and lockVisibleTimeRangeOnResize. Root composition/entrypoint still requires independent I03 acceptance. Component four-surface/2–8/held-input/metric campaigns are reused, not repeated here. The three local refresh samples are higher than the prior candidate and do not qualify p95/FPS/CH22 targets. Real touch evidence is a separate P07 candidate; native/physical-device/fullWCAG/security/financial/release gates remain open.
