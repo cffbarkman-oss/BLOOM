@@ -55,6 +55,11 @@
         "review_commit": "ee298589a420ee22d672198cdcf39477496b65da",
         "summary": "Postwrite-readfailure falselyreportsstoredbytesretained; requirehonestuncertaintyandverifiedrereadbeforeoverwrite",
         "original_candidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15"
+      },
+      "additional_finding": {
+        "review_commit": "9380fcbdb6914f8c8e39ac26caab2a674c7bea58",
+        "summary": "Earlier heldpaneimport crosses laterouterSave; fenceoldintent withoutautosaving",
+        "scope": "Notcorruptstoredbytes/financialeffect; ordinarynewerdirecteditwithhistoricalnoticeisnotitselfdefect"
       }
     },
     {
