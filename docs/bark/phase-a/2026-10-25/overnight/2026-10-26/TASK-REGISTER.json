@@ -852,7 +852,7 @@
       "branch": "overnight/chart-studies-2026-10-26",
       "base": "dd07ffc",
       "integration": "d6617bd",
-      "implementer_tests": "28Node;4nativegesture+8geometry+9study+3size/16drawing browser regressions",
+      "implementer_tests": "Final:28Node,4native-gesture+9study+16drawing browser groups. Earlier8geometry/3size receipts retained.",
       "root_checks": "27Node pass;desktop chart inspected",
       "review_finding": "Native renderer size-change synchronization corrected; independent closure pending",
       "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
