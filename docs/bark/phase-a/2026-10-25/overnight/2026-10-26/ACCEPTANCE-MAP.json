@@ -274,6 +274,24 @@
       "state": "ACCEPTED_READ_ONLY_SUPPLIED_STATEMENT",
       "evidence": "reviews/N22-INDEPENDENT-REVIEW.md",
       "limits": "Synthetic marks/flows only; no authentic valuation, financial ledger, tax result, earned rank or live founding history"
+    },
+    {
+      "journeys": [
+        "C4",
+        "T4",
+        "retained transaction activity"
+      ],
+      "screens": [
+        "S09",
+        "S34",
+        "S40"
+      ],
+      "tasks": [
+        "N26"
+      ],
+      "state": "ACCEPTED_READ_ONLY_CURRENT_AND_ARCHIVED_ACTIVITY",
+      "evidence": "reviews/N26-INDEPENDENT-REVIEW.md",
+      "limits": "Synthetic recorded sources only; no archive resume, real settlement, financial mutation or support submission"
     }
   ],
   "pilot_gates": {

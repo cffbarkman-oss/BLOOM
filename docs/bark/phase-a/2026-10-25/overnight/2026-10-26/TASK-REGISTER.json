@@ -1013,7 +1013,7 @@
       "id": "N26",
       "title": "Read-only creator/trader activity and archived history",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N02"
@@ -1025,7 +1025,15 @@
       "specification": "NEXT-FRONTIER.md#n26--creator-and-trader-activity-inspection",
       "resource_dependency": "N23 frozen candidate and exclusive interface file release; final acceptance waits N23 independent closure; its corrections take priority",
       "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
+        "commit": "925dc0007169bc868ed1beb0adc81e1b9c501a62",
+        "node_tests": 49,
+        "new_browser_groups": 8,
+        "independent_groups": 5,
+        "material_findings_open": 0,
+        "scope": "Read-only finite current/archive activity; no real settlement, support submission or production recovery"
+      },
       "acceptance": [
         "Read-only projection of existing creator/trader records and archives",
         "Pending/unknown/failed/confirmed and study identities remain distinct",
@@ -1632,6 +1640,10 @@
     },
     {
       "event": "N24 per-slot metadata body/revision finding added to current owner correction; no new task or authority"
+    },
+    {
+      "event": "Read-only current/archive Activity independently accepted",
+      "review": "925dc0007169bc868ed1beb0adc81e1b9c501a62"
     }
   ],
   "rolling_supply": {
