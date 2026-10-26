@@ -1,3 +1,5 @@
+> **Later owner selection — 26 October 2026:** [protection2 / settlement3 / fallback settlement2](../../../amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md) now govern the qualification direction. Earlier recommendation wording below is its dated source-comparison record; no named implementation, qualification task or build is activated.
+
 # Constrained holder and exact settlement: source comparison
 
 26 October 2026 (Europe/Stockholm). Existing bounded Phase-A qualification; no provider award, controller implementation, live call, price change or new spending authority. The finite migration arithmetic has independent acceptance at `79589e5615b69a8d6089972228ad6bef039628e2`; that acceptance does not extend to an actual holder or settlement service. The source comparison at `f64c056a379505651fa709e12cc2bded3f7192f1` is independently accepted for the bounded source/text scope only: seven receipt tests, full-cache verification and four extra corruption controls pass. Actual holder and settlement qualification remain open.

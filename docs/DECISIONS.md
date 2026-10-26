@@ -237,3 +237,19 @@ Owner now approves the complete [transaction-dispute Option 2 provisional pilot 
 Owner explicitly approved the complete compensation Option 2 programme and supplied the [consolidated dispute and compensation provisional pilot](bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md). This closes the exact-wording handoff gap without reconstruction. Preserve separate correction/restitution records, attributable direct-loss/reasonable recovery-cost assessment, evidenced shared responsibility, actual-recovery offsets only, explicit valuation/payment terms and claim/payment states. Funding direction is explicitly allocated Bark operating funds, never protected liquidity, user balances, owed rewards or other earmarked funds. Costed funding/reserves/replenishment and designated payment authority precede public commitments. No unlimited promise, numerical cap, deductible, reserve amount or payout deadline is selected; shortfalls cannot erase assessed loss or mark it paid. The earlier dispute pilot remains historical approval evidence. No implementation, payout, spending, insurance/provider selection or legal/production commitment is authorized.
 
 The owner confirms four clarification principles for the [next-stage delivery proposal](bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage/WORKING-FEASIBILITY-RESPONSE.md): independent versus holder-dependent work, explicit offline/dependency boundaries, defined capacity accounting without resetting Phase A, and separate local/simulated/production acceptance and incremental/total costs. The proposal itself is **not activated**. No additional engineering batch, installs, spending or fresh five-day allowance follows; original Phase-A start/cap/stop conditions remain.
+
+
+## Protection and settlement selection approved on 26 October 2026
+
+Owner instruction: “Choose protection Option 2 and settlement Option 3, with settlement Option 2 as fallback. Prepare the qualification proposal, preserving rights and economics, with no spending or stage activation while WORKING finishes approved work.”
+
+Effective selection:
+
+- Protection Option 2: qualify a restricted liquidity controller using suitable existing protocol components; original enforcement code only if the reuse assessment establishes the need and a separate implementation proposal is authorized.
+- Settlement Option 3: qualify segregated earned-fee funding with exact creator claims.
+- Settlement Option 2: retain native payment plus an exact funded top-up as the fallback for qualification.
+- This selects the qualification direction, not a named supplier, deployed mechanism, new custody permission, final price, funded reserve or implementation stage.
+- Candidate A protection rights, Configuration A provisional economics, exact creator entitlements, other owed allocations, supply/net-liquidity targets and recovery rights remain unchanged.
+- The owner's agreement with the next-stage refinements preserves the separation of local journal/recovery from admitted offline construction, dependency gates, evidence categories and existing caps. It does not activate that proposal or reset Phase A.
+
+The [qualification proposal](bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26/README.md) supplies the proposed evidence and acceptance plan. Historical recommendations remain dated history; this explicit selection governs where they previously described the preferred routes as undecided.

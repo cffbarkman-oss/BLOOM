@@ -109,5 +109,13 @@
     "status": "ACCEPTED_FINITE_SUPPLIED_RECEIPT_ARITHMETIC_ONLY",
     "results_sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
     "actual_funding_settlement_rights": null
+  },
+  "owner_selected_qualification_direction": {
+    "source": "docs/bark/amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md",
+    "protection": "Option 2 restricted controller using suitable existing components",
+    "settlement": "Option 3 segregated earned-fee funding and exact creator claims",
+    "fallback": "Option 2 native payout plus funded exact top-up",
+    "named_mechanism_qualified": null,
+    "new_stage_qualification_build_or_spending_authorized": false
   }
 }

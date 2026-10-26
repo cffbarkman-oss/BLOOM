@@ -11,3 +11,5 @@ Costs are separately unmeasured: potentially recoverable rent/deposits; spent se
 [Current protection/exact-settlement findings and review](PROTECTION-AND-SETTLEMENT-STATUS.md) distinguish completed arithmetic from pending actual holder/settlement qualification.
 
 Later finite qualification: [holder source comparison and entitlement review](PROTECTION-AND-SETTLEMENT-STATUS.md) are independently accepted only for their source/supplied-receipt scopes (7+4 source checks; 18 entitlement tests plus 7 independent groups/4,000 operations). Actual holder/funding/settlement and all production configuration/cost values remain unqualified/null. No programme funding or payout follows from recording the consolidated pilot.
+
+The [later owner-selected qualification directions](../../../amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md) are protection2, settlement3 and fallback settlement2. They settle direction only; production values remain null and no qualification/build/spending stage is activated.

@@ -59,9 +59,6 @@
   "new_dependencies_installed": false,
   "new_spend_usd": 0,
   "proposal_sha256": "f2962745f5372b277c08a82eaffbb1c29f8b06c5c189224d1bb1a2bc60bda6f5",
-  "not_transferred_references": [
-    "MARKETPLACE-INITIAL-SCOPE-2026-10-25.md (Mac-local consolidated review, not accessible here)"
-  ],
   "separate_compensation_consolidation": {
     "status": "EXACT_OWNER_APPROVED_TEXT_RECEIVED_HANDOFF_GAP_CLOSED",
     "source": "docs/bark/amendments/2026-10-25-launchpad-first/CONSOLIDATED-DISPUTE-COMPENSATION-PILOT-2026-10-26.md",
@@ -69,5 +66,22 @@
   },
   "sdk_project_local_install_present": false,
   "proposal_status": "PROPOSED_ONLY_NOT_ACTIVATED",
-  "owner_confirmed_clarification_principles_only": true
+  "owner_confirmed_clarification_principles_only": true,
+  "established_architecture": {
+    "source": "docs/bark/production-plan/2026-10-25/baseline/sources/bloom-release-specification-and-budget-2026-10-24/06-OPERATIONS-AND-READINESS.md",
+    "sha256": "89a517d176ed5975d20ef55815a66bc458d31a5ed47bb1c5edab5cc9a7b895d9",
+    "preserved": "Modular core/shared TypeScript; Next.js web; React Native/Expo native; Postgres authoritative financial/account state; pinned qualification still required",
+    "isolated_Bark_database_runtime_or_service_permission": "NOT_VERIFIED_NOT_INSPECTED",
+    "replacement_stack_selected": false
+  },
+  "previously_unavailable_reference": [
+    "MARKETPLACE-INITIAL-SCOPE-2026-10-25.md (Mac-local consolidated review, not accessible here)"
+  ],
+  "not_transferred_references": [],
+  "resolved_source_context": {
+    "path": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/MARKETPLACE-INITIAL-SCOPE-2026-10-25.md",
+    "sha256": "ee39e00f105e20b948c753fcf3adacabeae65866e6e4ddd2b5853505f8284954",
+    "proposal_relative_reference_resolved_by": "MARKETPLACE-INITIAL-SCOPE-2026-10-25.md (reference page; original proposal text/hash unchanged)",
+    "historical_sections_not_blanket_approval": true
+  }
 }

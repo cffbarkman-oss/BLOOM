@@ -71,6 +71,16 @@
     "user_rehearsal": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/README.md",
     "incident_tabletop": "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/README.md",
     "all_execution_status": "NOT_ACTIVATED_NOT_RUN_NO_NEW_ENGINEERING_TASKS",
-    "staffing_brief": "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/README.md"
-  }
+    "staffing_brief": "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/README.md",
+    "launch_communications": "docs/bark/phase-a/2026-10-25/launch-communications/2026-10-26/README.md",
+    "protection_settlement_qualification": "docs/bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26/README.md"
+  },
+  "selected_qualification_direction": {
+    "source": "docs/bark/amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md",
+    "protection": "Option2",
+    "settlement": "Option3",
+    "fallback": "settlementOption2",
+    "qualification_or_stage_activated": false
+  },
+  "supplied_source_context": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/README.md"
 }

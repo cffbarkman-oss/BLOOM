@@ -28,6 +28,7 @@
   "coordination_policy": "OPERATING-POLICY.md",
   "dag": [
     {
+      "completion_evidence": "Verified hub/history, approved consolidated policy, unactivated proposal and three non-executing planning packs; no new application/hiring/exercise tasks",
       "depends_on": [],
       "evidence": [
         "WORKING-HUB.json",
@@ -62,12 +63,15 @@
           "docs/bark/phase-a/2026-10-25/staffing/2026-10-26",
           "docs/bark/CURRENT-PLAN.json",
           "docs/DECISIONS.md",
-          "docs/bark/amendments/2026-10-25-launchpad-first"
+          "docs/bark/amendments/2026-10-25-launchpad-first",
+          "docs/bark/phase-a/2026-10-25/source-context/2026-10-26",
+          "docs/bark/phase-a/2026-10-25/launch-communications/2026-10-26",
+          "docs/bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26"
         ],
         "workspace": "/workspace/BARK-phase-a-2026-10-25"
       },
       "owner": "coordinator",
-      "state": "in_progress"
+      "state": "verified"
     },
     {
       "acceptance_evidence": [
@@ -174,7 +178,9 @@
       "id": "PUBLISH",
       "limit": "Draft PR9 update only; no merge/deploy/hosted paid checks",
       "owner": "coordinator",
-      "state": "in_progress"
+      "publication": "Private draft PR9 source/content published; this final receipt is a documentation checkpoint, not a release",
+      "published_content_checkpoint": "4211308393afe5195bc275f213d402e858d42f6c",
+      "state": "complete"
     },
     {
       "corrected_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
@@ -695,6 +701,7 @@
     },
     "reported_provisional_15_85": "Deferonly; nevertokentradefee/proceedshaircut/replacement"
   },
+  "latest_documentation_scope": "Approved direction selection recorded; unactivated delivery/qualification proposals, four held planning packs and exact supplied source context preserved; no implementation task created",
   "marketplace": {
     "compensation": "Option2 evidence-baseddirect-lossremediation subjectCOSTEDFUNDINGPOLICY beforepubliccommitments; nopayout/spend/insuranceauthority",
     "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
@@ -721,7 +728,7 @@
     "new_spend_usd": 0,
     "token_cost": "not observable; no fabricated totals"
   },
-  "next_permitted_work": "Final source/hub/acceptance checks and private draft publication only inside original Phase A; all supplied policy/proposal/rehearsal/incident/staffing documents remain non-executing; no new feature, hiring, exercise or next-stage task",
+  "next_permitted_work": "Stop at this preserved checkpoint. No new engineering/qualification/staffing/exercise/publication task or stage is activated; original cap and financial/protected-resource exclusions remain.",
   "next_stage_status": "PROPOSED_ONLY_NOT_ACTIVATED_NO_CAP_RESET",
   "owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
   "owner_request": "OWNER-CONTINUATION.md",
@@ -922,9 +929,37 @@
           "state": "needs_review",
           "task": "LP-MIGRATION-MODEL"
         }
+      },
+      "phase-a-final-unobserved-usage-checkpoint-2026-10-26": {
+        "fingerprint": "bcbe820baefb823c765095386293b95fdaf8e0d3399b4060136f0bfae8a6d538",
+        "receipt": {
+          "action": "usage",
+          "execution": "none",
+          "revision": 15,
+          "usage": {
+            "engineering_days": null,
+            "inference_cost_usd": null,
+            "observation": "unknown unless explicitly supplied; guard cannot measure provider billing or engineering effort",
+            "tokens": null
+          }
+        }
+      },
+      "phase-a-owner-documents-final-unobserved-usage-2026-10-26": {
+        "fingerprint": "bcbe820baefb823c765095386293b95fdaf8e0d3399b4060136f0bfae8a6d538",
+        "receipt": {
+          "action": "usage",
+          "execution": "none",
+          "revision": 16,
+          "usage": {
+            "engineering_days": null,
+            "inference_cost_usd": null,
+            "observation": "unknown unless explicitly supplied; guard cannot measure provider billing or engineering effort",
+            "tokens": null
+          }
+        }
       }
     },
-    "revision": 14,
+    "revision": 16,
     "runs": {
       "LP-A02": {
         "candidate_sha": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
@@ -1014,7 +1049,30 @@
   ],
   "schema": 2,
   "scope_expires": "ready queue exhausted, all remaining tasks blocked, or original five-engineering-day cap, whichever occurs first",
-  "status": "Finite core/UI/current-policy/migration/holder-source/entitlement reviews accepted; bounded owner documentation checkpoint remains; proposed next stage NOT ACTIVATED",
+  "scope_stop_receipt": {
+    "aggregate_days_consumed_observed": null,
+    "coverage_cells_unsampled": 280,
+    "date": "2026-10-26 Europe/Stockholm",
+    "latest_owner_selection": "protectionOption2 / settlementOption3 / fallbackSettlementOption2 qualification directions only",
+    "new_external_spend_usd": 0,
+    "next_stage_activated": false,
+    "original_cap_engineering_days": 5,
+    "original_start_unchanged": "2026-10-25T18:08:45.779851Z",
+    "production_acceptance_rows_not_run": 100,
+    "proposed_future_eight_hour_day_definition_approved": false,
+    "proposed_qualification_gates_started": false,
+    "qualification_suites_not_run": 16,
+    "reason": "Current finite ready queue exhausted after published reviews and authorized documentation",
+    "source_context_reference_gap": "CLOSED_BY_FULL_TEXT_HANDOFF_NO_MAC_ACCESS"
+  },
+  "selected_qualification_direction": {
+    "fallback": "settlementOption2",
+    "no_new_qualification_tasks_or_agents": true,
+    "protection": "Option2",
+    "settlement": "Option3",
+    "source": "docs/bark/amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md"
+  },
+  "status": "Finite registered prototype/source/model work independently accepted; all supplied planning/source/selection documents preserved; no authorised engineering task remains ready",
   "tasks": [
     {
       "evidence": "START-RECEIPT.json; phase-a/tools/handoff_check.py",
