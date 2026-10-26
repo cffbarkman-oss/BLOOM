@@ -40,7 +40,14 @@
       "implementer_tests": "26 passed after fix",
       "previous_candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
       "review_finding": "P2 strict-array hidden accessor fixed; independent closure recorded",
-      "integration_observation": "Current combined268-test suite: one race-diagnostic oracle mismatch under investigation; exactly one acquirer observed, no new safety verdict"
+      "integration_observation": "Deterministic incomplete-lock case proves fail-closed diagnostic; race oracle corrected without runtime change; supplemental independent review pending",
+      "test_addendum": {
+        "candidate": "42f92efe9239a88a2f318f912937c3a7bc62dc6a",
+        "integration": "525f4c4",
+        "status": "independent_review_pending",
+        "runtime_unchanged": true,
+        "root_journal_tests_passed": 27
+      }
     },
     {
       "id": "N02",

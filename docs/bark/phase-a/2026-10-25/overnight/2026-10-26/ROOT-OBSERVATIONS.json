@@ -299,6 +299,14 @@
       "exit": 0,
       "passed": 26,
       "scope": "Reflow/runtime/pattern compatibility plus nomination state tests; independent closure pending"
+    },
+    {
+      "candidate": "42f92efe9239a88a2f318f912937c3a7bc62dc6a",
+      "assembly": "525f4c4",
+      "command": "node --test phase-a/launchpad/overnight/journal/journal.test.mjs",
+      "exit": 0,
+      "passed": 27,
+      "scope": "Runtime unchanged; deterministic incomplete-lock refusal added; exactly-one-acquirer assertion retained; independent test addendum pending"
     }
   ],
   "findings": [
