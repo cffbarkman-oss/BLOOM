@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -140,7 +140,7 @@
         "N35",
         "N36"
       ],
-      "activity": "Current review batch complete",
+      "activity": "Review N36 frozen drawing duplication",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -155,8 +155,7 @@
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
       "current_frozen_scope": "Completed through correctedN32; N35underimplementation",
-      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
-      "blocking_dependency": "Await N36 frozen candidate; N35 and earlier scopes accepted"
+      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
       "id": "N04",
@@ -1555,7 +1554,7 @@
       "id": "N36",
       "title": "Duplicate existing chart annotations safely",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N13",
         "N35"
@@ -1566,7 +1565,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-DUPLICATION-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "ff58be4659d13fd694ec96898b77cf0937ea9d92",
       "independent_review": null,
       "gap_evidence": "CH14 explicitly includes duplicate. Current object tree supports edit/hide/delete and undo/redo but no duplication action. Existing undo/redo was checked and is not duplicated as work.",
       "acceptance": [
@@ -1578,7 +1577,8 @@
       ],
       "worktree": "/workspace/BARK-overnight-drawing-duplicate",
       "branch": "overnight/drawing-duplicate-2026-10-26",
-      "base": "d2882fcfdc795ed90351ba294312e35b1a0d6bf1"
+      "base": "d2882fcfdc795ed90351ba294312e35b1a0d6bf1",
+      "implementer_tests": "45Node +6newbrowser +16existingbrowser groups; source/schema/bounds preserved"
     }
   ],
   "usage": {
