@@ -1,0 +1,19 @@
+{
+  "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
+  "loaded": true,
+  "before": {
+    "version": 3,
+    "revision": 2,
+    "statement": "CURRENT_NOMINATION",
+    "eligibility": "UNRESOLVED_CRITICAL_CONTROL"
+  },
+  "after": {
+    "version": 2,
+    "revision": 1,
+    "statement": "OLD_NOMINATION",
+    "eligibility": "ALL_SUPPLIED_FIXTURE_CARDS_PRESENT_NOT_AUTHENTICATED"
+  },
+  "recommendationEnabled": true,
+  "passed": false,
+  "backendStillRejectsStaleReview": true
+}
