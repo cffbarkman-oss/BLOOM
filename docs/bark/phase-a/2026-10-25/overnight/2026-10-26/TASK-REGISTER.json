@@ -113,7 +113,8 @@
         "N16",
         "N17",
         "N18",
-        "N19"
+        "N19",
+        "N20"
       ],
       "current_frozen_scope": "N13 final00064cca;N14/N17queued",
       "activity": "N13 chart review;N14 next;N15/N17 active",
@@ -657,6 +658,23 @@
       "files": [
         "phase-a/launchpad/overnight/wallet-boundary-study/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N20",
+      "title": "Fictional unfunded boost nomination and review",
+      "owner": "overnight_journal",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N01"
+      ],
+      "resource_dependency": "N18 freeze; existing review corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/boost-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BOOST-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
