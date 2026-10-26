@@ -1,12 +1,12 @@
 # Offline window report — in progress
 
-This is a live handoff draft, **not a completion receipt**. The authorized window is 26 October 2026, 02:43:19–11:43:19 UTC. The [task register](TASK-REGISTER.json), exact candidate reviews and dated checkpoints control status. After the N32 correction review, 33 component tasks were independently accepted; N35’s bounded chart follow-on remains active. The original exhausted Phase A is unchanged.
+This is a live handoff draft, **not a completion receipt**. The authorized window is 26 October 2026, 02:43:19–11:43:19 UTC. The [task register](TASK-REGISTER.json), exact candidate reviews and dated checkpoints control status. After the N35 review, 34 component tasks were independently accepted; N35’s bounded chart follow-on remains active. The original exhausted Phase A is unchanged.
 
 ## A. Work actually accepted
 
 The accepted foundation includes durable local journals and restart/retry handling; creator/trader review and recovery; conditioned-order models and their workspace; chart rendering, drawing/layout preservation and common studies; identity-based discovery and private filter presets; safe appearance editing, persistence and explicit import; read-only reward, progression, cash-statement, position and activity views; fictional community, wallet/session and notification boundaries; prewritten creation assistance; unfunded nomination/review; unsent current/archive support drafting; and local launcher/index mechanics. The [register](TASK-REGISTER.json) names each exact accepted candidate and review. Later changes retain their separate review status rather than inheriting earlier acceptance automatically.
 
-The corrected creator appearance handoff is independently accepted. N35 common chart studies are active and not accepted at this snapshot. N34's canned case/appeal rehearsal and corrected first-response anchor contract are independently accepted; actual support operation remains unimplemented. No production capability is accepted by this list.
+The corrected creator appearance handoff is independently accepted. N35 common chart studies are accepted after the short-history alignment correction; N36 drawing duplication is active. N34's canned case/appeal rehearsal and corrected first-response anchor contract are independently accepted; actual support operation remains unimplemented. No production capability is accepted by this list.
 
 ## B. Launchpad improvements
 
@@ -29,7 +29,7 @@ One coordinator, two existing implementation contexts and one existing independe
 
 ## F. Validation and limits
 
-The latest full local Node assembly at `032090ae7835344aa9dd63bdafeb949edc4e66ea` passed **390 checks across 47 files**, including the N35 correction candidate that still awaits independent closure, with no test exclusions. The register's ten tests and its structural check passed. The [current launcher receipt](../../../../../../phase-a/launchpad/overnight/workspace-index/assembly-current/VERIFICATION.json) records 17 focused checks and seven browser groups. [Root observations](ROOT-OBSERVATIONS.json) retain earlier failures and passing subsets; overlapping reruns are not summed into a fictitious unique test total.
+The latest full local Node assembly at `032090ae7835344aa9dd63bdafeb949edc4e66ea` passed **390 checks across 47 files**, including the independently accepted N35 correction, with no test exclusions. The register's ten tests and its structural check passed. The [current launcher receipt](../../../../../../phase-a/launchpad/overnight/workspace-index/assembly-current/VERIFICATION.json) records 17 focused checks and seven browser groups. [Root observations](ROOT-OBSERVATIONS.json) retain earlier failures and passing subsets; overlapping reruns are not summed into a fictitious unique test total.
 
 Fifteen narrow-screen states across twelve surfaces passed basic 320px reflow and Tab-focus checks with a reduced-motion request. The unchanged [current touch run](CURRENT-TOUCH-REPORT.md) passed five flows, with 25 trusted taps and 19 scrolls; thirteen setup operations are explicitly not touch evidence. The three-component contrast correction and source-only compatibility addendum are independently accepted within their measured scope. Review subsequently found that the selected touch source list omitted an imported kernel and a directly served owned SVG. Actual kernel bytes remained unchanged; the source-guard correction and separate55-file touch rerun are independently accepted within that finite project-source/emulation scope. These are browser measurements, not physical-device, screen-reader-user, all-locale, participant or general accessibility certification.
 
@@ -45,7 +45,7 @@ No new product-policy choice is requested for the current offline work. Protecti
 
 ## I. Precise continuation
 
-Finish N35’s two specified chart studies and their independent review. Earlier admitted component reviews are complete. Correct demonstrated findings within the same ownership; preserve blocked or unaccepted work honestly. Then freeze and record a final exact assembly, retained source boundaries and cleanup. Any later SDK/provider/funded testing, custom financial enforcement, appointments, deployment or release needs its applicable separate authority. This report grants none and does not convert the earlier 3.5–6-day slice or conditional 38–66 person-week scenario into a full programme or model-runtime forecast.
+Finish N36’s specified drawing duplication and its independent review. Earlier admitted component reviews are complete. Correct demonstrated findings within the same ownership; preserve blocked or unaccepted work honestly. Then freeze and record a final exact assembly, retained source boundaries and cleanup. Any later SDK/provider/funded testing, custom financial enforcement, appointments, deployment or release needs its applicable separate authority. This report grants none and does not convert the earlier 3.5–6-day slice or conditional 38–66 person-week scenario into a full programme or model-runtime forecast.
 
 ## J. Observed operation and resources
 

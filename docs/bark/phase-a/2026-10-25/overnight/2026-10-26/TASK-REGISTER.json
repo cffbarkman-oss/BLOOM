@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -140,7 +140,7 @@
         "N35",
         "N36"
       ],
-      "activity": "Review N35 frozen candidate; earlier33componentreviews complete",
+      "activity": "Current review batch complete",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -155,7 +155,8 @@
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
       "current_frozen_scope": "Completed through correctedN32; N35underimplementation",
-      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
+      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
+      "blocking_dependency": "Await N36 frozen candidate; N35 and earlier scopes accepted"
     },
     {
       "id": "N04",
@@ -1497,7 +1498,7 @@
       "id": "N35",
       "title": "Specified common chart studies: Bollinger bands and MACD",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N06",
         "N13",
@@ -1511,7 +1512,15 @@
       ],
       "base": "28b8068d116474017942d1a303b11bb61fdc7e70",
       "candidate": "4910d9c4ca9278595f7737aa74e4b543883a38a7",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "4910d9c4ca9278595f7737aa74e4b543883a38a7",
+        "review_commit": "0349addf4c731b3d6fca4f6146f63ace66311d91",
+        "node_tests": 39,
+        "independent_geometry_checkpoints": 23,
+        "sampled_alignment_difference_px": 0,
+        "material_findings_open": 0,
+        "scope": "Optional synthetic Bollinger/MACD, legacy layout compatibility and corrected unavailable-pane geometry only"
+      },
       "specification": "NEXT-FRONTIER.md",
       "gap_evidence": "Approved CH05 names Bollinger bands; CH06 names MACD. Existing local chart has SMA/EMA and ROC/RSI but neither of these common studies. First-release approved families include trend/momentum studies.",
       "acceptance": [
@@ -1527,7 +1536,7 @@
         "files": 47,
         "receipt": "ROOT-NODE-N35.txt"
       },
-      "review_finding": "Inheritedshort-history/toggle geometry corrected using hiddenactual-close domains; exactreviewrepro passes, independentclosurepending",
+      "review_finding": "Short-history/toggle domain alignment independently closed; math/schema unchanged",
       "partial_review": {
         "review_commit": "b12f74a7d7dd265eab111edce8b3bcada5d4b211",
         "scope": "Math and layout/source subset only; geometry remains open",
@@ -1546,7 +1555,7 @@
       "id": "N36",
       "title": "Duplicate existing chart annotations safely",
       "owner": "overnight_journal",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "N13",
         "N35"
@@ -1566,7 +1575,10 @@
         "Keyboard/touch-accessible named duplicate controls with explicit identical-coordinate copy status",
         "No order, price/data/study/permission change; no new schema field or package",
         "Focused edge, pending-import race, browser and independent review checks"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-drawing-duplicate",
+      "branch": "overnight/drawing-duplicate-2026-10-26",
+      "base": "d2882fcfdc795ed90351ba294312e35b1a0d6bf1"
     }
   ],
   "usage": {
@@ -2095,6 +2107,12 @@
       "observed_utc": "2026-10-26T07:37:54.883967Z",
       "event": "Correctedchartassembly390/47passes; N35reviewpending,N36blocked",
       "receipt": "WINDOW-CHECKPOINT-0738.json"
+    },
+    {
+      "event": "N35independentlyaccepted; admit queuedCH14drawingduplication underoriginalwindow",
+      "tasks": [
+        "N36"
+      ]
     }
   ],
   "rolling_supply": {
