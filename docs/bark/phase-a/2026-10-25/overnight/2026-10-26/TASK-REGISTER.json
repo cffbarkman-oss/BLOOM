@@ -138,7 +138,8 @@
         "N33",
         "N34",
         "N35",
-        "N36"
+        "N36",
+        "N37"
       ],
       "activity": "Review N36 frozen drawing duplication",
       "final_window_checks": {
@@ -1579,6 +1580,33 @@
       "branch": "overnight/drawing-duplicate-2026-10-26",
       "base": "d2882fcfdc795ed90351ba294312e35b1a0d6bf1",
       "implementer_tests": "45Node +6newbrowser +16existingbrowser groups; source/schema/bounds preserved"
+    },
+    {
+      "id": "N37",
+      "title": "Persistent drawing edit lock with legacy layout compatibility",
+      "owner": "overnight_journal",
+      "state": "planned",
+      "depends_on": [
+        "N13",
+        "N35",
+        "N36"
+      ],
+      "resource_dependency": "N36 independently accepted; current corrections first",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-LOCK-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "Approved CH14 names lock; current drawing object model has no edit-lock state. This is a visual editing aid, never financial protection.",
+      "acceptance": [
+        "Explicit lock/unlock edit affordance enforced in pure model and UI, with accessible status",
+        "Locked drawing geometry/content/style and delete actions refuse; visibility remains a view control; duplicate retains lock",
+        "Save/export/import preserve lock, oldvalidv1/v2/v3 layouts preserve all fields/capacity and default unlocked",
+        "Undo/redo remains drawing-only; no order/price/permission/financial effects",
+        "Focused schema/maxsize/model/browser and independent checks; no new library"
+      ]
     }
   ],
   "usage": {
