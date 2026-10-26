@@ -1,0 +1,41 @@
+{
+  "appSha256": "f9fe53a853482a7b35b75f86b337b0e0b1e439e292b4de58b50761087c4d3907",
+  "presentationSha256": "54ccafbbdcfa93b46f8bccd300bcec9c11d3b952722483c13616047ae7431085",
+  "bundleSha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf",
+  "checks": [
+    {
+      "name": "exact positive safe-integer formatter",
+      "cases": 5005
+    },
+    {
+      "name": "full and missing15minute gap UTC/whole-index interpolation",
+      "cases": 42846
+    },
+    "actual non-UTC browser creates exact UTC-second anchors without timezone shift",
+    "actual fractional-time anchors survive 12 interval/scale/resize views and series data remain unchanged",
+    "held older imports cannot change newer edit/save or explicit restore; latest settlement excludes obsolete file reads",
+    "quota failure, corrupt saved data, four malformed/unsupported imports and file-read failure retain current view and saved bytes",
+    "valid import changes presentation only and never overwrites browser save until explicit Save",
+    "actual unchanged admitted renderer handles missing15minute source gap and second anchors through all intervals/linear-log/mobile views; private source-copy test only"
+  ],
+  "browserAudits": [
+    {
+      "requests": 7,
+      "embeddedNativeImages": 1,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "requests": 7,
+      "embeddedNativeImages": 1,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ],
+  "privateGapCopyOnly": true,
+  "production": false
+}
