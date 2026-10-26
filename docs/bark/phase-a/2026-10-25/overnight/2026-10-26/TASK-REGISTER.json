@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "All frozen scopes through N41 accepted; await frozen N42 timing observations",
+      "activity": "N42 measurement-method/source review; all implementation and assembly reviews accepted",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -1862,7 +1862,7 @@
       "id": "N42",
       "title": "Bounded local chart interaction performance observations",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N39"
       ],
@@ -1871,7 +1871,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-PERFORMANCE-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "0a5ef58332b2edd45f260fd8ec7645295946441f",
       "independent_review": null,
       "gap_evidence": "CH22 measurement requirement; existing chart suites assert geometry/correctness but no local frame/input baseline",
       "acceptance": [
@@ -1883,7 +1883,8 @@
       "worktree": "/workspace/BARK-overnight-performance",
       "branch": "overnight/performance-observations-2026-10-26",
       "base": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
-      "measurement_contract": "Three1440x1050 profiles;120bars;0/12/derived515validdrawings;2warmup then20control samples;3secondrAF interval each;raw/readback overhead separate;max10min runtime"
+      "measurement_contract": "Three1440x1050 profiles;120bars;0/12/derived515validdrawings;2warmup then20control samples;3secondrAF interval each;raw/readback overhead separate;max10min runtime",
+      "implementer_tests": "2deterministicchecks + readonlyaudit;3scenarios,onejustifiedordinaryrepeat;22.753sactive/52.860sconservativebound"
     }
   ],
   "usage": {
