@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-10-26T19:52:19.748753+00:00",
+  "observed_at": "2026-10-26T20:08:56.456875+00:00",
   "accepted_integrated_requirements": 4,
   "basis": "Existing canonical lifecycle only; no invented historical times. Minute-reported timestamps retain that precision; waits are not inference usage or employee effort. Missing or inconsistent pair remains null. Correction loops remain in task findings.",
   "actual_model_cost": null,
@@ -84,8 +84,8 @@
     },
     {
       "task": "AE02",
-      "candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
-      "state": "offline_correction_in_progress_three_independent_findings",
+      "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+      "state": "offline_candidate_independently_accepted_real_execution_host_blocked",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
@@ -95,8 +95,8 @@
     },
     {
       "task": "AE03",
-      "candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
-      "state": "offline_correction_in_progress_three_independent_findings",
+      "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+      "state": "offline_candidate_independently_accepted_real_execution_host_blocked",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
@@ -118,7 +118,7 @@
     {
       "task": "AE05",
       "candidate": null,
-      "state": "canonical_report_preparation_pending_offline_review_and_network_decision",
+      "state": "interim_report_saved_pilot_incomplete_host_blocked",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
@@ -173,29 +173,29 @@
     {
       "task": "PS10-P06",
       "candidate": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
-      "state": "corrected_component_independently_accepted_composite_pending",
+      "state": "integrated_verified_scoped_outcome",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
         "cycle_to_accept": 3829.256827,
-        "integration_wait": null
+        "integration_wait": 1453.734926
       }
     },
     {
       "task": "PS10-P07",
       "candidate": "4b0829aa28445c925b639d2af7199f3ae00f7c22",
-      "state": "frozen_independent_review_queued",
+      "state": "independently_accepted_proof_integrated_no_runtime_change",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
-        "cycle_to_accept": null,
-        "integration_wait": null
+        "cycle_to_accept": 3308.718508,
+        "integration_wait": 35.329984
       }
     },
     {
       "task": "PS10-P08",
-      "candidate": null,
-      "state": "wip_preserved_for_priority_sdk_findings",
+      "candidate": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+      "state": "frozen_component_independent_review_queued",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {
         "review_wait": null,
@@ -206,6 +206,28 @@
     {
       "task": "PS10-I03",
       "candidate": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "state": "independently_accepted_integrated",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": 504.772162,
+        "cycle_to_accept": null,
+        "integration_wait": 57.072381
+      }
+    },
+    {
+      "task": "PS10-P09",
+      "candidate": null,
+      "state": "in_progress",
+      "source": "TASK-REGISTER.json lifecycle",
+      "derived_seconds": {
+        "review_wait": null,
+        "cycle_to_accept": null,
+        "integration_wait": null
+      }
+    },
+    {
+      "task": "PS10-I04",
+      "candidate": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
       "state": "exact_code_local_pass_independent_review_queued",
       "source": "TASK-REGISTER.json lifecycle",
       "derived_seconds": {

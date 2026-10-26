@@ -680,7 +680,7 @@
         "AE-T01 integrated_verified",
         "PS10-P04 independently accepted and integrated"
       ],
-      "base": "PENDING_P04_FROZEN_BASE",
+      "base": "21766791f0ba0d14506aecf50ab281664a722ffd",
       "requirement_refs": [
         "PS12 exact changed-boundary source validation",
         "AE02 representative real nonfinancial task",
@@ -708,7 +708,8 @@
         "No repeated accepted browser interaction campaign"
       ],
       "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
-      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable"
+      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable",
+      "base_basis": "Accepted chart source available; actual AE-T01 still gates dispatch. No task execution."
     },
     {
       "id": "PS10-P05",
@@ -1068,7 +1069,7 @@
       "id": "PS10-I04",
       "title": "Actual combined discovery to exact community context integration",
       "owner": "root assembly; overnight_interface new browser driver",
-      "state": "launcher_source_composition_node_pass_driver_in_progress",
+      "state": "exact_code_local_pass_independent_review_queued",
       "base": "21766791f0ba0d14506aecf50ab281664a722ffd",
       "source_dependency": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
       "files": [
@@ -1091,12 +1092,15 @@
       ],
       "original_work_reason": "Separate reviewed community consumer needs a real started-handle injection and combined browser journey; do not infer coherent integration from isolated component tests",
       "lifecycle": {
-        "started_utc": "2026-10-26T20:04:34.839241+00:00"
+        "started_utc": "2026-10-26T20:04:34.839241+00:00",
+        "local_exact_started_utc": "2026-10-26T20:07:14.810Z",
+        "review_ready_utc": "2026-10-26T20:07:40.127Z"
       },
-      "candidate": null,
+      "candidate": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
       "review": null,
-      "local_checks": "22 changed launcher/source membership Node groups PASS; browser driver not yet run",
-      "blocker_reason": null
+      "local_checks": "22 Node /6 actual browser groups /9 PNGs and exact source/history pins; no independent acceptance yet",
+      "blocker_reason": null,
+      "check_artifact": "integration/community-01/CHECKS.json"
     }
   ],
   "ready_successors": [
