@@ -633,7 +633,7 @@
       "id": "N18",
       "title": "Fixture creation-assistance proposal review boundary",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N11"
       ],
@@ -643,11 +643,14 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATION-ASSISTANCE-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-creation-assistance",
       "branch": "overnight/creation-assistance-2026-10-26",
-      "base": "d8f09e6"
+      "base": "d8f09e6",
+      "integration": "547f7bc",
+      "implementer_tests": "9modelHTTP+11browsergroups;3captures",
+      "root_checks": "9modelHTTP pass;desktop/mobile captures inspected"
     },
     {
       "id": "N19",
@@ -673,18 +676,21 @@
       "id": "N20",
       "title": "Fictional unfunded boost nomination and review",
       "owner": "overnight_journal",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [
         "N01"
       ],
-      "resource_dependency": "N18 freeze; existing review corrections first",
+      "resource_dependency": "N18 frozen; earlier review corrections first",
       "files": [
         "phase-a/launchpad/overnight/boost-study/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BOOST-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-boost",
+      "branch": "overnight/boost-study-2026-10-26",
+      "base": "547f7bc"
     }
   ],
   "usage": {
@@ -848,6 +854,10 @@
     {
       "event": "Notification study frozen;N19 fictional wallet-boundary work starts separately",
       "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5"
+    },
+    {
+      "event": "Fixture assistance review frozen;unfunded boost nomination study admitted separately",
+      "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126"
     }
   ],
   "rolling_supply": {

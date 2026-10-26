@@ -146,6 +146,13 @@
       "exit": 0,
       "passed": 21,
       "visual_observation": "Actual correction-history desktop and private-recovery mobile captures inspected; independent review pending"
+    },
+    {
+      "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
+      "command": "node --test phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 9,
+      "visual_observation": "Actual desktop/mobile suggestion review captures inspected; no AI/model operation or independent acceptance inferred"
     }
   ],
   "findings": [
