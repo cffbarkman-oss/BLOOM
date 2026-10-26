@@ -1,0 +1,43 @@
+{
+  "candidate": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+  "status": "PASS",
+  "negativeControls": 6,
+  "results": [
+    {
+      "name": "short code",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXACT_INTEGRATED_COMMIT_REQUIRED"
+    },
+    {
+      "name": "duplicate option",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXPLICIT_UNIQUE_OPTIONS_REQUIRED"
+    },
+    {
+      "name": "unknown option",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXPLICIT_UNIQUE_OPTIONS_REQUIRED"
+    },
+    {
+      "name": "relative output",
+      "status": 1,
+      "stages": "NOT_ENTERED",
+      "error": "AssertionError [ERR_ASSERTION]: EXPLICIT_ABSOLUTE_OUTPUT_AND_EXISTING_BUNDLE_REQUIRED"
+    },
+    {
+      "name": "nonempty output is refused without replacement",
+      "status": 1,
+      "preservedSentinel": true
+    },
+    {
+      "name": "actual selected-file alteration rejected before tests",
+      "status": 1,
+      "stages": 0,
+      "error": "ACTIVE_CONTEXT_SOURCE_CHANGED phase-a/launchpad/overnight/interface/context-links.mjs\n+ actual - expected\n\n+ 'a7fb72b1ecd5791b55e1533735f03521e5406b684de6345ad412432e9b58c6fa'\n- 'f8bf73673500734736356852b76af563bcedaaa8b8bde061e8a7b4d22d249589'\n"
+    }
+  ],
+  "scope": "CLI/evidence and exact selected-file controls only; mutated file was disposable and restored in finally"
+}
