@@ -187,7 +187,7 @@
       "lane": "product",
       "title": "Remaining approved 1/2/4/8 desktop workspace feasibility",
       "owner": "overnight_journal",
-      "state": "read_only_feasibility_admitted",
+      "state": "assessment_complete_full_implementation_not_admitted",
       "base": "3249d061837e36d65213eb363f7d1a42a46e0705",
       "depends_on": [
         "PS04-P02"
@@ -196,7 +196,13 @@
         "docs/bark/workstreams/2026-10-26-ps04/product/p04/"
       ],
       "scope": "Identify smallest compatible existing workspace expansion, v1 saved-state compatibility and required tests. No code before P02 acceptance and sufficient implementation+review allowance.",
-      "hard_stop_utc": "2026-10-26T13:16:14.583494+00:00"
+      "hard_stop_utc": "2026-10-26T13:16:14.583494+00:00",
+      "candidate": "2baedf319952e853934e5bfda8e44c322bbc82a0",
+      "implementation_estimate_aggregate_minutes": [
+        66,
+        94
+      ],
+      "decision": "Reserve P02/assembly review and closure; full4/8 cannot safely fit remaining allowance. Smaller duplicate single-view toggle not selected. Full approved requirement retained."
     }
   ],
   "reserve_B1": {

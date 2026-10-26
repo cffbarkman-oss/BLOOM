@@ -352,9 +352,11 @@
       "contributor": "overnight_journal",
       "task": "P04 1/2/4/8 desktop layout remaining-scope feasibility only",
       "start_utc": "2026-10-26T13:12:14.583494+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:16:28Z",
       "hard_stop_utc": "2026-10-26T13:16:14.583494+00:00",
-      "kind": "Read-only exact existing source assessment; no implementation yet"
+      "kind": "Read-only exact existing source assessment; no implementation yet",
+      "artifact_frozen_utc": "2026-10-26T13:16:13Z",
+      "notes": "Artifact committed before13:16:14.583494 subtask ceiling. Final handoff not observed; coordinator interrupted still-running status then observed clean tree at13:16:28. Conservative charge includes14sec handoff/stop overhead; no runtime work."
     },
     {
       "id": "PS04-P-C16",
@@ -362,7 +364,7 @@
       "contributor": "root",
       "task": "P03 acceptance integration/P02 assembly review admission",
       "start_utc": "2026-10-26T13:14:23.687426+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:14:57.179454+00:00",
       "kind": "Frozen receipts integration and current cap accounting"
     },
     {
@@ -374,6 +376,15 @@
       "stop_utc": null,
       "hard_stop_utc": "2026-10-26T13:34:23.687426+00:00",
       "kind": "20 minute bounded review lease; no P03 rerun or financial review"
+    },
+    {
+      "id": "PS04-P-C17",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P04 feasibility integration and full-frontier capacity disposition",
+      "start_utc": "2026-10-26T13:16:45.926845+00:00",
+      "stop_utc": "2026-10-26T13:17:01.631146+00:00",
+      "kind": "Read exact remaining implementation requirements and reserve necessary independent review/closure"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -471,6 +482,18 @@
       "start_utc": "2026-10-26T13:13:17.512497+00:00",
       "stop_utc": "2026-10-26T13:14:23.687426+00:00",
       "reason": "Waiting for P03 finite review freeze and short P04 feasibility; P02 remains next serial review"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:14:57.179454+00:00",
+      "stop_utc": "2026-10-26T13:16:45.926845+00:00",
+      "reason": "P03 accepted, P02/assembly review and bounded P04 feasibility active; no conflicting writes"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:17:01.631146+00:00",
+      "stop_utc": null,
+      "reason": "Current full-frontier search and next-batch sizing preserved; await P02/combined review before final closure"
     }
   ]
 }

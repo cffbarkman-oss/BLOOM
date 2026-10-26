@@ -6,7 +6,7 @@ New authority starts after the original overnight11:43:19UTC stop. A1 gives four
 
 PS04-P01 is independently accepted at `a7656796ce704c4919551dc43a4d02eebfdecd20` for two desktop price panes, focused mobile mode and separately saved device profiles. [The finite review](reviews/P01-FINAL-REVIEW.md) closes both reproduced save/review findings. The separate [launcher assembly](integration/CHART-ASSEMBLY.md) is independently accepted for its pinned source/navigation scope. This is partial CH17/S07/S41 delivery; full 1/2/4/8 desktop, broader linking and complete release acceptance remain obligations.
 
-Two dependency-aware successors are admitted under the same shared product cap: P02 reuses the existing named library for explicit review/load into a chosen pane; P03 restores a minimum fictional revoke descriptor and reconciles only a positively matched existing receipt through a read-only lookup. Missing receipts remain unknown. Neither author owns the other's files, and independent review is reserved for both.
+Two dependency-aware successors are admitted under the same shared product cap: P02 reuses the existing named library for explicit review/load into a chosen pane; P03 restores a minimum fictional revoke descriptor and reconciles only a positively matched existing receipt through a read-only lookup; [its finite independent review](reviews/P03-FINAL-REVIEW.md) is accepted. Missing receipts remain unknown. Neither author owns the other's files, and independent review is reserved for both.
 
 PS04-A01 prepares design documents in the existing bounded-mechanism/design boundary, with at most two cached candidates and two aggregate hours in that source-comparison subset. A qualified independent Solana/security reviewer is not appointed. Preparation may finish; no qualified verdict, controller/claim-vault code or financial implementation can follow automatically. B1 selects dedicated liquid Bark compensation funds/replenishment as planning only; the three-month runway is the target and six months the comparison, with unknown inputs retained.
 
@@ -14,3 +14,5 @@ Old46acceptedruntimeitems and N48proof-only remain unchanged history. No new pac
 
 
 PS05–PS07 and R01 are preserved with separate source hashes and dispositions. Legal work belongs to the owner’s hired team. Neodyme/Sec3 are reviewer preferences, not appointments. R01’s capacity interruption is retained in the ledger; no model setting, allowance or old deadline was reset.
+
+The [remaining desktop layout assessment](product/p04/FEASIBILITY.md) preserves full 1/2/4/8 requirements and estimates 66–94 aggregate minutes including review/fixes/integration. It is not activated or a completion promise. Current reservations prioritize finishing P02 and the combined assembly review.
