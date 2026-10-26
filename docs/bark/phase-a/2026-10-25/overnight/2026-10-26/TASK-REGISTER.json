@@ -575,6 +575,11 @@
     {
       "event": "N11 appearance studio accepted after reset fix;N14 support evidence draft reserved behind current owners",
       "review": "76363918b45df6905f026fe38ef1aa919fd9b848"
+    },
+    {
+      "observed_utc": "2026-10-26T03:34:10Z",
+      "event": "Intermediate durable receipt:9accepted components,N08review,N12/N13active,N14/N15reserved",
+      "receipt": "WINDOW-CHECKPOINT-0334.json"
     }
   ],
   "rolling_supply": {

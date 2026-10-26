@@ -1,3 +1,5 @@
+Latest intermediate receipt: [03:34 UTC](WINDOW-CHECKPOINT-0334.json). Active rolling window; this is not a completion/production receipt.
+
 > PS01 rolling supply is incorporated: [packet/dispositions](inbox/PS01/README.md). Continue eligible follow-ons beyond the initial batch; deadline and limits unchanged.
 
 # New bounded offline development window
