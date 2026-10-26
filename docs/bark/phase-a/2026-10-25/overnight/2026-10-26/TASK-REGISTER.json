@@ -833,7 +833,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N06",
         "N13"
@@ -844,15 +844,16 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-STUDIES-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+      "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-chart-studies",
       "branch": "overnight/chart-studies-2026-10-26",
       "base": "dd07ffc",
-      "integration": "f5a9aae",
-      "implementer_tests": "27Node+9newbrowser+16drawingregressions;3captures",
+      "integration": "b8a0a5e",
+      "implementer_tests": "28Node+3new size/browser groups+9study regressions",
       "root_checks": "27Node pass;desktop chart inspected",
-      "review_finding": "Independent P2: valid65520-byte v1 layout becomes65544bytes after24-byte v2 settings and fails size limit; preserve accepted legacy layouts"
+      "review_finding": "Legacy schema-overhead compatibility corrected; independent closure pending",
+      "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
     },
     {
       "id": "N22",
@@ -1015,7 +1016,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -1434,6 +1435,10 @@
     },
     {
       "event": "N21 saved-layout schema-overhead regression found; original owner correction prioritized, N27 preserved"
+    },
+    {
+      "event": "Chart legacy-layout correction frozen; archived support work resumed",
+      "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7"
     }
   ],
   "rolling_supply": {

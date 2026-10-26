@@ -375,6 +375,14 @@
       "log": "ROOT-NODE-ASSEMBLY-0520.txt",
       "log_sha256": "cd1a867c84628cf58a16eef39bb9d23e620f5bccb4ad075f5843d2c113a947c8",
       "limits": "Current Node assembly only; no original financial model rerun, native or production acceptance"
+    },
+    {
+      "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
+      "assembly": "b8a0a5e",
+      "command": "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs",
+      "exit": 0,
+      "passed": 28,
+      "scope": "Bounded legacy-layout schema overhead; independent closure pending"
     }
   ],
   "findings": [
