@@ -1911,7 +1911,7 @@
       "packet_task": "PS02-A",
       "title": "Read-only inspection of unavailable legacy appearance slot",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N24",
         "N28",
@@ -1937,7 +1937,14 @@
       ],
       "design": "Separate deliberate read-only inspector on existingGETmetadata; selectedslot/revision/bodywatermark andcurrentpath/epoch; no adoption/load/save/apply; optional distinctrecoveryrecord",
       "implementer_tests": "44Node;6focusedbrowser4captures;15draft11import8assistance earlierintegrationgreen with finalpolish timingdisclosed",
-      "server_sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d"
+      "server_sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d",
+      "initial_candidate": "23ffeb5d2f0bd0359ecabf7db410edf11f43ef23",
+      "review_finding": {
+        "priority": "P2",
+        "commit": "e3768f6ea30c56a284c8a1e1943de5c46d4f08b7",
+        "summary": "Genuineoldinspectionreceipt acceptedbelow knownnormaldraftmetadata v3/r2; separatewatermarkmissesnormalwrite/metadataobservations",
+        "status": "Originalowner correcting; priorcandidateunaccepted"
+      }
     },
     {
       "id": "N44",
