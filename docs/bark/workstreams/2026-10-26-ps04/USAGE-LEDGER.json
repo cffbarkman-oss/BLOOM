@@ -240,7 +240,7 @@
       "contributor": "root",
       "task": "P01correctedcandidateintegration/sourceguard",
       "start_utc": "2026-10-26T12:42:37.616466+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:45:47.647219+00:00",
       "kind": "Frozenfixintegration+targetedsourcechecks"
     },
     {
@@ -252,6 +252,34 @@
       "stop_utc": null,
       "hard_stop_utc": "2026-10-26T13:10:18.371918+00:00",
       "kind": "25 minute conservative implementation/test/freeze lease; no model/journal changes"
+    },
+    {
+      "id": "PS04-P-C9",
+      "lane": "product",
+      "contributor": "root",
+      "task": "Current requirement-frontier synchronization",
+      "start_utc": "2026-10-26T12:47:37.971741+00:00",
+      "stop_utc": "2026-10-26T12:47:42.990558+00:00",
+      "kind": "Checkpoint only; no repeated source/model tests"
+    },
+    {
+      "id": "PS04-P-C10",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01 acceptance integration/P02 admission",
+      "start_utc": "2026-10-26T12:48:01.017363+00:00",
+      "stop_utc": null,
+      "kind": "Accepted candidate integration, next concrete requirement admission"
+    },
+    {
+      "id": "PS04-P02-W1",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "P02 named layout to chosen pane",
+      "start_utc": "2026-10-26T12:48:01.017363+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T13:08:01.017363+00:00",
+      "kind": "20 minute implementation/tests/freeze lease; existing library/parser reuse"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -292,6 +320,18 @@
       "start_utc": "2026-10-26T12:42:07.229947+00:00",
       "stop_utc": "2026-10-26T12:42:37.616466+00:00",
       "reason": "Awaiting frozen P01fix/P03comparison; no new useful root work queued; not charged as activework"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:45:47.647219+00:00",
+      "stop_utc": "2026-10-26T12:47:37.971741+00:00",
+      "reason": "Awaiting P01 component closure before chart successor admission; P03 implementation and product review continue independently"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:47:42.990558+00:00",
+      "stop_utc": "2026-10-26T12:48:01.017363+00:00",
+      "reason": "Waiting for component review release; implementation/reviewer proceed with exclusive leases"
     }
   ]
 }

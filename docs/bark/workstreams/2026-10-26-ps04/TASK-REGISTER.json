@@ -17,7 +17,7 @@
       "lane": "product",
       "title": "Existing product walkthrough and first chart/device integration",
       "owner": "overnight_journal",
-      "state": "corrected_candidate_in_review",
+      "state": "component_independently_accepted_assembly_review_pending",
       "base": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
       "worktree": "/workspace/BARK-ps04-product",
       "branch": "workstreams/ps04-product-2026-10-26",
@@ -32,7 +32,7 @@
         "Frozen desktop/mobile scenario, focused changed-boundaryregression, exact requirementmap, existingindependentproductreview"
       ],
       "candidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15",
-      "review": null,
+      "review": "e987f11640de8ef39680c791833c2dd8b3e5c8b1",
       "next_ready": "Inspect unfinishedapproved pane/device/integration requirements after P01acceptance, withinremainingproductcap; no autoactivationofspeculativefeatures",
       "walkthrough_candidate": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
       "selected_boundary": "CH17/S07/S41 two independent desktoppricepanes, focusedmobilemode, separate saveddevice settings; existingstudies/drawings/v1-v4/import/legacykeys preserved",
@@ -62,7 +62,8 @@
         "summary": "Earlier heldpaneimport crosses laterouterSave; fenceoldintent withoutautosaving",
         "scope": "Notcorruptstoredbytes/financialeffect; ordinarynewerdirecteditwithhistoricalnoticeisnotitselfdefect"
       },
-      "corrected_candidate": "a7656796ce704c4919551dc43a4d02eebfdecd20"
+      "corrected_candidate": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "accepted_candidate": "a7656796ce704c4919551dc43a4d02eebfdecd20"
     },
     {
       "id": "PS04-A01",
@@ -109,18 +110,21 @@
     {
       "id": "PS04-P02",
       "lane": "product",
-      "title": "Next eligible CH17/S41 workspace gap after P01 acceptance",
+      "title": "Existing named layout to explicitly chosen workspace pane",
       "owner": "overnight_journal",
-      "state": "blocked_dependency",
+      "state": "implementation_admitted",
       "depends_on": [
         "PS04-P01"
       ],
       "files": [
         "phase-a/launchpad/overnight/chart-study/"
       ],
-      "scope": "Inspect actualremaining4/8desktop, device/layoutconflict andnamedlayout\u2192pane seams; admitonehighestvalueconcretegapwithremainingcap, notrepeatP01orclaimallcomplete",
+      "scope": "Read existing named library; review selected identity/version and destination/device; confirm through unchanged parser/bridge, preserve old saves and other panes/device, no new library engine.",
       "candidate": null,
-      "review": null
+      "review": null,
+      "base": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+      "hard_stop_utc": "2026-10-26T13:08:01.017363+00:00",
+      "review_reserve_seconds": 1200
     },
     {
       "id": "PS04-A03",
