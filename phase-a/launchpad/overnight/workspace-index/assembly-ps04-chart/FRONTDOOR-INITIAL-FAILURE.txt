@@ -1,0 +1,3 @@
+2026-10-26 root integration runner initial failure:
+Condition not met: window.deviceWorkspace?.ready && deviceWorkspace.snapshot().state.mobile.active==="b"
+Runner sent CDP Enter without text carriage-return; investigate runner before classifying runtime defect. Original runtime is unchanged.
