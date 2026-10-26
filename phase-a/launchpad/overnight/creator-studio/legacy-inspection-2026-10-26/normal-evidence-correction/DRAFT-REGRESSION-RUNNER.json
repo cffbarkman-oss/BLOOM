@@ -1,0 +1,6 @@
+{
+  "source": "phase-a/launchpad/overnight/creator-studio/draft-check.mjs",
+  "originalSha256": "3a653f2047186a58d7533643a348cde96774291af55d27e7b6ca59526554bf24",
+  "executedSha256": "772b400f46b552db4cfc64233de5be1332d0168dea16d1d89f300d369e41bb64",
+  "onlyChange": "evidence output directory"
+}
