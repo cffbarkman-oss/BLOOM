@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "N43/N44/N45accepted; combinedentrypoint/source/navreview active",
+      "activity": "N43/N44/N45 andcombinedassemblyaccepted; await boundedN46proof",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -156,7 +156,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "N45 19d7092",
+      "current_frozen_scope": "None",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
       "continuation_final_checks": {
         "status": "pending_N43",
@@ -1282,7 +1282,7 @@
       },
       "legacy_inspection_runtime_followup": {
         "owner": "root",
-        "state": "needs_review",
+        "state": "accepted",
         "worktree": "/workspace/BARK-overnight-legacy-assembly",
         "branch": "overnight/legacy-inspection-assembly-2026-10-26",
         "base": "1afae62954838c2896e29f6355b22f429a3894c4",
@@ -1290,7 +1290,9 @@
         "candidate": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
         "node_tests": 17,
         "browser_groups": 7,
-        "report": "CONTINUATION-ASSEMBLY-REPORT.md"
+        "report": "CONTINUATION-ASSEMBLY-REPORT.md",
+        "review_commit": "93ba11a68e73b84f0f66e4f24980cda2433f140f",
+        "material_findings_open": 0
       }
     },
     {
@@ -2067,6 +2069,34 @@
         "interface": "2596c1b7cf86d2af06545e98fa0da78e0e1e395e44fa0500301a96e3b4c040a3",
         "orders": "c95e731583da151d5b28db7940f4109bc999014c6d4ad125bbce553b6e6d282a"
       }
+    },
+    {
+      "id": "N46",
+      "title": "Bounded same-actor wallet action acknowledgement check",
+      "owner": "overnight_interface",
+      "state": "in_progress",
+      "depends_on": [
+        "N19",
+        "N45"
+      ],
+      "base": "4fa74afb37651cd360008c50c40def8457b25cb2",
+      "worktree": "/workspace/BARK-overnight-wallet-response",
+      "branch": "overnight/wallet-response-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/wallet-response-evaluation/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RESPONSE-INVESTIGATION.md"
+      ],
+      "candidate": null,
+      "independent_review": null,
+      "lease_stage": "proof_only_no_wallet_runtime_edits",
+      "gap_evidence": "wallet app.request checks actor/projection/minimumversion and duplicateboolean, but no request/action acknowledgement. A genuine oldsameactor actionresponse may falselyconfirmrevocation whileviewstaysold; actual impact not yet established.",
+      "acceptance": [
+        "One normalrevoke control andsame-actorheldresponse case using existingacceptedfake-session setup",
+        "CompareUI/sessionprojection vsactualuserprojection and backenddry-run/refusal/exactretry; no realsigning/credential/transaction",
+        "Preserveactorprivacy/scopedclock, do not useglobalversion or inventexecutionauthority",
+        "Freezeproofbeforeanyfix; <=15min initialproof effort thenreport/stopifambiguous; originaldeadlineunchanged",
+        "No runtime/model/journal edits untilcoordinatoradmissionafterconcreteimpact"
+      ]
     }
   ],
   "usage": {
