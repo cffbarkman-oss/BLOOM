@@ -410,7 +410,7 @@
       "kind": "independent P2",
       "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
       "issue": "Valid older same-actor200 regresses known amendment and enables recommendation over current critical discrepancy",
-      "status": "Owner correction pending; backend stale mutation still rejects"
+      "status": "Independently closed at01af766; review6161d0e"
     },
     {
       "id": "INDEPENDENT-N18-UNBROKEN-TEXT",

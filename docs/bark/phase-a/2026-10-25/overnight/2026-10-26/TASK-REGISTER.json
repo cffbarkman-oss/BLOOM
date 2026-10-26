@@ -132,8 +132,8 @@
         "N27",
         "N28"
       ],
-      "current_frozen_scope": "N20 corrected19eeefe;N22,N25,N21 queued",
-      "activity": "N20 stale-response finding routed to owner;N22/N25/N21 queued",
+      "current_frozen_scope": "N20 accepted; N22 next",
+      "activity": "N22, N25, N21, N01 test addendum and N23 independent reviews",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -785,7 +785,7 @@
       "id": "N20",
       "title": "Fictional unfunded boost nomination and review",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01"
       ],
@@ -796,14 +796,23 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "01af7666f5a5cd0925ce769421380184c030baf1",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "01af7666f5a5cd0925ce769421380184c030baf1",
+        "commit": "6161d0e4cb4bc4b3a9e1535b2bdc1050d1e06705",
+        "node_tests": 17,
+        "browser_groups": 11,
+        "independent_groups": 7,
+        "closure_groups": 5,
+        "material_findings_open": 0,
+        "scope": "Fictional unfunded nomination/review only; funding/campaign activation remains unavailable"
+      },
       "worktree": "/workspace/BARK-overnight-boost",
       "branch": "overnight/boost-study-2026-10-26",
       "base": "547f7bc",
       "integration": "d3cec0c",
       "implementer_tests": "16 Node and10 browser groups after response-binding correction",
       "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected",
-      "review_finding": "Actor binding, persistent version floor and historical pattern pins corrected; independent closure pending",
+      "review_finding": "Both actor binding and stale-projection P2s independently closed",
       "previous_candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2",
       "prior_candidates": [
         "19eeefeca47686f14c7aae541cf625afc95a786a",
@@ -1273,6 +1282,10 @@
       "observed_utc": "2026-10-26T05:01:02Z",
       "event": "Current30-file localNode assembly passes279checks;N26/N24active;pendingindependentreviews separate",
       "receipt": "WINDOW-CHECKPOINT-0501.json"
+    },
+    {
+      "event": "Unfunded nomination/review accepted after both response-integrity fixes",
+      "review": "6161d0e4cb4bc4b3a9e1535b2bdc1050d1e06705"
     }
   ],
   "rolling_supply": {
