@@ -1,0 +1,23 @@
+{
+  "status": "PASS_CHANGED_LOCAL_JOURNEY_NOT_INDEPENDENT_ACCEPTANCE",
+  "checks": [
+    "Trusted actual launcher→existing chart→V2 review/apply renders1/2/4/8 visible price plots with retained data and desktop fit",
+    "390px keyboard focus selects one mobile pane while retaining desktop8 and writing no saved profile",
+    "Actual combined discovery link resolves exact Orchard context in the separate order page with no POST, book alias or premature chart-reader link",
+    "Changed front door preserves every launched journal/manifest and restricts browser HTTP to started loopback origins"
+  ],
+  "screenshots": [
+    {
+      "path": "desktop-eight-integrated.png",
+      "sha256": "f934d554ee5b310ffe507cd62c4bd8d56075250e39ca6b08a64da4d8a77b9889"
+    },
+    {
+      "path": "mobile-integrated.png",
+      "sha256": "1541aeabd5f486ae5419813ec900b8f1c9220b1b6fddc4cd278b2115fbd5b853"
+    },
+    {
+      "path": "readonly-order-context-integrated.png",
+      "sha256": "ea5ee434d326e8f2b076cba0e6441f2839239fb5f7b8d9e0cfd99d931fd3d503"
+    }
+  ]
+}

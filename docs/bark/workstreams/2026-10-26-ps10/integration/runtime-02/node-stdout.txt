@@ -1,0 +1,28 @@
+✔ one launcher starts isolated creator/order studies, closes both and preserves restart state (161.951273ms)
+✔ unadmitted optional renderer fails startup and releases already opened journals (50.11544ms)
+✔ corrupt order journal remains intact and failed startup releases creator writer (50.295766ms)
+✔ directory and CLI inputs are explicit; unknown switches do not start services (1.643865ms)
+✔ opt-in previews retain separate origins, tokens, read-only backing and joint cleanup (62.169806ms)
+✔ preview option is explicit, unique and does not weaken the reviewed chart gate (60.793451ms)
+✔ companion index lists only started isolated handles, never tokens or shared contexts (128.377953ms)
+✔ companion durable histories survive restart separately and optional previews remain absent (96.888731ms)
+✔ late renderer failure closes every companion listener and retains durable files (121.166226ms)
+✔ explicit companion mode retains the exact admitted renderer gate (58.720122ms)
+✔ CLI SIGINT jointly stops companion listeners and keeps restart data (367.792846ms)
+✔ CLI SIGTERM jointly stops companion listeners and keeps restart data (292.18543ms)
+✔ original evidence and explicitly updated active runtime assembly remain verified (453.014263ms)
+✔ active runtime corruption is rejected, including admitted N27 and unchanged servers (833.593603ms)
+✔ current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests (1991.352769ms)
+✔ index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks (1.409809ms)
+✔ navigation server exposes only its read-only local projection with no proxy or credentials (76.697243ms)
+✔ selected response-supporting sources require exact membership, candidate and active bytes (2678.992061ms)
+✔ PS04 chart source additions are explicit while prior manifests stay immutable (5327.899911ms)
+✔ PS10 project context sources require exact dependency and consumer bindings (4381.660282ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15855.137699

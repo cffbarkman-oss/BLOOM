@@ -477,6 +477,88 @@
         "existing Codex runtime first"
       ],
       "external_spend_authorized": 0
+    },
+    {
+      "id": "AE-T01",
+      "packet": "AE-PILOT-01",
+      "title": "Generated read-only interface/order static-module closure",
+      "state": "approved_dependency_gated",
+      "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
+      "files": [
+        "engineering/ae-pilot/tasks/route-closure/"
+      ],
+      "dependencies": [
+        "AE02 enforced model access",
+        "AE03 fenced attempt dispatch"
+      ],
+      "base": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+      "requirement_refs": [
+        "PS12 exact changed-boundary source validation",
+        "AE02 representative real nonfinancial task",
+        "N31 missing static module route regression history"
+      ],
+      "reuse": [
+        "Node24 vm.SourceTextModule parse-only static dependency graph",
+        "Existing fixed loopback read-only study server routes",
+        "Existing PS12 source/hash and independent-review contracts"
+      ],
+      "original_work_reason": "Existing selected-pin checks and enumerated alias controls do not recursively resolve actual browser ES import closure; coverage gap inspected before admission",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:44:57.139405+00:00",
+        "started_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "execution": "NOT RUN",
+      "model_success_claimed": false,
+      "exclusions": [
+        "No product runtime edits",
+        "No external indexing/provider",
+        "No new parser/library or renderer",
+        "No copied credentials or fallback paid inference",
+        "No repeated accepted browser interaction campaign"
+      ]
+    },
+    {
+      "id": "AE-T02",
+      "packet": "AE-PILOT-01",
+      "title": "Generated read-only project-chart static-module closure",
+      "state": "approved_dependency_gated",
+      "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
+      "files": [
+        "engineering/ae-pilot/tasks/route-closure/"
+      ],
+      "dependencies": [
+        "AE-T01 integrated_verified",
+        "PS10-P04 independently accepted and integrated"
+      ],
+      "base": "PENDING_P04_FROZEN_BASE",
+      "requirement_refs": [
+        "PS12 exact changed-boundary source validation",
+        "AE02 representative real nonfinancial task",
+        "N31 missing static module route regression history"
+      ],
+      "reuse": [
+        "Node24 vm.SourceTextModule parse-only static dependency graph",
+        "Existing fixed loopback read-only study server routes",
+        "Existing PS12 source/hash and independent-review contracts"
+      ],
+      "original_work_reason": "Existing selected-pin checks and enumerated alias controls do not recursively resolve actual browser ES import closure; coverage gap inspected before admission",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:44:57.139405+00:00",
+        "started_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "execution": "NOT RUN",
+      "model_success_claimed": false,
+      "exclusions": [
+        "No product runtime edits",
+        "No external indexing/provider",
+        "No new parser/library or renderer",
+        "No copied credentials or fallback paid inference",
+        "No repeated accepted browser interaction campaign"
+      ]
     }
   ],
   "ready_successors": [
@@ -499,5 +581,20 @@
       "source_commit": "5fe03b2530d4b7c35db02f028d4df035556f0b6f",
       "scope": "AE01\u2013AE05 only"
     }
-  ]
+  ],
+  "acceptance_targets": {
+    "CH22": {
+      "source": "docs/bark/production-plan/2026-10-25/baseline/CHART-CATALOGUE.md:131",
+      "pilot_target_fps": 60,
+      "degraded_floor_fps": 30,
+      "pilot_p95_input_ms": 100,
+      "qualification": "NOT QUALIFIED: headless 2/8 baseline/delta does not establish agreed-device p95, FPS, thermal/battery or production targets"
+    },
+    "CH17_remaining": [
+      "Linked-symbol groups",
+      "Mobile comparison",
+      "Full saved viewport semantics",
+      "Full CH17/S07/S41 acceptance"
+    ]
+  }
 }
