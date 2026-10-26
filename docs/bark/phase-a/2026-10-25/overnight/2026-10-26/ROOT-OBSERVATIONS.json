@@ -450,6 +450,14 @@
       "actual_sha256": "374d14aed6b99e5790203aebf884efff0591c4055e8cb93f4771a1f1b5010df1",
       "existing_N27_manifest_sha256": "d3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5",
       "disposition": "Refresh explicit assembly receipt after remaining N32 interface change; no runtime exemption or old receipt rewrite"
+    },
+    {
+      "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8",
+      "assembly": "f1074aa",
+      "command": "node --test phase-a/launchpad/overnight/mobile-check/*.test.mjs",
+      "exit": 0,
+      "passed": 2,
+      "scope": "Immutable provenance and explicit-runtime corruption controls only; five touch flows are implementer evidence pending review"
     }
   ],
   "findings": [

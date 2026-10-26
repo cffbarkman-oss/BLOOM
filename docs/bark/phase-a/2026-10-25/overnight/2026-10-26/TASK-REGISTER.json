@@ -138,7 +138,7 @@
         "N32"
       ],
       "current_frozen_scope": "N20 accepted; N22 next",
-      "activity": "N21 chart closure, then N01 addendum/N23/N24/N26/N28/N27 frozen candidates",
+      "activity": "N24/N26/N27/N28 compatibility and importer/N29/N30/N31; N32 still active",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -1173,7 +1173,7 @@
       "id": "N31",
       "title": "Trusted emulated-touch journey checks",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N02",
         "N05",
@@ -1193,11 +1193,14 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N29 frozen; existing owner free; no product files assigned, route actual defects to their owner",
-      "candidate": null,
+      "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-touch",
       "branch": "overnight/emulated-touch-2026-10-26",
-      "base": "ff8d1e87328d19c33966bf71e37720de9fbcdbba"
+      "base": "ff8d1e87328d19c33966bf71e37720de9fbcdbba",
+      "integration": "f1074aa",
+      "implementer_tests": "2 source checks;5 flows,25 trusted taps/19touch scrolls on explicitff8d1e8 baseline",
+      "activity": "Frozen; final assembly rerun must explicitly name its runtime commit"
     },
     {
       "id": "N32",
@@ -1616,6 +1619,10 @@
     {
       "event": "Private synthetic presets independently accepted with preserved financial/support state",
       "review": "1d1d25d1219abfb7a1698df71f94c480a4d7cdff"
+    },
+    {
+      "event": "Bounded trusted emulated-touch check frozen; original runtime evidence preserved, no physical-device claim",
+      "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8"
     }
   ],
   "rolling_supply": {
