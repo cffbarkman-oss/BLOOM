@@ -1,4 +1,4 @@
-Latest intermediate receipt: [04:00 UTC](WINDOW-CHECKPOINT-0400.json). Active window; 154 current Node checks pass, pending independent scopes remain explicit.
+Latest intermediate receipt: [04:00 UTC](WINDOW-CHECKPOINT-0400.json). At that checkpoint 154 Node checks passed; later candidates and findings are tracked in TASK-REGISTER.json.
 
 Latest intermediate receipt: [03:34 UTC](WINDOW-CHECKPOINT-0334.json). Active rolling window; this is not a completion/production receipt.
 
