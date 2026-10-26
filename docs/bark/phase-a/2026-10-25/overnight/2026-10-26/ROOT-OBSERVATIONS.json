@@ -91,6 +91,13 @@
       "exit": 0,
       "passed": 13,
       "visual_observation": "Actual desktop/mobile public captures inspected; no independent acceptance inferred"
+    },
+    {
+      "candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084",
+      "command": "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs",
+      "exit": 0,
+      "passed": 16,
+      "visual_observation": "Actual desktop-log/mobile chart captures inspected; independent review pending"
     }
   ],
   "findings": [

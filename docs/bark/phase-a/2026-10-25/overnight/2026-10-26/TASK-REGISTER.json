@@ -113,7 +113,7 @@
         "N16",
         "N17"
       ],
-      "current_frozen_scope": "N12 at18f0acce82c17ad7b86c57e5b83d113a6c169c6e",
+      "current_frozen_scope": "N12 correctedb8ae2a9;N13 queued",
       "activity": "N12 community review;N13/N14 implementation active"
     },
     {
@@ -452,7 +452,7 @@
       "id": "N13",
       "title": "Chart drawings and saved local presentation",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N06"
       ],
@@ -461,13 +461,17 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-DRAWINGS-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084",
       "independent_review": null,
       "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
       "resource_dependency": "N08 frozen; review corrections take priority",
       "worktree": "/workspace/BARK-overnight-chart-drawings",
       "branch": "overnight/chart-drawings-2026-10-26",
-      "base": "68e8b6e"
+      "base": "68e8b6e",
+      "integration": "14737b6",
+      "preservation_head": "280738d",
+      "implementer_tests": "16Node +13browser groups;3new captures;13old files unchanged",
+      "root_checks": "16Node tests pass;actual desktop/mobile chart captures inspected"
     },
     {
       "id": "N14",
@@ -494,18 +498,21 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [
         "N01"
       ],
-      "resource_dependency": "N13 freeze; existing review corrections take priority",
+      "resource_dependency": "N13 frozen; earlier review corrections take priority",
       "files": [
         "phase-a/launchpad/overnight/notification-study/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-notifications",
+      "branch": "overnight/notification-study-2026-10-26",
+      "base": "14737b6"
     },
     {
       "id": "N16",
@@ -679,6 +686,10 @@
     {
       "event": "Private revision context shown before restore;public projection unchanged;N14 resumed",
       "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39"
+    },
+    {
+      "event": "N13 annotations frozen;N15 notification study starts in separate namespace",
+      "candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084"
     }
   ],
   "rolling_supply": {
