@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": [
+    "17 fixed-route/CSP/context/method controls pass",
+    "Genuinely newer direct edit is unsaved and may retain historical Saved notice; this alone is not the prior-file-intent finding",
+    "Valid foreign saved revision is preserved and stale writer cannot overwrite it",
+    "Same-revision changed body invalidates staged load without replacing unsaved view",
+    "Fresh explicitly confirmed load applies both pane bodies, including hidden B, without waiting on hidden rendering",
+    "Changed mobile focus invalidates reviewed load; forced stale Apply has no effect",
+    "Desktop/mobile profiles and legacy/named keys remain independent after valid conflict recovery"
+  ],
+  "knownEmbeddedCalendarImages": 2,
+  "externalTransport": 0,
+  "newFinancialOrSecurityQualification": false
+}

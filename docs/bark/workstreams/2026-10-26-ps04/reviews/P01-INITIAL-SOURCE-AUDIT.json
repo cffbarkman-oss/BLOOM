@@ -1,0 +1,9 @@
+{
+  "candidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15",
+  "status": "PASS",
+  "runtime": 9,
+  "unchangedReuse": 9,
+  "historicalModifiedSources": 4,
+  "artifacts": 40,
+  "scope": "Initial frozen P01 evidence/source only; a successor requires an explicit new overlay."
+}
