@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Native selection of a locked object must retain keyboard focus in that object row instead of trying to focus a disabled editor
++ actual - expected
+
++ null
+- 'drawing-1'
+
+    at file:///workspace/BARK-overnight-review/docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/n37-locked-selection-repro.mjs:3:1737 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: null,
+  expected: 'drawing-1',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
