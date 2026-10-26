@@ -139,6 +139,13 @@
       "exit": 0,
       "passed": 11,
       "scope": "Frozen planning source resolved by recorded Git base, immutable sources still checked; independent review pending"
+    },
+    {
+      "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5",
+      "command": "node --test phase-a/launchpad/overnight/notification-study/*.test.mjs",
+      "exit": 0,
+      "passed": 21,
+      "visual_observation": "Actual correction-history desktop and private-recovery mobile captures inspected; independent review pending"
     }
   ],
   "findings": [

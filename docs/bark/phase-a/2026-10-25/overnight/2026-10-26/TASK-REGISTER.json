@@ -546,7 +546,7 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -556,11 +556,14 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-notifications",
       "branch": "overnight/notification-study-2026-10-26",
-      "base": "14737b6"
+      "base": "14737b6",
+      "integration": "95ff760",
+      "implementer_tests": "21Node+11browser groups;3captures",
+      "root_checks": "21Node pass;desktop/mobile captures inspected"
     },
     {
       "id": "N16",
@@ -650,18 +653,21 @@
       "id": "N19",
       "title": "Fictional account wallet and recovery boundary study",
       "owner": "overnight_interface",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [
         "N01"
       ],
-      "resource_dependency": "N15 freeze; existing review corrections first",
+      "resource_dependency": "N15 frozen;earlier review corrections first",
       "files": [
         "phase-a/launchpad/overnight/wallet-boundary-study/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-wallet-boundary",
+      "branch": "overnight/wallet-boundary-2026-10-26",
+      "base": "95ff760"
     },
     {
       "id": "N20",
@@ -838,6 +844,10 @@
     {
       "event": "Chart startup-restore race fixed;N15 resumes;independent closure pending",
       "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036"
+    },
+    {
+      "event": "Notification study frozen;N19 fictional wallet-boundary work starts separately",
+      "candidate": "83e8743d08a8311fbe3714677fe89096279da1a5"
     }
   ],
   "rolling_supply": {
