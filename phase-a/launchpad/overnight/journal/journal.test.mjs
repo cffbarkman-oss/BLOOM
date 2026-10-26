@@ -141,3 +141,14 @@ test('two processes racing to recover one absent owner cannot both acquire',asyn
   }finally{for(const c of children)if(c.exitCode===null)c.kill('SIGKILL');await rm(directory,{recursive:true,force:true});}
  }
 });
+
+
+test('array encoding rejects hidden methods, accessors and symbol keys without invoking them',async()=>fixture(async({journal})=>{
+ let called=false;
+ const getter=[1];Object.defineProperty(getter,'map',{get(){called=true;return ()=>['forged'];}});
+ const custom=[1];Object.defineProperty(custom,'map',{value:()=>{called=true;return ['forged'];}});
+ const symbol=[1];symbol[Symbol('hidden')]=1;
+ const hiddenIndex=[1];Object.defineProperty(hiddenIndex,'0',{value:1,enumerable:false});
+ for(const payload of [getter,custom,symbol,hiddenIndex])await assert.rejects(journal.dispatch(req('one',1,'add',{payload})),/JOURNAL_JSON_ARRAY/);
+ assert.equal(called,false);assert.equal(journal.exportRecords().length,0);
+}));
