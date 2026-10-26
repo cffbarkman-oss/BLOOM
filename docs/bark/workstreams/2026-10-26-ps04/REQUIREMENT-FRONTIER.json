@@ -1,0 +1,116 @@
+{
+  "observed_utc": "2026-10-26T12:13:29.381903+00:00",
+  "authority": "PS04+PS05",
+  "scope": "Fullapprovedfirst-release family search; evidence/permission map, notcodecoverageaward",
+  "sources": [
+    "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+    "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
+    "docs/bark/production-plan/2026-10-25/OWNERSHIP-REGISTRY.json",
+    "docs/bark/production-plan/2026-10-25/03-OWNERSHIP-AND-REUSE.md",
+    "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json",
+    "docs/bark/workstreams/2026-10-26-ps04/product/WALKTHROUGH.md"
+  ],
+  "families": [
+    {
+      "id": "accounts-wallets",
+      "requirements": "J02/J08; S01\u2013S04/S09/S42",
+      "accepted_reuse": "N19/N46 accepted fictional boundary; N48 reload provenance proof only",
+      "actual_remaining_boundary": "Real wallet/auth/exit/rails lack admitted provider/runtime/permissions. N48 browser exact-command continuity remains a concrete local secondary gap.",
+      "dependency": "No supplier execution/credentials/signing; server/account binding remains unqualified",
+      "next_eligible_or_blocked": "Secondary local N48 minimal-receipt/compatible-lookup comparison before any correction; no larger server architecture by assumption"
+    },
+    {
+      "id": "creation-studio",
+      "requirements": "J14/J15; S31\u2013S34",
+      "accepted_reuse": "N02/N11/N24/N28/N32/N41/N43; actual assistance\u2192export\u2192creator attachment exercised0bd8f1d",
+      "actual_remaining_boundary": "Both paths remain; production configurations, metadata/media/provider compatibility unqualified",
+      "dependency": "No SDK construction/financial provider call/installation; preserve both path obligations",
+      "next_eligible_or_blocked": "Existing local studio/handoff accepted; do not rebuild or add duplicate fixture editor"
+    },
+    {
+      "id": "discovery-project-trading",
+      "requirements": "J02/J14/J15; S05\u2013S09/S34",
+      "accepted_reuse": "N02/N10/N23/N26/N30/N38/N40/N44; exact identities/warnings and mock lifecycle",
+      "actual_remaining_boundary": "Actual source/data/execution unqualified; chart/order studies have explicitly separate fixture/account contexts",
+      "dependency": "Shared intelligence registry maturity unverified/runtime access false; provider/data calls excluded",
+      "next_eligible_or_blocked": "A context seam is eligible only after concrete missing transition + matching fixture identity is established; walkthrough did not rank it above CH17"
+    },
+    {
+      "id": "conditioned-orders",
+      "requirements": "S08/S09/S41; CH15/CH16",
+      "accepted_reuse": "N04/N05/N08/N45; accepted manual conditions/linked partial and unknown states",
+      "actual_remaining_boundary": "Production predicate monitoring/venue capabilities and standing authority unqualified",
+      "dependency": "No actual data/venue/wallet grants; no new financial engine or customer order cap",
+      "next_eligible_or_blocked": "Reuse existing deterministic contracts. Current source gives no reason to rerun accepted engine campaign"
+    },
+    {
+      "id": "charts-device-workspace",
+      "requirements": "S07/S41; CH17/CH21/CH22",
+      "accepted_reuse": "N06/N13/N21/N35/N36/N37/N39/N42; P01 current code",
+      "actual_remaining_boundary": "Verified one-price-view/shared-device-settings gap; P01 two panes + focused mobile/profile settings active",
+      "dependency": "Existing pinned renderer admitted; no new vendor/package/feed. Legacy drawing/study/parser contracts reused",
+      "next_eligible_or_blocked": "P02 inspect and close actual remaining1/2/4/8 desktop/resource/device boundary after P01review; N39named-layout\u2192newpane seam if still absent"
+    },
+    {
+      "id": "progression-history",
+      "requirements": "J11/J13; S11/S26/S29/S36",
+      "accepted_reuse": "N17/N22 supplied evidence/flow-neutral arithmetic; rank separate from subscription",
+      "actual_remaining_boundary": "Real qualified live-history/rank proof missing; founding history must start at first actual release",
+      "dependency": "No production financial records or data collection; no duplicate scoring/history engine",
+      "next_eligible_or_blocked": "Do not invent ranks/eligibility or more static scorecards; retain live history and separate paper start commitments"
+    },
+    {
+      "id": "rewards-referrals-claims",
+      "requirements": "J16; S35/S36",
+      "accepted_reuse": "N09/N40 plus accepted supplied-receipt entitlement model; owed/funded/pending/paid distinct",
+      "actual_remaining_boundary": "Authentic earned fees/eligibility/backing and constrained claims unqualified",
+      "dependency": "P2/Q1\u2013Q6/financial SDK execution excluded; design lane only",
+      "next_eligible_or_blocked": "No new ledger/model. Use current views; qualify authentic interfaces under future permission"
+    },
+    {
+      "id": "charity-holder-distributions",
+      "requirements": "J16/S35",
+      "accepted_reuse": "N09 static prospective60/40\u219250/50 rights example; holder/charity eligibility explicitlyUNKNOWN",
+      "actual_remaining_boundary": "No actual qualified beneficiary controls/adapters/snapshot. SourceJ16calls choosequalifiedbeneficiary\u2192previewnextdistribution; current study is read-only",
+      "dependency": "Eligible holder snapshot/charity verification not supplied; adapter/funding mechanism unqualified; do not manufacturequalifiedcards",
+      "next_eligible_or_blocked": "Retain first-release dependency. Nonfinancial draft UX may be assessed if useful fixtures/contract exist, but cannot substitute for qualified adapter or alter accrued liabilities"
+    },
+    {
+      "id": "community-notifications-support",
+      "requirements": "J09/J18/J20; S24/S26/S37/S38/S40",
+      "accepted_reuse": "N12/N14/N15/N27/N34/N47 local public-role/privacy/unsent support/case flows",
+      "actual_remaining_boundary": "Production transport, project control, named staffing/payment/restart obligations unqualified",
+      "dependency": "No external service/newprovider integration or operator appointments",
+      "next_eligible_or_blocked": "Reuse accepted local models and scoped changes only on demonstrated gap; no duplicate moderation/case engine"
+    },
+    {
+      "id": "free-creation-assistance",
+      "requirements": "J14; S14/S31",
+      "accepted_reuse": "N18/N41 prewritten proposals + consent in studio; actualpath exercised",
+      "actual_remaining_boundary": "Actual model quality/cost/allowance and service admission missing",
+      "dependency": "No paid service/newAIprovider call; preserve free direction and no spend/publish authority",
+      "next_eligible_or_blocked": "Current fixtures remain labelled; do not call them AI inference or reopen packaging"
+    },
+    {
+      "id": "boosting",
+      "requirements": "J16/S35",
+      "accepted_reuse": "N20 unfunded eligibility/nomination/review study",
+      "actual_remaining_boundary": "Actual campaigns budget/operations unapproved",
+      "dependency": "No award/funding/principal diversion/spend",
+      "next_eligible_or_blocked": "Existing unfunded UI retained; no extra campaign task"
+    }
+  ],
+  "current_owned": "PS04-P01 overnight_journal chart-study;PS04-A01overnight_interfacedesign",
+  "bounded_successors": [
+    "PS04-P02: actualremainingCH17/S41boundaryafterP01review",
+    "N48secondary: actualbrowserrequestprovenancecomparison, onlyifhigher-value/remainingcapacityandseparatelease"
+  ],
+  "not_admitted": [
+    "Liveproviders/financialimplementation",
+    "Duplicateintelligence/scoring/ledgerengine",
+    "Speculativebeneficiaryqualificationcards or campaigns",
+    "Legalresearch/tasks"
+  ],
+  "legal_work_owner": "owner/hiredlegalteam; notaproductblock",
+  "stop_policy": "Atcomponentcompletion/blockage re-checkfullmap/owners/evidence/caps; emptyqueueisnotBarkcomplete"
+}

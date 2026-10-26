@@ -67,7 +67,7 @@
       "lane": "architecture",
       "title": "B1 reserve direction, three/six-month funding comparison and exact remaining inputs",
       "owner": "root",
-      "state": "in_progress",
+      "state": "preparation_complete_unfunded",
       "files": [
         "docs/bark/workstreams/2026-10-26-ps04/FUNDING-AND-RUNWAY.md",
         "docs/bark/workstreams/2026-10-26-ps04/FUNDING-INPUTS.json"
