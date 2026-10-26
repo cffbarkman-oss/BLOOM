@@ -1270,8 +1270,8 @@
     {
       "id": "N31",
       "title": "Trusted emulated-touch journey checks",
-      "owner": "overnight_journal",
-      "state": "changes_requested",
+      "owner": "overnight_interface",
+      "state": "in_progress",
       "depends_on": [
         "N02",
         "N05",
@@ -1293,8 +1293,8 @@
       "resource_dependency": "N29 frozen; existing owner free; no product files assigned, route actual defects to their owner",
       "candidate": "39f3fd8f7ecb192aa686b94b339411624f8c85d8",
       "independent_review": null,
-      "worktree": "/workspace/BARK-overnight-touch",
-      "branch": "overnight/emulated-touch-2026-10-26",
+      "worktree": "/workspace/BARK-overnight-current-touch",
+      "branch": "overnight/current-touch-2026-10-26",
       "base": "ff8d1e87328d19c33966bf71e37720de9fbcdbba",
       "integration": "f1074aa",
       "implementer_tests": "2 source checks;5 flows,25 trusted taps/19touch scrolls on explicitff8d1e8 baseline",
@@ -1322,8 +1322,10 @@
       "source_binding_fix": {
         "owner": "overnight_interface",
         "state": "in_progress",
-        "original_repro": "reviews/n31-kernel-binding-repro.mjs"
-      }
+        "original_repro": "reviews/n31-kernel-binding-repro.mjs",
+        "scope": "Explicit imported kernel.ts and directly served owned orchard.svg pins plus corruption controls; preserve all old48/53-file evidence"
+      },
+      "original_owner": "overnight_journal"
     },
     {
       "id": "N32",
