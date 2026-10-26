@@ -1271,7 +1271,7 @@
       "id": "N31",
       "title": "Trusted emulated-touch journey checks",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N02",
         "N05",
@@ -1292,7 +1292,17 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N29 frozen; existing owner free; no product files assigned, route actual defects to their owner",
       "candidate": "80b028f20170648eebec3af380f901973bb8a601",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "80b028f20170648eebec3af380f901973bb8a601",
+        "review_commit": "293ea63bf0c3c1d340fb7eb34a95798a698c0e66",
+        "flows": 5,
+        "trusted_taps": 25,
+        "trusted_scrolls": 19,
+        "current_project_sources": 55,
+        "source_tests": 4,
+        "material_findings_open": 0,
+        "scope": "Finite original/current emulated-touch evidence and selected project-source integrity, not physical device/participant/whole-runtime qualification"
+      },
       "worktree": "/workspace/BARK-overnight-current-touch",
       "branch": "overnight/current-touch-2026-10-26",
       "base": "ff8d1e87328d19c33966bf71e37720de9fbcdbba",
@@ -1301,7 +1311,7 @@
       "activity": "Frozen; final assembly rerun must explicitly name its runtime commit",
       "current_runtime_addendum": {
         "owner": "overnight_interface",
-        "state": "needs_review",
+        "state": "accepted through strengthened55-file guard",
         "base": "b0fb813b904dc7d92ee78bdbd093caf75f9c7e5d",
         "worktree": "/workspace/BARK-overnight-current-touch",
         "branch": "overnight/current-touch-2026-10-26",
@@ -1319,10 +1329,10 @@
         "report": "CURRENT-TOUCH-REPORT.md",
         "guard_followup_candidate": "80b028f20170648eebec3af380f901973bb8a601"
       },
-      "review_finding": "Guard omission corrected; four source checks/original repro/current five-touch flows pass; independent closure pending",
+      "review_finding": "Original kernel omission independently closed; old evidence preserved and current55-file guard/actualtouch accepted",
       "source_binding_fix": {
         "owner": "overnight_interface",
-        "state": "needs_review",
+        "state": "accepted",
         "original_repro": "reviews/n31-kernel-binding-repro.mjs",
         "scope": "55 selected project runtime files including direct kernel and SVG; complete runtime/environment closure not claimed",
         "candidate": "80b028f20170648eebec3af380f901973bb8a601",
@@ -1331,7 +1341,8 @@
         "root_original_repro": "PASS:kernel listed/read/rejected; actualhashunchanged4830b32d...",
         "runtime_files": 55,
         "flows": 5,
-        "verifier_sha256": "bd68c91e391468d1b7dce205ada0471a650f158116e3e09ceadc1e46ce07e302"
+        "verifier_sha256": "bd68c91e391468d1b7dce205ada0471a650f158116e3e09ceadc1e46ce07e302",
+        "review_commit": "293ea63bf0c3c1d340fb7eb34a95798a698c0e66"
       },
       "original_owner": "overnight_journal",
       "prior_candidates": [
@@ -1937,6 +1948,10 @@
       "observed_utc": "2026-10-26T07:15:19.809628Z",
       "event": "Allimplementationfrozen; fullcurrentNode379/44passes; independentreviewsofN31/N32/N33/N34pending",
       "receipt": "WINDOW-CHECKPOINT-0715.json"
+    },
+    {
+      "event": "Strengthened current touch/source binding independently accepted; no native or participant claim",
+      "review": "293ea63bf0c3c1d340fb7eb34a95798a698c0e66"
     }
   ],
   "rolling_supply": {
