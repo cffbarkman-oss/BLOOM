@@ -118,7 +118,8 @@
         "N21",
         "N22",
         "N23",
-        "N24"
+        "N24",
+        "N25"
       ],
       "current_frozen_scope": "N19 finala1f461bb",
       "activity": "N19 wallet original/final review;N20/N22queued;N21/N24active",
@@ -846,6 +847,28 @@
       "worktree": "/workspace/BARK-overnight-appearance-draft",
       "branch": "overnight/appearance-draft-2026-10-26",
       "base": "6e519ec"
+    },
+    {
+      "id": "N25",
+      "title": "Read-only window register consistency checker",
+      "owner": "coordinator",
+      "state": "needs_review",
+      "depends_on": [],
+      "files": [
+        "phase-a/launchpad/overnight/check_window.py",
+        "phase-a/launchpad/overnight/test_window_check.py",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WINDOW-CHECKER-REPORT.md",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WINDOW-CHECKER-RESULT.json"
+      ],
+      "acceptance": [
+        "Reject duplicate/cyclic/unknown dependencies",
+        "Reject active file/owner conflicts",
+        "Accepted rows require clean review and preserved commits",
+        "Report only; no scheduling, authorization, mutation or cap reset"
+      ],
+      "candidate": "see frozen commit carrying this report",
+      "independent_review": null,
+      "implementer_tests": "8 corruption controls and actual-register read-only validation pass"
     }
   ],
   "usage": {
