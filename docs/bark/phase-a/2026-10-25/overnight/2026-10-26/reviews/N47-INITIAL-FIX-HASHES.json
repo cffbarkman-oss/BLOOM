@@ -1,0 +1,18 @@
+[
+  {
+    "path": "n47-uncertain-retry-repro.mjs",
+    "sha256": "1c6ef8f8b2278aed597a538afc86b7f91eeb12ed189d2c237b4be1d31e4369bc"
+  },
+  {
+    "path": "N47-INITIAL-FIX-FINDING.md",
+    "sha256": "ece60b4d1f3793c437f1bdb81571e348eeabd4db599cfed25896401d794fd1d4"
+  },
+  {
+    "path": "N47-UNCERTAIN-OLD.json",
+    "sha256": "7374d1898ee923d02db6543349aa520747bd87f1a819c2975cddfbc80a6d4e5c"
+  },
+  {
+    "path": "N47-UNCERTAIN-OLD-ERROR.txt",
+    "sha256": "8da07fdf185bf2fb6dd6f7f80633a6f4d4ff5b23e07de43f63c6381fdadd03a9"
+  }
+]
