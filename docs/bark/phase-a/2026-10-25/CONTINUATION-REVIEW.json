@@ -180,6 +180,21 @@
         "matching-byte symlink escape"
       ],
       "limits": "No vendor execution/new fetch/deployment/controller/whole-core/settlement/commercial/security qualification. Portable checks establish internal receipt consistency only. Actual effective model/effort/speed unobservable."
+    },
+    {
+      "candidate": "cc052727516c853d2fd7beacb7e7062bae679930",
+      "integration_candidate": "6646dc4",
+      "scope": "Finite supplied synthetic earned-fee/entitlement receipt arithmetic only",
+      "reviewer": "phase_a_routed_review",
+      "result": "accepted; no material findings;18 supplied tests/portable+cached fee-mode verification and7 independent groups pass, including4000 deterministic adversarial operations (463 accepted/3537 rejected without mutation)",
+      "task_ids": [
+        "LP-ENTITLEMENT-MODEL"
+      ],
+      "results_sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
+      "script": "phase-a/evaluation/coordinator/reviews/ENTITLEMENT-independent-review.py",
+      "script_sha256": "841862ab60bc6415eb072c9a9a5536db1b98dbe80b9968b8b3e4669dac908f07",
+      "source_checks": "10 current+Git helper pins;12 frozen previews/four Bark closure hashes;4a51 gate/f64 epoch1 source94e/sourcecapsule/owner/run binding verified",
+      "limits": "Conditional supplied-receipt arithmetic only. No chain authentication/source of funds, actual collection/funded settlement/recipient rights, chosen production rounding/carry/conversion, holder/controller/deployment/security or operating-cost qualification. No Node recapture/vendor/network/installs/protected/config change. Effective settings unobservable."
     }
   ],
   "resolved_findings": [
@@ -242,8 +257,9 @@
     }
   ],
   "pending": [
-    "Finite exact-entitlement synthetic model implementation/review in progress under existing lease",
-    "Actual constrained holder/whole-core/deployment/security/fees/cost evidence gates remain unrun"
+    "Actual constrained-holder/whole-core/deployment/security qualification",
+    "Physical earned-fee collection/funding/recipient rights and production rounding/carry/claims",
+    "Full executable curve/direct configuration and real operating costs; all production suites remain unrun"
   ],
   "production_acceptance_rows": "100 unrun",
   "qualification_suites": "16 unrun",

@@ -95,5 +95,19 @@
     "status": "ACCEPTED_FINITE_ARITHMETIC_SOURCE_ONLY",
     "actual_holder_settlement": "NOT_QUALIFIED",
     "result_sha256": "3b45cf0176a8cc7e5eec46a3ce284df1fc99d3c09d1950dfb529e05b05afea65"
+  },
+  "independent_holder_source_review": {
+    "candidate": "f64c056a379505651fa709e12cc2bded3f7192f1",
+    "status": "ACCEPTED_SOURCE_TEXT_ONLY",
+    "actual_holder_qualified": false
+  },
+  "independent_entitlement_review": {
+    "candidate": "cc052727516c853d2fd7beacb7e7062bae679930",
+    "tests": 18,
+    "independent_groups": 7,
+    "adversarial_operations": 4000,
+    "status": "ACCEPTED_FINITE_SUPPLIED_RECEIPT_ARITHMETIC_ONLY",
+    "results_sha256": "a9960347148b03a820f4164a2d5d3ca6bc18aa8867c848f8ccd84edcae9e2882",
+    "actual_funding_settlement_rights": null
   }
 }

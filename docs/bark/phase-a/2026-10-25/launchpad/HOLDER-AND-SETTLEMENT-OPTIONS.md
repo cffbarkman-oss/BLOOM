@@ -42,7 +42,7 @@ The accepted native-curve example is unchanged: 0.68% gross; provider 20% of gro
 | Native 5% plus a funded exact top-up | Comparison fallback only. Requires actual native-paid receipts, correct recipient/asset/program/decimals and fee mode, carry-forward rules, conservation, earned-fee funding, retry/replay safety and prevention of double payment. |
 | Restricted segregated earned-fee claims with exact obligations | Preferred qualification comparison, pending proof. Receipt-bound funding and liabilities must remain distinct from uncollected accrual, unknown outcomes and paid claims. No arbitrary operator ledger, customer-wallet custody, implicit conversion, LP principal or unsupported subsidy is authorized. |
 
-A separate finite synthetic entitlement model is being implemented under the existing `LP-ENTITLEMENT-MODEL` lease. Its tests will check accounting assumptions and receipt-state conservation, **not** chain authentication, real fee collection, funded production claims, controller enforcement or commercial feasibility. Its independently reviewed result must be read alongside this source comparison before a combined feasibility conclusion.
+The separate finite synthetic entitlement model at `cc052727516c853d2fd7beacb7e7062bae679930` is now independently accepted for supplied-receipt arithmetic: 18 tests and seven additional groups, including 4,000 adversarial operations. Read its [qualification report](ENTITLEMENT-QUALIFICATION.md) and [current review receipt](../CONTINUATION-REVIEW.json) alongside this comparison. It does not establish chain authentication, real fee collection, funded production claims, controller enforcement or commercial feasibility.
 
 ## Reproduction and limits
 
