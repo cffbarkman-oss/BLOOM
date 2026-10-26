@@ -833,7 +833,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N06",
         "N13"
@@ -844,16 +844,19 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-STUDIES-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
+      "candidate": "687c75f18e8f81596a02be699e01e9c417dd1b51",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-chart-studies",
       "branch": "overnight/chart-studies-2026-10-26",
       "base": "dd07ffc",
       "integration": "b8a0a5e",
-      "implementer_tests": "28Node+3new size/browser groups+9study regressions",
+      "implementer_tests": "28Node+8geometry browser groups+9study/3size regressions",
       "root_checks": "27Node pass;desktop chart inspected",
-      "review_finding": "Legacy size correction frozen; additional independent P2: same timestamps differ by up to5.525px across price/RSI pane geometry",
-      "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
+      "review_finding": "Legacy size and actual plot geometry corrections frozen; independent closure pending",
+      "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+      "prior_candidates": [
+        "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7"
+      ]
     },
     {
       "id": "N22",
@@ -1016,7 +1019,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -1442,6 +1445,10 @@
     },
     {
       "event": "Independent chart pane pixel-alignment issue routed to owner; archive-support implementation preserved at safe checkpoint"
+    },
+    {
+      "event": "Matching timestamp pixel geometry corrected in chart panes; archived support resumed",
+      "candidate": "687c75f18e8f81596a02be699e01e9c417dd1b51"
     }
   ],
   "rolling_supply": {
