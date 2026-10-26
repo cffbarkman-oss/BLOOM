@@ -1,3 +1,5 @@
+Latest intermediate receipt: [current accepted batch](WINDOW-CHECKPOINT-0730.json). All33priorcomponenttasks have scoped independent acceptance, including correctedN32. The current Node suite passes379checks and post-refresh touch passes5flows. N35adds the two specified optionalchartstudies within the same unchanged window; no production gate is accepted.
+
 Current review follow-up: N32 appearance refresh has an open P2 binding finding; the original owner is correcting it. N31 and N33 reviews are accepted; N34 review continues. The earlier passing assembly receipts remain scoped to their recorded checks and do not close this newly found case. See [task states](TASK-REGISTER.json).
 
 Latest intermediate receipt: [07:15 UTC](WINDOW-CHECKPOINT-0715.json). All current implementation candidates are frozen. The full local assembly passes379checks across44files;29components are independently accepted andN31/N32/N33/N34 await review. Source-guard and first-case-anchor corrections have passing focused checks; neither is silently accepted. The original deadline remains unchanged.
