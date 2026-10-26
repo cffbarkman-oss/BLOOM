@@ -26,6 +26,13 @@
       "start_utc": "2026-10-26T16:25:45Z",
       "stop_utc": "2026-10-26T16:29:39.471219+00:00",
       "kind": "Read-only pinned-source compatibility preparation; not qualified security review"
+    },
+    {
+      "task": "PS10-A01 Dockview candidate comparison",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:29:39.471219+00:00",
+      "stop_utc": "2026-10-26T16:30:50Z",
+      "kind": "Pinned metadata/licence reads and future docking integration comparison; no installation/execution"
     }
   ],
   "actual_existing_compute_cost": null,

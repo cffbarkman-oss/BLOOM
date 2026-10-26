@@ -104,7 +104,9 @@
       "original_work_reason": "Map newly supplied concrete source counterexamples onto existing approved settlement/recovery design, no financial code execution",
       "qualified_verdict": false,
       "evidence": "reuse/pump-507ac062/EVIDENCE.json",
-      "mapping": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md"
+      "mapping": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md",
+      "additional_candidate_comparison": "reuse/dockview-c26490bf/COMPARISON.md",
+      "adoption_status": "Evidence/specimen reuse only; no financial handler or docking package admitted"
     }
   ],
   "ready_successors": [
