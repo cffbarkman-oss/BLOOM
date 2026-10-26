@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "complete",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "All admitted implementation/measurement and assembly reviews complete; no open findings",
+      "activity": "Await frozen N43 read-only legacy inspection under PS02-A; earlier reviews remain accepted",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -156,7 +156,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "All admitted scopes closed; no frozen review waiting",
+      "current_frozen_scope": "No current frozen continuation candidate",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
@@ -1893,6 +1893,36 @@
       "base": "b0f657739919cd5bf9cf30a04fd3b439c4c20f3d",
       "measurement_contract": "Three1440x1050 profiles;120bars;0/12/derived515validdrawings;2warmup then20control samples;3secondrAF interval each;raw/readback overhead separate;max10min runtime",
       "implementer_tests": "2deterministicchecks + readonlyaudit;3scenarios,onejustifiedordinaryrepeat;22.753sactive/52.860sconservativebound"
+    },
+    {
+      "id": "N43",
+      "packet_task": "PS02-A",
+      "title": "Read-only inspection of unavailable legacy appearance slot",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [
+        "N24",
+        "N28",
+        "N41"
+      ],
+      "base": "07136680071358d068744a174df52e7e0b5a536f",
+      "worktree": "/workspace/BARK-overnight-legacy-inspection",
+      "branch": "overnight/legacy-inspection-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/LEGACY-DRAFT-INSPECTION-REPORT.md"
+      ],
+      "specification": "inbox/PS02-A/TASK-SUPPLY.md",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "Current GETmetadata retains exact legacy canonical slot; preview validation makes load409; draft-ui.adopt rejects canonicalURL and offers no read-only view",
+      "acceptance": [
+        "Exact frozen N24 journal/manifest fixture hashes and replay/retry unchanged",
+        "Deliberate selected-slot/revision inspection, allowlisted complete inert content",
+        "No editor/preview/savedmetadata/journal mutation or active link",
+        "Stale/mismatched/corrupt responses stay unavailable; both paths and focused responsive keyboard checks",
+        "Optional distinct recovery-record download, never standard import/repair; independent review"
+      ]
     }
   ],
   "usage": {
@@ -2468,6 +2498,11 @@
       "packet": "PS01-S",
       "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-S/RECEIPT.json",
       "disposition": "Future pinned analysis reference; no current task/tool admission"
+    },
+    {
+      "packet": "PS02-A",
+      "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RECEIPT.json",
+      "disposition": "AdmittedN43 under unchanged originalwindow; priorstoppedcheckpoint historical"
     }
   ],
   "resource_observations": [
@@ -2512,7 +2547,9 @@
       "interruption_duration_seconds": null
     }
   ],
-  "checkpoint_status": "STOPPED_CURRENT_READY_QUEUE_EXHAUSTED",
+  "checkpoint_status": "CONTINUED_UNDER_ORIGINAL_WINDOW_PS02_A",
   "execution_checkpoint_utc": "2026-10-26T08:14:30Z",
-  "stop_reason": "All42registerednodesclosed;41scopeditemsacceptedandreviewcoordinationcomplete. Structuredreassessmentfoundnoremainingmeaningfulreadytask;productiondependenciesremainblocked.Originaldeadlineunchanged."
+  "previous_checkpoint_stop_reason": "All42registerednodesclosed;41scopeditemsacceptedandreviewcoordinationcomplete. Structuredreassessmentfoundnoremainingmeaningfulreadytask;productiondependenciesremainblocked.Originaldeadlineunchanged.",
+  "continued_utc": "2026-10-26T08:24:17.924768+00:00",
+  "prior_execution_checkpoint": "EXECUTION-CHECKPOINT.json"
 }

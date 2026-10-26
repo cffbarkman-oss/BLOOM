@@ -1,3 +1,5 @@
+> **26 October08:23UTC continuation:** PS02-A admitted asN43, read-only legacy appearance inspection. See [packet](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RECEIPT.json) and current register. The prior stopped checkpoint is historical. Same11:43:19UTC deadline/$0/no financial stages; reuse existing implementation/review contexts.
+
 > **26 October08:14:30UTC checkpoint:** current offline ready queue is closed; see [execution receipt](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/EXECUTION-CHECKPOINT.json). All41 scoped items accepted; no new stage/clock. Original11:43:19UTC deadline and all boundaries below remain. New concrete eligible work requires current admission; do not manufacture tasks or restart financial qualification.
 
 ## New owner-authorized offline window — 26 October 2026
