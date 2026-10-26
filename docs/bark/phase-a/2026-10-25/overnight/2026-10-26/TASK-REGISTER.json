@@ -1283,7 +1283,7 @@
       "id": "N33",
       "title": "Correct demonstrated muted-text contrast in companion views",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [],
       "base": "df72e1391ffa36305265777dd3cc08adc0d36405",
       "worktree": "/workspace/BARK-overnight-contrast",
@@ -1301,10 +1301,12 @@
         "Actual rendered-text measurements and focused responsive screenshots; exclusions explicit",
         "Frozen candidate and independent review; historical source/evidence preserved"
       ],
-      "candidate": null,
+      "candidate": "9918b294c8c3e4b7b58d9adcadca6a83c4577503",
       "independent_review": null,
       "evidence": "ROOT-CONTRAST-INITIAL.json:beneficiary7 and creator-studio11 rendered failures; interface/order initial views0; ROOT-CONTRAST-COMPANIONS.json:community2;other6defaultcompanions0,3opacity exclusions",
-      "limits": "Three demonstrated style files and bounded check/report; interface remains N32-exclusive; no new library/tool"
+      "limits": "Three demonstrated style files and bounded check/report; interface remains N32-exclusive; no new library/tool",
+      "integration": "29e8a52",
+      "implementer_tests": "20 observed failing nodes perlayout now0 at1440/390/320; nine captures; fullCSS exactone-token delta; model/journalunchanged"
     },
     {
       "id": "N34",
@@ -1808,6 +1810,14 @@
       "task": "N33",
       "event": "Selected model at capacity; agent turn failed with local partial edits retained",
       "response": "One resume request to same context; no model/speed/global change or clock reset",
+      "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T06:34:02.554315Z",
+      "owner": "overnight_journal",
+      "task": "N33",
+      "event": "Same-context resume succeeded; candidate frozen9918b29",
+      "response": "No model/settings change, one retry only",
       "interruption_duration_seconds": null
     }
   ]
