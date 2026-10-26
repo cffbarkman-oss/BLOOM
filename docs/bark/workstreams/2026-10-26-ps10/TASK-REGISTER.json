@@ -397,7 +397,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "minimal_native_boundary_pass_launch_argument_and_tool_profile_audit",
+      "state": "restricted_tool_profile_verified_real_dispatch_preparation",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -420,8 +420,9 @@
       "external_spend_authorized": 0,
       "worktree": "/workspace/BARK-ae-pilot",
       "branch": "engineering/ae-pilot-2026-10-26",
-      "blocker_reason": "Actual SDK model tool/environment profile proof and launch precedence audit before real dispatch; not absent account",
-      "continuation_packet": "AE-PILOT-02"
+      "blocker_reason": null,
+      "continuation_packet": "AE-PILOT-03",
+      "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing"
     },
     {
       "id": "AE03",
@@ -632,7 +633,7 @@
     {
       "id": "PS10-I02",
       "title": "Integrated discovery\u2192grounded chart\u2192read-only order context journey",
-      "state": "candidate_prepared_exact_commit_checks_pending",
+      "state": "exact_code_local_pass_independent_review",
       "owner": "root integrator; overnight_journal owns only new project-integration-browser-check.mjs/driver docs",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
@@ -661,12 +662,24 @@
       "lifecycle": {
         "ready_utc": "2026-10-26T18:03:38.671803+00:00",
         "started_utc": "2026-10-26T18:03:38.671803+00:00",
-        "component_dependencies_accepted_observed_utc": "2026-10-26T18:13:13.119016+00:00"
+        "component_dependencies_accepted_observed_utc": "2026-10-26T18:13:13.119016+00:00",
+        "review_ready_utc": "2026-10-26T18:21:46.046Z"
       },
-      "candidate": null,
+      "candidate": "ff98084bb1773e86e1adeb85be4fe442586ed435",
       "review": null,
       "blocker_reason": null,
-      "driver_candidate": "ff384a29c411347fbf90598cff657fa44098de2f"
+      "driver_candidate": "20ee6b184e35910bc15ec5faa4d22c8a4c08434c",
+      "material_findings": [
+        {
+          "kind": "DRIVER_ONLY",
+          "state": "DRIVER_CORRECTED_REAL_COMBINED_PASS_INDEPENDENT_REVIEW_PENDING",
+          "summary": "Initial incomplete Enter event emitted keydown/up without click, leaving creator studio; complete trusted Enter payload restores real Explore navigation",
+          "original_candidate": "1a0f7746a93b099595904555598082b9ae7dedf9",
+          "evidence": "integration/project-01/browser/BROWSER-RESULTS.json",
+          "correction": "project-integration-driver/keyboard-fix/DIAGNOSIS.json"
+        }
+      ],
+      "check_artifact": "integration/project-02/CHECKS.json"
     }
   ],
   "ready_successors": [
@@ -695,6 +708,13 @@
       "source_commit": "27021670221780344c1cbfa8f4cfaa7ebde40b35",
       "sha256": "730d408c0cc8b87f8209036c87bae321f2b13465284537e78661a2232a45a450",
       "scope": "Continue existing AE02/AE03 with installed minimal-runtime profile and launch precedence proof"
+    },
+    {
+      "id": "AE-PILOT-03",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-03-RECEIPT.json",
+      "source_commit": "bb4bf08d84ed639a2bb50a231543af94abbc8617",
+      "sha256": "5e05430c60e8debe152f51b3e4ad2ab98856d8b751c83afc2d56e929f2a1fbb1",
+      "scope": "Resolve inherited-tool configuration within existing AE02/AE03; covered by sanitized empty-system-MCP metadata and source proofs"
     }
   ],
   "acceptance_targets": {
