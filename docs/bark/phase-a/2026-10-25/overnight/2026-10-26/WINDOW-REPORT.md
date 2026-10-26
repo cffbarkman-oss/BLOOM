@@ -1,6 +1,6 @@
 # Offline window report — in progress
 
-This is a live handoff draft, **not a completion receipt**. The authorized window is 26 October 2026, 02:43:19–11:43:19 UTC. The [task register](TASK-REGISTER.json), exact candidate reviews and dated checkpoints control status. After the N32 correction review, 33 component tasks were independently accepted; the remaining reviews and fictional-case work were still active. The original exhausted Phase A is unchanged.
+This is a live handoff draft, **not a completion receipt**. The authorized window is 26 October 2026, 02:43:19–11:43:19 UTC. The [task register](TASK-REGISTER.json), exact candidate reviews and dated checkpoints control status. After the N32 correction review, 33 component tasks were independently accepted; N35’s bounded chart follow-on remains active. The original exhausted Phase A is unchanged.
 
 ## A. Work actually accepted
 
