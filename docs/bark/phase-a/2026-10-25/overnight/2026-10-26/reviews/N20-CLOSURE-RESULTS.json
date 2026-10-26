@@ -1,0 +1,12 @@
+{
+  "candidate": "01af7666f5a5cd0925ce769421380184c030baf1",
+  "checks": [
+    "eight HTTP/fetch/JSON/actor/capability/role/funding invalid successes fail closed with null projection and both forms disabled",
+    "known floor survives repeated failures that clear view and actor changes; equal-version conflicting content rejects; exact current critical amendment restored without enabling recommendation",
+    "deferred older reviewer response cannot replace newer valid observer context; no external browser request or exceptions",
+    "three copied-pattern current-file changes remain checked at original immutable base, not requalified or repinned",
+    "commercial policy/journal/browser current-byte corruptions fail; originals restored; original source receipt and all3 PNGs remain byte-identical"
+  ],
+  "financialAuthority": false,
+  "productionAuthentication": false
+}

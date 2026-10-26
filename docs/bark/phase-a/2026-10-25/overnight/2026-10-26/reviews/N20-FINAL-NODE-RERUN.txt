@@ -1,0 +1,25 @@
+✔ source pins preserve approved nomination scope and historical proposed cap without selecting it (24.216677ms)
+✔ initial funding, cap, payment and activation are unavailable; protected and owed funds stay excluded (1.34573ms)
+✔ unknown evidence remains unknown and cannot support recommendation; needs-information and declined remain available (1.08673ms)
+✔ self, known conflict, unknown conflict and observer cannot review even when evidence is supplied (0.656185ms)
+✔ all supplied cards permit only fictional later-review recommendation and never funding or campaign award (0.454489ms)
+✔ unresolved critical discrepancy stays visible and cannot be overcome by other supplied cards (0.866745ms)
+✔ amendment preserves original evidence/reasons, same nomination identity and supersedes stale review (0.594905ms)
+✔ strict evidence fields, supplied references/details and request descriptors fail without mutation/getter execution (2.238174ms)
+✔ no funding, amount, cap, activation or duplicate-nomination action is accepted (0.633122ms)
+✔ public fictional projections are detached and contain no raw journal/token or numerical award cap (0.425206ms)
+✔ journal duplicate/reordered/restart requests preserve one nomination and current amended evidence (23.066429ms)
+✔ HTTP fixture role/body/origin gates deny financial routes and preserve fixed funding (58.758952ms)
+✔ valid fixed projection matches every requested fixture actor and derives its same server capabilities (9.980179ms)
+✔ reviewer response cannot be adopted for observer or forge observer capabilities/role (2.251343ms)
+✔ malformed success body, incompatible funding, missing fields and invalid history remain rejected (2.564494ms)
+✔ own accessor/hidden array methods are rejected before executing and normalized presentation is detached (1.096764ms)
+✔ known version floor rejects an otherwise valid older same-actor projection (0.868118ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.332574
