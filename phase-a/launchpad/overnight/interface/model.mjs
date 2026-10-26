@@ -6,6 +6,7 @@ import {digest, need, keys, units} from '../../local/primitives.mjs';
 import {catalogue,discoveryView,preferences,linkedWalletFixture} from './discovery.mjs';
 import {presetTransition,presetView} from './presets.mjs';
 import {activityView} from './activity.mjs';
+import {positionsView} from './positions.mjs';
 
 export const SCALE=1000000n;
 export const projects=Object.freeze([
@@ -70,5 +71,5 @@ export function reduceApp(state,request){
 export function present(state){
  const trader=clone(state.trader);trader.available=clone(trader.balances);
  if(trader.pending){const q=trader.pending.quote,k=q.side==='buy'?'quote':q.tokenId;trader.available[k]=(units(trader.available[k])-units(q.debitUnits)).toString();}
- return {version:state.version,study:state.study,activity:activityView(state),creator:creatorView(state.creator),trader,projects:catalogue(projects),discovery:{...discoveryView(projects,state.discovery?.preferences),presets:presetView(state.discoveryPresets,state.discovery?.preferences)},linkedWallet:clone(linkedWalletFixture),archives:state.archives.map(a=>({study:a.study,unresolved:a.unresolved,creatorStage:a.creator.state?.snapshot.stage??'DRAFT',trades:a.trader.receipts.length})),simulation:true,network:'none',signing:'NONE'};
+ return {version:state.version,study:state.study,activity:activityView(state),positions:positionsView(state,projects),creator:creatorView(state.creator),trader,projects:catalogue(projects),discovery:{...discoveryView(projects,state.discovery?.preferences),presets:presetView(state.discoveryPresets,state.discovery?.preferences)},linkedWallet:clone(linkedWalletFixture),archives:state.archives.map(a=>({study:a.study,unresolved:a.unresolved,creatorStage:a.creator.state?.snapshot.stage??'DRAFT',trades:a.trader.receipts.length})),simulation:true,network:'none',signing:'NONE'};
 }
