@@ -1063,7 +1063,7 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "Predecessor frozen, same owner files released, all corrections first; final acceptance waits integration prerequisites",
-      "candidate": "306f22cb0004e1cb96cc7abffe4037eca1c185af",
+      "candidate": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-appearance-import",
       "branch": "overnight/appearance-import-2026-10-26",
@@ -1071,7 +1071,11 @@
       "compatibility_gate": "Legacy short-Unicode URL save reproduces persistent canonical expansion; validator/replay remain unchanged. Minimal exporter refusal and explicit N28 current-model pin receipt/startup selector require fresh compatibility review; no silent rewrite of historical data.",
       "export_boundary_candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
       "integration": "5c5f550",
-      "implementer_tests": "27studio/import/export/storage+9N18 compatibility;11browser groups"
+      "implementer_tests": "27studio/import/export/storage+9N18 compatibility;11browser groups",
+      "prior_candidates": [
+        "306f22cb0004e1cb96cc7abffe4037eca1c185af"
+      ],
+      "copy_clarification": "Local preview receives validated appearance; no remote upload or automatic save. Logic unchanged."
     },
     {
       "id": "N29",
