@@ -1,0 +1,85 @@
+DRAWING_STATE 1
+DIAGNOSTIC {
+  status: 'Focused pane A · mobile. Other pane settings retained.',
+  ready: true,
+  frames: [
+    { src: 'http://127.0.0.1:41493/pane-a', ready: true, bridge: true },
+    { src: 'http://127.0.0.1:41493/pane-b', ready: true, bridge: true }
+  ]
+}
+OVERFLOW {
+  width: 288,
+  scroll: 290,
+  elements: [
+    { tag: 'LABEL', id: '', cls: '', right: 290, width: 102 },
+    {
+      tag: 'SELECT',
+      id: 'drawing-tone',
+      cls: '',
+      right: 290,
+      width: 102
+    },
+    {
+      tag: 'TABLE',
+      id: '',
+      cls: '',
+      right: 1290.359375,
+      width: 1263.359375
+    },
+    {
+      tag: 'CAPTION',
+      id: 'table-caption',
+      cls: '',
+      right: 1290.359375,
+      width: 1263.359375
+    },
+    {
+      tag: 'THEAD',
+      id: '',
+      cls: '',
+      right: 1290.359375,
+      width: 1263.359375
+    },
+    {
+      tag: 'TR',
+      id: '',
+      cls: '',
+      right: 1290.359375,
+      width: 1263.359375
+    },
+    { tag: 'TH', id: '', cls: '', right: 299.90625, width: 51.65625 },
+    { tag: 'TH', id: '', cls: '', right: 356.828125, width: 56.921875 },
+    { tag: 'TH', id: '', cls: '', right: 432.3125, width: 75.484375 },
+    { tag: 'TH', id: '', cls: '', right: 507.796875, width: 75.484375 },
+    { tag: 'TH', id: '', cls: '', right: 583.28125, width: 75.484375 },
+    { tag: 'TH', id: '', cls: '', right: 671.484375, width: 88.203125 },
+    { tag: 'TH', id: '', cls: '', right: 805.8125, width: 134.328125 },
+    {
+      tag: 'TH',
+      id: '',
+      cls: '',
+      right: 922.234375,
+      width: 116.421875
+    },
+    { tag: 'TH', id: '', cls: '', right: 1054.75, width: 132.515625 }
+  ]
+}
+ERRORS [] [] []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(await val(`${child('a')}.document.documentElement.scrollWidth<=${child('a')}.innerWidth+1`))
+
+    at file:///workspace/BARK-ps04-product/phase-a/launchpad/overnight/chart-study/device-workspace-check.mjs:24:487 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

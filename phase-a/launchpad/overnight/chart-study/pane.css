@@ -1,0 +1,5 @@
+/* Fixed local workspace pane mode only; original single chart stays unchanged. */
+.device-pane>.banner,.device-pane>header,.device-pane .heading{display:none}.device-pane main{padding:10px}.device-pane .named-library{display:none}.device-pane .workspace{margin-top:0}.device-pane .presentation-controls #save-presentation,.device-pane .presentation-controls #restore-presentation{display:none}
+.device-pane .annotation-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.device-pane .annotation-two label,.device-pane .annotation-two select{min-width:0;max-width:100%}@media(max-width:350px){.device-pane .annotation-two{grid-template-columns:minmax(0,1fr)}}
+
+.device-pane .workspace-entry{display:none}
