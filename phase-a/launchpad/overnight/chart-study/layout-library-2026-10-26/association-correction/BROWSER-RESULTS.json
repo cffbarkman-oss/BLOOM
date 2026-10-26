@@ -1,0 +1,10 @@
+{
+  "status": "IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "checks": [
+    "Real store replacement followed by refresh clears the old match association without loading or writing",
+    "External rename and delete retire the previous association; explicit load alone associates the new version",
+    "Own acknowledged rename retains association; unavailable read clears it and recovery requires explicit load"
+  ],
+  "currentLabel": "Current chart is independent of the named library.",
+  "physicalDevices": "NOT_RUN"
+}
