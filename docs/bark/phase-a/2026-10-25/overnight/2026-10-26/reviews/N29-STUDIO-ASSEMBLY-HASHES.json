@@ -1,0 +1,30 @@
+[
+  {
+    "path": "N29-STUDIO-ASSEMBLY-BROWSER.json",
+    "sha256": "b4f0988869016fb83c5a2d5cd5e4f82ade637d7ca786247c4267c6eba7128ba2"
+  },
+  {
+    "path": "N29-STUDIO-ASSEMBLY-INDEPENDENT.json",
+    "sha256": "72c467a074a2e1303a0885d7da8bf23e1f1cc6f6c7624fe176b97f1ef47c1ad2"
+  },
+  {
+    "path": "N29-STUDIO-ASSEMBLY-NODE.txt",
+    "sha256": "1cfc88d7d1804f40401b4a4e2ac23a56dd536c6344d5188bfe644dc29678f973"
+  },
+  {
+    "path": "N29-STUDIO-ASSEMBLY-RECEIPTS.json",
+    "sha256": "fba0d4d5df80fc862baae5b38f0387e564dee2a5734209e545d038e152b97494"
+  },
+  {
+    "path": "N29-STUDIO-ASSEMBLY-REVIEW.md",
+    "sha256": "57d29ba0fb54f60ace2b522ede87623b8b32be1c51c4faa2e9266b49aaa11659"
+  },
+  {
+    "path": "n29-studio-independent.mjs",
+    "sha256": "23ddc471a9291dffa8a02782ecf42c213ca518fbf0894723d8beb88d58eb056e"
+  },
+  {
+    "path": "n29-studio-receipts.py",
+    "sha256": "0cb9200ef63688a7cffdd83a7de46ddee91802d8a0c88f763ea3767971f2afc5"
+  }
+]
