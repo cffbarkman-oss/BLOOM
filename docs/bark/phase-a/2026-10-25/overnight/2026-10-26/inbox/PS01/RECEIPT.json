@@ -47,7 +47,7 @@
   "mac_access": false,
   "dispositions": {
     "PS01-A": {
-      "status": "partly_covered_follow_on_dependency_blocked",
+      "status": "follow_on_in_progress",
       "existing": [
         "N01",
         "N02",
@@ -60,13 +60,14 @@
     "PS01-B": {
       "status": "covered_accepted",
       "task": "N09",
-      "gap": "No beneficiary activity view exists; use immutable synthetic snapshots/accepted entitlement results",
-      "independent_review": "9ab78da3033a8768b89714ac01f1816808b9c3bd"
+      "independent_review": "9ab78da3033a8768b89714ac01f1816808b9c3bd",
+      "identified_gap": "No beneficiary activity view exists; use immutable synthetic snapshots/accepted entitlement results"
     },
     "PS01-C": {
-      "status": "ready_admitted",
+      "status": "covered_accepted",
       "task": "N10",
-      "gap": "N02 has two cards but no optional filters, exact-identity search/deep-link or duplicate-ticker coverage"
+      "identified_gap": "N02 has two cards but no optional filters, exact-identity search/deep-link or duplicate-ticker coverage",
+      "independent_review": "7e3daeff436e180c7d69602d9f7e4eb61722e1a3"
     },
     "PS01-D": {
       "status": "embedded_feature_acceptance",

@@ -118,7 +118,7 @@
       "kind": "independent P2",
       "issue": "Section fragment links discard selected project/network and reload can select another tradable fixture",
       "candidate_fix": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
-      "status": "Root six-case browser regression passes; independent closure pending"
+      "status": "Independently closed at9c55b52; review7e3daef"
     }
   ],
   "new_packages": 0,

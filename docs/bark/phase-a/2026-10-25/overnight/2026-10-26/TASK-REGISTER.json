@@ -109,8 +109,8 @@
         "N12",
         "N13"
       ],
-      "current_frozen_scope": "N10 at 56c124eb13b8188a906b185990ae035795a5dfb6",
-      "activity": "N10 discovery review; N08/N11 implementations active"
+      "current_frozen_scope": "N11 at d5560cecc881d113b24f1bc3e49a0a93f9358496",
+      "activity": "N11 creator-studio review; N08/N12 implementation active"
     },
     {
       "id": "N04",
@@ -314,7 +314,7 @@
       "packet_task": "PS01-C",
       "title": "Persistent discovery filters and exact evidence context",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N02"
       ],
@@ -332,11 +332,21 @@
         "PS01-D help/AX and responsivebrowsercases"
       ],
       "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "7e3daeff436e180c7d69602d9f7e4eb61722e1a3",
+        "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+        "node_tests": 19,
+        "original_browser_groups": 14,
+        "discovery_browser_groups": 11,
+        "route_regressions": 6,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Finite synthetic discovery extension; N08 excluded"
+      },
       "implementer_tests": "19 Node;14 existing browser +11 discovery groups;3 new captures",
       "review_finding": {
         "priority": "P2",
-        "status": "fix awaiting independent closure",
+        "status": "closed independently",
         "summary": "Fragment section navigation loses selected project/network; reload can restore a different tradable project",
         "reported_by": "phase_a_routed_review",
         "fix_owner": "overnight_interface",
@@ -486,6 +496,10 @@
         "d5560cecc881d113b24f1bc3e49a0a93f9358496",
         "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36"
       ]
+    },
+    {
+      "event": "N10 accepted after exact route correction; all seven independent groups pass;N11 review and N08/N12 work continue",
+      "review": "7e3daeff436e180c7d69602d9f7e4eb61722e1a3"
     }
   ],
   "rolling_supply": {

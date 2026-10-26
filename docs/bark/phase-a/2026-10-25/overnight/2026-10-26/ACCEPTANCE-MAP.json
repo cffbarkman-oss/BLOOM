@@ -101,9 +101,10 @@
       "tasks": [
         "N10"
       ],
-      "state": "FROZEN_AWAITING_INDEPENDENT_REVIEW",
-      "candidate": "56c124eb13b8188a906b185990ae035795a5dfb6",
-      "limits": "Synthetic exact identities, filters and evidence; no live index or safety classification"
+      "state": "ACCEPTED_SYNTHETIC_DISCOVERY",
+      "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36",
+      "limits": "Synthetic exact identities, filters and evidence; no live index or safety classification",
+      "evidence": "reviews/N10-REVIEW.md"
     },
     {
       "journeys": [
