@@ -1497,7 +1497,7 @@
       "id": "N35",
       "title": "Specified common chart studies: Bollinger bands and MACD",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N06",
         "N13",
@@ -1510,7 +1510,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-COMMON-STUDIES-REPORT.md"
       ],
       "base": "28b8068d116474017942d1a303b11bb61fdc7e70",
-      "candidate": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
+      "candidate": "4910d9c4ca9278595f7737aa74e4b543883a38a7",
       "independent_review": null,
       "specification": "NEXT-FRONTIER.md",
       "gap_evidence": "Approved CH05 names Bollinger bands; CH06 names MACD. Existing local chart has SMA/EMA and ROC/RSI but neither of these common studies. First-release approved families include trend/momentum studies.",
@@ -1521,13 +1521,13 @@
         "All visible panels preserve same timestamp geometry under native axis/zoom gestures and narrow layouts",
         "Independent frozen-candidate review; exact source and limits retained"
       ],
-      "implementer_tests": "39Node,7browsergroups,8geometrysamples; exactv1/v2 maxlayouts migratev3",
+      "implementer_tests": "39Node; original7browser/8samples and correction3browser/13geometry samples; math/schemaunchanged",
       "root_tests": {
         "passed": 390,
         "files": 47,
         "receipt": "ROOT-NODE-N35.txt"
       },
-      "review_finding": "Inherited all-unavailable ROC/RSI timestamp geometry gap observed at15-minute/8-bar view; MACDcarrier aligns. Ownercorrectingallvisiblepanes; no waiver.",
+      "review_finding": "Inheritedshort-history/toggle geometry corrected using hiddenactual-close domains; exactreviewrepro passes, independentclosurepending",
       "partial_review": {
         "review_commit": "b12f74a7d7dd265eab111edce8b3bcada5d4b211",
         "scope": "Math and layout/source subset only; geometry remains open",
@@ -1537,7 +1537,10 @@
         "max_numeric_error": 2.29e-15,
         "legacy_max_layouts": 24,
         "v3_combinations": 96
-      }
+      },
+      "prior_candidates": [
+        "cac617b097157eaf06c980dadc7e8a87cd3daf35"
+      ]
     },
     {
       "id": "N36",
