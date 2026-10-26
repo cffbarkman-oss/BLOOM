@@ -10,6 +10,8 @@ node phase-a/launchpad/overnight/launcher.mjs --directory /tmp/bark-offline-stud
 
 It prints separate literal-loopback URLs, preserves each study in its own subdirectory, and closes both on Ctrl-C or after one hour. Supply `--chart-bundle /absolute/path/to/reviewed/lightweight-charts.standalone.production.js` to also start the chart study; the exact hash is verified and no download occurs. Without it charts are explicitly not started. Use only a directory intended for synthetic data. Startup failure closes already opened harnesses without deleting stored studies.
 
+Add `--include-previews` to also print separate URLs for the accepted read-only beneficiary view and appearance-only creator studio. These do not share accounts, journals, tokens or balances with the creator/order studies. Appearance data stays local to its page; it is not a submitted launch plan. The flag is optional and adds no provider, package or background worker. All started views close together; charts still need the explicit reviewed bundle.
+
 - [Creator/trader workspace](interface/README.md): durable synthetic creation and buy/sell recovery.
 - [Creator visual studio](creator-studio/README.md): independently reviewed appearance-only editor with fixed material disclosures.
 - [Journal](journal/README.md): bounded single-host persistence, replay and corruption handling.

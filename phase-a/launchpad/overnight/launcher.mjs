@@ -4,14 +4,17 @@ import {pathToFileURL} from 'node:url';
 import {startHarness as startCreator} from './interface/server.mjs';
 import {startHarness as startOrders} from './order-study/server.mjs';
 import {startChartHarness} from './chart-study/server.mjs';
+import {startBeneficiaryHarness} from './beneficiary-study/server.mjs';
+import {startStudioHarness} from './creator-studio/server.mjs';
 
-export async function startWorkspace({directory, chartBundle} = {}) {
+export async function startWorkspace({directory, chartBundle, includePreviews = false} = {}) {
   if (typeof directory !== 'string' || !isAbsolute(directory) || resolve(directory) !== directory) {
     throw Error('EXPLICIT_NORMALIZED_ABSOLUTE_STUDY_DIRECTORY_REQUIRED');
   }
   if (chartBundle !== undefined && (typeof chartBundle !== 'string' || !isAbsolute(chartBundle))) {
     throw Error('EXPLICIT_ABSOLUTE_REVIEWED_BUNDLE_PATH_REQUIRED');
   }
+  if (typeof includePreviews !== 'boolean') throw Error('EXPLICIT_PREVIEW_BOOLEAN_REQUIRED');
   const handles = [];
   let closePromise;
   const close = () => closePromise ??= (async () => {
@@ -26,10 +29,15 @@ export async function startWorkspace({directory, chartBundle} = {}) {
     handles.push(orders);
     creator.setNavigation({kind:'orders',origin:orders.origin});
     orders.setNavigation({kind:'creator',origin:creator.origin});
+    const beneficiaries = includePreviews ? await startBeneficiaryHarness() : null;
+    if (beneficiaries) handles.push(beneficiaries);
+    const studio = includePreviews ? await startStudioHarness() : null;
+    if (studio) handles.push(studio);
     const charts = chartBundle === undefined ? null : await startChartHarness({bundlePath: chartBundle});
     if (charts) handles.push(charts);
-    return {creator, orders, charts, close,
-      origins: Object.freeze({creator: creator.origin, orders: orders.origin, charts: charts?.origin ?? null})};
+    return {creator, orders, beneficiaries, studio, charts, close,
+      origins: Object.freeze({creator: creator.origin, orders: orders.origin, beneficiaries: beneficiaries?.origin ?? null,
+        studio: studio?.origin ?? null, charts: charts?.origin ?? null})};
   } catch (error) {
     try { await close(); } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], 'LOCAL_STUDY_START_AND_CLEANUP_FAILED');
@@ -39,11 +47,15 @@ export async function startWorkspace({directory, chartBundle} = {}) {
 }
 
 export function parseArguments(args) {
-  if (![2, 4].includes(args.length) || args[0] !== '--directory' ||
-      (args.length === 4 && args[2] !== '--chart-bundle')) {
-    throw Error('USAGE: launcher.mjs --directory /absolute/synthetic-data [--chart-bundle /absolute/reviewed-bundle.js]');
+  const usage = () => { throw Error('USAGE: launcher.mjs --directory /absolute/synthetic-data [--chart-bundle /absolute/reviewed-bundle.js] [--include-previews]'); };
+  if (!Array.isArray(args) || args.some(value => typeof value !== 'string') || args.length < 2 || args[0] !== '--directory') usage();
+  const result = {directory: args[1]};
+  for (let i = 2; i < args.length; i++) {
+    if (args[i] === '--include-previews' && result.includePreviews === undefined) result.includePreviews = true;
+    else if (args[i] === '--chart-bundle' && result.chartBundle === undefined && i + 1 < args.length && !args[i + 1].startsWith('--')) result.chartBundle = args[++i];
+    else usage();
   }
-  return {directory: args[1], ...(args.length === 4 ? {chartBundle: args[3]} : {})};
+  return result;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

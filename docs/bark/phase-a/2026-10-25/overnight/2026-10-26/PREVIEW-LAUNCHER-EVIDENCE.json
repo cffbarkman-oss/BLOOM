@@ -1,0 +1,45 @@
+{
+  "task": "N16",
+  "scope": "Optional startup of already accepted local previews; no source changes to components",
+  "sources": [
+    {
+      "path": "phase-a/launchpad/overnight/launcher.mjs",
+      "sha256": "d3f08f7c5fdb61b585cc0f786f70adf7b71750514b10ffcae6a3a02afc553885"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/launcher.test.mjs",
+      "sha256": "09529881a5f9fc02f3ce0823c78d68ab767928c21b4de2ffbb93c8c08f09501c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "5d43bbc72deea23324ea154468b9bc5b6f806f090aa4e68b90aba49fc6b2f6d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "ca78cb117cd2f2150fa18c044c5e67d836c2d07b97e1fafc4fc5b43447d60d2a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/README.md",
+      "sha256": "360ae9b2b6c18468d48b5bb2902621a2153af0862e6f4db72aa7a0648ff36193"
+    }
+  ],
+  "node_checks": {
+    "passed": 9,
+    "failed": 0,
+    "command": "node --test phase-a/launchpad/overnight/launcher.test.mjs phase-a/launchpad/overnight/workspace-integration.test.mjs"
+  },
+  "actual_cli": {
+    "mode": "LOCAL_SYNTHETIC_STUDIES_NO_SIGNING",
+    "preview_origins": 4,
+    "http_roots_pass": 4,
+    "signal": "SIGTERM",
+    "exit": 0,
+    "listeners_closed": 4,
+    "automatic_stop_minutes": 60,
+    "automatic_stop_waited": false,
+    "external_calls": 0
+  },
+  "new_packages": 0,
+  "financial_model_executed": false,
+  "independent_acceptance": false
+}

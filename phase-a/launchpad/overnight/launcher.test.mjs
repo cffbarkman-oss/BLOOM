@@ -19,6 +19,8 @@ test('one launcher starts isolated creator/order studies, closes both and preser
   try {
     assert.notEqual(origins.creator, origins.orders);
     assert.equal(origins.charts, null);
+    assert.equal(origins.beneficiaries, null);
+    assert.equal(origins.studio, null);
     assert.equal((await fetch(origins.creator)).status, 200);
     assert.equal((await fetch(origins.orders)).status, 200);
     const before = await getState(workspace.creator);
@@ -64,3 +66,40 @@ test('directory and CLI inputs are explicit; unknown switches do not start servi
   }
   assert.deepEqual(parseArguments(['--directory', '/tmp/study']), {directory: '/tmp/study'});
 });
+
+test('opt-in previews retain separate origins, tokens, read-only backing and joint cleanup', () => withDirectory(async directory => {
+  const workspace = await startWorkspace({directory, includePreviews: true});
+  const origins = Object.values(workspace.origins).filter(Boolean);
+  try {
+    assert.equal(new Set(origins).size, 4);
+    for (const origin of origins) assert.equal((await fetch(origin)).status, 200);
+    const data = await (await fetch(workspace.beneficiaries.origin + '/api/study')).json();
+    assert.equal(data.label, 'READ_ONLY_SYNTHETIC_STUDY_NO_FINANCIAL_AUTHORITY');
+    assert.equal((await fetch(workspace.beneficiaries.origin + '/api/action', {method:'POST'})).status, 405);
+    const initial = await (await fetch(workspace.studio.origin + '/api/initial', {
+      headers:{'X-Bark-Fixture-Token':workspace.studio.token}
+    })).json();
+    assert.ok(initial.appearance);
+    assert.equal((await fetch(workspace.creator.origin + '/api/state', {
+      headers:{'X-Bark-Fixture-Token':workspace.studio.token}
+    })).status, 403);
+    assert.equal((await fetch(workspace.studio.origin + '/api/initial', {
+      headers:{'X-Bark-Fixture-Token':workspace.creator.token}
+    })).status, 403);
+  } finally { await workspace.close(); }
+  for (const origin of origins) await assert.rejects(fetch(origin));
+}));
+
+test('preview option is explicit, unique and does not weaken the reviewed chart gate', () => withDirectory(async directory => {
+  assert.deepEqual(parseArguments(['--directory','/tmp/study','--include-previews']), {directory:'/tmp/study',includePreviews:true});
+  for (const tail of [['--include-previews','--include-previews'],['--include-previews','true'],['--chart-bundle'],['--chart-bundle','--include-previews']]) {
+    assert.throws(() => parseArguments(['--directory','/tmp/study',...tail]), /USAGE/);
+  }
+  assert.deepEqual(parseArguments(['--directory','/tmp/study','--include-previews','--chart-bundle','/tmp/reviewed.js']),
+    {directory:'/tmp/study',includePreviews:true,chartBundle:'/tmp/reviewed.js'});
+  await assert.rejects(startWorkspace({directory,includePreviews:'true'}), /PREVIEW_BOOLEAN/);
+  const wrong = join(directory, 'wrong-preview-renderer.js'); await writeFile(wrong, 'not admitted');
+  await assert.rejects(startWorkspace({directory,includePreviews:true,chartBundle:wrong}), /HASH_MISMATCH/);
+  const reopened = await startWorkspace({directory,includePreviews:true});
+  await reopened.close();
+}));
