@@ -594,7 +594,7 @@
       "id": "N17",
       "title": "Read-only supplied-evidence progression view",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "changes_requested",
       "depends_on": [],
       "resource_dependency": "N14 frozen; earlier review corrections first",
       "files": [
@@ -602,17 +602,26 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PROGRESSION-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-progression",
       "branch": "overnight/progression-study-2026-10-26",
-      "base": "9e1f6b1"
+      "base": "9e1f6b1",
+      "integration": "d8f09e6",
+      "implementer_tests": "11model/HTTP+10browser reported; integrated root10pass/1source-reference failure",
+      "review_finding": {
+        "priority": "integration blocker",
+        "status": "open",
+        "summary": "Test hashes mutable planning source from current tree instead of recorded base revision",
+        "fix_owner": "overnight_journal",
+        "product_model_failure_observed": false
+      }
     },
     {
       "id": "N18",
       "title": "Fixture creation-assistance proposal review boundary",
-      "owner": "overnight_interface",
-      "state": "ready_after_owner_release",
+      "owner": "overnight_journal",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N11"
       ],
@@ -623,7 +632,10 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-creation-assistance",
+      "branch": "overnight/creation-assistance-2026-10-26",
+      "base": "d8f09e6"
     },
     {
       "id": "N19",
@@ -789,6 +801,10 @@
       "observed_utc": "2026-10-26T04:00:46Z",
       "event": "Intermediate receipt:12accepted components, N13/N14review, N15/N17active, N18reserve;154Node checks pass",
       "receipt": "WINDOW-CHECKPOINT-0400.json"
+    },
+    {
+      "event": "N17 frozen;N18 assigned to freed owner, then paused for N17 source-pin integration correction",
+      "candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe"
     }
   ],
   "rolling_supply": {

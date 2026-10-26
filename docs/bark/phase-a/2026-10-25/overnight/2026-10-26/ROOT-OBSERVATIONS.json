@@ -121,6 +121,16 @@
       "log": "ROOT-NODE-ASSEMBLY-0400.txt",
       "log_sha256": "8c8e0776575995726688807ff56d5233081f83d52f338a0f0ac08b5614639feb",
       "limits": "Local Node assembly only; no new independent/production acceptance inferred"
+    },
+    {
+      "candidate": "e8f1b949ff61da02b44a54c854f45dab8b11befe",
+      "assembly": "917ccbe",
+      "command": "node --test phase-a/launchpad/overnight/progression-study/model.test.mjs",
+      "exit": 1,
+      "passed": 10,
+      "failed": 1,
+      "failure": "Mutable NEXT-FRONTIER source actual070389b3... differs from expected8647243f... recorded atbase9e1f6b1",
+      "disposition": "Fix source-pin resolution, preserve old receipt/hash; no unchanged retry"
     }
   ],
   "findings": [
