@@ -1,3 +1,5 @@
+Latest intermediate receipt: [06:24 UTC](WINDOW-CHECKPOINT-0624.json). Twenty-four components are independently accepted. N24/N27 corrections, the import/companion/positions/touch reviews and active creator appearance handoff remain separate from acceptance. The final runtime manifest and combined check wait for the interface freeze; the last full passing assembly remains 05:30.
+
 Latest intermediate receipt: [05:59 UTC](WINDOW-CHECKPOINT-0559.json). There are 22 accepted tasks and two active implementations. The final companion runtime manifest must be refreshed after current interface work before another full-assembly pass is claimed; the last full passing receipt remains 05:30.
 
 Latest intermediate receipt: [05:30 UTC](WINDOW-CHECKPOINT-0530.json). The recorded assembly passed 310 Node checks across 34 files. Independent candidate reviews and runtime addenda remain open; archived support and companion navigation continue.
