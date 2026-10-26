@@ -1,0 +1,87 @@
+{
+  "schema": "BARK_LOCAL_COMPANION_RUNTIME_V1",
+  "assemblyBase": "e9c163dc15b670e504262a569513ce7738b323f9",
+  "originalReuseSha256": "134844ec2ebef0db6bd72a3730e76ae3864dac0f5a54a662130da211265b9267",
+  "reason": "Explicitly admitted N27 archived-support server integration; no pattern-only exception for active runtime",
+  "changedCandidate": {
+    "task": "N27",
+    "commit": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+    "path": "phase-a/launchpad/overnight/interface/server.mjs"
+  },
+  "independentAcceptance": "PENDING N27, N28 AND CURRENT ASSEMBLY REVIEW; no old acceptance extended",
+  "runtime": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sourceCommit": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+      "sha256": "d3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5",
+      "sourceTask": "N27"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "cd2d06d34b6098cca7e7ba34adb85b0066af0d777542b1537811b6c0df1ed676",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "99b6f4d0edc9c18def47453755b43582ed76954d92efd56f1fddcb1e36571907",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "5d43bbc72deea23324ea154468b9bc5b6f806f090aa4e68b90aba49fc6b2f6d2",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "91bcc71fa773201f2a61222e3b282ce9c76461101e649426dee1515900e5ede7",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "538defa9ce7fb7ca839422a44464cab549bdcb412830ea68900b0e93f6cbe96b",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "fd7509bca020604c141c2b4d2e65a2c1caadd5b26303afad24f50e94e3158af0",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/progression-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "b0b58b81643e3a3d7db0372db361a30b22199e48bfeea68e943b35eaf25ecc2a",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "a0a341a0e4be634d8613574eea1e394602de8edfb5b7249ffe808c4af7df0dbd",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/boost-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "31430078dc0cbbeef618f31441cc853bfcac45812515bdd1fea1bc5bda7eb515",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/cash-statement-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "93b4d795b6c55b2f9bbf26cb9a786787adb74bbe417e0960216eb098b5614e2c",
+      "sourceTask": "original N29 assembly"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creation-assistance-study/server.mjs",
+      "sourceCommit": "5c5f550f31b79b15a615a08cb0a4332f5319ef32",
+      "sha256": "6bcee48dff7c6fbeaaaf2865e3664d660132b598d8bf03abd82b795564cdb828",
+      "sourceTask": "original N29 assembly"
+    }
+  ],
+  "originalReceiptCommit": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f"
+}
