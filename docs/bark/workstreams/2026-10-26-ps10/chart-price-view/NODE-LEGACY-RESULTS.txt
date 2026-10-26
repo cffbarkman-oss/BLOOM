@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: legacy v1–v4 nested content normalizes only in explicit new envelope; source raw remains exact
+ok 1 - legacy v1–v4 nested content normalizes only in explicit new envelope; source raw remains exact
+  ---
+  duration_ms: 2.262285
+  type: 'test'
+  ...
+# Subtest: old workspace containing each supported legacy presentation version converts explicitly without changing source bytes
+ok 2 - old workspace containing each supported legacy presentation version converts explicitly without changing source bytes
+  ---
+  duration_ms: 7.070873
+  type: 'test'
+  ...
+# Subtest: legacy v1/v2/v3 presentations normalize through existing parser without changing old versions
+ok 3 - legacy v1/v2/v3 presentations normalize through existing parser without changing old versions
+  ---
+  duration_ms: 7.688144
+  type: 'test'
+  ...
+# Subtest: entry resource bound and maximum legacy presentation capacity remain independent
+ok 4 - entry resource bound and maximum legacy presentation capacity remain independent
+  ---
+  duration_ms: 703.961287
+  type: 'test'
+  ...
+# Subtest: bound presentation roundtrip uses original validator and detached exact matching instrument/revision
+ok 5 - bound presentation roundtrip uses original validator and detached exact matching instrument/revision
+  ---
+  duration_ms: 1.616624
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 843.771545

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: original four-slot and current ten-slot profiles preserve explicit OHLC independently and old raw ceilings
+ok 1 - original four-slot and current ten-slot profiles preserve explicit OHLC independently and old raw ceilings
+  ---
+  duration_ms: 17.659263
+  type: 'test'
+  ...
+# Subtest: project binding keeps exact source and OHLC choice; legacy raw project bound is not widened
+ok 2 - project binding keeps exact source and OHLC choice; legacy raw project bound is not widened
+  ---
+  duration_ms: 12.227726
+  type: 'test'
+  ...
+# Subtest: current-view envelopes retain exact windows and every hidden/visible price view
+ok 3 - current-view envelopes retain exact windows and every hidden/visible price view
+  ---
+  duration_ms: 4.010933
+  type: 'test'
+  ...
+# Subtest: real v2 current-view library keeps 1MB old raw bodies/hashes; explicit v5 replacement cannot truncate or overrun quota
+ok 4 - real v2 current-view library keeps 1MB old raw bodies/hashes; explicit v5 replacement cannot truncate or overrun quota
+  ---
+  duration_ms: 848.530845
+  type: 'test'
+  ...
+# Subtest: current-view budgets add exactly22 per retained nested presentation and legacy normalized size is unchanged
+ok 5 - current-view budgets add exactly22 per retained nested presentation and legacy normalized size is unchanged
+  ---
+  duration_ms: 3.802645
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 964.994687
