@@ -701,7 +701,7 @@
       "id": "N19",
       "title": "Fictional account wallet and recovery boundary study",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01"
       ],
@@ -718,7 +718,14 @@
       "base": "95ff760",
       "integration": "dd07ffc",
       "implementer_tests": "26Node+11browser groups;3captures",
-      "root_checks": "Combined N19/N20 Node run38passed;desktop captures inspected"
+      "root_checks": "Combined N19/N20 Node run38passed;desktop captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "confirmed by implementer reproduction; correction in progress",
+        "summary": "Failed actor switch leaves prior user private account and controls under operator label",
+        "scope": "Synthetic context fidelity; no real auth or wallet access",
+        "fix_owner": "overnight_interface"
+      }
     },
     {
       "id": "N20",
@@ -1036,6 +1043,9 @@
     {
       "event": "N15 transactional actor-context correction integrated; same-class N19 reproduction requested before any change",
       "candidate": "18dd087ff4ce404a7674a70124fb603134df9191"
+    },
+    {
+      "event": "N19 related actor-view mismatch actually reproduced before edits; narrow correction authorized under existing scope"
     }
   ],
   "rolling_supply": {
