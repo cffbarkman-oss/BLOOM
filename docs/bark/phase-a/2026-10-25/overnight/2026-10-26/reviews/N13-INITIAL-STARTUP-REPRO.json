@@ -1,0 +1,10 @@
+{
+  "before": [
+    "NEW_USER_DRAWING"
+  ],
+  "after": [
+    "OLDER_SAVED_PRESENTATION"
+  ],
+  "errors": [],
+  "blocked": []
+}
