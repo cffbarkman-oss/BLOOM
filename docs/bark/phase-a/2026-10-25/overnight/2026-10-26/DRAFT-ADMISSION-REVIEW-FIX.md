@@ -23,3 +23,15 @@ New evidence under `phase-a/launchpad/overnight/creator-studio/draft-admission-2
 - `previews/narrow-current-slots.png` SHA-256 `7ccf66310b6aa7f0afc157575eb3c9792a8f0a435cf779767f729c2765b0cd61`.
 
 Independent correction acceptance is pending. N29/current assembly refresh remains coordinated after active source work freezes; no old active-runtime pin is weakened here. No real data, provider/chain calls, signing, new spending, permissions change, financial stage, deployment, publication or merge. Same11:43:19Z/$0 window. Next action is the existing independent review, not a new implementation dispatch.
+
+## N28 active-runtime receipt follow-up
+
+A broader integrated check correctly flagged N28's earlier `draft-ui.js` runtime hash after this authorized correction. Original N28 `REUSE-RECORD.json` hashes are retained. The import tests now verify original sources at their original Git base and explicitly verify changed live facade/server/UI plus unchanged legacy sources via `draft-admission-2026-10-26/IMPORT-COMPATIBILITY.json` and frozen N24 integration candidate `82dde6fd93021d17aca0289ca8aaa58d401f943b`. Actual bytes must match declared hashes and corresponding frozen Git blobs; injected corruption of facade, server, UI or validator fails. There is no pattern-only exemption for an active dependency.
+
+The complete studio/import/export/admission/N18 test selection now has **43 passing tests**. Application, model and validator bytes are unchanged by this follow-up. Earlier19-test results, five browser groups/captures and all old receipts remain byte-identical. New evidence:
+
+- `IMPORT-COMPATIBILITY.json` SHA-256 `2739abc9d1583591dcb6256db21284cea3e6f5b544392c680b629ca4b5b4cf2b`.
+- `runtime-check.mjs` SHA-256 `2c66b222636eee282fa6aa850a74f3a6110e396f5445bb326223f16d9095317c`.
+- `COMPATIBILITY-NODE-RESULTS.txt` SHA-256 `f7035ee628ceddda14f7765a08fb057dfca00d72ad3a285b4c8a2f779e8dd899`.
+
+Independent final correction/compatibility acceptance remains pending. The previously stated legacy load/UI limitation is unchanged and is not silently marked repaired.
