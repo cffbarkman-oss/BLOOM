@@ -33,6 +33,13 @@
       "start_utc": "2026-10-26T16:29:39.471219+00:00",
       "stop_utc": "2026-10-26T16:30:50Z",
       "kind": "Pinned metadata/licence reads and future docking integration comparison; no installation/execution"
+    },
+    {
+      "task": "PS10-I01",
+      "contributor": "root",
+      "start_utc": "2026-10-26T16:33:59.186413+00:00",
+      "stop_utc": null,
+      "kind": "Sourceguard integration preparation; targeted checks when incoming candidate frozen"
     }
   ],
   "actual_existing_compute_cost": null,

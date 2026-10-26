@@ -107,6 +107,26 @@
       "mapping": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md",
       "additional_candidate_comparison": "reuse/dockview-c26490bf/COMPARISON.md",
       "adoption_status": "Evidence/specimen reuse only; no financial handler or docking package admitted"
+    },
+    {
+      "id": "PS10-I01",
+      "owner": "root",
+      "title": "Versioned runtime source and navigation assembly for integrated slices",
+      "state": "preparing_waiting_frozen_inputs",
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/workspace-index/",
+        "docs/bark/workstreams/2026-10-26-ps10/integration/"
+      ],
+      "dependencies": [
+        "PS10-P01/P02/P03/P04 exact frozen candidates as applicable"
+      ],
+      "reuse": [
+        "Existing verifyAssembly/index/browser harness and immutable predecessor manifests"
+      ],
+      "original_work_reason": "Bind changed runtime components and context navigation to exact reviewed sources, preserving earlier receipts",
+      "candidate": null,
+      "review": null
     }
   ],
   "ready_successors": [
