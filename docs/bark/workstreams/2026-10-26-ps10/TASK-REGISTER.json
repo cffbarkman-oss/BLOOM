@@ -324,6 +324,134 @@
         "Node builtin test runner and installedChromium",
         "No newpackages or hostedservices"
       ]
+    },
+    {
+      "id": "AE01",
+      "packet": "AE-PILOT-01",
+      "title": "Host inventory and measured existing orchestration baseline",
+      "state": "running",
+      "owner": "root",
+      "dependencies": [],
+      "files": [
+        "docs/bark/engineering/2026-10-26-ae-pilot"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": "2026-10-26T17:34:17.418766+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0
+    },
+    {
+      "id": "AE02",
+      "packet": "AE-PILOT-01",
+      "title": "Thin isolated official SDK execution adapter",
+      "state": "approved_dependency_gated",
+      "owner": "overnight_interface",
+      "dependencies": [
+        "AE01",
+        "enforced isolation and existing auth compatibility"
+      ],
+      "files": [
+        "engineering/ae-pilot/"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0
+    },
+    {
+      "id": "AE03",
+      "packet": "AE-PILOT-01",
+      "title": "Fenced ownership/outbox and recovery pilot",
+      "state": "approved_dependency_gated",
+      "owner": "overnight_interface",
+      "dependencies": [
+        "AE02"
+      ],
+      "files": [
+        "engineering/ae-pilot/"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0
+    },
+    {
+      "id": "AE04",
+      "packet": "AE-PILOT-01",
+      "title": "Exact candidate/integration acceptance using PS12",
+      "state": "in_progress_reusing_PS10_I01",
+      "owner": "root and existing independent reviewer",
+      "dependencies": [
+        "PS10-P01 independent review",
+        "PS10-I01"
+      ],
+      "files": [
+        "docs/bark/engineering/2026-10-26-ae-pilot"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": "2026-10-26T17:34:17.418766+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0
+    },
+    {
+      "id": "AE05",
+      "packet": "AE-PILOT-01",
+      "title": "Evidence-backed delivery usage and adoption report",
+      "state": "approved_dependency_gated",
+      "owner": "root",
+      "dependencies": [
+        "AE01",
+        "AE02",
+        "AE03",
+        "AE04"
+      ],
+      "files": [
+        "docs/bark/engineering/2026-10-26-ae-pilot"
+      ],
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
+        "started_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "reuse": [
+        "PS12 existing lifecycle and exact-SHA entrypoint",
+        "existing Node/Python test tooling",
+        "existing Codex runtime first"
+      ],
+      "external_spend_authorized": 0
     }
   ],
   "ready_successors": [
@@ -337,5 +465,14 @@
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
   "integrated_requirement_count": 0,
-  "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed."
+  "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
+  "approval_packets": [
+    {
+      "id": "AE-PILOT-01",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/RECEIPT.json",
+      "sha256": "b456241da6c2c58557f3dfdd6d7328f0f7c552360bf4fc5390fdbe2353ab4a66",
+      "source_commit": "5fe03b2530d4b7c35db02f028d4df035556f0b6f",
+      "scope": "AE01\u2013AE05 only"
+    }
+  ]
 }

@@ -191,5 +191,22 @@
     "time_caps_and_deadline_superseded": true,
     "status": "Ongoing authorized offline product implementation",
     "substantive_restrictions_unchanged": true
+  },
+  "ae_pilot": {
+    "packet_id": "AE-PILOT-01",
+    "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/RECEIPT.json",
+    "canonical_queue": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+    "activated": [
+      "AE01",
+      "AE02",
+      "AE03",
+      "AE04",
+      "AE05"
+    ],
+    "not_activated": [
+      "AE06",
+      "AE07",
+      "permanent adoption"
+    ]
   }
 }
