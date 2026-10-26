@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "N27_TEMPORAL_SOURCE_AND_CURRENT_RUNTIME",
+  "mode": "CURRENT_WORKSPACE_LAYERED_RECEIPTS",
+  "originalCandidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+  "currentSupportCorrection": "afb32c21cc240175ac761cc2f609b89394809e6d",
+  "successorReceiptCommit": "922087c85006207ccff136811c64ce5d46db854c",
+  "successorReceipt": "phase-a/launchpad/overnight/interface/WATCHLIST-DISCLOSURE-FIX-EVIDENCE.json",
+  "historicalFiles": 14,
+  "preservedArtifacts": 67,
+  "currentFiles": 81,
+  "initialStateUnchanged": true
+}

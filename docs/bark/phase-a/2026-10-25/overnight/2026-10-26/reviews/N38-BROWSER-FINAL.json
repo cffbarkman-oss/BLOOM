@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "scope": "N38_PRIVATE_LOCAL_WATCHLIST",
+  "checks": [
+    {
+      "name": "native-add-preserves-consent-unsaved-forms-and-nonwatchlist-state",
+      "status": "PASS"
+    },
+    {
+      "name": "exact-duplicate-ticker-saved-view-composes-filters-search-wallet-bypass-and-evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "pending-unknown-reservation-not-changed-by-saved-view",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong-ack-request-id-not-success-exact-retry-recovers-once",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong-accepted-body-payload-action-and-current-body-rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "lost-ack-retry-no-duplicate-membership",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed-refresh-keeps-last-acknowledged-view-and-journal",
+      "status": "PASS"
+    },
+    {
+      "name": "actual-reload-and-server-restart-preserve-members-and-pending-records",
+      "status": "PASS"
+    },
+    {
+      "name": "unavailable-max-identity-renderer-vector-wraps-without-journal-write",
+      "status": "PASS"
+    }
+  ],
+  "images": [
+    "watchlist-desktop-empty.png",
+    "watchlist-mobile-pending-390.png",
+    "watchlist-mobile-320.png",
+    "watchlist-unavailable-max-identity-320-labelled.png"
+  ],
+  "externalTransport": 0,
+  "financialActionsAdded": false
+}
