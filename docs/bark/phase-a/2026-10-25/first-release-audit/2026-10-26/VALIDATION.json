@@ -1,0 +1,24 @@
+{
+  "status": "DOCUMENT_CHECKS_ONLY_PASS",
+  "local_links_checked": 22,
+  "broken_links": 0,
+  "source_counts": {
+    "journeys": 20,
+    "screens": 42,
+    "chart_groups": 22,
+    "qualification_categories": 16
+  },
+  "finding_ids_preserved": [
+    "G1",
+    "G2",
+    "G3"
+  ],
+  "recommendations_not_selected": true,
+  "technical_code_or_runtime_suite_executed": false,
+  "original_owner_request_hash_verified": true,
+  "Ruffs_source_lines_verified": [
+    597,
+    607
+  ],
+  "stage_activation": false
+}

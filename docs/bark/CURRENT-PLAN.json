@@ -100,5 +100,14 @@
     "named_mechanism_qualified": null
   },
   "planning_only_launch_communications_pack": "docs/bark/phase-a/2026-10-25/launch-communications/2026-10-26/README.md",
-  "supplied_owner_source_context": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/README.md"
+  "supplied_owner_source_context": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/README.md",
+  "planning_only_first_release_completeness_audit": "docs/bark/phase-a/2026-10-25/first-release-audit/2026-10-26/README.md",
+  "reported_first_release_planning_gaps": {
+    "source": "docs/bark/phase-a/2026-10-25/first-release-audit/2026-10-26/01-FINDINGS.md",
+    "G1": "Inherited feature-bundle release timing",
+    "G2": "Founding qualification continuity/paper clock",
+    "G3": "Cumulative/additional cohort counting",
+    "recommendations_approved": false,
+    "new_tasks_authorized": false
+  }
 }

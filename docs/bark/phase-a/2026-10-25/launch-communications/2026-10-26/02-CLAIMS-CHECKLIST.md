@@ -8,7 +8,7 @@ Status: every public use is held. This is a proposed editorial verification proc
 - Link each consequential claim to an exact candidate/build, scenario, source and result; identify its scope, device, network, provider/configuration and date.
 - Distinguish approved goal, implemented behavior, independently reviewed finite result and measured production result.
 - Check current permissions, availability, prices, evidence labels, limitations and unresolved findings. Recheck after a relevant provider, configuration, pricing, permission, build or evidence change.
-- Use current approved terminology: Bark; token marketplace; Ruff where relevant; selected Obsidian & Champagne. Green remains reserved for financial increases. Do not imply financial safety through decorative badges.
+- Use current approved terminology: Bark; token marketplace; Ruffs where relevant; selected Obsidian & Champagne. Green remains reserved for financial increases. Do not imply financial safety through decorative badges.
 - Provide the actual support route, status route and eligibility/terms references before publication. Placeholders below are not live links.
 - Record factual verification, conflicts or uncertainty, authorized publication decision and exact published version. Leave unresolved facts unresolved.
 - Check mobile and desktop visibility: important costs, permissions and qualification limits must accompany the claim, not disappear on small screens.

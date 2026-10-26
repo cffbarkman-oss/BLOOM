@@ -17,8 +17,8 @@
     },
     {
       "path": "02-CLAIMS-CHECKLIST.md",
-      "sha256": "e00c184c8a7fff03370a3eb14826a93fa5e33dbb8f1aaad459af84d1e5e5da16",
-      "bytes": 7296
+      "sha256": "22a738ba2c6bc8dfb99f85a042236cf01dde3ef91fcb487eaa6c5e27d24a7f09",
+      "bytes": 7297
     },
     {
       "path": "03-DRAFT-COMMUNICATIONS.md",
@@ -27,8 +27,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "09e56a8ee26745cdccaa19c2360048085027b87c0b8f4915fa35285b24c1487c",
-      "bytes": 2484
+      "sha256": "203b5b5591f2bb97f178fa5a3b26897eb25e8e2cde001bc063624f1e23c8ecd0",
+      "bytes": 2761
     }
   ],
   "transferred_source_context": {
@@ -62,8 +62,10 @@
     {
       "kind": "existing naming supersession",
       "supplied_draft_phrase": "Bark; token marketplace; bloops where relevant; selected Obsidian & Champagne",
-      "effective_phrase": "Bark; token marketplace; Ruff where relevant; selected Obsidian & Champagne",
-      "authority": "docs/bark/APPROVAL-2026-10-25.md line9 confirms Bark/Ruff; no new naming decision"
+      "effective_phrase": "Bark; token marketplace; Ruffs where relevant; selected Obsidian & Champagne",
+      "authority": "docs/bark/production-plan/2026-10-25/OWNER-REQUEST.txt lines597-607, original SHA d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43",
+      "previous_effective_phrase": "Bark; token marketplace; Ruff where relevant; selected Obsidian & Champagne",
+      "prior_singular_version_preserved_commit": "9a06fb95908ab16aac5b49a454a0d46ff5219bda"
     }
   ],
   "new_engineering_tasks": 0,

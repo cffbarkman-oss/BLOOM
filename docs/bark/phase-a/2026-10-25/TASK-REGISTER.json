@@ -66,7 +66,8 @@
           "docs/bark/amendments/2026-10-25-launchpad-first",
           "docs/bark/phase-a/2026-10-25/source-context/2026-10-26",
           "docs/bark/phase-a/2026-10-25/launch-communications/2026-10-26",
-          "docs/bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26"
+          "docs/bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26",
+          "docs/bark/phase-a/2026-10-25/first-release-audit/2026-10-26"
         ],
         "workspace": "/workspace/BARK-phase-a-2026-10-25"
       },
@@ -701,7 +702,7 @@
     },
     "reported_provisional_15_85": "Deferonly; nevertokentradefee/proceedshaircut/replacement"
   },
-  "latest_documentation_scope": "Approved direction selection recorded; unactivated delivery/qualification proposals, four held planning packs and exact supplied source context preserved; no implementation task created",
+  "latest_documentation_scope": "Approved direction selection recorded; unactivated delivery/qualification proposals, four held planning packs and exact supplied source context preserved; no implementation task created; received first-release specification audit G1-G3 retained as open recommendations, without new engineering tasks",
   "marketplace": {
     "compensation": "Option2 evidence-baseddirect-lossremediation subjectCOSTEDFUNDINGPOLICY beforepubliccommitments; nopayout/spend/insuranceauthority",
     "current_record": "docs/bark/amendments/2026-10-25-launchpad-first/MARKETPLACE-REFINEMENT.json",
@@ -1042,6 +1043,7 @@
       "tokens": null
     }
   },
+  "reported_planning_gap_source": "docs/bark/phase-a/2026-10-25/first-release-audit/2026-10-26/01-FINDINGS.md",
   "reviewed_slice": "01bb17c35157db3ecf5f5447fc977f98572bd710",
   "routing_evidence": [
     "phase-a/evaluation/coordinator/routing/COLOUR-DISPATCH.json",
