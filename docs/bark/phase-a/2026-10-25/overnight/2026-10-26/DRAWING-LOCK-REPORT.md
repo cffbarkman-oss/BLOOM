@@ -11,3 +11,9 @@ Layout v4 adds a required per-drawing boolean. Older valid v1/v2/v3 layouts defa
 50 Node tests pass. Six actual Chromium groups cover keyboard/pressed labels, forced UI edit/delete refusal, trusted emulated touch, hidden/copied locks, unlock/edit/history, explicit save/reload/export/import, pending older file invalidation and exact maxima for all three old layout versions. Three new desktop/mobile/320px captures are separate from old evidence. All 16 existing drawing/import/startup browser regression groups also pass. All financial/study datasets remain unchanged in the browser checks. Independent review, physical devices, assistive technology and production qualification are not established.
 
 No new package, provider/data query, financial operation, signing, deployment, merge, protected-project change or stage activation occurred. Added authorized external spend remains $0; exact existing compute cost is not observable here. Stop after the frozen candidate and await the existing independent review.
+
+## Independent-review focus correction
+
+The original `5957f00` checkpoint remains historical. Native Enter on a locked row previously selected it but attempted to focus its disabled editor, leaving BODY focused after the list was replaced. Selection now focuses the enabled Unlock drawing edits action and announces the locked state; unlocked selection retains editor focus. Hide/Show also retains row focus after its button is replaced. The model, bounds, layout and saved-data behavior are unchanged.
+
+Separate evidence under `drawing-lock-2026-10-26/focus-correction/` retains the unchanged `073b271` reviewer reproduction and passing result, three focused browser groups, 320px capture, 50 passing Node tests and a separate full six-group browser rerun. New app/test source pins extend the existing manifest without rewriting earlier acceptance evidence. Independent closure remains pending.
