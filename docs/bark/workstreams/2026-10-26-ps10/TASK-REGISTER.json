@@ -1176,7 +1176,7 @@
       "id": "PS10-P10",
       "title": "Explicit saved current chart view with exact dataset/window context",
       "owner": "overnight_journal",
-      "state": "independent_P2_native_final_layout_correction_in_progress",
+      "state": "component_independently_accepted_integration_pending",
       "base": "43f165d29687859f3e89055b9e089774180ff6d5",
       "files": [
         "Chart presentation/current-view/library/workspace adapters and focused tests/evidence only; no interface/launcher/sourceguard files"
@@ -1199,33 +1199,36 @@
       "original_work_reason": "Actual explicit single/named/project/workspace save+reviewed load all lose native30.345..88.655 toFit0..119 while legacy bytes remain valid. Missing capability, not legacy regression.",
       "lifecycle": {
         "observed_author_start_utc": "2026-10-26T20:18:10Z",
-        "review_ready_utc": "2026-10-26T20:54:15Z"
+        "review_ready_utc": "2026-10-26T20:54:15Z",
+        "accepted_utc": "2026-10-26T22:03:01.318892Z"
       },
-      "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
-      "review": null,
+      "candidate": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+      "review": "6dd0741a9445289cca619254f7d12998170f2bf1",
       "exclusions": [
         "No implicit write/migration/old-key replacement",
         "No data/price/account/authority alias or financial/journal change",
         "No new package/renderer/backend/network",
         "No codec-only or wholeCH17 acceptance claim"
       ],
-      "proof_status": "Author-reproduced; frozen proof/source receipt and independent review pending",
+      "proof_status": "Original natural-width failure retained; unchanged natural/rich reproductions and focused correction controls passed independently",
       "branch": "workstreams/ps10-saved-chart-view-2026-10-26",
       "worktree": "/workspace/BARK-ps10-saved-chart-view",
       "source_published": true,
-      "check_artifact": "saved-chart-view/current/SOURCE-INTEGRATION.json",
+      "check_artifact": "reviews/P10/FIX-E8/RECEIPT.json",
       "review_finding_commit": "a405e94ac4a538dd9b09c1ed837e851442e87d2e",
       "initial_review": "f060fbfe48e8d15e5da4753a6b0b70ffbdadd048",
-      "review_accepted": false,
+      "review_accepted": true,
       "material_findings": [
         {
           "id": "P10-R1",
           "severity": "P2",
           "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
           "summary": "Natural1452\u21921440 reviewedload clamps finalnative range118..2645 to118..2621 afterguttersettle butclaimsLoadedandmatches. Mustexactlyrestoreor rejectwithfullcurrentstate retained; newerinputmustwin.",
-          "state": "author_correction_in_progress"
+          "state": "CLOSED_ON_EXACT_E8_CORRECTION"
         }
-      ]
+      ],
+      "previous_candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+      "performance_limit": "Descriptive settled-load latency regression retained; input responsiveness/CH22 not qualified"
     },
     {
       "id": "PS10-I05",
@@ -1320,7 +1323,7 @@
       "id": "PS10-I06",
       "title": "One frozen runtime for source-bound saved views and unscheduled beneficiary proposals",
       "owner": "root sourceassembly/wrapper; overnight_journal saved-viewdriver; overnight_interface beneficiarydriver",
-      "state": "held_known_P10_P2_before_actual_combined_campaign",
+      "state": "frozen_corrected_composition_actual_checks_next",
       "base": "c1c226cb6039bab45cba4637b506745a76576826",
       "files": [
         "Root workspace-index manifest/checker/wrapper only",
@@ -1328,7 +1331,7 @@
         "Interface new beneficiary-proposal-integration-browser-check.mjs and its evidence"
       ],
       "dependencies": [
-        "P10 exact714 independentacceptance",
+        "P10 exacte8 independentacceptance6dd0741",
         "P11 exactf059 independentacceptance",
         "Combinedactualbuild frozen +two actualbrowserjourneys +independent I06 review"
       ],
@@ -1356,14 +1359,14 @@
           "evidence": "integration/views-proposals-preflight/INITIAL-NODE.txt"
         }
       ],
-      "source_candidate": "1e664a1943ddacf699d96035988b86c26bc47386",
-      "blocker_reason": "P10nativewindowP2; rootwillupdateexactsourcepin onlyafterfrozencorrection. No repeatedfullcampaignonknown714."
+      "source_candidate": null,
+      "blocker_reason": null
     },
     {
       "id": "PS10-P12",
       "title": "Optional OHLC bar presentation using existing renderer",
       "owner": "overnight_interface after P10 chartlease release",
-      "state": "in_progress_dependency_only_v5_codec_lease",
+      "state": "runtime_consumer_in_progress_codec_independently_accepted",
       "dependencies": [
         "P10 exactcomponent acceptance/chart lease release",
         "Preserve current-view compatibility and I06 frozenassembly"
@@ -1385,13 +1388,35 @@
       "worktree": "/workspace/BARK-ps10-price-view-codec",
       "branch": "workstreams/ps10-price-view-codec-2026-10-26",
       "exclusive_phase_files": [
-        "chart-study/presentation.mjs",
-        "chart-study/presentation.test.mjs"
+        "chart-study runtime/presentation/library/workspace/current-view consumer and focused checks; no launcher/interface/vendor/data/study math/financial changes"
       ],
-      "runtime_consumer_started": false,
+      "runtime_consumer_started": true,
       "lifecycle": {
-        "phase_start_basis": "Authorreportedisolatedworktree; exact first-tool timestamp inauthorreceipt, not reconstructed"
-      }
+        "phase_start_basis": "Authorreportedisolatedworktree; exact first-tool timestamp inauthorreceipt, not reconstructed",
+        "runtime_continuation_confirmed_utc": "2026-10-26T22:08:55Z"
+      },
+      "codec_candidate": "8b22222dee875870f2ac085494ec0b254ad33152",
+      "codec_review": "a9048bc57d005aef8f276224b113f576e1430dd1"
+    },
+    {
+      "id": "PS10-P13",
+      "title": "Changed saved-view input responsiveness measurement",
+      "owner": "overnight_journal",
+      "state": "test_driver_preparation_no_runtime_changes",
+      "files": [
+        "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
+        "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/"
+      ],
+      "dependencies": [
+        "Exact frozen I06 runtime and actual combined checks"
+      ],
+      "reuse": [
+        "Existing browser/CDP harness and native timestamps/longtask instrumentation"
+      ],
+      "original_work_reason": "Measured settled-load latency rose on exact recovery correction; actual queued-input effect unknown, measurement required before optimization",
+      "candidate": null,
+      "review": null,
+      "scope": "One eight-pane restore, actual trusted queued input with clock validation; no broad benchmark or CH22 qualification"
     }
   ],
   "ready_successors": [
