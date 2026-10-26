@@ -7,7 +7,7 @@
   "firstToolUtc": "2026-10-26T18:23:33Z",
   "initialFindingStopUtc": "2026-10-26T18:35:11Z",
   "resumedFirstToolUtc": "2026-10-26T18:37:03Z",
-  "acceptanceCheckStopUtc": "2026-10-26T18:45:46.336103+00:00",
+  "acceptanceCheckStopUtc": "2026-10-26T18:47:46.748635+00:00",
   "finding": {
     "severity": "P3",
     "status": "CLOSED_ON_EXACT_CORRECTION",
@@ -35,7 +35,14 @@
     "exactDriverOracleRejectsOld390And320": true,
     "exactDriverOracleRejectsChildFixtureAndRecovers": true
   },
-  "savedProject03Audit": "NOT_CLAIMED; new root report not yet supplied as frozen Git evidence; independent current replay audited",
+  "savedProject03Audit": {
+    "status": "PASS",
+    "evidenceCommit": "83ba413c73d0db5b387195fee6d5df82ac8eca96",
+    "codeCommit": "651c7e28944a1915a9a5e06121b525929df103d1",
+    "unchangedReproSourceCandidate": "753d92a9181a42443f26d285101766c880d17214",
+    "allSixImagesByteIdenticalToIndependentReplay": true,
+    "noNewCampaign": true
+  },
   "settings": "Same inherited context/resources/configuration; effective model/effort/speed/cost unobservable",
   "limits": "Selected source/local readonly integration only; no transitive/native/fullWCAG/CI/CH22/financial/security/production award.",
   "artifacts": [
@@ -190,6 +197,11 @@
       "bytes": 6569
     },
     {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I02-PROJECT03-SAVED-AUDIT.json",
+      "sha256": "6564b9f37383d430fefbd6b62013aa0de1afbfaa7ff1d49a1fd171f26191a800",
+      "bytes": 648
+    },
+    {
       "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I02-REPLAY/CHECKS.json",
       "sha256": "0ec88937d3db8386bafd4dab03d5d0e8f86c89d03dde0a207abf4423de976dc5",
       "bytes": 14668
@@ -246,8 +258,8 @@
     },
     {
       "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I02-REVIEW.md",
-      "sha256": "ba797ad8eca15e5ef4bef6b35095f0affad3cc1b4a9735e833e3912fc15b63e3",
-      "bytes": 7855
+      "sha256": "20139ededddcf4fbed42a9bed433f49e4c4bc23c17f2607d99b513a9c877d2d7",
+      "bytes": 9115
     },
     {
       "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/I02-RUNNER-CONTROLS.json",
@@ -305,6 +317,11 @@
       "bytes": 3147
     },
     {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/i02-project03-saved-audit.mjs",
+      "sha256": "30992cd127805474b06f4840df84a5a69d58e486a01db2e0b5fd977b3e3f4695",
+      "bytes": 4589
+    },
+    {
       "path": "docs/bark/workstreams/2026-10-26-ps10/reviews/i02-runner-controls.mjs",
       "sha256": "80dbc42a49f3c4066dc5ca0f50ec22537b0ad55b56e09d9be213d025fbbdff5b",
       "bytes": 2581
@@ -314,5 +331,6 @@
       "sha256": "65af684c59024c65c594282696d603a2e1fa651a2295c38dac33bf3476cf89c5",
       "bytes": 3602
     }
-  ]
+  ],
+  "codeAcceptanceCheckStopUtc": "2026-10-26T18:45:46.336103+00:00"
 }
