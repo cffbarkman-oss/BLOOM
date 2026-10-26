@@ -36,3 +36,11 @@ Two corrected390/320 Echo screenshots were directly inspected. Four other curren
 Acceptance is finite current root wiring/source/driver/local-runner integration, with accepted P04/P05 components reused. It does not requalify whole components, standalone1/2/4/8, studies, financial models or480-test history. The checker is an explicitly selected source inventory, not automatic transitive closure, authentication or proof of financial authority. No P06 app WIP was read or integrated.
 
 Existing CH22 pilot targets60fps/30fps degraded and input p95≤100ms on agreed devices remain unqualified. Native devices, human assistive technology, fullWCAG/16-locale/participant, hosted CI/required checks, permanent release/deploy/merge, Solana/security/financial/provider/settlement permissions remain separate. No model/resource change, new agent, installation, paid external service/provider/protected-project access, financial action, signing or custody occurred. Temporary native Chromium/loopback harnesses closed in finally. Review writes are exclusive I02*/i02* paths and disposable exact snapshots.
+
+## Saved project-03 supplement
+
+After the code acceptance freeze, root supplied documentation-only evidence commit `83ba413c73d0db5b387195fee6d5df82ac8eca96`. The earlier statement that it had not yet been supplied describes the18:45:46 checkpoint; this supplement completes that saved-artifact boundary without rerunning a campaign.
+
+`i02-project03-saved-audit.mjs` independently verifies saved code/observed HEAD651, project boundary, all70 source pins against exact Git blobs,21/21 Node raw counts, both stage exit0/raw stdout/stderr hashes, five project groups, all six actual root/child viewport records, driver hash, cleanup and unchanged chart/order selectors. All six published PNGs are byte-identical to the independently inspected/captured current replay. The separately saved unchanged Echo replay honestly records source candidate753, while project-03 wrapper records integrated code651; both390/320 results and PNGs match. The evidence commit changes no phase-a source, and18 original project-01/project-02 files retain exact bytes. No unrelated AE documentation was adjudicated.
+
+Final saved-artifact audit/stop: 2026-10-26T18:47:46.748635+00:00. No remaining material findings; exact651 I02 acceptance and all qualification limits above stand.
