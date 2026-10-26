@@ -6,6 +6,14 @@ const root=resolve(new URL('../../../../../..',import.meta.url).pathname);
 const load=p=>import(pathToFileURL(join(root,p)).href);
 const {browser}=await load('phase-a/launchpad/ui/browser.mjs');
 const cases=[['interface','startHarness','window.studyProbe?.ready'],['beneficiary-study','startBeneficiaryHarness','window.beneficiaryStudy?.ready'],['creator-studio','startStudioHarness','window.studioProbe?.ready'],['order-study','startHarness','window.orderStudy?.ready']];
+if(process.argv.includes('--remaining-companions'))cases.splice(0,cases.length,
+ ['community-study','startCommunityHarness','window.communityProbe?.ready'],
+ ['notification-study','startNotificationHarness','window.notificationStudy?.ready'],
+ ['progression-study','startProgressionHarness','window.progressionProbe?.ready'],
+ ['wallet-boundary-study','startWalletHarness','window.walletBoundaryStudy?.ready'],
+ ['boost-study','startBoostHarness','window.boostProbe?.ready'],
+ ['cash-statement-study','startStatementHarness','window.statementProbe?.ready'],
+ ['creation-assistance-study','startAssistanceHarness','window.assistanceProbe?.ready']);
 const probe=()=>{
  const rgba=s=>{const v=s.match(/[\d.]+/g)?.map(Number);return v?.length>=3?[...v.slice(0,3),v[3]??1]:null;};
  const blend=(a,b)=>a.slice(0,3).map((x,i)=>x*a[3]+b[i]*(1-a[3]));

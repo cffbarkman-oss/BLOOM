@@ -174,3 +174,5 @@ Use the existing file/diff/consent and asynchronous-generation patterns. A stale
 ## N33 — observed companion text contrast
 
 Root rendered probe found 7 beneficiary and 11 creator-studio small-text nodes at 4.3425:1 against the actual #1e1e26 panel. Correct the neutral muted styling within those two owned styles, preserving selected palette hierarchy and all behavior. Reuse the admitted browser probe, measure visible text and retain pre/post evidence plus responsive screenshots. No contrast certification or blanket coverage claim. Original source receipts remain historical. Interface remains exclusively N32-owned. Freeze for existing independent review before acceptance.
+
+N33 evidence supplement: the same finite probe found two community message/revision labels at4.3425:1. Include community-study/style.css in the same correction; six other sampled companion default views had no failing measured nodes (three boost opacity nodes excluded). No blanket coverage claim.
