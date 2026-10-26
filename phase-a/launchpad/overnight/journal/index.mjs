@@ -16,9 +16,15 @@ function encode(value){
   if(typeof v==='string')return JSON.stringify(v);
   if(typeof v!=='object')fail('JOURNAL_JSON_VALUE');
   if(Array.isArray(v)){
-   const descriptors=Object.getOwnPropertyDescriptors(v);
-   if(Object.getPrototypeOf(v)!==Array.prototype||Object.keys(v).length!==v.length||Object.keys(v).some((key,i)=>key!==String(i)||!('value' in descriptors[key])))fail('JOURNAL_JSON_ARRAY');
-   return '['+v.map(x=>visit(x,depth+1)).join(',')+']';
+   const descriptors=Object.getOwnPropertyDescriptors(v),ownKeys=Reflect.ownKeys(v);
+   if(Object.getPrototypeOf(v)!==Array.prototype||ownKeys.length!==v.length+1||ownKeys.some(key=>typeof key!=='string'||(key!=='length'&&!/^(0|[1-9][0-9]*)$/.test(key))))fail('JOURNAL_JSON_ARRAY');
+   const items=[];
+   for(let i=0;i<v.length;i++){
+    const d=descriptors[String(i)];
+    if(!d||!d.enumerable||!('value' in d))fail('JOURNAL_JSON_ARRAY');
+    items.push(visit(d.value,depth+1));
+   }
+   return '['+items.join(',')+']';
   }
   if(Object.getPrototypeOf(v)!==Object.prototype&&Object.getPrototypeOf(v)!==null)fail('JOURNAL_JSON_OBJECT');
   const descriptors=Object.getOwnPropertyDescriptors(v), keys=Reflect.ownKeys(v);
