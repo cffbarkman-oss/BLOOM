@@ -472,7 +472,7 @@
       "id": "N13",
       "title": "Chart drawings and saved local presentation",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N06"
       ],
@@ -491,7 +491,13 @@
       "integration": "14737b6",
       "preservation_head": "280738d",
       "implementer_tests": "16Node +13browser groups;3new captures;13old files unchanged",
-      "root_checks": "16Node tests pass;actual desktop/mobile chart captures inspected"
+      "root_checks": "16Node tests pass;actual desktop/mobile chart captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "open",
+        "summary": "Delayed earlier layout file import overwrites newer imported/edited presentation",
+        "fix_owner": "overnight_interface"
+      }
     },
     {
       "id": "N14",
@@ -521,7 +527,7 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01"
       ],
@@ -741,6 +747,10 @@
     {
       "event": "N12 community candidate accepted after review context fix;historical static preservation passes",
       "review": "880058a2a9272bb63bae111c538151b9dea0bbf0"
+    },
+    {
+      "event": "N13 import race routed to existing owner;N15 paused without losing local work",
+      "no_new_task_or_authority": true
     }
   ],
   "rolling_supply": {
