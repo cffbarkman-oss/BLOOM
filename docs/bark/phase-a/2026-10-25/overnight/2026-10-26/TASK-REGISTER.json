@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -139,7 +139,7 @@
         "N34",
         "N35"
       ],
-      "activity": "Available for N35 frozen review; no pending finding in accepted batches",
+      "activity": "Review N35 frozen candidate; earlier33componentreviews complete",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -154,8 +154,7 @@
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
       "current_frozen_scope": "Completed through correctedN32; N35underimplementation",
-      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
-      "blocking_dependency": "N35 candidate not yet frozen; all currently admitted scoped reviews completed"
+      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
       "id": "N04",
@@ -1497,7 +1496,7 @@
       "id": "N35",
       "title": "Specified common chart studies: Bollinger bands and MACD",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N06",
         "N13",
@@ -1510,7 +1509,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-COMMON-STUDIES-REPORT.md"
       ],
       "base": "28b8068d116474017942d1a303b11bb61fdc7e70",
-      "candidate": null,
+      "candidate": "cac617b097157eaf06c980dadc7e8a87cd3daf35",
       "independent_review": null,
       "specification": "NEXT-FRONTIER.md",
       "gap_evidence": "Approved CH05 names Bollinger bands; CH06 names MACD. Existing local chart has SMA/EMA and ROC/RSI but neither of these common studies. First-release approved families include trend/momentum studies.",
@@ -1520,7 +1519,8 @@
         "Legacy v1/v2 layouts, annotations and exact export/import size admission preserved through explicit compatibility",
         "All visible panels preserve same timestamp geometry under native axis/zoom gestures and narrow layouts",
         "Independent frozen-candidate review; exact source and limits retained"
-      ]
+      ],
+      "implementer_tests": "39Node,7browsergroups,8geometrysamples; exactv1/v2 maxlayouts migratev3"
     }
   ],
   "usage": {
