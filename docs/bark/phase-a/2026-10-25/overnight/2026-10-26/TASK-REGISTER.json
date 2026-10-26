@@ -886,7 +886,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N11"
@@ -1268,6 +1268,11 @@
     {
       "event": "N23 final max-text candidate frozen; N26 existing-record activity work admitted on released owner",
       "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00"
+    },
+    {
+      "observed_utc": "2026-10-26T05:01:02Z",
+      "event": "Current30-file localNode assembly passes279checks;N26/N24active;pendingindependentreviews separate",
+      "receipt": "WINDOW-CHECKPOINT-0501.json"
     }
   ],
   "rolling_supply": {

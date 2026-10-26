@@ -321,6 +321,17 @@
       "checked": 235,
       "missing": 1,
       "exception": "Preserved chart-study/notices/UPSTREAM-README.md references uncaptured upstream BUILDING.md; not a current project navigation link; source bytes left unchanged"
+    },
+    {
+      "assembly": "51913b1",
+      "observed_utc": "2026-10-26T05:01:02Z",
+      "command": "node --test [all30 overnight *.test.mjs files]",
+      "passed": 279,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0501.txt",
+      "log_sha256": "82f3ab4fc24ca6ea543c1f992fb6a56709bbd7b9ddc2e165d264fb53cbc2ff60",
+      "limits": "Priorfailuresretained;nooldfinancialmodelrerunorproductionacceptance"
     }
   ],
   "findings": [
@@ -392,7 +403,7 @@
     {
       "id": "ROOT-N18-REFLOW-320",
       "issue": "Assistance form causes page-level horizontal overflow at320CSS pixels",
-      "status": "Corrected at99a9ec5; root5state probe passes; independent closure pending"
+      "status": "Independentlyclosedat52b1cdc;reviewb5acbf0"
     },
     {
       "id": "INDEPENDENT-N20-STALE-VIEW",
@@ -406,7 +417,7 @@
       "kind": "independent reflow P2",
       "candidate": "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6",
       "issue": "Valid56-character unbroken name causes accepted preview width947 at320CSS; default-state rootcheck was narrower",
-      "status": "Same owner correction pending; preserve valid input range"
+      "status": "Independentlyclosedat52b1cdc;reviewb5acbf0"
     }
   ],
   "new_packages": 0,

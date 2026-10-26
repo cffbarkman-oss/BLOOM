@@ -1,0 +1,75 @@
+{
+  "observed_utc": "2026-10-26T05:01:02Z",
+  "state": "ACTIVE_ROLLING_FRONTIER",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "51913b1",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N18",
+    "N19"
+  ],
+  "review_pending": [
+    {
+      "id": "N20",
+      "candidate": "01af7666f5a5cd0925ce769421380184c030baf1"
+    },
+    {
+      "id": "N21",
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
+    },
+    {
+      "id": "N22",
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209"
+    },
+    {
+      "id": "N23",
+      "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00"
+    },
+    {
+      "id": "N25",
+      "candidate": "4864eacec85333c9a142a9aa323013412e761ed1"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N24",
+    "N26"
+  ],
+  "reserved_follow_ons": [
+    "N27",
+    "N28"
+  ],
+  "root_combined_check": {
+    "test_files": 30,
+    "passed": 279,
+    "failed": 0,
+    "log": "ROOT-NODE-ASSEMBLY-0501.txt",
+    "sha256": "82f3ab4fc24ca6ea543c1f992fb6a56709bbd7b9ddc2e165d264fb53cbc2ff60",
+    "boundary": "CurrentlocalNodeassembly;noindependent,productionornativeacceptanceimplied"
+  },
+  "review_addenda_pending": [
+    "N01 test-only lock diagnostic; acceptedruntimeunchanged"
+  ],
+  "new_packages_installed": 0,
+  "additional_external_services_purchased": false,
+  "inference_usage_and_cost": null,
+  "effective_model_speed": null,
+  "original_phase_a_unchanged": true,
+  "production_qualification": false,
+  "receipt_does_not_stop_or_extend_window": true
+}
