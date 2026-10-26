@@ -107,7 +107,7 @@
         "N10",
         "N11"
       ],
-      "current_frozen_scope": "N06 correction and N07 launcher; PS01 follow-ons remain active"
+      "current_frozen_scope": "N07 launcher; rolling N09/N10 candidates awaited"
     },
     {
       "id": "N04",
@@ -176,7 +176,7 @@
       "id": "N06",
       "title": "Reusable synthetic candle/volume chart study",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [],
       "worktree": "/workspace/BARK-overnight-chart",
       "branch": "overnight/mock-chart-2026-10-26",
@@ -192,7 +192,15 @@
         "All page transport local and resources disposed"
       ],
       "candidate": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "8ca93057b0701eda8e9513842074df8b54b91605",
+        "candidate": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
+        "data_tests": 7,
+        "browser_groups": 10,
+        "independent_groups": 5,
+        "material_findings_open": 0,
+        "scope": "Private synthetic chart with explicit previously admitted renderer; no production/license completeness award"
+      },
       "previous_candidate": "95d29ded270bd14d288b933f2af14725782adfdc",
       "review_finding": "Decorative-green and flat-candle issues corrected; independent closure pending",
       "implementer_tests": "7data+9browser groups;2screens"
@@ -356,6 +364,10 @@
     {
       "event": "N04/N05 accepted at frozen corrected assembly; PS01-B/C active, PS01-A waits interface owner release",
       "review_commit": "953883790c84219363d2ed277733f17aeffe4ab8"
+    },
+    {
+      "event": "N06 independently accepted after flat/decoration palette corrections; rolling frontier continues",
+      "review_commit": "8ca93057b0701eda8e9513842074df8b54b91605"
     }
   ],
   "rolling_supply": {

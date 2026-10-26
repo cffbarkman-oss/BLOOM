@@ -73,7 +73,14 @@
       "kind": "visual review",
       "issue": "Chart candidate95d29 used decorative green background outside financial marks",
       "candidate_fix": "f424fef4eeead5013815bcf06a5f015ad32a8c15",
-      "status": "Neutral Obsidian palette restored; root re-viewed; independent review pending"
+      "status": "Corrected, independently accepted at1b0a577 with strict-flat neutrality also closed"
+    },
+    {
+      "id": "INDEPENDENT-N06-FLAT",
+      "kind": "independent P2",
+      "issue": "Unchanged-price bars inherited green positive colour",
+      "candidate_fix": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
+      "status": "Independent actual pixel/data validation closed; review8ca9305"
     }
   ],
   "new_packages": 0,
