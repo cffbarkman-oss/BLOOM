@@ -567,7 +567,7 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01"
       ],
@@ -584,7 +584,14 @@
       "base": "14737b6",
       "integration": "95ff760",
       "implementer_tests": "21Node+11browser groups;3captures",
-      "root_checks": "21Node pass;desktop/mobile captures inspected"
+      "root_checks": "21Node pass;desktop/mobile captures inspected",
+      "review_finding": {
+        "priority": "P2",
+        "status": "open",
+        "summary": "Failed actor switch displays prior private projection under new actor label",
+        "fix_owner": "overnight_interface",
+        "scope": "Synthetic privacy/context fidelity, not production authentication"
+      }
     },
     {
       "id": "N16",
@@ -731,7 +738,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N06",
         "N13"
@@ -999,6 +1006,9 @@
       "observed_utc": "2026-10-26T04:27:02Z",
       "event": "15accepted component tasks;4review candidates;2implementations;2reserved follow-ons;233Node checks pass",
       "receipt": "WINDOW-CHECKPOINT-0427.json"
+    },
+    {
+      "event": "N15 failed actor-switch finding routed to owner;N21 paused. Root320px reflow probe passed9states across7accepted components."
     }
   ],
   "rolling_supply": {

@@ -174,6 +174,22 @@
       "log": "ROOT-NODE-ASSEMBLY-0427.txt",
       "log_sha256": "532277b4ba1bd594ee78f964de7261160d4f72af47c4a3458881e900e208f788",
       "limits": "No old financial qualification suite rerun; no independent/production acceptance inferred"
+    },
+    {
+      "assembly": "860330534250e39b933077e7ff986658e0c7c892",
+      "command": "node /tmp/bark-root-reflow.mjs",
+      "script": "ROOT-REFLOW-CHECK.mjs",
+      "script_sha256": "16b7206489bb654c82e121317b8024959a6748660e772d966b746c3a3e3f56ab",
+      "result": "ROOT-REFLOW-CHECK.json",
+      "result_sha256": "c64f8cfd96d88c9993452dba5f037c5d54b81f82e746d34700f1f1807c65f183",
+      "exit": 0,
+      "components": 7,
+      "states": 9,
+      "viewport_css": [
+        320,
+        900
+      ],
+      "scope": "Page overflow/initial keyboard reachability/reduced-motion environment only; no WCAG/native/participant acceptance"
     }
   ],
   "findings": [
