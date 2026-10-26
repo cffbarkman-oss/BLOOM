@@ -847,7 +847,7 @@
       "id": "N22",
       "title": "Read-only synthetic cash statement",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [],
       "resource_dependency": "N20 freeze; prior review corrections first",
       "files": [
@@ -856,14 +856,22 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca",
+        "commit": "cf990d0193a90090b1b8e6555fd80e8be5b84800",
+        "node_tests": 13,
+        "browser_groups": 9,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Read-only supplied-data statement and exact formatting only; no ledger, actual valuation, rank or production qualification"
+      },
       "worktree": "/workspace/BARK-overnight-cash-statement",
       "branch": "overnight/cash-statement-2026-10-26",
       "base": "dd07ffc",
       "integration": "e33cd96",
       "implementer_tests": "13 model/HTTP tests pass; 15 earlier browser fixtures unchanged",
       "root_checks": "12tests passed;desktop/mobile unknown captures inspected",
-      "review_finding": "Derived-output formatting fixed; input bounds and calculations unchanged; independent closure pending",
+      "review_finding": "Derived-output formatter P3 independently closed; record inputs and calculation unchanged",
       "activity": "Existing owner correcting derived-result formatting P3 in original cash-statement scope",
       "previous_candidate": "4c302f6dd76738266478694fdee97b31e034c209"
     },
@@ -1368,6 +1376,10 @@
       "tasks": [
         "N30"
       ]
+    },
+    {
+      "event": "Read-only cash statement accepted after derived-output formatting correction",
+      "review": "cf990d0193a90090b1b8e6555fd80e8be5b84800"
     }
   ],
   "rolling_supply": {

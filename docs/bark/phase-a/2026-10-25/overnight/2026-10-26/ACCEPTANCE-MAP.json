@@ -254,6 +254,20 @@
       "state": "ACCEPTED_FICTIONAL_UNFUNDED_NOMINATION",
       "evidence": "reviews/N20-INDEPENDENT-REVIEW.md",
       "limits": "No budget, provider award, payment, campaign activation or operator appointment; fixed fictional evidence/roles only"
+    },
+    {
+      "journeys": [
+        "supplied-data cash statement"
+      ],
+      "screens": [
+        "S11"
+      ],
+      "tasks": [
+        "N22"
+      ],
+      "state": "ACCEPTED_READ_ONLY_SUPPLIED_STATEMENT",
+      "evidence": "reviews/N22-INDEPENDENT-REVIEW.md",
+      "limits": "Synthetic marks/flows only; no authentic valuation, financial ledger, tax result, earned rank or live founding history"
     }
   ],
   "pilot_gates": {

@@ -440,7 +440,7 @@
       "kind": "independent P3",
       "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
       "issue": "Exact valid calculated61-digit result rejected by formatter input-length guard",
-      "status": "Owner correction pending; no A01/A02 arithmetic or financial execution defect inferred"
+      "status": "Independently closed at80cd672; reviewcf990d0"
     }
   ],
   "new_packages": 0,
