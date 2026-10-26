@@ -1,0 +1,15 @@
+# N41 optional fixture assistance in creator studio — implementer checkpoint
+
+26 October 2026. Local prototype integration; independent review pending. Base `e58f374`.
+
+Integrated the existing N18 prewritten proposals into the accepted visual studio. It uses the unchanged N18 review/apply functions, not inference or a second assistant. The pane explains its optional/free local nature, shows exact before/proposed text and requires review plus consent. Decline and manual editing remain available. Blocked examples are explicit fixture cases, not a general classifier.
+
+A response-binding adapter verifies the complete current appearance, fixed curve/direct context, proposal, candidate, changed fields and review digest against the known fixture contract. It reuses the accepted appearance validator and matches unchanged N18 results in tests. Wrong/missing/substituted responses cannot replace the editor. The existing studio epoch remains authoritative; component generation additionally cancels selection, declined review and withdrawn consent across network and WebCrypto waits.
+
+Applying adds only an ordinary local appearance undo step. Imported links, optional section state, art, layout, tagline, announcement, mandatory warnings, economics and permissions remain unchanged. It does not save, export, attach or activate a launch. Tests retain exact journal/manifest bytes during assistance. An explicit save already in flight may acknowledge its older saved revision while newer assisted text remains unsaved. Restart retains saved slots independently and restores no assistance review.
+
+[Source and evidence package](../../../../../../phase-a/launchpad/overnight/creator-studio/assistance-integration-2026-10-26/README.md) records 35 passing Node tests, eight actual browser groups and three desktop/mobile/320px captures. Cases include both paths, blocked fixtures, response tampering, delayed review and hashing, transport uncertainty, apply versus edit/path/import/load/reset/selection/decline/consent, native keyboard focus, saved-state preservation and restart. Existing browser regressions pass: 13 studio, 15 draft and 11 import groups, with only output locations changed and old captures retained.
+
+Only creator-studio files and this report changed. Existing N18 model and studio appearance/model/draft implementations remain source-identical. The server adds two literal-loopback POST routes using the existing token/origin/body boundaries and checks the pinned dependencies at startup. A new runtime receipt binds the changed server/app/modules; old N24/N28 source receipts remain intact, with explicit successor verification rather than exempting changed runtime. The final server hash is recorded in INTEGRATION.json for later assembly admission.
+
+No package, external model/provider, prompt transmission outside the local harness, actual AI performance claim, payment, signing, deployment, public publication, merge or new stage occurred. Added authorized external spend remains $0; exact existing compute cost is not observable. Independent acceptance and physical-device/production qualification remain pending.
