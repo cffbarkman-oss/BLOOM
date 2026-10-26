@@ -44,10 +44,25 @@
         "review_ready_utc": null,
         "review_start_utc": null,
         "accepted_utc": null,
-        "integrated_utc": null
+        "integrated_utc": null,
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null
       },
-      "material_findings": [],
-      "rework_evidence": [],
+      "material_findings": [
+        {
+          "source": "Authorfailurecampaign",
+          "summary": "Obsolete review panel retained after refused load",
+          "state": "author_corrected_pending_frozen_evidence",
+          "severity": null
+        }
+      ],
+      "rework_evidence": [
+        {
+          "kind": "Driver setup correction, not productfinding",
+          "summary": "Heldmount injection targeted initialabout:blank; correctedfixediframeidentity"
+        }
+      ],
       "blocker_reason": null,
       "effective_model_speed_cost_telemetry": null
     },
@@ -55,7 +70,7 @@
       "id": "PS10-P02",
       "owner": "overnight_interface",
       "title": "Grounded read-only selected-project context contract and matching fixtures",
-      "state": "frozen_in_independent_review",
+      "state": "dependency_independently_accepted",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/context-contract/",
@@ -67,7 +82,7 @@
       ],
       "reviewer": "phase_a_routed_review",
       "candidate": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
-      "review": null,
+      "review": "e5b139afed0c7add668f71c8c0a4a6123c201875",
       "worktree": "/workspace/BARK-ps10-context",
       "branch": "workstreams/ps10-context-contract-2026-10-26",
       "reuse": [
@@ -87,9 +102,13 @@
         "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
         "review_ready_utc": "2026-10-26T16:42:08Z",
         "review_start_utc": "2026-10-26T16:43:19.480270+00:00",
-        "accepted_utc": null,
+        "accepted_utc": "2026-10-26T16:51:51.368797Z",
         "integrated_utc": null,
-        "actual_author_start_utc": "2026-10-26T16:19:52Z"
+        "actual_author_start_utc": "2026-10-26T16:19:52Z",
+        "actual_review_start_utc": "2026-10-26T16:43:51.083929Z",
+        "review_wait_seconds": 103.083929,
+        "cycle_to_accept_seconds": 1969.502295,
+        "integration_wait_seconds": null
       },
       "material_findings": [],
       "rework_evidence": [],
@@ -98,13 +117,15 @@
       "actual_code_paths": [
         "phase-a/launchpad/overnight/context-contract/index.mjs"
       ],
-      "check_artifact": "context-contract/EVIDENCE.json"
+      "check_artifact": "reviews/P02-FINAL-REVIEW.md",
+      "review_scope": "Readonlycontract/fixtures only, no consumer acceptance",
+      "dependency_present_utc": "2026-10-26T16:53:18.335980+00:00"
     },
     {
       "id": "PS10-P03",
       "owner": "overnight_interface",
       "title": "Selected-project context consumers",
-      "state": "implementation_against_frozen_contract_acceptance_pending",
+      "state": "implementation_active",
       "dependencies": [
         "PS10-P02 acceptance",
         "PS10-P01 chart file release for any chart consumer"
@@ -131,7 +152,11 @@
         "review_ready_utc": null,
         "review_start_utc": null,
         "accepted_utc": null,
-        "integrated_utc": null
+        "integrated_utc": null,
+        "actual_author_start_utc": "2026-10-26T16:46:13Z",
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null
       },
       "material_findings": [],
       "rework_evidence": [],
@@ -145,7 +170,13 @@
         "Existing literal-loopback study-navigation, current views and DOM/browser harness"
       ],
       "original_work_reason": "Selected-project read-only navigation/card seam absent; keep existing account/model/journal behavior",
-      "acceptance_gate": "No integration/acceptance until PS10-P02 independent acceptance and this consumer independent review"
+      "acceptance_gate": "P02 accepted; require frozenconsumerreview+integratedjourneychecks",
+      "integration_api": {
+        "chart_destination": "/project?context=<encodedcanonicalrequest>",
+        "order_destination": "/?context=<encodedcanonicalrequest>",
+        "creator_handle": "setRelatedChartStudy({kind:chart,origin}) optionalnulluntilreaderaccepted",
+        "root_owns": "launcher injection; chartwriterowns reader"
+      }
     },
     {
       "id": "PS10-P04",
@@ -171,7 +202,10 @@
         "review_ready_utc": null,
         "review_start_utc": null,
         "accepted_utc": null,
-        "integrated_utc": null
+        "integrated_utc": null,
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null
       },
       "material_findings": [],
       "rework_evidence": [],
@@ -207,7 +241,10 @@
         "review_ready_utc": null,
         "review_start_utc": null,
         "accepted_utc": null,
-        "integrated_utc": null
+        "integrated_utc": null,
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null
       },
       "material_findings": [],
       "rework_evidence": [],
@@ -243,7 +280,10 @@
         "review_ready_utc": null,
         "review_start_utc": null,
         "accepted_utc": null,
-        "integrated_utc": null
+        "integrated_utc": null,
+        "review_wait_seconds": null,
+        "cycle_to_accept_seconds": null,
+        "integration_wait_seconds": null
       },
       "material_findings": [],
       "rework_evidence": [],

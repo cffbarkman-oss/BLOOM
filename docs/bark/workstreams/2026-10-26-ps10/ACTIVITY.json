@@ -45,7 +45,7 @@
       "task": "PS10-P02 independent review",
       "contributor": "phase_a_routed_review",
       "start_utc": "2026-10-26T16:43:19.480270+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T16:51:51.368797Z",
       "kind": "Exact frozen dependency engineering review; no arbitrary time ceiling or qualifiedsecurityappointment"
     },
     {
