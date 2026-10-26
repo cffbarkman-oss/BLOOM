@@ -1235,7 +1235,7 @@
       "review_finding": "No material launcher/index findings; exact current entrypoint manifest accepted within declared scope",
       "watchlist_runtime_followup": {
         "owner": "root",
-        "state": "needs_review",
+        "state": "accepted",
         "worktree": "/workspace/BARK-overnight-watchlist-assembly",
         "branch": "overnight/watchlist-assembly-2026-10-26",
         "base": "582425ade9f393860c1721076aacd7e4d34193f2",
@@ -1243,7 +1243,9 @@
         "candidate": "9e14216fb8ba53b08398dfd6ec6bd2c73dbf520f",
         "node_tests": 17,
         "browser_groups": 7,
-        "report": "WATCHLIST-ASSEMBLY-REPORT.md"
+        "report": "WATCHLIST-ASSEMBLY-REPORT.md",
+        "review_commit": "24851c191262aeb9223c128c158af48e735b3133",
+        "receipt_addendum": "89caf76534976c1782ff6a908dba126b458a7d61"
       },
       "library_runtime_followup": {
         "owner": "root",
@@ -1255,7 +1257,8 @@
         "candidate": "ca3d51cd13108f0c5f427282c20278efcb40c3eb",
         "node_tests": 17,
         "browser_groups": 7,
-        "report": "LIBRARY-ASSEMBLY-REPORT.md"
+        "report": "LIBRARY-ASSEMBLY-REPORT.md",
+        "receipt_addendum": "8b6ab31f3055449468ff53814f242f7fef076955"
       }
     },
     {
@@ -1771,7 +1774,8 @@
         "Focused display/browser checks, source preservation, independent review"
       ],
       "worktree": "/workspace/BARK-overnight-cost-breakdown",
-      "branch": "overnight/cost-breakdown-2026-10-26"
+      "branch": "overnight/cost-breakdown-2026-10-26",
+      "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19"
     },
     {
       "id": "N41",
@@ -1797,7 +1801,10 @@
         "Reuse exact N18 text patch validation; retain appearance/context/saved metadata",
         "Latest-intent response binding across edit/import/load/reset",
         "No auto-save/export/attach, financial change or real AI claim; focused browser and independent review"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-studio-assistance",
+      "branch": "overnight/studio-assistance-2026-10-26",
+      "base": "e58f374844226b4235c21435c725ad3a0ea354e4"
     }
   ],
   "usage": {
