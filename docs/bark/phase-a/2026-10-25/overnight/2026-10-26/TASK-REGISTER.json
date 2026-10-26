@@ -148,7 +148,8 @@
         "N43",
         "N44",
         "N45",
-        "N46"
+        "N46",
+        "N47"
       ],
       "activity": "N43/N44/N45 andcontinuationassembly accepted; N46proofaccepted, awaitnarrowfixandwalletassembly",
       "final_window_checks": {
@@ -2129,6 +2130,34 @@
       "confirmed_finding": "UIrevocationnotice witholdunlockedview aftergenuineoldsameactorgrantresponse; backendactuallyrevoked/BLOCKED/exactretryeffective; no runtimebypass",
       "initial_proof_completed_inside_bound": true,
       "proof_review_commit": "ebc3ca7d1d56d160d174890a7ee8b9ba11ea4d02"
+    },
+    {
+      "id": "N47",
+      "title": "Bounded recipient-preference response consistency check",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [
+        "N15",
+        "N45"
+      ],
+      "base": "a093da201faffd99d139da00ccabb289fad153bc",
+      "worktree": "/workspace/BARK-overnight-notification-response",
+      "branch": "overnight/notification-response-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/notification-response-evaluation/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md"
+      ],
+      "candidate": null,
+      "independent_review": null,
+      "lease_stage": "proof_only_max_15_min",
+      "gap_evidence": "Sourceapp.request accepts same-actor matched projection with minimumversion/duplicateboolean but no action/request binding; unlikewallet, readerstatus is deliberatelygeneric. Need assess actual preference/receipt impact before deciding defect/correction. Community/boost/case reload separately, so no blanket propagation assumed.",
+      "acceptance": [
+        "One normal recipient-preference control and one held genuine same-reader response case; no fabricated projection/privatefixture disclosure",
+        "Compare UIpreference/feedback vs actualreadersafeprojection and subsequent synthetic delivery eligibility/exactretry; no external delivery",
+        "No notificationruntime/projection/model/journal edits before concreteimpact/coordinatoradmission",
+        "Preserve actor privacy/version semantics and original proof/sourcepins; no new privatefields",
+        "Stop/report after <=15min initial proof if unsupported/ambiguous; original11:43:19deadline unchanged"
+      ]
     }
   ],
   "usage": {
