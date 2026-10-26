@@ -1,11 +1,23 @@
 {
   "id": "AE-T02",
-  "status": "BLOCKED_DEPENDENCY",
+  "status": "BLOCKED_HOST_TRANSPORT_NOT_DISPATCHED",
   "canonical_admission": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
   "requirement": "PS12 chart/project browser-module route closure at an accepted exact P04 source",
-  "dependency": "PS10-P04 independent accepted candidate and integrated pin, not WIP",
-  "source_entries": ["Accepted existing chart /project reader entry, exact pin not yet supplied"],
-  "out_boundary": ["engineering/ae-pilot/tasks/route-closure/chart-project/**"],
+  "dependency": {
+    "candidate": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+    "review": "f088b525ed770dd182d021eeeafd0692466aadd1",
+    "integrated_code_sha": "651c7e28944a1915a9a5e06121b525929df103d1",
+    "integration_review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7",
+    "canonical_record": "PS10-P04/PS10-I02 observed in root register"
+  },
+  "source_entries": [
+    "Accepted existing chart /project reader entry, exact pin not yet supplied"
+  ],
+  "out_boundary": [
+    "engineering/ae-pilot/tasks/route-closure/chart-project/**"
+  ],
   "model_dispatch": "BLOCKED until qualified host-auth reference plus enforced tool access and root dispatch check",
-  "no_synthetic_success_substitute": true
+  "no_synthetic_success_substitute": true,
+  "boundary": "Referenced successor capsule only; canonical queue/root retains dispatch authority",
+  "no_execution": true
 }

@@ -61,7 +61,7 @@ class RecoveryTests(unittest.TestCase):
  def test_cancellation_retains_ownership_until_terminal_evidence(self):
   self.dispatch();self.event();r=self.s.inspect('a');self.s.cancel('a',r['revision'],self.s.generation)
   with self.assertRaisesRegex(PilotError,'OWNERSHIP_OVERLAP'):self.reserve('b','B')
-  self.event('cancelled',2,'cancelled');self.assertIsNotNone(self.reserve('b','B'))
+  self.event('cancelled',2,'cancelled');self.assertEqual(self.s.effect('a:cancel')['status'],'acknowledged');self.assertIsNotNone(self.reserve('b','B'))
  def test_valid_backup_restore_preserves_ids_and_unknown_effect(self):
   self.dispatch();p=self.root/'backup.sqlite';manifest=self.s.backup(p);Store.restore(self.root/'restored',p,manifest['sha256']);r=Store(self.root/'restored','restored')
   try:self.assertEqual(r.inspect('a')['task'],'AE-approved-A');self.assertEqual(r.inspect('a')['state'],'reconciling');self.assertEqual(r.effect('a:dispatch')['status'],'unknown')
@@ -80,6 +80,15 @@ class RecoveryTests(unittest.TestCase):
   restored=Store(child_state,'restored')
   try:self.assertEqual(restored.inspect('crash')['state'],'reconciling');self.assertEqual(restored.inspect('crash')['session'],'synthetic-known-session');self.assertEqual((self.work/'crash-result').read_text(),'preserved incomplete edit');self.assertEqual(restored.effect('crash:dispatch')['status'],'acknowledged')
   finally:restored.close()
+ def test_same_session_resume_intent_is_durable_and_never_blindly_repeated(self):
+  self.dispatch();self.event(session='known-session');self.s.close();self.s=Store(self.root/'state','restored');row=self.s.inspect('a');self.s.resume_intent('a',row['revision'],self.s.generation,{'session':'known-session','checkpoint':None});self.assertEqual(self.s.effect('a:resume')['status'],'sending')
+  with self.assertRaisesRegex(PilotError,'RESUME_ALREADY'):self.s.resume_intent('a',self.s.inspect('a')['revision'],self.s.generation,{'session':'known-session','checkpoint':None})
+  self.s.close();self.s=Store(self.root/'state','restored-again');self.assertEqual(self.s.effect('a:resume')['status'],'unknown')
+  with self.assertRaisesRegex(PilotError,'EXACT_RESUME'):self.s.resume_receipt('a',self.s.inspect('a')['revision'],self.s.generation,'other-session')
+  self.s.resume_receipt('a',self.s.inspect('a')['revision'],self.s.generation,'known-session');self.assertEqual(self.s.effect('a:resume')['status'],'acknowledged')
+ def test_unknown_unstarted_delivery_cannot_manufacture_resume_identity(self):
+  self.dispatch();self.s.close();self.s=Store(self.root/'state','restored')
+  with self.assertRaisesRegex(PilotError,'KNOWN_SESSION'):self.s.resume_intent('a',self.s.inspect('a')['revision'],self.s.generation,{'session':'invented'})
  def test_state_directory_and_named_database_lock_symlinks_are_rejected_before_open(self):
   outside=self.root/'controller-elsewhere';outside.mkdir();(outside/'sentinel').write_text('unchanged')
   link=self.root/'state-alias';link.symlink_to(outside,target_is_directory=True)

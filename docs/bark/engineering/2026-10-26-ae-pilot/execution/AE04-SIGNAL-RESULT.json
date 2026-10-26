@@ -1,0 +1,15 @@
+{
+  "scope": "AE04_ONE_COORDINATED_SIGINT",
+  "intentCommit": "df7d500f819815e52ac8a8188c42a177c15e370c",
+  "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+  "turn": "01a17975-114f-7072-99da-623de339c943",
+  "cliPid": 414921,
+  "verifiedComm": "codex",
+  "verifiedStartTicks": 8942838,
+  "verifiedParentPid": 414888,
+  "signal": "SIGINT",
+  "signalRequestedUtc": "2026-10-26T18:53:45.789961+00:00",
+  "sqlCancelIntentPresent": false,
+  "rootCanonicalIntentPresent": true,
+  "ownChildPidCommBeforeSignal": []
+}
