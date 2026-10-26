@@ -35,3 +35,24 @@ A preliminary launch failed before starting the harness because the proof script
 This is one synthetic response-substitution scenario. It does not demonstrate real transport interception, externally sent notifications, production authentication, independent security acceptance or a backend preference/recipient permission defect. The enabled exact retry and its recovery are part of the result. The reported control and raw outputs are not participant or physical-device acceptance.
 
 Recommendation: if separately admitted, reuse the existing shared response-acceptance protocol to bind this action's acceptance/current-version projection to its request, preserving the existing safe notification projection, reducer, journal and exact retry. No runtime correction is dispatched by this proof. Stop after preserving this evidence and handing the candidate to the coordinator.
+
+## Separately admitted correction — 10:31 UTC
+
+After the proof was frozen, the coordinator admitted a narrow N47 implementation at canonical base `911e4e2`. The preceding proof section describes the original source and remains historical evidence. Original proof script, source pins, raw results, stdout, screenshot and EVIDENCE.json are unchanged; their original report hash resolves at canonical proof commit `1d139ad` (original implementer candidate `fc90ddcdead58f5b52e3b8736008f851c3965c60`).
+
+The new `notification-study/notification-action-response.mjs` is a thin nested-envelope adapter to the unchanged N45 `interface/action-response.mjs` verifier. It validates the existing notification-safe projection, then verifies the exact request identity, action, actor/payload digest, response status, accepted/current versions, duplicate flag and current-view digest before adoption. This is local response integrity, not cryptographic server authentication against a fully forged first response.
+
+The server adds action acknowledgements to the existing `{view,duplicate}` shape. Current and accepted versions come exclusively from `notificationView(current, selected)` and `notificationView(result.resultState, selected)`. No raw journal fields or new counter are projected. Typed `JOURNAL_WRITE_UNCERTAIN`/`JOURNAL_CLOSED` outcomes return HTTP503 without a verified rejection or state acknowledgement. Model, notificationProjection, recipient/source/delivery policy, fixtures and journal remain byte-identical.
+
+Unknown outcomes retain the exact request per actor in tab memory. That actor's replacement mutations are disabled; refresh, actor selection and exact retry remain available. Refresh may update the last verified safe projection but cannot erase the unresolved identity. Other actors remain independently usable and receive no pending reader request/projection details. The generation and selected actor are checked again after asynchronous hashing. Verified acceptance or deterministic rejection resolves the pending request. Accepted feedback remains generic.
+
+The pending request map is deliberately tab-local; this change introduces no browser storage, cross-tab identity or production authentication. A real server restart with a retained exact request is tested; the map itself does not claim to survive browser closure. Existing durable synthetic state remains journal-backed. No new service or actor authority is added.
+
+Validation on the correction candidate:
+
+- `node --test phase-a/launchpad/overnight/notification-study/*.test.mjs`: 32 passing before the separate source-integrity check; five adapter and three actual HTTP/restart/uncertainty tests are new.
+- `node phase-a/launchpad/overnight/notification-response-evaluation/response-fix-browser.mjs`: eight focused browser groups pass, including genuine prior ACK rejection, unresolved replacement blocking, refresh/actor isolation, exact retry after another actor's action, verified409, network/503/malformed/tampered/wrong-actor responses and asynchronous hash holding. 390px reflow/named AX form pass; no browser/console/blocked/external requests.
+- `node phase-a/launchpad/overnight/notification-study/browser-check.mjs`: unchanged N15 browser regression passes without recapturing/replacing its old artifacts.
+- Original proof command intentionally requires its frozen original source; use the original candidate to replay that historical failure rather than exempting changed runtime hashes.
+
+New evidence is separate: `RESPONSE-FIX-BROWSER-RESULTS.json`, `RESPONSE-FIX-NODE.txt`, `RESPONSE-FIX-BROWSER-STDOUT.txt`, `RESPONSE-FIX-N15-REGRESSION.json`, `response-fix-previews/`, `RESPONSE-INTEGRATION.json` and `CORRECTION-EVIDENCE.json`. Independent acceptance is pending. No financial qualification, provider call, package install, actual notification, new spending or public release occurred.
