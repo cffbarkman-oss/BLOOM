@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "N44proof independently confirmed; await frozenN43 and N44correction",
+      "activity": "ReviewN43readonlyinspection first, thenN44actionresponsecorrection",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -156,7 +156,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "No current frozen implementationcandidate",
+      "current_frozen_scope": "N43 23ffeb5; N44 c092528 queued",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
       "continuation_final_checks": {
         "status": "pending_N43",
@@ -1911,7 +1911,7 @@
       "packet_task": "PS02-A",
       "title": "Read-only inspection of unavailable legacy appearance slot",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N24",
         "N28",
@@ -1925,7 +1925,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/LEGACY-DRAFT-INSPECTION-REPORT.md"
       ],
       "specification": "inbox/PS02-A/TASK-SUPPLY.md",
-      "candidate": null,
+      "candidate": "23ffeb5d2f0bd0359ecabf7db410edf11f43ef23",
       "independent_review": null,
       "gap_evidence": "Current GETmetadata retains exact legacy canonical slot; preview validation makes load409; draft-ui.adopt rejects canonicalURL and offers no read-only view",
       "acceptance": [
@@ -1935,7 +1935,9 @@
         "Stale/mismatched/corrupt responses stay unavailable; both paths and focused responsive keyboard checks",
         "Optional distinct recovery-record download, never standard import/repair; independent review"
       ],
-      "design": "Separate deliberate read-only inspector on existingGETmetadata; selectedslot/revision/bodywatermark andcurrentpath/epoch; no adoption/load/save/apply; optional distinctrecoveryrecord"
+      "design": "Separate deliberate read-only inspector on existingGETmetadata; selectedslot/revision/bodywatermark andcurrentpath/epoch; no adoption/load/save/apply; optional distinctrecoveryrecord",
+      "implementer_tests": "44Node;6focusedbrowser4captures;15draft11import8assistance earlierintegrationgreen with finalpolish timingdisclosed",
+      "server_sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d"
     },
     {
       "id": "N44",
