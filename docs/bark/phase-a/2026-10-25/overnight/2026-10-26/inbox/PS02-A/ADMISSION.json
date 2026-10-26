@@ -1,0 +1,27 @@
+{
+  "observed_utc": "2026-10-26T08:25:34.701516+00:00",
+  "assessment": "ADMITTED_N43_READ_ONLY_RECOVERY",
+  "source_code_base": "07136680071358d068744a174df52e7e0b5a536f",
+  "admission_commit": "de29bb6",
+  "gap_still_present": true,
+  "evidence": [
+    "DRAFT-ADMISSION-REVIEW-FIX.md remaininglegacy limitation",
+    "creator-studio/server.mjs load calls strictpreview",
+    "creator-studio/draft-ui.js adopt validatesappearance and noinspectioncontrol"
+  ],
+  "fixture": {
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/N24-LEGACY-UNICODE-JOURNAL.json",
+    "original_commit": "ac2866a8bc606143d0dfcdb6291d99bd641347fc",
+    "file_sha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+    "matches_original_git_blob": true,
+    "log_sha256": "2e5127eea7cd91b0b3025969a1243888eee2938ba337e5bacfa7f93c123bafd4",
+    "manifest_sha256": "b734add26c8a3a10845e65fd52080d6d393b53f47cc6bc44fa7705e3bd7fb6d9",
+    "raw_url_characters": 104,
+    "canonical_url_characters": 744,
+    "exact_fixture_slot": "curve",
+    "slot_revision": 1
+  },
+  "test_scope": "Read-only source/fixture assessment only; no duplicate lifecycle/qualification run",
+  "deadline_unchanged": "2026-10-26T11:43:19Z",
+  "implementation_owner": "overnight_journal"
+}
