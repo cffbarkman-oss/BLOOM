@@ -70,3 +70,20 @@ node phase-a/launchpad/overnight/interface/support-check.mjs
 ```
 
 The first command includes nine new support model/HTTP tests. The second performs actual isolated Chromium checks and refreshes only `SUPPORT-CHECKS.json` plus the three `support-*.png` captures. `SUPPORT-REUSE.json` retains pre-change source hashes. Actual pilot/16-language/native-device and operational acceptance remain unrun; independent review controls final local acceptance.
+
+## N23 private saved discovery rules
+
+Privately named local definitions reuse the exact N10 predicates: ALL active groups, ANY selected value within a group, with explicit unknown-price behavior. No stock thresholds, ranking engine, recommendation, public sharing, pricing or AI/trade authority is added. The wider approved preset/social product direction remains an obligation, not a claim of completion here.
+
+Save uses the **applied feed rules** shown above the form and does not apply a definition. Filter edits show an unsaved/customized label and disable Save/Update until explicitly applied. Applying a saved version replaces the feed preferences only. Further edits visibly become customized from its captured name/version. Updating a definition records a new version without silently applying it; an older applied snapshot remains explicit until Apply. Private names are escaped literal text; normalized case/name and permanent local-ID conflicts refuse rather than overwrite. Name length is defensively bounded to80 local characters, not a production saved-preset quota or commercial decision.
+
+Delete removes the current definition but retains effective rules, projects, holdings and local journal history. Clear all removes optional exclusions and the applied-preset association. A new journal has no applied/default preset; restart retains only the user's explicit saved/applied state. This study applies one complete saved ruleset at a time and does not implement public publishing/following or multiple-preset merging.
+
+Presets add a separate lazy `discoveryPresets` field only after a new preset action. Original `newAppState()` remains canonical digest `1a822dcff5efde41936a3b846a8375bb5bc4717c7aac6860d2d90ed32f955312`. Old creator/trader/filter reducer branches and journals replay without reset. Exact request retries, stale versions and per-definition revision checks preserve one acknowledged operation. Preset actions do not alter financial state or N14's selected support evidence/digest. A reviewed current-study support export remains valid after unrelated preset changes. Archived support selections remain unavailable.
+
+```sh
+node --test phase-a/launchpad/overnight/interface/model.test.mjs phase-a/launchpad/overnight/interface/http.test.mjs phase-a/launchpad/overnight/interface/discovery.test.mjs phase-a/launchpad/overnight/interface/discovery-http.test.mjs phase-a/launchpad/overnight/interface/presets.test.mjs phase-a/launchpad/overnight/interface/support-draft.test.mjs
+node phase-a/launchpad/overnight/interface/presets-check.mjs
+```
+
+36 relevant Node checks and nine new native Chromium groups pass, including actual support export and real server/browser restart. Existing N02/N10 checks pass separately without capture. `presets-check.mjs --capture` writes only new `PRESETS-CHECKS.json` / `previews/presets-*.png`. [Preset captures](previews/presets.html) and `PRESETS-EVIDENCE.json` preserve the new scope separately; older receipts/PNGs remain unchanged. No real users, native-device qualification, production private account service or independent acceptance is claimed.
