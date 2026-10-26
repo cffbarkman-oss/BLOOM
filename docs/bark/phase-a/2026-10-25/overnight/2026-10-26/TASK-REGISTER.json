@@ -1165,6 +1165,29 @@
       "resource_dependency": "N29 frozen; existing owner free; no product files assigned, route actual defects to their owner",
       "candidate": null,
       "independent_review": null
+    },
+    {
+      "id": "N32",
+      "title": "Reviewed appearance handoff into creator workspace",
+      "owner": "overnight_interface",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N11"
+      ],
+      "integration_dependencies": [
+        "N28",
+        "N30"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATOR-APPEARANCE-HANDOFF-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "N30 frozen and interface owner released; reuse frozen N28 contract; all review corrections first",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -1522,6 +1545,12 @@
     {
       "event": "Archived support evidence frozen; existing-balance positions view admitted without new accounting",
       "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa"
+    },
+    {
+      "event": "Reserve a bounded handoff between existing visual studio exports and creator workspace; appearance-only metadata, no new financial model",
+      "tasks": [
+        "N32"
+      ]
     }
   ],
   "rolling_supply": {
