@@ -1,0 +1,11 @@
+{
+  "scope": "ONE_OWN_SESSION_METADATA_PROJECTION",
+  "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+  "observedUtc": "2026-10-26T20:49:21.918769+00:00",
+  "helperSha256": "a06e665ab16ffce34692a967311fecbdc2c3bfdc041f9684bfcdcac0e12e3b0f",
+  "rawCopied": false,
+  "textsOrCommandsOrConfigValuesRecorded": false,
+  "metadata": [],
+  "status": "OWN_SESSION_FILE_NOT_UNIQUELY_AVAILABLE",
+  "matchingFiles": 0
+}

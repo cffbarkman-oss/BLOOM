@@ -1,0 +1,40 @@
+{
+  "scope": "AE_PILOT_02_NO_MODEL_MINIMAL_PROFILE",
+  "observedUtc": "2026-10-26T20:49:21.974192+00:00",
+  "profile": {
+    ":root": "deny",
+    ":minimal": "read",
+    "/opt/codex/bin/codex": "read",
+    "/tmp/bark-ae-minimal-nptlnr8y/owned": "write",
+    "/tmp/bark-ae-minimal-nptlnr8y/denied": "deny"
+  },
+  "command": [
+    "/opt/codex/bin/codex",
+    "sandbox",
+    "-P",
+    "ae_pilot_minimal",
+    "-c",
+    "permissions.ae_pilot_minimal.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"/opt/codex/bin/codex\"=\"read\",\"/tmp/bark-ae-minimal-nptlnr8y/owned\"=\"write\",\"/tmp/bark-ae-minimal-nptlnr8y/denied\"=\"deny\"}",
+    "--sandbox-state-disable-network",
+    "-C",
+    "/tmp/bark-ae-minimal-nptlnr8y/owned",
+    "-c",
+    "shell_environment_policy.inherit=\"none\"",
+    "-c",
+    "shell_environment_policy.set={PATH=\"/usr/bin:/bin\"}",
+    "/usr/bin/python3.13",
+    "-c",
+    "<fictional-canary-code-in-source>"
+  ],
+  "exit": 1,
+  "stdout": "",
+  "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Read-only file system (os error 30)\nerror building bubblewrap command: app-server socket directory must be a user-owned directory with mode 0700\n",
+  "hostCanaryPresent": true,
+  "unlistedCanaryPresent": true,
+  "unlistedAbsentFromProfile": true,
+  "shellEnvironmentStatus": "Direct sandbox CLI result only; real tool spawn separately required",
+  "hostPidNamespace": "pid:[4026532200]",
+  "observed": {},
+  "allFilesystemAndNetworkCanariesPass": false,
+  "modelOrAuthQualified": false
+}

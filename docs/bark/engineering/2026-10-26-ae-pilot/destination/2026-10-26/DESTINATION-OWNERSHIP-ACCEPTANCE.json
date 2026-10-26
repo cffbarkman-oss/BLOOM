@@ -1,0 +1,29 @@
+{
+  "observed_utc": "2026-10-26T20:49:55.659381+00:00",
+  "destination_owner": "ae-pilot-continuation-exclusive",
+  "fenced_writer_generation": 3,
+  "live_writer_lock_exclusive_verified": true,
+  "attempt_metadata": {
+    "id": "AE-T01-native-v1",
+    "state": "reconciling",
+    "revision": 6,
+    "fence": 3,
+    "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+    "turn": null
+  },
+  "outbox_metadata": [
+    {
+      "effect": "AE-T01-native-v1:dispatch",
+      "kind": "dispatch",
+      "status": "acknowledged",
+      "identity": "01a17975-04f8-7da0-a885-797fd44c57cc"
+    }
+  ],
+  "reservation_root_mapping": "Original source paths retained unchanged; destination task-path rebinding not performed. No task dispatch admitted.",
+  "old_session_portable": false,
+  "same_session_recovery_claimed": false,
+  "product_owner": "Bark \u2013 WORKING",
+  "model_dispatch": false,
+  "independent_review": "WORKING assigned; pending external closure; not duplicated",
+  "source_transfer_commit": "af882e2573e667b48b5ff2b4fab40e58fca5e7d2"
+}

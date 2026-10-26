@@ -1,0 +1,26 @@
+{
+  "recorded_utc": "2026-10-26T20:50:48.335979+00:00",
+  "state": "RESTORED_EXCLUSIVE_FENCE3_NATIVE_DISPATCH_DISABLED",
+  "transfer_commit": "af882e2573e667b48b5ff2b4fab40e58fca5e7d2",
+  "source_receipt_sha256": {
+    "BACKUP-INSPECTION.json": "884fbd7a3c98fc8a7762f4d27426470d01b9c08b7d5cf0358cfe811ea323a3e1",
+    "OWNERSHIP-TRANSFER.json": "b333f0979f2b61839520e88e549ec25cd6527e423fd5e95bac1360995d8703ac"
+  },
+  "backup_sha256_unchanged": "77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0",
+  "destination_thread_verified": true,
+  "one_fenced_writer_held": true,
+  "generation": 3,
+  "original_attempt": "AE-T01-native-v1",
+  "original_dispatch_outbox": "acknowledged; never replay",
+  "old_session_status": "Own session metadata file absent; portable resume not verified, no successful recovery claimed",
+  "native_wiring": "740022b783d1b7b46470cb98de106ed4de4919ac",
+  "wiring_review": "Pending WORKING existing reviewer; not duplicated",
+  "boundary": "FAIL_BEFORE_CANARIES: app-server socket directory must be user-owned0700; observed /tmp/codex-daemon-1000 mode000. --no-daemon and per-command owned XDG_RUNTIME_DIR do not resolve. No shared directory mode/global settings changed. Supported runtime repair needed before qualification.",
+  "task_reservations": "Original old-host paths retained; no silent rebinding/superseding original attempt. A new trial must be distinguished from unavailable original-session recovery.",
+  "model_requests": 0,
+  "worker_network_profile": "disabled; no changes",
+  "product_owner": "Bark \u2013 WORKING",
+  "source_backup_modified": false,
+  "credentials_transferred": false,
+  "next": "External exact wiring review closure; supported socket-directory/boundary readiness; original-state session/path/outbox reconciliation before admitted native attempt. No autonomous dispatch while blocked."
+}

@@ -1,0 +1,20 @@
+{
+  "scope": "NO_MODEL_COMMAND_LOCAL_RUNTIME_DIRECTORY_DIAGNOSTIC",
+  "command": [
+    "/opt/codex/bin/codex",
+    "--no-daemon",
+    "sandbox",
+    "-P",
+    "ae_runtime_probe",
+    "-c",
+    "permissions.ae_runtime_probe.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\"}",
+    "--sandbox-state-disable-network",
+    "/usr/bin/true"
+  ],
+  "process_local_change": "XDG_RUNTIME_DIR to new owned0700 scratch; inherited auth/proxy selectors unchanged",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Read-only file system (os error 30)\nerror building bubblewrap command: app-server socket directory must be a user-owned directory with mode 0700\n",
+  "global_settings_changed": false,
+  "model_request": false
+}
