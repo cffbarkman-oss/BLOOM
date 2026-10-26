@@ -1,0 +1,2 @@
+{"case":"ordinary-control","sdkRunCalls":[{"signalAlreadyAborted":false}],"state":"checks","resultStatus":"TURN_COMPLETED","cancelIntentPresent":false,"actualModelOrNetworkRequests":0}
+{"case":"cancel-during-SDK-construction","sdkRunCalls":[],"state":"cancel_requested","resultStatus":"NOT_DISPATCHED_CANCEL_REQUESTED","cancelIntentPresent":true,"actualModelOrNetworkRequests":0}
