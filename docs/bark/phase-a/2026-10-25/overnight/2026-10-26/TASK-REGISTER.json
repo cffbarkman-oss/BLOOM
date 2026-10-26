@@ -100,7 +100,8 @@
         "N02",
         "N04",
         "N05",
-        "N06"
+        "N06",
+        "N07"
       ],
       "current_frozen_scope": "N04, then N05, then corrected N06"
     },
@@ -176,6 +177,33 @@
       "previous_candidate": "95d29ded270bd14d288b933f2af14725782adfdc",
       "review_finding": "Root decorative-green palette finding corrected; independent review pending",
       "implementer_tests": "7data+9browser groups;2screens"
+    },
+    {
+      "id": "N07",
+      "title": "Single-command bounded local study launcher",
+      "owner": "coordinator",
+      "state": "needs_review",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N04",
+        "N05",
+        "N06"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "phase-a/launchpad/overnight/README.md"
+      ],
+      "acceptance": [
+        "Reuse existing harnesses without new service framework",
+        "Explicit separate synthetic storage and optional exact chart bundle",
+        "Startup failure and close release every harness without deleting journals",
+        "No scheduler or package/financial operation"
+      ],
+      "implementer_tests": "4 Node integration tests passed",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {

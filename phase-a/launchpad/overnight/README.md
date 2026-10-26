@@ -2,6 +2,14 @@
 
 Separate owner-authorized local development window, 26 October 2026. No production service, wallet, SDK integration, financial qualification or new paid infrastructure.
 
+Start the two durable studies together with one bounded process:
+
+```sh
+node phase-a/launchpad/overnight/launcher.mjs --directory /tmp/bark-offline-studies
+```
+
+It prints separate literal-loopback URLs, preserves each study in its own subdirectory, and closes both on Ctrl-C or after one hour. Supply `--chart-bundle /absolute/path/to/reviewed/lightweight-charts.standalone.production.js` to also start the chart study; the exact hash is verified and no download occurs. Without it charts are explicitly not started. Use only a directory intended for synthetic data. Startup failure closes already opened harnesses without deleting stored studies.
+
 - [Creator/trader workspace](interface/README.md): durable synthetic creation and buy/sell recovery.
 - [Journal](journal/README.md): bounded single-host persistence, replay and corruption handling.
 - [Conditional-order model](orders/README.md): pure manual synthetic conditions, intents and shared exposure.
