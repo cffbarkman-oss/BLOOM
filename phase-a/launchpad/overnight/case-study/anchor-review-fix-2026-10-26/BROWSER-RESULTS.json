@@ -1,0 +1,27 @@
+{
+  "status": "CORRECTION_IMPLEMENTER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "results": [
+    "actual first-response spoof of receipt minute rejects before any cached view; untouched valid response restores the exact original anchor with no write",
+    "initial false fixed-target claim rejects; original provisional label and valid first view are unchanged",
+    "held spoofed initial response cannot overwrite a newer valid actor/case load; generation fence and server-private omission remain"
+  ],
+  "shots": [
+    {
+      "file": "previews/rejected-first-anchor.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "29fcc862ae451ebce3b758bc9919503423020cd33eb802e9ddd5641bf6d7301f"
+    },
+    {
+      "file": "previews/valid-first-source-restored.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "ec53edd6c336e71168f61967f6e9e53f05cbb41e1383e687d466958c872fc3fd"
+    }
+  ],
+  "originalCandidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
+  "sourceOfTruth": "Shared public fixed anchors/target wording; no new reducer, calendar or financial logic",
+  "journalChanged": false,
+  "physicalDevices": "NOT_RUN",
+  "participants": 0
+}
