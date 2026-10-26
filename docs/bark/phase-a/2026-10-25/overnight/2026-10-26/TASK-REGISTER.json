@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "Independent frozen N44proof review; await N43 and N44correction candidates",
+      "activity": "N44proof independently confirmed; await frozenN43 and N44correction",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -156,7 +156,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "N44proof698c2f9; no implementationcandidateaccepted yet",
+      "current_frozen_scope": "No current frozen implementationcandidate",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
       "continuation_final_checks": {
         "status": "pending_N43",
@@ -1974,7 +1974,14 @@
         "implementation_admitted": "Narrow additive successreceipt +clientverification before adoption/pendingclear; model/journal/economics unchanged",
         "proof_status": "Frozen actualrepro/positivecontrol/rawsnapshots before runtimeedits"
       },
-      "proof_candidate": "698c2f9830a67691630171213814b35f196da25b"
+      "proof_candidate": "698c2f9830a67691630171213814b35f196da25b",
+      "proof_review": {
+        "commit": "1a054e7641a1b6406957aae36a71c44bfaa2e3a6",
+        "candidate": "698c2f9830a67691630171213814b35f196da25b",
+        "status": "confirmed_actual_UI_status_and_availability_defect",
+        "backend_double_debit": false,
+        "runtime_correction_accepted": false
+      }
     }
   ],
   "usage": {
