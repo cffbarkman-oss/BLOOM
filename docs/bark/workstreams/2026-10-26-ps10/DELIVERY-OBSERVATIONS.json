@@ -1,6 +1,6 @@
 {
   "observed_at": "2026-10-26T19:52:19.748753+00:00",
-  "accepted_integrated_requirements": 3,
+  "accepted_integrated_requirements": 4,
   "basis": "Existing canonical lifecycle only; no invented historical times. Minute-reported timestamps retain that precision; waits are not inference usage or employee effort. Missing or inconsistent pair remains null. Correction loops remain in task findings.",
   "actual_model_cost": null,
   "speed_tier": null,
@@ -214,5 +214,7 @@
         "integration_wait": null
       }
     }
-  ]
+  ],
+  "accepted_runtime_code": "21766791f0ba0d14506aecf50ab281664a722ffd",
+  "last_integration_review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f"
 }

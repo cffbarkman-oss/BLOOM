@@ -399,7 +399,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "corrected_offline_candidate_independent_review_in_progress",
+      "state": "corrected_candidate_new_fixture_adapter_P2_under_correction",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -453,19 +453,27 @@
           "severity": "P2",
           "id": "AE-R1",
           "summary": "Late failure/fatal transport after completion retains success/freezable state",
-          "state": "author_correction_in_progress"
+          "state": "original_unchanged_repros_pass_eab; full_candidate_not_accepted_due_AE-R4"
         },
         {
           "severity": "P2",
           "id": "AE-R2",
           "summary": "Foreign session/turn receipt and mismatched resume payload silently rebind identity",
-          "state": "author_correction_in_progress"
+          "state": "original_unchanged_repros_pass_eab; full_candidate_not_accepted_due_AE-R4"
         },
         {
           "severity": "P3",
           "id": "AE-R3",
           "summary": "Static import guard misses CR/Unicode line terminators before a dynamic import",
-          "state": "author_correction_in_progress"
+          "state": "original_unchanged_repros_pass_eab; full_candidate_not_accepted_due_AE-R4"
+        },
+        {
+          "id": "AE-R4",
+          "severity": "P2",
+          "candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
+          "summary": "Synthetic SDK fixture adapter ignores error after completion and permits checks/freeze",
+          "state": "author_correction_in_progress",
+          "evidence": "reviews/ae02-03-eab2710/ae-sdk-fixture-terminal.mjs"
         }
       ],
       "previous_candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
@@ -475,7 +483,7 @@
       "id": "AE03",
       "packet": "AE-PILOT-01",
       "title": "Fenced ownership/outbox and recovery pilot",
-      "state": "corrected_offline_candidate_independent_review_in_progress",
+      "state": "corrected_candidate_new_fixture_adapter_P2_under_correction",
       "owner": "overnight_interface",
       "dependencies": [
         "AE02"
@@ -507,19 +515,27 @@
           "severity": "P2",
           "id": "AE-R1",
           "summary": "Late failure/fatal transport after completion retains success/freezable state",
-          "state": "author_correction_in_progress"
+          "state": "original_unchanged_repros_pass_eab; full_candidate_not_accepted_due_AE-R4"
         },
         {
           "severity": "P2",
           "id": "AE-R2",
           "summary": "Foreign session/turn receipt and mismatched resume payload silently rebind identity",
-          "state": "author_correction_in_progress"
+          "state": "original_unchanged_repros_pass_eab; full_candidate_not_accepted_due_AE-R4"
         },
         {
           "severity": "P3",
           "id": "AE-R3",
           "summary": "Static import guard misses CR/Unicode line terminators before a dynamic import",
-          "state": "author_correction_in_progress"
+          "state": "original_unchanged_repros_pass_eab; full_candidate_not_accepted_due_AE-R4"
+        },
+        {
+          "id": "AE-R4",
+          "severity": "P2",
+          "candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
+          "summary": "Synthetic SDK fixture adapter ignores error after completion and permits checks/freeze",
+          "state": "author_correction_in_progress",
+          "evidence": "reviews/ae02-03-eab2710/ae-sdk-fixture-terminal.mjs"
         }
       ],
       "previous_candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
@@ -877,7 +893,7 @@
         "review_ready_utc": "2026-10-26T19:21:17.517671Z"
       },
       "candidate": "4b0829aa28445c925b639d2af7199f3ae00f7c22",
-      "review": null,
+      "review": "PENDING; exact proof candidate4b0829a queued",
       "exclusions": [
         "No product runtime/CSS edits without proven gap and lease",
         "No physical/native/battery/thermal claim",
@@ -890,7 +906,11 @@
         "4b0829aa28445c925b639d2af7199f3ae00f7c22"
       ],
       "skip_dependency_commit": "0d01b7c duplicate19bb",
-      "classification": "Supported early touch-emulation fixture proves native renderer pan; no runtime gesture change or physical-device acceptance."
+      "classification": "Supported early touch-emulation fixture proves native renderer pan; no runtime gesture change or physical-device acceptance.",
+      "source_preservation_commits": [
+        "0db8147",
+        "c7c496b"
+      ]
     },
     {
       "id": "PS10-P08",
@@ -970,12 +990,53 @@
       "candidate": "21766791f0ba0d14506aecf50ab281664a722ffd",
       "review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f",
       "check_artifact": "integration/viewport-01/CHECKS.json"
+    },
+    {
+      "id": "PS10-P09",
+      "title": "Creator entry to existing manual studio and prewritten free assistance",
+      "owner": "overnight_journal after P08 interface lease release",
+      "state": "source_gap_confirmed_dependency_waiting_exclusive_interface_release",
+      "base": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "requirement_refs": [
+        "J14/S31/S32 optional free creation assistance discoverability",
+        "N32/N41 accepted export/review attachment path retained"
+      ],
+      "files": [
+        "Exact interface app/server/navigation hooks after P08 file release only",
+        "Focused creator/studio entry tests and evidence"
+      ],
+      "dependencies": [
+        "P08 interface/server/navigation files frozen/released",
+        "Root launcher injection and assembly; no duplicate validation"
+      ],
+      "reuse": [
+        "N41 existing fixture consent/review and studio export",
+        "N32 strict appearance import/review/attachment",
+        "Existing strict local studyNavigation and typed related-handle pattern"
+      ],
+      "original_work_reason": "Actual creator surface has no navigation to the started studio/prewritten assistance. Existing assistance/export/attachment engine is already covered and must not be rebuilt.",
+      "scope": "Optional link only to started studio in a separate noopener tab, both saved creation-path guidance and explicit manual export-return-review. No draft/path/account/quote/amount/consent transfer or automatic attachment/action. Live AI remains unconnected.",
+      "source_inspection": {
+        "owner": "overnight_journal",
+        "observed_root": "9161911",
+        "result": "Covered semantic chain; confirmed missing creator entry navigation; no files edited"
+      },
+      "lifecycle": {
+        "gap_confirmed_observed_utc": "2026-10-26T19:56:57.153426+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "exclusions": [
+        "No new AI call/model/financial/journal code",
+        "No interface ownership collision",
+        "No duplicate export/handoff engine or separate framework"
+      ]
     }
   ],
   "ready_successors": [
-    "PS10-P08 resume existing preserved integration after SDK correction freeze",
-    "PS10-P07 exact proof review after I03 acceptance",
-    "Creator-assistance to creator-flow gap inspection: source-only, existing journal author; no interface file lease granted"
+    "PS10-P08 preserved actual integration resumes after narrow SDK correction",
+    "PS10-P07 exact proof independent review",
+    "PS10-P09 creator-studio entry after P08 exclusive interface file release"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [
