@@ -1,0 +1,13 @@
+{
+  "root": "/tmp/bark-n39-fixed",
+  "checks": [
+    "Version-only acknowledged replacement retires old association",
+    "Unrelated entry creation does not retire still-exact association",
+    "Unrelated entry rename retains exact association",
+    "Pending explicit load refuses newer saved entry without changing chart",
+    "Corrupt read retains chart and bytes; recovery never re-associates automatically"
+  ],
+  "errors": 0,
+  "externalRequests": 0,
+  "production": false
+}
