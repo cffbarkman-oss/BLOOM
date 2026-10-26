@@ -1,8 +1,13 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import {fileURLToPath} from 'node:url';import {resolve,dirname} from 'node:path';import {indexProjection,startWorkspaceIndex} from './server.mjs';
-const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'../../../..'),sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-test('source receipt retains original Git bytes and actual reused harness runtime hashes',async()=>{
- const receipt=JSON.parse(await readFile(resolve(here,'REUSE-RECORD.json')));
- for(const row of receipt.sources){const original=execFileSync('git',['show',receipt.base+':'+row.path],{cwd:root});assert.equal(sha(original),row.sha256,row.path+' original');assert.notEqual(sha(Buffer.concat([original,Buffer.from('altered')])),row.sha256,'corruption control');if(row.path.endsWith('/server.mjs'))assert.equal(sha(await readFile(resolve(root,row.path))),row.sha256,row.path+' active runtime');}
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {fileURLToPath} from 'node:url';import {resolve,dirname} from 'node:path';import {indexProjection,startWorkspaceIndex} from './server.mjs';
+const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'../../../..');
+import {verifyAssembly} from './source-check.mjs';
+test('original evidence and explicitly updated active runtime assembly remain verified',async()=>{
+ const report=await verifyAssembly();assert.equal(report.runtimeFiles,12);assert.equal(report.changedCandidate.task,'N27');
+});
+test('active runtime corruption is rejected, including admitted N27 and unchanged servers',async()=>{
+ for(const target of ['phase-a/launchpad/overnight/interface/server.mjs','phase-a/launchpad/overnight/order-study/server.mjs']){
+  await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(root,target)?Buffer.concat([bytes,Buffer.from('changed runtime')]):bytes;}}),/ACTIVE_RUNTIME_CHANGED/);
+ }
 });
 test('index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks',()=>{
  const good=[{kind:'creator',origin:'http://127.0.0.1:12345'}];assert.equal(indexProjection(good).studies[0].id,'creator');

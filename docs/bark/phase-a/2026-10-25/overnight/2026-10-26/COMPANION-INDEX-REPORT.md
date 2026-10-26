@@ -25,3 +25,16 @@ New evidence lives under `phase-a/launchpad/overnight/workspace-index/`:
 The existing exact chart bundle SHA-256 remains `e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf`, reused only from the existing admitted local cache. No download, package adoption or broader redistribution clearance is implied.
 
 Each original study retains its accepted candidate/evidence limits. N28's current export/import integration still needs its separate compatibility acceptance; this navigation does not extend historical acceptance. N29 independent review remains pending. Real account integration, production service health, real-device/accessibility certification, participant criteria, funded obligations and release are **not run/not established**. No pilot recruitment, new scope selection or resource-cap reset occurred. Next action is independent review of this frozen candidate; do not dispatch additional work from this receipt.
+
+## Explicit N27 assembly integration addendum
+
+The integrated root at `e9c163dc15b670e504262a569513ce7738b323f9` contains N27's changed active creator server. The old N29 active-runtime pin correctly rejected that change. This addendum preserves every original receipt/capture, adds `workspace-index/RUNTIME-ASSEMBLY-N27.json`, and selects it explicitly in the integrity checker. The active server is bound to N27 candidate `b25d310223b5d8ab3ca21bbd33d4d5c653a317fa`, SHA-256 `d3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5`.
+
+The checker verifies the original N29 receipt at `6611b8de95ca9bce3f37a21b7ec9b936ad5c905f`, original source pins at their original base, exact twelve-server membership, declared source Git blobs and all active server hashes. No runtime file is exempted as copied pattern. Two injected-reader corruption controls reject changes to the updated creator and unchanged order server. Future admitted source changes require a new manifest/review rather than silent replacement of an old hash.
+
+Validation: **16 combined Node checks passed**; **7 assembly browser groups passed** with actual links/keyboard, AX, narrow layouts, unchanged journals and cleanup. Fresh evidence lives in `workspace-index/assembly-n27/`; the browser's explicit `--assembly-n27` evidence switch preserves original captures/results. Launcher and original harness runtime bytes are unchanged by this patch. N27, N28 and this current assembly still require their applicable independent acceptance. No production, financial or release claim follows.
+
+- `RUNTIME-ASSEMBLY-N27.json` SHA-256 `5a379af3b940fdd49c27503dfd872271245b7af57627fc5bacbe1b0ac94c4b64`.
+- `assembly-n27/NODE-RESULTS.txt` SHA-256 `37c5366583561b894ec611b22cb176f0ca11ad76a1cf04ec04228358c9a00f2e`.
+- `assembly-n27/SOURCE-RESULTS.json` SHA-256 `edaefba203ff1e4c73076aa03a4f6cd148991345cd25366f16e377229a87c207`.
+- `assembly-n27/BROWSER-RESULTS.json` SHA-256 `69b463e2794de69f2e904c10f8c50fda09aa29219ff4ea45fbb11dafa644c952`.
