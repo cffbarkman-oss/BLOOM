@@ -1132,6 +1132,33 @@
       "resource_dependency": "N27 frozen and exclusive interface files released; all prior review corrections first",
       "candidate": null,
       "independent_review": null
+    },
+    {
+      "id": "N31",
+      "title": "Trusted emulated-touch journey checks",
+      "owner": "overnight_journal",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N02",
+        "N05",
+        "N11",
+        "N14",
+        "N10"
+      ],
+      "integration_dependencies": [
+        "N29",
+        "N24",
+        "N27",
+        "N28"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/mobile-check/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/EMULATED-TOUCH-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "resource_dependency": "N29 frozen; existing owner free; no product files assigned, route actual defects to their owner",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -1475,6 +1502,12 @@
     },
     {
       "event": "Independent native price-axis gesture still breaks plot alignment; same chart review remains open, archive-support work preserved"
+    },
+    {
+      "event": "Reserve bounded trusted emulated-touch checks for an observed device-test gap; no physical-device claim or new runtime",
+      "tasks": [
+        "N31"
+      ]
     }
   ],
   "rolling_supply": {
