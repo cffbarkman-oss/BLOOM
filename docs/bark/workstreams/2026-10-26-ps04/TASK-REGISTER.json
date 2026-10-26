@@ -105,6 +105,27 @@
       "scope": "Inspect actualremaining4/8desktop, device/layoutconflict andnamedlayout\u2192pane seams; admitonehighestvalueconcretegapwithremainingcap, notrepeatP01orclaimallcomplete",
       "candidate": null,
       "review": null
+    },
+    {
+      "id": "PS04-A03",
+      "lane": "architecture",
+      "title": "PS06 focused crosswalk/amendment of frozen architecture policies",
+      "owner": "overnight_interface",
+      "state": "admitted_focused_documentation",
+      "base": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+      "files": [
+        "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/"
+      ],
+      "acceptance": [
+        "Map all8approvedpoliciesagainstfrozenpackage; focusedamendmentswithoriginalsnapshots/hashes",
+        "Carryrights/payassetowed/optionalconversionoff/settlementfinalizedauthentic vsRPCconstruction distinction",
+        "Uncertaintyreconcile/beneficiaryaccruedrights/no newdeductible/uncontestedfundedportions/prepapproval separation/WCAGtarget",
+        "NeodymepreferredSec3alternativeONLY; no appointment, source disclosure orsecurityverdict",
+        "3monthtarget6comparisonB1selected; cash/inputsunresolved; allcaps unchanged"
+      ],
+      "qualified_verdict": "BLOCKED_NO_APPOINTED_REVIEWER",
+      "candidate": null,
+      "review": null
     }
   ],
   "reserve_B1": {
@@ -119,12 +140,19 @@
     ],
     "cash_A": null,
     "compensation_cap": null,
-    "payout_promise": false
+    "payout_promise": false,
+    "runway_target_months": 3,
+    "runway_comparison_months": 6
   },
   "resource_policy": "Reuseexisting2implementers+coordinator+productreviewer maximum; no newcontexts/paidcapacity/settings",
   "financial_implementation_activated": false,
   "new_external_spend_authorized_usd": 0,
   "PS05_clarification": "Legalteamhired/owner-owned; no legalresearch/tasks;caps/ownershipunchanged; fullfirst-releasefrontiersearch ateverycompletion/blockage",
   "legal_work_owner": "owner/legalteam",
-  "successor_selection_policy": "Fullapprovedfirst-release requirementmap+acceptedreuse/ownershipregistry; oneortwoeligibleconcretesuccessors, notonly currentchartqueue"
+  "successor_selection_policy": "Fullapprovedfirst-release requirementmap+acceptedreuse/ownershipregistry; oneortwoeligibleconcretesuccessors, notonly currentchartqueue",
+  "reviewer_preference_only": [
+    "Neodyme",
+    "Sec3alternative"
+  ],
+  "qualified_reviewer": null
 }

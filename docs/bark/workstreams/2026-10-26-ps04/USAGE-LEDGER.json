@@ -126,8 +126,27 @@
       "contributor": "root",
       "task": "PS04-P01-integration/sourceguard/review-coordination",
       "start_utc": "2026-10-26T12:16:35.705786+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:21:24Z",
       "kind": "Necessarychangedchartassembly/sourcebindings; targetedchecksandreviewcoordination"
+    },
+    {
+      "id": "PS04-A-C5",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS06authority/funding/designpolicycoordination",
+      "start_utc": "2026-10-26T12:21:24Z",
+      "stop_utc": null,
+      "kind": "Focusednewownerpolicyamendments; no sourcecandidate recheck orqualifiedverdict"
+    },
+    {
+      "id": "PS04-A03-W1",
+      "lane": "architecture",
+      "contributor": "overnight_interface",
+      "task": "PS04-A03PS06frozendesignpolicycrosswalk",
+      "start_utc": "2026-10-26T12:23:29.395631+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T12:43:29.395631+00:00",
+      "kind": "Focusedpolicyreconciliationonly; no qualifiedverdict/newsourcecandidates"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -147,7 +166,7 @@
     }
   ],
   "lane_status": {
-    "architecture": "Preparationcomplete;qualifiedverdictBLOCKED_NO_APPOINTED_REVIEWER; no furtherarchworkactive",
+    "architecture": "PS06focusedpolicyamendmentactive; priorfrozenpreparationpreserved; qualifiedreviewstillblocked",
     "product": "P01implementationactive;rootintegrationpreparation;existingrevieweridleuntilfrozen"
   }
 }

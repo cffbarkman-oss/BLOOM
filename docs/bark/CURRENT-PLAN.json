@@ -163,6 +163,13 @@
     "reserve_B1": "SelecteddedicatedliquidBark-ownedreserve/replenishmentPLANNING; amount/assets/fundingundecided;3/6monthrunwaycomparison",
     "new_external_spend_usd": 0,
     "PS05_clarification": "docs/bark/workstreams/2026-10-26-ps04/PS05-RECEIPT.json",
-    "legal_work_owner": "Owner/legalteam hired; no legaldevelopmenttasks or inferredclearance"
+    "legal_work_owner": "Owner/legalteam hired; no legaldevelopmenttasks or inferredclearance",
+    "PS06": "docs/bark/workstreams/2026-10-26-ps04/PS06-RECEIPT.json",
+    "runway_target_months": 3,
+    "runway_comparison_months": 6,
+    "reviewer_preference_only": [
+      "Neodyme",
+      "Sec3alternative"
+    ]
   }
 }

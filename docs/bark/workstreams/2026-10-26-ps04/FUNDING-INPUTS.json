@@ -12,7 +12,7 @@
   "replenishment_source": null,
   "payment_authority": null,
   "owner_cash_A": null,
-  "selected_runway_months": null,
+  "selected_runway_months": 3,
   "comparison_runway_months": [
     3,
     6
@@ -35,7 +35,8 @@
       "additional_cash_need": null,
       "formula": "D + O_h + W_h + R_h + J_h + C + Q_h; additional=max(0,gross-A)",
       "reserve_and_replenishment_exposure_basis": null,
-      "approval_state": "Planningcomparisononly; noamount/funding/quote/paidactivityapproved"
+      "approval_state": "Planningcomparisononly; noamount/funding/quote/paidactivityapproved",
+      "planning_role": "target"
     },
     {
       "horizon_months": 6,
@@ -54,7 +55,8 @@
       "additional_cash_need": null,
       "formula": "D + O_h + W_h + R_h + J_h + C + Q_h; additional=max(0,gross-A)",
       "reserve_and_replenishment_exposure_basis": null,
-      "approval_state": "Planningcomparisononly; noamount/funding/quote/paidactivityapproved"
+      "approval_state": "Planningcomparisononly; noamount/funding/quote/paidactivityapproved",
+      "planning_role": "comparison"
     }
   ],
   "source_status": "Suppliedowner direction; nofinancialrecords/quotes/providerqueries inspected",
@@ -67,5 +69,15 @@
   "entity_legal_adviser": "Ownerreports hiredlegalteam; owner/legalteamownslegalwork (PS05)",
   "incident_financial_operators": null,
   "reserve_funding_evidence_available": false,
-  "legal_clearance_or_entity_formation_evidence": null
+  "legal_clearance_or_entity_formation_evidence": null,
+  "runway_target_months": 3,
+  "runway_comparison_months": 6,
+  "PS06_policy_source": "PS06-RECEIPT.json",
+  "reviewer_shortlist_preference": [
+    "Neodyme",
+    "Sec3alternative"
+  ],
+  "new_pilot_deductible_introduced": false,
+  "uncontested_portion_policy": "Verifieduncontestedportionssubjecttofundedcontrols; no unlimitedguarantee/cap/fixeddeadline",
+  "payment_preparation_approval_separated": true
 }

@@ -10,3 +10,10 @@ The exact received source and hash are in RECEIPT.json and received/PS04.txt. Th
 ## PS05 clarification
 
 The owner reports Stockholm and a hired legal team, explicitly keeping the approved ceilings. Legal/adviser work belongs to the owner/legal team; the earlier no-team status is superseded. Do not investigate law, create legal tasks or block unrelated product work on those deliverables. Entity formation, legal clearance and release are not inferred. No qualified Solana/security reviewer or operational appointments follow. PS04 starts, usage, caps, file ownership and outer stop remain unchanged. Every completion/blockage requires a structured search across the full approved first-release map and reuse/ownership records, with one or two useful eligible successors. No duplicate engine, accepted-test campaign or speculative infrastructure is justified.
+
+
+## PS06 approved policies and planning preferences
+
+All eight policies in received/PS06.txt are owner-approved design direction: fractional carry/no forfeiture; asset owed and separately consented optional conversion; finalized/reconciled/authentic settlement with confirmed progress distinct; reconciliation before another effect; accrued beneficiary rights; no new pilot deductible and funded uncontested portions; separated payment preparation/approval, uninvolved appeals and primary/backup roles; applicable WCAG2.2AA target with actual verification and stronger existing requirements retained. Specific mechanics/operating readiness are not implied.
+
+Neodyme first, Sec3 alternative is a preference only, not an appointment/contact/payment or qualified verdict. Three-month operating runway is now the planning target, six the comparison; B1 remains selected and cash/amount/funding remain unknown. Keep PS04/PS05 starts, ownership, all ceilings/source subset and23:43:19UTC outer stop. Legal work remains with the hired team. No financial implementation, provider/model call, signing/funds, deployment or release follows.
