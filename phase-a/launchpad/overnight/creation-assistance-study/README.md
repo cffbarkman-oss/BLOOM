@@ -25,3 +25,9 @@ Mandatory material disclosures stay outside editable/proposed fields and remain 
 `REUSE-RECORD.json` was written before substantive code. Its mutable frontier source is verified at the recorded base Git blob; immutable policy and accepted runtime pins are verified against retained current bytes. `BROWSER-RESULTS.json` records nine model/HTTP tests and eleven actual-browser groups, three inspected desktop/390px captures and their hashes. No decorative green is present. Existing accepted core/model/browser artifacts are unchanged.
 
 Actual AI behavior, source quality, free allowance, supplier terms/costs, native devices, 16-language quality, participants and production qualification remain open/unrun. This private prototype does not select a model, call a provider, incur new spending, activate a stage or authorize release. Independent frozen-candidate review remains necessary for local acceptance.
+
+Supplemental 320px reflow correction
+
+Root integration testing found horizontal overflow at 320 CSS pixels. Grid/form intrinsic widths and unbroken fixture-status/error codes could widen the page. CSS now lets grid children shrink and wraps long status/error text; it does not hide, clip or remove content. `node phase-a/launchpad/overnight/creation-assistance-study/reflow-check.mjs` passes nine 320×900 states (initial, full diff, six blocked fixtures and direct disclosures), first keyboard focus and reduced-motion environment checks. New `reflow-320-*.png` captures and `REFLOW-320-RESULTS.json` supplement the original captures without replacing them. Model/appearance runtime bytes and review behavior are unchanged.
+
+Pattern-source checks now resolve the old studio server/app/style at their original receipt base, matching N24's explicitly authorized compatibility treatment. Imported validator/model runtime pins still verify current bytes. No original receipt/hash is rewritten.
