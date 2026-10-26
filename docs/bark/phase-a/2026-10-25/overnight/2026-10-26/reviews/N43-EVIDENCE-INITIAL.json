@@ -1,0 +1,12 @@
+{
+  "candidate": "23ffeb5d2f0bd0359ecabf7db410edf11f43ef23",
+  "sourcePins": 13,
+  "evidenceFiles": 26,
+  "unchangedDependencies": 7,
+  "currentRuntimeFiles": 8,
+  "fixtureSha256": "ee34a67ffb69cf46567c7b6f6902a736cc3183fc9932c8b80c96202ead9aad98",
+  "logSha256": "2e5127eea7cd91b0b3025969a1243888eee2938ba337e5bacfa7f93c123bafd4",
+  "manifestSha256": "b734add26c8a3a10845e65fd52080d6d393b53f47cc6bc44fa7705e3bd7fb6d9",
+  "exactLegacyURLLength": 744,
+  "production": false
+}
