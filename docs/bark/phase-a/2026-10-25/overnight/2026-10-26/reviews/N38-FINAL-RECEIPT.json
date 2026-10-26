@@ -1,0 +1,9 @@
+{
+  "candidate": "922087c85006207ccff136811c64ce5d46db854c",
+  "productRuntimeUnchanged": true,
+  "serverSha256": "67359ecad4ed5640e9f5aa66f1c44fff347c5a1c4b30bfdf5c956dae79b7857e",
+  "oldGeneratorReproRemainsFailureByDesign": true,
+  "correctedCaptureSha256": "986869ad77046839d4da3a91ab737668f38fa031a75cffff28266e9567dff56d",
+  "independentScriptSha256": "04b0c3a602fb3bfc5886960f90b7bd3801512307239f693dbd444233b0fc80ef",
+  "independentResultSha256": "1d6cee95a49f003f57703c59e2f4e5d7664f6f9c60e854db994f11551556cd89"
+}
