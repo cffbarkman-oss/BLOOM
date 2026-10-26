@@ -419,7 +419,7 @@
       "id": "N12",
       "title": "Synthetic public discussion and creator announcements",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -428,13 +428,16 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COMMUNITY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e",
       "independent_review": null,
       "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
       "resource_dependency": "N11 frozen; review corrections retain priority",
       "worktree": "/workspace/BARK-overnight-community",
       "branch": "overnight/community-study-2026-10-26",
-      "base": "dd4c035"
+      "base": "dd4c035",
+      "integration": "4fc1fe0",
+      "implementer_tests": "13 model/journal +10browser groups;3 captures",
+      "root_checks": "13model tests passed;desktop/mobile captures inspected"
     },
     {
       "id": "N13",
@@ -461,19 +464,22 @@
       "id": "N14",
       "title": "Unsent transaction support draft",
       "owner": "overnight_journal",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [
         "N02",
         "N08"
       ],
-      "resource_dependency": "N12 freeze and N08 interface review clear; corrections take priority",
+      "resource_dependency": "N12 frozen;N08 accepted;prior review corrections take priority",
       "files": [
         "phase-a/launchpad/overnight/interface/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-support-draft",
+      "branch": "overnight/support-draft-2026-10-26",
+      "base": "4fc1fe0"
     },
     {
       "id": "N15",
@@ -626,6 +632,10 @@
     {
       "event": "Optional accepted-preview launcher frozen for existing independent reviewer; default unchanged",
       "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3"
+    },
+    {
+      "event": "N12 frozen for independent review;existing owner starts N14 unsent support draft in free interface files",
+      "candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e"
     }
   ],
   "rolling_supply": {

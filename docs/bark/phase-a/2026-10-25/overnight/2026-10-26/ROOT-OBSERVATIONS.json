@@ -84,6 +84,13 @@
       "log": "ROOT-NODE-ASSEMBLY-0327.txt",
       "log_sha256": "a1165d5dcd01081e04e6e867efc8ea20b67834e64454f435aa8d10c1e7377b80",
       "limits": "Current local Node assembly only. N08/N11 independent reviews pending; no old financial model rerun, production or browser inference."
+    },
+    {
+      "candidate": "18f0acce82c17ad7b86c57e5b83d113a6c169c6e",
+      "command": "node --test phase-a/launchpad/overnight/community-study/model.test.mjs",
+      "exit": 0,
+      "passed": 13,
+      "visual_observation": "Actual desktop/mobile public captures inspected; no independent acceptance inferred"
     }
   ],
   "findings": [
