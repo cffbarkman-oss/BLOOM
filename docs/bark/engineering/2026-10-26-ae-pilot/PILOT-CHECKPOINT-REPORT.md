@@ -12,7 +12,7 @@ The exact corrected offline candidate `998af6b96fec3109c7fb8fd276836a6f02bda4b8`
 | Safe stop | Durable coordinator cancellation intent, observed turn_aborted and verified terminal controller/CLI | Stopped and reconciled; original controller's missing SQL-before-signal ordering remains failed historical evidence |
 | Controller correction | Durable sanitized live progress, fatal-error classification, cancellation-before-signal, terminal closure, session/turn identity and resume binding | Independently accepted offline at 998af6; four findings closed, original failures retained |
 | Synthetic SDK fixtures | Official matching SDK with fictional emitter, valid completion, late error, identity mismatch and process cleanup | Passed finite fixture checks; not real model execution |
-| Trusted transport access | AE-PILOT-06 owner approval; live policy observation at 20:05:30 UTC | Approved but unapplied: enforced restricted revision269 excludes chatgpt.com |
+| Trusted transport access | AE-PILOT-06 owner approval; live policy observations at 20:05:30 and 20:18:27 UTC | Approved but unapplied: enforced restricted revision269 excludes chatgpt.com |
 | Useful model task / interruption / recovery | No actual task canary/checkpoint, completed model task or useful-work resume | BLOCKED / NOT RUN |
 | Automatic eligible successor | AE-T02 remains gated by actual accepted AE-T01 and integrated dependency | NOT RUN |
 | Adoption and efficiency | No matched real execution baseline/usage or demonstrated throughput improvement | UNKNOWN; defer permanent adoption |
@@ -21,7 +21,9 @@ The review reused unchanged predecessor checks where appropriate: 22 SQLite grou
 
 ## Exact remaining host action
 
-The [current enforced observation](NETWORK-READINESS-CONFIG01.json) still reports revision269 without `chatgpt.com`, and this session exposes status/diagnostics but no supported configuration-apply control. Owner approval alone did not change the proxy. No equivalent denied request, policy-file edit, proxy bypass, alternate endpoint/account/key or new provider was used.
+The [current enforced observation after owner-reported Republish](NETWORK-READINESS-REPUBLISH01.json) still reports revision269 without `chatgpt.com`, and this session exposes status/diagnostics but no supported configuration-apply control. Owner approval alone did not change the proxy. No equivalent denied request, policy-file edit, proxy bypass, alternate endpoint/account/key or new provider was used.
+
+The owner reports having added the host and Republished, yet this active VM still uses the old source version. [Exact pilot-only continuation and private journal preservation](PILOT-CONTINUATION-REPUBLISH01.md) identify the missing supported lifecycle action without dispatching another task. The native entry point remains preparation-only; later trusted native invocation wiring also needs exact checks/review before an actual request.
 
 The supplied [AE-NET-CONFIG-01 lifecycle evidence](AE-NET-CONFIG-01-RECEIPT.json) points to **Settings → Codex Cloud → Environments → this environment → Edit**: retain the Package managers preset, add only `chatgpt.com` under Additional allowed domains, save and Republish. The requested transport is HTTPS/WSS on443 for the trusted existing CLI; worker tools retain the admitted network-disabled profile.
 

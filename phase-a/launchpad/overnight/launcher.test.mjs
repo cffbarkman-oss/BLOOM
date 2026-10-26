@@ -198,3 +198,14 @@ test('project community receives only actually started companion; no shared jour
   assert.ok(started.creator.audit.every(row=>row.method==='GET'));assert.ok(community.audit.every(row=>row.method==='GET'));
  }finally{await started.close();}
 }));
+
+
+test('creator studio entry receives only started optional preview without journal or context transfer',()=>withDirectory(async directory=>{
+ const absent=await startWorkspace({directory});try{assert.equal((await getState(absent.creator)).relatedStudioStudy,null);}finally{await absent.close();}
+ const started=await startWorkspace({directory,includePreviews:true});try{
+  const state=await getState(started.creator);assert.equal(state.relatedStudioStudy.kind,'studio');assert.equal(state.relatedStudioStudy.href,started.studio.origin+'/');
+  assert.notEqual(started.creator.origin,started.studio.origin);assert.notEqual(started.creator.token,started.studio.token);
+  assert.ok(!JSON.stringify(state.relatedStudioStudy).includes(started.studio.token));assert.equal(new URL(state.relatedStudioStudy.href).search,'');assert.equal(new URL(state.relatedStudioStudy.href).hash,'');
+  assert.ok(started.creator.audit.every(row=>row.method==='GET'));
+ }finally{await started.close();}
+}));

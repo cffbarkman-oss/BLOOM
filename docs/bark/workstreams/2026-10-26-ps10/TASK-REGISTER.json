@@ -479,12 +479,13 @@
         }
       ],
       "previous_candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
-      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable",
+      "network_runtime_blocker": "Owner reports Republish; fresh20:18:27 enforced old revision269/source version still excludes chatgpt.com. No supported rebind control; pilot-only continuation in updated configuration needed, not another approval question.",
       "previous_candidates": [
         "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
         "eab2710cb7796dd6915eff7cd4bcd163e0c728fb"
       ],
-      "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN"
+      "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN",
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md"
     },
     {
       "id": "AE03",
@@ -549,13 +550,14 @@
       ],
       "previous_candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
       "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
-      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable",
+      "network_runtime_blocker": "Owner reports Republish; fresh20:18:27 enforced old revision269/source version still excludes chatgpt.com. No supported rebind control; pilot-only continuation in updated configuration needed, not another approval question.",
       "previous_candidates": [
         "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
         "eab2710cb7796dd6915eff7cd4bcd163e0c728fb"
       ],
       "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN",
-      "blocker_reason": "Owner approved host access, but enforced revision269 still excludes chatgpt.com and supported apply control is unavailable; existing tasks may require supported pilot-only continuation after republish."
+      "blocker_reason": "Owner approved host access, but enforced revision269 still excludes chatgpt.com and supported apply control is unavailable; existing tasks may require supported pilot-only continuation after republish.",
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md"
     },
     {
       "id": "AE04",
@@ -665,7 +667,8 @@
       "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
       "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
       "continuation_packet": "AE-PILOT-05",
-      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable"
+      "network_runtime_blocker": "Owner reports Republish; fresh20:18:27 enforced old revision269/source version still excludes chatgpt.com. No supported rebind control; pilot-only continuation in updated configuration needed, not another approval question.",
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md"
     },
     {
       "id": "AE-T02",
@@ -937,7 +940,7 @@
       "id": "PS10-P08",
       "title": "Exact synthetic project-scope discovery\u2192public community handoff",
       "owner": "overnight_interface",
-      "state": "frozen_component_independent_review_queued",
+      "state": "integrated_verified_scoped_outcome",
       "base": "b305234",
       "worktree": "/workspace/BARK-ps10-community-context",
       "branch": "workstreams/ps10-community-context-2026-10-26",
@@ -966,10 +969,12 @@
         "admitted_utc": "2026-10-26T19:35:54.436440+00:00",
         "actual_author_start_utc": null,
         "review_ready_utc": "2026-10-26T20:00:58Z",
-        "review_ready_basis": "Frozen report/source commit timestamp; not inferred first-author readiness"
+        "review_ready_basis": "Frozen report/source commit timestamp; not inferred first-author readiness",
+        "accepted_utc": "2026-10-26T20:12:39.189022+00:00",
+        "integrated_utc": "2026-10-26T20:24:38.312823+00:00"
       },
       "candidate": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
-      "review": null,
+      "review": "892d21d1637ccbf45cb4148264b15972d02be173",
       "exclusions": [
         "No model/reducer/journal/shared verifier/chart/launcher edits",
         "No automatic posts/private moderation fetch/role selection",
@@ -984,7 +989,9 @@
         "interface/server.mjs",
         "interface/study-navigation.mjs",
         "interface/context-links.mjs"
-      ]
+      ],
+      "integrated_code_sha": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+      "integration_review": "46d36a4481d32a342ae88a9dd1fe51668f3f22b5"
     },
     {
       "id": "PS10-I03",
@@ -1025,7 +1032,7 @@
       "id": "PS10-P09",
       "title": "Creator entry to existing manual studio and prewritten free assistance",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "frozen_component_independent_review_in_progress",
       "base": "07203493c9b8bd4a736742d1b1e9e6c60e976a85",
       "requirement_refs": [
         "J14/S31/S32 optional free creation assistance discoverability",
@@ -1053,9 +1060,10 @@
       },
       "lifecycle": {
         "gap_confirmed_observed_utc": "2026-10-26T19:56:57.153426+00:00",
-        "actual_author_start_utc": "2026-10-26T20:01:55Z"
+        "actual_author_start_utc": "2026-10-26T20:01:55Z",
+        "review_ready_utc": "2026-10-26T20:14:24.822462Z"
       },
-      "candidate": null,
+      "candidate": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
       "review": null,
       "exclusions": [
         "No new AI call/model/financial/journal code",
@@ -1063,13 +1071,14 @@
         "No duplicate export/handoff engine or separate framework"
       ],
       "worktree": "/workspace/BARK-ps10-creator-entry",
-      "branch": "workstreams/ps10-creator-studio-entry-2026-10-26"
+      "branch": "workstreams/ps10-creator-studio-entry-2026-10-26",
+      "check_artifact": "creator-studio-entry/RECEIPT.json"
     },
     {
       "id": "PS10-I04",
       "title": "Actual combined discovery to exact community context integration",
       "owner": "root assembly; overnight_interface new browser driver",
-      "state": "exact_code_local_pass_independent_review_queued",
+      "state": "independently_accepted_integrated",
       "base": "21766791f0ba0d14506aecf50ab281664a722ffd",
       "source_dependency": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
       "files": [
@@ -1094,19 +1103,89 @@
       "lifecycle": {
         "started_utc": "2026-10-26T20:04:34.839241+00:00",
         "local_exact_started_utc": "2026-10-26T20:07:14.810Z",
-        "review_ready_utc": "2026-10-26T20:07:40.127Z"
+        "review_ready_utc": "2026-10-26T20:07:40.127Z",
+        "accepted_utc": "2026-10-26T20:18:22.662651+00:00",
+        "integrated_utc": "2026-10-26T20:24:38.312823+00:00"
       },
       "candidate": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
-      "review": null,
+      "review": "46d36a4481d32a342ae88a9dd1fe51668f3f22b5",
       "local_checks": "22 Node /6 actual browser groups /9 PNGs and exact source/history pins; no independent acceptance yet",
       "blocker_reason": null,
       "check_artifact": "integration/community-01/CHECKS.json"
+    },
+    {
+      "id": "PS10-P10",
+      "title": "Explicit saved current chart view with exact dataset/window context",
+      "owner": "overnight_journal",
+      "state": "actual_missing_capability_proved_common_contract_preparation",
+      "base": "43f165d5",
+      "files": [
+        "Chart presentation/current-view/library/workspace adapters and focused tests/evidence only; no interface/launcher/sourceguard files"
+      ],
+      "dependencies": [
+        "Accepted P06/I03 native window invariants and P01 device/profile engine",
+        "Exact original Save/reload proof and source binding before edits",
+        "Frozen full runtime/browser candidate and independent review before integration"
+      ],
+      "requirement_refs": [
+        "CH03 custom ranges",
+        "CH17 saved per-device layouts",
+        "Existing remaining full saved viewport semantics"
+      ],
+      "reuse": [
+        "Native Lightweight Charts timeScale window API",
+        "Unchanged v1-v4 presentation parser",
+        "Existing library and workspaceV2 engines; thin view-envelope adapters, no duplicate persistence/reducer"
+      ],
+      "original_work_reason": "Actual explicit single/named/project/workspace save+reviewed load all lose native30.345..88.655 toFit0..119 while legacy bytes remain valid. Missing capability, not legacy regression.",
+      "lifecycle": {
+        "observed_author_start_utc": "2026-10-26T20:18:10Z"
+      },
+      "candidate": null,
+      "review": null,
+      "exclusions": [
+        "No implicit write/migration/old-key replacement",
+        "No data/price/account/authority alias or financial/journal change",
+        "No new package/renderer/backend/network",
+        "No codec-only or wholeCH17 acceptance claim"
+      ]
+    },
+    {
+      "id": "PS10-I05",
+      "title": "Actual creator to started existing studio entry integration",
+      "owner": "root launcher/source assembly; overnight_interface new browser driver",
+      "state": "launcher_composition_23Node_pass_driver_ready_to_bind",
+      "files": [
+        "Root launcher/manifest/checker/wrapper",
+        "Author new workspace-index/studio-entry-integration-browser-check.mjs only +driver evidence"
+      ],
+      "dependencies": [
+        "P09 exact candidate and independent component review",
+        "I04 exact accepted context preserved",
+        "Actual started optional preview injection and exact independent integration review"
+      ],
+      "requirement_refs": [
+        "J14/S31/S32 optional free assistance discoverability",
+        "N32/N41 semantic chain preserved",
+        "PS12 exact-code acceptance"
+      ],
+      "reuse": [
+        "Existing typed relatedStudioStudy setter and manual N32/N41 workflow",
+        "Existing actual launcher/browser and source-chain wrapper"
+      ],
+      "original_work_reason": "Component-local link needs real started-handle injection and combined creator path evidence; no semantic chain or renderer duplication",
+      "lifecycle": {
+        "started_utc": "2026-10-26T20:24:38.312823+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "local_checks": "23 launcher/source membership checks pass; actual combined browser driver awaits launcher pin"
     }
   ],
   "ready_successors": [
-    "PS10-P08 preserved actual integration resumes after narrow SDK correction",
-    "PS10-P07 exact proof independent review",
-    "PS10-P09 creator-studio entry after P08 exclusive interface file release"
+    "P09 exact component review then I05 actual combined launcher acceptance",
+    "P10 originalproof/common view-envelope design then coherent explicit-save runtime; maintain legacy and source boundaries",
+    "Pilot only: supported lifecycle continuation after Republish; do not retry current denied VM"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [
@@ -1114,7 +1193,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 4,
+  "integrated_requirement_count": 5,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -1214,6 +1293,17 @@
       "review": "09b53b41fb270c27d4813e03584394fd1bb06e87",
       "integration_review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f",
       "scope": "Preserve current same-interval view through manual display/study changes without undoing a newer wheel pan. Not persisted viewport schema, fullCH17 or production performance."
+    },
+    {
+      "id": "S06-S24-exact-project-community-journey",
+      "tasks": [
+        "PS10-P08",
+        "PS10-I04"
+      ],
+      "code": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+      "review": "892d21d1637ccbf45cb4148264b15972d02be173",
+      "integration_review": "46d36a4481d32a342ae88a9dd1fe51668f3f22b5",
+      "scope": "Actual started community destination for exact synthetic project-id/network, default visitor and separate asset/authority model. Not live identity proof, fullcommunity service or account unification."
     }
   ]
 }

@@ -42,6 +42,7 @@ export async function startWorkspace({directory, chartBundle, includePreviews = 
     if (beneficiaries) handles.push(beneficiaries);
     const studio = includePreviews ? await startStudioHarness() : null;
     if (studio) handles.push(studio);
+    if (studio) creator.setRelatedStudioStudy({kind:'studio',origin:studio.origin});
     let companions = null;
     if (includeCompanions) {
       companions = {};
