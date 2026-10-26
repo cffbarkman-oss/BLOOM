@@ -1,0 +1,379 @@
+{
+  "status": "PASS_DESCRIPTIVE_ONLY",
+  "startedUtc": "2026-10-26T20:52:43.050Z",
+  "limits": "One disposable Chromium process; three sequential descriptive samples per case. Browser metrics are noisy; no physical-device/thermal/SLA/threshold claim. JS heap is observed current allocation, not billed usage.",
+  "sources": [
+    {
+      "file": "app.js",
+      "sha256": "8cb7012256f2ae90eaf71b5aeb2cb525479a67c4bd8caef435ca45e5d70db0d4"
+    },
+    {
+      "file": "library.mjs",
+      "sha256": "fc9b4d9abde558ad8770c8221a8e77371b307b169c24e4358ad16b388fa86bf1"
+    },
+    {
+      "file": "library-ui.js",
+      "sha256": "6a7ab1e9d4e2520f425104e8bea8252c3a8d2f16feaa70807f0a21f205948d4d"
+    },
+    {
+      "file": "current-view.mjs",
+      "sha256": "a2e7252ae9bee0c88021f1c5f7cbf76043239323716e0dae8a4156e464fdc3aa"
+    },
+    {
+      "file": "current-view-source.mjs",
+      "sha256": "60e6d8e0bb263f08dd24130a6b107b477804738327c6de4a3de04a5ff2980828"
+    },
+    {
+      "file": "current-view-ui.js",
+      "sha256": "cacdbaccda38153323971ae11c8e740b31fdcb42194a5b9a1c198150275de4d6"
+    },
+    {
+      "file": "current-view.css",
+      "sha256": "b3f9a284e6dbb9cb7286bea1d861fd08dc51d9a57fa7df2cbaa6f04a14fcf944"
+    },
+    {
+      "file": "workspace-v2.js",
+      "sha256": "f1b19d68c4d9db37d6a1a3d4bccd7cf14ac88a90bc0b41bb86da12f58725cf8d"
+    }
+  ],
+  "samples": [
+    {
+      "kind": "legacy-controls-drawings-load",
+      "repetition": 1,
+      "timing": {
+        "synchronousMs": 34.70000000298023,
+        "settledMs": 107.6000000089407,
+        "domNodes": 2407,
+        "range": {
+          "from": 1.4210854715202004e-14,
+          "to": 119
+        }
+      },
+      "before": {
+        "Nodes": 4858,
+        "LayoutCount": 40,
+        "LayoutDuration": 0.043522,
+        "RecalcStyleDuration": 0.04957,
+        "TaskDuration": 0.387837,
+        "JSHeapUsedSize": 5334740
+      },
+      "after": {
+        "Nodes": 8839,
+        "LayoutCount": 44,
+        "LayoutDuration": 0.056719,
+        "RecalcStyleDuration": 0.057445,
+        "TaskDuration": 0.473208,
+        "JSHeapUsedSize": 4956056
+      }
+    },
+    {
+      "kind": "legacy-controls-drawings-load",
+      "repetition": 2,
+      "timing": {
+        "synchronousMs": 29.599999994039536,
+        "settledMs": 90.3999999910593,
+        "domNodes": 2407,
+        "range": {
+          "from": 1.4210854715202004e-14,
+          "to": 119
+        }
+      },
+      "before": {
+        "Nodes": 8844,
+        "LayoutCount": 45,
+        "LayoutDuration": 0.056973,
+        "RecalcStyleDuration": 0.057593,
+        "TaskDuration": 0.474938,
+        "JSHeapUsedSize": 5009008
+      },
+      "after": {
+        "Nodes": 12825,
+        "LayoutCount": 49,
+        "LayoutDuration": 0.070158,
+        "RecalcStyleDuration": 0.064184,
+        "TaskDuration": 0.542717,
+        "JSHeapUsedSize": 4609880
+      }
+    },
+    {
+      "kind": "legacy-controls-drawings-load",
+      "repetition": 3,
+      "timing": {
+        "synchronousMs": 24.400000005960464,
+        "settledMs": 93.20000000298023,
+        "domNodes": 2407,
+        "range": {
+          "from": 1.4210854715202004e-14,
+          "to": 119
+        }
+      },
+      "before": {
+        "Nodes": 12830,
+        "LayoutCount": 50,
+        "LayoutDuration": 0.07043,
+        "RecalcStyleDuration": 0.064367,
+        "TaskDuration": 0.544217,
+        "JSHeapUsedSize": 4656284
+      },
+      "after": {
+        "Nodes": 16811,
+        "LayoutCount": 54,
+        "LayoutDuration": 0.081693,
+        "RecalcStyleDuration": 0.069851,
+        "TaskDuration": 0.604998,
+        "JSHeapUsedSize": 5750504
+      }
+    },
+    {
+      "kind": "explicit-current-window-load",
+      "repetition": 1,
+      "timing": {
+        "synchronousMs": 35.29999999701977,
+        "settledMs": 92.79999999701977,
+        "domNodes": 2407,
+        "range": {
+          "from": 30.345000000000006,
+          "to": 88.655
+        }
+      },
+      "before": {
+        "Nodes": 16818,
+        "LayoutCount": 55,
+        "LayoutDuration": 0.08223,
+        "RecalcStyleDuration": 0.070455,
+        "TaskDuration": 0.607298,
+        "JSHeapUsedSize": 5804740
+      },
+      "after": {
+        "Nodes": 4683,
+        "LayoutCount": 59,
+        "LayoutDuration": 0.098877,
+        "RecalcStyleDuration": 0.076544,
+        "TaskDuration": 0.68798,
+        "JSHeapUsedSize": 3661956
+      }
+    },
+    {
+      "kind": "explicit-current-window-load",
+      "repetition": 2,
+      "timing": {
+        "synchronousMs": 28.5,
+        "settledMs": 93.19999998807907,
+        "domNodes": 2407,
+        "range": {
+          "from": 30.345000000000006,
+          "to": 88.655
+        }
+      },
+      "before": {
+        "Nodes": 4690,
+        "LayoutCount": 60,
+        "LayoutDuration": 0.099261,
+        "RecalcStyleDuration": 0.077065,
+        "TaskDuration": 0.689966,
+        "JSHeapUsedSize": 3717604
+      },
+      "after": {
+        "Nodes": 8672,
+        "LayoutCount": 64,
+        "LayoutDuration": 0.109163,
+        "RecalcStyleDuration": 0.082394,
+        "TaskDuration": 0.753009,
+        "JSHeapUsedSize": 6607784
+      }
+    },
+    {
+      "kind": "explicit-current-window-load",
+      "repetition": 3,
+      "timing": {
+        "synchronousMs": 30,
+        "settledMs": 90.5,
+        "domNodes": 2407,
+        "range": {
+          "from": 30.345000000000006,
+          "to": 88.655
+        }
+      },
+      "before": {
+        "Nodes": 8679,
+        "LayoutCount": 65,
+        "LayoutDuration": 0.109535,
+        "RecalcStyleDuration": 0.083171,
+        "TaskDuration": 0.755334,
+        "JSHeapUsedSize": 6658928
+      },
+      "after": {
+        "Nodes": 12661,
+        "LayoutCount": 69,
+        "LayoutDuration": 0.120994,
+        "RecalcStyleDuration": 0.089044,
+        "TaskDuration": 0.813066,
+        "JSHeapUsedSize": 5636356
+      }
+    },
+    {
+      "kind": "workspace-current-window-load",
+      "count": 2,
+      "repetition": 1,
+      "timing": {
+        "synchronousMs": 5.4000000059604645,
+        "settledMs": 160.70000000298023,
+        "visiblePlots": 2,
+        "domNodes": 4910
+      },
+      "before": {
+        "Nodes": 30920,
+        "LayoutCount": 169,
+        "LayoutDuration": 0.055993,
+        "RecalcStyleDuration": 0.048931,
+        "TaskDuration": 0.563182,
+        "JSHeapUsedSize": 14831420
+      },
+      "after": {
+        "Nodes": 22370,
+        "LayoutCount": 208,
+        "LayoutDuration": 0.061389,
+        "RecalcStyleDuration": 0.05396,
+        "TaskDuration": 0.749119,
+        "JSHeapUsedSize": 10155384
+      }
+    },
+    {
+      "kind": "workspace-current-window-load",
+      "count": 2,
+      "repetition": 2,
+      "timing": {
+        "synchronousMs": 3.7000000029802322,
+        "settledMs": 140.59999999403954,
+        "visiblePlots": 2,
+        "domNodes": 4910
+      },
+      "before": {
+        "Nodes": 22414,
+        "LayoutCount": 216,
+        "LayoutDuration": 0.063717,
+        "RecalcStyleDuration": 0.05601,
+        "TaskDuration": 0.763753,
+        "JSHeapUsedSize": 11031600
+      },
+      "after": {
+        "Nodes": 30494,
+        "LayoutCount": 243,
+        "LayoutDuration": 0.067532,
+        "RecalcStyleDuration": 0.058905,
+        "TaskDuration": 0.904087,
+        "JSHeapUsedSize": 9794920
+      }
+    },
+    {
+      "kind": "workspace-current-window-load",
+      "count": 2,
+      "repetition": 3,
+      "timing": {
+        "synchronousMs": 2.699999988079071,
+        "settledMs": 172,
+        "visiblePlots": 2,
+        "domNodes": 4910
+      },
+      "before": {
+        "Nodes": 30538,
+        "LayoutCount": 248,
+        "LayoutDuration": 0.068409,
+        "RecalcStyleDuration": 0.059627,
+        "TaskDuration": 0.911665,
+        "JSHeapUsedSize": 10674632
+      },
+      "after": {
+        "Nodes": 38618,
+        "LayoutCount": 279,
+        "LayoutDuration": 0.072291,
+        "RecalcStyleDuration": 0.063138,
+        "TaskDuration": 1.073749,
+        "JSHeapUsedSize": 10303016
+      }
+    },
+    {
+      "kind": "workspace-current-window-load",
+      "count": 8,
+      "repetition": 1,
+      "timing": {
+        "synchronousMs": 9.099999994039536,
+        "settledMs": 373.40000000596046,
+        "visiblePlots": 8,
+        "domNodes": 19193
+      },
+      "before": {
+        "Nodes": 61700,
+        "LayoutCount": 739,
+        "LayoutDuration": 0.229245,
+        "RecalcStyleDuration": 0.192175,
+        "TaskDuration": 3.167309,
+        "JSHeapUsedSize": 21286092
+      },
+      "after": {
+        "Nodes": 93828,
+        "LayoutCount": 888,
+        "LayoutDuration": 0.243829,
+        "RecalcStyleDuration": 0.203807,
+        "TaskDuration": 3.622716,
+        "JSHeapUsedSize": 21524352
+      }
+    },
+    {
+      "kind": "workspace-current-window-load",
+      "count": 8,
+      "repetition": 2,
+      "timing": {
+        "synchronousMs": 9.600000008940697,
+        "settledMs": 393.1000000089407,
+        "visiblePlots": 8,
+        "domNodes": 19193
+      },
+      "before": {
+        "Nodes": 93986,
+        "LayoutCount": 914,
+        "LayoutDuration": 0.249417,
+        "RecalcStyleDuration": 0.206894,
+        "TaskDuration": 3.661277,
+        "JSHeapUsedSize": 27112372
+      },
+      "after": {
+        "Nodes": 126114,
+        "LayoutCount": 1001,
+        "LayoutDuration": 0.261196,
+        "RecalcStyleDuration": 0.213502,
+        "TaskDuration": 4.045253,
+        "JSHeapUsedSize": 35412404
+      }
+    },
+    {
+      "kind": "workspace-current-window-load",
+      "count": 8,
+      "repetition": 3,
+      "timing": {
+        "synchronousMs": 10.200000002980232,
+        "settledMs": 409.20000000298023,
+        "visiblePlots": 8,
+        "domNodes": 19193
+      },
+      "before": {
+        "Nodes": 126272,
+        "LayoutCount": 1027,
+        "LayoutDuration": 0.266633,
+        "RecalcStyleDuration": 0.217291,
+        "TaskDuration": 4.087911,
+        "JSHeapUsedSize": 27122544
+      },
+      "after": {
+        "Nodes": 158400,
+        "LayoutCount": 1114,
+        "LayoutDuration": 0.279717,
+        "RecalcStyleDuration": 0.225357,
+        "TaskDuration": 4.488746,
+        "JSHeapUsedSize": 35668284
+      }
+    }
+  ],
+  "finishedUtc": "2026-10-26T20:52:49.550Z",
+  "cleanup": "browser and loopback harness closed"
+}
