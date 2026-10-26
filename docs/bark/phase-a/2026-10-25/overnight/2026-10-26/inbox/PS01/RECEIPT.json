@@ -58,9 +58,10 @@
       "gap": "Integrate accepted order surface/navigation and exact cancel-race/reference/cost/help acceptance with N02; do not build another engine"
     },
     "PS01-B": {
-      "status": "ready_admitted",
+      "status": "covered_accepted",
       "task": "N09",
-      "gap": "No beneficiary activity view exists; use immutable synthetic snapshots/accepted entitlement results"
+      "gap": "No beneficiary activity view exists; use immutable synthetic snapshots/accepted entitlement results",
+      "independent_review": "9ab78da3033a8768b89714ac01f1816808b9c3bd"
     },
     "PS01-C": {
       "status": "ready_admitted",

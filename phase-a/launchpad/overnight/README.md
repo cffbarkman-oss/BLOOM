@@ -12,6 +12,7 @@ It prints separate literal-loopback URLs, preserves each study in its own subdir
 
 - [Creator/trader workspace](interface/README.md): durable synthetic creation and buy/sell recovery.
 - [Journal](journal/README.md): bounded single-host persistence, replay and corruption handling.
+- [Beneficiary activity](beneficiary-study/README.md): read-only synthetic entitlement/backing/pending/paid and prospective versions.
 - [Conditional-order model](orders/README.md): pure manual synthetic conditions, intents and shared exposure.
 - [Order workbench](order-study/README.md): durable review, manual observations and partial/unknown reconciliation.
 - [Chart study](chart-study/README.md): explicit caller-supplied, previously reviewed renderer; local synthetic data only.

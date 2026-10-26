@@ -108,7 +108,7 @@
         "N11"
       ],
       "current_frozen_scope": "N07 launcher; rolling N09/N10 candidates awaited",
-      "activity": "N09 then N10 frozen review; N08 and N11 active follow-ons"
+      "activity": "N10 discovery review; N08/N11 implementations active"
     },
     {
       "id": "N04",
@@ -278,7 +278,7 @@
       "packet_task": "PS01-B",
       "title": "Read-only synthetic beneficiary and reward activity",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01"
       ],
@@ -296,7 +296,15 @@
         "PS01-D accessibility/help and existing source-model limits"
       ],
       "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "9ab78da3033a8768b89714ac01f1816808b9c3bd",
+        "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
+        "source_tests": 9,
+        "browser_groups": 10,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Read-only synthetic beneficiary display; no claims engine or real funding"
+      },
       "implementer_tests": "9 fixture/display tests,10 browser groups,3 captures; independent review pending"
     },
     {
@@ -402,6 +410,10 @@
     {
       "event": "N10 frozen; N08 admitted after owner releases interface files; N11 remains independent active",
       "source": "PS01-A/C/D"
+    },
+    {
+      "event": "PS01-B/D read-only beneficiary study independently accepted; rolling A/C/studio work continues",
+      "review": "9ab78da3033a8768b89714ac01f1816808b9c3bd"
     }
   ],
   "rolling_supply": {
