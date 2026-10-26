@@ -1,0 +1,9 @@
+# P10 source/proof checkpoint — no runtime edits
+
+Exact base43f165d29687859f3e89055b9e089774180ff6d5. Actual legacy single-slot reload, reviewed named load, exact project-bound reviewed load and V2 workspace reviewed reload all discard a manually zoomed30.345–88.655 window and Fit0–119. Their strict v4 controls/drawings and raw stored bytes remain valid/unchanged. This is a missing opt-in capability, not a regression in accepted legacy Fit semantics.
+
+CH03 exactly includes “custom ranges”; CH17 “saved per-device layouts.” Current canonical register retains “Full saved viewport semantics” as an obligation. These sources justify a presentation-only new slice, not completion of fullCH17 or new data/account/financial authority.
+
+Confirmed direction: one strict versioned current-view envelope containing unchanged legacy presentation, exact dataset/domain/digest plus interval-bound native horizontal window (or explicitFit). Thin adapters reuse existing named-library and workspace state/validation/storage engines. New writes use explicit new format/key only; legacy versions, default writes, raw keys and Fit loads remain strict. All10 desktop/mobile/hidden slot values survive. Project views reuse exact instrument/datasetrevision/context binding; standalone remains explicitly unbound. No bars are copied into saved artifacts.
+
+The runtime slice must expose explicit current-view Save/review/load on desktop/mobile, integrate named views/workspace profiles through the existing engines, qualify latest-native-input ordering and reject invalid/unrepresentable ranges without clamping or replacing current work. Unknown/quota writes remain visible until verified reread. No migration, source alias, second persistence engine, new controls/provider/data or codec-only success claim is admitted by this checkpoint.
