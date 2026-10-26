@@ -17,7 +17,7 @@
       "lane": "product",
       "title": "Existing product walkthrough and first chart/device integration",
       "owner": "overnight_journal",
-      "state": "changes_requested",
+      "state": "corrected_candidate_in_review",
       "base": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
       "worktree": "/workspace/BARK-ps04-product",
       "branch": "workstreams/ps04-product-2026-10-26",
@@ -40,12 +40,13 @@
       "focused_review_reserved_max_seconds": 1800,
       "assembly_followup": {
         "owner": "root",
-        "state": "preparing_waiting_frozen_chart_source",
+        "state": "frozen_in_review",
         "files": [
           "phase-a/launchpad/overnight/workspace-index/",
-          "docs/bark/workstreams/2026-10-26-ps04/product/ASSEMBLY.md"
+          "docs/bark/workstreams/2026-10-26-ps04/integration/CHART-ASSEMBLY.md"
         ],
-        "scope": "Versionedsourceguard successor for changedchartstaticroutes; preserveallprioracceptedmanifests, no broad480rerun or unrelated13-studycampaign"
+        "scope": "Versionedsourceguard successor for changedchartstaticroutes; preserveallprioracceptedmanifests, no broad480rerun or unrelated13-studycampaign",
+        "candidate": "f3d36d7"
       },
       "author_stop_utc": "2026-10-26T12:28:08Z",
       "reviewer": "phase_a_routed_review",
@@ -60,7 +61,8 @@
         "review_commit": "9380fcbdb6914f8c8e39ac26caab2a674c7bea58",
         "summary": "Earlier heldpaneimport crosses laterouterSave; fenceoldintent withoutautosaving",
         "scope": "Notcorruptstoredbytes/financialeffect; ordinarynewerdirecteditwithhistoricalnoticeisnotitselfdefect"
-      }
+      },
+      "corrected_candidate": "a7656796ce704c4919551dc43a4d02eebfdecd20"
     },
     {
       "id": "PS04-A01",

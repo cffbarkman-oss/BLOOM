@@ -211,9 +211,10 @@
       "contributor": "overnight_journal",
       "task": "P01postwriteuncertaintyP3correction",
       "start_utc": "2026-10-26T12:35:04Z",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:42:16Z",
       "hard_stop_utc": "2026-10-26T12:55:25Z",
-      "kind": "Conservativeearliestknownclockbeforefixdispatch; actualauthorstarttoberecorded, entireelapsedcharged"
+      "kind": "Conservativeearliestknownclockbeforefixdispatch; actualauthorstarttoberecorded, entireelapsedcharged",
+      "actual_author_start_utc": "2026-10-26T12:35:54Z"
     },
     {
       "id": "PS04-A-C7",
@@ -230,8 +231,17 @@
       "contributor": "root",
       "task": "P01sourceassembly+fixreview/P03admission",
       "start_utc": "2026-10-26T12:37:30.954911+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:42:07.229947+00:00",
       "kind": "Necessaryproductintegrationandnextscopework"
+    },
+    {
+      "id": "PS04-P-C8",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P01correctedcandidateintegration/sourceguard",
+      "start_utc": "2026-10-26T12:42:37.616466+00:00",
+      "stop_utc": null,
+      "kind": "Frozenfixintegration+targetedsourcechecks"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -252,7 +262,7 @@
   ],
   "lane_status": {
     "architecture": "A01preparation/A03policiescomplete; qualifiedverdictblocked; no activearchitectureinterval",
-    "product": "P01implementationactive;rootintegrationpreparation;existingrevieweridleuntilfrozen"
+    "product": "P01 corrected candidate a7656796 and assembly f3d36d7 in independent review; P03 comparison active; root checkpoint/integration"
   },
   "interruptions": [
     {
@@ -264,6 +274,14 @@
       "basis": "Externalfailure report plus observedlocaltoolcheckpoint; exactactiveeffort unobservable. No idle gap charged and no cap reset.",
       "model_or_effort_override": false,
       "retry_loop": false
+    }
+  ],
+  "known_idle_intervals": [
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T12:42:07.229947+00:00",
+      "stop_utc": "2026-10-26T12:42:37.616466+00:00",
+      "reason": "Awaiting frozen P01fix/P03comparison; no new useful root work queued; not charged as activework"
     }
   ]
 }
