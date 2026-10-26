@@ -120,8 +120,8 @@
         "N23",
         "N24"
       ],
-      "current_frozen_scope": "N14 at6143af7f894dc3825c15b5d51f469dae1b6ae307",
-      "activity": "N14 support review;N17/N15/N18 queued;N19/N20 implementation active",
+      "current_frozen_scope": "N17 ata8f46171d9595e49cacaab63846ff2db05ba24c8",
+      "activity": "N17 progression review;N15/N18/N19/N20queued;N21/N22active",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -534,7 +534,7 @@
       "id": "N14",
       "title": "Unsent transaction support draft",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N02",
         "N08"
@@ -546,7 +546,16 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "b20ede2f27736d16421db4e7dc45a82f86de70fe",
+        "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
+        "node_tests": 30,
+        "new_browser_groups": 9,
+        "retained_browser_groups": 14,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Unsent local support draft only; no case submission, production privacy or financial authority"
+      },
       "worktree": "/workspace/BARK-overnight-support-draft",
       "branch": "overnight/support-draft-2026-10-26",
       "base": "4fc1fe0",
@@ -969,6 +978,10 @@
         "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
         "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
       ]
+    },
+    {
+      "event": "N14 support draft accepted; exact download and immutable journal evidence retained",
+      "review": "b20ede2f27736d16421db4e7dc45a82f86de70fe"
     }
   ],
   "rolling_supply": {
