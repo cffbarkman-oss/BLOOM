@@ -1414,7 +1414,7 @@
       "id": "N34",
       "title": "Fictional case review and independent appeal rehearsal",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N14"
@@ -1425,7 +1425,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASE-REHEARSAL-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
+      "candidate": "acb389cf8542736c3bf76e22c96de6194e8ed9b3",
       "independent_review": null,
       "gap_evidence": "N14/N27 prepare an unsent evidence draft only; no implemented local case lifecycle/independent appeal rehearsal exists. S38 already requires approved support/dispute flow.",
       "acceptance": [
@@ -1439,10 +1439,13 @@
       "branch": "overnight/case-rehearsal-2026-10-26",
       "base": "da486b4958afaf88a6897d1ddc878679a906b5e5",
       "integration": "5d311f7",
-      "implementer_tests": "16Node +9browser groups;4screenshots; exactpolicy/journal pins; independentreviewpending",
-      "review_finding": "Root P3 response fidelity: initial view accepts altered fixed receipt anchor64805\u21920. Server output correct; focused first-view binding correction assigned.",
+      "implementer_tests": "20Node +original9browser +3focused correction browser groups; exact old initial/view/journal/retry preserved",
+      "review_finding": "Root first-response anchor P3 corrected; fixed public anchor/target contract and browser rejection tested; independent review pending",
       "initial_candidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
-      "root_repro": "ROOT-N34-ANCHOR-REPRO.mjs"
+      "root_repro": "ROOT-N34-ANCHOR-REPRO.mjs",
+      "prior_candidates": [
+        "4ec859fdd9f99e1c293a9e730303bc86c3a1142d"
+      ]
     }
   ],
   "usage": {
