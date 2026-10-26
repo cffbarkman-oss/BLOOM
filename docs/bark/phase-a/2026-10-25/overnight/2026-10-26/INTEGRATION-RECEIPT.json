@@ -1,0 +1,11 @@
+{
+  "integrated_source": "Corrected N01 plus N02; earlier worker evidence retains original candidate source pin",
+  "journal_candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+  "journal_sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+  "journal_independent_review": "bfd0ff8193c56d5296085e2b182f5de16ef99c29",
+  "interface_candidate": "dd49ddbbee3530924c82cd0b157d97f345c79ffd",
+  "interface_independent_status": "Pending archive-dialog accessibility correction and full acceptance",
+  "node_integration_tests": 37,
+  "browser_groups": 13,
+  "production_qualification": false
+}
