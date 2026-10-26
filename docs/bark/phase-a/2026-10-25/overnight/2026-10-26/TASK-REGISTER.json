@@ -112,8 +112,8 @@
         "N15",
         "N16"
       ],
-      "current_frozen_scope": null,
-      "activity": "Await next frozen N12/N13 candidate; prior independent reviews complete"
+      "current_frozen_scope": "N16 at1aae26f",
+      "activity": "N16 preview-launcher review; N12/N13 implementation active"
     },
     {
       "id": "N04",
@@ -515,7 +515,7 @@
         "All started handles closed on stop or later startup failure",
         "No dependency install, service framework or external operation"
       ],
-      "candidate": "see freeze commit carrying this receipt",
+      "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3",
       "independent_review": null,
       "base": "92fa46d",
       "implementer_tests": "6 launcher +3 cross-study tests;actual CLI4origins/SIGTERM close"
@@ -622,6 +622,10 @@
     {
       "event": "N08 accepted with no material findings;N12/N13 active;N14 interface dependency now clear",
       "review": "d1ddbbc40d73d1a19b3b6a1be4b90c892e09a777"
+    },
+    {
+      "event": "Optional accepted-preview launcher frozen for existing independent reviewer; default unchanged",
+      "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3"
     }
   ],
   "rolling_supply": {
