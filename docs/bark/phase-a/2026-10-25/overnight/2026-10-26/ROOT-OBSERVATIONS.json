@@ -586,6 +586,13 @@
       "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
       "issue": "Same slot revision can adopt changed body when other slot advances global revision, creating false saved acknowledgement display",
       "status": "Current N24 owner correcting; server load validation already prevents wrong activation"
+    },
+    {
+      "id": "INDEPENDENT-N27-CURRENT-BINDING",
+      "kind": "independent P3",
+      "candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa",
+      "issue": "Current-mode support response with unchanged selection/study but wrong intent reference enables preview/download affordance; final export revalidation rejects it",
+      "status": "Owner correcting current lane/operation binding; no incorrect export or financial action demonstrated"
     }
   ],
   "new_packages": 0,

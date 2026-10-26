@@ -1054,7 +1054,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01",
         "N02",
@@ -1075,7 +1075,8 @@
       "branch": "overnight/archived-support-2026-10-26",
       "base": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
       "integration": "b223655",
-      "implementer_tests": "57Node;11newbrowser+8activity/10preset regressions"
+      "implementer_tests": "57Node;11newbrowser+8activity/10preset regressions",
+      "review_finding": "Independent P3: current support preview accepts changed intent reference under same selection/study; export still rejects mismatch. Current lane/operation binding correction in progress."
     },
     {
       "id": "N28",
@@ -1217,7 +1218,7 @@
       "id": "N32",
       "title": "Reviewed appearance handoff into creator workspace",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01",
         "N02",
@@ -1644,6 +1645,9 @@
     {
       "event": "Read-only current/archive Activity independently accepted",
       "review": "925dc0007169bc868ed1beb0adc81e1b9c501a62"
+    },
+    {
+      "event": "Current support preview identity mismatch routed to original owner; creator handoff work preserved at checkpoint"
     }
   ],
   "rolling_supply": {
