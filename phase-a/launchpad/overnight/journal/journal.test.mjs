@@ -127,6 +127,16 @@ test('complete unacknowledged tail is replayed forward visibly, never discarded'
 test('duplicate reply also detects externally mutated acknowledged storage',async()=>fixture(async({directory,journal})=>{
  await journal.dispatch(req('one',1));const p=join(directory,'events.ndjson');await writeFile(p,(await readFile(p,'utf8')).replace('"value":1','"value":9'));await assert.rejects(journal.dispatch(req('one',1)),/WRITE_UNCERTAIN/);
 }));
+test('incomplete lock publication fails closed without deleting the writer lock or changing acknowledged state',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'bark-incomplete-lock-'));
+ try{const original=await reopen(directory);await original.close();const log=await readFile(join(directory,'events.ndjson')),manifest=await readFile(join(directory,'manifest.json'));
+  for(const bytes of ['', '{"pid":', 'not-json']){await writeFile(join(directory,'writer.lock'),bytes);await assert.rejects(reopen(directory),/JOURNAL_LOCK_INVALID/);assert.equal(await readFile(join(directory,'writer.lock'),'utf8'),bytes);assert.deepEqual(await readFile(join(directory,'events.ndjson')),log);assert.deepEqual(await readFile(join(directory,'manifest.json')),manifest);await assert.rejects(readFile(join(directory,'recovery.lock')),e=>e.code==='ENOENT');}
+  const published=JSON.stringify({pid:process.pid,nonce:'same-live-test-owner'});await writeFile(join(directory,'writer.lock'),published);await assert.rejects(reopen(directory),/JOURNAL_WRITER_ACTIVE/);assert.equal(await readFile(join(directory,'writer.lock'),'utf8'),published);
+  // Explicit cleanup of this test-owned fixture, never automatic recovery of incomplete metadata.
+  await unlink(join(directory,'writer.lock'));const winner=await reopen(directory);try{await winner.dispatch(req('winner',1));assert.equal(winner.getState().value,1);assert.equal(winner.exportRecords().length,1);}finally{await winner.close();}
+ }finally{await rm(directory,{recursive:true,force:true});}
+});
+
 test('two processes racing to recover one absent owner cannot both acquire',async()=>{
  const moduleURL=new URL('./index.mjs',import.meta.url).href;
  for(let round=0;round<8;round++){
@@ -135,7 +145,7 @@ test('two processes racing to recover one absent owner cannot both acquire',asyn
    const created=await reopen(directory);await created.close();await writeFile(join(directory,'writer.lock'),JSON.stringify({pid:2147483647,nonce:'absent'}));
    const source=`import {openJournal} from ${JSON.stringify(moduleURL)};const initialState=${JSON.stringify(initialState)};const reduce=(s,r)=>({...s,version:s.version+1,value:s.value+r.payload.amount});process.stdout.write('READY\\n');process.stdin.once('data',async()=>{try{const j=await openJournal({directory:${JSON.stringify(directory)},initialState,reduce});await j.dispatch({requestId:'winner',expectedVersion:1,action:'add',payload:{amount:1}});process.stdout.write('ACQUIRED\\n');process.stdin.once('data',async()=>{await j.close();process.exit(0);});}catch(e){process.stdout.write('REJECTED '+e.message+'\\n');process.exit(0);}});`;
    function launch(){const child=spawn(process.execPath,['--input-type=module','-e',source],{stdio:['pipe','pipe','pipe']});children.push(child);let buffer='',stderr='';const lines=[],waiters=[];child.stderr.on('data',b=>stderr+=b);child.stdout.on('data',b=>{buffer+=b;let cut;while((cut=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,cut);buffer=buffer.slice(cut+1);const next=waiters.shift();next?next(line):lines.push(line);}});return {child,line:()=>lines.length?Promise.resolve(lines.shift()):new Promise((ok,no)=>{waiters.push(ok);setTimeout(()=>no(Error('child timeout '+stderr)),4000).unref();})};}
-   const peers=[launch(),launch()];await Promise.all(peers.map(async p=>assert.equal(await p.line(),'READY')));for(const p of peers)p.child.stdin.write('go\n');const results=await Promise.all(peers.map(p=>p.line()));assert.equal(results.filter(x=>x==='ACQUIRED').length,1,results.join(','));assert.ok(results.some(x=>/^REJECTED JOURNAL_(WRITER_ACTIVE|RECOVERY_GUARD_PRESENT)/.test(x)),results.join(','));
+   const peers=[launch(),launch()];await Promise.all(peers.map(async p=>assert.equal(await p.line(),'READY')));for(const p of peers)p.child.stdin.write('go\n');const results=await Promise.all(peers.map(p=>p.line()));assert.equal(results.filter(x=>x==='ACQUIRED').length,1,results.join(','));assert.ok(results.some(x=>/^REJECTED JOURNAL_(WRITER_ACTIVE|RECOVERY_GUARD_PRESENT|LOCK_INVALID)$/.test(x)),results.join(','));
    const winner=peers[results.indexOf('ACQUIRED')];const exit=new Promise(ok=>winner.child.once('exit',ok));winner.child.stdin.write('close\n');assert.equal(await exit,0);
    const j=await reopen(directory);try{assert.equal(j.getState().value,1);assert.equal(j.exportRecords().length,1);}finally{await j.close();}
   }finally{for(const c of children)if(c.exitCode===null)c.kill('SIGKILL');await rm(directory,{recursive:true,force:true});}
