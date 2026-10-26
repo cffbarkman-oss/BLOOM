@@ -1,0 +1,10 @@
+/** Presentation-only device profiles; each pane uses the existing presentation validator. */
+import {validatePresentation,PRESENTATION_BYTES} from './presentation.mjs';
+export const WORKSPACE_KEY='bark.local-chart.device-workspace.v1';
+export const WORKSPACE_BYTES=PRESENTATION_BYTES*4+4096;
+const fail=code=>{throw Error(code);},copy=x=>structuredClone(x);
+function record(value,fields){if(!value||Object.getPrototypeOf(value)!==Object.prototype||Reflect.ownKeys(value).length!==fields.length||fields.some(k=>!Object.hasOwn(value,k))||Object.values(Object.getOwnPropertyDescriptors(value)).some(d=>!d.enumerable||!Object.hasOwn(d,'value')))fail('EXACT_DEVICE_WORKSPACE_FIELDS_REQUIRED');}
+function profile(value,bounds){record(value,['active','panes']);if(!['a','b'].includes(value.active))fail('KNOWN_ACTIVE_CHART_PANE_REQUIRED');record(value.panes,['a','b']);return {active:value.active,panes:{a:validatePresentation(value.panes.a,bounds),b:validatePresentation(value.panes.b,bounds)}};}
+export function validateWorkspace(value,bounds){record(value,['schema','revision','desktop','mobile']);if(value.schema!=='LOCAL_CHART_DEVICE_WORKSPACE_V1'||!Number.isSafeInteger(value.revision)||value.revision<0)fail('SUPPORTED_DEVICE_WORKSPACE_REQUIRED');const out={schema:value.schema,revision:value.revision,desktop:profile(value.desktop,bounds),mobile:profile(value.mobile,bounds)};if(new TextEncoder().encode(JSON.stringify(out)).length>WORKSPACE_BYTES)fail('DEVICE_WORKSPACE_BYTE_LIMIT');return out;}
+export function seedWorkspace(presentation,bounds){const p=validatePresentation(presentation,bounds),initial={active:'a',panes:{a:copy(p),b:copy(p)}};return validateWorkspace({schema:'LOCAL_CHART_DEVICE_WORKSPACE_V1',revision:0,desktop:copy(initial),mobile:copy(initial)},bounds);}
+export function parseWorkspace(text,bounds){if(typeof text!=='string'||new TextEncoder().encode(text).length>WORKSPACE_BYTES)fail('DEVICE_WORKSPACE_BYTE_LIMIT');let v;try{v=JSON.parse(text);}catch{fail('DEVICE_WORKSPACE_JSON_REQUIRED');}return validateWorkspace(v,bounds);}

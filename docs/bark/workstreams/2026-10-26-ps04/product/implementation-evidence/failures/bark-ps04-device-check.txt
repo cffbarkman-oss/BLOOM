@@ -1,0 +1,9 @@
+file:///workspace/BARK-ps04-product/phase-a/launchpad/ui/browser.mjs:12
+ const wait=async expression=>{for(let n=0;n<240;n++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,25));}throw Error('Condition not met: '+expression);};
+                                                                                                                                         ^
+
+Error: Condition not met: window.deviceWorkspace?.ready
+    at Object.wait (file:///workspace/BARK-ps04-product/phase-a/launchpad/ui/browser.mjs:12:138)
+    at async file:///workspace/BARK-ps04-product/phase-a/launchpad/overnight/chart-study/device-workspace-check.mjs:4:157
+
+Node.js v24.19.0
