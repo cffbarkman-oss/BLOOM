@@ -1597,7 +1597,7 @@
       "id": "N37",
       "title": "Persistent drawing edit lock with legacy layout compatibility",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "in_progress",
       "depends_on": [
         "N13",
         "N35",
@@ -1627,7 +1627,9 @@
         "passed": 401,
         "files": 51,
         "receipt": "ROOT-NODE-N37.txt"
-      }
+      },
+      "review_finding": "Independent P3: native keyboard selection of locked object drops focus toBODY after rerender then disablededitorfocus; originalownerfixactive",
+      "initial_candidate": "5957f00c254f8f5d5abb4549edca2437522c9c41"
     },
     {
       "id": "N38",
@@ -1658,7 +1660,8 @@
         "Saved-only view optional; exactsearch/walletaccess bypass remains; unknownsavedidentity not silently deleted",
         "Reload/restart/duplicate/stale-response/private-state tests and responsivekeyboard browser checks",
         "No newdata source, intelligenceengine, notification/trade automation or financial authority"
-      ]
+      ],
+      "server_change_notice": "Owner reports two local static routes and explicit watchlist-only acknowledgement; exact server hash required atfreeze for N29followup"
     }
   ],
   "usage": {
