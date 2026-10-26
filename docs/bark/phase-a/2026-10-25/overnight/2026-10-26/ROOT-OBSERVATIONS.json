@@ -491,6 +491,14 @@
       "exit": 0,
       "passed": 43,
       "scope": "Current import/storage/export runtime compatibility and admission controls; independent closure pending"
+    },
+    {
+      "observer": "independent reviewer",
+      "candidate": "afb32c21cc240175ac761cc2f609b89394809e6d",
+      "command": "node interface/archived-support-source-check.mjs",
+      "exit": 1,
+      "failure": "Old support-ui hash expected despite explicit correction receipt",
+      "disposition": "Preserve original hashes; add corrected runtime/candidate verification, no exemption"
     }
   ],
   "findings": [

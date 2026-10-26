@@ -1058,7 +1058,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01",
         "N02",
@@ -1080,7 +1080,7 @@
       "base": "f30b51eaba7759baaf1216941e2511e6e5a4ffd1",
       "integration": "8142056",
       "implementer_tests": "57Node at owner base;22binding browser cases+11archive/10preset; root66current interface tests",
-      "review_finding": "Current-mode preview identity binding corrected; independent closure pending",
+      "review_finding": "Runtime identity P3 reproduction closes at afb; advertised source-check command still expects old support-ui bytes. Temporal verification correction pending; no new runtime defect.",
       "previous_candidate": "b25d310223b5d8ab3ca21bbd33d4d5c653a317fa"
     },
     {
@@ -1666,6 +1666,9 @@
     {
       "event": "Draft admission correction and import compatibility frozen for independent closure; no next implementation dispatched",
       "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b"
+    },
+    {
+      "event": "N27 runtime reproduction closes; artifact source verification needs corrected-candidate binding before acceptance"
     }
   ],
   "rolling_supply": {
