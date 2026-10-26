@@ -701,7 +701,7 @@
       "id": "N19",
       "title": "Fictional account wallet and recovery boundary study",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N01"
       ],
@@ -711,21 +711,22 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+      "candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-wallet-boundary",
       "branch": "overnight/wallet-boundary-2026-10-26",
       "base": "95ff760",
       "integration": "dd07ffc",
-      "implementer_tests": "26Node+11browser groups;3captures",
+      "implementer_tests": "29Node+13browser groups after actor-context correction",
       "root_checks": "Combined N19/N20 Node run38passed;desktop captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "confirmed by implementer reproduction; correction in progress",
+        "status": "fixed; independent closure pending",
         "summary": "Failed actor switch leaves prior user private account and controls under operator label",
         "scope": "Synthetic context fidelity; no real auth or wallet access",
         "fix_owner": "overnight_interface"
-      }
+      },
+      "previous_candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87"
     },
     {
       "id": "N20",
@@ -754,7 +755,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N06",
         "N13"
@@ -1046,6 +1047,10 @@
     },
     {
       "event": "N19 related actor-view mismatch actually reproduced before edits; narrow correction authorized under existing scope"
+    },
+    {
+      "event": "Reproduced N19 actor-context failure corrected;N21 resumes",
+      "candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef"
     }
   ],
   "rolling_supply": {

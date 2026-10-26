@@ -204,6 +204,13 @@
       "exit": 0,
       "passed": 24,
       "scope": "Corrected synthetic actor-projection validation; independent closure pending"
+    },
+    {
+      "candidate": "a1f461bb907b4079d0f5d1538ab307283386f0ef",
+      "command": "node --test phase-a/launchpad/overnight/wallet-boundary-study/*.test.mjs",
+      "exit": 0,
+      "passed": 29,
+      "scope": "Synthetic actor-view context correction; no real authentication or wallet security qualification"
     }
   ],
   "findings": [
