@@ -1,0 +1,15 @@
+{
+  "root": "/tmp/bark-n37-review",
+  "focused": {
+    "tag": "BODY",
+    "id": "",
+    "objectId": null,
+    "disabledEditor": true,
+    "selectedObject": "drawing-1"
+  },
+  "afterTab": {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "drawing-1 · horizontal"
+  }
+}
