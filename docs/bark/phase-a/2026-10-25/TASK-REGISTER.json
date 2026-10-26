@@ -55,7 +55,14 @@
           "phase-a/evaluation/coordinator/",
           "phase-a/src/kernel.ts",
           "AGENTS.md",
-          "CLAUDE.md"
+          "CLAUDE.md",
+          "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage",
+          "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26",
+          "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26",
+          "docs/bark/phase-a/2026-10-25/staffing/2026-10-26",
+          "docs/bark/CURRENT-PLAN.json",
+          "docs/DECISIONS.md",
+          "docs/bark/amendments/2026-10-25-launchpad-first"
         ],
         "workspace": "/workspace/BARK-phase-a-2026-10-25"
       },
@@ -167,7 +174,7 @@
       "id": "PUBLISH",
       "limit": "Draft PR9 update only; no merge/deploy/hosted paid checks",
       "owner": "coordinator",
-      "state": "waiting"
+      "state": "in_progress"
     },
     {
       "corrected_preview_checkpoint": "5fa2b2a91ce246c0b7caf34e9e8611e28033d99b",
@@ -714,7 +721,7 @@
     "new_spend_usd": 0,
     "token_cost": "not observable; no fabricated totals"
   },
-  "next_permitted_work": "Preserve supplied planning-only rehearsal pack and final source/hub/acceptance checks inside original Phase A cap; no new feature task or next-stage activation",
+  "next_permitted_work": "Final source/hub/acceptance checks and private draft publication only inside original Phase A; all supplied policy/proposal/rehearsal/incident/staffing documents remain non-executing; no new feature, hiring, exercise or next-stage task",
   "next_stage_status": "PROPOSED_ONLY_NOT_ACTIVATED_NO_CAP_RESET",
   "owner_direction": "docs/bark/amendments/2026-10-25-launchpad-first/README.md",
   "owner_request": "OWNER-CONTINUATION.md",

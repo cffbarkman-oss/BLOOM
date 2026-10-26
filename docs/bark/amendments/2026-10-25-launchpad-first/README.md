@@ -62,3 +62,5 @@ The [supplied next-stage proposal](../../phase-a/2026-10-25/proposals/2026-10-26
 ## Planning-only human rehearsals
 
 The supplied [creator/trader comprehension pack](../../phase-a/2026-10-25/rehearsal/2026-10-26/README.md) and [support/incident tabletop pack](../../phase-a/2026-10-25/incident-exercises/2026-10-26/README.md) are preserved with canonical source links and empty records. Existing criteria/policy remain; facilitator/scoring/copy are drafts. No sessions, exercises, appointments, recruitment, publication, funding, implementation task or stage activation is authorized. Technical acceptance remains WORKING-owned.
+
+The [operational staffing brief](../../phase-a/2026-10-25/staffing/2026-10-26/README.md) is also planning only: role cards and empty coverage/cost registers appoint nobody. Qualified 24/7 response is distinct from a continuously staffed seat; illustrative1.59/5.6 are not hiring recommendations or budgets. WORKING is not production on-call coverage. No hiring/outreach/access/funding task follows.
