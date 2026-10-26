@@ -139,7 +139,8 @@
         "N34",
         "N35",
         "N36",
-        "N37"
+        "N37",
+        "N38"
       ],
       "activity": "Review N36 frozen drawing duplication",
       "final_window_checks": {
@@ -1622,6 +1623,37 @@
       "worktree": "/workspace/BARK-overnight-drawing-lock",
       "branch": "overnight/drawing-lock-2026-10-26",
       "base": "e6e5d6a538b110714bf88a0f686f6bd1069a7041"
+    },
+    {
+      "id": "N38",
+      "title": "Private synthetic watchlist membership foundation",
+      "owner": "overnight_interface",
+      "state": "in_progress",
+      "depends_on": [
+        "N01",
+        "N02",
+        "N10",
+        "N23",
+        "N32"
+      ],
+      "worktree": "/workspace/BARK-overnight-watchlist",
+      "branch": "overnight/watchlist-2026-10-26",
+      "base": "310b66b386b92b253e275f1c09d3a458f0d82fea",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WATCHLIST-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "Approved intelligence preset catalogue includes Watchlist; social privacy contract protects watchlists. Existing saved filter definitions do not store membership. New window permits following token-marketplace foundations.",
+      "acceptance": [
+        "Explicit add/remove of supported synthetic project identity, no ticker-only binding",
+        "Lazy durable preference state; oldinitial digest/replay retained; quote/consent/claims/appearance state untouched",
+        "Saved-only view optional; exactsearch/walletaccess bypass remains; unknownsavedidentity not silently deleted",
+        "Reload/restart/duplicate/stale-response/private-state tests and responsivekeyboard browser checks",
+        "No newdata source, intelligenceengine, notification/trade automation or financial authority"
+      ]
     }
   ],
   "usage": {
@@ -2172,6 +2204,12 @@
       "observed_utc": "2026-10-26T07:43:58.388252Z",
       "event": "N36accepted; N37editlockactive; no changedwindowauthority",
       "receipt": "WINDOW-CHECKPOINT-DUPLICATION.json"
+    },
+    {
+      "event": "Admit approved Watchlist preset membership foundation on free interfaceowner, independentlyof activechartwork",
+      "tasks": [
+        "N38"
+      ]
     }
   ],
   "rolling_supply": {
