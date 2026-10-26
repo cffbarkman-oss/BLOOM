@@ -120,8 +120,8 @@
         "N23",
         "N24"
       ],
-      "current_frozen_scope": "N15 at83e8743d08a8311fbe3714677fe89096279da1a5",
-      "activity": "N15 notification review;N18/N19/N20queued;N21/N22active",
+      "current_frozen_scope": "N19 original9b7e1fe1;N15 correction awaiting",
+      "activity": "N19 wallet review;N15 correction pending;N20/N22queued;N21/N24active",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -669,7 +669,7 @@
       "id": "N18",
       "title": "Fixture creation-assistance proposal review boundary",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N11"
       ],
@@ -680,7 +680,15 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "4c2dafaafe8434006cbf76f1abfa9a835fccf15d",
+        "candidate": "65d3c708a193b77b11f1c4e75b11c55af3421126",
+        "node_tests": 9,
+        "browser_groups": 11,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Prewritten fixture review only; no AI/inference/production capability"
+      },
       "worktree": "/workspace/BARK-overnight-creation-assistance",
       "branch": "overnight/creation-assistance-2026-10-26",
       "base": "d8f09e6",
@@ -1019,6 +1027,10 @@
     {
       "event": "Read-only cashstatement frozen;durable appearance drafts admitted on existing journal foundation",
       "candidate": "4c302f6dd76738266478694fdee97b31e034c209"
+    },
+    {
+      "event": "Prewritten assistance review independently accepted; no AI provider qualification inferred",
+      "review": "4c2dafaafe8434006cbf76f1abfa9a835fccf15d"
     }
   ],
   "rolling_supply": {

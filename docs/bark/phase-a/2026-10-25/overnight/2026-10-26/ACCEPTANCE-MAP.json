@@ -203,6 +203,22 @@
       "state": "ACCEPTED_READ_ONLY_SUPPLIED_PROGRESSION",
       "evidence": "reviews/N17-INDEPENDENT-REVIEW.md",
       "limits": "No real performance history, rank awards, subscription billing or paper qualification clock"
+    },
+    {
+      "journeys": [
+        "optional creation assistance"
+      ],
+      "screens": [
+        "S14",
+        "S31",
+        "S32"
+      ],
+      "tasks": [
+        "N18"
+      ],
+      "state": "ACCEPTED_FIXTURE_PROPOSAL_REVIEW",
+      "evidence": "reviews/N18-INDEPENDENT-REVIEW.md",
+      "limits": "No AI/model/provider quality or cost qualification; prewritten fixtures only"
     }
   ],
   "pilot_gates": {
