@@ -1,0 +1,12 @@
+{
+  "observed_utc": "2026-10-26T10:57:43.467903+00:00",
+  "status": "PASS",
+  "markdown_files": 10,
+  "local_markdown_targets": 66,
+  "gallery_local_targets": 129,
+  "gallery_sections": 27,
+  "broken_targets": [],
+  "canonical_json_files": 9,
+  "external_urls": "NOT_FETCHED",
+  "scope": "Local target existence/HTMLfragment IDs and JSONstructure only; no fresh remote/source/production qualification"
+}

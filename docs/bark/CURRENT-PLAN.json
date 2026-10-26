@@ -142,9 +142,11 @@
     "rolling_packet_PS01": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/RECEIPT.json",
     "original_funding_content_repair": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/ORIGINAL-CONTENT-REPAIR.json",
     "execution_checkpoint": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/EXECUTION-CHECKPOINT.json",
-    "status": "N43/N44/N45+combinedassemblyaccepted; N46boundedwalletresponseproofactive; same11:43:19UTC deadline",
+    "status": "Continuationreadyfrontierclosed:46scopeditemsaccepted, reviewscomplete,480localNodechecks; original11:43:19UTCdeadlineunchanged",
     "continuation_packet": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RECEIPT.json",
     "continuation_status": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTINUATION-STATUS.json",
-    "PS02_A_result": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RESULT.json"
+    "PS02_A_result": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RESULT.json",
+    "continuation_execution_checkpoint": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTINUATION-EXECUTION-CHECKPOINT.json",
+    "continuation_report": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTINUATION-REPORT.md"
   }
 }

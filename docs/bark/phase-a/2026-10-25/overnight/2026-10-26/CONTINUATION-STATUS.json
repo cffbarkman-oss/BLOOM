@@ -1,9 +1,9 @@
 {
-  "observed_utc": "2026-10-26T10:27:00Z",
+  "observed_utc": "2026-10-26T10:54:52.425690+00:00",
   "original_deadline_utc": "2026-10-26T11:43:19Z",
   "prior_stopped_checkpoint": "EXECUTION-CHECKPOINT.json historical08:14",
   "packet": "inbox/PS02-A/RECEIPT.json",
-  "accepted_scoped_items": 44,
+  "accepted_scoped_items": 46,
   "current": [
     {
       "id": "N43",
@@ -25,25 +25,27 @@
     },
     {
       "id": "N46",
-      "state": "review_pending",
+      "state": "accepted",
       "candidate": "ca57ca50c76355edb414b677bb9b535f310222ee",
       "proof_candidate": "195a8db55131cc067977cf63f421c7e0f42b12c4"
     },
     {
       "id": "N47",
-      "state": "narrow_correction_in_progress_after_confirmed_proof",
-      "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60",
-      "candidate": null
+      "state": "accepted",
+      "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60"
     }
   ],
-  "combined_runtime_assembly": "Accepted1df29b9/review93ba11a scopedentrypoint/history/navonly",
+  "combined_runtime_assembly": "Accepted65837b/review9674ee; enumeratedsource/history/navigation/cleanuponly",
   "latest_full_suite": {
-    "checks": 463,
-    "files": 66,
-    "receipt": "ROOT-NODE-CONTINUATION.txt"
+    "checks": 480,
+    "files": 70,
+    "receipt": "ROOT-NODE-RESPONSE-CONTINUATION.txt"
   },
   "financial_stages_activated": false,
   "new_spend_authorized": 0,
   "new_clock": false,
-  "N46_limit": "Frozenfinitefixpendingreview; no backendbypass/realwalletclaim. Currentruntimeassembly successor pending."
+  "N46_limit": "Acceptedfiniteactor-safeconsistency only; no serverauthentication/realwallet claim",
+  "status": "STOPPED_CURRENT_READY_FRONTIER_CLOSED",
+  "execution_checkpoint": "CONTINUATION-EXECUTION-CHECKPOINT.json"
 }

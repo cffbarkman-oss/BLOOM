@@ -1,0 +1,102 @@
+{
+  "status": "SOURCE_INTEGRITY_VERIFIED_NOT_ACCEPTANCE",
+  "manifest": "RUNTIME-ASSEMBLY-RESPONSE.json",
+  "originalSources": 18,
+  "runtimeFiles": 12,
+  "responseSources": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sourceTask": "N45",
+      "sourceCommit": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+      "sourceTask": "N46",
+      "sourceCommit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "sha256": "a8bdac6f8fa910a4b1787645b4c349b3f6e97355663686cad45d9f00b4855ae4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+      "sourceTask": "N46",
+      "sourceCommit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "sha256": "088aa6150b983d21c7fe569d62667fe3b8dc2f3eeb6b2e4a382be47e62602fab"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/projection.mjs",
+      "sourceTask": "N46",
+      "sourceCommit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "sha256": "c09dd1f9f61fd87d515dee0af799dbcb3b220e49cf58634ee68b4abc9d2477c8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/wallet-action-response.mjs",
+      "sourceTask": "N46",
+      "sourceCommit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "sha256": "5c07df823902a383496c50ca84326a7ef943b749908e0d967f3e758b43b0a613"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sourceTask": "N47",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "336e567454e5129a7bcfb402a86c43217515892e00d6b2c460a89c9130eb9822"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/index.html",
+      "sourceTask": "N47",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "6102084b10abec133b72290602b475b33d79cdb6ca9fbd0bc058feec243e6bdd"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "sourceTask": "N47",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
+      "sourceTask": "N47",
+      "sourceCommit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "sha256": "a960dc7327868450bedcabbd1f58ff3fe5f7175f606d6c18dab608419a7710e5"
+    }
+  ],
+  "changedCandidates": [
+    {
+      "task": "N45",
+      "commit": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "2596c1b7cf86d2af06545e98fa0da78e0e1e395e44fa0500301a96e3b4c040a3"
+    },
+    {
+      "task": "N45",
+      "commit": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "c95e731583da151d5b28db7940f4109bc999014c6d4ad125bbce553b6e6d282a"
+    },
+    {
+      "task": "N39",
+      "commit": "3521ad8399b23d9b485070c5f04ea0b519b7962f",
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "50c7df3ea1e3042edcd9cf1d96c833996d3af0da9cdf7370633bcbf9dced6d59"
+    },
+    {
+      "task": "N43",
+      "commit": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "883bf4ad13560a400a3d27a5e79442a25543d2f05790926536534c4039cf369d"
+    },
+    {
+      "task": "N46",
+      "commit": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "path": "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+      "sha256": "e379d2955b6c476ec5eedae74f31c72b8182a09954e507ef25aa2ad317e9d7fe"
+    },
+    {
+      "task": "N47",
+      "commit": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa"
+    }
+  ],
+  "changedCandidate": null,
+  "independentAcceptance": "Frozen source/navigation candidate; effective independent verdict is recorded separately in canonical task register."
+}
