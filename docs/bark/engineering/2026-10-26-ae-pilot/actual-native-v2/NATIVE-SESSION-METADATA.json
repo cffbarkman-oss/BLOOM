@@ -1,0 +1,71 @@
+{
+  "scope": "EXACT_V2_SESSION_METADATA_ONLY",
+  "session": "01a17a13-a92a-7093-b64b-199145c0767e",
+  "matchingFiles": 1,
+  "records": [
+    {
+      "timestamp": "2026-10-26T21:17:51.783Z",
+      "type": "session_meta",
+      "eventCategory": null,
+      "session_id": "01a17a13-a92a-7093-b64b-199145c0767e"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:51.787Z",
+      "type": "event_msg",
+      "eventCategory": "task_started",
+      "turn_id": "01a17a13-ab17-78c2-ae41-605ac134af49"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.149Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.149Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.149Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.149Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.151Z",
+      "type": "world_state",
+      "eventCategory": null
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.152Z",
+      "type": "turn_context",
+      "eventCategory": null,
+      "turn_id": "01a17a13-ab17-78c2-ae41-605ac134af49",
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.163Z",
+      "type": "response_item",
+      "eventCategory": "message"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.165Z",
+      "type": "event_msg",
+      "eventCategory": "item_completed",
+      "turn_id": "01a17a13-ab17-78c2-ae41-605ac134af49",
+      "thread_id": "01a17a13-a92a-7093-b64b-199145c0767e"
+    },
+    {
+      "timestamp": "2026-10-26T21:17:52.420Z",
+      "type": "event_msg",
+      "eventCategory": "task_complete",
+      "turn_id": "01a17a13-ab17-78c2-ae41-605ac134af49"
+    }
+  ],
+  "rawTextCommandsErrorsConfigRecorded": false
+}

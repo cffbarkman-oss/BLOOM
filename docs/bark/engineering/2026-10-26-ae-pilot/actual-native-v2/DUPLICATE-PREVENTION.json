@@ -1,0 +1,10 @@
+{
+  "scope": "ACCEPTED_NATIVE_HELPER_GUARD_AGAINST_ACTUAL_PERSISTED_FAILED_ATTEMPT",
+  "attempt": "AE-T01-native-v2",
+  "actualPersistedState": "failed",
+  "result": "EXPLICIT_NEW_DISPATCH_PENDING_REQUIRED",
+  "sdkConstructions": 0,
+  "streamRequests": 0,
+  "journalMutations": 0,
+  "modelRequest": false
+}
