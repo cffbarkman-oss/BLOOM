@@ -1982,6 +1982,33 @@
         "backend_double_debit": false,
         "runtime_correction_accepted": false
       }
+    },
+    {
+      "id": "N45",
+      "title": "Check same response-binding pattern in manual order workbench",
+      "owner": "overnight_interface",
+      "state": "blocked_dependency",
+      "depends_on": [
+        "N04",
+        "N05",
+        "N08",
+        "N44"
+      ],
+      "files": [
+        "phase-a/launchpad/overnight/order-study/",
+        "phase-a/launchpad/overnight/order-response-evaluation/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-RESPONSE-BINDING-REPORT.md"
+      ],
+      "candidate": null,
+      "independent_review": null,
+      "gap_evidence": "order-study/app.js send has same unbound200/snapshot/pendingclear pattern as independentlyconfirmedN44; server returns view/duplicate withoutrequestack. Actual order-domainimpact not yet reproduced.",
+      "acceptance": [
+        "AfterN44ownerrelease, one exact acceptedmanualorder action fault reproduction +positivecontrol",
+        "RecordUI vs actualjournal/reservations and backendstale/duplicateguards; do notinferdoubledebit",
+        "Freezeproofbeforeanyruntimefix; reuse acceptedN44contract ifcompatible, no newengine/model/journal",
+        "Only ifdemonstrated, coordinatoradmitsnarroworderadapterfix withindependentreview; otherwiseclose/reject",
+        "Sameoriginal11:43:19UTCdeadline/$0/no financialintegration"
+      ]
     }
   ],
   "usage": {
