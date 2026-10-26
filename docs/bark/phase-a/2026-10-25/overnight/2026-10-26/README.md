@@ -1,4 +1,6 @@
-Latest intermediate receipt: [05:01 UTC](WINDOW-CHECKPOINT-0501.json). All 279 current Node checks pass across 30 files; independent reviews and two active implementations remain open. This does not stop or extend the window.
+Latest intermediate receipt: [05:20 UTC](WINDOW-CHECKPOINT-0520.json). The recorded assembly passed 303 Node checks across 33 files. Independent candidate reviews and runtime addenda remain open; active work continues within the original deadline.
+
+Latest intermediate receipt: [05:01 UTC](WINDOW-CHECKPOINT-0501.json). That assembly passed 279 Node checks across 30 files; independent reviews and two active implementations remain open. This does not stop or extend the window.
 
 Latest intermediate receipt: [04:51 UTC](WINDOW-CHECKPOINT-0451.json). The current assembly has two UI corrections and one journal-test diagnostic investigation open; it is not an all-pass or completion receipt. The rolling window continues.
 

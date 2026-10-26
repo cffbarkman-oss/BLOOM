@@ -364,6 +364,17 @@
       "exit": 0,
       "passed": 30,
       "scope": "Export-only fix, unchanged legacy replay and current startup pin verification; independent addendum pending"
+    },
+    {
+      "assembly": "d039aeb",
+      "observed_utc": "2026-10-26T05:20:32Z",
+      "command": "node --test [all33 overnight *.test.mjs files]",
+      "passed": 303,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0520.txt",
+      "log_sha256": "cd1a867c84628cf58a16eef39bb9d23e620f5bccb4ad075f5843d2c113a947c8",
+      "limits": "Current Node assembly only; no original financial model rerun, native or production acceptance"
     }
   ],
   "findings": [

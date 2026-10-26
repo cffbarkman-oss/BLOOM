@@ -1425,6 +1425,11 @@
     {
       "event": "Read-only register checker accepted; exporter legacy-compatibility fix frozen separately while importer continues",
       "review": "3bdf084fe5fade4308f131260173b0b2f30ba2dd"
+    },
+    {
+      "observed_utc": "2026-10-26T05:20:32Z",
+      "event": "Current 33-file Node assembly passes 303 checks; active work and independent addenda remain separate",
+      "receipt": "WINDOW-CHECKPOINT-0520.json"
     }
   ],
   "rolling_supply": {

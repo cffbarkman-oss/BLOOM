@@ -1,0 +1,75 @@
+{
+  "observed_utc": "2026-10-26T05:20:32Z",
+  "state": "ACTIVE_ROLLING_FRONTIER",
+  "start_utc": "2026-10-26T02:43:19Z",
+  "deadline_utc": "2026-10-26T11:43:19Z",
+  "source_head": "d039aeb",
+  "accepted_component_tasks": [
+    "N01",
+    "N02",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N18",
+    "N19",
+    "N20",
+    "N22",
+    "N25"
+  ],
+  "review_pending": [
+    {
+      "id": "N21",
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
+    },
+    {
+      "id": "N23",
+      "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00"
+    },
+    {
+      "id": "N24",
+      "candidate": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe"
+    },
+    {
+      "id": "N26",
+      "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed"
+    }
+  ],
+  "active_implementation_tasks": [
+    "N27",
+    "N28"
+  ],
+  "reserved_follow_ons": [
+    "N29",
+    "N30"
+  ],
+  "root_combined_check": {
+    "test_files": 33,
+    "passed": 303,
+    "failed": 0,
+    "log": "ROOT-NODE-ASSEMBLY-0520.txt",
+    "sha256": "cd1a867c84628cf58a16eef39bb9d23e620f5bccb4ad075f5843d2c113a947c8",
+    "boundary": "Current local Node assembly only; independent candidate acceptance remains separate"
+  },
+  "pending_addenda": [
+    "N01 unchanged-runtime diagnostic tests",
+    "N28 export-only model/current runtime compatibility; original receipts retained"
+  ],
+  "new_packages_installed": 0,
+  "additional_external_services_purchased": false,
+  "inference_usage_and_cost": null,
+  "effective_model_speed": null,
+  "original_phase_a_unchanged": true,
+  "production_qualification": false,
+  "receipt_does_not_stop_or_extend_window": true
+}
