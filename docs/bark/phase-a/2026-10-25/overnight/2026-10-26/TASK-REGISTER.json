@@ -40,13 +40,14 @@
       "implementer_tests": "26 passed after fix",
       "previous_candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
       "review_finding": "P2 strict-array hidden accessor fixed; independent closure recorded",
-      "integration_observation": "Deterministic incomplete-lock case proves fail-closed diagnostic; race oracle corrected without runtime change; supplemental independent review pending",
+      "integration_observation": "Test-only lock publication diagnostic addendum independently accepted; original ab4 runtime unchanged",
       "test_addendum": {
         "candidate": "42f92efe9239a88a2f318f912937c3a7bc62dc6a",
         "integration": "525f4c4",
-        "status": "independent_review_pending",
+        "status": "independently accepted",
         "runtime_unchanged": true,
-        "root_journal_tests_passed": 27
+        "root_journal_tests_passed": 27,
+        "review_commit": "1419ff3de785a2e9d5069015dcee46b85e927471"
       }
     },
     {
@@ -1594,6 +1595,10 @@
     {
       "event": "Chart study accepted after legacy layout and native geometry closure",
       "review": "41051c1d9627e52df3be26bac88d2ab0ba2213f3"
+    },
+    {
+      "event": "N01 test-only diagnostic addendum accepted without requalifying or changing runtime",
+      "review": "1419ff3de785a2e9d5069015dcee46b85e927471"
     }
   ],
   "rolling_supply": {
