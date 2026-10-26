@@ -1,0 +1,87 @@
+{
+  "task": "PS04-P02",
+  "priorAcceptedCandidate": "a7656796ce704c4919551dc43a4d02eebfdecd20",
+  "independentAcceptance": "PENDING",
+  "authorLeaseStart": "2026-10-26T12:48:01.017363Z",
+  "observedStart": "2026-10-26T12:48:22Z",
+  "hardStop": "2026-10-26T13:08:01.017363Z",
+  "checks": {
+    "focusedBrowserGroups": 7,
+    "existingP01BoundaryGroups": 12,
+    "sourceIntegrity": 1
+  },
+  "serverChanged": false,
+  "modelSchemaJournalLibraryChanged": false,
+  "artifacts": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/BROWSER-RESULTS.json",
+      "sha256": "68353511559993b49952ea0ee570cf7343060d4fcf7409e909c902b338517d53",
+      "bytes": 1837
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/BROWSER-STDOUT.json",
+      "sha256": "68353511559993b49952ea0ee570cf7343060d4fcf7409e909c902b338517d53",
+      "bytes": 1837
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/FIXTURE-SETUP-FAILURE.txt",
+      "sha256": "8296278bed752b10752b706482adea55a2135e8857bb94728debf21061cda9ee",
+      "bytes": 773
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/P01-BOUNDARY-RESULTS.json",
+      "sha256": "69b5956fea9fe7cd30ed1dc421d04c6e3c3fb589a51eb5b9cd18fd056ff16de6",
+      "bytes": 3167
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/P01-BOUNDARY-STDOUT.txt",
+      "sha256": "0f225383007b1622dffa712d64b81450123f705cc06aa225fefc4a975b1f93b6",
+      "bytes": 3183
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/README.md",
+      "sha256": "be84838df649eeb17b5c6c8fc135aca34c6d65760005f82009adaa047ea15ce0",
+      "bytes": 4795
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/SOURCE-INTEGRATION.json",
+      "sha256": "88ab06a73788c729433bd38299334ac751df92fb33a2f26cc8b37aa1b0919710",
+      "bytes": 5403
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/SOURCE-INTEGRITY.txt",
+      "sha256": "87e09a6d1ecf184af3ca1a9c12a646e0ec225a00429f335590b6fed0c33e9e07",
+      "bytes": 257
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps04/product/p02/mobile-named-handoff.png",
+      "sha256": "28dd898ed378ae05da78171776ce40ef2a999e3a2ddce6015910b0295165a6e1",
+      "bytes": 53522
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-named-handoff-check.mjs",
+      "sha256": "8077c340f44e568d1ccb3eb94b21215a6d7ca50f4bc445e735a70cc18cb72c4b",
+      "bytes": 11363
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-source.test.mjs",
+      "sha256": "3694f574cf111350ff2261784723e0cc4e51f78d8aad435753fedc6cf5964fb0",
+      "bytes": 1710
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
+      "sha256": "f519f3d422b8fd6dd899a106420ed0209c14decf57f88d0387c2f7f05a070b28",
+      "bytes": 2981
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
+      "sha256": "93a1407c63ec534f1e264d69e202ca6946b2ab490b88db9659a862fbd3185533",
+      "bytes": 4591
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
+      "sha256": "6bd737e484769e98215322f1373ebf2a30b4d24812fed44793a3adce99de74e3",
+      "bytes": 13258
+    }
+  ]
+}
