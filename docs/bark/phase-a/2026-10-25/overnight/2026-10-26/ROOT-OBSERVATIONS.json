@@ -554,6 +554,18 @@
       "failed": 0,
       "receipt": "ROOT-NODE-ASSEMBLY-A301C31.txt",
       "scope": "Current frozen implementation; independent/production status remain separate"
+    },
+    {
+      "candidate": "1da17a15e3967d0124b3e5b2ff891a5afdb75db9",
+      "observed_utc": "2026-10-26T07:18:30.907321Z",
+      "command": "node ROOT-AX-FROZEN-CANDIDATES.mjs",
+      "exit": 0,
+      "surfaces": 13,
+      "states": 16,
+      "observed_control_instances": 251,
+      "unnamed_listed_controls": 0,
+      "receipt": "ROOT-AX-FROZEN-CANDIDATES.json",
+      "scope": "Names for the listed button/link/form-control roles, document language and main landmark in13default local surfaces/16states. Not all interactive roles/states or complete accessibility/human assistive-user acceptance."
     }
   ],
   "findings": [
