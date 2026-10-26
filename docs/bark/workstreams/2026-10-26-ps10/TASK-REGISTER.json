@@ -399,7 +399,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "blocked_model_transport_CONNECT403_reconciled",
+      "state": "offline_corrected_increment_in_independent_review_model_network_blocked",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -412,7 +412,7 @@
         "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
         "started_utc": null
       },
-      "candidate": null,
+      "candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
       "review": null,
       "reuse": [
         "PS12 existing lifecycle and exact-SHA entrypoint",
@@ -441,13 +441,15 @@
       "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
       "reported_attempt_elapsed_seconds": 1751.689,
       "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
-      "network_permission": "PENDING; not requested again"
+      "network_permission": "PENDING; not requested again",
+      "reviewer": "phase_a_routed_review",
+      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CURRENT-RESULT.md"
     },
     {
       "id": "AE03",
       "packet": "AE-PILOT-01",
       "title": "Fenced ownership/outbox and recovery pilot",
-      "state": "approved_dependency_gated",
+      "state": "offline_corrected_increment_in_independent_review_model_network_blocked",
       "owner": "overnight_interface",
       "dependencies": [
         "AE02"
@@ -459,14 +461,17 @@
         "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
         "started_utc": null
       },
-      "candidate": null,
+      "candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
       "review": null,
       "reuse": [
         "PS12 existing lifecycle and exact-SHA entrypoint",
         "existing Node/Python test tooling",
         "existing Codex runtime first"
       ],
-      "external_spend_authorized": 0
+      "external_spend_authorized": 0,
+      "reviewer": "phase_a_routed_review",
+      "worktree": "/workspace/BARK-ae-pilot",
+      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CURRENT-RESULT.md"
     },
     {
       "id": "AE04",
@@ -498,7 +503,7 @@
       "id": "AE05",
       "packet": "AE-PILOT-01",
       "title": "Evidence-backed delivery usage and adoption report",
-      "state": "approved_dependency_gated",
+      "state": "canonical_report_preparation_pending_offline_review_and_network_decision",
       "owner": "root",
       "dependencies": [
         "AE01",
@@ -734,7 +739,7 @@
       "id": "PS10-P06",
       "title": "Reproduce and preserve chart viewport across same-interval study/scale changes",
       "owner": "overnight_journal",
-      "state": "frozen_independent_review",
+      "state": "corrected_component_independently_accepted_composite_pending",
       "base": "ff98084bb1773e86e1adeb85be4fe442586ed435",
       "files": [
         "phase-a/launchpad/overnight/chart-study/app.js",
@@ -756,10 +761,12 @@
       "lifecycle": {
         "admitted_utc": "2026-10-26T18:26:24.099142+00:00",
         "actual_author_start_utc": "2026-10-26T18:25:55Z",
-        "review_ready_utc": "2026-10-26T18:47:07.760952Z"
+        "review_ready_utc": "2026-10-26T18:47:07.760952Z",
+        "correction_review_ready_utc": "2026-10-26T19:18:31.971613Z",
+        "accepted_utc": "2026-10-26T19:29:44.256827Z"
       },
-      "candidate": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
-      "review": null,
+      "candidate": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+      "review": "09b53b41fb270c27d4813e03584394fd1bb06e87",
       "exclusions": [
         "No saved viewport schema/library/key changes",
         "No timeframe/load/Fit semantic change",
@@ -768,12 +775,24 @@
       ],
       "original_failure_proof": "53a474394eee2f276862fcbdd61117d4d78b1a10",
       "worktree": "/workspace/BARK-ps10-chart-viewport",
-      "check_artifact": "chart-viewport/RECEIPT.json"
+      "check_artifact": "chart-viewport/RECEIPT.json",
+      "material_findings": [
+        {
+          "id": "P06-R1",
+          "severity": "P2",
+          "candidate": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+          "finding_commit": "565252d953eddf0ef13df599a1b86441660bf55e",
+          "summary": "Queued manual refresh restored an older range over a newer native wheel pan",
+          "state": "CLOSED_ON_19bb626",
+          "correction": "Reuse native window preservation and lockVisibleTimeRangeOnResize; no queued restoration"
+        }
+      ],
+      "known_measurement_limit": "Three local refresh samples135.5/102.1/101.8ms exceed earlier121.2/89.4/90.5; no stable causal improvement or p95/FPS/CH22 acceptance claimed."
     },
     {
       "id": "PS10-P07",
       "title": "Verify actual mobile chart touch pan under supported browser emulation",
-      "state": "admitted_reproducer_and_harness_check_first",
+      "state": "frozen_independent_review_queued",
       "owner": "overnight_journal",
       "base": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
       "files": [
@@ -795,15 +814,65 @@
       "original_work_reason": "Existing accepted touch proofs cover buttons; P06 embedded chart touch sequence produced trusted events without actual pan. Diagnose supported fixture before any product defect/fix claim.",
       "lifecycle": {
         "admitted_utc": "2026-10-26T19:05:53.979588+00:00",
-        "actual_author_start_utc": null
+        "actual_author_start_utc": "2026-10-26T19:05:35Z",
+        "review_ready_utc": "2026-10-26T19:21:17.517671Z"
       },
-      "candidate": null,
+      "candidate": "4b0829aa28445c925b639d2af7199f3ae00f7c22",
       "review": null,
       "exclusions": [
         "No product runtime/CSS edits without proven gap and lease",
         "No physical/native/battery/thermal claim",
         "No new packages/renderer/model/network/service",
         "No duplicate accepted campaigns"
+      ],
+      "worktree": "/workspace/BARK-ps10-chart-touch",
+      "required_commits": [
+        "5b2638a467bf7bf836fd95b8189828c1304dcaca",
+        "4b0829aa28445c925b639d2af7199f3ae00f7c22"
+      ],
+      "skip_dependency_commit": "0d01b7c duplicate19bb",
+      "classification": "Supported early touch-emulation fixture proves native renderer pan; no runtime gesture change or physical-device acceptance."
+    },
+    {
+      "id": "PS10-P08",
+      "title": "Exact synthetic project-scope discovery\u2192public community handoff",
+      "owner": "overnight_interface",
+      "state": "implementation_after_source_gap_check",
+      "base": "b305234",
+      "worktree": "/workspace/BARK-ps10-community-context",
+      "branch": "workstreams/ps10-community-context-2026-10-26",
+      "files": [
+        "interface community navigation/view fields and focused link helpers/tests",
+        "community-study readonly selector/route/app gate/server registrations/tests",
+        "docs/bark/workstreams/2026-10-26-ps10/community-context/"
+      ],
+      "dependencies": [
+        "Accepted P02 canonical selector",
+        "P03 strict navigation/link helpers, adapted for explicit community kind",
+        "Unchanged existing community model/journal/roles"
+      ],
+      "requirement_refs": [
+        "S06/S24/J09 first-release announcements/public discussion",
+        "PS10/PS11 coherent integrated journeys"
+      ],
+      "reuse": [
+        "Existing canonical context encode/decode",
+        "Existing strict local navigation/link validators",
+        "Existing publicView/project-scoped actor model and journal"
+      ],
+      "original_work_reason": "Explore lacks selected-project community link; existing room id+chain exactly match Orchard synthetic project scope, but asset label remains a separate unqualified namespace",
+      "identity_boundary": "Project-ID+network only; no token/mint/instrument/account/role equivalence or transfer",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T19:35:54.436440+00:00",
+        "actual_author_start_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "exclusions": [
+        "No model/reducer/journal/shared verifier/chart/launcher edits",
+        "No automatic posts/private moderation fetch/role selection",
+        "No fallback for Lantern/Echo/unknown",
+        "No new packages/provider/services/economic scope"
       ]
     }
   ],
