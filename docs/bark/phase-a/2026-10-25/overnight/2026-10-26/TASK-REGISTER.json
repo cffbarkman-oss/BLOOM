@@ -1279,6 +1279,14 @@
         "report": "STUDIO-ASSISTANCE-ASSEMBLY-REPORT.md",
         "review_commit": "348a6c460491f97d435c8dec27eb5f5d12c76dba",
         "material_findings_open": 0
+      },
+      "legacy_inspection_runtime_followup": {
+        "owner": "root",
+        "state": "blocked_on_N43_freeze",
+        "worktree": "/workspace/BARK-overnight-legacy-assembly",
+        "branch": "overnight/legacy-inspection-assembly-2026-10-26",
+        "base": "1afae62954838c2896e29f6355b22f429a3894c4",
+        "scope": "Explicit N43 server successor, preserved prior runtime manifests, focused launcher/source evidence"
       }
     },
     {
