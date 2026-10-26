@@ -14,6 +14,7 @@ if(process.argv.includes('--remaining-companions'))cases.splice(0,cases.length,
  ['boost-study','startBoostHarness','window.boostProbe?.ready'],
  ['cash-statement-study','startStatementHarness','window.statementProbe?.ready'],
  ['creation-assistance-study','startAssistanceHarness','window.assistanceProbe?.ready']);
+if(process.argv.includes('--interface-states'))cases.splice(0,cases.length,['interface','startHarness','window.studyProbe?.ready']);
 const probe=()=>{
  const rgba=s=>{const v=s.match(/[\d.]+/g)?.map(Number);return v?.length>=3?[...v.slice(0,3),v[3]??1]:null;};
  const blend=(a,b)=>a.slice(0,3).map((x,i)=>x*a[3]+b[i]*(1-a[3]));
@@ -28,5 +29,14 @@ const probe=()=>{
  }return {checked:checked.length,failures:checked.filter(x=>!x.pass),skipped,scope:'Computed visible DOM text over solid ancestor backgrounds only; no certification, form-control placeholders, canvas text, images or translucent group paint analysis.'};
 };
 const results=[];
-for(const [folder,start,ready]of cases){let h,b;const directory=await mkdtemp(join(tmpdir(),'bark-contrast-'));try{const m=await load('phase-a/launchpad/overnight/'+folder+'/server.mjs');h=await m[start]({directory});b=await browser(h.origin);await b.send('Page.navigate',{url:h.origin});await b.wait(ready);results.push({folder,...await b.evaluate('('+probe.toString()+')()'),externalRequests:b.blocked,errors:b.errors,consoleErrors:b.consoleErrors});}finally{await b?.close();await h?.close();await rm(directory,{recursive:true,force:true});}}
+for(const [folder,start,ready]of cases){let h,b;const directory=await mkdtemp(join(tmpdir(),'bark-contrast-'));try{const m=await load('phase-a/launchpad/overnight/'+folder+'/server.mjs');h=await m[start]({directory});b=await browser(h.origin);await b.send('Page.navigate',{url:h.origin});await b.wait(ready);
+ const record=async state=>results.push({folder,state,...await b.evaluate('('+probe.toString()+')()'),externalRequests:[...b.blocked],errors:[...b.errors],consoleErrors:[...b.consoleErrors]});
+ await record('initial');
+ if(process.argv.includes('--interface-states')){
+  for(const lane of ['explore','activity','positions']){await b.evaluate(`studyProbe.lane(${JSON.stringify(lane)})`);await record(lane+'-initial');}
+  await b.evaluate('studyProbe.lane("studio");document.querySelector("#creator-form").requestSubmit();');await b.evaluate('studyProbe.whenSettled()');
+  await b.evaluate('document.getElementById("creator-review").click()');await b.evaluate('studyProbe.whenSettled()');await record('creator-reviewed');
+  await b.evaluate('document.getElementById("creator-consent").click();document.getElementById("creator-plan").click()');await b.evaluate('studyProbe.whenSettled()');await record('creator-planned');
+ }
+}finally{await b?.close();await h?.close();await rm(directory,{recursive:true,force:true});}}
 console.log(JSON.stringify({type:'ROOT_FINITE_RENDERED_TEXT_CONTRAST_PROBE',results},null,2));
