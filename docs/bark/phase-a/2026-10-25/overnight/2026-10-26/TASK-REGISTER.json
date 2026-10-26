@@ -867,14 +867,17 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-PRESETS-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "6da35fefa9d76537f77f3b8dc93707e12d26ad5f",
       "independent_review": null,
       "integration_dependencies": [
         "N14"
       ],
       "worktree": "/workspace/BARK-overnight-discovery-presets",
       "branch": "overnight/discovery-presets-2026-10-26",
-      "base": "f5a9aae"
+      "base": "f5a9aae",
+      "integration": "4ebc938",
+      "implementer_tests": "36 relevantNode+9newbrowser;14N02+11discovery+6route regressions",
+      "activity": "Initial candidate integrated; owner adding320px maximum valid preset label check before final freeze"
     },
     {
       "id": "N24",

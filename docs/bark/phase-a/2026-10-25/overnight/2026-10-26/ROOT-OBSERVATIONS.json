@@ -307,6 +307,20 @@
       "exit": 0,
       "passed": 27,
       "scope": "Runtime unchanged; deterministic incomplete-lock refusal added; exactly-one-acquirer assertion retained; independent test addendum pending"
+    },
+    {
+      "candidate": "6da35fefa9d76537f77f3b8dc93707e12d26ad5f",
+      "assembly": "4ebc938",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 38,
+      "scope": "Includes2navigation tests beyond implementer36 relevant count; pending additional narrow-screen check and independent review"
+    },
+    {
+      "command": "Static local Markdown/HTML link inspection under overnight code/docs, excluding raw inbox",
+      "checked": 235,
+      "missing": 1,
+      "exception": "Preserved chart-study/notices/UPSTREAM-README.md references uncaptured upstream BUILDING.md; not a current project navigation link; source bytes left unchanged"
     }
   ],
   "findings": [
