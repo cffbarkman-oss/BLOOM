@@ -1,0 +1,5 @@
+# P11 admitted source boundary
+
+Base b20053a2afae46f0253d452ef86b7dc902e4bf45. J16/S35 and approved first-release sequencing require creator-owned destination/split controls with qualified Solana charity/holder distribution; actual qualification remains unresolved. Existing beneficiary model supplies only read-only scenario cards and two explicitly fictional 60/40 and 50/50 templates, with holder/charity eligibility unknown. This increment adds in-memory unscheduled drafting/review, not actual destination control or release completion.
+
+Owned: existing beneficiary app/index/style; one new pure form/UI helper with tests and focused browser check; fixed GET-only helper static route; these documents/evidence. Model, entitlement results, TRACEABILITY, historical artifacts, API/method/header/CSP behavior and all other product files remain immutable. No claim/apply/payment/storage/export/notice/schedule/effective-boundary action, holder snapshot or allocation/entitlement computation is admitted. Parent retains composition/qualification/review authority.
