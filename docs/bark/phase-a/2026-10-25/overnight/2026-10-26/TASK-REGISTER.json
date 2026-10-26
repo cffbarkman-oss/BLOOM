@@ -1275,7 +1275,7 @@
       "id": "N32",
       "title": "Reviewed appearance handoff into creator workspace",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N02",
@@ -1291,7 +1291,7 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N30 frozen and interface owner released; reuse frozen N28 contract; all review corrections first",
-      "candidate": null,
+      "candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-creator-handoff",
       "branch": "overnight/creator-appearance-handoff-2026-10-26",
@@ -1299,7 +1299,10 @@
       "acceptance": [
         "Close measured small-text contrast in owned interface style without changing behavior/palette family"
       ],
-      "root_additional_evidence": "ROOT-CONTRAST-INTERFACE.json:4explore,1activity,11positions measured text failures; assigned to current owner"
+      "root_additional_evidence": "ROOT-CONTRAST-INTERFACE.json:4explore,1activity,11positions measured text failures; assigned to current owner",
+      "integration": "af7e6c6",
+      "implementer_tests": "76Node,11new+37retainedbrowser,8contraststates; exactsource and N27layeredverifier pass",
+      "activity": "Frozen; initialdigest/legacyreplay retained; sharedstudio unchanged"
     },
     {
       "id": "N33",
