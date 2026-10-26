@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "N39 independent review with active-label finding; owner correcting; library assembly and N40 follow",
+      "activity": "N39 and library assembly accepted; N40 independent review; N41 final implementation checks; N42 observation preparation",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -1249,7 +1249,7 @@
       },
       "library_runtime_followup": {
         "owner": "root",
-        "state": "needs_review",
+        "state": "accepted",
         "worktree": "/workspace/BARK-overnight-library-assembly",
         "branch": "overnight/library-assembly-2026-10-26",
         "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19",
@@ -1258,7 +1258,9 @@
         "node_tests": 17,
         "browser_groups": 7,
         "report": "LIBRARY-ASSEMBLY-REPORT.md",
-        "receipt_addendum": "8b6ab31f3055449468ff53814f242f7fef076955"
+        "receipt_addendum": "8b6ab31f3055449468ff53814f242f7fef076955",
+        "review_commit": "e60700d5a0b2b51b9a7ce6be2a9d5a9c8abfdfee",
+        "material_findings_open": 0
       }
     },
     {
