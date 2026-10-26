@@ -10,7 +10,17 @@ node phase-a/launchpad/overnight/launcher.mjs --directory /tmp/bark-offline-stud
 
 It prints separate literal-loopback URLs, preserves each study in its own subdirectory, and closes both on Ctrl-C or after one hour. Supply `--chart-bundle /absolute/path/to/reviewed/lightweight-charts.standalone.production.js` to also start the chart study; the exact hash is verified and no download occurs. Without it charts are explicitly not started. Use only a directory intended for synthetic data. Startup failure closes already opened harnesses without deleting stored studies.
 
-Add `--include-previews` to also print separate URLs for the accepted read-only beneficiary view and appearance-only creator studio. These do not share accounts, journals, tokens or balances with the creator/order studies. Appearance data stays local to its page; it is not a submitted launch plan. The flag is optional and adds no provider, package or background worker. All started views close together; charts still need the explicit reviewed bundle.
+Add `--include-previews` to also print separate URLs for the accepted read-only beneficiary view and appearance-only creator studio. These do not share accounts, journals, tokens or balances with the creator/order studies. The studio previews appearance through its own loopback endpoint; appearance is not a submitted launch plan and this launcher does not enable studio journal saving. The flag is optional and adds no provider, package or background worker. All started views close together; charts still need the explicit reviewed bundle.
+
+Add `--include-companions` for the optional read-only companion index and the existing fictional community, notification, progression, wallet-boundary, unfunded boost, supplied cash-statement and **prewritten fixture assistance** studies:
+
+```sh
+node phase-a/launchpad/overnight/launcher.mjs --directory /tmp/bark-offline-studies --include-companions --include-previews
+```
+
+Open the printed `index` URL. It lists only studies actually started by that run; a link is not a continuing health or readiness check. `--include-previews` and `--chart-bundle` retain their separate opt-in meanings. Without those options the companion index omits the beneficiary/studio previews and chart. The default command still starts only creator/trader and orders. No companion is an integrated account, and fixture assistance is not an AI service.
+
+Creator, order, community, notification, wallet-boundary and boost journals use different subdirectories, origins and fresh tokens. The index transfers no tokens, account state or authority and embeds no other page. Static evidence views and the two appearance contexts remain independent. Every started handle shares the existing one-hour/Ctrl-C/SIGTERM cleanup lifecycle, including late-start failure; closing never deletes the study directories. The [index receipt](workspace-index/README.md) records new integration checks and outstanding acceptance separately from each original study.
 
 - [Creator/trader workspace](interface/README.md): durable synthetic creation and buy/sell recovery.
 - [Creator visual studio](creator-studio/README.md): independently reviewed appearance-only editor with fixed material disclosures.
