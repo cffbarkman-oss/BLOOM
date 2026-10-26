@@ -1,0 +1,14 @@
+{
+  "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+  "checks": [
+    "758 ASCII/CJK/astral length vectors independently expected from URL canonicalization on both paths; every accepted export idempotent and byte-equivalent in structure to original;100 overlong canonical outputs refused without truncation",
+    "independently frozen original c6 journal retains exact744 canonical state/log/manifest and original raw request duplicate through unchanged legacy reducer",
+    "actual N18 startup refuses4 active model/validator/old-binding/current-path corruptions in isolated processes; exact source starts and closes literal loopback normally"
+  ],
+  "accepted": 658,
+  "rejected": 100,
+  "total": 758,
+  "financialAuthority": false,
+  "newSaveAdmission": "Not covered here; separate N24 correction",
+  "legacyLoadability": "Not repaired or qualified"
+}
