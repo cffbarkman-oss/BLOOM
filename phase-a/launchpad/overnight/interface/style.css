@@ -41,3 +41,6 @@
 
 /* Private local watchlist: neutral metadata, independent of financial controls. */
 .private-watchlist{margin-block:1.3rem;padding:1rem;border:1px solid var(--line);border-radius:12px;min-width:0}.private-watchlist p,.private-watchlist strong,.watchlist-members li{overflow-wrap:anywhere}.watchlist-views{display:flex;flex-wrap:wrap;gap:.5rem}.watchlist-members{list-style:none;padding:0;display:grid;gap:.7rem}.watchlist-members li{padding:.7rem;border:1px solid var(--line);border-radius:8px;min-width:0}.watchlist-members button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.private-watchlist select{min-width:0;max-width:100%}#project-watchlist-control{margin-block:1rem}#project-watchlist-control button{white-space:normal}
+
+/* Recorded costs are inspection only; neutral text, no gain/profit decoration. */
+.cost-breakdown,.creator-cost-context,.trader-cost-context,.trader-cost-receipts{min-width:0;margin-block:1.1rem;border-top:1px solid var(--line);padding-top:1rem}.cost-detail,.cost-receipt{padding-block:.65rem}.cost-breakdown p,.creator-cost-context p,.trader-cost-context p,.cost-facts dd,.cost-facts dt,.cost-receipt summary{overflow-wrap:anywhere}.cost-detail summary,.cost-receipt summary{cursor:pointer;line-height:1.5}.cost-facts{font-variant-numeric:tabular-nums}
