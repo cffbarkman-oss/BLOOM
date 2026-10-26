@@ -71,3 +71,7 @@ The object-tree Duplicate action creates a selected independent copy at unchange
 ## N37 drawing edit locks
 
 [The v4 lock receipt](drawing-lock-2026-10-26/README.md) adds model-enforced drawing edit/delete locks, preserving viewing/hiding and lock state on copies. Legacy layouts restore unlocked with unchanged content/capacity. This is an editing convenience, not a security or financial control.
+
+## N39 named local layouts
+
+[The named-layout library](layout-library-2026-10-26/README.md) keeps independent origin-local snapshots in a separate key. Loading, replacing and deleting require explicit review; duplicate names never silently overwrite. Original single-save and single-layout export/import remain available. Library corruption or quota failures do not reset the chart or stored data.
