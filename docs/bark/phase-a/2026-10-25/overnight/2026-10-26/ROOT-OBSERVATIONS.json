@@ -418,6 +418,13 @@
       "candidate": "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6",
       "issue": "Valid56-character unbroken name causes accepted preview width947 at320CSS; default-state rootcheck was narrower",
       "status": "Independentlyclosedat52b1cdc;reviewb5acbf0"
+    },
+    {
+      "id": "INDEPENDENT-N22-DERIVED-FORMAT",
+      "kind": "independent P3",
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
+      "issue": "Exact valid calculated61-digit result rejected by formatter input-length guard",
+      "status": "Owner correction pending; no A01/A02 arithmetic or financial execution defect inferred"
     }
   ],
   "new_packages": 0,

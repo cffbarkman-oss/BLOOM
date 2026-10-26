@@ -847,7 +847,7 @@
       "id": "N22",
       "title": "Read-only synthetic cash statement",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [],
       "resource_dependency": "N20 freeze; prior review corrections first",
       "files": [
@@ -862,7 +862,8 @@
       "base": "dd07ffc",
       "integration": "6e519ec",
       "implementer_tests": "12modelHTTP+9browsergroups;4captures",
-      "root_checks": "12tests passed;desktop/mobile unknown captures inspected"
+      "root_checks": "12tests passed;desktop/mobile unknown captures inspected",
+      "review_finding": "Independent P3: valid bounded signed inputs produce61-digit exact result that formatter rejects using input60-character bound; original fixed15scenarios unaffected"
     },
     {
       "id": "N23",
@@ -895,7 +896,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01",
         "N11"
@@ -1286,6 +1287,9 @@
     {
       "event": "Unfunded nomination/review accepted after both response-integrity fixes",
       "review": "6161d0e4cb4bc4b3a9e1535b2bdc1050d1e06705"
+    },
+    {
+      "event": "N22 derived-output formatter boundary found independently; owner correction pending, N24 preserved"
     }
   ],
   "rolling_supply": {
