@@ -1,0 +1,125 @@
+{
+  "root": "/tmp/bark-n35-corrected",
+  "checks": [
+    {
+      "label": "initial",
+      "interval": 1,
+      "panes": 4
+    },
+    {
+      "label": "320/normal/1",
+      "interval": 1,
+      "panes": 4
+    },
+    {
+      "label": "320/normal/5",
+      "interval": 5,
+      "panes": 4
+    },
+    {
+      "label": "320/normal/15",
+      "interval": 15,
+      "panes": 4
+    },
+    {
+      "label": "320/log/1",
+      "interval": 1,
+      "panes": 4
+    },
+    {
+      "label": "320/log/5",
+      "interval": 5,
+      "panes": 4
+    },
+    {
+      "label": "320/log/15",
+      "interval": 15,
+      "panes": 4
+    },
+    {
+      "label": "390/normal/1",
+      "interval": 1,
+      "panes": 4
+    },
+    {
+      "label": "390/normal/5",
+      "interval": 5,
+      "panes": 4
+    },
+    {
+      "label": "390/normal/15",
+      "interval": 15,
+      "panes": 4
+    },
+    {
+      "label": "390/log/1",
+      "interval": 1,
+      "panes": 4
+    },
+    {
+      "label": "390/log/5",
+      "interval": 5,
+      "panes": 4
+    },
+    {
+      "label": "390/log/15",
+      "interval": 15,
+      "panes": 4
+    },
+    {
+      "label": "1440/normal/1",
+      "interval": 1,
+      "panes": 4
+    },
+    {
+      "label": "1440/normal/5",
+      "interval": 5,
+      "panes": 4
+    },
+    {
+      "label": "1440/normal/15",
+      "interval": 15,
+      "panes": 4
+    },
+    {
+      "label": "1440/log/1",
+      "interval": 1,
+      "panes": 4
+    },
+    {
+      "label": "1440/log/5",
+      "interval": 5,
+      "panes": 4
+    },
+    {
+      "label": "1440/log/15",
+      "interval": 15,
+      "panes": 4
+    },
+    {
+      "label": "all study panes hidden",
+      "interval": 15,
+      "panes": 1
+    },
+    {
+      "label": "hidden panes retain new interval domain",
+      "interval": 5,
+      "panes": 1
+    },
+    {
+      "label": "all study panes re-enabled after hidden interval change",
+      "interval": 5,
+      "panes": 4
+    },
+    {
+      "label": "one-minute returned",
+      "interval": 1,
+      "panes": 4
+    }
+  ],
+  "maxTimestampPixelDifference": 0,
+  "originalIndicatorDataRestored": true,
+  "allUnavailableValuesRetained": true,
+  "cleanupDisposeChecked": true,
+  "production": false
+}
