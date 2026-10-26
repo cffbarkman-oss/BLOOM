@@ -1,3 +1,5 @@
+> **26 October08:23UTC:** [PS02-A/N43 continuation](phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RECEIPT.json) is active for read-only legacy appearance inspection. Prior stopped checkpoint remains historical. Same11:43:19UTC deadline/$0/no newstage.
+
 > **26 October offline checkpoint:** [Execution report](phase-a/2026-10-25/overnight/2026-10-26/WINDOW-REPORT.md) records41 accepted scoped items and current ready-queue closure at08:14:30UTC. No production acceptance or stage activation; original11:43:19UTC deadline unchanged. Earlier authority snapshots below remain historical.
 
 > **25 October complete-history correction and conditional Phase-A authorization:** read [history coverage](amendments/2026-10-25-complete-history/HISTORY-COVERAGE.md) and [bounded authorization](amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md). Earlier history and experiment sources are now preserved separately; the 149 register is not the whole product record. WORKING must verify receipt before implementation. Original strategy archive remains unchanged.

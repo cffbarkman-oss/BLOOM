@@ -157,7 +157,11 @@
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
       "current_frozen_scope": "No current frozen continuation candidate",
-      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
+      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
+      "continuation_final_checks": {
+        "status": "pending_N43",
+        "scope": "ExactN43fixture/runtime/sourcepreservationandfocusedcurrentintegration"
+      }
     },
     {
       "id": "N04",
@@ -1905,7 +1909,7 @@
         "N28",
         "N41"
       ],
-      "base": "07136680071358d068744a174df52e7e0b5a536f",
+      "base": "de29bb6667560e02b765db64beaeca1739e90329",
       "worktree": "/workspace/BARK-overnight-legacy-inspection",
       "branch": "overnight/legacy-inspection-2026-10-26",
       "files": [
@@ -1922,7 +1926,8 @@
         "No editor/preview/savedmetadata/journal mutation or active link",
         "Stale/mismatched/corrupt responses stay unavailable; both paths and focused responsive keyboard checks",
         "Optional distinct recovery-record download, never standard import/repair; independent review"
-      ]
+      ],
+      "design": "Separate deliberate read-only inspector on existingGETmetadata; selectedslot/revision/bodywatermark andcurrentpath/epoch; no adoption/load/save/apply; optional distinctrecoveryrecord"
     }
   ],
   "usage": {
