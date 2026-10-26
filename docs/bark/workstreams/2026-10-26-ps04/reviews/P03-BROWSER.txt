@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "normal-revoke-and-real-reload",
+      "status": "PASS",
+      "detail": "Verified ACK removes only own descriptor; actual new JS document restores correct revoked safe state."
+    },
+    {
+      "name": "lost-ack-reload-descriptor",
+      "status": "PASS",
+      "detail": "Fixed digest-only descriptor restores prior-command uncertainty, not a false ACK; current GET remains correctly revoked and replacement mutation is blocked."
+    },
+    {
+      "name": "actor-isolation",
+      "status": "PASS",
+      "detail": "Operator sees no user receipt/note/control/session/history/private clock; own guidance action remains N46 behavior. User descriptor returns only in user context."
+    },
+    {
+      "name": "lookup-unavailable-retains-unknown",
+      "status": "PASS",
+      "detail": "503 and fetch rejection retain exact descriptor and safe view; no success or action is inferred."
+    },
+    {
+      "name": "exact-positive-readonly-and-misbound-ack",
+      "status": "PASS",
+      "detail": "Misbound200 retains descriptor/view; keyboard positive current-higher ACK clears descriptor without /api/action or any state/history change."
+    },
+    {
+      "name": "not-found-remains-unknown",
+      "status": "PASS",
+      "detail": "Never-sent/current-context miss preserves unknown descriptor, blocks replacement and never calls action dispatch."
+    },
+    {
+      "name": "corrupt-storage-quarantined",
+      "status": "PASS",
+      "detail": "Malformed descriptor remains intact and unacknowledged; current safe state/history unchanged, no automatic reset or retry."
+    },
+    {
+      "name": "storage-failure-preserves-protective-revoke",
+      "status": "PASS",
+      "detail": "Quota failure sends one ordinary N46 protective revoke, verifies ACK and warns that reload provenance is not durable; no new storage prerequisite or second send."
+    },
+    {
+      "name": "acknowledged-cleanup-failure",
+      "status": "PASS",
+      "detail": "Failed receipt deletion cannot undo verified ACK; reload safely rechecks the already accepted record and clears it without action."
+    },
+    {
+      "name": "async-actor-fence",
+      "status": "PASS",
+      "detail": "Held receipt hashing cannot commit under another actor; exact original accepted record rechecks current state without a new effect."
+    },
+    {
+      "name": "same-document-N46-retry-compatibility",
+      "status": "PASS",
+      "detail": "Lost revoke and ordinary clock responses still retry the identical original body explicitly; ordinary actions persist no revoke descriptor."
+    }
+  ],
+  "error": null,
+  "shots": [
+    "reload-correct-revoked-state-prior-receipt-unresolved.png",
+    "operator-has-no-user-recovery-projection.png",
+    "positive-receipt-reconciled-without-resubmit.png"
+  ]
+}

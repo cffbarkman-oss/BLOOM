@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "instrumentationApplied": true,
+  "positiveControlDispatches": 1,
+  "lookupBranches": 11,
+  "dispatchesAfterAllLookupBranches": 1,
+  "unclassifiedFailureRedacted": true,
+  "scope": "Independent instrumented exact source in disposable snapshot; never owner/runtime edit"
+}
