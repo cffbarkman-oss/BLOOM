@@ -41,8 +41,10 @@
       "tasks": [
         "N11"
       ],
-      "state": "IMPLEMENTING_SAFE_VISUAL_PREVIEW",
-      "limits": "Appearance must not alter economics or suppress material disclosures; no publication"
+      "state": "ACCEPTED_SAFE_VISUAL_PREVIEW",
+      "limits": "Appearance must not alter economics or suppress material disclosures; no publication",
+      "evidence": "reviews/N11-REVIEW.md",
+      "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414"
     },
     {
       "journeys": [

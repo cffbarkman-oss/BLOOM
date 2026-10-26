@@ -107,10 +107,11 @@
         "N10",
         "N11",
         "N12",
-        "N13"
+        "N13",
+        "N14"
       ],
-      "current_frozen_scope": "N11 corrected151a4f5509a3dc449a307fe54c6dae13c6f22414",
-      "activity": "N11 creator-studio review; N08/N12 implementation active"
+      "current_frozen_scope": "N08 atd65e128ea15fca5cde08c0e4f7504829e34736a3",
+      "activity": "N08 independent review;N12/N13 implementation active"
     },
     {
       "id": "N04",
@@ -361,7 +362,7 @@
       "id": "N11",
       "title": "Safe editable launch-page preview components",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N02"
@@ -380,7 +381,15 @@
         "Keyboard/mobile preview with actual browser evidence"
       ],
       "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "76363918b45df6905f026fe38ef1aa919fd9b848",
+        "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414",
+        "model_tests": 8,
+        "browser_groups": 13,
+        "independent_groups": 8,
+        "material_findings_open": 0,
+        "scope": "Appearance-only synthetic preview, no production financial authority"
+      },
       "worktree": "/workspace/BARK-overnight-creator-studio",
       "branch": "overnight/creator-studio-2026-10-26",
       "integration": "dd4c035",
@@ -388,7 +397,7 @@
       "root_checks": "8 model tests pass;desktop/mobile captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "fixed; independent closure pending",
+        "status": "closed independently",
         "summary": "Delayed Reset /api/initial response overwrites newer accepted appearance",
         "fix_owner": "overnight_journal",
         "economic_or_permission_change": false
@@ -436,6 +445,24 @@
       "worktree": "/workspace/BARK-overnight-chart-drawings",
       "branch": "overnight/chart-drawings-2026-10-26",
       "base": "68e8b6e"
+    },
+    {
+      "id": "N14",
+      "title": "Unsent transaction support draft",
+      "owner": "overnight_journal",
+      "state": "ready_after_owner_release",
+      "depends_on": [
+        "N02",
+        "N08"
+      ],
+      "resource_dependency": "N12 freeze and N08 interface review clear; corrections take priority",
+      "files": [
+        "phase-a/launchpad/overnight/interface/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md"
+      ],
+      "specification": "NEXT-FRONTIER.md",
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -526,6 +553,10 @@
     {
       "event": "N08 frozen and queued for independent review;N13 admitted on freed owner in chart-only namespace",
       "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3"
+    },
+    {
+      "event": "N11 appearance studio accepted after reset fix;N14 support evidence draft reserved behind current owners",
+      "review": "76363918b45df6905f026fe38ef1aa919fd9b848"
     }
   ],
   "rolling_supply": {
