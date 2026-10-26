@@ -59,3 +59,7 @@ node phase-a/launchpad/overnight/chart-study/studies-browser-check.mjs /absolute
 ```
 
 `--capture` on the **new** runner updates only `STUDIES-BROWSER-RESULTS.json` and `previews/studies-*.png`. [Common-study captures](previews/studies.html) and `STUDIES-EVIDENCE.json` remain separate from every older receipt/PNG. 27 Node tests, nine new Chromium groups and the existing 16 drawing/import/startup regression groups pass. The tests include hand-calculated golden vectors, rising/falling/flat/gaps, unknown and partial input, stream-prefix/batch equality and no look-ahead. Fixed completed bars do not qualify a production forming-bar update protocol. Independent review and the prior renderer/source-use limitations still apply.
+
+## N35 optional Bollinger bands and MACD
+
+[The new study receipt](bands-macd-2026-10-26/README.md) specifies Bollinger20/2 population deviation and SMA-seeded MACD12/26/9, both off by default. Presentation v3 preserves exact v1/v2 maximum-size acceptance and adds only those flags. Separate tests and captures retain all earlier receipts; synthetic calculations are not trading signals or production qualification.
