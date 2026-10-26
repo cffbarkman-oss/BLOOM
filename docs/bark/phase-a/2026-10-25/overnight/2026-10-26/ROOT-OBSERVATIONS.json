@@ -34,6 +34,20 @@
       "exit": 0,
       "browser_groups": 13,
       "external_requests": 0
+    },
+    {
+      "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
+      "command": "node --test phase-a/launchpad/overnight/beneficiary-study/model.test.mjs",
+      "exit": 0,
+      "passed": 9,
+      "scope": "Read-only synthetic fixture/display validation; accepted financial model not executed"
+    },
+    {
+      "candidate": "56c124eb13b8188a906b185990ae035795a5dfb6",
+      "command": "node --test phase-a/launchpad/overnight/interface/*.test.mjs",
+      "exit": 0,
+      "passed": 19,
+      "scope": "New discovery compatibility plus retained local UI tests; independent review pending"
     }
   ],
   "findings": [
