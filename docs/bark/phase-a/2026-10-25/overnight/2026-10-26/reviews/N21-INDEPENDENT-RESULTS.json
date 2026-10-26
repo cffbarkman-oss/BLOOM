@@ -1,0 +1,40 @@
+{
+  "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41",
+  "checks": [
+    "2 source Git pins,8 adapted source pairs,9 initial owned hashes,21 old artifacts and3 exact correction overlays verified; formulas/data/vendor bytes unchanged",
+    "exact old65,520→new65,544 capacity retained; oversized v1 wire, v2 wire and stripped original payload reject without truncation",
+    "actual v1 startup preserves original bytes; explicit Save/native download/reload/new-origin import retain all300 drawings and flags; import never auto-saves",
+    "held actual native file read superseded by new EMA intent cannot reset toggles/drawings or write storage",
+    "actual unchanged renderer on explicitly private2-gap fixture:118 source bars/3 valid EMA+RSI spans, no missing candles invented; partial5minute buckets render no seeded/zero lines",
+    "all8 plot-toggle combinations preserve candles/volume/calculation data;3 actual final-source captures have no decorative green/overflow; renderer disposal/browser cleanup produce no exceptions"
+  ],
+  "captures": [
+    {
+      "file": "N21-FINAL-DESKTOP.png",
+      "width": 1440,
+      "height": 1050,
+      "sha256": "778e92858cc2389bd03507dcfbd86f55742553a77d0f7b8ae8879c0f72a98a27",
+      "greenPixels": 33560,
+      "outside": 0
+    },
+    {
+      "file": "N21-FINAL-MOBILE-RSI.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "340e0ab226e30320a2b64dd06e1e44cc1112180f5fcbb510e0145b2c73919de1",
+      "greenPixels": 0,
+      "outside": 0
+    },
+    {
+      "file": "N21-FINAL-MOBILE-DATA.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "e3796bb369816846dee9ae89b7af36c1ec16786650368c39aa130c15d02057cd",
+      "greenPixels": 0,
+      "outside": 0
+    }
+  ],
+  "sourceUse": "Explicit prior admitted standalone bytes only; full production/redistribution notices still unqualified",
+  "noProvider": true,
+  "noFinancialEffect": true
+}
