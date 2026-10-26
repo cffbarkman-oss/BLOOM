@@ -490,6 +490,13 @@
       "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
       "issue": "Valid v1 layout can exceed fixed size check only after adding new study settings",
       "status": "Owner correction pending; no formula or production limit change"
+    },
+    {
+      "id": "INDEPENDENT-N21-PIXEL-ALIGNMENT",
+      "kind": "independent P2",
+      "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7",
+      "issue": "Price/RSI plot widths differ6px despite equal logical ranges, shifting matching timestamps by up to5.525px",
+      "status": "Original owner correcting actual geometry; no formula or vendor change"
     }
   ],
   "new_packages": 0,

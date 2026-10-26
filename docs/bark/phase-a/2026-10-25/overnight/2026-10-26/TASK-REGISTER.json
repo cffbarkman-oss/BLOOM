@@ -833,7 +833,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N06",
         "N13"
@@ -852,7 +852,7 @@
       "integration": "b8a0a5e",
       "implementer_tests": "28Node+3new size/browser groups+9study regressions",
       "root_checks": "27Node pass;desktop chart inspected",
-      "review_finding": "Legacy schema-overhead compatibility corrected; independent closure pending",
+      "review_finding": "Legacy size correction frozen; additional independent P2: same timestamps differ by up to5.525px across price/RSI pane geometry",
       "previous_candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
     },
     {
@@ -1016,7 +1016,7 @@
       "id": "N27",
       "title": "Unsent support evidence from archived activity",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N01",
         "N02",
@@ -1439,6 +1439,9 @@
     {
       "event": "Chart legacy-layout correction frozen; archived support work resumed",
       "candidate": "b4cf8bcc92f4fb3912bf799cda3be8a173f913f7"
+    },
+    {
+      "event": "Independent chart pane pixel-alignment issue routed to owner; archive-support implementation preserved at safe checkpoint"
     }
   ],
   "rolling_supply": {
