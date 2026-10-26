@@ -2,7 +2,7 @@
   "schema": "BARK_LOCAL_COMPANION_RUNTIME_V2",
   "assemblyBase": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
   "originalReuseSha256": "134844ec2ebef0db6bd72a3730e76ae3864dac0f5a54a662130da211265b9267",
-  "reason": "Grounded discovery\u2192project chart\u2192read-only order context assembly, preserving separate accounts/journals/permissions and exact earlier source receipts",
+  "reason": "Grounded project journey with corrected missing-evidence mobile wrapping and true device/client viewport assertions; P04/P05 protocols and server bytes retained",
   "independentAcceptance": "Exact P04/P05 component receipts and I02 independent integration receipt are required; hash verification alone does not accept the journey",
   "runtime": [
     {
@@ -19,9 +19,9 @@
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
       "sha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c",
-      "sourceTask": "PS10-P05"
+      "sourceTask": "PS10-I02"
     },
     {
       "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
@@ -98,8 +98,8 @@
       "sha256": "c950f806c184fec1bb72ae041d1910cd48340e6da14a9eb1089d457986d7f270"
     },
     {
-      "task": "PS10-P05",
-      "commit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
+      "task": "PS10-I02",
+      "commit": "753d92a9181a42443f26d285101766c880d17214",
       "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
       "sha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c"
     },
@@ -142,7 +142,8 @@
     "PS10-P02": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
     "PS10-P03": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
     "PS10-P04": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
-    "PS10-P05": "0762a1d37e0b57c0b7f131118703fa9759de5f62"
+    "PS10-P05": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
+    "PS10-I02": "753d92a9181a42443f26d285101766c880d17214"
   },
   "responseSources": [
     {
@@ -209,170 +210,170 @@
   "chartSources": [
     {
       "path": "phase-a/launchpad/overnight/chart-study/app.js",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "9c7d08b9df8f287e7e0ea5705c33dd333b1cf596aaedc58d3b48b9bc60476e43"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/device-workspace.css",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "f519f3d422b8fd6dd899a106420ed0209c14decf57f88d0387c2f7f05a070b28"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/device-workspace.html",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "93a1407c63ec534f1e264d69e202ca6946b2ab490b88db9659a862fbd3185533"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/device-workspace.js",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "6bd737e484769e98215322f1373ebf2a30b4d24812fed44793a3adce99de74e3"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/device-workspace.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "2db86a58296b90378c7dede489692b35266d531e7b8a9a20a5655bcf13bc06b7"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/index.html",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "2bd99b76251717ef96ecff4599cf779739c95a93abe99640f0ac2a7aca73f78e"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/library-ui.js",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "b668b9e33ec8d91ca5ee53884ee6d9896f48ce7a5924753153fa7d0a8c4592da"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/library.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "92595781bfad8bd548657bc8b20929de7259ea2e5bdc864189ed75799530da54"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/pane.css",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "73341e7f672cf69cabd8e21aba1ef04f2536158a1ddfb34e9d6a86d9b196fe92"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "a20b1c8c68e9517c9b95ffa1a10a815673ac62791e344b337e52bc63214b6fca"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project-controls.js",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "3a009ac1c5a01dfaa2b56b8ee3c20890c90d260d129ee10a0e2b4590c4797a51"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.js",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "dc7569aef78f0acd6bb8a58e25835ea3cf20347c913f17f562c76ca723f16052"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project-order-handoff.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "769a1fc93d3ed0ba76b4b41a2011863e4453b88bf777c044ec48a916b2066267"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project-pane.css",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "65f2aa3ff9d5f4ea37f056f4126dbc37fe8ce7f84823e90d6d10b61bc45c5e8e"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project-pane.js",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "565af2914a27c4b4be05bdcef79e479ea5dff0a1f1d6deba3e4214f6f77382c9"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project-reader.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "585c701720121c442f0f551c38e21aaf4affeacfebbcf791b99c94d96319c295"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project.css",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
-      "sha256": "6c6aa5b0e2a87281243d60f21e9d152ffd18a966d4084574230304c506e62e41"
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
+      "sha256": "087765baae5d5f189e19e3776d22f1041800c550cd6aa0683f3581ea1713dfb2"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project.html",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "6da120f9b04057554a79028c393db0e19170ef74e562233c903da73def613610"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/project.js",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/style.css",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/workspace-v2-storage.mjs",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "12b5f50c5f420f5b697f2798dc6a12c23a3381297e7d2089ac56dc0ab406e316"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.css",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "0a958c59dde3f93c156c20bc3e2f36b746f8d3e2ac783a1aad6cdd46b2710861"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.html",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "2c09655f20d3f46d2b169d5a7138b66261b53d796f1afdc1b44b81ca217ba8d6"
     },
     {
       "path": "phase-a/launchpad/overnight/chart-study/workspace-v2.js",
-      "sourceCommit": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
-      "sourceTask": "PS10-P05",
+      "sourceCommit": "753d92a9181a42443f26d285101766c880d17214",
+      "sourceTask": "PS10-I02",
       "sha256": "99b5a240f3f91543372f5018cae3e849a53b9fd275cd499b664d077f4da83c6d"
     }
   ],

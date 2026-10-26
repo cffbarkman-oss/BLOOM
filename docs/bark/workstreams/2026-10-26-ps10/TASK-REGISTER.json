@@ -397,7 +397,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "restricted_tool_profile_verified_real_dispatch_preparation",
+      "state": "real_sdk_attempt_started_boundary_turn_pending",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -422,7 +422,10 @@
       "branch": "engineering/ae-pilot-2026-10-26",
       "blocker_reason": null,
       "continuation_packet": "AE-PILOT-03",
-      "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing"
+      "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing",
+      "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
+      "model_execution_confirmed": false,
+      "actual_artifact_reference": "Separate AE worktree execution/ACTUAL-PLAN.json; no real completion claimed before stream evidence"
     },
     {
       "id": "AE03",
@@ -507,7 +510,7 @@
       "id": "AE-T01",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only interface/order static-module closure",
-      "state": "approved_dependency_gated",
+      "state": "real_sdk_attempt_started_on_unaccepted_manual_baseline",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -542,7 +545,9 @@
         "No new parser/library or renderer",
         "No copied credentials or fallback paid inference",
         "No repeated accepted browser interaction campaign"
-      ]
+      ],
+      "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
+      "manual_baseline": "93439b8931981c2907683d1ae8a2c1b9f969a0f2"
     },
     {
       "id": "AE-T02",
@@ -633,7 +638,7 @@
     {
       "id": "PS10-I02",
       "title": "Integrated discovery\u2192grounded chart\u2192read-only order context journey",
-      "state": "exact_code_local_pass_independent_review",
+      "state": "reflow_correction_exact_commit_checks_pending",
       "owner": "root integrator; overnight_journal owns only new project-integration-browser-check.mjs/driver docs",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
@@ -663,7 +668,8 @@
         "ready_utc": "2026-10-26T18:03:38.671803+00:00",
         "started_utc": "2026-10-26T18:03:38.671803+00:00",
         "component_dependencies_accepted_observed_utc": "2026-10-26T18:13:13.119016+00:00",
-        "review_ready_utc": "2026-10-26T18:21:46.046Z"
+        "review_ready_utc": "2026-10-26T18:21:46.046Z",
+        "review_dispatched_observed_utc": "2026-10-26T18:26:24.099142+00:00"
       },
       "candidate": "ff98084bb1773e86e1adeb85be4fe442586ed435",
       "review": null,
@@ -677,9 +683,54 @@
           "original_candidate": "1a0f7746a93b099595904555598082b9ae7dedf9",
           "evidence": "integration/project-01/browser/BROWSER-RESULTS.json",
           "correction": "project-integration-driver/keyboard-fix/DIAGNOSIS.json"
+        },
+        {
+          "id": "I02-R1",
+          "severity": "P3",
+          "summary": "Missing Echo status overflowed390/320 and innerWidth-expanded driver assertion missed clipping",
+          "original_candidate": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+          "finding_commit": "27559dacf2877b6c98b36176011bd699646b4ebe",
+          "state": "root_corrected_css_and_device_width_oracle_independent_retest_pending",
+          "source_candidate": "753d92a9181a42443f26d285101766c880d17214"
         }
       ],
       "check_artifact": "integration/project-02/CHECKS.json"
+    },
+    {
+      "id": "PS10-P06",
+      "title": "Reproduce and preserve chart viewport across same-interval study/scale changes",
+      "owner": "overnight_journal",
+      "state": "admitted_reproducer_first",
+      "base": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/app.js",
+        "focused new viewport checks/drivers only",
+        "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/"
+      ],
+      "dependencies": [
+        "Accepted renderer, studies, drawing contracts and frozen I02 runtime; independent review before integration"
+      ],
+      "requirement_refs": [
+        "CH01/CH05/CH06 chart interaction",
+        "CH17 retained user presentation context"
+      ],
+      "reuse": [
+        "Existing Lightweight Charts visible logical range API",
+        "Existing source/study/drawing/native browser helpers"
+      ],
+      "original_work_reason": "Actual source refresh calls fitContent unconditionally for both timeframe and manual study/scale changes; reproduce user-visible context loss before deciding a correction",
+      "lifecycle": {
+        "admitted_utc": "2026-10-26T18:26:24.099142+00:00",
+        "actual_author_start_utc": null
+      },
+      "candidate": null,
+      "review": null,
+      "exclusions": [
+        "No saved viewport schema/library/key changes",
+        "No timeframe/load/Fit semantic change",
+        "No financial data/formula/model changes",
+        "No new packages, renderer or external source"
+      ]
     }
   ],
   "ready_successors": [
