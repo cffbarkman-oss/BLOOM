@@ -1323,7 +1323,11 @@
         "owner": "overnight_interface",
         "state": "in_progress",
         "original_repro": "reviews/n31-kernel-binding-repro.mjs",
-        "scope": "Explicit imported kernel.ts and directly served owned orchard.svg pins plus corruption controls; preserve all old48/53-file evidence"
+        "scope": "55 selected project runtime files including direct kernel and SVG; complete runtime/environment closure not claimed",
+        "candidate": "d5141785997cec9cc8c1446a04eb569aa6f7b536",
+        "integration": "c018868",
+        "source_tests": 4,
+        "root_original_repro": "PASS:kernel listed/read/rejected; actualhashunchanged4830b32d..."
       },
       "original_owner": "overnight_journal"
     },
@@ -1401,7 +1405,7 @@
       "id": "N34",
       "title": "Fictional case review and independent appeal rehearsal",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N01",
         "N14"
@@ -1412,7 +1416,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASE-REHEARSAL-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "4ec859fdd9f99e1c293a9e730303bc86c3a1142d",
       "independent_review": null,
       "gap_evidence": "N14/N27 prepare an unsent evidence draft only; no implemented local case lifecycle/independent appeal rehearsal exists. S38 already requires approved support/dispute flow.",
       "acceptance": [
@@ -1424,7 +1428,9 @@
       ],
       "worktree": "/workspace/BARK-overnight-case-rehearsal",
       "branch": "overnight/case-rehearsal-2026-10-26",
-      "base": "da486b4958afaf88a6897d1ddc878679a906b5e5"
+      "base": "da486b4958afaf88a6897d1ddc878679a906b5e5",
+      "integration": "5d311f7",
+      "implementer_tests": "16Node +9browser groups;4screenshots; exactpolicy/journal pins; independentreviewpending"
     }
   ],
   "usage": {
