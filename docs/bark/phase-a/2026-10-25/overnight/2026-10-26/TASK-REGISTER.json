@@ -108,7 +108,7 @@
         "N11"
       ],
       "current_frozen_scope": "N07 launcher; rolling N09/N10 candidates awaited",
-      "activity": "Reviewing N09; N10 awaited; N11 active independent implementation"
+      "activity": "N09 then N10 frozen review; N08 and N11 active follow-ons"
     },
     {
       "id": "N04",
@@ -243,7 +243,7 @@
       "packet_task": "PS01-A",
       "title": "Follow-on conditional-order workspace integration",
       "owner": "overnight_interface",
-      "state": "waiting",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N02",
@@ -251,7 +251,11 @@
         "N05"
       ],
       "files": [
-        "phase-a/launchpad/overnight/interface/"
+        "phase-a/launchpad/overnight/interface/",
+        "phase-a/launchpad/overnight/order-study/",
+        "phase-a/launchpad/overnight/launcher.mjs",
+        "phase-a/launchpad/overnight/launcher.test.mjs",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-INTEGRATION-REPORT.md"
       ],
       "acceptance": [
         "Reuse N04/N05 without duplicate engine",
@@ -264,7 +268,10 @@
       "integration_dependencies": [
         "N10"
       ],
-      "resource_dependency": "Wait for N10 implementation freeze / interface owner release; final review must cover both"
+      "resource_dependency": "Wait for N10 implementation freeze / interface owner release; final review must cover both",
+      "worktree": "/workspace/BARK-overnight-order-integration",
+      "branch": "overnight/order-integration-2026-10-26",
+      "base": "5c30a1660ee907cf5e3c862c58f817b4d31d637d"
     },
     {
       "id": "N09",
@@ -297,7 +304,7 @@
       "packet_task": "PS01-C",
       "title": "Persistent discovery filters and exact evidence context",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N02"
       ],
@@ -314,8 +321,9 @@
         "Preference restart preservesfinancialstate and priorjournals",
         "PS01-D help/AX and responsivebrowsercases"
       ],
-      "candidate": null,
-      "independent_review": null
+      "candidate": "56c124eb13b8188a906b185990ae035795a5dfb6",
+      "independent_review": null,
+      "implementer_tests": "19 Node;14 existing browser +11 discovery groups;3 new captures"
     },
     {
       "id": "N11",
@@ -390,6 +398,10 @@
     {
       "event": "PS01-B frozen for independent review; creator-studio follow-on admitted on free owner; PS01-C continues",
       "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f"
+    },
+    {
+      "event": "N10 frozen; N08 admitted after owner releases interface files; N11 remains independent active",
+      "source": "PS01-A/C/D"
     }
   ],
   "rolling_supply": {
