@@ -261,6 +261,9 @@
     "native_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
     "handoff_status": "TRANSFERRED_VERIFIED_DESTINATION_EXCLUSIVE_FENCE3_SOURCE_RELINQUISHED",
     "destination_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
-    "native_review_scope": "Finiteinvocationpreparation; not modeltask/recovery or productionqualification"
+    "native_review_scope": "Finiteinvocationpreparation; not modeltask/recovery or productionqualification",
+    "latest_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+    "latest_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+    "authentication_dependency": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/AUTH-DEPENDENCY-8f72.json"
   }
 }

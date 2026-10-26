@@ -404,7 +404,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -431,7 +431,7 @@
       "external_spend_authorized": 0,
       "worktree": "/workspace/BARK-ae-pilot",
       "branch": "engineering/ae-pilot-2026-10-26",
-      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
       "continuation_packet": "AE-PILOT-05",
       "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing",
       "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
@@ -496,13 +496,15 @@
       "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
-      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
     },
     {
       "id": "AE03",
       "packet": "AE-PILOT-01",
       "title": "Fenced ownership/outbox and recovery pilot",
-      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "owner": "overnight_interface",
       "dependencies": [
         "AE02"
@@ -567,20 +569,22 @@
         "eab2710cb7796dd6915eff7cd4bcd163e0c728fb"
       ],
       "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN",
-      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
       "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
       "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
       "source_native_dispatch_enabled": false,
       "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
-      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
     },
     {
       "id": "AE04",
       "packet": "AE-PILOT-01",
       "title": "Exact candidate/integration acceptance using PS12",
-      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "owner": "root and existing independent reviewer",
       "dependencies": [
         "PS10-P01 independent review",
@@ -605,15 +609,17 @@
       "source_native_dispatch_enabled": false,
       "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
-      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
-      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
     },
     {
       "id": "AE05",
       "packet": "AE-PILOT-01",
       "title": "Evidence-backed delivery usage and adoption report",
-      "state": "interim_report_saved_pilot_incomplete_host_blocked",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "owner": "root",
       "dependencies": [
         "AE01",
@@ -642,13 +648,16 @@
       "source_native_dispatch_enabled": false,
       "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
-      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627"
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used."
     },
     {
       "id": "AE-T01",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only interface/order static-module closure",
-      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -690,7 +699,7 @@
       "actual_task_completion": false,
       "model_execution_confirmed": false,
       "real_model_usage": null,
-      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
       "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
       "reported_attempt_elapsed_seconds": 1751.689,
       "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
@@ -703,13 +712,15 @@
       "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
-      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
     },
     {
       "id": "AE-T02",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only project-chart static-module closure",
-      "state": "delegated_to_verified_continuation_actual_trials_under_existing_owner_authority",
+      "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -752,9 +763,11 @@
       "source_native_dispatch_enabled": false,
       "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
-      "blocker_reason": "Actualtrial/model-sideisolation/usefulwork/recovery/progression remainunverified here; destination owns execution and remaining trialadmission/reconciliation. No newownerapproval inferred or requested.",
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
-      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55"
+      "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+      "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
     },
     {
       "id": "PS10-P05",
@@ -1163,7 +1176,7 @@
       "id": "PS10-P10",
       "title": "Explicit saved current chart view with exact dataset/window context",
       "owner": "overnight_journal",
-      "state": "frozen_component_independent_review_in_progress",
+      "state": "independent_P2_native_final_layout_correction_in_progress",
       "base": "43f165d29687859f3e89055b9e089774180ff6d5",
       "files": [
         "Chart presentation/current-view/library/workspace adapters and focused tests/evidence only; no interface/launcher/sourceguard files"
@@ -1200,7 +1213,19 @@
       "branch": "workstreams/ps10-saved-chart-view-2026-10-26",
       "worktree": "/workspace/BARK-ps10-saved-chart-view",
       "source_published": true,
-      "check_artifact": "saved-chart-view/current/SOURCE-INTEGRATION.json"
+      "check_artifact": "saved-chart-view/current/SOURCE-INTEGRATION.json",
+      "review_finding_commit": "a405e94ac4a538dd9b09c1ed837e851442e87d2e",
+      "initial_review": "f060fbfe48e8d15e5da4753a6b0b70ffbdadd048",
+      "review_accepted": false,
+      "material_findings": [
+        {
+          "id": "P10-R1",
+          "severity": "P2",
+          "candidate": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+          "summary": "Natural1452\u21921440 reviewedload clamps finalnative range118..2645 to118..2621 afterguttersettle butclaimsLoadedandmatches. Mustexactlyrestoreor rejectwithfullcurrentstate retained; newerinputmustwin.",
+          "state": "author_correction_in_progress"
+        }
+      ]
     },
     {
       "id": "PS10-I05",
@@ -1255,7 +1280,7 @@
       "id": "PS10-P11",
       "title": "Unscheduled creator-share proposal/review on existing beneficiary surface",
       "owner": "overnight_interface",
-      "state": "frozen_component_independent_review_queued",
+      "state": "component_independently_accepted_integration_pending",
       "files": [
         "beneficiary-study app/index/style, newproposal-form helper/tests, onefixedGETmodule route only; docs beneficiary-proposal"
       ],
@@ -1274,9 +1299,10 @@
       ],
       "original_work_reason": "Currentview onlyselects fixed60/40\u219250/50 examples; safeunscheduled proposal preparation/review is missing. Actualqualification remainsdependent.",
       "candidate": "f059e16c2340ac3747b152871e56992d4e4cec2c",
-      "review": null,
+      "review": "9d8bf41dd2a0c5fa232edbc3fa83ed36dcf9f281",
       "lifecycle": {
-        "admitted_observed_utc": "2026-10-26T20:51:00.784934+00:00"
+        "admitted_observed_utc": "2026-10-26T20:51:00.784934+00:00",
+        "accepted_utc": "2026-10-26T21:31:03.971739Z"
       },
       "exclusions": [
         "No payout/entitlementmath/state/API/apply/claim/payment",
@@ -1294,7 +1320,7 @@
       "id": "PS10-I06",
       "title": "One frozen runtime for source-bound saved views and unscheduled beneficiary proposals",
       "owner": "root sourceassembly/wrapper; overnight_journal saved-viewdriver; overnight_interface beneficiarydriver",
-      "state": "source_preflight_ready_actual_batched_journeys_pending",
+      "state": "held_known_P10_P2_before_actual_combined_campaign",
       "base": "c1c226cb6039bab45cba4637b506745a76576826",
       "files": [
         "Root workspace-index manifest/checker/wrapper only",
@@ -1329,13 +1355,15 @@
           "summary": "Initialnegative test mutated inactiveI03 dependency afteractivechart source movedtoP10; focusedtest corrected to activeP10. Originalfailedlog retained, no productruntime change.",
           "evidence": "integration/views-proposals-preflight/INITIAL-NODE.txt"
         }
-      ]
+      ],
+      "source_candidate": "1e664a1943ddacf699d96035988b86c26bc47386",
+      "blocker_reason": "P10nativewindowP2; rootwillupdateexactsourcepin onlyafterfrozencorrection. No repeatedfullcampaignonknown714."
     },
     {
       "id": "PS10-P12",
       "title": "Optional OHLC bar presentation using existing renderer",
       "owner": "overnight_interface after P10 chartlease release",
-      "state": "source_gap_confirmed_dependency_waiting_chart_release",
+      "state": "in_progress_dependency_only_v5_codec_lease",
       "dependencies": [
         "P10 exactcomponent acceptance/chart lease release",
         "Preserve current-view compatibility and I06 frozenassembly"
@@ -1348,12 +1376,22 @@
       "proposed_scope": "OptionalCandles/OHLCbar control, legacyCandlesdefault, explicitv5presentation compatibility andunchangeddata/studies/drawings/windows/source/8desktop2mobile contexts. No fullcatalogue orprice/order/authoritychange.",
       "candidate": null,
       "review": null,
-      "implementation_started": false,
+      "implementation_started": true,
       "reuse": [
         "PinnedLightweightCharts5.2.1 BarSeries API",
         "Existingpresentation/library/workspace/current-view contracts"
       ],
-      "original_work_reason": "ExplicitinitialOHLCbar displaychoice ismissing; data/table arealreadycovered and mustnotberebuilt."
+      "original_work_reason": "ExplicitinitialOHLCbar displaychoice ismissing; data/table arealreadycovered and mustnotberebuilt.",
+      "worktree": "/workspace/BARK-ps10-price-view-codec",
+      "branch": "workstreams/ps10-price-view-codec-2026-10-26",
+      "exclusive_phase_files": [
+        "chart-study/presentation.mjs",
+        "chart-study/presentation.test.mjs"
+      ],
+      "runtime_consumer_started": false,
+      "lifecycle": {
+        "phase_start_basis": "Authorreportedisolatedworktree; exact first-tool timestamp inauthorreceipt, not reconstructed"
+      }
     }
   ],
   "ready_successors": [

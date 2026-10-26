@@ -54,5 +54,10 @@
   "native_wiring_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
   "native_review_branch": "review/ae-native-875-2026-10-26",
   "native_review_scope": "Finiteinvocationpreparation; not modeltask/recovery or productionqualification",
-  "model_execution_observed_by_working": false
+  "model_execution_observed_by_working": false,
+  "latest_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+  "latest_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+  "transfer_generation": 3,
+  "latest_trial_generation": 4,
+  "destination_trial_writer_closed_quiescent": true
 }
