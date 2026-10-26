@@ -140,9 +140,17 @@
         "N35",
         "N36",
         "N37",
-        "N38"
+        "N38",
+        "N39",
+        "N40",
+        "N41",
+        "N42",
+        "N43",
+        "N44",
+        "N45",
+        "N46"
       ],
-      "activity": "N43/N44/N45 andcombinedassemblyaccepted; await boundedN46proof",
+      "activity": "N43/N44/N45 andcontinuationassembly accepted; N46proofaccepted, awaitnarrowfixandwalletassembly",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -159,8 +167,8 @@
       "current_frozen_scope": "None",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
       "continuation_final_checks": {
-        "status": "pending_N43",
-        "scope": "ExactN43fixture/runtime/sourcepreservationandfocusedcurrentintegration"
+        "status": "pending_N46_and_wallet_assembly",
+        "scope": "ExactN43fixture, N44/N45/N46currentintegration, historicalsourcepreservation and owncleanup"
       }
     },
     {
@@ -1293,6 +1301,20 @@
         "report": "CONTINUATION-ASSEMBLY-REPORT.md",
         "review_commit": "93ba11a68e73b84f0f66e4f24980cda2433f140f",
         "material_findings_open": 0
+      },
+      "wallet_runtime_followup": {
+        "owner": "root",
+        "state": "dependency_blocked_N46_freeze",
+        "worktree": "/workspace/BARK-overnight-wallet-assembly",
+        "branch": "overnight/wallet-assembly-2026-10-26",
+        "base": "a2ba5e7",
+        "scope": "Explicit N46safeprojectionackwalletserver successor with six prior manifests retained; source/navigation/cleanup only",
+        "files": [
+          "phase-a/launchpad/overnight/workspace-index/",
+          "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-ASSEMBLY-REPORT.md"
+        ],
+        "candidate": null,
+        "review_commit": null
       }
     },
     {
@@ -2079,7 +2101,7 @@
         "N19",
         "N45"
       ],
-      "base": "4fa74afb37651cd360008c50c40def8457b25cb2",
+      "base": "ac494adcc1943e5d48a7e575a3bc3df6b1632d0a",
       "worktree": "/workspace/BARK-overnight-wallet-response",
       "branch": "overnight/wallet-response-2026-10-26",
       "files": [
@@ -2094,7 +2116,7 @@
       "acceptance": [
         "One normalrevoke control andsame-actorheldresponse case using existingacceptedfake-session setup",
         "CompareUI/sessionprojection vsactualuserprojection and backenddry-run/refusal/exactretry; no realsigning/credential/transaction",
-        "Preserveactorprivacy/scopedclock, do not newly expose rawjournal/globalcounter fields; retain existingwalletViewversion semantics or inventexecutionauthority",
+        "Preserveactorprivacy/scopedclock andexistingwalletViewversion semantics; no newly exposed rawjournal/globalcounter fields or invented executionauthority",
         "Freezeproofbeforeanyfix; <=15min initialproof effort thenreport/stopifambiguous; originaldeadlineunchanged",
         "No runtime/model/journal edits untilcoordinatoradmissionafterconcreteimpact",
         "Admitted correction: sharedJSON/checksum/ack verifier through thin existing-view adapter; projection/model/journal unchanged",
@@ -2105,7 +2127,8 @@
       ],
       "proof_candidate": "195a8db55131cc067977cf63f421c7e0f42b12c4",
       "confirmed_finding": "UIrevocationnotice witholdunlockedview aftergenuineoldsameactorgrantresponse; backendactuallyrevoked/BLOCKED/exactretryeffective; no runtimebypass",
-      "initial_proof_completed_inside_bound": true
+      "initial_proof_completed_inside_bound": true,
+      "proof_review_commit": "ebc3ca7d1d56d160d174890a7ee8b9ba11ea4d02"
     }
   ],
   "usage": {
