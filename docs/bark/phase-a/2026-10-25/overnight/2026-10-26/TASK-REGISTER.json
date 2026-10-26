@@ -1208,7 +1208,7 @@
       "previous_worktree": "/workspace/BARK-overnight-companions",
       "previous_branch": "overnight/companion-index-2026-10-26",
       "implementer_tests": "16Node+7fresh assembly browser groups",
-      "activity": "Explicit current runtime manifest verifies original evidence and N27 integration; independent review pending",
+      "activity": "Earlier N29 accepted; N38 entrypoint successor independently pending",
       "previous_candidate": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
       "runtime_refresh_pending": "Refresh final explicit manifest after N32 and N24 admission freeze; N27 manifest remains preserved, no runtime exemption",
       "current_runtime_followup": {
@@ -1235,11 +1235,15 @@
       "review_finding": "No material launcher/index findings; exact current entrypoint manifest accepted within declared scope",
       "watchlist_runtime_followup": {
         "owner": "root",
-        "state": "waiting for frozen N38 server",
+        "state": "needs_review",
         "worktree": "/workspace/BARK-overnight-watchlist-assembly",
         "branch": "overnight/watchlist-assembly-2026-10-26",
         "base": "582425ade9f393860c1721076aacd7e4d34193f2",
-        "scope": "Preserve earlier manifests; explicitly bind changed N38 server after freeze, rerun local index mechanics; no product runtime changes"
+        "scope": "Preserve earlier manifests; explicitly bind changed N38 server after freeze, rerun local index mechanics; no product runtime changes",
+        "candidate": "9e14216fb8ba53b08398dfd6ec6bd2c73dbf520f",
+        "node_tests": 17,
+        "browser_groups": 7,
+        "report": "WATCHLIST-ASSEMBLY-REPORT.md"
       }
     },
     {
