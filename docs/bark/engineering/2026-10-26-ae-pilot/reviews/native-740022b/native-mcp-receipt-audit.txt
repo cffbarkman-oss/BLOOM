@@ -1,0 +1,17 @@
+{
+  "status": "PASS_SANITIZED_RETAINED_EVIDENCE_NOT_MODEL_CANARY",
+  "sourceCommit": "f83d34a44a90b2c157f525986fa2885ab43ad68c",
+  "candidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "evidenceFiles": {
+    "docs/bark/engineering/2026-10-26-ae-pilot/mcp-admission-01/RECEIPT.json": "535fd661db6d1642630e80e3a90773cedebb05fda9b394ab18718b4c0dbf7ea8",
+    "docs/bark/engineering/2026-10-26-ae-pilot/mcp-admission-01/EFFECTIVE-MCP-METADATA.json": "36cfcd3c2eadb8041c24ad0eafe44438035d40fcd42d09b4cdd976d994d2e08c",
+    "docs/bark/engineering/2026-10-26-ae-pilot/mcp-admission-01/MCP-LAYER-METADATA.json": "e2febc3c0316b69c379c282ffd4c2283fc84abaee4ca9e4d317f5e8fa695db8d",
+    "docs/bark/engineering/2026-10-26-ae-pilot/mcp-admission-01/SYSTEM-MCP-CONTINUATION.json": "7b9f30fb79a11bf3afbb7c2d44d5573f04c5fd4d7fc253ccc67cb955a3355fb5",
+    "docs/bark/engineering/2026-10-26-ae-pilot/mcp-admission-01/SYSTEM-MCP-CONTINUATION-TRUSTED.json": "c2e3272fa126bc3470269349476133381b8861784f3cb9d4ebe5f0c399b9ad99"
+  },
+  "helperSha256Verified": "7b6b93a3f7967762f031183b6010ec82d9095b172c21e6b67126d3a205ed4879",
+  "configuredInventoryEmpty": true,
+  "emptyTableDoesNotDeleteInheritedServers": true,
+  "actualModelToolsAccountAndTransport": "NOT_PROVED",
+  "reviewerConfigReadsCliOrModelCalls": 0
+}
