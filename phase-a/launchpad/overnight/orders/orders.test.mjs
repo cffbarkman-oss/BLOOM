@@ -119,3 +119,11 @@ test('new group cannot reuse parent fills already closed by an earlier group',()
  const r=runner();r.send('add-order',buy('mock-parent',{confirmation:'explicit-fast-single'}));r.send('add-group',{id:'mock-g1',parentOrderId:'mock-parent',cancelSiblingsOn:'complete-fill'});r.send('add-order',order('mock-one',{groupId:'mock-g1',confirmation:'explicit-fast-single'}));r.send('tick',tick(1));r.send('outcome',outcome('mock-intent-1','mock-parent-fill','10','100','confirmed'));r.send('tick',tick(2));r.send('outcome',outcome('mock-intent-2','mock-exit','10','100','confirmed'));
  r.send('add-group',{id:'mock-g2',parentOrderId:'mock-parent',cancelSiblingsOn:'first-fill'});r.send('add-order',order('mock-two',{groupId:'mock-g2',confirmation:'explicit-fast-single'}));r.send('tick',tick(3));assert.equal(r.view.baseUnits,'100');assert.equal(r.view.reservedBaseUnits,'0');assert.equal(r.view.intents.length,2);assert.ok(r.view.groups.every(g=>g.availableUnits==='0'));
 });
+
+
+test('inspect returns detached nested data from a JSON-restored valid book',()=>{
+ const r=runner();r.send('add-order',order('mock-sell',{confirmation:'explicit-fast-single'}));r.send('tick',tick(1));
+ const restored=JSON.parse(JSON.stringify(r.state)),before=JSON.stringify(restored),view=inspect(restored);
+ view.orders[0].limitPriceUnits='999';view.intents[0].receipts.push({id:'mock-fake',digest:'fake'});view.lastTick.priceUnits='999';view.orders.push({id:'mock-extra'});
+ assert.equal(JSON.stringify(restored),before);assert.equal(inspect(restored).orders[0].limitPriceUnits,'9');assert.equal(inspect(restored).intents[0].receipts.length,0);assert.equal(inspect(restored).lastTick.priceUnits,'10');
+});

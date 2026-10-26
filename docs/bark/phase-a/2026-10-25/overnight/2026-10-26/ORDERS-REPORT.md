@@ -13,3 +13,5 @@ Explicit limits: all clocks, supply, prices, authorizations and receipts are sup
 ## Independent-review correction
 
 The reviewer found that separate groups referencing the same parent could each reserve that parent's full quantity when unrelated holdings masked the over-allocation. Capacity now aggregates every closed and reserved child exit across all groups sharing a parent, without adding a one-group or customer cap. Two adversarial tests cover simultaneous reservations and sequential reuse after an earlier group's exit. The corrected suite has 28 passing tests; independent closure remains separate.
+
+A subsequent P3 review found that `inspect()` exposed nested references when given a valid JSON-restored (unfrozen) book. It now returns a fully detached presentation clone. The new regression mutates returned orders, intent receipts and tick data and verifies that the restored source book is unchanged. The corrected suite has 29 passing tests; no financial policy or transition semantics changed.
