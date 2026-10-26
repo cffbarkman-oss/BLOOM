@@ -1,0 +1,17 @@
+✔ reuse pins exact accepted validator/context and approved optional-free source; mutable frontier read at base blob (33.10402ms)
+✔ review shows exact before/after fields but changes no accepted base; applying requires exact explicit review (5.23943ms)
+✔ both curve/direct suggestions preserve every economic/permission field/digest and mandatory disclosure byte (4.118949ms)
+✔ edited appearance, other path/fixture or altered review digest cannot reuse confirmation (3.398116ms)
+✔ economic, permission, recipient, section, external-art, script and unsupported-claim fixtures reject atomically (1.503074ms)
+✔ strict patch rejects accessors, hidden/symbol extras, hostile arrays and oversized appearance text without invoking getters (1.107742ms)
+✔ review/apply exact fields disallow injected authority or replacement candidate (0.969999ms)
+✔ repeatable identical requests have no persisted effect or source mutation; detached catalog/reviews cannot alter future output (2.632519ms)
+✔ loopback endpoints validate fixture bodies, no model/publish/sign or remote credential route exists (97.508125ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 328.978605
