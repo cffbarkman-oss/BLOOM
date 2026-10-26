@@ -1244,6 +1244,14 @@
         "node_tests": 17,
         "browser_groups": 7,
         "report": "WATCHLIST-ASSEMBLY-REPORT.md"
+      },
+      "library_runtime_followup": {
+        "owner": "root",
+        "state": "in_progress",
+        "worktree": "/workspace/BARK-overnight-library-assembly",
+        "branch": "overnight/library-assembly-2026-10-26",
+        "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19",
+        "scope": "New chart static module source pin; preserve all earlier manifests; no implementation feature changes"
       }
     },
     {
