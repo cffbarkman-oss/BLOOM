@@ -1,0 +1,34 @@
+{
+  "scope": "finite manual synthetic order UI",
+  "sourceSha256": "3a2fa65c14d6c1ce14b1408e4569c920501af267bd704f907c5b569e54d4f0e7",
+  "ordersSha256": "6b29441e2b266747868853c842f063d15119ffb2d385d4375f132060f060c34d",
+  "journalSha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+  "checks": [
+    "actual form editing invalidates prior consent and re-review creates no order",
+    "lost arm response retries same request without duplicate order or transition",
+    "lost partial outcome response cannot debit or credit twice",
+    "full server/browser restart preserves unknown, journal and90 reserved quote; mobile reconcile reachable",
+    "concurrent clients admit one version; stale browser refreshes rather than overwriting",
+    "overfill, bad incremental limit and regressing cumulative outcomes reach model and reject atomically",
+    "literal host, origin, token, credentials, method, type and raw paths fail without journal change",
+    "all3 recorded and regenerated viewport images have zero green pixels"
+  ],
+  "browserAudits": [
+    {
+      "requests": 14,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    },
+    {
+      "requests": 6,
+      "external": [],
+      "blocked": [],
+      "errors": [],
+      "consoleErrors": []
+    }
+  ],
+  "network": "literal-loopback only",
+  "production": false
+}
