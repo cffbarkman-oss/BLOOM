@@ -399,7 +399,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "offline_correction_in_progress_three_independent_findings",
+      "state": "corrected_offline_candidate_independent_review_in_progress",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -410,9 +410,11 @@
       ],
       "lifecycle": {
         "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
-        "started_utc": null
+        "started_utc": null,
+        "correction_review_ready_utc": "2026-10-26T19:53:00Z",
+        "correction_review_ready_basis": "Root observed author frozen SHA message; minute precision, not reconstructed author timestamp"
       },
-      "candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+      "candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
       "review": null,
       "reuse": [
         "PS12 existing lifecycle and exact-SHA entrypoint",
@@ -441,7 +443,7 @@
       "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
       "reported_attempt_elapsed_seconds": 1751.689,
       "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
-      "network_permission": "PENDING; not requested again",
+      "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
       "reviewer": "phase_a_routed_review",
       "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CURRENT-RESULT.md",
       "review_finding_commit": "f4d1c0967d4820bf40b9330cdb673b4399ac1ef0",
@@ -465,13 +467,15 @@
           "summary": "Static import guard misses CR/Unicode line terminators before a dynamic import",
           "state": "author_correction_in_progress"
         }
-      ]
+      ],
+      "previous_candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable"
     },
     {
       "id": "AE03",
       "packet": "AE-PILOT-01",
       "title": "Fenced ownership/outbox and recovery pilot",
-      "state": "offline_correction_in_progress_three_independent_findings",
+      "state": "corrected_offline_candidate_independent_review_in_progress",
       "owner": "overnight_interface",
       "dependencies": [
         "AE02"
@@ -481,9 +485,11 @@
       ],
       "lifecycle": {
         "admitted_utc": "2026-10-26T17:34:17.418766+00:00",
-        "started_utc": null
+        "started_utc": null,
+        "correction_review_ready_utc": "2026-10-26T19:53:00Z",
+        "correction_review_ready_basis": "Root observed author frozen SHA message; minute precision, not reconstructed author timestamp"
       },
-      "candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+      "candidate": "eab2710cb7796dd6915eff7cd4bcd163e0c728fb",
       "review": null,
       "reuse": [
         "PS12 existing lifecycle and exact-SHA entrypoint",
@@ -515,7 +521,10 @@
           "summary": "Static import guard misses CR/Unicode line terminators before a dynamic import",
           "state": "author_correction_in_progress"
         }
-      ]
+      ],
+      "previous_candidate": "187b73ab2c3a5a128bf2e8e76abdbfa0135b381e",
+      "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
+      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable"
     },
     {
       "id": "AE04",
@@ -621,8 +630,9 @@
       "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
       "reported_attempt_elapsed_seconds": 1751.689,
       "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
-      "network_permission": "PENDING; not requested again",
-      "continuation_packet": "AE-PILOT-05"
+      "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
+      "continuation_packet": "AE-PILOT-05",
+      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable"
     },
     {
       "id": "AE-T02",
@@ -663,7 +673,9 @@
         "No new parser/library or renderer",
         "No copied credentials or fallback paid inference",
         "No repeated accepted browser interaction campaign"
-      ]
+      ],
+      "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
+      "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable"
     },
     {
       "id": "PS10-P05",
@@ -783,7 +795,7 @@
       "id": "PS10-P06",
       "title": "Reproduce and preserve chart viewport across same-interval study/scale changes",
       "owner": "overnight_journal",
-      "state": "corrected_component_independently_accepted_composite_pending",
+      "state": "integrated_verified_scoped_outcome",
       "base": "ff98084bb1773e86e1adeb85be4fe442586ed435",
       "files": [
         "phase-a/launchpad/overnight/chart-study/app.js",
@@ -807,7 +819,8 @@
         "actual_author_start_utc": "2026-10-26T18:25:55Z",
         "review_ready_utc": "2026-10-26T18:47:07.760952Z",
         "correction_review_ready_utc": "2026-10-26T19:18:31.971613Z",
-        "accepted_utc": "2026-10-26T19:29:44.256827Z"
+        "accepted_utc": "2026-10-26T19:29:44.256827Z",
+        "integrated_utc": "2026-10-26T19:53:57.991753+00:00"
       },
       "candidate": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
       "review": "09b53b41fb270c27d4813e03584394fd1bb06e87",
@@ -831,7 +844,9 @@
           "correction": "Reuse native window preservation and lockVisibleTimeRangeOnResize; no queued restoration"
         }
       ],
-      "known_measurement_limit": "Three local refresh samples135.5/102.1/101.8ms exceed earlier121.2/89.4/90.5; no stable causal improvement or p95/FPS/CH22 acceptance claimed."
+      "known_measurement_limit": "Three local refresh samples135.5/102.1/101.8ms exceed earlier121.2/89.4/90.5; no stable causal improvement or p95/FPS/CH22 acceptance claimed.",
+      "integrated_code_sha": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "integration_review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f"
     },
     {
       "id": "PS10-P07",
@@ -925,7 +940,7 @@
       "id": "PS10-I03",
       "title": "Compose accepted manual viewport preservation with current project journey/CSS",
       "owner": "root",
-      "state": "exact_code_local_pass_independent_review_queued",
+      "state": "independently_accepted_integrated",
       "base": "651c7e28944a1915a9a5e06121b525929df103d1",
       "source_candidate": "48c71ad104f8eb6cecd864bc77d9a6cd46d8debe",
       "files": [
@@ -947,10 +962,13 @@
       ],
       "lifecycle": {
         "started_utc": "2026-10-26T19:38:59.627468+00:00",
-        "review_ready_utc": "2026-10-26T19:39:31.869Z"
+        "review_ready_utc": "2026-10-26T19:39:31.869Z",
+        "actual_review_start_utc": "2026-10-26T19:47:56.641162250Z",
+        "accepted_utc": "2026-10-26T19:53:00.919372+00:00",
+        "integrated_utc": "2026-10-26T19:53:57.991753+00:00"
       },
       "candidate": "21766791f0ba0d14506aecf50ab281664a722ffd",
-      "review": null,
+      "review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f",
       "check_artifact": "integration/viewport-01/CHECKS.json"
     }
   ],
@@ -965,7 +983,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 3,
+  "integrated_requirement_count": 4,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -1002,6 +1020,14 @@
       "source_commit": "0ae43d4296f784163a6f3d0be1b739a73c509f42",
       "sha256": "9d3f516caf91cf899743e971b8e88b83272f45fab0ffd8db49c9d370aac3cd1c",
       "scope": "Existing controller defect closure; model-host egress permission explicitly pending"
+    },
+    {
+      "id": "AE-PILOT-06",
+      "receipt": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-06-RECEIPT.json",
+      "sha256": "31ae13d71e90a0ce0e327c3dbd79d30b815d2ba8fa3c853ed100043c05779e63",
+      "source_commit": null,
+      "scope": "Trusted CLI chatgpt.com:443 HTTPS/WSS only; does not activate task AE06",
+      "host_applied": false
     }
   ],
   "acceptance_targets": {
@@ -1046,6 +1072,17 @@
       "code": "651c7e28944a1915a9a5e06121b525929df103d1",
       "review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7",
       "scope": "Actual grounded Orchard/Lantern chart with readonly advanced-order handoff; missing Echo remains unknown. One coherent journey, not two duplicate requirement counts."
+    },
+    {
+      "id": "CH17-manual-study-window-preservation",
+      "tasks": [
+        "PS10-P06",
+        "PS10-I03"
+      ],
+      "code": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "review": "09b53b41fb270c27d4813e03584394fd1bb06e87",
+      "integration_review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f",
+      "scope": "Preserve current same-interval view through manual display/study changes without undoing a newer wheel pan. Not persisted viewport schema, fullCH17 or production performance."
     }
   ]
 }

@@ -1,6 +1,6 @@
 # AE pilot model-transport capability request
 
-Status: **permission pending, not applied**. AE-PILOT-05 says PROMPTS has already asked the owner; this document supplies the concrete change and adds no duplicate approval question.
+Status: **owner approved by AE-PILOT-06; host change not applied**. [Exact approval and receipt](AE-PILOT-06-RECEIPT.json) supersede the former pending-owner blocker only. [Current enforced observation](NETWORK-READINESS-AE06.json) still reports revision269 without chatgpt.com. No supported configuration-apply control is exposed to this task; the owner/admin must make the single-host change in managed environment settings. No duplicate approval question is needed.
 
 The single existing SDK attempt reached a native session/turn but produced no model/tool result. Its trusted CLI transport received HTTP CONNECT403 for **chatgpt.com:443**. The current managed environment reports a restricted enforced policy, revision269, with that host absent. No account, model-entitlement or successful inference claim follows from those observations.
 
@@ -10,7 +10,7 @@ In the managed configuration for environment `ccarenv_b64_Y2NhcmVudl81NjJhZTVkMT
 
 This grant is for the trusted existing Codex CLI using its existing ChatGPT authentication by reference. Model-generated tools retain root-deny/minimal-runtime/task-only filesystem access, network disabled, no inherited secrets, and no MCP/app/plugin escape. The grant does not make model tools network-capable.
 
-Use the supported managed-environment settings workflow with owner authorization. The current task exposes status/diagnostic tools but no configuration-apply tool; no setting has been changed. Editing the local policy snapshot cannot grant sidecar access and is not a proposed workaround. [Observed readiness](NETWORK-READINESS.json) records the current revision and configuration identifiers.
+Use the supported managed-environment settings workflow under the now-recorded AE-PILOT-06 owner authorization. The current task exposes status/diagnostic tools but no configuration-apply tool; no setting has been changed. Editing the local policy snapshot cannot grant sidecar access and is not a proposed workaround. [Observed readiness](NETWORK-READINESS.json) records the current revision and configuration identifiers.
 
 ## Admission after approval
 
@@ -20,6 +20,6 @@ Run the actual model-side access canary, useful task, interruption/reconciliatio
 
 ## Rollback and costs
 
-Stop pilot admissions first, reconcile/cancel attempts and preserve all files/receipts. Return scheduling to the existing WORKING path without resets. If this proposed egress addition is later approved and then retired, remove only the pilot-owned `chatgpt.com` addition through supported managed settings, preserving subsequent unrelated owner changes. Never restore an entire stale policy snapshot over newer configuration.
+Stop pilot admissions first, reconcile/cancel attempts and preserve all files/receipts. Return scheduling to the existing WORKING path without resets. If this approved egress addition is later applied and then retired, remove only the pilot-owned `chatgpt.com` addition through supported managed settings, preserving subsequent unrelated owner changes. Never restore an entire stale policy snapshot over newer configuration.
 
 Additional external spending remains unauthorized. Existing subscription/compute usage and any eventual model usage are not asserted free; actual billing remains unknown. No permanent adoption, deployment, merge, financial execution, operator appointment or release follows from this permission request.
