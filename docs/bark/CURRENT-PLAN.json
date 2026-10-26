@@ -143,6 +143,7 @@
     "original_funding_content_repair": "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/ORIGINAL-CONTENT-REPAIR.json",
     "execution_checkpoint": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/EXECUTION-CHECKPOINT.json",
     "status": "continuedPS02-A/N43 after historical08:14checkpoint; same11:43:19UTC deadline",
-    "continuation_packet": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RECEIPT.json"
+    "continuation_packet": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RECEIPT.json",
+    "continuation_status": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTINUATION-STATUS.json"
   }
 }
