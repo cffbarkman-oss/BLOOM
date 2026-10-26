@@ -151,7 +151,7 @@
         "N46",
         "N47"
       ],
-      "activity": "N46fix frozenforreview; N47proof frozen/correctionactive; await combinedresponseassembly",
+      "activity": "N46accepted; N47typedpreprojectionP3fixactive; rootresponseassembly initial6cepreservedpendingnewN47pin",
       "final_window_checks": {
         "status": "complete_with_documented_limits",
         "scope": [
@@ -1305,7 +1305,7 @@
       },
       "wallet_runtime_followup": {
         "owner": "root",
-        "state": "waiting_N47_freeze_to_batch_source_receipt",
+        "state": "dependency_blocked_N47_P3",
         "worktree": "/workspace/BARK-overnight-wallet-assembly",
         "branch": "overnight/wallet-assembly-2026-10-26",
         "base": "a2ba5e74dab510db476476af62d6d19194fac688",
@@ -1315,7 +1315,11 @@
           "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-ASSEMBLY-REPORT.md"
         ],
         "candidate": null,
-        "review_commit": null
+        "review_commit": null,
+        "initial_candidate": "6ce0d155647c14a8f8a632f56cde9094da01502d",
+        "initial_archive_commit": "9687904",
+        "report": "RESPONSE-ASSEMBLY-REPORT.md",
+        "initial_report": "RESPONSE-ASSEMBLY-INITIAL-REPORT.md"
       }
     },
     {
@@ -2150,7 +2154,7 @@
       "id": "N47",
       "title": "Bounded recipient-preference response consistency check",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N15",
         "N45"
@@ -2188,7 +2192,8 @@
         "new_browser_groups": 8,
         "existing_browser_regression": "PASS"
       },
-      "runtime_server_sha256": "1a80a20129f668e9b7baf1271d96f3f0c300677610558bb03f733d29f10b2cc9"
+      "runtime_server_sha256": "1a80a20129f668e9b7baf1271d96f3f0c300677610558bb03f733d29f10b2cc9",
+      "review_finding": "P3: poisonedgetState afterstorageuncertain mapped validreader retry/GETto403unknownactor. Clientretainsuncertainty; no backendbypass. Ownernarrowtypedpreprojectionfix pending."
     }
   ],
   "usage": {
