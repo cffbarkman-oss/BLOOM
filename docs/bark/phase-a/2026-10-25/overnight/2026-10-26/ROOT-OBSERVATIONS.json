@@ -278,6 +278,16 @@
       "result_sha256": "e7d7fc017df8a0eab332eca6b7ecabda9d6ea159343258cc23b04956c6433c5a",
       "passed_states": 5,
       "scope": "Same320CSS initial/firstTab/reduced-motion probe;N18 now fits, independent closure pending"
+    },
+    {
+      "candidate": "9c1b2c2e269d9a8ace9b6d50502b732d2bf75ec0",
+      "assembly": "cbb0a3a",
+      "command": "node --test phase-a/launchpad/overnight/boost-study/*.test.mjs",
+      "exit": 1,
+      "passed": 16,
+      "failed": 1,
+      "failure": "Copied N18 style pattern expected3411baa, current87690bb after authorized reflow fix",
+      "disposition": "Resolve copied source at recorded base, do not alter old hash or relax runtime/policy checks"
     }
   ],
   "findings": [

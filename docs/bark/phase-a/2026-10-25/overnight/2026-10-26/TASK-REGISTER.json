@@ -773,16 +773,19 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BOOST-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
+      "candidate": "9c1b2c2e269d9a8ace9b6d50502b732d2bf75ec0",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-boost",
       "branch": "overnight/boost-study-2026-10-26",
       "base": "547f7bc",
-      "integration": "e5808e3",
+      "integration": "cbb0a3a",
       "implementer_tests": "16 Node and10 browser groups after response-binding correction",
       "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected",
-      "review_finding": "Original wrong-actor response corrected; independent P2 valid older same-actor response regresses known critical amendment; persistent version-floor correction pending",
-      "previous_candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
+      "review_finding": "Actor/stale projection fixes integrated; copied N18 pattern source pin resolves current changedCSS and needs recorded-base correction; independent closure pending",
+      "previous_candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2",
+      "prior_candidates": [
+        "19eeefeca47686f14c7aae541cf625afc95a786a"
+      ]
     },
     {
       "id": "N21",
