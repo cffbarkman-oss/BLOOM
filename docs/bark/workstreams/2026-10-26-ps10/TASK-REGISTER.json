@@ -1445,7 +1445,7 @@
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
       "owner": "unassigned pending chart lease release",
-      "state": "dependency_blocked_no_runtime_lease",
+      "state": "source_design_lead_waiting_P12_chart_lease",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1469,7 +1469,7 @@
       "id": "PS10-P15",
       "title": "Selected advanced-order support evidence adapter reuse assessment",
       "owner": "overnight_journal",
-      "state": "source_only_gap_and_reuse_assessment_no_runtime_admission",
+      "state": "admitted_local_readonly_adapter_implementation",
       "dependencies": [
         "P13 report frozen",
         "Current accepted separate order book/intents and existing N14/N27 support contracts"
@@ -1483,14 +1483,49 @@
         "Existing interface support redaction, explicit preview/freshness and modal patterns"
       ],
       "source_gap": "Order UI exports whole synthetic journal; current N14/N27 scoped draft accepts separate creator/fixed trader only and explicitly has no partial-fill representation.",
-      "scope": "Assess smallest selected order/intent read-only unsent adapter without aliasing selected-project context or inventing account/case authority. No implementation until concrete contract/base/lease admission.",
+      "scope": "Selected order/intent unsent allowlisted support evidence adapter and accessible modal on existing order surface; existing redactor and read-only freshness revalidation. No model, journal, interface or shared verifier edits.",
       "candidate": null,
       "review": null,
       "exclusions": [
         "No reducer/model/journal/shared verifier changes",
         "No case submission, staff promise, retry, economic calculation or new engine",
         "No credentials, real data, storage or provider"
-      ]
+      ],
+      "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
+      "assessment": "4d58624359adca6b37644222ea9f31e4224e6c32",
+      "reviewer": "phase_a_routed_review",
+      "exclusive_files": [
+        "phase-a/launchpad/overnight/order-study/app.js",
+        "phase-a/launchpad/overnight/order-study/index.html",
+        "phase-a/launchpad/overnight/order-study/style.css",
+        "phase-a/launchpad/overnight/order-study/server.mjs",
+        "phase-a/launchpad/overnight/order-study/support-*",
+        "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/"
+      ],
+      "lifecycle": {
+        "admitted_observed_utc": "2026-10-26T22:24:40.096717+00:00"
+      }
+    },
+    {
+      "id": "PS10-I07",
+      "owner": "root",
+      "title": "Actual started project OHLC saved-view integration",
+      "state": "driver_preparation_pending_P12_frozen_acceptance",
+      "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
+      "worktree": "/workspace/BARK-ps10-ohlc-integration",
+      "files": [
+        "workspace-index/saved-view-integration-browser-check.mjs optional price-view mode",
+        "Later exact assembly/source wrapper changes after P12 acceptance"
+      ],
+      "dependencies": [
+        "P12 frozen consumer and independent acceptance"
+      ],
+      "reuse": [
+        "Accepted I06 actual started-index journey and same browser/renderer"
+      ],
+      "scope": "Optional OHLC control/persistence added to same existing integration driver; no chart runtime edits or new harness. Actual run NOT RUN until exact assembly.",
+      "candidate": null,
+      "review": null
     }
   ],
   "ready_successors": [
