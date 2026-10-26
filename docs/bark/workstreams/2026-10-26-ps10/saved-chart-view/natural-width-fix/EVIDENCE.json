@@ -1,0 +1,113 @@
+{
+  "scope": "P10_NATURAL_WIDTH_CORRECTION",
+  "base": "714e1e0426f4db1c1e43c198b924a14b61977bfa",
+  "status": "CORRECTED_FROZEN_CANDIDATE_INDEPENDENT_REVIEW_PENDING",
+  "reviewReadyUtc": "2026-10-26T21:50:15.224303+00:00",
+  "parserVersion": "Unchanged v1-v4",
+  "nodeChecks": 9,
+  "focusedBrowserGroups": 3,
+  "normalCompatibilityGroups": 6,
+  "naturalReviewerWidths": 2,
+  "resourceSamples": 12,
+  "newerInput": "Held native wheel passes; per-pane owned generations prevent rollback of newer input",
+  "serverRoutesChanged": false,
+  "newSpending": 0,
+  "inferenceAndBilledRuntimeCosts": null,
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/DIRTY-FLAG-DIAGNOSTIC.json",
+      "sha256": "93ff2376a15e95ad7d2e8e305018489bc4de62a7758fea81c7c12d73d3eb5a2b",
+      "bytes": 23567
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/EXACT-REPRO-CANDIDATE.txt",
+      "sha256": "6e546e40f061f527ce3f56d34b8f31f00216ed004ee87aa837bf5f49ec32c40c",
+      "bytes": 3480
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/EXACT-REPRO-FINAL.txt",
+      "sha256": "6e546e40f061f527ce3f56d34b8f31f00216ed004ee87aa837bf5f49ec32c40c",
+      "bytes": 3480
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/EXACT-REPRO.txt",
+      "sha256": "6e546e40f061f527ce3f56d34b8f31f00216ed004ee87aa837bf5f49ec32c40c",
+      "bytes": 3480
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/FIRST-DRIVER-SELECTION-FAILURE.json",
+      "sha256": "b48c9a477cbdd21f228fac28b93018b7158362e48c6cca4e70f9e1550b1f33ec",
+      "bytes": 1667
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/INITIAL-DIRTY-FLAG-FAILURE.json",
+      "sha256": "42a86a7fc6d338e6457663f6e929b945734fa1856290acab7461c9121f000f95",
+      "bytes": 9147
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/NODE.txt",
+      "sha256": "761e64b2e4bf50243d973867bda9d60c1549539d34c24a397166d487ad2cefc1",
+      "bytes": 1132
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/README.md",
+      "sha256": "b675b88d681d31330d9e9d03007a7b2e5918382beda3af130b10be2fef6e3b4c",
+      "bytes": 6074
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/REVIEWER-FINDING-RECEIPT.json",
+      "sha256": "a69e891850d35cc4b6a3f84f3a6dccbfb0b21a0a700421fd6501bdd7465c78e3",
+      "bytes": 741
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/REVIEWER-FINDING.md",
+      "sha256": "9029844d040a04a46d193118bbf98cadd6b919ef45434780a340c4904930b928",
+      "bytes": 2938
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/REVIEWER-NATURAL-WIDTH-REPRO.txt",
+      "sha256": "098ae689a1b7dfef8520ab6bb6d5bc5576dd4c75e29e044ef171968c0d69f03a",
+      "bytes": 3818
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/REVIEWER-p10-natural-width-repro.mjs",
+      "sha256": "f9572e277c16e5d8c4941155e9b5f3b5cbc668a8eee4f0c4b83d0f9e3dcff033",
+      "bytes": 3614
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/SOURCE-INTEGRATION.json",
+      "sha256": "e66fa881a8f57fd1865bd0804e86f2d53388a2daaea7a1a16e1763f57f781058",
+      "bytes": 1873
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/focused/RESULTS.json",
+      "sha256": "534481bbc9ed5d90a1341d8f93d52458f4703fd463c9ea17ab3d339a77087c55",
+      "bytes": 2586
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/normal/RESULTS.json",
+      "sha256": "7ca71f38446cbb9f1ae24bbf2296ec29dccd57cd76ab69d704a15a5f44dcb38a",
+      "bytes": 7156
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/normal/desktop8-saved-window.png",
+      "sha256": "c21b2f5c141c1881540cbd63d9896c11093a35105a5db9f0c91157393d3312a7",
+      "bytes": 116078
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/normal/project-390-saved-views.png",
+      "sha256": "294e247707366f5c749e0cc44accf6a2172c99641c352ab6fdc52ecf3dab567b",
+      "bytes": 80734
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/normal/standalone-1440-saved-views.png",
+      "sha256": "3bc4887f633878260b2bfc79b8ceb597a6c362c05393d5b5ac419ae48474ba94",
+      "bytes": 142876
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/saved-chart-view/natural-width-fix/resource/RESOURCE.json",
+      "sha256": "8d2ff2e476d9229cb09dc381c4e2c51ca55a497c5a897109b45a82836ad5bcb8",
+      "bytes": 10225
+    }
+  ]
+}
