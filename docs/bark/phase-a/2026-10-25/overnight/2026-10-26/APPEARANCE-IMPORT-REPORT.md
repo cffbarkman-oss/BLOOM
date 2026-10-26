@@ -1,0 +1,13 @@
+# N28 appearance import integration
+
+26 October 2026. New bounded offline window only; $0 additional authorized spending. Import implementation is not yet frozen in this first addendum. No signing, launch plan, publication, financial authority or automatic persistence is authorized.
+
+## Separate exporter-boundary correctness addendum
+
+During required roundtrip work, the unchanged producer accepted a104-character Unicode URL and emitted a744-character encoded URL that its own300-character schema then rejected. Before any source change, the old N24 direct save acknowledged this value and replayed it successfully. Exact fictional log/manifest bytes and hashes are retained in [legacy compatibility evidence](../../../../../../phase-a/launchpad/overnight/creator-studio/import-evidence/LEGACY-URL-COMPATIBILITY.json). The validator/reducer must not be changed in a way that rejects that acknowledged historical request.
+
+The separately frozen fix therefore changes only `exportAppearance()` to revalidate and require identical roundtripping output before returning a file. Invalid normalized output is rejected with a canonical-link/schema explanation, never shortened. `appearance.mjs`, draft replay and `readContext`/`preview`/`initialPreview` source prefix remain unchanged. Existing legacy state still replays byte-for-byte and is not silently imported, loaded or reset.
+
+A [new versioned integration receipt](../../../../../../phase-a/launchpad/overnight/creator-studio/export-boundary-2026-10-26/INTEGRATION.json) binds old model bytes at their original Git base, changed current model hash and unchanged validator/reducer hashes. N18's startup verifier selects this explicit current-model receipt while retaining original validator verification and its immutable historical REUSE record. No N18 app, routes or proposal logic changed. N18/N24 source checks verify original model history plus current runtime hash rather than removing the check. This addendum awaits its own independent compatibility acceptance; it is not original N11/N18/N24 acceptance.
+
+Validation: five new export compatibility tests plus eight N11 schema/model and eight N24 storage tests passed (**21**); all **9** N18 model/HTTP compatibility tests passed. Actual N18 startup rejects injected corruption of active model or validator bytes in isolated subprocesses; original source files are untouched. Both fixture contexts/normal canonical and supported Unicode URLs roundtrip. The precise oversized normalization case rejects at export only, with historical storage replay preserved. No broader numeric, URL-class, economic, model-provider, storage-engine or financial-stage change occurred.

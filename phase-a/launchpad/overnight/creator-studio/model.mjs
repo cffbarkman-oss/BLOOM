@@ -8,4 +8,4 @@ export function preview(input){
  return {appearance:validateAppearance(input.appearance),context:readContext(input.path),type:'BARK_APPEARANCE_PREVIEW_NOT_LAUNCH_PLAN',publication:'NONE'};
 }
 export function initialPreview(path='curve'){return preview({path,appearance:defaultAppearance()});}
-export function exportAppearance(input){const p=preview(input);return {type:'BARK_APPEARANCE_EXPORT_NOT_LAUNCH_PLAN',schemaVersion:1,appearance:p.appearance,readOnlyContext:{path:p.context.path,economicDigest:p.context.economicDigest,permissionDigest:p.context.permissionDigest},network:'NONE',signing:'NONE',publication:'NONE'};}
+export function exportAppearance(input){const p=preview(input);try{const roundtrip=validateAppearance(p.appearance);if(digest(roundtrip)!==digest(p.appearance))throw Error('NONCANONICAL_APPEARANCE');}catch{throw Error('APPEARANCE_EXPORT_NOT_ROUNDTRIPPABLE_REVIEW_CANONICAL_LINK_LENGTH');}return {type:'BARK_APPEARANCE_EXPORT_NOT_LAUNCH_PLAN',schemaVersion:1,appearance:p.appearance,readOnlyContext:{path:p.context.path,economicDigest:p.context.economicDigest,permissionDigest:p.context.permissionDigest},network:'NONE',signing:'NONE',publication:'NONE'};}
