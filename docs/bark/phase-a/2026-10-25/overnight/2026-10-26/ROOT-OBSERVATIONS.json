@@ -218,6 +218,13 @@
       "exit": 0,
       "passed": 32,
       "scope": "Nested operator-clock redaction with old journal replay; independent closure pending"
+    },
+    {
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
+      "command": "node --test phase-a/launchpad/overnight/chart-study/*.test.mjs",
+      "exit": 0,
+      "passed": 27,
+      "visual_observation": "Actual desktop EMA/RSI chart inspected; no market signal/performance claim"
     }
   ],
   "findings": [

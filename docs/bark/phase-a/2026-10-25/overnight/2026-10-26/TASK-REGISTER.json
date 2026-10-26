@@ -787,7 +787,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N06",
         "N13"
@@ -798,11 +798,14 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-STUDIES-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-chart-studies",
       "branch": "overnight/chart-studies-2026-10-26",
-      "base": "dd07ffc"
+      "base": "dd07ffc",
+      "integration": "f5a9aae",
+      "implementer_tests": "27Node+9newbrowser+16drawingregressions;3captures",
+      "root_checks": "27Node pass;desktop chart inspected"
     },
     {
       "id": "N22",
@@ -829,12 +832,12 @@
       "id": "N23",
       "title": "Private saved discovery presets",
       "owner": "overnight_interface",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N10"
       ],
-      "resource_dependency": "N21 freeze; prior review corrections first",
+      "resource_dependency": "N21 frozen;N14accepted;prior review corrections first",
       "files": [
         "phase-a/launchpad/overnight/interface/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-PRESETS-REPORT.md"
@@ -844,7 +847,10 @@
       "independent_review": null,
       "integration_dependencies": [
         "N14"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-discovery-presets",
+      "branch": "overnight/discovery-presets-2026-10-26",
+      "base": "f5a9aae"
     },
     {
       "id": "N24",
@@ -1121,6 +1127,10 @@
     {
       "event": "Fictional wallet policy study accepted after context/clock fixes and real legacy journal replay",
       "review": "d8dc8ec383324a58852390c10c120b11009c6764"
+    },
+    {
+      "event": "Common chart studies frozen;private saved-discovery presets admitted on freed owner",
+      "candidate": "1a4160f78bf8edfc9401b52d1d4c7af3aaaa54bd"
     }
   ],
   "rolling_supply": {
