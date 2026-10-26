@@ -1,0 +1,26 @@
+{
+  "code": "651c7e28944a1915a9a5e06121b525929df103d1",
+  "status": "PASS",
+  "sourceCandidate": "753d92a9181a42443f26d285101766c880d17214",
+  "changedFiles": [
+    "phase-a/launchpad/overnight/chart-study/project.css",
+    "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-PROJECT.json",
+    "phase-a/launchpad/overnight/workspace-index/index.test.mjs",
+    "phase-a/launchpad/overnight/workspace-index/project-integration-browser-check.mjs",
+    "phase-a/launchpad/overnight/workspace-index/source-check.mjs"
+  ],
+  "currentChartInventory": 28,
+  "onlyRuntimeChange": "Scoped project.css wrapping; app/server/renderer/context/account/rights unchanged",
+  "serverSha256": "45c2b3b90c936b235a7490cd597658783b405c67b690b16a3be3eef3f747ad0c",
+  "preservedAcceptedPredecessors": 11,
+  "preservedInitialProjectEvidenceFiles": 18,
+  "own": {
+    "node": 21,
+    "browserGroups": 5,
+    "sourcePins": 70,
+    "images": 6,
+    "actualViewportSamples": 6
+  },
+  "oldCodeRejectedBeforeStages": true,
+  "limits": "Accepted-code/local integration evidence only; old ff980 false-positive and project01 failure preserved; no transitive/native/financial/CH22 qualification."
+}
