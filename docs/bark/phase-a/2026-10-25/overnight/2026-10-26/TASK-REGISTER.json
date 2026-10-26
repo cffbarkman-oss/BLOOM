@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -156,7 +156,8 @@
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
       "current_frozen_scope": "Completed through correctedN32; N35underimplementation",
-      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
+      "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop",
+      "blocking_dependency": "Await N37 frozen candidate; all prior scopes accepted"
     },
     {
       "id": "N04",
@@ -1555,7 +1556,7 @@
       "id": "N36",
       "title": "Duplicate existing chart annotations safely",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N13",
         "N35"
@@ -1567,7 +1568,17 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "ff58be4659d13fd694ec96898b77cf0937ea9d92",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "ff58be4659d13fd694ec96898b77cf0937ea9d92",
+        "review_commit": "a08c46a001af17a08a97caa14dac884f43856314",
+        "node_tests": 45,
+        "new_browser_groups": 6,
+        "old_browser_groups": 16,
+        "independent_variants": 12,
+        "rejection_controls": 49,
+        "material_findings_open": 0,
+        "scope": "Local duplicate drawing only; no fullCH14/native/financial/production qualification"
+      },
       "gap_evidence": "CH14 explicitly includes duplicate. Current object tree supports edit/hide/delete and undo/redo but no duplication action. Existing undo/redo was checked and is not duplicated as work.",
       "acceptance": [
         "Deep-copy selected drawing into new canonical ID at identical anchors; source remains unchanged",
@@ -1579,13 +1590,14 @@
       "worktree": "/workspace/BARK-overnight-drawing-duplicate",
       "branch": "overnight/drawing-duplicate-2026-10-26",
       "base": "d2882fcfdc795ed90351ba294312e35b1a0d6bf1",
-      "implementer_tests": "45Node +6newbrowser +16existingbrowser groups; source/schema/bounds preserved"
+      "implementer_tests": "45Node +6newbrowser +16existingbrowser groups; source/schema/bounds preserved",
+      "bounds_note": "Existing object cap1000 unchanged;300-row maximum-byte fixtures are not a new count cap"
     },
     {
       "id": "N37",
       "title": "Persistent drawing edit lock with legacy layout compatibility",
       "owner": "overnight_journal",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "N13",
         "N35",
@@ -1606,7 +1618,10 @@
         "Save/export/import preserve lock, oldvalidv1/v2/v3 layouts preserve all fields/capacity and default unlocked",
         "Undo/redo remains drawing-only; no order/price/permission/financial effects",
         "Focused schema/maxsize/model/browser and independent checks; no new library"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-drawing-lock",
+      "branch": "overnight/drawing-lock-2026-10-26",
+      "base": "e6e5d6a538b110714bf88a0f686f6bd1069a7041"
     }
   ],
   "usage": {
@@ -2146,6 +2161,12 @@
       "observed_utc": "2026-10-26T07:39:31.444717Z",
       "event": "N35accepted,N36active; matchedsource/geometryscopepreserved",
       "receipt": "WINDOW-CHECKPOINT-0739.json"
+    },
+    {
+      "event": "N36independentlyaccepted; actual1000objectboundpreserved; admitCH14editlock",
+      "tasks": [
+        "N37"
+      ]
     }
   ],
   "rolling_supply": {
