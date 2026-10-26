@@ -1,0 +1,234 @@
+{
+  "task": "PS10-P06",
+  "state": "FROZEN_FOCUSED_LOCAL_BROWSER_PASS_INDEPENDENT_REVIEW_PENDING",
+  "baseCommit": "ff98084bb1773e86e1adeb85be4fe442586ed435",
+  "worktreeCreatedUtc": "2026-10-26T18:25:55.201139+00:00",
+  "originalReproStartedUtc": "2026-10-26T18:27:01.065Z",
+  "originalReproductionCommit": "53a474394eee2f276862fcbdd61117d4d78b1a10",
+  "reviewReadyUtc": "2026-10-26T18:47:07.760952+00:00",
+  "runtimeChanges": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "oldSha256": "471b63568cef8bfbf13c871c31a8c8d2c6610408a5a8b1b69a096b1b17fcaf9e",
+      "newSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33"
+    }
+  ],
+  "sameOriginalReproSourceAfterFix": true,
+  "finalScenarioCount": 4,
+  "finalCheckGroups": 3,
+  "sharedWorkspaceCountsChecked": [
+    2,
+    8
+  ],
+  "resourceObservationsPerVersion": 3,
+  "schemaChanges": false,
+  "sourceInventorySha256": "607f73016aafeaa5c1e6daefb4130c1ffc7dc67fc1c4d5ee9609ecdb27292cce",
+  "syntaxChecks": "app and four newcheck sources node--check exit0",
+  "sourceReuseVerification": "All23 listed runtime/test inputs match exact baseGit bytes; only app.js runtime differs",
+  "evidence": [
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/REPORT.md",
+      "sha256": "1865a33cf7233582b6a0fc36d0a526c3c8da1f67673d0dc449bf4532c2a25055"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/RESOURCE-COMPARISON.json",
+      "sha256": "ce9f72f46fb3b96156ef8cb3c987f1a4dfd8f8969ca599474a95dc9c2260838d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/SOURCE-INTEGRATION.json",
+      "sha256": "607f73016aafeaa5c1e6daefb4130c1ffc7dc67fc1c4d5ee9609ecdb27292cce"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/BROWSER-FIRST.txt",
+      "sha256": "b1dc02ef40d5f675cf203a750e08e612dac183ed4434240da6cf96eb920ef381"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/BROWSER-FOURTH.txt",
+      "sha256": "ca9f068121cdb39b890b1f2adac8554001b86ad7e53f0e4992784073d111f5a6"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/BROWSER-SECOND.txt",
+      "sha256": "b386aecc84f1170932974d0a5be6edc4cc42b4d81f1d14b8ad5e4a25c9396c47"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/BROWSER-THIRD.txt",
+      "sha256": "3ccf1ff90df87a15a0090d6b36e7fd580794561d2fb83167af7267d1ce822d22"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/EMBEDDED-PAN-BASELINE.txt",
+      "sha256": "93aaf7f6636cfe1b563de13a3fff7ddf65244ac86d9ca247939991b040f5a2d3"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/EMBEDDED-PAN-CANDIDATE.txt",
+      "sha256": "2a76e60fd4c7a5d3c0cb105c4ed6129604aef173765ccc388e759ff0640e22a4"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/EXACT-REPRO.txt",
+      "sha256": "10d3bef1e93de95257eaac2aeadd37b62e01d6a04aacd2d94eacacbaca5a840f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/FINAL-BROWSER-2.txt",
+      "sha256": "a111f1763beed2f9d902de65e25a3f166c3155851f2f5db6f119071ddb1df567"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/FINAL-BROWSER-3.txt",
+      "sha256": "449ef5aa9b41dcc94cc998a104140d4b901a154dd75b6b6df5cd9dea08fe4e88"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/FINAL-BROWSER.txt",
+      "sha256": "aee314728f29b6b04d6785e80ad3d7c6682581f45b6ed4df73d36f1823439a37"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/FINAL-RESOURCE.txt",
+      "sha256": "94345a3b5dc4de8b5e704a213688107a6c14a48230f0cdb6353787cebd8ee3d5"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/MOBILE-NATIVE-WHEEL.txt",
+      "sha256": "5eb8c9ee38701f13b0205d9b8c57fa30ec1642cb8be8afcdd9127af57a1432d9"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/MOBILE-PAN-DIAGNOSTIC.txt",
+      "sha256": "b953bc8afb656d30654ac8d67191f23e671ec9d6a8556a90ff2fedae4f551e03"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/MOBILE-PAN-SETTLED.txt",
+      "sha256": "cf0e6fee7e769f0bfd5ae412dc2594a87733d496f1661eb777d0c9ee3e33d79f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-first/RESULTS.json",
+      "sha256": "b1dc02ef40d5f675cf203a750e08e612dac183ed4434240da6cf96eb920ef381"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-fourth/RESULTS.json",
+      "sha256": "ca9f068121cdb39b890b1f2adac8554001b86ad7e53f0e4992784073d111f5a6"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-fourth/moss-1440.png",
+      "sha256": "79cfc4053db0a397e088c72867ed2c0f7d6cf2b3edf043018f953c55f7f50ea7"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-fourth/moss-390.png",
+      "sha256": "04a55ebd5416a383b818ffaf18f816d29395c133391a4a0be49cc06546c1c7da"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-fourth/project-1440.png",
+      "sha256": "377d555944245e46b10be2f434a33acbdeab080d0bdb175c35a1a1dace277a74"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-second/RESULTS.json",
+      "sha256": "b386aecc84f1170932974d0a5be6edc4cc42b4d81f1d14b8ad5e4a25c9396c47"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-third/RESULTS.json",
+      "sha256": "3ccf1ff90df87a15a0090d6b36e7fd580794561d2fb83167af7267d1ce822d22"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-third/moss-1440.png",
+      "sha256": "79cfc4053db0a397e088c72867ed2c0f7d6cf2b3edf043018f953c55f7f50ea7"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-third/moss-390.png",
+      "sha256": "04a55ebd5416a383b818ffaf18f816d29395c133391a4a0be49cc06546c1c7da"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/browser-third/project-1440.png",
+      "sha256": "377d555944245e46b10be2f434a33acbdeab080d0bdb175c35a1a1dace277a74"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/exact-repro/RESULTS.json",
+      "sha256": "10d3bef1e93de95257eaac2aeadd37b62e01d6a04aacd2d94eacacbaca5a840f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/exact-repro/viewport.png",
+      "sha256": "39af2d7f200f831fa7f8a2f9cf707d15b0bdf4a33f1479b5199b4c223f8c702a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser/RESULTS.json",
+      "sha256": "aee314728f29b6b04d6785e80ad3d7c6682581f45b6ed4df73d36f1823439a37"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser/moss-1440.png",
+      "sha256": "10c48774bed757adc4272191df1874edc052989c557c975ac01723002213eb67"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser-2/RESULTS.json",
+      "sha256": "a111f1763beed2f9d902de65e25a3f166c3155851f2f5db6f119071ddb1df567"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser-2/moss-1440.png",
+      "sha256": "10c48774bed757adc4272191df1874edc052989c557c975ac01723002213eb67"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser-3/RESULTS.json",
+      "sha256": "449ef5aa9b41dcc94cc998a104140d4b901a154dd75b6b6df5cd9dea08fe4e88"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser-3/moss-1440.png",
+      "sha256": "4f36aa4fcf5bd7c0014ce7d4780c587b791d92cedce82780ab1413e8e70a4eef"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser-3/moss-390.png",
+      "sha256": "354d82975f1d0bc80e69f665ada49489cbcbc575d1ba15da4e6c65902573989f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser-3/project-1440.png",
+      "sha256": "d1f3b7b75fc432fa90bfc18291dab296361432e1a82b105bfda5a60d22be219a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-browser-3/project-390.png",
+      "sha256": "72210ba4fe19e378ee85ced79935fcf0e6f9c9f9acb412a8abb779f26a8b209d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/final-resource/RESOURCE.json",
+      "sha256": "cd25471e185f5b49215854a62b83bd8e9c01e56ffaa1fb573f4495545074c197"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/mobile-native-wheel/RESULTS.json",
+      "sha256": "5eb8c9ee38701f13b0205d9b8c57fa30ec1642cb8be8afcdd9127af57a1432d9"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/mobile-native-wheel/project-390.png",
+      "sha256": "72210ba4fe19e378ee85ced79935fcf0e6f9c9f9acb412a8abb779f26a8b209d"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/mobile-pan-diagnostic/RESULTS.json",
+      "sha256": "b953bc8afb656d30654ac8d67191f23e671ec9d6a8556a90ff2fedae4f551e03"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/corrected/mobile-pan-settled/RESULTS.json",
+      "sha256": "cf0e6fee7e769f0bfd5ae412dc2594a87733d496f1661eb777d0c9ee3e33d79f"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/original/CONFIRMED-RAW.txt",
+      "sha256": "c3cf7d816903c62dbeb760db13bb6aab13f36a095648fac8269af72fff35ad27"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/original/RAW.txt",
+      "sha256": "f49ed4874e286af858319d7931e5f7e1839fd4d897fd050bdfa71ec26c05784a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/original/RESOURCE-RAW.txt",
+      "sha256": "43daab79202b1afbba7cb05f73452cc65ac840ac9420192a288d574296afd2ee"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/original/confirmed/RESULTS.json",
+      "sha256": "c3cf7d816903c62dbeb760db13bb6aab13f36a095648fac8269af72fff35ad27"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/original/confirmed/viewport.png",
+      "sha256": "39af2d7f200f831fa7f8a2f9cf707d15b0bdf4a33f1479b5199b4c223f8c702a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/original/evidence/RESULTS.json",
+      "sha256": "f49ed4874e286af858319d7931e5f7e1839fd4d897fd050bdfa71ec26c05784a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/original/evidence/viewport.png",
+      "sha256": "39af2d7f200f831fa7f8a2f9cf707d15b0bdf4a33f1479b5199b4c223f8c702a"
+    },
+    {
+      "path": "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/original/resource/RESOURCE.json",
+      "sha256": "ae709d4006dd5b188c098fe462d6e7efe36958ba5906c9be9892dc5c43f9b199"
+    }
+  ]
+}

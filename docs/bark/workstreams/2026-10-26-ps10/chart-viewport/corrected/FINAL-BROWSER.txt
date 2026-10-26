@@ -1,0 +1,103 @@
+{
+  "status": "FAIL",
+  "caseSelection": "all",
+  "appSha256": "83a9168e100129874fbf6e52dcca6a59892c7a8341d0c98f3aae93c17b5f9d33",
+  "driverSha256": "8148cbd307880c8b56cf7f26a3d5f4c1d59a7891f8286aa1a5eb31d366728cbe",
+  "checks": [],
+  "scenarios": [
+    {
+      "kind": "MOSS",
+      "width": 1440,
+      "toggles": [
+        "sma",
+        "roc",
+        "ema",
+        "rsi",
+        "bollinger",
+        "macd"
+      ],
+      "panMethod": "native-pointer-drag",
+      "zoomedRange": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "pannedRange": {
+        "from": 29.065950479233244,
+        "to": 87.37595047923323
+      },
+      "latestRange": {
+        "from": 17.849999999999994,
+        "to": 101.15
+      },
+      "status": "PASS"
+    }
+  ],
+  "lastDrag": {
+    "x": 684.59375,
+    "y": 424.390625,
+    "dx": 55,
+    "paneWidth": 1252,
+    "totalWidth": 1322.8125,
+    "project": false,
+    "width": 1440,
+    "beforeGesture": {
+      "from": 30.34500000000002,
+      "to": 88.655
+    },
+    "hit": {
+      "outer": "CANVAS",
+      "inner": "CANVAS"
+    },
+    "events": [
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 684.59375,
+        "y": 424.390625
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 684.59375,
+        "y": 424.390625
+      },
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 690.09375,
+        "y": 424.390625
+      },
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 712.09375,
+        "y": 424.390625
+      },
+      {
+        "type": "pointermove",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 739.59375,
+        "y": 424.390625
+      },
+      {
+        "type": "pointerup",
+        "trusted": true,
+        "target": "CANVAS",
+        "x": 739.59375,
+        "y": 424.390625
+      }
+    ]
+  },
+  "error": {
+    "name": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'webSocketDebuggerUrl')",
+    "stack": "TypeError: Cannot read properties of undefined (reading 'webSocketDebuggerUrl')\n    at browser (file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/ui/browser.mjs:8:336)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/BARK-ps10-chart-viewport/phase-a/launchpad/overnight/chart-study/chart-viewport-browser-check.mjs:7:174"
+  },
+  "cleanup": "browser and local harness closed",
+  "finishedUtc": "2026-10-26T18:42:19.837Z"
+}
