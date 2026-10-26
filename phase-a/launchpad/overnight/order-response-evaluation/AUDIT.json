@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "N45_PROOF_ONLY",
+  "positiveControl": true,
+  "coherentStale200ConcealsPending": true,
+  "backendStaleGuardEffective": true,
+  "exactRetryEffective": true,
+  "noRuntimeEdit": true,
+  "sourcePins": 6
+}

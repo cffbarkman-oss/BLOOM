@@ -1,0 +1,47 @@
+{
+  "task": "N45_ORDER_RESPONSE_PROOF_ONLY",
+  "base": "05b1170b33db31912e929329c7a41397e9f31212",
+  "as_of": "2026-10-26T09:16:27.351873+00:00",
+  "files": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-RESPONSE-BINDING-REPORT.md",
+      "sha256": "61ecd0ba450e7f5d1f2a27152ad85ecdeba46bbabf1c6004bc7ea7ed64ebb017"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-response-evaluation/AUDIT.json",
+      "sha256": "2bc0d770a7f3736ccbb858e940c4e144569d07ee545ba91aca70b120df9d694b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-response-evaluation/RESULTS.json",
+      "sha256": "fe6670faa45c7412b2ea8db91f6fa9c01f3dc74be6583a50ab1d8cfe78e88036"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-response-evaluation/audit.mjs",
+      "sha256": "7b5b0ee064fc348617d73a0d8850340c2e11fa87130b12c04151ec7cf785ce6e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-response-evaluation/next-tick-stale-guard-restores-intent.png",
+      "sha256": "171859b5a6a9ffc3320f9444d1981dcce04e951b0aeecc4ca121587b3659292a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-response-evaluation/old200-hides-real-order-reservation.png",
+      "sha256": "561dd360d508a3bdd318079492e2a94f1d57723d8cf6cea259240724332cdd9d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-response-evaluation/positive-manual-tick-intent.png",
+      "sha256": "171859b5a6a9ffc3320f9444d1981dcce04e951b0aeecc4ca121587b3659292a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-response-evaluation/repro.mjs",
+      "sha256": "dc26b9cb06b84e303cf86be2fda78d22b7891c0d2821c805943bb8f32b6c82cd"
+    }
+  ],
+  "actualBrowserCases": {
+    "normalControl": 1,
+    "injectedCase": 1
+  },
+  "status": "CONFIRMED_DISPLAY_BINDING_GAP_SERVER_GUARDS_REMAIN",
+  "runtimeEdited": false,
+  "doubleFillOrDebitObserved": false,
+  "correctionActivated": false
+}
