@@ -204,6 +204,30 @@
         94
       ],
       "decision": "Reserve P02/assembly review and closure; full4/8 cannot safely fit remaining allowance. Smaller duplicate single-view toggle not selected. Full approved requirement retained."
+    },
+    {
+      "id": "PS04-P05",
+      "packet": "PS08",
+      "lane": "product",
+      "owner": "overnight_journal",
+      "title": "Pure versioned chart workspace codec and explicit V1 compatibility",
+      "state": "admitted",
+      "base": "a3e7174d60cd0f8d7ccbe08f3df6867df4b286df",
+      "worktree": "/workspace/BARK-ps08-codec",
+      "branch": "workstreams/ps08-codec-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+        "phase-a/launchpad/overnight/chart-study/device-workspace-v2.test.mjs",
+        "docs/bark/workstreams/2026-10-26-ps04/product/p04/ps08/"
+      ],
+      "exclusions": [
+        "Current V1 module/key/parser and browser/server/rendering/library unchanged",
+        "No journal/model/financial/shared-verifier changes or side effects"
+      ],
+      "candidate": null,
+      "review": null,
+      "batch_max_aggregate_seconds": 3000,
+      "author_initial_hard_stop_utc": "2026-10-26T14:01:34.186541+00:00"
     }
   ],
   "reserve_B1": {
@@ -244,7 +268,9 @@
   },
   "current_ready_runtime_tasks": [],
   "stop_reason": "All admitted implementations independently accepted; full first-release search retained. Next full1/2/4/8 candidate requires66\u201394 aggregate minutes, exceeds remaining product allowance after review/closure. No meaningful smaller nonduplicate task established; architecture qualified review blocked on appointment.",
-  "status": "STOPPED",
+  "status": "ACTIVE_PS08_BOUNDED_DEPENDENCY",
   "stop_receipt": "STOP-RECEIPT.json",
-  "active_tasks": []
+  "active_tasks": [
+    "PS04-P05"
+  ]
 }

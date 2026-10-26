@@ -412,6 +412,27 @@
       "start_utc": "2026-10-26T13:26:52.529477+00:00",
       "stop_utc": "2026-10-26T13:28:11.927781+00:00",
       "kind": "Administrative elapsed interval includes slow redundant attachment call; no engineering or model override"
+    },
+    {
+      "id": "PS08-C1",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-P05 admission/source preservation",
+      "start_utc": "2026-10-26T13:38:56Z",
+      "stop_utc": null,
+      "kind": "Bounded existing-allowance codec dependency admission; no cap reset"
+    },
+    {
+      "id": "PS08-W1",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "PS04-P05 codec implementation/checks/freeze",
+      "start_utc": "2026-10-26T13:41:34.186541+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T14:01:34.186541+00:00",
+      "kind": "Initial20 author minutes;5 additional author minutes reserved for corrections within25 total, not automatically started"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -431,7 +452,7 @@
     }
   ],
   "lane_status": {
-    "product": "Stopped: admitted components and assembly independently accepted; no next meaningful candidate fits remaining measured headroom plus review/closure",
+    "product": "PS08 bounded pure codec prerequisite admitted; previous stop retained as historical",
     "architecture": "Stopped: design preparation delivered; qualified reviewer appointment blocked"
   },
   "interruptions": [
@@ -531,5 +552,18 @@
   ],
   "measurement_cutoff_utc": "2026-10-26T13:28:11.927781+00:00",
   "administrative_closure_reserve_seconds": 30,
-  "administrative_closure_reserve_note": "Final receipt commit/push only; prior60-second reserve replaced by actual observed administrative interval, not counted twice."
+  "administrative_closure_reserve_note": "Final receipt commit/push only; prior60-second reserve replaced by actual observed administrative interval, not counted twice.",
+  "batches": [
+    {
+      "id": "PS08",
+      "max_aggregate_product_seconds": 3000,
+      "prior_used_seconds": 10885.86506,
+      "prior_closure_reserve_seconds": 30,
+      "admitted_residual_seconds": 3484.13494,
+      "author_including_fixes_cap_seconds": 1500,
+      "review_including_closure_cap_seconds": 720,
+      "root_including_admission_integration_cap_seconds": 780,
+      "outer_stop_utc": "2026-10-26T23:43:19Z"
+    }
+  ]
 }
