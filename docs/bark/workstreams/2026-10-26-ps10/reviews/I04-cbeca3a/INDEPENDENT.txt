@@ -1,0 +1,8 @@
+{"name":"missing-community-source","rejected":true}
+{"name":"duplicate-community-source","rejected":true}
+{"name":"wrong-community-task","rejected":true}
+{"name":"wrong-component","rejected":true}
+{"name":"wrong-community-entry","rejected":true}
+{"name":"revert-chart-candidate","rejected":true}
+{"name":"drop-predecessor","rejected":true}
+{"status":"PASS","controls":14,"actualFileControls":["launcher.mjs","community-study/context-gate.mjs"],"sourceRestored":true,"scope":"I04_SELECTED_ASSEMBLY_CODE_CLI_ONLY"}
