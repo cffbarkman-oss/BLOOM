@@ -596,6 +596,16 @@
       "files": 49,
       "receipt": "ROOT-NODE-N36.txt",
       "scope": "N36integratedlocalassembly, no production acceptance"
+    },
+    {
+      "candidate": "938f48dfe4df01395dec0ed73132be8f9ebcfd24",
+      "recorded_utc": "2026-10-26T07:48:04.266060Z",
+      "command": "node --test --test-concurrency=2 (all51overnighttestfiles)",
+      "exit": 0,
+      "passed": 401,
+      "files": 51,
+      "receipt": "ROOT-NODE-N37.txt",
+      "scope": "N37integratedlocaltestsonly; independentedit-lockreviewpending"
     }
   ],
   "findings": [

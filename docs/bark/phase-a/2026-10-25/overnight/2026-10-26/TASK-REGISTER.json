@@ -1622,7 +1622,12 @@
       "worktree": "/workspace/BARK-overnight-drawing-lock",
       "branch": "overnight/drawing-lock-2026-10-26",
       "base": "e6e5d6a538b110714bf88a0f686f6bd1069a7041",
-      "implementer_tests": "50Node+6newbrowser+16existingdrawinggroups; exactlegacycapacity/lockedstate"
+      "implementer_tests": "50Node+6newbrowser+16existingdrawinggroups; exactlegacycapacity/lockedstate",
+      "root_tests": {
+        "passed": 401,
+        "files": 51,
+        "receipt": "ROOT-NODE-N37.txt"
+      }
     },
     {
       "id": "N38",
