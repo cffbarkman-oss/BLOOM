@@ -86,5 +86,7 @@
     "owner_confirmed_clarification_principles": true,
     "extends_or_resets_phase_a_cap": false,
     "implementation_installation_spending_authority_added": false
-  }
+  },
+  "planning_only_rehearsal_pack": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/README.md",
+  "planning_only_incident_pack": "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/README.md"
 }

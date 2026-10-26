@@ -58,3 +58,7 @@ Current applicability: [effective launchpad policy](EFFECTIVE-LAUNCHPAD-POLICY.j
 ## Unactivated planning proposal
 
 The [supplied next-stage proposal](../../phase-a/2026-10-25/proposals/2026-10-26-next-stage/OWNER-DELIVERY-PROPOSAL.md) and [WORKING feasibility response](../../phase-a/2026-10-25/proposals/2026-10-26-next-stage/WORKING-FEASIBILITY-RESPONSE.md) are planning only. The owner confirms clarification principles, not stage activation. No task dispatch, installs, new spending or Phase-A cap extension/reset follows.
+
+## Planning-only human rehearsals
+
+The supplied [creator/trader comprehension pack](../../phase-a/2026-10-25/rehearsal/2026-10-26/README.md) and [support/incident tabletop pack](../../phase-a/2026-10-25/incident-exercises/2026-10-26/README.md) are preserved with canonical source links and empty records. Existing criteria/policy remain; facilitator/scoring/copy are drafts. No sessions, exercises, appointments, recruitment, publication, funding, implementation task or stage activation is authorized. Technical acceptance remains WORKING-owned.
