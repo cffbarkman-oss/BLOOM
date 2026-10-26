@@ -211,7 +211,7 @@
       "lane": "product",
       "owner": "overnight_journal",
       "title": "Pure versioned chart workspace codec and explicit V1 compatibility",
-      "state": "implementation_active",
+      "state": "frozen_in_review",
       "base": "a3e7174d60cd0f8d7ccbe08f3df6867df4b286df",
       "worktree": "/workspace/BARK-ps08-codec",
       "branch": "workstreams/ps08-codec-2026-10-26",
@@ -224,13 +224,16 @@
         "Current V1 module/key/parser and browser/server/rendering/library unchanged",
         "No journal/model/financial/shared-verifier changes or side effects"
       ],
-      "candidate": null,
+      "candidate": "e5c8fef943cb427875348f1ae656d63c51ce3a95",
       "review": null,
       "batch_max_aggregate_seconds": 3000,
       "author_initial_hard_stop_utc": "2026-10-26T14:01:34.186541+00:00",
       "depends_on": [
         "PS04-P04 source assessment"
-      ]
+      ],
+      "reviewer": "phase_a_routed_review",
+      "author_stop_utc": "2026-10-26T13:51:03Z",
+      "review_hard_stop_utc": "2026-10-26T14:04:17.395204+00:00"
     }
   ],
   "reserve_B1": {

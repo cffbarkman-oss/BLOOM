@@ -430,9 +430,30 @@
       "contributor": "overnight_journal",
       "task": "PS04-P05 codec implementation/checks/freeze",
       "start_utc": "2026-10-26T13:41:34.186541+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:51:03Z",
       "hard_stop_utc": "2026-10-26T14:01:34.186541+00:00",
       "kind": "Initial20 author minutes;5 additional author minutes reserved for corrections within25 total, not automatically started"
+    },
+    {
+      "id": "PS08-C2",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "root",
+      "task": "PS04-P05 frozen integration/review admission",
+      "start_utc": "2026-10-26T13:52:17.395204+00:00",
+      "stop_utc": "2026-10-26T13:53:31.268439+00:00",
+      "kind": "Pure unserved codec; no runtime assembly change"
+    },
+    {
+      "id": "PS08-R1",
+      "batch": "PS08",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "PS04-P05 independent codec compatibility review",
+      "start_utc": "2026-10-26T13:52:17.395204+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T14:04:17.395204+00:00",
+      "kind": "Max12 aggregate reviewer minutes including closure/findings; original resource and cap limits"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -552,8 +573,14 @@
     {
       "contributor": "root",
       "start_utc": "2026-10-26T13:42:34.506362+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:52:17.395204+00:00",
       "reason": "PS08 author exclusive codec implementation; root reserves integration/review capacity and avoids duplicate work"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:53:31.268439+00:00",
+      "stop_utc": null,
+      "reason": "Frozen purecodec integrated; independent reviewer owns assessment; correction capacity retained"
     }
   ],
   "measurement_cutoff_utc": "2026-10-26T13:28:11.927781+00:00",
