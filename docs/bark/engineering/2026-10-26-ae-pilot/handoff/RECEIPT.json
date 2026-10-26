@@ -1,0 +1,49 @@
+{
+  "recorded_utc": "2026-10-26T20:51:00.784934+00:00",
+  "source_convention": "Full supplied text preserved with finalLF; no upstream expected hashes supplied",
+  "sources": [
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/NATIVE-REVIEW-SOURCE-01.txt",
+      "sha256": "652781b32155436ad4135ee924ceea1dba28653be45dc0e95aea8806e874d558",
+      "bytes": 804
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/PILOT-CONTINUATION-START-01.txt",
+      "sha256": "5d07d8f1fe632ae3478ad9fc1825cb56987d58f39c8f95a7f87dcc4be50ce743",
+      "bytes": 2053
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/PRIVATE-REPOSITORY-TRANSFER-01.txt",
+      "sha256": "b4e0306fd764dcebe7d9130cdb07fbd1e9ebf9a1336558d466095890108748cb",
+      "bytes": 1128
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/TRANSFER-FORMAT-01.txt",
+      "sha256": "85f1bf5e70f41ad7544b81691c18463003eafe0ae7ceeebf25e08269b81e0772",
+      "bytes": 719
+    }
+  ],
+  "transport_status": "PUBLISHED_PRIVATE_BRANCH_CONNECTOR_ROUNDTRIP_VERIFIED",
+  "transfer_branch": "transfer/ae-pilot-state-2026-10-26",
+  "transfer_commit": "021ffd181ba13d7fb0d2b82918f1686c7769b08d",
+  "original_transfer_commit": "af882e2573e667b48b5ff2b4fab40e58fca5e7d2",
+  "transfer_directory": "docs/bark/engineering/2026-10-26-ae-pilot/transfer/2026-10-26/",
+  "backup_sha256": "77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0",
+  "backup_bytes": 53248,
+  "backup_changed": false,
+  "inspection": "TRANSFER-CONTENT-AUDIT.json",
+  "initial_classifier_stop": "TRANSFER-CONTENT-AUDIT-INITIAL.json; canonicaldocsreference/casefoldedownedpaths were unclassified, not credential findings; source bytes never edited",
+  "source_dispatch": "QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION; no more native dispatch in this WORKING task",
+  "destination_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+  "destination_verified_receipt": null,
+  "raw_binary_github_reader": "Bothfetch_blob/fetch_file UTF8decodefail; exactASCIIencoding inside BACKUP-INSPECTION.connector_transport.chunks verifiedthroughconnector",
+  "base64_command_output_emitted": false,
+  "private_attachment_tool_available": false,
+  "direct_send_tool_available": false,
+  "authorized_coordination": "Shared immutable private repo +PROMPTS relay; destination summary readback available",
+  "native_wiring_candidate": "740022b783d1b7b46470cb98de106ed4de4919ac",
+  "native_wiring_evidence": "6fa881b0097ad17756505676b1c3262b41b44c5b",
+  "native_review_owner": "phase_a_routed_review; existing resources",
+  "product_ownership": "Unchanged WORKING queue/two authors/rootintegration/reviewer; no producttask migration",
+  "credential_config_environment_values_transferred": false
+}

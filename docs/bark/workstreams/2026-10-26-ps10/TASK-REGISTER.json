@@ -393,13 +393,17 @@
         "existing Codex runtime first"
       ],
       "external_spend_authorized": 0,
-      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/inventory/HOST-BASELINE.json"
+      "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/inventory/HOST-BASELINE.json",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
     },
     {
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "offline_candidate_independently_accepted_real_execution_host_blocked",
+      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -426,7 +430,7 @@
       "external_spend_authorized": 0,
       "worktree": "/workspace/BARK-ae-pilot",
       "branch": "engineering/ae-pilot-2026-10-26",
-      "blocker_reason": "Owner approved host access, but enforced revision269 still excludes chatgpt.com and supported apply control is unavailable; existing tasks may require supported pilot-only continuation after republish.",
+      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof.",
       "continuation_packet": "AE-PILOT-05",
       "tool_catalog_basis": "Sanitized SYSTEM-MCP-METADATA reports zero MCP servers; user configuration ignored, no project configuration, supported apps/plugins/hooks disabled; raw empty-table merge not misrepresented as clearing",
       "started_observation_utc": "2026-10-26T18:26:24.099142+00:00",
@@ -485,13 +489,17 @@
         "eab2710cb7796dd6915eff7cd4bcd163e0c728fb"
       ],
       "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN",
-      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md"
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
     },
     {
       "id": "AE03",
       "packet": "AE-PILOT-01",
       "title": "Fenced ownership/outbox and recovery pilot",
-      "state": "offline_candidate_independently_accepted_real_execution_host_blocked",
+      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
       "owner": "overnight_interface",
       "dependencies": [
         "AE02"
@@ -556,14 +564,18 @@
         "eab2710cb7796dd6915eff7cd4bcd163e0c728fb"
       ],
       "review_scope": "FINITE OFFLINE CONTROLLER/SDK FIXTURE ONLY; real model task/recovery/progression NOT RUN",
-      "blocker_reason": "Owner approved host access, but enforced revision269 still excludes chatgpt.com and supported apply control is unavailable; existing tasks may require supported pilot-only continuation after republish.",
-      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md"
+      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof.",
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
     },
     {
       "id": "AE04",
       "packet": "AE-PILOT-01",
       "title": "Exact candidate/integration acceptance using PS12",
-      "state": "in_progress_reusing_PS10_I01",
+      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
       "owner": "root and existing independent reviewer",
       "dependencies": [
         "PS10-P01 independent review",
@@ -583,7 +595,12 @@
         "existing Node/Python test tooling",
         "existing Codex runtime first"
       ],
-      "external_spend_authorized": 0
+      "external_spend_authorized": 0,
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof."
     },
     {
       "id": "AE05",
@@ -613,13 +630,17 @@
       ],
       "external_spend_authorized": 0,
       "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CHECKPOINT-REPORT.md",
-      "adoption_recommendation": "Defer permanent adoption until real useful execution/recovery/progression and measured acceptance evidence."
+      "adoption_recommendation": "Defer permanent adoption until real useful execution/recovery/progression and measured acceptance evidence.",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
     },
     {
       "id": "AE-T01",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only interface/order static-module closure",
-      "state": "blocked_model_transport_CONNECT403_reconciled",
+      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -661,20 +682,24 @@
       "actual_task_completion": false,
       "model_execution_confirmed": false,
       "real_model_usage": null,
-      "blocker_reason": "Existing trusted CLI model transport rejected by HTTP CONNECT403; no task canary/checkpoint/model response. No host-network policy change or retry authorized.",
+      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof.",
       "actual_turn_terminal": "turn_aborted 2026-10-26T18:53:46.040Z; CLI/controller gone per scoped reconciliation",
       "reported_attempt_elapsed_seconds": 1751.689,
       "network_request": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-REQUEST-01.md",
       "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
       "continuation_packet": "AE-PILOT-05",
       "network_runtime_blocker": "Owner reports Republish; fresh20:18:27 enforced old revision269/source version still excludes chatgpt.com. No supported rebind control; pilot-only continuation in updated configuration needed, not another approval question.",
-      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md"
+      "continuation_checkpoint": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json"
     },
     {
       "id": "AE-T02",
       "packet": "AE-PILOT-01",
       "title": "Generated read-only project-chart static-module closure",
-      "state": "approved_dependency_gated",
+      "state": "continuation_preflight_gated_native_review_and_verified_handoff",
       "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
       "files": [
         "engineering/ae-pilot/tasks/route-closure/"
@@ -712,7 +737,12 @@
       ],
       "network_permission": "APPROVED by AE-PILOT-06; host change NOT APPLIED",
       "network_runtime_blocker": "Enforced restricted revision269 excludes chatgpt.com; supported apply control unavailable",
-      "base_basis": "Accepted chart source available; actual AE-T01 still gates dispatch. No task execution."
+      "base_basis": "Accepted chart source available; actual AE-T01 still gates dispatch. No task execution.",
+      "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "source_native_dispatch_enabled": false,
+      "ownership_transfer": "SOURCE_QUIESCENT_RELEASED_PENDING_DESTINATION_VERIFICATION",
+      "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+      "blocker_reason": "Destination must verify exact backup/ownership and native740 review; sourceVM no longeradmits nativecalls. Correctnewallowlist/CONNECT200 are reportedpreflight, not realmodeltask/recovery proof."
     },
     {
       "id": "PS10-P05",
@@ -1032,7 +1062,7 @@
       "id": "PS10-P09",
       "title": "Creator entry to existing manual studio and prewritten free assistance",
       "owner": "overnight_journal",
-      "state": "component_independently_accepted_composition_pending",
+      "state": "integrated_verified_scoped_outcome",
       "base": "07203493c9b8bd4a736742d1b1e9e6c60e976a85",
       "requirement_refs": [
         "J14/S31/S32 optional free creation assistance discoverability",
@@ -1062,7 +1092,8 @@
         "gap_confirmed_observed_utc": "2026-10-26T19:56:57.153426+00:00",
         "actual_author_start_utc": "2026-10-26T20:01:55Z",
         "review_ready_utc": "2026-10-26T20:14:24.822462Z",
-        "accepted_utc": "2026-10-26T20:30:24.496872+00:00"
+        "accepted_utc": "2026-10-26T20:30:24.496872+00:00",
+        "integrated_utc": "2026-10-26T20:51:00.784934+00:00"
       },
       "candidate": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
       "review": "8796bdbcd0ce86cd06d609912f8987313050da11",
@@ -1073,7 +1104,9 @@
       ],
       "worktree": "/workspace/BARK-ps10-creator-entry",
       "branch": "workstreams/ps10-creator-studio-entry-2026-10-26",
-      "check_artifact": "creator-studio-entry/RECEIPT.json"
+      "check_artifact": "creator-studio-entry/RECEIPT.json",
+      "integrated_code_sha": "c1c226cb6039bab45cba4637b506745a76576826",
+      "integration_review": "44fe9672970ce242d95a81ee05108e350880ff1e"
     },
     {
       "id": "PS10-I04",
@@ -1156,7 +1189,7 @@
       "id": "PS10-I05",
       "title": "Actual creator to started existing studio entry integration",
       "owner": "root launcher/source assembly; overnight_interface new browser driver",
-      "state": "exact_code_local_pass_independent_review_in_progress",
+      "state": "independently_accepted_integrated",
       "files": [
         "Root launcher/manifest/checker/wrapper",
         "Author new workspace-index/studio-entry-integration-browser-check.mjs only +driver evidence"
@@ -1179,10 +1212,12 @@
       "lifecycle": {
         "started_utc": "2026-10-26T20:24:38.312823+00:00",
         "local_exact_started_utc": "2026-10-26T20:27:42.506Z",
-        "review_ready_utc": "2026-10-26T20:28:16.291Z"
+        "review_ready_utc": "2026-10-26T20:28:16.291Z",
+        "accepted_utc": "2026-10-26T20:39:53.262006+00:00",
+        "integrated_utc": "2026-10-26T20:51:00.784934+00:00"
       },
       "candidate": "c1c226cb6039bab45cba4637b506745a76576826",
-      "review": null,
+      "review": "44fe9672970ce242d95a81ee05108e350880ff1e",
       "local_checks": {
         "node": 23,
         "browser_groups": 8,
@@ -1198,12 +1233,47 @@
         }
       ],
       "check_artifact": "integration/studio-entry-01/CHECKS.json"
+    },
+    {
+      "id": "PS10-P11",
+      "title": "Unscheduled creator-share proposal/review on existing beneficiary surface",
+      "owner": "overnight_interface",
+      "state": "admitted_nonfinancial_draft_only",
+      "files": [
+        "beneficiary-study app/index/style, newproposal-form helper/tests, onefixedGETmodule route only; docs beneficiary-proposal"
+      ],
+      "dependencies": [
+        "Existing immutable scenarioCards/N09fixture rights",
+        "J16/S35 sourcecontrol requirement; no actualqualification implied"
+      ],
+      "requirement_refs": [
+        "J16 choosequalifiedbeneficiary\u2192preview nextdistribution",
+        "S35 setcreator-sharedestinations",
+        "Approvedfirstreleasecreator distributioncontrols"
+      ],
+      "reuse": [
+        "Existing readonlyscenario/recipient cards and renderer",
+        "ExistingGET-onlyloopbackstaticserver; no newAPI/storage/service"
+      ],
+      "original_work_reason": "Currentview onlyselects fixed60/40\u219250/50 examples; safeunscheduled proposal preparation/review is missing. Actualqualification remainsdependent.",
+      "candidate": null,
+      "review": null,
+      "lifecycle": {
+        "admitted_observed_utc": "2026-10-26T20:51:00.784934+00:00"
+      },
+      "exclusions": [
+        "No payout/entitlementmath/state/API/apply/claim/payment",
+        "Eligibility/creatorauthority/adapter/funding UNKNOWN",
+        "No notices/effective date started",
+        "No journal/storage/export/download",
+        "No model/TRACEABILITY/oldartifact changes; no newstudy/engine/package"
+      ]
     }
   ],
   "ready_successors": [
-    "P09 exact component review then I05 actual combined launcher acceptance",
-    "P10 originalproof/common view-envelope design then coherent explicit-save runtime; maintain legacy and source boundaries",
-    "Pilot only: supported lifecycle continuation after Republish; do not retry current denied VM"
+    "P10 saved-view coherentcandidate freeze andindependentreview",
+    "P11 existing-beneficiary draft/review prototype, qualification staysunknown",
+    "Pilot: existingreviewer exact740/nativehandoff acknowledgement, targetonlyexecution aftergates"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [
@@ -1211,7 +1281,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 5,
+  "integrated_requirement_count": 6,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -1322,6 +1392,17 @@
       "review": "892d21d1637ccbf45cb4148264b15972d02be173",
       "integration_review": "46d36a4481d32a342ae88a9dd1fe51668f3f22b5",
       "scope": "Actual started community destination for exact synthetic project-id/network, default visitor and separate asset/authority model. Not live identity proof, fullcommunity service or account unification."
+    },
+    {
+      "id": "J14-S31-S32-creator-entry-to-existing-manual-studio",
+      "tasks": [
+        "PS10-P09",
+        "PS10-I05"
+      ],
+      "code": "c1c226cb6039bab45cba4637b506745a76576826",
+      "review": "8796bdbcd0ce86cd06d609912f8987313050da11",
+      "integration_review": "44fe9672970ce242d95a81ee05108e350880ff1e",
+      "scope": "Actualoptionalstartedstudio entry for both savedcreationpaths, no context/consent/authority transfer; existingN32/N41semanticchain preserved. Not liveAI or productioncreation."
     }
   ]
 }

@@ -191,8 +191,8 @@
     "time_caps_and_deadline_superseded": true,
     "status": "Ongoing authorized offline product implementation",
     "substantive_restrictions_unchanged": true,
-    "latest_accepted_code": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
-    "accepted_integrated_requirement_count": 5
+    "latest_accepted_code": "c1c226cb6039bab45cba4637b506745a76576826",
+    "accepted_integrated_requirement_count": 6
   },
   "ae_pilot": {
     "packet_id": "AE-PILOT-01",
@@ -253,6 +253,11 @@
     "offline_acceptance": "acedc98a865d3f342d42bb41696e18c344bd9526",
     "live_host_status": "docs/bark/engineering/2026-10-26-ae-pilot/NETWORK-READINESS-REPUBLISH01.json",
     "republish_reported": true,
-    "pilot_only_continuation": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md"
+    "pilot_only_continuation": "docs/bark/engineering/2026-10-26-ae-pilot/PILOT-CONTINUATION-REPUBLISH01.md",
+    "continuation_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+    "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
+    "source_native_dispatch_enabled": false,
+    "native_wiring_candidate": "740022b783d1b7b46470cb98de106ed4de4919ac",
+    "native_review": "Pending existingindependentreviewer; not modelacceptance"
   }
 }
