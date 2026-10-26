@@ -134,7 +134,8 @@
         "N29",
         "N30",
         "N31",
-        "N32"
+        "N32",
+        "N33"
       ],
       "activity": "N24/N26/N27/N28 compatibility and importer/N29/N30/N31; N32 still active",
       "final_window_checks": {
@@ -1246,6 +1247,32 @@
       "worktree": "/workspace/BARK-overnight-creator-handoff",
       "branch": "overnight/creator-appearance-handoff-2026-10-26",
       "base": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc"
+    },
+    {
+      "id": "N33",
+      "title": "Correct demonstrated muted-text contrast in companion views",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [],
+      "base": "df72e1391ffa36305265777dd3cc08adc0d36405",
+      "worktree": "/workspace/BARK-overnight-contrast",
+      "branch": "overnight/companion-contrast-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/beneficiary-study/style.css",
+        "phase-a/launchpad/overnight/creator-studio/style.css",
+        "phase-a/launchpad/overnight/contrast-check/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTRAST-REPORT.md"
+      ],
+      "acceptance": [
+        "Correct observed visible small muted text ratio4.3425:1 on#1e1e26; retain selected Obsidian/Champagne hierarchy and green policy",
+        "No behavior, state, rights, economic or authority change",
+        "Actual rendered-text measurements and focused responsive screenshots; exclusions explicit",
+        "Frozen candidate and independent review; historical source/evidence preserved"
+      ],
+      "candidate": null,
+      "independent_review": null,
+      "evidence": "ROOT-CONTRAST-INITIAL.json:beneficiary7 and creator-studio11 rendered failures; interface/order initial views0",
+      "limits": "Only two observed styles and bounded check/report ownership; interface remains N32-exclusive; no new library/tool"
     }
   ],
   "usage": {
@@ -1675,6 +1702,12 @@
       "observed_utc": "2026-10-26T06:21:03.844523Z",
       "event": "24 accepted components; current draft/support fixes await independent closure and N32 remains active",
       "receipt": "WINDOW-CHECKPOINT-0624.json"
+    },
+    {
+      "event": "Admit focused correction for demonstrated small-text contrast in beneficiary and appearance panels; no speculative feature",
+      "tasks": [
+        "N33"
+      ]
     }
   ],
   "rolling_supply": {
