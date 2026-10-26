@@ -444,7 +444,12 @@
         "fix_owner": "overnight_journal",
         "economic_or_permission_change": false
       },
-      "previous_candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496"
+      "previous_candidate": "d5560cecc881d113b24f1bc3e49a0a93f9358496",
+      "current_runtime_addendum": {
+        "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+        "status": "independent compatibility review pending",
+        "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
+      }
     },
     {
       "id": "N12",
@@ -732,7 +737,12 @@
       ],
       "prior_candidates": [
         "99a9ec54c49f1709575d1fa1b9e698d6ad95e1c6"
-      ]
+      ],
+      "current_runtime_addendum": {
+        "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+        "status": "independent compatibility review pending",
+        "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
+      }
     },
     {
       "id": "N19",
@@ -928,13 +938,18 @@
       "base": "6e519ec",
       "integration": "86b98b9",
       "implementer_tests": "16studio/storage+9N18 compatibility;15browser groups",
-      "activity": "Frozen; pure N11 runtime unchanged and default stateless behavior retained"
+      "activity": "Frozen; pure N11 runtime unchanged and default stateless behavior retained",
+      "current_runtime_addendum": {
+        "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+        "status": "independent compatibility review pending",
+        "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
+      }
     },
     {
       "id": "N25",
       "title": "Read-only window register consistency checker",
       "owner": "coordinator",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [],
       "files": [
         "phase-a/launchpad/overnight/check_window.py",
@@ -949,10 +964,18 @@
         "Report only; no scheduling, authorization, mutation or cap reset"
       ],
       "candidate": "47e98b617f854461c0138bd1143a93ef5fe991d2",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "47e98b617f854461c0138bd1143a93ef5fe991d2",
+        "commit": "3bdf084fe5fade4308f131260173b0b2f30ba2dd",
+        "unit_groups": 10,
+        "independent_groups": 4,
+        "negative_cases": 43,
+        "material_findings_open": 0,
+        "scope": "Read-only declared structure only; no semantic, agent, authority or automatic-admission proof"
+      },
       "implementer_tests": "10 corruption groups and current real register pass after binding fix",
       "previous_candidate": "4864eacec85333c9a142a9aa323013412e761ed1",
-      "review_finding": "Present falsy/alias source bindings now checked; independent closure pending"
+      "review_finding": "Present-source binding P2 independently closed"
     },
     {
       "id": "N26",
@@ -1038,7 +1061,8 @@
       "worktree": "/workspace/BARK-overnight-appearance-import",
       "branch": "overnight/appearance-import-2026-10-26",
       "base": "e33cd96c19825c044003588fed5e4f09807766c9",
-      "compatibility_gate": "Legacy short-Unicode URL save reproduces persistent canonical expansion; validator/replay remain unchanged. Minimal exporter refusal and explicit N28 current-model pin receipt/startup selector require fresh compatibility review; no silent rewrite of historical data."
+      "compatibility_gate": "Legacy short-Unicode URL save reproduces persistent canonical expansion; validator/replay remain unchanged. Minimal exporter refusal and explicit N28 current-model pin receipt/startup selector require fresh compatibility review; no silent rewrite of historical data.",
+      "export_boundary_candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80"
     },
     {
       "id": "N29",
@@ -1397,6 +1421,10 @@
     {
       "event": "Read-only activity frozen; explicitly selected archived support draft admitted on released interface owner",
       "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed"
+    },
+    {
+      "event": "Read-only register checker accepted; exporter legacy-compatibility fix frozen separately while importer continues",
+      "review": "3bdf084fe5fade4308f131260173b0b2f30ba2dd"
     }
   ],
   "rolling_supply": {

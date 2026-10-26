@@ -356,6 +356,14 @@
       "exit": 0,
       "passed": 49,
       "scope": "New read-only activity plus retained interface regressions; independent review pending"
+    },
+    {
+      "candidate": "6dceb7bc8dadace2721b40c0947c4a497d7b1d80",
+      "assembly": "e2805ae",
+      "command": "node --test creator-studio/*.test.mjs creator-studio/export-boundary-2026-10-26/*.test.mjs creation-assistance-study/model.test.mjs",
+      "exit": 0,
+      "passed": 30,
+      "scope": "Export-only fix, unchanged legacy replay and current startup pin verification; independent addendum pending"
     }
   ],
   "findings": [
@@ -455,7 +463,7 @@
       "kind": "independent P2",
       "candidate_fix": "47e98b617f854461c0138bd1143a93ef5fe991d2",
       "issue": "Present falsy candidate and ignored source_candidate alias could pass structural receipt validation",
-      "status": "Strict present-field validation fixed; 10 groups/current register pass; independent closure pending"
+      "status": "Independently closed at47e98b6; review3bdf084"
     }
   ],
   "new_packages": 0,
