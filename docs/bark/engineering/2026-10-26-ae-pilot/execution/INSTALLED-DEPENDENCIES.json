@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "name": "bark-isolated-ae-pilot",
+  "dependencies": {
+    "@openai/codex-sdk": {
+      "version": "0.159.2",
+      "resolved": "https://registry.npmjs.org/@openai/codex-sdk/-/codex-sdk-0.159.2.tgz",
+      "overridden": false
+    }
+  }
+}

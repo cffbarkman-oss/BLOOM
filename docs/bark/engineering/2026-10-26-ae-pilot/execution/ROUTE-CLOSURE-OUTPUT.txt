@@ -1,0 +1,247 @@
+{
+  "task": "AE-T01",
+  "execution": "EXISTING_AUTHOR_LOCAL_NO_MODEL",
+  "startedUtc": "2026-10-26T17:47:41.262Z",
+  "graphs": [
+    {
+      "kind": "creator",
+      "scope": "PARSE_ONLY_STATIC_BROWSER_IMPORT_CLOSURE",
+      "origin": "http://127.0.0.1:34383",
+      "entries": [
+        "/app.js"
+      ],
+      "modules": [
+        {
+          "path": "/action-response.mjs",
+          "bytes": 3962,
+          "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+          "dependencies": []
+        },
+        {
+          "path": "/activity-ui.js",
+          "bytes": 16917,
+          "sha256": "bbfba110b003f484c2dc6c5cd76e54bccda7f864233f84362aafe97dd852b015",
+          "dependencies": [
+            "/discovery-ui.js"
+          ]
+        },
+        {
+          "path": "/app.js",
+          "bytes": 34039,
+          "sha256": "0a7e5af3c7a10b3627e4af39d9c3575b2d79b9fb28b44b1aa031d103a9bf7826",
+          "dependencies": [
+            "/context-links.mjs",
+            "/watchlist-ui.js",
+            "/appearance-handoff-ui.js",
+            "/positions-ui.js",
+            "/activity-ui.js",
+            "/presets-ui.js",
+            "/support-ui.js",
+            "/discovery-ui.js"
+          ]
+        },
+        {
+          "path": "/appearance-handoff-ui.js",
+          "bytes": 22828,
+          "sha256": "a18fcae1935def5a7a4b2ced951486e89ceafc0400b22763375b2fd5219767a1",
+          "dependencies": [
+            "/appearance.mjs",
+            "/import-contract.mjs",
+            "/action-response.mjs"
+          ]
+        },
+        {
+          "path": "/appearance.mjs",
+          "bytes": 3746,
+          "sha256": "ad9d6bc1965cb8299a8c85cb8d0a660f055e31ab8cfb4eba57dc5b2dad7e2c5c",
+          "dependencies": []
+        },
+        {
+          "path": "/chart-study/data.mjs",
+          "bytes": 3167,
+          "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8",
+          "dependencies": []
+        },
+        {
+          "path": "/context-contract/facts.mjs",
+          "bytes": 5410,
+          "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf",
+          "dependencies": []
+        },
+        {
+          "path": "/context-contract/index.mjs",
+          "bytes": 10417,
+          "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365",
+          "dependencies": [
+            "/chart-study/data.mjs",
+            "/interface/action-response.mjs",
+            "/context-contract/facts.mjs"
+          ]
+        },
+        {
+          "path": "/context-links.mjs",
+          "bytes": 2788,
+          "sha256": "f8bf73673500734736356852b76af563bcedaaa8b8bde061e8a7b4d22d249589",
+          "dependencies": [
+            "/context-contract/index.mjs",
+            "/study-navigation.mjs"
+          ]
+        },
+        {
+          "path": "/discovery-ui.js",
+          "bytes": 3668,
+          "sha256": "98aa657bb07589fcee400611ad00638f405de4a4a2e997b72ac5b0477dc04c11",
+          "dependencies": []
+        },
+        {
+          "path": "/import-contract.mjs",
+          "bytes": 2526,
+          "sha256": "868d3b54d778cba9d91136cc21d825af7670e3c61f3c669dcacf97b19bbbf02f",
+          "dependencies": [
+            "/appearance.mjs"
+          ]
+        },
+        {
+          "path": "/interface/action-response.mjs",
+          "bytes": 3962,
+          "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+          "dependencies": []
+        },
+        {
+          "path": "/positions-ui.js",
+          "bytes": 6245,
+          "sha256": "5d510f1951f7f7793e3ca36f19eea4617b8aebea44a197841500f53e42f049e5",
+          "dependencies": []
+        },
+        {
+          "path": "/presets-ui.js",
+          "bytes": 3305,
+          "sha256": "aa14ba28a17ee9c771270e93add3609837e71b61d6330129594e9a5bb9d02941",
+          "dependencies": [
+            "/discovery-ui.js"
+          ]
+        },
+        {
+          "path": "/study-navigation.mjs",
+          "bytes": 1197,
+          "sha256": "2b1079ac479fadd703176a4720d795f6609be372fd0a281f07f06e702272bb10",
+          "dependencies": []
+        },
+        {
+          "path": "/support-ui.js",
+          "bytes": 13627,
+          "sha256": "1e1e082762934a82254153289091a015b14e2610490534f8da324cc1a50aa249",
+          "dependencies": []
+        },
+        {
+          "path": "/watchlist-ui.js",
+          "bytes": 10190,
+          "sha256": "034a152d570f243c294aaac0d5294e70b2bf9c48f18429ca33ad0c2854625251",
+          "dependencies": [
+            "/watchlist.mjs",
+            "/discovery-ui.js",
+            "/appearance-handoff-ui.js"
+          ]
+        },
+        {
+          "path": "/watchlist.mjs",
+          "bytes": 3623,
+          "sha256": "25f6bd04dc97bb37b1886f56fc23415a050941597e40ae5e9ef99ef2c2601157",
+          "dependencies": []
+        }
+      ],
+      "moduleCount": 18,
+      "graphSha256": "88ba913ad781dbf50313a9b288de32930404b3ccae3ab007c14fb782c2f12f7c",
+      "evaluated": false,
+      "dynamicImport": "CONSERVATIVELY_REJECTED_LEXICAL_LOOKALIKE",
+      "claim": "Fixed-route static imports only; not all runtime resources or native dependencies",
+      "journalUnchanged": true,
+      "staticRequests": 18
+    },
+    {
+      "kind": "orders",
+      "scope": "PARSE_ONLY_STATIC_BROWSER_IMPORT_CLOSURE",
+      "origin": "http://127.0.0.1:38951",
+      "entries": [
+        "/app.js"
+      ],
+      "modules": [
+        {
+          "path": "/action-response.mjs",
+          "bytes": 3962,
+          "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+          "dependencies": []
+        },
+        {
+          "path": "/app.js",
+          "bytes": 21008,
+          "sha256": "d3002013f471d8d16c9ceec303ffaa821bac0ae4593e6a6b83208f131c7bd138",
+          "dependencies": [
+            "/context-card.mjs",
+            "/action-response.mjs"
+          ]
+        },
+        {
+          "path": "/chart-study/data.mjs",
+          "bytes": 3167,
+          "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8",
+          "dependencies": []
+        },
+        {
+          "path": "/context-card.mjs",
+          "bytes": 4013,
+          "sha256": "481c805995a16d902892edaa686c10af5042d491ddea8e8ce9eb9b8dd810698a",
+          "dependencies": [
+            "/context-contract/index.mjs",
+            "/context-route.mjs"
+          ]
+        },
+        {
+          "path": "/context-contract/facts.mjs",
+          "bytes": 5410,
+          "sha256": "4cc0c05e98140af31a64969c731c297ec7bb56c7685e6aee707d6ec122277baf",
+          "dependencies": []
+        },
+        {
+          "path": "/context-contract/index.mjs",
+          "bytes": 10417,
+          "sha256": "d254577ee37381e0b537a74a94ddf5cf8d51412e046063e857c7f8c958586365",
+          "dependencies": [
+            "/chart-study/data.mjs",
+            "/interface/action-response.mjs",
+            "/context-contract/facts.mjs"
+          ]
+        },
+        {
+          "path": "/context-route.mjs",
+          "bytes": 912,
+          "sha256": "8f360a313b401b30de5c8333faea9463fcd15539552ba60a44e0c857f696442b",
+          "dependencies": [
+            "/context-contract/index.mjs"
+          ]
+        },
+        {
+          "path": "/interface/action-response.mjs",
+          "bytes": 3962,
+          "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+          "dependencies": []
+        }
+      ],
+      "moduleCount": 8,
+      "graphSha256": "4f8ccbee0583d13abc34c64eb848950cb581a385a09fef8176b4961bb17d5e76",
+      "evaluated": false,
+      "dynamicImport": "CONSERVATIVELY_REJECTED_LEXICAL_LOOKALIKE",
+      "claim": "Fixed-route static imports only; not all runtime resources or native dependencies",
+      "journalUnchanged": true,
+      "staticRequests": 8
+    }
+  ],
+  "status": "PASS",
+  "base": "99c37f9537dd8bbb7b10b43beb3104d9cb643f44",
+  "capsuleSha256": "fdd14eb5f7968cae005b452d7406f5cdf288175cc5786345538007a4dd3de729",
+  "finishedUtc": "2026-10-26T17:47:41.438Z",
+  "cleanup": {
+    "serversClosed": true,
+    "tempJournalsRemoved": true
+  }
+}

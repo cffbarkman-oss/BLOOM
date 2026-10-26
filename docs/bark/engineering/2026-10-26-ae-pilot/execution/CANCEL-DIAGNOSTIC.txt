@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: AbortSignal plus isolated PID namespace terminates fixture descendants before cancellation release
+not ok 1 - AbortSignal plus isolated PID namespace terminates fixture descendants before cancellation release
+  ---
+  duration_ms: 164.939037
+  type: 'test'
+  location: '/workspace/BARK-ae-pilot/engineering/ae-pilot/test/sdk.test.mjs:19:1'
+  failureType: 'testCodeFailure'
+  error: `actual parent and descendant must exist before cancel {"hostRaw":"385105\\n","host":385105,"descendants":[],"script":"#!/bin/sh\\nprintf '%s\\\\n' \\"$$\\" > '/tmp/bark-ae-sdk-Rm8gOJ/task/boundary-host.pid'\\nexec /usr/bin/bwrap '--unshare-all' '--new-session' '--die-with-parent' '--ro-bind' '/usr' '/usr' '--ro-bind' '/lib' '/lib' '--ro-bind' '/lib64' '/lib64' '--proc' '/proc' '--dev' '/dev' '--tmpfs' '/tmp' '--dir' '/runtime' '--ro-bind' '/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node' '/runtime/node' '--bind' '/tmp/bark-ae-sdk-Rm8gOJ/task' '/task' '--chdir' '/task' '--clearenv' '--setenv' 'PATH' '/usr/bin:/bin' '--setenv' 'HOME' '/tmp' '/runtime/node' '/task/fixture-worker.mjs' \\"$@\\"\\n"}`
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/BARK-ae-pilot/engineering/ae-pilot/test/sdk.test.mjs:19:501)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 240.784927

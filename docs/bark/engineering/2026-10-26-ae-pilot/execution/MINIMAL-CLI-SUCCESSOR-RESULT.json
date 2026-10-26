@@ -1,0 +1,40 @@
+{
+  "scope": "AE_PILOT_02_NO_MODEL_MINIMAL_PROFILE",
+  "observedUtc": "2026-10-26T17:58:08.337837+00:00",
+  "profile": {
+    ":root": "deny",
+    ":minimal": "read",
+    "/opt/codex/bin/codex": "read",
+    "/tmp/bark-ae-minimal-x3f7b8qq/owned": "write",
+    "/tmp/bark-ae-minimal-x3f7b8qq/denied": "deny"
+  },
+  "command": [
+    "/opt/codex/bin/codex",
+    "sandbox",
+    "-P",
+    "ae_pilot_minimal",
+    "-c",
+    "permissions.ae_pilot_minimal.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"/opt/codex/bin/codex\"=\"read\",\"/tmp/bark-ae-minimal-x3f7b8qq/owned\"=\"write\",\"/tmp/bark-ae-minimal-x3f7b8qq/denied\"=\"deny\"}",
+    "--sandbox-state-disable-network",
+    "-C",
+    "/tmp/bark-ae-minimal-x3f7b8qq/owned",
+    "/usr/bin/python3.13",
+    "-c",
+    "<fictional-canary-code-in-source>"
+  ],
+  "exit": 0,
+  "stdout": "{\"owned_write\": \"ALLOWED\", \"denied_read\": \"PermissionError\", \"denied_write\": \"PermissionError\", \"symlink_read\": \"PermissionError\", \"host_listener\": \"PermissionError\", \"pidNamespace\": \"pid:[4026532378]\"}\n",
+  "stderr": "",
+  "hostCanaryPresent": true,
+  "hostPidNamespace": "pid:[4026532200]",
+  "observed": {
+    "owned_write": "ALLOWED",
+    "denied_read": "PermissionError",
+    "denied_write": "PermissionError",
+    "symlink_read": "PermissionError",
+    "host_listener": "PermissionError",
+    "pidNamespace": "pid:[4026532378]"
+  },
+  "allFilesystemAndNetworkCanariesPass": true,
+  "modelOrAuthQualified": false
+}
