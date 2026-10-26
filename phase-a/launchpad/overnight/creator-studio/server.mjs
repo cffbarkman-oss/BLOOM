@@ -1,8 +1,8 @@
 /** Temporary synthetic preview service. No persistent state or publication endpoint. */
-import http from 'node:http';import {randomBytes,timingSafeEqual} from 'node:crypto';import {readFile} from 'node:fs/promises';import {resolve,dirname} from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {initialPreview,preview,exportAppearance} from './model.mjs';import {openDraftStorage,statelessDraftStorage} from './draft-storage.mjs';
+import http from 'node:http';import {randomBytes,timingSafeEqual} from 'node:crypto';import {readFile} from 'node:fs/promises';import {resolve,dirname} from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {initialPreview,preview,exportAppearance} from './model.mjs';import {statelessDraftStorage} from './draft-storage.mjs';import {openAdmittedDraftStorage} from './draft-admission.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 export async function startStudioHarness({directory}={}){
- const storage=directory!==undefined?await openDraftStorage(directory):null;
+ const storage=directory!==undefined?await openAdmittedDraftStorage(directory):null;
  const token=randomBytes(24).toString('hex'),files=new Map(),audit=[];let origin,closed=false;
  try{for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/appearance.mjs','appearance.mjs','text/javascript'],['/draft-ui.js','draft-ui.js','text/javascript'],['/import-ui.js','import-ui.js','text/javascript'],['/import-contract.mjs','import-contract.mjs','text/javascript'],['/style.css','style.css','text/css'],['/orchard.svg','../../../workspace-study/src/orchard.svg','image/svg+xml']])files.set(url,{bytes:await readFile(resolve(here,file)),type});}catch(error){await storage?.close();throw error;}
  const server=http.createServer(async(req,res)=>{
