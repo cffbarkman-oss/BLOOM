@@ -38,6 +38,11 @@
       "details": "390×844 reload and reconciliation preserve one applied debit"
     },
     {
+      "name": "dialog-accessible-name",
+      "status": "PASS",
+      "details": "Native accessibility tree exposes the archive dialog title"
+    },
+    {
       "name": "archive-dialog-keyboard-cancel",
       "status": "PASS",
       "details": "Escape cancels without resetting study"

@@ -34,8 +34,8 @@
   "files": [
     {
       "path": "CHECKS.json",
-      "sha256": "5db5b7b9624866a1bd83bda01ccb7a9d86d33e840b28c1afed57ea055aade750",
-      "bytes": 2547
+      "sha256": "896b6b77c42ba3dee245c0bda9c11416f6e2c915addff450f9f8e250fe243aa3",
+      "bytes": 2702
     },
     {
       "path": "README.md",
@@ -44,13 +44,13 @@
     },
     {
       "path": "app.js",
-      "sha256": "58a97ff694993fe0bdf22a162009894781b47d7b6754001036533fd922548cd1",
-      "bytes": 21076
+      "sha256": "27e46d7cf2d603081e5699f4da707071f10094812f73b10a4996108d08d3eecd",
+      "bytes": 21191
     },
     {
       "path": "check.mjs",
-      "sha256": "17cb9180d824f29909e97c0e0cdf3344a3fb0b022aeadf496033502c8c7cf1fc",
-      "bytes": 10539
+      "sha256": "72e3d949891048b889a3968b861c3a9707fb0bb5d17758f2ded701642cdd75c3",
+      "bytes": 10779
     },
     {
       "path": "http.test.mjs",
@@ -125,7 +125,7 @@
   ],
   "tests": {
     "node_tests": 11,
-    "browser_groups": 13,
+    "browser_groups": 14,
     "screenshots": 7,
     "fresh_sessions_after_delayed_response_fix": 3
   },
@@ -138,5 +138,6 @@
     "Local journal is not production account storage or cryptographic authenticity",
     "No live charity/holder distribution, AI or wallet integration"
   ],
-  "delayed_response_fix": "Root-observed stale-consent race corrected; actual held-response and compound-interaction tests added"
+  "delayed_response_fix": "Root-observed stale-consent race corrected; actual held-response and compound-interaction tests added",
+  "dialog_accessibility_fix": "Native AX tree verifies named archive dialog; two fresh browser sessions after correction"
 }

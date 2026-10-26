@@ -25,3 +25,7 @@ Root reproduced a real browser race in the initial candidate: a second quote rev
 The correction disables transient consent and trade-form controls while saving, adds an explicit `whenSettled` contract with an outer interaction counter for creator save→validate, and keeps error completion/focus deterministic. New browser cases deliberately hold the validation and quote-review responses; they prove no premature settlement or enabled stale consent. Error handling is also checked.
 
 After the correction, 11 Node tests and 13 browser groups pass. The browser groups passed in three fresh sessions (one recaptured, two read-only repeats); no sleep is used as a correctness condition. Seven captures and their hashes are refreshed only in the new overnight namespace. Independent review remains pending.
+
+## Archive dialog accessibility correction
+
+Independent review found the native dialog had no accessible name. The archive dialog now binds its visible title and explanation through aria-labelledby/aria-describedby. A real Chromium accessibility-tree assertion checks role dialog / name Archive this study? while open, alongside existing focus/Escape/confirm checks. 11 Node and 14 browser groups pass after this correction, including a fresh repeat. This is a targeted accessibility fix, not WCAG or whole-product certification.
