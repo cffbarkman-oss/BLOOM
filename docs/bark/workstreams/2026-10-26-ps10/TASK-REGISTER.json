@@ -1118,7 +1118,7 @@
       "title": "Explicit saved current chart view with exact dataset/window context",
       "owner": "overnight_journal",
       "state": "actual_missing_capability_proved_common_contract_preparation",
-      "base": "43f165d5",
+      "base": "43f165d29687859f3e89055b9e089774180ff6d5",
       "files": [
         "Chart presentation/current-view/library/workspace adapters and focused tests/evidence only; no interface/launcher/sourceguard files"
       ],
@@ -1148,13 +1148,14 @@
         "No data/price/account/authority alias or financial/journal change",
         "No new package/renderer/backend/network",
         "No codec-only or wholeCH17 acceptance claim"
-      ]
+      ],
+      "proof_status": "Author-reproduced; frozen proof/source receipt and independent review pending"
     },
     {
       "id": "PS10-I05",
       "title": "Actual creator to started existing studio entry integration",
       "owner": "root launcher/source assembly; overnight_interface new browser driver",
-      "state": "launcher_composition_23Node_pass_driver_ready_to_bind",
+      "state": "actual_browser_driver_selector_correction_in_progress",
       "files": [
         "Root launcher/manifest/checker/wrapper",
         "Author new workspace-index/studio-entry-integration-browser-check.mjs only +driver evidence"
@@ -1179,7 +1180,15 @@
       },
       "candidate": null,
       "review": null,
-      "local_checks": "23 launcher/source membership checks pass; actual combined browser driver awaits launcher pin"
+      "local_checks": "23 launcher/source membership checks pass; actual combined browser driver awaits launcher pin",
+      "source_candidate": "3c09a651b4d0373a2fff53d4009a2f73638850f3",
+      "rework_evidence": [
+        {
+          "kind": "DRIVER_ONLY",
+          "summary": "First driver used explicit submit type selector; existing button is implicit submit. Runtime not changed; original attempt-01 retained.",
+          "state": "narrow_driver_correction_in_progress"
+        }
+      ]
     }
   ],
   "ready_successors": [
