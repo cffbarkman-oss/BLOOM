@@ -2,19 +2,19 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'../../../..');
 import {verifyAssembly} from './source-check.mjs';
 test('original evidence and explicitly updated active runtime assembly remain verified',async()=>{
- const report=await verifyAssembly();assert.equal(report.runtimeFiles,12);assert.equal(report.manifest,'RUNTIME-ASSEMBLY-CONTINUATION.json');assert.deepEqual(report.changedCandidates.map(r=>r.task).sort(),['N39','N43','N45','N45']);
+ const report=await verifyAssembly();assert.equal(report.runtimeFiles,12);assert.equal(report.manifest,'RUNTIME-ASSEMBLY-RESPONSE.json');assert.deepEqual(report.changedCandidates.map(r=>r.task).sort(),['N39','N43','N45','N45','N46','N47']);
 });
 test('active runtime corruption is rejected, including admitted N27 and unchanged servers',async()=>{
- for(const target of ['phase-a/launchpad/overnight/interface/server.mjs','phase-a/launchpad/overnight/creator-studio/server.mjs','phase-a/launchpad/overnight/order-study/server.mjs']){
+ for(const target of ['phase-a/launchpad/overnight/interface/server.mjs','phase-a/launchpad/overnight/creator-studio/server.mjs','phase-a/launchpad/overnight/order-study/server.mjs','phase-a/launchpad/overnight/wallet-boundary-study/server.mjs','phase-a/launchpad/overnight/notification-study/server.mjs']){
   await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(root,target)?Buffer.concat([bytes,Buffer.from('changed runtime')]):bytes;}}),/ACTIVE_RUNTIME_CHANGED/);
  }
 });
 test('current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests',async()=>{
- const target=resolve(here,'RUNTIME-ASSEMBLY-CONTINUATION.json');
+ const target=resolve(here,'RUNTIME-ASSEMBLY-RESPONSE.json');
  for(const mutate of [m=>m.changedCandidates.pop(),m=>m.changedCandidates.push(m.changedCandidates[0]),m=>m.changedCandidates[0].commit='0'.repeat(40),m=>m.changedCandidates[0].sha256='0'.repeat(64),m=>m.changedCandidates[0].task='unassigned',m=>m.runtime.pop()]){
   await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);if(path!==target)return bytes;const changed=JSON.parse(bytes);mutate(changed);return Buffer.from(JSON.stringify(changed));}}));
  }
- for(const name of ['RUNTIME-ASSEMBLY-N27.json','RUNTIME-ASSEMBLY-CURRENT.json','RUNTIME-ASSEMBLY-WATCHLIST.json','RUNTIME-ASSEMBLY-LIBRARY.json','RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json','REUSE-RECORD.json'])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(here,name)?Buffer.concat([bytes,Buffer.from('\n')]):bytes;}}),/PREVIOUS_MANIFEST_BYTES_CHANGED|ORIGINAL_RECEIPT_BYTES_CHANGED/);
+ for(const name of ['RUNTIME-ASSEMBLY-N27.json','RUNTIME-ASSEMBLY-CURRENT.json','RUNTIME-ASSEMBLY-WATCHLIST.json','RUNTIME-ASSEMBLY-LIBRARY.json','RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json','RUNTIME-ASSEMBLY-CONTINUATION.json','REUSE-RECORD.json'])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(here,name)?Buffer.concat([bytes,Buffer.from('\n')]):bytes;}}),/PREVIOUS_MANIFEST_BYTES_CHANGED|ORIGINAL_RECEIPT_BYTES_CHANGED/);
  await assert.rejects(verifyAssembly({manifestName:'../unreviewed.json'}),/EXPLICIT_KNOWN_MANIFEST_REQUIRED/);
 });
 test('index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks',()=>{
@@ -29,4 +29,10 @@ test('navigation server exposes only its read-only local projection with no prox
   for(const [path,options,status] of [['/api/index',{},200],['/api/index',{method:'POST'},405],['/api/index?url=http://outside.example',{},404],['/proxy',{},404],['/api/index',{headers:{Origin:'https://outside.example'}},403],['/api/index',{headers:{Cookie:'token=secret'}},403],['/api/index',{headers:{Authorization:'Bearer secret'}},403]])assert.equal((await fetch(h.origin+path,options)).status,status);
   const html=await(await fetch(h.origin)).text();assert.ok(!/<iframe(?:\s|>)/.test(html));assert.match(html,/read-only|Read-only/);
  }finally{await h.close();await h.close();}
+});
+
+test('selected response-supporting sources require exact membership, candidate and active bytes',async()=>{
+ const manifestPath=resolve(here,'RUNTIME-ASSEMBLY-RESPONSE.json'),manifest=JSON.parse(await readFile(manifestPath));assert.equal(manifest.responseSources.length,9);
+ for(const row of manifest.responseSources)await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(root,row.path)?Buffer.concat([bytes,Buffer.from('changed response source')]):bytes;}}),/ACTIVE_RESPONSE_SOURCE_CHANGED/);
+ for(const mutate of [m=>m.responseSources.pop(),m=>m.responseSources.push(m.responseSources[0]),m=>m.responseSources[0].sourceTask='N46',m=>m.responseSources[0].sourceCommit='0'.repeat(40),m=>m.responseSources[0].sha256='0'.repeat(64)])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);if(path!==manifestPath)return bytes;const changed=JSON.parse(bytes);mutate(changed);return Buffer.from(JSON.stringify(changed));}}));
 });
