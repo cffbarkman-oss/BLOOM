@@ -1,3 +1,5 @@
+> **Later owner resolution — 26 October 2026:** [Option2 capable-release package and both clarifications](../../first-release-sequencing/2026-10-26/README.md) resolve G1–G3 below. This is the preserved earlier audit snapshot, not a current request to choose those matters again. No implementation or stage is activated. Original received bytes are preserved at ebde5e888edc9ffeb972b5dfdf811d06b862fde5.
+
 # Bark first release completeness audit
 
 26 October 2026. Planning-only audit of the approved standalone Bark-launched Solana creator-to-trader release.

@@ -13,12 +13,13 @@
     "G2",
     "G3"
   ],
-  "recommendations_not_selected": true,
   "technical_code_or_runtime_suite_executed": false,
   "original_owner_request_hash_verified": true,
   "Ruffs_source_lines_verified": [
     597,
     607
   ],
-  "stage_activation": false
+  "stage_activation": false,
+  "original_recommendations_not_selected_at_receipt": true,
+  "current_G1_G2_G3_status": "resolved by docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md"
 }

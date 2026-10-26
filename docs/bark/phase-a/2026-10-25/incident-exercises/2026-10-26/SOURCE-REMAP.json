@@ -39,7 +39,7 @@
     {
       "name": "user_rehearsal",
       "path": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/README.md",
-      "sha256": "065947b90ebc4e9975caa794997b4f7a9f9989e8625d0acaaa1f63842b8f9368"
+      "sha256": "659df8d8bb26ecb2df281739c8c0e9a11a714bcb39f5053f94018a7b35c8e16e"
     }
   ],
   "files": [
@@ -91,5 +91,12 @@
   "scenarios": 8,
   "data_recovery_target": "Generic <=15min still needs exact data-class/RPO/RTO mapping; no permission to lose acknowledged financial records",
   "governance_numbers": "Retain source delegated pilot/proposed status; actual independent people/quorum/custody/configuration remain unappointed/unqualified",
-  "S7_green_dashboard": "Fictional inject, not approval of generic green UI; actual product green remains financial gains only"
+  "S7_green_dashboard": "Fictional inject, not approval of generic green UI; actual product green remains financial gains only",
+  "later_owner_sequencing_source_updates": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/README.md",
+      "prior_sha256": "065947b90ebc4e9975caa794997b4f7a9f9989e8625d0acaaa1f63842b8f9368",
+      "current_sha256": "659df8d8bb26ecb2df281739c8c0e9a11a714bcb39f5053f94018a7b35c8e16e"
+    }
+  ]
 }

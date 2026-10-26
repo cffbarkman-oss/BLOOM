@@ -30,7 +30,7 @@ These remain pilot hypotheses, not population-level proof or validated product-m
 
 ## Cohorts and coverage
 
-Preserve the baseline proposed first wave 15 adults, then 30 and 60, with total cohort mix 30 experienced traders, 15 beginners, 10 creators and 5 community organizers. The source excerpt does not settle whether wave figures are cumulative or additional; recover that detail before enrollment. Do not silently alter the mix to favor creators or count the same person twice. Assign primary cohort roles and separately record secondary experience.
+**26October owner clarification:** [waves are15→30→60 cumulative unique participants](../../first-release-sequencing/2026-10-26/README.md), with final mix30experienced traders,15beginners,10creators and5community organizers. This supersedes the earlier source-counting ambiguity only. Repeated sessions do not add participants; do not alter the mix. Assign primary cohort roles and separately record secondary experience. No recruitment/session authority follows.
 
 Design the creator lane for both curve and direct-funded creation. The trader lane covers curve, migrated-pool and direct-funded trading. Community organizers examine announcements, public chat and reports. Route/device assignment and session lengths below are draft research methods, not changes to product scope or sample commitments.
 

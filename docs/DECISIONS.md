@@ -253,3 +253,14 @@ Effective selection:
 - The owner's agreement with the next-stage refinements preserves the separation of local journal/recovery from admitted offline construction, dependency gates, evidence categories and existing caps. It does not activate that proposal or reset Phase A.
 
 The [qualification proposal](bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26/README.md) supplies the proposed evidence and acceptance plan. Historical recommendations remain dated history; this explicit selection governs where they previously described the preferred routes as undecided.
+
+
+## 2026-10-26 — capable standalone launchpad and both sequencing clarifications approved
+
+Exact owner instruction: “Choose Option 2 and both clarifications. Preserve approved rights and economics, record the package, and have WORKING assess its delivery implications as planning only, without spending or activating a stage.”
+
+The [complete sequencing package](bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md) resolves the preceding audit's G1–G3. First release includes the approved conditioned orders/ladders/linked stop-loss/take-profit/partial fills, chart families, community/live-performance progression, rank cashback/referrals/claims, free optional creation assistance, qualified Solana charity/holder creator-share controls, and unfunded boost information/nomination/review. Both creation paths, visual studio, wallets and all earlier rights remain. Pro/Max sales, funded campaigns, paper/competition routes and specialist features retain their explicitly later gates. No new order cap or paid execution priority.
+
+Eligible live founding history starts with the standalone release and retains losses, fees, flow-neutral and withdrawn profits; paper starts when its separate approved account is available, with one provisional $10,000 allocation/no qualifying refills. Pilot enrollment is15→30→60 cumulative unique participants, final mix30experienced/15beginners/10creators/5organizers; no recruitment or sessions authorized.
+
+[WORKING's delivery assessment](bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md) is planning judgement, not an approved estimate/budget. The narrow3.5–6-day slice is not the full release; complete programme cost/duration remains unqualified. This selection creates no engineering/qualification queue, install, controller/SDK execution, spending, custody permission, provider award, hiring, funded tests, deployment, merge, publication, release or fresh Phase-A cap. Protection2/settlement3/fallback2 and ConfigurationA/CandidateA remain unchanged.

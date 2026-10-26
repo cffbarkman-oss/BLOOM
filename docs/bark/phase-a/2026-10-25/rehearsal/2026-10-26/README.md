@@ -42,6 +42,6 @@ The initial content is English. The approved 16-language obligation remains; thi
 | Actual controls, navigation and public terminology | Use observed interface labels at rehearsal time; do not force designs to match invented labels | Integrated desktop/mobile build |
 | Operators and funded support/remediation | Policy targets remain internal, not an unfunded public promise | Costed operating/funding approval |
 | Cohort recruitment, eligibility, consent and records handling | No recruitment or participant collection now | Existing criteria plus responsible-team authorization |
-| Interpretation of 15/30/60 waves | Recover exact intended per-wave versus cumulative enrollment before recruitment; do not silently choose | Original approval record |
+| Cohort counting — clarified26October |15→30→60 cumulative unique participants; final60-person mix unchanged; no sessions/recruitment authorized | [Owner sequencing approval](../../first-release-sequencing/2026-10-26/README.md) |
 
 The pack is complete as a planning artifact. The above inputs are execution dependencies, not missing newly invented product decisions.

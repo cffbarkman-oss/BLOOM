@@ -1,3 +1,5 @@
+> **Latest detailed scope —26October2026:** [capable standalone launchpad and both clarifications](first-release-sequencing/2026-10-26/README.md) now fix first-release timing for conditioned orders/ladders/linked cancellation, chart families, progression/rewards, free creation assistance, Solana charity/holder creator controls and unfunded boost workflow. Founding live/paper clocks and cumulative15/30/60cohorts are settled. [Planning delivery assessment](first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md) does not activate implementation; accepted prototype scope remains finite.
+
 # Launchpad-first readiness —26October2026
 
 Current approved scope: [standalone boundaries](../../amendments/2026-10-25-launchpad-first/OWNER-RELEASE-BOUNDARIES-2026-10-26.md). Current selected test direction: [provisional Configuration A / net targets](../../amendments/2026-10-25-launchpad-first/NET-TARGET-CLARIFICATION-2026-10-26.md). Actual latest branch/commit/PR is reported with the publication receipt; source candidates below remain immutable.

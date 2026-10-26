@@ -50,8 +50,8 @@
   "files": [
     {
       "path": "01-SOURCES-AND-CRITERIA.md",
-      "bytes": 6661,
-      "sha256": "033c4e283abb765327cc29501c48e83695e95feae3056f8560378bdadbb6c42e"
+      "bytes": 6683,
+      "sha256": "ec83300c16a1fb2608c1444958b00c01d4614283b2ef03d8c3d92986207b56e7"
     },
     {
       "path": "02-REHEARSAL-SCRIPTS.md",
@@ -70,8 +70,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5029,
-      "sha256": "065947b90ebc4e9975caa794997b4f7a9f9989e8625d0acaaa1f63842b8f9368"
+      "bytes": 5096,
+      "sha256": "659df8d8bb26ecb2df281739c8c0e9a11a714bcb39f5053f94018a7b35c8e16e"
     },
     {
       "path": "findings.csv",
@@ -112,5 +112,7 @@
       31
     ]
   },
-  "wave_15_30_60_interpretation": "Unresolved per-wave versus cumulative; recover exact source before recruitment, not a new choice selected here"
+  "wave_15_30_60_interpretation": "OWNER_CONFIRMED_CUMULATIVE_UNIQUE_15_30_60_FINAL_MIX_UNCHANGED",
+  "prior_packet_snapshot": "9aa93d409dfcf5f6c59ffbdaf57e25bb67fc601d",
+  "later_owner_resolution_source": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md"
 }

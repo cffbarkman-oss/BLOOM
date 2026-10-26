@@ -27,8 +27,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "203b5b5591f2bb97f178fa5a3b26897eb25e8e2cde001bc063624f1e23c8ecd0",
-      "bytes": 2761
+      "sha256": "66bc87e36dc1470b284f4bbf73e859524540083671aec9ded2f011b6d6cbaa9d",
+      "bytes": 3062
     }
   ],
   "transferred_source_context": {
@@ -71,5 +71,6 @@
   "new_engineering_tasks": 0,
   "publication_recruitment_spending_or_stage_activation_authorized": false,
   "public_launch_date": null,
-  "later_owner_selection": "docs/bark/amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md"
+  "later_owner_selection": "docs/bark/amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md",
+  "later_first_release_sequencing": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md"
 }

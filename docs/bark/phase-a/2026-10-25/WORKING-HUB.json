@@ -83,5 +83,8 @@
     "fallback": "settlementOption2",
     "qualification_or_stage_activated": false
   },
-  "supplied_source_context": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/README.md"
+  "supplied_source_context": "docs/bark/phase-a/2026-10-25/source-context/2026-10-26/README.md",
+  "first_release_sequencing_approval": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+  "first_release_delivery_assessment": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
+  "founding_and_cohorts": "Live history from standalone release; paper qualification with separate account; cumulative15/30/60unique participants, no sessions authorized"
 }

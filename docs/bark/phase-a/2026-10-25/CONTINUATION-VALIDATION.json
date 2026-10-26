@@ -240,5 +240,97 @@
     "engineering_days_consumed": null,
     "effective_model_effort_speed_cost": "unobservable; no settings changes or new provider",
     "source_model_reviews": "accepted for exact finite scopes; all live/deployed gates remain unrun"
+  },
+  "first_release_sequencing_documentation_checkpoint": {
+    "observed_at": "2026-10-26T01:46:45.967752+00:00",
+    "approval": "Option2 capable standalone release plus founding/cohort clarifications; planning only",
+    "canonical_assessment": "first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
+    "audit_G1_G2_G3": "RESOLVED_BY_EXPLICIT_OWNER_SEQUENCING_PACKAGE",
+    "engineering_queue": {
+      "nodes": 20,
+      "active": 0,
+      "ready": 0,
+      "blocked": 0,
+      "stop": "original authorized ready queue exhausted"
+    },
+    "guard_revision": 17,
+    "usage": "unknown; no cap reset or new allowance",
+    "commands": [
+      {
+        "command": "python3 phase-a/evaluation/coordinator/reuse/check_acceptance.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"tasks\": [\n    {\n      \"id\": \"A02-EVAL\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"385aa483a3eabd56a00b4023e657081395e2aef9a3eb5a387a2ec9da79e0f5e5\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"ROUTING\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"b8b8d3abfeb7ec8b3bf209d9a21d1df67250f8a2975dfe9b8bc6656b429139ec\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"UI-WORKSPACE-STUDY\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"ad0a30f4e101c81c65f5ce6b8d552b4d59a3fa382bd066ab4d2756afe46d8be2\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"LP-A01\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"7fd6d86ac751331855f1c49cf84a636fa265658de23ff592f69ebe1108126790\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"QUEUE-GUARD\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"2960ccd4be52f28117a410b67f7484df1d6793c710292ac5605af8fd408c326c\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"LP-A02\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"028dc9a7ad97817c34c2f4633ada26534bfca08ca00d3888d9d35172c1a410d6\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"POLICY-APPLICABILITY\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"b8b8d3abfeb7ec8b3bf209d9a21d1df67250f8a2975dfe9b8bc6656b429139ec\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"LP-MIGRATION-MODEL\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"d28bee98f3b23f3ea8ef10b0a984aab3ab36cdb6a9e6336c4e039175578b9a06\",\n      \"acceptance\": \"pinned review/evidence present\"\n    },\n    {\n      \"id\": \"LP-ENTITLEMENT-MODEL\",\n      \"state\": \"accepted\",\n      \"reuse_record_sha256\": \"dc628cb698a6333d4a6e9de3ba39289d466d9d2901a333256898c1cc204b6342\",\n      \"acceptance\": \"pinned review/evidence present\"\n    }\n  ],\n  \"limits\": \"Checks registered task receipts and source/evidence integrity. Cannot classify all possible code or prevent direct tool calls; coordinator and independent review enforce semantic scope.\"\n}"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/reuse/test_current_policy.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"rejected\": [\n    \"stale_marketplace\",\n    \"store_near_term\",\n    \"trade_split\",\n    \"historical_capsule_tamper\",\n    \"effective_purpose\",\n    \"effective_LP02\",\n    \"coordinated_history_and_digest_rewrite\",\n    \"history_path_redirect\",\n    \"policy_symlink_escape\"\n  ],\n  \"scope\": \"Current cooperating dispatch/acceptance policy gate; no universal control over direct tool calls, historical permission or live execution\",\n  \"original_history_mutated\": false\n}"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/check_dag.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"nodes\": 20,\n  \"acyclic\": true,\n  \"active_owners\": [],\n  \"ready\": [],\n  \"blocked\": [],\n  \"execution\": \"Read-only readiness report; no background automation, phase advancement or implicit authorization\"\n}"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/verify_hub.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"reviewed_base\": \"01bb17c35157db3ecf5f5447fc977f98572bd710\",\n  \"hub\": \"/workspace/BARK\",\n  \"kind\": \"local_reference_hub_not_self_contained_backup\",\n  \"archives\": [\n    {\n      \"archive\": \"complete-plan.zip\",\n      \"sha256\": \"09b2a64af3dae5505373035fc3e37cafc7c05630f9ad06705285d27117a58fdb\",\n      \"manifest_sha256\": \"3a59a474603893a361eb3450b3e39e7ba1c638d25de48019b2fbd0be46a73298\",\n      \"extracted_files\": 667\n    },\n    {\n      \"archive\": \"decision-history-supplement.zip\",\n      \"sha256\": \"4c843fc38423b7e7184315597481753af40aa62ae476285d505032009bbc162a\",\n      \"manifest_sha256\": \"2d97b9fae6e625528ffdbf773664bab1b42b3f042f0e5e393d1b081d3e1061a4\",\n      \"extracted_files\": 1094\n    },\n    {\n      \"archive\": \"paused-mac-scaffold.zip\",\n      \"sha256\": \"a1a673e09b18403151520cbcfc297311dc86e08b4fc7a9ed17666a97fc21bfb4\",\n      \"manifest_sha256\": \"07c9f3b28af63a9c61208fe51867e6a1153a736bcbfa1a741130e42ab68a8c11\",\n      \"extracted_files\": 237\n    }\n  ],\n  \"owner_request\": {\n    \"lines\": 1053,\n    \"sha256\": \"d7ff7979ac95d32d30f741fd8bab177e43549140edb786b041b1e84f2e26ea43\",\n    \"semantic_review\": \"32 sections acknowledged in START-RECEIPT.json; hash checks do not re-review all history\"\n  },\n  \"messages\": 1623,\n  \"user_messages\": 607,\n  \"pre_149_user_messages\": 591,\n  \"historical_D01_D44\": \"accessible; original snapshot retained\",\n  \"149_C_P\": \"149 +11 C +31 P records accessible; exact current capsules remain rule-specific\",\n  \"current_owner_request_sha256\": \"5817b9a3cc6241d20f06c2e785312e5737bccdccd56c588e93da7a25ca9201eb\",\n  \"experiment_groups\": [\n    \"bloom-ai-experiment-extension-2026-10-23\",\n    \"bloom-execution-preflight-2026-10-21\",\n    \"bloom-model-evaluation-2026-10-21\",\n    \"bloom-model-evaluation-2026-10-21-reviewed\",\n    \"bloom-model-research-2026-10-21\",\n    \"bloom-remaining-checks-2026-10-21\",\n    \"bloom-service-evaluation-2026-10-21\"\n  ],\n  \"original_workspace\": \"unchanged head and clean status\",\n  \"mac_access\": \"not available; owner-reported snapshot only\",\n  \"limits\": \"Not a self-contained backup, database backup, production acceptance or blanket historical approval\"\n}"
+      },
+      {
+        "command": "python3 phase-a/evaluation/coordinator/preserved_slice.py",
+        "exit": 0,
+        "result": "{\n  \"status\": \"passed\",\n  \"reviewed_base\": \"01bb17c35157db3ecf5f5447fc977f98572bd710\",\n  \"plan_base\": \"531557554966a3930994a5762107bfeeeb82c83b\",\n  \"intended_phase_a_and_operating_note_paths_only\": 603,\n  \"operating_instruction_original_bodies_preserved\": 2,\n  \"original_art_browser_source_and_preview_files_unchanged\": 13,\n  \"scope\": \"Preserves reviewed visual slice; kernel UTC fix, local mocks/evaluation, dated owner amendment/current pointer and operating links explicitly checked\"\n}"
+      },
+      {
+        "command": "python3 scripts/check-static.py",
+        "exit": 0,
+        "result": "Preserved documents, historical review hashes and seven HTML/PNG pairs verified.\nVisual correctness, accessibility, interaction and product decisions require separate review."
+      },
+      {
+        "command": "git diff --check",
+        "exit": 0,
+        "result": ""
+      },
+      {
+        "command": "git diff --exit-code cc052727516c853d2fd7beacb7e7062bae679930 -- phase-a/launchpad/entitlement docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md",
+        "exit": 0,
+        "result": ""
+      },
+      {
+        "command": "git diff --exit-code d8e28c5b4deca88d9e317fca6ff113417b461cda -- phase-a/launchpad/ui/previews",
+        "exit": 0,
+        "result": ""
+      }
+    ],
+    "planning_document_checks": {
+      "status": "passed",
+      "local_markdown_links": 122,
+      "json_files": 9,
+      "file_and_source_hashes": 61,
+      "current_manifest_receipts": [
+        "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/SOURCE-REMAP.json",
+        "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/SOURCE-REMAP.json",
+        "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/SOURCE-REMAP.json",
+        "docs/bark/phase-a/2026-10-25/launch-communications/2026-10-26/EVIDENCE.json",
+        "docs/bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26/EVIDENCE.json",
+        "docs/bark/phase-a/2026-10-25/first-release-audit/2026-10-26/EVIDENCE.json",
+        "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/VALIDATION.json"
+      ],
+      "empty_csv_registers": [
+        "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/findings.csv",
+        "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26/observations.csv",
+        "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/findings.csv",
+        "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26/action-log.csv",
+        "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/cost-inputs.csv",
+        "docs/bark/phase-a/2026-10-25/staffing/2026-10-26/coverage-register.csv"
+      ],
+      "source_context_and_original_proposal_preserved": true,
+      "Ruffs_source_correction_present": true,
+      "hub_matches_canonical": true,
+      "limits": "Documentation/source integrity only; no sessions, qualification execution, production acceptance or stage activation"
+    },
+    "stage_or_qualification_implementation_activated": false,
+    "new_spending_or_financial_authority": false,
+    "finite_acceptance_is_production_acceptance": false
   }
 }

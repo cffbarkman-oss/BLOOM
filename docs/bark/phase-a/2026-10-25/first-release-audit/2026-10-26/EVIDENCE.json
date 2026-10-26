@@ -47,24 +47,24 @@
   "files": [
     {
       "path": "01-FINDINGS.md",
-      "bytes": 9403,
-      "sha256": "542b94eef97da1d6dafa3854e320e330ba5f7161d3b26069d8979d7fccb71a0d"
+      "bytes": 9811,
+      "sha256": "01782498ad803edec5de1551a45881f5ed2a1353c58439dcd42f840015ac0239"
     },
     {
       "path": "02-TRACEABILITY.md",
-      "bytes": 7823,
-      "sha256": "d359bc88032ddb0dff85377c4ee78706a8b556f14908126c84dac6835c2583c6"
+      "bytes": 8231,
+      "sha256": "7b5c27e04cb26f1710f22ab1c6a12a3ca5ae4a2ddebf04fabc80074f15194351"
     },
     {
       "path": "README.md",
-      "bytes": 2975,
-      "sha256": "a02d33ec3a056e6c3802e0424dd64dad355f834c58fc2b3980e2dfc599927884"
+      "bytes": 3383,
+      "sha256": "18d516fa5cf0b1699482d0b8891f65e8e6b9786c67ca8a0b431dc1094b05dbb1"
     }
   ],
   "findings": {
-    "G1": "OPEN reported release timing of inherited advanced trading/chart/rank/commercial/creator distribution and boost bundles; no silent deferral",
-    "G2": "OPEN release application/paper start; prior founding day-one capture approval preserved, no live collection authorised",
-    "G3": "OPEN cumulative/additional cohort waves; cumulative recommendation not owner selected"
+    "G1": "RESOLVED_BY_EXPLICIT_OWNER_SEQUENCING_PACKAGE",
+    "G2": "RESOLVED_BY_EXPLICIT_OWNER_SEQUENCING_PACKAGE",
+    "G3": "RESOLVED_BY_EXPLICIT_OWNER_SEQUENCING_PACKAGE"
   },
   "recommendations_owner_approved": false,
   "new_engineering_or_qualification_tasks": 0,
@@ -80,5 +80,30 @@
     "previous_copy_commit": "9a06fb95908ab16aac5b49a454a0d46ff5219bda"
   },
   "production_suites_passed_by_audit": 0,
-  "stage_or_spending_activated": false
+  "stage_or_spending_activated": false,
+  "original_reported_findings": {
+    "G1": "OPEN reported release timing of inherited advanced trading/chart/rank/commercial/creator distribution and boost bundles; no silent deferral",
+    "G2": "OPEN release application/paper start; prior founding day-one capture approval preserved, no live collection authorised",
+    "G3": "OPEN cumulative/additional cohort waves; cumulative recommendation not owner selected"
+  },
+  "original_received_snapshot_commit": "ebde5e888edc9ffeb972b5dfdf811d06b862fde5",
+  "original_received_files": [
+    {
+      "path": "01-FINDINGS.md",
+      "bytes": 9811,
+      "sha256": "01782498ad803edec5de1551a45881f5ed2a1353c58439dcd42f840015ac0239"
+    },
+    {
+      "path": "02-TRACEABILITY.md",
+      "bytes": 8231,
+      "sha256": "7b5c27e04cb26f1710f22ab1c6a12a3ca5ae4a2ddebf04fabc80074f15194351"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3383,
+      "sha256": "18d516fa5cf0b1699482d0b8891f65e8e6b9786c67ca8a0b431dc1094b05dbb1"
+    }
+  ],
+  "resolution_source": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+  "status": "RECEIVED_PLANNING_AUDIT_WITH_LATER_OWNER_RESOLUTION_NO_CODE_ACCEPTANCE"
 }

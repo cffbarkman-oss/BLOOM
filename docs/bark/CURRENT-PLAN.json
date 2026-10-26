@@ -107,7 +107,15 @@
     "G1": "Inherited feature-bundle release timing",
     "G2": "Founding qualification continuity/paper clock",
     "G3": "Cumulative/additional cohort counting",
-    "recommendations_approved": false,
-    "new_tasks_authorized": false
+    "recommendations_approved": "Only the explicitly selected capable-release package and both clarifications; no blanket historical recommendation approval",
+    "new_tasks_authorized": false,
+    "status": "G1_G2_G3_RESOLVED_BY_LATER_EXPLICIT_OWNER_PACKAGE",
+    "resolution_source": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md"
+  },
+  "first_release_sequencing_approval": {
+    "source": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/README.md",
+    "status": "OWNER_SELECTED_OPTION2_AND_BOTH_CLARIFICATIONS",
+    "delivery_assessment": "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26/DELIVERY-ASSESSMENT.md",
+    "stage_or_new_implementation_authority": false
   }
 }

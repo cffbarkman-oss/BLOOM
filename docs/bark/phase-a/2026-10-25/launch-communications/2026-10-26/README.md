@@ -19,3 +19,5 @@ WORKING receipt: the supplied [Mac source context](../../source-context/2026-10-
 Later owner confirmation approves the planning refinements and [protection2/settlement3/fallback2 direction](../../../../amendments/2026-10-25-launchpad-first/PROTECTION-SETTLEMENT-SELECTION-2026-10-26.md), with no activation or publication. Recommendation wording in the received snapshot is retained; the current canonical selection governs direction only.
 
 Exact plural recovery: OWNER-REQUEST.txt lines597–607 specifies Ruff/Ruffs. The intermediate singular draft is preserved at `9a06fb95908ab16aac5b49a454a0d46ff5219bda`; the current checklist now uses Ruffs. Historical Bloom/Bloop sources are unchanged.
+
+The [later capable-release sequencing package](../../first-release-sequencing/2026-10-26/README.md) now fixes the detailed first-release families and both founding/cohort clarifications. Reconcile all held copy to it before any publication; this snapshot is not a complete implemented feature claim.
