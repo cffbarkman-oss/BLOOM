@@ -115,7 +115,7 @@
         "N18",
         "N19"
       ],
-      "current_frozen_scope": "N13 correctedca2a113;N14 queued",
+      "current_frozen_scope": "N13 final00064cca;N14/N17queued",
       "activity": "N13 chart review;N14 next;N15/N17 active",
       "final_window_checks": {
         "status": "pending_final_candidate",
@@ -473,7 +473,7 @@
       "id": "N13",
       "title": "Chart drawings and saved local presentation",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N06"
       ],
@@ -482,7 +482,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-DRAWINGS-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626",
+      "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
       "independent_review": null,
       "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
       "resource_dependency": "N08 frozen; review corrections take priority",
@@ -491,7 +491,7 @@
       "base": "68e8b6e",
       "integration": "14737b6",
       "preservation_head": "280738d",
-      "implementer_tests": "17Node+15browser groups after import/exactformat corrections",
+      "implementer_tests": "17Node retained;16browsergroups withstartupfix; oldPNGs/receipts unchanged",
       "root_checks": "16Node tests pass;actual desktop/mobile chart captures inspected",
       "review_finding": {
         "priority": "P2",
@@ -510,12 +510,12 @@
         },
         {
           "priority": "P2",
-          "status": "open",
+          "status": "fixed; independent closure pending",
           "summary": "Startup saved-layout restore can overwrite early native form input while initial renderer refresh awaits",
           "fix_owner": "overnight_interface"
         }
       ],
-      "previous_candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084"
+      "previous_candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626"
     },
     {
       "id": "N14",
@@ -545,7 +545,7 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01"
       ],
@@ -816,6 +816,10 @@
     },
     {
       "event": "N17 recorded-base verification passes;N18 resumed. N13 remaining startup-restore race under correction;N15 paused."
+    },
+    {
+      "event": "Chart startup-restore race fixed;N15 resumes;independent closure pending",
+      "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036"
     }
   ],
   "rolling_supply": {
