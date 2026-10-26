@@ -49,3 +49,24 @@ The existing N02 browser check remains a regression check. Its seven original sc
 Starting the existing `overnight/launcher.mjs --directory /absolute/synthetic-data` now supplies discoverable links between this workspace and the existing manual order workbench. Links are runtime-only, strictly validated literal-loopback origins. The two studies retain separate journals, balances, request tokens and permission contexts; navigation transfers no asset or authority. Standalone harnesses do not invent a destination.
 
 [Linked-study browser evidence](WORKSPACE-CHECKS.json) checks real navigation in both directions and restart with refreshed ports, alongside the exact 100/40/60 cancellation/late-fill scenario. [Current integration hashes](WORKSPACE-EVIDENCE.json) supplement the historical N02/N10 receipts; prior captures remain preserved. This is no shared wallet/account integration or live order service.
+
+### N14: unsent local support evidence
+
+Activity → **Prepare unsent support draft** reads one current creator operation or trader review/intent. The dialog shows its source, requested action, known outcome, missing evidence and the complete redacted JSON before downloading. This is a fictional local draft; no staffed service, case submission, transaction retry, reconciliation, reservation change, adjudication or payment is implemented.
+
+Creator costs remain the historical zero-deduction fixture (including its historical illustrative cashback), or its separately funded direct fixture. The trader is a separate fixed-price mock. Neither is Configuration A or production-price qualification. Missing intent, actual amounts, chain receipts and funding stay missing/null. These two fixtures do not represent partial fills; the order study remains separate.
+
+`support-draft.mjs` exports `supportChoices(state)`, `buildSupportDraft(state,{selection,discrepancy,expectedEvidenceDigest})`, and `redactDiscrepancy(text)`. The server exposes token/origin-protected read-only POST `/api/support-preview` and `/api/support-export`; export requires the selected evidence digest returned by preview. Changed selected records require another preview. Unrelated discovery changes or another trade do not rewrite the selected transaction's evidence trail. Archive selection is deliberately unavailable; a superseded study does not silently resolve to a new intent with a reused local identifier.
+
+Only explicit scalar fields and selected receipt/event references are projected. Drafts omit raw journal requests, tokens, paths, unrelated histories and arbitrary extra state properties. Common secret assignments, URLs, paths, long address/key patterns and emails are redacted from the fictional description. This filter cannot recognize every possible secret: the interface prohibits real private data and requires human inspection of the complete export. Input is escaped/rendered as text. The 1,200-character description bound is a local harness input bound, not a support-policy restriction.
+
+The browser downloads the exact inspected snapshot after a server freshness check. Preview revisions remain capture-time revisions even when an unrelated application change leaves selected evidence unchanged. Description/selection edits, refresh, close/reopen and delayed responses cannot enable an obsolete export. Closing clears the ephemeral draft; it is never written to the transaction journal. The existing raw synthetic-journal export is a separate diagnostic control, not the support draft.
+
+Validation:
+
+```sh
+node --test phase-a/launchpad/overnight/interface/*.test.mjs
+node phase-a/launchpad/overnight/interface/support-check.mjs
+```
+
+The first command includes nine new support model/HTTP tests. The second performs actual isolated Chromium checks and refreshes only `SUPPORT-CHECKS.json` plus the three `support-*.png` captures. `SUPPORT-REUSE.json` retains pre-change source hashes. Actual pilot/16-language/native-device and operational acceptance remain unrun; independent review controls final local acceptance.
