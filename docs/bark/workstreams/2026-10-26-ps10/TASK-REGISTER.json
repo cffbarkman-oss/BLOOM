@@ -927,7 +927,7 @@
       "id": "PS10-P08",
       "title": "Exact synthetic project-scope discovery\u2192public community handoff",
       "owner": "overnight_interface",
-      "state": "wip_preserved_for_priority_sdk_findings",
+      "state": "frozen_component_independent_review_queued",
       "base": "b305234",
       "worktree": "/workspace/BARK-ps10-community-context",
       "branch": "workstreams/ps10-community-context-2026-10-26",
@@ -954,9 +954,11 @@
       "identity_boundary": "Project-ID+network only; no token/mint/instrument/account/role equivalence or transfer",
       "lifecycle": {
         "admitted_utc": "2026-10-26T19:35:54.436440+00:00",
-        "actual_author_start_utc": null
+        "actual_author_start_utc": null,
+        "review_ready_utc": "2026-10-26T20:00:58Z",
+        "review_ready_basis": "Frozen report/source commit timestamp; not inferred first-author readiness"
       },
-      "candidate": null,
+      "candidate": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
       "review": null,
       "exclusions": [
         "No model/reducer/journal/shared verifier/chart/launcher edits",
@@ -964,8 +966,15 @@
         "No fallback for Lantern/Echo/unknown",
         "No new packages/provider/services/economic scope"
       ],
-      "blocker_reason": "Same author closing independent SDK terminal/identity findings; source gap confirmed and UI WIP retained",
-      "preserved_wip": "d21eb83"
+      "blocker_reason": "Independent finite review pending; runtime files explicitly released for dependent P09",
+      "preserved_wip": "d21eb83",
+      "check_artifact": "community-context/EVIDENCE.json",
+      "released_files": [
+        "interface/app.js",
+        "interface/server.mjs",
+        "interface/study-navigation.mjs",
+        "interface/context-links.mjs"
+      ]
     },
     {
       "id": "PS10-I03",
@@ -1005,9 +1014,9 @@
     {
       "id": "PS10-P09",
       "title": "Creator entry to existing manual studio and prewritten free assistance",
-      "owner": "overnight_journal after P08 interface lease release",
-      "state": "source_gap_confirmed_dependency_waiting_exclusive_interface_release",
-      "base": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "base": "07203493c9b8bd4a736742d1b1e9e6c60e976a85",
       "requirement_refs": [
         "J14/S31/S32 optional free creation assistance discoverability",
         "N32/N41 accepted export/review attachment path retained"
@@ -1033,7 +1042,8 @@
         "result": "Covered semantic chain; confirmed missing creator entry navigation; no files edited"
       },
       "lifecycle": {
-        "gap_confirmed_observed_utc": "2026-10-26T19:56:57.153426+00:00"
+        "gap_confirmed_observed_utc": "2026-10-26T19:56:57.153426+00:00",
+        "actual_author_start_utc": "2026-10-26T20:01:55Z"
       },
       "candidate": null,
       "review": null,
@@ -1041,7 +1051,43 @@
         "No new AI call/model/financial/journal code",
         "No interface ownership collision",
         "No duplicate export/handoff engine or separate framework"
-      ]
+      ],
+      "worktree": "/workspace/BARK-ps10-creator-entry",
+      "branch": "workstreams/ps10-creator-studio-entry-2026-10-26"
+    },
+    {
+      "id": "PS10-I04",
+      "title": "Actual combined discovery to exact community context integration",
+      "owner": "root assembly; overnight_interface new browser driver",
+      "state": "launcher_source_composition_node_pass_driver_in_progress",
+      "base": "21766791f0ba0d14506aecf50ab281664a722ffd",
+      "source_dependency": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+      "files": [
+        "root: launcher.mjs/launcher.test.mjs + workspace-index manifest/checker/entrypoint",
+        "overnight_interface: new workspace-index/community-integration-browser-check.mjs only + community-integration-driver evidence"
+      ],
+      "dependencies": [
+        "P08 exact candidate independent review",
+        "I03 accepted source/CSS preserved",
+        "Actual combined browser check and exact independent I04 acceptance"
+      ],
+      "requirement_refs": [
+        "S06/S24 selected project public community continuity",
+        "PS12 exact code/journey evidence"
+      ],
+      "reuse": [
+        "Existing typed community setter and P02/P08 canonical scope contract",
+        "Existing launcher/browser/project integration harness",
+        "Accepted I03 charts/orders/source-history manifest chain"
+      ],
+      "original_work_reason": "Separate reviewed community consumer needs a real started-handle injection and combined browser journey; do not infer coherent integration from isolated component tests",
+      "lifecycle": {
+        "started_utc": "2026-10-26T20:04:34.839241+00:00"
+      },
+      "candidate": null,
+      "review": null,
+      "local_checks": "22 changed launcher/source membership Node groups PASS; browser driver not yet run",
+      "blocker_reason": null
     }
   ],
   "ready_successors": [

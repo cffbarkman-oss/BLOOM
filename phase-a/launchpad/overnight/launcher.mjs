@@ -58,6 +58,7 @@ export async function startWorkspace({directory, chartBundle, includePreviews = 
         handles.push(handle);
         companions[kind] = handle;
       }
+      creator.setRelatedCommunityStudy({kind:'community',origin:companions.community.origin});
       Object.freeze(companions);
     }
     const charts = chartBundle === undefined ? null : await startChartHarness({bundlePath: chartBundle});

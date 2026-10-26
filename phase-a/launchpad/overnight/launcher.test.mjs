@@ -185,3 +185,16 @@ test('project readers receive exact started loopback destinations, while absent 
   assert.notEqual(withChart.charts.origin,withChart.orders.origin);assert.ok(withChart.creator.audit.every(row=>row.method==='GET'));assert.ok(withChart.orders.audit.every(row=>row.method==='GET'));
  }finally{await withChart.close();}
 }));
+
+
+test('project community receives only actually started companion; no shared journal or role',()=>withDirectory(async directory=>{
+ const disconnected=await startWorkspace({directory});try{assert.equal((await getState(disconnected.creator)).relatedCommunityStudy,null);}finally{await disconnected.close();}
+ const started=await startWorkspace({directory,includeCompanions:true});try{
+  const view=await getState(started.creator),community=started.companions.community;
+  assert.equal(view.relatedCommunityStudy.kind,'community');assert.equal(view.relatedCommunityStudy.href,community.origin+'/');
+  assert.notEqual(started.creator.origin,community.origin);assert.notEqual(started.creator.token,community.token);
+  assert.ok(!JSON.stringify(view.relatedCommunityStudy).includes(community.token));
+  assert.ok(!JSON.stringify(view.relatedCommunityStudy).includes('mock-creator'));
+  assert.ok(started.creator.audit.every(row=>row.method==='GET'));assert.ok(community.audit.every(row=>row.method==='GET'));
+ }finally{await started.close();}
+}));
