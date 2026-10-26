@@ -428,6 +428,11 @@
       "packet": "PS01-R",
       "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-R/RECEIPT.json",
       "disposition": "Study-only reserve; no new task or component admitted"
+    },
+    {
+      "packet": "PS01-S",
+      "receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01-S/RECEIPT.json",
+      "disposition": "Future pinned analysis reference; no current task/tool admission"
     }
   ]
 }
