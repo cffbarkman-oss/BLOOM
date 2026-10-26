@@ -125,11 +125,12 @@
         "N05",
         "N08"
       ],
-      "state": "CORE_AND_WORKBENCH_ACCEPTED_INTEGRATION_ACTIVE",
+      "state": "ACCEPTED_SYNTHETIC_ORDER_WORKSPACE",
       "evidence": [
         "reviews/N02-REVIEW.md",
         "reviews/N04-REVIEW.md",
-        "reviews/N05-REVIEW.md"
+        "reviews/N05-REVIEW.md",
+        "reviews/N08-REVIEW.md"
       ],
       "limits": "Manual synthetic observations/outcomes only; no standing signing, price/execution guarantee or production order capacity"
     },

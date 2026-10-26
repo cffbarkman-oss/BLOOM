@@ -111,8 +111,8 @@
         "N14",
         "N15"
       ],
-      "current_frozen_scope": "N08 atd65e128ea15fca5cde08c0e4f7504829e34736a3",
-      "activity": "N08 independent review;N12/N13 implementation active"
+      "current_frozen_scope": null,
+      "activity": "Await next frozen N12/N13 candidate; prior independent reviews complete"
     },
     {
       "id": "N04",
@@ -247,7 +247,7 @@
       "packet_task": "PS01-A",
       "title": "Follow-on conditional-order workspace integration",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N02",
@@ -268,7 +268,16 @@
         "PS01-D contextual help and traceability"
       ],
       "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "d1ddbbc40d73d1a19b3b6a1be4b90c892e09a777",
+        "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3",
+        "node_tests": 41,
+        "new_browser_groups": 7,
+        "regression_browser_groups": 44,
+        "independent_groups": 7,
+        "material_findings_open": 0,
+        "scope": "Local navigation and derived exposure, no engine/schema/financial authority change"
+      },
       "integration_dependencies": [
         "N10"
       ],
@@ -580,6 +589,10 @@
       "observed_utc": "2026-10-26T03:34:10Z",
       "event": "Intermediate durable receipt:9accepted components,N08review,N12/N13active,N14/N15reserved",
       "receipt": "WINDOW-CHECKPOINT-0334.json"
+    },
+    {
+      "event": "N08 accepted with no material findings;N12/N13 active;N14 interface dependency now clear",
+      "review": "d1ddbbc40d73d1a19b3b6a1be4b90c892e09a777"
     }
   ],
   "rolling_supply": {

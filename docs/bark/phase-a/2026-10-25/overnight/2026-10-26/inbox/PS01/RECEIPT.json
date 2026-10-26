@@ -47,7 +47,7 @@
   "mac_access": false,
   "dispositions": {
     "PS01-A": {
-      "status": "follow_on_in_progress",
+      "status": "covered_accepted",
       "existing": [
         "N01",
         "N02",
@@ -55,7 +55,8 @@
         "N05"
       ],
       "follow_on": "N08",
-      "gap": "Integrate accepted order surface/navigation and exact cancel-race/reference/cost/help acceptance with N02; do not build another engine"
+      "identified_gap": "Integrate accepted order surface/navigation and exact cancel-race/reference/cost/help acceptance with N02; do not build another engine",
+      "independent_review": "d1ddbbc40d73d1a19b3b6a1be4b90c892e09a777"
     },
     "PS01-B": {
       "status": "covered_accepted",
