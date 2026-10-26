@@ -1,0 +1,59 @@
+{
+  "packet": "R01",
+  "recorded_utc": "2026-10-26T12:36:13.207792+00:00",
+  "source_path": "docs/bark/workstreams/2026-10-26-ps04/received/R01.txt",
+  "source_sha256": "b7d2f51b59c7754ee77b707356deea154a8fb81311353f48e68b02d34949f501",
+  "reported_failure": "12:32:40UTC selectedmodelatcapacity",
+  "status": "Currentcontext/toolsactive; preservedworkresumed without model/effort/resource change or retryloop",
+  "failure_origin": "PROMPTSobservation; own tool API didnotreportthiserror in retained localoutput",
+  "PS07": "Alreadycommitted/admitted85461ec; no duplicatedispatchrequested",
+  "interval_reconciliation": "Rootreportedgap131sexcluded; peer intervals remainactualongoing/stopped; allcaps unchanged",
+  "worktrees": [
+    {
+      "path": "/workspace/BARK-phase-a-2026-10-25",
+      "head": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "status": [
+        " M docs/bark/workstreams/2026-10-26-ps04/USAGE-LEDGER.json",
+        "?? docs/bark/workstreams/2026-10-26-ps04/received/R01.txt"
+      ]
+    },
+    {
+      "path": "/workspace/BARK-ps04-product",
+      "head": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15",
+      "status": []
+    },
+    {
+      "path": "/workspace/BARK-ps04-recovery",
+      "head": "85461ec232c5896ad76b377ba7d7ba9e6d26d4a3",
+      "status": []
+    },
+    {
+      "path": "/workspace/BARK-ps04-architecture",
+      "head": "af9326b59d77b5149107cf01d110e9363eca2928",
+      "status": []
+    },
+    {
+      "path": "/workspace/BARK-ps04-assembly",
+      "head": "5a43e979d83413744d65acf9a63591c2d65dfc7d",
+      "status": [
+        " M phase-a/launchpad/overnight/workspace-index/index.test.mjs",
+        " M phase-a/launchpad/overnight/workspace-index/source-check.mjs"
+      ]
+    },
+    {
+      "path": "/workspace/BARK-overnight-review",
+      "head": "ee298589a420ee22d672198cdcf39477496b65da",
+      "status": []
+    }
+  ],
+  "current_work": {
+    "P01": "ExistingauthorcorrectingindependentlyfoundpostwriteP3; originalcandidateaaf preserved",
+    "reviewer": "Focusedreviewongoing; findingee298589",
+    "P03": "IndependentN48read-onlycomparisonunderexisting12minlease",
+    "architecture": "A01/A03prepared; qualifiedverdictblocked"
+  },
+  "model_effort_overridden": false,
+  "new_resources": false,
+  "new_spend": false,
+  "queue_reset": false
+}

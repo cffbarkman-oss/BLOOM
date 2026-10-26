@@ -17,7 +17,7 @@
       "lane": "product",
       "title": "Existing product walkthrough and first chart/device integration",
       "owner": "overnight_journal",
-      "state": "frozen_for_product_review",
+      "state": "changes_requested",
       "base": "0bd8f1d46d38578c9929f0395cd00e9c7ef1347f",
       "worktree": "/workspace/BARK-ps04-product",
       "branch": "workstreams/ps04-product-2026-10-26",
@@ -49,7 +49,13 @@
       },
       "author_stop_utc": "2026-10-26T12:28:08Z",
       "reviewer": "phase_a_routed_review",
-      "review_scope": "Focusednonfinancialchangedboundaryonly; no externalSolanareviewerappointment"
+      "review_scope": "Focusednonfinancialchangedboundaryonly; no externalSolanareviewerappointment",
+      "finding": {
+        "severity": "P3",
+        "review_commit": "ee298589a420ee22d672198cdcf39477496b65da",
+        "summary": "Postwrite-readfailure falselyreportsstoredbytesretained; requirehonestuncertaintyandverifiedrereadbeforeoverwrite",
+        "original_candidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15"
+      }
     },
     {
       "id": "PS04-A01",
@@ -180,5 +186,7 @@
     "Sec3alternative"
   ],
   "qualified_reviewer": null,
-  "PS07": "Approvedqualificationdirectionsrecorded; no evidencefact/appointment/valueinferred; fullmapsearchandproductcontinuity preserved"
+  "PS07": "Approvedqualificationdirectionsrecorded; no evidencefact/appointment/valueinferred; fullmapsearchandproductcontinuity preserved",
+  "R01_reconciliation": "R01-RECEIPT.json",
+  "last_ownership_check_utc": "2026-10-26T12:36:49.354297+00:00"
 }

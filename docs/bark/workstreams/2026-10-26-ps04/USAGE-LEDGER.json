@@ -173,8 +173,9 @@
       "contributor": "root",
       "task": "PS07preservation/PS06amendmentconsistency",
       "start_utc": "2026-10-26T12:31:35Z",
-      "stop_utc": null,
-      "kind": "Minimalowner-source/reconciliationcheckpoint; NOTqualifiedverdict"
+      "stop_utc": "2026-10-26T12:32:40Z",
+      "kind": "Minimalowner-source/reconciliationcheckpoint; NOTqualifiedverdict",
+      "stop_evidence": "R01externalcapacity-failureobservation; not queueexhaustion"
     },
     {
       "id": "PS04-P03-W1",
@@ -185,6 +186,34 @@
       "stop_utc": null,
       "hard_stop_utc": "2026-10-26T12:46:51.346887+00:00",
       "kind": "Read-onlyexistingproof/lookupcomparison; no duplicatebrowsercampaign/runtimeadmission"
+    },
+    {
+      "id": "PS04-A-C6-resumed",
+      "lane": "architecture",
+      "contributor": "root",
+      "task": "PS07receipt/resumedcoordination",
+      "start_utc": "2026-10-26T12:34:51Z",
+      "stop_utc": "2026-10-26T12:35:04Z",
+      "kind": "Observedresumedsource/worktreecheckpoint; no modelchange"
+    },
+    {
+      "id": "PS04-P-C6",
+      "lane": "product",
+      "contributor": "root",
+      "task": "R01reconciliation/P01reviewfindingrouting/integration",
+      "start_utc": "2026-10-26T12:35:04Z",
+      "stop_utc": null,
+      "kind": "Productreview/recoverycoordination; preservescurrentP03/peeractivity"
+    },
+    {
+      "id": "PS04-P01-W3",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "P01postwriteuncertaintyP3correction",
+      "start_utc": "2026-10-26T12:35:04Z",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T12:55:25Z",
+      "kind": "Conservativeearliestknownclockbeforefixdispatch; actualauthorstarttoberecorded, entireelapsedcharged"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -206,5 +235,17 @@
   "lane_status": {
     "architecture": "PS06focusedpolicyamendmentactive; priorfrozenpreparationpreserved; qualifiedreviewstillblocked",
     "product": "P01implementationactive;rootintegrationpreparation;existingrevieweridleuntilfrozen"
-  }
+  },
+  "interruptions": [
+    {
+      "id": "R01",
+      "reported_stop_utc": "2026-10-26T12:32:40Z",
+      "first_observed_resumed_tool_utc": "2026-10-26T12:34:51Z",
+      "contributor": "root",
+      "unallocated_gap_seconds": 131,
+      "basis": "Externalfailure report plus observedlocaltoolcheckpoint; exactactiveeffort unobservable. No idle gap charged and no cap reset.",
+      "model_or_effort_override": false,
+      "retry_loop": false
+    }
+  ]
 }
