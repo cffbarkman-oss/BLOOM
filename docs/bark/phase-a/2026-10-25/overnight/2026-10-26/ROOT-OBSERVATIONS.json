@@ -606,6 +606,16 @@
       "files": 51,
       "receipt": "ROOT-NODE-N37.txt",
       "scope": "N37integratedlocaltestsonly; independentedit-lockreviewpending"
+    },
+    {
+      "observed_utc": "2026-10-26T07:54:49.738025+00:00",
+      "command": "node --test --test-concurrency=2 (all54overnighttestfiles)",
+      "candidate": "819ea4e1af7aae2b99e6d148568c78fcf073fcfc",
+      "result": "PASS",
+      "passed": 412,
+      "files": 54,
+      "receipt": "ROOT-NODE-N38.txt",
+      "scope": "Current local assembly after N38 plus explicit N29 runtime successor; pending independent component review; no exclusions"
     }
   ],
   "findings": [
