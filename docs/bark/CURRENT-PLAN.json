@@ -149,5 +149,18 @@
     "continuation_execution_checkpoint": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTINUATION-EXECUTION-CHECKPOINT.json",
     "continuation_report": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTINUATION-REPORT.md",
     "PS03_A_result": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS03-A/RESULT.json"
+  },
+  "PS04_workstreams": {
+    "authority": "docs/bark/workstreams/2026-10-26-ps04/RECEIPT.json",
+    "register": "docs/bark/workstreams/2026-10-26-ps04/TASK-REGISTER.json",
+    "usage": "docs/bark/workstreams/2026-10-26-ps04/USAGE-LEDGER.json",
+    "status": "NewseparateA1product+architecturepreparationadmitted; no financialimplementation",
+    "product_cap_aggregate_hours": 4,
+    "architecture_cap_aggregate_hours": 8,
+    "combined_cap_aggregate_hours": 12,
+    "outer_stop_utc": "2026-10-26T23:43:19Z",
+    "qualified_security_reviewer": null,
+    "reserve_B1": "SelecteddedicatedliquidBark-ownedreserve/replenishmentPLANNING; amount/assets/fundingundecided;3/6monthrunwaycomparison",
+    "new_external_spend_usd": 0
   }
 }

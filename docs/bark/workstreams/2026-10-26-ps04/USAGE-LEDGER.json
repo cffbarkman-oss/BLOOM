@@ -35,6 +35,26 @@
       "start_utc": "2026-10-26T11:48:25.099674+00:00",
       "stop_utc": null,
       "kind": "Productrequirements/ownership/integrationcoordination"
+    },
+    {
+      "id": "PS04-P01-W1",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "PS04-P01-walkthrough",
+      "start_utc": "2026-10-26T11:48:26Z",
+      "stop_utc": null,
+      "kind": "Actualsource/browserwalkthrough; codeadmissionpending; conservativeleaseprecedesdispatch"
+    },
+    {
+      "id": "PS04-A01-W1",
+      "lane": "architecture",
+      "contributor": "overnight_interface",
+      "task": "PS04-A01-preparation",
+      "start_utc": "2026-10-26T11:48:26Z",
+      "stop_utc": null,
+      "kind": "Designpreparation; phase-specificsourceintervalstobereported; no qualifiedverdict",
+      "hard_stop_utc": "2026-10-26T13:28:26Z",
+      "candidate_subset_max_seconds": 3900
     }
   ],
   "actual_model_tool_cash_cost": null,
