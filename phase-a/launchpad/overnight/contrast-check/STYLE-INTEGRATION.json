@@ -1,0 +1,77 @@
+{
+  "kind": "N33_NEUTRAL_FAINT_STYLE_ADDENDUM",
+  "status": "INDEPENDENT_REVIEW_PENDING",
+  "base": "9a5aabe8771a3b9bab8fe5dd3130612655471f80",
+  "originalSourceReceiptSha256": "77a5c7978df0cd79e6c5bbbad7644dd193b820aa1aa9bb93c573afac1e8229f0",
+  "changes": [
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/style.css",
+      "previousSha256": "76505bc78340be65faf2050fc7adbf40228219212ec6ce4a48cae4afe11e87fa",
+      "currentSha256": "efd5ad665eeb6f05d58ed54c6b727e704becfcfe7eb865eb3032cfc49d77b3d3",
+      "previousFaint": "#85818b",
+      "currentFaint": "#96919b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/style.css",
+      "previousSha256": "8748cb0932260831186ef02e366c1676f7b51efe2f5b7a4aefa92c6cfdb60a30",
+      "currentSha256": "90aa235c6cd4f24ac6a8006b056306c1669ea5b8ebddf71477fb31454991300d",
+      "previousFaint": "#85818b",
+      "currentFaint": "#96919b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/style.css",
+      "previousSha256": "11ef0ef0b78c96fba5a72c2bf637548f82b645ee24fa2ed401b4fcc1c811fb62",
+      "currentSha256": "70c8755305b08ae6987367075d72bf0674dbeafe0503b3ddcef35392ed0060c6",
+      "previousFaint": "#85818b",
+      "currentFaint": "#96919b"
+    }
+  ],
+  "unchangedRuntime": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ROOT-CONTRAST-CHECK.mjs",
+      "sha256": "53d4c2fa41d23ed14ee25cd4805549c26c3dfa15355d5800c5ad0d4fcf6efddf"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/server.mjs",
+      "sha256": "5d43bbc72deea23324ea154468b9bc5b6f806f090aa4e68b90aba49fc6b2f6d2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/app.js",
+      "sha256": "a24ceb6e2c0e6d97d288c880fe16bbc8475dc2adf579f10af460c179219e73e1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/beneficiary-study/model.mjs",
+      "sha256": "7af8180cb36b870e15b5ee547147b53ddf2e38200ae99459ae280f13c108d854"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "a4ae4eb895be463dc46f3326c0486944d472831574e39ddfeda38b70d47b44a4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "b66b4023e0f37d27e0b82fa6d25d4f4af10fc9c303888ec93aceb16371af1985"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/model.mjs",
+      "sha256": "08d20aff45f7891531ce3ed8b4049150d270d398d5def2c5616f807a5f3b10c0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/server.mjs",
+      "sha256": "538defa9ce7fb7ca839422a44464cab549bdcb412830ea68900b0e93f6cbe96b"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/app.js",
+      "sha256": "7b594e6cb5c98c2b3f8f47ca308390a1afa6d20bba06aa3988db0832e12fa458"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/community-study/model.mjs",
+      "sha256": "87e982eee77cd57ebb8130d8d174397a11a9734126b9f279ef369cf3ec4db616"
+    }
+  ],
+  "behaviorChange": false,
+  "scope": "Finite rendered solid-background text contrast correction; no native-device/complete accessibility certification"
+}
