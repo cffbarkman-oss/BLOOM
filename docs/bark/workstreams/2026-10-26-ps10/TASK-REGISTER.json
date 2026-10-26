@@ -399,7 +399,7 @@
       "id": "AE02",
       "packet": "AE-PILOT-01",
       "title": "Thin isolated official SDK execution adapter",
-      "state": "offline_candidate_revision_needed_two_independent_P2s",
+      "state": "offline_correction_in_progress_three_independent_findings",
       "owner": "overnight_interface",
       "dependencies": [
         "AE01",
@@ -444,7 +444,7 @@
       "network_permission": "PENDING; not requested again",
       "reviewer": "phase_a_routed_review",
       "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CURRENT-RESULT.md",
-      "review_finding_commit": "44a6fc388634aa2bb7a76e6655089e6713966547",
+      "review_finding_commit": "f4d1c0967d4820bf40b9330cdb673b4399ac1ef0",
       "review_accepted": false,
       "material_findings": [
         {
@@ -458,6 +458,12 @@
           "id": "AE-R2",
           "summary": "Foreign session/turn receipt and mismatched resume payload silently rebind identity",
           "state": "author_correction_in_progress"
+        },
+        {
+          "severity": "P3",
+          "id": "AE-R3",
+          "summary": "Static import guard misses CR/Unicode line terminators before a dynamic import",
+          "state": "author_correction_in_progress"
         }
       ]
     },
@@ -465,7 +471,7 @@
       "id": "AE03",
       "packet": "AE-PILOT-01",
       "title": "Fenced ownership/outbox and recovery pilot",
-      "state": "offline_candidate_revision_needed_two_independent_P2s",
+      "state": "offline_correction_in_progress_three_independent_findings",
       "owner": "overnight_interface",
       "dependencies": [
         "AE02"
@@ -488,7 +494,7 @@
       "reviewer": "phase_a_routed_review",
       "worktree": "/workspace/BARK-ae-pilot",
       "check_artifact": "docs/bark/engineering/2026-10-26-ae-pilot/execution/CURRENT-RESULT.md",
-      "review_finding_commit": "44a6fc388634aa2bb7a76e6655089e6713966547",
+      "review_finding_commit": "f4d1c0967d4820bf40b9330cdb673b4399ac1ef0",
       "review_accepted": false,
       "material_findings": [
         {
@@ -501,6 +507,12 @@
           "severity": "P2",
           "id": "AE-R2",
           "summary": "Foreign session/turn receipt and mismatched resume payload silently rebind identity",
+          "state": "author_correction_in_progress"
+        },
+        {
+          "severity": "P3",
+          "id": "AE-R3",
+          "summary": "Static import guard misses CR/Unicode line terminators before a dynamic import",
           "state": "author_correction_in_progress"
         }
       ]
@@ -906,7 +918,8 @@
         "No fallback for Lantern/Echo/unknown",
         "No new packages/provider/services/economic scope"
       ],
-      "blocker_reason": "Same author closing independent SDK terminal/identity findings; source gap confirmed and UI WIP retained"
+      "blocker_reason": "Same author closing independent SDK terminal/identity findings; source gap confirmed and UI WIP retained",
+      "preserved_wip": "d21eb83"
     },
     {
       "id": "PS10-I03",
@@ -942,8 +955,9 @@
     }
   ],
   "ready_successors": [
-    "PS10-P03 after P02 contract acceptance; interface/order exclusive admission",
-    "PS10-P04 after P01 chart release and P02 contract acceptance"
+    "PS10-P08 resume existing preserved integration after SDK correction freeze",
+    "PS10-P07 exact proof review after I03 acceptance",
+    "Creator-assistance to creator-flow gap inspection: source-only, existing journal author; no interface file lease granted"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [
