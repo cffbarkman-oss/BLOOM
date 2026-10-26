@@ -11,7 +11,7 @@ export async function startChartHarness({bundlePath}={}){
  let vendor;try{vendor=await readFile(bundlePath);}catch{throw Error('REVIEWED_BUNDLE_UNAVAILABLE_NO_AUTO_DOWNLOAD');}
  if(createHash('sha256').update(vendor).digest('hex')!==BUNDLE_SHA)throw Error('REVIEWED_BUNDLE_HASH_MISMATCH');
  const files=new Map([['/vendor.js',{data:vendor,type:'text/javascript'}]]),audit=[];
- for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/data.mjs','data.mjs','text/javascript'],['/presentation.mjs','presentation.mjs','text/javascript'],['/common-studies.mjs','common-studies.mjs','text/javascript'],['/style.css','style.css','text/css'],['/notices/LICENSE.txt','notices/LICENSE.txt','text/plain'],['/notices/NOTICE.txt','notices/NOTICE.txt','text/plain']])files.set(url,{data:await readFile(resolve(here,file)),type});
+ for(const [url,file,type] of [['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/library.mjs','library.mjs','text/javascript'],['/library-ui.js','library-ui.js','text/javascript'],['/data.mjs','data.mjs','text/javascript'],['/presentation.mjs','presentation.mjs','text/javascript'],['/common-studies.mjs','common-studies.mjs','text/javascript'],['/style.css','style.css','text/css'],['/notices/LICENSE.txt','notices/LICENSE.txt','text/plain'],['/notices/NOTICE.txt','notices/NOTICE.txt','text/plain']])files.set(url,{data:await readFile(resolve(here,file)),type});
  let origin,closed=false;
  const server=http.createServer((req,res)=>{
   const row={method:req.method,path:req.url,status:null};audit.push(row);
