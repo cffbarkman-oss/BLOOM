@@ -710,7 +710,7 @@
       "id": "N19",
       "title": "Fictional account wallet and recovery boundary study",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01"
       ],
@@ -735,7 +735,15 @@
         "scope": "Synthetic context fidelity; no real auth or wallet access",
         "fix_owner": "overnight_interface"
       },
-      "previous_candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87"
+      "previous_candidate": "9b7e1fe1d944bce35e434df1d39de5d57d3e2a87",
+      "additional_review_findings": [
+        {
+          "priority": "P2",
+          "status": "open",
+          "summary": "Operator dry-run nested result exposes private user clock despite redacted top-level projection",
+          "fix_owner": "overnight_interface"
+        }
+      ]
     },
     {
       "id": "N20",
@@ -764,7 +772,7 @@
       "id": "N21",
       "title": "Optional EMA and RSI chart studies",
       "owner": "overnight_interface",
-      "state": "in_progress",
+      "state": "paused_for_owner_review_fix",
       "depends_on": [
         "N06",
         "N13"
@@ -866,7 +874,7 @@
         "Accepted rows require clean review and preserved commits",
         "Report only; no scheduling, authorization, mutation or cap reset"
       ],
-      "candidate": "see frozen commit carrying this report",
+      "candidate": "4864eacec85333c9a142a9aa323013412e761ed1",
       "independent_review": null,
       "implementer_tests": "8 corruption controls and actual-register read-only validation pass"
     }
@@ -1086,6 +1094,10 @@
     {
       "event": "N15 actor-context correction independently accepted; original raw legacy-oracle result retained",
       "review": "50147902987a71410e47c5f4b38746cb93dc145b"
+    },
+    {
+      "event": "N25 read-only checker frozen;N19 nested private-clock projection finding under correction;N21 paused",
+      "candidate": "4864eacec85333c9a142a9aa323013412e761ed1"
     }
   ],
   "rolling_supply": {
