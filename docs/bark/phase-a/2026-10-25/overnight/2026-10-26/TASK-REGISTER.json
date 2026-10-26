@@ -13,7 +13,7 @@
       "id": "N01",
       "title": "Durable synthetic journal",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [],
       "worktree": "/workspace/BARK-overnight-journal",
       "branch": "overnight/mock-journal-2026-10-26",
@@ -28,7 +28,14 @@
         "Concurrency/writer isolation and meaningful failure tests"
       ],
       "candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+        "review_commit": "bfd0ff8193c56d5296085e2b182f5de16ef99c29",
+        "supplied_tests": 26,
+        "independent_checks": 15,
+        "material_findings_open": 0,
+        "scope": "Bounded local synthetic journal only"
+      },
       "integration": "52fb47d",
       "implementer_tests": "26 passed after fix",
       "previous_candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
@@ -53,13 +60,15 @@
         "Desktop/mobile keyboard/visual browser checks",
         "All external transport denied; processes cleaned"
       ],
-      "candidate": "34c84e2d5a271f222ac7fe387529d706e4b111aa",
+      "candidate": "dd49ddbbee3530924c82cd0b157d97f345c79ffd",
       "independent_review": null,
       "integration_dependencies": [
         "N01"
       ],
       "integration": "9f2560fbf6f2353bd10cf23eb780cf3d3c16f992",
-      "implementer_tests": "11 Node tests and10 Chromium groups,7newcaptures; independent review pending"
+      "implementer_tests": "11Node+13Chromium groups, three fresh post-fix sessions reported",
+      "previous_candidate": "34c84e2d5a271f222ac7fe387529d706e4b111aa",
+      "review_finding": "Root browser consent/settlement race corrected; independent closure pending"
     },
     {
       "id": "N03",
@@ -82,15 +91,16 @@
         "N01",
         "N02",
         "N04",
-        "N05"
+        "N05",
+        "N06"
       ],
-      "current_frozen_scope": "N01 only"
+      "current_frozen_scope": "N02 corrected assembly then N04"
     },
     {
       "id": "N04",
       "title": "Deterministic mock conditioned-order foundation",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [],
       "worktree": "/workspace/BARK-overnight-orders",
       "branch": "overnight/mock-orders-2026-10-26",
@@ -104,8 +114,9 @@
         "Idempotent stale/duplicate event handling and exposure conservation",
         "No production economics/permissions or automatic provider work"
       ],
-      "candidate": null,
-      "independent_review": null
+      "candidate": "5a0b6ce0d54395e4eb2727b5df56b817a48b966a",
+      "independent_review": null,
+      "implementer_tests": "26, including100 varied-quantity sequences"
     },
     {
       "id": "N05",
@@ -131,6 +142,28 @@
       ],
       "candidate": null,
       "independent_review": null
+    },
+    {
+      "id": "N06",
+      "title": "Reusable synthetic candle/volume chart study",
+      "owner": "overnight_journal",
+      "state": "in_progress",
+      "depends_on": [],
+      "worktree": "/workspace/BARK-overnight-chart",
+      "branch": "overnight/mock-chart-2026-10-26",
+      "files": [
+        "phase-a/launchpad/overnight/chart-study/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-REPORT.md"
+      ],
+      "reuse": "Previously inspected lightweight-charts5.2.1 exact local standalone bundle; Apache2 notices preserved; no install/download/vendor award",
+      "acceptance": [
+        "Explicit synthetic OHLC/volume with data table",
+        "Deterministic timeframe/study calculations with tests",
+        "Accessible responsive controls and real browser evidence",
+        "All page transport local and resources disposed"
+      ],
+      "candidate": null,
+      "independent_review": null
     }
   ],
   "usage": {
@@ -145,6 +178,11 @@
       "candidate": "0e96cc218e9146303cf21aa1f19f845c7a30bb0e",
       "new_spending": 0,
       "new_contexts": 0
+    },
+    {
+      "event": "N01 independent acceptance; N02 render-race correction; N04 frozen; focused chart reuse work begins",
+      "review_commit": "bfd0ff8193c56d5296085e2b182f5de16ef99c29",
+      "new_spending": 0
     }
   ]
 }
