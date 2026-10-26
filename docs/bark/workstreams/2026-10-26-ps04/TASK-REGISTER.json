@@ -150,12 +150,17 @@
       "lane": "product",
       "title": "N48minimalactor/study-boundreceipt versus existingcompatiblelookup comparison",
       "owner": "overnight_interface",
-      "state": "read_only_comparison_admitted",
-      "base": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+      "state": "bounded_implementation_admitted",
+      "base": "abfd3d26287fc61dc2f674f79e34de9453b0bffc",
       "files": [
+        "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+        "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+        "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+        "phase-a/launchpad/overnight/wallet-boundary-study/revoke-recovery*",
+        "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/",
         "docs/bark/workstreams/2026-10-26-ps04/product/recovery/"
       ],
-      "hard_stop_utc": "2026-10-26T12:46:51.346887+00:00",
+      "hard_stop_utc": "2026-10-26T13:10:18.371918+00:00",
       "acceptance": [
         "ReuseacceptedN48proof; do notreruncontrol/fault",
         "Inspectexistingwallet/journal/read-safeinterfaces; compareminimumlocalreceipt and existinglookup",
@@ -164,7 +169,10 @@
         "No legal/sourcecandidate/financialmechanismwork; productallowanceonly"
       ],
       "candidate": null,
-      "review": null
+      "review": null,
+      "comparison_candidate": "abfd3d26287fc61dc2f674f79e34de9453b0bffc",
+      "review_reserve_seconds": 1200,
+      "scope": "Fixed revoke-session empty-payload descriptor and positive exact readonly lookup; no dispatch from lookup, negative remains unknown, no automatic retry."
     }
   ],
   "reserve_B1": {

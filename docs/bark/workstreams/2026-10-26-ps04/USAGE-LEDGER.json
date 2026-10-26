@@ -183,7 +183,7 @@
       "contributor": "overnight_interface",
       "task": "PS04-P03N48minimalrecoverycomparison",
       "start_utc": "2026-10-26T12:34:51.346887+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T12:44:39Z",
       "hard_stop_utc": "2026-10-26T12:46:51.346887+00:00",
       "kind": "Read-onlyexistingproof/lookupcomparison; no duplicatebrowsercampaign/runtimeadmission"
     },
@@ -242,6 +242,16 @@
       "start_utc": "2026-10-26T12:42:37.616466+00:00",
       "stop_utc": null,
       "kind": "Frozenfixintegration+targetedsourcechecks"
+    },
+    {
+      "id": "PS04-P03-W2",
+      "lane": "product",
+      "contributor": "overnight_interface",
+      "task": "P03-revoke-only-positive-receipt-recovery",
+      "start_utc": "2026-10-26T12:45:18.371918+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T13:10:18.371918+00:00",
+      "kind": "25 minute conservative implementation/test/freeze lease; no model/journal changes"
     }
   ],
   "actual_model_tool_cash_cost": null,
