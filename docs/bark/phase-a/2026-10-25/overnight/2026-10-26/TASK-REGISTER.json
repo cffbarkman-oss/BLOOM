@@ -2097,7 +2097,7 @@
       "id": "N46",
       "title": "Bounded same-actor wallet action acknowledgement check",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N19",
         "N45"
@@ -2111,7 +2111,15 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RESPONSE-INVESTIGATION.md"
       ],
       "candidate": "ca57ca50c76355edb414b677bb9b535f310222ee",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "ca57ca50c76355edb414b677bb9b535f310222ee",
+        "commit": "760557c1c976bbd7181c24566e837cd32050b1fc",
+        "node_tests": 39,
+        "new_browser_groups": 11,
+        "existing_browser_groups": 13,
+        "material_findings_open": 0,
+        "scope": "Finite actor-safe response consistency/privacy/recovery only; no serverauthentication/realwalletsecurity/production acceptance"
+      },
       "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
       "gap_evidence": "Frozen195a8db confirms genuine prior same-actor grant response can falsely acknowledge accepted revoke while UI retains unlocked projection. Backend revocation/BLOCKED policy/exact retry remain correct; no authority bypass.",
       "acceptance": [
@@ -2142,7 +2150,7 @@
       "id": "N47",
       "title": "Bounded recipient-preference response consistency check",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N15",
         "N45"
@@ -2155,7 +2163,7 @@
         "phase-a/launchpad/overnight/notification-response-evaluation/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md"
       ],
-      "candidate": null,
+      "candidate": "1946c65fb167f32184deb3238aaff8af124debd9",
       "independent_review": null,
       "lease_stage": "narrow_runtime_correction_after_confirmed_proof",
       "gap_evidence": "Sourceapp.request accepts same-actor matched projection with minimumversion/duplicateboolean but no action/request binding; unlikewallet, readerstatus is deliberatelygeneric. Need assess actual preference/receipt impact before deciding defect/correction. Community/boost/case reload separately, so no blanket propagation assumed.",
@@ -2172,7 +2180,15 @@
       ],
       "proof_candidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60",
       "confirmed_finding": "Same-reader genuineprior ACK leavesUIbuyfalse whileactualbuytrue allowsonein-appsyntheticdelivery. Feedbackgeneric; exactretryenabled/effective; noexternaldelivery/backendbypass.",
-      "proof_review_commit": "faaf9c22298386e7e95baa49165e7897c7090bb0"
+      "proof_review_commit": "faaf9c22298386e7e95baa49165e7897c7090bb0",
+      "integration": "78b550f",
+      "implementer_checks": {
+        "node": 32,
+        "explicit_integration": 1,
+        "new_browser_groups": 8,
+        "existing_browser_regression": "PASS"
+      },
+      "runtime_server_sha256": "1a80a20129f668e9b7baf1271d96f3f0c300677610558bb03f733d29f10b2cc9"
     }
   ],
   "usage": {
