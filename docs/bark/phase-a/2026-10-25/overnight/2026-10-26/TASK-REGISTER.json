@@ -1723,7 +1723,7 @@
       "id": "N39",
       "title": "Named local chart presentation library",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N13",
         "N35",
@@ -1737,7 +1737,16 @@
       "specification": "NEXT-FRONTIER.md",
       "base": "cd2c8425486de3689acaf8d5c052424448d291a2",
       "candidate": "7d11075484973ac7425b47961ee5c372761b675c",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "7d11075484973ac7425b47961ee5c372761b675c",
+        "commit": "bdf6de088b9826c483468f471fd4788dbfa4f391",
+        "node_tests": 56,
+        "browser_groups": 9,
+        "independent_model_assertions": 41,
+        "independent_browser_cases": 5,
+        "material_findings_open": 0,
+        "scope": "Origin-local named chart presentation library only, no cross-tab transaction guarantee"
+      },
       "gap_evidence": "First-release saved desktop layouts / CH17; current accepted chart offers one presentation slot only",
       "acceptance": [
         "Independent named snapshots and explicit load/replace/delete; legacy slot unchanged",
@@ -1748,7 +1757,7 @@
       "worktree": "/workspace/BARK-overnight-chart-library",
       "branch": "overnight/chart-library-2026-10-26",
       "implementer_tests": "56Node;6newbrowser;16retainedbrowser;3captures",
-      "review_finding": "Refresh association correction frozen; exact originalrepro passes; independent closure pending",
+      "review_finding": "P3 active association refresh independently closed; originalfailure retained",
       "initial_candidate": "3521ad8399b23d9b485070c5f04ea0b519b7962f"
     },
     {
@@ -1816,7 +1825,7 @@
       "id": "N42",
       "title": "Bounded local chart interaction performance observations",
       "owner": "overnight_interface",
-      "state": "blocked_dependency",
+      "state": "in_progress",
       "depends_on": [
         "N39"
       ],
@@ -1833,7 +1842,9 @@
         "Raw measured event/frame intervals, definitions and denominators",
         "Current source/runtime/bundle pins, local transport and cleanup",
         "No real-device/production threshold or execution-speed claim"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-performance",
+      "branch": "overnight/performance-observations-2026-10-26"
     }
   ],
   "usage": {
