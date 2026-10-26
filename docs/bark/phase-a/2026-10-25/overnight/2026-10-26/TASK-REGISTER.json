@@ -114,7 +114,7 @@
         "N17",
         "N18"
       ],
-      "current_frozen_scope": "N13 atcbd2b3b13ea153e8e6980d7ef72673464098c084",
+      "current_frozen_scope": "N13 correctedca2a113;N14 queued",
       "activity": "N13 chart review;N14 next;N15/N17 active",
       "final_window_checks": {
         "status": "pending_final_candidate",
@@ -472,7 +472,7 @@
       "id": "N13",
       "title": "Chart drawings and saved local presentation",
       "owner": "overnight_interface",
-      "state": "changes_requested",
+      "state": "needs_review",
       "depends_on": [
         "N06"
       ],
@@ -481,7 +481,7 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-DRAWINGS-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084",
+      "candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626",
       "independent_review": null,
       "admission": "Existing offline scope; no new tooling, financial work or deadline. Await current owner freeze and coordinator dispatch.",
       "resource_dependency": "N08 frozen; review corrections take priority",
@@ -490,24 +490,25 @@
       "base": "68e8b6e",
       "integration": "14737b6",
       "preservation_head": "280738d",
-      "implementer_tests": "16Node +13browser groups;3new captures;13old files unchanged",
+      "implementer_tests": "17Node+15browser groups after import/exactformat corrections",
       "root_checks": "16Node tests pass;actual desktop/mobile chart captures inspected",
       "review_finding": {
         "priority": "P2",
-        "status": "open",
+        "status": "fixed; independent closure pending",
         "summary": "Delayed earlier layout file import overwrites newer imported/edited presentation",
         "fix_owner": "overnight_interface"
       },
       "additional_review_findings": [
         {
           "priority": "P3",
-          "status": "open",
+          "status": "fixed; independent closure pending",
           "summary": "Float-based annotation editor/list formatting changes valid safe-integer price by one unit on unchanged Update",
           "counterexample": "900719925473.9002 ->900719925473.9001",
           "fix_owner": "overnight_interface",
           "scope": "Annotation-only presentation, no market price/financial authority"
         }
-      ]
+      ],
+      "previous_candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084"
     },
     {
       "id": "N14",
@@ -537,7 +538,7 @@
       "id": "N15",
       "title": "Synthetic notification privacy and preference study",
       "owner": "overnight_interface",
-      "state": "paused_for_owner_review_fix",
+      "state": "in_progress",
       "depends_on": [
         "N01"
       ],
@@ -761,6 +762,10 @@
     {
       "event": "N13 import race routed to existing owner;N15 paused without losing local work",
       "no_new_task_or_authority": true
+    },
+    {
+      "event": "Chart import ordering and exact-unit labels corrected;N15 resumed",
+      "candidate": "ca2a113811735a79eb3bb50b1e17dbe71253e626"
     }
   ],
   "rolling_supply": {
