@@ -1,0 +1,121 @@
+{
+  "task": "N23_MAXIMUM_UNBROKEN_TEXT_RESPONSIVE_CHECK",
+  "as_of": "2026-10-26T05:00:16.435440+00:00",
+  "initial_freeze": "6da35fefa9d76537f77f3b8dc93707e12d26ad5f",
+  "scope": "Tests/capture only; existing wrapping passes without source/CSS/limit changes",
+  "node": {
+    "passed": 37,
+    "failed": 0
+  },
+  "browser": {
+    "status": "PASS",
+    "scope": "N23_PRIVATE_DISCOVERY_PRESETS_ONLY",
+    "checks": [
+      {
+        "name": "no-default-named-private-form",
+        "status": "PASS",
+        "detail": "No preset exists/applies by default; native AX private save form is named"
+      },
+      {
+        "name": "keyboard-save-safe-name-explicit-apply",
+        "status": "PASS",
+        "detail": "Native Enter saves literal name privately without applying; clear + explicit apply uses actual AND/OR/unknown rules"
+      },
+      {
+        "name": "customized-update-version-integrity",
+        "status": "PASS",
+        "detail": "Draft edits are visibly unsaved/customized; update makes v2 without auto-applying, explicit Apply adopts it"
+      },
+      {
+        "name": "name-conflict-preserves-definition",
+        "status": "PASS",
+        "detail": "Case-normalized conflicting private name refuses without adding a definition or version"
+      },
+      {
+        "name": "stale-apply-refreshes-without-silent-version-adoption",
+        "status": "PASS",
+        "detail": "Stale button refreshes/refuses; new saved definition requires a second explicit apply"
+      },
+      {
+        "name": "held-save-and-financial-boundaries",
+        "status": "PASS",
+        "detail": "Held save disables competing controls until settled; pending intent/balances/permissions unchanged"
+      },
+      {
+        "name": "search-wallet-evidence-bypass",
+        "status": "PASS",
+        "detail": "Preset/filter changes preserve duplicate-ticker exact search, read-only wallet identity and invariant labels"
+      },
+      {
+        "name": "N14-selected-support-evidence-survives",
+        "status": "PASS",
+        "detail": "Actual reviewed unsent support export remains valid after unrelated preset save; selected outcome and reservation unchanged"
+      },
+      {
+        "name": "restart-delete-clear-no-hidden-reset",
+        "status": "PASS",
+        "detail": "Real restart preserves definitions/customization/pending state; delete keeps effective rules/identity/holdings, clear explicitly removes exclusions"
+      },
+      {
+        "name": "max-unbroken-private-name-and-id-320px",
+        "status": "PASS",
+        "detail": "Maximum80-character unbroken name and87-character validID remain complete and wrap at320px without page overflow"
+      }
+    ],
+    "images": [
+      "presets-mobile-max-text-320.png"
+    ],
+    "financialMutation": false,
+    "publicSharing": false,
+    "externalTransport": 0
+  },
+  "visual_inspection": "320x844 maximum80-character unbroken name and87-character validID fully retained and wrapped; no document overflow",
+  "source_hashes": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/presets-check.mjs",
+      "sha256": "fe8621dcd6b3266076c52d9a5b927e5aa8d3f42dca2ba82c4dbd33833949872e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/presets.test.mjs",
+      "sha256": "d3b4e753e4aa06e94d288beaa45300a56840cff77c757d52872d775ab92e0864"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-LONG-TEXT-CHECKS.json",
+      "sha256": "9c6d00fdda50c0b0b803e320ec718c47ad3dca95b45d64431c8d0ffd83c4b09a"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-max-text-320.png",
+      "sha256": "a7ecf9ed96ae043dcd20619457dc87b42ec56b66da384f0112a3fc08f0aa6581"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-CHECKS.json",
+      "sha256": "fec9135d7fe87b3f5dbb880e0afd21ac87b4b98c482529982790e9bb396a9f5f",
+      "byte_identical_to_initial_freeze": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/PRESETS-EVIDENCE.json",
+      "sha256": "d18c203f4caecb2cb8d6dae2da00341e5efa6166b67e9b5d4c7748a24f88dc6b",
+      "byte_identical_to_initial_freeze": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-desktop-rules.png",
+      "sha256": "139e1d3a43cf0afc8414c2763408e5587d7d5b3e57fdf4b2379429d4aa44e670",
+      "byte_identical_to_initial_freeze": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-customized.png",
+      "sha256": "b4b9be4c8ab5c76ef884e7681c0b9b039588f8dc48f9b9e3ede5a5e91c9d6d6d",
+      "byte_identical_to_initial_freeze": true
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/previews/presets-mobile-restart-delete.png",
+      "sha256": "281e9e49ddd82da3f1794b0c412afbab2b584985cd7890bbc3fb82c959531117",
+      "byte_identical_to_initial_freeze": true
+    }
+  ],
+  "runtime_or_CSS_changed": false,
+  "limits_trimmed_or_changed": false,
+  "independent_review": "PENDING"
+}
