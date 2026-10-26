@@ -139,7 +139,7 @@
         "N34",
         "N35"
       ],
-      "activity": "Bounded same-context resumption requested with new frozen N31 correction80b; then N33/N32; N34 first-anchor fix active",
+      "activity": "All current frozen scopes accepted; awaiting N35 frozen candidate",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -153,7 +153,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "N31 corrected guard80b plus original/current evidence; N33 9918 +N17test-only1d98; N32a346. N34correction not yetfrozen.",
+      "current_frozen_scope": "Completed through correctedN32; N35underimplementation",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
@@ -1356,7 +1356,7 @@
       "id": "N32",
       "title": "Reviewed appearance handoff into creator workspace",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N02",
@@ -1373,7 +1373,16 @@
       "specification": "NEXT-FRONTIER.md",
       "resource_dependency": "N30 frozen and interface owner released; reuse frozen N28 contract; all review corrections first",
       "candidate": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2",
+        "review_commit": "40dcc90a5feff37fd83f073eb12ff7863449d372",
+        "node_tests": 76,
+        "new_browser_cases": 16,
+        "original_browser_groups": 11,
+        "additional_independent_frames": 9,
+        "material_findings_open": 0,
+        "scope": "Optional appearance metadata handoff and corrected same-response refresh binding only; financial/model/server state unchanged; no production acceptance"
+      },
       "worktree": "/workspace/BARK-overnight-creator-handoff",
       "branch": "overnight/creator-appearance-handoff-2026-10-26",
       "base": "bd9ea809a4fc3ee86bc9ccd35b2877c4360401bc",
@@ -1384,7 +1393,7 @@
       "integration": "28b8068",
       "implementer_tests": "76Node,11new+37retainedbrowser,8contraststates; exactsource and N27layeredverifier pass",
       "activity": "Frozen; initialdigest/legacyreplay retained; sharedstudio unchanged",
-      "review_finding": "P2 same-response binding correction frozen; unchanged independentrepro and16newbrowser cases pass; independentclosurepending",
+      "review_finding": "Independent P2 same-response refresh binding closed; original failing reproduction retained",
       "initial_candidate": "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46",
       "prior_candidates": [
         "a346a9d7735a1bf7dc6a9d6f8fa17faa9105fd46"
@@ -2023,6 +2032,10 @@
       "tasks": [
         "N35"
       ]
+    },
+    {
+      "event": "Corrected optionalappearancehandoff independentlyaccepted; all currentfrozenreviewscleared; N35implementationcontinues",
+      "review": "40dcc90a5feff37fd83f073eb12ff7863449d372"
     }
   ],
   "rolling_supply": {

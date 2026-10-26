@@ -45,14 +45,16 @@
       "tasks": [
         "N11",
         "N24",
-        "N28"
+        "N28",
+        "N32"
       ],
-      "state": "ACCEPTED_SAFE_APPEARANCE_PREVIEW_PERSISTENCE_AND_EXPLICIT_IMPORT",
-      "limits": "Appearance only; financial/permission context unchanged. Pre-existing oversized canonical legacy slot replays but remains unavailable onload. N33contrast is separately accepted; N32handoff review remains pending.",
+      "state": "ACCEPTED_SAFE_APPEARANCE_EDIT_PERSIST_IMPORT_AND_HANDOFF",
+      "limits": "Appearance only; financial/permission context unchanged. Pre-existing oversized canonical legacy slot replays but remains unavailable onload. N33contrast and correctedN32handoff are separately accepted; no financial authority or production application is established.",
       "evidence": [
         "reviews/N11-REVIEW.md",
         "reviews/N24-INDEPENDENT-REVIEW.md",
-        "reviews/N28-INDEPENDENT-REVIEW.md"
+        "reviews/N28-INDEPENDENT-REVIEW.md",
+        "reviews/N32-INDEPENDENT-REVIEW.md"
       ],
       "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414"
     },
