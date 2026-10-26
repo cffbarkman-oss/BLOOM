@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -138,7 +138,7 @@
         "N33",
         "N34"
       ],
-      "activity": "N24/N26/N27/N28 compatibility and importer/N29/N30/N31; N32 still active",
+      "activity": "Prior accepted reviews retained; N31 source gap open; N33/N32/N34 independent review pending",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -152,7 +152,8 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "N24 final619a correction; N27 runtimeafb plus pending checker addendum; N28 export/import; N29 companion assembly; N30 positions; N31 touch. N32 awaits freeze."
+      "current_frozen_scope": "N24 final619a correction; N27 runtimeafb plus pending checker addendum; N28 export/import; N29 companion assembly; N30 positions; N31 touch. N32 awaits freeze.",
+      "blocking_dependency": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
       "id": "N04",
@@ -1270,7 +1271,7 @@
       "id": "N31",
       "title": "Trusted emulated-touch journey checks",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N02",
         "N05",
@@ -1316,6 +1317,12 @@
         "trusted_scrolls": 19,
         "original_files_unchanged": 14,
         "report": "CURRENT-TOUCH-REPORT.md"
+      },
+      "review_finding": "P3: source verifier omitted imported kernel.ts. Actual kernel unchanged; frozen incomplete repro preserved; owner correcting guard and evidence.",
+      "source_binding_fix": {
+        "owner": "overnight_interface",
+        "state": "in_progress",
+        "original_repro": "reviews/n31-kernel-binding-repro.mjs"
       }
     },
     {
@@ -1946,6 +1953,14 @@
       "task": "N03",
       "event": "Selected-model capacity error; committed N30 review preserved; same-context resume confirmed with pending N31 copies intact",
       "response": "One same-context resume, no model/speed/global setting changes; no unreviewed task accepted",
+      "interruption_duration_seconds": null
+    },
+    {
+      "observed_utc": "2026-10-26T07:09:41.100828Z",
+      "owner": "phase_a_routed_review",
+      "task": "N03",
+      "event": "Second selected-model capacity failure; incomplete N31 reproduction preserved verbatim",
+      "response": "Review dependency paused; continue independent authorized fixes/case tests; no immediate repeated retry, no model/settings change",
       "interruption_duration_seconds": null
     }
   ]
