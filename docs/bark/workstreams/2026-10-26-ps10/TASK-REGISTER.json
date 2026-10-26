@@ -10,7 +10,7 @@
       "id": "PS10-P01",
       "owner": "overnight_journal",
       "title": "Actual1/2/4/8 chart workspace V2 runtime",
-      "state": "implementation_active",
+      "state": "in_independent_review",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/chart-study/",
@@ -21,7 +21,7 @@
         "Accepted P01/P02 renderer/presentation/library boundaries"
       ],
       "reviewer": "phase_a_routed_review",
-      "candidate": null,
+      "candidate": "96ac348d4415be917931950e287160dc57fb024f",
       "review": null,
       "worktree": "/workspace/BARK-ps10-charts",
       "branch": "workstreams/ps10-chart-runtime-2026-10-26",
@@ -41,13 +41,14 @@
         "ready_utc": "2026-10-26T16:19:01.866502+00:00",
         "start_utc": "2026-10-26T16:19:01.866502+00:00",
         "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
-        "review_ready_utc": null,
-        "review_start_utc": null,
+        "review_ready_utc": "2026-10-26T17:12:18Z",
+        "review_start_utc": "2026-10-26T17:21:47.160823+00:00",
         "accepted_utc": null,
         "integrated_utc": null,
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
-        "integration_wait_seconds": null
+        "integration_wait_seconds": null,
+        "actual_author_start_utc": "2026-10-26T16:19:31Z"
       },
       "material_findings": [
         {
@@ -64,7 +65,9 @@
         }
       ],
       "blocker_reason": null,
-      "effective_model_speed_cost_telemetry": null
+      "effective_model_speed_cost_telemetry": null,
+      "candidate_present_utc": "2026-10-26T17:14:17.026584+00:00",
+      "check_artifact": "chart-runtime/EVIDENCE.json"
     },
     {
       "id": "PS10-P02",
@@ -125,7 +128,7 @@
       "id": "PS10-P03",
       "owner": "overnight_interface",
       "title": "Selected-project context consumers",
-      "state": "implementation_active",
+      "state": "consumer_independently_accepted_integration_pending",
       "dependencies": [
         "PS10-P02 acceptance",
         "PS10-P01 chart file release for any chart consumer"
@@ -149,14 +152,16 @@
         "ready_utc": "2026-10-26T16:45:41.508147+00:00",
         "start_utc": "2026-10-26T16:45:41.508147+00:00",
         "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
-        "review_ready_utc": null,
-        "review_start_utc": null,
-        "accepted_utc": null,
+        "review_ready_utc": "2026-10-26T17:05:00Z",
+        "review_start_utc": "2026-10-26T17:07:13.603650+00:00",
+        "accepted_utc": "2026-10-26T17:20:22.523801Z",
         "integrated_utc": null,
         "actual_author_start_utc": "2026-10-26T16:46:13Z",
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
-        "integration_wait_seconds": null
+        "integration_wait_seconds": null,
+        "review_ready_precision": "Author-reported minute; exact evidence timestamp retained with candidate",
+        "actual_review_start_utc": "2026-10-26T17:07:43.699666Z"
       },
       "material_findings": [],
       "rework_evidence": [],
@@ -176,19 +181,23 @@
         "order_destination": "/?context=<encodedcanonicalrequest>",
         "creator_handle": "setRelatedChartStudy({kind:chart,origin}) optionalnulluntilreaderaccepted",
         "root_owns": "launcher injection; chartwriterowns reader"
-      }
+      },
+      "candidate": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+      "check_artifact": "context-consumers/EVIDENCE.json",
+      "review": "e3d15248c70e3c8a3e1eab93ea3dd4e4ca7102da",
+      "candidate_present_utc": "2026-10-26T17:21:47.160823+00:00"
     },
     {
       "id": "PS10-P04",
       "owner": "overnight_journal",
       "title": "Existing chart consumer of explicitly grounded selected-project data",
-      "state": "dependency_blocked",
+      "state": "implementation_against_frozen_runtime_acceptance_pending",
       "dependencies": [
         "PS10-P01 independent acceptance/file release",
         "PS10-P02 independent contract acceptance"
       ],
       "files": [
-        "phase-a/launchpad/overnight/chart-study/ (specific boundary admitted after P01 release)",
+        "phase-a/launchpad/overnight/chart-study/",
         "docs/bark/workstreams/2026-10-26-ps10/project-chart/"
       ],
       "scope": "Reuse existing renderer for matching readonlyproject dataset; standaloneMoss preserved; unknown/version mismatch visible; no duplicatechartengine",
@@ -196,8 +205,8 @@
         "S07 readonlyprojectchart source identity"
       ],
       "lifecycle": {
-        "ready_utc": null,
-        "start_utc": null,
+        "ready_utc": "2026-10-26T17:14:17.026584+00:00",
+        "start_utc": "2026-10-26T17:14:17.026584+00:00",
         "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
         "review_ready_utc": null,
         "review_start_utc": null,
@@ -209,8 +218,18 @@
       },
       "material_findings": [],
       "rework_evidence": [],
-      "blocker_reason": "Await required candidate acceptance/file release",
-      "effective_model_speed_cost_telemetry": null
+      "blocker_reason": null,
+      "effective_model_speed_cost_telemetry": null,
+      "base": "09fd25fbfa2074ae6f37e2435fcc11bc3d3fddcf",
+      "worktree": "/workspace/BARK-ps10-project-chart",
+      "branch": "workstreams/ps10-project-chart-2026-10-26",
+      "reuse": [
+        "Frozen P01 runtime96ac348d",
+        "Accepted context-contract eb23f220 ande5b139af review",
+        "Existing LightweightCharts, presentation/library/codec services"
+      ],
+      "original_work_reason": "Grounded selected-project reader and explicit presentation-context binding absent from standaloneMoss runtime",
+      "acceptance_gate": "P01 independent acceptance +P02 accepted dependency +P04 independent review before integrated journey acceptance"
     },
     {
       "id": "PS10-A01",
@@ -255,7 +274,7 @@
       "id": "PS10-I01",
       "owner": "root",
       "title": "Versioned runtime source and navigation assembly for integrated slices",
-      "state": "preparing_waiting_frozen_inputs",
+      "state": "exact_code_candidate_preparing_local_validation",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
         "phase-a/launchpad/overnight/workspace-index/",
@@ -274,9 +293,9 @@
         "PS12 exact integrated-code checks"
       ],
       "lifecycle": {
-        "ready_utc": null,
-        "start_utc": null,
-        "start_basis": "Conservative coordination dispatch/lease; actual author first tool retained separately if reported",
+        "ready_utc": "2026-10-26T17:26:36.009897+00:00",
+        "start_utc": "2026-10-26T17:26:36.009897+00:00",
+        "start_basis": "Current exact-code validation phase; earlier preparation intervals remain inACTIVITY",
         "review_ready_utc": null,
         "review_start_utc": null,
         "accepted_utc": null,
@@ -290,8 +309,14 @@
       "blocker_reason": null,
       "effective_model_speed_cost_telemetry": null,
       "local_entrypoint": "node phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs --commit <exact40hex> --output <newabsoluteevidencedir> --chart-bundle <existingpinnedbundle>",
-      "local_entrypoint_status": "Prepared+syntaxchecked; requires frozen incomingruntime manifest/driver and independent acceptance; notexecutedyet",
-      "hosted_ci": "Existing quality.yml structuraljob; no enabled/required/coststatus inference or global/workflow change"
+      "local_entrypoint_status": "Full driver/manifest prepared; exact committed code validation follows; componentP01 and thisassembly independentreview stillpending",
+      "hosted_ci": "Existing quality.yml structuraljob; no enabled/required/coststatus inference or global/workflow change",
+      "source_manifest": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-RUNTIME.json",
+      "component_candidates": {
+        "P01": "96ac348d4415be917931950e287160dc57fb024f",
+        "P02": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+        "P03": "cd29f2172e6c5171dfb7c94c9b762529399b27a9"
+      }
     }
   ],
   "ready_successors": [
