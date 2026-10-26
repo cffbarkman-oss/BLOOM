@@ -333,6 +333,13 @@
       "id": "ROOT-N18-REFLOW-320",
       "issue": "Assistance form causes page-level horizontal overflow at320CSS pixels",
       "status": "Reproduced; original owner correcting; no change to original390px test result"
+    },
+    {
+      "id": "INDEPENDENT-N20-STALE-VIEW",
+      "kind": "independent P2",
+      "candidate": "19eeefeca47686f14c7aae541cf625afc95a786a",
+      "issue": "Valid older same-actor200 regresses known amendment and enables recommendation over current critical discrepancy",
+      "status": "Owner correction pending; backend stale mutation still rejects"
     }
   ],
   "new_packages": 0,

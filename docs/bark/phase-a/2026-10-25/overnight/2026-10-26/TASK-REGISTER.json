@@ -123,7 +123,7 @@
         "N25"
       ],
       "current_frozen_scope": "N20 corrected19eeefe;N22,N25,N21 queued",
-      "activity": "Independent N20 response-binding closure then frozen candidate reviews",
+      "activity": "N20 stale-response finding routed to owner;N22/N25/N21 queued",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -759,7 +759,7 @@
       "id": "N20",
       "title": "Fictional unfunded boost nomination and review",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "changes_requested",
       "depends_on": [
         "N01"
       ],
@@ -777,7 +777,7 @@
       "integration": "e5808e3",
       "implementer_tests": "16 Node and10 browser groups after response-binding correction",
       "root_checks": "Combined N19/N20 Node run38passed;desktop capture inspected",
-      "review_finding": "P2 mismatched200 actor projection corrected; independent closure pending",
+      "review_finding": "Original wrong-actor response corrected; independent P2 valid older same-actor response regresses known critical amendment; persistent version-floor correction pending",
       "previous_candidate": "40318003c2f58c9ef3dcc1d2ab2df107451056a2"
     },
     {
@@ -1164,6 +1164,9 @@
     },
     {
       "event": "N26 reserved against observed missing creator/archived activity detail; dependency blocked on N23, no extra worker or stage"
+    },
+    {
+      "event": "Independent N20 stale valid response regression found at19ee; same owner correction pending, no acceptance"
     }
   ],
   "rolling_supply": {
