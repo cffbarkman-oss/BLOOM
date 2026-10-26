@@ -163,6 +163,17 @@
       "exit": 0,
       "passed": 38,
       "scope": "Fictional wallet/recovery and unfunded nomination only; desktop captures inspected; independent review pending"
+    },
+    {
+      "assembly": "27944213e726dbbe47b385426d4609d80b3c5b05",
+      "observed_utc": "2026-10-26T04:27:02Z",
+      "command": "node --test [all24 overnight *.test.mjs files]",
+      "passed": 233,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0427.txt",
+      "log_sha256": "532277b4ba1bd594ee78f964de7261160d4f72af47c4a3458881e900e208f788",
+      "limits": "No old financial qualification suite rerun; no independent/production acceptance inferred"
     }
   ],
   "findings": [

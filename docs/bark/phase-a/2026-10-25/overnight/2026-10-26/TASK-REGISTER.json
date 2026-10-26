@@ -994,6 +994,11 @@
     {
       "event": "N17 supplied progression independently accepted; source-pin failure closed without rewriting historical evidence",
       "review": "1e739fbd37e48fd7aad9def4d75c7949d176d3c9"
+    },
+    {
+      "observed_utc": "2026-10-26T04:27:02Z",
+      "event": "15accepted component tasks;4review candidates;2implementations;2reserved follow-ons;233Node checks pass",
+      "receipt": "WINDOW-CHECKPOINT-0427.json"
     }
   ],
   "rolling_supply": {

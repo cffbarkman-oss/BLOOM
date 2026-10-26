@@ -1,3 +1,5 @@
+Latest intermediate receipt: [04:27 UTC](WINDOW-CHECKPOINT-0427.json). At that snapshot 233 Node checks passed; pending reviews and active work remain separate.
+
 Latest intermediate receipt: [04:00 UTC](WINDOW-CHECKPOINT-0400.json). At that checkpoint 154 Node checks passed; later candidates and findings are tracked in TASK-REGISTER.json.
 
 Latest intermediate receipt: [03:34 UTC](WINDOW-CHECKPOINT-0334.json). Active rolling window; this is not a completion/production receipt.
