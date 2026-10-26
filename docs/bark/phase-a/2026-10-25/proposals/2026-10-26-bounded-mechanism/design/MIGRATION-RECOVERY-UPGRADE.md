@@ -36,7 +36,7 @@ stateDiagram-v2
     Prepared --> Moving: admitted atomic operation or constrained staged step
     Moving --> AwaitingEvidence: submitted / partial / unknown
     AwaitingEvidence --> AwaitingEvidence: inspect same intent; no second economic attempt
-    AwaitingEvidence --> SuccessorVerified: authenticated net destination and successor controls
+    AwaitingEvidence --> SuccessorVerified: finalized authentic reconciled destination and successor controls
     SuccessorVerified --> Complete: consume source once, preserve fees/debts/lineage
     AwaitingEvidence --> ConstrainedRecovery: authoritative nonexecution or exact partial-state evidence
     ConstrainedRecovery --> AwaitingEvidence: resume same admitted transition
@@ -60,14 +60,14 @@ stateDiagram-v2
     AccruedUncollected --> Backed: authentic source + actual available earned fees
     Backed --> Reserved: beneficiary and fixed destination validated
     Reserved --> PendingUnknown: submitted or receipt missing
-    PendingUnknown --> PartlyPaid: authoritative new cumulative delta
+    PendingUnknown --> PartlyPaid: finalized authentic reconciled new delta
     PartlyPaid --> PendingUnknown: unresolved reserved remainder
-    PendingUnknown --> Paid: authoritative full attributable payment
+    PendingUnknown --> Paid: finalized authentic reconciled attributable payment
     PendingUnknown --> Backed: conclusive unused reservation only
     Paid --> [*]
 ```
 
-Accrued fractions remain owed below an asset's transferable unit. Service loss/restart reconstructs source receipt consumption, accrued beneficiary versions, backing, pending reservations and cumulative paid amounts from durable independently reconcilable records. A queue reset cannot release an unknown claim. The beneficiary must have a qualified route to inspect/claim/recover when Bark UI, fee collector or routine keeper is unavailable; no promise of manual support is an enforcement mechanism.
+PS06 approves carrying accrued fractions without forfeiture below an asset's transferable unit; account/display rounding is distinct. Confirmed progress may be shown separately, but final settlement requires finalized, authentic, reconciled evidence. This does not impose finalized commitment on every RPC read or transaction-construction step. Service loss/restart reconstructs source receipt consumption, accrued beneficiary versions, backing, pending reservations and cumulative paid amounts from durable independently reconcilable records. A queue reset cannot release an unknown claim. The beneficiary must have a qualified route to inspect/claim/recover when Bark UI, fee collector or routine keeper is unavailable; no promise of manual support is an enforcement mechanism.
 
 Rotate/revoke routine collector/keeper permissions without changing existing protection, debt or destination. User wallet recovery and qualified existing independent exit remain separate from protected-project recovery. Emergency containment may stop new risk; restart requires existing independent reconciliation/approval and actual named roles later. Neither containment nor restart may substitute a new recipient, rewrite bounds or release private principal.
 
@@ -94,10 +94,14 @@ The review must resolve bug liveness: if the invariant kernel is unavailable or 
 
 ## Smallest later boundary
 
-Preparation may complete now; the qualified verdict remains blocked until a qualified uninvolved Solana/security reviewer is actually appointed. This document does not appoint the existing product AI reviewer or authorize hiring/contact/payment.
+Preparation may complete now; the qualified verdict remains blocked until a qualified uninvolved Solana/security reviewer is actually appointed. PS06 prefers Neodyme first, Sec3 alternative, without an appointment, named lead, confirmed independence/availability/terms, contact, source disclosure, funding or hiring/payment authority. The product AI reviewer is not that appointment; qualified verdict remains blocked.
 
 The smallest useful next design step is a qualified account/upgrade/accrual-proof review of this frozen manifest. Required inputs are actual deployment/loader/authority/config/token details and source-use clearance, obtained only under separately scoped read-only permission where unavailable locally. The review should select or reject a concrete accrual/collection proof path, assess both initialization/migration routes and explain whether any immutable-or-equivalent kernel plus recovery can meet existing rights. Stop on inaccessible/unlicensed source, unsupported authority, any necessary execution/network/install/funds or material rights/economic conflict.
 
 If that review supports implementation, return one bounded P1/P2 proposal with exact files, layout/PDA/interface/dependency closure, authority/recovery choices, independent security test scope, effort/cost limits and separate owner authorization. No such code batch starts from PS04-A01. Offline instruction construction still requires complete fixtures, admitted installation/execution and transport/signing denial; high-level unsigned builders are not proven offline. Deployed/funded qualification, operator appointment/funding, final rates and release require their separate gates.
 
 B1 reserve/replenishment does not qualify a mechanism or cap loss. The same review should identify common-cause exposures across all positions/beneficiaries and distinguish ordinary O coverage from excess incident J and R compensation. D/W/O inputs in this directory feed the root-owned three-/six-month funding comparison; inaccessible funding A remains unknown, not assumed zero or available from protected/owed funds.
+
+## PS06 preserved policy boundary
+
+Accrued beneficiaries retain rights through every transition, upgrade and recovery. Asset owed is paid; optional conversion stays off absent separate complete consent and quote fields, and failure preserves the original obligation. An unknown transition/payment requires reconciliation before another economic effect. Verified uncontested compensation portions are payable only through funded controls, with no new pilot deductible or invented cap/guarantee/deadline. Separate preparation/approval, uninvolved appeals, named primary/backup roles and stronger existing quorum/recovery requirements remain. Three-month normal operating runway is the planning target, six-month the comparison; B1 remains selected, funding/amount/access unresolved.
