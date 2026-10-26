@@ -56,3 +56,19 @@ Validation on the correction candidate:
 - Original proof command intentionally requires its frozen original source; use the original candidate to replay that historical failure rather than exempting changed runtime hashes.
 
 New evidence is separate: `RESPONSE-FIX-BROWSER-RESULTS.json`, `RESPONSE-FIX-NODE.txt`, `RESPONSE-FIX-BROWSER-STDOUT.txt`, `RESPONSE-FIX-N15-REGRESSION.json`, `response-fix-previews/`, `RESPONSE-INTEGRATION.json` and `CORRECTION-EVIDENCE.json`. Independent acceptance is pending. No financial qualification, provider call, package install, actual notification, new spending or public release occurred.
+
+## Independent P3 response-classification correction — 10:39 UTC
+
+Independent review of `1946c65fb167f32184deb3238aaff8af124debd9` found that after a real journal write became uncertain, the initial POST correctly returned503/JOURNAL_WRITE_UNCERTAIN but the same request's retry and GET refresh incorrectly returned403/KNOWN_FIXTURE_ACTOR_REQUIRED for valid mock-reader. The UI retained uncertainty safely; this was a misleading server classification, with no backend bypass or lost-request claim. The original output/error are retained as `PREPROJECTION-ORIGINAL-old.json` and `PREPROJECTION-ORIGINAL-old-error.txt`; original correction receipts and raw artifacts remain unchanged.
+
+The narrow fix checks the selected actor against the unchanged fixture ACTORS before accessing journal state. Unknown actors remain403 even when storage is poisoned. A valid actor's poisoned/closed preprojection returns503 with its fixed typed code; other storage failure uses the existing fixed unavailable code. No raw filesystem error, journal data, new endpoint, counter, policy or actor authority is projected. The notification model, projection, journal, client adapter and UI semantics are unchanged from the first correction.
+
+The unchanged reviewer reproduction at review commit `569122309917f3e37f67af39eb9d12407d9792ff`, script SHA-256 `1c6ef8f8b2278aed597a538afc86b7f91eeb12ed189d2c237b4be1d31e4369bc`, now exits0: firstPOST, identical retry and refresh on the same poisoned harness all return503/JOURNAL_WRITE_UNCERTAIN. Corrected raw output is `PREPROJECTION-REPRO-CORRECTED.json`.
+
+Focused validation:
+
+- Original server tests, response-server tests and integration-source test:10 passing. The actual poisoned-harness test also checks true unknown actor403. No unchanged broad browser campaign was repeated.
+- `preprojection-browser.mjs`: actual firstPOST/retry/refresh all503typed; UI retains its last verified safe preferences and identical request, replacement mutation disabled and exact retry enabled; no browser/console/blocked requests. A preliminary test-runner wait referenced an undeclared probe before page startup; changing that new test's wait to `window.notificationStudy` fixed the setup-only error, preserved in `PREPROJECTION-BROWSER-SETUP-FAILURE.txt`.
+- `RESPONSE-INTEGRATION-PREPROJECTION.json` explicitly supersedes the current server hash while preserving and verifying original `RESPONSE-INTEGRATION.json` at canonical commit `78b550f`. `PREPROJECTION-EVIDENCE.json` records new artifact hashes. Historical1946 proof/correction source and outputs are not relabelled.
+
+The corrected server SHA-256 is `e714ac89c6b0e345b11d3d971b0a6c4ecf1a6395f368363b2a7b804246755bfa`. Independent closure is pending for this exact correction. No new implementation is dispatched beyond the admitted response classification fix.

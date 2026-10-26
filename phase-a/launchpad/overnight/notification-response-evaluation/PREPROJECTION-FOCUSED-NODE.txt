@@ -1,0 +1,18 @@
+✔ HTTP ACK binds safe current and accepted projection versions; exact retry survives intervening action and real restart (109.765808ms)
+✔ prior same-reader genuine ACK cannot bind a later preference action (36.091891ms)
+✔ actual storage uncertainty is HTTP503 unknown, never verified rejection/safe ACK (20.710249ms)
+✔ explicit N47 current runtime overlay verifies unchanged N45/policies/journal and preserved original proof (101.673141ms)
+✔ only safe actor projections are exposed; raw journal export does not exist (90.580562ms)
+✔ actor binding, origin, credentials and body boundaries are retained (35.91836ms)
+✔ durable restart preserves source prefs, pending queue, membership and read state (85.098061ms)
+✔ exact retry after later action does not repeat delivery or regress current view (37.990198ms)
+✔ stale request refuses with current safe projection rather than replaying permissions (13.652383ms)
+✔ broken acknowledged journal blocks reopening and preserves directory bytes (13.682342ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 413.681294
