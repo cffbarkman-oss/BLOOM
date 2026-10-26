@@ -1,0 +1,12 @@
+{
+  "candidate": "8b84bfda441ae870296fab0c1234e1b6ce1eb140",
+  "status": "PASS",
+  "independentCorruptionControls": 24,
+  "runtimeEntrypoints": 12,
+  "chartSources": 14,
+  "responseAndRecoverySources": 10,
+  "historicalManifestsBytePreserved": 8,
+  "newHelperExactMembership": true,
+  "frontdoorCaptures": 3,
+  "scope": "Selected source integrity/navigation only; no component campaign repeated"
+}
