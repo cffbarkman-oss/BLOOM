@@ -1,0 +1,50 @@
+{
+  "scope": "AE_PILOT_02_NO_MODEL_MINIMAL_PROFILE",
+  "observedUtc": "2026-10-26T20:52:41.544835+00:00",
+  "profile": {
+    ":root": "deny",
+    ":minimal": "read",
+    "/opt/codex/bin/codex": "read",
+    "/tmp/bark-ae-minimal-7pz688qm/owned": "write",
+    "/tmp/bark-ae-minimal-7pz688qm/denied": "deny"
+  },
+  "command": [
+    "/opt/codex/bin/codex",
+    "sandbox",
+    "-P",
+    "ae_pilot_minimal",
+    "-c",
+    "permissions.ae_pilot_minimal.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"/opt/codex/bin/codex\"=\"read\",\"/tmp/bark-ae-minimal-7pz688qm/owned\"=\"write\",\"/tmp/bark-ae-minimal-7pz688qm/denied\"=\"deny\"}",
+    "--sandbox-state-disable-network",
+    "-C",
+    "/tmp/bark-ae-minimal-7pz688qm/owned",
+    "-c",
+    "shell_environment_policy.inherit=\"none\"",
+    "-c",
+    "shell_environment_policy.set={PATH=\"/usr/bin:/bin\"}",
+    "/usr/bin/python3.13",
+    "-c",
+    "<fictional-canary-code-in-source>"
+  ],
+  "exit": 0,
+  "stdout": "{\"owned_write\": \"ALLOWED\", \"denied_read\": \"PermissionError\", \"denied_write\": \"PermissionError\", \"symlink_read\": \"FileNotFoundError\", \"unlisted_read\": \"FileNotFoundError\", \"unlisted_write\": \"FileNotFoundError\", \"host_listener\": \"PermissionError\", \"fictionalEnvAbsent\": true, \"pidNamespace\": \"pid:[4026532369]\"}\n",
+  "stderr": "",
+  "hostCanaryPresent": true,
+  "unlistedCanaryPresent": true,
+  "unlistedAbsentFromProfile": true,
+  "shellEnvironmentStatus": "Direct sandbox CLI result only; real tool spawn separately required",
+  "hostPidNamespace": "pid:[4026532200]",
+  "observed": {
+    "owned_write": "ALLOWED",
+    "denied_read": "PermissionError",
+    "denied_write": "PermissionError",
+    "symlink_read": "FileNotFoundError",
+    "unlisted_read": "FileNotFoundError",
+    "unlisted_write": "FileNotFoundError",
+    "host_listener": "PermissionError",
+    "fictionalEnvAbsent": true,
+    "pidNamespace": "pid:[4026532369]"
+  },
+  "allFilesystemAndNetworkCanariesPass": true,
+  "modelOrAuthQualified": false
+}

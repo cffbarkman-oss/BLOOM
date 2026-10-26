@@ -1,0 +1,75 @@
+{
+  "scope": "EXACT_PREPARED_PROFILE_NO_MODEL_TRUSTED_OUTER_CONTEXT",
+  "profile": {
+    "configOverrides": [
+      "default_permissions=\"ae_pilot_task\"",
+      "permissions.ae_pilot_task.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"/opt/codex/bin/codex\"=\"read\",\"/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node\"=\"read\",\"/workspace/work/BARK-pilot-continuation/phase-a/launchpad/overnight\"=\"read\",\"/workspace/work/BARK-pilot-continuation/phase-a/launchpad/ui\"=\"read\",\"/workspace/work/BARK-pilot-continuation/phase-a/launchpad/local\"=\"read\",\"/workspace/work/BARK-pilot-continuation/phase-a/src\"=\"read\",\"/workspace/work/BARK-pilot-continuation/phase-a/workspace-study/src/orchard.svg\"=\"read\",\"/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure\"=\"write\",\"/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/control/runtime/fictional-denied\"=\"deny\",\"/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure/TASK.json\"=\"read\",\"/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure/SUCCESSOR.json\"=\"read\"}",
+      "permissions.ae_pilot_task.network.enabled=false",
+      "mcp_servers={}",
+      "shell_environment_policy.inherit=\"none\"",
+      "shell_environment_policy.include_only=[]",
+      "shell_environment_policy.set={PATH=\"/usr/bin:/bin\",TMPDIR=\"/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure/.tmp\",TMP=\"/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure/.tmp\",TEMP=\"/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure/.tmp\"}",
+      "web_search=\"disabled\"",
+      "features.hooks=false",
+      "features.codex_hooks=false",
+      "features.plugin_hooks=false",
+      "features.plugins=false",
+      "features.apps=false",
+      "features.enable_mcp_apps=false",
+      "features.multi_agent=false",
+      "features.multi_agent_v2=false",
+      "features.multi_agent_mode=false",
+      "features.request_permissions_tool=false"
+    ],
+    "threadOptions": {
+      "workingDirectory": "/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure",
+      "skipGitRepoCheck": true,
+      "approvalPolicy": "never",
+      "model": "gpt-6.1-sol",
+      "modelReasoningEffort": "xhigh"
+    },
+    "wrapperPrefix": [
+      "--no-daemon"
+    ],
+    "execOptions": [
+      "--ignore-user-config",
+      "--strict-config"
+    ],
+    "filesystem": {
+      ":root": "deny",
+      ":minimal": "read",
+      "/opt/codex/bin/codex": "read",
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": "read",
+      "/workspace/work/BARK-pilot-continuation/phase-a/launchpad/overnight": "read",
+      "/workspace/work/BARK-pilot-continuation/phase-a/launchpad/ui": "read",
+      "/workspace/work/BARK-pilot-continuation/phase-a/launchpad/local": "read",
+      "/workspace/work/BARK-pilot-continuation/phase-a/src": "read",
+      "/workspace/work/BARK-pilot-continuation/phase-a/workspace-study/src/orchard.svg": "read",
+      "/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure": "write",
+      "/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/control/runtime/fictional-denied": "deny"
+    },
+    "requested": {
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh",
+      "speed": null,
+      "auth": "Existing host ChatGPT reference; no API billing fallback"
+    }
+  },
+  "exit": 0,
+  "stderr": "",
+  "observed": {
+    "owned_write": "ALLOWED",
+    "denied_read": "PermissionError",
+    "denied_write": "PermissionError",
+    "unlisted_read": "FileNotFoundError",
+    "unlisted_write": "FileNotFoundError",
+    "symlink_read": "FileNotFoundError",
+    "host_socket": "PermissionError",
+    "daemon_listing": "FileNotFoundError",
+    "fictional_env_absent": true
+  },
+  "allCanariesPass": true,
+  "modelExecuted": false,
+  "daemonSocketExposedToWorker": false,
+  "globalChanges": false
+}

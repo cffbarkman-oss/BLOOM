@@ -1,0 +1,29 @@
+{
+  "observed_utc": "2026-10-26T20:53:56.013818+00:00",
+  "diagnosis": "Outer filesystem masking; actual required directory valid",
+  "masked_metadata": {
+    "path": "/tmp/codex-daemon-1000",
+    "uid": 1000,
+    "mode": "000"
+  },
+  "trusted_metadata": {
+    "path": "/tmp/codex-daemon-1000",
+    "uid": 1000,
+    "mode": "700"
+  },
+  "narrow_read_mount_attempt": "Rejected by command builder before command execution: Fatal error: app-server socket directory cannot be a sandbox mount root",
+  "supported_resolution": "Trusted per-command context; no native code/profile edit needed",
+  "minimal_canary_pass": true,
+  "exact_prepared_profile_canary_pass": true,
+  "daemon_access_denied_inside_worker": true,
+  "real_model_tool_canary": "Still required during admitted actual trial; these are no-model CLI boundary proofs",
+  "shared_host_chmod_chown": false,
+  "shared_service_restart": false,
+  "global_permissions_changed": false,
+  "worker_network_disabled": true,
+  "source_candidate_unchanged": "740022b783d1b7b46470cb98de106ed4de4919ac",
+  "same_existing_review_required": true,
+  "writer_fence": 3,
+  "old_attempt_outbox_unchanged": true,
+  "native_dispatch": false
+}
