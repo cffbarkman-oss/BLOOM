@@ -98,6 +98,13 @@
       "exit": 0,
       "passed": 16,
       "visual_observation": "Actual desktop-log/mobile chart captures inspected; independent review pending"
+    },
+    {
+      "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
+      "command": "node --test phase-a/launchpad/overnight/interface/support-draft.test.mjs",
+      "exit": 0,
+      "passed": 9,
+      "visual_observation": "Actual unknown-desktop and confirmed-mobile draft captures inspected; no independent acceptance inferred"
     }
   ],
   "findings": [

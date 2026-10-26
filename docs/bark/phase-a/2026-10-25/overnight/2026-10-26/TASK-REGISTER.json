@@ -478,7 +478,7 @@
       "id": "N14",
       "title": "Unsent transaction support draft",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [
         "N02",
         "N08"
@@ -489,11 +489,14 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-support-draft",
       "branch": "overnight/support-draft-2026-10-26",
-      "base": "4fc1fe0"
+      "base": "4fc1fe0",
+      "integration": "9e1f6b1",
+      "implementer_tests": "30interfaceNode (9new);9newbrowser+existingregression",
+      "root_checks": "9new support tests pass;actual desktop/mobile captures inspected"
     },
     {
       "id": "N15",
@@ -554,16 +557,19 @@
       "id": "N17",
       "title": "Read-only supplied-evidence progression view",
       "owner": "overnight_journal",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [],
-      "resource_dependency": "N14 freeze; review corrections take priority",
+      "resource_dependency": "N14 frozen; earlier review corrections first",
       "files": [
         "phase-a/launchpad/overnight/progression-study/",
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PROGRESSION-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": null,
-      "independent_review": null
+      "independent_review": null,
+      "worktree": "/workspace/BARK-overnight-progression",
+      "branch": "overnight/progression-study-2026-10-26",
+      "base": "9e1f6b1"
     },
     {
       "id": "N18",
@@ -708,6 +714,10 @@
     {
       "event": "N13 annotations frozen;N15 notification study starts in separate namespace",
       "candidate": "cbd2b3b13ea153e8e6980d7ef72673464098c084"
+    },
+    {
+      "event": "N14 unsent support draft frozen; N17 supplied-evidence progression starts separately",
+      "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307"
     }
   ],
   "rolling_supply": {
