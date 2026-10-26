@@ -1,0 +1,15 @@
+{
+  "status": "PASS_LOCAL_INTEGRATION_NOT_INDEPENDENT_ACCEPTANCE",
+  "integratedCodeCommit": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+  "result": "/tmp/bark-i04-results/runtime/CHECKS.json",
+  "stages": [
+    {
+      "name": "node",
+      "exitCode": 0
+    },
+    {
+      "name": "browser",
+      "exitCode": 0
+    }
+  ]
+}
