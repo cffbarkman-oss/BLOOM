@@ -104,7 +104,8 @@
         "N07",
         "N08",
         "N09",
-        "N10"
+        "N10",
+        "N11"
       ],
       "current_frozen_scope": "N06 correction and N07 launcher; PS01 follow-ons remain active"
     },
@@ -294,6 +295,31 @@
         "Warning/speculative/missing evidence unchanged acrossentryroute",
         "Preference restart preservesfinancialstate and priorjournals",
         "PS01-D help/AX and responsivebrowsercases"
+      ],
+      "candidate": null,
+      "independent_review": null
+    },
+    {
+      "id": "N11",
+      "title": "Safe editable launch-page preview components",
+      "owner": "overnight_journal",
+      "state": "waiting",
+      "depends_on": [
+        "N01",
+        "N02"
+      ],
+      "resource_dependency": "Wait for N09 implementation freeze and file-owner availability; review fixes take priority",
+      "source": "Approved S32 and launchpad baseline configurable sections; no economics or unreviewed mechanics",
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/",
+        "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATOR-STUDIO-REPORT.md"
+      ],
+      "acceptance": [
+        "Safe component presets/editable narrative/order/preview",
+        "Material cost/authority/warning sections cannot be hidden or changed",
+        "No script/raw HTML/remote asset execution or publication",
+        "Draft visual changes preserve exact economic core input",
+        "Keyboard/mobile preview with actual browser evidence"
       ],
       "candidate": null,
       "independent_review": null
