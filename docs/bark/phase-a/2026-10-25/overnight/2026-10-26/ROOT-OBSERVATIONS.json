@@ -190,6 +190,13 @@
         900
       ],
       "scope": "Page overflow/initial keyboard reachability/reduced-motion environment only; no WCAG/native/participant acceptance"
+    },
+    {
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
+      "command": "node --test phase-a/launchpad/overnight/cash-statement-study/model.test.mjs",
+      "exit": 0,
+      "passed": 12,
+      "visual_observation": "Actual positive-A02 desktop and unknown-debt mobile captures inspected; not authentic financial evidence or independent acceptance"
     }
   ],
   "findings": [

@@ -759,7 +759,7 @@
       "id": "N22",
       "title": "Read-only synthetic cash statement",
       "owner": "overnight_journal",
-      "state": "in_progress",
+      "state": "needs_review",
       "depends_on": [],
       "resource_dependency": "N20 freeze; prior review corrections first",
       "files": [
@@ -767,11 +767,14 @@
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASH-STATEMENT-REPORT.md"
       ],
       "specification": "NEXT-FRONTIER.md",
-      "candidate": null,
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209",
       "independent_review": null,
       "worktree": "/workspace/BARK-overnight-cash-statement",
       "branch": "overnight/cash-statement-2026-10-26",
-      "base": "dd07ffc"
+      "base": "dd07ffc",
+      "integration": "6e519ec",
+      "implementer_tests": "12modelHTTP+9browsergroups;4captures",
+      "root_checks": "12tests passed;desktop/mobile unknown captures inspected"
     },
     {
       "id": "N23",
@@ -798,7 +801,7 @@
       "id": "N24",
       "title": "Durable safe appearance drafts",
       "owner": "overnight_journal",
-      "state": "ready_after_owner_release",
+      "state": "in_progress",
       "depends_on": [
         "N01",
         "N11"
@@ -814,7 +817,10 @@
       "independent_review": null,
       "integration_dependencies": [
         "N18"
-      ]
+      ],
+      "worktree": "/workspace/BARK-overnight-appearance-draft",
+      "branch": "overnight/appearance-draft-2026-10-26",
+      "base": "6e519ec"
     }
   ],
   "usage": {
@@ -1009,6 +1015,10 @@
     },
     {
       "event": "N15 failed actor-switch finding routed to owner;N21 paused. Root320px reflow probe passed9states across7accepted components."
+    },
+    {
+      "event": "Read-only cashstatement frozen;durable appearance drafts admitted on existing journal foundation",
+      "candidate": "4c302f6dd76738266478694fdee97b31e034c209"
     }
   ],
   "rolling_supply": {
