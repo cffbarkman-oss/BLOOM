@@ -324,7 +324,7 @@
       "contributor": "root",
       "task": "P03 capacity interruption recovery",
       "start_utc": "2026-10-26T13:11:05.600638+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:11:28.681283+00:00",
       "kind": "Preserve partial reviewer source; one same-configuration resume, no loop/reset"
     },
     {
@@ -333,9 +333,47 @@
       "contributor": "phase_a_routed_review",
       "task": "P03 review same configuration resumed once",
       "start_utc": "2026-10-26T13:11:05.600638+00:00",
-      "stop_utc": null,
+      "stop_utc": "2026-10-26T13:14:02.120101+00:00",
       "hard_stop_utc": "2026-10-26T13:22:17.963849+00:00",
       "kind": "Single same-model resume after capacity interruption; prior stop retained"
+    },
+    {
+      "id": "PS04-P-C15",
+      "lane": "product",
+      "contributor": "root",
+      "task": "Review recovery and next full-scope feasibility admission",
+      "start_utc": "2026-10-26T13:12:14.583494+00:00",
+      "stop_utc": "2026-10-26T13:13:17.512497+00:00",
+      "kind": "No model override or reset"
+    },
+    {
+      "id": "PS04-P04-W0",
+      "lane": "product",
+      "contributor": "overnight_journal",
+      "task": "P04 1/2/4/8 desktop layout remaining-scope feasibility only",
+      "start_utc": "2026-10-26T13:12:14.583494+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T13:16:14.583494+00:00",
+      "kind": "Read-only exact existing source assessment; no implementation yet"
+    },
+    {
+      "id": "PS04-P-C16",
+      "lane": "product",
+      "contributor": "root",
+      "task": "P03 acceptance integration/P02 assembly review admission",
+      "start_utc": "2026-10-26T13:14:23.687426+00:00",
+      "stop_utc": null,
+      "kind": "Frozen receipts integration and current cap accounting"
+    },
+    {
+      "id": "PS04-P02-R1",
+      "lane": "product",
+      "contributor": "phase_a_routed_review",
+      "task": "P02 component then combined source/navigation review",
+      "start_utc": "2026-10-26T13:14:23.687426+00:00",
+      "stop_utc": null,
+      "hard_stop_utc": "2026-10-26T13:34:23.687426+00:00",
+      "kind": "20 minute bounded review lease; no P03 rerun or financial review"
     }
   ],
   "actual_model_tool_cash_cost": null,
@@ -421,6 +459,18 @@
       "start_utc": "2026-10-26T13:03:50.365842+00:00",
       "stop_utc": "2026-10-26T13:11:05.600638+00:00",
       "reason": "Both component candidates frozen; waiting for serial independent reviews before further assembly changes"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:11:28.681283+00:00",
+      "stop_utc": "2026-10-26T13:12:14.583494+00:00",
+      "reason": "Single same-configuration reviewer resume active; no duplicate review or speculative implementation"
+    },
+    {
+      "contributor": "root",
+      "start_utc": "2026-10-26T13:13:17.512497+00:00",
+      "stop_utc": "2026-10-26T13:14:23.687426+00:00",
+      "reason": "Waiting for P03 finite review freeze and short P04 feasibility; P02 remains next serial review"
     }
   ]
 }
