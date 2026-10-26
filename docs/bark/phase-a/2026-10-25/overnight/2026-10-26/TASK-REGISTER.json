@@ -107,7 +107,8 @@
         "N10",
         "N11"
       ],
-      "current_frozen_scope": "N07 launcher; rolling N09/N10 candidates awaited"
+      "current_frozen_scope": "N07 launcher; rolling N09/N10 candidates awaited",
+      "activity": "Initial batch accepted; waiting for next frozen N09/N10 candidates"
     },
     {
       "id": "N04",
@@ -209,7 +210,7 @@
       "id": "N07",
       "title": "Single-command bounded local study launcher",
       "owner": "coordinator",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N01",
         "N02",
@@ -229,8 +230,13 @@
         "No scheduler or package/financial operation"
       ],
       "implementer_tests": "4 Node integration tests passed",
-      "candidate": null,
-      "independent_review": null
+      "candidate": "4786a6011dfda1d519b8a209029680da07bdc66d",
+      "independent_review": {
+        "commit": "140fd8a961074b32dbd4714b8a757f0b277327a0",
+        "source_tests": 4,
+        "independent_CLI_groups": 5,
+        "material_findings_open": 0
+      }
     },
     {
       "id": "N08",
@@ -368,6 +374,12 @@
     {
       "event": "N06 independently accepted after flat/decoration palette corrections; rolling frontier continues",
       "review_commit": "8ca93057b0701eda8e9513842074df8b54b91605"
+    },
+    {
+      "observed_utc": "2026-10-26T03:06:26Z",
+      "event": "N01-N07 finite initial batch accepted; rolling PS01 frontier remains active",
+      "root_combined_node_tests": 87,
+      "production_qualification": false
     }
   ],
   "rolling_supply": {
