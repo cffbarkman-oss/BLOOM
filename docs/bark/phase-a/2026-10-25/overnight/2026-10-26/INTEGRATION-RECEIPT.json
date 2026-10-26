@@ -10,5 +10,9 @@
   "production_qualification": false,
   "interface_independent_review": "dae58f593c9f589038a4a021a7ea1e7e49ce6fe0",
   "interface_browser_groups": 14,
-  "interface_independent_checks": 10
+  "interface_independent_checks": 10,
+  "orders_candidate": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c",
+  "order_workbench_candidate": "119509a63d5586a93546dea4902cc149ff17d812",
+  "orders_and_workbench_independent_review": "953883790c84219363d2ed277733f17aeffe4ab8",
+  "scope": "Accepted finite local journal, creator/trader and manual orders/workbench; no financial qualification"
 }

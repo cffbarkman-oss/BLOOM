@@ -106,13 +106,13 @@
         "N09",
         "N10"
       ],
-      "current_frozen_scope": "N04, then N05, then corrected N06"
+      "current_frozen_scope": "N06 correction and N07 launcher; PS01 follow-ons remain active"
     },
     {
       "id": "N04",
       "title": "Deterministic mock conditioned-order foundation",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [],
       "worktree": "/workspace/BARK-overnight-orders",
       "branch": "overnight/mock-orders-2026-10-26",
@@ -126,15 +126,21 @@
         "Idempotent stale/duplicate event handling and exposure conservation",
         "No production economics/permissions or automatic provider work"
       ],
-      "candidate": "5a0b6ce0d54395e4eb2727b5df56b817a48b966a",
-      "independent_review": null,
+      "candidate": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c",
+      "independent_review": {
+        "commit": "953883790c84219363d2ed277733f17aeffe4ab8",
+        "source_tests": 29,
+        "independent_checks": 9,
+        "material_findings_open": 0,
+        "scope": "Pure manual synthetic order model, no real execution"
+      },
       "implementer_tests": "26, including100 varied-quantity sequences"
     },
     {
       "id": "N05",
       "title": "Durable synthetic conditional-order workbench",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [],
       "integration_dependencies": [
         "N01",
@@ -153,7 +159,16 @@
         "Accessible actual desktop/mobile browser checks"
       ],
       "candidate": "119509a63d5586a93546dea4902cc149ff17d812",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "953883790c84219363d2ed277733f17aeffe4ab8",
+        "source_candidate": "119509a63d5586a93546dea4902cc149ff17d812",
+        "orders_dependency": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c",
+        "journal_dependency": "ab4f69950e651d9e79e7a069c07508190c3ed41d",
+        "source_tests": 10,
+        "browser_groups": 13,
+        "independent_checks": 8,
+        "material_findings_open": 0
+      },
       "implementer_tests": "10Node+13browser groups;3screens"
     },
     {
@@ -175,10 +190,10 @@
         "Accessible responsive controls and real browser evidence",
         "All page transport local and resources disposed"
       ],
-      "candidate": "f424fef4eeead5013815bcf06a5f015ad32a8c15",
+      "candidate": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
       "independent_review": null,
       "previous_candidate": "95d29ded270bd14d288b933f2af14725782adfdc",
-      "review_finding": "Root decorative-green palette finding corrected; independent review pending",
+      "review_finding": "Decorative-green and flat-candle issues corrected; independent closure pending",
       "implementer_tests": "7data+9browser groups;2screens"
     },
     {
@@ -311,6 +326,10 @@
       "event": "PS01 durably incorporated; B/C admitted as two active follow-ons, A deferred to dependency/file release, D embedded",
       "packet_receipt": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/RECEIPT.json",
       "new_clock_or_spending": false
+    },
+    {
+      "event": "N04/N05 accepted at frozen corrected assembly; PS01-B/C active, PS01-A waits interface owner release",
+      "review_commit": "953883790c84219363d2ed277733f17aeffe4ab8"
     }
   ],
   "rolling_supply": {
