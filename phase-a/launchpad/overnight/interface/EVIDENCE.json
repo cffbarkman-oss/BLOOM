@@ -34,8 +34,8 @@
   "files": [
     {
       "path": "CHECKS.json",
-      "sha256": "b9bb56dc24a97cf7e8b0ad8a02192a110046e69efe68d97c4032028f2abc4b2b",
-      "bytes": 2024
+      "sha256": "5db5b7b9624866a1bd83bda01ccb7a9d86d33e840b28c1afed57ea055aade750",
+      "bytes": 2547
     },
     {
       "path": "README.md",
@@ -44,13 +44,13 @@
     },
     {
       "path": "app.js",
-      "sha256": "ee64b21d8f55a4f07267df95293f94d5427129f2d644706acccdacb5efe82e56",
-      "bytes": 20525
+      "sha256": "58a97ff694993fe0bdf22a162009894781b47d7b6754001036533fd922548cd1",
+      "bytes": 21076
     },
     {
       "path": "check.mjs",
-      "sha256": "3e82ef13c6e736045e9e3f6bc9ba5b28b71c966ab171a644042fc1fb20950c62",
-      "bytes": 8388
+      "sha256": "17cb9180d824f29909e97c0e0cdf3344a3fb0b022aeadf496033502c8c7cf1fc",
+      "bytes": 10539
     },
     {
       "path": "http.test.mjs",
@@ -125,8 +125,9 @@
   ],
   "tests": {
     "node_tests": 11,
-    "browser_groups": 10,
-    "screenshots": 7
+    "browser_groups": 13,
+    "screenshots": 7,
+    "fresh_sessions_after_delayed_response_fix": 3
   },
   "production_acceptance": false,
   "new_packages": 0,
@@ -136,5 +137,6 @@
     "Historical creator model remains separate from Configuration A",
     "Local journal is not production account storage or cryptographic authenticity",
     "No live charity/holder distribution, AI or wallet integration"
-  ]
+  ],
+  "delayed_response_fix": "Root-observed stale-consent race corrected; actual held-response and compound-interaction tests added"
 }
