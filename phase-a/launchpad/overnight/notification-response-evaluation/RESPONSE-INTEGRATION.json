@@ -1,0 +1,60 @@
+{
+  "schema": "LOCAL_NOTIFICATION_RESPONSE_INTEGRATION_V1",
+  "task": "N47",
+  "baseCommit": "911e4e2",
+  "proofCanonicalCommit": "1d139ad",
+  "originalProofCandidate": "fc90ddcdead58f5b52e3b8736008f851c3965c60",
+  "sharedProtocol": "N45_UNCHANGED",
+  "runtime": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/app.js",
+      "sha256": "336e567454e5129a7bcfb402a86c43217515892e00d6b2c460a89c9130eb9822"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/server.mjs",
+      "sha256": "1a80a20129f668e9b7baf1271d96f3f0c300677610558bb03f733d29f10b2cc9"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
+      "sha256": "a960dc7327868450bedcabbd1f58ff3fe5f7175f606d6c18dab608419a7710e5"
+    }
+  ],
+  "unchangedDependencies": [
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/model.mjs",
+      "sha256": "9aaa68f53c5469e5cca901c4161d383b37f0841840ba701b4f90c9a51725c4ef",
+      "sourceCommit": "911e4e2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/projection.mjs",
+      "sha256": "9d9ea1ecfd0ab46f943adef856f161307f79c28b1ed461171a8146aba6b0e810",
+      "sourceCommit": "911e4e2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/index.html",
+      "sha256": "6102084b10abec133b72290602b475b33d79cdb6ca9fbd0bc058feec243e6bdd",
+      "sourceCommit": "911e4e2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/notification-study/style.css",
+      "sha256": "de9808b88acf2e8997c1d3f2841cd4dd10d41e75d5cb46f53f2e3dae1f2137f2",
+      "sourceCommit": "911e4e2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/journal/index.mjs",
+      "sha256": "9a81d3e7183e4fb27b006a0bde0e0cdfb9d49073f6668712b013198ae88bec49",
+      "sourceCommit": "911e4e2"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/action-response.mjs",
+      "sha256": "a54bc029c02f1511e09cda9e7756123683a79701163436f6996cd0226e9eb2b7",
+      "sourceCommit": "911e4e2"
+    }
+  ],
+  "routes": {
+    "/notification-action-response.mjs": "phase-a/launchpad/overnight/notification-study/notification-action-response.mjs",
+    "/interface/action-response.mjs": "phase-a/launchpad/overnight/interface/action-response.mjs"
+  },
+  "independentAcceptance": "PENDING",
+  "pendingRequestStorage": "per-actor in current tab memory; server exact retry survives restart with retained request"
+}
