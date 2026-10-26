@@ -1,9 +1,10 @@
 /** Owned chart-annotation state only. No prices/data/orders are mutated. */
 const fail=code=>{throw Error(code);};
 const clone=value=>structuredClone(value);
-// Preserve the accepted v1 payload capacity; v2 adds exactly two false flags (24 bytes).
+// Preserve accepted v1/v2 capacities. v3 adds two false flags: bollinger (18) + macd (13) =31 bytes.
 export const LEGACY_PRESENTATION_BYTES=65536;
-export const PRESENTATION_BYTES=LEGACY_PRESENTATION_BYTES+24;
+export const V2_PRESENTATION_BYTES=LEGACY_PRESENTATION_BYTES+24;
+export const PRESENTATION_BYTES=V2_PRESENTATION_BYTES+31;
 const bytes=value=>new TextEncoder().encode(value).length;
 function record(value,fields){if(!value||Object.getPrototypeOf(value)!==Object.prototype||Reflect.ownKeys(value).length!==fields.length||fields.some(k=>!Object.hasOwn(value,k))||Object.values(Object.getOwnPropertyDescriptors(value)).some(d=>!d.enumerable||!Object.hasOwn(d,'value')))fail('EXACT_PRESENTATION_FIELDS_REQUIRED');}
 function array(value){if(!Array.isArray(value)||Object.getPrototypeOf(value)!==Array.prototype||Reflect.ownKeys(value).length!==value.length+1||Object.keys(value).length!==value.length||Object.keys(value).some((k,i)=>k!==String(i)||!Object.hasOwn(Object.getOwnPropertyDescriptor(value,k),'value')))fail('PLAIN_DENSE_PRESENTATION_ARRAY_REQUIRED');if(value.length>1000)fail('LOCAL_PRESENTATION_SIZE_LIMIT');}
@@ -27,12 +28,15 @@ export function changeDrawing(state,action,payload,bounds){
  else fail('UNKNOWN_DRAWING_ACTION');return changed(state,s);
 }
 export function validatePresentation(value,bounds){
- record(value,['mode','version','controls','drawings']);if(value.mode!=='LOCAL_SYNTHETIC_CHART_PRESENTATION'||![1,2].includes(value.version))fail('UNSUPPORTED_PRESENTATION_VERSION');
- record(value.controls,value.version===1?['interval','scale','sma','roc','showAnnotations']:['interval','scale','sma','roc','showAnnotations','ema','rsi']);const c=value.version===1?{...value.controls,ema:false,rsi:false}:value.controls;if(![1,5,15].includes(c.interval)||!['normal','log'].includes(c.scale)||[c.sma,c.roc,c.showAnnotations,c.ema,c.rsi].some(v=>typeof v!=='boolean'))fail('UNSUPPORTED_PRESENTATION_CONTROL');
- array(value.drawings);const drawings=value.drawings.map(d=>drawing(d,bounds));if(new Set(drawings.map(d=>d.id)).size!==drawings.length)fail('DUPLICATE_DRAWING_ID');const result={mode:value.mode,version:2,controls:clone(c),drawings};const {ema,rsi,...legacyControls}=result.controls;const legacy={...result,version:1,controls:legacyControls};if(bytes(JSON.stringify(legacy))>LEGACY_PRESENTATION_BYTES||bytes(JSON.stringify(result))>PRESENTATION_BYTES)fail('LOCAL_PRESENTATION_SIZE_LIMIT');return result;
+ record(value,['mode','version','controls','drawings']);if(value.mode!=='LOCAL_SYNTHETIC_CHART_PRESENTATION'||![1,2,3].includes(value.version))fail('UNSUPPORTED_PRESENTATION_VERSION');
+ const base=['interval','scale','sma','roc','showAnnotations'],v2=[...base,'ema','rsi'];record(value.controls,value.version===1?base:value.version===2?v2:[...v2,'bollinger','macd']);
+ const c={...value.controls,...(value.version===1?{ema:false,rsi:false}:{}),...(value.version<3?{bollinger:false,macd:false}:{})};if(![1,5,15].includes(c.interval)||!['normal','log'].includes(c.scale)||[c.sma,c.roc,c.showAnnotations,c.ema,c.rsi,c.bollinger,c.macd].some(v=>typeof v!=='boolean'))fail('UNSUPPORTED_PRESENTATION_CONTROL');
+ array(value.drawings);const drawings=value.drawings.map(d=>drawing(d,bounds));if(new Set(drawings.map(d=>d.id)).size!==drawings.length)fail('DUPLICATE_DRAWING_ID');const result={mode:value.mode,version:3,controls:clone(c),drawings};
+ const {bollinger,macd,...oldControls}=result.controls,{ema,rsi,...legacyControls}=oldControls,old={...result,version:2,controls:oldControls},legacy={...result,version:1,controls:legacyControls};
+ if(bytes(JSON.stringify(legacy))>LEGACY_PRESENTATION_BYTES||bytes(JSON.stringify(old))>V2_PRESENTATION_BYTES||bytes(JSON.stringify(result))>PRESENTATION_BYTES)fail('LOCAL_PRESENTATION_SIZE_LIMIT');return result;
 }
-export const presentation=(controls,drawings,bounds)=>validatePresentation({mode:'LOCAL_SYNTHETIC_CHART_PRESENTATION',version:Object.hasOwn(controls,'ema')||Object.hasOwn(controls,'rsi')?2:1,controls,drawings},bounds);
-export function parsePresentation(text,bounds){if(typeof text!=='string'||bytes(text)>PRESENTATION_BYTES)fail('LOCAL_PRESENTATION_SIZE_LIMIT');let data;try{data=JSON.parse(text);}catch{fail('PRESENTATION_VALID_JSON_REQUIRED');}if(data?.version===1&&bytes(text)>LEGACY_PRESENTATION_BYTES)fail('LOCAL_PRESENTATION_SIZE_LIMIT');return validatePresentation(data,bounds);}
+export const presentation=(controls,drawings,bounds)=>validatePresentation({mode:'LOCAL_SYNTHETIC_CHART_PRESENTATION',version:Object.hasOwn(controls,'bollinger')||Object.hasOwn(controls,'macd')?3:Object.hasOwn(controls,'ema')||Object.hasOwn(controls,'rsi')?2:1,controls,drawings},bounds);
+export function parsePresentation(text,bounds){if(typeof text!=='string'||bytes(text)>PRESENTATION_BYTES)fail('LOCAL_PRESENTATION_SIZE_LIMIT');let data;try{data=JSON.parse(text);}catch{fail('PRESENTATION_VALID_JSON_REQUIRED');}if(data?.version===1&&bytes(text)>LEGACY_PRESENTATION_BYTES||data?.version===2&&bytes(text)>V2_PRESENTATION_BYTES)fail('LOCAL_PRESENTATION_SIZE_LIMIT');return validatePresentation(data,bounds);}
 export function restoreDrawings(value,bounds){const p=validatePresentation(value,bounds),nextId=p.drawings.reduce((n,d)=>Math.max(n,Number(d.id.slice(8))+1),1);return {...newDrawings(),drawings:clone(p.drawings),nextId};}
 export function logicalAtTime(time,bars,interval){if(!Number.isFinite(time)||!bars.length||![1,5,15].includes(interval))return null;if(time<=bars[0].time)return (time-bars[0].time)/(interval*60);for(let i=0;i<bars.length-1;i++)if(time<=bars[i+1].time)return i+(time-bars[i].time)/(bars[i+1].time-bars[i].time);return bars.length-1+(time-bars.at(-1).time)/(interval*60);}
 export function timeAtLogical(logical,bars,interval,bounds){if(!Number.isFinite(logical)||!bars.length)return null;const i=Math.floor(logical);let raw;if(i<0)raw=bars[0].time+logical*interval*60;else if(i>=bars.length-1)raw=bars.at(-1).time+(logical-(bars.length-1))*interval*60;else raw=bars[i].time+(logical-i)*(bars[i+1].time-bars[i].time);const time=Math.round(raw);return time>=bounds.start&&time<=bounds.end?time:null;}
