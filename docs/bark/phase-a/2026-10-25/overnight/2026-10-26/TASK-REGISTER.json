@@ -975,7 +975,7 @@
         "scope": "Export-only model change and explicit startup pin; appearance validator/context and draft replay unchanged"
       },
       "fix_base": "40f81d2645880475d0df5d4aa58f1ae4a7face62",
-      "review_finding": "New non-roundtripping Unicode URL save acknowledges a record that load rejects; independent P2, narrow admission guard in progress"
+      "review_finding": "Independent P2 new non-roundtripping save/load; P3 unchanged-slot revision with changed body accepted under higher global revision. Both corrections in progress; legacy retry/replay preserved."
     },
     {
       "id": "N25",
@@ -1629,6 +1629,9 @@
     },
     {
       "event": "Independent N24 new-save/load consistency finding confirmed; original owner correcting admission while preserving exact legacy retry/replay"
+    },
+    {
+      "event": "N24 per-slot metadata body/revision finding added to current owner correction; no new task or authority"
     }
   ],
   "rolling_supply": {
