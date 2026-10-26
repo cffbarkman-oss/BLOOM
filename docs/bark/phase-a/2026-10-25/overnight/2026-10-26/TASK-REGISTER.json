@@ -1527,7 +1527,17 @@
         "files": 47,
         "receipt": "ROOT-NODE-N35.txt"
       },
-      "review_finding": "Inherited all-unavailable ROC/RSI timestamp geometry gap observed at15-minute/8-bar view; MACDcarrier aligns. Ownercorrectingallvisiblepanes; no waiver."
+      "review_finding": "Inherited all-unavailable ROC/RSI timestamp geometry gap observed at15-minute/8-bar view; MACDcarrier aligns. Ownercorrectingallvisiblepanes; no waiver.",
+      "partial_review": {
+        "review_commit": "b12f74a7d7dd265eab111edce8b3bcada5d4b211",
+        "scope": "Math and layout/source subset only; geometry remains open",
+        "available_points": 5383,
+        "unavailable_points": 1529,
+        "vectors": 12,
+        "max_numeric_error": 2.29e-15,
+        "legacy_max_layouts": 24,
+        "v3_combinations": 96
+      }
     },
     {
       "id": "N36",
