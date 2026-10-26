@@ -73,6 +73,17 @@
       "exit": 0,
       "passed": 5,
       "scope": "Navigation/isolated journals,100/40/late10/restart and frozenN05journal replay; actual desktop/mobile captures inspected"
+    },
+    {
+      "assembly": "3c16b95",
+      "observed_utc": "2026-10-26T03:27:46Z",
+      "command": "node --test [all14 overnight *.test.mjs files]",
+      "passed": 120,
+      "failed": 0,
+      "exit": 0,
+      "log": "ROOT-NODE-ASSEMBLY-0327.txt",
+      "log_sha256": "a1165d5dcd01081e04e6e867efc8ea20b67834e64454f435aa8d10c1e7377b80",
+      "limits": "Current local Node assembly only. N08/N11 independent reviews pending; no old financial model rerun, production or browser inference."
     }
   ],
   "findings": [
