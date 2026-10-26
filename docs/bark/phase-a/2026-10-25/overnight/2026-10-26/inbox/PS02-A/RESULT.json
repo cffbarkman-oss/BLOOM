@@ -50,9 +50,14 @@
     "editor_preview_normal_metadata_mutation": false
   },
   "limitation": "Readonlyonly; no repair/standardimport/editorload. Normalwriteactivity invalidatesinspectionuntilsame-directoryreopen. Localreceiptnotauthagainstfullyforgedfirstresponse.",
-  "combined_runtime_assembly": "Pending finalN45sourcepins and source/navigationreview; N43componentacceptance separate",
-  "other_current_work": "N45 shared order-response adaptation under originalwindow",
+  "other_current_work": "N46boundedwalletsameactorresponseproof underoriginalwindow",
   "original_deadline_utc": "2026-10-26T11:43:19Z",
   "new_spend_authorized": 0,
-  "stage_activation": false
+  "stage_activation": false,
+  "combined_runtime_at_component_acceptance": "Pending finalN45sourcepins and source/navigationreview; N43componentacceptance separate",
+  "combined_runtime_acceptance": {
+    "candidate": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+    "review": "93ba11a68e73b84f0f66e4f24980cda2433f140f",
+    "scope": "Entrypoint/history/navigation/cleanup only"
+  }
 }

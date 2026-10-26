@@ -1,44 +1,41 @@
 {
-  "observed_utc": "2026-10-26T09:28:33.080690+00:00",
+  "observed_utc": "2026-10-26T09:58:19.889708+00:00",
   "original_deadline_utc": "2026-10-26T11:43:19Z",
-  "prior_stopped_checkpoint": "EXECUTION-CHECKPOINT.json (historical08:14)",
+  "prior_stopped_checkpoint": "EXECUTION-CHECKPOINT.json historical08:14",
   "packet": "inbox/PS02-A/RECEIPT.json",
-  "packet_sha256": "030c5e2e2f22bf3adf5c6375b31e4209e3340eb653570cbb743ffa5c9013e84f",
-  "accepted_scoped_items": 42,
+  "accepted_scoped_items": 44,
   "current": [
     {
       "id": "N43",
-      "state": "in_progress",
-      "candidate": "23ffeb5d2f0bd0359ecabf7db410edf11f43ef23",
-      "proof_candidate": null,
-      "finding": {
-        "priority": "P2",
-        "commit": "e3768f6ea30c56a284c8a1e1943de5c46d4f08b7",
-        "summary": "Genuineoldinspectionreceipt acceptedbelow knownnormaldraftmetadata v3/r2; separatewatermarkmissesnormalwrite/metadataobservations",
-        "status": "Originalowner actively correcting; initialcandidate remainsunaccepted"
-      }
+      "state": "accepted",
+      "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+      "proof_candidate": null
     },
     {
       "id": "N44",
       "state": "accepted",
       "candidate": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
-      "proof_candidate": "698c2f9830a67691630171213814b35f196da25b",
-      "finding": {
-        "observed_utc": "2026-10-26T08:42:30.867451+00:00",
-        "summary": "Actualsubmit journalv3pending whileoldcoherentv2response200 makesUIclaimSaved, clearretry, show500available vs490reserved. Nextserverstaleguardrejects; exactretryduplicate; no seconddebit.",
-        "implementation_admitted": "Narrow additive successreceipt +clientverification before adoption/pendingclear; model/journal/economics unchanged",
-        "proof_status": "Frozen actualrepro/positivecontrol/rawsnapshots before runtimeedits"
-      }
+      "proof_candidate": "698c2f9830a67691630171213814b35f196da25b"
     },
     {
       "id": "N45",
+      "state": "accepted",
+      "candidate": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "proof_candidate": "10db1432da6283d3206f120bc31fb0952bf86d66"
+    },
+    {
+      "id": "N46",
       "state": "in_progress",
       "candidate": null,
-      "proof_candidate": "10db1432da6283d3206f120bc31fb0952bf86d66",
-      "finding": "Actual stale200 hides journalv4 onepending/reserved100 behindUIv3 nointent/reserved0/oldorder-addednotice; backendstale/duplicateguards effective,no secondintent/fill/debit"
+      "proof_candidate": null
     }
   ],
-  "combined_runtime_assembly": "Waiting finalN43correction/N45sourcepins; initialsource/navresults preserved, notcomponentacceptance",
+  "combined_runtime_assembly": "Accepted1df29b9/review93ba11a scopedentrypoint/history/navonly",
+  "latest_full_suite": {
+    "checks": 463,
+    "files": 66,
+    "receipt": "ROOT-NODE-CONTINUATION.txt"
+  },
   "financial_stages_activated": false,
   "new_spend_authorized": 0,
   "new_clock": false

@@ -671,6 +671,16 @@
       "files": 59,
       "receipt": "ROOT-NODE-N42.txt",
       "scope": "All current local tests including N42 deterministic methods, no exclusions; benchmark acceptance separate"
+    },
+    {
+      "observed_utc": "2026-10-26T09:58:19.882769+00:00",
+      "command": "node --test --test-concurrency=2 (all66overnighttestfiles)",
+      "candidate": "ee29eee7dc56952c6da8d12eb9ac544dc2bcf634",
+      "result": "PASS",
+      "passed": 463,
+      "files": 66,
+      "receipt": "ROOT-NODE-CONTINUATION.txt",
+      "scope": "Current acceptedN43/N44/N45code and combinedmanifest; no exclusions, no productionqualification"
     }
   ],
   "findings": [
