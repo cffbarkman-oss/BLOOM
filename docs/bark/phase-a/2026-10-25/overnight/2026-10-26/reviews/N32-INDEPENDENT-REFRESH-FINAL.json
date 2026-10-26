@@ -1,0 +1,43 @@
+{
+  "root": "/tmp/bark-n32-corrected",
+  "results": [
+    {
+      "name": "consistent changed economic digests still contradict actual draft",
+      "status": "REJECTED"
+    },
+    {
+      "name": "consistent changed permission digests still contradict actual policy",
+      "status": "REJECTED"
+    },
+    {
+      "name": "quote precision contradicts supported binding",
+      "status": "REJECTED"
+    },
+    {
+      "name": "unseen active attachment with wrong status",
+      "status": "REJECTED"
+    },
+    {
+      "name": "genuine newly stale metadata",
+      "status": "ACCEPTED"
+    },
+    {
+      "name": "genuine archive with fresh current study",
+      "status": "ACCEPTED"
+    },
+    {
+      "name": "archive metadata attached to current study",
+      "status": "REJECTED"
+    },
+    {
+      "name": "duplicate prior study metadata wrappers",
+      "status": "REJECTED"
+    },
+    {
+      "name": "recursively reordered valid keys",
+      "status": "ACCEPTED"
+    }
+  ],
+  "noMalformedRefreshJournalWrites": true,
+  "production": false
+}
