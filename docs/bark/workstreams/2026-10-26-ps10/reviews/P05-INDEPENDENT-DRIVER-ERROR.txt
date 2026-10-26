@@ -1,0 +1,38 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+undefined !== '100'
+
+    at file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p05-independent-browser.mjs:2:1612 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: '100',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+
+Second driver setup error (unsafe initial global probe):
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":0,"scriptId":"3","stackTrace":{"callFrames":[{"functionName":"","scriptId":"3","url":"","lineNumber":0,"columnNumber":0}]},"exception":{"type":"object","subtype":"error","className":"ReferenceError","description":"ReferenceError: projectChartReader is not defined\n    at <anonymous>:1:1","objectId":"2739240317587640533.2.2"}}
+    at evaluate (file:///tmp/bark-ps10-p05-review/phase-a/launchpad/ui/browser.mjs:11:132)
+    at async Object.wait (file:///tmp/bark-ps10-p05-review/phase-a/launchpad/ui/browser.mjs:12:58)
+    at async settled (file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p05-independent-browser.mjs:3:180)
+    at async file:///workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p05-independent-browser.mjs:3:421 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

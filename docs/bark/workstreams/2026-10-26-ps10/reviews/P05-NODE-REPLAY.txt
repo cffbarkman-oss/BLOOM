@@ -1,0 +1,23 @@
+✔ explicit PS10 runtime overlay verifies current sources, all six historical overlays and immutable reuse; changed active bytes fail (507.683788ms)
+✔ unchanged accepted origin/context/route validators construct exact read-only selectors only (7.514088ms)
+✔ missing/unknown/stale/malformed project selectors cannot obtain an active handoff (1.297673ms)
+✔ external/credentials/path/query/deceptive/altered target data cannot choose a destination (1.756189ms)
+✔ reviewed harness setter is disconnected by default, GET-only and validates every explicit handle (73.174383ms)
+✔ canonical selectors bind distinct project datasets with exact source/display units, not Moss events (6.738664ms)
+✔ missing/duplicate/unknown fields and stale schema/revision fail before any fallback (1.257965ms)
+✔ bound presentation roundtrip uses original validator and detached exact matching instrument/revision (1.201932ms)
+✔ strict wrapper rejects accessors, symbols, extra authority and invalid nested presentation (0.624701ms)
+✔ largest representable text-drawing fixture preserves original byte policy inside bound envelope (503.189462ms)
+✔ context links are exact role/literal-loopback fixed routes and canonical read-only request only (2.487537ms)
+✔ unconfigured chart has no broken active link; missing duplicate identity stays exact and labels book boundary (1.954812ms)
+✔ order document parser allows only canonical root plus one supported context envelope (2.489681ms)
+✔ runtime destinations stay outside journals, query admission stays outside action handling, aliases are fixed (146.912486ms)
+✔ card keeps unavailable/unknown disposition and existing book recovery visible (0.520467ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 625.05696
