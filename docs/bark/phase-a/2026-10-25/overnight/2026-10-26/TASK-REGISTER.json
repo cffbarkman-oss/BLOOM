@@ -91,7 +91,7 @@
       "id": "N03",
       "title": "Independent integrated review and fixes",
       "owner": "phase_a_routed_review",
-      "state": "in_progress",
+      "state": "blocked_dependency",
       "depends_on": [],
       "files": [
         "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
@@ -142,7 +142,7 @@
         "N37",
         "N38"
       ],
-      "activity": "Review N37 frozen edit lock; await N38 watchlist",
+      "activity": "N37 accepted; await frozen N38 and explicit runtime assembly follow-on",
       "final_window_checks": {
         "status": "pending_final_candidate",
         "scope": [
@@ -156,7 +156,7 @@
       },
       "preparation_status_history": "Existing reviewer active on frozen N10; prior accepted receipts retained",
       "current_frozen_scope_history": "N20 accepted; N22 next",
-      "current_frozen_scope": "Completed through correctedN32; N35underimplementation",
+      "current_frozen_scope": "All 36 completed component tasks accepted; N38 under implementation",
       "blocking_dependency_history": "Reviewer inference service reported a second capacity failure; no settings/model change or immediate retry loop"
     },
     {
@@ -1605,7 +1605,7 @@
       "id": "N37",
       "title": "Persistent drawing edit lock with legacy layout compatibility",
       "owner": "overnight_journal",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N13",
         "N35",
@@ -1618,7 +1618,19 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "82fc201411af99c920927ab6e51578769d74fc9f",
-      "independent_review": null,
+      "independent_review": {
+        "commit": "a8b4142c6e9569c8daf94cab55994117de666489",
+        "candidate": "82fc201411af99c920927ab6e51578769d74fc9f",
+        "node_tests": 50,
+        "new_browser_groups": 6,
+        "focus_browser_groups": 3,
+        "retained_browser_groups": 16,
+        "independent_variants": 12,
+        "independent_refusals": 123,
+        "capacity_cases": 10,
+        "material_findings_open": 0,
+        "scope": "Local visual edit lock only; not financial protection or production qualification"
+      },
       "gap_evidence": "Approved CH14 names lock; current drawing object model has no edit-lock state. This is a visual editing aid, never financial protection.",
       "acceptance": [
         "Explicit lock/unlock edit affordance enforced in pure model and UI, with accessible status",
@@ -1636,7 +1648,7 @@
         "files": 51,
         "receipt": "ROOT-NODE-N37.txt"
       },
-      "review_finding": "Locked selection keyboard focus correction frozen; exactrepro and3focusedbrowsergroups pass; independentclosurepending",
+      "review_finding": "P3 locked-selection focus fixed; same-row enabled Unlock focused, independently closed",
       "initial_candidate": "5957f00c254f8f5d5abb4549edca2437522c9c41",
       "prior_candidates": [
         "5957f00c254f8f5d5abb4549edca2437522c9c41"

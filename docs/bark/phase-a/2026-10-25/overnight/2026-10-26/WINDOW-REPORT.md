@@ -1,12 +1,12 @@
 # Offline window report — in progress
 
-This is a live handoff draft, **not a completion receipt**. The authorized window is 26 October 2026, 02:43:19–11:43:19 UTC. The [task register](TASK-REGISTER.json), exact candidate reviews and dated checkpoints control status. After the N36 review, 35 component tasks were independently accepted; N37’s drawing edit-lock follow-on remains active. The original exhausted Phase A is unchanged.
+This is a live handoff draft, **not a completion receipt**. The authorized window is 26 October 2026, 02:43:19–11:43:19 UTC. The [task register](TASK-REGISTER.json), exact candidate reviews and dated checkpoints control status. After the N37 review, 36 component tasks were independently accepted; N38’s private synthetic watchlist remains under implementation. The original exhausted Phase A is unchanged.
 
 ## A. Work actually accepted
 
 The accepted foundation includes durable local journals and restart/retry handling; creator/trader review and recovery; conditioned-order models and their workspace; chart rendering, drawing/layout preservation and common studies; identity-based discovery and private filter presets; safe appearance editing, persistence and explicit import; read-only reward, progression, cash-statement, position and activity views; fictional community, wallet/session and notification boundaries; prewritten creation assistance; unfunded nomination/review; unsent current/archive support drafting; and local launcher/index mechanics. The [register](TASK-REGISTER.json) names each exact accepted candidate and review. Later changes retain their separate review status rather than inheriting earlier acceptance automatically.
 
-The corrected creator appearance handoff is independently accepted. N35 common studies and N36 drawing duplication are accepted; N37 drawing edit lock is active. N34's canned case/appeal rehearsal and corrected first-response anchor contract are independently accepted; actual support operation remains unimplemented. No production capability is accepted by this list.
+The corrected creator appearance handoff is independently accepted. N35 common studies, N36 drawing duplication and N37 drawing edit lock are accepted. N34's canned case/appeal rehearsal and corrected first-response anchor contract are independently accepted; actual support operation remains unimplemented. No production capability is accepted by this list.
 
 ## B. Launchpad improvements
 
