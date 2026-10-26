@@ -1,0 +1,52 @@
+{
+  "base": "2491af3889021a330cb2fabb5f8063981fc2f42b",
+  "independent_review": "REQUIRED_NOT_CLAIMED",
+  "model_requests": 0,
+  "files": [
+    {
+      "path": "engineering/ae-pilot/model-control.mjs",
+      "sha256": "bfc05db47e44758cd8d7d95f0060014f1aea44597e99a4058131cc4fd2196ac5",
+      "unchanged_from_checkpoint": true
+    },
+    {
+      "path": "engineering/ae-pilot/model-runner.mjs",
+      "sha256": "9171e979e25029964bdea3626b1779da455684c9f349d493455290b187c7e294",
+      "unchanged_from_checkpoint": true
+    },
+    {
+      "path": "engineering/ae-pilot/native-profile.mjs",
+      "sha256": "a327ffc1119e9e36d8ea2bc4466e5bfd0bb053f22079df79439f39b4ec62d52a",
+      "unchanged_from_checkpoint": true
+    },
+    {
+      "path": "engineering/ae-pilot/store.py",
+      "sha256": "70ed380b7d4c6c5191da6f056a484e9497439e2a2d59e90a8f60e6dc7388c1e8",
+      "unchanged_from_checkpoint": true
+    },
+    {
+      "path": "engineering/ae-pilot/journal.mjs",
+      "sha256": "66b854632fbc95717720c89dfd4e4ca0d025c1658f59107fb40076a22498e995",
+      "unchanged_from_checkpoint": true
+    },
+    {
+      "path": "engineering/ae-pilot/journal-rpc.py",
+      "sha256": "a710b834b1ccff73434cf560aa5a036e98efc60f00e58e30b4cee410895b620b",
+      "unchanged_from_checkpoint": true
+    },
+    {
+      "path": "engineering/ae-pilot/package-lock.json",
+      "sha256": "8cc000143f616f59c112f5988370bcf892a2fb56f3102b9c8faccf62a4da6fc4",
+      "unchanged_from_checkpoint": true
+    },
+    {
+      "path": "engineering/ae-pilot/native-invocation.mjs",
+      "sha256": "0a0f8155c8881f5c530ace9440e520817924e9f0e250f878a6764417926c4faa",
+      "new_review_boundary": true
+    },
+    {
+      "path": "engineering/ae-pilot/test/native-invocation.test.mjs",
+      "sha256": "b3e8c134c6090e20dd1f6f82ae7da5b734c401d84afc8da1ccf7067c8606af95",
+      "new_review_boundary": true
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+✔ default gate refuses before SDK construction or delivery mutation (45.991925ms)
+✔ completion needs closed controlled stream; duplicate dispatch never constructs another SDK (49.484351ms)
+✔ late fatal transport cannot become successful completion and cancel intent precedes abort (43.428706ms)
+✔ failed run startup stays unknown and cannot redispatch (38.220578ms)
+✔ portable recovery cannot be inferred from a session id (40.595462ms)
+✔ coordinator interruption commits cancel before signal and stays unverified (43.845644ms)
+✔ official SDK invocation uses synthetic executable only and retains exact profile argv (73.451224ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 366.52298

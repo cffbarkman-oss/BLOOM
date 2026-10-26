@@ -1,0 +1,66 @@
+Native invocation preparation; independent acceptance REQUIRED, not claimed.
+
+Base: 2491af3889021a330cb2fabb5f8063981fc2f42b.
+Accepted offline controller reference: 998af6b96fec3109c7fb8fd276836a6f02bda4b8.
+Independent prior review: acedc98a865d3f342d42bb41696e18c344bd9526.
+The accepted controller is reused unchanged from the checkpoint. Its referenced
+standalone commit object is not available locally; the checkpoint contains its
+review and layered evidence. This preparation does not claim fresh independent review.
+
+Only native-invocation.mjs and its new synthetic tests implement the new boundary.
+No model-runner start/resume guard is removed, no scheduler or journal writer is
+started against preserved state. The exported function defaults to rejection.
+The trusted coordinator must supply admission only after checking the actual
+private backup/Store.restore, exclusive ownership, exact reviewed candidate,
+source pins, executable wrapper bytes, controller-owned nonsymlink paths, boundary
+canaries and session/process evidence. Admission callbacks are not authenticated
+approval receipts. Worker model/effort remains gpt-6.1-sol/xhigh; its tools retain
+network-disabled/task-only permissions. No speed, account or resource expansion.
+
+The adapter consumes the accepted shared event controller, cancellation ordering,
+diagnostic policy, identity bindings and fail-closed stream closure. It makes at
+most one SDK call, never retries, reserves no tasks and never advances the product
+queue. Resume requires positive portable-session evidence and accepted stopped
+session/process checks; it is not inferred from an ID. Portability of the old
+session remains unproved. Official SDK construction is lazy, using existing
+profile/env selectors by reference; no credentials are copied or printed.
+
+Validation: 7 new synthetic groups plus 15 unchanged shared-controller groups
+passed (22 total). One test uses official SDK0.159.2 with a local synthetic emitter,
+never the native CLI/model. npm ci used the unchanged lock with ignore-scripts,
+omit-optional and workspace-local cache; no binary install/global setting change.
+The initial cache attempt failed because host home cache was unavailable; corrected
+to the workspace cache without changing HOME or dependency versions.
+Default command sandbox disallowed synthetic Node child launch (EPERM), causing
+an empty synthetic stream and a hung existing process test. Owned test processes
+were stopped; supported per-command network capability allowed child execution
+and all22 tests passed. These failures are not model/transport outcomes.
+
+Historical verify.mjs fails on journal-rpc.py SHA256: expected d49097b2c465b9e112f8cdb33652fea3d957431f7715dd04e9a66cfda2f0f2ea,
+actual a710b834b1ccff73434cf560aa5a036e98efc60f00e58e30b4cee410895b620b.
+That file is unchanged from the supplied checkpoint; the historical checker is
+not relabelled current or repaired. Layered current exact-source acceptance and
+changed-boundary independent review remain necessary before native execution.
+
+Network diagnosis (same bound environment, enforced revision1):
+source config 55e74bec-a0bb-4057-9c17-1a93062c2062~cecfg_6ad5e3deaab4819688287dd0f0387133
+source version 55e74bec-a0bb-4057-9c17-1a93062c2062~cecfgver_6adfb4ca603c819685f3bc0b2919af3a
+Restricted policy allows chatgpt.com plus unchanged package-manager preset.
+Inherited HTTP(S)_PROXY resolves proxy:8080 to172.31.4.157; no userinfo.
+Default command namespace net:[4026532210]: socket() EPERM errno1; curl exit7,
+http000/connect000. Thus refusal alone did not show a sidecar outage.
+Supported per-command network capability namespace net:[4026531833]: proxy
+connect_ex0; exact probe below returns CONNECT200/HTTP200. No routing, allowlist,
+proxy environment or TLS setting was changed. This is host command capability,
+not worker tool permission and not unrestricted environment egress.
+curl --head --max-time 10 --silent --show-error --output /dev/null --write-out 'http=%{http_code} connect=%{http_connect} remote=%{remote_ip}\n' https://chatgpt.com:443/
+Git fetch then succeeded. codex login status reports ChatGPT; CLI0.159.2.
+HTTPS verified, authenticated model transport and WebSocket upgrade unverified.
+No native model request occurred. Git fetch is not a ChatGPT transport attempt.
+Diagnostic metadata has no retained records; no diagnostic logs were read.
+
+Preserved backup is absent; required53248 bytes and SHA256
+77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0.
+Explicit quiescent/exclusive ownership handoff absent. No restore, overlap,
+model dispatch, product queue mutation, merge, deployment or permanent adoption.
+WORKING remains product orchestrator. AE06/AE07 remain inactive.
