@@ -1778,7 +1778,7 @@
       "id": "N40",
       "title": "Inspectable synthetic cost and allocation breakdown",
       "owner": "overnight_interface",
-      "state": "needs_review",
+      "state": "accepted",
       "depends_on": [
         "N02",
         "N08",
@@ -1790,7 +1790,16 @@
       ],
       "specification": "NEXT-FRONTIER.md",
       "candidate": "f78ce23df10af2226e8859ea626394262b197561",
-      "independent_review": null,
+      "independent_review": {
+        "candidate": "f78ce23df10af2226e8859ea626394262b197561",
+        "commit": "10ccc1a4328def385aa9f75e0d182801d14dec06",
+        "node_tests": 95,
+        "browser_groups": 29,
+        "independent_format_vectors": 152,
+        "independent_negative_status_controls": 49,
+        "material_findings_open": 0,
+        "scope": "Read-only recorded cost display; no financial or production qualification"
+      },
       "gap_evidence": "Creator/trader reviews currently show total fees; approved cost-review journey and existing sealed fee snapshots support exact read-only decomposition",
       "acceptance": [
         "Snapshot-bound components versus allocations without double count",
@@ -1802,7 +1811,7 @@
       "branch": "overnight/cost-breakdown-2026-10-26",
       "base": "ff7e3e84434c01c64fff42288e49f0a776bb2e19",
       "implementer_tests": "95combinedNode,6newbrowser,9watchlist+11appearancebrowser; no server/model/journal changes",
-      "review_finding": "Technical record identifiers moved into expandable details; original imagery retained; independent review pending",
+      "review_finding": "No material findings after raw identifier readability refinement",
       "initial_candidate": "efe13a64d4f1afff5ea9b63721f585a18236b969"
     },
     {
