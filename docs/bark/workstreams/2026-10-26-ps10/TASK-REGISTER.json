@@ -10,7 +10,7 @@
       "id": "PS10-P01",
       "owner": "overnight_journal",
       "title": "Actual1/2/4/8 chart workspace V2 runtime",
-      "state": "component_independently_accepted_integration_pending",
+      "state": "integrated_verified_scoped_outcome",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/chart-study/",
@@ -44,7 +44,7 @@
         "review_ready_utc": "2026-10-26T17:12:18Z",
         "review_start_utc": "2026-10-26T17:21:47.160823+00:00",
         "accepted_utc": "2026-10-26T17:44:27.526956+00:00",
-        "integrated_utc": null,
+        "integrated_utc": "2026-10-26T17:52:32.562868+00:00",
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
         "integration_wait_seconds": null,
@@ -53,7 +53,8 @@
         "correction_author_start_utc": "2026-10-26T17:37:34.449472+00:00",
         "correction_review_ready_utc": "2026-10-26T17:39:38.667986+00:00",
         "actual_review_start_utc": "2026-10-26T17:21:53.274983Z",
-        "review_resumed_utc": "2026-10-26T17:35:32Z"
+        "review_resumed_utc": "2026-10-26T17:35:32Z",
+        "integration_verified_basis": "Root incorporated exact independent I01 verdict; code prepared earlier, accepted verification is separate"
       },
       "material_findings": [
         {
@@ -89,13 +90,15 @@
           "review": "7d8d014c5b0582b97cc6052d2472d842604ad185"
         }
       ],
-      "review_scope": "Finite nonfinancial product workspace; separate integration and project-context acceptance pending. Existing CH22 pilot targets retained and unqualified. No production/native/fullWCAG/security/financial award."
+      "review_scope": "Finite nonfinancial product workspace; separate integration and project-context acceptance pending. Existing CH22 pilot targets retained and unqualified. No production/native/fullWCAG/security/financial award.",
+      "integrated_code_sha": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c"
     },
     {
       "id": "PS10-P02",
       "owner": "overnight_interface",
       "title": "Grounded read-only selected-project context contract and matching fixtures",
-      "state": "dependency_independently_accepted",
+      "state": "integrated_verified_dependency",
       "base": "d2218ed0fac255a1b7d5fb42754a4e49f86ea7e9",
       "files": [
         "phase-a/launchpad/overnight/context-contract/",
@@ -128,12 +131,13 @@
         "review_ready_utc": "2026-10-26T16:42:08Z",
         "review_start_utc": "2026-10-26T16:43:19.480270+00:00",
         "accepted_utc": "2026-10-26T16:51:51.368797Z",
-        "integrated_utc": null,
+        "integrated_utc": "2026-10-26T17:52:32.562868+00:00",
         "actual_author_start_utc": "2026-10-26T16:19:52Z",
         "actual_review_start_utc": "2026-10-26T16:43:51.083929Z",
         "review_wait_seconds": 103.083929,
         "cycle_to_accept_seconds": 1969.502295,
-        "integration_wait_seconds": null
+        "integration_wait_seconds": null,
+        "integration_verified_basis": "Root incorporated exact independent I01 verdict; code prepared earlier, accepted verification is separate"
       },
       "material_findings": [],
       "rework_evidence": [],
@@ -144,13 +148,15 @@
       ],
       "check_artifact": "reviews/P02-FINAL-REVIEW.md",
       "review_scope": "Readonlycontract/fixtures only, no consumer acceptance",
-      "dependency_present_utc": "2026-10-26T16:53:18.335980+00:00"
+      "dependency_present_utc": "2026-10-26T16:53:18.335980+00:00",
+      "integrated_code_sha": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c"
     },
     {
       "id": "PS10-P03",
       "owner": "overnight_interface",
       "title": "Selected-project context consumers",
-      "state": "consumer_independently_accepted_integration_pending",
+      "state": "integrated_verified_scoped_outcome",
       "dependencies": [
         "PS10-P02 acceptance",
         "PS10-P01 chart file release for any chart consumer"
@@ -177,13 +183,14 @@
         "review_ready_utc": "2026-10-26T17:05:00Z",
         "review_start_utc": "2026-10-26T17:07:13.603650+00:00",
         "accepted_utc": "2026-10-26T17:20:22.523801Z",
-        "integrated_utc": null,
+        "integrated_utc": "2026-10-26T17:52:32.562868+00:00",
         "actual_author_start_utc": "2026-10-26T16:46:13Z",
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
         "integration_wait_seconds": null,
         "review_ready_precision": "Author-reported minute; exact evidence timestamp retained with candidate",
-        "actual_review_start_utc": "2026-10-26T17:07:43.699666Z"
+        "actual_review_start_utc": "2026-10-26T17:07:43.699666Z",
+        "integration_verified_basis": "Root incorporated exact independent I01 verdict; code prepared earlier, accepted verification is separate"
       },
       "material_findings": [],
       "rework_evidence": [],
@@ -207,7 +214,9 @@
       "candidate": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
       "check_artifact": "context-consumers/EVIDENCE.json",
       "review": "e3d15248c70e3c8a3e1eab93ea3dd4e4ca7102da",
-      "candidate_present_utc": "2026-10-26T17:21:47.160823+00:00"
+      "candidate_present_utc": "2026-10-26T17:21:47.160823+00:00",
+      "integrated_code_sha": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c"
     },
     {
       "id": "PS10-P04",
@@ -304,7 +313,7 @@
       "id": "PS10-I01",
       "owner": "root",
       "title": "Versioned runtime source and navigation assembly for integrated slices",
-      "state": "local_validation_pass_independent_review",
+      "state": "integrated_verified",
       "files": [
         "phase-a/launchpad/overnight/launcher.mjs",
         "phase-a/launchpad/overnight/workspace-index/",
@@ -318,7 +327,7 @@
       ],
       "original_work_reason": "Bind changed runtime components and context navigation to exact reviewed sources, preserving earlier receipts",
       "candidate": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
-      "review": null,
+      "review": "b973e85ac77def09c4167b329622d3ee4aeff13c",
       "requirement_refs": [
         "PS12 exact integrated-code checks"
       ],
@@ -328,14 +337,15 @@
         "start_basis": "Current exact-code validation phase; earlier preparation intervals remain inACTIVITY",
         "review_ready_utc": null,
         "review_start_utc": null,
-        "accepted_utc": null,
-        "integrated_utc": null,
+        "accepted_utc": "2026-10-26T17:50:49.930792+00:00",
+        "integrated_utc": "2026-10-26T17:52:32.562868+00:00",
         "review_wait_seconds": null,
         "cycle_to_accept_seconds": null,
         "integration_wait_seconds": null,
         "locally_validated_integration_utc": "2026-10-26T17:27:03.196Z",
         "correction_review_ready_utc": "2026-10-26T17:42:03.556Z",
-        "correction_review_ready_basis": "Exact completed local integration check; review dispatch separately observed, not reconstructed"
+        "correction_review_ready_basis": "Exact completed local integration check; review dispatch separately observed, not reconstructed",
+        "actual_review_start_utc": "2026-10-26T17:45:35Z"
       },
       "material_findings": [],
       "rework_evidence": [],
@@ -350,13 +360,13 @@
         "P02": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
         "P03": "cd29f2172e6c5171dfb7c94c9b762529399b27a9"
       },
-      "check_artifact": "integration/runtime-02/CHECKS.json",
+      "check_artifact": "reviews/I01-RECEIPT.json",
       "reuse_code_paths": [
         "Existing startWorkspace/browser helper/verifyAssembly",
         "Node builtin test runner and installedChromium",
         "No newpackages or hostedservices"
       ],
-      "independent_acceptance": false
+      "independent_acceptance": true
     },
     {
       "id": "AE01",
@@ -647,5 +657,24 @@
       "Full saved viewport semantics",
       "Full CH17/S07/S41 acceptance"
     ]
-  }
+  },
+  "accepted_integrated_requirement_outcomes": [
+    {
+      "id": "CH17-desktop-layouts-and-independent-device-profiles",
+      "task": "PS10-P01",
+      "code": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "review": "a1a84524d98245b6228d2d2cedae7e1b5b881477",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c",
+      "scope": "Actual1/2/4/8 standalone layouts and guarded device presentation persistence; not full CH17"
+    },
+    {
+      "id": "S05-S06-to-S08-readonly-selected-project-context",
+      "task": "PS10-P03",
+      "code": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+      "review": "e3d15248c70e3c8a3e1eab93ea3dd4e4ca7102da",
+      "integration_review": "b973e85ac77def09c4167b329622d3ee4aeff13c",
+      "scope": "Exact readonly identity/dataset card; no account/book/permission binding"
+    }
+  ],
+  "accepted_integrated_requirement_count": 2
 }
