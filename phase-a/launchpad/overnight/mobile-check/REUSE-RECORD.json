@@ -1,0 +1,85 @@
+{
+  "task": "N31",
+  "base": "ff8d1e87328d19c33966bf71e37720de9fbcdbba",
+  "scope": "Five browser-emulated touch flows only; no physical-device or participant result",
+  "sources": [
+    {
+      "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NEXT-FRONTIER.md",
+      "sha256": "acd1a39358fbd24791737c971b9800abec7c9a17f1799d8ba244f3b80f472ebc"
+    },
+    {
+      "path": "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md",
+      "sha256": "bc6aa5258ba96e2ea6dad68dfcb401156bbcd0aaaf9b313aca23c052dfb8f453"
+    },
+    {
+      "path": "phase-a/launchpad/ui/browser.mjs",
+      "sha256": "411b6c5c2de4ea92ad600f2e290096c839cd08f6a63a3c7a3d411c9570f9542e"
+    },
+    {
+      "path": "phase-a/launchpad/ui/pixels.mjs",
+      "sha256": "5505307e4c0443d2140c6974368f4088e8b571e9df80b2969c7e39b79497ad15"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/server.mjs",
+      "sha256": "d3d2f2b82306592d579a85b91ecb2bf1acf453f837d64da2b87fe5e8bcf7f6d5"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/app.js",
+      "sha256": "933b50767470cd0d83d2cd0cc7be8ff46d49ccb05abadfc20706ac16d5c88335"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/model.mjs",
+      "sha256": "a9fd5296f13f95a145fe0590035829521667c8c25013e115d7774151f80c2da0"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/check.mjs",
+      "sha256": "72e3d949891048b889a3968b861c3a9707fb0bb5d17758f2ded701642cdd75c3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-ui.js",
+      "sha256": "6e8f35a8af08600785d0b87f11262ca94f32bac0f1ff643a85a982d23af8f8a4"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/support-check.mjs",
+      "sha256": "be115137db0ff043ee64a30b99a5a8efb53a9b7294706e55c5ce1487aadd8107"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery-ui.js",
+      "sha256": "98aa657bb07589fcee400611ad00638f405de4a4a2e997b72ac5b0477dc04c11"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/interface/discovery-check.mjs",
+      "sha256": "cb2e9f7e11ad4f4c4f08eccadcebfc1464d7211bd65a099d12d8606e3d823d16"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/server.mjs",
+      "sha256": "cd2d06d34b6098cca7e7ba34adb85b0066af0d777542b1537811b6c0df1ed676"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/app.js",
+      "sha256": "b725be57510b52b54a9602ef1319604bff42cf698f0b955f9dc244dd7a2be1a3"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/order-study/check.mjs",
+      "sha256": "a7af4fd4b7f9a1af1a49f5c5a1db2766cc9772da8255f63052215074eccda81d"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/server.mjs",
+      "sha256": "91bcc71fa773201f2a61222e3b282ce9c76461101e649426dee1515900e5ede7"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/app.js",
+      "sha256": "b66b4023e0f37d27e0b82fa6d25d4f4af10fc9c303888ec93aceb16371af1985"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-ui.js",
+      "sha256": "c9b4a8773c8638893f069f356d82068e54fc33c910aa88766e8329a3ca61246c"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/creator-studio/draft-check.mjs",
+      "sha256": "3a653f2047186a58d7533643a348cde96774291af55d27e7b6ca59526554bf24"
+    }
+  ],
+  "reuse": "Unchanged admitted single-origin Chromium/CDP helper, current existing harnesses and fixture/API contracts. Synthetic setup recorded separately from trusted touch actions.",
+  "exclusions": "No application/runtime edits, new dependencies, real account, financial qualification, native-device claim or participant acceptance"
+}
