@@ -22,6 +22,23 @@
   "patch_sha256": "457e023c3412fd62383210d88f59ca41cbf466479585338b909ae134ec295421",
   "author_evidence": "Four published author files preserved byte-exact; reported7focused+8model tests, not independent acceptance",
   "mergeability_reconciliation": "Owner initially reported false. Live GitHub metadata returned mergeable=true/draft/open at base4c168ccb; exact mainbase production files unchanged fromc7. No merge executed. Only reserved two-file source plus evidence applied to isolated task branch.",
-  "state": "EXACT_CANDIDATE03_NOT_ACCEPTED",
-  "future_integration": "Await realbrowser/originalfindingclosure/fullhistorysourcecompat+independentreview; no need duplicate author"
+  "state": "WORKING_EXACT_CHECKS_PASS_INDEPENDENT_CLOSURE_AND_HISTORY_INTEGRATION_PENDING",
+  "future_integration": "Await realbrowser/originalfindingclosure/fullhistorysourcecompat+independentreview; no need duplicate author",
+  "working_real_browser": {
+    "commit": "058284296150ceb880289edc94f99a3ca44219b7",
+    "groups": 13,
+    "scope": "Bothcurve/direct1440/390/320+pending/unknown/generic/stalecontext/undo/reset/load/import, no fullWCAG/native award",
+    "evidence": "browser-01/BROWSER-RESULTS.json"
+  },
+  "original_reset_repros": {
+    "curve": "PASS unchanged48cdd1d...",
+    "direct": "PASS unchanged0b9207be...",
+    "evidence": "EXECUTED-CHECKS.json"
+  },
+  "supplied_tests": {
+    "source_bytes_verified": true,
+    "pass": 7,
+    "scope": "4source-extraction typing+3pending fakeDOM cases, not browseracceptance"
+  },
+  "synchronous_input_change": "schedule() byte-identical to02; update() now clears after existing validated readForm before await. Prior02 inputspan observation retained, not a03full performance award or zero-cost claim."
 }

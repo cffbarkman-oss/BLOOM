@@ -1,0 +1,29 @@
+[
+  {
+    "author_test": "roadmap-feedback.test.mjs",
+    "exact_source_sha256": "91408cb4ef7c949346683955827ba95f6b3e0b607563ae4d1c67bf59adf24b2f",
+    "staged_only_for_original_relative_imports": true
+  },
+  {
+    "author_test": "roadmap-pending-state.test.mjs",
+    "exact_source_sha256": "a22fbb1cbeb680928ac93bde39c83627c8e9eafc83ea0fff9e64722c712e6d57",
+    "staged_only_for_original_relative_imports": true
+  },
+  {
+    "command": "node --test exact two supplied source-extraction/fakeDOM tests in one-level ephemeral directory",
+    "exit_code": 0,
+    "limitation": "Not browser qualification; original relativeimports preserved, no testsource edits"
+  },
+  {
+    "original_repro": "c02-reset-pending.mjs",
+    "script_sha256": "48cdd1d218c864205ff9bf494fc45e91023ef48f4825031fd37b0ed7979c74c9",
+    "target_code": "058284296150ceb880289edc94f99a3ca44219b7",
+    "exit_code": 0
+  },
+  {
+    "original_repro": "c02-direct-reset-pending.mjs",
+    "script_sha256": "0b9207be03f647ef57898bcf30a83d252385406ba96819b96e18bb037a4706d7",
+    "target_code": "058284296150ceb880289edc94f99a3ca44219b7",
+    "exit_code": 0
+  }
+]
