@@ -1,0 +1,16 @@
+[
+  {
+    "path": "docs/bark/engineering/2026-10-27-cp-c02/candidate03/roadmap-feedback.test.mjs",
+    "sha256": "91408cb4ef7c949346683955827ba95f6b3e0b607563ae4d1c67bf59adf24b2f",
+    "stagingOnlyForOriginalRelativeImports": true
+  },
+  {
+    "path": "docs/bark/engineering/2026-10-27-cp-c02/candidate03/roadmap-pending-state.test.mjs",
+    "sha256": "a22fbb1cbeb680928ac93bde39c83627c8e9eafc83ea0fff9e64722c712e6d57",
+    "stagingOnlyForOriginalRelativeImports": true
+  },
+  {
+    "patchSha256": "457e023c3412fd62383210d88f59ca41cbf466479585338b909ae134ec295421",
+    "exactPreservedPatchMatchesCanonicalGitDiff": true
+  }
+]

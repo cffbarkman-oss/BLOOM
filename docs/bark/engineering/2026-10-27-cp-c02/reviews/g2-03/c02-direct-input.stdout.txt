@@ -1,0 +1,33 @@
+{
+  "criterion": "Clear obsolete count marking immediately on new intent/pending validation; clearing is not validity approval",
+  "knownFiveLineCountError": {
+    "value": "One\nTwo\nThree\nFour\nFive",
+    "invalid": "true",
+    "note": "Too many roadmap lines. Keep roadmap to 4 or fewer non-blank lines, then continue editing.",
+    "noteHidden": false,
+    "exportDisabled": true
+  },
+  "synchronousNativeInput": {
+    "trusted": true,
+    "value": "One\nTwo\nThree\nFour",
+    "invalid": null,
+    "note": "",
+    "noteHidden": true,
+    "exportDisabled": true
+  },
+  "heldFourLinePreview": {
+    "value": "One\nTwo\nThree\nFour",
+    "invalid": null,
+    "note": "",
+    "noteHidden": true,
+    "exportDisabled": true,
+    "focus": "roadmap"
+  },
+  "genericUnavailableControl": {
+    "invalid": null,
+    "noteHidden": true,
+    "exportDisabled": true
+  },
+  "lastValidatedPreviewAndEconomicPermissionContextPreserved": true,
+  "scope": "One fictional direct-path pending/debounce reproduction; no provider/model/native trial."
+}
