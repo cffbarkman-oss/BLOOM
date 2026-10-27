@@ -279,7 +279,8 @@
     "source": "docs/bark/engineering/2026-10-27-cp-trial/RECEIVED-PACKET.txt",
     "sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
     "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
-    "status": "Both trials blocked before inference; launchpad owners continue"
+    "status": "Available credited/account usage authorized; no unbounded charges. Cloud CLI missing, local supported transport/account/isolation unavailable; exact disposable capsule prepared. Grok context/transport safety unverified. No inference.",
+    "latest_authorization": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-02-RECEIPT.json"
   },
   "sdk_specialist_support_update": "Owner reports escalation to OpenAI specialist, email response expected; optional continuation remains blocked, no unchanged auth/network retries."
 }
