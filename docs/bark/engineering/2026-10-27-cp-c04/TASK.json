@@ -1,0 +1,56 @@
+{
+  "task_id": "CP-C04",
+  "revision": 1,
+  "lease_id": "CP-C04-local-navigation-r1-01",
+  "lease_generation": 1,
+  "state": "READY_RESERVED_NOT_STARTED",
+  "source_commit": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "source_package_sha256": "8d5cc5e4340906bb62d02753d992ae518dd0f865e6116b1087a813fecb5beec7",
+  "source_files": 40,
+  "source_reason": "Approved BDL003 keyboard-first CmdK direction + existing fullrelease navigation. Actual app has four native lanes and no command-palette consumer. No new router/engine needed.",
+  "approval_source": "Design originals2a44a92897bee824f1346dd4d64407b6f9c6134e / intakebccd681c6cc7a619201c22d2ab6cfbd8c81bc33b; bounded ownerassignedlocalcoding and draftbranch approval",
+  "owner": "Separate local Claude CP-C04 author, WORKING sole coordinator",
+  "branch": "claude/cp-c04-navigation",
+  "exclusive_files": [
+    "phase-a/launchpad/overnight/interface/app.js",
+    "phase-a/launchpad/overnight/interface/index.html",
+    "phase-a/launchpad/overnight/interface/server.mjs",
+    "phase-a/launchpad/overnight/interface/command-navigation.mjs",
+    "phase-a/launchpad/overnight/interface/command-navigation.css",
+    "phase-a/launchpad/overnight/interface/command-navigation.test.mjs"
+  ],
+  "server_limit": "Only static GET registration for command-navigation.mjs and .css; no endpoint/policy changes",
+  "outputs": ".claude-results/**",
+  "readonly": "Every other exported file; P17 support-ui and recovery/ACK/model/journal/context contracts, charts/studio/notifications/order, sourcehistory and protected projects",
+  "reuse": [
+    "Existing four native data-lane nav controls/current disabled guards",
+    "Native HTML dialog/keyboard focus patterns/current neutral Obsidian+Champagne CSS",
+    "Existing services/routes; no cmdk/React/tinykeys or newpackage/framework"
+  ],
+  "scope": [
+    "Neutral Commands button and Ctrl/Cmd+K open labelled native dialog; search existing studio/explore/perks/activity only",
+    "Explicit selected command invokes only currently connected/enabled native lane control. No token lookup, order/preset/staging/signing/AI/provider/action command or automatic navigation",
+    "Ordinary letters/IME/text editing never trigger commands; other open modal/review keeps focus; Escape cancels and restores reachable opener",
+    "Opening/filtering/cancel preserves typed form/context/permissions. Existing native explicit navigation behavior preserved; no autosave/persistence/model/journal change",
+    "Loading/busy/stale/rerender state cannot bypass native guards or duplicate listeners; mobile320/390 and desktop keyboard semantics consistent"
+  ],
+  "acceptance": [
+    "Meaningful executed query/availabletarget/typing/modal/stale/rerender tests; no fakeDOM/browser/WCAG overclaim",
+    "Exact readonly manifest verified, syntax/diffchecks and focused tests; no newdeps",
+    "WORKING exactcandidate realbrowser1440/390/320 and uninvolved independent review/sourceintegration before acceptance"
+  ],
+  "local_commands": [
+    "node --input-type=module --check < phase-a/launchpad/overnight/interface/app.js",
+    "node --check phase-a/launchpad/overnight/interface/command-navigation.mjs",
+    "node --check phase-a/launchpad/overnight/interface/server.mjs",
+    "node --test phase-a/launchpad/overnight/interface/command-navigation.test.mjs",
+    "GIT_CONFIG_GLOBAL=/dev/null git diff --check"
+  ],
+  "reviewer": "phase_a_routed_review or separately reserved uninvolved readonly Claude; root determines acceptance",
+  "return": [
+    "REPORT.md+cmd-log.txt under.claude-results",
+    "Actual localbaseline/commit/status/session/model/usage, fullbinarypatch vs initial snapshot even ifcommitted, exact allowedfilehashes",
+    "Owner says CP-C04 done once; PROMPTS collects/publishes assignedbranch/draftPR, never merge"
+  ],
+  "exclusions": "No extra model/resource/account/service/credential/network/globalpermissions, no financial/liveexecution/deploy/merge/AstraSol/CONTROL"
+}

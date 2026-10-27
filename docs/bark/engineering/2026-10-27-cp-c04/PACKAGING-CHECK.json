@@ -1,0 +1,15 @@
+{
+  "extraction": {
+    "task": "CP-C04",
+    "workspace": "/tmp/bark-cp-c04-check-qqij_a7u/workspace",
+    "source_commit": "a0bb766c805b749a0009de01af3f5c4343710616",
+    "local_snapshot_commit": "febc507e5146bcc247f973ee3886f29d91f2199d",
+    "not_upstream_git_history": true,
+    "files_verified": 40,
+    "no_remote": true
+  },
+  "http_closure_exit": 0,
+  "http_closure": "{\"status\":\"PASS\",\"paths\":[\"/\",\"/app.js\",\"/appearance-handoff-ui.js\",\"/appearance.mjs\",\"/import-contract.mjs\",\"/orchard.svg\",\"/context-contract/index.mjs\"],\"actualNodeVersion\":\"v24.19.0\"}\n",
+  "stderr": "",
+  "scope": "Fresh exact snapshot/HTTP dependency closure only, no Claude/provider inference or feature acceptance"
+}

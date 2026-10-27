@@ -1,0 +1,20 @@
+{
+  "enumeration": "Only git ls-tree frozen a0bb; no current worktree inventory",
+  "base": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "files": 40,
+  "http_alias_resolutions": [
+    {
+      "importer": "phase-a/launchpad/overnight/interface/appearance-handoff-ui.js",
+      "specifier": "./appearance.mjs",
+      "filesystem_candidate_absent": "phase-a/launchpad/overnight/interface/appearance.mjs",
+      "actual_frozen_http_source": "phase-a/launchpad/overnight/creator-studio/appearance.mjs"
+    },
+    {
+      "importer": "phase-a/launchpad/overnight/interface/appearance-handoff-ui.js",
+      "specifier": "./import-contract.mjs",
+      "filesystem_candidate_absent": "phase-a/launchpad/overnight/interface/import-contract.mjs",
+      "actual_frozen_http_source": "phase-a/launchpad/overnight/creator-studio/import-contract.mjs"
+    }
+  ],
+  "initial_failure_preserved": "Exporter initially treated browser ./import-contract.mjs as physical interface/import-contract.mjs. No file was silently omitted, no base changed. Empty partialoutput reused, frozen server aliases now explicit."
+}
