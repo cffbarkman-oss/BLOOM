@@ -1,0 +1,21 @@
+{
+  "status": "PASS_SOURCE_SUCCESSOR_ONLY",
+  "runtime": "worktree",
+  "candidateCode": "0af42147a155a80e18994e904453fb94c3bd8799",
+  "predecessor": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+  "runtimePins": 39,
+  "changedRuntimePaths": [
+    "phase-a/launchpad/overnight/chart-study/workspace-v2.js"
+  ],
+  "checks": 6,
+  "artifacts": 16,
+  "originalObservationArtifacts": 6,
+  "corruptionControls": 2,
+  "focusedGroups": 7,
+  "unchangedP10Groups": 3,
+  "unchangedP12DeviceGroups": 3,
+  "measurementRuns": 2,
+  "runsPerVersion": 1,
+  "performanceOrProductionVerdict": false,
+  "independentReview": "REQUIRED"
+}

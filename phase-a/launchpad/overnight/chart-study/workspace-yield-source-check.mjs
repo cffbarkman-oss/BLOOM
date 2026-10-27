@@ -1,0 +1,16 @@
+/** P14 exact successor; original P12/P13 receipts remain source-bound historical evidence. */
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {resolve,dirname,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../../..'),dir='docs/bark/workstreams/2026-10-26-ps10/workspace-yield',a=process.argv.slice(2);assert.ok(a.length===0||(a.length===2&&a[0]==='--runtime-commit'));const rev=a[1],sha=b=>createHash('sha256').update(b).digest('hex'),git=(r,p)=>execFileSync('git',['show',r+':'+p],{cwd:root}),load=p=>rev?Promise.resolve(git(rev,p)):readFile(join(root,p)),e=JSON.parse(await load(dir+'/OVERLAY.json'));
+execFileSync(process.execPath,[join(root,'phase-a/launchpad/overnight/chart-study/price-view-newer-wheel-source-check.mjs'),'--runtime-commit',e.predecessor],{cwd:root,stdio:'pipe'});
+for(const f of [...e.runtime,...e.checks,...e.artifacts])assert.equal(sha(await load(f.path)),f.sha256,f.path+' current successor');
+const changed=[];for(const f of e.runtime){assert.equal(sha(git(e.candidateCode,f.path)),f.sha256,f.path+' tested code');if(sha(git(e.predecessor,f.path))!==f.sha256)changed.push(f.path);}assert.deepEqual(changed,['phase-a/launchpad/overnight/chart-study/workspace-v2.js']);
+for(const f of e.originalObservation)assert.equal(sha(await load(f.path)),sha(git(e.p13Evidence,f.path)),f.path+' original preserved');
+const verify=(f,bytes)=>assert.equal(sha(bytes),f.sha256,f.path+' exact source');for(const p of ['phase-a/launchpad/overnight/chart-study/workspace-v2.js','phase-a/launchpad/overnight/chart-study/app.js']){const f=e.runtime.find(f=>f.path===p);assert.ok(f);assert.throws(()=>verify(f,Buffer.concat([git(e.candidateCode,p),Buffer.from('corrupted')])));}
+for(const [name,status,count]of [['final-controls','PASS_FOCUSED_MOUNTED_TRANSACTION_CONTROLS',7],['p10-unchanged','PASS',3],['p12-device-unchanged','PASS_DEVICE_PRICE_VIEW_INDEPENDENT_REVIEW_REQUIRED',3]]){const r=JSON.parse(await load(dir+'/'+name+'/RESULTS.json'));assert.equal(r.status,status);assert.equal(r.groups.length,count);}
+for(const [name,commit]of [['baseline-31d',e.predecessor],['after-0af',e.candidateCode]]){const r=JSON.parse(await load(dir+'/'+name+'/RESPONSIVENESS.json'));assert.equal(r.status,'OBSERVATIONS_RECORDED_NO_PERFORMANCE_VERDICT');assert.equal(r.runtimeCommit,commit);assert.deepEqual(r.cleanup,{browserClosed:true,harnessClosed:true});assert.ok(r.telemetry.timestampMappingValidated);for(const f of r.source)assert.equal(sha(git(commit,f.path)),f.sha256,f.path+' observation');}
+console.log(JSON.stringify({status:'PASS_SOURCE_SUCCESSOR_ONLY',runtime:rev??'worktree',candidateCode:e.candidateCode,predecessor:e.predecessor,runtimePins:e.runtime.length,changedRuntimePaths:changed,checks:e.checks.length,artifacts:e.artifacts.length,originalObservationArtifacts:e.originalObservation.length,corruptionControls:2,focusedGroups:7,unchangedP10Groups:3,unchangedP12DeviceGroups:3,measurementRuns:2,runsPerVersion:1,performanceOrProductionVerdict:false,independentReview:'REQUIRED'},null,2));

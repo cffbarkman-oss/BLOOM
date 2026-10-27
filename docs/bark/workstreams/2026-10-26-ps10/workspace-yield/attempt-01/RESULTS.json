@@ -1,0 +1,34 @@
+{
+  "status": "FAIL",
+  "startedUtc": "2026-10-27T13:39:20.796Z",
+  "source": [
+    {
+      "name": "workspace-v2.js",
+      "sha256": "7e4140b04abc9448c2453d3cee055b97fb5a52db15a5e9def361b4af3f6f2912"
+    },
+    {
+      "name": "app.js",
+      "sha256": "62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5"
+    },
+    {
+      "name": "current-view.mjs",
+      "sha256": "48abeb2e8bfc6c4d188f847de3c6e3fd1823070905dbd61a4075e634e1c4dac6"
+    },
+    {
+      "name": "presentation.mjs",
+      "sha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e"
+    }
+  ],
+  "groups": [],
+  "scope": "EXISTING_MOUNTED_WORKSPACE_TRANSACTION_ONLY",
+  "injection": "Wrappers call the real frozen pane bridge; scheduled existing-control edits model child intent while parent busy. They are not trusted gestures. Native input delivery is measured separately by unchanged P13.",
+  "cleanup": "browser and loopback harness closed",
+  "error": {
+    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":0,\"scriptId\":\"3\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"3\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":0}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"ReferenceError\",\"description\":\"ReferenceError: chartRuntimeV2 is not defined\\n    at <anonymous>:1:1\",\"objectId\":\"-104092257446181619.2.2\"}}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":0,\"scriptId\":\"3\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"3\",\"url\":\"\",\"lineNumber\":0,\"columnNumber\":0}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"ReferenceError\",\"description\":\"ReferenceError: chartRuntimeV2 is not defined\\n    at <anonymous>:1:1\",\"objectId\":\"-104092257446181619.2.2\"}}\n    at evaluate (file:///workspace/BARK-ps10-workspace-yield/phase-a/launchpad/ui/browser.mjs:11:132)\n    at async Object.wait (file:///workspace/BARK-ps10-workspace-yield/phase-a/launchpad/ui/browser.mjs:12:58)\n    at async setup (file:///workspace/BARK-ps10-workspace-yield/phase-a/launchpad/overnight/chart-study/workspace-yield-check.mjs:16:92)\n    at async file:///workspace/BARK-ps10-workspace-yield/phase-a/launchpad/overnight/chart-study/workspace-yield-check.mjs:32:3"
+  },
+  "failureProjection": {
+    "trace": null
+  },
+  "finishedUtc": "2026-10-27T13:39:21.265Z"
+}
