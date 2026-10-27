@@ -8,7 +8,9 @@
     "source": "CORRECTED-NODE.stdout.txt"
   },
   "original_failed_declaration_retained": "INITIAL-NODE.stdout.txt",
-  "browser": "NOT_RUN; frozen driver and P16 independent verdict pending",
+  "browser": "Frozen driver35c92085 added, run exact finalassembly next",
   "changes": "New exact successor manifest, all old manifest bytes preserved; P16server/app/index/newmodules sourcepins only; old chart/order/creator untouched; wrapper new explicit notification-export boundary",
-  "acceptance": "NOT_ACCEPTED; preparation does not integrate into canonical runtime"
+  "acceptance": "NOT_ACCEPTED; preparation does not integrate into canonical runtime",
+  "component_independent_review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46",
+  "component_status": "FINITE_ACCEPTED; actual combined integration still pending"
 }
