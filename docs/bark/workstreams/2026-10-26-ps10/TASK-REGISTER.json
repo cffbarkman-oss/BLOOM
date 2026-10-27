@@ -1478,7 +1478,7 @@
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
       "owner": "overnight_interface",
-      "state": "component_independently_accepted_integration_next",
+      "state": "independently_accepted_integrated",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1504,7 +1504,8 @@
       "design_commit": "0feb480533af01db81b6d3abd95c02f82b8ac081",
       "worktree": "/workspace/BARK-ps10-workspace-yield",
       "base": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
-      "evidence_commit": "b4542b868e4b5c6c5df760636ff2a3d3afc9984b"
+      "evidence_commit": "b4542b868e4b5c6c5df760636ff2a3d3afc9984b",
+      "integration": "PS10-I09 / 64de020f3266417e5ca4fa99e3dd2c271456357d"
     },
     {
       "id": "PS10-P15",
@@ -1741,13 +1742,13 @@
     {
       "id": "PS10-I09",
       "owner": "root assembly; overnight_interface frozen driver",
-      "state": "local_composition_pass_independent_review_pending",
+      "state": "independently_accepted_integrated",
       "candidate": "64de020f3266417e5ca4fa99e3dd2c271456357d",
       "component": "0af42147a155a80e18994e904453fb94c3bd8799",
       "component_review": "3f9aa9195f736ace4486d56f9c8f1decd19cac7a",
       "check_artifact": "integration/workspace-yield-02/CHECKS.json",
-      "review": null,
-      "blocker_reason": "Independent exact-candidate composition review pending; local pass does not accept itself",
+      "review": "e69917bf4451feacd3d63ad4a4da001aa1dfcdfb",
+      "blocker_reason": null,
       "driver_correction": "4b7a96aa38ce850e9136a74c59139cf0302f93ab",
       "driver_corrected_candidate": "732f0c5f",
       "original_failure": "integration/workspace-yield-01/CHECKS.json"
@@ -1798,7 +1799,7 @@
     }
   ],
   "ready_successors": [
-    "I09 exact64de020f composition independent review; original driver failure preserved",
+    "CP-C02 local-author correction after independently checked G2 finding; no cloud writer",
     "CP-C02 local direct author G2 executing; freeze patch then cloud exact candidate browser/review",
     "Focused independent launchpad successor gap check with overnight_journal; admission pending evidence",
     "Optional SDK auth/support blocked; Grok reuses consolidated existing research",
