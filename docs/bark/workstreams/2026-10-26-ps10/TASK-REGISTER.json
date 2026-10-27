@@ -398,7 +398,8 @@
       "source_native_dispatch_enabled": false,
       "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
-      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627"
+      "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
     },
     {
       "id": "AE02",
@@ -498,7 +499,8 @@
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
-      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
     },
     {
       "id": "AE03",
@@ -578,7 +580,8 @@
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
-      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
     },
     {
       "id": "AE04",
@@ -613,7 +616,8 @@
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
-      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
     },
     {
       "id": "AE05",
@@ -651,7 +655,8 @@
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
       "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
-      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used."
+      "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
     },
     {
       "id": "AE-T01",
@@ -714,7 +719,8 @@
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
-      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
     },
     {
       "id": "AE-T02",
@@ -767,7 +773,8 @@
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
-      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401"
+      "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
     },
     {
       "id": "PS10-P05",
@@ -1379,7 +1386,7 @@
       "id": "PS10-P12",
       "title": "Optional OHLC bar presentation using existing renderer",
       "owner": "overnight_interface after P10 chartlease release",
-      "state": "frozen_consumer_independent_review_active",
+      "state": "recovered_frozen_consumer_independent_review_resumed",
       "dependencies": [
         "P10 exactcomponent acceptance/chart lease release",
         "Preserve current-view compatibility and I06 frozenassembly"
@@ -1449,7 +1456,7 @@
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
       "owner": "overnight_interface",
-      "state": "source_only_transaction_safety_design_no_runtime_admission",
+      "state": "recovered_source_only_design_original_author_resumed",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1476,7 +1483,7 @@
       "id": "PS10-P15",
       "title": "Selected advanced-order support evidence adapter reuse assessment",
       "owner": "overnight_journal",
-      "state": "admitted_local_readonly_adapter_implementation",
+      "state": "recovered_partial_implementation_original_author_resumed",
       "dependencies": [
         "P13 report frozen",
         "Current accepted separate order book/intents and existing N14/N27 support contracts"
@@ -1511,7 +1518,8 @@
       ],
       "lifecycle": {
         "admitted_observed_utc": "2026-10-26T22:24:40.096717+00:00"
-      }
+      },
+      "worktree": "/workspace/BARK-ps10-order-support"
     },
     {
       "id": "PS10-I07",
@@ -1715,5 +1723,6 @@
     ],
     "preserve_existing_ownership": true,
     "sdk_pilot_gates_product": false
-  }
+  },
+  "recovery_receipt": "RECOVERY-2026-10-27.json"
 }
