@@ -1663,10 +1663,10 @@
     {
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
-      "owner": "Local Claude direct author; WORKING apply/review/integration",
-      "state": "local_direct_revision2_reserved_source_ready",
+      "owner": "Sole local Claude implementation author",
+      "state": "local_direct_author_lease_generation2_staging",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
-      "worktree": "/workspace/BARK-cp-c02-studio-feedback",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
       "branch": "workstreams/cp-c02-studio-feedback-2026-10-27",
       "files": [
         "phase-a/launchpad/overnight/creator-studio/app.js",
@@ -1678,7 +1678,7 @@
       "capsule_sha256": "2e2b2030ec5c8414163ca2936c01b805d50382cb3b1fff596e02b28def8a4622",
       "manual_transport_approved": true,
       "provider_session": null,
-      "expected_session": "10889e3e-8976-49bc-addc-1e489d7ed554",
+      "expected_session": null,
       "candidate": null,
       "review": null,
       "provider_execution": false,
@@ -1699,7 +1699,16 @@
       "local_branch": "cp-c02/local-direct-r2",
       "cloud_implementation": false,
       "local_workspace": "Await actual local author receipt",
-      "allowed_local_test": "cp-c02-tests/roadmap-feedback.test.mjs"
+      "allowed_local_test": "cp-c02-tests/roadmap-feedback.test.mjs",
+      "attempt_id": "CP-C02-local-direct-r2-01",
+      "lease_id": "CP-C02-local-direct-r2-01",
+      "reported_local_workspace": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
+      "cloud_apply_worktree": "/workspace/BARK-cp-c02-studio-feedback",
+      "allowed_outputs": ".claude-results/**",
+      "direct_lease": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/LOCAL-DIRECT-LEASE.json",
+      "previous_expected_session": "10889e3e-8976-49bc-addc-1e489d7ed554",
+      "local_node_chrome": "Reported available by PROMPTS",
+      "local_profile": "Native Bash sandbox/no fallback; actual enforcement/start receipt pending local executor"
     }
   ],
   "ready_successors": [
@@ -1909,5 +1918,10 @@
     "preserve_existing_ownership": true,
     "sdk_pilot_gates_product": false
   },
-  "recovery_receipt": "RECOVERY-2026-10-27.json"
+  "recovery_receipt": "RECOVERY-2026-10-27.json",
+  "claude_coding_terminals": {
+    "initial": 1,
+    "second_reserved": false,
+    "condition": "Measurable independent approved work/review with exclusive ownership; no resource/account expansion implied"
+  }
 }

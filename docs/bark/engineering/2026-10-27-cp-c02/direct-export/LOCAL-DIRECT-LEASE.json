@@ -1,0 +1,36 @@
+{
+  "task_id": "CP-C02",
+  "task_revision": 2,
+  "lease_id": "CP-C02-local-direct-r2-01",
+  "lease_generation": 2,
+  "disposition": "AUTHORIZED_LOCAL_DIRECT_STAGING; verify source manifest under declared local task profile then proceed without routine prompts",
+  "sole_implementation_author": "Local Claude",
+  "cloud_competing_implementation": false,
+  "reported_workspace": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
+  "source_base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "branch": "cp-c02/local-direct-r2",
+  "provider_session": null,
+  "local_start_receipt": "Required actual path/branch/local baseline SHA/session/model and manifest verification; do not invent them",
+  "editable_files": [
+    "phase-a/launchpad/overnight/creator-studio/app.js",
+    "phase-a/launchpad/overnight/creator-studio/index.html"
+  ],
+  "allowed_test": "cp-c02-tests/roadmap-feedback.test.mjs",
+  "allowed_outputs": ".claude-results/**",
+  "output_override": "This owner-specified output directory supersedes .cp-c02-output in initial exported overlay; source bytes/criteria/base remain unchanged",
+  "read_only": "All other exported dependencies/coordinator tests/manifests; extra local exact-base dependency files stay read-only",
+  "local_git": "Ordinary task-local commits permitted, no remote/push/merge/hooks/global settings",
+  "declared_local_runtime": "Node24/Chrome present; explicit local permissions/native Bash sandbox, no unsandboxed fallback, Read/Edit/Write/Glob/Grep/Bash only, existing subscription auth, no MCP/plugins/external tool network",
+  "verification_basis": "Local metadata/profile stated by authorized PROMPTS; cloud independently verified 28-source/35-total export, hashes, syntax and HTTP closure. Cloud has not claimed local OS-denial or author-start proof.",
+  "tests": [
+    "python3 VERIFY-EXPORT.py --baseline (before edits)",
+    "node --input-type=module --check < phase-a/launchpad/overnight/creator-studio/app.js",
+    "node --test cp-c02-tests/export-smoke.test.mjs",
+    "node --test phase-a/launchpad/overnight/creator-studio/model.test.mjs",
+    "python3 VERIFY-EXPORT.py (after edits; original two files may differ)",
+    "Working cloud-only exact-candidate roadmap-feedback-check.mjs after full patch return"
+  ],
+  "staging": "Do not overwrite the existing36-file workspace or rerun the fresh-directory extractor there. Copy missing readonly manifest/verifier/export-smoke helpers from published workspace JSON; verify required28 hashes. Return hashes/list of extra readonly files with startup receipt.",
+  "future_claude_policy": "Any useful approved independent Bark engineering task may be assigned; launchpad first-to-ship. One coding terminal initially; second requires demonstrated independent work/review and nonoverlapping ownership.",
+  "recorded_utc": "2026-10-27T14:56:30.769754+00:00"
+}
