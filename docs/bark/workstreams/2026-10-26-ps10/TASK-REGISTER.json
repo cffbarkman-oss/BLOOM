@@ -1745,7 +1745,9 @@
       "candidate_code": "c54ab4d66fcc5f412469b8d9c4701e1d7cdc22b0",
       "executed_browser_checks": "13groups actualbrowser pass bothpaths1440/390/320+pending/unknown/stale/undo/reset/import/load; no independent closure yet",
       "original_finding_review": "d7c5e23bd347280912f1d676a0ed3395816305c7",
-      "independent_remaining_finding": "F02/P2 confirmed actual native Reset on both curve/direct; valid3line editor retains oldcount error while preview held. F01 nativeinput case closure separate. No financial/preview bypass."
+      "independent_remaining_finding": "F02/P2 confirmed actual native Reset on both curve/direct; valid3line editor retains oldcount error while preview held. F01 nativeinput case closure separate. No financial/preview bypass.",
+      "reported_candidate03": "Reset correction7focused+8modelPASS, publishing assigned branch; last observed remote onlybasec7, immutable correctedcode pending",
+      "handoff_branch": "claude/cp-c02-g2-candidate03"
     },
     {
       "id": "PS10-I09",
@@ -1814,7 +1816,7 @@
       "id": "CP-C03",
       "title": "Explicit UTC/browser-local chart display",
       "owner": "Second isolated local Claude author; manual handoff",
-      "state": "local_staging_verified_by_executor_model_not_launched",
+      "state": "completion_claim_unreconciled_no_report_or_model_receipt",
       "task_revision": 1,
       "lease_id": "CP-C03-local-chart-clock-r1-01",
       "lease_generation": 1,
@@ -1844,7 +1846,8 @@
       "source_package_blob": "db9df4649685e892c0d94f1a8834542624afc11f",
       "reported_local_workspace": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C03/workspace",
       "reported_local_snapshot": "03121a5f68dfbe755da7cac8acceb11ca67618f3",
-      "reported_staging": "44 exact package hashes verified; no remote;19 compact readonly boundaries;6exclusive paths; no externaltoolhosts/MCP/unsandboxed fallback; same repaired Start-Claude.command supplies prompt"
+      "reported_staging": "44 exact package hashes verified; no remote;19 compact readonly boundaries;6exclusive paths; no externaltoolhosts/MCP/unsandboxed fallback; same repaired Start-Claude.command supplies prompt",
+      "completion_claim": "Screenshot claims complete; staged workspace report absent. Treat execution unverified, preserve lease and do not repeat launch."
     },
     {
       "id": "PS10-I10",
@@ -1891,7 +1894,7 @@
       "id": "PS10-P17",
       "title": "Read-only creator support evidence during unresolved request",
       "owner": "overnight_interface",
-      "state": "author_running_source_binding_preparation",
+      "state": "author_runtime_and_focused_browser_checks_pass_freeze_pending",
       "reviewer": "phase_a_routed_review",
       "base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
       "worktree": "/workspace/BARK-ps10-pending-creator-support",
@@ -1930,7 +1933,12 @@
       "worktree_base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
       "base_note": "Actual created treecf42 has identical production code to source referenceecc, new canonicaltaskrecord only; author must report full actualbase",
       "source_test_layer": "Authorized new explicit SOURCE-INTEGRATION.json and pending-support-source-check.mjs; frozen prior receipts unchanged; archived checker existing runtime receipt options reused",
-      "last_observed_tree": "Clean16:19UTC, no runtime edit/test/frozen candidate asserted from running-agent status alone"
+      "last_observed_tree": "Clean16:19UTC, no runtime edit/test/frozen candidate asserted from running-agent status alone",
+      "development_evidence": {
+        "Node": "6PASS workingtree",
+        "browser": "6PASS curve390/direct320,2exactdownloads, originaldisabledentrybaseline reproduced; cleanup explicit",
+        "limitation": "Unfrozen workingtree; not independent acceptance"
+      }
     }
   ],
   "ready_successors": [
@@ -2163,16 +2171,20 @@
     ],
     "next_assignment": "Existing interface author performing one focused source-only missing launchpad boundary assessment; no second task admitted yet",
     "review_capacity": "Existing reviewer currently I09 then C02; no claim of measured optimum or free capacity",
-    "no_new_resources": "Manual owner terminals use approved existing account usage; no new services/accounts/orchestrator/global permission changes"
+    "no_new_resources": "Manual owner terminals use approved existing account usage; no new services/accounts/orchestrator/global permission changes",
+    "latest_authority": "docs/bark/engineering/2026-10-27-cp-trial/owner-branch-approval/SOURCE.txt",
+    "repository_handoff": "Assigned private branches/draftPRs approved; all review/merge/release gates unchanged; no broad credentials/global/network change",
+    "available_terminal_count_reported": 9,
+    "scheduling_checkpoint": "Retain existing CP-C02 correction and CP-C03 chart leases; review queue available after I10 acceptance but source/report missing prevents admission to review. No new redundant author/task."
   },
   "execution_checkpoint": {
     "checked_utc": "2026-10-27T16:21:02.618400+00:00",
     "coordinator": "Resumed, collected I10 verdict and verified104accepted sourcepins; recording acceptance, no unattended activity claimed between turns",
-    "overnight_interface": "RUNNING P17 source-binding prep; clean observed tree, no candidate/tests yet",
-    "phase_a_routed_review": "FINISHED I10 accepted; no active own harness/browser; available next frozen candidate",
+    "overnight_interface": "RUNNING P17 actualtwofile runtime edits/newtests;6Node+6browsergroups developmentPASS, sourcefreezepending",
+    "phase_a_routed_review": "FINISHED I10; available for next exactfrozen P17/C02candidate",
     "overnight_journal": "FINISHED H01 docs-only plan; BLOCKED waiting corrected C02 runtime, no obsolete test campaign",
-    "CP-C02": "EXTERNAL LOCAL AUTHOR owns next Reset fix; last frozen02 notaccepted; no new live author/tool event available in cloud",
-    "CP-C03": "STAGED, no actual model launch/session supplied",
+    "CP-C02": "Reportedcandidate03 correction under existingauthor, publicationnotyetverified",
+    "CP-C03": "Completionclaim ambiguous, no report/session/source result, no duplicate launch",
     "SDK": "Separate auth/support blocked, no retry",
     "not_inferred": "Running worker status is not executed code, tests, completion or acceptance"
   }
