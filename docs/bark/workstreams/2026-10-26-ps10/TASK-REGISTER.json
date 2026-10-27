@@ -1884,6 +1884,46 @@
       "forbidden": "No app/index/server/model/schema/style/journal/runtime implementation edits; no blanket source exemption or old expectedhash rewrite",
       "acceptance": "New source layer independently reviewed; all applicable originalhistory suites+focused corruptions on exact finalcode; no pretend oldsourceunchanged",
       "plan": "6a686fa960f9d4e337e774ec078db2c1c78392b1"
+    },
+    {
+      "id": "PS10-P17",
+      "title": "Read-only creator support evidence during unresolved request",
+      "owner": "overnight_interface",
+      "state": "admitted_exclusive_implementation_ready",
+      "reviewer": "phase_a_routed_review",
+      "base": "ecc59442b336dbb3e1010148276a62178d54463c",
+      "worktree": "/workspace/BARK-ps10-pending-creator-support",
+      "branch": "workstreams/ps10-pending-creator-support-2026-10-27",
+      "requirement_refs": [
+        "S38 support/mobile emergency access even when trade services degraded",
+        "N44 unknown response blocks new mutations, not an exactly bound read-only support export"
+      ],
+      "source_gap": "interface/app.js disabled(b)=busy||pendingRequest disables Activity support-open; existing server support-preview/export read only exact known prepared operation",
+      "exclusive_files": [
+        "phase-a/launchpad/overnight/interface/app.js",
+        "phase-a/launchpad/overnight/interface/support-ui.js",
+        "NEW interface/pending-support*.mjs focused tests/browser only",
+        "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/**"
+      ],
+      "readonly": [
+        "server/model/journal/support-draft/action-response/watchlist validators/sharedverifier/contextcontracts",
+        "all chart/creatorstudio/notifications/order/sourceguards/launcher"
+      ],
+      "reuse": [
+        "Existing support dialog/binding and support-draft creator adapter; do not duplicate normalcreator support seam",
+        "Existing matched action ACK, pendingRequest and exact retry identity",
+        "Existing prepared creatoroperation study/path/family/config/review/plan/economic+permission binding"
+      ],
+      "acceptance": [
+        "Known prepared creatoroperation only, both curve/direct; unresolved transport retains lastverified warning and originalrequest",
+        "Native Activity opens existing explicit readonly support preview/export while mutation controls remain blocked; no fabricated ACK/newrequest/actiondispatch",
+        "Fresh exact bound server evidence may describe sameoperation, never changes scope/authority or implicitly reconciles pending main request",
+        "Held actor/study/operation/view changes or missing identity refuse; exact downloaded bytes, no journalchanges from support",
+        "390/320 keyboard/AX/focus, original unknownresponse and exactretry dedup regressions; no broad financial tests"
+      ],
+      "candidate": null,
+      "review": null,
+      "admitted_utc": "2026-10-27T16:14:18.828284+00:00"
     }
   ],
   "ready_successors": [
@@ -1892,7 +1932,8 @@
     "Focused independent launchpad successor gap check with overnight_journal; admission pending evidence",
     "Optional SDK auth/support blocked; Grok reuses consolidated existing research",
     "P16 existing actor-safe notification export; independent nonoverlapping task admitted; not whole S37 completion",
-    "CP-C03 UTC/local display: exact source package ready for second manual local author, start receipt pending"
+    "CP-C03 UTC/local display: exact source package ready for second manual local author, start receipt pending",
+    "P17 preparedcreator support during unresolvedrequest, independent source lease; I10review/C02fix/C03local separate"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [
