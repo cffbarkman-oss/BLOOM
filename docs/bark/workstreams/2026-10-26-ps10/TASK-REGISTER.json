@@ -1478,7 +1478,7 @@
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
       "owner": "overnight_interface",
-      "state": "frozen_candidate_independent_review_active",
+      "state": "component_independently_accepted_integration_next",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1491,7 +1491,7 @@
       "source_evidence": "saved-view-responsiveness/NATIVE-API-SUCCESSOR.md",
       "scope": "Potential yielding between pane transactions with strict owned-generation guards; not selected implementation. Same-size forced resize is rejected by cached native source. No private API, geometry nudge, renderer/vendor change or loss of exactness.",
       "candidate": "0af42147a155a80e18994e904453fb94c3bd8799",
-      "review": null,
+      "review": "3f9aa9195f736ace4486d56f9c8f1decd19cac7a",
       "blocker_reason": "P12 owns chart runtime; safe responsiveness correction requires a separate frozen candidate and independent regression review",
       "requirement_refs": [
         "CH22/AC-CH22 pilot target p95 input response <=100ms, not measured distribution or current result",
@@ -1637,7 +1637,7 @@
     {
       "id": "PS10-I08",
       "owner": "overnight_journal driver; root assembly",
-      "state": "driver_preparation_waiting_exact_accepted_assembly",
+      "state": "exact_candidate_independent_integration_review_active",
       "worktree": "/workspace/BARK-ps10-order-support-driver",
       "files": [
         "workspace-index/order-support-integration-browser-check.mjs",
@@ -1650,15 +1650,40 @@
       "reuse": [
         "Existing P15browser helpers and actual startWorkspace/index"
       ],
+      "candidate": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+      "review": null,
+      "check_artifact": "integration/order-support-02/CHECKS.json"
+    },
+    {
+      "id": "CP-C02",
+      "title": "Accessible creator-studio roadmap validation feedback",
+      "owner": "Claude text-patch author; root mechanical application/integration",
+      "state": "admitted_reserved_manual_local_handoff_ready_not_dispatched",
+      "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "worktree": "/workspace/BARK-cp-c02-studio-feedback",
+      "branch": "workstreams/cp-c02-studio-feedback-2026-10-27",
+      "files": [
+        "phase-a/launchpad/overnight/creator-studio/app.js",
+        "phase-a/launchpad/overnight/creator-studio/index.html"
+      ],
+      "forbidden": "All other runtime/shared paths; no model/server/schema/style/journal/chart/order/integrator writes",
+      "reviewer": "phase_a_routed_review",
+      "capsule": "docs/bark/engineering/2026-10-27-cp-c02/CP-C02.json",
+      "capsule_sha256": "2e2b2030ec5c8414163ca2936c01b805d50382cb3b1fff596e02b28def8a4622",
+      "manual_transport_approved": true,
+      "provider_session": null,
+      "expected_session": "10889e3e-8976-49bc-addc-1e489d7ed554",
       "candidate": null,
-      "review": null
+      "review": null,
+      "provider_execution": false,
+      "no_overlapping_author": true
     }
   ],
   "ready_successors": [
-    "P12 actualOHLCconsumer freeze\u2192independentreview\u2192I07actualstartedjourney",
-    "P15 selectedorder/intent supportadapter\u2192independentreview\u2192actualintegration",
-    "P14 evidencedrestoreresponsiveness waitsP12runtimelease; preserveexactrecovery",
-    "OptionalSDKpilot issource-relinquished/externalAUTH401blocked, notproductprerequisite"
+    "I08 exact support integration independent acceptance",
+    "P14 accepted yielding component\u2192I09 actual indexed workspace integration",
+    "CP-C02 reserved creator-studio feedback textpatch\u2192Working tests\u2192independent review; owner-mediated transport approved",
+    "OptionalSDK remains external auth/support blocked; Grok reuses consolidated existing research"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [

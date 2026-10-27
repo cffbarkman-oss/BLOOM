@@ -1,0 +1,66 @@
+{
+  "task_id": "CP-C02",
+  "revision": 1,
+  "attempt_id": "CP-C02-text-patch-r1-01",
+  "lease_generation": 1,
+  "approval": "OWNER-ASSIGNMENT.txt / CP-C02-ASSIGN-01",
+  "coordinator": "Bark-WORKING",
+  "role": "Zero-tool patch author; never coordinator, tester or integrator",
+  "provider": "Claude Code",
+  "cli_version": "2.1.220",
+  "model_selector": "Pinned observed CP-C01 main model",
+  "expected_main_model": "claude-sonnet-5",
+  "session_id": "10889e3e-8976-49bc-addc-1e489d7ed554",
+  "source_commit": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "source_export_sha256": "8ad257416959224325ddf450472f1faf1e7ad8969ffe666b4fbaf8bb3a1b143a",
+  "requirement_refs": [
+    "S31/S32 editable launchpad creator studio, both creation paths",
+    "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md#s32--creator-customization",
+    "PS06 approved WCAG2.2AA target; scoped error-feedback improvement, not whole-WCAG acceptance",
+    "Existing validateAppearance roadmap limit; no economic/product decision reopened"
+  ],
+  "base_branch": "workstreams/cp-c02-studio-feedback-2026-10-27",
+  "working_apply_tree": "/workspace/BARK-cp-c02-studio-feedback",
+  "allowed_files": [
+    "phase-a/launchpad/overnight/creator-studio/app.js",
+    "phase-a/launchpad/overnight/creator-studio/index.html"
+  ],
+  "forbidden": "Every other path, including style/schema/model/server, chart/order/integration/queue/Git metadata, packages/lockfiles, journals/credentials and AstraSol/CONTROL",
+  "dependencies": [
+    "Exact source export and current existing validator",
+    "Existing studio hooks/styles and zero-tool local route from CP-C01"
+  ],
+  "reuse": [
+    "Unchanged validateAppearance/readForm, existing epoch/debounce/render/update and global alert/export gates",
+    "Existing hint/error classes and real form controls"
+  ],
+  "criteria": [
+    "Improve actual five-nonblank-roadmap-line feedback on BOTH curve and direct studio contexts. Existing validateAppearance must remain the sole authority; do not duplicate its constraints or change any count/length/format limit.",
+    "For current APPEARANCE_ROADMAP_LIMIT, show plain-language guidance near #roadmap and programmatically associate it using stable IDs/aria-describedby and aria-invalid=true. Preserve the existing explanatory hint and global alert semantics; never insert user text as HTML.",
+    "Do not keep obsolete roadmap-count feedback after later editing/current validation, accepted load/reset/import/undo or context transitions. Pending/unknown is not a valid assertion; remove stale marking without inventing field validity. Unknown backend/network/generic text errors must not be falsely assigned to roadmap-count failure.",
+    "Do not move focus on ordinary typing/async validation. Preserve keyboard editing, debounced preview, epoch checks/newer input, all UI hooks and export blocking. Valid corrections must clear the field error and use the existing successful preview path.",
+    "Keep last valid preview and economic/permission digests untouched on invalid input; do not save/load/export/replace data automatically. Draft/import/assistance/legacy inspection behavior and both path identities remain unchanged.",
+    "Use existing Obsidian/Champagne styling; no aesthetic redesign, new packages/framework/module/server route, validation engine, source limits, financial behavior or authority changes.",
+    "Only app.js and index.html may change, with minimal diff. All other source is read-only. Do not reformat whole files or improve unrelated issues."
+  ],
+  "tools": [],
+  "mcp_servers": [],
+  "network_tools": false,
+  "auth": "Existing claude.ai firstParty Pro OAuth; no bare/API keys/provider fallback",
+  "provider_filesystem": "No tools or project mounts; source only inline stdin. Claude authors text patch, WORKING applies it.",
+  "reviewer": "phase_a_routed_review (independent existing Codex context)",
+  "working_checks": [
+    "Strict output/receipt/source/patch path validation; reject rename/binary/symlink/newfile/out-of-scope edits",
+    "git apply --check on clean exact-base owned branch then compute candidate hash",
+    "node --check changed app.js; exact immutable validator/model/server/styles and other studio hooks",
+    "Focused actual browser error/correction/stale/unknown/load/undo/context controls at desktop390320; inspect keyboard focus, accessible DOM/AX, preview digests, export/draft bytes",
+    "Independent exact candidate review; no claimed native/screen-reader/pilot/production qualification",
+    "Root integration applies only accepted patch then checks affected actual studio entry and rollback"
+  ],
+  "integration": "WORKING alone commits/applies/reverts; draft PR10 only, no merge/deploy. Reject whole candidate if source/path/lease mismatch; preserve output and request corrected same task through coordinator, never blind replay.",
+  "rollback": "Discard unapplied patch or revert only own unmerged studio candidate; never reset shared branches/data",
+  "dispatch_state": "RESERVED_NOT_SENT",
+  "implementation_mode": "Text-only real-product patch; no direct filesystem writes permitted",
+  "actual_provider_usage": null,
+  "dispatch_sha256": "d5cc62dbc1d6e639a23e3e2797a128f78b7568726cad998f5f189804bcaa549a"
+}
