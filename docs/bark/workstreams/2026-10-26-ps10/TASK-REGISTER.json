@@ -1665,7 +1665,7 @@
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
       "owner": "Sole local Claude implementation author",
-      "state": "not_accepted_independent_P2_finding_local_correction_owned",
+      "state": "same_local_author_correction_reported_active_final_evidence_pending",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
       "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
@@ -1739,7 +1739,8 @@
       "finding": "CP-C02-G2-F01: stale count invalid marking during correction/pending transport, reproduced; independent confirmation queued",
       "implementation_correction_owner": "Local Claude; no cloud implementation changes",
       "owner_correction_handoff": "Owner/PROMPTS confirms same local author will receive G2 stale-feedback fix plus executed .claude-results/roadmap-feedback.test.mjs; no competing implementation or independent acceptance",
-      "independent_finding": "G2-F01/P2 confirmed natively during input/debounce/held validation; exact candidate remains unaccepted"
+      "independent_finding": "G2-F01/P2 confirmed natively during input/debounce/held validation; exact candidate remains unaccepted",
+      "correction_status": "New app hash observed locally but old completion report; wait frozen candidate02 and actual executed regression, do not replay author"
     },
     {
       "id": "PS10-I09",
@@ -1760,7 +1761,7 @@
       "title": "Explicit own-view notification preview and revalidated local export",
       "owner": "overnight_journal",
       "reviewer": "phase_a_routed_review",
-      "state": "admitted_exclusive_implementation_ready",
+      "state": "frozen_candidate_independent_review_running",
       "base": "1bc195c8",
       "requirement_refs": [
         "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md S37 actions export; owner/recipient consent; notification never grants access"
@@ -1796,16 +1797,18 @@
         "actual downloaded bytes and keyboard390/320; cleanup; frozen candidate independent review"
       ],
       "excluded": "General export/deletion/retention, production privacy/security qualification, financial/network/provider operations, new dependencies, release",
-      "candidate": null,
+      "candidate": "f241bed6b7593f270af854eb94eae1fedb854b81",
       "review": null,
       "admitted_utc": "2026-10-27T15:22:49.421038+00:00",
-      "source_compatibility_extension": "Original N47 receipts/runtime pinned and immutable; new exact active P16 manifest +corruption controls; no blanket exemptions/oldhash rewrite"
+      "source_compatibility_extension": "Original N47 receipts/runtime pinned and immutable; new exact active P16 manifest +corruption controls; no blanket exemptions/oldhash rewrite",
+      "author_evidence": "notification-export/RECEIPT.json",
+      "executed_author_checks": "23 focused Node checks /9 actual browser groups, independent review pending"
     },
     {
       "id": "CP-C03",
       "title": "Explicit UTC/browser-local chart display",
       "owner": "Second isolated local Claude author; manual handoff",
-      "state": "reserved_source_package_verified_local_start_pending",
+      "state": "manual_local_staging_reported_execution_unverified",
       "task_revision": 1,
       "lease_id": "CP-C03-local-chart-clock-r1-01",
       "lease_generation": 1,
@@ -1833,6 +1836,27 @@
       "publication": "f151009b3be0c7c810530bd1803a23c9178e84d0",
       "connector_readback_verified": true,
       "source_package_blob": "db9df4649685e892c0d94f1a8834542624afc11f"
+    },
+    {
+      "id": "PS10-I10",
+      "owner": "root source assembly; overnight_interface test-only driver",
+      "state": "preparation_pending_P16_independent_acceptance",
+      "dependencies": [
+        "Exact PS10-P16 component review",
+        "Frozen actual index\u2192started notification export driver"
+      ],
+      "exclusive_files": [
+        "workspace-index/RUNTIME-ASSEMBLY-PS10-NOTIFICATION-EXPORT.json",
+        "workspace-index/source-check.mjs",
+        "workspace-index/index.test.mjs",
+        "workspace-index/verify-integrated.mjs",
+        "root docs/registry",
+        "NEW workspace-index/notification-export-integration-browser-check.mjs (interface author only)"
+      ],
+      "component": "f241bed6b7593f270af854eb94eae1fedb854b81",
+      "candidate": null,
+      "review": null,
+      "acceptance": "Exact frozen combined tree/sourcechain +actual native index notification entry/export across desktop390/320, exactdownload and no journalwrites; independent review before accepted integration"
     }
   ],
   "ready_successors": [
