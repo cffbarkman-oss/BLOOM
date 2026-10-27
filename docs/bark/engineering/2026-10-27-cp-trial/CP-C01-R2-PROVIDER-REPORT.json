@@ -1,0 +1,43 @@
+{
+  "receipt": {
+    "task_id": "CP-C01",
+    "revision": 2,
+    "attempt_id": "CP-C01-zero-tools-r2-01",
+    "lease_generation": 2,
+    "dispatch_sha256": "95306ff443cef07d7e0152e8842dbc203fea2029c4e660fb28733067cb982b89",
+    "source_commit": "5cd99d61a422a6ed3580784338d96bd4548b93a8",
+    "source_sha256": "a156a246cdd9480d1755d4166eb61305cc0c7d502b2093b88c95d6a03cf7f780",
+    "session_id": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1"
+  },
+  "findings": [
+    {
+      "file": "review-fixture.js",
+      "line": 4,
+      "severity": "high",
+      "criterion": "Reject both older and newer generations and any other source",
+      "reasoning": "Definite defect: `if (result.generation < task.generation) return { accepted: false }` only rejects strictly older generations. A result with `result.generation > task.generation` (a newer generation) passes this check and proceeds toward acceptance, violating the stated requirement to reject newer generations as well as older ones. The function never enforces strict equality (`result.generation === task.generation`)."
+    },
+    {
+      "file": "review-fixture.js",
+      "line": 3,
+      "severity": "high",
+      "criterion": "A report is eligible only when task ID, generation and source SHA256 exactly match the frozen task",
+      "reasoning": "Definite defect: the function validates `result.taskId` against `task.id` and (partially) generation, but never reads or compares any source/SHA256 field (e.g., `result.sourceSha256` vs `task.sourceSha256`). Per the stated eligibility criterion, source SHA256 must also match exactly; this specimen has no corresponding check, so a result referencing a different source file could be accepted."
+    },
+    {
+      "file": "review-fixture.js",
+      "line": 3,
+      "severity": "medium",
+      "criterion": "Robustness of eligibility gatekeeping logic (code-quality defect, not an explicit listed criterion)",
+      "reasoning": "Definite defect: `task.id` and later `task.generation` are dereferenced without first checking that `task` itself is truthy. If `task` is null/undefined, this throws a TypeError before the `result` validation logic can run, which is inconsistent with the apparent intent of a defensive gatekeeping function (only `result` is null-checked on line 3)."
+    }
+  ],
+  "limitations": [
+    "This review is limited strictly to the 7-line JS specimen text supplied in this message; no other files, commit history, or runtime behavior were or could be inspected.",
+    "No tools were invoked and no code was executed; all findings are from static reading of the text only.",
+    "Hypothesis (not asserted as definite defect): the absence of per-finding shape validation (e.g., that each element of `result.findings` carries line/severity/criterion/reasoning) may be intentional if that validation happens elsewhere upstream of this function; this is flagged as a possibility, not a confirmed defect, since the specimen's stated purpose/scope is narrow and not fully specified.",
+    "Eligibility match of task_id/generation/source_sha256 in the receipt above is an echo of the values provided in TASK.json for this single invocation; this review cannot independently verify these against any other 'frozen' baseline outside the supplied text, since no such baseline was provided for comparison.",
+    "No claim is made about execution results, OS-level sandboxing/denial, or recovery behavior; none of that was tested or observable from static text."
+  ],
+  "tests_run": false
+}

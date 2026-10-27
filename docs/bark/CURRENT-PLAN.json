@@ -279,8 +279,9 @@
     "source": "docs/bark/engineering/2026-10-27-cp-trial/RECEIVED-PACKET.txt",
     "sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
     "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
-    "status": "CP-C01 revision2 zero-tool stdin review prepared using normal existingPro auth/safe-mode, no bare/API route; local supported invocation remains needed. Grok reuses forthcoming existing research and remains safety-gated.",
-    "latest_authorization": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-02-RECEIPT.json"
+    "status": "CP-C01 R2 actual zero-tool review completed/adjudicated: two required defects confirmed, optional null-task observation not counted. Session retired; no replay/coding/permanent-adoption authority. Grok awaiting consolidated existing research and safety verification.",
+    "latest_authorization": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-02-RECEIPT.json",
+    "actual_review_receipt": "docs/bark/engineering/2026-10-27-cp-trial/CP-C01-R2-ADJUDICATION.json"
   },
   "sdk_specialist_support_update": "Owner reports escalation to OpenAI specialist, email response expected; optional continuation remains blocked, no unchanged auth/network retries."
 }

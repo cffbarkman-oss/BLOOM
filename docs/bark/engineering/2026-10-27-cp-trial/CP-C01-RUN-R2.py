@@ -1,4 +1,5 @@
 """One local zero-tool invocation. No bridge, task scheduler, SDK or automatic retry."""
+raise SystemExit("CP-C01 revision2 session completed; replay is forbidden. See CP-C01-R2-ADJUDICATION.json.")
 import hashlib, json, os, re, signal, subprocess, sys, tempfile, threading
 from pathlib import Path
 from datetime import datetime, timezone

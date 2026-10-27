@@ -1587,7 +1587,7 @@
       "id": "CP-C01",
       "owner": "root",
       "title": "Conditional isolated Claude review",
-      "state": "R2_ZERO_TOOL_LOCAL_CONDITIONAL_READY_NOT_DISPATCHED",
+      "state": "accepted_finite_zero_tool_review_completed_no_replay",
       "source_receipt": "docs/bark/engineering/2026-10-27-cp-trial/SOURCE-RECEIPT.json",
       "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
       "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
@@ -1596,8 +1596,8 @@
       ],
       "candidate": null,
       "review": null,
-      "dispatch": false,
-      "provider_session": null,
+      "dispatch": true,
+      "provider_session": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
       "model": "existing_account_default_no_override",
       "priority": "Optional supporting trial; never gates launchpad product",
       "local_capsule": "docs/bark/engineering/2026-10-27-cp-trial/local-capsule/TASK.json",
@@ -1607,7 +1607,12 @@
       "attempt_id": "CP-C01-zero-tools-r2-01",
       "expected_session": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
       "capsule": "docs/bark/engineering/2026-10-27-cp-trial/LOCAL-CAPSULE-R2.json",
-      "runner": "docs/bark/engineering/2026-10-27-cp-trial/CP-C01-RUN-R2.py"
+      "runner": "docs/bark/engineering/2026-10-27-cp-trial/CP-C01-RUN-R2.py",
+      "actual_model": "claude-sonnet-5",
+      "actual_auxiliary_model": "claude-haiku-4-5",
+      "adjudication": "docs/bark/engineering/2026-10-27-cp-trial/CP-C01-R2-ADJUDICATION.json",
+      "automatic_redispatch": false,
+      "implementation_authorized": false
     },
     {
       "id": "CP-G01",
