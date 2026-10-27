@@ -1,0 +1,17 @@
+{
+  "task": "P15_TEST_ONLY_NATIVE_CLOSE_BARRIER",
+  "acceptedRuntime": "55a1eaad105c8efaced669cc5f5f87256843d7e5",
+  "independentReview": "95c63438",
+  "originalFailure": "Independent review/P15/browser/BROWSER-RESULTS.json retained at review95c63438; original author evidence remains in implementation-01.",
+  "change": "Wait for native dialog close callback to clear ephemeral DOM, then settle normal animation frames before immediate privacy/focus assertions. No runtime changes.",
+  "originalDriverSha256": "7ce4cd11cfaabf03657821c36834bc3aa514d6a6c080eb6ac903896d8b8fda92",
+  "correctedDriverSha256": "61ff4531431b6f446552329f6bc26eff7475b829771dbe208ba81fc0d17931c4",
+  "runtimeUnchanged": [
+    "app.js",
+    "server.mjs",
+    "support-ui.js",
+    "support-evidence.mjs",
+    "style.css"
+  ],
+  "result": "13 browser groups PASS; original fail/pass outputs not rewritten."
+}
