@@ -1,0 +1,32 @@
+✔ one launcher starts isolated creator/order studies, closes both and preserves restart state (175.953547ms)
+✔ unadmitted optional renderer fails startup and releases already opened journals (44.532534ms)
+✔ corrupt order journal remains intact and failed startup releases creator writer (42.900136ms)
+✔ directory and CLI inputs are explicit; unknown switches do not start services (2.21293ms)
+✔ opt-in previews retain separate origins, tokens, read-only backing and joint cleanup (49.779639ms)
+✔ preview option is explicit, unique and does not weaken the reviewed chart gate (37.712944ms)
+✔ companion index lists only started isolated handles, never tokens or shared contexts (113.543624ms)
+✔ companion durable histories survive restart separately and optional previews remain absent (134.987612ms)
+✔ late renderer failure closes every companion listener and retains durable files (97.633556ms)
+✔ explicit companion mode retains the exact admitted renderer gate (74.369888ms)
+✔ CLI SIGINT jointly stops companion listeners and keeps restart data (288.172495ms)
+✔ CLI SIGTERM jointly stops companion listeners and keeps restart data (298.703397ms)
+✔ project readers receive exact started loopback destinations, while absent renderer stays disconnected (55.835325ms)
+✔ project community receives only actually started companion; no shared journal or role (54.737462ms)
+✔ creator studio entry receives only started optional preview without journal or context transfer (37.710321ms)
+✔ original evidence and explicitly updated active runtime assembly remain verified (528.329725ms)
+✔ active runtime corruption is rejected, including admitted N27 and unchanged servers (966.227046ms)
+✔ current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests (3236.600827ms)
+✔ index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks (2.066094ms)
+✔ navigation server exposes only its read-only local projection with no proxy or credentials (63.808504ms)
+✔ selected response-supporting sources require exact membership, candidate and active bytes (3475.583732ms)
+✔ PS04 chart source additions are explicit while prior manifests stay immutable (11037.520467ms)
+✔ PS10 project context sources require exact dependency and consumer bindings (12739.828129ms)
+✔ beneficiary proposal sources are exact while original data and model remain immutable (6698.626183ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38852.031498

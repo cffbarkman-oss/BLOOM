@@ -1665,7 +1665,7 @@
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
       "owner": "Sole local Claude implementation author",
-      "state": "candidate02_typing_finding_closed_reset_pending_P2_open",
+      "state": "candidate02_notaccepted_bothpath_Reset_pending_P2_local_author_fix",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
       "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
@@ -1681,7 +1681,7 @@
       "provider_session": "ef803506-a05b-4d02-a5df-5529e0caf31a",
       "expected_session": null,
       "candidate": "29ad28c425d1193e5d55a5b21be241b95bd7c96b",
-      "review": null,
+      "review": "a544e263acfa9516464038b5604e16561d5cbf77",
       "provider_execution": true,
       "no_overlapping_author": true,
       "task_revision": 2,
@@ -1745,7 +1745,7 @@
       "candidate_code": "c54ab4d66fcc5f412469b8d9c4701e1d7cdc22b0",
       "executed_browser_checks": "13groups actualbrowser pass bothpaths1440/390/320+pending/unknown/stale/undo/reset/import/load; no independent closure yet",
       "original_finding_review": "d7c5e23bd347280912f1d676a0ed3395816305c7",
-      "independent_remaining_finding": "Native Reset replaces5invalidlines with3validlines then heldpreview leaves obsolete aria-invalid/note; proof freezing. Original typing F01 closed, candidate02 notaccepted. Same local author correction only."
+      "independent_remaining_finding": "F02/P2 confirmed actual native Reset on both curve/direct; valid3line editor retains oldcount error while preview held. F01 nativeinput case closure separate. No financial/preview bypass."
     },
     {
       "id": "PS10-I09",
@@ -1848,7 +1848,7 @@
     {
       "id": "PS10-I10",
       "owner": "root source assembly; overnight_interface test-only driver",
-      "state": "canonical_candidate_exact_checks_ready",
+      "state": "canonical_exact_browser_and_source_pass_review_ready",
       "dependencies": [
         "Exact PS10-P16 component review",
         "Frozen actual index\u2192started notification export driver"
@@ -1862,17 +1862,18 @@
         "NEW workspace-index/notification-export-integration-browser-check.mjs (interface author only)"
       ],
       "component": "f241bed6b7593f270af854eb94eae1fedb854b81",
-      "candidate": null,
+      "candidate": "8d458034de394e73b621808bea2dcc31a3b00c5f",
       "review": null,
       "acceptance": "Exact frozen combined tree/sourcechain +actual native index notification entry/export across desktop390/320, exactdownload and no journalwrites; independent review before accepted integration",
       "component_review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46",
       "provisional_preparation_pass": "Isolated f9eaa63224Node+actualindexeddesktop390/320 export PASS; canonical exact code must be checked separately",
-      "driver": "35c920855d8a78e93253a34fe8e607a43f23cdf3"
+      "driver": "35c920855d8a78e93253a34fe8e607a43f23cdf3",
+      "check_artifact": "integration/notification-export-02/CHECKS.json"
     },
     {
       "id": "CP-C02-H01",
       "owner": "overnight_journal test-only compatibility prep",
-      "state": "plan_only_waiting_corrected_runtime_no_campaign",
+      "state": "clean_plan_only_waiting_same_author_corrected_runtime",
       "base": "e1bd01c36c306e0ba92fcb721317cc12fe36e4e2",
       "worktree": "/workspace/BARK-cp-c02-history-compatibility",
       "scope": "Explicit new successor runtime/adapter source verification preserving all immutable prior hashes; only exact two activefiles receive verified frozen predecessor view; all other deps unchanged; corruptedruntime/adapters/receipt reject",
@@ -1881,7 +1882,8 @@
         "Independent behavior closure"
       ],
       "forbidden": "No app/index/server/model/schema/style/journal/runtime implementation edits; no blanket source exemption or old expectedhash rewrite",
-      "acceptance": "New source layer independently reviewed; all applicable originalhistory suites+focused corruptions on exact finalcode; no pretend oldsourceunchanged"
+      "acceptance": "New source layer independently reviewed; all applicable originalhistory suites+focused corruptions on exact finalcode; no pretend oldsourceunchanged",
+      "plan": "6a686fa960f9d4e337e774ec078db2c1c78392b1"
     }
   ],
   "ready_successors": [
