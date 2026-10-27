@@ -1,0 +1,21 @@
+{
+  "status": "PASS_P17_EXPLICIT_SOURCE_SUCCESSOR_ONLY",
+  "receiptRevision": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "authorCodeCommit": "3f9f81616fe07da47e8d5d0531649b9b96a965d2",
+  "base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+  "changedRuntime": [
+    "app.js",
+    "support-ui.js"
+  ],
+  "inheritedSources": 36,
+  "currentCodeFiles": 5,
+  "artifacts": 10,
+  "predecessorReceipts": 3,
+  "corruptionControls": 3,
+  "nodeGroups": 6,
+  "browserGroups": 6,
+  "baselineReproduced": true,
+  "oldUnknownAndExactRetryRetained": true,
+  "independentAcceptance": "REQUIRED_NOT_CLAIMED",
+  "financialQualification": false
+}
