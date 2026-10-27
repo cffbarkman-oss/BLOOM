@@ -1797,6 +1797,36 @@
       "candidate": null,
       "review": null,
       "admitted_utc": "2026-10-27T15:22:49.421038+00:00"
+    },
+    {
+      "id": "CP-C03",
+      "title": "Explicit UTC/browser-local chart display",
+      "owner": "Second isolated local Claude author; manual handoff",
+      "state": "reserved_source_package_verified_local_start_pending",
+      "task_revision": 1,
+      "lease_id": "CP-C03-local-chart-clock-r1-01",
+      "lease_generation": 1,
+      "base": "7eb09b90cc103bef7105cb10b02ab5648609e81c",
+      "task_contract": "docs/bark/engineering/2026-10-27-cp-c03/TASK.json",
+      "source_package_sha256": "d65ef51e0263c1ba057866787f50ee95bc74e8457c4481ce2bf637a96a79193b",
+      "exclusive_files": [
+        "phase-a/launchpad/overnight/chart-study/app.js",
+        "phase-a/launchpad/overnight/chart-study/index.html",
+        "phase-a/launchpad/overnight/chart-study/style.css",
+        "phase-a/launchpad/overnight/chart-study/server.mjs",
+        "phase-a/launchpad/overnight/chart-study/display-clock.mjs",
+        "phase-a/launchpad/overnight/chart-study/display-clock.test.mjs"
+      ],
+      "reuse": "Existing Lightweight Charts5.2.1 localization.timeFormatter/tickMarkFormatter and Intl; existing renderer/app/control patterns",
+      "provider_session": null,
+      "provider_execution": false,
+      "reviewer": "phase_a_routed_review, serialized existing capacity",
+      "dependencies": [
+        "Existing owner-managed local native sandbox launcher task-root profile",
+        "C02/P16 disjoint paths preserved; I09 chart lease released"
+      ],
+      "candidate": null,
+      "review": null
     }
   ],
   "ready_successors": [
@@ -1804,7 +1834,8 @@
     "CP-C02 local direct author G2 executing; freeze patch then cloud exact candidate browser/review",
     "Focused independent launchpad successor gap check with overnight_journal; admission pending evidence",
     "Optional SDK auth/support blocked; Grok reuses consolidated existing research",
-    "P16 existing actor-safe notification export; independent nonoverlapping task admitted; not whole S37 completion"
+    "P16 existing actor-safe notification export; independent nonoverlapping task admitted; not whole S37 completion",
+    "CP-C03 UTC/local display: exact source package ready for second manual local author, start receipt pending"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [
