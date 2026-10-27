@@ -1,0 +1,218 @@
+{
+  "candidate": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+  "saved_evidence_head": "87531ce84fceefc17b52315f82af41cba2e075fc",
+  "disposition": "ACCEPT_FINITE_I08_ORDER_SUPPORT_COMPOSITION",
+  "actual_start_utc": "2026-10-27T14:06:51.766788931Z",
+  "actual_stop_utc": "2026-10-27T14:11:57.654294+00:00",
+  "material_findings": [],
+  "independent_checks": {
+    "wrapper_source_pins": 100,
+    "node_groups": 24,
+    "browser_groups": 6,
+    "browser_source_pins": 27,
+    "exact_distinct_reviewed_downloads": 3,
+    "inspected_pngs": 3,
+    "own_negatives": 8
+  },
+  "history": {
+    "accepted_predecessor_manifests": 17,
+    "initial_unaccepted_archives": 2,
+    "chart_and_launcher_unchanged_from_I07": true,
+    "P14_runtime_not_mixed": true
+  },
+  "actual_scope_matrix": [
+    {
+      "width": 1440,
+      "selection": "intent",
+      "status": "partial"
+    },
+    {
+      "width": 390,
+      "selection": "order",
+      "status": "cancel_requested/unknown intent"
+    },
+    {
+      "width": 320,
+      "selection": "intent",
+      "status": "unknown/cancel_requested order"
+    }
+  ],
+  "initial_failure": {
+    "status": "FAIL",
+    "original_first_digest": "26abc7296636428186535f44388f40b7398ed0ca318386185485a5385bca8519",
+    "preserved_same_filename_now_has_later_download_digest": "b75389d8b5252aef9889eafd5483c8e09f4161419bb9be40a8cc22258f687d92",
+    "meaning": "Initial frozen path holds later order export, not recoverable first intent body; never treated as successful final download evidence."
+  },
+  "reused_reviews": {
+    "P15": "95c6343875e4a3ee8ed35a6cc27416757424ca73",
+    "I07": "f0733faedf7c0a9ab169d009732a5df662096300"
+  },
+  "limits": "Changed local source/history/driver/frontdoor composition only. Selected inventory not full transitive closure; no full2x3 selection matrix, wholeapp, financial/live/trading, staffed support, native/humanAT/security-specialist/CH22/performance/hostedCI/production qualification.",
+  "settings": "Inherited unchanged; effective model/effort/speed unknown.",
+  "artifacts": [
+    {
+      "path": "INITIAL-DRIVER-DELTA.diff",
+      "sha256": "05d0e3f14609e0fcd453ae8d7bb6cab506e406ac838a144d792b47db29040c33"
+    },
+    {
+      "path": "NEGATIVE.txt",
+      "sha256": "c0b8f7d06a9c6300aa58299da81c674d8cfbc7cd515d310eeeb4bc27fedc3843"
+    },
+    {
+      "path": "OWN-EVIDENCE-AUDIT.json",
+      "sha256": "b678b6a4b455386518b19e36017d7abf8786e094247fa8f57f25a5761a1ebff9"
+    },
+    {
+      "path": "WRAPPER.txt",
+      "sha256": "5f07fee0bbd4d15a472ea56856d2e26a444bceac583b99e62e94a761b4009edc"
+    },
+    {
+      "path": "i08-evidence-audit.py",
+      "sha256": "d9fe2eb1e576820516e88af7e14cd9ed78d66b0487d7ce84dc176176f0b35e01"
+    },
+    {
+      "path": "i08-negative.mjs",
+      "sha256": "e8417c53375836c59609c2d0917a00be47b5935af4685158f3264094e29a3d84"
+    },
+    {
+      "path": "negative/occupied/SENTINEL",
+      "sha256": "93fc6ec560dce84a1f6e2957dac8d24fd092695f074c2dce2e6a81e507dcdc95"
+    },
+    {
+      "path": "negative/wrong-code/CHECKS.json",
+      "sha256": "1c828f22a6b163578e31b2b52fed8e7580e1e4442167f32f96b2a9fa893130eb"
+    },
+    {
+      "path": "order-support-01/CHECKS.json",
+      "sha256": "010fbe057242179b8a81362bfb18bb65b14e71c395368e40af7f812818280861"
+    },
+    {
+      "path": "order-support-01/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "order-support-01/node-stdout.txt",
+      "sha256": "a5a867474e77903fca8d6674d9a874c15060271b994ce80f25ff5a5d5cfa441a"
+    },
+    {
+      "path": "order-support-01/order-support/BROWSER-RESULTS.json",
+      "sha256": "a6d74ac68eae90d8833c90d80516b84ddc9e83169318959df158a6451fa0a9de"
+    },
+    {
+      "path": "order-support-01/order-support/downloads/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "b75389d8b5252aef9889eafd5483c8e09f4161419bb9be40a8cc22258f687d92"
+    },
+    {
+      "path": "order-support-01/order-support/order-1440-partial-reviewed-unsent.png",
+      "sha256": "f50775d505762fd3c7b1b8ce842761b0ef749a6a9aaddcec7b168e669c0235b5"
+    },
+    {
+      "path": "order-support-01/order-support/order-390-unknown-selected-unsent.png",
+      "sha256": "8a48e14cc8c909cecb9b7aeff71c34e4dd2719194d08e3167dac997d5029b538"
+    },
+    {
+      "path": "order-support-01/order-support-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "order-support-01/order-support-stdout.txt",
+      "sha256": "acc95f7c45bf3839d0c3ed4ae1903f4977122e8225062d2affc987bc996d6756"
+    },
+    {
+      "path": "order-support-02/CHECKS.json",
+      "sha256": "5c7c3128adab23b3164a7559b8c9485865483a489472e61324322ba49eba36d4"
+    },
+    {
+      "path": "order-support-02/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "order-support-02/node-stdout.txt",
+      "sha256": "3c5869764f14305a85abac1f2fc359986459267e4c8a737812547eb13f998dcf"
+    },
+    {
+      "path": "order-support-02/order-support/BROWSER-RESULTS.json",
+      "sha256": "5ac67f3273f8d5f027caac88c22c256d3594078ff459f1a18b323ae5a8b873ac"
+    },
+    {
+      "path": "order-support-02/order-support/downloads/review-1/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "26abc7296636428186535f44388f40b7398ed0ca318386185485a5385bca8519"
+    },
+    {
+      "path": "order-support-02/order-support/downloads/review-2/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "b75389d8b5252aef9889eafd5483c8e09f4161419bb9be40a8cc22258f687d92"
+    },
+    {
+      "path": "order-support-02/order-support/downloads/review-3/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "d4e728818b2ad5e2557f68fc30dbff5c19e6ee8cf835091510dfc8fc74692f55"
+    },
+    {
+      "path": "order-support-02/order-support/order-1440-partial-reviewed-unsent.png",
+      "sha256": "f50775d505762fd3c7b1b8ce842761b0ef749a6a9aaddcec7b168e669c0235b5"
+    },
+    {
+      "path": "order-support-02/order-support/order-320-unknown-selected-unsent.png",
+      "sha256": "cf9f969fff0eeb63c4cfba862cbb3542bf931026a5b18944a735a7e22e035f6f"
+    },
+    {
+      "path": "order-support-02/order-support/order-390-unknown-selected-unsent.png",
+      "sha256": "8a48e14cc8c909cecb9b7aeff71c34e4dd2719194d08e3167dac997d5029b538"
+    },
+    {
+      "path": "order-support-02/order-support-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "order-support-02/order-support-stdout.txt",
+      "sha256": "219e50aff1661594e4dab94f42e5268d2a3ab6534f4326f4d0dc91226daa0361"
+    },
+    {
+      "path": "own-wrapper/CHECKS.json",
+      "sha256": "444f9267630ad2fcbe94c5281b3c8f72cd799190982e6501c8b1ed5ea37e2adb"
+    },
+    {
+      "path": "own-wrapper/node-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "own-wrapper/node-stdout.txt",
+      "sha256": "b4acda865381073a98cdfddb32c0abaec9ad03b32c24260788db4bca7503bbaa"
+    },
+    {
+      "path": "own-wrapper/order-support/BROWSER-RESULTS.json",
+      "sha256": "6967f69ff6c4d757868638671f14f34eb7cc93ae726cce5838ecede1c38ad1a2"
+    },
+    {
+      "path": "own-wrapper/order-support/downloads/review-1/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "26abc7296636428186535f44388f40b7398ed0ca318386185485a5385bca8519"
+    },
+    {
+      "path": "own-wrapper/order-support/downloads/review-2/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "b75389d8b5252aef9889eafd5483c8e09f4161419bb9be40a8cc22258f687d92"
+    },
+    {
+      "path": "own-wrapper/order-support/downloads/review-3/Bark-SYNTHETIC-UNSENT-order-support-draft.json",
+      "sha256": "d4e728818b2ad5e2557f68fc30dbff5c19e6ee8cf835091510dfc8fc74692f55"
+    },
+    {
+      "path": "own-wrapper/order-support/order-1440-partial-reviewed-unsent.png",
+      "sha256": "f50775d505762fd3c7b1b8ce842761b0ef749a6a9aaddcec7b168e669c0235b5"
+    },
+    {
+      "path": "own-wrapper/order-support/order-320-unknown-selected-unsent.png",
+      "sha256": "cf9f969fff0eeb63c4cfba862cbb3542bf931026a5b18944a735a7e22e035f6f"
+    },
+    {
+      "path": "own-wrapper/order-support/order-390-unknown-selected-unsent.png",
+      "sha256": "8a48e14cc8c909cecb9b7aeff71c34e4dd2719194d08e3167dac997d5029b538"
+    },
+    {
+      "path": "own-wrapper/order-support-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "own-wrapper/order-support-stdout.txt",
+      "sha256": "219e50aff1661594e4dab94f42e5268d2a3ab6534f4326f4d0dc91226daa0361"
+    }
+  ]
+}
