@@ -1,7 +1,8 @@
+import {installNotificationExport} from './notification-export-ui.mjs';
 import {notificationProjection} from './projection.mjs';
 import {verifyNotificationResponse} from './notification-action-response.mjs';
 const $=id=>document.getElementById(id),token=document.querySelector('meta[name=fixture-token]').content,fields=['project','members','buy','sell','address','socialMuted','externalOptIn'];
-let actor=location.hash.startsWith('#actor=')?location.hash.slice(7):'mock-reader',view=null,busy=false,work=Promise.resolve(),requestGeneration=0;
+let actor=location.hash.startsWith('#actor=')?location.hash.slice(7):'mock-reader',view=null,busy=false,work=Promise.resolve(),requestGeneration=0,exportController=null;
 const pendingByActor=new Map(),lastByActor=new Map();
 const allowed=['mock-source','mock-reader','mock-visitor','mock-scenario'];if(!allowed.includes(actor))actor='mock-reader';
 function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error);}
@@ -11,7 +12,7 @@ function render(){if(!view)return;$('actor').replaceChildren(...view.actors.map(
  $('privacy-explanation').textContent=view.privacyExplanation;$('unread').textContent=view.unread+' accessible unread';$('deliver').hidden=!view.preferences;$('notices').replaceChildren();for(const row of view.records){const li=document.createElement('li');li.className=row.redacted?'redacted':'';const head=document.createElement('div');head.className='notice-heading';const title=document.createElement('h3');title.textContent=row.title;const badge=document.createElement('span');badge.className='tag';badge.textContent=row.corrected?'Correction · '+row.status:row.status;head.append(title,badge);li.append(head);for(const text of [row.body,row.source?'Source: '+row.source:null,row.classification?'Classification: '+row.classification:null,'Limited preview: '+row.limitedPreview,'External simulation: '+row.external,'Read state: '+(row.read?'read':'unread')])if(text){const p=document.createElement('p');p.textContent=text;li.append(p);}if(row.status==='delivered'&&!row.read&&!row.redacted){const button=document.createElement('button');button.textContent='Mark read';button.setAttribute('aria-label','Mark '+row.title+' read');button.addEventListener('click',()=>run(async()=>{await send('read',{noticeId:row.id});$('inbox-title').focus();}));li.append(button);}$('notices').append(li);}if(!view.records.length){const li=document.createElement('li');li.className='empty';li.textContent='No eligible items in this actor’s queue or history. Private sources are not disclosed by this empty state.';$('notices').append(li);}disable();}
 function pending(){return pendingByActor.get(actor);}
 function unresolved(){return 'The view below is the last verified state. This actor has an unresolved local action. Retry the exact request to reconcile it; refresh does not clear it.';}
-function disable(){for(const n of document.querySelectorAll('button,input,select'))n.disabled=busy||Boolean(pending());for(const id of ['actor','refresh'])$(id).disabled=busy;$('retry').disabled=busy||!lastByActor.has(actor);$('queue-button').disabled=busy||Boolean(pending())||!view?.events.length;}
+function disable(){for(const n of document.querySelectorAll('button,input,select'))n.disabled=busy||Boolean(pending());for(const id of ['actor','refresh'])$(id).disabled=busy;$('retry').disabled=busy||!lastByActor.has(actor);$('queue-button').disabled=busy||Boolean(pending())||!view?.events.length;exportController?.changed();}
 async function request(path,body,{forActor=actor,commit=true}={}){
  const generation=++requestGeneration,response=await fetch(path,{method:body?'POST':'GET',headers:{'x-bark-fixture-token':token,'x-bark-study-actor':forActor,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}),data=await response.json();
  if(generation!==requestGeneration)throw Error('OBSOLETE_ACTOR_RESPONSE_REJECTED');
@@ -44,5 +45,6 @@ $('fixture-form').addEventListener('submit',e=>{e.preventDefault();const [eventI
 $('queue-form').addEventListener('submit',e=>{e.preventDefault();const eventId=$('recorded-event').value;run(()=>send('queue',{eventId}));});
 $('membership-form').addEventListener('submit',e=>{e.preventDefault();const status=$('membership').value;run(()=>send('membership',{status}));});
 $('deliver').addEventListener('click',()=>run(()=>send('deliver',{})));
+exportController=installNotificationExport({token,current:()=>({actorId:actor,view,busy,unverified:!!pending()})});window.notificationExportProbe=exportController;
 window.notificationStudy={ready:false,whenSettled:()=>work,snapshot:()=>structuredClone(view)};
 await run(async()=>{await request('/api/view');render();status('Safe fictional actor projection loaded. No background delivery.');});window.notificationStudy.ready=true;

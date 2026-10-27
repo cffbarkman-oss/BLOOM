@@ -1,0 +1,29 @@
+✔ nested adapter accepts safe request-bound response and returns detached projection (8.58138ms)
+✔ different request identity, action, actor and payload are rejected even with genuine prior ACK (3.705202ms)
+✔ view/status/accepted/current/duplicate integrity is verified before adoption (10.248203ms)
+✔ verified deterministic rejection is distinct from uncertain HTTP outcomes (8.448891ms)
+✔ missing envelope/accessor and symbol surprises reject without executing them (1.272245ms)
+✔ allowlist preserves own preference/source and redacted/corrected history without otheractors/catalogue/diagnostics (10.336578ms)
+✔ scenario, wrong actor, stale version, nonJSON/accessor/symbol/array surprises reject before any getter runs (3.131196ms)
+✔ revision, preference/source and body changes cannot remain the same reviewed export (1.910276ms)
+✔ new static consumers and repeated fresh GET exports add no action or journal changes (75.127086ms)
+✔ HTTP ACK binds safe current and accepted projection versions; exact retry survives intervening action and real restart (124.850157ms)
+✔ prior same-reader genuine ACK cannot bind a later preference action (36.387937ms)
+✔ actual storage uncertainty is HTTP503 unknown, never verified rejection/safe ACK (24.929801ms)
+✔ matching safe projections validate for all fixed contexts and detach (4.335411ms)
+✔ wrong actor, stale version, malformed successful projection and hidden accessors reject (0.668946ms)
+✔ nested private-row accessors and relabeled source controls reject without evaluation (0.404897ms)
+✔ only safe actor projections are exposed; raw journal export does not exist (97.886718ms)
+✔ actor binding, origin, credentials and body boundaries are retained (31.640594ms)
+✔ durable restart preserves source prefs, pending queue, membership and read state (91.361133ms)
+✔ exact retry after later action does not repeat delivery or regress current view (44.38034ms)
+✔ stale request refuses with current safe projection rather than replaying permissions (18.209043ms)
+✔ broken acknowledged journal blocks reopening and preserves directory bytes (20.802347ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 698.433869
