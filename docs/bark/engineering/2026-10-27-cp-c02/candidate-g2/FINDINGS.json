@@ -1,0 +1,22 @@
+{
+  "candidate": "a041065663c3bbb4f04397da282182b8fc940eb1",
+  "recorded_utc": "2026-10-27T15:21:52.954929+00:00",
+  "disposition": "NOT_ACCEPTED_BROWSER_FINDING_INDEPENDENT_REVIEW_PENDING",
+  "findings": [
+    {
+      "id": "CP-C02-G2-F01",
+      "severity": "P2",
+      "criterion": "Clear obsolete count marking immediately on new edits/pending validation; unknown is not a current count failure",
+      "reproduction": "Curve path: native5-line input marks field; replace with4, keep preview transport unknown/pending. Existing driver browser-01 reaches curve-pending-correction and fails STALE_COUNT_INVALID. app schedule/update does not clear roadmapFieldError; only render or catch does.",
+      "actual": "aria-invalid and old associated count error remain during new-input/debounce/pending interval",
+      "evidence": "browser-01/RESULTS.json",
+      "author": "Local Claude retains sole two-file implementation ownership"
+    }
+  ],
+  "source_history": {
+    "three_suites": "22passed/1failed",
+    "remaining_failure": "ACTIVE_ADMISSION_RUNTIME_CHANGED for expected deliberate app.js change; complete original history exists and draft journal checks pass",
+    "action": "Do not rewrite previous hashes/receipts. A separately reviewed explicit successor source-verification overlay is needed after code correction; original failing result retained."
+  },
+  "local_results": "Original15pass9fail partial-Mac failure remains historical; cloud complete-history result is distinct, not a relabeling"
+}
