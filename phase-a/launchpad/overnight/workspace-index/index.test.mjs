@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 const here=dirname(fileURLToPath(import.meta.url)),root=resolve(here,'../../../..');
 import {verifyAssembly} from './source-check.mjs';
 test('original evidence and explicitly updated active runtime assembly remain verified',async()=>{
- const report=await verifyAssembly();assert.equal(report.runtimeFiles,12);assert.equal(report.manifest,'RUNTIME-ASSEMBLY-PS10-OHLC.json');assert.deepEqual(report.changedCandidates.map(r=>r.task).sort(),['N43','N47','PS04-P03','PS10-P03','PS10-P08','PS10-P09','PS10-P11','PS10-P12']);
+ const report=await verifyAssembly();assert.equal(report.runtimeFiles,12);assert.equal(report.manifest,'RUNTIME-ASSEMBLY-PS10-ORDER-SUPPORT.json');assert.deepEqual(report.changedCandidates.map(r=>r.task).sort(),['N43','N47','PS04-P03','PS10-P08','PS10-P09','PS10-P11','PS10-P12','PS10-P15']);
 });
 test('active runtime corruption is rejected, including admitted N27 and unchanged servers',async()=>{
  for(const target of ['phase-a/launchpad/overnight/interface/server.mjs','phase-a/launchpad/overnight/creator-studio/server.mjs','phase-a/launchpad/overnight/order-study/server.mjs','phase-a/launchpad/overnight/wallet-boundary-study/server.mjs','phase-a/launchpad/overnight/notification-study/server.mjs','phase-a/launchpad/overnight/chart-study/server.mjs']){
@@ -10,11 +10,11 @@ test('active runtime corruption is rejected, including admitted N27 and unchange
  }
 });
 test('current manifest cannot omit or substitute changed-runtime evidence or alter preserved manifests',async()=>{
- const target=resolve(here,'RUNTIME-ASSEMBLY-PS10-OHLC.json');
+ const target=resolve(here,'RUNTIME-ASSEMBLY-PS10-ORDER-SUPPORT.json');
  for(const mutate of [m=>m.changedCandidates.pop(),m=>m.changedCandidates.push(m.changedCandidates[0]),m=>m.changedCandidates[0].commit='0'.repeat(40),m=>m.changedCandidates[0].sha256='0'.repeat(64),m=>m.changedCandidates[0].task='unassigned',m=>m.runtime.pop()]){
   await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);if(path!==target)return bytes;const changed=JSON.parse(bytes);mutate(changed);return Buffer.from(JSON.stringify(changed));}}));
  }
- for(const name of ['RUNTIME-ASSEMBLY-N27.json','RUNTIME-ASSEMBLY-CURRENT.json','RUNTIME-ASSEMBLY-WATCHLIST.json','RUNTIME-ASSEMBLY-LIBRARY.json','RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json','RUNTIME-ASSEMBLY-CONTINUATION.json','RUNTIME-ASSEMBLY-RESPONSE.json','RUNTIME-ASSEMBLY-PS04-CHART.json','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json','RUNTIME-ASSEMBLY-PS10-RECOVERY.json','RUNTIME-ASSEMBLY-PS10-PROJECT.json','RUNTIME-ASSEMBLY-PS10-VIEWPORT.json','RUNTIME-ASSEMBLY-PS10-COMMUNITY.json','RUNTIME-ASSEMBLY-PS10-STUDIO-ENTRY.json','RUNTIME-ASSEMBLY-PS10-VIEWS-PROPOSALS.json','REUSE-RECORD.json'])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(here,name)?Buffer.concat([bytes,Buffer.from('\n')]):bytes;}}),/PREVIOUS_MANIFEST_BYTES_CHANGED|ORIGINAL_RECEIPT_BYTES_CHANGED/);
+ for(const name of ['RUNTIME-ASSEMBLY-N27.json','RUNTIME-ASSEMBLY-CURRENT.json','RUNTIME-ASSEMBLY-WATCHLIST.json','RUNTIME-ASSEMBLY-LIBRARY.json','RUNTIME-ASSEMBLY-STUDIO-ASSISTANCE.json','RUNTIME-ASSEMBLY-CONTINUATION.json','RUNTIME-ASSEMBLY-RESPONSE.json','RUNTIME-ASSEMBLY-PS04-CHART.json','RUNTIME-ASSEMBLY-PS04-INTEGRATION.json','RUNTIME-ASSEMBLY-PS10-RUNTIME.json','RUNTIME-ASSEMBLY-PS10-RECOVERY.json','RUNTIME-ASSEMBLY-PS10-PROJECT.json','RUNTIME-ASSEMBLY-PS10-VIEWPORT.json','RUNTIME-ASSEMBLY-PS10-COMMUNITY.json','RUNTIME-ASSEMBLY-PS10-STUDIO-ENTRY.json','RUNTIME-ASSEMBLY-PS10-VIEWS-PROPOSALS.json','RUNTIME-ASSEMBLY-PS10-OHLC.json','REUSE-RECORD.json'])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(here,name)?Buffer.concat([bytes,Buffer.from('\n')]):bytes;}}),/PREVIOUS_MANIFEST_BYTES_CHANGED|ORIGINAL_RECEIPT_BYTES_CHANGED/);
  await assert.rejects(verifyAssembly({manifestName:'../unreviewed.json'}),/EXPLICIT_KNOWN_MANIFEST_REQUIRED/);
 });
 test('index accepts only known distinct plain literal-loopback handles, no extra secrets or callbacks',()=>{
@@ -32,26 +32,26 @@ test('navigation server exposes only its read-only local projection with no prox
 });
 
 test('selected response-supporting sources require exact membership, candidate and active bytes',async()=>{
- const manifestPath=resolve(here,'RUNTIME-ASSEMBLY-PS10-OHLC.json'),manifest=JSON.parse(await readFile(manifestPath));assert.equal(manifest.responseSources.length,10);
+ const manifestPath=resolve(here,'RUNTIME-ASSEMBLY-PS10-ORDER-SUPPORT.json'),manifest=JSON.parse(await readFile(manifestPath));assert.equal(manifest.responseSources.length,10);
  for(const row of manifest.responseSources)await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(root,row.path)?Buffer.concat([bytes,Buffer.from('changed response source')]):bytes;}}),/ACTIVE_RESPONSE_SOURCE_CHANGED/);
  for(const mutate of [m=>m.responseSources.pop(),m=>m.responseSources.push(m.responseSources[0]),m=>m.responseSources[0].sourceTask='N46',m=>m.responseSources[0].sourceCommit='0'.repeat(40),m=>m.responseSources[0].sha256='0'.repeat(64)])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);if(path!==manifestPath)return bytes;const changed=JSON.parse(bytes);mutate(changed);return Buffer.from(JSON.stringify(changed));}}));
 });
 
 test('PS04 chart source additions are explicit while prior manifests stay immutable',async()=>{
- const target=resolve(here,'RUNTIME-ASSEMBLY-PS10-OHLC.json'),m=JSON.parse(await readFile(target));assert.ok(m.chartSources.length>=8);assert.ok(m.chartSources.some(r=>r.path.endsWith('/app.js')));assert.ok(m.chartSources.some(r=>r.path.endsWith('/presentation.mjs')));
+ const target=resolve(here,'RUNTIME-ASSEMBLY-PS10-ORDER-SUPPORT.json'),m=JSON.parse(await readFile(target));assert.ok(m.chartSources.length>=8);assert.ok(m.chartSources.some(r=>r.path.endsWith('/app.js')));assert.ok(m.chartSources.some(r=>r.path.endsWith('/presentation.mjs')));
  for(const row of m.chartSources)await assert.rejects(verifyAssembly({read:async path=>{const b=await readFile(path);return path===resolve(root,row.path)?Buffer.concat([b,Buffer.from('changed chart source')]):b;}}),/ACTIVE_CHART_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/);
  for(const mutate of [x=>x.chartSources.pop(),x=>x.chartSources.push(x.chartSources[0]),x=>x.chartSources[0].sourceTask='N39',x=>x.chartSources[0].sourceCommit='0'.repeat(40),x=>x.chartSources[0].sha256='0'.repeat(64),x=>x.dependencies['PS10-P12']='invalid'])await assert.rejects(verifyAssembly({read:async path=>{const b=await readFile(path);if(path!==target)return b;const changed=JSON.parse(b);mutate(changed);return Buffer.from(JSON.stringify(changed));}}));
 });
 
 test('PS10 project context sources require exact dependency and consumer bindings',async()=>{
- const target=resolve(here,'RUNTIME-ASSEMBLY-PS10-OHLC.json'),manifest=JSON.parse(await readFile(target));assert.equal(manifest.contextSources.length,23);
+ const target=resolve(here,'RUNTIME-ASSEMBLY-PS10-ORDER-SUPPORT.json'),manifest=JSON.parse(await readFile(target));assert.equal(manifest.contextSources.length,28);
  for(const row of manifest.contextSources)await assert.rejects(verifyAssembly({read:async path=>{const b=await readFile(path);return path===resolve(root,row.path)?Buffer.concat([b,Buffer.from('changed context')]):b;}}),/ACTIVE_CONTEXT_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/);
- for(const mutate of [m=>m.contextSources.pop(),m=>m.contextSources.push(m.contextSources[0]),m=>m.contextSources[0].sourceTask='PS10-P03',m=>m.contextSources[0].sourceCommit='0'.repeat(40),m=>m.contextSources[0].sha256='0'.repeat(64),m=>m.dependencies['PS10-P03']='invalid'])await assert.rejects(verifyAssembly({read:async path=>{const b=await readFile(path);if(path!==target)return b;const next=JSON.parse(b);mutate(next);return Buffer.from(JSON.stringify(next));}}));
+ for(const mutate of [m=>m.contextSources.pop(),m=>m.contextSources.push(m.contextSources[0]),m=>m.contextSources[0].sourceTask='PS10-P03',m=>m.contextSources[0].sourceCommit='0'.repeat(40),m=>m.contextSources[0].sha256='0'.repeat(64),m=>m.dependencies['PS10-P15']='invalid'])await assert.rejects(verifyAssembly({read:async path=>{const b=await readFile(path);if(path!==target)return b;const next=JSON.parse(b);mutate(next);return Buffer.from(JSON.stringify(next));}}));
 });
 
 
 test('beneficiary proposal sources are exact while original data and model remain immutable',async()=>{
- const target=resolve(here,'RUNTIME-ASSEMBLY-PS10-OHLC.json'),manifest=JSON.parse(await readFile(target));assert.equal(manifest.companionSources.length,8);
+ const target=resolve(here,'RUNTIME-ASSEMBLY-PS10-ORDER-SUPPORT.json'),manifest=JSON.parse(await readFile(target));assert.equal(manifest.companionSources.length,8);
  for(const row of manifest.companionSources)await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);return path===resolve(root,row.path)?Buffer.concat([bytes,Buffer.from('changed companion source')]):bytes;}}),/ACTIVE_COMPANION_SOURCE_CHANGED|ACTIVE_RUNTIME_CHANGED/);
  for(const mutate of [m=>m.companionSources.pop(),m=>m.companionSources.push(m.companionSources[0]),m=>m.companionSources[0].sourceTask='PS10-P09',m=>m.companionSources[0].sourceCommit='0'.repeat(40),m=>m.companionSources[0].sha256='0'.repeat(64),m=>m.dependencies['PS10-P11']='invalid'])await assert.rejects(verifyAssembly({read:async path=>{const bytes=await readFile(path);if(path!==target)return bytes;const next=JSON.parse(bytes);mutate(next);return Buffer.from(JSON.stringify(next));}}));
 });
