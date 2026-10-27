@@ -1,0 +1,695 @@
+{
+  "scope": "CP_C03_ACTUAL_CLOCK_CONSUMER_ONLY",
+  "status": "FAIL_CONFIRMED_CANDIDATE_BOUNDARIES",
+  "startedUtc": "2026-10-27T16:48:59.520Z",
+  "runtimeCommit": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/chart-study/display-clock-browser-check.mjs",
+    "sha256": "8adf312171c1e2bbd33ba2948918dbc51a79019bee535a097525bea11666fb46"
+  },
+  "source": [
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/app.js",
+      "sha256": "19ab37267be1f93acbd30dfbdb4619d680fecbb29c80a124dc92d909dd15f3bf"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/index.html",
+      "sha256": "cf9354b7a9d325d2be942272fb8f96f96e04c1aeb814ffc05782163e2a6ac5f6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/server.mjs",
+      "sha256": "45442c1e47a85abbaafe8778fc50936c669af0b02d4683055f4b590a6bffaeb6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/style.css",
+      "sha256": "d215eff8dda8fa0bad91ead155a06ec1f2d18affa0ef29712e06819137210631"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/display-clock.mjs",
+      "sha256": "fa20e32f6eba21f847611d32cc1c24cef216c0fa2e43127a7b7d365d14c3f667"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/display-clock.test.mjs",
+      "sha256": "0051c6dda6acf39a0ad860037de3935bfa438269f76526617beb361028eb48a1"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/data.mjs",
+      "sha256": "4a7cbb1aaf34053d986cdc7504f92e12016a04c3f1e82dd50b6da59922dafad8"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/presentation.mjs",
+      "sha256": "680209233a0938a4559cf02b183a7c9443c9cbfac0ed0bfe5f775e949b55e96e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view.mjs",
+      "sha256": "48abeb2e8bfc6c4d188f847de3c6e3fd1823070905dbd61a4075e634e1c4dac6"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/current-view-source.mjs",
+      "sha256": "60e6d8e0bb263f08dd24130a6b107b477804738327c6de4a3de04a5ff2980828"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/common-studies.mjs",
+      "sha256": "57a212b2469bae222e272f1dc2b5a414f6d4bf3b5a5d3564c2a2e4d87b2cc259"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project.js",
+      "sha256": "96b9b4543e33b84610c4d188feca06da38c05526b753a862d3374eace2ca7b6e"
+    },
+    {
+      "path": "phase-a/launchpad/overnight/chart-study/project-reader.mjs",
+      "sha256": "d7f47bb57e4740dea2bc44b6012d3ef06293c711f7a086ad8a37cbac17e7f297"
+    }
+  ],
+  "checks": [
+    {
+      "name": "real-startup-delay-control",
+      "status": "PASS",
+      "detail": {
+        "offered": {
+          "hashBytes": 32,
+          "ready": false,
+          "disabled": false,
+          "mode": "utc"
+        }
+      }
+    },
+    {
+      "name": "native-clock-before-chart-ready",
+      "status": "FAIL",
+      "detail": {
+        "offered": {
+          "hashBytes": 32,
+          "ready": false,
+          "disabled": false,
+          "mode": "utc"
+        },
+        "earlyErrors": [
+          {
+            "exceptionId": 1,
+            "text": "Uncaught",
+            "lineNumber": 24,
+            "columnNumber": 214,
+            "scriptId": "5",
+            "url": "http://127.0.0.1:45507/app.js",
+            "stackTrace": {
+              "callFrames": [
+                {
+                  "functionName": "",
+                  "scriptId": "5",
+                  "url": "http://127.0.0.1:45507/app.js",
+                  "lineNumber": 24,
+                  "columnNumber": 214
+                }
+              ]
+            },
+            "exception": {
+              "type": "object",
+              "subtype": "error",
+              "className": "ReferenceError",
+              "description": "ReferenceError: Cannot access 'chart' before initialization\n    at HTMLSelectElement.<anonymous> (http://127.0.0.1:45507/app.js:25:215)",
+              "objectId": "1691578732259132451.2.1",
+              "preview": {
+                "type": "object",
+                "subtype": "error",
+                "description": "ReferenceError: Cannot access 'chart' before initialization\n    at HTMLSelectElement.<anonymous> (http://127.0.0.1:45507/app.js:25:215)",
+                "overflow": false,
+                "properties": [
+                  {
+                    "name": "stack",
+                    "type": "string",
+                    "value": "ReferenceError: Cannot access 'chart' before initi…anonymous> (http://127.0.0.1:45507/app.js:25:215)"
+                  },
+                  {
+                    "name": "message",
+                    "type": "string",
+                    "value": "Cannot access 'chart' before initialization"
+                  }
+                ]
+              }
+            },
+            "executionContextId": 2
+          }
+        ],
+        "recovered": {
+          "mode": "local",
+          "label": "UTC",
+          "heading": "UTC time",
+          "firstRow": "2026-10-26 08:00:00 GMT-4",
+          "events": [
+            "2026-10-26 08:00:00 GMT-4",
+            "2026-10-26 08:37:00 GMT-4",
+            "2026-10-26 09:23:00 GMT-4"
+          ],
+          "crosshairFormatter": "2026-10-26 09:00:00 GMT-4",
+          "tickFormatter": "09:00",
+          "time": 1793019600,
+          "firstTime": 1793016000,
+          "zone": "America/New_York"
+        }
+      }
+    },
+    {
+      "name": "default-utc-1440",
+      "status": "PASS",
+      "detail": {
+        "mode": "utc",
+        "label": "UTC",
+        "row": "2026-10-26 12:00:00 GMT+0"
+      }
+    },
+    {
+      "name": "native-local-format-1440",
+      "status": "PASS",
+      "detail": {
+        "mode": "local",
+        "label": "America/New_York",
+        "row": "2026-10-26 08:00:00 GMT-4",
+        "crosshairFormatter": "2026-10-26 09:00:00 GMT-4",
+        "tickFormatter": "09:00"
+      }
+    },
+    {
+      "name": "same-data-window-and-drawings-1440",
+      "status": "PASS",
+      "detail": {
+        "project": false,
+        "nativeSeries": "Candlestick",
+        "rangeBefore": {
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "rangeAfter": {
+          "from": 17.849999999999994,
+          "to": 101.15
+        }
+      }
+    },
+    {
+      "name": "native-axis-canvas-change-1440",
+      "status": "PASS",
+      "detail": {
+        "before": "a1fcb16aa9259d317f3158d9301f693f647a2448bf1c24bacd41525ab42824d1",
+        "after": "7b36b30e794b1cf2d35d20654b9650ed0d3b299a887a12994d2f3f6ec89abc55"
+      }
+    },
+    {
+      "name": "event-table-clock-consistency-1440",
+      "status": "FAIL",
+      "detail": {
+        "eventText": [
+          "2026-10-26 12:00:00 GMT+0",
+          "2026-10-26 12:37:00 GMT+0",
+          "2026-10-26 13:23:00 GMT+0"
+        ],
+        "expectedLocalEvents": [
+          "2026-10-26 08:00:00 GMT-4",
+          "2026-10-26 08:37:00 GMT-4",
+          "2026-10-26 09:23:00 GMT-4"
+        ],
+        "row": "2026-10-26 08:00:00 GMT-4"
+      }
+    },
+    {
+      "name": "named-native-clock-1440",
+      "status": "PASS",
+      "detail": {
+        "width": 1440
+      }
+    },
+    {
+      "name": "transient-reload-old-raw-unchanged-1440",
+      "status": "PASS",
+      "detail": {
+        "resetMode": "utc",
+        "resetLabel": "UTC",
+        "oldVersions": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "keys": [
+          "bark.local-chart.named-presentations.v1",
+          "bark.local-chart.presentation.v1"
+        ]
+      }
+    },
+    {
+      "name": "ordinary-ready-control-no-errors-1440",
+      "status": "PASS",
+      "detail": {
+        "errors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "name": "default-utc-390",
+      "status": "PASS",
+      "detail": {
+        "mode": "utc",
+        "label": "UTC",
+        "row": "2026-10-26 12:00:00 GMT+0"
+      }
+    },
+    {
+      "name": "native-local-format-390",
+      "status": "PASS",
+      "detail": {
+        "mode": "local",
+        "label": "America/New_York",
+        "row": "2026-10-26 08:00:00 GMT-4",
+        "crosshairFormatter": "2026-10-26 09:00:00 GMT-4",
+        "tickFormatter": "09:00"
+      }
+    },
+    {
+      "name": "same-data-window-and-drawings-390",
+      "status": "PASS",
+      "detail": {
+        "project": false,
+        "nativeSeries": "Bar",
+        "rangeBefore": {
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "rangeAfter": {
+          "from": 17.849999999999994,
+          "to": 101.15
+        }
+      }
+    },
+    {
+      "name": "native-axis-canvas-change-390",
+      "status": "PASS",
+      "detail": {
+        "before": "ac1e50271fef8417d30d0c2513b82ef52adec495cdfa583022c91071e330fde6",
+        "after": "1050e976c139a08608516712d15d67e7c799469d7a598f1b648bdc7891e1972d"
+      }
+    },
+    {
+      "name": "event-table-clock-consistency-390",
+      "status": "FAIL",
+      "detail": {
+        "eventText": [
+          "2026-10-26 12:00:00 GMT+0",
+          "2026-10-26 12:37:00 GMT+0",
+          "2026-10-26 13:23:00 GMT+0"
+        ],
+        "expectedLocalEvents": [
+          "2026-10-26 08:00:00 GMT-4",
+          "2026-10-26 08:37:00 GMT-4",
+          "2026-10-26 09:23:00 GMT-4"
+        ],
+        "row": "2026-10-26 08:00:00 GMT-4"
+      }
+    },
+    {
+      "name": "named-native-clock-390",
+      "status": "PASS",
+      "detail": {
+        "width": 390
+      }
+    },
+    {
+      "name": "transient-reload-old-raw-unchanged-390",
+      "status": "PASS",
+      "detail": {
+        "resetMode": "utc",
+        "resetLabel": "UTC",
+        "oldVersions": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "keys": [
+          "bark.local-chart.named-presentations.v1",
+          "bark.local-chart.presentation.v1"
+        ]
+      }
+    },
+    {
+      "name": "ordinary-ready-control-no-errors-390",
+      "status": "PASS",
+      "detail": {
+        "errors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "name": "default-utc-320",
+      "status": "PASS",
+      "detail": {
+        "mode": "utc",
+        "label": "UTC",
+        "row": "2026-10-26 12:00:00 GMT+0"
+      }
+    },
+    {
+      "name": "native-local-format-320",
+      "status": "PASS",
+      "detail": {
+        "mode": "local",
+        "label": "America/New_York",
+        "row": "2026-10-26 08:00:00 GMT-4",
+        "crosshairFormatter": "2026-10-26 09:00:00 GMT-4",
+        "tickFormatter": "09:00"
+      }
+    },
+    {
+      "name": "same-data-window-and-drawings-320",
+      "status": "PASS",
+      "detail": {
+        "project": true,
+        "nativeSeries": "Bar",
+        "rangeBefore": {
+          "from": 17.849999999999994,
+          "to": 101.15
+        },
+        "rangeAfter": {
+          "from": 17.849999999999994,
+          "to": 101.15
+        }
+      }
+    },
+    {
+      "name": "native-axis-canvas-change-320",
+      "status": "PASS",
+      "detail": {
+        "before": "6f589d9cff9b6a874bbb1be59bfd14836dc19b0501292dc3cf8f12fc083e592c",
+        "after": "0a0542ff8b9b58a7508cef7cd0b283e1b810a5892315aa6ef8a9b79607c6838a"
+      }
+    },
+    {
+      "name": "event-table-clock-consistency-320",
+      "status": "PASS",
+      "detail": {
+        "eventText": [],
+        "expectedLocalEvents": [],
+        "row": "2026-10-26 08:00:00 GMT-4"
+      }
+    },
+    {
+      "name": "named-native-clock-320",
+      "status": "PASS",
+      "detail": {
+        "width": 320
+      }
+    },
+    {
+      "name": "transient-reload-old-raw-unchanged-320",
+      "status": "PASS",
+      "detail": {
+        "resetMode": "utc",
+        "resetLabel": "UTC",
+        "oldVersions": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "keys": [
+          "bark.local-chart.named-presentations.v1",
+          "bark.local-chart.presentation.v1"
+        ]
+      }
+    },
+    {
+      "name": "ordinary-ready-control-no-errors-320",
+      "status": "PASS",
+      "detail": {
+        "errors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "name": "unsupported-local-disabled-without-guessed-mode",
+      "status": "PASS",
+      "detail": {
+        "disabled": true,
+        "mode": "utc",
+        "label": "UTC",
+        "qualification": "Controlled missing resolvedOptions zone; not a claim this host lacks Intl."
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "CP-C03-W-1",
+      "severity": "P2",
+      "name": "native-clock-before-chart-ready",
+      "detail": {
+        "offered": {
+          "hashBytes": 32,
+          "ready": false,
+          "disabled": false,
+          "mode": "utc"
+        },
+        "earlyErrors": [
+          {
+            "exceptionId": 1,
+            "text": "Uncaught",
+            "lineNumber": 24,
+            "columnNumber": 214,
+            "scriptId": "5",
+            "url": "http://127.0.0.1:45507/app.js",
+            "stackTrace": {
+              "callFrames": [
+                {
+                  "functionName": "",
+                  "scriptId": "5",
+                  "url": "http://127.0.0.1:45507/app.js",
+                  "lineNumber": 24,
+                  "columnNumber": 214
+                }
+              ]
+            },
+            "exception": {
+              "type": "object",
+              "subtype": "error",
+              "className": "ReferenceError",
+              "description": "ReferenceError: Cannot access 'chart' before initialization\n    at HTMLSelectElement.<anonymous> (http://127.0.0.1:45507/app.js:25:215)",
+              "objectId": "1691578732259132451.2.1",
+              "preview": {
+                "type": "object",
+                "subtype": "error",
+                "description": "ReferenceError: Cannot access 'chart' before initialization\n    at HTMLSelectElement.<anonymous> (http://127.0.0.1:45507/app.js:25:215)",
+                "overflow": false,
+                "properties": [
+                  {
+                    "name": "stack",
+                    "type": "string",
+                    "value": "ReferenceError: Cannot access 'chart' before initi…anonymous> (http://127.0.0.1:45507/app.js:25:215)"
+                  },
+                  {
+                    "name": "message",
+                    "type": "string",
+                    "value": "Cannot access 'chart' before initialization"
+                  }
+                ]
+              }
+            },
+            "executionContextId": 2
+          }
+        ],
+        "recovered": {
+          "mode": "local",
+          "label": "UTC",
+          "heading": "UTC time",
+          "firstRow": "2026-10-26 08:00:00 GMT-4",
+          "events": [
+            "2026-10-26 08:00:00 GMT-4",
+            "2026-10-26 08:37:00 GMT-4",
+            "2026-10-26 09:23:00 GMT-4"
+          ],
+          "crosshairFormatter": "2026-10-26 09:00:00 GMT-4",
+          "tickFormatter": "09:00",
+          "time": 1793019600,
+          "firstTime": 1793016000,
+          "zone": "America/New_York"
+        }
+      }
+    },
+    {
+      "id": "CP-C03-W-2",
+      "severity": "P2",
+      "name": "event-table-clock-consistency-1440",
+      "detail": {
+        "eventText": [
+          "2026-10-26 12:00:00 GMT+0",
+          "2026-10-26 12:37:00 GMT+0",
+          "2026-10-26 13:23:00 GMT+0"
+        ],
+        "expectedLocalEvents": [
+          "2026-10-26 08:00:00 GMT-4",
+          "2026-10-26 08:37:00 GMT-4",
+          "2026-10-26 09:23:00 GMT-4"
+        ],
+        "row": "2026-10-26 08:00:00 GMT-4"
+      }
+    },
+    {
+      "id": "CP-C03-W-3",
+      "severity": "P2",
+      "name": "event-table-clock-consistency-390",
+      "detail": {
+        "eventText": [
+          "2026-10-26 12:00:00 GMT+0",
+          "2026-10-26 12:37:00 GMT+0",
+          "2026-10-26 13:23:00 GMT+0"
+        ],
+        "expectedLocalEvents": [
+          "2026-10-26 08:00:00 GMT-4",
+          "2026-10-26 08:37:00 GMT-4",
+          "2026-10-26 09:23:00 GMT-4"
+        ],
+        "row": "2026-10-26 08:00:00 GMT-4"
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "startup-offered-clock-after-real-hash-release.png",
+      "sha256": "b13d084c70cbaab4f1ce953c6c3837d01dd818ac9b35750da6c115bb119c64b9",
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "file": "local-clock-1440-standalone.png",
+      "sha256": "c9de0a467a8ffda70977998dd20742cddda79048e3ace39b863b34b72f0ac757",
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      }
+    },
+    {
+      "file": "local-clock-390-standalone.png",
+      "sha256": "75c3a04a73965881bd1fe6fc85debe425f8417476eb26bf086a211148639ac0e",
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "file": "local-clock-320-project.png",
+      "sha256": "01f51e87b679094cafb92b044e6296fa14fc8f145ea74e3f00de96b4507e283a",
+      "geometry": {
+        "width": 320,
+        "scroll": 320
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "session": "held-real-source-digest",
+      "errors": [
+        {
+          "exceptionId": 1,
+          "text": "Uncaught",
+          "lineNumber": 24,
+          "columnNumber": 214,
+          "scriptId": "5",
+          "url": "http://127.0.0.1:45507/app.js",
+          "stackTrace": {
+            "callFrames": [
+              {
+                "functionName": "",
+                "scriptId": "5",
+                "url": "http://127.0.0.1:45507/app.js",
+                "lineNumber": 24,
+                "columnNumber": 214
+              }
+            ]
+          },
+          "exception": {
+            "type": "object",
+            "subtype": "error",
+            "className": "ReferenceError",
+            "description": "ReferenceError: Cannot access 'chart' before initialization\n    at HTMLSelectElement.<anonymous> (http://127.0.0.1:45507/app.js:25:215)",
+            "objectId": "1691578732259132451.2.1",
+            "preview": {
+              "type": "object",
+              "subtype": "error",
+              "description": "ReferenceError: Cannot access 'chart' before initialization\n    at HTMLSelectElement.<anonymous> (http://127.0.0.1:45507/app.js:25:215)",
+              "overflow": false,
+              "properties": [
+                {
+                  "name": "stack",
+                  "type": "string",
+                  "value": "ReferenceError: Cannot access 'chart' before initi…anonymous> (http://127.0.0.1:45507/app.js:25:215)"
+                },
+                {
+                  "name": "message",
+                  "type": "string",
+                  "value": "Cannot access 'chart' before initialization"
+                }
+              ]
+            }
+          },
+          "executionContextId": 2
+        }
+      ],
+      "consoleErrors": [],
+      "blocked": []
+    },
+    {
+      "session": "functional-1440",
+      "errors": [],
+      "consoleErrors": [],
+      "blocked": []
+    },
+    {
+      "session": "functional-390",
+      "errors": [],
+      "consoleErrors": [],
+      "blocked": []
+    },
+    {
+      "session": "functional-320",
+      "errors": [],
+      "consoleErrors": [],
+      "blocked": []
+    },
+    {
+      "session": "controlled-unavailable-local-zone",
+      "errors": [],
+      "consoleErrors": [],
+      "blocked": []
+    }
+  ],
+  "cleanup": [
+    {
+      "session": "held-real-source-digest",
+      "browserClosed": true
+    },
+    {
+      "session": "functional-1440",
+      "browserClosed": true
+    },
+    {
+      "session": "functional-390",
+      "browserClosed": true
+    },
+    {
+      "session": "functional-320",
+      "browserClosed": true
+    },
+    {
+      "session": "controlled-unavailable-local-zone",
+      "browserClosed": true
+    }
+  ],
+  "limits": [
+    "Local Chromium/emulated widths, not native devices/human assistive technology/production qualification.",
+    "Pure author tests run separately; no new renderer, model, financial or benchmark campaign.",
+    "Native API references are observed via a pass-through createChart wrapper; renderer calls/data are not changed."
+  ],
+  "harnessClosed": true,
+  "finishedUtc": "2026-10-27T16:49:07.282Z"
+}

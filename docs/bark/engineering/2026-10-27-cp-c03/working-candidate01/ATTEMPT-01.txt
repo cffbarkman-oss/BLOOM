@@ -1,0 +1,141 @@
+{
+  "status": "FAIL_CONFIRMED_CANDIDATE_BOUNDARIES",
+  "findings": [
+    {
+      "id": "CP-C03-W-1",
+      "severity": "P2",
+      "name": "native-clock-before-chart-ready",
+      "detail": {
+        "offered": {
+          "hashBytes": 32,
+          "ready": false,
+          "disabled": false,
+          "mode": "utc"
+        },
+        "earlyErrors": [
+          {
+            "exceptionId": 1,
+            "text": "Uncaught",
+            "lineNumber": 24,
+            "columnNumber": 214,
+            "scriptId": "5",
+            "url": "http://127.0.0.1:45507/app.js",
+            "stackTrace": {
+              "callFrames": [
+                {
+                  "functionName": "",
+                  "scriptId": "5",
+                  "url": "http://127.0.0.1:45507/app.js",
+                  "lineNumber": 24,
+                  "columnNumber": 214
+                }
+              ]
+            },
+            "exception": {
+              "type": "object",
+              "subtype": "error",
+              "className": "ReferenceError",
+              "description": "ReferenceError: Cannot access 'chart' before initialization\n    at HTMLSelectElement.<anonymous> (http://127.0.0.1:45507/app.js:25:215)",
+              "objectId": "1691578732259132451.2.1",
+              "preview": {
+                "type": "object",
+                "subtype": "error",
+                "description": "ReferenceError: Cannot access 'chart' before initialization\n    at HTMLSelectElement.<anonymous> (http://127.0.0.1:45507/app.js:25:215)",
+                "overflow": false,
+                "properties": [
+                  {
+                    "name": "stack",
+                    "type": "string",
+                    "value": "ReferenceError: Cannot access 'chart' before initi…anonymous> (http://127.0.0.1:45507/app.js:25:215)"
+                  },
+                  {
+                    "name": "message",
+                    "type": "string",
+                    "value": "Cannot access 'chart' before initialization"
+                  }
+                ]
+              }
+            },
+            "executionContextId": 2
+          }
+        ],
+        "recovered": {
+          "mode": "local",
+          "label": "UTC",
+          "heading": "UTC time",
+          "firstRow": "2026-10-26 08:00:00 GMT-4",
+          "events": [
+            "2026-10-26 08:00:00 GMT-4",
+            "2026-10-26 08:37:00 GMT-4",
+            "2026-10-26 09:23:00 GMT-4"
+          ],
+          "crosshairFormatter": "2026-10-26 09:00:00 GMT-4",
+          "tickFormatter": "09:00",
+          "time": 1793019600,
+          "firstTime": 1793016000,
+          "zone": "America/New_York"
+        }
+      }
+    },
+    {
+      "id": "CP-C03-W-2",
+      "severity": "P2",
+      "name": "event-table-clock-consistency-1440",
+      "detail": {
+        "eventText": [
+          "2026-10-26 12:00:00 GMT+0",
+          "2026-10-26 12:37:00 GMT+0",
+          "2026-10-26 13:23:00 GMT+0"
+        ],
+        "expectedLocalEvents": [
+          "2026-10-26 08:00:00 GMT-4",
+          "2026-10-26 08:37:00 GMT-4",
+          "2026-10-26 09:23:00 GMT-4"
+        ],
+        "row": "2026-10-26 08:00:00 GMT-4"
+      }
+    },
+    {
+      "id": "CP-C03-W-3",
+      "severity": "P2",
+      "name": "event-table-clock-consistency-390",
+      "detail": {
+        "eventText": [
+          "2026-10-26 12:00:00 GMT+0",
+          "2026-10-26 12:37:00 GMT+0",
+          "2026-10-26 13:23:00 GMT+0"
+        ],
+        "expectedLocalEvents": [
+          "2026-10-26 08:00:00 GMT-4",
+          "2026-10-26 08:37:00 GMT-4",
+          "2026-10-26 09:23:00 GMT-4"
+        ],
+        "row": "2026-10-26 08:00:00 GMT-4"
+      }
+    }
+  ],
+  "error": null,
+  "cleanup": [
+    {
+      "session": "held-real-source-digest",
+      "browserClosed": true
+    },
+    {
+      "session": "functional-1440",
+      "browserClosed": true
+    },
+    {
+      "session": "functional-390",
+      "browserClosed": true
+    },
+    {
+      "session": "functional-320",
+      "browserClosed": true
+    },
+    {
+      "session": "controlled-unavailable-local-zone",
+      "browserClosed": true
+    }
+  ],
+  "harnessClosed": true
+}
