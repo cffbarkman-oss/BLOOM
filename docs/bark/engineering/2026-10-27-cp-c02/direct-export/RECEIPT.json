@@ -1,0 +1,36 @@
+{
+  "task": "CP-C02",
+  "revision": 2,
+  "lease_generation": 2,
+  "state": "LOCAL_DIRECT_SOURCE_READY_AWAITING_AUTHOR_RECEIPT",
+  "author": "Sole local Claude author, owner/PROMPTS manual transport",
+  "cloud_implementation_writer": false,
+  "previous_attempt": {
+    "id": "CP-C02-text-patch-r1-01",
+    "terminal": true,
+    "duration_ms": 179449,
+    "successful_patch": false,
+    "cause": "Unverified; reported error_during_execution/NO_VERIFIED_SUCCESSFUL_RESULT",
+    "duplicate_second_launch": "Rejected by atomic FileExistsError; no duplicate run",
+    "provenance": "Owner/PROMPTS reported; original RESULT retained locally, no raw hash asserted here"
+  },
+  "source_base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "artifact": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/CP-C02-WORKSPACE.json",
+  "artifact_sha256": "67c2ef9501b9c2c8eeeb1a1eba4793659570cca63422acb79f74b592a36eba7f",
+  "bytes": 194135,
+  "exact_base_files": 28,
+  "total_exported_files": 35,
+  "dependencies": "Self-contained Node built-in closure +unchanged TS kernel +source-integrity receipt +owned SVG; no external packages",
+  "packaging_verified": "Fresh isolated extraction/Git snapshot, all manifest hashes, app syntax, loopback startup/assets/both path validation passed; no Claude invocation",
+  "local_branch": "cp-c02/local-direct-r2",
+  "local_git_note": "New snapshot commit SHA differs from upstream c7; original source identity is per-file manifest, return full patch vs cp-c02-export-base",
+  "allowed_runtime": [
+    "creator-studio/app.js",
+    "creator-studio/index.html"
+  ],
+  "allowed_test": "cp-c02-tests/roadmap-feedback.test.mjs",
+  "local_scope": "Task-local source edits/tests/commits approved; host-specific task guard remains local executor responsibility, no global bypass",
+  "local_browser_limit": "Existing shared browser helper is Linux /usr/bin/chromium; Working does actual frozen-patch DOM/AX/browser checks in cloud, no local package install authorized",
+  "current_successor": "I09 acceptedP14 yielding-workspace composition; independent of CP-C02",
+  "recorded_utc": "2026-10-27T14:49:40.225852+00:00"
+}

@@ -1510,7 +1510,7 @@
       "id": "PS10-P15",
       "title": "Selected advanced-order support evidence adapter reuse assessment",
       "owner": "overnight_journal",
-      "state": "component_independently_accepted_integration_preparation",
+      "state": "integrated_verified_scoped_outcome",
       "dependencies": [
         "P13 report frozen",
         "Current accepted separate order book/intents and existing N14/N27 support contracts"
@@ -1547,7 +1547,9 @@
         "admitted_observed_utc": "2026-10-26T22:24:40.096717+00:00"
       },
       "worktree": "/workspace/BARK-ps10-order-support",
-      "check_artifact": "order-support-draft/implementation-01/INTEGRATION.json"
+      "check_artifact": "order-support-draft/implementation-01/INTEGRATION.json",
+      "integrated_code_sha": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+      "integration_review": "c4afe3bf4cc0b85801182848676827f661409838"
     },
     {
       "id": "PS10-I07",
@@ -1637,7 +1639,7 @@
     {
       "id": "PS10-I08",
       "owner": "overnight_journal driver; root assembly",
-      "state": "exact_candidate_independent_integration_review_active",
+      "state": "independently_accepted_integrated",
       "worktree": "/workspace/BARK-ps10-order-support-driver",
       "files": [
         "workspace-index/order-support-integration-browser-check.mjs",
@@ -1651,14 +1653,18 @@
         "Existing P15browser helpers and actual startWorkspace/index"
       ],
       "candidate": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
-      "review": null,
-      "check_artifact": "integration/order-support-02/CHECKS.json"
+      "review": "c4afe3bf4cc0b85801182848676827f661409838",
+      "check_artifact": "integration/order-support-02/CHECKS.json",
+      "lifecycle": {
+        "accepted_utc": "2026-10-27T14:11:57.654294Z",
+        "integrated_utc": "2026-10-27T14:49:40.225852+00:00"
+      }
     },
     {
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
-      "owner": "Claude text-patch author; root mechanical application/integration",
-      "state": "admitted_reserved_manual_local_handoff_ready_not_dispatched",
+      "owner": "Local Claude direct author; WORKING apply/review/integration",
+      "state": "local_direct_revision2_reserved_source_ready",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/workspace/BARK-cp-c02-studio-feedback",
       "branch": "workstreams/cp-c02-studio-feedback-2026-10-27",
@@ -1676,7 +1682,24 @@
       "candidate": null,
       "review": null,
       "provider_execution": false,
-      "no_overlapping_author": true
+      "no_overlapping_author": true,
+      "task_revision": 2,
+      "lease_generation": 2,
+      "previous_attempt": {
+        "id": "CP-C02-text-patch-r1-01",
+        "terminal": true,
+        "duration_ms": 179449,
+        "successful_patch": false,
+        "cause": "Unverified; reported error_during_execution/NO_VERIFIED_SUCCESSFUL_RESULT",
+        "duplicate_second_launch": "Rejected by atomic FileExistsError; no duplicate run",
+        "provenance": "Owner/PROMPTS reported; original RESULT retained locally, no raw hash asserted here"
+      },
+      "source_export": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/CP-C02-WORKSPACE.json",
+      "source_export_sha256": "67c2ef9501b9c2c8eeeb1a1eba4793659570cca63422acb79f74b592a36eba7f",
+      "local_branch": "cp-c02/local-direct-r2",
+      "cloud_implementation": false,
+      "local_workspace": "Await actual local author receipt",
+      "allowed_local_test": "cp-c02-tests/roadmap-feedback.test.mjs"
     }
   ],
   "ready_successors": [
@@ -1691,7 +1714,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 9,
+  "integrated_requirement_count": 10,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -1862,6 +1885,17 @@
       "review": "5ad3aa4d01dd3c306a98b991f2701837a2abbe0d",
       "integration_review": "f0733faedf7c0a9ab169d009732a5df662096300",
       "scope": "Native Candles/OHLC and explicit source-bound reviewed persistence on actual discovery journey; old rawkeys and newerwheel input retained. No fullCH01/CH17/native/performance qualification."
+    },
+    {
+      "id": "S08-S38-selected-order-unsent-support-journey",
+      "tasks": [
+        "PS10-P15",
+        "PS10-I08"
+      ],
+      "code": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+      "review": "95c6343875e4a3ee8ed35a6cc27416757424ca73",
+      "integration_review": "c4afe3bf4cc0b85801182848676827f661409838",
+      "scope": "Actual indexed separate manual order book selected unsent support/partial-unknown export; no staffed case or payment authority"
     }
   ],
   "scheduling_priority": {

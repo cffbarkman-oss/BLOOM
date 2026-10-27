@@ -1,4 +1,5 @@
 """One local zero-tool invocation. No bridge, task scheduler, SDK or automatic retry."""
+raise SystemExit("CP-C02 text-patch attempt is terminal and superseded by direct-export revision2. Do not replay.")
 import hashlib, json, os, re, signal, subprocess, sys, tempfile, threading
 from pathlib import Path
 from datetime import datetime, timezone

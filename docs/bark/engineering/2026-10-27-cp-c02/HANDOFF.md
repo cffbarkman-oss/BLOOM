@@ -1,3 +1,5 @@
+> Superseded: the text-patch attempt is terminal; do not run this historical command. Use direct-export/CP-C02-WORKSPACE.json and the local direct revision2 task.
+
 # CP-C02: creator-studio roadmap error feedback
 
 This is an admitted real launchpad patch-authoring task, not another trial specimen. Manual task/result transport is approved; no automatic transport dependency remains.

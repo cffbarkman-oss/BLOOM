@@ -191,9 +191,9 @@
     "time_caps_and_deadline_superseded": true,
     "status": "Ongoing authorized offline product implementation",
     "substantive_restrictions_unchanged": true,
-    "latest_accepted_code": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
-    "accepted_integrated_requirement_count": 9,
-    "latest_integration_review": "f0733faedf7c0a9ab169d009732a5df662096300",
+    "latest_accepted_code": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+    "accepted_integrated_requirement_count": 10,
+    "latest_integration_review": "c4afe3bf4cc0b85801182848676827f661409838",
     "scheduling_priority": "Complete full approved standalone creator-to-trader launchpad first; preserve active product authors/reviews; optional blocked SDK pilot never delays product."
   },
   "ae_pilot": {
@@ -283,5 +283,13 @@
     "latest_authorization": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-02-RECEIPT.json",
     "actual_review_receipt": "docs/bark/engineering/2026-10-27-cp-trial/CP-C01-R2-ADJUDICATION.json"
   },
-  "sdk_specialist_support_update": "Owner reports escalation to OpenAI specialist, email response expected; optional continuation remains blocked, no unchanged auth/network retries."
+  "sdk_specialist_support_update": "Owner reports escalation to OpenAI specialist, email response expected; optional continuation remains blocked, no unchanged auth/network retries.",
+  "CP_C02": {
+    "status": "LOCAL_DIRECT_SOURCE_READY_AWAITING_AUTHOR_RECEIPT",
+    "source_export": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/CP-C02-WORKSPACE.json",
+    "sha256": "67c2ef9501b9c2c8eeeb1a1eba4793659570cca63422acb79f74b592a36eba7f",
+    "source_base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+    "sole_author": "Local Claude",
+    "cloud_competing_implementation": false
+  }
 }
