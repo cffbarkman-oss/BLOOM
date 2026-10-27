@@ -100,26 +100,53 @@ controls();
 async function applyWorkspaceView(value,message,mine){
  const valid=validateCurrentView(value,viewSource,bounds,'workspace');if(mine!==epoch||busy||desired!==device)throw Error('CURRENT_VIEW_CONTEXT_CHANGED');const target=device,needed=target==='mobile'?mobileIds:all.slice(0,valid.content.desktop.count);let failure=null;
  await run(async()=>{
-  // One ephemeral transaction over the existing pane bridge; no new schema or persistence engine.
-  const prior={state:state?copy(capture()):null,device,viewMode,dirty,tools,cache:copy(windowCache),bodies:copy(windowBodies),assignments:new Map(assignments),mounted:new Set(frames.keys())},checkpoints=new Map(),owned=new Map(),pending=[];const beforeEpoch=epoch;
-  for(const id of frames.keys())if(pane(id)){if(frames.get(id).getClientRects().length)pane(id).flushView();checkpoints.set(id,pane(id).checkpoint());owned.set(id,pane(id).read().intent);}
-  const guard=()=>{if(beforeEpoch!==epoch||target!==detect())throw Error('CURRENT_VIEW_CONTEXT_CHANGED');};
+  // Yield only for an established workspace whose target panes already exist. Cold/new-mount
+  // loads retain their original atomic path; no new-pane recovery state is invented here.
+  const yielding=!!state&&needed.every(id=>!!pane(id)),beforeEpoch=epoch;
+  const prior={state:state?copy(capture()):null,device,viewMode,dirty,tools,cache:copy(windowCache),bodies:copy(windowBodies),assignments:new Map(assignments),mounted:new Set(frames.keys())},checkpoints=new Map(),owned=new Map(),pending=[],bridges=new Map();
+  const geometry=()=>JSON.stringify([innerWidth,innerHeight,document.documentElement.clientWidth,$('workspace-controls').clientWidth,$('workspace-controls').offsetHeight]);
+  const initialGeometry=geometry();let candidateStarted=!yielding;
+  if(yielding)for(const [id,frame]of frames)if(pane(id)){bridges.set(id,{frame,bridge:pane(id)});owned.set(id,pane(id).read().intent);}
+  const guard=()=>{
+   if(beforeEpoch!==epoch||target!==detect()||(yielding&&(desired!==target||geometry()!==initialGeometry)))throw Error('CURRENT_VIEW_CONTEXT_CHANGED');
+   if(yielding)for(const [id,{frame,bridge}]of bridges)if(frames.get(id)!==frame||pane(id)!==bridge||bridge.read().intent!==owned.get(id))throw Error('CURRENT_VIEW_NEWER_PANE_INTENT');
+  };
+  const yieldTask=async()=>{await new Promise(resolve=>setTimeout(resolve,0));guard();};
+  const ownRollback=(id,error)=>{if(Number.isSafeInteger(error.currentViewOwnedIntent)&&(!yielding||pane(id)?.read().intent===error.currentViewOwnedIntent))owned.set(id,error.currentViewOwnedIntent);};
+  if(!yielding)for(const id of frames.keys())if(pane(id)){if(frames.get(id).getClientRects().length)pane(id).flushView();checkpoints.set(id,pane(id).checkpoint());owned.set(id,pane(id).read().intent);}
   try{
+   if(yielding)for(const id of frames.keys())if(pane(id)){
+    guard();if(frames.get(id).getClientRects().length)pane(id).flushView();checkpoints.set(id,pane(id).checkpoint());guard();await yieldTask();
+   }
+   if(yielding)guard();candidateStarted=true;
    stageVisibility(needed);gridGeometry(valid.content,target);await Promise.all(needed.map(ensurePane));guard();
-   // Target column/row geometry is in place before any pane judges native representability.
-   gridGeometry(valid.content,target);claimMounted();for(const id of checkpoints.keys())owned.set(id,pane(id).read().intent);
-   for(const id of needed){try{pane(id).applyView(JSON.stringify(currentView(valid.content[target].panes[id],valid.windows[target][id],viewSource,bounds)),pane(id).read().intent);owned.set(id,pane(id).read().intent);}catch(error){owned.set(id,Number.isSafeInteger(error.currentViewOwnedIntent)?error.currentViewOwnedIntent:pane(id).read().intent);throw error;}const settled=pane(id).settle().catch(error=>{if(Number.isSafeInteger(error.currentViewOwnedIntent))owned.set(id,error.currentViewOwnedIntent);throw error;});pending.push(settled);}
+   // Target geometry must precede native representability checks. Never adopt a generation
+   // observed after a yield: only our own synchronous claim/apply/rollback receipts advance it.
+   gridGeometry(valid.content,target);
+   if(yielding){guard();const wasClaiming=claiming;claiming=true;try{for(const [id,{bridge}]of bridges){const claimed=bridge.claim();if(!Number.isSafeInteger(claimed))throw Error('CURRENT_VIEW_OWNERSHIP_UNCONFIRMED');owned.set(id,claimed);}}finally{claiming=wasClaiming;}}
+   else{claimMounted();for(const id of checkpoints.keys())owned.set(id,pane(id).read().intent);}
+   for(const id of needed){
+    if(yielding)guard();
+    try{const receipt=pane(id).applyView(JSON.stringify(currentView(valid.content[target].panes[id],valid.windows[target][id],viewSource,bounds)),yielding?owned.get(id):pane(id).read().intent);if(yielding){if(!Number.isSafeInteger(receipt?.intent))throw Error('CURRENT_VIEW_OWNERSHIP_UNCONFIRMED');owned.set(id,receipt.intent);}else owned.set(id,pane(id).read().intent);}
+    catch(error){if(yielding)ownRollback(id,error);else owned.set(id,Number.isSafeInteger(error.currentViewOwnedIntent)?error.currentViewOwnedIntent:pane(id).read().intent);throw error;}
+    const settled=pane(id).settle().catch(error=>{ownRollback(id,error);throw error;});pending.push(settled);
+    if(yielding){await settled;guard();await yieldTask();}
+   }
    const outcomes=await Promise.allSettled(pending),rejected=outcomes.find(r=>r.status==='rejected');if(rejected)throw rejected.reason;guard();for(const id of needed)if(pane(id).read().intent!==owned.get(id))throw Error('CURRENT_VIEW_NEWER_PANE_INTENT');
    for(const d of ['desktop','mobile'])for(const id of d==='desktop'?all:mobileIds){windowCache[d][id]=copy(valid.windows[d][id]);windowBodies[d][id]=JSON.stringify(valid.content[d].panes[id]);}
    viewMode=true;for(const id of needed){pane(id).compact(true);assignments.set(id,target);}state=copy(valid.content);device=target;tools=null;dirty=true;clearReviews();controls(true);await Promise.all(visibleIds(state,target).map(id=>pane(id).settle()));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));guard();for(const id of visibleIds(state,target)){if(pane(id).read().intent!==owned.get(id))throw Error('CURRENT_VIEW_NEWER_PANE_INTENT');const actual=copy(pane(id).readView()).windows,wanted=valid.windows[target][id];if(wanted.kind==='logical'&&(Math.abs(actual.from-wanted.from)>1e-6||Math.abs(actual.to-wanted.to)>1e-6))throw Error('CURRENT_VIEW_WINDOW_NOT_EXACT');}notice(message+' All ten slots retained; original saved bytes unchanged.');
   }catch(error){
-   await Promise.allSettled(pending);failure=error;state=prior.state;device=prior.device;viewMode=prior.viewMode;dirty=prior.dirty;tools=prior.tools;for(const d of ['desktop','mobile']){windowCache[d]=prior.cache[d];windowBodies[d]=prior.bodies[d];}assignments.clear();for(const [id,d]of prior.assignments)assignments.set(id,d);renderCards();
-   // Restore geometry first, then original controls/history/native windows. Each pane refuses
-   // rollback if newer input has advanced its owned generation.
+   await Promise.allSettled(pending);failure=error;
+   // A preparation conflict has installed no candidate or target geometry. Keep newer input.
+   if(!candidateStarted){if([...bridges].some(([id,{bridge}])=>pane(id)!==bridge||bridge.read().intent!==owned.get(id)))dirty=true;throw failure;}
+   state=prior.state;device=prior.device;viewMode=prior.viewMode;dirty=prior.dirty;tools=prior.tools;for(const d of ['desktop','mobile']){windowCache[d]=prior.cache[d];windowBodies[d]=prior.bodies[d];}assignments.clear();for(const [id,d]of prior.assignments)assignments.set(id,d);renderCards();
+   // Restore geometry first, then complete prior working state only while that pane is owned.
+   // A newer child intent may exist even when the busy parent has not changed its epoch.
    for(const [id,restore]of checkpoints){const restored=restore(owned.get(id));if(!restored)dirty=true;else if(!restored.exact&&beforeEpoch===epoch)failure=Error('CURRENT_VIEW_PRIOR_WINDOW_UNCONFIRMED');}
    for(const id of [...frames.keys()])if(!prior.mounted.has(id)){try{frames.get(id).contentWindow?.chartStudy?.dispose();}catch{}frames.get(id).remove();frames.delete(id);assignments.delete(id);}renderCards();throw failure;
   }
  });if(failure)throw failure;if(!viewMode||epoch!==mine)throw Error('CURRENT_VIEW_CONTEXT_CHANGED');
 }
+
 viewUI=mountCurrentViews({host:document.querySelector('main'),bounds,source:viewSource,kind:'workspace',current:captureView,intent:()=>epoch,invalidate:()=>{invalidate();claimMounted();return epoch;},apply:applyWorkspaceView,prepareCapture:()=>{if(busy)throw Error('CURRENT_VIEW_WORKSPACE_BUSY');for(const id of frames.keys())if(assignments.get(id)===device&&frames.get(id).getClientRects().length)pane(id).flushView();},afterWrite:value=>{for(const d of ['desktop','mobile'])for(const id of d==='desktop'?all:mobileIds){windowCache[d][id]=copy(value.windows[d][id]);windowBodies[d][id]=JSON.stringify(value.content[d].panes[id]);}viewMode=true;}});
 window.workspaceCurrentViews=Object.freeze({key:viewUI.key,read:captureView,snapshot:()=>viewUI.snapshot()});
