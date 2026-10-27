@@ -15,7 +15,7 @@
     "phase-a/launchpad/overnight/creator-studio/app.js",
     "phase-a/launchpad/overnight/creator-studio/index.html"
   ],
-  "allowed_test": "cp-c02-tests/roadmap-feedback.test.mjs",
+  "allowed_test": ".claude-results/roadmap-feedback.test.mjs",
   "allowed_outputs": ".claude-results/**",
   "output_override": "This owner-specified output directory supersedes .cp-c02-output in initial exported overlay; source bytes/criteria/base remain unchanged",
   "read_only": "All other exported dependencies/coordinator tests/manifests; extra local exact-base dependency files stay read-only",
@@ -32,5 +32,13 @@
   ],
   "staging": "Do not overwrite the existing36-file workspace or rerun the fresh-directory extractor there. Copy missing readonly manifest/verifier/export-smoke helpers from published workspace JSON; verify required28 hashes. Return hashes/list of extra readonly files with startup receipt.",
   "future_claude_policy": "Any useful approved independent Bark engineering task may be assigned; launchpad first-to-ship. One coding terminal initially; second requires demonstrated independent work/review and nonoverlapping ownership.",
-  "recorded_utc": "2026-10-27T14:56:30.769754+00:00"
+  "recorded_utc": "2026-10-27T15:04:38.256751+00:00",
+  "reported_local_baseline_commit": "6927ae117ca2fbdcb3021a332f9cc8a8ee6df254",
+  "local_baseline_note": "Owner-reported separate local snapshot, not upstream c7 history; no remote",
+  "reported_source_files": 36,
+  "reported_source_verification": "Original3 exported source hashes match; server imports; required28 source manifest verification remains local startup step",
+  "reported_launch": "Start-Claude.command, interactive existing-login Claude, task-local edit permissions and native sandboxed Bash, no unsandboxed fallback/MCP/plugins/external hosts",
+  "state": "COORDINATOR_LEASE_GRANTED_LOCAL_AUTHOR_START_PENDING",
+  "branch_status": "Requested task branch cp-c02/local-direct-r2; report actual existing task branch, do not re-clone/reinitialize",
+  "source_authority": "Latest owner local-workspace-ready update; numeric coordinator lease is real, provider execution receipt is still pending"
 }

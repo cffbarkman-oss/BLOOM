@@ -1664,7 +1664,7 @@
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
       "owner": "Sole local Claude implementation author",
-      "state": "local_direct_author_lease_generation2_staging",
+      "state": "coordinator_lease_g2_granted_local_author_start_pending",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
       "branch": "workstreams/cp-c02-studio-feedback-2026-10-27",
@@ -1699,7 +1699,7 @@
       "local_branch": "cp-c02/local-direct-r2",
       "cloud_implementation": false,
       "local_workspace": "Await actual local author receipt",
-      "allowed_local_test": "cp-c02-tests/roadmap-feedback.test.mjs",
+      "allowed_local_test": ".claude-results/roadmap-feedback.test.mjs",
       "attempt_id": "CP-C02-local-direct-r2-01",
       "lease_id": "CP-C02-local-direct-r2-01",
       "reported_local_workspace": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
@@ -1708,7 +1708,21 @@
       "direct_lease": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/LOCAL-DIRECT-LEASE.json",
       "previous_expected_session": "10889e3e-8976-49bc-addc-1e489d7ed554",
       "local_node_chrome": "Reported available by PROMPTS",
-      "local_profile": "Native Bash sandbox/no fallback; actual enforcement/start receipt pending local executor"
+      "local_profile": "Native Bash sandbox/no fallback; actual enforcement/start receipt pending local executor",
+      "reported_local_baseline": "6927ae117ca2fbdcb3021a332f9cc8a8ee6df254",
+      "reported_local_sources": 36,
+      "local_launch_receipt": "Pending, not fabricated",
+      "initialization_prompt": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/INITIALIZATION-LOCAL-G2.txt"
+    },
+    {
+      "id": "PS10-I09",
+      "owner": "root assembly; overnight_interface frozen driver",
+      "state": "exact_code_actual_integration_checks_running",
+      "candidate": "e139b88d6705458059d46a416db0beec846a3ab4",
+      "component": "0af42147a155a80e18994e904453fb94c3bd8799",
+      "component_review": "3f9aa9195f736ace4486d56f9c8f1decd19cac7a",
+      "check_artifact": "integration/workspace-yield-01/CHECKS.json",
+      "review": null
     }
   ],
   "ready_successors": [
