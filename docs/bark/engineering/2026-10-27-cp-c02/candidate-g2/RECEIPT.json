@@ -1,0 +1,30 @@
+{
+  "task": "CP-C02",
+  "revision": 2,
+  "lease_generation": 2,
+  "lease_id": "CP-C02-local-direct-r2-01",
+  "session": "ef803506-a05b-4d02-a5df-5529e0caf31a",
+  "local_branch_reported": "claude/cp-c02-direct",
+  "local_baseline": "6927ae117ca2fbdcb3021a332f9cc8a8ee6df254",
+  "source_base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "patch_sha256_verified": "c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63",
+  "patch_verification_note": "Initial default cloud git diff used8hex blob abbreviations and mismatched transport hash; explicit --abbrev=7 reproduces exact received patch SHA256. Both candidate file hashes independently matched before commit. No code correction.",
+  "applied_code_commit": "11cc430b065f987d0dbf51335260fee4782b6798",
+  "local_actual_tests_reported": {
+    "syntax": "PASS",
+    "verifier_files": 28,
+    "diff_check": "PASS",
+    "node_tests": {
+      "passed": 15,
+      "failed": 9,
+      "failure_categories": [
+        "missing historical evidence files",
+        "JOURNAL_DIRECTORY_UNSAFE"
+      ]
+    },
+    "scratch": "NO_OP_NOT_TEST_EVIDENCE",
+    "initial_bash_failed_before_execution": 7
+  },
+  "state": "FROZEN_CANDIDATE_NOT_ACCEPTED",
+  "source_transport": "Supplied HTML-escaped diff decoded through exact base-relative changes; file hashes plus exact seven-digit-index patch hash establish byte identity"
+}
