@@ -3,7 +3,7 @@
   "assemblyBase": "c1c226cb6039bab45cba4637b506745a76576826",
   "originalReuseSha256": "134844ec2ebef0db6bd72a3730e76ae3864dac0f5a54a662130da211265b9267",
   "reason": "Batch independently reviewable saved horizontal view and unscheduled beneficiary proposal runtime boundaries into one exact build; preserve accepted creator/community/order integrations",
-  "independentAcceptance": "Prior I06 exact6c5/review6dfc accepted. P12 original5e rejected with preserved newer-input P2; corrected31d is under independent closure. I07 preparation is NOT RUN/NOT ACCEPTED until that gate passes.",
+  "independentAcceptance": "P12 corrected31d independently accepted5ad3aa4d; newer-input P2 closed with original failure preserved. Prior I06 accepted6dfc027. This exact I07 composition still requires actual browser/source checks and independent integration review.",
   "runtime": [
     {
       "path": "phase-a/launchpad/overnight/interface/server.mjs",
