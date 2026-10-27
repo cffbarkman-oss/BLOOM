@@ -1,0 +1,78 @@
+{
+  "candidate": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+  "status": "ACCEPT_FINITE_NATIVE_OHLC_CONSUMER",
+  "finding": "P2 closed;5e remains historical NOT_ACCEPTED",
+  "review_resume_utc": "2026-10-27T13:22:21.576538477Z",
+  "actual_stop_utc": "2026-10-27T13:24:55.284134+00:00",
+  "runtime_sha256": "62246b9c0a2f1cf1245ae6a069ebae7f27029e6a2bd78603baa9b16777ebcba5",
+  "unchanged_repro_sha256": "93dabe7467fd524475f527b8da04e2cb586511a239d49ea70119243c99ef3476",
+  "closure_checks": {
+    "unchanged_wheel_controls": 3,
+    "type_and_wheel_controls": 6,
+    "device_profile_groups": 3,
+    "ohlc_rejection_newer_input_groups": 3,
+    "actual_successor_corruptions": 2
+  },
+  "reused_initial_checks": {
+    "consumer_node": 5,
+    "targeted_legacy_node": 5,
+    "own_pure_consumer_controls": 18,
+    "actual_native_browser_groups": 5,
+    "source_files": 40,
+    "immutable": 15,
+    "exact_codec_sources": 3,
+    "predecessor_pins": 33
+  },
+  "source_successor": {
+    "correction_files": 16,
+    "preserved_original_artifacts": 23,
+    "only_app_runtime_changed": true
+  },
+  "fresh_device_png_vs_inspected_original": {
+    "desktop-eight-native-priceviews.png": true
+  },
+  "scope": "Synthetic local chart presentation only; no financial/data/math/vendor/server/library-engine change. No full catalogue/CH22/native/security/production qualification. Existing codec dependency acceptance unchanged.",
+  "unobservable": "Inherited effective model/effort/speed not exposed; no settings change or Fast claim.",
+  "artifacts": [
+    {
+      "path": "FIX-DEVICE.txt",
+      "sha256": "1b05b9d12f56d8abd1d532e8bd88b324091b7122da1d1040e490a6c88a7b2204"
+    },
+    {
+      "path": "FIX-EXACT-WHEEL.txt",
+      "sha256": "a744cb6f254be0b2cd59d76ac152514303588ded03aad1d6e1bba8f683ba8083"
+    },
+    {
+      "path": "FIX-OHLC-WHEEL.txt",
+      "sha256": "519e0ba8e966a7c8a74b6c7335597f1a152992c7d0ea9044a81e06791cdc8996"
+    },
+    {
+      "path": "FIX-OWN-AUDIT.json",
+      "sha256": "f11dd00c1e7567a6c6338d01d6d18529fd850a4db19e8cf19910d15d6ed8f483"
+    },
+    {
+      "path": "FIX-REJECTION.txt",
+      "sha256": "5bd7e6144a0ffedfa06a13eb4c5e4dd1ccbe8aad0243517d25b1a5fb50cb5d1c"
+    },
+    {
+      "path": "FIX-SOURCE.txt",
+      "sha256": "073423bd70bb57e853dce037b73acc291bce5fd69658c0b213844e9af5f67c45"
+    },
+    {
+      "path": "fix-device/RESULTS.json",
+      "sha256": "1b05b9d12f56d8abd1d532e8bd88b324091b7122da1d1040e490a6c88a7b2204"
+    },
+    {
+      "path": "fix-device/desktop-eight-native-priceviews.png",
+      "sha256": "c71a7864c2a6e347164349a79fb6e1ebdb271c98e4e92b6a2ca305d226e70818"
+    },
+    {
+      "path": "fix-rejection/RESULTS.json",
+      "sha256": "5bd7e6144a0ffedfa06a13eb4c5e4dd1ccbe8aad0243517d25b1a5fb50cb5d1c"
+    },
+    {
+      "path": "p12-ohlc-wheel-controls.mjs",
+      "sha256": "50ec66f392eca36b771615f68bf6b51824e09d717a1e5ea49ea72cf18e323d39"
+    }
+  ]
+}
