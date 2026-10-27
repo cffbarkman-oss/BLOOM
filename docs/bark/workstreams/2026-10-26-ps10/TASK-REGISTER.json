@@ -1740,7 +1740,8 @@
       "implementation_correction_owner": "Local Claude; no cloud implementation changes",
       "owner_correction_handoff": "Owner/PROMPTS confirms same local author will receive G2 stale-feedback fix plus executed .claude-results/roadmap-feedback.test.mjs; no competing implementation or independent acceptance",
       "independent_finding": "G2-F01/P2 confirmed natively during input/debounce/held validation; exact candidate remains unaccepted",
-      "correction_status": "New app hash observed locally but old completion report; wait frozen candidate02 and actual executed regression, do not replay author"
+      "correction_status": "New app hash observed locally but old completion report; wait frozen candidate02 and actual executed regression, do not replay author",
+      "reported_correction_checks": "4focused regression+8portable tests executed PASS; final report/frozen code pending, not independent acceptance"
     },
     {
       "id": "PS10-I09",
@@ -1808,7 +1809,7 @@
       "id": "CP-C03",
       "title": "Explicit UTC/browser-local chart display",
       "owner": "Second isolated local Claude author; manual handoff",
-      "state": "manual_local_staging_reported_execution_unverified",
+      "state": "local_staging_verified_by_executor_model_not_launched",
       "task_revision": 1,
       "lease_id": "CP-C03-local-chart-clock-r1-01",
       "lease_generation": 1,
@@ -1835,7 +1836,10 @@
       "review": null,
       "publication": "f151009b3be0c7c810530bd1803a23c9178e84d0",
       "connector_readback_verified": true,
-      "source_package_blob": "db9df4649685e892c0d94f1a8834542624afc11f"
+      "source_package_blob": "db9df4649685e892c0d94f1a8834542624afc11f",
+      "reported_local_workspace": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C03/workspace",
+      "reported_local_snapshot": "03121a5f68dfbe755da7cac8acceb11ca67618f3",
+      "reported_staging": "44 exact package hashes verified; no remote;19 compact readonly boundaries;6exclusive paths; no externaltoolhosts/MCP/unsandboxed fallback; same repaired Start-Claude.command supplies prompt"
     },
     {
       "id": "PS10-I10",
