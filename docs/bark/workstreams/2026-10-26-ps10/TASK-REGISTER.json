@@ -1393,7 +1393,7 @@
       "id": "PS10-P12",
       "title": "Optional OHLC bar presentation using existing renderer",
       "owner": "overnight_interface after P10 chartlease release",
-      "state": "component_independently_accepted_integration_in_progress",
+      "state": "independently_accepted_integrated",
       "dependencies": [
         "P10 exactcomponent acceptance/chart lease release",
         "Preserve current-view compatibility and I06 frozenassembly"
@@ -1421,7 +1421,8 @@
       "lifecycle": {
         "phase_start_basis": "Authorreportedisolatedworktree; exact first-tool timestamp inauthorreceipt, not reconstructed",
         "runtime_continuation_confirmed_utc": "2026-10-26T22:08:55Z",
-        "review_ready_utc": "2026-10-26T22:27:21.592497+00:00"
+        "review_ready_utc": "2026-10-26T22:27:21.592497+00:00",
+        "integrated_utc": "2026-10-27T13:54:44.669007+00:00"
       },
       "codec_candidate": "8b22222dee875870f2ac085494ec0b254ad33152",
       "codec_review": "a9048bc57d005aef8f276224b113f576e1430dd1",
@@ -1438,7 +1439,9 @@
         }
       ],
       "previous_candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
-      "initial_consumer_review": "404c9ae8bf27934071b304a3c2f3ff99247bd0ab"
+      "initial_consumer_review": "404c9ae8bf27934071b304a3c2f3ff99247bd0ab",
+      "integrated_code_sha": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "integration_review": "f0733faedf7c0a9ab169d009732a5df662096300"
     },
     {
       "id": "PS10-P13",
@@ -1475,7 +1478,7 @@
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
       "owner": "overnight_interface",
-      "state": "admitted_established_workspace_yield_implementation",
+      "state": "frozen_candidate_independent_review_active",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1487,7 +1490,7 @@
       ],
       "source_evidence": "saved-view-responsiveness/NATIVE-API-SUCCESSOR.md",
       "scope": "Potential yielding between pane transactions with strict owned-generation guards; not selected implementation. Same-size forced resize is rejected by cached native source. No private API, geometry nudge, renderer/vendor change or loss of exactness.",
-      "candidate": null,
+      "candidate": "0af42147a155a80e18994e904453fb94c3bd8799",
       "review": null,
       "blocker_reason": "P12 owns chart runtime; safe responsiveness correction requires a separate frozen candidate and independent regression review",
       "requirement_refs": [
@@ -1500,7 +1503,8 @@
       ],
       "design_commit": "0feb480533af01db81b6d3abd95c02f82b8ac081",
       "worktree": "/workspace/BARK-ps10-workspace-yield",
-      "base": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23"
+      "base": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+      "evidence_commit": "b4542b868e4b5c6c5df760636ff2a3d3afc9984b"
     },
     {
       "id": "PS10-P15",
@@ -1549,7 +1553,7 @@
       "id": "PS10-I07",
       "owner": "root",
       "title": "Actual started project OHLC saved-view integration",
-      "state": "actual_local_pass_independent_integration_review_ready",
+      "state": "independently_accepted_integrated",
       "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
       "worktree": "/workspace/BARK-ps10-ohlc-integration",
       "files": [
@@ -1564,20 +1568,26 @@
       ],
       "scope": "Optional OHLC control/persistence added to same existing integration driver; no chart runtime edits or new harness. Actual run NOT RUN until exact assembly.",
       "candidate": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
-      "review": null,
+      "review": "f0733faedf7c0a9ab169d009732a5df662096300",
       "driver_candidate": "630f30b91e8aebf9660c47da743f531cfd4d8dde",
       "check_artifact": "integration/ohlc-01/CHECKS.json",
       "preparation_commit": "8c655dd87c89f13ba1b8a638d8c40c5f854b894c",
       "driver_commits": [
         "630f30b91e8aebf9660c47da743f531cfd4d8dde",
         "d66ab9e"
-      ]
+      ],
+      "integrated_code_sha": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "integration_review": "f0733faedf7c0a9ab169d009732a5df662096300",
+      "lifecycle": {
+        "integrated_utc": "2026-10-27T13:54:44.669007+00:00",
+        "accepted_utc": "2026-10-27T13:42:42.628114Z"
+      }
     },
     {
       "id": "CP-C01",
       "owner": "root",
       "title": "Conditional isolated Claude review",
-      "state": "LOCAL_CLI_AUTH_METADATA_CONFIRMED_RUNTIME_TRANSPORT_UNVERIFIED",
+      "state": "R2_ZERO_TOOL_LOCAL_CONDITIONAL_READY_NOT_DISPATCHED",
       "source_receipt": "docs/bark/engineering/2026-10-27-cp-trial/SOURCE-RECEIPT.json",
       "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
       "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
@@ -1588,11 +1598,16 @@
       "review": null,
       "dispatch": false,
       "provider_session": null,
-      "model": null,
+      "model": "existing_account_default_no_override",
       "priority": "Optional supporting trial; never gates launchpad product",
       "local_capsule": "docs/bark/engineering/2026-10-27-cp-trial/local-capsule/TASK.json",
       "available_credits_authorization": "CP-TRIAL-02; actual usage/account/balance not verified",
-      "local_metadata_receipt": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-03-RECEIPT.json"
+      "local_metadata_receipt": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-03-RECEIPT.json",
+      "task_revision": 2,
+      "attempt_id": "CP-C01-zero-tools-r2-01",
+      "expected_session": "1f6349c1-baa4-4b08-bfc9-92fabfbda4a1",
+      "capsule": "docs/bark/engineering/2026-10-27-cp-trial/LOCAL-CAPSULE-R2.json",
+      "runner": "docs/bark/engineering/2026-10-27-cp-trial/CP-C01-RUN-R2.py"
     },
     {
       "id": "CP-G01",
@@ -1646,7 +1661,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 8,
+  "integrated_requirement_count": 9,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -1806,6 +1821,17 @@
       "review": "9d8bf41dd2a0c5fa232edbc3fa83ed36dcf9f281",
       "integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
       "scope": "Blank unscheduled fictional draft/review; no eligibility/adapter/funding qualification, claim, payment, entitlementmath or operation."
+    },
+    {
+      "id": "CH01-native-ohlc-display-and-explicit-persistence",
+      "tasks": [
+        "PS10-P12",
+        "PS10-I07"
+      ],
+      "code": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+      "review": "5ad3aa4d01dd3c306a98b991f2701837a2abbe0d",
+      "integration_review": "f0733faedf7c0a9ab169d009732a5df662096300",
+      "scope": "Native Candles/OHLC and explicit source-bound reviewed persistence on actual discovery journey; old rawkeys and newerwheel input retained. No fullCH01/CH17/native/performance qualification."
     }
   ],
   "scheduling_priority": {

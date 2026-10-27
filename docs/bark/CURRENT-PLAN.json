@@ -191,9 +191,9 @@
     "time_caps_and_deadline_superseded": true,
     "status": "Ongoing authorized offline product implementation",
     "substantive_restrictions_unchanged": true,
-    "latest_accepted_code": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
-    "accepted_integrated_requirement_count": 8,
-    "latest_integration_review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
+    "latest_accepted_code": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+    "accepted_integrated_requirement_count": 9,
+    "latest_integration_review": "f0733faedf7c0a9ab169d009732a5df662096300",
     "scheduling_priority": "Complete full approved standalone creator-to-trader launchpad first; preserve active product authors/reviews; optional blocked SDK pilot never delays product."
   },
   "ae_pilot": {
@@ -279,7 +279,7 @@
     "source": "docs/bark/engineering/2026-10-27-cp-trial/RECEIVED-PACKET.txt",
     "sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
     "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
-    "status": "Available credited/account usage authorized; no unbounded charges. Cloud CLI missing, local supported transport/account/isolation unavailable; exact disposable capsule prepared. Grok context/transport safety unverified. No inference.",
+    "status": "CP-C01 revision2 zero-tool stdin review prepared using normal existingPro auth/safe-mode, no bare/API route; local supported invocation remains needed. Grok reuses forthcoming existing research and remains safety-gated.",
     "latest_authorization": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-02-RECEIPT.json"
   },
   "sdk_specialist_support_update": "Owner reports escalation to OpenAI specialist, email response expected; optional continuation remains blocked, no unchanged auth/network retries."

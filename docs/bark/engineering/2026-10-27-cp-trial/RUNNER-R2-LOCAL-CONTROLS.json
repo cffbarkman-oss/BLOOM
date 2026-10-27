@@ -1,0 +1,32 @@
+{
+  "runner_sha256": "c07ba42600979e0c1e11839c5a0adbde4cbc93ad047a471da0250022440858b8",
+  "checks": [
+    {
+      "case": "normal",
+      "status": "RESULT_CANDIDATE_PENDING_WORKING_ADJUDICATION",
+      "synthetic_inference_count": 1,
+      "pass": true
+    },
+    {
+      "case": "duplicate_attempt",
+      "synthetic_inference_count": 1,
+      "pass": true
+    },
+    {
+      "case": "unsafe_tools",
+      "status": "CANCEL_INTENT_FAILED_OR_INTERRUPTED",
+      "synthetic_inference_count": 1,
+      "pass": true
+    },
+    {
+      "case": "unsupported_flag",
+      "status": "NO_DISPATCH",
+      "synthetic_inference_count": 0,
+      "pass": true
+    }
+  ],
+  "real_provider_calls": 0,
+  "actual_claude_execution": false,
+  "independent_acceptance": false,
+  "scope": "Disposable synthetic process controls only; not real auth, provider tool enforcement, useful-work recovery or adoption proof"
+}
