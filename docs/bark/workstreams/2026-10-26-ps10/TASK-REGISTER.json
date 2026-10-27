@@ -1665,7 +1665,7 @@
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
       "owner": "Sole local Claude implementation author",
-      "state": "candidate02_notaccepted_bothpath_Reset_pending_P2_local_author_fix",
+      "state": "candidate03_behavior_and_history_independently_accepted_integration_preparing",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
       "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
@@ -1680,8 +1680,8 @@
       "manual_transport_approved": true,
       "provider_session": "ef803506-a05b-4d02-a5df-5529e0caf31a",
       "expected_session": null,
-      "candidate": "29ad28c425d1193e5d55a5b21be241b95bd7c96b",
-      "review": "a544e263acfa9516464038b5604e16561d5cbf77",
+      "candidate": "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1",
+      "review": "69b91bdd7cb6c7d46c89ca840ab1c82541c9903c",
       "provider_execution": true,
       "no_overlapping_author": true,
       "task_revision": 2,
@@ -1747,7 +1747,9 @@
       "original_finding_review": "d7c5e23bd347280912f1d676a0ed3395816305c7",
       "independent_remaining_finding": "F02/P2 confirmed actual native Reset on both curve/direct; valid3line editor retains oldcount error while preview held. F01 nativeinput case closure separate. No financial/preview bypass.",
       "reported_candidate03": "Reset correction7focused+8modelPASS, publishing assigned branch; last observed remote onlybasec7, immutable correctedcode pending",
-      "handoff_branch": "claude/cp-c02-g2-candidate03"
+      "handoff_branch": "claude/cp-c02-g2-candidate03",
+      "history_review": "4956568543330bc5fa2f5329e2f5e212cc21bd04",
+      "handoff_pr": "https://github.com/cffbarkman-oss/BLOOM/pull/11"
     },
     {
       "id": "PS10-I09",
@@ -1816,7 +1818,7 @@
       "id": "CP-C03",
       "title": "Explicit UTC/browser-local chart display",
       "owner": "Second isolated local Claude author; manual handoff",
-      "state": "completion_claim_unreconciled_no_report_or_model_receipt",
+      "state": "candidate01_actual_browser_two_P2_local_correction_packet_preparing",
       "task_revision": 1,
       "lease_id": "CP-C03-local-chart-clock-r1-01",
       "lease_generation": 1,
@@ -1833,13 +1835,13 @@
       ],
       "reuse": "Existing Lightweight Charts5.2.1 localization.timeFormatter/tickMarkFormatter and Intl; existing renderer/app/control patterns",
       "provider_session": null,
-      "provider_execution": false,
+      "provider_execution": true,
       "reviewer": "phase_a_routed_review, serialized existing capacity",
       "dependencies": [
         "Existing owner-managed local native sandbox launcher task-root profile",
         "C02/P16 disjoint paths preserved; I09 chart lease released"
       ],
-      "candidate": null,
+      "candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
       "review": null,
       "publication": "f151009b3be0c7c810530bd1803a23c9178e84d0",
       "connector_readback_verified": true,
@@ -1847,7 +1849,14 @@
       "reported_local_workspace": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C03/workspace",
       "reported_local_snapshot": "03121a5f68dfbe755da7cac8acceb11ca67618f3",
       "reported_staging": "44 exact package hashes verified; no remote;19 compact readonly boundaries;6exclusive paths; no externaltoolhosts/MCP/unsandboxed fallback; same repaired Start-Claude.command supplies prompt",
-      "completion_claim": "Screenshot claims complete; staged workspace report absent. Treat execution unverified, preserve lease and do not repeat launch."
+      "completion_claim": "Screenshot claims complete; staged workspace report absent. Treat execution unverified, preserve lease and do not repeat launch.",
+      "handoff_pr": "https://github.com/cffbarkman-oss/BLOOM/pull/12",
+      "execution_note": "Exact published authorreport/source now reconciled; no duplicate author",
+      "browser_finding_evidence": "165afed0eb4976602f336d12023dd19651e07755",
+      "findings": [
+        "P2 enabled Local beforemakeViewSource resolves throwschartTDZ and inconsistentlabels",
+        "P2 standaloneeventtimes stayUTC after Local switch, reproduced1440/390"
+      ]
     },
     {
       "id": "PS10-I10",
@@ -1878,7 +1887,7 @@
     {
       "id": "CP-C02-H01",
       "owner": "overnight_journal test-only compatibility prep",
-      "state": "clean_plan_only_waiting_same_author_corrected_runtime",
+      "state": "independently_accepted_source_test_compatibility",
       "base": "e1bd01c36c306e0ba92fcb721317cc12fe36e4e2",
       "worktree": "/workspace/BARK-cp-c02-history-compatibility",
       "scope": "Explicit new successor runtime/adapter source verification preserving all immutable prior hashes; only exact two activefiles receive verified frozen predecessor view; all other deps unchanged; corruptedruntime/adapters/receipt reject",
@@ -1888,13 +1897,15 @@
       ],
       "forbidden": "No app/index/server/model/schema/style/journal/runtime implementation edits; no blanket source exemption or old expectedhash rewrite",
       "acceptance": "New source layer independently reviewed; all applicable originalhistory suites+focused corruptions on exact finalcode; no pretend oldsourceunchanged",
-      "plan": "6a686fa960f9d4e337e774ec078db2c1c78392b1"
+      "plan": "6a686fa960f9d4e337e774ec078db2c1c78392b1",
+      "candidate": "f124407bd1107c58ee6906f845696759caa0aa5b",
+      "review": "4956568543330bc5fa2f5329e2f5e212cc21bd04"
     },
     {
       "id": "PS10-P17",
       "title": "Read-only creator support evidence during unresolved request",
       "owner": "overnight_interface",
-      "state": "author_runtime_and_focused_browser_checks_pass_freeze_pending",
+      "state": "component_independently_accepted_combined_integration_preparing",
       "reviewer": "phase_a_routed_review",
       "base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
       "worktree": "/workspace/BARK-ps10-pending-creator-support",
@@ -1926,8 +1937,8 @@
         "Held actor/study/operation/view changes or missing identity refuse; exact downloaded bytes, no journalchanges from support",
         "390/320 keyboard/AX/focus, original unknownresponse and exactretry dedup regressions; no broad financial tests"
       ],
-      "candidate": null,
-      "review": null,
+      "candidate": "f146e762b055060d67b863a062251b2facd32ad5",
+      "review": "4e13d46afacd792011c71fe7de429f56260861fb",
       "admitted_utc": "2026-10-27T16:14:18.828284+00:00",
       "source_reference_base": "ecc59442b336dbb3e1010148276a62178d54463c",
       "worktree_base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
@@ -1939,6 +1950,20 @@
         "browser": "6PASS curve390/direct320,2exactdownloads, originaldisabledentrybaseline reproduced; cleanup explicit",
         "limitation": "Unfrozen workingtree; not independent acceptance"
       }
+    },
+    {
+      "id": "PS10-I11",
+      "owner": "root integration",
+      "state": "exact_combined_creator_source_and_browser_checks_ready",
+      "components": [
+        "P17 f146 accepted4e13",
+        "CP-C02 f005 behavior69b and H01 f124/495 accepted"
+      ],
+      "exclusions": "No CP-C03 chartcandidate code; no model/journal/permission/financial changes",
+      "scope": "Actual index\u2192creator unknownoperation readonlysupport export and separate index\u2192studio currentcount/unknownpreview; preserve independent journals and original pendingrequest",
+      "source_manifest": "RUNTIME-ASSEMBLY-PS10-PENDING-SUPPORT.json",
+      "candidate": null,
+      "review": null
     }
   ],
   "ready_successors": [
