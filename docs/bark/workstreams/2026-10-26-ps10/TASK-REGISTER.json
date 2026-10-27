@@ -1664,7 +1664,7 @@
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
       "owner": "Sole local Claude implementation author",
-      "state": "local_author_execution_reported_candidate_pending",
+      "state": "g2_frozen_browser_finding_independent_confirmation_pending",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
       "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
@@ -1679,7 +1679,7 @@
       "manual_transport_approved": true,
       "provider_session": "ef803506-a05b-4d02-a5df-5529e0caf31a",
       "expected_session": null,
-      "candidate": null,
+      "candidate": "a041065663c3bbb4f04397da282182b8fc940eb1",
       "review": null,
       "provider_execution": true,
       "no_overlapping_author": true,
@@ -1696,7 +1696,7 @@
       },
       "source_export": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/CP-C02-WORKSPACE.json",
       "source_export_sha256": "67c2ef9501b9c2c8eeeb1a1eba4793659570cca63422acb79f74b592a36eba7f",
-      "local_branch": "cp-c02/local-direct-r2",
+      "local_branch": "claude/cp-c02-direct",
       "cloud_implementation": false,
       "local_workspace": "Await actual local author receipt",
       "allowed_local_test": ".claude-results/roadmap-feedback.test.mjs",
@@ -1732,7 +1732,11 @@
           "Pending/debounce stale field marking",
           "Current field epoch and async validation response identity"
         ]
-      }
+      },
+      "candidate_evidence": "b47ed0a2e62a0a843952bc1f770477731345551d",
+      "patch_sha256": "c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63",
+      "finding": "CP-C02-G2-F01: stale count invalid marking during correction/pending transport, reproduced; independent confirmation queued",
+      "implementation_correction_owner": "Local Claude; no cloud implementation changes"
     },
     {
       "id": "PS10-I09",
@@ -1747,13 +1751,58 @@
       "driver_correction": "4b7a96aa38ce850e9136a74c59139cf0302f93ab",
       "driver_corrected_candidate": "732f0c5f",
       "original_failure": "integration/workspace-yield-01/CHECKS.json"
+    },
+    {
+      "id": "PS10-P16",
+      "title": "Explicit own-view notification preview and revalidated local export",
+      "owner": "overnight_journal",
+      "reviewer": "phase_a_routed_review",
+      "state": "admitted_exclusive_implementation_ready",
+      "base": "1bc195c8",
+      "requirement_refs": [
+        "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md S37 actions export; owner/recipient consent; notification never grants access"
+      ],
+      "worktree": "/workspace/BARK-ps10-notification-export",
+      "branch": "workstreams/ps10-notification-export-2026-10-27",
+      "exclusive_files": [
+        "phase-a/launchpad/overnight/notification-study/app.js",
+        "phase-a/launchpad/overnight/notification-study/index.html",
+        "phase-a/launchpad/overnight/notification-study/server.mjs (static registration only)",
+        "phase-a/launchpad/overnight/notification-study/notification-export*.mjs (new focused adapter/UI/tests/browser only)",
+        "docs/bark/workstreams/2026-10-26-ps10/notification-export/**"
+      ],
+      "read_only": [
+        "model.mjs",
+        "projection.mjs",
+        "notification-action-response.mjs",
+        "all journal/shared verifier/contracts",
+        "chart/order/creator/launcher/registry"
+      ],
+      "reuse": [
+        "notificationProjection exact actor/version/privacy validation",
+        "existing /api/view fresh actor-safe projection",
+        "existing explicit local reviewed download/browser patterns"
+      ],
+      "original_reason": "Existing surface has no export; minimal allowlisted own-view renderer/download consumer only, no second model",
+      "acceptance": [
+        "explicit own-reader/source/visitor allowlisted preview then exact revalidated download; fictional label",
+        "fresh GET before export; actor/version/audience/preference changes invalidate reviewed content; unknown/corrupt/unavailable reject",
+        "exclude scenario catalog/events, otheractors, diagnostics/tokens; no model/journal/action/delivery mutations",
+        "preserve pending actor requests/exact retries; held response/actor switch/source narrowing/correction privacy regressions",
+        "actual downloaded bytes and keyboard390/320; cleanup; frozen candidate independent review"
+      ],
+      "excluded": "General export/deletion/retention, production privacy/security qualification, financial/network/provider operations, new dependencies, release",
+      "candidate": null,
+      "review": null,
+      "admitted_utc": "2026-10-27T15:22:49.421038+00:00"
     }
   ],
   "ready_successors": [
     "I09 exact64de020f composition independent review; original driver failure preserved",
     "CP-C02 local direct author G2 executing; freeze patch then cloud exact candidate browser/review",
     "Focused independent launchpad successor gap check with overnight_journal; admission pending evidence",
-    "Optional SDK auth/support blocked; Grok reuses consolidated existing research"
+    "Optional SDK auth/support blocked; Grok reuses consolidated existing research",
+    "P16 existing actor-safe notification export; independent nonoverlapping task admitted; not whole S37 completion"
   ],
   "qualified_security_reviewer": null,
   "root_integration_lease": [
