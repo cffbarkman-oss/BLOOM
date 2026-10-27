@@ -1,0 +1,14 @@
+{
+  "task": "CP-C03",
+  "lease": "CP-C03-local-chart-clock-r1-01",
+  "base": "7eb09b90cc103bef7105cb10b02ab5648609e81c",
+  "files": {
+    "phase-a/launchpad/overnight/chart-study/app.js": "19ab37267be1f93acbd30dfbdb4619d680fecbb29c80a124dc92d909dd15f3bf",
+    "phase-a/launchpad/overnight/chart-study/display-clock.mjs": "fa20e32f6eba21f847611d32cc1c24cef216c0fa2e43127a7b7d365d14c3f667",
+    "phase-a/launchpad/overnight/chart-study/display-clock.test.mjs": "0051c6dda6acf39a0ad860037de3935bfa438269f76526617beb361028eb48a1",
+    "phase-a/launchpad/overnight/chart-study/index.html": "cf9354b7a9d325d2be942272fb8f96f96e04c1aeb814ffc05782163e2a6ac5f6",
+    "phase-a/launchpad/overnight/chart-study/server.mjs": "45442c1e47a85abbaafe8778fc50936c669af0b02d4683055f4b590a6bffaeb6"
+  },
+  "readonly_mismatches": [],
+  "status": "AUTHOR_CANDIDATE_NOT_ACCEPTED"
+}
