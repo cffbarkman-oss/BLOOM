@@ -1667,7 +1667,7 @@
       "state": "coordinator_lease_g2_granted_local_author_start_pending",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
-      "branch": "workstreams/cp-c02-studio-feedback-2026-10-27",
+      "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
       "files": [
         "phase-a/launchpad/overnight/creator-studio/app.js",
         "phase-a/launchpad/overnight/creator-studio/index.html"
@@ -1712,17 +1712,19 @@
       "reported_local_baseline": "6927ae117ca2fbdcb3021a332f9cc8a8ee6df254",
       "reported_local_sources": 36,
       "local_launch_receipt": "Pending, not fabricated",
-      "initialization_prompt": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/INITIALIZATION-LOCAL-G2.txt"
+      "initialization_prompt": "docs/bark/engineering/2026-10-27-cp-c02/direct-export/INITIALIZATION-LOCAL-G2.txt",
+      "cloud_apply_branch": "workstreams/cp-c02-studio-feedback-2026-10-27"
     },
     {
       "id": "PS10-I09",
       "owner": "root assembly; overnight_interface frozen driver",
-      "state": "exact_code_actual_integration_checks_running",
+      "state": "actual_browser_driver_failed_correction_owned",
       "candidate": "e139b88d6705458059d46a416db0beec846a3ab4",
       "component": "0af42147a155a80e18994e904453fb94c3bd8799",
       "component_review": "3f9aa9195f736ace4486d56f9c8f1decd19cac7a",
       "check_artifact": "integration/workspace-yield-01/CHECKS.json",
-      "review": null
+      "review": null,
+      "blocker_reason": "24 Node groups passed; actual browser entry failed with SyntaxError in driver expression. Original failure retained; existing driver author owns correction, no runtime defect inferred."
     }
   ],
   "ready_successors": [
