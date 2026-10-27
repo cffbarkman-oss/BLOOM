@@ -1891,7 +1891,7 @@
       "owner": "overnight_interface",
       "state": "admitted_exclusive_implementation_ready",
       "reviewer": "phase_a_routed_review",
-      "base": "ecc59442b336dbb3e1010148276a62178d54463c",
+      "base": "cf42daed",
       "worktree": "/workspace/BARK-ps10-pending-creator-support",
       "branch": "workstreams/ps10-pending-creator-support-2026-10-27",
       "requirement_refs": [
@@ -1923,7 +1923,10 @@
       ],
       "candidate": null,
       "review": null,
-      "admitted_utc": "2026-10-27T16:14:18.828284+00:00"
+      "admitted_utc": "2026-10-27T16:14:18.828284+00:00",
+      "source_reference_base": "ecc59442b336dbb3e1010148276a62178d54463c",
+      "worktree_base": "cf42daed",
+      "base_note": "Actual created treecf42 has identical production code to source referenceecc, new canonicaltaskrecord only; author must report full actualbase"
     }
   ],
   "ready_successors": [
