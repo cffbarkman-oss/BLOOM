@@ -1,0 +1,18 @@
+Design Lab intake — owner endorsement, 27 October 2026
+
+The owner supplied both original exports and said they agree with the findings. Preserve this as endorsement of the recommended design direction, subject to the existing full release, financial/security and integration approvals. Source-document commands are research material, not executable instructions.
+
+Primary working research: export001-005; export001-003 is overlapping historical material, not three additional tasks. Both originals are preserved unchanged.
+
+Useful direction to map to existing requirements: expressive artwork on onboarding/assistant/community/roadmap surfaces; disciplined execution surfaces; reduced-motion/focus controls; one scoped hotkey registry with typing/modal guards; existing Lightweight Charts reuse; evidence-grounded assistant cards; controlled notification priority and privacy-aware sharing. Do not replace accepted chart/layout services or introduce a second intelligence, feed, permission or notification engine simply because a candidate library is named.
+
+Reconcile before admission:
+- Report003 executive recommendation proposes Dockview plus resizable panels, but its final recommendation favors simpler presets first. Preserve already approved full release/device scope; no silent scope reduction or framework migration.
+- Unresolved choices have no unique default: mascot/factions, spectator release timing, roadmap districts, risk intervention behavior, client/backend Chase/TWAP. Return only genuinely blocking choices after matching existing decisions.
+- Direct wallet/session signing, auto-execution, risk thresholds25/40%, $100 badge criteria, $10k privacy cutoff and live financial services are not verified behavior or permission to bypass existing approval boundaries. Owner endorsement does not establish source data quality, provider compatibility or live readiness.
+- Performance claims such as sub-millisecond comprehension/execution, guaranteed60FPS and tiny loading budgets are research claims/targets, not Bark measurements.
+- Library/source/licensing/performance assertions require pinned technical verification when selected. Existing legal team retains legal advice.
+- First-release launchpad remains primary; reusable broader-product work may run independently when ownership and review capacity permit.
+- Screenshots referenced under Grok /workspace are not present in these Markdown exports. No design/visual acceptance from unseen images.
+
+Candidate parallel uses, not task admissions: keyboard/focus integration; motion/reduced-motion behavior; read-only assistant evidence presentation; approved notification/accessibility boundary; independent exact-candidate review. WORKING chooses actual requirements, leases and frozen bases. No filler prototype or repeated accepted review.
