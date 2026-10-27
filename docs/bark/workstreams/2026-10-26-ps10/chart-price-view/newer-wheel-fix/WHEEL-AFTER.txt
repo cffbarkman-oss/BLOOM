@@ -1,0 +1,192 @@
+{
+  "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+  "rows": [
+    {
+      "variant": "plain",
+      "before": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "point": {
+        "x": 691.59375,
+        "y": 424.390625,
+        "rect": {
+          "x": 58.59375,
+          "y": 310.390625,
+          "width": 1322.8125,
+          "height": 380
+        }
+      },
+      "target": "CANVAS",
+      "immediate": {
+        "range": {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        "capture": [
+          {
+            "trusted": true,
+            "target": "CANVAS",
+            "dx": 70
+          }
+        ],
+        "bubble": [
+          {
+            "trusted": true,
+            "target": "CANVAS",
+            "dx": 70
+          }
+        ]
+      },
+      "callbacks": 0,
+      "final": {
+        "from": 32.968507109004754,
+        "to": 91.27850710900474
+      },
+      "late": [
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        }
+      ],
+      "panObserved": true
+    },
+    {
+      "variant": "held-wheel-only",
+      "before": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "point": {
+        "x": 691.59375,
+        "y": 424.390625,
+        "rect": {
+          "x": 58.59375,
+          "y": 310.390625,
+          "width": 1322.8125,
+          "height": 380
+        }
+      },
+      "target": "CANVAS",
+      "immediate": {
+        "range": {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        "capture": [
+          {
+            "trusted": true,
+            "target": "CANVAS",
+            "dx": 70
+          }
+        ],
+        "bubble": [
+          {
+            "trusted": true,
+            "target": "CANVAS",
+            "dx": 70
+          }
+        ]
+      },
+      "callbacks": 5,
+      "final": {
+        "from": 32.968507109004754,
+        "to": 91.27850710900474
+      },
+      "late": [
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        }
+      ],
+      "panObserved": true
+    },
+    {
+      "variant": "held-toggle-then-wheel",
+      "before": {
+        "from": 30.34500000000002,
+        "to": 88.655
+      },
+      "point": {
+        "x": 691.59375,
+        "y": 424.390625,
+        "rect": {
+          "x": 58.59375,
+          "y": 310.390625,
+          "width": 1322.8125,
+          "height": 380
+        }
+      },
+      "target": "CANVAS",
+      "immediate": {
+        "range": {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        "capture": [
+          {
+            "trusted": true,
+            "target": "CANVAS",
+            "dx": 70
+          }
+        ],
+        "bubble": [
+          {
+            "trusted": true,
+            "target": "CANVAS",
+            "dx": 70
+          }
+        ]
+      },
+      "callbacks": 6,
+      "final": {
+        "from": 32.968507109004754,
+        "to": 91.27850710900474
+      },
+      "late": [
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        },
+        {
+          "from": 32.968507109004754,
+          "to": 91.27850710900474
+        }
+      ],
+      "panObserved": true
+    }
+  ],
+  "limits": "Diagnostic only; held native-renderer frames require a working wheel-only positive control before inferring an application defect."
+}
