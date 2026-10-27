@@ -1,0 +1,12 @@
+✔ allowlist preserves own preference/source and redacted/corrected history without otheractors/catalogue/diagnostics (7.722125ms)
+✔ scenario, wrong actor, stale version, nonJSON/accessor/symbol/array surprises reject before any getter runs (2.751788ms)
+✔ revision, preference/source and body changes cannot remain the same reviewed export (1.718814ms)
+✔ new static consumers and repeated fresh GET exports add no action or journal changes (72.32077ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 260.087327
