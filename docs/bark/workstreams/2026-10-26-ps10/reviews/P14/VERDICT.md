@@ -1,0 +1,15 @@
+# P14 finite mounted-workspace yield acceptance
+
+Accept exact code `0af42147a155a80e18994e904453fb94c3bd8799` with evidence/source-guard child `b4542b868e4b5c6c5df760636ff2a3d3afc9984b`. No material finding in this scope. Only `workspace-v2.js` changes at runtime.
+
+Independent actual functional checks pass seven focused transaction groups, three unchanged P10 rejection/newer-input groups and three unchanged P12 device groups. An additional independent simultaneous-edit case proves an already-applied A and a future H both retain their newer working states while other six full pane checkpoints and both mobile profiles are restored. Only A is applied before rejection; raw storage stays exact and the workspace remains dirty. The generation roster includes every ready mounted pane, including hidden/future panes. Parent epoch/device/desired device/outer geometry and frame/bridge identity are checked around yields. Owned generations advance only through synchronous operation receipts or a still-owned typed rollback, not later reads. Preparation conflicts avoid old-checkpoint restoration; postinstallation failure restores only still-owned panes. Cold/new-mount behavior remains the original path.
+
+The versioned guard verifies39 runtime pins, six check pins, sixteen artifacts and six unchanged original P13 artifacts. Actual workspace and measurement-driver corruptions both reject; disposable bytes are restored. The original P12/P13 receipts remain historical, not silently refreshed.
+
+The unchanged accepted P13 telemetry recomputation independently verifies the retained one-per-version pair: timestamp→listener321.0999→8ms; matching Event Timing processing delay320.9→7.9ms; qualified full restore657.9001→1141.2002ms; clipped overlapping long-task union337.9001→0ms. Clock/ordinary trusted typing/entry matching/source/cleanup checks agree. **Full restore is slower** in this pair. Zero recorded threshold-eligible union is not zero CPU, zero work or idle time. There is no repeated/randomized/hardware-isolated experiment, successful concurrent product action, causal share estimate, p95/FPS/fullCH22 or production qualification. No new benchmark was run. The unchanged before/after screenshot is inspected and shows a tall first row with the lower row partly clipped.
+
+Two attempted native-wheel future-pane controls are preserved as inconclusive setup: preexisting busy CSS `body.loading .price-card iframe{pointer-events:none}` routes the pointer hit to the parent grid, so no wheel reaches the child. This is not called a runtime failure or a trusted child-input pass. Child-control safety groups are explicitly programmatic adversarial controls; the retained P13 key proves delivery to its observed button, not another completed action.
+
+This accepts bounded local nonfinancial engineering behavior. No provider/model/native trial, package install, data/math/vendor/server/schema/key/library-budget, financial/permission/consent or protected-resource change occurred. Effective inherited settings remain unobservable.
+
+Actual review start13:49:26.463501022Z; stop 2026-10-27T14:00:18.588764+00:00.
