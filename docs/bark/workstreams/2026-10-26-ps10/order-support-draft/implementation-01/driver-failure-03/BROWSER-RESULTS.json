@@ -1,0 +1,276 @@
+{
+  "status": "FAIL",
+  "start": "2026-10-27T13:12:37.964Z",
+  "stop": "2026-10-27T13:12:40.194Z",
+  "scope": "Selected synthetic order evidence; browser/AX emulation only, not participant/native-device/WCAG acceptance",
+  "fixtureSetup": "Direct accepted journal actions before navigation and explicitly labelled later fixture/control actions",
+  "checks": [
+    {
+      "name": "native-open-preview-readonly",
+      "status": "PASS",
+      "detail": "Native Enter opens selected intent; supplied partial 3/10 remains partial, no payment inferred; journal/state identical."
+    },
+    {
+      "name": "accessible-modal",
+      "status": "PASS",
+      "detail": "Native named dialog/buttons exposed in Chromium AX tree; not a screen-reader user test."
+    },
+    {
+      "name": "redacted-exact-reviewed-download",
+      "status": "PASS",
+      "detail": "Actual local browser file bytes equal reviewed JSON including captured revision; export revalidation adds no journal writes."
+    },
+    {
+      "name": "late-selection-close-export-fences",
+      "status": "PASS",
+      "detail": "Held old preview after selection and held export after close are ignored; closed dialog clears private text and returns focus."
+    },
+    {
+      "name": "unrelated-advance-exact-export",
+      "status": "PASS",
+      "detail": "Unrelated scenario review advance permits selected-evidence export while preserving the reviewed captured revision and all state."
+    },
+    {
+      "name": "selected-change-refresh-is-not-financial-adoption",
+      "status": "PASS",
+      "detail": "Selected changed evidence rejects export409; explicit read refresh exposes unknown/cancel-requested reservation without adopting live state or mutating journal."
+    },
+    {
+      "name": "responsive-390-320",
+      "status": "PASS",
+      "detail": "Native dialog wraps at configured390/320 client width; long IDs, summary and complete JSON remain scrollable in their containers."
+    },
+    {
+      "name": "forged-source-same-revision-conflict",
+      "status": "PASS",
+      "detail": "Wrong source draft and conflicting same-revision selected body fail closed with download disabled; no effect on book."
+    }
+  ],
+  "failure": {
+    "message": "Expected values to be strictly equal:\n\nfalse !== true\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///workspace/BARK-ps10-order-support/phase-a/launchpad/overnight/order-study/support-browser-check.mjs:34:727",
+    "observed": {
+      "status": "Selected evidence changed, conflicted or is unavailable. No replacement record or outcome was inferred.",
+      "summary": "",
+      "ready": false,
+      "notice": "The response could not be matched to this order request. Its outcome is unverified. Recheck the same request or reload; no replacement attempt is allowed.Recheck the same request"
+    },
+    "audit": [
+      {
+        "method": "GET",
+        "path": "/?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/style.css",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-style.css",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/app.js",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/support-ui.js",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-card.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/action-response.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/support-evidence.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/interface/action-response.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-contract/index.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-route.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/chart-study/data.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-contract/facts.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/state",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/favicon.ico",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-preview",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-preview",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-export",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-preview",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-preview",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-export",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-preview",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-export",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-export",
+        "status": 409
+      },
+      {
+        "method": "GET",
+        "path": "/api/state",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-preview",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/?context=%7B%22schema%22%3A%22BARK_SELECTED_PROJECT_REQUEST_V1%22%2C%22network%22%3A%22mock-solana%22%2C%22fixtureIdentity%22%3A%22mock-orchard%22%2C%22datasetId%22%3A%22bark.synthetic.mock-orchard.minute.v1%22%2C%22datasetRevision%22%3A1%7D",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/style.css",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-style.css",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/app.js",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/support-ui.js",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-card.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/action-response.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/support-evidence.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/interface/action-response.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-contract/index.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-route.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/chart-study/data.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/context-contract/facts.mjs",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/state",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/favicon.ico",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/support-preview",
+        "status": 200
+      }
+    ]
+  },
+  "cleanup": {
+    "browser": true,
+    "harness": true,
+    "directory": true
+  }
+}
