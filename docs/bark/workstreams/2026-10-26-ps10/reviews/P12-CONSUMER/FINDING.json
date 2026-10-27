@@ -1,0 +1,41 @@
+{
+  "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+  "disposition": "NOT_ACCEPTED",
+  "severity": "P2",
+  "finding": "Captured window queued by manual refresh overwrites newer native wheel input",
+  "review_resume_observed_utc": "2026-10-27T13:09:21.176431+00:00",
+  "finding_frozen_utc": "2026-10-27T13:10:10.596912+00:00",
+  "execution_time_limit": "Prior interrupted command completed before recovery; exact execution start not recorded. Preserved output is terminal assertion failure; no rerun relabelled as a pass.",
+  "output_mtime_utc": "2026-10-26T22:32:53.868794+00:00",
+  "command": [
+    "env",
+    "TMPDIR=/workspace/BARK-review-p12-consumer-temp",
+    "node",
+    "/workspace/BARK-overnight-review/docs/bark/workstreams/2026-10-26-ps10/reviews/p06-wheel-order-controls.mjs",
+    "/workspace/BARK-review-p12-consumer-5e",
+    "/workspace/BARK-a02-evaluation/phase-a/evaluation/a02/.package-review/lightweight-charts/package/dist/lightweight-charts.standalone.production.js"
+  ],
+  "observed_exit": "AssertionError; original process exit status was lost on interrupted tool response, output ends in uncaught assertion.",
+  "script_sha256": "93dabe7467fd524475f527b8da04e2cb586511a239d49ea70119243c99ef3476",
+  "output_sha256": "895d3fb6be3f113feaaa13ea1ebb55eeff3539a42494b02235266c1f1d75cb97",
+  "app_sha256": "5349dc8e8c85a8aa0f01701f7de9b99d29382fed61ecaf9dbde5cccd7f2eae3c",
+  "controls": {
+    "plain_wheel": "PASS newer range retained",
+    "held_wheel_only": "PASS newer range retained",
+    "held_manual_ema_then_wheel": "FAIL newer immediate range overwritten in final and four late checks"
+  },
+  "before": {
+    "from": 30.34500000000002,
+    "to": 88.655
+  },
+  "newer_immediate": {
+    "from": 32.968507109004754,
+    "to": 91.27850710900474
+  },
+  "actual_late": {
+    "from": 30.34500000000002,
+    "to": 88.655
+  },
+  "effective_configuration": "Inherited unchanged; effective model/effort/speed not observable; no Fast claim.",
+  "limits": "Finite nonfinancial local chart review. Codec dependency/P10/I06/P13 acceptance is separate; no provider/native calls, installs, vendor edits or broad old campaign."
+}
