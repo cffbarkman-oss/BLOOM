@@ -1818,8 +1818,8 @@
       "id": "CP-C03",
       "title": "Explicit UTC/browser-local chart display",
       "owner": "Second isolated local Claude author; manual handoff",
-      "state": "candidate01_actual_browser_two_P2_local_correction_packet_preparing",
-      "task_revision": 1,
+      "state": "candidate01_two_P2_sameauthor_correction01_ready",
+      "task_revision": 2,
       "lease_id": "CP-C03-local-chart-clock-r1-01",
       "lease_generation": 1,
       "base": "7eb09b90cc103bef7105cb10b02ab5648609e81c",
@@ -1856,7 +1856,9 @@
       "findings": [
         "P2 enabled Local beforemakeViewSource resolves throwschartTDZ and inconsistentlabels",
         "P2 standaloneeventtimes stayUTC after Local switch, reproduced1440/390"
-      ]
+      ],
+      "correction_packet": "docs/bark/engineering/2026-10-27-cp-c03/correction01/TASK-R2.json",
+      "start_prompt": "docs/bark/engineering/2026-10-27-cp-c03/correction01/INITIALIZATION-R2.txt"
     },
     {
       "id": "PS10-I10",
@@ -1954,7 +1956,7 @@
     {
       "id": "PS10-I11",
       "owner": "root integration",
-      "state": "exact_combined_creator_source_and_browser_checks_ready",
+      "state": "exact_combined_source_history_browser_pass_independent_review_ready",
       "components": [
         "P17 f146 accepted4e13",
         "CP-C02 f005 behavior69b and H01 f124/495 accepted"
@@ -1962,8 +1964,10 @@
       "exclusions": "No CP-C03 chartcandidate code; no model/journal/permission/financial changes",
       "scope": "Actual index\u2192creator unknownoperation readonlysupport export and separate index\u2192studio currentcount/unknownpreview; preserve independent journals and original pendingrequest",
       "source_manifest": "RUNTIME-ASSEMBLY-PS10-PENDING-SUPPORT.json",
-      "candidate": null,
-      "review": null
+      "candidate": "a0bb766c805b749a0009de01af3f5c4343710616",
+      "review": null,
+      "check_artifact": "integration/pending-creator-studio-01/CHECKS.json",
+      "components_accepted": "P17 f146/4e13 and CP-C02 f005/69b +H01 f124/495; excludes failedCP-C03"
     }
   ],
   "ready_successors": [
