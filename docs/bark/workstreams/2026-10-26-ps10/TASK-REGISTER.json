@@ -1737,7 +1737,8 @@
       "candidate_evidence": "b47ed0a2e62a0a843952bc1f770477731345551d",
       "patch_sha256": "c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63",
       "finding": "CP-C02-G2-F01: stale count invalid marking during correction/pending transport, reproduced; independent confirmation queued",
-      "implementation_correction_owner": "Local Claude; no cloud implementation changes"
+      "implementation_correction_owner": "Local Claude; no cloud implementation changes",
+      "owner_correction_handoff": "Owner/PROMPTS confirms same local author will receive G2 stale-feedback fix plus executed .claude-results/roadmap-feedback.test.mjs; no competing implementation or independent acceptance"
     },
     {
       "id": "PS10-I09",

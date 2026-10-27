@@ -191,10 +191,11 @@
     "time_caps_and_deadline_superseded": true,
     "status": "Ongoing authorized offline product implementation",
     "substantive_restrictions_unchanged": true,
-    "latest_accepted_code": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+    "latest_accepted_code": "64de020f3266417e5ca4fa99e3dd2c271456357d",
     "accepted_integrated_requirement_count": 10,
-    "latest_integration_review": "c4afe3bf4cc0b85801182848676827f661409838",
-    "scheduling_priority": "Complete full approved standalone creator-to-trader launchpad first; preserve active product authors/reviews; optional blocked SDK pilot never delays product."
+    "latest_integration_review": "e69917bf4451feacd3d63ad4a4da001aa1dfcdfb",
+    "scheduling_priority": "Complete full approved standalone creator-to-trader launchpad first; preserve active product authors/reviews; optional blocked SDK pilot never delays product.",
+    "latest_refinement": "P14 guarded established-pane restore composed and independently accepted; no new separate user outcome or full p95 performance award"
   },
   "ae_pilot": {
     "packet_id": "AE-PILOT-01",
