@@ -399,7 +399,8 @@
       "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED",
       "handoff_receipt": "docs/bark/engineering/2026-10-26-ae-pilot/handoff/RECEIPT.json",
       "destination_verified_receipt": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
-      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
     },
     {
       "id": "AE02",
@@ -500,7 +501,8 @@
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
       "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
-      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
     },
     {
       "id": "AE03",
@@ -581,7 +583,8 @@
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
       "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
-      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
     },
     {
       "id": "AE04",
@@ -617,7 +620,8 @@
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
       "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
-      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
     },
     {
       "id": "AE05",
@@ -656,7 +660,8 @@
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
       "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
       "blocker_reason": "Supported same-account host-managed CLI model-service authentication binding/refresh. Login status did not prove admission; no control was available to continuation. No credentials copied/read or alternate account/key/provider used.",
-      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
     },
     {
       "id": "AE-T01",
@@ -720,7 +725,8 @@
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
       "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
-      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
     },
     {
       "id": "AE-T02",
@@ -774,7 +780,8 @@
       "native_invocation_review": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
       "latest_actual_trial_evidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
       "latest_actual_trial_status": "BLOCKED_NATIVE_HOST_AUTHENTICATION_401",
-      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here"
+      "recovery_current_pilot_diagnosis": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6; supported refresh did not repair401; no native retry here",
+      "support_update": "Owner reports specialist escalation; await response, no unchanged retry or network/auth changes."
     },
     {
       "id": "PS10-P05",
@@ -1386,7 +1393,7 @@
       "id": "PS10-P12",
       "title": "Optional OHLC bar presentation using existing renderer",
       "owner": "overnight_interface after P10 chartlease release",
-      "state": "recovered_independent_P2_newer_wheel_correction_required",
+      "state": "corrected_candidate_frozen_independent_closure_active",
       "dependencies": [
         "P10 exactcomponent acceptance/chart lease release",
         "Preserve current-view compatibility and I06 frozenassembly"
@@ -1397,7 +1404,7 @@
       ],
       "source_check_result": "Existing OHLC data/table covered; actualrendererchoice isCandlestickSeries-only in714. Cached5.2.1 BarSeries/genericISeriesApi alreadyadmitted; no vendor/mathdependency.",
       "proposed_scope": "OptionalCandles/OHLCbar control, legacyCandlesdefault, explicitv5presentation compatibility andunchangeddata/studies/drawings/windows/source/8desktop2mobile contexts. No fullcatalogue orprice/order/authoritychange.",
-      "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+      "candidate": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
       "review": null,
       "implementation_started": true,
       "reuse": [
@@ -1429,7 +1436,9 @@
           "state": "OPEN_ORIGINAL_AUTHOR_CORRECTION",
           "evidence": "/workspace/BARK-review-p12-consumer-results/P06-UNCHANGED.txt; immutable reviewer receipt pending"
         }
-      ]
+      ],
+      "previous_candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+      "initial_consumer_review": "404c9ae8bf27934071b304a3c2f3ff99247bd0ab"
     },
     {
       "id": "PS10-P13",
@@ -1466,7 +1475,7 @@
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
       "owner": "overnight_interface",
-      "state": "held_source_design_P12_material_correction_priority",
+      "state": "source_design_frozen_runtime_not_admitted",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1487,13 +1496,14 @@
       ],
       "exclusive_files": [
         "Disjoint design note only; P12 frozen runtime remains unchanged"
-      ]
+      ],
+      "design_commit": "0feb480533af01db81b6d3abd95c02f82b8ac081"
     },
     {
       "id": "PS10-P15",
       "title": "Selected advanced-order support evidence adapter reuse assessment",
       "owner": "overnight_journal",
-      "state": "recovered_partial_implementation_original_author_resumed",
+      "state": "frozen_candidate_independent_review_queued",
       "dependencies": [
         "P13 report frozen",
         "Current accepted separate order book/intents and existing N14/N27 support contracts"
@@ -1508,7 +1518,7 @@
       ],
       "source_gap": "Order UI exports whole synthetic journal; current N14/N27 scoped draft accepts separate creator/fixed trader only and explicitly has no partial-fill representation.",
       "scope": "Selected order/intent unsent allowlisted support evidence adapter and accessible modal on existing order surface; existing redactor and read-only freshness revalidation. No model, journal, interface or shared verifier edits.",
-      "candidate": null,
+      "candidate": "55a1eaad105c8efaced669cc5f5f87256843d7e5",
       "review": null,
       "exclusions": [
         "No reducer/model/journal/shared verifier changes",
@@ -1529,7 +1539,8 @@
       "lifecycle": {
         "admitted_observed_utc": "2026-10-26T22:24:40.096717+00:00"
       },
-      "worktree": "/workspace/BARK-ps10-order-support"
+      "worktree": "/workspace/BARK-ps10-order-support",
+      "check_artifact": "order-support-draft/implementation-01/INTEGRATION.json"
     },
     {
       "id": "PS10-I07",
@@ -1558,6 +1569,42 @@
         "630f30b91e8aebf9660c47da743f531cfd4d8dde",
         "d66ab9e"
       ]
+    },
+    {
+      "id": "CP-C01",
+      "owner": "root",
+      "title": "Conditional isolated Claude review",
+      "state": "BLOCKED_PREFLIGHT_NO_CLI",
+      "source_receipt": "docs/bark/engineering/2026-10-27-cp-trial/SOURCE-RECEIPT.json",
+      "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
+      "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+      "dependencies": [
+        "Existing supported pinned Claude CLI/account route with verified permitted allowance and effective tools plus OS-level readonly capsule enforcement. No install/login/new account/spend authorized by this preflight."
+      ],
+      "candidate": null,
+      "review": null,
+      "dispatch": false,
+      "provider_session": null,
+      "model": null,
+      "priority": "Optional supporting trial; never gates launchpad product"
+    },
+    {
+      "id": "CP-G01",
+      "owner": "root",
+      "title": "Conditional public-only Grok research",
+      "state": "BLOCKED_PREFLIGHT_PUBLIC_ONLY_CONTEXT_UNVERIFIED",
+      "source_receipt": "docs/bark/engineering/2026-10-27-cp-trial/SOURCE-RECEIPT.json",
+      "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
+      "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+      "dependencies": [
+        "Supported coordinator dispatch and verified existing public-only context with no unrelated sensitive resources, under existing allowance; no private Bark attachments or account creation."
+      ],
+      "candidate": null,
+      "review": null,
+      "dispatch": false,
+      "provider_session": null,
+      "model": null,
+      "priority": "Optional supporting trial; never gates launchpad product"
     }
   ],
   "ready_successors": [
@@ -1623,6 +1670,12 @@
       "receipt": "docs/bark/workstreams/2026-10-26-ps10/OWNER-PRIORITY-LAUNCHPAD-01-RECEIPT.json",
       "sha256": "f8a2d806e8bfb8588b48c136e69b58ed53eff1948b66054fe6109940f43b3414",
       "scope": "Scheduling priority only; all active ownership and substantive gates preserved"
+    },
+    {
+      "id": "CP-TRIAL-01",
+      "sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+      "receipt": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
+      "scope": "Conditional one-review/one-public-research trials only; both blocked before inference"
     }
   ],
   "acceptance_targets": {

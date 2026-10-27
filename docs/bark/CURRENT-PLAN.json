@@ -274,5 +274,12 @@
     "receipt": "docs/bark/workstreams/2026-10-26-ps10/OWNER-PRIORITY-LAUNCHPAD-01-RECEIPT.json",
     "sdk_pilot_is_prerequisite": false,
     "permissions_unchanged": true
-  }
+  },
+  "CP_TRIAL_01": {
+    "source": "docs/bark/engineering/2026-10-27-cp-trial/RECEIVED-PACKET.txt",
+    "sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
+    "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
+    "status": "Both trials blocked before inference; launchpad owners continue"
+  },
+  "sdk_specialist_support_update": "Owner reports escalation to OpenAI specialist, email response expected; optional continuation remains blocked, no unchanged auth/network retries."
 }
