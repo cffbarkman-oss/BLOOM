@@ -1,0 +1,38 @@
+=== node --test phase-a/launchpad/overnight/chart-study/display-clock.test.mjs ===
+✔ UTC mode formats a known instant explicitly as UTC (43.350542ms)
+✔ explicit non-UTC zone formats the same instant with its own offset and wall time (0.335959ms)
+✔ DST fall-back fold: two distinct UTC instants sharing a local wall clock stay distinguishable (0.695375ms)
+✔ DST spring-forward: the skipped local hour never appears and the offset jumps correctly (0.429834ms)
+✔ invalid and nonfinite timestamps are reported explicitly, never silently coerced (0.0995ms)
+✔ unsupported/unavailable Intl: detectLocalZone never guesses a zone (0.077791ms)
+✔ unsupported/unavailable local zone stays an explicit unknown/disabled state, never a guessed offset (0.069916ms)
+✔ a formatter that throws mid-format still reports an explicit unavailable state (0.063334ms)
+✔ resolveZone rejects an unsupported mode rather than guessing a default (0.209833ms)
+✔ tick marks shorten by tick-mark-type granularity using the same resolved zone (0.358666ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.009
+EXIT:0
+
+=== node --input-type=module --check < phase-a/launchpad/overnight/chart-study/app.js ===
+EXIT:0
+
+=== node --check phase-a/launchpad/overnight/chart-study/server.mjs ===
+EXIT:0
+
+=== GIT_CONFIG_GLOBAL=/dev/null git diff --check ===
+EXIT:0
+
+=== node phase-a/launchpad/overnight/chart-study/server.mjs --bundle ... (preview) ===
+Printed: SYNTHETIC CHART STUDY http://127.0.0.1:54485
+curl GET / -> 200; GET /app.js -> 200; GET /vendor.js -> 200; GET /display-clock.mjs -> 200 text/javascript, byte-identical to source
+Server stopped afterward by this session (kill 99254, confirmed process gone).
+
+=== git add (blocked by sandbox) ===
+fatal: Unable to create '/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C03/workspace/.git/index.lock': Operation not permitted
+EXIT:128 (expected nonzero: .git write blocked by sandbox, left uncommitted per instructions)
