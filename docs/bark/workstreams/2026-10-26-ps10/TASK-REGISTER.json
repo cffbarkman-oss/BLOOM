@@ -1393,7 +1393,7 @@
       "id": "PS10-P12",
       "title": "Optional OHLC bar presentation using existing renderer",
       "owner": "overnight_interface after P10 chartlease release",
-      "state": "corrected_candidate_frozen_independent_closure_active",
+      "state": "component_independently_accepted_integration_in_progress",
       "dependencies": [
         "P10 exactcomponent acceptance/chart lease release",
         "Preserve current-view compatibility and I06 frozenassembly"
@@ -1405,7 +1405,7 @@
       "source_check_result": "Existing OHLC data/table covered; actualrendererchoice isCandlestickSeries-only in714. Cached5.2.1 BarSeries/genericISeriesApi alreadyadmitted; no vendor/mathdependency.",
       "proposed_scope": "OptionalCandles/OHLCbar control, legacyCandlesdefault, explicitv5presentation compatibility andunchangeddata/studies/drawings/windows/source/8desktop2mobile contexts. No fullcatalogue orprice/order/authoritychange.",
       "candidate": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
-      "review": null,
+      "review": "5ad3aa4d01dd3c306a98b991f2701837a2abbe0d",
       "implementation_started": true,
       "reuse": [
         "PinnedLightweightCharts5.2.1 BarSeries API",
@@ -1433,7 +1433,7 @@
           "severity": "P2",
           "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
           "summary": "Queued refresh setVisibleLogicalRange(priorWindow) overwrites newer trusted wheel after manual EMA toggle; unchanged accepted P06 race control reproduced.",
-          "state": "OPEN_ORIGINAL_AUTHOR_CORRECTION",
+          "state": "CLOSED_EXACT31D",
           "evidence": "/workspace/BARK-review-p12-consumer-results/P06-UNCHANGED.txt; immutable reviewer receipt pending"
         }
       ],
@@ -1475,7 +1475,7 @@
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
       "owner": "overnight_interface",
-      "state": "source_design_frozen_runtime_not_admitted",
+      "state": "admitted_established_workspace_yield_implementation",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1495,15 +1495,18 @@
         "CH03/CH17 exact saved windows and retained device work"
       ],
       "exclusive_files": [
-        "Disjoint design note only; P12 frozen runtime remains unchanged"
+        "chart-study/workspace-v2.js",
+        "Focused P14 test/evidence only; all other chart runtime read-only"
       ],
-      "design_commit": "0feb480533af01db81b6d3abd95c02f82b8ac081"
+      "design_commit": "0feb480533af01db81b6d3abd95c02f82b8ac081",
+      "worktree": "/workspace/BARK-ps10-workspace-yield",
+      "base": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23"
     },
     {
       "id": "PS10-P15",
       "title": "Selected advanced-order support evidence adapter reuse assessment",
       "owner": "overnight_journal",
-      "state": "frozen_candidate_independent_review_queued",
+      "state": "component_independently_accepted_integration_preparation",
       "dependencies": [
         "P13 report frozen",
         "Current accepted separate order book/intents and existing N14/N27 support contracts"
@@ -1519,7 +1522,7 @@
       "source_gap": "Order UI exports whole synthetic journal; current N14/N27 scoped draft accepts separate creator/fixed trader only and explicitly has no partial-fill representation.",
       "scope": "Selected order/intent unsent allowlisted support evidence adapter and accessible modal on existing order surface; existing redactor and read-only freshness revalidation. No model, journal, interface or shared verifier edits.",
       "candidate": "55a1eaad105c8efaced669cc5f5f87256843d7e5",
-      "review": null,
+      "review": "95c6343875e4a3ee8ed35a6cc27416757424ca73",
       "exclusions": [
         "No reducer/model/journal/shared verifier changes",
         "No case submission, staff promise, retry, economic calculation or new engine",
@@ -1546,7 +1549,7 @@
       "id": "PS10-I07",
       "owner": "root",
       "title": "Actual started project OHLC saved-view integration",
-      "state": "prepared_not_run_blocked_P12_newer_input_P2",
+      "state": "exact_code_actual_integration_checks_running",
       "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
       "worktree": "/workspace/BARK-ps10-ohlc-integration",
       "files": [
@@ -1560,7 +1563,7 @@
         "Accepted I06 actual started-index journey and same browser/renderer"
       ],
       "scope": "Optional OHLC control/persistence added to same existing integration driver; no chart runtime edits or new harness. Actual run NOT RUN until exact assembly.",
-      "candidate": null,
+      "candidate": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "review": null,
       "driver_candidate": "630f30b91e8aebf9660c47da743f531cfd4d8dde",
       "check_artifact": "integration/ohlc-preparation/README.md",
@@ -1574,7 +1577,7 @@
       "id": "CP-C01",
       "owner": "root",
       "title": "Conditional isolated Claude review",
-      "state": "BLOCKED_PREFLIGHT_NO_CLI",
+      "state": "BLOCKED_LOCAL_TRANSPORT_ACCOUNT_RUNTIME_EVIDENCE",
       "source_receipt": "docs/bark/engineering/2026-10-27-cp-trial/SOURCE-RECEIPT.json",
       "disposition": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
       "packet_sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
@@ -1586,7 +1589,9 @@
       "dispatch": false,
       "provider_session": null,
       "model": null,
-      "priority": "Optional supporting trial; never gates launchpad product"
+      "priority": "Optional supporting trial; never gates launchpad product",
+      "local_capsule": "docs/bark/engineering/2026-10-27-cp-trial/local-capsule/TASK.json",
+      "available_credits_authorization": "CP-TRIAL-02; actual usage/account/balance not verified"
     },
     {
       "id": "CP-G01",
@@ -1604,7 +1609,27 @@
       "dispatch": false,
       "provider_session": null,
       "model": null,
-      "priority": "Optional supporting trial; never gates launchpad product"
+      "priority": "Optional supporting trial; never gates launchpad product",
+      "available_credits_authorization": "CP-TRIAL-02; context/dispatch safety still unverified"
+    },
+    {
+      "id": "PS10-I08",
+      "owner": "overnight_journal driver; root assembly",
+      "state": "driver_preparation_waiting_exact_accepted_assembly",
+      "worktree": "/workspace/BARK-ps10-order-support-driver",
+      "files": [
+        "workspace-index/order-support-integration-browser-check.mjs",
+        "Own driverdocs only"
+      ],
+      "dependencies": [
+        "I07 integration acceptance",
+        "Accepted P15 exact55a source and test-onlyclose correction"
+      ],
+      "reuse": [
+        "Existing P15browser helpers and actual startWorkspace/index"
+      ],
+      "candidate": null,
+      "review": null
     }
   ],
   "ready_successors": [
@@ -1676,6 +1701,11 @@
       "sha256": "aedc63c6819d976731ad6a55454800b24105b73dcac4148d5bf3e7dc067193cf",
       "receipt": "docs/bark/engineering/2026-10-27-cp-trial/DISPOSITION.json",
       "scope": "Conditional one-review/one-public-research trials only; both blocked before inference"
+    },
+    {
+      "id": "CP-TRIAL-02",
+      "receipt": "docs/bark/engineering/2026-10-27-cp-trial/CP-TRIAL-02-RECEIPT.json",
+      "scope": "Available credited/account usage for approved development and two trials; no unbounded charges or other permissions"
     }
   ],
   "acceptance_targets": {
