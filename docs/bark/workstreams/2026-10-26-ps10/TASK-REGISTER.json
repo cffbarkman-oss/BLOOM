@@ -1386,7 +1386,7 @@
       "id": "PS10-P12",
       "title": "Optional OHLC bar presentation using existing renderer",
       "owner": "overnight_interface after P10 chartlease release",
-      "state": "recovered_frozen_consumer_independent_review_resumed",
+      "state": "recovered_independent_P2_newer_wheel_correction_required",
       "dependencies": [
         "P10 exactcomponent acceptance/chart lease release",
         "Preserve current-view compatibility and I06 frozenassembly"
@@ -1419,7 +1419,17 @@
       "codec_candidate": "8b22222dee875870f2ac085494ec0b254ad33152",
       "codec_review": "a9048bc57d005aef8f276224b113f576e1430dd1",
       "check_artifact": "chart-price-view/EVIDENCE.json",
-      "reviewer": "phase_a_routed_review"
+      "reviewer": "phase_a_routed_review",
+      "review_accepted": false,
+      "material_findings": [
+        {
+          "severity": "P2",
+          "candidate": "5e07ecc587e2b55c64c74dd7e5d4dcf8afcd2ba9",
+          "summary": "Queued refresh setVisibleLogicalRange(priorWindow) overwrites newer trusted wheel after manual EMA toggle; unchanged accepted P06 race control reproduced.",
+          "state": "OPEN_ORIGINAL_AUTHOR_CORRECTION",
+          "evidence": "/workspace/BARK-review-p12-consumer-results/P06-UNCHANGED.txt; immutable reviewer receipt pending"
+        }
+      ]
     },
     {
       "id": "PS10-P13",
@@ -1456,7 +1466,7 @@
       "id": "PS10-P14",
       "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
       "owner": "overnight_interface",
-      "state": "recovered_source_only_design_original_author_resumed",
+      "state": "held_source_design_P12_material_correction_priority",
       "dependencies": [
         "P12 chart runtime freeze/release and exact compatibility",
         "P13 finite evidence review",
@@ -1525,7 +1535,7 @@
       "id": "PS10-I07",
       "owner": "root",
       "title": "Actual started project OHLC saved-view integration",
-      "state": "isolated_assembly_and_driver_prepared_actual_checks_wait_P12_acceptance",
+      "state": "prepared_not_run_blocked_P12_newer_input_P2",
       "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
       "worktree": "/workspace/BARK-ps10-ohlc-integration",
       "files": [
