@@ -1,0 +1,14 @@
+{
+  "state": "PROVISIONAL_ASSEMBLY_NOT_ACCEPTED",
+  "component": "f241bed6b7593f270af854eb94eae1fedb854b81",
+  "predecessor": "64de020f3266417e5ca4fa99e3dd2c271456357d",
+  "corrected_node_checks": {
+    "pass": 24,
+    "fail": 0,
+    "source": "CORRECTED-NODE.stdout.txt"
+  },
+  "original_failed_declaration_retained": "INITIAL-NODE.stdout.txt",
+  "browser": "NOT_RUN; frozen driver and P16 independent verdict pending",
+  "changes": "New exact successor manifest, all old manifest bytes preserved; P16server/app/index/newmodules sourcepins only; old chart/order/creator untouched; wrapper new explicit notification-export boundary",
+  "acceptance": "NOT_ACCEPTED; preparation does not integrate into canonical runtime"
+}
