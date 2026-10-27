@@ -1665,7 +1665,7 @@
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
       "owner": "Sole local Claude implementation author",
-      "state": "same_local_author_correction_reported_active_final_evidence_pending",
+      "state": "candidate02_verified_realbrowser_pass_performance_review_pending",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
       "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
@@ -1680,8 +1680,8 @@
       "manual_transport_approved": true,
       "provider_session": "ef803506-a05b-4d02-a5df-5529e0caf31a",
       "expected_session": null,
-      "candidate": "a041065663c3bbb4f04397da282182b8fc940eb1",
-      "review": "d7c5e23bd347280912f1d676a0ed3395816305c7",
+      "candidate": "29ad28c425d1193e5d55a5b21be241b95bd7c96b",
+      "review": null,
       "provider_execution": true,
       "no_overlapping_author": true,
       "task_revision": 2,
@@ -1735,13 +1735,16 @@
         ]
       },
       "candidate_evidence": "b47ed0a2e62a0a843952bc1f770477731345551d",
-      "patch_sha256": "c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63",
+      "patch_sha256": "70f42ff7fd49374bc36118056c969a9baee319dd3576e67bfd5b577f1892f92e",
       "finding": "CP-C02-G2-F01: stale count invalid marking during correction/pending transport, reproduced; independent confirmation queued",
       "implementation_correction_owner": "Local Claude; no cloud implementation changes",
       "owner_correction_handoff": "Owner/PROMPTS confirms same local author will receive G2 stale-feedback fix plus executed .claude-results/roadmap-feedback.test.mjs; no competing implementation or independent acceptance",
       "independent_finding": "G2-F01/P2 confirmed natively during input/debounce/held validation; exact candidate remains unaccepted",
       "correction_status": "New app hash observed locally but old completion report; wait frozen candidate02 and actual executed regression, do not replay author",
-      "reported_correction_checks": "4focused regression+8portable tests executed PASS; final report/frozen code pending, not independent acceptance"
+      "reported_correction_checks": "4focused regression+8portable tests executed PASS; final report/frozen code pending, not independent acceptance",
+      "candidate_code": "c54ab4d66fcc5f412469b8d9c4701e1d7cdc22b0",
+      "executed_browser_checks": "13groups actualbrowser pass bothpaths1440/390/320+pending/unknown/stale/undo/reset/import/load; no independent closure yet",
+      "original_finding_review": "d7c5e23bd347280912f1d676a0ed3395816305c7"
     },
     {
       "id": "PS10-I09",
@@ -1762,7 +1765,7 @@
       "title": "Explicit own-view notification preview and revalidated local export",
       "owner": "overnight_journal",
       "reviewer": "phase_a_routed_review",
-      "state": "frozen_candidate_independent_review_running",
+      "state": "component_independently_accepted_composition_pending",
       "base": "1bc195c8",
       "requirement_refs": [
         "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md S37 actions export; owner/recipient consent; notification never grants access"
@@ -1799,7 +1802,7 @@
       ],
       "excluded": "General export/deletion/retention, production privacy/security qualification, financial/network/provider operations, new dependencies, release",
       "candidate": "f241bed6b7593f270af854eb94eae1fedb854b81",
-      "review": null,
+      "review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46",
       "admitted_utc": "2026-10-27T15:22:49.421038+00:00",
       "source_compatibility_extension": "Original N47 receipts/runtime pinned and immutable; new exact active P16 manifest +corruption controls; no blanket exemptions/oldhash rewrite",
       "author_evidence": "notification-export/RECEIPT.json",
