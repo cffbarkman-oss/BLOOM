@@ -1,0 +1,58 @@
+{
+  "status": "PASS_GENERATED_ENTRY_EXPRESSIONS_ONLY",
+  "original": "4c7fc1bc99a997c6eb925870fe82d2e2a9fa27d7",
+  "oldDriverSha256": "beeaf1f146de19e4fd556e622cfeec394819180f6b1bc4486bdb6617cb860bff",
+  "currentDriverSha256": "1140f2e93c797e2f33b7cece6d73cba33699094c8d602f2493fba0895b7b1a5c",
+  "oldEntryRejectsSyntaxError": true,
+  "generatedExpressions": [
+    {
+      "kind": "wait",
+      "expression": "window.workspaceIndexProbe?.ready"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "document.querySelector(\"[data-study=charts]\")?.href??null"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "(()=>{const e=document.querySelector(\"[data-study=charts]\");if(!e||e.disabled||!e.getClientRects().length)throw Error('VISIBLE_ENABLED_NATIVE_CONTROL_REQUIRED');e.scrollIntoView({block:'center'});e.focus();})()"
+    },
+    {
+      "kind": "wait",
+      "expression": "location.href===\"http://127.0.0.1:31415/\"&&window.chartStudy?.ready"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "chartStudy.whenSettled()"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "chartStudy.snapshot()"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "document.querySelector(\".workspace-entry a[href=\\\"/workspace-v2\\\"]\")?.href??null"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "(()=>{const e=document.querySelector(\".workspace-entry a[href=\\\"/workspace-v2\\\"]\");if(!e||e.disabled||!e.getClientRects().length)throw Error('VISIBLE_ENABLED_NATIVE_CONTROL_REQUIRED');e.scrollIntoView({block:'center'});e.focus();})()"
+    },
+    {
+      "kind": "wait",
+      "expression": "window.chartRuntimeV2?.ready&&window.workspaceCurrentViews"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "location.href"
+    },
+    {
+      "kind": "evaluate",
+      "expression": "chartRuntimeV2.snapshot()"
+    }
+  ],
+  "evaluateCount": 8,
+  "waitCount": 3,
+  "browserRun": false,
+  "runtimeEdit": false,
+  "limits": "Mocked transport returns fixture href/readiness only; vm.Script parses generated JS without executing browser expressions. Does not certify browser journey or selector availability."
+}
