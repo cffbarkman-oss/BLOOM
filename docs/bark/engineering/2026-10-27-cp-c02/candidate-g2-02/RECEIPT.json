@@ -7,7 +7,7 @@
   "source_base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
   "patch_sha256_verified": "70f42ff7fd49374bc36118056c969a9baee319dd3576e67bfd5b577f1892f92e",
   "candidate_file_hashes_verified": true,
-  "state": "EXACT_CORRECTED_CANDIDATE_NOT_ACCEPTED",
+  "state": "WORKING_BROWSER_PASS_INDEPENDENT_CLOSURE_AND_HISTORY_LAYER_PENDING",
   "reported_author_tests": {
     "executed_focused_fakeDOM": 4,
     "portable_model": 8,
@@ -16,5 +16,24 @@
     "reported_completion_sha256": "59bf60d38fc59d487225b8e618d2c107f63794260b4c829112540395d33f0ee7",
     "limitation": "Regression/completion digest supplied; raw original bytes not independently rehashed here. Source extraction fakeDOM and source-shape negative are not browser/behavior/security acceptance."
   },
-  "verification_plan": "Exact candidate existing real browser bothpaths1440/390/320+unknown/stale/pending plus synchronous schedule baseline/delta measurement and independent finding closure; original01 failure stays frozen"
+  "verification_plan": "Exact candidate existing real browser bothpaths1440/390/320+unknown/stale/pending plus synchronous schedule baseline/delta measurement and independent finding closure; original01 failure stays frozen",
+  "browser_tested_commit": "29ad28c425d1193e5d55a5b21be241b95bd7c96b",
+  "actual_browser_groups_passed": 13,
+  "browser_evidence": "browser-02/BROWSER-RESULTS.json",
+  "input_measurement": {
+    "path": "INPUT-SPANS.json",
+    "status": "Finite observational matched sample, no p95 or zero-cost award",
+    "sample": "12 trusted events per path per version;390px; max-sized valid form",
+    "candidate01_median_ms": {
+      "curve": 0.45,
+      "direct": 0.3
+    },
+    "candidate02_median_ms": {
+      "curve": 0.45,
+      "direct": 0.4
+    },
+    "candidate02_max_ms": 1.8,
+    "limitation": "Event capture\u2192bubble span includes handlers; excludes network/debounce/render/fullinteraction; singlehost/order confounded, not statistical inference",
+    "setup_failure_preserved": "ATTEMPT01-*; invalid generated newline expression before sample; corrected and precompiled with vm.Script"
+  }
 }

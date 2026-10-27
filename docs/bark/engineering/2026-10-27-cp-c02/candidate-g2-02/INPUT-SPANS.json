@@ -1,16 +1,357 @@
 {
-  "status": "FAIL",
+  "status": "PASS_FINITE_OBSERVATION_NOT_PERFORMANCE_ACCEPTANCE",
   "metric": "Trusted input event window-capture to document-bubble duration; includes synchronous app input handlers and controller callbacks, excludes debounce/network/render/whole interaction latency",
   "sampleLimit": "One host, one390pxbrowser per frozen revision,12events per context; descriptive only, no p95/full performance qualification",
-  "rows": [],
+  "rows": [
+    {
+      "revision": "candidate01",
+      "path": "curve",
+      "appSha256": "c262c9777d1d62b06e26648aa34abf2e0c604aa028471f6184ff8f1d97fad43c",
+      "viewport": 390,
+      "setup": "Explicit large valid title/tagline/narrative/announcement/4roadmap/3links;12native inserts to narrative max1400",
+      "spans": [
+        {
+          "durationMs": 0.8000000007450581,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1389
+        },
+        {
+          "durationMs": 0.5999999977648258,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1390
+        },
+        {
+          "durationMs": 0.5,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1391
+        },
+        {
+          "durationMs": 0.5999999977648258,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1392
+        },
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1393
+        },
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1394
+        },
+        {
+          "durationMs": 0.5999999977648258,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1395
+        },
+        {
+          "durationMs": 0.29999999701976776,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1396
+        },
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1397
+        },
+        {
+          "durationMs": 0.4000000022351742,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1398
+        },
+        {
+          "durationMs": 0.6000000014901161,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1399
+        },
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1400
+        }
+      ],
+      "minMs": 0.29999999701976776,
+      "medianMs": 0.4500000011175871,
+      "maxMs": 0.8000000007450581,
+      "financialContextUnchanged": true
+    },
+    {
+      "revision": "candidate01",
+      "path": "direct",
+      "appSha256": "c262c9777d1d62b06e26648aa34abf2e0c604aa028471f6184ff8f1d97fad43c",
+      "viewport": 390,
+      "setup": "Explicit large valid title/tagline/narrative/announcement/4roadmap/3links;12native inserts to narrative max1400",
+      "spans": [
+        {
+          "durationMs": 0.5,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1389
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1390
+        },
+        {
+          "durationMs": 0.19999999925494194,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1391
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1392
+        },
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1393
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1394
+        },
+        {
+          "durationMs": 0.19999999925494194,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1395
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1396
+        },
+        {
+          "durationMs": 0.20000000298023224,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1397
+        },
+        {
+          "durationMs": 0.09999999776482582,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1398
+        },
+        {
+          "durationMs": 0.4000000022351742,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1399
+        },
+        {
+          "durationMs": 0.10000000149011612,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1400
+        }
+      ],
+      "minMs": 0.09999999776482582,
+      "medianMs": 0.30000000074505806,
+      "maxMs": 0.5,
+      "financialContextUnchanged": true
+    },
+    {
+      "revision": "candidate02",
+      "path": "curve",
+      "appSha256": "e69ab1c880f1266dd7ad9c350471b2881fb58d1c64c3f7801bcef81bdf4417c2",
+      "viewport": 390,
+      "setup": "Explicit large valid title/tagline/narrative/announcement/4roadmap/3links;12native inserts to narrative max1400",
+      "spans": [
+        {
+          "durationMs": 1.6000000014901161,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1389
+        },
+        {
+          "durationMs": 1.800000000745058,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1390
+        },
+        {
+          "durationMs": 0.6000000014901161,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1391
+        },
+        {
+          "durationMs": 0.6999999992549419,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1392
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1393
+        },
+        {
+          "durationMs": 0.5,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1394
+        },
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1395
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1396
+        },
+        {
+          "durationMs": 0.5,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1397
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1398
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1399
+        },
+        {
+          "durationMs": 0.4000000022351742,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1400
+        }
+      ],
+      "minMs": 0.30000000074505806,
+      "medianMs": 0.4500000011175871,
+      "maxMs": 1.800000000745058,
+      "financialContextUnchanged": true
+    },
+    {
+      "revision": "candidate02",
+      "path": "direct",
+      "appSha256": "e69ab1c880f1266dd7ad9c350471b2881fb58d1c64c3f7801bcef81bdf4417c2",
+      "viewport": 390,
+      "setup": "Explicit large valid title/tagline/narrative/announcement/4roadmap/3links;12native inserts to narrative max1400",
+      "spans": [
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1389
+        },
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1390
+        },
+        {
+          "durationMs": 0.3999999985098839,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1391
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1392
+        },
+        {
+          "durationMs": 0.4000000022351742,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1393
+        },
+        {
+          "durationMs": 0.19999999925494194,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1394
+        },
+        {
+          "durationMs": 0.4000000022351742,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1395
+        },
+        {
+          "durationMs": 0.19999999925494194,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1396
+        },
+        {
+          "durationMs": 0.19999999925494194,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1397
+        },
+        {
+          "durationMs": 0.6999999992549419,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1398
+        },
+        {
+          "durationMs": 0.6000000014901161,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1399
+        },
+        {
+          "durationMs": 0.30000000074505806,
+          "trusted": true,
+          "target": "narrative",
+          "length": 1400
+        }
+      ],
+      "minMs": 0.19999999925494194,
+      "medianMs": 0.3999999985098839,
+      "maxMs": 0.6999999992549419,
+      "financialContextUnchanged": true
+    }
+  ],
   "cleanup": [
     {
       "root": "/workspace/BARK-cp-c02-perf-baseline",
       "browserAndHarnessClosed": true
+    },
+    {
+      "root": "/workspace/BARK-cp-c02-studio-feedback",
+      "browserAndHarnessClosed": true
     }
-  ],
-  "error": {
-    "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":266,\"scriptId\":\"17\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Invalid or unexpected token\",\"objectId\":\"-8142921853734112427.2.2\"}}",
-    "stack": "AssertionError [ERR_ASSERTION]: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":0,\"columnNumber\":266,\"scriptId\":\"17\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Invalid or unexpected token\",\"objectId\":\"-8142921853734112427.2.2\"}}\n    at Object.evaluate (file:///workspace/BARK-cp-c02-studio-feedback/phase-a/launchpad/ui/browser.mjs:11:132)\n    at async file:///workspace/BARK-cp-c02-studio-feedback/docs/bark/engineering/2026-10-27-cp-c02/candidate-g2-02/input-span-check.mjs:8:826"
-  }
+  ]
 }
