@@ -2007,8 +2007,14 @@
   },
   "recovery_receipt": "RECOVERY-2026-10-27.json",
   "claude_coding_terminals": {
-    "initial": 1,
-    "second_reserved": false,
-    "condition": "Measurable independent approved work/review with exclusive ownership; no resource/account expansion implied"
+    "authority": "OWNER STEERING CP-TEAM-02",
+    "recorded_utc": "2026-10-27T15:24:03.785883+00:00",
+    "policy": "No arbitrary one-terminal maximum. Admit additional manually relayed local author only for dependency-ready disjoint files/components with review/integration capacity; existing usage/account/permission gates unchanged. Batch assignments/results at checkpoints.",
+    "current": [
+      "CP-C02 G2 local author retains correction lease; no competing writer"
+    ],
+    "next_assignment": "Existing interface author performing one focused source-only missing launchpad boundary assessment; no second task admitted yet",
+    "review_capacity": "Existing reviewer currently I09 then C02; no claim of measured optimum or free capacity",
+    "no_new_resources": "Manual owner terminals use approved existing account usage; no new services/accounts/orchestrator/global permission changes"
   }
 }
