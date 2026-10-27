@@ -1,0 +1,13 @@
+# I07 finite composition acceptance
+
+Accept exact runtime `c7fcea1a2210b26b8f56c03d08885982f81b7ae9`; audit saved evidence-only head `784fc4b7f74bd46c3b00a24a5b68d93a40c69588`. No material finding in this changed integration scope.
+
+Independent exact-code wrapper passes94 source pins,24 launcher/index Node groups and3 actual browser groups. It uses real index→creator Explore→configured Orchard project navigation; native keyboard switches Candlestick to order0 BarSeries, preserves source/drawing/study/window, explicitly savesv5, and requires reviewed reload at1440/390/320. Genuine nested rawv4 fixtures and old keys stay exact. Missing same-symbol Echo produces neither a plot nor a saved-view/Moss fallback. Journal/manifest bytes, launched creator/order/community/companion state, GET-only audits, local profiles and started-origin traffic remain within the stated read-only baseline. Actual targetblank href is followed by controlled Page.navigate; no new native-popup claim is inferred.
+
+Four saved images were directly inspected; all four independently captured images match those bytes. Screenshots are scrolled price/study viewports and do not assert a complete header/context in the same frame. Parent and child configured widths, native chooser AX and explicit reviewed confirmation are checked by the driver. The accepted P12 component/P10 rollback/codec and I06 component scopes are reused without repeating those campaigns.
+
+Eight independent negatives reject missing P12 dependency, omitted parser binding, duplicate runtime membership, old uncorrected source pointer, actual current app reverted to5e, actual current parser reverted tov4/e8, a wrong integrated commit before any test/browser stage, and an invalid optional mode before browser startup. Disposable source bytes are restored. Stage-output hashes, frozen code hashes and image hashes agree for both retained and independent evidence. Sixteen accepted predecessor manifests and two separate initial/unaccepted archived manifests are byte-preserved; no prior failed receipt is promoted. Launcher and chart server bytes match accepted I06.
+
+This accepts source/history and the finite local OHLC composition. Source inventory is selected, not full transitive closure. No full catalogue/wholeapp, financial/live/trading, fullWCAG/native-device, security-specialist, CH22/FPS/p95/performance, hostedCI or production qualification follows. P14 and P15 integration remain separate. Effective inherited configuration remains unobservable; no provider/model/native request, install or protected access occurred.
+
+Actual review start13:38:30.913570566Z; stop 2026-10-27T13:42:42.628114+00:00.

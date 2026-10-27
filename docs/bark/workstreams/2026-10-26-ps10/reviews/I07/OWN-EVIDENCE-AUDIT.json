@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "source_pins_each": 94,
+  "browser_pins_each": 45,
+  "browser_groups_each": 3,
+  "preserved_history_files": 18,
+  "accepted_predecessor_chain": 16,
+  "initial_unaccepted_archived_manifests": 2,
+  "launcher_and_chart_server_unchanged": true,
+  "fresh_png_byte_matches": {
+    "orchard-1440-ohlc-reviewed-saved-window.png": true,
+    "orchard-390-ohlc-reviewed-saved-window.png": true,
+    "orchard-320-ohlc-reviewed-saved-window.png": true,
+    "echo-320-missing-no-view-fallback.png": true
+  }
+}
