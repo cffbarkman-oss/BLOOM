@@ -1665,7 +1665,7 @@
       "id": "CP-C02",
       "title": "Accessible creator-studio roadmap validation feedback",
       "owner": "Sole local Claude implementation author",
-      "state": "g2_frozen_browser_finding_independent_confirmation_pending",
+      "state": "not_accepted_independent_P2_finding_local_correction_owned",
       "base": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
       "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
@@ -1681,7 +1681,7 @@
       "provider_session": "ef803506-a05b-4d02-a5df-5529e0caf31a",
       "expected_session": null,
       "candidate": "a041065663c3bbb4f04397da282182b8fc940eb1",
-      "review": null,
+      "review": "d7c5e23bd347280912f1d676a0ed3395816305c7",
       "provider_execution": true,
       "no_overlapping_author": true,
       "task_revision": 2,
@@ -1738,7 +1738,8 @@
       "patch_sha256": "c26a0cf33b32fa860d551813fc958d33d957db16464b7053b9e9d7c18c1aad63",
       "finding": "CP-C02-G2-F01: stale count invalid marking during correction/pending transport, reproduced; independent confirmation queued",
       "implementation_correction_owner": "Local Claude; no cloud implementation changes",
-      "owner_correction_handoff": "Owner/PROMPTS confirms same local author will receive G2 stale-feedback fix plus executed .claude-results/roadmap-feedback.test.mjs; no competing implementation or independent acceptance"
+      "owner_correction_handoff": "Owner/PROMPTS confirms same local author will receive G2 stale-feedback fix plus executed .claude-results/roadmap-feedback.test.mjs; no competing implementation or independent acceptance",
+      "independent_finding": "G2-F01/P2 confirmed natively during input/debounce/held validation; exact candidate remains unaccepted"
     },
     {
       "id": "PS10-I09",
@@ -1771,7 +1772,8 @@
         "phase-a/launchpad/overnight/notification-study/index.html",
         "phase-a/launchpad/overnight/notification-study/server.mjs (static registration only)",
         "phase-a/launchpad/overnight/notification-study/notification-export*.mjs (new focused adapter/UI/tests/browser only)",
-        "docs/bark/workstreams/2026-10-26-ps10/notification-export/**"
+        "docs/bark/workstreams/2026-10-26-ps10/notification-export/**",
+        "phase-a/launchpad/overnight/notification-study/response-integration.test.mjs (explicit successor source binding only)"
       ],
       "read_only": [
         "model.mjs",
@@ -1796,7 +1798,8 @@
       "excluded": "General export/deletion/retention, production privacy/security qualification, financial/network/provider operations, new dependencies, release",
       "candidate": null,
       "review": null,
-      "admitted_utc": "2026-10-27T15:22:49.421038+00:00"
+      "admitted_utc": "2026-10-27T15:22:49.421038+00:00",
+      "source_compatibility_extension": "Original N47 receipts/runtime pinned and immutable; new exact active P16 manifest +corruption controls; no blanket exemptions/oldhash rewrite"
     },
     {
       "id": "CP-C03",
@@ -1826,7 +1829,10 @@
         "C02/P16 disjoint paths preserved; I09 chart lease released"
       ],
       "candidate": null,
-      "review": null
+      "review": null,
+      "publication": "f151009b3be0c7c810530bd1803a23c9178e84d0",
+      "connector_readback_verified": true,
+      "source_package_blob": "db9df4649685e892c0d94f1a8834542624afc11f"
     }
   ],
   "ready_successors": [
