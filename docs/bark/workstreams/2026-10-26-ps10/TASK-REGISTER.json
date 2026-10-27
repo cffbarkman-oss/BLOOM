@@ -1549,7 +1549,7 @@
       "id": "PS10-I07",
       "owner": "root",
       "title": "Actual started project OHLC saved-view integration",
-      "state": "exact_code_actual_integration_checks_running",
+      "state": "actual_local_pass_independent_integration_review_ready",
       "base": "84a5c7d90cb5529ffd500ac08f156b51d70ddc3e",
       "worktree": "/workspace/BARK-ps10-ohlc-integration",
       "files": [
@@ -1566,7 +1566,7 @@
       "candidate": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
       "review": null,
       "driver_candidate": "630f30b91e8aebf9660c47da743f531cfd4d8dde",
-      "check_artifact": "integration/ohlc-preparation/README.md",
+      "check_artifact": "integration/ohlc-01/CHECKS.json",
       "preparation_commit": "8c655dd87c89f13ba1b8a638d8c40c5f854b894c",
       "driver_commits": [
         "630f30b91e8aebf9660c47da743f531cfd4d8dde",
