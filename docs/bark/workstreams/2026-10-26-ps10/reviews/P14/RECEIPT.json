@@ -1,0 +1,144 @@
+{
+  "code": "0af42147a155a80e18994e904453fb94c3bd8799",
+  "final_evidence_guard": "b4542b868e4b5c6c5df760636ff2a3d3afc9984b",
+  "disposition": "ACCEPT_FINITE_ESTABLISHED_MOUNTED_WORKSPACE_YIELD",
+  "actual_start_utc": "2026-10-27T13:49:26.463501022Z",
+  "actual_stop_utc": "2026-10-27T14:00:18.588764+00:00",
+  "material_findings": [],
+  "actual_functional_checks": {
+    "focused_guard_groups": 7,
+    "unchanged_P10_groups": 3,
+    "unchanged_P12_device_groups": 3,
+    "own_simultaneous_applied_and_future_pane_control": 1
+  },
+  "source_checks": {
+    "runtime": 39,
+    "checks": 6,
+    "artifacts": 16,
+    "original_P13_artifacts_unchanged": 6,
+    "actual_corruptions_rejected": 2,
+    "only_changed_runtime": "workspace-v2.js"
+  },
+  "retained_pair": {
+    "baseline-31d": {
+      "ordinaryDelayMs": 1.699951171875,
+      "queuedDelayMs": 321.099853515625,
+      "eventTimingProcessingDelayMs": 320.90000000037253,
+      "restoreElapsedMs": 657.900146484375,
+      "probeScheduleMs": 25,
+      "positiveNormalizedTaskIntervals": 9,
+      "naiveDuplicateTaskSumMs": 3040.100830078125,
+      "mergedLongtaskUnionMs": 337.900146484375,
+      "elapsedNotCoveredMs": 320.0
+    },
+    "after-0af": {
+      "ordinaryDelayMs": 1.7001953125,
+      "queuedDelayMs": 8,
+      "eventTimingProcessingDelayMs": 7.900000000372529,
+      "restoreElapsedMs": 1141.2001953125,
+      "probeScheduleMs": 25,
+      "positiveNormalizedTaskIntervals": 0,
+      "naiveDuplicateTaskSumMs": 0,
+      "mergedLongtaskUnionMs": 0,
+      "elapsedNotCoveredMs": 1141.2001953125
+    }
+  },
+  "new_measurements": 0,
+  "native_attempt_limit": "Two preserved native-wheel attempts do not reach iframe canvas because unchanged body.loading pointer-events:none targets parent pane-grid. They do not establish native input preservation or a product failure. Seven author child edits and the own simultaneous edit case are explicitly programmatic adversarial controls.",
+  "scope": "Established/all-targets-mounted current-view restore serial apply/settle/task-yield, ownership/context guards and selective prior checkpoint rollback. Cold/new-mount path remains original. Not wholeapp, financial/live, native/humanAT/security-specialist, FPS/p95/fullCH22/production acceptance.",
+  "settings": "Inherited unchanged; effective model/effort/speed unknown.",
+  "image_facts": {
+    "retained_pair_screenshots_byte_equal": true,
+    "inspection": "After image directly inspected; first row is tall and lower row partially clipped. This is not all8fullyvisible/fixed-height acceptance."
+  },
+  "artifacts": [
+    {
+      "path": "COMPARISON.json",
+      "sha256": "37144d2c99b08b314a727c6d6cd2b366bb0e5abff6c0905e50d110c8ed51025b"
+    },
+    {
+      "path": "FOCUSED.txt",
+      "sha256": "31dd5b27501ee48d0e789ad21e889cfc62d52b204030881a27c23e9ef7609340"
+    },
+    {
+      "path": "NATIVE-DIAGNOSTIC.txt",
+      "sha256": "bbaf863fe94c549e43a6212ee28f93a00e8e57e5c328bd660d4284434398d196"
+    },
+    {
+      "path": "NATIVE-INITIAL-SETUP.txt",
+      "sha256": "b507f7589333e90f0cabfda76433425ae99c466d462ef049548eedb04feff70b"
+    },
+    {
+      "path": "OVERLAY.json",
+      "sha256": "2b1b370af696ba2f7e9a145ac6a423124a17bf548fb30a5cc017b9a013438115"
+    },
+    {
+      "path": "OWN-AUDIT.json",
+      "sha256": "3f48de542448ce2bea2dea8bf1e59a02baae2abeec8bea6059654654c9cf6e6c"
+    },
+    {
+      "path": "P10-REGRESSION.txt",
+      "sha256": "dcd6397394288818bf04f84bf6eba5b0dfb03ca609bcb48e23490c4691ea8d81"
+    },
+    {
+      "path": "P12-REGRESSION.txt",
+      "sha256": "0c8f43b84edff98660e2268ba53c785b6c3bcfa2f1b4042fb1475d0b48232cdd"
+    },
+    {
+      "path": "SOURCE-CHECK.txt",
+      "sha256": "5609416e668867c1cdcdd64c778bc12c7d8ff329ad722bef7e7f3cd6d23edabf"
+    },
+    {
+      "path": "TWO-PANE-GUARD.txt",
+      "sha256": "a655337e0fc45bd2c5dbc121913fd18dadf96d125f91f317b1e9a33b792291ec"
+    },
+    {
+      "path": "focused/RESULTS.json",
+      "sha256": "31dd5b27501ee48d0e789ad21e889cfc62d52b204030881a27c23e9ef7609340"
+    },
+    {
+      "path": "p10-regression/RESULTS.json",
+      "sha256": "dcd6397394288818bf04f84bf6eba5b0dfb03ca609bcb48e23490c4691ea8d81"
+    },
+    {
+      "path": "p12-regression/RESULTS.json",
+      "sha256": "0c8f43b84edff98660e2268ba53c785b6c3bcfa2f1b4042fb1475d0b48232cdd"
+    },
+    {
+      "path": "p12-regression/desktop-eight-native-priceviews.png",
+      "sha256": "c71a7864c2a6e347164349a79fb6e1ebdb271c98e4e92b6a2ca305d226e70818"
+    },
+    {
+      "path": "p14-audit.py",
+      "sha256": "425691c04b8a21e52a822ab9aba458917a4a6a95fb4d530ae2021a82d382effb"
+    },
+    {
+      "path": "p14-native-future-pane.mjs",
+      "sha256": "e0818a894f0dcfa0ddc68d7907a58705d0c7bf602268056bf9f40533a5858fcf"
+    },
+    {
+      "path": "p14-native-initial-setup.mjs",
+      "sha256": "1ea6779ada9565e41269e59f7b5a62851f30429a35c09715bba259ba0874eb02"
+    },
+    {
+      "path": "p14-two-pane-guard.mjs",
+      "sha256": "11c64003bbc8a6507e158379ea68ca8783923cc79c14e25ada4d89eb39277bde"
+    },
+    {
+      "path": "retained-pair/after-0af/RESPONSIVENESS.json",
+      "sha256": "0a35e94ffebf55af06641e536c4c56528aaf2cb9b487ce375c7788ba2b0b3a4e"
+    },
+    {
+      "path": "retained-pair/after-0af/eight-pane-after-observed-restore.png",
+      "sha256": "a2cf044a17c4581829a877930cf6902c409b3f1ce3d77b9bf22d836edf237091"
+    },
+    {
+      "path": "retained-pair/baseline-31d/RESPONSIVENESS.json",
+      "sha256": "bcda7317148c2a88a7b81cfdc9ddcf9c45fa58ef5663d300e635f780049f4ae3"
+    },
+    {
+      "path": "retained-pair/baseline-31d/eight-pane-after-observed-restore.png",
+      "sha256": "a2cf044a17c4581829a877930cf6902c409b3f1ce3d77b9bf22d836edf237091"
+    }
+  ]
+}
