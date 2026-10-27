@@ -1,0 +1,32 @@
+{
+  "task": "CP-C02_WORKING_DESIRED_BEHAVIOR_CHECKS",
+  "status": "FAIL",
+  "startedUtc": "2026-10-27T16:43:58.047Z",
+  "runtimeCommit": "c54ab4d66fcc5f412469b8d9c4701e1d7cdc22b0",
+  "sourceBase": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-check.mjs",
+    "sha256": "b8c2a9f49b8e258498613e971aad3c457e07f749e1de6c7d41fce132d7e11574"
+  },
+  "source": [],
+  "checks": [],
+  "fieldRows": [],
+  "screenshots": [],
+  "fixtureSetup": [],
+  "physicalDevices": "NOT_RUN",
+  "humanAssistiveTechnology": "NOT_RUN",
+  "fullWCAG22AA": "NOT_CERTIFIED",
+  "baselineRepeated": false,
+  "modelCampaignRepeated": false,
+  "cleanup": {
+    "browserClosed": true,
+    "harnessClosed": true,
+    "directoryRemoved": true
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "EXACT_PATCH_BUILD phase-a/launchpad/overnight/creator-studio/app.js\n+ actual - expected\n\n+ '4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9'\n- 'e69ab1c880f1266dd7ad9c350471b2881fb58d1c64c3f7801bcef81bdf4417c2'\n",
+    "stack": "AssertionError [ERR_ASSERTION]: EXACT_PATCH_BUILD phase-a/launchpad/overnight/creator-studio/app.js\n+ actual - expected\n\n+ '4fce344956fd4905e2af89ec9600a2df0e5cf55229b911519ab601c481eadee9'\n- 'e69ab1c880f1266dd7ad9c350471b2881fb58d1c64c3f7801bcef81bdf4417c2'\n\n    at pins (file:///workspace/BARK-review-c02-03/phase-a/launchpad/overnight/creator-studio/roadmap-feedback-check.mjs:7:410)\n    at async file:///workspace/BARK-review-c02-03/phase-a/launchpad/overnight/creator-studio/roadmap-feedback-check.mjs:21:2"
+  },
+  "finishedUtc": "2026-10-27T16:43:58.055Z"
+}
