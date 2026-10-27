@@ -1,0 +1,18 @@
+✔ N41 binds unchanged N18 and studio dependencies plus the explicit current integration (151.26936ms)
+✔ original N28 pins and explicit export/admission integrations verify every active changed source (682.224598ms)
+✔ N28 admission compatibility rejects changed facade/server/UI and unchanged validator runtime (20.785614ms)
+✔ actual version1 export roundtrips both matching contexts with exact proposed differences (3.223281ms)
+✔ every maximum field and worst escaped UTF16 text fit the local file/preview transport bound (54.513892ms)
+✔ unknown versions/type, authority fields and extra financial data reject without altering current appearance (4.008379ms)
+✔ wrong path/economic/permission fingerprints cannot switch context or authorize stale review (1.629292ms)
+✔ malformed/oversized JSON, unsafe links and legacy out-of-schema exports fail closed; ordinary markup stays literal text (1.47183ms)
+✔ normal evidence successor binds new runtime and retains immutable server/core/source receipts (73.181639ms)
+✔ PS02-A source, exact independent fixture and unchanged legacy/runtime successor hashes remain explicit (108.106585ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1211.071253
