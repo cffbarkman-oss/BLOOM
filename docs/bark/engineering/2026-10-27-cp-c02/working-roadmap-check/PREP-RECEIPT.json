@@ -1,0 +1,30 @@
+{
+  "task": "CP-C02_WORKING_TEST_PREPARATION",
+  "preparedUtc": "2026-10-27T14:25:40.712928+00:00",
+  "sourceBase": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+  "driver": {
+    "path": "phase-a/launchpad/overnight/creator-studio/roadmap-feedback-check.mjs",
+    "sha256": "2b05733969a8ba0efeded4043cf5868d83b549adc9d42833168cc71120c748bc"
+  },
+  "controllingSources": [
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/CP-C02.json",
+      "sha256": "2e2b2030ec5c8414163ca2936c01b805d50382cb3b1fff596e02b28def8a4622"
+    },
+    {
+      "path": "docs/bark/engineering/2026-10-27-cp-c02/baseline/RESULT.json",
+      "sha256": "cfbe06127cdabd50d2539fefb09ed39306fd52f66c6d6aaa853482ccde876151"
+    }
+  ],
+  "status": "SYNTAX_CHECK_PASS_ACTUAL_BROWSER_NOT_RUN_AWAITING_PATCH",
+  "allowedChanges": [
+    "NEW creator-studio/roadmap-feedback-check.mjs",
+    "Own working-roadmap-check docs"
+  ],
+  "runtimeEdits": false,
+  "baselineRerun": false,
+  "providerCalls": false,
+  "newPackages": false,
+  "financialOrJournalEngineChanges": false,
+  "independentAcceptance": "PENDING_ACTUAL_CANDIDATE_AND_REVIEW"
+}
