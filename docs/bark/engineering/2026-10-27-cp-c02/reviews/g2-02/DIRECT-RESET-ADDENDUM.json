@@ -1,0 +1,13 @@
+{
+  "candidate": "c54ab4d66fcc5f412469b8d9c4701e1d7cdc22b0",
+  "finding": "CP-C02-G2-F02",
+  "disposition": "NOT_ACCEPTED_BOTH_PATH_RESET_PENDING_CONFIRMED",
+  "base_finding_commit": "3675d94e55a5d0ce976e5a6909515fbe53dd85cf",
+  "additional_actual_stop_utc": "2026-10-27T16:11:17.175250+00:00",
+  "initial_context": "direct",
+  "native_actions": "Native five-line typing and native Enter Reset; current direct context established through existing normal context handler.",
+  "actual": "Real initial response replaces roadmap with3lines, oldaria-invalid/count note remain while subsequentpreview held. Desired assertion exit1. Lastvalidateddirectcontext and exportblocking retained.",
+  "script_sha256": "0b9207be03f647ef57898bcf30a83d252385406ba96819b96e18bb037a4706d7",
+  "output_sha256": "6af3127fa9cfa6f9efbb0851d233820798fe843515948a5a5bf89f8b1e1b9522",
+  "scope": "One requested direct-path control only; originalcurveF02 and originalF01closure records untouched. No new model/provider/performance/sourcepin/implementation change."
+}
