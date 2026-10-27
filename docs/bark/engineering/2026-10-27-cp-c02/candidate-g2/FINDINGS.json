@@ -9,14 +9,21 @@
       "criterion": "Clear obsolete count marking immediately on new edits/pending validation; unknown is not a current count failure",
       "reproduction": "Curve path: native5-line input marks field; replace with4, keep preview transport unknown/pending. Existing driver browser-01 reaches curve-pending-correction and fails STALE_COUNT_INVALID. app schedule/update does not clear roadmapFieldError; only render or catch does.",
       "actual": "aria-invalid and old associated count error remain during new-input/debounce/pending interval",
-      "evidence": "browser-01/RESULTS.json",
+      "evidence": "browser-01/BROWSER-RESULTS.json",
       "author": "Local Claude retains sole two-file implementation ownership"
     }
   ],
   "source_history": {
     "three_suites": "22passed/1failed",
     "remaining_failure": "ACTIVE_ADMISSION_RUNTIME_CHANGED for expected deliberate app.js change; complete original history exists and draft journal checks pass",
-    "action": "Do not rewrite previous hashes/receipts. A separately reviewed explicit successor source-verification overlay is needed after code correction; original failing result retained."
+    "action": "Do not rewrite previous hashes/receipts. A separately reviewed explicit successor source-verification overlay is needed after code correction; original failing result retained.",
+    "all11suites": {
+      "tests": 53,
+      "passed": 49,
+      "failed": 4,
+      "failures": "All four explicitly report historical active app.js hash mismatch; no local missing-history or journal unsafe failures in cloud run",
+      "evidence": "FULL-STUDIO-CHECK.json/full-studio.stdout.txt"
+    }
   },
   "local_results": "Original15pass9fail partial-Mac failure remains historical; cloud complete-history result is distinct, not a relabeling"
 }
