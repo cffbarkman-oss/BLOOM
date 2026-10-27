@@ -1766,7 +1766,7 @@
       "title": "Explicit own-view notification preview and revalidated local export",
       "owner": "overnight_journal",
       "reviewer": "phase_a_routed_review",
-      "state": "component_independently_accepted_composition_pending",
+      "state": "independently_accepted_integrated",
       "base": "1bc195c8",
       "requirement_refs": [
         "docs/bark/production-plan/2026-10-25/baseline/SCREEN-STATE-DEVICE-MAP.md S37 actions export; owner/recipient consent; notification never grants access"
@@ -1807,7 +1807,8 @@
       "admitted_utc": "2026-10-27T15:22:49.421038+00:00",
       "source_compatibility_extension": "Original N47 receipts/runtime pinned and immutable; new exact active P16 manifest +corruption controls; no blanket exemptions/oldhash rewrite",
       "author_evidence": "notification-export/RECEIPT.json",
-      "executed_author_checks": "23 focused Node checks /9 actual browser groups, independent review pending"
+      "executed_author_checks": "23 focused Node checks /9 actual browser groups, independent review pending",
+      "integration": "PS10-I10 / 8d458034de394e73b621808bea2dcc31a3b00c5f"
     },
     {
       "id": "CP-C03",
@@ -1848,7 +1849,7 @@
     {
       "id": "PS10-I10",
       "owner": "root source assembly; overnight_interface test-only driver",
-      "state": "canonical_exact_browser_and_source_pass_review_ready",
+      "state": "independently_accepted_integrated",
       "dependencies": [
         "Exact PS10-P16 component review",
         "Frozen actual index\u2192started notification export driver"
@@ -1863,12 +1864,13 @@
       ],
       "component": "f241bed6b7593f270af854eb94eae1fedb854b81",
       "candidate": "8d458034de394e73b621808bea2dcc31a3b00c5f",
-      "review": null,
+      "review": "3df9d03bed2c8d7c950790f5e5dd0c7bf706d00e",
       "acceptance": "Exact frozen combined tree/sourcechain +actual native index notification entry/export across desktop390/320, exactdownload and no journalwrites; independent review before accepted integration",
       "component_review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46",
       "provisional_preparation_pass": "Isolated f9eaa63224Node+actualindexeddesktop390/320 export PASS; canonical exact code must be checked separately",
       "driver": "35c920855d8a78e93253a34fe8e607a43f23cdf3",
-      "check_artifact": "integration/notification-export-02/CHECKS.json"
+      "check_artifact": "integration/notification-export-02/CHECKS.json",
+      "post_admission_source_check": "reviews/I10/POST-ADMISSION-SOURCE-CHECK.json"
     },
     {
       "id": "CP-C02-H01",
@@ -1889,9 +1891,9 @@
       "id": "PS10-P17",
       "title": "Read-only creator support evidence during unresolved request",
       "owner": "overnight_interface",
-      "state": "admitted_exclusive_implementation_ready",
+      "state": "author_running_source_binding_preparation",
       "reviewer": "phase_a_routed_review",
-      "base": "cf42daed",
+      "base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
       "worktree": "/workspace/BARK-ps10-pending-creator-support",
       "branch": "workstreams/ps10-pending-creator-support-2026-10-27",
       "requirement_refs": [
@@ -1925,8 +1927,10 @@
       "review": null,
       "admitted_utc": "2026-10-27T16:14:18.828284+00:00",
       "source_reference_base": "ecc59442b336dbb3e1010148276a62178d54463c",
-      "worktree_base": "cf42daed",
-      "base_note": "Actual created treecf42 has identical production code to source referenceecc, new canonicaltaskrecord only; author must report full actualbase"
+      "worktree_base": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "base_note": "Actual created treecf42 has identical production code to source referenceecc, new canonicaltaskrecord only; author must report full actualbase",
+      "source_test_layer": "Authorized new explicit SOURCE-INTEGRATION.json and pending-support-source-check.mjs; frozen prior receipts unchanged; archived checker existing runtime receipt options reused",
+      "last_observed_tree": "Clean16:19UTC, no runtime edit/test/frozen candidate asserted from running-agent status alone"
     }
   ],
   "ready_successors": [
@@ -1934,7 +1938,6 @@
     "CP-C02 local direct author G2 executing; freeze patch then cloud exact candidate browser/review",
     "Focused independent launchpad successor gap check with overnight_journal; admission pending evidence",
     "Optional SDK auth/support blocked; Grok reuses consolidated existing research",
-    "P16 existing actor-safe notification export; independent nonoverlapping task admitted; not whole S37 completion",
     "CP-C03 UTC/local display: exact source package ready for second manual local author, start receipt pending",
     "P17 preparedcreator support during unresolvedrequest, independent source lease; I10review/C02fix/C03local separate"
   ],
@@ -1944,7 +1947,7 @@
     "phase-a/launchpad/overnight/workspace-index/",
     "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
   ],
-  "integrated_requirement_count": 10,
+  "integrated_requirement_count": 11,
   "counting_rule": "Only accepted integrated user requirement slices, not sourcefile/fixture/testcase counts. Contract/source prep is dependency output until consumed.",
   "approval_packets": [
     {
@@ -2126,6 +2129,17 @@
       "review": "95c6343875e4a3ee8ed35a6cc27416757424ca73",
       "integration_review": "c4afe3bf4cc0b85801182848676827f661409838",
       "scope": "Actual indexed separate manual order book selected unsent support/partial-unknown export; no staffed case or payment authority"
+    },
+    {
+      "id": "S37-explicit-current-own-notification-reviewed-export",
+      "tasks": [
+        "PS10-P16",
+        "PS10-I10"
+      ],
+      "code": "8d458034de394e73b621808bea2dcc31a3b00c5f",
+      "review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46",
+      "integration_review": "3df9d03bed2c8d7c950790f5e5dd0c7bf706d00e",
+      "scope": "Explicit current actor-safe own notification preview/fresh recheck/exact local download through actual started index; pending action preserved. Synthetic subset only, no general account export/deletion/production privacy or authentication acceptance."
     }
   ],
   "scheduling_priority": {
@@ -2150,5 +2164,16 @@
     "next_assignment": "Existing interface author performing one focused source-only missing launchpad boundary assessment; no second task admitted yet",
     "review_capacity": "Existing reviewer currently I09 then C02; no claim of measured optimum or free capacity",
     "no_new_resources": "Manual owner terminals use approved existing account usage; no new services/accounts/orchestrator/global permission changes"
+  },
+  "execution_checkpoint": {
+    "checked_utc": "2026-10-27T16:21:02.618400+00:00",
+    "coordinator": "Resumed, collected I10 verdict and verified104accepted sourcepins; recording acceptance, no unattended activity claimed between turns",
+    "overnight_interface": "RUNNING P17 source-binding prep; clean observed tree, no candidate/tests yet",
+    "phase_a_routed_review": "FINISHED I10 accepted; no active own harness/browser; available next frozen candidate",
+    "overnight_journal": "FINISHED H01 docs-only plan; BLOCKED waiting corrected C02 runtime, no obsolete test campaign",
+    "CP-C02": "EXTERNAL LOCAL AUTHOR owns next Reset fix; last frozen02 notaccepted; no new live author/tool event available in cloud",
+    "CP-C03": "STAGED, no actual model launch/session supplied",
+    "SDK": "Separate auth/support blocked, no retry",
+    "not_inferred": "Running worker status is not executed code, tests, completion or acceptance"
   }
 }
