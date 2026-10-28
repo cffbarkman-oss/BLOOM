@@ -1,14 +1,14 @@
 {
   "date": "2026-10-28",
-  "head": "8460a0305d59b80081ebe1f816874bce44433c14",
+  "head": "48528278ed9efd5b0c68f67c634bbb1291e46628",
   "pull_request": "https://github.com/cffbarkman-oss/BLOOM/pull/13",
-  "run": 40737084119,
+  "run": 40738386873,
   "jobs": [
     {
-      "id": 122988426051,
+      "id": 122993024794,
       "name": "Bark accepted runtime contracts",
       "conclusion": "failure",
-      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40737084119/job/122988426051",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40738386873/job/122993024794",
       "steps": [
         {
           "name": "Set up job",
@@ -41,10 +41,10 @@
       ]
     },
     {
-      "id": 122988426789,
+      "id": 122993025244,
       "name": "Bark workflow contract and handoff",
       "conclusion": "success",
-      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40737084119/job/122988426789",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40738386873/job/122993025244",
       "steps": [
         {
           "name": "Set up job",
@@ -74,7 +74,7 @@
     }
   ],
   "static_integrity_run": {
-    "id": 40737083849,
+    "id": 40738386649,
     "conclusion": "success"
   },
   "local_kernel_tests": 11,
