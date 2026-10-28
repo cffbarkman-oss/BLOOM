@@ -23,6 +23,11 @@
       "sha256": "b4f9fb9027d14854407fecf0f852350c948a9a4bbcdd01d4ec5dd06598e187be"
     },
     {
+      "path": "GROK-READ-VERIFICATION-OWNER-RELAY.json",
+      "bytes": 10787,
+      "sha256": "f31e9081841dd90489cbaf1fff0f64aba4a111b37b36021c9bc92a32d14b1ff2"
+    },
+    {
       "path": "OWNER-MIGRATION-MANDATE.txt",
       "bytes": 41715,
       "sha256": "7ce7cde25356298a19db9dd5ecaddfda9d26f050ffc999cbeb7ab430d64282fc"

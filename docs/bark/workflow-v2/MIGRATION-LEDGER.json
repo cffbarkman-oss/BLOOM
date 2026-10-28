@@ -33,7 +33,8 @@
     "Created private BARK Development and Integration native GitHub Project1, 14 protocol status options, Core default repository; linked migration Issue14 in blocked state",
     "Negative ready PR15 showed intentional failures as Required and merge disabled; closed unmerged, branch/evidence retained",
     "Installed official native Claude Figma plugin 2.2.157 locally in isolated setup folder; authentication deferred by owner",
-    "Owner performed secure local direct DeepSeek Responses check; actual result HTTP402 preserved; key not retained"
+    "Owner performed secure local direct DeepSeek Responses check; actual result HTTP402 preserved; key not retained",
+    "Owner dispatched bounded read-only check to TOKEN; original report preserved with message provenance. Four reported Core/Research blob hashes independently match."
   ],
   "blockers": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
@@ -43,7 +44,7 @@
     "Cloud host status currently unavailable after authorized preservation dispatch",
     "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass.",
     "DeepSeek API connection attempt returned HTTP402; available account credit needed before reattempt",
-    "Grok GitHub default connection observed but exact identity/scopes and effective Core-write prohibition unverified",
+    "Grok reports owner identity and demonstrated reads; effective credential scopes, Research writes, Core write prohibition and file-publication path remain unverified",
     "Figma OAuth and read/write validation deferred by owner after official plugin installation"
   ],
   "modified_existing_files": [],
@@ -95,7 +96,8 @@
     "Verify exact effective permissions, set required CI/review protections, finish native board/worktree/session/MCP setup only within preservation gates",
     "Run real approved task and DeepSeek pilots, require eligible independent review, record cutover only after all required gates pass",
     "Resume Figma OAuth only on owner instruction; do not grant guessed identities or widen access",
-    "Finish remaining effective credential/direct-push tests after exact identities and supported boundaries are known"
+    "Finish remaining effective credential/direct-push tests after exact identities and supported boundaries are known",
+    "Use actual Grok-token positive/negative evidence; do not test with migration-operator credentials or infer token scope from owner-role flags"
   ],
   "rollback": "No old authority, processes, queues or worktrees changed. Retain all new migration records and preservation copies. Never reset or delete source checkouts. V2 remains inactive; do not replay historical tasks.",
   "owner_pending": [
@@ -117,7 +119,7 @@
   },
   "pending_owner_actions": [
     "Check existing DeepSeek account balance before rerunning the secure provider connection check",
-    "Owner dispatches bounded read-only Grok identity/scope check; no new access grant assumed",
+    "Owner dispatches prepared bounded branch-only Grok permission probe; no credentials, file writes or permission changes authorized",
     "Restore cloud WORKING availability to retrieve the already-authorized preservation export and missing original Git source objects"
   ],
   "owner_deferred": [

@@ -35,7 +35,7 @@
     "Grok": {
       "specialists": 8,
       "repository": "cffbarkman-oss/bark-research",
-      "state": "Owner and UI confirm default GitHub Connected, 75/75 tools enabled; actual identity, Core read-only/Research-write scopes and positive/negative tests pending."
+      "state": "TOKEN reports cffbarkman-oss identity and successful Core/Research reads; four reported blob hashes independently match. Research writes, Core write denial and full file-publication capability unverified; bounded ref probe prepared, not dispatched."
     },
     "Claude Code 1": {
       "model": "claude-sonnet-5-5",
