@@ -1,0 +1,85 @@
+{
+  "date": "2026-10-28",
+  "head": "8460a0305d59b80081ebe1f816874bce44433c14",
+  "pull_request": "https://github.com/cffbarkman-oss/BLOOM/pull/13",
+  "run": 40737084119,
+  "jobs": [
+    {
+      "id": 122988426051,
+      "name": "Bark accepted runtime contracts",
+      "conclusion": "failure",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40737084119/job/122988426051",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Runtime versions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Existing kernel and policy tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Existing workspace integration contracts",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 122988426789,
+      "name": "Bark workflow contract and handoff",
+      "conclusion": "success",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40737084119/job/122988426789",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Historical source and approval integrity",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete handoff and negative controls",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "static_integrity_run": {
+    "id": 40737083849,
+    "conclusion": "success"
+  },
+  "local_kernel_tests": 11,
+  "local_handoff_tests": 28,
+  "source_missing_commits": 5,
+  "readiness": "BLOCKED; no merge or activation",
+  "required_gate_enforcement": "New checks not yet configured as required; independent-approval settings save awaits GitHub identity verification. A failing job is not proof of protected merge blocking."
+}

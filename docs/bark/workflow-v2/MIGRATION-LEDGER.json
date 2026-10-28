@@ -2,7 +2,7 @@
   "migration": "Bark Workflow V2",
   "date": "2026-10-28",
   "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
-  "state": "Stage 0 external cloud preservation/fence blocked; independent knowledge/infrastructure construction in progress; V2 inactive",
+  "state": "Stage 0 cloud preservation/fence blocked; independent construction and publication completed to checkpoint; V2 inactive",
   "completed": [
     "Read all three supplied files",
     "Retrieved all four available Bark - QUESTIONS reader pages",
@@ -23,19 +23,23 @@
     "Native GitHub Desktop cloned full Core history into separate work/bark-core; old dirty checkouts untouched",
     "All 27 I11 artifact hashes verified; phase-a runtime has zero differences from accepted a0bb766c",
     "Existing phase-a npm build/test passed: 11 tests",
-    "Final independent migration helper review passed: 28 tests; source/approval validation passed"
+    "Final independent migration helper review passed: 28 tests; source/approval validation passed",
+    "Published all 54 migration files through connector; remote tree exactly matches staged local tree. Created and attached draft PR13.",
+    "Published and Git-tree-readback verified 39 Research files, including all eight specialist scopes, original overlapping five-report corpus, 18 supplied images plus intake records.",
+    "Hosted static integrity and workflow contract/handoff jobs pass; existing kernel build/tests pass",
+    "Hosted existing workspace source verification fails on same missing original commits; failure preserved without bypass",
+    "Created authoritative migration tracking issue #14"
   ],
   "blockers": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
     "Git CLI remote access denied 403",
     "GitHub connector administration endpoint denied 403",
-    "Chrome GitHub signed out; requested owner login",
     "Full earlier Bloom - Questions history not returned by reader; assistant responses referenced rather than supplied",
     "GitHub requests email identity verification before main protection strengthening can be saved",
-    "Opus model probe blocked: Claude Code 2.1.220 requires >=2.1.280; global updater denied permissions; preparing separate local 2.1.312 installation",
     "DeepSeek API key not present in process environment; no paid call made",
     "Cloud host status currently unavailable after authorized preservation dispatch",
-    "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass."
+    "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass.",
+    "Mac locked: native UI actions blocked; owner unlock and GitHub identity verification requested"
   ],
   "modified_existing_files": [],
   "github_mutations": [
@@ -43,19 +47,54 @@
       "operation": "Created private cffbarkman-oss/bark-research",
       "verified": "UI and connector private/admin readback",
       "reversible": "Preserve repository; no deletion needed"
+    },
+    {
+      "repository": "cffbarkman-oss/BLOOM",
+      "branch": "migration/workflow-v2-2026-10-28",
+      "commit": "8460a0305d59b80081ebe1f816874bce44433c14",
+      "tree": "fe9ca49aee6354d34a6df13d6be79128646e1f65",
+      "files": 54,
+      "pr": "https://github.com/cffbarkman-oss/BLOOM/pull/13",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "repository": "cffbarkman-oss/bark-research",
+      "branch": "main",
+      "commit": "7f67981c1d038449305b614b1308242e18418998",
+      "tree": "2d3246754aee3a08fdd0adcad8c2ebb32e6e8765",
+      "files_verified": 39,
+      "new_grants": false
     }
   ],
   "permission_changes": [],
   "workers_launched": [],
   "production_actions": [],
   "next_safe_actions": [
-    "Finish preservation and verify hashes",
-    "Reconcile missing history and accepted baseline from GitHub and archives",
-    "Construct dormant migration contracts and tests on isolated documentation branch",
-    "Use supported GitHub administration after owner login if available"
+    "Resume native UI only after owner unlock/identity verification",
+    "Recover cloud export and original source objects; do not guess or weaken checks",
+    "Verify exact effective permissions, set required CI/review protections, finish native board/worktree/session/MCP setup only within preservation gates",
+    "Run real approved task and DeepSeek pilots, require eligible independent review, record cutover only after all required gates pass"
   ],
   "rollback": "No old authority, processes, queues or worktrees changed. Retain all new migration records and preservation copies. Never reset or delete source checkouts. V2 remains inactive; do not replay historical tasks.",
   "owner_pending": [
     "WORKING preservation export and freeze-preparation receipt"
+  ],
+  "github_state": {
+    "core_pr": 13,
+    "core_head": "8460a0305d59b80081ebe1f816874bce44433c14",
+    "core_tree": "fe9ca49aee6354d34a6df13d6be79128646e1f65",
+    "research_head": "7f67981c1d038449305b614b1308242e18418998",
+    "issue": 14,
+    "ci_run": 40737084119,
+    "ci_workflow_handoff": "success",
+    "ci_accepted_runtime_source": "failure",
+    "merges": []
+  },
+  "pending_owner_actions": [
+    "Unlock Mac and complete GitHub email verification",
+    "Supply/authorize secure existing DeepSeek API authentication and pilot billing",
+    "Provide colleague/Grok GitHub identities and Figma account/file; no grants until exact review/approval",
+    "Restore access to cloud WORKING so preservation export can be verified; authorized request already sent"
   ]
 }
