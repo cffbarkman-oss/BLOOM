@@ -1,0 +1,20 @@
+name: Bark protected-branch negative probe
+on:
+  pull_request:
+    branches: [main]
+    paths: [.github/workflows/bark-protection-negative.yml]
+permissions:
+  contents: read
+jobs:
+  handoff-negative:
+    name: Bark workflow contract and handoff
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deliberately fail required check; no product test or task
+        run: python3 -c "raise SystemExit('Intentional branch-protection negative probe. Do not merge.')"
+  runtime-negative:
+    name: Bark accepted runtime contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deliberately fail required check; no application qualification
+        run: python3 -c "raise SystemExit('Intentional required-check failure. No product runtime changed.')"
