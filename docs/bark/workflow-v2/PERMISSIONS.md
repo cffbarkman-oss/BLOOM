@@ -8,7 +8,7 @@
 | Colleague | Approved development access | Identity and exact grants not yet supplied/verified; do not invite guessed identities |
 | Grok shared cloud account | Core read-only, Research read/write | Dedicated identity/scoped credential not yet configured; both positive and forbidden operations untested |
 | Five implementation workers | Authorized context read, assigned local worktree write; no integration | No active V2 workers yet; Git worktrees are not credential isolation |
-| Opus | Core/Research read, controlled design/Figma writes and prototypes | Native model/auth and MCP/permissions require live verification; no blanket source write grant |
+| Opus | Core/Research read, controlled design/Figma writes and prototypes | Native authenticated model response verified; MCP, tools, context and effective permissions still require verification |
 | CONTROL | Integration branch writes, PR creation, gated merge | Dedicated active authority not transferred; independent-review/required-check enforcement must be verified |
 
 Enforcement must include restricted credentials or a supported local execution boundary. Never give worker processes CONTROL's GitHub token, production credentials, browser account stores, unrelated project paths or unrestricted filesystem authority. Native CLI settings, instructions and deny-command lists alone do not prove isolation. Test actual allowed and prohibited operations in disposable non-production fixtures.

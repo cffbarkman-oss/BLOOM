@@ -4,6 +4,8 @@ Owner-approved target; migration in progress. **V2 is inactive.** This branch re
 
 Read in order:
 
+The [verified construction checkpoint](COMPLETION-CHECKPOINT.txt) provides the requested A–J report, exact evidence, remaining owner actions and resumption instructions. Its verdict is NOT READY; V2 remains inactive.
+
 1. [Authority contract](AUTHORITY.md), [decision provenance](DECISION-REGISTER.json), and [supersessions](SUPERSESSIONS.md).
 2. [Knowledge and roadmap index](KNOWLEDGE.md), [historical coverage and gaps](HISTORY-VERIFICATION.md).
 3. [Migration ledger](MIGRATION-LEDGER.json), [cutover and recovery](CUTOVER.md).
