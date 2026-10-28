@@ -38,6 +38,11 @@
       "sha256": "f31e9081841dd90489cbaf1fff0f64aba4a111b37b36021c9bc92a32d14b1ff2"
     },
     {
+      "path": "GROK-REMOTE-AUTH-BLOCKER-OWNER-RELAY.json",
+      "bytes": 4615,
+      "sha256": "31df2dfdf4c66139105401d3a10144cb8d9238cd6ff84a755131e978be1ed616"
+    },
+    {
       "path": "OWNER-MIGRATION-MANDATE.txt",
       "bytes": 41715,
       "sha256": "7ce7cde25356298a19db9dd5ecaddfda9d26f050ffc999cbeb7ab430d64282fc"

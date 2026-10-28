@@ -61,3 +61,8 @@ https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/m
 https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app
 https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md
 https://github.com/github/github-mcp-server/blob/main/README.md
+
+29 October 2026 — subsequent compatibility finding and correction
+TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.
+GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized.
+The remote configuration is retained as an unexecuted historical proposal, not a supported installation recipe. Team-secret binding and exact local command-server secret inheritance remain unverified. No team conversion, paid upgrade or permanent broker is approved. A separate dummy-only direct official server feasibility pilot is prepared for owner review; it is not permission to collect real tokens.

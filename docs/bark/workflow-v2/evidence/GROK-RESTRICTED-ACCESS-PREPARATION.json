@@ -1,6 +1,6 @@
 {
   "date": "2026-10-28",
-  "status": "OWNER_APPROVED_NOT_APPLIED",
+  "status": "OWNER_APPROVED_REMOTE_ROUTE_BLOCKED_NOT_APPLIED",
   "approval_source": "sources/GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json",
   "independent_package_review": "PASS; existing history_verification agent found no material issue in dormant package",
   "github_email_verification": "owner completed; both new-token forms accessible",
@@ -36,8 +36,10 @@
     "expiration": "2026-11-27",
     "generated": false
   },
-  "grok_custom_authentication_ui": "not yet visible; native AX click no effect and coordinate click noWindowsAvailable; owner asked to open Connect apps custom MCP controls",
+  "grok_custom_authentication_ui": "TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.",
   "secrets_created_read_or_saved": false,
   "old_broad_connection_removed": false,
-  "v2_active": false
+  "v2_active": false,
+  "research_no_merge_credential_correction": "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized.",
+  "new_local_execution_pilot": "Proposed dummy-only direct official server compatibility pilot; owner decision pending, not executed"
 }

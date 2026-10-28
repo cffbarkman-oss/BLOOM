@@ -37,7 +37,8 @@
     "Owner dispatched bounded read-only check to TOKEN; original report preserved with message provenance. Four reported Core/Research blob hashes independently match.",
     "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested.",
     "Owner explicitly approved account-wide Grok GitHub replacement in message msg_01a184b4-c66a-74b2-bdda-39bda3a9269e. Two restricted connections independently reviewed; secure credential binding, removal of broad routes and live retests remain pending. No token generated or connection replaced.",
-    "Prepared Core and Research token forms with exact selected repositories and approved minimal permissions; owner completed GitHub email verification; no credential generated."
+    "Prepared Core and Research token forms with exact selected repositories and approved minimal permissions; owner completed GitHub email verification; no credential generated.",
+    "Preserved owner-relayed TOKEN remote-auth blocker; independently reviewed Cursor support and GitHub official configuration/merge permission documentation."
   ],
   "blockers": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
@@ -48,7 +49,9 @@
     "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass.",
     "DeepSeek API connection attempt returned HTTP402; available account credit needed before reattempt",
     "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested. Restricted replacement approved but not applied.",
-    "Figma OAuth and read/write validation deferred by owner after official plugin installation"
+    "Figma OAuth and read/write validation deferred by owner after official plugin installation",
+    "TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.",
+    "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized."
   ],
   "modified_existing_files": [],
   "github_mutations": [
@@ -121,25 +124,26 @@
   ],
   "github_state": {
     "core_pr": 13,
-    "core_head": "7eb8db7d26ec356e4c70aae92b8e0a59f2d921fa",
-    "core_tree": "7ef3f2972f4593d34c027c835fa32138f4090742",
+    "core_head": "9240202f97666dcc3322935ba0d825e634176de9",
+    "core_tree": "85899cdbc0458d9edafd94f3d27fa85154075917",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
     "ci_run": 40739871794,
     "ci_workflow_handoff": "success",
     "ci_accepted_runtime_source": "failure",
     "merges": [],
-    "note": "Known published parent before this permission-failure checkpoint. No merge.",
+    "note": "Known published parent before remote-auth blocker checkpoint; no merges.",
     "project": "https://github.com/users/cffbarkman-oss/projects/1",
     "negative_pr": 15
   },
   "pending_owner_actions": [
     "Check existing DeepSeek account balance before rerunning the secure provider connection check",
-    "Open Grok Connect apps custom MCP controls to verify secure credential entry; generate/enter restricted keys only through secure UI after preparation.",
+    "Choose whether to authorize the concrete dummy-only direct official command-server compatibility pilot; no real credential collection or operational setup included.",
     "Restore cloud WORKING availability to retrieve the already-authorized preservation export and missing original Git source objects"
   ],
   "owner_deferred": [
     "Colleague setup",
     "Figma sign-in and file selection"
-  ]
+  ],
+  "latest_update_local": "2026-10-29"
 }

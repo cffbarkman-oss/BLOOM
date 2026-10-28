@@ -1,5 +1,5 @@
 {
-  "_status": "DORMANT REVIEW TEMPLATE: owner-approved replacement and secure host credential binding required; do not commit rendered secrets",
+  "_status": "BLOCKED HISTORICAL REMOTE TEMPLATE: secure header binding unavailable; do not run or render secrets. Owner replacement approval remains valid; this transport is not qualified.",
   "mcpServers": {
     "bark-core-read": {
       "type": "http",
@@ -17,5 +17,6 @@
         "X-MCP-Tools": "get_me,get_file_contents,get_commit,list_branches,create_branch,create_or_update_file,push_files"
       }
     }
-  }
+  },
+  "_permission_correction": "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized."
 }
