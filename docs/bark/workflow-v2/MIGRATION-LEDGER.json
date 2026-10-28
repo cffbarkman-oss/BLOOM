@@ -34,7 +34,10 @@
     "Negative ready PR15 showed intentional failures as Required and merge disabled; closed unmerged, branch/evidence retained",
     "Installed official native Claude Figma plugin 2.2.157 locally in isolated setup folder; authentication deferred by owner",
     "Owner performed secure local direct DeepSeek Responses check; actual result HTTP402 preserved; key not retained",
-    "Owner dispatched bounded read-only check to TOKEN; original report preserved with message provenance. Four reported Core/Research blob hashes independently match."
+    "Owner dispatched bounded read-only check to TOKEN; original report preserved with message provenance. Four reported Core/Research blob hashes independently match.",
+    "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested.",
+    "Owner explicitly approved account-wide Grok GitHub replacement in message msg_01a184b4-c66a-74b2-bdda-39bda3a9269e. Two restricted connections independently reviewed; secure credential binding, removal of broad routes and live retests remain pending. No token generated or connection replaced.",
+    "Prepared Core and Research token forms with exact selected repositories and approved minimal permissions; owner completed GitHub email verification; no credential generated."
   ],
   "blockers": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
@@ -44,7 +47,7 @@
     "Cloud host status currently unavailable after authorized preservation dispatch",
     "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass.",
     "DeepSeek API connection attempt returned HTTP402; available account credit needed before reattempt",
-    "Grok reports owner identity and demonstrated reads; effective credential scopes, Research writes, Core write prohibition and file-publication path remain unverified",
+    "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested. Restricted replacement approved but not applied.",
     "Figma OAuth and read/write validation deferred by owner after official plugin installation"
   ],
   "modified_existing_files": [],
@@ -79,6 +82,12 @@
     {
       "operation": "Ready negative PR15, deliberately failing required checks; verified UI merge blocking, closed unmerged, branch retained",
       "url": "https://github.com/cffbarkman-oss/BLOOM/pull/15"
+    },
+    {
+      "operation": "Owner-dispatched TOKEN bounded permission test created two empty branches; migration operator only read back both refs",
+      "evidence": "evidence/GROK-PERMISSION-PROBE-RESULT.json",
+      "core_prohibition": "FAIL",
+      "branches_preserved": true
     }
   ],
   "permission_changes": [
@@ -87,6 +96,13 @@
       "target": "main",
       "type": "Strengthened protection, no broader access granted",
       "verified": "UI save and readback, ready negative PR15 required failures and disabled merge"
+    },
+    {
+      "target": "Grok GitHub account-wide",
+      "owner_approved": true,
+      "approval_message_id": "msg_01a184b4-c66a-74b2-bdda-39bda3a9269e",
+      "applied": false,
+      "status": "two restricted token forms prepared; secure destination and owner secret entry pending"
     }
   ],
   "workers_launched": [],
@@ -105,21 +121,21 @@
   ],
   "github_state": {
     "core_pr": 13,
-    "core_head": "b8c469d1d5a1a9f7406403a5d0e1f8867a357493",
-    "core_tree": "6d681202a8b9680359728dabe59054c721fd54a7",
+    "core_head": "7eb8db7d26ec356e4c70aae92b8e0a59f2d921fa",
+    "core_tree": "7ef3f2972f4593d34c027c835fa32138f4090742",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
     "ci_run": 40739871794,
     "ci_workflow_handoff": "success",
     "ci_accepted_runtime_source": "failure",
     "merges": [],
-    "note": "Known parent before publication of this resumption checkpoint; CI receipt identifies exact tested parent. No merges.",
+    "note": "Known published parent before this permission-failure checkpoint. No merge.",
     "project": "https://github.com/users/cffbarkman-oss/projects/1",
     "negative_pr": 15
   },
   "pending_owner_actions": [
     "Check existing DeepSeek account balance before rerunning the secure provider connection check",
-    "Owner dispatches prepared bounded branch-only Grok permission probe; no credentials, file writes or permission changes authorized",
+    "Open Grok Connect apps custom MCP controls to verify secure credential entry; generate/enter restricted keys only through secure UI after preparation.",
     "Restore cloud WORKING availability to retrieve the already-authorized preservation export and missing original Git source objects"
   ],
   "owner_deferred": [

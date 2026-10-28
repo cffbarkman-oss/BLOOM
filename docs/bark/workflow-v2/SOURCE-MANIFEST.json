@@ -23,6 +23,16 @@
       "sha256": "b4f9fb9027d14854407fecf0f852350c948a9a4bbcdd01d4ec5dd06598e187be"
     },
     {
+      "path": "GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json",
+      "bytes": 1312,
+      "sha256": "b96edabc036f31d5015003ee6dbb15f56dc037d4ef39160cc9c05ee15e097d68"
+    },
+    {
+      "path": "GROK-PERMISSION-PROBE-OWNER-RELAY.json",
+      "bytes": 4138,
+      "sha256": "8ff36bf5675043842b41f54d64c5ab85e9fff466a42721b3974d5cf54a133bfd"
+    },
+    {
       "path": "GROK-READ-VERIFICATION-OWNER-RELAY.json",
       "bytes": 10787,
       "sha256": "f31e9081841dd90489cbaf1fff0f64aba4a111b37b36021c9bc92a32d14b1ff2"

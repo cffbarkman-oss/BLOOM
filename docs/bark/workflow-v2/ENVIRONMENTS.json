@@ -35,7 +35,7 @@
     "Grok": {
       "specialists": 8,
       "repository": "cffbarkman-oss/bark-research",
-      "state": "TOKEN reports cffbarkman-oss identity and successful Core/Research reads; four reported blob hashes independently match. Research writes, Core write denial and full file-publication capability unverified; bounded ref probe prepared, not dispatched."
+      "state": "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested. Owner explicitly approved account-wide Grok GitHub replacement in message msg_01a184b4-c66a-74b2-bdda-39bda3a9269e. Two restricted connections independently reviewed; secure credential binding, removal of broad routes and live retests remain pending. No token generated or connection replaced."
     },
     "Claude Code 1": {
       "model": "claude-sonnet-5-5",

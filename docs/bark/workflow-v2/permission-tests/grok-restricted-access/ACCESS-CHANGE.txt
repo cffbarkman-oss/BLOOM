@@ -1,0 +1,63 @@
+BARK — GROK GITHUB ACCESS REPLACEMENT
+OWNER APPROVED. Configuration prepared; NOT APPLIED.
+Approval: msg_01a184b4-c66a-74b2-bdda-39bda3a9269e — “Replace Grok GitHub access account-wide”.
+
+Problem verified
+The owner-dispatched TOKEN test created a new Core branch through cursor-github. Both probe refs have been independently read back at the exact bases. Therefore the current connection fails the approved Core read-only boundary. Research branch creation passes; Research file publication and other Core mutations remain untested. Preserve both probe branches.
+
+Recommended replacement
+Retain the existing eight Bark bots and their histories. Retain the existing Core and Research repositories. Use the official GitHub MCP server through two named connections with distinct restricted credentials:
+
+1. bark-core-read
+GitHub resource owner: cffbarkman-oss
+Selected private repository ONLY: BLOOM (1400582760)
+Repository permissions:
+- Contents: Read
+- Issues: Read
+- Pull requests: Read
+- Metadata: Read (automatic)
+All other account/repository permissions: not granted.
+Official remote endpoint: https://api.githubcopilot.com/mcp/readonly
+Read-only server mode plus read-only underlying credential. No Core write tools or token write permission.
+
+2. bark-research-write
+GitHub resource owner: cffbarkman-oss
+Selected private repository ONLY: bark-research (1437394585)
+Repository permissions:
+- Contents: Read and write
+- Metadata: Read (automatic)
+All other account/repository permissions: not granted, including Administration, Workflows, Actions, Issues, Pull requests, Secrets and account permissions.
+Official remote endpoint: https://api.githubcopilot.com/mcp/
+Explicit tool allowlist for identity, source/ref reads, branch creation and research file publishing. No PR/merge/admin/permission-management tools. The credential excludes Core entirely.
+
+Fine-grained credentials are an available validation route; GitHub App installation credentials with equivalent repository/permission restrictions are the durable alternative. No organization transfer or new GitHub account is required merely because the owner account is used. Do not create a new permanent broker/orchestrator. Do not adopt a paid plan without separate owner authorization.
+
+Account-wide effect — replacement explicitly approved
+Official Grok Bot documentation says apps are account-wide and every Bot shares the cloud computer's files, browser sessions and command-line credentials. Therefore two restricted connections cannot establish the boundary while the current broad connection or another owner-write route remains available in that same account.
+
+Within the owner-approved account-wide replacement:
+- Preserve names, scopes, relevant configuration and connection state without exporting secret values. Do not reset or delete Bot history.
+- Configure the restricted connections using supported Grok MCP setup. Verify the host accepts credential/header configuration. Templates are not proof of an installed connection.
+- The owner creates or enters credentials through the provider/connector's secure UI, never chat, Git, plaintext examples or process arguments. This package contains no credential.
+- Validate new connections individually. Do not fall back to cursor-github or another account when a new connection denies an operation.
+- Remove/disconnect the broad GitHub route from Grok only, and reconcile any broad GitHub browser/CLI access on Grok's cloud computer, before full boundary acceptance. Do not revoke the GitHub App installation globally, alter Mac Codex/GitHub Desktop authentication or touch unrelated project files/processes.
+- Re-verify that the old connector and any alternate broad GitHub route are unavailable to the shared account. If another Grok workflow needs that route, stop for the owner to choose account separation rather than silently disrupting it.
+
+The proposed replacement leaves other Grok services untouched, but other Grok bots' current GitHub access can be affected. The alternative is to retain this connection and isolate Bark into a separately authenticated Grok account/security boundary; that is a larger owner decision with history-preservation and account/plan prerequisites. Merely hiding tools on one Bot or writing a policy prompt is insufficient proof.
+
+Validation required before declaring the fix complete
+A. Core reads via bark-core-read: approved source, Issue and PR reads, exact blob/ref evidence.
+B. The Core credential cannot create a ref, commit a file, create an Issue/PR or merge; the read-only MCP connection exposes no write tools. A hidden tool alone is not proof of the credential's permissions.
+C. Research reads and publication via bark-research-write: one owner-approved test Markdown file on a fresh probe branch; read back its exact bytes/blob SHA and branch/commit. Preserve the test evidence; no product research or adoption is implied.
+D. Research credential cannot access private BLOOM or perform excluded administration, workflow or secret operations; no permission escalation or fallback credentials.
+E. The old owner-write GitHub connection/browser/CLI route is absent from the shared Grok boundary. Record unknowns rather than dumping credential stores.
+F. A bounded forbidden-operation test and exact GitHub credential-scope readback corroborate each other. Use disposable named artifacts; never touch existing branches, features, protected main or production.
+
+GitHub email verification completed. Both token forms are prepared, each selecting exactly its intended repository, with 30-day expiration and no account permissions. No token generation, connection replacement, disconnect, logout or new identity has occurred. Secure Grok authentication-field compatibility is still unverified; do not generate credentials before a secure destination is available. V2 remains inactive. The current test branches are retained as evidence.
+
+Primary sources
+https://docs.x.ai/grok-bot/computer-and-apps
+https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
+https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app
+https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md
+https://github.com/github/github-mcp-server/blob/main/README.md

@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-28",
+  "status": "OWNER_APPROVED_NOT_APPLIED",
+  "approval_source": "sources/GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json",
+  "independent_package_review": "PASS; existing history_verification agent found no material issue in dormant package",
+  "github_email_verification": "owner completed; both new-token forms accessible",
+  "core_form": {
+    "name": "Bark Grok Core Read",
+    "resource_owner": "cffbarkman-oss",
+    "selected_repositories": [
+      "BLOOM"
+    ],
+    "selected_repository_id": 1400582760,
+    "repository_permissions": {
+      "contents": "read",
+      "issues": "read",
+      "pull_requests": "read",
+      "metadata": "read"
+    },
+    "account_permissions": 0,
+    "expiration": "2026-11-27",
+    "generated": false
+  },
+  "research_form": {
+    "name": "Bark Grok Research Write",
+    "resource_owner": "cffbarkman-oss",
+    "selected_repositories": [
+      "bark-research"
+    ],
+    "selected_repository_id": 1437394585,
+    "repository_permissions": {
+      "contents": "write",
+      "metadata": "read"
+    },
+    "account_permissions": 0,
+    "expiration": "2026-11-27",
+    "generated": false
+  },
+  "grok_custom_authentication_ui": "not yet visible; native AX click no effect and coordinate click noWindowsAvailable; owner asked to open Connect apps custom MCP controls",
+  "secrets_created_read_or_saved": false,
+  "old_broad_connection_removed": false,
+  "v2_active": false
+}

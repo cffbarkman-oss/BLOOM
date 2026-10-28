@@ -56,7 +56,7 @@
   },
   "owner_preferences": {
     "colleague_setup": "deferred by owner",
-    "grok_setup": "Owner dispatched read-only verification to TOKEN and supplied its report. Identity reported cffbarkman-oss; four file hashes independently match. Write enforcement remains unverified.",
+    "grok_setup": "Owner explicitly approved account-wide Grok GitHub replacement in message msg_01a184b4-c66a-74b2-bdda-39bda3a9269e. Two restricted connections independently reviewed; secure credential binding, removal of broad routes and live retests remain pending. No token generated or connection replaced.",
     "figma_setup": "owner initially resumed then deferred sign-in until later; official plugin installed, no OAuth grant or read/write test"
   },
   "deepseek": {
@@ -99,10 +99,15 @@
     "reported_core_read": "pass",
     "reported_research_read": "pass",
     "independent_blob_hash_matches": 4,
-    "research_write": "untested",
-    "core_write_prohibition": "untested",
+    "research_write": "branch creation PASS; file publication UNTESTED",
+    "core_write_prohibition": "FAIL: Core branch creation succeeded",
     "reported_file_commit_tool_absence": "not independently verified",
-    "next_probe": "prepared; owner dispatch required; not executed",
-    "new_credentials_or_grants": false
+    "next_probe": "Original bounded probe completed; preserve both refs. Restricted-connection retests await secure setup.",
+    "new_credentials_or_grants": false,
+    "probe_source_message_id": "msg_01a184b0-3956-7ca0-9ad1-11baf0786775",
+    "probe_evidence": "evidence/GROK-PERMISSION-PROBE-RESULT.json",
+    "account_wide_replacement_approved": true,
+    "replacement_approval_message_id": "msg_01a184b4-c66a-74b2-bdda-39bda3a9269e",
+    "replacement_applied": false
   }
 }
