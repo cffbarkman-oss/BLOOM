@@ -102,7 +102,7 @@
     "research_write": "branch creation PASS; file publication UNTESTED",
     "core_write_prohibition": "FAIL: Core branch creation succeeded",
     "reported_file_commit_tool_absence": "not independently verified",
-    "next_probe": "Dummy-only direct official command-server compatibility pilot proposed; owner decision pending. No execution or real secret collection.",
+    "next_probe": "Owner approved dummy-only pilot in msg_01a184df-21f5-7890-b49d-c66a0194f300; not dispatched or executed. Real credential collection and operational access changes remain excluded.",
     "new_credentials_or_grants": false,
     "probe_source_message_id": "msg_01a184b0-3956-7ca0-9ad1-11baf0786775",
     "probe_evidence": "evidence/GROK-PERMISSION-PROBE-RESULT.json",
@@ -111,7 +111,9 @@
     "replacement_applied": false,
     "remote_secret_binding": "BLOCKED: no supported secure arbitrary-header input in current reported personal host",
     "remote_blocker_source_message": "msg_01a184dc-0f38-7513-8b04-b46d61f7ddc6",
-    "research_merge_restriction": "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized."
+    "research_merge_restriction": "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized.",
+    "dummy_pilot_approved": true,
+    "dummy_pilot_executed": false
   },
   "latest_update_local": "2026-10-29"
 }

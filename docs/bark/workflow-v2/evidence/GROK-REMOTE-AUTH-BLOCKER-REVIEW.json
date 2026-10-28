@@ -30,7 +30,7 @@
   "token_forms": "Prepared only; do not generate while route is unsupported",
   "existing_grok_connection": "TOKEN reports still active; no change performed by migration operator",
   "probe_refs": "TOKEN reports intact; not re-mutated",
-  "proposed_next": "Owner decision on bounded dummy-only direct official command-server compatibility pilot; no implementation approval inferred",
+  "proposed_next": "Owner approved dummy-only pilot in msg_01a184df-21f5-7890-b49d-c66a0194f300; not dispatched or executed. Real credential collection and operational access changes remain excluded.",
   "v2_active": false,
   "installed_software": false,
   "credentials_created_or_collected": false,

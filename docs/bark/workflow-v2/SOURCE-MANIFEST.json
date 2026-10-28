@@ -28,6 +28,11 @@
       "sha256": "b96edabc036f31d5015003ee6dbb15f56dc037d4ef39160cc9c05ee15e097d68"
     },
     {
+      "path": "GROK-DUMMY-PILOT-OWNER-APPROVAL.json",
+      "bytes": 1290,
+      "sha256": "c059abb41c9bd199f798e1665586b6afc2e730ea3324d7e1b6bc509cdc7e3a70"
+    },
+    {
       "path": "GROK-PERMISSION-PROBE-OWNER-RELAY.json",
       "bytes": 4138,
       "sha256": "8ff36bf5675043842b41f54d64c5ab85e9fff466a42721b3974d5cf54a133bfd"
