@@ -1,0 +1,59 @@
+{
+  "status": "PRESERVATION_ONLY_NO_OPERATIONAL_CUTOVER",
+  "request_source_thread": "01a18374-7089-7a82-ac40-d7cb28ad1ce6",
+  "authority": "Owner-authorized temporary migration operator requested preservation/freeze preparation only. No historical feature work, V2 activation, lease reassignment or integration-authority transfer.",
+  "current_integration_authority": "Bark - WORKING, under existing source records; no transfer performed",
+  "accepted_runtime": "a0bb766c805b749a0009de01af3f5c4343710616",
+  "accepted_review": "378c466e494803d60897de25424f91599cde51e6",
+  "published_carrier": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "unpublished_metadata": "d01a4aa30b9b86c81792f63dd0a27c76b241597c",
+  "unpublished_metadata_scope": "11 docs/register/post-admission files; no runtime change from accepted I11",
+  "CP_C04_remote_packet": "7113229c1d792257b7894305f360d55604aaec3f",
+  "leases": [
+    {"task":"root integration","owner":"WORKING","paths":["phase-a/launchpad/overnight/launcher.mjs","phase-a/launchpad/overnight/workspace-index/","docs/bark/workstreams/2026-10-26-ps10/"],"state":"retained, not transferred"},
+    {"task":"CP-C03","lease":"CP-C03-local-chart-clock-r1-01","generation":1,"owner":"original local Claude author","state":"retained; correction reported saved locally, not exported from Mac or accepted here"},
+    {"task":"CP-C04","lease":"CP-C04-local-navigation-r1-01","generation":1,"state":"reserved; execution not verified; remains paused"},
+    {"task":"CP-R01","lease":"CP-R01-clock-readonly-r1-01","generation":1,"state":"external completion reported; do not replay reserved session"},
+    {"task":"CP-C02","state":"accepted/integrated; original author lease closed"},
+    {"task":"P17","state":"accepted/integrated; runtime lease released"},
+    {"task":"AE pilot","state":"source relinquished; continuation owns fenced destination; no native dispatch here"}
+  ],
+  "outbox": {
+    "source_snapshot": "AE-T01-native-v1 reconciling, revision5/fence2; dispatch acknowledged; four retained historical reservations; not live authority",
+    "destination_last_durable_evidence": "8f72c3ea: generation4; v1 cancelled revision7/fence3 and v2 failed revision5/fence4; both dispatch outboxes acknowledged; four reservations retained",
+    "pending_unacknowledged_delivery_found_in_inspected_SQL": false,
+    "destination_live_database_available_here": false,
+    "unresolved_non_SQL_handoffs": ["CP-C03 corrected patch/report on Mac, reported hash d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435; no publication/adjudication", "CP-R01 result on Mac, not exported or adjudicated here", "CP-C04 manual staging/execution unverified; packet publication verified"]
+  },
+  "live_writers": {"Bark_source_writer_observed_on_this_host":false,"external_Mac_process_quiescence_verified":false,"processes_signalled":false,"writer_intent_or_lease_changed":false},
+  "fence_cutover_prerequisites_not_executed": [
+    "Pin the actual owner-approved V2 contract/version/hash and exact role/permission supersession; target approval alone does not operate CONTROL",
+    "Independently verify external author/reviewer and destination pilot writer quiescence; collect existing results before any replacement",
+    "If a writer is found, use its documented checkpoint or durable cancellation-intent-before-signal procedure under explicit operating authority; verify exact process identity and child termination; no broad kill",
+    "Preserve source refs, statuses, patches, manifests, journals and acknowledged/uncertain operation identities together",
+    "Record a single cutover receipt fencing old admission/integration authority, then separately acknowledge the recipient; never enable two coordinators",
+    "Preserve task IDs, generations and operation IDs; explicitly quarantine stale results; do not replay old queues",
+    "No old-source SDK Store opening: its normal constructor increments generation and changes nonterminal state. Only destination authority may later reconcile pilot under separate approval",
+    "Merge, release, financial, credential, protected-project and spending boundaries remain separate approvals"
+  ],
+  "rollback_not_executed": [
+    "Quiesce/fence any new V2 writer first; preserve its post-cutover work and operation records",
+    "Reconcile all acknowledged/uncertain effects before selecting an earlier snapshot; do not roll an outbox back to resendable state",
+    "Restore into new empty backup directories using bundle plus shallow metadata and exact CAS snapshots; never reset an original worktree",
+    "Restore only the explicitly nominated single authority after owner approval; do not resurrect relinquished source pilot generations",
+    "Rollback preserves pause; it is not permission to resume feature work"
+  ],
+  "not_exported": [
+    "Credentials/auth stores/private keys, raw environment or managed configuration, personal browser profiles/cookies, unrelated projects",
+    "Mac-only CP-C03 correction and CP-R01 raw result; inaccessible here; source provenance and retrieval paths recorded",
+    "Destination generation4 SQLite file/live locks/process tree; inaccessible here; immutable ownership and terminal/outbox evidence exported",
+    "Full Git object ancestry/trees for nine remote-only heads absent from original shallow object store; 96 heads pinned and 205 changed text files exported as overlays, not invented Git commits",
+    "Any inaccessible V2 contract or raw model reasoning/session authentication data"
+  ],
+  "source_security": "All local Git blob contents and captured source extras audited, including supported archive entries; no flagged secret patterns or credential-named files found. Credentials/global state were never deliberately traversed. No absolute safety claim for arbitrary undocumented secrets.",
+  "product_tests_run": false,
+  "controller_initialized": false,
+  "leases_reassigned": false,
+  "old_branch_refs_changed": false,
+  "CONTROL_activated": false
+}

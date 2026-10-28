@@ -1,0 +1,6 @@
+{
+  "source": "Read-only PROMPTS reconciliation, completed 2026-10-28; secondary evidence, not a direct Mac file audit by this exporter",
+  "CP_C03": {"workspace":"/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C03/workspace","files":[".claude-results/REPORT.md",".claude-results/cmd-log.txt"],"reported_correction_patch_sha256":"d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435","required":"Mac migration operator preserves actual correction patch, report, test evidence, file hashes, baseline/session and lease without restarting author; no independent browser acceptance inferred"},
+  "CP_R01": {"result":"/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-R01/.claude-results/RESULT.json","required":"Mac operator preserves existing result/session/dispatch identity; do not rerun reserved session; original review target74536f6d remains distinct from correction"},
+  "destination_pilot": {"thread":"01a179e8-bf63-742b-8b9f-54a4c2c98075","last_published_head":"f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6","required":"If retiring destination, authorized operator must obtain read-only backup API snapshot of its actual generation4 journal and live-writer evidence. Source generation2 transfer backup cannot substitute."}
+}

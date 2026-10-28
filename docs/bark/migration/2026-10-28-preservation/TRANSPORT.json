@@ -1,0 +1,1509 @@
+{
+  "schema": 1,
+  "scope": "private repository preservation parts; no code execution or authority transfer",
+  "created_utc": "2026-10-28T17:28:28.741759+00:00",
+  "base64_convention": "ASCII, no newline; each part independently decodable; concatenate decoded bytes in index order",
+  "part_raw_bytes_max": 716800,
+  "artifacts": [
+    {
+      "name": "bark-all-local-history.bundle",
+      "bytes": 70312500,
+      "sha256": "2ab4414ddd7c225099c4ed148bed8d6f66492e3e342ec7c196914f202b4b9755",
+      "parts": [
+        {
+          "path": "parts/bark-all-local-history.bundle.part0001.b64",
+          "index": 1,
+          "bytes": 716800,
+          "sha256": "5ac1c9bf9bf6bbe77aa4e4b0db2f5850c86ec5a27febcd84b8acf85e8c46826b",
+          "text_bytes": 955736,
+          "text_sha256": "a3c049b76edbcd845f259b11621f77f6a2bed254d4aac48ad2413099146923e8",
+          "git_blob": "6315d8994d14d7436cf16f83d79caee4df2bd592"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0002.b64",
+          "index": 2,
+          "bytes": 716800,
+          "sha256": "3784c85450a69e01069f4131cc00c5c66d3f527d3d771a40423f0ecf9ddccde9",
+          "text_bytes": 955736,
+          "text_sha256": "b532eb66242a1c4821b48d092a6ce2c4633a3270abb26fa4643496da5621b479",
+          "git_blob": "4757f3ba9d4fca4f2c70dbadc392d76811d22bcd"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0003.b64",
+          "index": 3,
+          "bytes": 716800,
+          "sha256": "9445ec0fecd070228072a6662fbe03c24b07c5eadfbf96ae8aa33944eea19b3e",
+          "text_bytes": 955736,
+          "text_sha256": "d490afef57bcf21e3b1ccf42377b8e063cffefc49e561ea08e4c5f1a0b7f2c27",
+          "git_blob": "1e508d72753070565bd9a5e7ee6c863bf177ca88"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0004.b64",
+          "index": 4,
+          "bytes": 716800,
+          "sha256": "415c2fd2c5bc6bf9282b25912e05cb9f8c09c188b4c49ced1ef6c7917b3c75bd",
+          "text_bytes": 955736,
+          "text_sha256": "c806e3a8a5d77390b61ce88f23bb7a58bd0ef826de7a1bf6b880f316aa973469",
+          "git_blob": "ff5cf13bc9ca0258ecd915568a83c9ac29c61c4f"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0005.b64",
+          "index": 5,
+          "bytes": 716800,
+          "sha256": "cddd152d38d48e3bb5fae39dec77e3393e3ec8e79cc6828c20359a46d3606e7a",
+          "text_bytes": 955736,
+          "text_sha256": "f1fe11c0a0d101130e4f7373f79a73f3a6839d67057d319ba445a1a96967d65d",
+          "git_blob": "07453ed802dd849d09ccc19669a0b338fda9d23d"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0006.b64",
+          "index": 6,
+          "bytes": 716800,
+          "sha256": "8d7561ae53d7b39c17a8f2eec638b5e2d53e2865f757573d4f3ab03ead9b1a0a",
+          "text_bytes": 955736,
+          "text_sha256": "0e089aca267dcbbacb2c03dfbc610bb77d1af60ca3cb17bfceca92fb71d2ef9f",
+          "git_blob": "7a69cded00e3b913caa9519a937da3bfcec28b92"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0007.b64",
+          "index": 7,
+          "bytes": 716800,
+          "sha256": "1fd4345abc226d4e8c77ac1ac77ebb3693d93b2154cfad9fe0cdc9cec6e39f59",
+          "text_bytes": 955736,
+          "text_sha256": "0f69e438f7d2d02c7653233a907d409a13aeae4e1c1bf6f2f1c1c0fffb57adfc",
+          "git_blob": "6be53dc30c220118537c831bf2ddb3351f7f3d99"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0008.b64",
+          "index": 8,
+          "bytes": 716800,
+          "sha256": "8cb627a311b4693d523b73b848637ccce827ea2b65b1a05ec66c2b495ea2a37f",
+          "text_bytes": 955736,
+          "text_sha256": "3bdcdc545bea237159d32983f1e061ac7170b46fbd0386e5a3006072734eeee6",
+          "git_blob": "242c32e93e148cdd2f2dd5f09cc96ef096267279"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0009.b64",
+          "index": 9,
+          "bytes": 716800,
+          "sha256": "e93fe7840713031478a5e4c4f93d3560d5556093b045ee76ec4ee02ffc8118ee",
+          "text_bytes": 955736,
+          "text_sha256": "4ff3123fe2e664be089caa6e042fd3773c40cf5fade05052766ed37cdc7bc713",
+          "git_blob": "e1cecdce6a380ef34a2c79fa21ea3ca85f272efe"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0010.b64",
+          "index": 10,
+          "bytes": 716800,
+          "sha256": "aa2c30346a6beda04086607ae2227abcc7b4c587e2ae149242c8b670266c8f35",
+          "text_bytes": 955736,
+          "text_sha256": "7ce17ce586429a2560a45b3d60b8443578eb2899b07942532bf95a3e34f8ea12",
+          "git_blob": "08ffdc78793ff673a6e7ad2214a3e81ff56051f5"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0011.b64",
+          "index": 11,
+          "bytes": 716800,
+          "sha256": "a8fb3884c4e74aabd1c85026e90ca54770f795870eb6f668465b3bf31b37a891",
+          "text_bytes": 955736,
+          "text_sha256": "99840df244e626cab2a02a40c107ee846de5237b10a1933533f3bed16439e6ce",
+          "git_blob": "ed90bdbc8eb13a51b10a57dbd7f4b95efcffcd47"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0012.b64",
+          "index": 12,
+          "bytes": 716800,
+          "sha256": "5c3c8da2d8194e0ccc2e7aaf370d034d762652a7ff2eb5be25a2143c9fcab6c4",
+          "text_bytes": 955736,
+          "text_sha256": "faff243bf9b378ddb2d8568ca56690035bd84926b7f32c80efdc5994a1caa61d",
+          "git_blob": "59dddf7be65e82a046ab69c5c0a9fdcc6b9de3b3"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0013.b64",
+          "index": 13,
+          "bytes": 716800,
+          "sha256": "a9e680487afd73bbbf491d69803a873817ba3b47087f68163113c23aea0df8a9",
+          "text_bytes": 955736,
+          "text_sha256": "cca84711e10282842daed22ebe231840ccbc04966af8a4248313769df22c358b",
+          "git_blob": "fd6ab981ff90a49e42da6f3b903c8f0a55ec95b5"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0014.b64",
+          "index": 14,
+          "bytes": 716800,
+          "sha256": "b474bd12a15e3b1140e350c6659b87f8542788eff96dee7cecdbf3581e69563c",
+          "text_bytes": 955736,
+          "text_sha256": "9d84ef961baac6ccd06ba704d12b2d9c3a1a361632fd2438bf0867b1ffc5f72d",
+          "git_blob": "128f943f09b8a0cc6450b7fd2cf00a6bcb5a3a49"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0015.b64",
+          "index": 15,
+          "bytes": 716800,
+          "sha256": "6be65f941340c23cd4baf39e25d2c584fbed1dfa67a34d8dd804fd3ed9173897",
+          "text_bytes": 955736,
+          "text_sha256": "81c820a733370b2a9a4fc4687675bdb7f89c28fdcb44d559fae409ba50e8153d",
+          "git_blob": "ba91fcb5d1347ae165341a1b76efe3ed527d281b"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0016.b64",
+          "index": 16,
+          "bytes": 716800,
+          "sha256": "07127e1c0608686f0691816f562606883b24c92dd447b5f7f8a83f5ae5454989",
+          "text_bytes": 955736,
+          "text_sha256": "a0b664aa242c5e61b6b2babece9b47625fe95377832b02527d6857ccb139fc25",
+          "git_blob": "509403c883ae41d0b1ef23efab8cc42098faa770"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0017.b64",
+          "index": 17,
+          "bytes": 716800,
+          "sha256": "3d549a8c1b7ce1b74f5a43ac162826c758e344a3aeb7a2dd840498eee7b93b3b",
+          "text_bytes": 955736,
+          "text_sha256": "94fcfa998855ca43f9c85a1dfd9b209b67d0b6a433ea9a23cbcfc90417e3a662",
+          "git_blob": "905e78631e090f5d95c09009596513b70a43eca5"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0018.b64",
+          "index": 18,
+          "bytes": 716800,
+          "sha256": "40867a17cd4a9e638c2d3e46ba9e5e953d2c9e8abca266662b5e88b7032a19ac",
+          "text_bytes": 955736,
+          "text_sha256": "4c988f614db885f28498845dbafbb767abb5e887fbcf154eb152a29d9a83c841",
+          "git_blob": "96fb96986dea9044e69b2b0713ab1c014201f6e7"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0019.b64",
+          "index": 19,
+          "bytes": 716800,
+          "sha256": "c96aa6224ece276323eb59e6d9c22a37c5e51979464bacf30cce013e572fb385",
+          "text_bytes": 955736,
+          "text_sha256": "f0f4203e721b1cdca428b8ab3b7ac4b607af97326288d5b7e0d6ec00e1bbad51",
+          "git_blob": "b381a09783b0c169f30f59803387807c5cfdd2c2"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0020.b64",
+          "index": 20,
+          "bytes": 716800,
+          "sha256": "83ccaf1e1acb9344ed31df40fa538ca5b4b369a04f1669fa08baaba8bbcc5a62",
+          "text_bytes": 955736,
+          "text_sha256": "784ecfb21bf5c705badcf7eee19cbc6e73847a100b3db895d45c6b471d63af1d",
+          "git_blob": "d1cf428053b158ccb841981068514b6cdbd332a3"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0021.b64",
+          "index": 21,
+          "bytes": 716800,
+          "sha256": "e5097fbcff2e02cf6bd69580e7f62320004ed3f3f20c8d931eb48363d8779dcd",
+          "text_bytes": 955736,
+          "text_sha256": "d7415bdffec88a489a07d2ae678d4ea20abca9740d785b38ed140f69289a2d2f",
+          "git_blob": "a498f24b3b7e487f1dcf3613b1eb0e34d8a5282c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0022.b64",
+          "index": 22,
+          "bytes": 716800,
+          "sha256": "2ac569b262370f76bc2f6412c5319f48b72c311f34d942a4187fe6e8b4c3a22d",
+          "text_bytes": 955736,
+          "text_sha256": "686b16750c8303f5e28ff6d8649129e3809bbcb791003fa45bf7d404c5776d54",
+          "git_blob": "a53f29dac59ca0087e984dccd9448162aaa44d87"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0023.b64",
+          "index": 23,
+          "bytes": 716800,
+          "sha256": "e13edd98518faf4cfd8f4472d88d0cc85527cb0fdec1085b323444961de15a84",
+          "text_bytes": 955736,
+          "text_sha256": "36d65977c815e9d67fc601774ef64cc1887a2255ecc270f49b7341cabf852afa",
+          "git_blob": "b438854ab3c4645ab5977027382d0d608cd62f41"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0024.b64",
+          "index": 24,
+          "bytes": 716800,
+          "sha256": "5da84782189c7ff7e71fda7a4dc2be0e81f921a9dcf142e6daeae7c864e8b0df",
+          "text_bytes": 955736,
+          "text_sha256": "8440815bf54a71c1a7d9bb4eff70ccd29a3b80b0bdfbb84464c9c8b8c2d57b4a",
+          "git_blob": "ed1a95da237fbe10269d47cf9efae14ce8910eb1"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0025.b64",
+          "index": 25,
+          "bytes": 716800,
+          "sha256": "4dd60d7c259c2d6c85c22d7ac75f11d24c35267c5f04ec82b2d84aded68e5daf",
+          "text_bytes": 955736,
+          "text_sha256": "8f363663fe13fc1af1f9c028d93a6bcd65c812de9473e956e59610991dae4b71",
+          "git_blob": "68362b2bc3d08319fd7581e4e5ce4af41b41cd77"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0026.b64",
+          "index": 26,
+          "bytes": 716800,
+          "sha256": "6d12689c3bc6ec831af65f1f03bc4bb49611f8545f4c18b26838d0128579ef68",
+          "text_bytes": 955736,
+          "text_sha256": "43584b7fc64d9cc25fde52746df572a7d555e39ed8901a09eddc6ff756db2717",
+          "git_blob": "c44e41fba210692b4fbe9054b80bac406db6a387"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0027.b64",
+          "index": 27,
+          "bytes": 716800,
+          "sha256": "7bd4311d3863afe16f060b5c3f57e3c92b9e13f655b20930ab03c5154a157d86",
+          "text_bytes": 955736,
+          "text_sha256": "bbca54cac32fda5acfe099e2b539de7859a8c9b3ee4e629b7439ab6949cf1265",
+          "git_blob": "e7db883e24988da862ad2c6717798004d9b15b2f"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0028.b64",
+          "index": 28,
+          "bytes": 716800,
+          "sha256": "6df21e8f11c37a27a6f56006032880b47e9fd0a6b387d8d3e377d3cdeb44912b",
+          "text_bytes": 955736,
+          "text_sha256": "2cf0dd68db79822442e32c7042edf797456d041940cdad1d88a4f8457550eaae",
+          "git_blob": "cfcc549b63af32c965b1e965ef1c04a6d197c970"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0029.b64",
+          "index": 29,
+          "bytes": 716800,
+          "sha256": "20b1d4ac3f4ea71fec9c736f5fe130f76337f625a1250590a2c7f8bda90fd726",
+          "text_bytes": 955736,
+          "text_sha256": "5eff88f8553e3a5297b50149f4f8d39660b006717d1541fa53665484f7ac3bf3",
+          "git_blob": "d9d764b5a3b20f950e533039fea41dd79ccf8288"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0030.b64",
+          "index": 30,
+          "bytes": 716800,
+          "sha256": "29204604a4695810b5c1adcb39e4a6f9b7856b3cecacad39a296e17fc4dd2f24",
+          "text_bytes": 955736,
+          "text_sha256": "84edecdc75150d2a8cd33f49e9a4b1a14f2b6f936310197cc32d32173c0441b8",
+          "git_blob": "70903d2e04ecee4194cb1f9eaec00655c4635fe6"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0031.b64",
+          "index": 31,
+          "bytes": 716800,
+          "sha256": "cbc492f2eedaf44d1bc46c99edd808bbd4da9ea2f1f2eb1140a51b0e0b23ceab",
+          "text_bytes": 955736,
+          "text_sha256": "629f10e6ccf489d8b38005c1f0c71331cb530bce078e63c9d77d47e46e852c55",
+          "git_blob": "fe3575fa403e45fed49b71418b1a50d360a00f8b"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0032.b64",
+          "index": 32,
+          "bytes": 716800,
+          "sha256": "c36c88f81e810d0680be1517644af73fc2b5e6abe798a32b8ef10a23bcb4df50",
+          "text_bytes": 955736,
+          "text_sha256": "c47bc627c709d8cf7eb3027ce47ea6072a349a5eb9f067453c8bd9e4a530e1be",
+          "git_blob": "6fbb7d7b67635bce07e89b6d0fc0b4bd84d1755c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0033.b64",
+          "index": 33,
+          "bytes": 716800,
+          "sha256": "f2ae04aa1ed80c790aa401d39f444874ec31f42b58bc4c6297f4d5b4d6000a69",
+          "text_bytes": 955736,
+          "text_sha256": "ae703982a25d4843c14ae36104d8edc86f048fc769c8e2f6f2ac68ccc28c5568",
+          "git_blob": "34843f0eb538595417521adb1a2d70cf90a84ce6"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0034.b64",
+          "index": 34,
+          "bytes": 716800,
+          "sha256": "d1041de22df0378e9e1b1e23adab0e7c397388290d756464f2b7baeff460f681",
+          "text_bytes": 955736,
+          "text_sha256": "a60ec31f7b24521940e057347dc2decfda09446623cb1de46353ae0d52ee6eb0",
+          "git_blob": "3bd68882b9e1c71bbfbfb6d0cb5f195c694e3c5b"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0035.b64",
+          "index": 35,
+          "bytes": 716800,
+          "sha256": "23b087fec7334e8488ac47ea23dc631a0ce3ddf4570f1c7d0d173f973a28175e",
+          "text_bytes": 955736,
+          "text_sha256": "82c39759fab87e536aadeef811bd57095544ac57c52e9bffc6e12f443df4e236",
+          "git_blob": "a611c6f554fdbda00651e10528cc2bdcb3c07834"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0036.b64",
+          "index": 36,
+          "bytes": 716800,
+          "sha256": "835d4e208fc1559af3328d2ad8351e3485d6e82f3b78fa17c00ce065d7a2a3c3",
+          "text_bytes": 955736,
+          "text_sha256": "e7cad07db40a2a124fa7c999772a4e91c11838e8ea383fe0c05ff281ac1d2b79",
+          "git_blob": "d5edd05295d8cbcf81ebae14c8a9b1fbed4a88b5"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0037.b64",
+          "index": 37,
+          "bytes": 716800,
+          "sha256": "e22f9327eff7c6e2f16e4b239582b52655279bed09f7460523cace25cb264d53",
+          "text_bytes": 955736,
+          "text_sha256": "a0b0a8edee7567e9d8b3644f9f75181e77184addb70e094d0e709781d63e543e",
+          "git_blob": "6464e02959c11df090af42bb7fd26ebd90a0291c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0038.b64",
+          "index": 38,
+          "bytes": 716800,
+          "sha256": "96855ee7b7865914620d6753a08defb35a0469871a038f5c1f10754a09b972c6",
+          "text_bytes": 955736,
+          "text_sha256": "4b727526a462c6a09f5ca90958099ce9409e732785a0f8f0dc975c13a8bfcf28",
+          "git_blob": "d1a4157aa7aad513d6d18a3d8068eac52b52f9f4"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0039.b64",
+          "index": 39,
+          "bytes": 716800,
+          "sha256": "a80bb868d5a6621525deb1d30f64faaa188570356012a5f309cd4104b1ed62d7",
+          "text_bytes": 955736,
+          "text_sha256": "784ddefededd6e177930fff445da0048b0e39b90810e07faa95898575ee8d7b8",
+          "git_blob": "b1ee7452a1f348dec17b8433d44264561be6ee9b"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0040.b64",
+          "index": 40,
+          "bytes": 716800,
+          "sha256": "96250c08c4392c3a18ad4bb4735d1e905c0bbcff6ae7ebfce4573c56527bae7a",
+          "text_bytes": 955736,
+          "text_sha256": "3a6c3e72d039785d37d17b91cd75a91b226e15e23008d192820485a3544ec7f9",
+          "git_blob": "1fcd4c04b79e35ea3b68afbbb56549cfd830db11"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0041.b64",
+          "index": 41,
+          "bytes": 716800,
+          "sha256": "76097cca156c004959458423e36746d6037ba08fd4ea99086496aea55b4b2538",
+          "text_bytes": 955736,
+          "text_sha256": "f2694be3ca9c665948935d3ccb99dd99add39b0ce125b7b3fcf2a4210fa67cc8",
+          "git_blob": "3222078b7b15cffd64752ec4ea0be73aef87781c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0042.b64",
+          "index": 42,
+          "bytes": 716800,
+          "sha256": "26331c6e451327ef4ccb43d1881845321a31bfd48069575d5890cd76c0ff3f55",
+          "text_bytes": 955736,
+          "text_sha256": "dae79601f7002c2c4bca7880808b26651085af33f7d3614adb4572997dc6d87d",
+          "git_blob": "e2039208e17b02cabf85f4300eb4637a8630dd79"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0043.b64",
+          "index": 43,
+          "bytes": 716800,
+          "sha256": "96712585ea5ea1c79fb69a6314b84bfd493ee169500497bcf39f0bb03cd3d400",
+          "text_bytes": 955736,
+          "text_sha256": "6514532b788cf303e1addecdcc46cee91a6729dcd184992fee9f1a6c9a97995b",
+          "git_blob": "0ea8345af086d30b126e929dce99305969c89469"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0044.b64",
+          "index": 44,
+          "bytes": 716800,
+          "sha256": "56fb376256d65ca470dc4665e364ddad0d8e7d00353542a174870c6e1c3093fa",
+          "text_bytes": 955736,
+          "text_sha256": "8ebe6ddbc2f7b3a87ff906ba00f8760d6b92812b1206ee6e2b4f1de2a31a19b5",
+          "git_blob": "0451c55a649c76a7d9f8f935cc4375f631038a06"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0045.b64",
+          "index": 45,
+          "bytes": 716800,
+          "sha256": "ce1bdcf0d53846f20581f864f454760465a6fcf80104504205e25e894ae47bac",
+          "text_bytes": 955736,
+          "text_sha256": "2d97a0a68a8a620703ba2a0b4209f8c2c9cd02cfab4bc11563950d50b7617671",
+          "git_blob": "94e01dacb7a169342ed2b7135f3d8f00b7692132"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0046.b64",
+          "index": 46,
+          "bytes": 716800,
+          "sha256": "7570f64fd0ccd9a6de3be147b1808b3d8d04ca84e201a3fc1c3f754b74c89c9f",
+          "text_bytes": 955736,
+          "text_sha256": "0be3a4d12d9fa56508bd3bd3c2c2bd778ec51cb6186e63f68d68e46fc76f4f52",
+          "git_blob": "9fefb1688cba68b7724972330c25cd8ef1245021"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0047.b64",
+          "index": 47,
+          "bytes": 716800,
+          "sha256": "96de503314f1171672c4c702b14e8bc99b5dd24b7763c44e8452bf84159d5422",
+          "text_bytes": 955736,
+          "text_sha256": "8d11ff96491436276009b7f9442e6a01bb33b05aae033580c2560c406b6a2c7c",
+          "git_blob": "1f3fdaafe1d5b722f4dfcf7aea1f8fd5d05bf22a"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0048.b64",
+          "index": 48,
+          "bytes": 716800,
+          "sha256": "9423a70ddec2d12e6d2702baff94f4d4ec5311ff5bb501069a273eb19703f922",
+          "text_bytes": 955736,
+          "text_sha256": "c9a8d3988543dd64948f02f5819df11376878bd4b325cffad38467f769062c8e",
+          "git_blob": "193e831f7dd579e68a8078c15e028608e53925f9"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0049.b64",
+          "index": 49,
+          "bytes": 716800,
+          "sha256": "7a32504fbc79d999364c21cb4aff0a18d9b0de34c5bc94d08c07178ad822cbd6",
+          "text_bytes": 955736,
+          "text_sha256": "f6e3fca67b9089b03448b37280e921e2323d1948fbd6e43b65eab04eb9f29261",
+          "git_blob": "0629f8eee973e24acae93f500a25ac5abe4bcdac"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0050.b64",
+          "index": 50,
+          "bytes": 716800,
+          "sha256": "eef8d4498aa09a19f5d7a223936a15a3a7ad98fdaf1afad1d80a4a3f8f73f18a",
+          "text_bytes": 955736,
+          "text_sha256": "b7504359ffc4abc3746160461e7e208c391482d4a6fa1a7e19d7c0cd33004943",
+          "git_blob": "5f3a49036f93addb80ab650a7d90c7b389f3d4f5"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0051.b64",
+          "index": 51,
+          "bytes": 716800,
+          "sha256": "02aec2780684c33b1fca1750b7ab2cb6a7700c70dbdd88ec3f4cf526a730da59",
+          "text_bytes": 955736,
+          "text_sha256": "c7e342441308a1cbea74ce2442b37cc0b732940c401a1cc74a49ee426a35c490",
+          "git_blob": "adc0bc29c2f16ffaf78bb29cea4c6cf905f1a2f5"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0052.b64",
+          "index": 52,
+          "bytes": 716800,
+          "sha256": "7c973cb9dcda43048e72dd31adb47787803f14f106c3be15ae666c6659c1f633",
+          "text_bytes": 955736,
+          "text_sha256": "e0c9916b2f51eab6e1fe08dfde707caea3229b1807e27d421f44279798da6132",
+          "git_blob": "5f7da58e3ad2c68bc7fddb37c5a21393b91a1207"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0053.b64",
+          "index": 53,
+          "bytes": 716800,
+          "sha256": "49305b0879de46dea8802dac6f66fb323ea5a99dc8dd58d82bc6229e6cdb18f1",
+          "text_bytes": 955736,
+          "text_sha256": "5a569d57ca572b262d7cab5a17b985061eff69ad141a5dd153ec32bab49dfe0e",
+          "git_blob": "4d24b88ca4212e67e4e97382d21078a520812a38"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0054.b64",
+          "index": 54,
+          "bytes": 716800,
+          "sha256": "70178a0a160f8243dd5a1afbf1192ef855d9ba6e80c0c517bef8b8e03a4b604a",
+          "text_bytes": 955736,
+          "text_sha256": "b4f0108b05a96a87fea6774261dbaa5ab4f66b55c06d5745fe82f6788c27528b",
+          "git_blob": "5e5500859144ee0fa61f333f1c7884a6106c4b05"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0055.b64",
+          "index": 55,
+          "bytes": 716800,
+          "sha256": "46fab1f32ccbdff130fbf4aa695d6e779343e881f57342267f476067dd4d0059",
+          "text_bytes": 955736,
+          "text_sha256": "3a6e602767d48eaccafc18e482a3e32f071e8e3e2ef856e47cea8f06300ee4f6",
+          "git_blob": "1857f48695b1649ca824da347f87af5db4f31916"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0056.b64",
+          "index": 56,
+          "bytes": 716800,
+          "sha256": "468e438f20e91f7ae22d6a94d0f78d48f8535ac74ab7586aec9396ab1106e2ee",
+          "text_bytes": 955736,
+          "text_sha256": "67cb62a52f987b96cad7f1d2bc3b3dbacd32308f625392c5b907069c53b117bd",
+          "git_blob": "ff8e1b357101254d3f45021c2c11beccc717ae3c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0057.b64",
+          "index": 57,
+          "bytes": 716800,
+          "sha256": "e33bac6a8110dee5f4deddf7e5f0071ae033c8f8e684204530454df0b10af8c6",
+          "text_bytes": 955736,
+          "text_sha256": "18148092b12477df2fb53ef2e5e047f32194939975286aa6f6eda187801d4745",
+          "git_blob": "c804f31b229e984ca2babdb40314cd28621a489b"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0058.b64",
+          "index": 58,
+          "bytes": 716800,
+          "sha256": "6dd013c84b02871f913bd90630a759298d6f7a2ec3af0762cf16e598f237e6ce",
+          "text_bytes": 955736,
+          "text_sha256": "cbf13f9842b9f34fa234a20e54c8d7ab5eefd339269a27d2cfa33c1e1f9a4961",
+          "git_blob": "7867d0a22ad7b9ff1294df751d984cbc5f1f2ee7"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0059.b64",
+          "index": 59,
+          "bytes": 716800,
+          "sha256": "538154e2fd93476a8cd275102ab1fb62a9f5ab8e3c7d2f73c17064a55a19bdbb",
+          "text_bytes": 955736,
+          "text_sha256": "33d94d33273400d40c520b68a56d984ab4f144b55acf23ef53b05529532399d9",
+          "git_blob": "77354062ef164eceeb7aa82f424c2173c5a527cf"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0060.b64",
+          "index": 60,
+          "bytes": 716800,
+          "sha256": "b8fa58fbbedbb29da13fa157d5e3db3dcf8bbe8b63054d48151cdbe1f15f3a6f",
+          "text_bytes": 955736,
+          "text_sha256": "c6055d0bd5298c368b1b65cc1714541753c82c471747507e6e690534cc1e9d25",
+          "git_blob": "4db31ebdeacb5ba3593dc062f0ee74237e08ac01"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0061.b64",
+          "index": 61,
+          "bytes": 716800,
+          "sha256": "aabad27b221ba8e8de6557fb8e3007da4010ebc0c609798e3fc5fb292c598790",
+          "text_bytes": 955736,
+          "text_sha256": "02e02edd4764cd321a398c5f3d4e52f2d76b84bbd07d09c2e30cabefdb1e1845",
+          "git_blob": "ba46dbedaa8813e2f0b450ab10ab725e9bc7fc47"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0062.b64",
+          "index": 62,
+          "bytes": 716800,
+          "sha256": "7620c4330b7a83419351eb3dcccdcdf1ce2e5e0a7c51199b8855d2ade20691e1",
+          "text_bytes": 955736,
+          "text_sha256": "f795f7bf76f5443741d7d52a7e0f0b96947bf09781550a37d5014308e66a0d84",
+          "git_blob": "9bcbfb082b9deaf3edba67b134489c08f48c587a"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0063.b64",
+          "index": 63,
+          "bytes": 716800,
+          "sha256": "bf698bcf74214fe91fddd10ebd82713c5d09f79c3abdeb878be5c5d48f8cc6a2",
+          "text_bytes": 955736,
+          "text_sha256": "eda1861e4cec92c52a2b45fa9d1d73b4cd4dd141e7dc0e32995a935dc09a42c2",
+          "git_blob": "ebdbcc9eb7e92cac47a27bf8aa39d362cc42e21d"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0064.b64",
+          "index": 64,
+          "bytes": 716800,
+          "sha256": "57c0d46fb809aa99360e5ebc81e42356bc52999ecd8925507e0d599cd6d35b8c",
+          "text_bytes": 955736,
+          "text_sha256": "61f9d254524c742c14bc355bea7de980f6121096ac4394cc8276d134c5a03df8",
+          "git_blob": "55d38b6038a4065c397544ba0a61611b833dd301"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0065.b64",
+          "index": 65,
+          "bytes": 716800,
+          "sha256": "375cee91e23ae2cfbc9e66d0c6dc9670047269b7dd5a489e9a14abdb892bb400",
+          "text_bytes": 955736,
+          "text_sha256": "353b3a2619344ca683fdfa024bb7590c6142ef9dda1af8b7e3c92bdcf251aa7b",
+          "git_blob": "e5569489342e7df8b6a64cb28b9c6900ff824b13"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0066.b64",
+          "index": 66,
+          "bytes": 716800,
+          "sha256": "8d4e94a1e46b46b47eb64bb90d17ecf032d5260dad13b4b3a31e0b1335d41356",
+          "text_bytes": 955736,
+          "text_sha256": "0271fa93b0655a12905f59c2fe355af74db89d5a94ae900e45fb067688f25def",
+          "git_blob": "c008cdfa75b9ab625c9fd088424dfe4c1efc109c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0067.b64",
+          "index": 67,
+          "bytes": 716800,
+          "sha256": "b74e3875a127977d5f85514dd2b6c28c70b4572fe53c88ac1e9b6716d23d816d",
+          "text_bytes": 955736,
+          "text_sha256": "141ae90e4b31bb98d646bd66d51f2ba7cd05a57eaf69c76cd090a84aec8b3d1e",
+          "git_blob": "78c5ccac256994b5f2faaed000b7cefef0bcd91a"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0068.b64",
+          "index": 68,
+          "bytes": 716800,
+          "sha256": "703aaae58ff1aeff2d084e2d1a78823805880dc5b9eb4cc8b8b3cfdd1d8ddc11",
+          "text_bytes": 955736,
+          "text_sha256": "c61322dab73b1be74311a84b131fa1fbbbb15111c8b48bab6a434b440abcd072",
+          "git_blob": "bcf0f6f89d079f7cd73c67af67ebb1ba8fe47de8"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0069.b64",
+          "index": 69,
+          "bytes": 716800,
+          "sha256": "feba12ba3838ec8111ba9fa62448b2050a91c7892a1702d4c5fad0513307c75a",
+          "text_bytes": 955736,
+          "text_sha256": "886ebf74828f9b95e5a49ab54483091c10a2f3d5ef4140915adda4ee27fc3ceb",
+          "git_blob": "585126f5669b07699b7a58224610909bcb71bef3"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0070.b64",
+          "index": 70,
+          "bytes": 716800,
+          "sha256": "1b3dc7821ddabfc052d549180c3a7834a4adeccbe72982118a1b11a2c53593b1",
+          "text_bytes": 955736,
+          "text_sha256": "1525e0855240250b9dad1f0a00708fb9d7fa5fddf23041efb6e7b8e2842dd013",
+          "git_blob": "56c7d189d43177aff0f4917cf38c447537f8c08d"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0071.b64",
+          "index": 71,
+          "bytes": 716800,
+          "sha256": "a28143cb21ea148c96f9ec9823a6988ee6d5d7be1bd14111396c0b618a707020",
+          "text_bytes": 955736,
+          "text_sha256": "da1c2a5fb0fc41923d8455ca1d8a25416d7675a6e3bbeafa3f25c6fd2a29d44c",
+          "git_blob": "01b708b2968c77607f9c240f6fea36616e582b57"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0072.b64",
+          "index": 72,
+          "bytes": 716800,
+          "sha256": "110c2992d918340dda7c2af7c76fb21422c2bb0afa3ece5ac4d04b9465e907fc",
+          "text_bytes": 955736,
+          "text_sha256": "9bce0aaa8b0ca904be867e53ed5457dd6a8a7aa14ee43464399d652796ca2728",
+          "git_blob": "b0e6b0a63fb9d69736f2a859e7b98cc10dd8561a"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0073.b64",
+          "index": 73,
+          "bytes": 716800,
+          "sha256": "79fe97828f9ea80867a4b12e77aa7d8356c722606730de8a71336f6ffdbbf1a9",
+          "text_bytes": 955736,
+          "text_sha256": "56f9463b187bf376ef3d70a3facbb141d8e8a6a30f369e601520d12bf2baf021",
+          "git_blob": "db5cdb3e449e0703e6248d55f7c74e676faa9202"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0074.b64",
+          "index": 74,
+          "bytes": 716800,
+          "sha256": "0830f9413fa02b47a1f3beb23abe206721f3eb9cc26f934af26a45fe2c4c7914",
+          "text_bytes": 955736,
+          "text_sha256": "10fc53fba09f9fd4ee439075fd9146f7f66114f623c4ab572139e30cc2d50689",
+          "git_blob": "09c9f98f2a4bd6b23b144237862dae51818eb22c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0075.b64",
+          "index": 75,
+          "bytes": 716800,
+          "sha256": "d052ce89e2cba110eafa1f3b24fb0e4aa5f814e35ecfcd9aea8137dbd4d41650",
+          "text_bytes": 955736,
+          "text_sha256": "fa9a1b9a4d0d54560b6f0315dfb4c5e2542834adb370b1217beb7f9d4e37c3ff",
+          "git_blob": "346a85288ebe9c46c925cb2b458d3d2c0700127d"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0076.b64",
+          "index": 76,
+          "bytes": 716800,
+          "sha256": "12c8ea68429927c6c4fc85b749769abe2c271e6d85f18c462b55b7cbb7c5768d",
+          "text_bytes": 955736,
+          "text_sha256": "8b6373954b1b43d79ed6e916733d269a8d210d04502e8723e602ba8a266071ac",
+          "git_blob": "acf545444f9545c7295ffece17426f5ce1e3d97a"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0077.b64",
+          "index": 77,
+          "bytes": 716800,
+          "sha256": "14c8b6cfe8803879258d68d1f5d76a43d355ddb6cae364f7083d323bf6e2d487",
+          "text_bytes": 955736,
+          "text_sha256": "edcd704afef4ac3c7a216c6203d48135de62571eff3aa64ff8a011373dc43161",
+          "git_blob": "8eacafc70cbc9bd8dcbe3f54bfe3a171d48f3696"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0078.b64",
+          "index": 78,
+          "bytes": 716800,
+          "sha256": "ad73582085e02fdfa8bf0a68b57fe2be8f619f539c1ca7a71f67e5ec54b9fba0",
+          "text_bytes": 955736,
+          "text_sha256": "8dd6b433b7368c7cb51ac4307079a2b93005fb508dec31d38d4d3b33fb15f2f4",
+          "git_blob": "e6d9314956355c3b54d89cec3c841a408272736c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0079.b64",
+          "index": 79,
+          "bytes": 716800,
+          "sha256": "af222c807fa87940a807f7c9f6d2769736696005fa19eaead3ed9a36f4eade54",
+          "text_bytes": 955736,
+          "text_sha256": "262e0450139a8c0be6762d93a7fdf2b5aa23e72f7b3c56eaabe4b8eb37c67019",
+          "git_blob": "0ccf4335469075d6bc620496712f318454cb77ad"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0080.b64",
+          "index": 80,
+          "bytes": 716800,
+          "sha256": "d08599eddaf166bebf08728acc2d2d697fac8d966de41a3081aaed6e7f6a3fb0",
+          "text_bytes": 955736,
+          "text_sha256": "1d011cc71a801f3c228760d74fd60b25462bd7423e5a89d3cfa0ec41184af971",
+          "git_blob": "b8f2d27f4880fd140ef20358da49e25664c127b7"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0081.b64",
+          "index": 81,
+          "bytes": 716800,
+          "sha256": "b4af46162dbbcd1787df5af0e3a4760063f2b1e6ff1399ac0a364e57684b7a50",
+          "text_bytes": 955736,
+          "text_sha256": "a72dd252830001d207aefce447c83a64318619b3f2a99641fd36b3bafdf72220",
+          "git_blob": "d23523b52755966da30babb6c7f056a88fa6fddb"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0082.b64",
+          "index": 82,
+          "bytes": 716800,
+          "sha256": "9e91da0420a822c2d2b4cd0e3ee0e9742caf192557304285a7458046e48aee98",
+          "text_bytes": 955736,
+          "text_sha256": "4f3b37968bc1101f8b68c653f1c3f06dc22aefe5d8f90d7cdf30ac459253aa0c",
+          "git_blob": "5593f087b934683fae4fe1f5dd96b15d0b16c079"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0083.b64",
+          "index": 83,
+          "bytes": 716800,
+          "sha256": "81e8f65187cf8dc3f1cf8f8f3a3f2e4c492416f2fb66e36e06f3a0da8e4373e5",
+          "text_bytes": 955736,
+          "text_sha256": "ef8f5be981d58baf750c5ce09df8bfdcb7d406078b7aed87b79fc37700159506",
+          "git_blob": "76a36fcfa296e369cba59a5cd7bd47fd9e530cc2"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0084.b64",
+          "index": 84,
+          "bytes": 716800,
+          "sha256": "8e9dd3c40d2ea6eebdd663ec3593928b729b339e68ffffcdefabcfb2e61fc609",
+          "text_bytes": 955736,
+          "text_sha256": "2e8b8816e1d7b2509b42ae1638bdd3fcb226f8771bd0ef7a85dfd777d0f7e58e",
+          "git_blob": "94e2be8a602f0e62b62136ab442a224735f490fa"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0085.b64",
+          "index": 85,
+          "bytes": 716800,
+          "sha256": "987ff8a8b64dbb5aaf86406be944c95217c2ae2a85e993aee2ea3655591ee72f",
+          "text_bytes": 955736,
+          "text_sha256": "aaa51148393765ff503d346bccd7970cfdb7fbe1dd007e6168bd7b142fd7343c",
+          "git_blob": "2f2906a35d5f28b36119708e49a6bcb4413afca2"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0086.b64",
+          "index": 86,
+          "bytes": 716800,
+          "sha256": "c55ac93e2b63f6afbe6c5fd331cd6b818b9302bce2612af4c89cfc7db0bf481a",
+          "text_bytes": 955736,
+          "text_sha256": "2233e676a95282b0a90c0beac95a05e0f26820027826d204c71aa5dafc16dedf",
+          "git_blob": "686eb934290865a63e246871ef53c5a7ab52a299"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0087.b64",
+          "index": 87,
+          "bytes": 716800,
+          "sha256": "46026d2516c25d38167cc741decb0e7ee7ddd39da4027523b1c97b4848c19735",
+          "text_bytes": 955736,
+          "text_sha256": "8ed9d68e04285e8993fc127fa5aac4283b3013d5bc5a3037f2c1e18bb30d03d1",
+          "git_blob": "5d6c0684db0f207960cb3da4def41352606e1d87"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0088.b64",
+          "index": 88,
+          "bytes": 716800,
+          "sha256": "974ab65dfb55cf6d97ba77aebcb5a718f7ac3dd028b9576d7f2ea8add8ea1203",
+          "text_bytes": 955736,
+          "text_sha256": "87874747c94b5076e38e831ef1c49b0e66d2dca86d8bb64fe89b1de74f8a314e",
+          "git_blob": "abc40dbc0e8d401863d7542568de3b69e86ffe50"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0089.b64",
+          "index": 89,
+          "bytes": 716800,
+          "sha256": "1f96f873c3e650a2eabc9ff5f81045ed08b76cfde79790e25b7a0ad8915f1430",
+          "text_bytes": 955736,
+          "text_sha256": "2512b3ad9d70ca6e01c2ad1b2762bef68a84257ad8fdee1ba65c659bd4669c7a",
+          "git_blob": "c8f194bc7842777478448f4cceb03195b69dce08"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0090.b64",
+          "index": 90,
+          "bytes": 716800,
+          "sha256": "86bf163b9e9e36c685b339cc1dd6b37b66d4ae214f869381e0e0667e300bd1a9",
+          "text_bytes": 955736,
+          "text_sha256": "f9145de61f9baa10aac6b7b067783b0b8a9ebf9e1d9f0ef430e83e2a347e9f61",
+          "git_blob": "4deccc13ca13e6f61cbda2bce12d8a261a8e8685"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0091.b64",
+          "index": 91,
+          "bytes": 716800,
+          "sha256": "c1545f8dbac1d4368f847f20d89256daaaa6882e74f49343da9689914955b435",
+          "text_bytes": 955736,
+          "text_sha256": "8feef50b4b18f277d69b61a67b4bf9d4351d61bbcc59a7fe665f58009e074227",
+          "git_blob": "823e9e7a4c1c179ea495fc773c3b91846c43e38c"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0092.b64",
+          "index": 92,
+          "bytes": 716800,
+          "sha256": "bf210a9447985abe53ce43527bbe604f37011784bdcc2220567995535a5abbd3",
+          "text_bytes": 955736,
+          "text_sha256": "afc75cc644fc5dff29e7f8ab71408ad3f351758a1c9d9e5aaef365d7d4412bf7",
+          "git_blob": "f0ce3e243818b7c2e98d6f50c3eed9d1fd53c7e1"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0093.b64",
+          "index": 93,
+          "bytes": 716800,
+          "sha256": "a1ef70f29f9a7473e5ed524aa39fe384a695cbcc66e87ac2cf28bacf11f971f5",
+          "text_bytes": 955736,
+          "text_sha256": "74a0b2226ce1f369ce7c060a2e26e7157c4f389771548fdf3b6326d33df18874",
+          "git_blob": "3cbcbfec611b4e613f79b5135602148820084067"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0094.b64",
+          "index": 94,
+          "bytes": 716800,
+          "sha256": "1dfeb6506282752c069d32aa5f290f8c0550fbf0ec4978ea81aa8e68d6ac747e",
+          "text_bytes": 955736,
+          "text_sha256": "990e2bb595e9b2b92b12ed7bb80001994156b9f7dd2464f378b888508327141f",
+          "git_blob": "89a3278c05c57bc11b813e5d077fe76899a2b4e1"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0095.b64",
+          "index": 95,
+          "bytes": 716800,
+          "sha256": "e9257cb3b0fb85994c6fd8b7ce8b42f1278927672599136b6fd5154b6e2f7f40",
+          "text_bytes": 955736,
+          "text_sha256": "ccf240edb9438fa8c38b1ff8522185873d43a4eb669be014fae60d715f763eff",
+          "git_blob": "ce58f6f5a882e7938c2fc0940852949f1007114e"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0096.b64",
+          "index": 96,
+          "bytes": 716800,
+          "sha256": "4fcfe296ffacfaa0cd6761e91fa190c3df2d58846eb605fd09cf82cf16007311",
+          "text_bytes": 955736,
+          "text_sha256": "50335f715e5efacc024bf5fb7a50bbc238df7057b6c133f0001f0b57f40a3383",
+          "git_blob": "e4c073a6f6dd12a3bf24650516fbeceb837c59a6"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0097.b64",
+          "index": 97,
+          "bytes": 716800,
+          "sha256": "6e4fe05891de782e0ed66a2a866217da62da4e6cb7ca18d642b236857adfc131",
+          "text_bytes": 955736,
+          "text_sha256": "794b7ab4aa78a136020ea2ec8261bad367c2044978fce536898ed08302491024",
+          "git_blob": "5b08d4dd1ac326e50863730d9e91ebc63a116eda"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0098.b64",
+          "index": 98,
+          "bytes": 716800,
+          "sha256": "558aba80ead16151ba0bb386f8a659100768959d991c639ea20abbcb207eeb59",
+          "text_bytes": 955736,
+          "text_sha256": "7f83736e5335c2a0325ab041354f839558e5aad57b8eacc932f63ee86bc20ef8",
+          "git_blob": "fa8fda8912d34f021c78348483356b2a5448540f"
+        },
+        {
+          "path": "parts/bark-all-local-history.bundle.part0099.b64",
+          "index": 99,
+          "bytes": 66100,
+          "sha256": "c4f160121d60215fedeaaa1e59160611ef8007f64a3a09692bd30b0e429823ca",
+          "text_bytes": 88136,
+          "text_sha256": "e04d399943c7663b984083432318c54d067f11de349cf6e23e329ef6116c6193",
+          "git_blob": "31827a0baca6769340fd0d22cd74ba1e52fa11e4"
+        }
+      ]
+    },
+    {
+      "name": "bark-preserved-state.tar.gz",
+      "bytes": 46622387,
+      "sha256": "4b00d0b3aab265cfd2df365ec3dfbb75132a4022c355f11ab2e2300bcf7849ac",
+      "parts": [
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0001.b64",
+          "index": 1,
+          "bytes": 716800,
+          "sha256": "bc10cbd3d10d3c85fb9ded2ad17869140bd018017ec1b4c17668a6808afdaf09",
+          "text_bytes": 955736,
+          "text_sha256": "4cb22694b3d224723aa3b08c6dcd1064a66600c1a38c08e2d34049bb25061562",
+          "git_blob": "21c771f45028a1e1b154a09bfadcd18909a3f6d3"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0002.b64",
+          "index": 2,
+          "bytes": 716800,
+          "sha256": "96df4b2ac76eb877c350157384274c01fe0bdf35ac05e59b6a8eb5fa15ba1b9c",
+          "text_bytes": 955736,
+          "text_sha256": "98473d1cbd31ae1c5e07f0e2cd683038a462aba649d65bb6366b6bb0e93abfcc",
+          "git_blob": "a82a969ea44a4adad4b4d7596f944af750e8b977"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0003.b64",
+          "index": 3,
+          "bytes": 716800,
+          "sha256": "c1af2428865044225e0fbe8e0799d9c8f58d596b2433475ba6eb008b3ed50027",
+          "text_bytes": 955736,
+          "text_sha256": "c1f35300c973a76f60137fec4f0e81f196c85628d58688d3d95378f3752d4e50",
+          "git_blob": "700f782cd17d26e33b1c960c0b2d28af373e61a1"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0004.b64",
+          "index": 4,
+          "bytes": 716800,
+          "sha256": "73dfa79a9144461ed935679334a0cf88e62a3601c794ae86e5fdf858cf0cf5cd",
+          "text_bytes": 955736,
+          "text_sha256": "fffabcf31fe0dde55a890bc0d55ee095784f80a59bf8af69f00b05e537c18788",
+          "git_blob": "87b8952e50e72016833fb6e0d6147daf92eb8798"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0005.b64",
+          "index": 5,
+          "bytes": 716800,
+          "sha256": "48851a6c94b67bd127e504a86ff84ccbb7f45da83f43a404955ded82a3bcd454",
+          "text_bytes": 955736,
+          "text_sha256": "cabc30f512ece5a2ce5652c0b345fc07c7f8e8b46ba8615927c380c01cca9454",
+          "git_blob": "fec1d1461f923954d75f7f07161f1be542a56623"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0006.b64",
+          "index": 6,
+          "bytes": 716800,
+          "sha256": "c8c43aa5522ac1fbe6db6d2690beb9153ba5035c2f292168feb3628cfb837689",
+          "text_bytes": 955736,
+          "text_sha256": "2a6f8cf61303f7c43c04471cb341c44c163c6a74077072ee85081ebc322c3816",
+          "git_blob": "2d697d77aa0e56aa069cf1913b87c2135fad098e"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0007.b64",
+          "index": 7,
+          "bytes": 716800,
+          "sha256": "26005c631e77473444002e4a017e4b57f9d551d024e00822f1bc7dc031f3c4dc",
+          "text_bytes": 955736,
+          "text_sha256": "20620cde1afff819422efe2e686ffcfdca4edc37539de8a59210c7f86feabf1b",
+          "git_blob": "4c386026b9637dfbe7115059da2781dc89cc5da3"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0008.b64",
+          "index": 8,
+          "bytes": 716800,
+          "sha256": "34c5647550ae18b88f95987b254201415480351ec4b47d4d1409d1dab6f87ae2",
+          "text_bytes": 955736,
+          "text_sha256": "e2e7d6b87a577db0ee08f1bb4233446357bdfe62a1c55554e8864d8ddc7d4093",
+          "git_blob": "7c4c91c5a47f4dea6ea7d3048d73db1f7ab8374a"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0009.b64",
+          "index": 9,
+          "bytes": 716800,
+          "sha256": "c6ef6cc6b08d9995a7c0216f3080667b788007a8813e3c06c12ee774cd0cdadf",
+          "text_bytes": 955736,
+          "text_sha256": "d188d7b6e3f674ac0f39eac9e8ded865c9bcead7326cd5b1787c6d2471155302",
+          "git_blob": "f0485f9681e3338bbae33d0e199aee6cfd86ead3"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0010.b64",
+          "index": 10,
+          "bytes": 716800,
+          "sha256": "21f982d482ebff08b47426d49a5109e783eed637d2d369fd427cdb5193726c7f",
+          "text_bytes": 955736,
+          "text_sha256": "3e51348e3af80a114b09dd77d221f2e2e47e2b95f496a3855427a35958834ada",
+          "git_blob": "422a4dbcc3436198f29860237b0ac58388242704"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0011.b64",
+          "index": 11,
+          "bytes": 716800,
+          "sha256": "b8a3c2c1ec961e4a87e46e8ada31e42844158b01081a64a7c425db7c6d56b644",
+          "text_bytes": 955736,
+          "text_sha256": "cb6af4af5e384c4a4ef897226c86540ff0f633f4f3df3da81d684d5fff4a6ada",
+          "git_blob": "a166f3ec37915272c13c710df3a687dd06981cd7"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0012.b64",
+          "index": 12,
+          "bytes": 716800,
+          "sha256": "e507dd7e2384414d71c816f90fb65ffdc0c8e6670230213431e2737b4196ea79",
+          "text_bytes": 955736,
+          "text_sha256": "2a03e6a5e1c67703c5ea9d9e9c33e3bdab0334c26c1388592b3bf94d84142d9c",
+          "git_blob": "568d258687fe4f57318c26cbf6560eec49caa097"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0013.b64",
+          "index": 13,
+          "bytes": 716800,
+          "sha256": "7f12c3a3f1c8ca51fff88a46205f99503fcd3f57c71a1d195c51e85424c1335f",
+          "text_bytes": 955736,
+          "text_sha256": "0c187f90545a826a77f835e551e6cb388cb612beada4615aaa25aa835f9345a3",
+          "git_blob": "c86051d97921813bad5b7e9b3fcbaaaa7e12875a"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0014.b64",
+          "index": 14,
+          "bytes": 716800,
+          "sha256": "895501b4fcefd875bd59d4128a6ef09a643c007a712bb978510777ce0859dfbb",
+          "text_bytes": 955736,
+          "text_sha256": "0d59271f2388eb30c3ae6df87c86af0d7491e5c90b03234e3469402e9816cc0d",
+          "git_blob": "0d22313dc1f0b18b6da81a5b5e696d235192c110"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0015.b64",
+          "index": 15,
+          "bytes": 716800,
+          "sha256": "c5de2d36396d0befceb00f486f079d67352d996fd3848798ae99be6377809b0f",
+          "text_bytes": 955736,
+          "text_sha256": "aed1c412175b1c0a049def2133572559055276201e894622bf625fb38bb4714a",
+          "git_blob": "0664a347c5092597b65c12a52f8c6d4b6263dba7"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0016.b64",
+          "index": 16,
+          "bytes": 716800,
+          "sha256": "fcaedd0e374a2e4563583fa76d4337e86d3aa76623751c35b072ed38721f2bdc",
+          "text_bytes": 955736,
+          "text_sha256": "8e0a47958570ff78097b91546abddadcaf79950cf39bbd6009914b0af8c93b86",
+          "git_blob": "2a0c37438dc83e0eb4e31abd59d45a4f48130e76"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0017.b64",
+          "index": 17,
+          "bytes": 716800,
+          "sha256": "433b5a55ae1d2b047b7e37d73b9ddcf2c26e84e1837400eba46509fb4f6838d2",
+          "text_bytes": 955736,
+          "text_sha256": "7b1c69636c9e9c01867446b88d0de0daacfbd30ad4f47c147ac4f81398d8e3a5",
+          "git_blob": "1956ced1c7c5abaa7b33232b552dbec2fa6861b8"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0018.b64",
+          "index": 18,
+          "bytes": 716800,
+          "sha256": "cfa8cf98bd8f7912e23338928efd5c6de0bdfe062ee1739b9467cd0d1932f59e",
+          "text_bytes": 955736,
+          "text_sha256": "f95c599f707be6d27ca571b6fabf8894a75fd111b422e12ebff45bb3e6a573da",
+          "git_blob": "e048b028253fc52032c92c6aadfe2e7fadc190c7"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0019.b64",
+          "index": 19,
+          "bytes": 716800,
+          "sha256": "69fd3451555918172589aa3c2469fef9a0cf01387feff3bbfc6b6460d862aae1",
+          "text_bytes": 955736,
+          "text_sha256": "9431ca87fad369237de801f967c251d6f85ec152c3c8686348345e50775142ca",
+          "git_blob": "6ed35b71150437ff746e396e772f65f61dcb6ad9"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0020.b64",
+          "index": 20,
+          "bytes": 716800,
+          "sha256": "d4e5646d8a1ab351286f3ce98d8b9d3b2521f92da0f2300a5f27efff484952bd",
+          "text_bytes": 955736,
+          "text_sha256": "3276fa091a140e37105d13e390f1a1ca792c990d997a2bf6b44303e56b79e7f8",
+          "git_blob": "49a6f3c49900787fdb2233c704fb3fb918c86b9b"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0021.b64",
+          "index": 21,
+          "bytes": 716800,
+          "sha256": "a9493dc297e96055d37e23964b7e201daaf2553bcbed150ca997c947ee817855",
+          "text_bytes": 955736,
+          "text_sha256": "46ca5a19622a2b9c3bf5d86c6f0feb85c43a52a8e4a74d82e7bbdd79e8025e26",
+          "git_blob": "2aa957c601e30d33153d74a4ad1c58ac75229296"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0022.b64",
+          "index": 22,
+          "bytes": 716800,
+          "sha256": "e0787788d316cd1330a26f2f0d4bc8180fb2e446bf2e84fbe00c0c4e9b3901c3",
+          "text_bytes": 955736,
+          "text_sha256": "22aa63bf69d1fdc542bade374d7d4f85229df37b0b7c6e7dbf2d8a0c36141098",
+          "git_blob": "b827f5659a117e9f28fa4f38c2cde2be3303bc03"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0023.b64",
+          "index": 23,
+          "bytes": 716800,
+          "sha256": "9f68036007baa0bbf5bc0c09cfa3c25c18a694d31d95d149e59265066df9ef07",
+          "text_bytes": 955736,
+          "text_sha256": "749d64111efd7fd9e6f15bb7a040c45b940e171b7cd2e901d52695ca0385c06f",
+          "git_blob": "0addda563e508438c1f7c36ecf142406dde92bb3"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0024.b64",
+          "index": 24,
+          "bytes": 716800,
+          "sha256": "0c229bc0208f62ed03689fb8cf5917649e3877344349550d9b083ba7333108be",
+          "text_bytes": 955736,
+          "text_sha256": "046956d6c9fb44f875a3f103d0a3c46e71ec90b34c80a4a694e3dc27d18d3006",
+          "git_blob": "b80d00d81dba3751f6b3f3eb544726e8d4d8ad19"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0025.b64",
+          "index": 25,
+          "bytes": 716800,
+          "sha256": "210bdbdefa041ca5f3882f26451eb3882af88fbd89f8f96e089800cd6837de2c",
+          "text_bytes": 955736,
+          "text_sha256": "6a8a4b63fca2b7e2070dff4c15fdca70b3aede7873afa227b7a4a2dda50eb020",
+          "git_blob": "7cd05552bfc964bb43f26d1e27d593a188453121"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0026.b64",
+          "index": 26,
+          "bytes": 716800,
+          "sha256": "07dea2acb8e7273ec35fae4fd711897a5955e1ba286b75231c5284e75392a660",
+          "text_bytes": 955736,
+          "text_sha256": "ad292d5261caca66e10cf324fc96d9549237c90b0769ce181b7bbe1b937e01ce",
+          "git_blob": "b769ef4ee30e98e76fcfc2ac4dbb5e7f62e99fba"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0027.b64",
+          "index": 27,
+          "bytes": 716800,
+          "sha256": "3d7740386a32699128f4d4c2601675d199642bbedb792b9b3b80a4f9385f0e16",
+          "text_bytes": 955736,
+          "text_sha256": "9e141b48627b4d6cbdfdccdb7de6bbc48fa316bb34101ca60fb57701b4a7ba44",
+          "git_blob": "c4316d6ba652b653262171a5f7e4da2f1c6d5b30"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0028.b64",
+          "index": 28,
+          "bytes": 716800,
+          "sha256": "3711868e9afcef31037bf75c157ba7b38763598963fc342a37393c4178799fc9",
+          "text_bytes": 955736,
+          "text_sha256": "6a70957e26affccb6c0eabfadb208f8de10a4484a2643145d207fa010be3bcf2",
+          "git_blob": "3c90449455a3b290406da34460a149c15f2a0afd"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0029.b64",
+          "index": 29,
+          "bytes": 716800,
+          "sha256": "b259ef354d7f134139628cda4ae368d00df07823e565379681fdf8ec241ee6c1",
+          "text_bytes": 955736,
+          "text_sha256": "2645f205328fed617a2f0dcef871f73d29a1b122bb3d05c298e137dfea54e910",
+          "git_blob": "7850069f92e80b5c2ae4b807f18984c4174ff69b"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0030.b64",
+          "index": 30,
+          "bytes": 716800,
+          "sha256": "1e41513ca2465bdc7a02d1d11395e87a81c6d3b5108d008d6901173442defbe5",
+          "text_bytes": 955736,
+          "text_sha256": "ec74edd9542651e87c586f611c6c3f5f69af976262f3ecbb1c908e8b9e8194b6",
+          "git_blob": "a42e05447e6232615bfc230a1904e6e2ef02211c"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0031.b64",
+          "index": 31,
+          "bytes": 716800,
+          "sha256": "46473670d38ec0f292b0a0971cdfab9947fb1dac356836c45de68570fba86db9",
+          "text_bytes": 955736,
+          "text_sha256": "86f72cda9e1fe8902abf3fcf9fb0eb3a9d5897415d8cc61cd7eba9e1388e80f9",
+          "git_blob": "9d96986a71c904500661c12588570f2cc39866aa"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0032.b64",
+          "index": 32,
+          "bytes": 716800,
+          "sha256": "52613d39609ed5cef6a461277f182a7ccfe824e031efcd6e80a451d8b4083706",
+          "text_bytes": 955736,
+          "text_sha256": "f930ec896b1e3e248c9f854092b9e7c7d5d099178f50dfbb9be733e288e8c165",
+          "git_blob": "b7ffbdc51a51441f8e15802f72e32e6402a74ea3"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0033.b64",
+          "index": 33,
+          "bytes": 716800,
+          "sha256": "9761946819023f9bddd0f4066b7ca4c49edf712e316b40b2dbba857e46a1ae24",
+          "text_bytes": 955736,
+          "text_sha256": "da8e7757a163210b6750fd925d3c0f300a647f0fc5d8b0668e2e6ba191682b9a",
+          "git_blob": "55f7f9afc37eb9dd49bd04f78a9440ad170aac9e"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0034.b64",
+          "index": 34,
+          "bytes": 716800,
+          "sha256": "42fa10946db520eb4d20fe9a439aa6408820215003f06ab059cf7890323ee0c6",
+          "text_bytes": 955736,
+          "text_sha256": "8d979674661899b007e0399790b0cb7ad37c219094b96669977479b8d6f7541c",
+          "git_blob": "ea347548b6637c2acda167a78458c482b86d94a1"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0035.b64",
+          "index": 35,
+          "bytes": 716800,
+          "sha256": "f64a42601e79b97069d5b386491d7897356fa0113e3ea9fc7d306eafa3b31124",
+          "text_bytes": 955736,
+          "text_sha256": "21532e41d2c9a059dcc2d47961d23294e8e54b0093022e6f7a485a4824e376c6",
+          "git_blob": "388a47fb1aa1601665188342b6acab943edf04a6"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0036.b64",
+          "index": 36,
+          "bytes": 716800,
+          "sha256": "2bd946e847e1fe3e73fe58055e98a4cda721d8a587f12536ae4f4d9ea7680fd3",
+          "text_bytes": 955736,
+          "text_sha256": "ec50b54e3d947db918fdf08ea66017b280629ccef0c194e9ae264e4b490f5778",
+          "git_blob": "3192f8de04944edf3175f6e949b4b366f48712d7"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0037.b64",
+          "index": 37,
+          "bytes": 716800,
+          "sha256": "bbc1ca086a4c8760015c610afb08c5b83c63412027764d28d35335bfd6be4139",
+          "text_bytes": 955736,
+          "text_sha256": "36260cc4c5617920ebb6ab8c44b0d106ef839d5858dd31d343890e38b85a40d0",
+          "git_blob": "39da1ae53d8948ef20a5c7a8776282c10e264e93"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0038.b64",
+          "index": 38,
+          "bytes": 716800,
+          "sha256": "e21593cffd3ea09e33b318799c9c81970a0e98a7001c8172efaedd92d60d342d",
+          "text_bytes": 955736,
+          "text_sha256": "9b4a8cc3b6c287d399406e741ea4b2396c53d042cef6263cf904265b0d24f4be",
+          "git_blob": "40b70149477125ce143a35968a3c6d0de5ef171e"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0039.b64",
+          "index": 39,
+          "bytes": 716800,
+          "sha256": "07705b4049fca79450f21564352fc461153193cedd6dc6a247f669a0dc739599",
+          "text_bytes": 955736,
+          "text_sha256": "3803416fab8d6ca81127eb7fb9e5096ce1d81b9ccaa614af55667ce02bcfd852",
+          "git_blob": "aced4e713e6c6052bf4a7244c916b9e881261cdd"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0040.b64",
+          "index": 40,
+          "bytes": 716800,
+          "sha256": "148fecc143b68787b6f6ca87fd42e1d7246deaf339277f682bca6677f2c3aaad",
+          "text_bytes": 955736,
+          "text_sha256": "c34e1c0140866bd5a10eefb02c517792ee432adc55daf63a67ecfb39817d7bce",
+          "git_blob": "a8c1f5dc9da099f33ff36fa7804c8ecb7401648b"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0041.b64",
+          "index": 41,
+          "bytes": 716800,
+          "sha256": "9662052fe76dca94b9cd696de226ab4521d2c67848e9c24cf8a8fcbcc49a65a4",
+          "text_bytes": 955736,
+          "text_sha256": "6a89440d5ef1b9c351621d424abfd33a32a8b26ba844ef937dd6911a4328ee98",
+          "git_blob": "8ed0318d823238fbd994f414119b283eb8f015d8"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0042.b64",
+          "index": 42,
+          "bytes": 716800,
+          "sha256": "bdbb65d5374949087e0564aa14159fadd1fe048da8987ec8b02551bdd30eda8c",
+          "text_bytes": 955736,
+          "text_sha256": "5b07d709b28753207623641294f9697ddc96eb25900c13805a6055d4f33f6939",
+          "git_blob": "9eb33aba8c6f8bf0fed30f49564352d8517896a5"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0043.b64",
+          "index": 43,
+          "bytes": 716800,
+          "sha256": "d13a794270dfedbe21a074e5b62d220d1e83ccc31af5a8b888a03d9895a14a45",
+          "text_bytes": 955736,
+          "text_sha256": "9101243dd9f4e212ae994bc56290127cb70b859762cda007ce6488342f551b9a",
+          "git_blob": "16d564c16c50b92b5d2fb2806f337ea262af0581"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0044.b64",
+          "index": 44,
+          "bytes": 716800,
+          "sha256": "6d2b9b8c5edc3b7cb586cc4d9cdb73f17408e2721af5d955b5378904eb187f3a",
+          "text_bytes": 955736,
+          "text_sha256": "90cd1b9426fac638db95261c174ff0c318eae924ae89401f06feb541a6206e7d",
+          "git_blob": "944a995442c3c6f6a41538f91c9c20e99f85d12e"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0045.b64",
+          "index": 45,
+          "bytes": 716800,
+          "sha256": "28ebcbc1dc0652692902a7eab531acc6dc6ea85ccb6b2f33bd713c496cbfc264",
+          "text_bytes": 955736,
+          "text_sha256": "7c7186a178537b35defead7fc55c1a5524aa629d0ad6b1eae40502c9e8fa8b6e",
+          "git_blob": "ee1b8f0b8aa7f8641062bd2f22ffd504f4626c47"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0046.b64",
+          "index": 46,
+          "bytes": 716800,
+          "sha256": "3eef77601c1de6598f9662b26566e4f84d9f374bc1eef62b4f161c1153886f9e",
+          "text_bytes": 955736,
+          "text_sha256": "8f75f4bf2eaed429196cbef5388b051109686e5f9f77b614e32b1fd3c42f07ab",
+          "git_blob": "7fcbc8081023773c8ae46ade74146c6b5b2bc3e6"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0047.b64",
+          "index": 47,
+          "bytes": 716800,
+          "sha256": "51cb61f81ab4b0f8f4f58b3ebf98743a84d3504ba781fbf8a844afeaa49f4fba",
+          "text_bytes": 955736,
+          "text_sha256": "9a0d55fe4b76475eee6d0eda0a38a16135e6bf3eb0d507076a1492c6eb51329d",
+          "git_blob": "f7ea88d6e1e9b533fccc002e1f9193e581067898"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0048.b64",
+          "index": 48,
+          "bytes": 716800,
+          "sha256": "bbeb664859e80c45be7183ec2e3eed51c95ef878b7d731ee5dcc513a829e1c4c",
+          "text_bytes": 955736,
+          "text_sha256": "fcb4931f2aa8a502d667e53ea2bb62cb94413750d0389f070bfe59b2a99ef4cf",
+          "git_blob": "a27a6e1b46956822cb9fc62c6979ec3f978478c0"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0049.b64",
+          "index": 49,
+          "bytes": 716800,
+          "sha256": "198b4906f629a56a261db8f5584a41e4e8f4267c348821b4d7f732f1732adb34",
+          "text_bytes": 955736,
+          "text_sha256": "b16151664fe43217d9b7dcfc957ba7be01085f4be55ade584bdfc36fe2f920e8",
+          "git_blob": "14aae49a9319acf2da23bf189041c68f4b125e13"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0050.b64",
+          "index": 50,
+          "bytes": 716800,
+          "sha256": "98dc72215135a9fea7a618a6f3f282564d9a4435afc8c7cb4569c04a321d1f94",
+          "text_bytes": 955736,
+          "text_sha256": "b08e8003b5e3137e705fcceadd384afeaf5df252087effdd14bc724ee880c8e2",
+          "git_blob": "6e43fc5576b6148d35bcb13afefe22d1d6863a2b"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0051.b64",
+          "index": 51,
+          "bytes": 716800,
+          "sha256": "3350b4a07e703f67669b37a08f55295708c5a4035f2eb69aa5200a93b79eae6f",
+          "text_bytes": 955736,
+          "text_sha256": "ac3e52e87ea2371425c83ce241d347b212c9043f3664d4c4e1fc5dcaaeb3c13d",
+          "git_blob": "a8085971aae6bb5cc2339d86201132e33649a780"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0052.b64",
+          "index": 52,
+          "bytes": 716800,
+          "sha256": "06eec1b31dab8305ca0a1af8ab06b5f5ad3f39ab53a7dbf5e4f1c84afd3c4e03",
+          "text_bytes": 955736,
+          "text_sha256": "af3148370af994719ebfe32d38f74c1601c5ecea13c3ba96be7b337744e3dbb0",
+          "git_blob": "77bd4fe8284104be33d33b37ca57a1f30b6ec670"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0053.b64",
+          "index": 53,
+          "bytes": 716800,
+          "sha256": "3df6ec7dbf399d9cb8599282fcc2f0cc3f0341edeb37a5eb9e1d0bf0e3fe5e68",
+          "text_bytes": 955736,
+          "text_sha256": "43c79382530deb3ed1181ef9d7513f30219d4f66ba25aa6eec6725bd64405b38",
+          "git_blob": "43cd77a5782a4c7742a2e3ce98e8558fc503e88c"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0054.b64",
+          "index": 54,
+          "bytes": 716800,
+          "sha256": "bf570fe0afd8019c6fd4e59521471eea80b5008d46204012e1848f8d8acafd38",
+          "text_bytes": 955736,
+          "text_sha256": "a496eb33d42d16ce50d4431a1a4cd4209609f32cf3982e10d2086db84af6b4ac",
+          "git_blob": "3424dcd7602c1657a3bdbd6dcd8bceca4792a16a"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0055.b64",
+          "index": 55,
+          "bytes": 716800,
+          "sha256": "1161afae4057e9a684c3cb9abcd80cfe011af598b62facced0d7a22b8f6e87dd",
+          "text_bytes": 955736,
+          "text_sha256": "9a208b9f712e4ce06e3acc6c8e68bbdb17968eba8309f72d6eab11f9e89efbfe",
+          "git_blob": "8ed4a2eb4426d93dd5a534e1046b1fe36cd26593"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0056.b64",
+          "index": 56,
+          "bytes": 716800,
+          "sha256": "89f09d79a4869d5c428e2763f9651c551db347fd7c11c794d08d9c202ad540b8",
+          "text_bytes": 955736,
+          "text_sha256": "3c97e5040e996f99471b1f620d8a662495ef2a713498528cbe3be0166ef13f37",
+          "git_blob": "1b31f7a858983ea6dc8eb529ed9fcf121512b19e"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0057.b64",
+          "index": 57,
+          "bytes": 716800,
+          "sha256": "aafc305f09bd49837433d1091bc06fd8aed2ded6764de0fd4045e8ea6300adc2",
+          "text_bytes": 955736,
+          "text_sha256": "a2dc1cba575b38718741ceb7372b50abbe497733ff5493e3dc107c5c2f86276e",
+          "git_blob": "9f4cd6c1050b69afe3f5ca49a7b059fb5e6c9064"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0058.b64",
+          "index": 58,
+          "bytes": 716800,
+          "sha256": "2d0c05faba4f207e2cedfb090ecc8802de7551dcdb16baf1ac679c9cbc94201a",
+          "text_bytes": 955736,
+          "text_sha256": "37a0f0c8445afab4133fdb3171e67100a17d3c8d05e93d9888c52d89f4381856",
+          "git_blob": "e6796af8f844991dcbd186371e398a6f1364c26f"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0059.b64",
+          "index": 59,
+          "bytes": 716800,
+          "sha256": "187942c537d6452085cbf494bad4881640302f841b313ff909cd5315c1acb15b",
+          "text_bytes": 955736,
+          "text_sha256": "b3392175c8766da556391adb427afc688b8853f8a99abd1e43fed390222924b7",
+          "git_blob": "a1c506744f5d444888531bea9a2f794d774ced94"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0060.b64",
+          "index": 60,
+          "bytes": 716800,
+          "sha256": "20cd112b2425bead9fdf7929fca238a7b4027b5b8d109a6815d296b7f15048e6",
+          "text_bytes": 955736,
+          "text_sha256": "6ae3fbffba65af4167036d86bb380b9c59763f247ec3fdf76a39fad9e13ffd8f",
+          "git_blob": "6dd3d649bb48b81da78520405f7c9bb1c24c8a1a"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0061.b64",
+          "index": 61,
+          "bytes": 716800,
+          "sha256": "e47cdcd4ca07da9fd76edb59a442a27a7e82ba5091977798e17aa8d05a3ec5f8",
+          "text_bytes": 955736,
+          "text_sha256": "b605c7fd5d8118a991afae09ef17d6b9fc08c4d6009fbb9a60948c220c4bc5fb",
+          "git_blob": "5b61f829cbc3c4c08e19134de1e4c3c2aebd231b"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0062.b64",
+          "index": 62,
+          "bytes": 716800,
+          "sha256": "252a181b7ca723a6a962996639cc782c5087911551e532fd71c5ef1a3c2972ff",
+          "text_bytes": 955736,
+          "text_sha256": "f0faa39430404620d8060e412caf6d813a8994082dc3f9f41649d6eea22c873e",
+          "git_blob": "c80da26002de2b90cdac513cca615483c56da9a4"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0063.b64",
+          "index": 63,
+          "bytes": 716800,
+          "sha256": "d9c2804dd8812c3510d8f0a984266d9e7ad7a33c724b829f7d36c08652f0f441",
+          "text_bytes": 955736,
+          "text_sha256": "743e9180c694561a3248a6613934ce6aa72518ca9bfcccfe25a43dd5ddbafe58",
+          "git_blob": "4799a69a56111a9fd26a076dd83d48df3343b5f7"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0064.b64",
+          "index": 64,
+          "bytes": 716800,
+          "sha256": "9a818ab9493c74d08f1cd40c7d604901b67d08f911303faefe8dd0947964e786",
+          "text_bytes": 955736,
+          "text_sha256": "777b5aeb5bf37205757770921a03d3a4ad73f3f8bbaa09b8e526c4f1de51d3eb",
+          "git_blob": "9ff65c5e223bb76d482ddf5ea14a0e3efc6eed9d"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0065.b64",
+          "index": 65,
+          "bytes": 716800,
+          "sha256": "1263f48e90eb7e11aa8ddcfce2557ae2c3d4f7a4eb12636ccea986f15b499e6f",
+          "text_bytes": 955736,
+          "text_sha256": "bec39df7dc322f3e4675224757d49595d1508100c91599670eeaac0b11918935",
+          "git_blob": "09147ac75c4e5c6b7983ffa97641d94703d530c3"
+        },
+        {
+          "path": "parts/bark-preserved-state.tar.gz.part0066.b64",
+          "index": 66,
+          "bytes": 30387,
+          "sha256": "7ab5a9d151ac84067fd1718c66de4c77beedcb689e96050e71dace00b9f1b17b",
+          "text_bytes": 40516,
+          "text_sha256": "898497b51fce673b7ea13e57936600a4a310cdd67c72365977e6c984c39f3b56",
+          "git_blob": "c5ea5ef21db5a6d09a099a14302393f0af4c9d6d"
+        }
+      ]
+    }
+  ],
+  "payload_files_manifested": 1084
+}

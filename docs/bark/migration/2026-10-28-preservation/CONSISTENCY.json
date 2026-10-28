@@ -1,0 +1,578 @@
+{
+  "all_local_blob_objects_audited": 6022,
+  "all_local_commit_objects": 1275,
+  "bundle_bytes": 70312500,
+  "bundle_sha256": "2ab4414ddd7c225099c4ed148bed8d6f66492e3e342ec7c196914f202b4b9755",
+  "counts": {
+    "ignored": 836,
+    "tracked": 294615,
+    "untracked": 15
+  },
+  "finished_utc": "2026-10-28T17:17:27.221957+00:00",
+  "no_authority_or_lease_change": true,
+  "refs_unchanged": true,
+  "source_writers_found": false,
+  "started_utc": "2026-10-28T17:15:48.754880+00:00",
+  "worktrees": [
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-phase-a-2026-10-25"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-a02-evaluation"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-a03-a05-evaluation"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ae-pilot"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ae-pilot-transfer-2026-10-26"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-colour-evaluation"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-cp-c02-history-compatibility"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-cp-c02-roadmap-check"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-cp-c02-studio-feedback"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-cp-c03-chart-clock"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-entitlement-qualification"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-launchpad-local"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-launchpad-protocol-research"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-launchpad-research"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-launchpad-ui"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-migration-qualification"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-orchestration-guards"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-activity"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-appearance-draft"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-appearance-import"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-archived-support"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-beneficiaries"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-boost"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-case-rehearsal"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-cash-statement"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-chart"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-chart-common"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-chart-drawings"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-chart-library"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-chart-studies"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-community"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-companion-integration"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-companions"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-contrast"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-cost-breakdown"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-creation-assistance"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-creator-handoff"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-creator-studio"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-current-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-current-touch"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-discovery"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-discovery-presets"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-draft-guard"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-drawing-duplicate"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-drawing-lock"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-interface"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-journal"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-legacy-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-legacy-inspection"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-library-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-notification-response"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-notifications"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-order-integration"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-order-response"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-order-ui"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-orders"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-performance"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-positions"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-progression"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-response-check"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-studio-assistance"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-studio-assistance-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-support-draft"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-touch"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-wallet-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-wallet-boundary"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-wallet-reload"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-wallet-response"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-watchlist"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-overnight-watchlist-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps04-architecture"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps04-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps04-product"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps04-recovery"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps08-codec"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-beneficiary-integration"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-beneficiary-proposal"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-chart-touch"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-chart-viewport"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-charts"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-community-context"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-community-integration"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-context"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-context-consumers"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-creator-entry"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-notification-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-notification-export"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-notification-export-integration"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-ohlc-integration"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-order-support"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-order-support-assessment"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-order-support-download"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-order-support-driver"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-pending-creator-support"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-pending-support-baseline"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-price-view-codec"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-project-chart"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-project-driver-fix"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-project-orders"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-saved-chart-view"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-saved-view-driver"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-studio-integration"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-support-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-view-responsiveness"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-view-responsiveness-run"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-workspace-yield"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-workspace-yield-baseline"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-workspace-yield-design"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-workspace-yield-integration"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ps10-yield-assembly"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-token-marketplace-evidence"
+    },
+    {
+      "snapshot_readback_unchanged": true,
+      "status_unchanged": true,
+      "worktree": "/workspace/BARK-ui-workspace-studies"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "Export restoration/readback only; no product test or application initialization",
+  "refs_restored_exactly": 199,
+  "required_commit_objects_present": 1275,
+  "worktree_entries": 295466,
+  "unique_tracked_blobs_verified": 5151,
+  "CAS_objects_verified": 685,
+  "sqlite_logical_backups_equal": 2,
+  "original_shallow_boundary_preserved": true,
+  "original_refs_changed": false,
+  "original_clone_probe_failure_preserved": "A plain mirror clone lacked original shallow metadata; explicit bare restore with original shallow sidecar succeeds."
+}

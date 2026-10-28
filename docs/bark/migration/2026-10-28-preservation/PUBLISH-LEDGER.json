@@ -1,0 +1,1571 @@
+{
+  "schema": 1,
+  "scope": "Existing private GitHub blob upload plus exact readback; no old ref updates",
+  "entries": [
+    {
+      "path": "parts/bark-all-local-history.bundle.part0001.b64",
+      "bytes": 955736,
+      "sha256": "a3c049b76edbcd845f259b11621f77f6a2bed254d4aac48ad2413099146923e8",
+      "git_blob": "6315d8994d14d7436cf16f83d79caee4df2bd592",
+      "sha": "6315d8994d14d7436cf16f83d79caee4df2bd592",
+      "readback_verified": true
+    },
+    {
+      "path": "CONSISTENCY.json",
+      "bytes": 16985,
+      "sha256": "f40874859f81b010f20d46a8b104c3fe62684c74282423ddb1c2991548c77514",
+      "git_blob": "aeeda05613d076cca2e9a0f568d1c5d28cc334aa",
+      "sha": "aeeda05613d076cca2e9a0f568d1c5d28cc334aa",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/CONSISTENCY.json"
+    },
+    {
+      "path": "EXTERNAL-RETRIEVAL.json",
+      "bytes": 1259,
+      "sha256": "ce59da4b810f8912a01ff8a22288f381900e3699c29ce82f2a22de87328d15bb",
+      "git_blob": "5485147795ae011d8ccbc82e1848253bf75627ec",
+      "sha": "5485147795ae011d8ccbc82e1848253bf75627ec",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/EXTERNAL-RETRIEVAL.json"
+    },
+    {
+      "path": "FREEZE-PREPARATION.json",
+      "bytes": 5982,
+      "sha256": "9c3dc26d6d57fadef531b3836212d235f4354a5d78d600d6b8d0da39ad8056a6",
+      "git_blob": "f19a3a3117231220f6106fcb2a261b7da02548c1",
+      "sha": "f19a3a3117231220f6106fcb2a261b7da02548c1",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/FREEZE-PREPARATION.json"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6040,
+      "sha256": "bf32eb0c61570d9620f48b157494032e616acd64042ee3eaea735d8838c3dd33",
+      "git_blob": "5aea6992dbd64921adff3b75df2482b501d94a86",
+      "sha": "5aea6992dbd64921adff3b75df2482b501d94a86",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/README.md"
+    },
+    {
+      "path": "REASSEMBLE.py",
+      "bytes": 1996,
+      "sha256": "829bb0cd89cae0a6767f84182b09ba776f09e34adc0ad3d20e0d135f41a6c9de",
+      "git_blob": "35d94865cfd9d4cd28c1cc9eff2f14856df3776e",
+      "sha": "35d94865cfd9d4cd28c1cc9eff2f14856df3776e",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/REASSEMBLE.py"
+    },
+    {
+      "path": "RESTORE-HISTORY.py",
+      "bytes": 2136,
+      "sha256": "da1d0cb41adb6b220d82fefbd0e0e94716f6bba5b27b241192f2ebe2776be99e",
+      "git_blob": "c99e319ffb3fc31ca965f21c16ad6f3143c5d1a3",
+      "sha": "c99e319ffb3fc31ca965f21c16ad6f3143c5d1a3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/RESTORE-HISTORY.py"
+    },
+    {
+      "path": "RESTORE-SOURCE.py",
+      "bytes": 2015,
+      "sha256": "1bea81fa4a46ed98965bcb506fed2f49291bb4f3b77156157c462f7e3c4ad5cd",
+      "git_blob": "7b5b1880fb05ec30475815719f3b772858baef69",
+      "sha": "7b5b1880fb05ec30475815719f3b772858baef69",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/RESTORE-SOURCE.py"
+    },
+    {
+      "path": "RESTORE-VERIFICATION.json",
+      "bytes": 576,
+      "sha256": "fa98d4152bc030a7db178fd2f6fae36feae4ba78280a52499683c93d604ba701",
+      "git_blob": "007d02b141f64ade2a790cfc277708d997e9cda3",
+      "sha": "007d02b141f64ade2a790cfc277708d997e9cda3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/RESTORE-VERIFICATION.json"
+    },
+    {
+      "path": "TRANSPORT.json",
+      "bytes": 69739,
+      "sha256": "cf0a69bf2b70379f665e1ab586635efae5bf2eb2ac075899e84b318371ab289c",
+      "git_blob": "46d94644f3c9d1f37e51505bdc7b902faedb3280",
+      "sha": "46d94644f3c9d1f37e51505bdc7b902faedb3280",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/TRANSPORT.json"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0002.b64",
+      "bytes": 955736,
+      "sha256": "b532eb66242a1c4821b48d092a6ce2c4633a3270abb26fa4643496da5621b479",
+      "git_blob": "4757f3ba9d4fca4f2c70dbadc392d76811d22bcd",
+      "sha": "4757f3ba9d4fca4f2c70dbadc392d76811d22bcd",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0002.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0003.b64",
+      "bytes": 955736,
+      "sha256": "d490afef57bcf21e3b1ccf42377b8e063cffefc49e561ea08e4c5f1a0b7f2c27",
+      "git_blob": "1e508d72753070565bd9a5e7ee6c863bf177ca88",
+      "sha": "1e508d72753070565bd9a5e7ee6c863bf177ca88",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0003.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0004.b64",
+      "bytes": 955736,
+      "sha256": "c806e3a8a5d77390b61ce88f23bb7a58bd0ef826de7a1bf6b880f316aa973469",
+      "git_blob": "ff5cf13bc9ca0258ecd915568a83c9ac29c61c4f",
+      "sha": "ff5cf13bc9ca0258ecd915568a83c9ac29c61c4f",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0004.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0005.b64",
+      "bytes": 955736,
+      "sha256": "f1fe11c0a0d101130e4f7373f79a73f3a6839d67057d319ba445a1a96967d65d",
+      "git_blob": "07453ed802dd849d09ccc19669a0b338fda9d23d",
+      "sha": "07453ed802dd849d09ccc19669a0b338fda9d23d",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0005.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0006.b64",
+      "bytes": 955736,
+      "sha256": "0e089aca267dcbbacb2c03dfbc610bb77d1af60ca3cb17bfceca92fb71d2ef9f",
+      "git_blob": "7a69cded00e3b913caa9519a937da3bfcec28b92",
+      "sha": "7a69cded00e3b913caa9519a937da3bfcec28b92",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0006.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0007.b64",
+      "bytes": 955736,
+      "sha256": "0f69e438f7d2d02c7653233a907d409a13aeae4e1c1bf6f2f1c1c0fffb57adfc",
+      "git_blob": "6be53dc30c220118537c831bf2ddb3351f7f3d99",
+      "sha": "6be53dc30c220118537c831bf2ddb3351f7f3d99",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0007.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0008.b64",
+      "bytes": 955736,
+      "sha256": "3bdcdc545bea237159d32983f1e061ac7170b46fbd0386e5a3006072734eeee6",
+      "git_blob": "242c32e93e148cdd2f2dd5f09cc96ef096267279",
+      "sha": "242c32e93e148cdd2f2dd5f09cc96ef096267279",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0008.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0009.b64",
+      "bytes": 955736,
+      "sha256": "4ff3123fe2e664be089caa6e042fd3773c40cf5fade05052766ed37cdc7bc713",
+      "git_blob": "e1cecdce6a380ef34a2c79fa21ea3ca85f272efe",
+      "sha": "e1cecdce6a380ef34a2c79fa21ea3ca85f272efe",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0009.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0010.b64",
+      "bytes": 955736,
+      "sha256": "7ce17ce586429a2560a45b3d60b8443578eb2899b07942532bf95a3e34f8ea12",
+      "git_blob": "08ffdc78793ff673a6e7ad2214a3e81ff56051f5",
+      "sha": "08ffdc78793ff673a6e7ad2214a3e81ff56051f5",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0010.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0011.b64",
+      "bytes": 955736,
+      "sha256": "99840df244e626cab2a02a40c107ee846de5237b10a1933533f3bed16439e6ce",
+      "git_blob": "ed90bdbc8eb13a51b10a57dbd7f4b95efcffcd47",
+      "sha": "ed90bdbc8eb13a51b10a57dbd7f4b95efcffcd47",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0011.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0012.b64",
+      "bytes": 955736,
+      "sha256": "faff243bf9b378ddb2d8568ca56690035bd84926b7f32c80efdc5994a1caa61d",
+      "git_blob": "59dddf7be65e82a046ab69c5c0a9fdcc6b9de3b3",
+      "sha": "59dddf7be65e82a046ab69c5c0a9fdcc6b9de3b3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0012.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0013.b64",
+      "bytes": 955736,
+      "sha256": "cca84711e10282842daed22ebe231840ccbc04966af8a4248313769df22c358b",
+      "git_blob": "fd6ab981ff90a49e42da6f3b903c8f0a55ec95b5",
+      "sha": "fd6ab981ff90a49e42da6f3b903c8f0a55ec95b5",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0013.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0014.b64",
+      "bytes": 955736,
+      "sha256": "9d84ef961baac6ccd06ba704d12b2d9c3a1a361632fd2438bf0867b1ffc5f72d",
+      "git_blob": "128f943f09b8a0cc6450b7fd2cf00a6bcb5a3a49",
+      "sha": "128f943f09b8a0cc6450b7fd2cf00a6bcb5a3a49",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0014.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0015.b64",
+      "bytes": 955736,
+      "sha256": "81c820a733370b2a9a4fc4687675bdb7f89c28fdcb44d559fae409ba50e8153d",
+      "git_blob": "ba91fcb5d1347ae165341a1b76efe3ed527d281b",
+      "sha": "ba91fcb5d1347ae165341a1b76efe3ed527d281b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0015.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0016.b64",
+      "bytes": 955736,
+      "sha256": "a0b664aa242c5e61b6b2babece9b47625fe95377832b02527d6857ccb139fc25",
+      "git_blob": "509403c883ae41d0b1ef23efab8cc42098faa770",
+      "sha": "509403c883ae41d0b1ef23efab8cc42098faa770",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0016.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0017.b64",
+      "bytes": 955736,
+      "sha256": "94fcfa998855ca43f9c85a1dfd9b209b67d0b6a433ea9a23cbcfc90417e3a662",
+      "git_blob": "905e78631e090f5d95c09009596513b70a43eca5",
+      "sha": "905e78631e090f5d95c09009596513b70a43eca5",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0017.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0018.b64",
+      "bytes": 955736,
+      "sha256": "4c988f614db885f28498845dbafbb767abb5e887fbcf154eb152a29d9a83c841",
+      "git_blob": "96fb96986dea9044e69b2b0713ab1c014201f6e7",
+      "sha": "96fb96986dea9044e69b2b0713ab1c014201f6e7",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0018.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0019.b64",
+      "bytes": 955736,
+      "sha256": "f0f4203e721b1cdca428b8ab3b7ac4b607af97326288d5b7e0d6ec00e1bbad51",
+      "git_blob": "b381a09783b0c169f30f59803387807c5cfdd2c2",
+      "sha": "b381a09783b0c169f30f59803387807c5cfdd2c2",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0019.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0020.b64",
+      "bytes": 955736,
+      "sha256": "784ecfb21bf5c705badcf7eee19cbc6e73847a100b3db895d45c6b471d63af1d",
+      "git_blob": "d1cf428053b158ccb841981068514b6cdbd332a3",
+      "sha": "d1cf428053b158ccb841981068514b6cdbd332a3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0020.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0021.b64",
+      "bytes": 955736,
+      "sha256": "d7415bdffec88a489a07d2ae678d4ea20abca9740d785b38ed140f69289a2d2f",
+      "git_blob": "a498f24b3b7e487f1dcf3613b1eb0e34d8a5282c",
+      "sha": "a498f24b3b7e487f1dcf3613b1eb0e34d8a5282c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0021.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0022.b64",
+      "bytes": 955736,
+      "sha256": "686b16750c8303f5e28ff6d8649129e3809bbcb791003fa45bf7d404c5776d54",
+      "git_blob": "a53f29dac59ca0087e984dccd9448162aaa44d87",
+      "sha": "a53f29dac59ca0087e984dccd9448162aaa44d87",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0022.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0023.b64",
+      "bytes": 955736,
+      "sha256": "36d65977c815e9d67fc601774ef64cc1887a2255ecc270f49b7341cabf852afa",
+      "git_blob": "b438854ab3c4645ab5977027382d0d608cd62f41",
+      "sha": "b438854ab3c4645ab5977027382d0d608cd62f41",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0023.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0024.b64",
+      "bytes": 955736,
+      "sha256": "8440815bf54a71c1a7d9bb4eff70ccd29a3b80b0bdfbb84464c9c8b8c2d57b4a",
+      "git_blob": "ed1a95da237fbe10269d47cf9efae14ce8910eb1",
+      "sha": "ed1a95da237fbe10269d47cf9efae14ce8910eb1",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0024.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0025.b64",
+      "bytes": 955736,
+      "sha256": "8f363663fe13fc1af1f9c028d93a6bcd65c812de9473e956e59610991dae4b71",
+      "git_blob": "68362b2bc3d08319fd7581e4e5ce4af41b41cd77",
+      "sha": "68362b2bc3d08319fd7581e4e5ce4af41b41cd77",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0025.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0026.b64",
+      "bytes": 955736,
+      "sha256": "43584b7fc64d9cc25fde52746df572a7d555e39ed8901a09eddc6ff756db2717",
+      "git_blob": "c44e41fba210692b4fbe9054b80bac406db6a387",
+      "sha": "c44e41fba210692b4fbe9054b80bac406db6a387",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0026.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0027.b64",
+      "bytes": 955736,
+      "sha256": "bbca54cac32fda5acfe099e2b539de7859a8c9b3ee4e629b7439ab6949cf1265",
+      "git_blob": "e7db883e24988da862ad2c6717798004d9b15b2f",
+      "sha": "e7db883e24988da862ad2c6717798004d9b15b2f",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0027.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0028.b64",
+      "bytes": 955736,
+      "sha256": "2cf0dd68db79822442e32c7042edf797456d041940cdad1d88a4f8457550eaae",
+      "git_blob": "cfcc549b63af32c965b1e965ef1c04a6d197c970",
+      "sha": "cfcc549b63af32c965b1e965ef1c04a6d197c970",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0028.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0029.b64",
+      "bytes": 955736,
+      "sha256": "5eff88f8553e3a5297b50149f4f8d39660b006717d1541fa53665484f7ac3bf3",
+      "git_blob": "d9d764b5a3b20f950e533039fea41dd79ccf8288",
+      "sha": "d9d764b5a3b20f950e533039fea41dd79ccf8288",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0029.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0030.b64",
+      "bytes": 955736,
+      "sha256": "84edecdc75150d2a8cd33f49e9a4b1a14f2b6f936310197cc32d32173c0441b8",
+      "git_blob": "70903d2e04ecee4194cb1f9eaec00655c4635fe6",
+      "sha": "70903d2e04ecee4194cb1f9eaec00655c4635fe6",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0030.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0031.b64",
+      "bytes": 955736,
+      "sha256": "629f10e6ccf489d8b38005c1f0c71331cb530bce078e63c9d77d47e46e852c55",
+      "git_blob": "fe3575fa403e45fed49b71418b1a50d360a00f8b",
+      "sha": "fe3575fa403e45fed49b71418b1a50d360a00f8b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0031.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0032.b64",
+      "bytes": 955736,
+      "sha256": "c47bc627c709d8cf7eb3027ce47ea6072a349a5eb9f067453c8bd9e4a530e1be",
+      "git_blob": "6fbb7d7b67635bce07e89b6d0fc0b4bd84d1755c",
+      "sha": "6fbb7d7b67635bce07e89b6d0fc0b4bd84d1755c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0032.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0033.b64",
+      "bytes": 955736,
+      "sha256": "ae703982a25d4843c14ae36104d8edc86f048fc769c8e2f6f2ac68ccc28c5568",
+      "git_blob": "34843f0eb538595417521adb1a2d70cf90a84ce6",
+      "sha": "34843f0eb538595417521adb1a2d70cf90a84ce6",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0033.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0034.b64",
+      "bytes": 955736,
+      "sha256": "a60ec31f7b24521940e057347dc2decfda09446623cb1de46353ae0d52ee6eb0",
+      "git_blob": "3bd68882b9e1c71bbfbfb6d0cb5f195c694e3c5b",
+      "sha": "3bd68882b9e1c71bbfbfb6d0cb5f195c694e3c5b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0034.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0035.b64",
+      "bytes": 955736,
+      "sha256": "82c39759fab87e536aadeef811bd57095544ac57c52e9bffc6e12f443df4e236",
+      "git_blob": "a611c6f554fdbda00651e10528cc2bdcb3c07834",
+      "sha": "a611c6f554fdbda00651e10528cc2bdcb3c07834",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0035.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0036.b64",
+      "bytes": 955736,
+      "sha256": "e7cad07db40a2a124fa7c999772a4e91c11838e8ea383fe0c05ff281ac1d2b79",
+      "git_blob": "d5edd05295d8cbcf81ebae14c8a9b1fbed4a88b5",
+      "sha": "d5edd05295d8cbcf81ebae14c8a9b1fbed4a88b5",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0036.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0037.b64",
+      "bytes": 955736,
+      "sha256": "a0b0a8edee7567e9d8b3644f9f75181e77184addb70e094d0e709781d63e543e",
+      "git_blob": "6464e02959c11df090af42bb7fd26ebd90a0291c",
+      "sha": "6464e02959c11df090af42bb7fd26ebd90a0291c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0037.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0038.b64",
+      "bytes": 955736,
+      "sha256": "4b727526a462c6a09f5ca90958099ce9409e732785a0f8f0dc975c13a8bfcf28",
+      "git_blob": "d1a4157aa7aad513d6d18a3d8068eac52b52f9f4",
+      "sha": "d1a4157aa7aad513d6d18a3d8068eac52b52f9f4",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0038.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0039.b64",
+      "bytes": 955736,
+      "sha256": "784ddefededd6e177930fff445da0048b0e39b90810e07faa95898575ee8d7b8",
+      "git_blob": "b1ee7452a1f348dec17b8433d44264561be6ee9b",
+      "sha": "b1ee7452a1f348dec17b8433d44264561be6ee9b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0039.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0040.b64",
+      "bytes": 955736,
+      "sha256": "3a6c3e72d039785d37d17b91cd75a91b226e15e23008d192820485a3544ec7f9",
+      "git_blob": "1fcd4c04b79e35ea3b68afbbb56549cfd830db11",
+      "sha": "1fcd4c04b79e35ea3b68afbbb56549cfd830db11",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0040.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0041.b64",
+      "bytes": 955736,
+      "sha256": "f2694be3ca9c665948935d3ccb99dd99add39b0ce125b7b3fcf2a4210fa67cc8",
+      "git_blob": "3222078b7b15cffd64752ec4ea0be73aef87781c",
+      "sha": "3222078b7b15cffd64752ec4ea0be73aef87781c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0041.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0042.b64",
+      "bytes": 955736,
+      "sha256": "dae79601f7002c2c4bca7880808b26651085af33f7d3614adb4572997dc6d87d",
+      "git_blob": "e2039208e17b02cabf85f4300eb4637a8630dd79",
+      "sha": "e2039208e17b02cabf85f4300eb4637a8630dd79",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0042.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0043.b64",
+      "bytes": 955736,
+      "sha256": "6514532b788cf303e1addecdcc46cee91a6729dcd184992fee9f1a6c9a97995b",
+      "git_blob": "0ea8345af086d30b126e929dce99305969c89469",
+      "sha": "0ea8345af086d30b126e929dce99305969c89469",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0043.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0044.b64",
+      "bytes": 955736,
+      "sha256": "8ebe6ddbc2f7b3a87ff906ba00f8760d6b92812b1206ee6e2b4f1de2a31a19b5",
+      "git_blob": "0451c55a649c76a7d9f8f935cc4375f631038a06",
+      "sha": "0451c55a649c76a7d9f8f935cc4375f631038a06",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0044.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0045.b64",
+      "bytes": 955736,
+      "sha256": "2d97a0a68a8a620703ba2a0b4209f8c2c9cd02cfab4bc11563950d50b7617671",
+      "git_blob": "94e01dacb7a169342ed2b7135f3d8f00b7692132",
+      "sha": "94e01dacb7a169342ed2b7135f3d8f00b7692132",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0045.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0046.b64",
+      "bytes": 955736,
+      "sha256": "0be3a4d12d9fa56508bd3bd3c2c2bd778ec51cb6186e63f68d68e46fc76f4f52",
+      "git_blob": "9fefb1688cba68b7724972330c25cd8ef1245021",
+      "sha": "9fefb1688cba68b7724972330c25cd8ef1245021",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0046.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0047.b64",
+      "bytes": 955736,
+      "sha256": "8d11ff96491436276009b7f9442e6a01bb33b05aae033580c2560c406b6a2c7c",
+      "git_blob": "1f3fdaafe1d5b722f4dfcf7aea1f8fd5d05bf22a",
+      "sha": "1f3fdaafe1d5b722f4dfcf7aea1f8fd5d05bf22a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0047.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0048.b64",
+      "bytes": 955736,
+      "sha256": "c9a8d3988543dd64948f02f5819df11376878bd4b325cffad38467f769062c8e",
+      "git_blob": "193e831f7dd579e68a8078c15e028608e53925f9",
+      "sha": "193e831f7dd579e68a8078c15e028608e53925f9",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0048.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0049.b64",
+      "bytes": 955736,
+      "sha256": "f6e3fca67b9089b03448b37280e921e2323d1948fbd6e43b65eab04eb9f29261",
+      "git_blob": "0629f8eee973e24acae93f500a25ac5abe4bcdac",
+      "sha": "0629f8eee973e24acae93f500a25ac5abe4bcdac",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0049.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0050.b64",
+      "bytes": 955736,
+      "sha256": "b7504359ffc4abc3746160461e7e208c391482d4a6fa1a7e19d7c0cd33004943",
+      "git_blob": "5f3a49036f93addb80ab650a7d90c7b389f3d4f5",
+      "sha": "5f3a49036f93addb80ab650a7d90c7b389f3d4f5",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0050.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0051.b64",
+      "bytes": 955736,
+      "sha256": "c7e342441308a1cbea74ce2442b37cc0b732940c401a1cc74a49ee426a35c490",
+      "git_blob": "adc0bc29c2f16ffaf78bb29cea4c6cf905f1a2f5",
+      "sha": "adc0bc29c2f16ffaf78bb29cea4c6cf905f1a2f5",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0051.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0052.b64",
+      "bytes": 955736,
+      "sha256": "e0c9916b2f51eab6e1fe08dfde707caea3229b1807e27d421f44279798da6132",
+      "git_blob": "5f7da58e3ad2c68bc7fddb37c5a21393b91a1207",
+      "sha": "5f7da58e3ad2c68bc7fddb37c5a21393b91a1207",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0052.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0053.b64",
+      "bytes": 955736,
+      "sha256": "5a569d57ca572b262d7cab5a17b985061eff69ad141a5dd153ec32bab49dfe0e",
+      "git_blob": "4d24b88ca4212e67e4e97382d21078a520812a38",
+      "sha": "4d24b88ca4212e67e4e97382d21078a520812a38",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0053.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0054.b64",
+      "bytes": 955736,
+      "sha256": "b4f0108b05a96a87fea6774261dbaa5ab4f66b55c06d5745fe82f6788c27528b",
+      "git_blob": "5e5500859144ee0fa61f333f1c7884a6106c4b05",
+      "sha": "5e5500859144ee0fa61f333f1c7884a6106c4b05",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0054.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0055.b64",
+      "bytes": 955736,
+      "sha256": "3a6e602767d48eaccafc18e482a3e32f071e8e3e2ef856e47cea8f06300ee4f6",
+      "git_blob": "1857f48695b1649ca824da347f87af5db4f31916",
+      "sha": "1857f48695b1649ca824da347f87af5db4f31916",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0055.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0056.b64",
+      "bytes": 955736,
+      "sha256": "67cb62a52f987b96cad7f1d2bc3b3dbacd32308f625392c5b907069c53b117bd",
+      "git_blob": "ff8e1b357101254d3f45021c2c11beccc717ae3c",
+      "sha": "ff8e1b357101254d3f45021c2c11beccc717ae3c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0056.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0057.b64",
+      "bytes": 955736,
+      "sha256": "18148092b12477df2fb53ef2e5e047f32194939975286aa6f6eda187801d4745",
+      "git_blob": "c804f31b229e984ca2babdb40314cd28621a489b",
+      "sha": "c804f31b229e984ca2babdb40314cd28621a489b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0057.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0058.b64",
+      "bytes": 955736,
+      "sha256": "cbf13f9842b9f34fa234a20e54c8d7ab5eefd339269a27d2cfa33c1e1f9a4961",
+      "git_blob": "7867d0a22ad7b9ff1294df751d984cbc5f1f2ee7",
+      "sha": "7867d0a22ad7b9ff1294df751d984cbc5f1f2ee7",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0058.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0059.b64",
+      "bytes": 955736,
+      "sha256": "33d94d33273400d40c520b68a56d984ab4f144b55acf23ef53b05529532399d9",
+      "git_blob": "77354062ef164eceeb7aa82f424c2173c5a527cf",
+      "sha": "77354062ef164eceeb7aa82f424c2173c5a527cf",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0059.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0060.b64",
+      "bytes": 955736,
+      "sha256": "c6055d0bd5298c368b1b65cc1714541753c82c471747507e6e690534cc1e9d25",
+      "git_blob": "4db31ebdeacb5ba3593dc062f0ee74237e08ac01",
+      "sha": "4db31ebdeacb5ba3593dc062f0ee74237e08ac01",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0060.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0061.b64",
+      "bytes": 955736,
+      "sha256": "02e02edd4764cd321a398c5f3d4e52f2d76b84bbd07d09c2e30cabefdb1e1845",
+      "git_blob": "ba46dbedaa8813e2f0b450ab10ab725e9bc7fc47",
+      "sha": "ba46dbedaa8813e2f0b450ab10ab725e9bc7fc47",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0061.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0062.b64",
+      "bytes": 955736,
+      "sha256": "f795f7bf76f5443741d7d52a7e0f0b96947bf09781550a37d5014308e66a0d84",
+      "git_blob": "9bcbfb082b9deaf3edba67b134489c08f48c587a",
+      "sha": "9bcbfb082b9deaf3edba67b134489c08f48c587a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0062.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0063.b64",
+      "bytes": 955736,
+      "sha256": "eda1861e4cec92c52a2b45fa9d1d73b4cd4dd141e7dc0e32995a935dc09a42c2",
+      "git_blob": "ebdbcc9eb7e92cac47a27bf8aa39d362cc42e21d",
+      "sha": "ebdbcc9eb7e92cac47a27bf8aa39d362cc42e21d",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0063.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0064.b64",
+      "bytes": 955736,
+      "sha256": "61f9d254524c742c14bc355bea7de980f6121096ac4394cc8276d134c5a03df8",
+      "git_blob": "55d38b6038a4065c397544ba0a61611b833dd301",
+      "sha": "55d38b6038a4065c397544ba0a61611b833dd301",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0064.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0065.b64",
+      "bytes": 955736,
+      "sha256": "353b3a2619344ca683fdfa024bb7590c6142ef9dda1af8b7e3c92bdcf251aa7b",
+      "git_blob": "e5569489342e7df8b6a64cb28b9c6900ff824b13",
+      "sha": "e5569489342e7df8b6a64cb28b9c6900ff824b13",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0065.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0066.b64",
+      "bytes": 955736,
+      "sha256": "0271fa93b0655a12905f59c2fe355af74db89d5a94ae900e45fb067688f25def",
+      "git_blob": "c008cdfa75b9ab625c9fd088424dfe4c1efc109c",
+      "sha": "c008cdfa75b9ab625c9fd088424dfe4c1efc109c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0066.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0067.b64",
+      "bytes": 955736,
+      "sha256": "141ae90e4b31bb98d646bd66d51f2ba7cd05a57eaf69c76cd090a84aec8b3d1e",
+      "git_blob": "78c5ccac256994b5f2faaed000b7cefef0bcd91a",
+      "sha": "78c5ccac256994b5f2faaed000b7cefef0bcd91a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0067.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0068.b64",
+      "bytes": 955736,
+      "sha256": "c61322dab73b1be74311a84b131fa1fbbbb15111c8b48bab6a434b440abcd072",
+      "git_blob": "bcf0f6f89d079f7cd73c67af67ebb1ba8fe47de8",
+      "sha": "bcf0f6f89d079f7cd73c67af67ebb1ba8fe47de8",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0068.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0069.b64",
+      "bytes": 955736,
+      "sha256": "886ebf74828f9b95e5a49ab54483091c10a2f3d5ef4140915adda4ee27fc3ceb",
+      "git_blob": "585126f5669b07699b7a58224610909bcb71bef3",
+      "sha": "585126f5669b07699b7a58224610909bcb71bef3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0069.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0070.b64",
+      "bytes": 955736,
+      "sha256": "1525e0855240250b9dad1f0a00708fb9d7fa5fddf23041efb6e7b8e2842dd013",
+      "git_blob": "56c7d189d43177aff0f4917cf38c447537f8c08d",
+      "sha": "56c7d189d43177aff0f4917cf38c447537f8c08d",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0070.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0071.b64",
+      "bytes": 955736,
+      "sha256": "da1c2a5fb0fc41923d8455ca1d8a25416d7675a6e3bbeafa3f25c6fd2a29d44c",
+      "git_blob": "01b708b2968c77607f9c240f6fea36616e582b57",
+      "sha": "01b708b2968c77607f9c240f6fea36616e582b57",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0071.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0072.b64",
+      "bytes": 955736,
+      "sha256": "9bce0aaa8b0ca904be867e53ed5457dd6a8a7aa14ee43464399d652796ca2728",
+      "git_blob": "b0e6b0a63fb9d69736f2a859e7b98cc10dd8561a",
+      "sha": "b0e6b0a63fb9d69736f2a859e7b98cc10dd8561a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0072.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0073.b64",
+      "bytes": 955736,
+      "sha256": "56f9463b187bf376ef3d70a3facbb141d8e8a6a30f369e601520d12bf2baf021",
+      "git_blob": "db5cdb3e449e0703e6248d55f7c74e676faa9202",
+      "sha": "db5cdb3e449e0703e6248d55f7c74e676faa9202",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0073.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0074.b64",
+      "bytes": 955736,
+      "sha256": "10fc53fba09f9fd4ee439075fd9146f7f66114f623c4ab572139e30cc2d50689",
+      "git_blob": "09c9f98f2a4bd6b23b144237862dae51818eb22c",
+      "sha": "09c9f98f2a4bd6b23b144237862dae51818eb22c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0074.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0075.b64",
+      "bytes": 955736,
+      "sha256": "fa9a1b9a4d0d54560b6f0315dfb4c5e2542834adb370b1217beb7f9d4e37c3ff",
+      "git_blob": "346a85288ebe9c46c925cb2b458d3d2c0700127d",
+      "sha": "346a85288ebe9c46c925cb2b458d3d2c0700127d",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0075.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0076.b64",
+      "bytes": 955736,
+      "sha256": "8b6373954b1b43d79ed6e916733d269a8d210d04502e8723e602ba8a266071ac",
+      "git_blob": "acf545444f9545c7295ffece17426f5ce1e3d97a",
+      "sha": "acf545444f9545c7295ffece17426f5ce1e3d97a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0076.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0077.b64",
+      "bytes": 955736,
+      "sha256": "edcd704afef4ac3c7a216c6203d48135de62571eff3aa64ff8a011373dc43161",
+      "git_blob": "8eacafc70cbc9bd8dcbe3f54bfe3a171d48f3696",
+      "sha": "8eacafc70cbc9bd8dcbe3f54bfe3a171d48f3696",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0077.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0078.b64",
+      "bytes": 955736,
+      "sha256": "8dd6b433b7368c7cb51ac4307079a2b93005fb508dec31d38d4d3b33fb15f2f4",
+      "git_blob": "e6d9314956355c3b54d89cec3c841a408272736c",
+      "sha": "e6d9314956355c3b54d89cec3c841a408272736c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0078.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0079.b64",
+      "bytes": 955736,
+      "sha256": "262e0450139a8c0be6762d93a7fdf2b5aa23e72f7b3c56eaabe4b8eb37c67019",
+      "git_blob": "0ccf4335469075d6bc620496712f318454cb77ad",
+      "sha": "0ccf4335469075d6bc620496712f318454cb77ad",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0079.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0080.b64",
+      "bytes": 955736,
+      "sha256": "1d011cc71a801f3c228760d74fd60b25462bd7423e5a89d3cfa0ec41184af971",
+      "git_blob": "b8f2d27f4880fd140ef20358da49e25664c127b7",
+      "sha": "b8f2d27f4880fd140ef20358da49e25664c127b7",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0080.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0081.b64",
+      "bytes": 955736,
+      "sha256": "a72dd252830001d207aefce447c83a64318619b3f2a99641fd36b3bafdf72220",
+      "git_blob": "d23523b52755966da30babb6c7f056a88fa6fddb",
+      "sha": "d23523b52755966da30babb6c7f056a88fa6fddb",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0081.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0082.b64",
+      "bytes": 955736,
+      "sha256": "4f3b37968bc1101f8b68c653f1c3f06dc22aefe5d8f90d7cdf30ac459253aa0c",
+      "git_blob": "5593f087b934683fae4fe1f5dd96b15d0b16c079",
+      "sha": "5593f087b934683fae4fe1f5dd96b15d0b16c079",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0082.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0083.b64",
+      "bytes": 955736,
+      "sha256": "ef8f5be981d58baf750c5ce09df8bfdcb7d406078b7aed87b79fc37700159506",
+      "git_blob": "76a36fcfa296e369cba59a5cd7bd47fd9e530cc2",
+      "sha": "76a36fcfa296e369cba59a5cd7bd47fd9e530cc2",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0083.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0084.b64",
+      "bytes": 955736,
+      "sha256": "2e8b8816e1d7b2509b42ae1638bdd3fcb226f8771bd0ef7a85dfd777d0f7e58e",
+      "git_blob": "94e2be8a602f0e62b62136ab442a224735f490fa",
+      "sha": "94e2be8a602f0e62b62136ab442a224735f490fa",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0084.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0085.b64",
+      "bytes": 955736,
+      "sha256": "aaa51148393765ff503d346bccd7970cfdb7fbe1dd007e6168bd7b142fd7343c",
+      "git_blob": "2f2906a35d5f28b36119708e49a6bcb4413afca2",
+      "sha": "2f2906a35d5f28b36119708e49a6bcb4413afca2",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0085.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0086.b64",
+      "bytes": 955736,
+      "sha256": "2233e676a95282b0a90c0beac95a05e0f26820027826d204c71aa5dafc16dedf",
+      "git_blob": "686eb934290865a63e246871ef53c5a7ab52a299",
+      "sha": "686eb934290865a63e246871ef53c5a7ab52a299",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0086.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0087.b64",
+      "bytes": 955736,
+      "sha256": "8ed9d68e04285e8993fc127fa5aac4283b3013d5bc5a3037f2c1e18bb30d03d1",
+      "git_blob": "5d6c0684db0f207960cb3da4def41352606e1d87",
+      "sha": "5d6c0684db0f207960cb3da4def41352606e1d87",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0087.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0088.b64",
+      "bytes": 955736,
+      "sha256": "87874747c94b5076e38e831ef1c49b0e66d2dca86d8bb64fe89b1de74f8a314e",
+      "git_blob": "abc40dbc0e8d401863d7542568de3b69e86ffe50",
+      "sha": "abc40dbc0e8d401863d7542568de3b69e86ffe50",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0088.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0089.b64",
+      "bytes": 955736,
+      "sha256": "2512b3ad9d70ca6e01c2ad1b2762bef68a84257ad8fdee1ba65c659bd4669c7a",
+      "git_blob": "c8f194bc7842777478448f4cceb03195b69dce08",
+      "sha": "c8f194bc7842777478448f4cceb03195b69dce08",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0089.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0090.b64",
+      "bytes": 955736,
+      "sha256": "f9145de61f9baa10aac6b7b067783b0b8a9ebf9e1d9f0ef430e83e2a347e9f61",
+      "git_blob": "4deccc13ca13e6f61cbda2bce12d8a261a8e8685",
+      "sha": "4deccc13ca13e6f61cbda2bce12d8a261a8e8685",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0090.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0091.b64",
+      "bytes": 955736,
+      "sha256": "8feef50b4b18f277d69b61a67b4bf9d4351d61bbcc59a7fe665f58009e074227",
+      "git_blob": "823e9e7a4c1c179ea495fc773c3b91846c43e38c",
+      "sha": "823e9e7a4c1c179ea495fc773c3b91846c43e38c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0091.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0092.b64",
+      "bytes": 955736,
+      "sha256": "afc75cc644fc5dff29e7f8ab71408ad3f351758a1c9d9e5aaef365d7d4412bf7",
+      "git_blob": "f0ce3e243818b7c2e98d6f50c3eed9d1fd53c7e1",
+      "sha": "f0ce3e243818b7c2e98d6f50c3eed9d1fd53c7e1",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0092.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0093.b64",
+      "bytes": 955736,
+      "sha256": "74a0b2226ce1f369ce7c060a2e26e7157c4f389771548fdf3b6326d33df18874",
+      "git_blob": "3cbcbfec611b4e613f79b5135602148820084067",
+      "sha": "3cbcbfec611b4e613f79b5135602148820084067",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0093.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0094.b64",
+      "bytes": 955736,
+      "sha256": "990e2bb595e9b2b92b12ed7bb80001994156b9f7dd2464f378b888508327141f",
+      "git_blob": "89a3278c05c57bc11b813e5d077fe76899a2b4e1",
+      "sha": "89a3278c05c57bc11b813e5d077fe76899a2b4e1",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0094.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0095.b64",
+      "bytes": 955736,
+      "sha256": "ccf240edb9438fa8c38b1ff8522185873d43a4eb669be014fae60d715f763eff",
+      "git_blob": "ce58f6f5a882e7938c2fc0940852949f1007114e",
+      "sha": "ce58f6f5a882e7938c2fc0940852949f1007114e",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0095.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0096.b64",
+      "bytes": 955736,
+      "sha256": "50335f715e5efacc024bf5fb7a50bbc238df7057b6c133f0001f0b57f40a3383",
+      "git_blob": "e4c073a6f6dd12a3bf24650516fbeceb837c59a6",
+      "sha": "e4c073a6f6dd12a3bf24650516fbeceb837c59a6",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0096.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0097.b64",
+      "bytes": 955736,
+      "sha256": "794b7ab4aa78a136020ea2ec8261bad367c2044978fce536898ed08302491024",
+      "git_blob": "5b08d4dd1ac326e50863730d9e91ebc63a116eda",
+      "sha": "5b08d4dd1ac326e50863730d9e91ebc63a116eda",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0097.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0098.b64",
+      "bytes": 955736,
+      "sha256": "7f83736e5335c2a0325ab041354f839558e5aad57b8eacc932f63ee86bc20ef8",
+      "git_blob": "fa8fda8912d34f021c78348483356b2a5448540f",
+      "sha": "fa8fda8912d34f021c78348483356b2a5448540f",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0098.b64"
+    },
+    {
+      "path": "parts/bark-all-local-history.bundle.part0099.b64",
+      "bytes": 88136,
+      "sha256": "e04d399943c7663b984083432318c54d067f11de349cf6e23e329ef6116c6193",
+      "git_blob": "31827a0baca6769340fd0d22cd74ba1e52fa11e4",
+      "sha": "31827a0baca6769340fd0d22cd74ba1e52fa11e4",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-all-local-history.bundle.part0099.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0001.b64",
+      "bytes": 955736,
+      "sha256": "4cb22694b3d224723aa3b08c6dcd1064a66600c1a38c08e2d34049bb25061562",
+      "git_blob": "21c771f45028a1e1b154a09bfadcd18909a3f6d3",
+      "sha": "21c771f45028a1e1b154a09bfadcd18909a3f6d3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0001.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0002.b64",
+      "bytes": 955736,
+      "sha256": "98473d1cbd31ae1c5e07f0e2cd683038a462aba649d65bb6366b6bb0e93abfcc",
+      "git_blob": "a82a969ea44a4adad4b4d7596f944af750e8b977",
+      "sha": "a82a969ea44a4adad4b4d7596f944af750e8b977",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0002.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0003.b64",
+      "bytes": 955736,
+      "sha256": "c1f35300c973a76f60137fec4f0e81f196c85628d58688d3d95378f3752d4e50",
+      "git_blob": "700f782cd17d26e33b1c960c0b2d28af373e61a1",
+      "sha": "700f782cd17d26e33b1c960c0b2d28af373e61a1",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0003.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0004.b64",
+      "bytes": 955736,
+      "sha256": "fffabcf31fe0dde55a890bc0d55ee095784f80a59bf8af69f00b05e537c18788",
+      "git_blob": "87b8952e50e72016833fb6e0d6147daf92eb8798",
+      "sha": "87b8952e50e72016833fb6e0d6147daf92eb8798",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0004.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0005.b64",
+      "bytes": 955736,
+      "sha256": "cabc30f512ece5a2ce5652c0b345fc07c7f8e8b46ba8615927c380c01cca9454",
+      "git_blob": "fec1d1461f923954d75f7f07161f1be542a56623",
+      "sha": "fec1d1461f923954d75f7f07161f1be542a56623",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0005.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0006.b64",
+      "bytes": 955736,
+      "sha256": "2a6f8cf61303f7c43c04471cb341c44c163c6a74077072ee85081ebc322c3816",
+      "git_blob": "2d697d77aa0e56aa069cf1913b87c2135fad098e",
+      "sha": "2d697d77aa0e56aa069cf1913b87c2135fad098e",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0006.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0007.b64",
+      "bytes": 955736,
+      "sha256": "20620cde1afff819422efe2e686ffcfdca4edc37539de8a59210c7f86feabf1b",
+      "git_blob": "4c386026b9637dfbe7115059da2781dc89cc5da3",
+      "sha": "4c386026b9637dfbe7115059da2781dc89cc5da3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0007.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0008.b64",
+      "bytes": 955736,
+      "sha256": "e2e7d6b87a577db0ee08f1bb4233446357bdfe62a1c55554e8864d8ddc7d4093",
+      "git_blob": "7c4c91c5a47f4dea6ea7d3048d73db1f7ab8374a",
+      "sha": "7c4c91c5a47f4dea6ea7d3048d73db1f7ab8374a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0008.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0009.b64",
+      "bytes": 955736,
+      "sha256": "d188d7b6e3f674ac0f39eac9e8ded865c9bcead7326cd5b1787c6d2471155302",
+      "git_blob": "f0485f9681e3338bbae33d0e199aee6cfd86ead3",
+      "sha": "f0485f9681e3338bbae33d0e199aee6cfd86ead3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0009.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0010.b64",
+      "bytes": 955736,
+      "sha256": "3e51348e3af80a114b09dd77d221f2e2e47e2b95f496a3855427a35958834ada",
+      "git_blob": "422a4dbcc3436198f29860237b0ac58388242704",
+      "sha": "422a4dbcc3436198f29860237b0ac58388242704",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0010.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0011.b64",
+      "bytes": 955736,
+      "sha256": "cb6af4af5e384c4a4ef897226c86540ff0f633f4f3df3da81d684d5fff4a6ada",
+      "git_blob": "a166f3ec37915272c13c710df3a687dd06981cd7",
+      "sha": "a166f3ec37915272c13c710df3a687dd06981cd7",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0011.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0012.b64",
+      "bytes": 955736,
+      "sha256": "2a03e6a5e1c67703c5ea9d9e9c33e3bdab0334c26c1388592b3bf94d84142d9c",
+      "git_blob": "568d258687fe4f57318c26cbf6560eec49caa097",
+      "sha": "568d258687fe4f57318c26cbf6560eec49caa097",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0012.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0013.b64",
+      "bytes": 955736,
+      "sha256": "0c187f90545a826a77f835e551e6cb388cb612beada4615aaa25aa835f9345a3",
+      "git_blob": "c86051d97921813bad5b7e9b3fcbaaaa7e12875a",
+      "sha": "c86051d97921813bad5b7e9b3fcbaaaa7e12875a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0013.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0014.b64",
+      "bytes": 955736,
+      "sha256": "0d59271f2388eb30c3ae6df87c86af0d7491e5c90b03234e3469402e9816cc0d",
+      "git_blob": "0d22313dc1f0b18b6da81a5b5e696d235192c110",
+      "sha": "0d22313dc1f0b18b6da81a5b5e696d235192c110",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0014.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0015.b64",
+      "bytes": 955736,
+      "sha256": "aed1c412175b1c0a049def2133572559055276201e894622bf625fb38bb4714a",
+      "git_blob": "0664a347c5092597b65c12a52f8c6d4b6263dba7",
+      "sha": "0664a347c5092597b65c12a52f8c6d4b6263dba7",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0015.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0016.b64",
+      "bytes": 955736,
+      "sha256": "8e0a47958570ff78097b91546abddadcaf79950cf39bbd6009914b0af8c93b86",
+      "git_blob": "2a0c37438dc83e0eb4e31abd59d45a4f48130e76",
+      "sha": "2a0c37438dc83e0eb4e31abd59d45a4f48130e76",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0016.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0017.b64",
+      "bytes": 955736,
+      "sha256": "7b1c69636c9e9c01867446b88d0de0daacfbd30ad4f47c147ac4f81398d8e3a5",
+      "git_blob": "1956ced1c7c5abaa7b33232b552dbec2fa6861b8",
+      "sha": "1956ced1c7c5abaa7b33232b552dbec2fa6861b8",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0017.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0018.b64",
+      "bytes": 955736,
+      "sha256": "f95c599f707be6d27ca571b6fabf8894a75fd111b422e12ebff45bb3e6a573da",
+      "git_blob": "e048b028253fc52032c92c6aadfe2e7fadc190c7",
+      "sha": "e048b028253fc52032c92c6aadfe2e7fadc190c7",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0018.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0019.b64",
+      "bytes": 955736,
+      "sha256": "9431ca87fad369237de801f967c251d6f85ec152c3c8686348345e50775142ca",
+      "git_blob": "6ed35b71150437ff746e396e772f65f61dcb6ad9",
+      "sha": "6ed35b71150437ff746e396e772f65f61dcb6ad9",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0019.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0020.b64",
+      "bytes": 955736,
+      "sha256": "3276fa091a140e37105d13e390f1a1ca792c990d997a2bf6b44303e56b79e7f8",
+      "git_blob": "49a6f3c49900787fdb2233c704fb3fb918c86b9b",
+      "sha": "49a6f3c49900787fdb2233c704fb3fb918c86b9b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0020.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0021.b64",
+      "bytes": 955736,
+      "sha256": "46ca5a19622a2b9c3bf5d86c6f0feb85c43a52a8e4a74d82e7bbdd79e8025e26",
+      "git_blob": "2aa957c601e30d33153d74a4ad1c58ac75229296",
+      "sha": "2aa957c601e30d33153d74a4ad1c58ac75229296",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0021.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0022.b64",
+      "bytes": 955736,
+      "sha256": "22aa63bf69d1fdc542bade374d7d4f85229df37b0b7c6e7dbf2d8a0c36141098",
+      "git_blob": "b827f5659a117e9f28fa4f38c2cde2be3303bc03",
+      "sha": "b827f5659a117e9f28fa4f38c2cde2be3303bc03",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0022.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0023.b64",
+      "bytes": 955736,
+      "sha256": "749d64111efd7fd9e6f15bb7a040c45b940e171b7cd2e901d52695ca0385c06f",
+      "git_blob": "0addda563e508438c1f7c36ecf142406dde92bb3",
+      "sha": "0addda563e508438c1f7c36ecf142406dde92bb3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0023.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0024.b64",
+      "bytes": 955736,
+      "sha256": "046956d6c9fb44f875a3f103d0a3c46e71ec90b34c80a4a694e3dc27d18d3006",
+      "git_blob": "b80d00d81dba3751f6b3f3eb544726e8d4d8ad19",
+      "sha": "b80d00d81dba3751f6b3f3eb544726e8d4d8ad19",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0024.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0025.b64",
+      "bytes": 955736,
+      "sha256": "6a8a4b63fca2b7e2070dff4c15fdca70b3aede7873afa227b7a4a2dda50eb020",
+      "git_blob": "7cd05552bfc964bb43f26d1e27d593a188453121",
+      "sha": "7cd05552bfc964bb43f26d1e27d593a188453121",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0025.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0026.b64",
+      "bytes": 955736,
+      "sha256": "ad292d5261caca66e10cf324fc96d9549237c90b0769ce181b7bbe1b937e01ce",
+      "git_blob": "b769ef4ee30e98e76fcfc2ac4dbb5e7f62e99fba",
+      "sha": "b769ef4ee30e98e76fcfc2ac4dbb5e7f62e99fba",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0026.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0027.b64",
+      "bytes": 955736,
+      "sha256": "9e141b48627b4d6cbdfdccdb7de6bbc48fa316bb34101ca60fb57701b4a7ba44",
+      "git_blob": "c4316d6ba652b653262171a5f7e4da2f1c6d5b30",
+      "sha": "c4316d6ba652b653262171a5f7e4da2f1c6d5b30",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0027.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0028.b64",
+      "bytes": 955736,
+      "sha256": "6a70957e26affccb6c0eabfadb208f8de10a4484a2643145d207fa010be3bcf2",
+      "git_blob": "3c90449455a3b290406da34460a149c15f2a0afd",
+      "sha": "3c90449455a3b290406da34460a149c15f2a0afd",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0028.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0029.b64",
+      "bytes": 955736,
+      "sha256": "2645f205328fed617a2f0dcef871f73d29a1b122bb3d05c298e137dfea54e910",
+      "git_blob": "7850069f92e80b5c2ae4b807f18984c4174ff69b",
+      "sha": "7850069f92e80b5c2ae4b807f18984c4174ff69b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0029.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0030.b64",
+      "bytes": 955736,
+      "sha256": "ec74edd9542651e87c586f611c6c3f5f69af976262f3ecbb1c908e8b9e8194b6",
+      "git_blob": "a42e05447e6232615bfc230a1904e6e2ef02211c",
+      "sha": "a42e05447e6232615bfc230a1904e6e2ef02211c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0030.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0031.b64",
+      "bytes": 955736,
+      "sha256": "86f72cda9e1fe8902abf3fcf9fb0eb3a9d5897415d8cc61cd7eba9e1388e80f9",
+      "git_blob": "9d96986a71c904500661c12588570f2cc39866aa",
+      "sha": "9d96986a71c904500661c12588570f2cc39866aa",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0031.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0032.b64",
+      "bytes": 955736,
+      "sha256": "f930ec896b1e3e248c9f854092b9e7c7d5d099178f50dfbb9be733e288e8c165",
+      "git_blob": "b7ffbdc51a51441f8e15802f72e32e6402a74ea3",
+      "sha": "b7ffbdc51a51441f8e15802f72e32e6402a74ea3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0032.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0033.b64",
+      "bytes": 955736,
+      "sha256": "da8e7757a163210b6750fd925d3c0f300a647f0fc5d8b0668e2e6ba191682b9a",
+      "git_blob": "55f7f9afc37eb9dd49bd04f78a9440ad170aac9e",
+      "sha": "55f7f9afc37eb9dd49bd04f78a9440ad170aac9e",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0033.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0034.b64",
+      "bytes": 955736,
+      "sha256": "8d979674661899b007e0399790b0cb7ad37c219094b96669977479b8d6f7541c",
+      "git_blob": "ea347548b6637c2acda167a78458c482b86d94a1",
+      "sha": "ea347548b6637c2acda167a78458c482b86d94a1",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0034.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0035.b64",
+      "bytes": 955736,
+      "sha256": "21532e41d2c9a059dcc2d47961d23294e8e54b0093022e6f7a485a4824e376c6",
+      "git_blob": "388a47fb1aa1601665188342b6acab943edf04a6",
+      "sha": "388a47fb1aa1601665188342b6acab943edf04a6",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0035.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0036.b64",
+      "bytes": 955736,
+      "sha256": "ec50b54e3d947db918fdf08ea66017b280629ccef0c194e9ae264e4b490f5778",
+      "git_blob": "3192f8de04944edf3175f6e949b4b366f48712d7",
+      "sha": "3192f8de04944edf3175f6e949b4b366f48712d7",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0036.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0037.b64",
+      "bytes": 955736,
+      "sha256": "36260cc4c5617920ebb6ab8c44b0d106ef839d5858dd31d343890e38b85a40d0",
+      "git_blob": "39da1ae53d8948ef20a5c7a8776282c10e264e93",
+      "sha": "39da1ae53d8948ef20a5c7a8776282c10e264e93",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0037.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0038.b64",
+      "bytes": 955736,
+      "sha256": "9b4a8cc3b6c287d399406e741ea4b2396c53d042cef6263cf904265b0d24f4be",
+      "git_blob": "40b70149477125ce143a35968a3c6d0de5ef171e",
+      "sha": "40b70149477125ce143a35968a3c6d0de5ef171e",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0038.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0039.b64",
+      "bytes": 955736,
+      "sha256": "3803416fab8d6ca81127eb7fb9e5096ce1d81b9ccaa614af55667ce02bcfd852",
+      "git_blob": "aced4e713e6c6052bf4a7244c916b9e881261cdd",
+      "sha": "aced4e713e6c6052bf4a7244c916b9e881261cdd",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0039.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0040.b64",
+      "bytes": 955736,
+      "sha256": "c34e1c0140866bd5a10eefb02c517792ee432adc55daf63a67ecfb39817d7bce",
+      "git_blob": "a8c1f5dc9da099f33ff36fa7804c8ecb7401648b",
+      "sha": "a8c1f5dc9da099f33ff36fa7804c8ecb7401648b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0040.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0041.b64",
+      "bytes": 955736,
+      "sha256": "6a89440d5ef1b9c351621d424abfd33a32a8b26ba844ef937dd6911a4328ee98",
+      "git_blob": "8ed0318d823238fbd994f414119b283eb8f015d8",
+      "sha": "8ed0318d823238fbd994f414119b283eb8f015d8",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0041.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0042.b64",
+      "bytes": 955736,
+      "sha256": "5b07d709b28753207623641294f9697ddc96eb25900c13805a6055d4f33f6939",
+      "git_blob": "9eb33aba8c6f8bf0fed30f49564352d8517896a5",
+      "sha": "9eb33aba8c6f8bf0fed30f49564352d8517896a5",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0042.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0043.b64",
+      "bytes": 955736,
+      "sha256": "9101243dd9f4e212ae994bc56290127cb70b859762cda007ce6488342f551b9a",
+      "git_blob": "16d564c16c50b92b5d2fb2806f337ea262af0581",
+      "sha": "16d564c16c50b92b5d2fb2806f337ea262af0581",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0043.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0044.b64",
+      "bytes": 955736,
+      "sha256": "90cd1b9426fac638db95261c174ff0c318eae924ae89401f06feb541a6206e7d",
+      "git_blob": "944a995442c3c6f6a41538f91c9c20e99f85d12e",
+      "sha": "944a995442c3c6f6a41538f91c9c20e99f85d12e",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0044.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0045.b64",
+      "bytes": 955736,
+      "sha256": "7c7186a178537b35defead7fc55c1a5524aa629d0ad6b1eae40502c9e8fa8b6e",
+      "git_blob": "ee1b8f0b8aa7f8641062bd2f22ffd504f4626c47",
+      "sha": "ee1b8f0b8aa7f8641062bd2f22ffd504f4626c47",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0045.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0046.b64",
+      "bytes": 955736,
+      "sha256": "8f75f4bf2eaed429196cbef5388b051109686e5f9f77b614e32b1fd3c42f07ab",
+      "git_blob": "7fcbc8081023773c8ae46ade74146c6b5b2bc3e6",
+      "sha": "7fcbc8081023773c8ae46ade74146c6b5b2bc3e6",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0046.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0047.b64",
+      "bytes": 955736,
+      "sha256": "9a0d55fe4b76475eee6d0eda0a38a16135e6bf3eb0d507076a1492c6eb51329d",
+      "git_blob": "f7ea88d6e1e9b533fccc002e1f9193e581067898",
+      "sha": "f7ea88d6e1e9b533fccc002e1f9193e581067898",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0047.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0048.b64",
+      "bytes": 955736,
+      "sha256": "fcb4931f2aa8a502d667e53ea2bb62cb94413750d0389f070bfe59b2a99ef4cf",
+      "git_blob": "a27a6e1b46956822cb9fc62c6979ec3f978478c0",
+      "sha": "a27a6e1b46956822cb9fc62c6979ec3f978478c0",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0048.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0049.b64",
+      "bytes": 955736,
+      "sha256": "b16151664fe43217d9b7dcfc957ba7be01085f4be55ade584bdfc36fe2f920e8",
+      "git_blob": "14aae49a9319acf2da23bf189041c68f4b125e13",
+      "sha": "14aae49a9319acf2da23bf189041c68f4b125e13",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0049.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0050.b64",
+      "bytes": 955736,
+      "sha256": "b08e8003b5e3137e705fcceadd384afeaf5df252087effdd14bc724ee880c8e2",
+      "git_blob": "6e43fc5576b6148d35bcb13afefe22d1d6863a2b",
+      "sha": "6e43fc5576b6148d35bcb13afefe22d1d6863a2b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0050.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0051.b64",
+      "bytes": 955736,
+      "sha256": "ac3e52e87ea2371425c83ce241d347b212c9043f3664d4c4e1fc5dcaaeb3c13d",
+      "git_blob": "a8085971aae6bb5cc2339d86201132e33649a780",
+      "sha": "a8085971aae6bb5cc2339d86201132e33649a780",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0051.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0052.b64",
+      "bytes": 955736,
+      "sha256": "af3148370af994719ebfe32d38f74c1601c5ecea13c3ba96be7b337744e3dbb0",
+      "git_blob": "77bd4fe8284104be33d33b37ca57a1f30b6ec670",
+      "sha": "77bd4fe8284104be33d33b37ca57a1f30b6ec670",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0052.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0053.b64",
+      "bytes": 955736,
+      "sha256": "43c79382530deb3ed1181ef9d7513f30219d4f66ba25aa6eec6725bd64405b38",
+      "git_blob": "43cd77a5782a4c7742a2e3ce98e8558fc503e88c",
+      "sha": "43cd77a5782a4c7742a2e3ce98e8558fc503e88c",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0053.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0054.b64",
+      "bytes": 955736,
+      "sha256": "a496eb33d42d16ce50d4431a1a4cd4209609f32cf3982e10d2086db84af6b4ac",
+      "git_blob": "3424dcd7602c1657a3bdbd6dcd8bceca4792a16a",
+      "sha": "3424dcd7602c1657a3bdbd6dcd8bceca4792a16a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0054.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0055.b64",
+      "bytes": 955736,
+      "sha256": "9a208b9f712e4ce06e3acc6c8e68bbdb17968eba8309f72d6eab11f9e89efbfe",
+      "git_blob": "8ed4a2eb4426d93dd5a534e1046b1fe36cd26593",
+      "sha": "8ed4a2eb4426d93dd5a534e1046b1fe36cd26593",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0055.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0056.b64",
+      "bytes": 955736,
+      "sha256": "3c97e5040e996f99471b1f620d8a662495ef2a713498528cbe3be0166ef13f37",
+      "git_blob": "1b31f7a858983ea6dc8eb529ed9fcf121512b19e",
+      "sha": "1b31f7a858983ea6dc8eb529ed9fcf121512b19e",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0056.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0057.b64",
+      "bytes": 955736,
+      "sha256": "a2dc1cba575b38718741ceb7372b50abbe497733ff5493e3dc107c5c2f86276e",
+      "git_blob": "9f4cd6c1050b69afe3f5ca49a7b059fb5e6c9064",
+      "sha": "9f4cd6c1050b69afe3f5ca49a7b059fb5e6c9064",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0057.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0058.b64",
+      "bytes": 955736,
+      "sha256": "37a0f0c8445afab4133fdb3171e67100a17d3c8d05e93d9888c52d89f4381856",
+      "git_blob": "e6796af8f844991dcbd186371e398a6f1364c26f",
+      "sha": "e6796af8f844991dcbd186371e398a6f1364c26f",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0058.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0059.b64",
+      "bytes": 955736,
+      "sha256": "b3392175c8766da556391adb427afc688b8853f8a99abd1e43fed390222924b7",
+      "git_blob": "a1c506744f5d444888531bea9a2f794d774ced94",
+      "sha": "a1c506744f5d444888531bea9a2f794d774ced94",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0059.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0060.b64",
+      "bytes": 955736,
+      "sha256": "6ae3fbffba65af4167036d86bb380b9c59763f247ec3fdf76a39fad9e13ffd8f",
+      "git_blob": "6dd3d649bb48b81da78520405f7c9bb1c24c8a1a",
+      "sha": "6dd3d649bb48b81da78520405f7c9bb1c24c8a1a",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0060.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0061.b64",
+      "bytes": 955736,
+      "sha256": "b605c7fd5d8118a991afae09ef17d6b9fc08c4d6009fbb9a60948c220c4bc5fb",
+      "git_blob": "5b61f829cbc3c4c08e19134de1e4c3c2aebd231b",
+      "sha": "5b61f829cbc3c4c08e19134de1e4c3c2aebd231b",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0061.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0062.b64",
+      "bytes": 955736,
+      "sha256": "f0faa39430404620d8060e412caf6d813a8994082dc3f9f41649d6eea22c873e",
+      "git_blob": "c80da26002de2b90cdac513cca615483c56da9a4",
+      "sha": "c80da26002de2b90cdac513cca615483c56da9a4",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0062.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0063.b64",
+      "bytes": 955736,
+      "sha256": "743e9180c694561a3248a6613934ce6aa72518ca9bfcccfe25a43dd5ddbafe58",
+      "git_blob": "4799a69a56111a9fd26a076dd83d48df3343b5f7",
+      "sha": "4799a69a56111a9fd26a076dd83d48df3343b5f7",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0063.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0064.b64",
+      "bytes": 955736,
+      "sha256": "777b5aeb5bf37205757770921a03d3a4ad73f3f8bbaa09b8e526c4f1de51d3eb",
+      "git_blob": "9ff65c5e223bb76d482ddf5ea14a0e3efc6eed9d",
+      "sha": "9ff65c5e223bb76d482ddf5ea14a0e3efc6eed9d",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0064.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0065.b64",
+      "bytes": 955736,
+      "sha256": "bec39df7dc322f3e4675224757d49595d1508100c91599670eeaac0b11918935",
+      "git_blob": "09147ac75c4e5c6b7983ffa97641d94703d530c3",
+      "sha": "09147ac75c4e5c6b7983ffa97641d94703d530c3",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0065.b64"
+    },
+    {
+      "path": "parts/bark-preserved-state.tar.gz.part0066.b64",
+      "bytes": 40516,
+      "sha256": "898497b51fce673b7ea13e57936600a4a310cdd67c72365977e6c984c39f3b56",
+      "git_blob": "c5ea5ef21db5a6d09a099a14302393f0af4c9d6d",
+      "sha": "c5ea5ef21db5a6d09a099a14302393f0af4c9d6d",
+      "readback_verified": true,
+      "repository_path": "docs/bark/migration/2026-10-28-preservation/parts/bark-preserved-state.tar.gz.part0066.b64"
+    }
+  ]
+}
