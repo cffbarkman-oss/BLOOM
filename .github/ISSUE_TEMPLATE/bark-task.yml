@@ -1,0 +1,42 @@
+name: Bark development and integration task
+description: One approved objective, one implementor, exact immutable baseline and complete evidence.
+title: '[BARK] '
+body:
+  - type: markdown
+    attributes:
+      value: 'V2 assignments remain inactive until cutover. Proposed tasks do not authorize implementation. Preserve historical IDs with namespaces.'
+  - type: textarea
+    id: authority
+    attributes:
+      label: Approved objective and authority
+      description: 'Task ID, objective, priority, human owner, approval message or decision source, risk and release boundary.'
+    validations:
+      required: true
+  - type: textarea
+    id: baseline
+    attributes:
+      label: Immutable baseline and specification
+      description: 'Exact 40-character commit; specification path/version/SHA-256; approved design package where relevant.'
+    validations:
+      required: true
+  - type: textarea
+    id: ownership
+    attributes:
+      label: Ownership and dependencies
+      description: 'Implementor/model, worktree, branch, ownership epoch, allowed file/module scope, dependencies, shared resources/ports/databases and conflict check.'
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Required verification and acceptance
+      description: 'Scoped tests, self-review, independent CONTROL checks, visual/security needs, CI, independent human approval, post-merge checks.'
+    validations:
+      required: true
+  - type: textarea
+    id: state
+    attributes:
+      label: Current status, handoff and integration evidence
+      description: 'Proposed/approved/reserved/implementing/submitted/control-review/needs-correction/accepted/pr-open/merged/verified/blocked/rejected/superseded; receipt hashes, snapshot path, PR/check/review links, limitations and rollback.'
+    validations:
+      required: true

@@ -1,0 +1,76 @@
+{
+  "date": "2026-10-28",
+  "scope": "Original supplied files and retrieved visible sources; no hidden reasoning; reference-only replies explicitly missing",
+  "sources": [
+    {
+      "path": "OWNER-MIGRATION-MANDATE.txt",
+      "bytes": 41715,
+      "sha256": "7ce7cde25356298a19db9dd5ecaddfda9d26f050ffc999cbeb7ab430d64282fc"
+    },
+    {
+      "path": "PROMPTS-POST-ARCHIVE-MESSAGES.json",
+      "bytes": 1285334,
+      "sha256": "65a6bb65512fd4c69fd9b800bd8fb5c1d088abaef22972c59a1c178a1786d68c"
+    },
+    {
+      "path": "STAGE0-OPERATIONAL-AUDIT.txt",
+      "bytes": 19143,
+      "sha256": "e70cdda22fa6e0f605379cb04612f39b3449218a649ab3cddefbe5009b0dac7f"
+    },
+    {
+      "path": "STAGE0-STRATEGIC-RECONCILIATION.txt",
+      "bytes": 75263,
+      "sha256": "8791083c2277306488bce43a55782c3562f6ac5e8ebc07812515a113a26808ae"
+    },
+    {
+      "path": "bark-questions-reader-page-1.json",
+      "bytes": 33309,
+      "sha256": "26fd51c90d6eef468e63af4e4c4b227ac17736ebbd1c2f7fd0a3d8f007996d16"
+    },
+    {
+      "path": "bark-questions-reader-page-2.json",
+      "bytes": 9088,
+      "sha256": "f49e3741a447096ecc1876898c8bac18ecb6bb6e53b07b67aacdd360e9e3847c"
+    },
+    {
+      "path": "bark-questions-reader-page-3.json",
+      "bytes": 10440,
+      "sha256": "5ae2080fdde3696ff2ce18eeac68bf43697fc560260eafd160e28682c9320e55"
+    },
+    {
+      "path": "bark-questions-reader-page-4.json",
+      "bytes": 15463,
+      "sha256": "28521df620065efd14a0f97c85e631d8c43a5d9e546aaaba0b5247f122144fd9"
+    },
+    {
+      "path": "bloom-questions-reader.json",
+      "bytes": 4263,
+      "sha256": "34eb85639f40680aa985462c1f0ff052bcd43adba8e887c4d46b57519b4db6c0"
+    },
+    {
+      "path": "carrier-AGENTS.md",
+      "bytes": 16433,
+      "sha256": "e82b9bf453a01c88898dc0b447cd54a54118952c67d9ea39f2714e1d25344a0d"
+    },
+    {
+      "path": "carrier-CLAUDE.md",
+      "bytes": 10532,
+      "sha256": "ee2e004cdf4d0f4ee064d1a9a7d709dba43b57857b09ad48804e62fd245f6b51"
+    },
+    {
+      "path": "carrier-quality.yml",
+      "bytes": 427,
+      "sha256": "1d9845897db2d54d845eff4c477f3bab9b27e80cc5dec72a7315f659d630268e"
+    },
+    {
+      "path": "owner-v2-approval-browser.txt",
+      "bytes": 6620,
+      "sha256": "c5d8760068b3ad8a50391fc77f3355846f05bbfd80629670d3140cf027c307f3"
+    },
+    {
+      "path": "selected-proposals-browser.txt",
+      "bytes": 47990,
+      "sha256": "e3027d1a10ef4390dd0b2c33cfeefa25941143ae9e8993ac990297c72fa13c1e"
+    }
+  ]
+}

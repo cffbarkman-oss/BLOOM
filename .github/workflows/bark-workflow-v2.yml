@@ -1,0 +1,37 @@
+name: Bark workflow verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  workflow-contract:
+    name: Bark workflow contract and handoff
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Historical source and approval integrity
+        run: python3 scripts/check_bark_workflow.py
+      - name: Complete handoff and negative controls
+        run: python3 -m unittest discover -s tests -p 'test_bark_handoff.py' -v
+  accepted-runtime-contracts:
+    name: Bark accepted runtime contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Runtime versions
+        run: |
+          node --version
+          python3 --version
+      - name: Existing kernel and policy tests
+        run: |
+          npm ci --prefix phase-a --ignore-scripts --no-audit --no-fund
+          npm test --prefix phase-a
+      - name: Existing workspace integration contracts
+        run: node --test phase-a/launchpad/overnight/workspace-index/index.test.mjs

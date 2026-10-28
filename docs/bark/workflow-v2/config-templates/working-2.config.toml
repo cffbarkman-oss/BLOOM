@@ -1,0 +1,27 @@
+# DORMANT TEMPLATE. Render model_catalog_json to the isolated home's absolute path.
+# Never copy this into WORKING 1's global configuration.
+model = "deepseek-flash"
+model_provider = "deepseek"
+model_reasoning_effort = "high"
+forced_login_method = "api"
+preferred_auth_method = "apikey"
+web_search = "disabled"
+model_catalog_json = "RENDER_ABSOLUTE_ISOLATED_HOME/models.json"
+sandbox_mode = "workspace-write"
+approval_policy = "never"
+
+[model_providers.deepseek]
+name = "DeepSeek — Bark WORKING 2"
+base_url = "https://api.deepseek.com/"
+wire_api = "responses"
+env_key = "DEEPSEEK_API_KEY"
+
+[sandbox_workspace_write]
+network_access = false
+
+[shell_environment_policy]
+inherit = "none"
+include_only = ["PATH", "TMPDIR", "LANG", "LC_ALL"]
+
+[desktop]
+enabled-reasoning-efforts = ["low", "high", "max"]

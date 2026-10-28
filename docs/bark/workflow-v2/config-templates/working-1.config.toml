@@ -1,0 +1,8 @@
+# DORMANT profile values. Preserve the existing WORKING conversation and auth.
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+approval_policy = "never"
+
+[sandbox_workspace_write]
+network_access = false

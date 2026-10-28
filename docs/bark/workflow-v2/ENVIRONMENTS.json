@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "active": false,
+  "environments": {
+    "PROMPTS": {
+      "existing_chat": "01a1559a-f6cf-7830-9e2a-336c9ec4cfb3",
+      "role": "planning/manual prompts",
+      "state": "history preserved; V2 authority not activated"
+    },
+    "CONTROL": {
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "target_directory": "control",
+      "state": "contract/template prepared; session and cutover pending"
+    },
+    "WORKING 1": {
+      "historical_cloud_chat": "01a15396-0e3e-73da-aa5e-4201a6ed605d",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "target_directory": "codex-working-1",
+      "state": "history retained; local V2 worktree pending"
+    },
+    "WORKING 2": {
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "api_alias": "deepseek-flash",
+      "target_directory": "codex-working-2",
+      "state": "isolated template prepared; credential/provider/tool/worktree pilot pending"
+    },
+    "Opus": {
+      "model": "claude-opus-5-5",
+      "target_directory": "opus-design",
+      "state": "native model response verified; design workspace/Figma/context/handoff pending"
+    },
+    "Grok": {
+      "specialists": 8,
+      "repository": "cffbarkman-oss/bark-research",
+      "state": "private repository created; scoped identity and negative Core-write test pending"
+    },
+    "Claude Code 1": {
+      "model": "claude-sonnet-5-5",
+      "target_directory": "claude-1",
+      "state": "model response verified once; independent V2 worktree/session and isolation tests pending"
+    },
+    "Claude Code 2": {
+      "model": "claude-sonnet-5-5",
+      "target_directory": "claude-2",
+      "state": "model response verified once; independent V2 worktree/session and isolation tests pending"
+    },
+    "Claude Code 3": {
+      "model": "claude-sonnet-5-5",
+      "target_directory": "claude-3",
+      "state": "model response verified once; independent V2 worktree/session and isolation tests pending"
+    }
+  },
+  "worktree_policy": "One shared Mac-local repository, separate branches/worktrees, no old directory overwrite or coding activation before preservation/freeze gates"
+}

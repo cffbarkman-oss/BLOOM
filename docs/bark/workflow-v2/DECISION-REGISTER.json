@@ -1,0 +1,152 @@
+{
+  "version": 2,
+  "scope": "Workflow decisions only. All 149 product answers and later amendments remain separately preserved and linked.",
+  "decisions": [
+    {
+      "id": "V2-01",
+      "decision": "PROMPTS owns planning and owner-dispatched prompts; no autonomous agent messaging",
+      "status": "approved-target",
+      "owner_authority": "Charles / owner",
+      "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
+      "date": "2026-10-28",
+      "rationale": "Single planning authority and owner communication control",
+      "supersedes": []
+    },
+    {
+      "id": "V2-02",
+      "decision": "BARK – CONTROL exclusively reviews, captures, commits, creates PRs, integrates under required checks and independent approvals",
+      "status": "approved-target; cutover-pending",
+      "owner_authority": "Charles / owner",
+      "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
+      "date": "2026-10-28",
+      "rationale": "Single integration authority with independent verification",
+      "supersedes": [
+        "Old WORKING coordinator integration after cutover only"
+      ]
+    },
+    {
+      "id": "V2-03",
+      "decision": "Use two private repositories, existing BLOOM Core and bark-research",
+      "status": "approved",
+      "owner_authority": "Charles / owner",
+      "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
+      "date": "2026-10-28",
+      "rationale": "Preserve Core history and restrict research writes",
+      "supersedes": []
+    },
+    {
+      "id": "V2-04",
+      "decision": "Use shared Mac-local Git worktrees and uncommitted worker handoffs",
+      "status": "approved-target",
+      "owner_authority": "Charles / owner",
+      "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
+      "date": "2026-10-28",
+      "rationale": "CONTROL must retrieve complete local files rather than nonexistent worker commits",
+      "supersedes": []
+    },
+    {
+      "id": "V2-05",
+      "decision": "Three Sonnet workers plus existing WORKING initially Sol Medium",
+      "status": "approved-target; amended",
+      "owner_authority": "Charles / owner",
+      "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
+      "date": "2026-10-28",
+      "rationale": "Genuine scoped parallel execution",
+      "supersedes": []
+    },
+    {
+      "id": "V2-06",
+      "decision": "Native Opus 5.5 design environment, preferably Claude Desktop Code, Figma and approved design packages",
+      "status": "approved-target",
+      "owner_authority": "Charles / owner",
+      "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
+      "date": "2026-10-28",
+      "rationale": "Design leadership separated from implementation",
+      "supersedes": []
+    },
+    {
+      "id": "V2-07",
+      "decision": "Eight Grok research specialists; Core read-only and Research read/write",
+      "status": "approved-target",
+      "owner_authority": "Charles / owner",
+      "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
+      "date": "2026-10-28",
+      "rationale": "Source-traceable research without production-code authority",
+      "supersedes": []
+    },
+    {
+      "id": "V2-08",
+      "decision": "Immutable task/spec pins, recovery, current-main compatibility, efficient integration and useful parallelism",
+      "status": "approved-target",
+      "owner_authority": "Charles / owner",
+      "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
+      "date": "2026-10-28",
+      "rationale": "Avoid conflicts, stale results and controller bottlenecks",
+      "supersedes": []
+    },
+    {
+      "id": "V2-09",
+      "decision": "Add isolated WORKING 2 Codex CLI using DeepSeek V4.1 Flash-1017; retain WORKING 1 Sol Medium; five coding slots",
+      "status": "approved-target",
+      "owner_authority": "Charles / owner",
+      "source": "sources/bark-questions-reader-page-1.json#509bcd92-06c5-49d3-80d5-94c2885dee0f",
+      "date": "2026-10-28",
+      "rationale": "Owner explicitly adds the fifth implementation worker",
+      "supersedes": [
+        "V2-05 four-slot total"
+      ]
+    },
+    {
+      "id": "V2-10",
+      "decision": "Execute all ten migration stages and conditional readiness activation; preserve work and stop at specified real gates",
+      "status": "approved-execution",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-MIGRATION-MANDATE.txt",
+      "date": "2026-10-28",
+      "rationale": "Current direct owner mandate resolves earlier migration hold",
+      "supersedes": [
+        "Stage 0 report migration/activation hold only as authorized"
+      ]
+    },
+    {
+      "id": "V2-11",
+      "decision": "No historical product-task replay or new development assignments until owner asks PROMPTS",
+      "status": "approved-active-boundary",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-MIGRATION-MANDATE.txt",
+      "date": "2026-10-28",
+      "rationale": "Migration and readiness are distinct from feature restart",
+      "supersedes": []
+    },
+    {
+      "id": "V2-12",
+      "decision": "Preserve full historical vision and numerical qualifications, not only launchpad scope",
+      "status": "approved-active-boundary",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-MIGRATION-MANDATE.txt",
+      "date": "2026-10-28",
+      "rationale": "Launchpad-first sequencing retains broader Home of DeFi",
+      "supersedes": []
+    },
+    {
+      "id": "V2-13",
+      "decision": "No arbitrary migration usage or time ceiling; new external financial obligations remain gated",
+      "status": "approved-active-boundary",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-MIGRATION-MANDATE.txt",
+      "date": "2026-10-28",
+      "rationale": "Quality and completion with explicit spending boundary",
+      "supersedes": []
+    },
+    {
+      "id": "V2-14",
+      "decision": "No unrelated-project access or new permanent custom controller",
+      "status": "approved-active-boundary",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-MIGRATION-MANDATE.txt",
+      "date": "2026-10-28",
+      "rationale": "Protect project boundaries and retain native architecture",
+      "supersedes": []
+    }
+  ]
+}

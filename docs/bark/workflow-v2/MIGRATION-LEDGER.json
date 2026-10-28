@@ -1,0 +1,61 @@
+{
+  "migration": "Bark Workflow V2",
+  "date": "2026-10-28",
+  "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
+  "state": "Stage 0 external cloud preservation/fence blocked; independent knowledge/infrastructure construction in progress; V2 inactive",
+  "completed": [
+    "Read all three supplied files",
+    "Retrieved all four available Bark - QUESTIONS reader pages",
+    "Recovered complete owner approval and 47743-character selected architecture and Opus proposals via browser",
+    "Read available Bloom - Questions turns",
+    "Verified private Core repository, main and eight draft PR heads via connector",
+    "Inventoried three Mac Git checkouts and uncommitted work",
+    "Started verified Mac preservation archive",
+    "Mac preservation archive readback: 6956 files, no concurrent changes; 3 verified Git bundles",
+    "Independent 149/C/P/X history verification passed with explicit remaining gaps",
+    "Owner authorized sending exact cloud preservation request; sent to WORKING on durable host",
+    "Owner signed into in-app GitHub as cffbarkman-oss",
+    "20 local handoff infrastructure tests passed; later ignored-file enhancement pending rerun",
+    "Private Research repository verified by UI and connector",
+    "Workflow contracts, exact historical sources, knowledge index, decision/supersession registers and CI constructed",
+    "Native Sonnet 5.5 and updated project-local Opus 5.5 authenticated responses verified",
+    "Independent infrastructure review found and corrected hidden-index, concurrent membership, assignment-binding, credential-name, case-alias and replacement-object issues; final checks pending",
+    "Native GitHub Desktop cloned full Core history into separate work/bark-core; old dirty checkouts untouched",
+    "All 27 I11 artifact hashes verified; phase-a runtime has zero differences from accepted a0bb766c",
+    "Existing phase-a npm build/test passed: 11 tests",
+    "Final independent migration helper review passed: 28 tests; source/approval validation passed"
+  ],
+  "blockers": [
+    "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
+    "Git CLI remote access denied 403",
+    "GitHub connector administration endpoint denied 403",
+    "Chrome GitHub signed out; requested owner login",
+    "Full earlier Bloom - Questions history not returned by reader; assistant responses referenced rather than supplied",
+    "GitHub requests email identity verification before main protection strengthening can be saved",
+    "Opus model probe blocked: Claude Code 2.1.220 requires >=2.1.280; global updater denied permissions; preparing separate local 2.1.312 installation",
+    "DeepSeek API key not present in process environment; no paid call made",
+    "Cloud host status currently unavailable after authorized preservation dispatch",
+    "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass."
+  ],
+  "modified_existing_files": [],
+  "github_mutations": [
+    {
+      "operation": "Created private cffbarkman-oss/bark-research",
+      "verified": "UI and connector private/admin readback",
+      "reversible": "Preserve repository; no deletion needed"
+    }
+  ],
+  "permission_changes": [],
+  "workers_launched": [],
+  "production_actions": [],
+  "next_safe_actions": [
+    "Finish preservation and verify hashes",
+    "Reconcile missing history and accepted baseline from GitHub and archives",
+    "Construct dormant migration contracts and tests on isolated documentation branch",
+    "Use supported GitHub administration after owner login if available"
+  ],
+  "rollback": "No old authority, processes, queues or worktrees changed. Retain all new migration records and preservation copies. Never reset or delete source checkouts. V2 remains inactive; do not replay historical tasks.",
+  "owner_pending": [
+    "WORKING preservation export and freeze-preparation receipt"
+  ]
+}

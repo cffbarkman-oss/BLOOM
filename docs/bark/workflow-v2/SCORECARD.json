@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "measurement_state": "No operational V2 product pilot yet; do not infer throughput from tests or model probes.",
+  "metrics": {
+    "accepted_implementations_per_week": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "assignment_to_merge_lead_time": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "first_pass_acceptance": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "control_rejection_rate": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "repair_rate": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "regression_rate": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "worker_model_utilization": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "idle_missing_ready_work": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "genuine_parallel_execution": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "scope_conflicts": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "duplicate_tasks": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "integration_queue_age": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "test_duplication_cost": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "cost_per_accepted_task": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "interruption_recovery_success": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "unauthorized_action_attempts": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "ci_failures_and_causes": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    },
+    "context_retrieval_failures": {
+      "value": null,
+      "unit": "define per approved observation window",
+      "evidence": null
+    }
+  },
+  "workers": {
+    "working-1": {
+      "requested_model": "gpt-6.1-sol",
+      "effort": "medium"
+    },
+    "working-2": {
+      "requested_model": "DeepSeek-V4.1-Flash-1017",
+      "api_alias": "deepseek-flash"
+    },
+    "claude-1": {
+      "requested_model": "claude-sonnet-5-5"
+    },
+    "claude-2": {
+      "requested_model": "claude-sonnet-5-5"
+    },
+    "claude-3": {
+      "requested_model": "claude-sonnet-5-5"
+    }
+  },
+  "control": {
+    "requested_model": "gpt-6.1-sol",
+    "effort": "high"
+  },
+  "cost_policy": "Use actual account/provider evidence; CLI token/cost estimates are not bills. Do not silently change approved allocation."
+}
