@@ -1,10 +1,10 @@
+cli_auth_credentials_store = "file"
 # DORMANT TEMPLATE. Render model_catalog_json to the isolated home's absolute path.
 # Never copy this into WORKING 1's global configuration.
 model = "deepseek-flash"
 model_provider = "deepseek"
 model_reasoning_effort = "high"
 forced_login_method = "api"
-preferred_auth_method = "apikey"
 web_search = "disabled"
 model_catalog_json = "RENDER_ABSOLUTE_ISOLATED_HOME/models.json"
 sandbox_mode = "workspace-write"

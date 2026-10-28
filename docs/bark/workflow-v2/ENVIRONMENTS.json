@@ -24,7 +24,8 @@
       "model": "DeepSeek-V4.1-Flash-1017",
       "api_alias": "deepseek-flash",
       "target_directory": "codex-working-2",
-      "state": "isolated template prepared; credential/provider/tool/worktree pilot pending"
+      "state": "isolated CODEX_HOME created; native strict config/provider/model selection validated; missing key; auth/tool/worktree pilot pending",
+      "prepared_home": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/prepared-working-2-home"
     },
     "Opus": {
       "model": "claude-opus-5-5",
