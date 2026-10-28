@@ -28,9 +28,19 @@
       "sha256": "b96edabc036f31d5015003ee6dbb15f56dc037d4ef39160cc9c05ee15e097d68"
     },
     {
+      "path": "GROK-DUMMY-LAUNCHER-OWNER-APPROVAL.json",
+      "bytes": 1239,
+      "sha256": "89ab411791d08589d99dd8cc5dde6a5f5bc3166abfdf70a029599271a631d060"
+    },
+    {
       "path": "GROK-DUMMY-PILOT-OWNER-APPROVAL.json",
       "bytes": 1290,
       "sha256": "c059abb41c9bd199f798e1665586b6afc2e730ea3324d7e1b6bc509cdc7e3a70"
+    },
+    {
+      "path": "GROK-DUMMY-PILOT-OWNER-REPORT.txt",
+      "bytes": 7109,
+      "sha256": "8a6b3ed1426530576dec8e3cd8a65e1d3d6ecb49338cc5f346c052fa3e7950ad"
     },
     {
       "path": "GROK-PERMISSION-PROBE-OWNER-RELAY.json",

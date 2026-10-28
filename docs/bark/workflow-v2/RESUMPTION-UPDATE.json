@@ -102,7 +102,7 @@
     "research_write": "branch creation PASS; file publication UNTESTED",
     "core_write_prohibition": "FAIL: Core branch creation succeeded",
     "reported_file_commit_tool_absence": "not independently verified",
-    "next_probe": "Owner approved dummy-only pilot in msg_01a184df-21f5-7890-b49d-c66a0194f300; not dispatched or executed. Real credential collection and operational access changes remain excluded.",
+    "next_probe": "Owner approved the dummy-only launcher extension in msg_01a184e7-0974-7a72-8374-aaeefab2a1f8. Not yet dispatched/executed on Grok; no real credentials or existing access change authorized.",
     "new_credentials_or_grants": false,
     "probe_source_message_id": "msg_01a184b0-3956-7ca0-9ad1-11baf0786775",
     "probe_evidence": "evidence/GROK-PERMISSION-PROBE-RESULT.json",
@@ -113,7 +113,13 @@
     "remote_blocker_source_message": "msg_01a184dc-0f38-7513-8b04-b46d61f7ddc6",
     "research_merge_restriction": "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized.",
     "dummy_pilot_approved": true,
-    "dummy_pilot_executed": false
+    "dummy_pilot_executed": "owner-relayed TOKEN report; direct stdio only",
+    "dummy_pilot_result": "reported 26/7 tools, cleanup complete; native host binding UNTESTED",
+    "raw_pilot_evidence": "not retrieved; /workspace/bark-migration/grok-mcp-pilot/pilot-evidence.json",
+    "native_mcp_registration_tested": false,
+    "dummy_launcher_extension_owner_approved": true,
+    "dummy_launcher_extension_executed": false,
+    "shared_boundary_requirement": "All Grok Bots share one approved account/computer boundary; per-Bot backend isolation is not required by the original mandate"
   },
   "latest_update_local": "2026-10-29"
 }
