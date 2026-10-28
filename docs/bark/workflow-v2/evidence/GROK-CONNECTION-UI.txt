@@ -1,0 +1,147 @@
+Window: "Grok Bot", App: Grok Bot.
+0 standard window Grok Bot, Secondary Actions: Raise
+	1 container Grok Bot
+		2 container
+			3 HTML content Grok Bot, URL: file:///Applications/Grok%20Bot.app/Contents/Resources/app.asar/dist/renderer/index.html
+				4 container Connect Apps
+					5 container
+						6 button Close
+						7 button Back
+						8 container
+							9 heading GitHub, Value: 3
+								10 text GitHub
+							11 button Add repositories
+							12 button Reconnect
+							13 button Disconnect
+							14 text Read and act on pull requests, issues, checks, and code
+							15 heading Accounts, Value: 3
+								16 text Accounts
+							17 text default Connected
+							18 heading Tools, Value: 3
+								19 text Tools
+							20 button 75 of 75 enabled
+							21 container (showing 0-100 of 150 items)
+								22 text Get me
+								23 switch Description: Disable Get me, Value: on
+								24 text List my repositories
+								25 switch Description: Disable List my repositories, Value: on
+								26 text Get repository
+								27 switch Description: Disable Get repository, Value: on
+								28 text List branches
+								29 switch Description: Disable List branches, Value: on
+								30 text Get branch
+								31 switch Description: Disable Get branch, Value: on
+								32 text List commits
+								33 switch Description: Disable List commits, Value: on
+								34 text Get commit
+								35 switch Description: Disable Get commit, Value: on
+								36 text Compare commits
+								37 switch Description: Disable Compare commits, Value: on
+								38 text Get file contents
+								39 switch Description: Disable Get file contents, Value: on
+								40 text List pull requests
+								41 switch Description: Disable List pull requests, Value: on
+								42 text Get pull request
+								43 switch Description: Disable Get pull request, Value: on
+								44 text List pull request files
+								45 switch Description: Disable List pull request files, Value: on
+								46 text List issues
+								47 switch Description: Disable List issues, Value: on
+								48 text Get issue
+								49 switch Description: Disable Get issue, Value: on
+								50 text Search code
+								51 switch Description: Disable Search code, Value: on
+								52 text Get pull request diff
+								53 switch Description: Disable Get pull request diff, Value: on
+								54 text Get commit combined status
+								55 switch Description: Disable Get commit combined status, Value: on
+								56 text List check runs for ref
+								57 switch Description: Disable List check runs for ref, Value: on
+								58 text List pull request comments
+								59 switch Description: Disable List pull request comments, Value: on
+								60 text List pull request review comments
+								61 switch Description: Disable List pull request review comments, Value: on
+								62 text List pull request reviews
+								63 switch Description: Disable List pull request reviews, Value: on
+								64 text List pull request commits
+								65 switch Description: Disable List pull request commits, Value: on
+								66 text List issue comments
+								67 switch Description: Disable List issue comments, Value: on
+								68 text Get issue comment
+								69 switch Description: Disable Get issue comment, Value: on
+								70 text Search repositories
+								71 switch Description: Disable Search repositories, Value: on
+								72 text Search commits
+								73 switch Description: Disable Search commits, Value: on
+								74 text Search pull requests
+								75 switch Description: Disable Search pull requests, Value: on
+								76 text Search issues
+								77 switch Description: Disable Search issues, Value: on
+								78 text Search users
+								79 switch Description: Disable Search users, Value: on
+								80 text Search orgs
+								81 switch Description: Disable Search orgs, Value: on
+								82 text Get git tree
+								83 switch Description: Disable Get git tree, Value: on
+								84 text List workflows
+								85 switch Description: Disable List workflows, Value: on
+								86 text Get workflow
+								87 switch Description: Disable Get workflow, Value: on
+								88 text List workflow runs
+								89 switch Description: Disable List workflow runs, Value: on
+								90 text Get workflow run
+								91 switch Description: Disable Get workflow run, Value: on
+								92 text List workflow run jobs
+								93 switch Description: Disable List workflow run jobs, Value: on
+								94 text Get job
+								95 switch Description: Disable Get job, Value: on
+								96 text Get job logs
+								97 switch Description: Disable Get job logs, Value: on
+								98 text List tags
+								99 switch Description: Disable List tags, Value: on
+								100 text Get tag
+								101 switch Description: Disable Get tag, Value: on
+								102 text List releases
+								103 switch Description: Disable List releases, Value: on
+								104 text Get latest release
+								105 switch Description: Disable Get latest release, Value: on
+								106 text Get release by tag
+								107 switch Description: Disable Get release by tag, Value: on
+								108 text List repository collaborators
+								109 switch Description: Disable List repository collaborators, Value: on
+								110 text List discussions
+								111 switch Description: Disable List discussions, Value: on
+								112 text Get discussion
+								113 switch Description: Disable Get discussion, Value: on
+								114 text Get discussion comments
+								115 switch Description: Disable Get discussion comments, Value: on
+								116 text List discussion categories
+								117 switch Description: Disable List discussion categories, Value: on
+								118 text Add discussion comment
+								119 switch Description: Disable Add discussion comment, Value: on
+								120 text Update discussion comment
+								121 switch Description: Disable Update discussion comment, Value: on
+							122 heading Apps, Value: 3
+								123 text Apps
+							124 text 1 GitHub Connector
+							125 heading Information, Value: 3
+								126 text Information
+							127 definition list
+								128 container Capabilities
+									129 text Capabilities
+								130 text 1 app
+								131 container Website
+									132 text Website
+								133 text github.com
+								134 container Availability
+									135 text Availability
+								136 text Built-in
+137 menu bar
+	138 Grok Bot
+	139 File
+	140 Edit
+	141 View
+	142 Window
+	143 Help
+
+The focused UI element is 20 button 75 of 75 enabled

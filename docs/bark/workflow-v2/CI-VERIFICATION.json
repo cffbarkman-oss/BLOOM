@@ -1,14 +1,46 @@
 {
   "date": "2026-10-28",
-  "head": "48528278ed9efd5b0c68f67c634bbb1291e46628",
+  "head": "b8c469d1d5a1a9f7406403a5d0e1f8867a357493",
   "pull_request": "https://github.com/cffbarkman-oss/BLOOM/pull/13",
-  "run": 40738386873,
+  "run": 40739871794,
   "jobs": [
     {
-      "id": 122993024794,
+      "id": 122998254995,
+      "name": "Bark workflow contract and handoff",
+      "conclusion": "success",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40739871794/job/122998254995",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Historical source and approval integrity",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete handoff and negative controls",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 122998255995,
       "name": "Bark accepted runtime contracts",
       "conclusion": "failure",
-      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40738386873/job/122993024794",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40739871794/job/122998255995",
       "steps": [
         {
           "name": "Set up job",
@@ -39,47 +71,16 @@
           "conclusion": "success"
         }
       ]
-    },
-    {
-      "id": 122993025244,
-      "name": "Bark workflow contract and handoff",
-      "conclusion": "success",
-      "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/40738386873/job/122993025244",
-      "steps": [
-        {
-          "name": "Set up job",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-          "conclusion": "success"
-        },
-        {
-          "name": "Historical source and approval integrity",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete handoff and negative controls",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "conclusion": "success"
-        }
-      ]
     }
   ],
   "static_integrity_run": {
-    "id": 40738386649,
+    "id": 40739873222,
     "conclusion": "success"
   },
   "local_kernel_tests": 11,
   "local_handoff_tests": 28,
   "source_missing_commits": 5,
   "readiness": "BLOCKED; no merge or activation",
-  "required_gate_enforcement": "New checks not yet configured as required; independent-approval settings save awaits GitHub identity verification. A failing job is not proof of protected merge blocking."
+  "required_gate_enforcement": "Main UI rule saved/read back with three required checks, one approval and independent latest-push approval. Ready test PR15 displayed both deliberate failures as Required, Merging is blocked and disabled merge; closed without merge. No merge API or direct-push bypass attempted.",
+  "negative_probe_evidence": "evidence/NEGATIVE-MERGE-BLOCK.json"
 }

@@ -1,6 +1,6 @@
 # Bark Workflow V2
 
-Owner-approved target; migration in progress. **V2 is inactive.** This branch records construction and evidence. It does not retire the cloud coordinator, admit historical tasks, authorize production, or certify missing integrations.
+Owner-approved target; migration in progress. See [latest resumption facts](RESUMPTION-UPDATE.json) for completed main protection, private task board, owner deferrals and the actual DeepSeek HTTP402 result. **V2 is inactive.** This branch records construction and evidence. It does not retire the cloud coordinator, admit historical tasks, authorize production, or certify missing integrations.
 
 Read in order:
 

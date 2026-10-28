@@ -28,18 +28,23 @@
     "Created authoritative migration tracking issue #14",
     "Recovered 45 original local Bloom visible message records and both referenced original attachments; independent original-source continuity review completed",
     "Native isolated DeepSeek CLI configuration parses successfully and stops at absent DEEPSEEK_API_KEY; no authenticated call or paid pilot",
-    "Imported preserved early Git bundle into new audit store; five missing original source commits absent there too"
+    "Imported preserved early Git bundle into new audit store; five missing original source commits absent there too",
+    "Main rule saved and read back: one independent approval, independent latest-push approval, all three CI checks required; existing safeguards preserved",
+    "Created private BARK Development and Integration native GitHub Project1, 14 protocol status options, Core default repository; linked migration Issue14 in blocked state",
+    "Negative ready PR15 showed intentional failures as Required and merge disabled; closed unmerged, branch/evidence retained",
+    "Installed official native Claude Figma plugin 2.2.157 locally in isolated setup folder; authentication deferred by owner",
+    "Owner performed secure local direct DeepSeek Responses check; actual result HTTP402 preserved; key not retained"
   ],
   "blockers": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
     "Git CLI remote access denied 403",
     "GitHub connector administration endpoint denied 403",
     "Full earlier Bloom - Questions history not returned by reader; assistant responses referenced rather than supplied",
-    "GitHub requests email identity verification before main protection strengthening can be saved",
-    "DeepSeek API key not present in process environment; no paid call made",
     "Cloud host status currently unavailable after authorized preservation dispatch",
     "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass.",
-    "Mac locked: native UI actions blocked; owner unlock and GitHub identity verification requested"
+    "DeepSeek API connection attempt returned HTTP402; available account credit needed before reattempt",
+    "Grok GitHub default connection observed but exact identity/scopes and effective Core-write prohibition unverified",
+    "Figma OAuth and read/write validation deferred by owner after official plugin installation"
   ],
   "modified_existing_files": [],
   "github_mutations": [
@@ -65,16 +70,32 @@
       "tree": "2d3246754aee3a08fdd0adcad8c2ebb32e6e8765",
       "files_verified": 39,
       "new_grants": false
+    },
+    {
+      "operation": "Created private native Project1 with 14 statuses and migration Issue14 blocked",
+      "url": "https://github.com/users/cffbarkman-oss/projects/1"
+    },
+    {
+      "operation": "Ready negative PR15, deliberately failing required checks; verified UI merge blocking, closed unmerged, branch retained",
+      "url": "https://github.com/cffbarkman-oss/BLOOM/pull/15"
     }
   ],
-  "permission_changes": [],
+  "permission_changes": [
+    {
+      "repository": "cffbarkman-oss/BLOOM",
+      "target": "main",
+      "type": "Strengthened protection, no broader access granted",
+      "verified": "UI save and readback, ready negative PR15 required failures and disabled merge"
+    }
+  ],
   "workers_launched": [],
   "production_actions": [],
   "next_safe_actions": [
-    "Resume native UI only after owner unlock/identity verification",
     "Recover cloud export and original source objects; do not guess or weaken checks",
     "Verify exact effective permissions, set required CI/review protections, finish native board/worktree/session/MCP setup only within preservation gates",
-    "Run real approved task and DeepSeek pilots, require eligible independent review, record cutover only after all required gates pass"
+    "Run real approved task and DeepSeek pilots, require eligible independent review, record cutover only after all required gates pass",
+    "Resume Figma OAuth only on owner instruction; do not grant guessed identities or widen access",
+    "Finish remaining effective credential/direct-push tests after exact identities and supported boundaries are known"
   ],
   "rollback": "No old authority, processes, queues or worktrees changed. Retain all new migration records and preservation copies. Never reset or delete source checkouts. V2 remains inactive; do not replay historical tasks.",
   "owner_pending": [
@@ -82,20 +103,25 @@
   ],
   "github_state": {
     "core_pr": 13,
-    "core_head": "48528278ed9efd5b0c68f67c634bbb1291e46628",
-    "core_tree": "eb17eabecedcd4f9e9ea32771fd477ae75d164c3",
+    "core_head": "b8c469d1d5a1a9f7406403a5d0e1f8867a357493",
+    "core_tree": "6d681202a8b9680359728dabe59054c721fd54a7",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
-    "ci_run": 40738386873,
+    "ci_run": 40739871794,
     "ci_workflow_handoff": "success",
     "ci_accepted_runtime_source": "failure",
     "merges": [],
-    "note": "Known parent before publication of this historical checkpoint; resolve current PR head via GitHub. CI receipt identifies the exact tested parent."
+    "note": "Known parent before publication of this resumption checkpoint; CI receipt identifies exact tested parent. No merges.",
+    "project": "https://github.com/users/cffbarkman-oss/projects/1",
+    "negative_pr": 15
   },
   "pending_owner_actions": [
-    "Unlock Mac and complete GitHub email verification",
-    "Supply/authorize secure existing DeepSeek API authentication and pilot billing",
-    "Provide colleague/Grok GitHub identities and Figma account/file; no grants until exact review/approval",
-    "Restore access to cloud WORKING so preservation export can be verified; authorized request already sent"
+    "Check existing DeepSeek account balance before rerunning the secure provider connection check",
+    "Owner dispatches bounded read-only Grok identity/scope check; no new access grant assumed",
+    "Restore cloud WORKING availability to retrieve the already-authorized preservation export and missing original Git source objects"
+  ],
+  "owner_deferred": [
+    "Colleague setup",
+    "Figma sign-in and file selection"
   ]
 }

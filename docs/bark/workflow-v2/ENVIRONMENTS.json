@@ -24,18 +24,18 @@
       "model": "DeepSeek-V4.1-Flash-1017",
       "api_alias": "deepseek-flash",
       "target_directory": "codex-working-2",
-      "state": "isolated CODEX_HOME created; native strict config/provider/model selection validated; missing key; auth/tool/worktree pilot pending",
+      "state": "Native strict config parses; secure direct provider-only attempt returned HTTP 402 (insufficient balance). No key retained, native authenticated/tool/worktree pilot pending.",
       "prepared_home": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/prepared-working-2-home"
     },
     "Opus": {
       "model": "claude-opus-5-5",
       "target_directory": "opus-design",
-      "state": "native model response verified; design workspace/Figma/context/handoff pending"
+      "state": "Native model response verified; official Figma plugin 2.2.157 installed local to isolated setup folder; sign-in deferred by owner, OAuth cancelled; MCP read/write/context/handoff pending."
     },
     "Grok": {
       "specialists": 8,
       "repository": "cffbarkman-oss/bark-research",
-      "state": "private repository created; scoped identity and negative Core-write test pending"
+      "state": "Owner and UI confirm default GitHub Connected, 75/75 tools enabled; actual identity, Core read-only/Research-write scopes and positive/negative tests pending."
     },
     "Claude Code 1": {
       "model": "claude-sonnet-5-5",

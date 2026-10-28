@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-28",
+  "source": "Current owner replies and direct GitHub UI readback during resumed migration",
+  "github_main_rule": {
+    "id": 84103803,
+    "saved_and_read_back": true,
+    "requires_pr": true,
+    "required_approvals": 1,
+    "latest_push_independent_approval": true,
+    "dismiss_stale_approvals": true,
+    "strict_up_to_date": true,
+    "required_checks": [
+      "Static artifact integrity",
+      "Bark workflow contract and handoff",
+      "Bark accepted runtime contracts"
+    ],
+    "check_provider": "GitHub Actions",
+    "conversation_resolution": true,
+    "admin_bypass_allowed": false,
+    "force_push_allowed": false,
+    "deletion_allowed": false,
+    "effective_negative_push_merge_test": "pending",
+    "negative_pr": 15,
+    "negative_pr_ui_result": "Required deliberate failures and missing latest-push approval; Merging is blocked; merge button disabled; closed without merge",
+    "direct_push_denial_test": "pending"
+  },
+  "project": {
+    "url": "https://github.com/users/cffbarkman-oss/projects/1",
+    "name": "BARK \u2014 Development & Integration",
+    "private_verified": true,
+    "default_repository": "cffbarkman-oss/BLOOM",
+    "historical_queue_imported": false,
+    "states": [
+      "proposed",
+      "approved",
+      "reserved",
+      "implementing",
+      "submitted",
+      "control-review",
+      "accepted",
+      "pr-open",
+      "merged",
+      "verified",
+      "rejected",
+      "blocked",
+      "needs-correction",
+      "superseded"
+    ],
+    "state_options_ui_readback": true,
+    "active_v2_authority": false,
+    "migration_issue": 14,
+    "migration_issue_status": "blocked"
+  },
+  "owner_preferences": {
+    "colleague_setup": "deferred by owner",
+    "grok_setup": "Proceed; owner and direct UI confirm default Connected, 75/75 tools enabled; identity and effective scopes unverified",
+    "figma_setup": "owner initially resumed then deferred sign-in until later; official plugin installed, no OAuth grant or read/write test"
+  },
+  "deepseek": {
+    "owner_has_api_account": true,
+    "owner_used_secure_local_prompt": true,
+    "receipt": "deepseek-connection-594e492e5e434f67944eacf0114198ab/RESULT.json",
+    "http_status": 402,
+    "outcome": "provider connection failed; official docs classify 402 as insufficient balance",
+    "key_saved": false,
+    "native_cli_authenticated": false,
+    "worker_activated": false,
+    "next": "Owner checks available provider credit, then reruns secure check; no repeated paid calls or secret retrieval"
+  },
+  "figma": {
+    "official_plugin": "figma@claude-plugins-official",
+    "version": "2.2.157",
+    "scope": "local in isolated setup folder",
+    "setup_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/opus-figma-setup",
+    "mcp": "https://mcp.figma.com/mcp",
+    "health": "Needs authentication",
+    "oauth_attempt": "cancelled cleanly on owner deferral",
+    "read_write_pilot": "pending",
+    "no_global_worker_grant": true
+  },
+  "unchanged_gates": [
+    "Cloud WORKING preservation/export and writer fence unavailable",
+    "Five exact original source commits missing",
+    "No real integration/DeepSeek task pilot",
+    "No V2 activation or product feature resumption"
+  ],
+  "references": [
+    "https://api-docs.deepseek.com/quick_start/error_codes/",
+    "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+    "https://learn.chatgpt.com/docs/config-file/environment-variables"
+  ]
+}
