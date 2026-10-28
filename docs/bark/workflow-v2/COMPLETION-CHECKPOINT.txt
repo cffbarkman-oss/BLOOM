@@ -20,6 +20,8 @@ https://github.com/cffbarkman-oss/BLOOM/issues/14
 
 Constructed authority and task contracts, source/decision/supersession registers, knowledge index, cutover/recovery rules, environment/permission inventories, task issue form, CI workflow, an isolated DeepSeek configuration, and complete uncommitted-artifact capture/reconstruction tools. Independent helper review and 28 meaningful tests passed. These deliverables are implemented infrastructure; they do not establish a working five-worker development operation.
 
+Private native board: https://github.com/users/cffbarkman-oss/projects/1. All 14 protocol states exist; Core is the default repository, migration Issue14 is blocked, and all six initially enabled automatic admission/closure/status workflows were disabled and individually read back. No historical task queue was imported.
+
 B. HISTORICAL MIGRATION VERIFICATION
 
 Read the complete owner migration mandate and both supplied Stage 0 reports. Located Bark - QUESTIONS and Bloom - Questions. Retrieved all four available Bark reader pages, comprising 36 available turns. Separately recovered the complete rendered 6,620-character owner approval and 47,743-character selected architecture/Opus proposals when the reader truncated the selected content.

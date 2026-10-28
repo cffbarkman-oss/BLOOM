@@ -22,7 +22,8 @@
     "effective_negative_push_merge_test": "pending",
     "negative_pr": 15,
     "negative_pr_ui_result": "Required deliberate failures and missing latest-push approval; Merging is blocked; merge button disabled; closed without merge",
-    "direct_push_denial_test": "pending"
+    "direct_push_denial_test": "pending",
+    "negative_pr_closed_unmerged": true
   },
   "project": {
     "url": "https://github.com/users/cffbarkman-oss/projects/1",
@@ -49,7 +50,9 @@
     "state_options_ui_readback": true,
     "active_v2_authority": false,
     "migration_issue": 14,
-    "migration_issue_status": "blocked"
+    "migration_issue_status": "blocked",
+    "default_automations_enabled": 0,
+    "default_automations": "All six initially enabled status/admission/closure workflows disabled and individually read back; CONTROL state transitions remain explicit."
   },
   "owner_preferences": {
     "colleague_setup": "deferred by owner",
