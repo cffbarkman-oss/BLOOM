@@ -72,6 +72,24 @@
     "primary_source_account_layer": {
       "url": "https://cursor.com/docs/cloud-agent/security",
       "paraphrase": "Cloud Agent access depends on the installed Git-provider App and a separate triggering-user Git account authorization. App installation alone does not prove a given Grok caller can use it."
+    },
+    "origin_native_ui": {
+      "evidence": "evidence/GROK-ORIGIN-ENABLED-TOOLS-NATIVE-UI.txt",
+      "account_label": "default Connected",
+      "enabled_tools": 32,
+      "observed_declared_mutation_labels": [
+        "Create repository",
+        "Sync mirror",
+        "Create pull request",
+        "Update pull request",
+        "Update pull request base",
+        "Create/update/dismiss reviews",
+        "Create/update comments and review threads",
+        "Update pull request labels",
+        "Create label",
+        "Request/remove pull request reviewers"
+      ],
+      "interpretation": "Current native UI exposes mutation-labelled tools. It is not evidence that Origin holds a Bark mirror, can mutate GitHub BLOOM, or shares the Cursor GitHub installation. No tools were invoked or toggled."
     }
   },
   "owner_expiry_preserved": "2027-03-25 for both restricted tokens; do not change",
