@@ -19,3 +19,7 @@ The full current owner mandate is [preserved verbatim](sources/OWNER-MIGRATION-M
 Core remains `cffbarkman-oss/BLOOM`. Research is the separate private `cffbarkman-oss/bark-research` repository. Do not rename Core or introduce another permanent orchestrator.
 
 The migration operator is temporary. PROMPTS prepares owner-dispatched assignments; CONTROL reviews and integrates under protected-branch and human-approval rules. Implementors leave code uncommitted. Existing cloud WORKING history remains preserved and is not silently converted into active V2 authority.
+
+## Current final amendments
+
+Use the V2.1 authority contract, WORKER-ROSTER.json, REVIEW-PROTOCOL.md, TASK-PROTOCOL.md and FINAL-ACCEPTANCE-REGISTER.json. Thirteen-worker capacity and specialist review are approved targets, not operational claims. Actual SDK generation4 preservation is now verified in evidence/SDK-DESTINATION-PRESERVATION-VERIFIED.json; current cutover/worker/pilot gates remain separate.

@@ -14,7 +14,7 @@
     },
     {
       "id": "V2-02",
-      "decision": "BARK \u2013 CONTROL exclusively reviews, captures, commits, creates PRs, integrates under required checks and independent approvals",
+      "decision": "BARK – CONTROL exclusively reviews, captures, commits, creates PRs, integrates under required checks and independent approvals",
       "status": "approved-target; cutover-pending",
       "owner_authority": "Charles / owner",
       "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
@@ -189,6 +189,102 @@
       "supersedes": [
         "Earlier generic no merge access wording insofar as it covered Research-only technical merge capability"
       ]
+    },
+    {
+      "id": "V2-19",
+      "decision": "Thirteen possible implementors, progressively verified and activated: WORKING1 Sol Medium; WORKING2–6 DeepSeek Flash-1017; CLAUDE1–6 Sonnet5.5; ASTRA SPECIALIST Astra Medium. Separate planning, integration, review and Opus roles.",
+      "status": "approved-target; qualification in progress",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt",
+      "owner_message": {
+        "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+        "timestamp": "2026-10-29T15:30:05.359Z",
+        "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+      },
+      "date": "2026-10-29",
+      "rationale": "Direct owner final amendments; precedence recorded in read receipt",
+      "supersedes": [
+        "V2-09 five coding slots as current capacity"
+      ]
+    },
+    {
+      "id": "V2-20",
+      "decision": "Benchmark Codex and official DeepSeek Harness with matched real tasks and boundaries before standardizing the five DeepSeek slots; preserve native WORKING1 and CONTROL.",
+      "status": "approved-target; qualification in progress",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt",
+      "owner_message": {
+        "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+        "timestamp": "2026-10-29T15:30:05.359Z",
+        "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+      },
+      "date": "2026-10-29",
+      "rationale": "Direct owner final amendments; precedence recorded in read receipt",
+      "supersedes": [
+        "Earlier assumed final DeepSeek harness"
+      ]
+    },
+    {
+      "id": "V2-21",
+      "decision": "One sequential task-number allocator, canonical GitHub Issue and shared lifecycle; manual owner dispatch, durable deterministic handoffs and CONTROL inbox.",
+      "status": "approved-target; qualification in progress",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt",
+      "owner_message": {
+        "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+        "timestamp": "2026-10-29T15:30:05.359Z",
+        "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+      },
+      "date": "2026-10-29",
+      "rationale": "Direct owner final amendments; precedence recorded in read receipt",
+      "supersedes": [
+        "Complex namespaced IDs for new V2 tasks; historical IDs remain unchanged"
+      ]
+    },
+    {
+      "id": "V2-22",
+      "decision": "CONTROL alone integrates; reusable read-only specialist reviews, risk-based review paths, exact bug scoring with mandatory-invariant overrides and stable adjudication.",
+      "status": "approved-target; qualification in progress",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt",
+      "owner_message": {
+        "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+        "timestamp": "2026-10-29T15:30:05.359Z",
+        "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+      },
+      "date": "2026-10-29",
+      "rationale": "Direct owner final amendments; precedence recorded in read receipt",
+      "supersedes": []
+    },
+    {
+      "id": "V2-23",
+      "decision": "Separate optional on-demand Opus5.5 Code Architect from Opus5.5 Creative Architect; approved bounded changes return uncommitted to CONTROL.",
+      "status": "approved-target; qualification in progress",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt",
+      "owner_message": {
+        "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+        "timestamp": "2026-10-29T15:30:05.359Z",
+        "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+      },
+      "date": "2026-10-29",
+      "rationale": "Direct owner final amendments; precedence recorded in read receipt",
+      "supersedes": []
+    },
+    {
+      "id": "V2-24",
+      "decision": "Complete the existing ten-stage migration and actual end-to-end verification with no arbitrary time or usage ceiling; preserve finance, permission, independent review, release and recovery gates.",
+      "status": "approved-target; qualification in progress",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt",
+      "owner_message": {
+        "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+        "timestamp": "2026-10-29T15:30:05.359Z",
+        "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+      },
+      "date": "2026-10-29",
+      "rationale": "Direct owner final amendments; precedence recorded in read receipt",
+      "supersedes": []
     }
   ]
 }

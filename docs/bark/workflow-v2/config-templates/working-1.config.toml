@@ -1,8 +1,35 @@
-# DORMANT profile values. Preserve the existing WORKING conversation and auth.
+# Dormant preparation profile. Render paths through bark_environments.py; no implementation admission or network inference permission.
 model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
-sandbox_mode = "workspace-write"
 approval_policy = "never"
+default_permissions = "worker"
+web_search = "disabled"
+developer_instructions = "Bark Workflow V2 migration preparation only. Role: WORKING 1.\nRead /ABSOLUTE/APPROVED/CONTEXT/docs/bark/workflow-v2/CURRENT-STATE.json first, then AUTHORITY.md, KNOWLEDGE.md, WORKER-CONTRACT.md, TASK-PROTOCOL.md and REVIEW-PROTOCOL.md.\nThese are the latest owner amendments. Historical AGENTS/CLAUDE rules remain historical where superseded.\nShared approved context is read-only at /ABSOLUTE/APPROVED/CONTEXT. The authorized Research mirror is read-only at /ABSOLUTE/APPROVED/RESEARCH, pinned to Research main7f67981c1d038449305b614b1308242e18418998. Task preparation must refresh and pin any newer adopted source; do not infer live synchronization.\nOlder RESUMPTION-UPDATE/CI/readiness reports are dated evidence, not current authority. Resolve changed gate facts using CURRENT-STATE.json and its linked receipts; do not resurrect superseded blocker text.\nNo feature task is assigned. Do not replay old queues or transfer authority. No commit, push, PR, merge, release or interchat messaging.\nOnly a current owner-dispatched GitHub task with verified reservation/base/spec/scope authorizes implementation.\nPreparation baseline: d9d282f871a105c2c7944383d1fc9d46ab89f05c. This is accepted carrier history, not current main or an activation event.\n"
 
-[sandbox_workspace_write]
-network_access = false
+[features]
+apps = false
+plugins = false
+multi_agent = false
+
+[permissions.worker]
+[permissions.worker.filesystem]
+":minimal" = "read"
+"/ABSOLUTE/BARK/V2/worktrees/codex-working-1" = "write"
+"/ABSOLUTE/APPROVED/CONTEXT" = "read"
+"/ABSOLUTE/APPROVED/RESEARCH" = "read"
+"/ABSOLUTE/SHARED/GIT" = "read"
+"/ABSOLUTE/BARK/V2/state/working-1/tmp" = "write"
+"/Library/Developer/CommandLineTools" = "read"
+"/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies" = "read"
+[permissions.worker.network]
+enabled = false
+
+[shell_environment_policy]
+inherit = "none"
+include_only = ["PATH", "TMPDIR", "LANG", "LC_ALL"]
+[shell_environment_policy.set]
+PATH = "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+TMPDIR = "/ABSOLUTE/BARK/V2/state/working-1/tmp"
+GIT_CONFIG_GLOBAL = "/dev/null"
+GIT_CONFIG_NOSYSTEM = "1"
+GIT_NO_REPLACE_OBJECTS = "1"

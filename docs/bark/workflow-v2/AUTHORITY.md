@@ -1,23 +1,26 @@
-# Authority contract V2.0
+# Authority contract V2.1 — approved target, not yet activated
 
-Approved architecture provenance: original owner message `bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce` in **Bark - QUESTIONS**, 28 October 2026; full rendered approval and selected proposals are preserved in `sources/`. The later owner message `509bcd92-06c5-49d3-80d5-94c2885dee0f` adds WORKING 2. The current complete migration mandate governs execution. Browser captures preserve rendered text, including flattened tables; reader exports preserve available message IDs and timestamps. Reference tokens are not recovered replies.
+Apply the owner sources in order: [CONTROL amendment](sources/OWNER-FINAL-CONTROL-AMENDMENT.txt), [thirteen-worker amendment](sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt), [completion mandate](sources/OWNER-FINAL-COMPLETION-MANDATE.txt). [Original owner message](sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json) supplies provenance. Earlier decisions remain evidence; explicit supersessions govern conflicts.
 
 | Actor | Authority | Boundary |
 |---|---|---|
-| Owner | Product, vision, material architecture, permissions, finances, releases, workflow changes | Independent approvals remain required at stated gates |
-| BARK – PROMPTS | Complete roadmap, dependency-aware backlog, model allocation, specifications, design consistency, ownership/progress/recovery tracking; prepares exact prompts when requested | No autonomous worker contact/launch, production change, code integration or merge |
-| Grok division | CULTURE, STUDIO, GROWTH, LOOP, TOKEN, RADAR, Design Lab, Reuse Research; sourced research | Read authorized Core; write Research only; research is not implementation approval; shared cloud credentials form one boundary |
-| Opus 5.5 | Native Claude Code creative architect, preferably Desktop Code; design, art, UX, motion, accessibility, Figma and complete handoffs | Controlled design artifacts/disposable prototypes only; no production-code changes or integration; owner approves major direction |
-| WORKING 1 | Codex GPT-6.1 Sol Medium initially; scoped frontend/backend implementation | Dedicated local worktree; preserve existing historical WORKING session; no commits/pushes/PRs/merges |
-| WORKING 2 | Codex CLI, DeepSeek V4.1 Flash-1017; scoped implementation | Separate configuration, auth and session state; dedicated local worktree; no changes to WORKING 1 configuration; no integration |
-| Claude Code 1–3 | Three native Sonnet implementation slots; Sonnet 5.5 if available | Separate worktrees and assigned scopes; no commits/pushes/PRs/merges; no artificial tasks |
-| BARK – CONTROL | Exclusive implementation acceptance and integration: capture, independent review, tests/visual/security checks, minor integration repairs, commits, PRs, CI, independent gates, authorized merges, post-merge records and rollback | No competing product planning, silent scope redesign, new-feature dispatch, protected-project access or approval bypass |
-| GitHub | Authoritative versioned knowledge, tasks and evidence | A merge does not authorize a release |
+| Owner | Final product, major architecture, sensitive permissions, finance and release decisions | Required independent approvals remain gates |
+| PROMPTS | Sole central roadmap/priorities/decomposition/dependencies/specification/allocation/design consistency/progress/recovery/decision hub | Reads current GitHub; prepares concise owner-dispatched assignments; no autonomous interchat messages, worker launches or integration |
+| CONTROL | Sole final handoff acceptance, verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback | Native Codex Sol High; no competing product planner, production release or approval bypass |
+| WORKING 1 | Native Codex Sol Medium | Scoped uncommitted implementation only |
+| WORKING 2–6 | DeepSeek V4.1 Flash-1017 through selected verified harness | Harness comparison pending; isolated state; no provider substitution |
+| CLAUDE 1–6 | Native Claude Code Sonnet5.5 | Separate scoped worktrees/state; no commit/push/PR/merge |
+| ASTRA SPECIALIST | Codex GPT-6 Astra Medium, on demand | Difficult approved implementation; no orchestration/integration or AstraSol access |
+| Specialist reviewers | CODE; SECURITY & FINANCIAL; FRONTEND & UX | Reusable read-only capabilities, no permanent competing controllers; findings adjudicated by CONTROL |
+| Code Architect | Native Opus5.5, on demand | Approved bounded difficult repair/refactor; separate worktree; uncommitted return to CONTROL; no default rewrite or direct integration |
+| Creative Architect | Native Opus5.5 | Design/art/UX/motion/accessibility and authorized editable design artifacts; separate from Code Architect; proposals need proper approval |
+| Grok division | Eight existing sourced-research specialists | Qualified Core read, Research write; shared cloud computer one boundary; no product approval or implementation authority |
+| GitHub | Authoritative tasks, decisions, source, evidence and lifecycle | One canonical Issue per task; merge is separate from production release |
 
-All five workers retrieve the same approved context, check ownership before edits, use exact commit/specification pins, run scoped tests, complete one self-review, submit full uncommitted handoffs, and stop. PROMPTS should maximize genuinely useful parallel work across all five slots where dependencies, ownership and integration capacity permit. Do not permanently allocate frontend/backend by model without owner direction.
+The [roster](WORKER-ROSTER.json) defines thirteen potential implementors, excluding both Opus roles, PROMPTS, CONTROL, reviewers and Grok. Capacity is prepared progressively; idle workers do not justify invented work. Every task has one implementation owner, exact base/spec/scope, verified dependencies and durable uncommitted handoff. Workers test, fix within scope, complete a full final self-review, record acceptance exceptions and stop without commits, pushes, PRs or merges.
 
-Shared records may be read within each actor's permission scope. Messages to existing agent chats, instructions changing their behavior, and worker starts require explicit owner authorization. The owner separately authorized the bounded cloud preservation request on 28 October; this does not authorize later development messages.
+Manual owner dispatch remains mandatory. No actor independently contacts another conversation without the owner's specific request. The SDK preservation message was separately authorized for preservation only. Shared GitHub records and the verified CONTROL inbox supply coordination without chat messaging.
 
-No actor gains authority because a conversation or directory is named CONTROL. The actual cutover requires a verified preservation set, explicit old-authority fence, reconciled leases, passed permissions/CI/pilots, and a recorded effective event. Until then, this contract is the approved **target**, not evidence of an operational transfer.
+No operational transfer has occurred. Old WORKING admission/integration authority must be explicitly fenced, leases reconciled, preservation verified, current permissions and pilots passed, and an effective cutover event recorded. Directory names, model probes and passing local tests do not appoint a controller.
 
-Preserve owner gates for irreversible deletion, uncontrolled production changes, financial commitments, new repository identities, disruptive credential rotation, and independent review. AstraSol, FootballOS and unrelated projects remain excluded. Do not read or alter them to establish Bark readiness.
+Preserve independent GitHub review, finances, authentication, sensitive permission, irreversible-change and production gates. No time/usage ceiling is imposed. No historical feature replay. AstraSol, FootballOS and unrelated projects remain excluded. The prior authority contract is preserved under history-recovery/.

@@ -51,6 +51,10 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(os.readlink(target/'module/link'),'new.bin');self.assertEqual((target/'module/run.sh').stat().st_mode&0o777,0o755)
         self.assertEqual((target/'.evidence/result.log').read_text(),'preserved ignored evidence')
         self.assertIn('module/renamed.txt',data['changes']);self.assertEqual(self.git('rev-parse','HEAD').strip(),self.head)
+    def test_control_review_pin_does_not_invalidate_worker_assignment(self):
+        self.capture();task=copy.deepcopy(self.task);task['status']='control-review';task['last_review_sha256']='a'*64
+        expected=h.digest((self.snapshot/'MANIFEST.json').read_bytes())
+        h.validate_submission(self.snapshot,task,expected,self.head)
     def test_overwrite_forbidden(self):
         self.capture()
         with self.assertRaisesRegex(ValueError,'overwrite'):self.capture()

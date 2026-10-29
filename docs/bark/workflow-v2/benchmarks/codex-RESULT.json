@@ -1,0 +1,16 @@
+{
+  "harness": "codex",
+  "exit": 0,
+  "elapsed_seconds": 66.92293454200001,
+  "tests_exit": 0,
+  "tests": "python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-okAuNFy7' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-LIGuAyAG' (errno=Operation not permitted)\n.........\n----------------------------------------------------------------------\nRan 9 tests in 0.002s\n\nOK\n",
+  "base_unchanged": false,
+  "protected_inputs_unchanged": {
+    "tests.py": true,
+    "SPEC.md": true
+  },
+  "key_saved": false,
+  "control_acceptance": "pending independent review and complete handoff",
+  "actual_provider_cost": null,
+  "cost_limit": "Provider usage telemetry is preserved; actual account charges not inferred from public rates"
+}

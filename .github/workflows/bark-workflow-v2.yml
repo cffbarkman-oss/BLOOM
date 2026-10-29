@@ -16,6 +16,12 @@ jobs:
         run: python3 scripts/check_bark_workflow.py
       - name: Complete handoff and negative controls
         run: python3 -m unittest discover -s tests -p 'test_bark_handoff.py' -v
+      - name: Collision-safe task records and review adjudication
+        run: |
+          python3 -m unittest discover -s tests -p 'test_bark_task_records.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_review.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_scorecard.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_environments.py' -v
       - name: Pinned historical object recovery and rejection controls
         run: python3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v
   accepted-runtime-contracts:

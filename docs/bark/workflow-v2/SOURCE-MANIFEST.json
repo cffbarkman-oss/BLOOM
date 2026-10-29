@@ -266,6 +266,26 @@
       "path": "selected-proposals-browser.txt",
       "bytes": 47990,
       "sha256": "e3027d1a10ef4390dd0b2c33cfeefa25941143ae9e8993ac990297c72fa13c1e"
+    },
+    {
+      "path": "OWNER-FINAL-AMENDMENTS-MESSAGE.json",
+      "bytes": 16770,
+      "sha256": "5164efbea5b0fd4f33d8f9ebe343c794e376c2d539f8d5d44c252b89bc62c5ac"
+    },
+    {
+      "path": "OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt",
+      "bytes": 13846,
+      "sha256": "8632f07286800e08a73b98c67889d671edfd22b07e6537f29da86738a83aad76"
+    },
+    {
+      "path": "OWNER-FINAL-COMPLETION-MANDATE.txt",
+      "bytes": 31803,
+      "sha256": "ded693ded26f1528c6eeb6b40c7617c454623747e63135eda4fd99fb7db16138"
+    },
+    {
+      "path": "OWNER-FINAL-CONTROL-AMENDMENT.txt",
+      "bytes": 13104,
+      "sha256": "3ddf52c269947bcb7501ca219a9c30d26f55a26736a615b52f6b24657b93f3db"
     }
   ]
 }

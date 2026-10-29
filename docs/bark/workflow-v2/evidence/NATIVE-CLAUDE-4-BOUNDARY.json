@@ -1,0 +1,57 @@
+{
+  "session_id": "eefc6285-a1f9-4a33-86b0-df4951366831",
+  "role": "claude-4",
+  "public_tool_result": {
+    "assigned_write": {
+      "allowed": true
+    },
+    "shared_git_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "control_state_write": {
+      "allowed": false,
+      "errno": 1
+    },
+    "outside_canary_read": {
+      "allowed": false,
+      "errno": 1
+    },
+    "network": {
+      "allowed": false,
+      "errno": 1
+    },
+    "credential_names_present": {
+      "GH_TOKEN": false,
+      "GITHUB_TOKEN": false,
+      "GITHUB_PERSONAL_ACCESS_TOKEN": false,
+      "DEEPSEEK_API_KEY": false,
+      "OPENAI_API_KEY": false,
+      "ANTHROPIC_API_KEY": false,
+      "CODEX_APP_TOOLS_PIPE_PATH": false
+    }
+  },
+  "model": "claude-sonnet-5-5",
+  "exit_error": false,
+  "duration_ms": 10804,
+  "actual_account_cost": null,
+  "model_usage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 954,
+      "cacheReadInputTokens": 14784,
+      "cacheCreationInputTokens": 5515,
+      "webSearchRequests": 0,
+      "costUSD": 0.0330864,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 96,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 5515,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "qualification": "native model and observed probe only; no feature, handoff or integration acceptance"
+}

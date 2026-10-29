@@ -91,25 +91,143 @@
       "value": null,
       "unit": "define per approved observation window",
       "evidence": null
+    },
+    "review_handoff_count": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "review_queue_age": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "average_review_effort": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "specialist_review_usage": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "correction_rate": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "repeated_findings": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "merge_lead_time": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "post_merge_regressions": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "opus_intervention_frequency": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "opus_intervention_outcomes": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "accepted_throughput": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "proven_concurrent_workers": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "provider_usage": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
+    },
+    "actual_provider_cost": {
+      "value": null,
+      "unit": "per explicit observation window",
+      "evidence": null
     }
   },
   "workers": {
     "working-1": {
       "requested_model": "gpt-6.1-sol",
-      "effort": "medium"
+      "effort": "medium",
+      "harness": "native Codex"
     },
     "working-2": {
       "requested_model": "DeepSeek-V4.1-Flash-1017",
-      "api_alias": "deepseek-flash"
+      "effort": "high",
+      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+    },
+    "working-3": {
+      "requested_model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+    },
+    "working-4": {
+      "requested_model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+    },
+    "working-5": {
+      "requested_model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+    },
+    "working-6": {
+      "requested_model": "DeepSeek-V4.1-Flash-1017",
+      "effort": "high",
+      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
     },
     "claude-1": {
-      "requested_model": "claude-sonnet-5-5"
+      "requested_model": "claude-sonnet-5-5",
+      "effort": null,
+      "harness": "native Claude Code"
     },
     "claude-2": {
-      "requested_model": "claude-sonnet-5-5"
+      "requested_model": "claude-sonnet-5-5",
+      "effort": null,
+      "harness": "native Claude Code"
     },
     "claude-3": {
-      "requested_model": "claude-sonnet-5-5"
+      "requested_model": "claude-sonnet-5-5",
+      "effort": null,
+      "harness": "native Claude Code"
+    },
+    "claude-4": {
+      "requested_model": "claude-sonnet-5-5",
+      "effort": null,
+      "harness": "native Claude Code"
+    },
+    "claude-5": {
+      "requested_model": "claude-sonnet-5-5",
+      "effort": null,
+      "harness": "native Claude Code"
+    },
+    "claude-6": {
+      "requested_model": "claude-sonnet-5-5",
+      "effort": null,
+      "harness": "native Claude Code"
+    },
+    "astra-specialist": {
+      "requested_model": "gpt-6-astra",
+      "effort": "medium",
+      "harness": "native Codex"
     }
   },
   "control": {

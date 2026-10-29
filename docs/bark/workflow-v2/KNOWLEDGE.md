@@ -1,6 +1,6 @@
 # Authoritative knowledge retrieval
 
-This index reuses the existing knowledge system. Historical copies retain their bytes. Read the current amendment before applying an older document. Never infer implementation or spending authority from a product approval.
+Read CURRENT-STATE.json first for the latest verified workflow facts. Older resumption/CI/audit reports retain dated evidence and must not resurrect superseded blockers. This index reuses the existing knowledge system. Historical copies retain their bytes. Read the current amendment before applying an older document. Never infer implementation or spending authority from a product approval.
 
 | Subject | Source |
 |---|---|

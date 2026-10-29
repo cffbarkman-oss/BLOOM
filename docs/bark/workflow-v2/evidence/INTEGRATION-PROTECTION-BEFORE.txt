@@ -1,0 +1,94 @@
+Browser tab: 10, Title: "Settings · Branches · cffbarkman-oss/BLOOM", URL: "https://github.com/cffbarkman-oss/BLOOM/settings/branches".
+1 AXWebArea Settings · Branches · cffbarkman-oss/BLOOM, URL: github.com/cffbarkman-oss/BLOOM/settings/branches
+	2 container
+		3 link Description: Skip to content, Value: github.com/cffbarkman-oss/BLOOM/settings/branches#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 button (collapsed) Secondary Actions: Expand
+					10 container
+						11 link Description: BLOOM, Value: github.com/cffbarkman-oss/BLOOM
+						12 pop up button (collapsed) Switch repository ( option shift r ), Secondary Actions: Expand
+			13 button Open quick search dialog, type / to search
+			14 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			15 pop up button Open user navigation menu
+				16 image User avatar
+			17 heading Repository navigation, Value: 2
+				18 text Repository navigation
+			19 container Repository
+				20 content list
+					21 link Description: Code, Value: github.com/cffbarkman-oss/BLOOM
+					22 link Description: Issues  (1), Value: github.com/cffbarkman-oss/BLOOM/issues
+				23 pop up button (collapsed) Description: More items, including current item, Secondary Actions: Expand
+	24 container repo-content-pjax-container
+		25 heading Settings: cffbarkman-oss/BLOOM, Value: 1
+			26 text Settings: cffbarkman-oss/BLOOM
+		27 container General settings
+			28 content list
+				29 link Description: General, Value: github.com/cffbarkman-oss/BLOOM/settings, ID: item-9227a79e-2e2b-4b24-9355-02a648737958
+				30 container
+					31 heading Access, Value: 2, ID: heading-title-d1382abf-059c-4e8e-ab40-84ac78f17a60
+						32 text Access
+					33 content list Access, ID: group-f779dd34-d61c-45e6-b094-b19bb30d29f0
+						34 link Description: Collaborators, Value: github.com/cffbarkman-oss/BLOOM/settings/access, ID: item-a34112e3-345a-4496-b68b-324b879d8267
+				35 container
+					36 heading Code, planning, and automation, Value: 2, ID: heading-title-3d2b1ab2-4698-44da-a9c8-c3a21e3e0ba4
+						37 text Code, planning, and automation
+					38 content list Code, planning, and automation, ID: group-359b21e4-0314-4054-a31a-c24fd0b1accf
+						39 button (collapsed) Rulesets, ID: repo_rules, Secondary Actions: Expand
+						40 link Description: Branches, Value: github.com/cffbarkman-oss/BLOOM/settings/branches, ID: item-85fc0ef1-2299-41f0-9ee8-eee9323bdb7a
+						41 link Description: Tags, Value: github.com/cffbarkman-oss/BLOOM/settings/tag_protection, ID: item-80d4623e-b1e9-4c1a-9d8e-bb893404b284
+						42 button (collapsed) Actions, ID: item-d4bc7678-8229-4a89-b8f8-7f825dbc5633, Secondary Actions: Expand
+						43 link Description: Webhooks, Value: github.com/cffbarkman-oss/BLOOM/settings/hooks, ID: item-2669a1ac-db28-4e7e-ba9a-a0d3516fd6a0
+						44 button (collapsed) Copilot, ID: item-ce0decf6-3455-4b6f-8f90-bbc7b0dd7933, Secondary Actions: Expand
+						45 button (collapsed) Planning, ID: repo_planning, Secondary Actions: Expand
+						46 link Description: Environments, Value: github.com/cffbarkman-oss/BLOOM/settings/environments, ID: item-fdb5d4f1-4389-4e84-ab1f-868c1b9f6a55
+						47 link Description: Codespaces, Value: github.com/cffbarkman-oss/BLOOM/settings/codespaces, ID: item-fefcc150-703d-43a1-b1d8-fb2488d05e44
+						48 link Description: Pages, Value: github.com/cffbarkman-oss/BLOOM/settings/pages, ID: item-38ff5c61-2f6c-4992-8d8f-13361aae7681
+				49 container
+					50 heading Security and quality, Value: 2, ID: heading-title-6f803f4b-7203-4d9a-9550-47443a3c07fc
+						51 text Security and quality
+					52 content list Security and quality, ID: group-346788a5-bc5b-4f29-8bae-9c1b9e1cfb14
+						53 link Description: Advanced Security, Value: github.com/cffbarkman-oss/BLOOM/settings/security_analysis, ID: item-105fd6c7-7c48-4e92-966a-dd532c3b66fd
+						54 link Description: Deploy keys, Value: github.com/cffbarkman-oss/BLOOM/settings/keys, ID: item-8948160a-4bf0-480f-8dfe-ab429c698ac7
+						55 button (collapsed) Secrets and variables, ID: item-3d117275-e704-43cc-be8c-3dfe506984c4, Secondary Actions: Expand
+				56 container
+					57 heading Integrations, Value: 2, ID: heading-title-fb0705e3-7521-416b-a69d-802c7f17dc8b
+						58 text Integrations
+					59 content list Integrations, ID: group-d336c1c7-b41c-41ee-8b74-6a936851e5c6
+						60 link Description: GitHub Apps, Value: github.com/cffbarkman-oss/BLOOM/settings/installations, ID: item-bfa39a8c-94df-48fe-9bd7-21c28a4cf3dc
+						61 link Description: Autolink references, Value: github.com/cffbarkman-oss/BLOOM/settings/key_links, ID: item-82e05bae-cb8f-4c1f-a63e-50cd2df2a2df
+		62 container
+			63 text Level up your branch protections with Repository Rules
+			64 container
+				65 text Take advantage of new features such as signed commits, requiring status checks, requiring linear history, and more!
+				66 link Description: Learn more, Value: docs.github.com/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets
+			67 link Description: Go to rulesets, Value: github.com/cffbarkman-oss/BLOOM/settings/rules
+		68 heading Branch protection rules, Value: 2
+			69 text Branch protection rules
+		70 link Description: Add rule, Value: github.com/cffbarkman-oss/BLOOM/settings/branch_protection_rules/new
+		71 text main Loading...
+		72 button Loading
+		73 pop up button (collapsed) Branch protection rule actions for main, ID: action-menu-d8491230-de12-487e-91fe-fed68cc9f56b-button, Secondary Actions: Expand
+	74 container
+		75 heading Footer, Value: 2
+			76 text Footer
+		77 link Description: GitHub Homepage, Value: github.com/
+		78 text © 2026 GitHub, Inc.
+		79 container Footer
+			80 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				81 text Footer navigation
+			82 content list Footer navigation
+				83 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				84 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				85 link Description: Security, Value: github.com/security
+				86 link Description: Status, Value: githubstatus.com/
+				87 link Description: Community, Value: github.community/
+				88 link Description: Docs, Value: docs.github.com/
+				89 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				90 button Manage cookies
+				91 button Do not share my personal information
+
+The focused UI element is 1 AXWebArea Settings · Branches · cffbarkman-oss/BLOOM, URL: github.com/cffbarkman-oss/BLOOM/settings/branches

@@ -15,6 +15,10 @@ import unicodedata
 STATES = {'proposed','approved','reserved','implementing','submitted','control-review',
           'needs-correction','accepted','pr-open','merged','verified','blocked','rejected','superseded'}
 ACTIVE = {'reserved','implementing','submitted','control-review','needs-correction','accepted','pr-open'}
+V3_STATES = {'Proposed','Awaiting Owner Decision','Ready','Reserved','Implementing',
+             'Ready for CONTROL','CONTROL Review','Needs Correction','PR / CI',
+             'Merged & Verified','Blocked','Cancelled or Superseded'}
+V3_ACTIVE = {'Reserved','Implementing','Ready for CONTROL','CONTROL Review','Needs Correction','PR / CI'}
 SECRETS = [rb'gh[pousr]_[A-Za-z0-9]{30,}', rb'github_pat_[A-Za-z0-9_]{30,}',
            rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----', rb'\bsk-[A-Za-z0-9_-]{32,}']
 
@@ -47,17 +51,34 @@ def covered(name, scopes):
     return any(name == path_key(s.rstrip('/')) or name.startswith(path_key(s.rstrip('/'))+'/') for s in scopes)
 
 def check_tasks(data):
-    require(data.get('version') == 2, 'Wrong task contract version')
+    require(data.get('version') in {2,3}, 'Wrong task contract version')
+    modern = data['version'] == 3
+    states, active_states = (V3_STATES,V3_ACTIVE) if modern else (STATES,ACTIVE)
     tasks = data.get('tasks')
     require(isinstance(tasks,list), 'Missing tasks')
     by_id = {}
+    issue_urls = set()
     for task in tasks:
         required = ['id','objective','priority','human_owner','implementor','status','base_commit',
                     'specification','approval_source','dependencies','scope','risk','verification',
                     'ownership_epoch','assignment_revision','integration_status','acceptance_evidence','issue_url']
         require(all(k in task for k in required), 'Incomplete task contract')
         require(task['id'] not in by_id, 'Duplicate task ID')
-        require(task['status'] in STATES, 'Unknown task status')
+        require(task['status'] in states, 'Unknown task status')
+        if modern:
+            require(re.fullmatch(r'(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})',str(task['id'])) is not None, 'Invalid sequential task number')
+            require(isinstance(task.get('title'),str) and task['title'].strip(), 'Missing task title')
+            require(re.fullmatch(r'https://github.com/cffbarkman-oss/BLOOM/issues/[1-9][0-9]*',task['issue_url']) is not None, 'Invalid canonical Issue URL')
+            require(task['risk'] in {'LOW','MEDIUM','HIGH'}, 'Missing review risk classification')
+            require(task['issue_url'] not in issue_urls, 'Duplicate canonical Issue URL')
+            issue_urls.add(task['issue_url'])
+            require(isinstance(task.get('acceptance_criteria'),list) and task['acceptance_criteria'], 'Missing acceptance criteria')
+            require(task.get('review_path') and isinstance(task.get('production_release'),str), 'Review path and separate release state required')
+            require('handoff_reference' in task, 'Missing handoff reference field')
+            reference=task['handoff_reference']
+            if task['status'] in {'Ready for CONTROL','CONTROL Review','PR / CI','Merged & Verified'}:
+                require(isinstance(reference,dict) and reference.get('location') and
+                        re.fullmatch('[0-9a-f]{64}',reference.get('manifest_sha256','')), 'Missing durable handoff pin')
         require(re.fullmatch('[0-9a-f]{40}', task['base_commit']) is not None, 'Unpinned base')
         require(isinstance(task['specification'],dict) and task['specification'].get('path') and
                 re.fullmatch('[0-9a-f]{64}',task['specification'].get('sha256','')) is not None,
@@ -82,11 +103,11 @@ def check_tasks(data):
         visiting.remove(task['id']); visited.add(task['id'])
     for task in tasks:
         visit(task)
-        if task['status'] in ACTIVE:
+        if task['status'] in active_states:
             require(task['implementor'], 'Unowned active task')
-            require(all(by_id[d]['status'] == 'verified' for d in task['dependencies']),
+            require(all(by_id[d]['status'] == ('Merged & Verified' if modern else 'verified') for d in task['dependencies']),
                     'Dependency not verified')
-    active = [t for t in tasks if t['status'] in ACTIVE]
+    active = [t for t in tasks if t['status'] in active_states]
     for i, left in enumerate(active):
         for right in active[i+1:]:
             require(left['implementor'] != right['implementor'], 'Worker has multiple active tasks')
@@ -122,7 +143,7 @@ def capture(root, task, destination, evidence):
     root = Path(root).resolve(); destination = Path(destination).resolve()
     require(destination != root and root not in destination.parents, 'Snapshot must be outside worktree')
     require(not destination.exists(), 'Refusing to overwrite snapshot')
-    require(task['status'] in {'implementing','submitted','needs-correction'}, 'Task not submit-ready')
+    require(task['status'] in {'implementing','submitted','needs-correction','Implementing','Ready for CONTROL','Needs Correction'}, 'Task not submit-ready')
     require(git(root,'rev-parse','HEAD').decode().strip() == task['base_commit'], 'Outdated/wrong base')
     require(evidence.get('self_review_complete') is True and isinstance(evidence.get('tests'),list)
             and evidence['tests'], 'Missing self-review or tests')
@@ -244,12 +265,15 @@ def validate_submission(snapshot, task, expected_manifest_sha256, current_main):
     require(re.fullmatch('[0-9a-f]{64}',expected_manifest_sha256) is not None, 'Missing authoritative manifest pin')
     require(digest((Path(snapshot)/'MANIFEST.json').read_bytes())==expected_manifest_sha256,
             'Submission differs from authoritative receipt')
-    require(task['status'] in {'submitted','control-review'}, 'Task not in review')
-    mutable={'status','integration_status','acceptance_evidence'}
+    require(task['status'] in {'submitted','control-review','Ready for CONTROL','CONTROL Review'}, 'Task not in review')
+    mutable={'status','integration_status','acceptance_evidence','last_review_sha256','handoff_reference'}
     require({k for k in data['task'] if k not in mutable}=={k for k in task if k not in mutable},'Assignment fields changed')
     for field in task:
         if field not in mutable:require(data['task'][field]==task[field], 'Stale or mismatched task binding: '+field)
     require(current_main==task['base_commit'], 'Main advanced: explicit integration requalification required')
+    if isinstance(task.get('handoff_reference'),dict):
+        require(task['handoff_reference']['manifest_sha256']==expected_manifest_sha256,
+                'Current task handoff reference differs from authoritative pin')
     require(all(covered(p,task['scope']) for p in data['changes']), 'Submission outside current scope')
     return data
 

@@ -2,7 +2,7 @@
   "migration": "Bark Workflow V2",
   "date": "2026-10-28",
   "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
-  "state": "Grok current access qualified; cloud export restored; original source objects recovered; hosted recovery CI and destination preservation pending; V2 inactive",
+  "state": "Final 13-implementor and CONTROL-review amendments being implemented; SDK actual destination preservation verified; old authority not transferred; V2 inactive",
   "completed": [
     "Read all three supplied files",
     "Retrieved all four available Bark - QUESTIONS reader pages",
@@ -56,7 +56,10 @@
     "Corroborated all nine remote-only tips and 205 text-file modes against existing full Mac clone and previously verified repository-3.bundle",
     "Four new offline recovery/rejection tests and independent code/object review PASS; cold hosted CI recovery code prepared without weakening original checks",
     "Preserved and reconciled owner-supplied latest PROMPTS source; current owner approvals remain authoritative",
-    "Owner explicitly authorized SDK destination preservation-only message; sent to exact continuation chat; no model/auth repair or authority transfer"
+    "Owner explicitly authorized SDK destination preservation-only message; sent to exact continuation chat; no model/auth repair or authority transfer",
+    "Actual SDK generation4 destination backup recovered at629959bf7710d2f08ca64f46596b4ff872a6120d;69files/fiveartifacts/SQLite7tables independently verified",
+    "Hosted all three required checks passed on f7015456d01a715a477d646d7587789f8abab11a",
+    "Final owner amendments completely read; precedence, thirteen-worker roster, review policies and deterministic task/review extensions implemented; individual qualification pending"
   ],
   "blockers": [
     "Actual destination generation-4 journal/current writer evidence and fresh external quiescence; owner-authorized preservation request sent, in progress",
@@ -169,5 +172,19 @@
     "TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.",
     "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized."
   ],
-  "completed_entries_are_historical_chronology": true
+  "completed_entries_are_historical_chronology": true,
+  "current_owner_amendments": {
+    "owner_message_id": "msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d",
+    "timestamp": "2026-10-29T15:30:05.359Z",
+    "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
+  },
+  "new_gates": [
+    "Old-authority fence and fresh external writer observations",
+    "Individual worker/native CONTROL isolation and context verification",
+    "Secure DeepSeek rerun after owner reports balance, matched Codex/Harness comparison",
+    "Eligible independent GitHub review unavailable per owner",
+    "Actual full integration/parallel/recovery/Opus design and code-repair pilots",
+    "Board status option readback",
+    "Final activation event after passed gates"
+  ]
 }

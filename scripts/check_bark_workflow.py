@@ -27,7 +27,7 @@ assert hashlib.sha256((ROOT/'docs/bark/knowledge/READINESS-APPROVALS.json').read
 workflow=json.loads((DOC/'DECISION-REGISTER.json').read_text())
 workflow_ids=[d['id'] for d in workflow['decisions']]
 # Preserve the initial register exactly; append the four later owner approvals.
-assert len(workflow_ids)==18 and len(set(workflow_ids))==18 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,19)}, 'Workflow decision coverage failure'
+assert len(workflow_ids)==24 and len(set(workflow_ids))==24 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,25)}, 'Workflow decision coverage failure'
 assert hashlib.sha256(json.dumps(workflow['decisions'][:14],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='d8e8a874d03217622e2bd918c6735c79a50a3a861979b9fee9a68e0b7a5a8b77', 'Initial workflow decisions changed'
 later_sources={
     'V2-15':'GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json',
@@ -35,12 +35,33 @@ later_sources={
     'V2-17':'GROK-DUMMY-LAUNCHER-OWNER-APPROVAL.json',
     'V2-18':'GROK-CORE-READ-RESEARCH-WRITE-OWNER-DECISION.json',
 }
-for d in workflow['decisions'][14:]:
+for d in workflow['decisions'][14:18]:
     source,separator,message=d['source'].partition('#')
     assert separator and source=='sources/'+later_sources[d['id']], 'Wrong later owner source'
     records=json.loads((DOC/source).read_text())['records']
     assert any(r['message_id']==message and r['role']=='user' for r in records), 'Missing exact owner message provenance'
 assert 'five coding slots' in next(d for d in workflow['decisions'] if d['id']=='V2-09')['decision']
+final_sources={
+    'OWNER-FINAL-COMPLETION-MANDATE.txt':'ded693ded26f1528c6eeb6b40c7617c454623747e63135eda4fd99fb7db16138',
+    'OWNER-FINAL-CONTROL-AMENDMENT.txt':'3ddf52c269947bcb7501ca219a9c30d26f55a26736a615b52f6b24657b93f3db',
+    'OWNER-FINAL-AMENDMENTS-MESSAGE.json':'5164efbea5b0fd4f33d8f9ebe343c794e376c2d539f8d5d44c252b89bc62c5ac',
+    'OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt':'8632f07286800e08a73b98c67889d671edfd22b07e6537f29da86738a83aad76',
+}
+for name,sha in final_sources.items():
+    assert hashlib.sha256((DOC/'sources'/name).read_bytes()).hexdigest()==sha, 'Final owner source changed'
+message=json.loads((DOC/'sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json').read_text())
+assert message['role']=='user' and message['message_id']=='msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d'
+assert '# BARK WORKFLOW V2 — FINAL ARCHITECTURAL AMENDMENT' in message['text']
+for d in workflow['decisions'][18:]:
+    assert (DOC/d['source']).is_file() and d['owner_message']['owner_message_id']==message['message_id'], 'Final amendment provenance missing'
+roster=json.loads((DOC/'WORKER-ROSTER.json').read_text())
+assert roster['target_implementors']==13 and len(roster['workers'])==13
+assert len({w['id'] for w in roster['workers']})==13
+assert [w['model'] for w in roster['workers']].count('DeepSeek-V4.1-Flash-1017')==5
+assert [w['model'] for w in roster['workers']].count('claude-sonnet-5-5')==6
+review=(DOC/'REVIEW-PROTOCOL.md').read_text()
+assert 'Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.' in review
+assert 'Do not design for rare or future cases nobody asked about.' in review
 assert all(d['source'] and d['owner_authority'] and d['rationale'] and d['status'] for d in workflow['decisions'])
 
 patterns=[rb'gh[pousr]_[A-Za-z0-9]{30,}',rb'github_pat_[A-Za-z0-9_]{30,}',rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',rb'\bsk-[A-Za-z0-9_-]{32,}']

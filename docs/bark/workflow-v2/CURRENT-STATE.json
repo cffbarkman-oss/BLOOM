@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "date": "2026-10-29",
+  "authority_contract": "V2.1 approved target; inactive",
+  "active": false,
+  "precedence": [
+    "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt",
+    "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt",
+    "sources/OWNER-FINAL-COMPLETION-MANDATE.txt"
+  ],
+  "current_facts": {
+    "target_implementors": 13,
+    "cloud_preservation": "verified",
+    "missing_original_commits": "five recovered and verified",
+    "sdk_destination_generation4": "verified actual backup; no sourcegeneration2 substitution",
+    "grok_scope": "qualified Core-read/Research-write; old broad route disconnected; current alternate-route qualification passed",
+    "token_expiries": "25 March 2027; owner says unchanged",
+    "board_lifecycle": "all twelve required labels verified on existing Project1; three legacy labels preserved",
+    "hosted_ci": "all three required names success on f7015456d01a715a477d646d7587789f8abab11a; amended head pending",
+    "deepseek": "Actual DeepSeek inference through Codex completed the pinned fixture with9/9 tests;66.923s. Base inspection reconciled without another model call. Official Harness continuation pending; exact backend1017 build is documented alias mapping, not a returned build identifier. Actual account cost unknown.",
+    "manual_status_update": "approved owner/CONTROL fallback; automatic credential-bearing updater intentionally unconfigured, not a blocker",
+    "independent_review": "owner confirms no eligible independent reviewer; cffbarkman-oss is PR13author; do not self-approve",
+    "native_boundaries": "Current8Codex OS/feature profiles and3read-only reviewer profiles pass; all6nativeSonnet workers andOpusCodeArchitect passed bounded tool probes. Context/bootstrap proofs forSol/CONTROL/Astra remain preparation, not active assignments.",
+    "integration_base_protection": "Exact PR13 integration-base rule prepared; GitHub owner email verification/save/readback still pending. Existing main safeguards unchanged."
+  },
+  "evidence": [
+    "evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json",
+    "evidence/SDK-DESTINATION-PRESERVATION-VERIFIED.json",
+    "evidence/BOARD-FINAL-LIFECYCLE-READBACK.json",
+    "history-recovery/MANIFEST.json",
+    "evidence/CODEX-ENVIRONMENT-BOUNDARIES.json",
+    "evidence/CLAUDE-ENVIRONMENT-BOUNDARIES.json",
+    "evidence/REVIEW-CAPABILITY-BOUNDARIES.json",
+    "benchmarks/CODEX-BASE-RECONCILIATION.json",
+    "benchmarks/codex-RESULT.json"
+  ],
+  "still_pending": [
+    "Old-authority freeze receipt and fresh external writer/lease observations",
+    "Complete task/context/permissions/handoff qualification of each environment and correct native launch with current settings",
+    "Official Harness comparison, independent security assessment and selected DeepSeek harness",
+    "Full native parallel/recovery/CONTROL/CI/independentapproval/merge/postmerge pilots",
+    "Opus design/Figma and CodeArchitect repair pilots",
+    "Colleague setup (owner-deferred) and effective activation event"
+  ],
+  "historical_record_rule": "RESUMPTION-UPDATE.json, older readiness/CI reports and source audits retain dated observations. Their unresolved fields do not override later current evidence."
+}
