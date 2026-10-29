@@ -4,6 +4,8 @@ Owner-approved target; migration in progress. See [latest resumption facts](RESU
 
 Read in order:
 
+Start with the [current ten-stage readiness comparison](CURRENT-READINESS-2026-10-29.txt). It separates completed infrastructure, partial setup and mandatory remaining gates; completing real Grok access does not complete the migration.
+
 The [verified construction checkpoint](COMPLETION-CHECKPOINT.txt) provides the requested A–J report, exact evidence, remaining owner actions and resumption instructions. Its verdict is NOT READY; V2 remains inactive.
 
 1. [Authority contract](AUTHORITY.md), [decision provenance](DECISION-REGISTER.json), and [supersessions](SUPERSESSIONS.md).

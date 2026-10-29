@@ -47,7 +47,9 @@
     "Owner supplied native launcher-extension report and structured evidence: both native registrations reportedly connected/ready over stdio, inherited named dummy variables with env omitted, exposed 26 Core/7 Research tools, and child environments contained only GITHUB_PERSONAL_ACCESS_TOKEN/HOME/LANG/PATH. Local artifact consistency and exact profile/hash checks pass. Cloud execution remains source-attributed. Pilot processes reportedly stopped; two dormant registrations remain until fresh owner-message cleanup. Real credentials and effective permissions untested.",
     "Owner selected Core read-only; Research writable, explicitly acknowledging Research Contents-write merge/ref-update capability. Neither token may write or merge Core. No administration grant. Research remains proposal material; CONTROL retains exclusive Core implementation integration. Scope decision is approved, not evidence that operational credentials are installed or verified.",
     "Prepared separate operational launcher with independently verified pinned Linux binary SHA256; independent review PASS, 10 local tests pass. No real keys, native operational installation or GitHub permission probes performed.",
-    "Preserved subsequent Grok UninstallMcpServer approval-review refusal; no wording/two-turn bypass attempted. Manual native app cleanup requested."
+    "Preserved subsequent Grok UninstallMcpServer approval-review refusal; no wording/two-turn bypass attempted. Manual native app cleanup requested.",
+    "Both dummy pilot entries manually uninstalled per owner; native Installed UI independently shows only Gmail, GitHub and Origin. Latest cloud process check remains TOKEN-reported zero. Real native Core-read/Research-write setup is reviewed/prepared but uninstalled; owner defers it until returning in a couple of hours. Original broad GitHub route remains unchanged. V2 remains inactive; real Grok setup alone will not complete ten-stage migration.",
+    "Preserved newly supplied 51882-byte historical WORKING 2/Stage 0/migration planning selection, with mixed user/assistant attribution and unresolved original-message continuity explicitly retained. Produced current full ten-stage readiness comparison."
   ],
   "blockers": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
@@ -133,26 +135,27 @@
   ],
   "github_state": {
     "core_pr": 13,
-    "core_head": "ac94a5e459b85625093891aefa21e5e355768183",
-    "core_tree": "ce096c4f6c54624108231e6ea750eec5c883e673",
+    "core_head": "cfe050e888c0e03acba831089526071bcc2fcbe5",
+    "core_tree": "37103c7a04648d00ea86a90a64c7d7b575f5d5be",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
     "ci_run": 40739871794,
     "ci_workflow_handoff": "success",
     "ci_accepted_runtime_source": "failure",
     "merges": [],
-    "note": "Known published parent before owner permission-scope and operational preparation checkpoint; no merge.",
+    "note": "Known published parent before manual cleanup and return/readiness checkpoint; no merge.",
     "project": "https://github.com/users/cffbarkman-oss/projects/1",
     "negative_pr": 15
   },
   "pending_owner_actions": [
     "Check existing DeepSeek account balance before rerunning the secure provider connection check",
     "Restore cloud WORKING availability to retrieve the already-authorized preservation export and missing original Git source objects",
-    "Use native Grok app Uninstall controls for only the two pilot connectors; then secure owner PAT entry after deployment preparation."
+    "When owner returns, resume the reviewed secure Core/Research token setup and bounded permission verification; no automatic wake-up created."
   ],
   "owner_deferred": [
     "Colleague setup",
-    "Figma sign-in and file selection"
+    "Figma sign-in and file selection",
+    "Real Grok GitHub setup until owner returns in a couple of hours"
   ],
   "latest_update_local": "2026-10-29"
 }

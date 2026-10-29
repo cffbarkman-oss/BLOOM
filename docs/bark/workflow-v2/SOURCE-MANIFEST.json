@@ -28,6 +28,11 @@
       "sha256": "b96edabc036f31d5015003ee6dbb15f56dc037d4ef39160cc9c05ee15e097d68"
     },
     {
+      "path": "GROK-CLEANUP-AND-RETURN-OWNER-INSTRUCTION.json",
+      "bytes": 1069,
+      "sha256": "b01f5ab6c705ff3009cf8ab4411054d79a30ad95ffe068636be66cdf88c6775d"
+    },
+    {
       "path": "GROK-CORE-READ-RESEARCH-WRITE-OWNER-DECISION.json",
       "bytes": 1381,
       "sha256": "ed2594f88f9e7941d5a2ed7066961df36eeabdc19b51c928f8ed760a5389d870"
@@ -96,6 +101,11 @@
       "path": "OWNER-MIGRATION-MANDATE.txt",
       "bytes": 41715,
       "sha256": "7ce7cde25356298a19db9dd5ecaddfda9d26f050ffc999cbeb7ab430d64282fc"
+    },
+    {
+      "path": "OWNER-SUPPLIED-WORKING2-AND-STAGE0-PLANNING-EXCERPT.txt",
+      "bytes": 51882,
+      "sha256": "ca5a96650f1e56af880a1723bdc7811a525b787ff7ade35e0ca24f3ebe7f0225"
     },
     {
       "path": "PROMPT-HELP-BARK-PLANNING-TURN.json",

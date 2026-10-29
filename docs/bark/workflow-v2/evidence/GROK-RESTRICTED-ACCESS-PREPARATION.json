@@ -1,6 +1,6 @@
 {
   "date": "2026-10-28",
-  "status": "OWNER_APPROVED_REMOTE_ROUTE_BLOCKED_NOT_APPLIED",
+  "status": "NATIVE_PACKAGE_REVIEWED_CLEANUP_COMPLETE_WAITING_OWNER_RETURN",
   "approval_source": "sources/GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json",
   "independent_package_review": "PASS; existing history_verification agent found no material issue in dormant package",
   "github_email_verification": "owner completed; both new-token forms accessible",
@@ -43,5 +43,6 @@
   "research_no_merge_credential_correction": "Owner selected Core read-only; Research writable, explicitly acknowledging Research Contents-write merge/ref-update capability. Neither token may write or merge Core. No administration grant. Research remains proposal material; CONTROL retains exclusive Core implementation integration. Scope decision is approved, not evidence that operational credentials are installed or verified.",
   "new_local_execution_pilot": "Owner supplied native launcher-extension report and structured evidence: both native registrations reportedly connected/ready over stdio, inherited named dummy variables with env omitted, exposed 26 Core/7 Research tools, and child environments contained only GITHUB_PERSONAL_ACCESS_TOKEN/HOME/LANG/PATH. Local artifact consistency and exact profile/hash checks pass. Cloud execution remains source-attributed. Pilot processes reportedly stopped; two dormant registrations remain until fresh owner-message cleanup. Real credentials and effective permissions untested.",
   "shared_boundary_correction": "No per-Bot/backend isolation gate added beyond original single-Grok-boundary mandate. Secure secret handling and technical underlying permissions remain required.",
-  "real_operational_route": "Native scope approved as Core-read/Research-write; reviewed launcher and exact read-only setup request prepared. Not installed; manual pilot cleanup and owner secure entry pending."
+  "real_operational_route": "Prepared and independently reviewed; no real credentials or registrations; deferred until owner returns",
+  "pilot_cleanup": "Both manually uninstalled, owner confirmation and native app UI readback"
 }

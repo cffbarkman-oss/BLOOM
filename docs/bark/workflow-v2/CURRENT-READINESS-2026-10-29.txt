@@ -1,0 +1,31 @@
+BARK WORKFLOW V2 — CURRENT SCOPE AND READINESS
+29 October 2026, Europe/Stockholm
+
+Verdict: NOT READY. Finishing the real Grok GitHub connections will complete one access integration; it will not complete the full ten-stage migration or make the five-worker workflow operational.
+
+Owner steering
+The owner confirms both dummy pilot entries were uninstalled. Native Grok Installed UI now shows Gmail, GitHub and Origin, with neither pilot entry present. This verifies UI removal; the latest cloud-process check remains TOKEN's report of zero pilot processes. Evidence and historical branches are preserved. The owner wants real GitHub setup to resume when they return in a couple of hours. No real key collection, connection replacement, scheduled wake-up or background credential change is started now.
+
+Scope comparison with newly supplied historical planning excerpt
+0 Audit, preservation and freeze — PARTIAL. Mac preservation and reconciliation done; cloud WORKING's full export, unpublished controller state, reconciled leases and old-authority fence remain unverified. Five original source commit objects still need recovery/verification.
+1 Historical knowledge — SUBSTANTIAL CONSTRUCTION/PRESERVATION DONE. Original decisions, qualifications, sources and later amendments are published on draft PR13 with integrity checks. Some original conversation/bot-contract gaps remain explicitly recorded. The newly supplied planning excerpt is preserved as owner-supplied historical text, not proof of original-message continuity or a new instruction to execute its older recommendations.
+2 Repositories and permissions — PARTIAL. Existing private Core retained; private Research populated. Approved Core-read/Research-write scope recorded. Real Grok restricted credentials, allowed/denied tests, removal of the old broad route and worker restrictions remain pending. Colleague setup is owner-deferred.
+3 Ownership, board, protection and CI — INFRASTRUCTURE CONSTRUCTED. Task contracts, handoff utilities, private 14-state board, required checks and independent-approval rules prepared/verified within documented limits. No historical live queue blindly imported. Existing runtime source verification still fails on missing original objects; direct-push/worker restrictions and real task ownership migration require qualification.
+4 BARK CONTROL — CONTRACT AND TOOLS PREPARED, NOT OPERATIONAL. Dedicated native session/worktree, actual worker-file access, old-authority fencing and verified transfer remain pending.
+5 Five implementation workers — NOT OPERATIONAL. Target remains WORKING 1 Sol Medium, WORKING 2 isolated DeepSeek Flash-1017, and three Sonnet workers. Model probes/configuration are partial qualification only. Stable native worktrees/sessions, effective restrictions, correct context and recovery still need setup/verification. Last verified DeepSeek API attempt returned HTTP402; no successful authenticated native worker pilot.
+6 Grok and Opus — PARTIAL. Research corpus preserved; native Grok dummy transport/inheritance passes supported by supplied evidence, operational launcher independently reviewed and ten local tests pass. Real credentials/publication/Core-write denial remain pending. Opus model response and official Figma plugin installation are verified; Figma sign-in/read/write/design handoff is owner-deferred and untested.
+7 Real end-to-end pilots — NOT DONE. Need one approved original-workflow task and separate DeepSeek task through worker self-review, CONTROL capture/independent review, required CI, eligible independent human approval, merge and post-merge/recovery acceptance. Helper/dummy/model tests are not substitutes.
+8 Gated activation — NOT DONE. V2 stays inactive until required gates pass and the effective cutover is recorded. Normal feature work requires approved owner-dispatched assignments; old tasks are not replayed.
+9 Measurement and optimization — TEMPLATE PREPARED, NO OPERATIONAL RESULTS. Accepted-output, correction burden, costs, lead time, regression and recovery metrics must come from actual work; unavailable values remain null.
+
+WORKING 2 specifically
+Adding it does not require an eleventh stage. Its role is recorded, its isolated provider configuration is prepared, and its handoff follows the common worker contract. Native authentication, correct live model routing, worktree/credential restrictions, a real task/recovery pilot and CONTROL acceptance are still unverified.
+
+What is already materially accomplished
+Verified Mac preservation: 6956 files and three Git bundles. Historical 149 owner decisions and qualification registers preserved with immutable checks, later owner approvals source-linked. Two private repositories and the Research corpus are established. Workflow contracts, recovery/capture tools, CI and board/protection infrastructure are constructed. Native Sonnet/Opus model checks and Grok dummy access infrastructure have been exercised with their actual limits recorded. Migration PR13 remains draft and unmerged; no worker group or new controller authority is active.
+
+Planning estimate, not a commitment
+Reserve roughly 45–90 minutes together for the real Grok GitHub connections and initial permission checks if sign-in/secure entry and provider controls cooperate. Account-wide old-route cleanup or a failed access test can extend this. Full migration still requires several distinct setup and qualification stages; a reliable completion deadline is not available until cloud preservation/source-history access, DeepSeek authentication/billing and independent review prerequisites are resolved.
+
+Historical text interpretation
+The attachment combines earlier owner questions and assistant recommendations, including old Stage 0 sequencing and usage-budget suggestions. The current full migration mandate and later explicit owner decisions remain authoritative. In particular, the original ten-stage structure/five-worker target is retained, and the later no-arbitrary-usage-ceiling instruction is not replaced by the older suggested ten-percent budget. No old command, financial commitment or development assignment is executed from this comparison reference.
