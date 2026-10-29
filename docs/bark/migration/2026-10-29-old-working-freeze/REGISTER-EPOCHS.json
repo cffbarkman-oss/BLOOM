@@ -1,0 +1,367 @@
+[
+  {
+    "bytes": 51716,
+    "guard_revision": 17,
+    "operations": {
+      "LP-A02-core-controls-checkpoint-2026-10-25": {
+        "fingerprint": "eafdaedf857f6d02bae23679e2f50ffb1d97a10496a8f30fbcabfca2e1248b15",
+        "receipt": {
+          "action": "checkpoint",
+          "completed_steps": [
+            "core_backed_controls_source"
+          ],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 2,
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "state": "in_progress",
+          "task": "LP-A02"
+        }
+      },
+      "LP-A02-final-d8-accept-2026-10-26": {
+        "fingerprint": "ac6baa9fd2c70f0a7ca5b2d604aee814920451a44a515f8f1c4e2516a2dbbfa8",
+        "receipt": {
+          "action": "accept",
+          "completed_steps": [
+            "core_backed_controls_source",
+            "frozen_browser_candidate_with_open_runner_review"
+          ],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 7,
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "state": "accepted",
+          "task": "LP-A02"
+        }
+      },
+      "LP-A02-final-d8-independent-review-2026-10-26": {
+        "fingerprint": "14cbcc4cb19d0e6b71185c936d3a2e01cbeefeb4950b52f2cc11bc81ca088863",
+        "receipt": {
+          "action": "review",
+          "completed_steps": [
+            "core_backed_controls_source",
+            "frozen_browser_candidate_with_open_runner_review"
+          ],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 6,
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "state": "needs_review",
+          "task": "LP-A02"
+        }
+      },
+      "LP-A02-final-d8-submit-2026-10-26": {
+        "fingerprint": "4dafec9b91f7151e41ad21ad4cefd18faa84fb97d31604264ee265a34dbf3b35",
+        "receipt": {
+          "action": "submit",
+          "completed_steps": [
+            "core_backed_controls_source",
+            "frozen_browser_candidate_with_open_runner_review"
+          ],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 5,
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "state": "needs_review",
+          "task": "LP-A02"
+        }
+      },
+      "LP-A02-initial-claim-2026-10-25": {
+        "fingerprint": "4481f53f7f3b62a4304b5420e9e860c59d45f57058d84c9322ca929feb9f5528",
+        "receipt": {
+          "action": "claim",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 1,
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "state": "in_progress",
+          "task": "LP-A02"
+        }
+      },
+      "LP-A02-open-runner-P2-checkpoint-2026-10-25": {
+        "fingerprint": "25190e86eb47c80caef4d3efaec8bd982883a1fc2ac4913131589a2aaa00851d",
+        "receipt": {
+          "action": "checkpoint",
+          "completed_steps": [
+            "core_backed_controls_source",
+            "frozen_browser_candidate_with_open_runner_review"
+          ],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 3,
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "state": "in_progress",
+          "task": "LP-A02"
+        }
+      },
+      "LP-MIGRATION-MODEL-initial-claim-2026-10-26": {
+        "fingerprint": "d453acf2e3510f67ee76c9378896767f897b5a8b6ac8ee96cb5e3bac42f6eb15",
+        "receipt": {
+          "action": "claim",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 4,
+          "run_id": "LP-MIGRATION-MODEL-initial-claim-2026-10-26",
+          "state": "in_progress",
+          "task": "LP-MIGRATION-MODEL"
+        }
+      },
+      "entitlement-accept-cc052727": {
+        "fingerprint": "f508e949464c660e55ec621cfa516fade7e2d9134d4ead8ccb5ceb2a67856721",
+        "receipt": {
+          "action": "accept",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 14,
+          "run_id": "entitlement-model-initial-claim-2026-10-26",
+          "state": "accepted",
+          "task": "LP-ENTITLEMENT-MODEL"
+        }
+      },
+      "entitlement-model-initial-claim-2026-10-26": {
+        "fingerprint": "11f569aa6b531b4d7cc5f87b91f5124102c619f3d1c943c5c83e245c1b74d297",
+        "receipt": {
+          "action": "claim",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 11,
+          "run_id": "entitlement-model-initial-claim-2026-10-26",
+          "state": "in_progress",
+          "task": "LP-ENTITLEMENT-MODEL"
+        }
+      },
+      "entitlement-review-cc052727": {
+        "fingerprint": "fb52b63bde4c343568394a38b2cfc7a9ad5c3019efc6d3bc8e49d3e29ee7c508",
+        "receipt": {
+          "action": "review",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 13,
+          "run_id": "entitlement-model-initial-claim-2026-10-26",
+          "state": "needs_review",
+          "task": "LP-ENTITLEMENT-MODEL"
+        }
+      },
+      "entitlement-submit-cc052727": {
+        "fingerprint": "b8e1d67df3541a926edc32650addbb2bbcec50906daed152dad2455110469e48",
+        "receipt": {
+          "action": "submit",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 12,
+          "run_id": "entitlement-model-initial-claim-2026-10-26",
+          "state": "needs_review",
+          "task": "LP-ENTITLEMENT-MODEL"
+        }
+      },
+      "model795-accept-2026-10-26": {
+        "fingerprint": "d13af86ed1316a3a500bd88375c1d528fc3d78c55d0c1ab7d2ee0b8443df30f0",
+        "receipt": {
+          "action": "accept",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 10,
+          "run_id": "LP-MIGRATION-MODEL-initial-claim-2026-10-26",
+          "state": "accepted",
+          "task": "LP-MIGRATION-MODEL"
+        }
+      },
+      "model795-independent-review-2026-10-26": {
+        "fingerprint": "0c19abb5e2e6ed634979c0fac2fa88e677aa24bc30371fd7e3180257342e47d9",
+        "receipt": {
+          "action": "review",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 9,
+          "run_id": "LP-MIGRATION-MODEL-initial-claim-2026-10-26",
+          "state": "needs_review",
+          "task": "LP-MIGRATION-MODEL"
+        }
+      },
+      "model795-submit-2026-10-26": {
+        "fingerprint": "59c48423b4db12f513e870174e82eba8e8540a1f0a827ca101fdb0b575eefe05",
+        "receipt": {
+          "action": "submit",
+          "completed_steps": [],
+          "epoch": 1,
+          "execution": "none; coordinator invokes tools separately",
+          "revision": 8,
+          "run_id": "LP-MIGRATION-MODEL-initial-claim-2026-10-26",
+          "state": "needs_review",
+          "task": "LP-MIGRATION-MODEL"
+        }
+      },
+      "phase-a-final-unobserved-usage-checkpoint-2026-10-26": {
+        "fingerprint": "bcbe820baefb823c765095386293b95fdaf8e0d3399b4060136f0bfae8a6d538",
+        "receipt": {
+          "action": "usage",
+          "execution": "none",
+          "revision": 15,
+          "usage": {
+            "engineering_days": null,
+            "inference_cost_usd": null,
+            "observation": "unknown unless explicitly supplied; guard cannot measure provider billing or engineering effort",
+            "tokens": null
+          }
+        }
+      },
+      "phase-a-owner-documents-final-unobserved-usage-2026-10-26": {
+        "fingerprint": "bcbe820baefb823c765095386293b95fdaf8e0d3399b4060136f0bfae8a6d538",
+        "receipt": {
+          "action": "usage",
+          "execution": "none",
+          "revision": 16,
+          "usage": {
+            "engineering_days": null,
+            "inference_cost_usd": null,
+            "observation": "unknown unless explicitly supplied; guard cannot measure provider billing or engineering effort",
+            "tokens": null
+          }
+        }
+      },
+      "phase-a-sequencing-doc-final-unobserved-usage-2026-10-26": {
+        "fingerprint": "bcbe820baefb823c765095386293b95fdaf8e0d3399b4060136f0bfae8a6d538",
+        "receipt": {
+          "action": "usage",
+          "execution": "none",
+          "revision": 17,
+          "usage": {
+            "engineering_days": null,
+            "inference_cost_usd": null,
+            "observation": "unknown unless explicitly supplied; guard cannot measure provider billing or engineering effort",
+            "tokens": null
+          }
+        }
+      }
+    },
+    "path": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+    "pending_sidecar_exists": false,
+    "runs": {
+      "LP-A02": {
+        "candidate_sha": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
+        "checkpoints": [],
+        "epoch": 1,
+        "files": [
+          "phase-a/launchpad/ui",
+          "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md"
+        ],
+        "owner": "night_orchard_colours",
+        "review": {
+          "candidate_sha": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
+          "epoch": 1,
+          "evidence_sha256": "3e7f2b02b5df684ab623d3d660de44ae1c63f44ed260b1c1b08358022425a5fe",
+          "outcome": "pass",
+          "reviewer": "phase_a_routed_review",
+          "run_id": "LP-A02-initial-claim-2026-10-25",
+          "source_sha": "d5d0aa618e4afcd4278f29b98627244f8a763879"
+        },
+        "run_id": "LP-A02-initial-claim-2026-10-25",
+        "source_capsule_sha256": "aae8b3c366e207663ac481e91abe1e272810be3bcbf29c8a455664393eb8c81a",
+        "source_sha": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+        "steps": {
+          "core_backed_controls_source": "e855c6de123e310e376484dbec5c8a97b6911b33ead31113af7c0abd14736e62",
+          "frozen_browser_candidate_with_open_runner_review": "193fc5775b3e3d17d50d853e025d17d5497f0d70141b1030ec42bd1a1812bd7a"
+        }
+      },
+      "LP-ENTITLEMENT-MODEL": {
+        "candidate_sha": "cc052727516c853d2fd7beacb7e7062bae679930",
+        "checkpoints": [],
+        "epoch": 1,
+        "files": [
+          "phase-a/launchpad/entitlement",
+          "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md"
+        ],
+        "owner": "a02_evaluation",
+        "review": {
+          "candidate_sha": "cc052727516c853d2fd7beacb7e7062bae679930",
+          "epoch": 1,
+          "evidence_sha256": "841862ab60bc6415eb072c9a9a5536db1b98dbe80b9968b8b3e4669dac908f07",
+          "outcome": "pass",
+          "reviewer": "phase_a_routed_review",
+          "run_id": "entitlement-model-initial-claim-2026-10-26",
+          "source_sha": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16"
+        },
+        "run_id": "entitlement-model-initial-claim-2026-10-26",
+        "source_capsule_sha256": "dc628cb698a6333d4a6e9de3ba39289d466d9d2901a333256898c1cc204b6342",
+        "source_sha": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+        "steps": {}
+      },
+      "LP-MIGRATION-MODEL": {
+        "candidate_sha": "79589e5615b69a8d6089972228ad6bef039628e2",
+        "checkpoints": [],
+        "epoch": 1,
+        "files": [
+          "phase-a/launchpad/qualification",
+          "docs/bark/phase-a/2026-10-25/launchpad/MIGRATION-ACCOUNTING-QUALIFICATION.md"
+        ],
+        "owner": "a02_evaluation",
+        "review": {
+          "candidate_sha": "79589e5615b69a8d6089972228ad6bef039628e2",
+          "epoch": 1,
+          "evidence_sha256": "5e4986c7b6e4b3d1130812b2fcef4d3a66366c5c337d2d8720ce421fa5524878",
+          "outcome": "pass",
+          "reviewer": "phase_a_routed_review",
+          "run_id": "LP-MIGRATION-MODEL-initial-claim-2026-10-26",
+          "source_sha": "c9a179779d18b8eab7fa22d3fb8cf3eb0bd09780"
+        },
+        "run_id": "LP-MIGRATION-MODEL-initial-claim-2026-10-26",
+        "source_capsule_sha256": "d28bee98f3b23f3ea8ef10b0a984aab3ab36cdb6a9e6336c4e039175578b9a06",
+        "source_sha": "c9a179779d18b8eab7fa22d3fb8cf3eb0bd09780",
+        "steps": {}
+      }
+    },
+    "sha256": "ba47683bc558e74540f60cff1e2ffe47700c3d86bb6b8cbefa78ef387cebc604",
+    "sidecars": [
+      {
+        "bytes": 69076,
+        "path": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json.guard-checkpoint.json",
+        "payload_matches_envelope": true,
+        "payload_matches_register": true,
+        "payload_sha256": "ba47683bc558e74540f60cff1e2ffe47700c3d86bb6b8cbefa78ef387cebc604",
+        "sha256": "1a3ab94693e747e8a1a160cb4df0915434e2554cb887b99e3513ec1153de1b73"
+      }
+    ],
+    "status": "Finite registered prototype/source/model work independently accepted; all supplied planning/source/selection documents preserved; no authorised engineering task remains ready"
+  },
+  {
+    "bytes": 136789,
+    "guard_revision": null,
+    "operations": {},
+    "path": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json",
+    "pending_sidecar_exists": false,
+    "runs": {},
+    "sha256": "0550655a88bb188679b32c293a0008366091402fff9635ca0d6d0414fc0802ac",
+    "sidecars": [],
+    "status": "STOPPED_PS03_A_PROOF_ONLY_IMPLEMENTATION_DEFERRED"
+  },
+  {
+    "bytes": 14434,
+    "guard_revision": null,
+    "operations": {},
+    "path": "docs/bark/workstreams/2026-10-26-ps04/TASK-REGISTER.json",
+    "pending_sidecar_exists": false,
+    "runs": {},
+    "sha256": "4e7353c294cdbce8227bbe732c30dfa7f01ec764af95c37ce02ac789dec1c7d9",
+    "sidecars": [],
+    "status": "STOPPED_AFTER_PS09_SOURCE_RECONCILIATION"
+  },
+  {
+    "bytes": 124562,
+    "guard_revision": null,
+    "operations": {},
+    "path": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+    "pending_sidecar_exists": false,
+    "runs": {},
+    "sha256": "9cf1ee89fdfb0439eb7d5f0cd7f4863b46d2a8070f6a6a2d91e72c8ef08d92c1",
+    "sidecars": [],
+    "status": "ACTIVE"
+  }
+]

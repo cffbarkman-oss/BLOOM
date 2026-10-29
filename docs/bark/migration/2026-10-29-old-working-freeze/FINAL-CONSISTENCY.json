@@ -1,0 +1,12 @@
+{
+  "verified_utc": "2026-10-29T16:11:47.725989+00:00",
+  "old_refs_unchanged": 199,
+  "old_worktrees_unchanged": 112,
+  "original_registers_and_sidecars_unchanged": true,
+  "original_instructions_unchanged": true,
+  "source_journal_unchanged": true,
+  "accepted_runtime_unchanged": true,
+  "product_tests_run": false,
+  "controller_initialized": false,
+  "old_author_leases_mutated": false
+}

@@ -1,0 +1,1705 @@
+[
+  {
+    "source_register": "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+    "source_sha256": "ba47683bc558e74540f60cff1e2ffe47700c3d86bb6b8cbefa78ef387cebc604",
+    "groups": {
+      "tasks": [
+        {
+          "id": "A01",
+          "state": "verified"
+        },
+        {
+          "id": "A02",
+          "state": "partial"
+        },
+        {
+          "id": "A03",
+          "state": "implemented_fixture_slice_independently_reviewed"
+        },
+        {
+          "id": "A04",
+          "state": "ObsidianChampagne_NightOrchard_selected; terminal_UI_checkpointed_for_reuse"
+        },
+        {
+          "id": "A05",
+          "state": "verified_for_this_slice"
+        },
+        {
+          "id": "A06",
+          "state": "source_research_completed_local_only"
+        }
+      ],
+      "dag": [
+        {
+          "id": "HUB",
+          "owner": "coordinator",
+          "state": "verified",
+          "lease": {
+            "files": [
+              "docs/bark/phase-a/2026-10-25/HUB-AND-CONTEXT.md",
+              "docs/bark/phase-a/2026-10-25/HUB-VERIFICATION.json",
+              "docs/bark/phase-a/2026-10-25/WORKING-HUB.json",
+              "docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md",
+              "docs/bark/phase-a/2026-10-25/OWNER-CONTINUATION.md",
+              "docs/bark/phase-a/2026-10-25/OWNER-REQUEST-CONTINUATION.txt",
+              "docs/bark/phase-a/2026-10-25/ORCHESTRATION.md",
+              "docs/bark/phase-a/2026-10-25/TASK-REGISTER.json",
+              "docs/bark/phase-a/2026-10-25/README.md",
+              "docs/bark/phase-a/2026-10-25/CONTINUATION-RESULT.md",
+              "docs/bark/phase-a/2026-10-25/CONTINUATION-VALIDATION.json",
+              "docs/bark/phase-a/2026-10-25/CONTINUATION-REVIEW.json",
+              "docs/bark/phase-a/2026-10-25/COMPARISON-VIEWER.html",
+              "phase-a/evaluation/coordinator/",
+              "phase-a/src/kernel.ts",
+              "AGENTS.md",
+              "CLAUDE.md",
+              "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-next-stage",
+              "docs/bark/phase-a/2026-10-25/rehearsal/2026-10-26",
+              "docs/bark/phase-a/2026-10-25/incident-exercises/2026-10-26",
+              "docs/bark/phase-a/2026-10-25/staffing/2026-10-26",
+              "docs/bark/CURRENT-PLAN.json",
+              "docs/DECISIONS.md",
+              "docs/bark/amendments/2026-10-25-launchpad-first",
+              "docs/bark/phase-a/2026-10-25/source-context/2026-10-26",
+              "docs/bark/phase-a/2026-10-25/launch-communications/2026-10-26",
+              "docs/bark/phase-a/2026-10-25/proposals/protection-settlement-2026-10-26",
+              "docs/bark/phase-a/2026-10-25/first-release-audit/2026-10-26",
+              "docs/bark/phase-a/2026-10-25/first-release-sequencing/2026-10-26"
+            ],
+            "workspace": "/workspace/BARK-phase-a-2026-10-25"
+          }
+        },
+        {
+          "id": "A02-EVAL",
+          "owner": "a02_evaluation",
+          "state": "accepted",
+          "lease": {
+            "base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+            "branch": "phase-a/a02-evaluation-2026-10-25",
+            "files": [
+              "phase-a/evaluation/a02/",
+              "docs/bark/phase-a/2026-10-25/A02-EVALUATION.md"
+            ],
+            "workspace": "/workspace/BARK-a02-evaluation"
+          }
+        },
+        {
+          "id": "A03-A05-EVAL",
+          "owner": "a03_a05_evaluation",
+          "state": "accepted",
+          "lease": {
+            "base": "01bb17c35157db3ecf5f5447fc977f98572bd710",
+            "branch": "phase-a/a03-a05-evaluation-2026-10-25",
+            "files": [
+              "phase-a/evaluation/a03-a05/",
+              "docs/bark/phase-a/2026-10-25/A03-A05-EVALUATION.md"
+            ],
+            "workspace": "/workspace/BARK-a03-a05-evaluation"
+          }
+        },
+        {
+          "id": "REVIEW",
+          "owner": "phase_a_routed_review",
+          "state": "complete",
+          "lease": {
+            "files": [],
+            "mode": "read_only"
+          }
+        },
+        {
+          "id": "A04-CHOICE",
+          "owner": "owner",
+          "state": "complete"
+        },
+        {
+          "id": "PUBLISH",
+          "owner": "coordinator",
+          "state": "complete"
+        },
+        {
+          "id": "A04-COLOUR",
+          "owner": "night_orchard_colours",
+          "state": "accepted",
+          "lease": {
+            "base": "12867b9",
+            "branch": "phase-a/night-orchard-colours-2026-10-25",
+            "files": [
+              "phase-a/colour-study/",
+              "docs/bark/phase-a/2026-10-25/colour-previews/",
+              "docs/bark/phase-a/2026-10-25/A04-COLOUR-REVIEW.md"
+            ],
+            "workspace": "/workspace/BARK-colour-evaluation"
+          },
+          "scope": "Three colour-only pairs, tokens, measurable geometry/style invariants, six inspections, viewer and compact browser render; original assets unchanged"
+        },
+        {
+          "id": "A04-PALETTE",
+          "owner": "owner",
+          "state": "complete"
+        },
+        {
+          "id": "ROUTING",
+          "owner": "coordinator",
+          "state": "accepted",
+          "lease": {
+            "files": [
+              "phase-a/evaluation/coordinator/routing/"
+            ],
+            "workspace": "/workspace/BARK-phase-a-2026-10-25"
+          },
+          "scope": "Supported-schema payload routing/dry-run; actual acknowledged style dispatch; no CLI/API inference calls or chat self-switch"
+        },
+        {
+          "id": "UI-WORKSPACE-STUDY",
+          "owner": "night_orchard_colours",
+          "state": "accepted",
+          "lease": {
+            "base": "e597d6ae0a4f124ebb6089f06490921881d13325",
+            "branch": "phase-a/night-orchard-workspace-studies-2026-10-25",
+            "files": [
+              "phase-a/workspace-study/",
+              "docs/bark/phase-a/2026-10-25/workspace-previews/",
+              "docs/bark/phase-a/2026-10-25/UI-STUDY-ACCEPTANCE.md"
+            ],
+            "workspace": "/workspace/BARK-ui-workspace-studies"
+          },
+          "candidate": "abf0883b8189975d4be8c05cd4744b9a700b989d",
+          "scope": "Terminalrefinementcheckpointforlaterreuse; no newterminalfeatures beforelaunchpadpriority"
+        },
+        {
+          "id": "LP-HISTORY",
+          "owner": "night_orchard_colours",
+          "state": "complete",
+          "candidate": "7744fb7dbdbbb35a107a5cb5a5874c52ce2dacf8",
+          "scope": "Exactpre149+laterlaunchrules, notproviderselection"
+        },
+        {
+          "id": "LP-RESEARCH",
+          "owner": "a02_evaluation",
+          "state": "complete",
+          "lease": {
+            "branch": "phase-a/launchpad-protocol-research-2026-10-25",
+            "files": [
+              "phase-a/launchpad/research/",
+              "docs/bark/phase-a/2026-10-25/launchpad/PROTOCOL-QUALIFICATION.md"
+            ],
+            "workspace": "/workspace/BARK-launchpad-protocol-research"
+          },
+          "candidate": "c53d363e1d320f277780c524f5372eef530f6700",
+          "scope": "Officialsource/docs/licensequalification only; competitorlimitsdonotblocklocalmock"
+        },
+        {
+          "id": "LP-A01",
+          "owner": "night_orchard_colours",
+          "state": "accepted",
+          "lease": {
+            "base": "c53d363e1d320f277780c524f5372eef530f6700",
+            "branch": "phase-a/launchpad-local-first-2026-10-25",
+            "files": [
+              "phase-a/launchpad/local/",
+              "docs/bark/phase-a/2026-10-25/launchpad/LOCAL-VERTICAL-SLICE.md"
+            ],
+            "workspace": "/workspace/BARK-launchpad-local"
+          },
+          "candidate": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+          "scope": "Importable local mock domain API, CLI and two deterministic draft/review/unsigned-plan/launch/migration/receipt/recovery paths; no provider SDK, network or real transactions"
+        },
+        {
+          "id": "QUEUE-GUARD",
+          "owner": "a02_evaluation",
+          "state": "accepted",
+          "lease": {
+            "branch": "phase-a/orchestration-guards-2026-10-25",
+            "files": [
+              "phase-a/evaluation/orchestration/",
+              "docs/bark/phase-a/2026-10-25/QUEUE-RECOVERY.md"
+            ],
+            "workspace": "/workspace/BARK-orchestration-guards"
+          }
+        },
+        {
+          "id": "LP-A02",
+          "owner": "night_orchard_colours",
+          "state": "accepted",
+          "lease": {
+            "base": "d5d0aa618e4afcd4278f29b98627244f8a763879",
+            "branch": "phase-a/launchpad-ui-proposal-2026-10-25",
+            "files": [
+              "phase-a/launchpad/ui/",
+              "docs/bark/phase-a/2026-10-25/launchpad/UI-STUDY.md"
+            ],
+            "workspace": "/workspace/BARK-launchpad-ui"
+          },
+          "scope": "Native guided local synthetic launchpad desktop/mobile using unchanged independently accepted core;12specific functional/negative/visual cases,6viewport screenshots; no new dependency/service/provider"
+        },
+        {
+          "id": "MARKETPLACE-POLICY-EVIDENCE",
+          "owner": "a02_evaluation",
+          "state": "complete",
+          "lease": {
+            "files": [
+              "docs/bark/phase-a/2026-10-25/marketplace/TRADE-HISTORY-RECEIPT.md",
+              "docs/bark/phase-a/2026-10-25/marketplace/EVIDENCE.json"
+            ],
+            "mode": "read_only_sources_documentation_output",
+            "workspace": "/workspace/BARK-token-marketplace-evidence"
+          },
+          "scope": "Exactsource preservation of settled trading/settlement/fee/recovery policies; no new tokenarchitecture/permissions/economics/code; researchstoredeferred"
+        },
+        {
+          "id": "POLICY-APPLICABILITY",
+          "owner": "coordinator",
+          "state": "accepted",
+          "lease": {
+            "files": [
+              "phase-a/evaluation/coordinator/reuse/validate_reuse.py",
+              "phase-a/evaluation/coordinator/reuse/test_current_policy.py"
+            ],
+            "workspace": "/workspace/BARK-phase-a-2026-10-25"
+          },
+          "scope": "Fail-closed current token-marketplace/far-future-store applicability in existing reuse dispatch/acceptance gate; no product financial code"
+        },
+        {
+          "id": "LP-MIGRATION-MODEL",
+          "owner": "a02_evaluation",
+          "state": "accepted",
+          "lease": {
+            "base": "c9a179779d18b8eab7fa22d3fb8cf3eb0bd09780",
+            "branch": "phase-a/migration-qualification-2026-10-25",
+            "files": [
+              "phase-a/launchpad/qualification/",
+              "docs/bark/phase-a/2026-10-25/launchpad/MIGRATION-ACCOUNTING-QUALIFICATION.md"
+            ],
+            "workspace": "/workspace/BARK-migration-qualification"
+          },
+          "scope": "Ownerrequestedcached-source/independentintegerqualification only; no newfinancialprotocol/SDKruntime/fees/rights/vendoraward"
+        },
+        {
+          "id": "LP-ENTITLEMENT-MODEL",
+          "owner": "a02_evaluation",
+          "state": "accepted",
+          "lease": {
+            "base": "94e4fca8247b9e8e5b776d099e44bcef06dc0d16",
+            "branch": "phase-a/entitlement-qualification-2026-10-25",
+            "files": [
+              "phase-a/launchpad/entitlement/",
+              "docs/bark/phase-a/2026-10-25/launchpad/ENTITLEMENT-QUALIFICATION.md"
+            ],
+            "workspace": "/workspace/BARK-entitlement-qualification"
+          },
+          "scope": "Previouslyrequestedfinite syntheticasset-bound funded-liability/claimreceipt model, notactualsettlement/custody/controller/price/permissionchange"
+        },
+        {
+          "id": "LP-HOLDER-COMPARISON",
+          "owner": "coordinator",
+          "state": "accepted",
+          "lease": {
+            "branch": "phase-a/bark-foundations-2026-10-25",
+            "files": [
+              "phase-a/launchpad/holder-comparison/",
+              "docs/bark/phase-a/2026-10-25/launchpad/HOLDER-AND-SETTLEMENT-OPTIONS.md"
+            ],
+            "workspace": "/workspace/BARK-phase-a-2026-10-25"
+          },
+          "scope": "Already requested named native/multisig/constrained-owner source feasibility comparison; no financial controller build or deployment"
+        }
+      ]
+    },
+    "root_integration_lease": null,
+    "stale_successor_strings_provenance_only": null,
+    "execution_authorized_under_old_WORKING": false,
+    "reservation_or_owner_mutated": false
+  },
+  {
+    "source_register": "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json",
+    "source_sha256": "0550655a88bb188679b32c293a0008366091402fff9635ca0d6d0414fc0802ac",
+    "groups": {
+      "tasks": [
+        {
+          "id": "N01",
+          "title": "Durable synthetic journal",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/journal/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/JOURNAL-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-journal",
+          "branch": "overnight/mock-journal-2026-10-26",
+          "candidate": "ab4f69950e651d9e79e7a069c07508190c3ed41d"
+        },
+        {
+          "id": "N02",
+          "title": "Persistent creator/trader/recovery interface",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/UI-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-interface",
+          "branch": "overnight/mock-interface-2026-10-26",
+          "candidate": "16b7db28fa4d37d01100e917f4a19ab93e75e2bb"
+        },
+        {
+          "id": "N03",
+          "title": "Independent integrated review and fixes",
+          "owner": "phase_a_routed_review",
+          "state": "complete",
+          "files": [
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/reviews/"
+          ],
+          "candidate": null
+        },
+        {
+          "id": "N04",
+          "title": "Deterministic mock conditioned-order foundation",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/orders/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDERS-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-orders",
+          "branch": "overnight/mock-orders-2026-10-26",
+          "candidate": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c"
+        },
+        {
+          "id": "N05",
+          "title": "Durable synthetic conditional-order workbench",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/order-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-UI-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-order-ui",
+          "branch": "overnight/mock-order-ui-2026-10-26",
+          "candidate": "119509a63d5586a93546dea4902cc149ff17d812"
+        },
+        {
+          "id": "N06",
+          "title": "Reusable synthetic candle/volume chart study",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-chart",
+          "branch": "overnight/mock-chart-2026-10-26",
+          "candidate": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595"
+        },
+        {
+          "id": "N07",
+          "title": "Single-command bounded local study launcher",
+          "owner": "coordinator",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/launcher.mjs",
+            "phase-a/launchpad/overnight/launcher.test.mjs",
+            "phase-a/launchpad/overnight/README.md"
+          ],
+          "candidate": "4786a6011dfda1d519b8a209029680da07bdc66d"
+        },
+        {
+          "id": "N08",
+          "title": "Follow-on conditional-order workspace integration",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "phase-a/launchpad/overnight/order-study/",
+            "phase-a/launchpad/overnight/launcher.mjs",
+            "phase-a/launchpad/overnight/launcher.test.mjs",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-INTEGRATION-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-order-integration",
+          "branch": "overnight/order-integration-2026-10-26",
+          "candidate": "d65e128ea15fca5cde08c0e4f7504829e34736a3"
+        },
+        {
+          "id": "N09",
+          "title": "Read-only synthetic beneficiary and reward activity",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/beneficiary-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BENEFICIARY-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-beneficiaries",
+          "branch": "overnight/mock-beneficiaries-2026-10-26",
+          "candidate": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f"
+        },
+        {
+          "id": "N10",
+          "title": "Persistent discovery filters and exact evidence context",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-discovery",
+          "branch": "overnight/discovery-context-2026-10-26",
+          "candidate": "9c55b525e6b3f7c1f66bef5382919ba1d0b63e36"
+        },
+        {
+          "id": "N11",
+          "title": "Safe editable launch-page preview components",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/creator-studio/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATOR-STUDIO-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-creator-studio",
+          "branch": "overnight/creator-studio-2026-10-26",
+          "candidate": "151a4f5509a3dc449a307fe54c6dae13c6f22414"
+        },
+        {
+          "id": "N12",
+          "title": "Synthetic public discussion and creator announcements",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/community-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COMMUNITY-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-community",
+          "branch": "overnight/community-study-2026-10-26",
+          "candidate": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39"
+        },
+        {
+          "id": "N13",
+          "title": "Chart drawings and saved local presentation",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-DRAWINGS-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-chart-drawings",
+          "branch": "overnight/chart-drawings-2026-10-26",
+          "candidate": "00064cca443184b2064dc1ecd98d1b6d2a64e036"
+        },
+        {
+          "id": "N14",
+          "title": "Unsent transaction support draft",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/SUPPORT-DRAFT-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-support-draft",
+          "branch": "overnight/support-draft-2026-10-26",
+          "candidate": "6143af7f894dc3825c15b5d51f469dae1b6ae307"
+        },
+        {
+          "id": "N15",
+          "title": "Synthetic notification privacy and preference study",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/notification-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-notifications",
+          "branch": "overnight/notification-study-2026-10-26",
+          "candidate": "18dd087ff4ce404a7674a70124fb603134df9191"
+        },
+        {
+          "id": "N16",
+          "title": "Opt-in launch of accepted read-only/appearance previews",
+          "owner": "coordinator",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/launcher.mjs",
+            "phase-a/launchpad/overnight/launcher.test.mjs",
+            "phase-a/launchpad/overnight/README.md",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PREVIEW-LAUNCHER-REPORT.md"
+          ],
+          "candidate": "1aae26f1b15fedc8dac1cfb28e49b790cc840bd3"
+        },
+        {
+          "id": "N17",
+          "title": "Read-only supplied-evidence progression view",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/progression-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/PROGRESSION-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-progression",
+          "branch": "overnight/progression-study-2026-10-26",
+          "candidate": "a8f46171d9595e49cacaab63846ff2db05ba24c8"
+        },
+        {
+          "id": "N18",
+          "title": "Fixture creation-assistance proposal review boundary",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/creation-assistance-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATION-ASSISTANCE-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-creation-assistance",
+          "branch": "overnight/creation-assistance-2026-10-26",
+          "candidate": "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf"
+        },
+        {
+          "id": "N19",
+          "title": "Fictional account wallet and recovery boundary study",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/wallet-boundary-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-BOUNDARY-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-wallet-boundary",
+          "branch": "overnight/wallet-boundary-2026-10-26",
+          "candidate": "2de044fbda708bd2acd075880ce6dd5ac1bf9226"
+        },
+        {
+          "id": "N20",
+          "title": "Fictional unfunded boost nomination and review",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/boost-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/BOOST-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-boost",
+          "branch": "overnight/boost-study-2026-10-26",
+          "candidate": "01af7666f5a5cd0925ce769421380184c030baf1"
+        },
+        {
+          "id": "N21",
+          "title": "Optional EMA and RSI chart studies",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-STUDIES-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-chart-studies",
+          "branch": "overnight/chart-studies-2026-10-26",
+          "candidate": "59649d69f737ce7c545be10ef280b4ab73be2e41"
+        },
+        {
+          "id": "N22",
+          "title": "Read-only synthetic cash statement",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/cash-statement-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASH-STATEMENT-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-cash-statement",
+          "branch": "overnight/cash-statement-2026-10-26",
+          "candidate": "80cd67247df4163cc0b60e62e109951ac39b02ca"
+        },
+        {
+          "id": "N23",
+          "title": "Private saved discovery presets",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DISCOVERY-PRESETS-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-discovery-presets",
+          "branch": "overnight/discovery-presets-2026-10-26",
+          "candidate": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00"
+        },
+        {
+          "id": "N24",
+          "title": "Durable safe appearance drafts",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/creator-studio/",
+            "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-DRAFT-REPORT.md",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAFT-ADMISSION-REVIEW-FIX.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-draft-guard",
+          "branch": "overnight/draft-admission-2026-10-26",
+          "candidate": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b"
+        },
+        {
+          "id": "N25",
+          "title": "Read-only window register consistency checker",
+          "owner": "coordinator",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/check_window.py",
+            "phase-a/launchpad/overnight/test_window_check.py",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WINDOW-CHECKER-REPORT.md",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WINDOW-CHECKER-RESULT.json"
+          ],
+          "candidate": "47e98b617f854461c0138bd1143a93ef5fe991d2"
+        },
+        {
+          "id": "N26",
+          "title": "Read-only creator/trader activity and archived history",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ACTIVITY-HISTORY-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-activity",
+          "branch": "overnight/activity-history-2026-10-26",
+          "candidate": "f7652455eae4edc3300c99ec5087a39c4fbe01ed"
+        },
+        {
+          "id": "N27",
+          "title": "Unsent support evidence from archived activity",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ARCHIVED-SUPPORT-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-archived-support",
+          "branch": "overnight/archived-support-2026-10-26",
+          "candidate": "7d4556245662472a37e1a4d22aabe1c9aa6e2319"
+        },
+        {
+          "id": "N28",
+          "title": "Safe appearance export re-import",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/creator-studio/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/APPEARANCE-IMPORT-REPORT.md",
+            "phase-a/launchpad/overnight/creation-assistance-study/model.test.mjs",
+            "phase-a/launchpad/overnight/creation-assistance-study/server.mjs"
+          ],
+          "worktree": "/workspace/BARK-overnight-appearance-import",
+          "branch": "overnight/appearance-import-2026-10-26",
+          "candidate": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d"
+        },
+        {
+          "id": "N29",
+          "title": "Explicit companion-study launcher and read-only index",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/launcher.mjs",
+            "phase-a/launchpad/overnight/launcher.test.mjs",
+            "phase-a/launchpad/overnight/README.md",
+            "phase-a/launchpad/overnight/workspace-index/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COMPANION-INDEX-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-companion-integration",
+          "branch": "overnight/companion-integration-2026-10-26",
+          "candidate": "2dfcda7be5e9f070d8c0edf8888f460944f34662"
+        },
+        {
+          "id": "N30",
+          "title": "Read-only synthetic positions and reservations",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/POSITIONS-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-positions",
+          "branch": "overnight/positions-study-2026-10-26",
+          "candidate": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc"
+        },
+        {
+          "id": "N31",
+          "title": "Trusted emulated-touch journey checks",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/mobile-check/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/EMULATED-TOUCH-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-current-touch",
+          "branch": "overnight/current-touch-2026-10-26",
+          "candidate": "80b028f20170648eebec3af380f901973bb8a601"
+        },
+        {
+          "id": "N32",
+          "title": "Reviewed appearance handoff into creator workspace",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CREATOR-APPEARANCE-HANDOFF-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-creator-handoff",
+          "branch": "overnight/creator-appearance-handoff-2026-10-26",
+          "candidate": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2"
+        },
+        {
+          "id": "N33",
+          "title": "Correct demonstrated muted-text contrast in companion views",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/beneficiary-study/style.css",
+            "phase-a/launchpad/overnight/creator-studio/style.css",
+            "phase-a/launchpad/overnight/community-study/style.css",
+            "phase-a/launchpad/overnight/contrast-check/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTRAST-REPORT.md",
+            "phase-a/launchpad/overnight/progression-study/model.test.mjs",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTRAST-PATTERN-COMPATIBILITY.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-contrast",
+          "branch": "overnight/companion-contrast-2026-10-26",
+          "candidate": "9918b294c8c3e4b7b58d9adcadca6a83c4577503"
+        },
+        {
+          "id": "N34",
+          "title": "Fictional case review and independent appeal rehearsal",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/case-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CASE-REHEARSAL-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-case-rehearsal",
+          "branch": "overnight/case-rehearsal-2026-10-26",
+          "candidate": "acb389cf8542736c3bf76e22c96de6194e8ed9b3"
+        },
+        {
+          "id": "N35",
+          "title": "Specified common chart studies: Bollinger bands and MACD",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-COMMON-STUDIES-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-chart-common",
+          "branch": "overnight/chart-common-2026-10-26",
+          "candidate": "4910d9c4ca9278595f7737aa74e4b543883a38a7"
+        },
+        {
+          "id": "N36",
+          "title": "Duplicate existing chart annotations safely",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-DUPLICATION-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-drawing-duplicate",
+          "branch": "overnight/drawing-duplicate-2026-10-26",
+          "candidate": "ff58be4659d13fd694ec96898b77cf0937ea9d92"
+        },
+        {
+          "id": "N37",
+          "title": "Persistent drawing edit lock with legacy layout compatibility",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/DRAWING-LOCK-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-drawing-lock",
+          "branch": "overnight/drawing-lock-2026-10-26",
+          "candidate": "82fc201411af99c920927ab6e51578769d74fc9f"
+        },
+        {
+          "id": "N38",
+          "title": "Private synthetic watchlist membership foundation",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WATCHLIST-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-watchlist",
+          "branch": "overnight/watchlist-2026-10-26",
+          "candidate": "922087c85006207ccff136811c64ce5d46db854c"
+        },
+        {
+          "id": "N39",
+          "title": "Named local chart presentation library",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-LIBRARY-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-chart-library",
+          "branch": "overnight/chart-library-2026-10-26",
+          "candidate": "7d11075484973ac7425b47961ee5c372761b675c"
+        },
+        {
+          "id": "N40",
+          "title": "Inspectable synthetic cost and allocation breakdown",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/COST-BREAKDOWN-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-cost-breakdown",
+          "branch": "overnight/cost-breakdown-2026-10-26",
+          "candidate": "f78ce23df10af2226e8859ea626394262b197561"
+        },
+        {
+          "id": "N41",
+          "title": "Optional fixture assistance in creator visual studio",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/creator-studio/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/STUDIO-ASSISTANCE-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-studio-assistance",
+          "branch": "overnight/studio-assistance-2026-10-26",
+          "candidate": "58305bb1b95e96dc27607063de4e3e7568514120"
+        },
+        {
+          "id": "N42",
+          "title": "Bounded local chart interaction performance observations",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/performance-check/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CHART-PERFORMANCE-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-performance",
+          "branch": "overnight/performance-observations-2026-10-26",
+          "candidate": "0a5ef58332b2edd45f260fd8ec7645295946441f"
+        },
+        {
+          "id": "N43",
+          "title": "Read-only inspection of unavailable legacy appearance slot",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/creator-studio/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/LEGACY-DRAFT-INSPECTION-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-legacy-inspection",
+          "branch": "overnight/legacy-inspection-2026-10-26",
+          "candidate": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2"
+        },
+        {
+          "id": "N44",
+          "title": "Correct generic action acknowledgement binding after reproduced stale response",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "phase-a/launchpad/overnight/response-binding-evaluation/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/RESPONSE-ACK-INVESTIGATION.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-response-check",
+          "branch": "overnight/response-ack-check-2026-10-26",
+          "candidate": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e"
+        },
+        {
+          "id": "N45",
+          "title": "Check same response-binding pattern in manual order workbench",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/interface/",
+            "phase-a/launchpad/overnight/order-study/",
+            "phase-a/launchpad/overnight/order-response-evaluation/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/ORDER-RESPONSE-BINDING-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-order-response",
+          "branch": "overnight/order-response-2026-10-26",
+          "candidate": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43"
+        },
+        {
+          "id": "N46",
+          "title": "Bounded same-actor wallet action acknowledgement check",
+          "owner": "overnight_interface",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/wallet-boundary-study/",
+            "phase-a/launchpad/overnight/wallet-response-evaluation/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RESPONSE-INVESTIGATION.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-wallet-response",
+          "branch": "overnight/wallet-response-2026-10-26",
+          "candidate": "ca57ca50c76355edb414b677bb9b535f310222ee"
+        },
+        {
+          "id": "N47",
+          "title": "Bounded recipient-preference response consistency check",
+          "owner": "overnight_journal",
+          "state": "accepted",
+          "files": [
+            "phase-a/launchpad/overnight/notification-study/",
+            "phase-a/launchpad/overnight/notification-response-evaluation/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/NOTIFICATION-RESPONSE-INVESTIGATION.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-notification-response",
+          "branch": "overnight/notification-response-2026-10-26",
+          "candidate": "b025d92adb77936b77b26b07a4baf86bd96ec65c"
+        },
+        {
+          "id": "N48",
+          "title": "PS03-A bounded fictional wallet reload-recovery proof",
+          "owner": "overnight_interface",
+          "state": "deferred_for_time",
+          "files": [
+            "phase-a/launchpad/overnight/wallet-response-evaluation/reload/",
+            "docs/bark/phase-a/2026-10-25/overnight/2026-10-26/WALLET-RELOAD-REPORT.md"
+          ],
+          "worktree": "/workspace/BARK-overnight-wallet-reload",
+          "branch": "overnight/wallet-reload-2026-10-26",
+          "candidate": "2ab260664395718599920249ba24351b988001e2"
+        }
+      ],
+      "dag": []
+    },
+    "root_integration_lease": null,
+    "stale_successor_strings_provenance_only": null,
+    "execution_authorized_under_old_WORKING": false,
+    "reservation_or_owner_mutated": false
+  },
+  {
+    "source_register": "docs/bark/workstreams/2026-10-26-ps04/TASK-REGISTER.json",
+    "source_sha256": "4e7353c294cdbce8227bbe732c30dfa7f01ec764af95c37ce02ac789dec1c7d9",
+    "groups": {
+      "tasks": [
+        {
+          "id": "PS04-P01",
+          "title": "Existing product walkthrough and first chart/device integration",
+          "owner": "overnight_journal",
+          "state": "independently_accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/workstreams/2026-10-26-ps04/product/"
+          ],
+          "worktree": "/workspace/BARK-ps04-product",
+          "branch": "workstreams/ps04-product-2026-10-26",
+          "candidate": "aaf1ce1b1b7afa4303c3e3777a9e4eb84d13bf15",
+          "review": "e987f11640de8ef39680c791833c2dd8b3e5c8b1",
+          "implementation_lease_stop_utc": "2026-10-26T12:55:25Z"
+        },
+        {
+          "id": "PS04-A01",
+          "title": "P1/P2 authority, failure/recovery, reuse/source-rights and cost-input design preparation",
+          "owner": "overnight_interface",
+          "state": "preparation_complete_qualified_verdict_blocked",
+          "files": [
+            "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/"
+          ],
+          "worktree": "/workspace/BARK-ps04-architecture",
+          "branch": "workstreams/ps04-architecture-2026-10-26",
+          "candidate": "1b7651c7be0fa86f9c311fc9ee8893f1fa89240a",
+          "review": null
+        },
+        {
+          "id": "PS04-A02",
+          "title": "B1 reserve direction, three/six-month funding comparison and exact remaining inputs",
+          "owner": "root",
+          "state": "preparation_complete_unfunded",
+          "files": [
+            "docs/bark/workstreams/2026-10-26-ps04/FUNDING-AND-RUNWAY.md",
+            "docs/bark/workstreams/2026-10-26-ps04/FUNDING-INPUTS.json"
+          ],
+          "candidate": null
+        },
+        {
+          "id": "PS04-P02",
+          "title": "Existing named layout to explicitly chosen workspace pane",
+          "owner": "overnight_journal",
+          "state": "independently_accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/"
+          ],
+          "candidate": "3249d061837e36d65213eb363f7d1a42a46e0705",
+          "review": "b09ec3cf8971ea2cd4acb4fb54f607fb7a8b849a",
+          "scope": "Read existing named library; review selected identity/version and destination/device; confirm through unchanged parser/bridge, preserve old saves and other panes/device, no new library engine."
+        },
+        {
+          "id": "PS04-A03",
+          "title": "PS06 focused crosswalk/amendment of frozen architecture policies",
+          "owner": "overnight_interface",
+          "state": "focused_policy_preparation_complete",
+          "files": [
+            "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/"
+          ],
+          "candidate": "af9326b59d77b5149107cf01d110e9363eca2928",
+          "review": null
+        },
+        {
+          "id": "PS04-P03",
+          "title": "N48minimalactor/study-boundreceipt versus existingcompatiblelookup comparison",
+          "owner": "overnight_interface",
+          "state": "independently_accepted",
+          "files": [
+            "phase-a/launchpad/overnight/wallet-boundary-study/app.js",
+            "phase-a/launchpad/overnight/wallet-boundary-study/index.html",
+            "phase-a/launchpad/overnight/wallet-boundary-study/server.mjs",
+            "phase-a/launchpad/overnight/wallet-boundary-study/revoke-recovery*",
+            "phase-a/launchpad/overnight/wallet-response-evaluation/ps04-recovery/",
+            "docs/bark/workstreams/2026-10-26-ps04/product/recovery/"
+          ],
+          "candidate": "b3d34162eb90699aba0c8d751cb19329db288b9f",
+          "review": "6a8c7b07b957dec9b03fc91c717b01fc542f1259",
+          "scope": "Fixed revoke-session empty-payload descriptor and positive exact readonly lookup; no dispatch from lookup, negative remains unknown, no automatic retry."
+        },
+        {
+          "id": "PS04-P04",
+          "title": "Remaining approved 1/2/4/8 desktop workspace feasibility",
+          "owner": "overnight_journal",
+          "state": "assessment_complete_full_implementation_not_admitted",
+          "files": [
+            "docs/bark/workstreams/2026-10-26-ps04/product/p04/"
+          ],
+          "candidate": "2baedf319952e853934e5bfda8e44c322bbc82a0",
+          "scope": "Identify smallest compatible existing workspace expansion, v1 saved-state compatibility and required tests. No code before P02 acceptance and sufficient implementation+review allowance."
+        },
+        {
+          "id": "PS04-P05",
+          "title": "Pure versioned chart workspace codec and explicit V1 compatibility",
+          "owner": "overnight_journal",
+          "state": "independently_accepted",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/device-workspace-v2.mjs",
+            "phase-a/launchpad/overnight/chart-study/device-workspace-v2.test.mjs",
+            "docs/bark/workstreams/2026-10-26-ps04/product/p04/ps08/"
+          ],
+          "worktree": "/workspace/BARK-ps08-codec",
+          "branch": "workstreams/ps08-codec-2026-10-26",
+          "candidate": "e5c8fef943cb427875348f1ae656d63c51ce3a95",
+          "review": "3147d3f9088612fa13a983a566c300c09bd560b4"
+        },
+        {
+          "id": "PS04-P06",
+          "title": "Two specific remaining admission gaps after accepted codec",
+          "owner": "root",
+          "state": "source_reconciliation_complete_no_implementation_admitted"
+        }
+      ],
+      "dag": []
+    },
+    "root_integration_lease": null,
+    "stale_successor_strings_provenance_only": null,
+    "execution_authorized_under_old_WORKING": false,
+    "reservation_or_owner_mutated": false
+  },
+  {
+    "source_register": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+    "source_sha256": "9cf1ee89fdfb0439eb7d5f0cd7f4863b46d2a8070f6a6a2d91e72c8ef08d92c1",
+    "groups": {
+      "tasks": [
+        {
+          "id": "PS10-P01",
+          "title": "Actual1/2/4/8 chart workspace V2 runtime",
+          "owner": "overnight_journal",
+          "state": "integrated_verified_scoped_outcome",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/workstreams/2026-10-26-ps10/chart-runtime/"
+          ],
+          "worktree": "/workspace/BARK-ps10-charts",
+          "branch": "workstreams/ps10-chart-runtime-2026-10-26",
+          "candidate": "d695575cb5d0636063225552d2842f851e642094",
+          "review": "a1a84524d98245b6228d2d2cedae7e1b5b881477"
+        },
+        {
+          "id": "PS10-P02",
+          "title": "Grounded read-only selected-project context contract and matching fixtures",
+          "owner": "overnight_interface",
+          "state": "integrated_verified_dependency",
+          "files": [
+            "phase-a/launchpad/overnight/context-contract/",
+            "docs/bark/workstreams/2026-10-26-ps10/context-contract/"
+          ],
+          "worktree": "/workspace/BARK-ps10-context",
+          "branch": "workstreams/ps10-context-contract-2026-10-26",
+          "candidate": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+          "review": "e5b139afed0c7add668f71c8c0a4a6123c201875"
+        },
+        {
+          "id": "PS10-P03",
+          "title": "Selected-project context consumers",
+          "owner": "overnight_interface",
+          "state": "integrated_verified_scoped_outcome",
+          "files": [
+            "phase-a/launchpad/overnight/interface/app.js",
+            "phase-a/launchpad/overnight/interface/server.mjs",
+            "phase-a/launchpad/overnight/interface/study-navigation.mjs",
+            "phase-a/launchpad/overnight/interface/context-*",
+            "phase-a/launchpad/overnight/order-study/app.js",
+            "phase-a/launchpad/overnight/order-study/index.html",
+            "phase-a/launchpad/overnight/order-study/server.mjs",
+            "phase-a/launchpad/overnight/order-study/context-*",
+            "docs/bark/workstreams/2026-10-26-ps10/context-consumers/"
+          ],
+          "worktree": "/workspace/BARK-ps10-context-consumers",
+          "branch": "workstreams/ps10-context-consumers-2026-10-26",
+          "candidate": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+          "review": "e3d15248c70e3c8a3e1eab93ea3dd4e4ca7102da",
+          "scope": "Discovery and advanced-order read-only context consumers using accepted new contract; no state/model/financial/journal changes, pre-arm or oldbalance alias"
+        },
+        {
+          "id": "PS10-P04",
+          "title": "Existing chart consumer of explicitly grounded selected-project data",
+          "owner": "overnight_journal",
+          "state": "integrated_verified_scoped_components",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/",
+            "docs/bark/workstreams/2026-10-26-ps10/project-chart/"
+          ],
+          "worktree": "/workspace/BARK-ps10-project-chart",
+          "branch": "workstreams/ps10-project-chart-2026-10-26",
+          "candidate": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+          "review": "f088b525ed770dd182d021eeeafd0692466aadd1",
+          "scope": "Reuse existing renderer for matching readonlyproject dataset; standaloneMoss preserved; unknown/version mismatch visible; no duplicatechartengine"
+        },
+        {
+          "id": "PS10-A01",
+          "title": "Pinned Pump no-op/recipient/holder-source compatibility mapping",
+          "owner": "root",
+          "state": "preparation_complete_not_qualified",
+          "files": [
+            "docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/",
+            "docs/bark/phase-a/2026-10-25/proposals/2026-10-26-bounded-mechanism/design/PS11-PUMP-COMPATIBILITY.md"
+          ]
+        },
+        {
+          "id": "PS10-I01",
+          "title": "Versioned runtime source and navigation assembly for integrated slices",
+          "owner": "root",
+          "state": "integrated_verified",
+          "files": [
+            "phase-a/launchpad/overnight/launcher.mjs",
+            "phase-a/launchpad/overnight/workspace-index/",
+            "docs/bark/workstreams/2026-10-26-ps10/integration/"
+          ],
+          "candidate": "a45314590d5a0905d0bbb46b8c83cea58f11185d",
+          "review": "b973e85ac77def09c4167b329622d3ee4aeff13c"
+        },
+        {
+          "id": "AE01",
+          "title": "Host inventory and measured existing orchestration baseline",
+          "owner": "root",
+          "state": "baseline_recorded_pilot_in_progress",
+          "files": [
+            "docs/bark/engineering/2026-10-26-ae-pilot"
+          ],
+          "candidate": null,
+          "review": null,
+          "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+          "source_native_dispatch_enabled": false,
+          "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED"
+        },
+        {
+          "id": "AE02",
+          "title": "Thin isolated official SDK execution adapter",
+          "owner": "overnight_interface",
+          "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+          "files": [
+            "engineering/ae-pilot/"
+          ],
+          "worktree": "/workspace/BARK-ae-pilot",
+          "branch": "engineering/ae-pilot-2026-10-26",
+          "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+          "review": "acedc98a865d3f342d42bb41696e18c344bd9526",
+          "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+          "source_native_dispatch_enabled": false,
+          "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED"
+        },
+        {
+          "id": "AE03",
+          "title": "Fenced ownership/outbox and recovery pilot",
+          "owner": "overnight_interface",
+          "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+          "files": [
+            "engineering/ae-pilot/"
+          ],
+          "worktree": "/workspace/BARK-ae-pilot",
+          "candidate": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+          "review": "acedc98a865d3f342d42bb41696e18c344bd9526",
+          "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+          "source_native_dispatch_enabled": false,
+          "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED"
+        },
+        {
+          "id": "AE04",
+          "title": "Exact candidate/integration acceptance using PS12",
+          "owner": "root and existing independent reviewer",
+          "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+          "files": [
+            "docs/bark/engineering/2026-10-26-ae-pilot"
+          ],
+          "candidate": null,
+          "review": null,
+          "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+          "source_native_dispatch_enabled": false,
+          "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED"
+        },
+        {
+          "id": "AE05",
+          "title": "Evidence-backed delivery usage and adoption report",
+          "owner": "root",
+          "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+          "files": [
+            "docs/bark/engineering/2026-10-26-ae-pilot"
+          ],
+          "candidate": null,
+          "review": null,
+          "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+          "source_native_dispatch_enabled": false,
+          "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED"
+        },
+        {
+          "id": "AE-T01",
+          "title": "Generated read-only interface/order static-module closure",
+          "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
+          "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+          "files": [
+            "engineering/ae-pilot/tasks/route-closure/"
+          ],
+          "candidate": null,
+          "review": null,
+          "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+          "source_native_dispatch_enabled": false,
+          "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED"
+        },
+        {
+          "id": "AE-T02",
+          "title": "Generated read-only project-chart static-module closure",
+          "owner": "overnight_interface via isolated adapter if qualified; existing manual path retained",
+          "state": "continuation_actual_trial_auth401_external_dependency_no_retry",
+          "files": [
+            "engineering/ae-pilot/tasks/route-closure/"
+          ],
+          "candidate": null,
+          "review": null,
+          "execution_owner_thread": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+          "source_native_dispatch_enabled": false,
+          "ownership_transfer": "TRANSFERRED_VERIFIED_DESTINATION_FENCE3_SOURCE_RELINQUISHED"
+        },
+        {
+          "id": "PS10-P05",
+          "title": "Grounded project-chart to existing read-only advanced-order context handoff",
+          "owner": "overnight_journal",
+          "state": "integrated_verified_scoped_components",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/project handoff files and server registration on dedicated successor branch",
+            "docs/bark/workstreams/2026-10-26-ps10/project-order-handoff/"
+          ],
+          "worktree": "/workspace/BARK-ps10-project-orders",
+          "branch": "workstreams/ps10-project-order-handoff-2026-10-26",
+          "candidate": "0762a1d37e0b57c0b7f131118703fa9759de5f62",
+          "review": "3b3409f0268538f8f9dd389d7b3b1a215523155f"
+        },
+        {
+          "id": "PS10-I02",
+          "title": "Integrated discovery\u2192grounded chart\u2192read-only order context journey",
+          "owner": "root integrator; overnight_journal owns only new project-integration-browser-check.mjs/driver docs",
+          "state": "integrated_verified",
+          "files": [
+            "phase-a/launchpad/overnight/launcher.mjs",
+            "phase-a/launchpad/overnight/launcher.test.mjs",
+            "phase-a/launchpad/overnight/workspace-index/source-check.mjs",
+            "phase-a/launchpad/overnight/workspace-index/index.test.mjs",
+            "phase-a/launchpad/overnight/workspace-index/verify-integrated.mjs",
+            "phase-a/launchpad/overnight/workspace-index/new project manifest and project-integration-browser-check.mjs"
+          ],
+          "candidate": "651c7e28944a1915a9a5e06121b525929df103d1",
+          "review": "2adfb39ec9a4b4570094020c0d2300b030c59fd7"
+        },
+        {
+          "id": "PS10-P06",
+          "title": "Reproduce and preserve chart viewport across same-interval study/scale changes",
+          "owner": "overnight_journal",
+          "state": "integrated_verified_scoped_outcome",
+          "files": [
+            "phase-a/launchpad/overnight/chart-study/app.js",
+            "focused new viewport checks/drivers only",
+            "docs/bark/workstreams/2026-10-26-ps10/chart-viewport/"
+          ],
+          "worktree": "/workspace/BARK-ps10-chart-viewport",
+          "candidate": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+          "review": "09b53b41fb270c27d4813e03584394fd1bb06e87"
+        },
+        {
+          "id": "PS10-P07",
+          "title": "Verify actual mobile chart touch pan under supported browser emulation",
+          "owner": "overnight_journal",
+          "state": "independently_accepted_proof_integrated_no_runtime_change",
+          "files": [
+            "new chart-study/*touch*check.mjs tests only",
+            "docs/bark/workstreams/2026-10-26-ps10/chart-touch/"
+          ],
+          "worktree": "/workspace/BARK-ps10-chart-touch",
+          "candidate": "4b0829aa28445c925b639d2af7199f3ae00f7c22",
+          "review": "783a67b70961d1b66b247b7638eb31247ea50813"
+        },
+        {
+          "id": "PS10-P08",
+          "title": "Exact synthetic project-scope discovery\u2192public community handoff",
+          "owner": "overnight_interface",
+          "state": "integrated_verified_scoped_outcome",
+          "files": [
+            "interface community navigation/view fields and focused link helpers/tests",
+            "community-study readonly selector/route/app gate/server registrations/tests",
+            "docs/bark/workstreams/2026-10-26-ps10/community-context/"
+          ],
+          "worktree": "/workspace/BARK-ps10-community-context",
+          "branch": "workstreams/ps10-community-context-2026-10-26",
+          "candidate": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+          "review": "892d21d1637ccbf45cb4148264b15972d02be173",
+          "released_files": [
+            "interface/app.js",
+            "interface/server.mjs",
+            "interface/study-navigation.mjs",
+            "interface/context-links.mjs"
+          ]
+        },
+        {
+          "id": "PS10-I03",
+          "title": "Compose accepted manual viewport preservation with current project journey/CSS",
+          "owner": "root",
+          "state": "independently_accepted_integrated",
+          "files": [
+            "workspace-index manifest/checker/tests/project driver/entrypoint only"
+          ],
+          "candidate": "21766791f0ba0d14506aecf50ab281664a722ffd",
+          "review": "fe206eb1cda41b477b1c8fbf0fa6fdd98fcaa39f"
+        },
+        {
+          "id": "PS10-P09",
+          "title": "Creator entry to existing manual studio and prewritten free assistance",
+          "owner": "overnight_journal",
+          "state": "integrated_verified_scoped_outcome",
+          "files": [
+            "Exact interface app/server/navigation hooks after P08 file release only",
+            "Focused creator/studio entry tests and evidence"
+          ],
+          "worktree": "/workspace/BARK-ps10-creator-entry",
+          "branch": "workstreams/ps10-creator-studio-entry-2026-10-26",
+          "candidate": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+          "review": "8796bdbcd0ce86cd06d609912f8987313050da11",
+          "scope": "Optional link only to started studio in a separate noopener tab, both saved creation-path guidance and explicit manual export-return-review. No draft/path/account/quote/amount/consent transfer or automatic attachment/action. Live AI remains unconnected."
+        },
+        {
+          "id": "PS10-I04",
+          "title": "Actual combined discovery to exact community context integration",
+          "owner": "root assembly; overnight_interface new browser driver",
+          "state": "independently_accepted_integrated",
+          "files": [
+            "root: launcher.mjs/launcher.test.mjs + workspace-index manifest/checker/entrypoint",
+            "overnight_interface: new workspace-index/community-integration-browser-check.mjs only + community-integration-driver evidence"
+          ],
+          "candidate": "cbeca3a94caffc00b6ce920250c2c6c14f00b379",
+          "review": "46d36a4481d32a342ae88a9dd1fe51668f3f22b5"
+        },
+        {
+          "id": "PS10-P10",
+          "title": "Explicit saved current chart view with exact dataset/window context",
+          "owner": "overnight_journal",
+          "state": "integrated_verified_scoped_outcome",
+          "files": [
+            "Chart presentation/current-view/library/workspace adapters and focused tests/evidence only; no interface/launcher/sourceguard files"
+          ],
+          "worktree": "/workspace/BARK-ps10-saved-chart-view",
+          "branch": "workstreams/ps10-saved-chart-view-2026-10-26",
+          "candidate": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+          "review": "6dd0741a9445289cca619254f7d12998170f2bf1"
+        },
+        {
+          "id": "PS10-I05",
+          "title": "Actual creator to started existing studio entry integration",
+          "owner": "root launcher/source assembly; overnight_interface new browser driver",
+          "state": "independently_accepted_integrated",
+          "files": [
+            "Root launcher/manifest/checker/wrapper",
+            "Author new workspace-index/studio-entry-integration-browser-check.mjs only +driver evidence"
+          ],
+          "candidate": "c1c226cb6039bab45cba4637b506745a76576826",
+          "review": "44fe9672970ce242d95a81ee05108e350880ff1e"
+        },
+        {
+          "id": "PS10-P11",
+          "title": "Unscheduled creator-share proposal/review on existing beneficiary surface",
+          "owner": "overnight_interface",
+          "state": "integrated_verified_scoped_outcome",
+          "files": [
+            "beneficiary-study app/index/style, newproposal-form helper/tests, onefixedGETmodule route only; docs beneficiary-proposal"
+          ],
+          "worktree": "/workspace/BARK-ps10-beneficiary-proposal",
+          "branch": "workstreams/ps10-beneficiary-proposal-2026-10-26",
+          "candidate": "f059e16c2340ac3747b152871e56992d4e4cec2c",
+          "review": "9d8bf41dd2a0c5fa232edbc3fa83ed36dcf9f281"
+        },
+        {
+          "id": "PS10-I06",
+          "title": "One frozen runtime for source-bound saved views and unscheduled beneficiary proposals",
+          "owner": "root sourceassembly/wrapper; overnight_journal saved-viewdriver; overnight_interface beneficiarydriver",
+          "state": "independently_accepted_integrated",
+          "files": [
+            "Root workspace-index manifest/checker/wrapper only",
+            "Journal new saved-view-integration-browser-check.mjs and its evidence",
+            "Interface new beneficiary-proposal-integration-browser-check.mjs and its evidence"
+          ],
+          "candidate": "6c5a96a1ba0bbfd8ecfe0b7720a052ee8f480a66",
+          "review": "6dfc02789627ee50c0e83cffcb1425de82b2cd1d",
+          "scope": "Exact composition/source wrapper and actual started journeys only; reuse accepted component reviews"
+        },
+        {
+          "id": "PS10-P12",
+          "title": "Optional OHLC bar presentation using existing renderer",
+          "owner": "overnight_interface after P10 chartlease release",
+          "state": "independently_accepted_integrated",
+          "worktree": "/workspace/BARK-ps10-price-view-codec",
+          "branch": "workstreams/ps10-price-view-codec-2026-10-26",
+          "candidate": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+          "review": "5ad3aa4d01dd3c306a98b991f2701837a2abbe0d"
+        },
+        {
+          "id": "PS10-P13",
+          "title": "Changed saved-view input responsiveness measurement",
+          "owner": "overnight_journal",
+          "state": "independently_accepted_finite_measurement_proof",
+          "files": [
+            "phase-a/launchpad/overnight/workspace-index/saved-view-responsiveness-check.mjs",
+            "docs/bark/workstreams/2026-10-26-ps10/saved-view-responsiveness/"
+          ],
+          "candidate": "58b01e44dc2b1f0291f637f1ae72c4af904b3aa9",
+          "review": "921fbdf119e1e2a87358184428ea49b5b27ade72",
+          "scope": "One eight-pane restore, actual trusted queued input with clock validation; no broad benchmark or CH22 qualification"
+        },
+        {
+          "id": "PS10-P14",
+          "title": "Reduce evidenced eight-pane restore input blocking while preserving exact recovery",
+          "owner": "overnight_interface",
+          "state": "independently_accepted_integrated",
+          "exclusive_files": [
+            "chart-study/workspace-v2.js",
+            "Focused P14 test/evidence only; all other chart runtime read-only"
+          ],
+          "worktree": "/workspace/BARK-ps10-workspace-yield",
+          "candidate": "0af42147a155a80e18994e904453fb94c3bd8799",
+          "review": "3f9aa9195f736ace4486d56f9c8f1decd19cac7a",
+          "scope": "Potential yielding between pane transactions with strict owned-generation guards; not selected implementation. Same-size forced resize is rejected by cached native source. No private API, geometry nudge, renderer/vendor change or loss of exactness."
+        },
+        {
+          "id": "PS10-P15",
+          "title": "Selected advanced-order support evidence adapter reuse assessment",
+          "owner": "overnight_journal",
+          "state": "integrated_verified_scoped_outcome",
+          "exclusive_files": [
+            "phase-a/launchpad/overnight/order-study/app.js",
+            "phase-a/launchpad/overnight/order-study/index.html",
+            "phase-a/launchpad/overnight/order-study/style.css",
+            "phase-a/launchpad/overnight/order-study/server.mjs",
+            "phase-a/launchpad/overnight/order-study/support-*",
+            "docs/bark/workstreams/2026-10-26-ps10/order-support-draft/"
+          ],
+          "worktree": "/workspace/BARK-ps10-order-support",
+          "candidate": "55a1eaad105c8efaced669cc5f5f87256843d7e5",
+          "review": "95c6343875e4a3ee8ed35a6cc27416757424ca73",
+          "scope": "Selected order/intent unsent allowlisted support evidence adapter and accessible modal on existing order surface; existing redactor and read-only freshness revalidation. No model, journal, interface or shared verifier edits."
+        },
+        {
+          "id": "PS10-I07",
+          "title": "Actual started project OHLC saved-view integration",
+          "owner": "root",
+          "state": "independently_accepted_integrated",
+          "files": [
+            "workspace-index/saved-view-integration-browser-check.mjs optional price-view mode",
+            "Later exact assembly/source wrapper changes after P12 acceptance"
+          ],
+          "worktree": "/workspace/BARK-ps10-ohlc-integration",
+          "candidate": "c7fcea1a2210b26b8f56c03d08885982f81b7ae9",
+          "review": "f0733faedf7c0a9ab169d009732a5df662096300",
+          "scope": "Optional OHLC control/persistence added to same existing integration driver; no chart runtime edits or new harness. Actual run NOT RUN until exact assembly."
+        },
+        {
+          "id": "CP-C01",
+          "title": "Conditional isolated Claude review",
+          "owner": "root",
+          "state": "accepted_finite_zero_tool_review_completed_no_replay",
+          "task_revision": 2,
+          "candidate": null,
+          "review": null
+        },
+        {
+          "id": "CP-G01",
+          "title": "Conditional public-only Grok research",
+          "owner": "root",
+          "state": "WAITING_EXISTING_RESEARCH_AND_PUBLIC_CONTEXT_SAFETY",
+          "candidate": null,
+          "review": null
+        },
+        {
+          "id": "PS10-I08",
+          "owner": "overnight_journal driver; root assembly",
+          "state": "independently_accepted_integrated",
+          "files": [
+            "workspace-index/order-support-integration-browser-check.mjs",
+            "Own driverdocs only"
+          ],
+          "worktree": "/workspace/BARK-ps10-order-support-driver",
+          "candidate": "2ca56e15a91006e843b5e44a4035ad97850d7c8a",
+          "review": "c4afe3bf4cc0b85801182848676827f661409838"
+        },
+        {
+          "id": "CP-C02",
+          "title": "Accessible creator-studio roadmap validation feedback",
+          "owner": "Sole local Claude implementation author",
+          "state": "independently_accepted_integrated_local_author_lease_closed",
+          "lease_id": "CP-C02-local-direct-r2-01",
+          "lease_generation": 2,
+          "task_revision": 2,
+          "files": [
+            "phase-a/launchpad/overnight/creator-studio/app.js",
+            "phase-a/launchpad/overnight/creator-studio/index.html"
+          ],
+          "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
+          "branch": "cp-c02/local-direct-r2 (requested local branch; actual local branch receipt pending)",
+          "candidate": "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1",
+          "review": "69b91bdd7cb6c7d46c89ca840ab1c82541c9903c"
+        },
+        {
+          "id": "PS10-I09",
+          "owner": "root assembly; overnight_interface frozen driver",
+          "state": "independently_accepted_integrated",
+          "candidate": "64de020f3266417e5ca4fa99e3dd2c271456357d",
+          "review": "e69917bf4451feacd3d63ad4a4da001aa1dfcdfb"
+        },
+        {
+          "id": "PS10-P16",
+          "title": "Explicit own-view notification preview and revalidated local export",
+          "owner": "overnight_journal",
+          "state": "independently_accepted_integrated",
+          "exclusive_files": [
+            "phase-a/launchpad/overnight/notification-study/app.js",
+            "phase-a/launchpad/overnight/notification-study/index.html",
+            "phase-a/launchpad/overnight/notification-study/server.mjs (static registration only)",
+            "phase-a/launchpad/overnight/notification-study/notification-export*.mjs (new focused adapter/UI/tests/browser only)",
+            "docs/bark/workstreams/2026-10-26-ps10/notification-export/**",
+            "phase-a/launchpad/overnight/notification-study/response-integration.test.mjs (explicit successor source binding only)"
+          ],
+          "worktree": "/workspace/BARK-ps10-notification-export",
+          "branch": "workstreams/ps10-notification-export-2026-10-27",
+          "candidate": "f241bed6b7593f270af854eb94eae1fedb854b81",
+          "review": "ef6cf4d8a5b2de575cac442ec98de1891cb0de46"
+        },
+        {
+          "id": "CP-C03",
+          "title": "Explicit UTC/browser-local chart display",
+          "owner": "Second isolated local Claude author; manual handoff",
+          "state": "candidate01_two_P2_sameauthor_correction01_ready",
+          "lease_id": "CP-C03-local-chart-clock-r1-01",
+          "lease_generation": 1,
+          "task_revision": 2,
+          "exclusive_files": [
+            "phase-a/launchpad/overnight/chart-study/app.js",
+            "phase-a/launchpad/overnight/chart-study/index.html",
+            "phase-a/launchpad/overnight/chart-study/style.css",
+            "phase-a/launchpad/overnight/chart-study/server.mjs",
+            "phase-a/launchpad/overnight/chart-study/display-clock.mjs",
+            "phase-a/launchpad/overnight/chart-study/display-clock.test.mjs"
+          ],
+          "candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+          "review": null
+        },
+        {
+          "id": "PS10-I10",
+          "owner": "root source assembly; overnight_interface test-only driver",
+          "state": "independently_accepted_integrated",
+          "exclusive_files": [
+            "workspace-index/RUNTIME-ASSEMBLY-PS10-NOTIFICATION-EXPORT.json",
+            "workspace-index/source-check.mjs",
+            "workspace-index/index.test.mjs",
+            "workspace-index/verify-integrated.mjs",
+            "root docs/registry",
+            "NEW workspace-index/notification-export-integration-browser-check.mjs (interface author only)"
+          ],
+          "candidate": "8d458034de394e73b621808bea2dcc31a3b00c5f",
+          "review": "3df9d03bed2c8d7c950790f5e5dd0c7bf706d00e"
+        },
+        {
+          "id": "CP-C02-H01",
+          "owner": "overnight_journal test-only compatibility prep",
+          "state": "independently_accepted_integrated_source_compatibility",
+          "worktree": "/workspace/BARK-cp-c02-history-compatibility",
+          "candidate": "f124407bd1107c58ee6906f845696759caa0aa5b",
+          "review": "4956568543330bc5fa2f5329e2f5e212cc21bd04",
+          "scope": "Explicit new successor runtime/adapter source verification preserving all immutable prior hashes; only exact two activefiles receive verified frozen predecessor view; all other deps unchanged; corruptedruntime/adapters/receipt reject"
+        },
+        {
+          "id": "PS10-P17",
+          "title": "Read-only creator support evidence during unresolved request",
+          "owner": "overnight_interface",
+          "state": "independently_accepted_integrated_runtime_lease_released",
+          "exclusive_files": [
+            "phase-a/launchpad/overnight/interface/app.js",
+            "phase-a/launchpad/overnight/interface/support-ui.js",
+            "NEW interface/pending-support*.mjs focused tests/browser only",
+            "docs/bark/workstreams/2026-10-26-ps10/pending-creator-support/**"
+          ],
+          "worktree": "/workspace/BARK-ps10-pending-creator-support",
+          "branch": "workstreams/ps10-pending-creator-support-2026-10-27",
+          "candidate": "f146e762b055060d67b863a062251b2facd32ad5",
+          "review": "4e13d46afacd792011c71fe7de429f56260861fb"
+        },
+        {
+          "id": "PS10-I11",
+          "owner": "root integration",
+          "state": "independently_accepted_integrated",
+          "candidate": "a0bb766c805b749a0009de01af3f5c4343710616",
+          "review": "378c466e494803d60897de25424f91599cde51e6",
+          "scope": "Actual index\u2192creator unknownoperation readonlysupport export and separate index\u2192studio currentcount/unknownpreview; preserve independent journals and original pendingrequest"
+        },
+        {
+          "id": "CP-C04",
+          "title": "Native read-only existing-view command navigation",
+          "owner": "Separate local Claude CP-C04 author",
+          "state": "ready_reserved_source_package_verified_not_started",
+          "lease_id": "CP-C04-local-navigation-r1-01",
+          "lease_generation": 1,
+          "task_revision": 1,
+          "exclusive_files": [
+            "phase-a/launchpad/overnight/interface/app.js",
+            "phase-a/launchpad/overnight/interface/index.html",
+            "phase-a/launchpad/overnight/interface/server.mjs",
+            "phase-a/launchpad/overnight/interface/command-navigation.mjs",
+            "phase-a/launchpad/overnight/interface/command-navigation.css",
+            "phase-a/launchpad/overnight/interface/command-navigation.test.mjs"
+          ],
+          "branch": "claude/cp-c04-navigation"
+        },
+        {
+          "id": "CP-R01",
+          "title": "Uninvolved zero-tool review of unaccepted clock candidate",
+          "state": "ready_readonly_reserved_no_execution_receipt",
+          "lease_id": "CP-R01-clock-readonly-r1-01",
+          "lease_generation": 1,
+          "task_revision": 1,
+          "write_paths": []
+        }
+      ],
+      "dag": []
+    },
+    "root_integration_lease": [
+      "phase-a/launchpad/overnight/launcher.mjs",
+      "phase-a/launchpad/overnight/workspace-index/",
+      "docs/bark/workstreams/2026-10-26-ps10/ (canonical registry/integration only)"
+    ],
+    "stale_successor_strings_provenance_only": [
+      "CP-C02 local-author correction after independently checked G2 finding; no cloud writer",
+      "CP-C02 local direct author G2 executing; freeze patch then cloud exact candidate browser/review",
+      "Focused independent launchpad successor gap check with overnight_journal; admission pending evidence",
+      "Optional SDK auth/support blocked; Grok reuses consolidated existing research",
+      "CP-C03 UTC/local display: exact source package ready for second manual local author, start receipt pending",
+      "P17 preparedcreator support during unresolvedrequest, independent source lease; I10review/C02fix/C03local separate"
+    ],
+    "execution_authorized_under_old_WORKING": false,
+    "reservation_or_owner_mutated": false
+  }
+]

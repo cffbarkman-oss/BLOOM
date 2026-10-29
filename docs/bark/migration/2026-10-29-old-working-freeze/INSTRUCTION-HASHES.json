@@ -1,0 +1,27 @@
+[
+  {
+    "bytes": 16432,
+    "path": "AGENTS.md",
+    "sha256": "ac60b72e10821fb3b61ebcec2f23ff45f3c1cc95235a6b688432132bc4037902"
+  },
+  {
+    "bytes": 10531,
+    "path": "CLAUDE.md",
+    "sha256": "85c62f0e4d7ea62046448f1de556001dec9dca47548dca797f95876615789142"
+  },
+  {
+    "bytes": 10230,
+    "path": "docs/bark/phase-a/2026-10-25/QUEUE-RECOVERY.md",
+    "sha256": "800338a81dc9bf7cc3cff1c029feb0474be47760fdf47ae7e4ce1004d47bf2ab"
+  },
+  {
+    "bytes": 27349,
+    "path": "phase-a/evaluation/orchestration/queue_guard.py",
+    "sha256": "0c3bc5ebd8fc32a089ebe82cab9c48eb7d3ce94fdbab5d5bbed2951290031310"
+  },
+  {
+    "bytes": 22853,
+    "path": "engineering/ae-pilot/store.py",
+    "sha256": "70ed380b7d4c6c5191da6f056a484e9497439e2a2d59e90a8f60e6dc7388c1e8"
+  }
+]

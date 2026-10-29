@@ -1,0 +1,121 @@
+[
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/ALL-TASK-LEASE-INVENTORY.json",
+    "source_name": "ALL-TASK-LEASE-INVENTORY.json",
+    "bytes": 78210,
+    "sha256": "032ab981afb07f55e03118d51be7f74784933a8d53449e8d98a4cf20bf4cab81",
+    "git_blob": "e9a8a9a3a70c6ea0e01e5bcdf6eb35845c113fbc"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/BUILD-RECEIPT.py",
+    "source_name": "BUILD-RECEIPT.py",
+    "bytes": 12939,
+    "sha256": "8b7ad866e303e7ac53e18769659c40bc37c4b0b25f26fdc0a2ba21ca165a1132",
+    "git_blob": "def3d4bf5f6771f1aed6cf5d31eea50bdee1a74a"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/CAPTURE.py",
+    "source_name": "CAPTURE.py",
+    "bytes": 6271,
+    "sha256": "3245b9fb2c9ec2e717c8a94b58b814a0cd4b80751834ba898a2617510881a1aa",
+    "git_blob": "90e684e6da177d865be7d73018cf1e54c4745b98"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/D01-METADATA-DELTA-REVIEW.json",
+    "source_name": "D01-METADATA-DELTA-REVIEW.json",
+    "bytes": 2691,
+    "sha256": "bcb4b7a2f227389c3e21c6c3810b33aa5edb86b08baa6c9a731b7a4468ff7695",
+    "git_blob": "5413c8fcab934ba24f6da914b8a85a12ddf2084b"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/DESTINATION-PUBLICATION-VERIFICATION.json",
+    "source_name": "DESTINATION-PUBLICATION-VERIFICATION.json",
+    "bytes": 3685,
+    "sha256": "ca64f6306ebd2fc08288a12a25346d9f0168083f7ce215b683807f1c9d2a5bb2",
+    "git_blob": "8f4e3062ec9024f2b70ac32b480c146d0fbbd7cb"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/FINAL-CONSISTENCY.json",
+    "source_name": "FINAL-CONSISTENCY.json",
+    "bytes": 393,
+    "sha256": "9e3d2d8bdead454215da0577d3a4238c8f902491cc040d65613c763d6d54bf1a",
+    "git_blob": "a7af8dd286354e38ae8e6116a15951d732ba6415"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/FREEZE-RECEIPT.json",
+    "source_name": "FREEZE-RECEIPT.json",
+    "bytes": 12672,
+    "sha256": "fa9fb7cfb59003f63b8d94d24030c985354ac57edd9fe4aae2001b1afac3b5dd",
+    "git_blob": "7d50d73fe3c5b3478fdea44e9ba52d993e4cb47b"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/HOST-OBSERVATIONS.json",
+    "source_name": "HOST-OBSERVATIONS.json",
+    "bytes": 57825,
+    "sha256": "b078ac685a5653b2fe224189fbd30301322e4229be89e97058c3580eebe58141",
+    "git_blob": "a1f09d07d1a47c44940dfd96063b6d11aa86125a"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/INSTRUCTION-HASHES.json",
+    "source_name": "INSTRUCTION-HASHES.json",
+    "bytes": 773,
+    "sha256": "c37b47733c4fc49c8378c20abeb19ed090c0dc7711cfa24af6b70f6dc7bc8ae4",
+    "git_blob": "2115bfd40f23f606dff517e523e8c81916789f24"
+  },
+  {
+    "path": "BARK-OLD-WORKING-FREEZE.md",
+    "source_name": "OLD-WORKING-FREEZE-NOTICE.md",
+    "bytes": 2201,
+    "sha256": "63b1bd1972337ea9ee22e7bef177e4cdd46da370d9190d82b5f86e60d9946d42",
+    "git_blob": "3a2221919625c2553da513efcb2579bb46b570d6"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/ORIGINAL-TASK-ROWS.json",
+    "source_name": "ORIGINAL-TASK-ROWS.json",
+    "bytes": 40950,
+    "sha256": "f24891f93926df3bbcb296b23c1cba9604d117dd1426bf0827406039d7b458d4",
+    "git_blob": "9510fd857375fc7ef9250173d781383bb1994423"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/README.md",
+    "source_name": "README.md",
+    "bytes": 6422,
+    "sha256": "f310a4b68f79e137cebcf9f3d3108ea2cae97660784c0228d5640038e189cda7",
+    "git_blob": "5c44d4b7d0fc97c173d2ab767c4cc9a02bec3a91"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/REGISTER-EPOCHS.json",
+    "source_name": "REGISTER-EPOCHS.json",
+    "bytes": 14236,
+    "sha256": "020227ae5b8373de6542e9a2af446396744650344d0a5a60bc7862e43bee394b",
+    "git_blob": "cb4f71ceb637829b303b5e3aaa24df296fe67a76"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/REMOTE-REFS.json",
+    "source_name": "REMOTE-REFS.json",
+    "bytes": 928,
+    "sha256": "f3cddf8efe99f105bbbea7c6e2e423a707d3fe3681b1078f487a73b865c79621",
+    "git_blob": "f331ddeaa743577b8d331d43a2042aa84aef394e"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/REQUEST.txt",
+    "source_name": "REQUEST.txt",
+    "bytes": 3326,
+    "sha256": "7e523385183d074970199a264e4e689709931c1a5151cf9ef758635c608a8cfe",
+    "git_blob": "e458c4f8e712a8a20d1120ec7e7918705a477f7c"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/SESSION-OBSERVATIONS.json",
+    "source_name": "SESSION-OBSERVATIONS.json",
+    "bytes": 587,
+    "sha256": "1e40c5fca1d202b062f75d92d4865b3d5ff8423cf7e8cb5245856404341fda5e",
+    "git_blob": "4537d58deeb5d06e21fa961342216fe11b90c8ce"
+  },
+  {
+    "path": "docs/bark/migration/2026-10-29-old-working-freeze/SOURCE-JOURNAL-OBSERVATION.json",
+    "source_name": "SOURCE-JOURNAL-OBSERVATION.json",
+    "bytes": 1123,
+    "sha256": "49e47e723b2cfea0bc4b86a124f0bb87858532d043ea6a8c2831ff10d3df4e85",
+    "git_blob": "40d3e6aea5869a451e35fe11a32c34ed84ae9c08"
+  }
+]

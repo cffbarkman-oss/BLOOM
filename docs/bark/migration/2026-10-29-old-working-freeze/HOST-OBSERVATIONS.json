@@ -1,0 +1,1139 @@
+{
+  "listeners": [
+    "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                ",
+    "LISTEN 0      0            0.0.0.0:1040      0.0.0.0:*    users:((\"caas-prefix-tra\",pid=3,fd=3))"
+  ],
+  "observed_utc": "2026-10-29T16:06:20.024380+00:00",
+  "process_scope": "Bark workspace cwd plus potential worker executables; no command arguments/environment/auth inspected",
+  "processes": [
+    {
+      "cwd": "/workspace",
+      "exe": "/opt/codex/bin/codex",
+      "name": "codex",
+      "pid": 448,
+      "start_ticks": "622",
+      "state": "S",
+      "this_inspection_process": true
+    },
+    {
+      "cwd": "/workspace/BARK-old-working-freeze-2026-10-29",
+      "exe": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "name": "python3",
+      "pid": 12235,
+      "start_ticks": "10447909",
+      "state": "R",
+      "this_inspection_process": true
+    }
+  ],
+  "refs": [
+    "refs/heads/engineering/ae-pilot-2026-10-26 998af6b96fec3109c7fb8fd276836a6f02bda4b8 commit",
+    "refs/heads/overnight/activity-history-2026-10-26 f7652455eae4edc3300c99ec5087a39c4fbe01ed commit",
+    "refs/heads/overnight/appearance-draft-2026-10-26 c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe commit",
+    "refs/heads/overnight/appearance-import-2026-10-26 cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d commit",
+    "refs/heads/overnight/archived-support-2026-10-26 7d4556245662472a37e1a4d22aabe1c9aa6e2319 commit",
+    "refs/heads/overnight/boost-study-2026-10-26 01af7666f5a5cd0925ce769421380184c030baf1 commit",
+    "refs/heads/overnight/case-rehearsal-2026-10-26 acb389cf8542736c3bf76e22c96de6194e8ed9b3 commit",
+    "refs/heads/overnight/cash-statement-2026-10-26 80cd67247df4163cc0b60e62e109951ac39b02ca commit",
+    "refs/heads/overnight/chart-common-2026-10-26 4910d9c4ca9278595f7737aa74e4b543883a38a7 commit",
+    "refs/heads/overnight/chart-drawings-2026-10-26 00064cca443184b2064dc1ecd98d1b6d2a64e036 commit",
+    "refs/heads/overnight/chart-library-2026-10-26 7d11075484973ac7425b47961ee5c372761b675c commit",
+    "refs/heads/overnight/chart-studies-2026-10-26 59649d69f737ce7c545be10ef280b4ab73be2e41 commit",
+    "refs/heads/overnight/community-study-2026-10-26 b8ae2a9a941ec298c2a2948da4236b3d840e3a39 commit",
+    "refs/heads/overnight/companion-contrast-2026-10-26 9918b294c8c3e4b7b58d9adcadca6a83c4577503 commit",
+    "refs/heads/overnight/companion-index-2026-10-26 6611b8de95ca9bce3f37a21b7ec9b936ad5c905f commit",
+    "refs/heads/overnight/companion-integration-2026-10-26 3098c3cd0f8e5578d88f39ea09b48343253a3463 commit",
+    "refs/heads/overnight/cost-breakdown-2026-10-26 f78ce23df10af2226e8859ea626394262b197561 commit",
+    "refs/heads/overnight/creation-assistance-2026-10-26 52b1cdc5d2d9043cbf073a3d92f4acd09e216daf commit",
+    "refs/heads/overnight/creator-appearance-handoff-2026-10-26 9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2 commit",
+    "refs/heads/overnight/creator-studio-2026-10-26 151a4f5509a3dc449a307fe54c6dae13c6f22414 commit",
+    "refs/heads/overnight/current-assembly-2026-10-26 2dfcda7be5e9f070d8c0edf8888f460944f34662 commit",
+    "refs/heads/overnight/current-touch-2026-10-26 80b028f20170648eebec3af380f901973bb8a601 commit",
+    "refs/heads/overnight/discovery-context-2026-10-26 56c124eb13b8188a906b185990ae035795a5dfb6 commit",
+    "refs/heads/overnight/discovery-presets-2026-10-26 7ab2d166c4177e0136f2dba14bae4c78bf9a9e00 commit",
+    "refs/heads/overnight/draft-admission-2026-10-26 619a2e49ba0e6119b534cfc89afb1fb0f49f390b commit",
+    "refs/heads/overnight/drawing-duplicate-2026-10-26 ff58be4659d13fd694ec96898b77cf0937ea9d92 commit",
+    "refs/heads/overnight/drawing-lock-2026-10-26 82fc201411af99c920927ab6e51578769d74fc9f commit",
+    "refs/heads/overnight/emulated-touch-2026-10-26 39f3fd8f7ecb192aa686b94b339411624f8c85d8 commit",
+    "refs/heads/overnight/independent-review-2026-10-26 e01c0f4df333e5973b13bc718375196a74e1418b commit",
+    "refs/heads/overnight/legacy-inspection-2026-10-26 894cf5e1918d7f418f2da3b7dfb076f88640b2a2 commit",
+    "refs/heads/overnight/legacy-inspection-assembly-2026-10-26 1df29b9af68fa1921f82df8b9947b2845f9ac4fe commit",
+    "refs/heads/overnight/library-assembly-2026-10-26 8b6ab31f3055449468ff53814f242f7fef076955 commit",
+    "refs/heads/overnight/mock-beneficiaries-2026-10-26 cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f commit",
+    "refs/heads/overnight/mock-chart-2026-10-26 1b0a577a6bb6115f3d60a958f9752aafb9ed5595 commit",
+    "refs/heads/overnight/mock-interface-2026-10-26 16b7db28fa4d37d01100e917f4a19ab93e75e2bb commit",
+    "refs/heads/overnight/mock-journal-2026-10-26 42f92efe9239a88a2f318f912937c3a7bc62dc6a commit",
+    "refs/heads/overnight/mock-order-ui-2026-10-26 119509a63d5586a93546dea4902cc149ff17d812 commit",
+    "refs/heads/overnight/mock-orders-2026-10-26 5553fc18bf6f5c55f55c19d83c89331abeb5ba9c commit",
+    "refs/heads/overnight/notification-response-2026-10-26 b025d92adb77936b77b26b07a4baf86bd96ec65c commit",
+    "refs/heads/overnight/notification-study-2026-10-26 18dd087ff4ce404a7674a70124fb603134df9191 commit",
+    "refs/heads/overnight/order-integration-2026-10-26 d65e128ea15fca5cde08c0e4f7504829e34736a3 commit",
+    "refs/heads/overnight/order-response-2026-10-26 19d7092f3494f370b375f0ccc44dedd9c4b3dd43 commit",
+    "refs/heads/overnight/performance-observations-2026-10-26 0a5ef58332b2edd45f260fd8ec7645295946441f commit",
+    "refs/heads/overnight/positions-study-2026-10-26 5a2b283a0ce2e64b4599f20293f38d37279bd3cc commit",
+    "refs/heads/overnight/progression-study-2026-10-26 a8f46171d9595e49cacaab63846ff2db05ba24c8 commit",
+    "refs/heads/overnight/response-ack-check-2026-10-26 c0925280e12ec1c7a093aa5f27dc3b5fcec8057e commit",
+    "refs/heads/overnight/studio-assistance-2026-10-26 58305bb1b95e96dc27607063de4e3e7568514120 commit",
+    "refs/heads/overnight/studio-assistance-assembly-2026-10-26 9a88155b817608f8dcdb3e57ef67c86dc1ac45f8 commit",
+    "refs/heads/overnight/support-draft-2026-10-26 6143af7f894dc3825c15b5d51f469dae1b6ae307 commit",
+    "refs/heads/overnight/wallet-assembly-2026-10-26 65837b4146bc4b86f1200533773342be79478497 commit",
+    "refs/heads/overnight/wallet-boundary-2026-10-26 2de044fbda708bd2acd075880ce6dd5ac1bf9226 commit",
+    "refs/heads/overnight/wallet-reload-2026-10-26 2ab260664395718599920249ba24351b988001e2 commit",
+    "refs/heads/overnight/wallet-response-2026-10-26 ca57ca50c76355edb414b677bb9b535f310222ee commit",
+    "refs/heads/overnight/watchlist-2026-10-26 922087c85006207ccff136811c64ce5d46db854c commit",
+    "refs/heads/overnight/watchlist-assembly-2026-10-26 89caf76534976c1782ff6a908dba126b458a7d61 commit",
+    "refs/heads/phase-a/a02-evaluation-2026-10-25 96a6e792af02932cf7015bf05b9360fca7d0b999 commit",
+    "refs/heads/phase-a/a03-a05-evaluation-2026-10-25 a73c1151b77ac0bc73a0dd41278b99f3d084191b commit",
+    "refs/heads/phase-a/bark-foundations-2026-10-25 166d679d9c4b6aad286d115f9c41628afe46a7da commit",
+    "refs/heads/phase-a/entitlement-qualification-2026-10-25 cc052727516c853d2fd7beacb7e7062bae679930 commit",
+    "refs/heads/phase-a/launchpad-local-first-2026-10-25 3d29537275b5158b5026e1d9eeae69418a68056b commit",
+    "refs/heads/phase-a/launchpad-protocol-research-2026-10-25 bb5017fa43abd3e375f06de601db1e6ba03e5d73 commit",
+    "refs/heads/phase-a/launchpad-research-2026-10-25 7744fb7dbdbbb35a107a5cb5a5874c52ce2dacf8 commit",
+    "refs/heads/phase-a/launchpad-ui-proposal-2026-10-25 d8e28c5b4deca88d9e317fca6ff113417b461cda commit",
+    "refs/heads/phase-a/migration-qualification-2026-10-25 79589e5615b69a8d6089972228ad6bef039628e2 commit",
+    "refs/heads/phase-a/night-orchard-colours-2026-10-25 17c2fa0227f88f8caef04854369f4f3416fb6615 commit",
+    "refs/heads/phase-a/night-orchard-workspace-studies-2026-10-25 707ea4d653f69ac251bb1680b7007ff27b66af00 commit",
+    "refs/heads/phase-a/orchestration-guards-2026-10-25 0979867d241d74ad723f1c48d3ea92b87ba656f7 commit",
+    "refs/heads/phase-a/token-marketplace-evidence-2026-10-25 46b8a2dfc9944a6e6feabd3127d2a780f35da6da commit",
+    "refs/heads/transfer/ae-pilot-state-2026-10-26 021ffd181ba13d7fb0d2b82918f1686c7769b08d commit",
+    "refs/heads/workstreams/cp-c02-history-compatibility-2026-10-27 6a686fa960f9d4e337e774ec078db2c1c78392b1 commit",
+    "refs/heads/workstreams/cp-c02-history-compatibility-candidate03-2026-10-27 f124407bd1107c58ee6906f845696759caa0aa5b commit",
+    "refs/heads/workstreams/cp-c02-roadmap-check-2026-10-27 8d19a9519b3c365a6466e10d586f85bece7a65c2 commit",
+    "refs/heads/workstreams/cp-c02-studio-feedback-2026-10-27 a97e183404c3447c58ed1bbf79a1d1adb8e1cc59 commit",
+    "refs/heads/workstreams/cp-c03-chart-clock-verification-2026-10-27 165afed0eb4976602f336d12023dd19651e07755 commit",
+    "refs/heads/workstreams/ps04-architecture-2026-10-26 af9326b59d77b5149107cf01d110e9363eca2928 commit",
+    "refs/heads/workstreams/ps04-chart-assembly-2026-10-26 f3d36d70bbaa3b107f7feda2095cce4ecdee0906 commit",
+    "refs/heads/workstreams/ps04-integration-2026-10-26 d01a4aa30b9b86c81792f63dd0a27c76b241597c commit",
+    "refs/heads/workstreams/ps04-product-2026-10-26 2baedf319952e853934e5bfda8e44c322bbc82a0 commit",
+    "refs/heads/workstreams/ps04-recovery-2026-10-26 b3d34162eb90699aba0c8d751cb19329db288b9f commit",
+    "refs/heads/workstreams/ps08-codec-2026-10-26 e5c8fef943cb427875348f1ae656d63c51ce3a95 commit",
+    "refs/heads/workstreams/ps10-beneficiary-integration-2026-10-26 7b6d694cc46009f81d775f1d1a8b1fd990e35235 commit",
+    "refs/heads/workstreams/ps10-beneficiary-proposal-2026-10-26 f059e16c2340ac3747b152871e56992d4e4cec2c commit",
+    "refs/heads/workstreams/ps10-chart-runtime-2026-10-26 d695575cb5d0636063225552d2842f851e642094 commit",
+    "refs/heads/workstreams/ps10-chart-touch-2026-10-26 4b0829aa28445c925b639d2af7199f3ae00f7c22 commit",
+    "refs/heads/workstreams/ps10-chart-viewport-2026-10-26 19bb626ba93c972a4a5ebcdf982c423b0feec778 commit",
+    "refs/heads/workstreams/ps10-community-context-2026-10-26 716b1945732b48d275b8f4b4d82d619e81dd61c2 commit",
+    "refs/heads/workstreams/ps10-community-integration-2026-10-26 591b549b766baa2743a4e8f1cb75d3ff7c776d90 commit",
+    "refs/heads/workstreams/ps10-context-consumers-2026-10-26 cd29f2172e6c5171dfb7c94c9b762529399b27a9 commit",
+    "refs/heads/workstreams/ps10-context-contract-2026-10-26 eb23f220c08e28c89364b3ffd33b768e10f07e81 commit",
+    "refs/heads/workstreams/ps10-creator-studio-entry-2026-10-26 092d7130b4d7f85bff19539df7b6d1f0046e173e commit",
+    "refs/heads/workstreams/ps10-notification-assembly-2026-10-27 ff2119c3777e2b6dd2c886dbe3b8ad628ecc585d commit",
+    "refs/heads/workstreams/ps10-notification-export-2026-10-27 f241bed6b7593f270af854eb94eae1fedb854b81 commit",
+    "refs/heads/workstreams/ps10-notification-export-integration-2026-10-27 35c920855d8a78e93253a34fe8e607a43f23cdf3 commit",
+    "refs/heads/workstreams/ps10-ohlc-integration-2026-10-26 6c5a222d47d4421d820315c507d18197e1597602 commit",
+    "refs/heads/workstreams/ps10-order-support-2026-10-26 0ec816a03881dc882f074c703b260725a82a4b77 commit",
+    "refs/heads/workstreams/ps10-order-support-assembly-2026-10-27 42fe5743cf21ee4994f2c0adf710558c6cddd2d9 commit",
+    "refs/heads/workstreams/ps10-order-support-assessment-2026-10-26 4d58624359adca6b37644222ea9f31e4224e6c32 commit",
+    "refs/heads/workstreams/ps10-order-support-download-fix-2026-10-27 6c78c61a8d7563648966f46ac8825e8e57b1a956 commit",
+    "refs/heads/workstreams/ps10-order-support-integration-driver-2026-10-27 f1839c3eeed72b83686e20235a03d0fbb3f214c2 commit",
+    "refs/heads/workstreams/ps10-pending-creator-support-2026-10-27 f146e762b055060d67b863a062251b2facd32ad5 commit",
+    "refs/heads/workstreams/ps10-price-view-codec-2026-10-26 31d254b9ec03c675a9ccb9076256c8f4b0d6ea23 commit",
+    "refs/heads/workstreams/ps10-project-chart-2026-10-26 0638ab5fabd15ed8ced6f6c03323d583e1afdfbb commit",
+    "refs/heads/workstreams/ps10-project-driver-fix-2026-10-26 20ee6b184e35910bc15ec5faa4d22c8a4c08434c commit",
+    "refs/heads/workstreams/ps10-project-integration-driver-2026-10-26 ff384a29c411347fbf90598cff657fa44098de2f commit",
+    "refs/heads/workstreams/ps10-project-order-handoff-2026-10-26 0762a1d37e0b57c0b7f131118703fa9759de5f62 commit",
+    "refs/heads/workstreams/ps10-project-orders-2026-10-26 7c57d6895f71058a8b540d7a3aee95fab1ce678f commit",
+    "refs/heads/workstreams/ps10-responsiveness-measurement-2026-10-26 71faafb53c87d728cc564afac6150279e2bc582c commit",
+    "refs/heads/workstreams/ps10-saved-chart-view-2026-10-26 e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1 commit",
+    "refs/heads/workstreams/ps10-saved-view-integration-driver-2026-10-26 0e1fe67c1ecbbbdf6f233baa0af282ddbd2e8a18 commit",
+    "refs/heads/workstreams/ps10-saved-view-responsiveness-2026-10-26 bf81f7af669a1e1ab42b1056e4039a4b673a4f15 commit",
+    "refs/heads/workstreams/ps10-studio-integration-2026-10-26 52e597713422ade68f1c214e7a683c250f862850 commit",
+    "refs/heads/workstreams/ps10-workspace-yield-2026-10-27 b4542b868e4b5c6c5df760636ff2a3d3afc9984b commit",
+    "refs/heads/workstreams/ps10-workspace-yield-assembly-2026-10-27 4408f7370e599905670e35a50c7a0bd1abf05b06 commit",
+    "refs/heads/workstreams/ps10-workspace-yield-baseline-2026-10-27 33ab427b380ec9c366a778b9f203d606a25d5c0f commit",
+    "refs/heads/workstreams/ps10-workspace-yield-design-2026-10-26 0feb480533af01db81b6d3abd95c02f82b8ac081 commit",
+    "refs/heads/workstreams/ps10-workspace-yield-integration-2026-10-27 4b7a96aa38ce850e9136a74c59139cf0302f93ab commit",
+    "refs/remotes/origin/engineering/ae-pilot-2026-10-26 998af6b96fec3109c7fb8fd276836a6f02bda4b8 commit",
+    "refs/remotes/origin/overnight/activity-history-2026-10-26 f7652455eae4edc3300c99ec5087a39c4fbe01ed commit",
+    "refs/remotes/origin/overnight/appearance-draft-2026-10-26 c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe commit",
+    "refs/remotes/origin/overnight/appearance-import-2026-10-26 cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d commit",
+    "refs/remotes/origin/overnight/archived-support-2026-10-26 7d4556245662472a37e1a4d22aabe1c9aa6e2319 commit",
+    "refs/remotes/origin/overnight/boost-study-2026-10-26 01af7666f5a5cd0925ce769421380184c030baf1 commit",
+    "refs/remotes/origin/overnight/case-rehearsal-2026-10-26 acb389cf8542736c3bf76e22c96de6194e8ed9b3 commit",
+    "refs/remotes/origin/overnight/cash-statement-2026-10-26 80cd67247df4163cc0b60e62e109951ac39b02ca commit",
+    "refs/remotes/origin/overnight/chart-common-2026-10-26 4910d9c4ca9278595f7737aa74e4b543883a38a7 commit",
+    "refs/remotes/origin/overnight/chart-drawings-2026-10-26 00064cca443184b2064dc1ecd98d1b6d2a64e036 commit",
+    "refs/remotes/origin/overnight/chart-library-2026-10-26 7d11075484973ac7425b47961ee5c372761b675c commit",
+    "refs/remotes/origin/overnight/chart-studies-2026-10-26 59649d69f737ce7c545be10ef280b4ab73be2e41 commit",
+    "refs/remotes/origin/overnight/community-study-2026-10-26 b8ae2a9a941ec298c2a2948da4236b3d840e3a39 commit",
+    "refs/remotes/origin/overnight/companion-contrast-2026-10-26 9918b294c8c3e4b7b58d9adcadca6a83c4577503 commit",
+    "refs/remotes/origin/overnight/companion-index-2026-10-26 6611b8de95ca9bce3f37a21b7ec9b936ad5c905f commit",
+    "refs/remotes/origin/overnight/companion-integration-2026-10-26 3098c3cd0f8e5578d88f39ea09b48343253a3463 commit",
+    "refs/remotes/origin/overnight/cost-breakdown-2026-10-26 f78ce23df10af2226e8859ea626394262b197561 commit",
+    "refs/remotes/origin/overnight/creation-assistance-2026-10-26 52b1cdc5d2d9043cbf073a3d92f4acd09e216daf commit",
+    "refs/remotes/origin/overnight/creator-appearance-handoff-2026-10-26 9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2 commit",
+    "refs/remotes/origin/overnight/creator-studio-2026-10-26 151a4f5509a3dc449a307fe54c6dae13c6f22414 commit",
+    "refs/remotes/origin/overnight/current-assembly-2026-10-26 2dfcda7be5e9f070d8c0edf8888f460944f34662 commit",
+    "refs/remotes/origin/overnight/current-touch-2026-10-26 80b028f20170648eebec3af380f901973bb8a601 commit",
+    "refs/remotes/origin/overnight/discovery-context-2026-10-26 56c124eb13b8188a906b185990ae035795a5dfb6 commit",
+    "refs/remotes/origin/overnight/discovery-presets-2026-10-26 7ab2d166c4177e0136f2dba14bae4c78bf9a9e00 commit",
+    "refs/remotes/origin/overnight/draft-admission-2026-10-26 619a2e49ba0e6119b534cfc89afb1fb0f49f390b commit",
+    "refs/remotes/origin/overnight/drawing-duplicate-2026-10-26 ff58be4659d13fd694ec96898b77cf0937ea9d92 commit",
+    "refs/remotes/origin/overnight/drawing-lock-2026-10-26 82fc201411af99c920927ab6e51578769d74fc9f commit",
+    "refs/remotes/origin/overnight/emulated-touch-2026-10-26 39f3fd8f7ecb192aa686b94b339411624f8c85d8 commit",
+    "refs/remotes/origin/overnight/independent-review-2026-10-26 e01c0f4df333e5973b13bc718375196a74e1418b commit",
+    "refs/remotes/origin/overnight/legacy-inspection-2026-10-26 894cf5e1918d7f418f2da3b7dfb076f88640b2a2 commit",
+    "refs/remotes/origin/overnight/legacy-inspection-assembly-2026-10-26 1df29b9af68fa1921f82df8b9947b2845f9ac4fe commit",
+    "refs/remotes/origin/overnight/library-assembly-2026-10-26 8b6ab31f3055449468ff53814f242f7fef076955 commit",
+    "refs/remotes/origin/overnight/mock-beneficiaries-2026-10-26 cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f commit",
+    "refs/remotes/origin/overnight/mock-chart-2026-10-26 1b0a577a6bb6115f3d60a958f9752aafb9ed5595 commit",
+    "refs/remotes/origin/overnight/mock-interface-2026-10-26 16b7db28fa4d37d01100e917f4a19ab93e75e2bb commit",
+    "refs/remotes/origin/overnight/mock-journal-2026-10-26 42f92efe9239a88a2f318f912937c3a7bc62dc6a commit",
+    "refs/remotes/origin/overnight/mock-order-ui-2026-10-26 119509a63d5586a93546dea4902cc149ff17d812 commit",
+    "refs/remotes/origin/overnight/mock-orders-2026-10-26 5553fc18bf6f5c55f55c19d83c89331abeb5ba9c commit",
+    "refs/remotes/origin/overnight/notification-response-2026-10-26 b025d92adb77936b77b26b07a4baf86bd96ec65c commit",
+    "refs/remotes/origin/overnight/notification-study-2026-10-26 18dd087ff4ce404a7674a70124fb603134df9191 commit",
+    "refs/remotes/origin/overnight/order-integration-2026-10-26 d65e128ea15fca5cde08c0e4f7504829e34736a3 commit",
+    "refs/remotes/origin/overnight/order-response-2026-10-26 19d7092f3494f370b375f0ccc44dedd9c4b3dd43 commit",
+    "refs/remotes/origin/overnight/performance-observations-2026-10-26 0a5ef58332b2edd45f260fd8ec7645295946441f commit",
+    "refs/remotes/origin/overnight/positions-study-2026-10-26 5a2b283a0ce2e64b4599f20293f38d37279bd3cc commit",
+    "refs/remotes/origin/overnight/progression-study-2026-10-26 a8f46171d9595e49cacaab63846ff2db05ba24c8 commit",
+    "refs/remotes/origin/overnight/response-ack-check-2026-10-26 c0925280e12ec1c7a093aa5f27dc3b5fcec8057e commit",
+    "refs/remotes/origin/overnight/studio-assistance-2026-10-26 58305bb1b95e96dc27607063de4e3e7568514120 commit",
+    "refs/remotes/origin/overnight/studio-assistance-assembly-2026-10-26 9a88155b817608f8dcdb3e57ef67c86dc1ac45f8 commit",
+    "refs/remotes/origin/overnight/support-draft-2026-10-26 6143af7f894dc3825c15b5d51f469dae1b6ae307 commit",
+    "refs/remotes/origin/overnight/wallet-assembly-2026-10-26 65837b4146bc4b86f1200533773342be79478497 commit",
+    "refs/remotes/origin/overnight/wallet-boundary-2026-10-26 2de044fbda708bd2acd075880ce6dd5ac1bf9226 commit",
+    "refs/remotes/origin/overnight/wallet-reload-2026-10-26 2ab260664395718599920249ba24351b988001e2 commit",
+    "refs/remotes/origin/overnight/wallet-response-2026-10-26 ca57ca50c76355edb414b677bb9b535f310222ee commit",
+    "refs/remotes/origin/overnight/watchlist-2026-10-26 922087c85006207ccff136811c64ce5d46db854c commit",
+    "refs/remotes/origin/overnight/watchlist-assembly-2026-10-26 89caf76534976c1782ff6a908dba126b458a7d61 commit",
+    "refs/remotes/origin/phase-a/bark-foundations-2026-10-25 166d679d9c4b6aad286d115f9c41628afe46a7da commit",
+    "refs/remotes/origin/phase-a/entitlement-qualification-2026-10-25 cc052727516c853d2fd7beacb7e7062bae679930 commit",
+    "refs/remotes/origin/phase-a/launchpad-ui-proposal-2026-10-25 d8e28c5b4deca88d9e317fca6ff113417b461cda commit",
+    "refs/remotes/origin/phase-a/migration-qualification-2026-10-25 79589e5615b69a8d6089972228ad6bef039628e2 commit",
+    "refs/remotes/origin/review/ae-native-875-2026-10-26 eec0d6f2982d031813b5f40c62bc491ce663bd55 commit",
+    "refs/remotes/origin/review/ps10-product-2026-10-27 378c466e494803d60897de25424f91599cde51e6 commit",
+    "refs/remotes/origin/transfer/ae-pilot-state-2026-10-26 021ffd181ba13d7fb0d2b82918f1686c7769b08d commit",
+    "refs/remotes/origin/workstreams/cp-c02-studio-feedback-2026-10-27 a97e183404c3447c58ed1bbf79a1d1adb8e1cc59 commit",
+    "refs/remotes/origin/workstreams/cp-c03-chart-clock-verification-2026-10-27 165afed0eb4976602f336d12023dd19651e07755 commit",
+    "refs/remotes/origin/workstreams/ps04-architecture-2026-10-26 af9326b59d77b5149107cf01d110e9363eca2928 commit",
+    "refs/remotes/origin/workstreams/ps04-chart-assembly-2026-10-26 f3d36d70bbaa3b107f7feda2095cce4ecdee0906 commit",
+    "refs/remotes/origin/workstreams/ps04-integration-2026-10-26 d9d282f871a105c2c7944383d1fc9d46ab89f05c commit",
+    "refs/remotes/origin/workstreams/ps04-product-2026-10-26 2baedf319952e853934e5bfda8e44c322bbc82a0 commit",
+    "refs/remotes/origin/workstreams/ps04-product-review-2026-10-26 3147d3f9088612fa13a983a566c300c09bd560b4 commit",
+    "refs/remotes/origin/workstreams/ps04-recovery-2026-10-26 b3d34162eb90699aba0c8d751cb19329db288b9f commit",
+    "refs/remotes/origin/workstreams/ps08-codec-2026-10-26 e5c8fef943cb427875348f1ae656d63c51ce3a95 commit",
+    "refs/remotes/origin/workstreams/ps10-beneficiary-proposal-2026-10-26 f059e16c2340ac3747b152871e56992d4e4cec2c commit",
+    "refs/remotes/origin/workstreams/ps10-chart-runtime-2026-10-26 d695575cb5d0636063225552d2842f851e642094 commit",
+    "refs/remotes/origin/workstreams/ps10-context-consumers-2026-10-26 cd29f2172e6c5171dfb7c94c9b762529399b27a9 commit",
+    "refs/remotes/origin/workstreams/ps10-context-contract-2026-10-26 eb23f220c08e28c89364b3ffd33b768e10f07e81 commit",
+    "refs/remotes/origin/workstreams/ps10-notification-export-2026-10-27 f241bed6b7593f270af854eb94eae1fedb854b81 commit",
+    "refs/remotes/origin/workstreams/ps10-order-support-2026-10-27 55a1eaad105c8efaced669cc5f5f87256843d7e5 commit",
+    "refs/remotes/origin/workstreams/ps10-price-view-codec-2026-10-26 31d254b9ec03c675a9ccb9076256c8f4b0d6ea23 commit",
+    "refs/remotes/origin/workstreams/ps10-project-chart-2026-10-26 0638ab5fabd15ed8ced6f6c03323d583e1afdfbb commit",
+    "refs/remotes/origin/workstreams/ps10-project-integration-driver-2026-10-26 ff384a29c411347fbf90598cff657fa44098de2f commit",
+    "refs/remotes/origin/workstreams/ps10-project-order-handoff-2026-10-26 0762a1d37e0b57c0b7f131118703fa9759de5f62 commit",
+    "refs/remotes/origin/workstreams/ps10-saved-chart-view-2026-10-26 e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1 commit",
+    "refs/remotes/origin/workstreams/ps10-workspace-yield-2026-10-27 b4542b868e4b5c6c5df760636ff2a3d3afc9984b commit"
+  ],
+  "runtime_diff_from_I11": [],
+  "source_HEAD": "d01a4aa30b9b86c81792f63dd0a27c76b241597c",
+  "source_branch": "workstreams/ps04-integration-2026-10-26",
+  "stashes": [],
+  "worktrees": [
+    {
+      "HEAD": "d01a4aa30b9b86c81792f63dd0a27c76b241597c",
+      "branch": "refs/heads/workstreams/ps04-integration-2026-10-26",
+      "operation_markers": [],
+      "status_display": [
+        "?? docs/bark/engineering/2026-10-27-cp-c04/SCHEDULING-CHECKPOINT.md",
+        "?? docs/bark/engineering/2026-10-27-cp-r01/__pycache__/",
+        "?? docs/bark/engineering/2026-10-27-ego-skill/"
+      ],
+      "status_hex": "3f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330342f5343484544554c494e472d434845434b504f494e542e6d64003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d7230312f5f5f707963616368655f5f2f52554e2d5245564945572e63707974686f6e2d3331322e707963003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d65676f2d736b696c6c2f494e5354414c4c2d524543454950542e6a736f6e003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d65676f2d736b696c6c2f494e5354414c4c2d524553554c542e6a736f6e003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d65676f2d736b696c6c2f53484132353653554d532e74787400",
+      "worktree": "/workspace/BARK-phase-a-2026-10-25"
+    },
+    {
+      "HEAD": "96a6e792af02932cf7015bf05b9360fca7d0b999",
+      "branch": "refs/heads/phase-a/a02-evaluation-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-a02-evaluation"
+    },
+    {
+      "HEAD": "a73c1151b77ac0bc73a0dd41278b99f3d084191b",
+      "branch": "refs/heads/phase-a/a03-a05-evaluation-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-a03-a05-evaluation"
+    },
+    {
+      "HEAD": "998af6b96fec3109c7fb8fd276836a6f02bda4b8",
+      "branch": "refs/heads/engineering/ae-pilot-2026-10-26",
+      "operation_markers": [],
+      "status_display": [
+        "?? engineering/ae-pilot/control/"
+      ],
+      "status_hex": "3f3f20656e67696e656572696e672f61652d70696c6f742f636f6e74726f6c2f636f6e74696e756174696f6e2f534f555243452d4e41544956452d5452414e534645522d50454e44494e472e6a736f6e00",
+      "worktree": "/workspace/BARK-ae-pilot"
+    },
+    {
+      "HEAD": "021ffd181ba13d7fb0d2b82918f1686c7769b08d",
+      "branch": "refs/heads/transfer/ae-pilot-state-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ae-pilot-transfer-2026-10-26"
+    },
+    {
+      "HEAD": "17c2fa0227f88f8caef04854369f4f3416fb6615",
+      "branch": "refs/heads/phase-a/night-orchard-colours-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-colour-evaluation"
+    },
+    {
+      "HEAD": "f124407bd1107c58ee6906f845696759caa0aa5b",
+      "branch": "refs/heads/workstreams/cp-c02-history-compatibility-candidate03-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-cp-c02-history-compatibility"
+    },
+    {
+      "HEAD": "8d19a9519b3c365a6466e10d586f85bece7a65c2",
+      "branch": "refs/heads/workstreams/cp-c02-roadmap-check-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-cp-c02-roadmap-check"
+    },
+    {
+      "HEAD": "a97e183404c3447c58ed1bbf79a1d1adb8e1cc59",
+      "branch": "refs/heads/workstreams/cp-c02-studio-feedback-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-cp-c02-studio-feedback"
+    },
+    {
+      "HEAD": "165afed0eb4976602f336d12023dd19651e07755",
+      "branch": "refs/heads/workstreams/cp-c03-chart-clock-verification-2026-10-27",
+      "operation_markers": [],
+      "status_display": [
+        "?? docs/bark/engineering/2026-10-27-cp-c03/verification-receipt/"
+      ],
+      "status_hex": "3f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f434845434b2d302e7374646572722e747874003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f434845434b2d302e7374646f75742e747874003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f434845434b2d312e7374646572722e747874003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f434845434b2d312e7374646f75742e747874003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f434845434b2d322e7374646572722e747874003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f434845434b2d322e7374646f75742e747874003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f434845434b2d332e7374646572722e747874003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f434845434b2d332e7374646f75742e747874003f3f20646f63732f6261726b2f656e67696e656572696e672f323032362d31302d32372d63702d6330332f766572696669636174696f6e2d726563656970742f524543454950542e6a736f6e00",
+      "worktree": "/workspace/BARK-cp-c03-chart-clock"
+    },
+    {
+      "HEAD": "cc052727516c853d2fd7beacb7e7062bae679930",
+      "branch": "refs/heads/phase-a/entitlement-qualification-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-entitlement-qualification"
+    },
+    {
+      "HEAD": "3d29537275b5158b5026e1d9eeae69418a68056b",
+      "branch": "refs/heads/phase-a/launchpad-local-first-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-launchpad-local"
+    },
+    {
+      "HEAD": "bb5017fa43abd3e375f06de601db1e6ba03e5d73",
+      "branch": "refs/heads/phase-a/launchpad-protocol-research-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-launchpad-protocol-research"
+    },
+    {
+      "HEAD": "7744fb7dbdbbb35a107a5cb5a5874c52ce2dacf8",
+      "branch": "refs/heads/phase-a/launchpad-research-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-launchpad-research"
+    },
+    {
+      "HEAD": "d8e28c5b4deca88d9e317fca6ff113417b461cda",
+      "branch": "refs/heads/phase-a/launchpad-ui-proposal-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-launchpad-ui"
+    },
+    {
+      "HEAD": "79589e5615b69a8d6089972228ad6bef039628e2",
+      "branch": "refs/heads/phase-a/migration-qualification-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-migration-qualification"
+    },
+    {
+      "HEAD": "0979867d241d74ad723f1c48d3ea92b87ba656f7",
+      "branch": "refs/heads/phase-a/orchestration-guards-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-orchestration-guards"
+    },
+    {
+      "HEAD": "f7652455eae4edc3300c99ec5087a39c4fbe01ed",
+      "branch": "refs/heads/overnight/activity-history-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-activity"
+    },
+    {
+      "HEAD": "c6e5403b03c00b5a2a6ca7447767b4fe8b498ebe",
+      "branch": "refs/heads/overnight/appearance-draft-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-appearance-draft"
+    },
+    {
+      "HEAD": "cb4cbd1c9e1ca0540e7e0ef6628f6895209dc81d",
+      "branch": "refs/heads/overnight/appearance-import-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-appearance-import"
+    },
+    {
+      "HEAD": "7d4556245662472a37e1a4d22aabe1c9aa6e2319",
+      "branch": "refs/heads/overnight/archived-support-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-archived-support"
+    },
+    {
+      "HEAD": "cd9ff8cfbc3623f722f7c46bf32a5ad3d2f86a2f",
+      "branch": "refs/heads/overnight/mock-beneficiaries-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-beneficiaries"
+    },
+    {
+      "HEAD": "01af7666f5a5cd0925ce769421380184c030baf1",
+      "branch": "refs/heads/overnight/boost-study-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-boost"
+    },
+    {
+      "HEAD": "acb389cf8542736c3bf76e22c96de6194e8ed9b3",
+      "branch": "refs/heads/overnight/case-rehearsal-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-case-rehearsal"
+    },
+    {
+      "HEAD": "80cd67247df4163cc0b60e62e109951ac39b02ca",
+      "branch": "refs/heads/overnight/cash-statement-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-cash-statement"
+    },
+    {
+      "HEAD": "1b0a577a6bb6115f3d60a958f9752aafb9ed5595",
+      "branch": "refs/heads/overnight/mock-chart-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-chart"
+    },
+    {
+      "HEAD": "4910d9c4ca9278595f7737aa74e4b543883a38a7",
+      "branch": "refs/heads/overnight/chart-common-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-chart-common"
+    },
+    {
+      "HEAD": "00064cca443184b2064dc1ecd98d1b6d2a64e036",
+      "branch": "refs/heads/overnight/chart-drawings-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-chart-drawings"
+    },
+    {
+      "HEAD": "7d11075484973ac7425b47961ee5c372761b675c",
+      "branch": "refs/heads/overnight/chart-library-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-chart-library"
+    },
+    {
+      "HEAD": "59649d69f737ce7c545be10ef280b4ab73be2e41",
+      "branch": "refs/heads/overnight/chart-studies-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-chart-studies"
+    },
+    {
+      "HEAD": "b8ae2a9a941ec298c2a2948da4236b3d840e3a39",
+      "branch": "refs/heads/overnight/community-study-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-community"
+    },
+    {
+      "HEAD": "3098c3cd0f8e5578d88f39ea09b48343253a3463",
+      "branch": "refs/heads/overnight/companion-integration-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-companion-integration"
+    },
+    {
+      "HEAD": "6611b8de95ca9bce3f37a21b7ec9b936ad5c905f",
+      "branch": "refs/heads/overnight/companion-index-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-companions"
+    },
+    {
+      "HEAD": "9918b294c8c3e4b7b58d9adcadca6a83c4577503",
+      "branch": "refs/heads/overnight/companion-contrast-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-contrast"
+    },
+    {
+      "HEAD": "f78ce23df10af2226e8859ea626394262b197561",
+      "branch": "refs/heads/overnight/cost-breakdown-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-cost-breakdown"
+    },
+    {
+      "HEAD": "52b1cdc5d2d9043cbf073a3d92f4acd09e216daf",
+      "branch": "refs/heads/overnight/creation-assistance-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-creation-assistance"
+    },
+    {
+      "HEAD": "9b15c32cd83c62cf5ffe9cf2913bcfcee91581b2",
+      "branch": "refs/heads/overnight/creator-appearance-handoff-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-creator-handoff"
+    },
+    {
+      "HEAD": "151a4f5509a3dc449a307fe54c6dae13c6f22414",
+      "branch": "refs/heads/overnight/creator-studio-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-creator-studio"
+    },
+    {
+      "HEAD": "2dfcda7be5e9f070d8c0edf8888f460944f34662",
+      "branch": "refs/heads/overnight/current-assembly-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-current-assembly"
+    },
+    {
+      "HEAD": "80b028f20170648eebec3af380f901973bb8a601",
+      "branch": "refs/heads/overnight/current-touch-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-current-touch"
+    },
+    {
+      "HEAD": "56c124eb13b8188a906b185990ae035795a5dfb6",
+      "branch": "refs/heads/overnight/discovery-context-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-discovery"
+    },
+    {
+      "HEAD": "7ab2d166c4177e0136f2dba14bae4c78bf9a9e00",
+      "branch": "refs/heads/overnight/discovery-presets-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-discovery-presets"
+    },
+    {
+      "HEAD": "619a2e49ba0e6119b534cfc89afb1fb0f49f390b",
+      "branch": "refs/heads/overnight/draft-admission-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-draft-guard"
+    },
+    {
+      "HEAD": "ff58be4659d13fd694ec96898b77cf0937ea9d92",
+      "branch": "refs/heads/overnight/drawing-duplicate-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-drawing-duplicate"
+    },
+    {
+      "HEAD": "82fc201411af99c920927ab6e51578769d74fc9f",
+      "branch": "refs/heads/overnight/drawing-lock-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-drawing-lock"
+    },
+    {
+      "HEAD": "16b7db28fa4d37d01100e917f4a19ab93e75e2bb",
+      "branch": "refs/heads/overnight/mock-interface-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-interface"
+    },
+    {
+      "HEAD": "42f92efe9239a88a2f318f912937c3a7bc62dc6a",
+      "branch": "refs/heads/overnight/mock-journal-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-journal"
+    },
+    {
+      "HEAD": "1df29b9af68fa1921f82df8b9947b2845f9ac4fe",
+      "branch": "refs/heads/overnight/legacy-inspection-assembly-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-legacy-assembly"
+    },
+    {
+      "HEAD": "894cf5e1918d7f418f2da3b7dfb076f88640b2a2",
+      "branch": "refs/heads/overnight/legacy-inspection-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-legacy-inspection"
+    },
+    {
+      "HEAD": "8b6ab31f3055449468ff53814f242f7fef076955",
+      "branch": "refs/heads/overnight/library-assembly-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-library-assembly"
+    },
+    {
+      "HEAD": "b025d92adb77936b77b26b07a4baf86bd96ec65c",
+      "branch": "refs/heads/overnight/notification-response-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-notification-response"
+    },
+    {
+      "HEAD": "18dd087ff4ce404a7674a70124fb603134df9191",
+      "branch": "refs/heads/overnight/notification-study-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-notifications"
+    },
+    {
+      "HEAD": "d65e128ea15fca5cde08c0e4f7504829e34736a3",
+      "branch": "refs/heads/overnight/order-integration-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-order-integration"
+    },
+    {
+      "HEAD": "19d7092f3494f370b375f0ccc44dedd9c4b3dd43",
+      "branch": "refs/heads/overnight/order-response-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-order-response"
+    },
+    {
+      "HEAD": "119509a63d5586a93546dea4902cc149ff17d812",
+      "branch": "refs/heads/overnight/mock-order-ui-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-order-ui"
+    },
+    {
+      "HEAD": "5553fc18bf6f5c55f55c19d83c89331abeb5ba9c",
+      "branch": "refs/heads/overnight/mock-orders-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-orders"
+    },
+    {
+      "HEAD": "0a5ef58332b2edd45f260fd8ec7645295946441f",
+      "branch": "refs/heads/overnight/performance-observations-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-performance"
+    },
+    {
+      "HEAD": "5a2b283a0ce2e64b4599f20293f38d37279bd3cc",
+      "branch": "refs/heads/overnight/positions-study-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-positions"
+    },
+    {
+      "HEAD": "a8f46171d9595e49cacaab63846ff2db05ba24c8",
+      "branch": "refs/heads/overnight/progression-study-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-progression"
+    },
+    {
+      "HEAD": "c0925280e12ec1c7a093aa5f27dc3b5fcec8057e",
+      "branch": "refs/heads/overnight/response-ack-check-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-response-check"
+    },
+    {
+      "HEAD": "58305bb1b95e96dc27607063de4e3e7568514120",
+      "branch": "refs/heads/overnight/studio-assistance-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-studio-assistance"
+    },
+    {
+      "HEAD": "9a88155b817608f8dcdb3e57ef67c86dc1ac45f8",
+      "branch": "refs/heads/overnight/studio-assistance-assembly-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-studio-assistance-assembly"
+    },
+    {
+      "HEAD": "6143af7f894dc3825c15b5d51f469dae1b6ae307",
+      "branch": "refs/heads/overnight/support-draft-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-support-draft"
+    },
+    {
+      "HEAD": "39f3fd8f7ecb192aa686b94b339411624f8c85d8",
+      "branch": "refs/heads/overnight/emulated-touch-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-touch"
+    },
+    {
+      "HEAD": "65837b4146bc4b86f1200533773342be79478497",
+      "branch": "refs/heads/overnight/wallet-assembly-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-wallet-assembly"
+    },
+    {
+      "HEAD": "2de044fbda708bd2acd075880ce6dd5ac1bf9226",
+      "branch": "refs/heads/overnight/wallet-boundary-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-wallet-boundary"
+    },
+    {
+      "HEAD": "2ab260664395718599920249ba24351b988001e2",
+      "branch": "refs/heads/overnight/wallet-reload-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-wallet-reload"
+    },
+    {
+      "HEAD": "ca57ca50c76355edb414b677bb9b535f310222ee",
+      "branch": "refs/heads/overnight/wallet-response-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-wallet-response"
+    },
+    {
+      "HEAD": "922087c85006207ccff136811c64ce5d46db854c",
+      "branch": "refs/heads/overnight/watchlist-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-watchlist"
+    },
+    {
+      "HEAD": "89caf76534976c1782ff6a908dba126b458a7d61",
+      "branch": "refs/heads/overnight/watchlist-assembly-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-overnight-watchlist-assembly"
+    },
+    {
+      "HEAD": "af9326b59d77b5149107cf01d110e9363eca2928",
+      "branch": "refs/heads/workstreams/ps04-architecture-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps04-architecture"
+    },
+    {
+      "HEAD": "f3d36d70bbaa3b107f7feda2095cce4ecdee0906",
+      "branch": "refs/heads/workstreams/ps04-chart-assembly-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps04-assembly"
+    },
+    {
+      "HEAD": "2baedf319952e853934e5bfda8e44c322bbc82a0",
+      "branch": "refs/heads/workstreams/ps04-product-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps04-product"
+    },
+    {
+      "HEAD": "b3d34162eb90699aba0c8d751cb19329db288b9f",
+      "branch": "refs/heads/workstreams/ps04-recovery-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps04-recovery"
+    },
+    {
+      "HEAD": "e5c8fef943cb427875348f1ae656d63c51ce3a95",
+      "branch": "refs/heads/workstreams/ps08-codec-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps08-codec"
+    },
+    {
+      "HEAD": "7b6d694cc46009f81d775f1d1a8b1fd990e35235",
+      "branch": "refs/heads/workstreams/ps10-beneficiary-integration-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-beneficiary-integration"
+    },
+    {
+      "HEAD": "f059e16c2340ac3747b152871e56992d4e4cec2c",
+      "branch": "refs/heads/workstreams/ps10-beneficiary-proposal-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-beneficiary-proposal"
+    },
+    {
+      "HEAD": "4b0829aa28445c925b639d2af7199f3ae00f7c22",
+      "branch": "refs/heads/workstreams/ps10-chart-touch-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-chart-touch"
+    },
+    {
+      "HEAD": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+      "branch": "refs/heads/workstreams/ps10-chart-viewport-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-chart-viewport"
+    },
+    {
+      "HEAD": "d695575cb5d0636063225552d2842f851e642094",
+      "branch": "refs/heads/workstreams/ps10-chart-runtime-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-charts"
+    },
+    {
+      "HEAD": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+      "branch": "refs/heads/workstreams/ps10-community-context-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-community-context"
+    },
+    {
+      "HEAD": "591b549b766baa2743a4e8f1cb75d3ff7c776d90",
+      "branch": "refs/heads/workstreams/ps10-community-integration-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-community-integration"
+    },
+    {
+      "HEAD": "eb23f220c08e28c89364b3ffd33b768e10f07e81",
+      "branch": "refs/heads/workstreams/ps10-context-contract-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-context"
+    },
+    {
+      "HEAD": "cd29f2172e6c5171dfb7c94c9b762529399b27a9",
+      "branch": "refs/heads/workstreams/ps10-context-consumers-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-context-consumers"
+    },
+    {
+      "HEAD": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+      "branch": "refs/heads/workstreams/ps10-creator-studio-entry-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-creator-entry"
+    },
+    {
+      "HEAD": "ff2119c3777e2b6dd2c886dbe3b8ad628ecc585d",
+      "branch": "refs/heads/workstreams/ps10-notification-assembly-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-notification-assembly"
+    },
+    {
+      "HEAD": "f241bed6b7593f270af854eb94eae1fedb854b81",
+      "branch": "refs/heads/workstreams/ps10-notification-export-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-notification-export"
+    },
+    {
+      "HEAD": "35c920855d8a78e93253a34fe8e607a43f23cdf3",
+      "branch": "refs/heads/workstreams/ps10-notification-export-integration-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-notification-export-integration"
+    },
+    {
+      "HEAD": "6c5a222d47d4421d820315c507d18197e1597602",
+      "branch": "refs/heads/workstreams/ps10-ohlc-integration-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-ohlc-integration"
+    },
+    {
+      "HEAD": "0ec816a03881dc882f074c703b260725a82a4b77",
+      "branch": "refs/heads/workstreams/ps10-order-support-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-order-support"
+    },
+    {
+      "HEAD": "4d58624359adca6b37644222ea9f31e4224e6c32",
+      "branch": "refs/heads/workstreams/ps10-order-support-assessment-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-order-support-assessment"
+    },
+    {
+      "HEAD": "6c78c61a8d7563648966f46ac8825e8e57b1a956",
+      "branch": "refs/heads/workstreams/ps10-order-support-download-fix-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-order-support-download"
+    },
+    {
+      "HEAD": "f1839c3eeed72b83686e20235a03d0fbb3f214c2",
+      "branch": "refs/heads/workstreams/ps10-order-support-integration-driver-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-order-support-driver"
+    },
+    {
+      "HEAD": "f146e762b055060d67b863a062251b2facd32ad5",
+      "branch": "refs/heads/workstreams/ps10-pending-creator-support-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-pending-creator-support"
+    },
+    {
+      "HEAD": "cf42daedb9d191bfbceb5241a70ebb93be4076b1",
+      "detached": "",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-pending-support-baseline"
+    },
+    {
+      "HEAD": "31d254b9ec03c675a9ccb9076256c8f4b0d6ea23",
+      "branch": "refs/heads/workstreams/ps10-price-view-codec-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-price-view-codec"
+    },
+    {
+      "HEAD": "0638ab5fabd15ed8ced6f6c03323d583e1afdfbb",
+      "branch": "refs/heads/workstreams/ps10-project-chart-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-project-chart"
+    },
+    {
+      "HEAD": "20ee6b184e35910bc15ec5faa4d22c8a4c08434c",
+      "branch": "refs/heads/workstreams/ps10-project-driver-fix-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-project-driver-fix"
+    },
+    {
+      "HEAD": "ff384a29c411347fbf90598cff657fa44098de2f",
+      "branch": "refs/heads/workstreams/ps10-project-integration-driver-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-project-orders"
+    },
+    {
+      "HEAD": "e8b66e7bd83d9893eeacc2bf1f1daed49e2eeaa1",
+      "branch": "refs/heads/workstreams/ps10-saved-chart-view-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-saved-chart-view"
+    },
+    {
+      "HEAD": "0e1fe67c1ecbbbdf6f233baa0af282ddbd2e8a18",
+      "branch": "refs/heads/workstreams/ps10-saved-view-integration-driver-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-saved-view-driver"
+    },
+    {
+      "HEAD": "52e597713422ade68f1c214e7a683c250f862850",
+      "branch": "refs/heads/workstreams/ps10-studio-integration-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-studio-integration"
+    },
+    {
+      "HEAD": "42fe5743cf21ee4994f2c0adf710558c6cddd2d9",
+      "branch": "refs/heads/workstreams/ps10-order-support-assembly-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-support-assembly"
+    },
+    {
+      "HEAD": "bf81f7af669a1e1ab42b1056e4039a4b673a4f15",
+      "branch": "refs/heads/workstreams/ps10-saved-view-responsiveness-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-view-responsiveness"
+    },
+    {
+      "HEAD": "71faafb53c87d728cc564afac6150279e2bc582c",
+      "branch": "refs/heads/workstreams/ps10-responsiveness-measurement-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-view-responsiveness-run"
+    },
+    {
+      "HEAD": "b4542b868e4b5c6c5df760636ff2a3d3afc9984b",
+      "branch": "refs/heads/workstreams/ps10-workspace-yield-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-workspace-yield"
+    },
+    {
+      "HEAD": "33ab427b380ec9c366a778b9f203d606a25d5c0f",
+      "branch": "refs/heads/workstreams/ps10-workspace-yield-baseline-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-workspace-yield-baseline"
+    },
+    {
+      "HEAD": "0feb480533af01db81b6d3abd95c02f82b8ac081",
+      "branch": "refs/heads/workstreams/ps10-workspace-yield-design-2026-10-26",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-workspace-yield-design"
+    },
+    {
+      "HEAD": "4b7a96aa38ce850e9136a74c59139cf0302f93ab",
+      "branch": "refs/heads/workstreams/ps10-workspace-yield-integration-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-workspace-yield-integration"
+    },
+    {
+      "HEAD": "4408f7370e599905670e35a50c7a0bd1abf05b06",
+      "branch": "refs/heads/workstreams/ps10-workspace-yield-assembly-2026-10-27",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ps10-yield-assembly"
+    },
+    {
+      "HEAD": "46b8a2dfc9944a6e6feabd3127d2a780f35da6da",
+      "branch": "refs/heads/phase-a/token-marketplace-evidence-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-token-marketplace-evidence"
+    },
+    {
+      "HEAD": "707ea4d653f69ac251bb1680b7007ff27b66af00",
+      "branch": "refs/heads/phase-a/night-orchard-workspace-studies-2026-10-25",
+      "operation_markers": [],
+      "status_display": [],
+      "status_hex": "",
+      "worktree": "/workspace/BARK-ui-workspace-studies"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "local_agent_inventory": [
+    "/root (this bounded migration coordinator only)"
+  ],
+  "other_live_collaboration_agents": 0,
+  "targeted_read_thread_observations": [
+    {
+      "threadId": "01a179e8-bf63-742b-8b9f-54a4c2c98075",
+      "status": "UNAVAILABLE_READ_DEADLINE",
+      "worker_contacted": false
+    },
+    {
+      "threadId": "01a17494-131a-75c8-a835-4f1c1930305c",
+      "status": "UNAVAILABLE_READ_DEADLINE",
+      "worker_contacted": false
+    }
+  ],
+  "remote_session_quiescence_not_certified_by_local_process_check": true,
+  "no_worker_message_or_dispatch": true
+}

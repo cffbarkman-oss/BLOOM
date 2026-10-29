@@ -1,0 +1,43 @@
+{
+  "attempts": [
+    [
+      "AE-T01-native-v1",
+      "reconciling",
+      5,
+      2,
+      0
+    ]
+  ],
+  "bytes": 53248,
+  "generation": 2,
+  "inspection": "immutable read-only sqlite3; no Store/application initialization",
+  "outbox": [
+    [
+      "AE-T01-native-v1:dispatch",
+      "AE-T01-native-v1",
+      "dispatch",
+      "acknowledged",
+      "01a17975-04f8-7da0-a885-797fd44c57cc"
+    ]
+  ],
+  "reservations": [
+    [
+      "AE-T01-native-v1",
+      "/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/closure.mjs"
+    ],
+    [
+      "AE-T01-native-v1",
+      "/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/closure.test.mjs"
+    ],
+    [
+      "AE-T01-native-v1",
+      "/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/check.mjs"
+    ],
+    [
+      "AE-T01-native-v1",
+      "/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/evidence"
+    ]
+  ],
+  "sha256": "72198db36320671f3d15b9052cef2f6b83b6b030047ba4201f4bb74ec3e6495e",
+  "source_path": "/workspace/BARK-ae-pilot/engineering/ae-pilot/control/runtime/attempt-state/attempts.sqlite"
+}
