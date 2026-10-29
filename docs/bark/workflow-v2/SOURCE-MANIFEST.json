@@ -93,6 +93,11 @@
       "sha256": "f31e9081841dd90489cbaf1fff0f64aba4a111b37b36021c9bc92a32d14b1ff2"
     },
     {
+      "path": "GROK-REAL-RESTRICTED-SETUP-OWNER-REPORTS.json",
+      "bytes": 9348,
+      "sha256": "a1c91fa9cb8a268983f7aa56f6de63fb14d9be55f9e750efa71aaabd5180cc2a"
+    },
+    {
       "path": "GROK-REMOTE-AUTH-BLOCKER-OWNER-RELAY.json",
       "bytes": 4615,
       "sha256": "31df2dfdf4c66139105401d3a10144cb8d9238cd6ff84a755131e978be1ed616"
