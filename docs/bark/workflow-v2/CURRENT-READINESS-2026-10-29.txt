@@ -22,7 +22,7 @@ Current gates:
 - Old WORKING admission/integration fence, reconciled leases and fresh external writer/scheduler observations.
 - Dedicated native CONTROL and each required worker's context/model/isolation/handoff verification; phased parallel capacity on this8GBMac.
 - DeepSeek through Codex completed the matched fixture with9/9 tests in66.923seconds. The base inspection was reconciled locally without repeating the model. Official Harness-only continuation, dependency repairs/qualification before wider adoption, full comparison and actual account costs remain pending; earlierHTTP402 is historical.
-- All twelve current statuses are saved/read back on the existing board, with three historical labels retained. Amended hosted CI, actual handoff-to-merge/postmerge/recovery pilots and independent approval remain. The exact PR13 integration-base protection rule is prepared but still awaits owner identity verification/save/readback.
+- All twelve current statuses are saved/read back on the existing board, with three historical labels retained. Amended hosted CI, actual handoff-to-merge/postmerge/recovery pilots and independent approval remain. The exact PR13 integration-base protection rule85547333 is saved/read back; the live PR requires independent approval and remains a draft.
 - No eligible independent GitHub reviewer supplied. Verifiedowner/PRauthor is cffbarkman-oss, which cannot approve its own PR. This blocks required final integration, not independent setup work.
 - CreativeFigma sign-in/full design chain, CodeArchitect isolatedrepair pilot, colleague collaboration and activation remain unverified or owner-deferred.
 

@@ -1,0 +1,378 @@
+Browser tab: 10, Title: "Implement amended Bark V2 architecture and verified migration controls by cffbarkman-oss · Pull Request #13 · cffbarkman-oss/BLOOM", URL: "https://github.com/cffbarkman-oss/BLOOM/pull/13".
+1 AXWebArea URL: github.com/cffbarkman-oss/BLOOM/pull/13, Implement amended Bark V2 architecture and verified migration controls by cffbarkman-oss · Pull Request #13 · cffbarkman-oss/BLOOM
+	2 container
+		3 link Description: Skip to content, Value: github.com/cffbarkman-oss/BLOOM/pull/13#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 button (collapsed) Secondary Actions: Expand
+					10 container
+						11 link Description: BLOOM, Value: github.com/cffbarkman-oss/BLOOM
+						12 pop up button (collapsed) Switch repository ( option shift r ), Secondary Actions: Expand
+			13 button Open quick search dialog, type / to search
+			14 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			15 pop up button Open user navigation menu
+				16 image User avatar
+			17 heading Repository navigation, Value: 2
+				18 text Repository navigation
+			19 container Repository
+				20 content list
+					21 link Description: Code, Value: github.com/cffbarkman-oss/BLOOM
+					22 link Description: Issues  (1), Value: github.com/cffbarkman-oss/BLOOM/issues
+				23 pop up button (collapsed) Description: More items, including current item, Secondary Actions: Expand
+	24 container diff-comparison-viewer-container
+		25 container
+			26 container Can Stack Banner
+				27 heading Can Stack Banner, Value: 2
+					350 text Can Stack Banner
+				28 container
+					351 text This pull request can be stacked with other pull requests.
+					29 link Description: Learn more about stacks, Value: gh.io/stacks-overview
+				30 button Preview stack
+				31 button Dismiss banner
+			32 heading Implement amended Bark V2 architecture and verified migration controls - #13, Value: 1
+				33 text Implement amended Bark V2 architecture and verified migration controls - # 13
+			34 button Edit title
+			35 button (collapsed) Status, Secondary Actions: Expand
+			36 pop up button (collapsed) Code, Secondary Actions: Expand
+			37 image Pull request
+			38 text Draft
+			39 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+			40 text wants to merge 23 commits into
+			41 link Description: workstreams/ps04-integration-2026-10-26, Value: github.com/cffbarkman-oss/BLOOM/tree/workstreams/ps04-integration-2026-10-26
+			42 text from
+			43 link Description: migration/workflow-v2-2026-10-28, Value: github.com/cffbarkman-oss/BLOOM/tree/migration/workflow-v2-2026-10-28
+			44 button Copy head branch name to clipboard
+			45 container Pull request navigation
+				46 container
+					47 link Description: Conversation  (0), Value: github.com/cffbarkman-oss/BLOOM/pull/13
+					48 link Description: Commits  (23), Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits, ID: prs-commits-anchor-tab
+					49 link Description: Checks  (6), Value: github.com/cffbarkman-oss/BLOOM/pull/13/checks
+					50 link Description: Files changed  (250), Value: github.com/cffbarkman-oss/BLOOM/pull/13/changes, ID: prs-files-anchor-tab
+			352 image Pull request
+			353 text Draft
+			354 heading Value: 2, Implement amended Bark V2 architecture and verified migration controls #13 cffbarkman-oss wants to merge 23 commits into workstreams/ps04-integration-2026-10-26 from migration/workflow-v2-2026-10-28 Copy head branch name to clipboard
+				355 link Description: Implement amended Bark V2 architecture and verified migration controls, Value: github.com/cffbarkman-oss/BLOOM/pull/13#top
+				356 text # 13
+				357 container
+					358 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					359 text wants to merge 23 commits into
+					360 link Description: workstreams/ps04-integration-2026-10-26, Value: github.com/cffbarkman-oss/BLOOM/tree/workstreams/ps04-integration-2026-10-26
+					361 text from
+					362 link Description: migration/workflow-v2-2026-10-28, Value: github.com/cffbarkman-oss/BLOOM/tree/migration/workflow-v2-2026-10-28
+					363 button Copy head branch name to clipboard
+		51 container
+			52 heading Conversation, Value: 2
+				53 text Conversation
+			54 container pullrequest-5054918086
+				55 heading @cffbarkman-oss cffbarkman-oss commented yesterday • edited , Value: 3
+					56 image @cffbarkman-oss
+					57 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					58 text commented
+					59 link Description: yesterday, Value: github.com/cffbarkman-oss/BLOOM/pull/13#issue-6084203927, ID: issue-6084203927-permalink
+					60 text •
+					61 pop up button (collapsed) edited , Secondary Actions: Expand
+						62 text edited 
+				63 pop up button (collapsed) Show options, Secondary Actions: Expand
+					64 image Show options
+				65 container
+					66 text Bark’s expanded workflow needs preserved history, scoped execution and verified handoffs before the old coordinator can transfer integration authority. This draft implements the latest owner amendments while keeping V2 inactive. Adds the approved 13-worker target roster, PROMPTS planning/manual assignment rules, exclusive CONTROL integration, separate Opus design/code roles and reusable read-only review capabilities. Sequential task numbers, twelve lifecycle states, durable uncommitted handoffs, scored finding adjudication and recovery records reuse the existing repository, task board and CI. Preserves the exact owner amendments and provenance, original 149 answers, 31 packages and six cross-checks, verified Mac/cloud archives, recovered original source commits and actual SDK destination generation-4 backup. Grok’s Core-read/Research-write qualification and owner-selected 25 March 2027 token expiries are retained. Validation: 66 local tests and historical-source validation pass; an independent specialist reviewed the source changes. All three required GitHub checks pass on this head for push and PR. All 89 changed files were read back byte for byte. Eight Codex OS/feature profiles, three reviewer write-denial profiles, six native Sonnet probes and an Opus Code Architect probe provide bounded environment evidence. DeepSeek through Codex passed the pinned fixture’s nine tests in 66.923 seconds. These results do not establish complete worker or integration acceptance. Remaining: old-authority freeze receipt and reconciled writers/leases; complete individual handoff, parallel and recovery pilots; official Harness comparison and dependency/runtime qualification; exact integration-base protection save/readback; Figma/design and Opus repair handoffs; eligible independent GitHub approval and the merge/post-merge pilot. Colleague setup is owner-deferred. No eligible reviewer is currently available; AI review does not replace that approval. This draft does not activate V2, transfer authority, restart historical features or authorize a release. 
+					67 link Description: Current state, Value: github.com/cffbarkman-oss/BLOOM/blob/04ebed39ec0aec3a8ee0ceaee43ca05f618d29e6/docs/bark/workflow-v2/CURRENT-STATE.json
+					68 text  · 
+					69 link Description: All ten stages and requirements, Value: github.com/cffbarkman-oss/BLOOM/blob/04ebed39ec0aec3a8ee0ceaee43ca05f618d29e6/docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json
+					70 text  · 
+					71 link Description: Independent source review, Value: github.com/cffbarkman-oss/BLOOM/blob/04ebed39ec0aec3a8ee0ceaee43ca05f618d29e6/docs/bark/workflow-v2/evidence/FINAL-AMENDMENT-SOURCE-REVIEW.json
+					72 text . Tracking: 
+					73 link Description: #14, Value: github.com/cffbarkman-oss/BLOOM/issues/14
+					74 text .
+				75 button (collapsed) Description: Add or remove reactions, ID: reaction-add-reaction-button-tooltip-anchor-26fcea02, Secondary Actions: Expand
+			76 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			77 container
+				78 link Description: Preserve Bark Workflow V2 approvals and construct inactive migration …, Help: Preserve Bark Workflow V2 approvals and construct inactive migration controls, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/8460a0305d59b80081ebe1f816874bce44433c14
+				79 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			80 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				81 image 4 / 6 checks OK
+			82 link Description: 8460a03, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/8460a0305d59b80081ebe1f816874bce44433c14
+			83 container
+				84 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+				85 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+				86 text  mentioned this pull request 
+				87 link Description:  yesterday, Value: github.com/cffbarkman-oss/BLOOM/pull/13#ref-issue-6084274243
+			88 link Description: [BARK-MIGRATION] Workflow V2 construction and readiness gates #14, Value: github.com/cffbarkman-oss/BLOOM/issues/14
+			89 text Open
+			90 image Progress: 53.0%
+			91 text 9 of 17 tasks
+			92 container commits-pushed-20e3801
+				93 container
+					94 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					95 text  added  4  commits 
+					96 link Description: yesterday, Value: github.com/cffbarkman-oss/BLOOM/pull/13#commits-pushed-20e3801
+			97 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			98 container
+				99 link Description: Record verified hosted checks, research preservation and blocked read…, Help: Record verified hosted checks, research preservation and blocked readiness gates, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/20e3801084fd3f36a1cf93f98152ce922926a032
+				100 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			101 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				102 image 4 / 6 checks OK
+			103 link Description: 20e3801, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/20e3801084fd3f36a1cf93f98152ce922926a032
+			104 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			105 link Description: Validate isolated DeepSeek config against installed Codex CLI, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/48528278ed9efd5b0c68f67c634bbb1291e46628
+			106 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				107 image 4 / 6 checks OK
+			108 link Description: 4852827, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/48528278ed9efd5b0c68f67c634bbb1291e46628
+			109 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			110 container
+				111 link Description: Preserve original Bloom source messages and historical reconciliation…, Help: Preserve original Bloom source messages and historical reconciliation gaps, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/58047070d242f6c75d718281f38518290e4195a4
+				112 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			113 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				114 image 4 / 6 checks OK
+			115 link Description: 5804707, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/58047070d242f6c75d718281f38518290e4195a4
+			116 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			117 container
+				118 link Description: Record verified construction checkpoint and exact remaining activatio…, Help: Record verified construction checkpoint and exact remaining activation gates, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/b8c469d1d5a1a9f7406403a5d0e1f8867a357493
+				119 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			120 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				121 image 4 / 6 checks OK
+			122 link Description: b8c469d, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/b8c469d1d5a1a9f7406403a5d0e1f8867a357493
+			123 container
+				124 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+				125 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+				126 text  mentioned this pull request 
+				127 link Description:  yesterday, Value: github.com/cffbarkman-oss/BLOOM/pull/13#ref-pullrequest-6087215705
+			128 link Description: DO NOT MERGE: verify required CI failures block main integration #15, Value: github.com/cffbarkman-oss/BLOOM/pull/15
+			129 text  Closed
+			130 container commits-pushed-c709b80
+				131 container
+					132 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+					133 text  added  18  commits 
+					134 link Description: yesterday, Value: github.com/cffbarkman-oss/BLOOM/pull/13#commits-pushed-c709b80
+			135 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			136 container
+				137 link Description: Verify main merge guards and native board; preserve provider and inte…, Help: Verify main merge guards and native board; preserve provider and integration access outcomes, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/c709b80234e35a813ad3d3289d1d255495942ec7
+				138 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			139 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				140 image 4 / 6 checks OK
+			141 link Description: c709b80, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/c709b80234e35a813ad3d3289d1d255495942ec7
+			142 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			143 container
+				144 link Description: Keep native project admission and acceptance under explicit CONTROL d…, Help: Keep native project admission and acceptance under explicit CONTROL decisions, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/15003642ea084f59f9c3b111b128f7d8039d7f8e
+				145 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			146 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				147 image 4 / 6 checks OK
+			148 link Description: 1500364, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/15003642ea084f59f9c3b111b128f7d8039d7f8e
+			149 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			150 container
+				151 link Description: Preserve Grok read-verification provenance and qualify remaining perm…, Help: Preserve Grok read-verification provenance and qualify remaining permission evidence, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/7eb8db7d26ec356e4c70aae92b8e0a59f2d921fa
+				152 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			153 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				154 image 4 / 6 checks OK
+			155 link Description: 7eb8db7, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/7eb8db7d26ec356e4c70aae92b8e0a59f2d921fa
+			156 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			157 container
+				158 link Description: Preserve failed Grok boundary test and approved scoped-access replace…, Help: Preserve failed Grok boundary test and approved scoped-access replacement, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/9240202f97666dcc3322935ba0d825e634176de9
+				159 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			160 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				161 image 4 / 6 checks OK
+			162 link Description: 9240202, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/9240202f97666dcc3322935ba0d825e634176de9
+			163 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			164 container
+				165 link Description: Record unsupported Grok remote secret binding and correct Research me…, Help: Record unsupported Grok remote secret binding and correct Research merge-permission assumptions, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/f88a1be73c4b2e9c0a94e654f9d8da2cac75459c
+				166 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			167 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				168 image 4 / 6 checks OK
+			169 link Description: f88a1be, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/f88a1be73c4b2e9c0a94e654f9d8da2cac75459c
+			170 link Description: @cffbarkman-oss, Value: github.com/cffbarkman-oss
+			171 link Description: Preserve owner approval and exact dummy-only official MCP pilot scope, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/6771ebdbf0dce4f35784de11bbae7b1a48bb9339
+			172 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				173 image 4 / 6 checks OK
+			174 link Description: 6771ebd, Value: github.com/cffbarkman-oss/BLOOM/pull/13/commits/6771ebdbf0dce4f35784de11bbae7b1a48bb9339
+			175 link Description: @cffbarkman-oss, Value: …
+			176 container
+				177 link Description: Preserve Grok dummy pilot results and approved native-registration ex…, Help: Preserve Grok dummy pilot results and approved native-registration extension, Value: …
+				178 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			179 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				180 image 4 / 6 checks OK
+			181 link Description: 9939c62, Value: …
+			182 link Description: @cffbarkman-oss, Value: …
+			183 link Description: Preserve original Grok pilot artifacts and owner dummy-card confirmation, Value: …
+			184 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				185 image 4 / 6 checks OK
+			186 link Description: 8a98e16, Value: …
+			187 link Description: @cffbarkman-oss, Value: …
+			188 container
+				189 link Description: Preserve native Grok dummy inheritance evidence and incomplete cleanu…, Help: Preserve native Grok dummy inheritance evidence and incomplete cleanup gate, Value: …
+				190 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			191 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				192 image 4 / 6 checks OK
+			193 link Description: ac94a5e, Value: …
+			194 link Description: @cffbarkman-oss, Value: …
+			195 link Description: Record approved Grok repository boundary and reviewed operational setup, Value: …
+			196 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				197 image 4 / 6 checks OK
+			198 link Description: cfe050e, Value: …
+			199 link Description: @cffbarkman-oss, Value: …
+			200 link Description: Record completed pilot cleanup and current ten-stage migration readiness, Value: …
+			201 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				202 image 4 / 6 checks OK
+			203 link Description: 1e422d1, Value: …
+			204 link Description: @cffbarkman-oss, Value: …
+			205 container
+				206 link Description: Preserve real restricted Grok setup reports and bounded native permis…, Help: Preserve real restricted Grok setup reports and bounded native permission test, Value: …
+				207 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			208 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				209 image 4 / 6 checks OK
+			210 link Description: b6cd53e, Value: …
+			211 link Description: @cffbarkman-oss, Value: …
+			212 container
+				213 link Description: Preserve native Research publication evidence and prepare one-shot Co…, Help: Preserve native Research publication evidence and prepare one-shot Core token denial check, Value: …
+				214 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			215 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				216 image 4 / 6 checks OK
+			217 link Description: f766381, Value: …
+			218 link Description: @cffbarkman-oss, Value: …
+			219 container
+				220 link Description: Record Core token denial, owner-confirmed expiry and old Grok GitHub …, Help: Record Core token denial, owner-confirmed expiry and old Grok GitHub disconnect, Value: …
+				221 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			222 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				223 image 4 / 6 checks OK
+			224 link Description: 9dcf472, Value: …
+			225 link Description: @cffbarkman-oss, Value: …
+			226 container
+				227 link Description: Preserve post-disconnect audit and qualify remaining service-side Gro…, Help: Preserve post-disconnect audit and qualify remaining service-side Grok access question, Value: …
+				228 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			229 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				230 image 4 / 6 checks OK
+			231 link Description: 20c2fad, Value: …
+			232 link Description: @cffbarkman-oss, Value: …
+			233 container
+				234 link Description: Record current Origin mutation tool surface without assuming Bark rea…, Help: Record current Origin mutation tool surface without assuming Bark reachability, Value: …
+				235 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			236 button (collapsed) 4 / 6 checks OK, Secondary Actions: Expand
+				237 image 4 / 6 checks OK
+			238 link Description: 3b79df3, Value: …
+			239 link Description: @cffbarkman-oss, Value: …
+			240 container
+				241 link Description: Recover original source objects for cold CI and record scoped Grok ac…, Help: Recover original source objects for cold CI and record scoped Grok access qualification, Value: …
+				242 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			243 button (collapsed) 6 / 6 checks OK, Secondary Actions: Expand
+				244 image 6 / 6 checks OK
+			245 link Description: f701545, Value: …
+			246 link Description: @cffbarkman-oss, Value: …
+			247 container
+				248 link Description: Implement final Bark V2 architecture and qualification controls, Value: …, Help: Implement final Bark V2 architecture and qualification controls Preserve the exact owner amendments and provenance; configure thirteen dormant implementors, exclusive CONTROL integration, reusable read-only reviews, sequential task records and complete handoff/adjudication contracts. Record native boundary proofs and the completed DeepSeek Codex fixture without claiming Harness adoption or operational activation. Validation: 66 deterministic tests and historical source integrity pass. Independent source review passed, including replacement-ref and hook rejection. Existing human approval, old-authority freeze, integration pilots and activation gates remain.
+				249 button (collapsed) Description: Commit message body, Secondary Actions: Expand
+			250 button (collapsed) 6 / 6 checks OK, Secondary Actions: Expand
+				251 image 6 / 6 checks OK
+			252 link Description: 04ebed3, Value: …
+			253 container event-34612467964
+				254 container
+					255 link Description: @cffbarkman-oss, Value: …
+					256 link Description: cffbarkman-oss, Value: …
+					257 text  changed the title  Preserve approved Workflow V2 history and add migration verification Implement amended Bark V2 architecture and verified migration controls
+					258 link Description: 47 minutes ago, Value: …
+			259 heading Merge info, Value: 2
+				364 text Merge info
+			260 container
+				365 container Reviews
+					366 container
+						367 heading Review required, Value: 3
+							368 text Review required
+						369 text At least 1 approving review is required by reviewers with write access.
+				370 container Checks
+					371 container
+						372 heading All checks have passed, Value: 3
+							373 text All checks have passed
+						374 text 6 successful checks
+						375 button (collapsed) Description: Expand checks, Secondary Actions: Expand
+				376 container Draft state
+					377 container
+						378 heading This pull request is still a work in progress, Value: 3
+							379 text This pull request is still a work in progress
+						380 text Draft pull requests cannot be merged.
+						381 button Ready for review
+				382 button (disabled) Merge pull request
+				269 pop up button (collapsed) Description: Select merge method, Secondary Actions: Expand
+				383 text You can also merge this with the command line.
+				270 button View command line instructions.
+			271 container issuecomment-new
+				272 container Add a comment, ID: new_comment_form
+					273 container
+						274 heading Add a comment, Value: 4, ID: previewable-comment-form-component-6259c51b-6f94-41c3-ae92-d37ebca68606-title
+							275 text Add a comment
+						276 text Comment
+						277 tab group Add a comment
+							278 tab (selected, settable, boolean) Write, Value: 1, ID: write_tab_previewable-comment-form-component-6259c51b-6f94-41c3-ae92-d37ebca68606
+							279 tab (selectable, settable, boolean) Preview, Value: 0, ID: preview_tab_previewable-comment-form-component-6259c51b-6f94-41c3-ae92-d37ebca68606
+						280 toolbar
+							281 container
+								282 button Heading, ID: action-bar-f32b4f9d-74e2-485b-a155-32a9f819f4e0
+								283 button Bold, ID: action-bar-fecc5755-0cc8-40c3-b72e-3e469a8741a9
+								284 button Italic, ID: action-bar-af57cf19-419e-4d5b-9fda-a13d49eb9343
+							285 pop up button (collapsed) Menu, ID: action-bar-593fbd8a-40e0-43dc-8003-faf004233292-button, Secondary Actions: Expand
+						286 container Write
+							287 container
+								288 text entry area (settable) Comment, ID: new_comment_field
+							289 link Description: Markdown, Value: …
+							290 button Add files
+					291 container partial-new-comment-form-actions
+						292 button Close pull request
+						293 button (disabled) Comment
+				294 text Remember, contributions to this repository should follow our 
+				295 link Description: GitHub Community Guidelines, Value: …
+				296 text .
+				297 container
+					298 text ProTip!  Add 
+					299 link Description: .patch, Value: …
+					300 text  or 
+					301 link Description: .diff, Value: …
+					302 text  to the end of URLs for Git’s plaintext views.
+			303 container partial-discussion-sidebar
+				304 container Description: Select reviewers, ID: pull-request-reviewers-form-5054918086
+					305 pop up button (collapsed) Reviewers, Secondary Actions: Expand
+					306 text No reviews—at least 1 approving review is required.
+				307 container Select assignees
+					308 pop up button (collapsed) Assignees, Secondary Actions: Expand
+					309 text No one—
+					310 button assign yourself
+				311 pop up button (collapsed) Labels, Secondary Actions: Expand
+				312 text None yet
+				313 container Select projects
+					314 pop up button (collapsed) Projects, Secondary Actions: Expand
+					315 text None yet
+				316 container Select milestones
+					317 pop up button (collapsed) Milestone, Secondary Actions: Expand
+					318 text No milestone
+				319 container Link issues
+					320 pop up button (collapsed) Development, Secondary Actions: Expand
+					321 text Successfully merging this pull request may close these issues.
+					322 text None yet
+				323 text Loading
+				324 container partial-users-participants
+					325 heading 1 participant, Value: 3
+						326 text 1 participant
+					327 link Description: @cffbarkman-oss, Value: …
+				328 button (collapsed) Lock conversation, Secondary Actions: Expand
+					329 text Lock conversation
+				330 button (collapsed) Archive pull request, Secondary Actions: Expand
+					331 text Archive pull request
+	332 container
+		333 heading Footer, Value: 2
+			334 text Footer
+		335 link Description: GitHub Homepage, Value: …
+		336 text © 2026 GitHub, Inc.
+		337 container Footer
+			338 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				339 text Footer navigation
+			340 content list Footer navigation
+				341 link Description: Terms, Value: …
+				342 link Description: Privacy, Value: …
+				343 link Description: Security, Value: …
+				344 link Description: Status, Value: …
+				345 link Description: Community, Value: …
+				346 link Description: Docs, Value: …
+				347 link Description: Contact, Value: …
+				348 button Manage cookies
+				349 button Do not share my personal information
+
+The focused UI element is 1 AXWebArea URL: github.com/cffbarkman-oss/BLOOM/pull/13, Implement amended Bark V2 architecture and verified migration controls by cffbarkman-oss · Pull Request #13 · cffbarkman-oss/BLOOM
