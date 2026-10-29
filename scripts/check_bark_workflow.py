@@ -27,7 +27,7 @@ assert hashlib.sha256((ROOT/'docs/bark/knowledge/READINESS-APPROVALS.json').read
 workflow=json.loads((DOC/'DECISION-REGISTER.json').read_text())
 workflow_ids=[d['id'] for d in workflow['decisions']]
 # Preserve the initial register exactly; append the four later owner approvals.
-assert len(workflow_ids)==25 and len(set(workflow_ids))==25 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,26)}, 'Workflow decision coverage failure'
+assert len(workflow_ids)==26 and len(set(workflow_ids))==26 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,27)}, 'Workflow decision coverage failure'
 assert hashlib.sha256(json.dumps(workflow['decisions'][:14],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='d8e8a874d03217622e2bd918c6735c79a50a3a861979b9fee9a68e0b7a5a8b77', 'Initial workflow decisions changed'
 later_sources={
     'V2-15':'GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json',
@@ -61,6 +61,17 @@ figma_source=json.loads((DOC/figma['source']).read_text())
 figma_owner=next(r for r in figma_source['records'] if r['message_id']=='msg_01a188d9-7e3c-7942-98f0-86c708684ae1')
 assert figma_owner['role']=='user' and figma['owner_message']['owner_message_id']==figma_owner['message_id']
 assert 'call_3f912c46b0634a7fadd556903ccda127' in figma_owner['text'] and 'done, i did it in safari, can you verify' in figma_owner['text']
+assert hashlib.sha256(json.dumps(workflow['decisions'][:25],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='2748bc0dce604b0fe5dd048b9060ebcaf48ba14f33d972f25815835f5942000b', 'Earlier25workflow decisions changed'
+app_decision=workflow['decisions'][25]
+assert app_decision['id']=='V2-26' and app_decision['source']=='sources/OWNER-CONTROL-APP-AND-PROMPTS-APPROVAL.json'
+assert hashlib.sha256((DOC/app_decision['source']).read_bytes()).hexdigest()=='53c187560c189bd6bbac31fb6252cff5b14963c30480bdbfd21e6e5cf22aa4b1', 'Original CONTROL App approval source changed'
+app_source=json.loads((DOC/app_decision['source']).read_text())
+assert app_source['message']['type']=='userMessage' and app_source['message']['id']==app_decision['owner_message']['owner_message_id']
+app_text=app_source['message']['content'][0]['text']
+assert app_text.startswith('<send_user_message_question_reply>\n') and app_text.rstrip().endswith('</send_user_message_question_reply>')
+app_answers=json.loads(app_text.split('\n',1)[1].rsplit('</send_user_message_question_reply>',1)[0])
+assert any('call_ca16f4d891704a898e575fa2d730e444' in row['questionItemId'] and row['answer']=='Approve the scoped CONTROL App setup' for row in app_answers)
+assert any('call_ee69283ba16e4579a508a862a0db1ed8' in row['questionItemId'] and row['answer']=='Authorize this planning-only message' for row in app_answers)
 roster=json.loads((DOC/'WORKER-ROSTER.json').read_text())
 assert roster['target_implementors']==13 and len(roster['workers'])==13
 assert len({w['id'] for w in roster['workers']})==13

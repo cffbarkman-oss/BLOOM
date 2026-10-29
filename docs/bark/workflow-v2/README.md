@@ -23,3 +23,5 @@ The migration operator is temporary. PROMPTS prepares owner-dispatched assignmen
 ## Current final amendments
 
 Use the V2.1 authority contract, WORKER-ROSTER.json, REVIEW-PROTOCOL.md, TASK-PROTOCOL.md and FINAL-ACCEPTANCE-REGISTER.json. Thirteen-worker capacity and specialist review are approved targets, not operational claims. Actual SDK generation4 preservation is now verified in evidence/SDK-DESTINATION-PRESERVATION-VERIFIED.json; current cutover/worker/pilot gates remain separate.
+
+The owner approved a [dedicated Core-only CONTROL App](CONTROL-APP.md). Its initial encrypted credential and authentication/read helper passed synthetic qualification; registration, real authentication, typed publication and actual human-review eligibility remain pending. The [original PROMPTS pilot-planning reply](sources/PROMPTS-PILOT-PREPARATION-REPLY.json) contains two proposed specifications and design classification. No task or worker was activated by that planning request.

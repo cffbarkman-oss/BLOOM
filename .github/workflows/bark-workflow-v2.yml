@@ -25,6 +25,11 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_bark_deepseek_preparation.py' -v
       - name: Pinned historical object recovery and rejection controls
         run: python3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v
+      - name: CONTROL App credential boundary (synthetic keys, no network calls)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bark-control-app-venv"
+          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements-bark-control-app.txt
+          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_app.py' -v
   accepted-runtime-contracts:
     name: Bark accepted runtime contracts
     runs-on: ubuntu-latest

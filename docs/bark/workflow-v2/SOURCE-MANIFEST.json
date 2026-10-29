@@ -291,6 +291,21 @@
       "path": "OWNER-FIGMA-MCP-ACCESS-APPROVAL.json",
       "bytes": 1108,
       "sha256": "830500ab9d546db0c50d1250b771230ef42bf6ec0bc9cfef845461f7a442b940"
+    },
+    {
+      "path": "OWNER-CONTROL-APP-AND-PROMPTS-APPROVAL.json",
+      "bytes": 1973,
+      "sha256": "53c187560c189bd6bbac31fb6252cff5b14963c30480bdbfd21e6e5cf22aa4b1"
+    },
+    {
+      "path": "PROMPTS-PILOT-PREPARATION-FIRST-REPLY.json",
+      "bytes": 3261,
+      "sha256": "39d68f4ba41b5d0e22b7f65f9b529690ea0667a25c78aed360d0f0c13f726076"
+    },
+    {
+      "path": "PROMPTS-PILOT-PREPARATION-REPLY.json",
+      "bytes": 14280,
+      "sha256": "4c17aee8368e8209e76f4d0b9c45ae8aabf8c1e5a2e277eb6eec07802536967e"
     }
   ]
 }

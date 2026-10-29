@@ -1,0 +1,30 @@
+BARK — BOUNDED CREATOR STUDIO DESIGN SCOPE FOR OWNER DECISION
+Status: PROPOSED. No approval or implementation assignment yet.
+
+Review source
+Original candidate at Core commit e007e07f331ca27e14aee02917aea0f6b0bf1184:
+docs/bark/workflow-v2/design-pilot/CREATOR-ROADMAP-PROPOSAL-SPEC.md
+SHA256 08507d1206fc24ef033b7ee74445ec11ad25923ca7bf4cd811cd7ab913bad20c
+Editable validation file: https://www.figma.com/design/pvZrEe3fI4U3Je20FrV5aO
+Desktop6:10, mobile8:101/8:253, states9:189, Spec10:277.
+PROMPTS source: planning reply in turn01a1894d-70b2-7703-b920-ac784f1234f4.
+
+Proposed approval
+Approve only D1-D5 for the existing roadmap editor/preview:
+1. D1 — show line/character counters using exactly the existing validator's counting and normalization rules.
+2. D2 — show targeted guidance for an overlong roadmap line, without changing the120-character/four-line limits or masking other errors.
+3. D3 — on mobile, provide a deliberate “View roadmap in preview” link. Show it only when the Roadmap preview section is enabled. Activation moves focus to the Roadmap heading; typing, preview updates and validation never move focus automatically. Do not reveal or enable a hidden Roadmap section.
+4. D4 — show the proposed helpful sentence when an enabled roadmap is empty; no export-schema or validation change.
+5. D5 — reuse the existing status region for “Updating preview…” during debounce/request. Preserve validation/error priority and avoid duplicate live-region announcements or stale success/status text.
+
+Approval qualifications
+- Defer the optional fade. No new animation is approved.
+- Keep existing production fonts. Arimo/Gelasio/Cousine are disclosed Figma stand-ins only; no pixel-match approval.
+- Preserve Obsidian & Champagne and green-for-financial-gains-only without reapproval.
+- Correct the original global library-absence claim to “the scoped search found none within the inspected scope.”
+- Mobile compositions are partial views with annotations for unchanged sections; they are not an approved complete production journey.
+- Keep all local/mock/synthetic labels, financial/permission rules, disclosures, digests, existing validation, export behavior, ordering/visibility and Undo/Reset semantics unchanged.
+- Interactions, accessibility, device coverage and performance require actual implementation tests; this design approval does not certify them.
+
+Effect of owner approval
+Record the exact approved source snapshot plus these qualifications as the versioned design baseline in Core. Update the controlled design documentation and verify independent implementor retrieval of that approved version. Any implementation still requires a PROMPTS-prepared canonical Issue, current reservation/base/scope and manual owner dispatch, followed by CONTROL review, CI and the required independent approval. No production deployment, release or immediate V2 activation is authorized.

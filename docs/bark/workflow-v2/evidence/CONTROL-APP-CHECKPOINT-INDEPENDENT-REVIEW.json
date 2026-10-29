@@ -1,0 +1,212 @@
+{
+  "utc_recorded": "2026-10-29T20:43:43.096Z",
+  "reviewer": "/root/history_verification",
+  "verdict": "PASS_CHECKPOINT_WITH_REMAINING_GATES",
+  "reviewed_source_files": [
+    {
+      "path": ".github/workflows/bark-workflow-v2.yml",
+      "bytes": 2699,
+      "sha256": "838a229c16a5277eff2cc56cec9fa6a06fc5cf36c10d4b234dfed2b8b9837869",
+      "sha": "19b5db8258d7322de59a1365e2eac1a06ae20c8d"
+    },
+    {
+      "path": "docs/bark/workflow-v2/CONTROL-APP.md",
+      "bytes": 4424,
+      "sha256": "4f0f378fd8f1eb27abfe7534407b7fc91e67da34b1f9bd790a10cb8dbb4ae8c5",
+      "sha": "6ff14408e582772b93daae184ecb631006cec391"
+    },
+    {
+      "path": "docs/bark/workflow-v2/CURRENT-READINESS-2026-10-29.txt",
+      "bytes": 6071,
+      "sha256": "9638bd73e9f544a7dd980ef98e7f9953c45827fa26c8b4a4bdbc0e5d09b820bc",
+      "sha": "8d97b50143ddaf0b3b7f8a00bb444bdab99cb1d5"
+    },
+    {
+      "path": "docs/bark/workflow-v2/CURRENT-STATE.json",
+      "bytes": 8018,
+      "sha256": "38c60b9667a23d950bf37972e2796bcb9dae2ee224bde64d6986e92f527d89c4",
+      "sha": "7cb5002fad7775c0014e555428cf10453b53ea77"
+    },
+    {
+      "path": "docs/bark/workflow-v2/DECISION-REGISTER.json",
+      "bytes": 16068,
+      "sha256": "ff23750bb1d91c63f48f971f5288d2170ad21b7f0cd32132eab8cd540ffe0e7f",
+      "sha": "b9a7a0ab93f408b99a3a96d4400067cff8c512a4"
+    },
+    {
+      "path": "docs/bark/workflow-v2/FINAL-ACCEPTANCE-REGISTER.json",
+      "bytes": 348969,
+      "sha256": "1dde7166bae89434c55e35cd571822d83623b2e5e90f5e9ef09d36cafdb63d03",
+      "sha": "3490a7fc805b11fa687267a84f4026de81894ccc"
+    },
+    {
+      "path": "docs/bark/workflow-v2/MIGRATION-LEDGER.json",
+      "bytes": 19476,
+      "sha256": "3b1dafbed1176bdc10682bea5241816b2c761fee4471d2393cb8a297cfd9e27d",
+      "sha": "37a6e6a27d78b653829dc67c985d52538e9017db"
+    },
+    {
+      "path": "docs/bark/workflow-v2/README.md",
+      "bytes": 3319,
+      "sha256": "2659bf371e6603a547feb96621a59c9b9f790baefb653d546a67612e0efe4cb1",
+      "sha": "74ba4c062424e0a62c3e3c8dd9cb8a1c793a7049"
+    },
+    {
+      "path": "docs/bark/workflow-v2/SOURCE-MANIFEST.json",
+      "bytes": 10787,
+      "sha256": "377b708db00b47f1e027430628f982b7d816495d6fa281c095b1e6e64defd337",
+      "sha": "0426f41e5fb81f3167f3b4e71f1c2f68773ee579"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-CREDENTIAL-STORE-ASSESSMENT.json",
+      "bytes": 2408,
+      "sha256": "ddb664daabd52465a86ace1925a052432b46c1f09b9ebe71fb7197f0495a3ecb",
+      "sha": "a6a2bbd95a445ffc5b63dcfd3d2007c869498029"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-DUMMY-KEYCHAIN-OBSERVATION.json",
+      "bytes": 2403,
+      "sha256": "77f43e94e11946baf1647c32429cd8c9721c083e6d1ea940af14c5ef9fe7b8f4",
+      "sha": "f08433b0cf99157923b1a63a2f57103d62b4a0d7"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-ENCRYPTED-STORE-NATIVE-TOOL-RESULT.json",
+      "bytes": 807,
+      "sha256": "6720eace8fa1b4110492ed615613d3b408221f32dae8698000a125223a17c535",
+      "sha": "5f4d89e47cf2992a661db39bf0d2e797db93ace7"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-ENCRYPTED-STORE-OBSERVATION.json",
+      "bytes": 7079,
+      "sha256": "89d4b87f0ec4d4874034a8025c2f79b170f3bc73fce54a1f70bfbdf68a413502",
+      "sha": "1e90d4ff2acbcfa80715e020150c2180953bd9d2"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-ENCRYPTED-STORE-STARTED.json",
+      "bytes": 691,
+      "sha256": "943ae634bf7a60153d3fa9280e5aa6524b5e80d86ecf1232339db6e7868fdb3d",
+      "sha": "d6edf0b65cd8f60fecd105eb41ddc19f19274195"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-OWNER-APPROVAL.json",
+      "bytes": 636,
+      "sha256": "6255a6ab187fe37c26423951a5d9fdcde314032626f50f96726bdd17ec0bd026",
+      "sha": "96b11f9cc6ab58dfe009d34b2c49a9627f555b30"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-SETUP-POSTEXECUTION-REVIEW.json",
+      "bytes": 961,
+      "sha256": "8d9cbc4b48f5c80387ed558e94df04638c15298c2aff22c4e8fc8a9624ed1541",
+      "sha": "dc56542247adf228e1d0033775d2f234d99d9358"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-SETUP-PREEXECUTION-REVIEW.json",
+      "bytes": 1019,
+      "sha256": "95aa34e63700849da1aa170cda7a96b7e2079b04a550d925ecc120778a3a3a6a",
+      "sha": "5b451e53733358bf1784c9a01a4dd53fd6ffbc3b"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/CONTROL-APP-SETUP-QUALIFICATION.json",
+      "bytes": 480,
+      "sha256": "f2e282638613ae1d0642e58d7fb9a9c3bf5fbeee7b15d6a7d70a315cb4428701",
+      "sha": "21684863c8b1cd7e658229c73bbd9c954bdbf454"
+    },
+    {
+      "path": "docs/bark/workflow-v2/evidence/PROMPTS-PILOT-PLANNING-DISPATCH.json",
+      "bytes": 1149,
+      "sha256": "1e2b258498e5ae2bbaf85fd980473aa8524e20bd8c7fcf793a31a85eab46858d",
+      "sha": "7c467dd2662e6e7644898a05b7ada4b6dff0e7a3"
+    },
+    {
+      "path": "docs/bark/workflow-v2/permission-tests/control-app-dummy-keychain-probe.py",
+      "bytes": 8004,
+      "sha256": "98d71e33f621739d2d24ce39d34a5e1beaaf653fa0841f89d28d94426054e331",
+      "sha": "7f3118de52945046090f187da565a2b0a16bad3a"
+    },
+    {
+      "path": "docs/bark/workflow-v2/permission-tests/control-app-encrypted-store-probe.py",
+      "bytes": 10227,
+      "sha256": "753572424dd68229a813d43f8a0e1f3e0775690d8d88fcfbbfb3ee031bc85581",
+      "sha": "7b7739cd4cc3b22a3cfb97fe45421aeae43e4f90"
+    },
+    {
+      "path": "docs/bark/workflow-v2/permission-tests/control-app-synthetic-store-read.py",
+      "bytes": 619,
+      "sha256": "94e0efd57ae57458c72b07ed35ef630aa15789ee0edc2228567fcd21cbc5af89",
+      "sha": "e1793c09e07c90dd82d5682ae8af8cd5c0ca0631"
+    },
+    {
+      "path": "docs/bark/workflow-v2/requests/DESIGN-PILOT-APPROVAL-SCOPE.txt",
+      "bytes": 2922,
+      "sha256": "ed1df4ea661a6e6c0fab048d0ce74d9abbd929519cd95f0c509022431e031135",
+      "sha": "bce60524416ca800458b95aed185a7ba1591f3dd"
+    },
+    {
+      "path": "docs/bark/workflow-v2/requests/PROMPTS-MIGRATION-PILOT-PREPARATION-REQUEST.txt",
+      "bytes": 6396,
+      "sha256": "c31eb9cf36b8dbb82d536182e6e0cda7f1ea33e220bd5d55059b7ea7e95c405f",
+      "sha": "fe0b528620acbed9c7a20d6437f23f4834d10412"
+    },
+    {
+      "path": "docs/bark/workflow-v2/sources/OWNER-CONTROL-APP-AND-PROMPTS-APPROVAL.json",
+      "bytes": 1973,
+      "sha256": "53c187560c189bd6bbac31fb6252cff5b14963c30480bdbfd21e6e5cf22aa4b1",
+      "sha": "1a96f9227bf104b9a9e0d7f4c6d3a5b2626c8b23"
+    },
+    {
+      "path": "docs/bark/workflow-v2/sources/PROMPTS-PILOT-PREPARATION-FIRST-REPLY.json",
+      "bytes": 3261,
+      "sha256": "39d68f4ba41b5d0e22b7f65f9b529690ea0667a25c78aed360d0f0c13f726076",
+      "sha": "126ac6b9c0270dbb8b0c3927797574ed45acbd4f"
+    },
+    {
+      "path": "docs/bark/workflow-v2/sources/PROMPTS-PILOT-PREPARATION-REPLY.json",
+      "bytes": 14280,
+      "sha256": "4c17aee8368e8209e76f4d0b9c45ae8aabf8c1e5a2e277eb6eec07802536967e",
+      "sha": "80c2b7afd67784e92323447adf00d46bb3bc57a1"
+    },
+    {
+      "path": "requirements-bark-control-app.txt",
+      "bytes": 898,
+      "sha256": "a9047a0ba5131afc4f856872aab40b7348635e9b28f6148015934b255ca7b9db",
+      "sha": "a4811fadb363dc29ef848d0b526bff38c5629c0a"
+    },
+    {
+      "path": "scripts/bark_control_app.py",
+      "bytes": 15866,
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "sha": "cf05eb663dc5f031e570ade51198803f276cc270"
+    },
+    {
+      "path": "scripts/check_bark_workflow.py",
+      "bytes": 7750,
+      "sha256": "2cc1757b0953dc176f395d2598d374e3952c45383447ce9be5f298f81414b3cd",
+      "sha": "20641e3c011f76b476098fdb548eff119f4e0816"
+    },
+    {
+      "path": "tests/test_bark_control_app.py",
+      "bytes": 9090,
+      "sha256": "2a5d124fd41f0ce44b580ec022b8b4642ad0ae7be116b4f4f7464639865611a1",
+      "sha": "c5071248ffdd793e3fae0def6034d6c049fb6aeb"
+    }
+  ],
+  "local_deterministic_tests": 81,
+  "source_validation": "PASS:149 exact owner answers,31packages,6crosschecks,workflow provenance/source hashes and bounded credential scan",
+  "earlier25_decision_rows_unchanged": true,
+  "earlier25_canonical_sha256": "2748bc0dce604b0fe5dd048b9060ebcaf48ba14f33d972f25815835f5942000b",
+  "adjudication": [
+    {
+      "id": "CONTROL-APP-EVIDENCE-COHERENCE",
+      "status": "Fix accepted and verified",
+      "evidence": "Initial20:15UTC Keychain facts/verdict separately nested; current20:42UTC assessment cites actual20:38UTC encrypted-store positive controls,44denials,cleanup and independent review",
+      "corrected_sha256": "ddb664daabd52465a86ace1925a052432b46c1f09b9ebe71fb7197f0495a3ecb"
+    }
+  ],
+  "hosted_ci_for_new_commit": "PENDING_AUTOMATIC_CHECKS",
+  "real_App_registered": false,
+  "real_credentials_collected": false,
+  "publisher_interface_qualified": false,
+  "human_review_eligibility_tested": false,
+  "V2_active": false,
+  "limits": "Code/evidence publication review only. Required actual App, native pilot, handoff/integration/recovery/CI/humanapproval/cutover gates remain."
+}

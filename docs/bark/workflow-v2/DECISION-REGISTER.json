@@ -300,6 +300,21 @@
       "date": "2026-10-29",
       "rationale": "Owner completed the exact displayed consent inSafari and asked to verify; native CLI authentication, actualwhoami and boundedfile/canvas operations independently corroborate capability.",
       "supersedes": []
+    },
+    {
+      "id": "V2-26",
+      "decision": "Approve setup and secure qualification of one dedicated CONTROL GitHub App installed only on BLOOM. Contents/Pullrequests/Issues write and Actions/Checks/Metadata read; protected interface must reject approvals, review dismissal and releases. No administration/workflows/secrets/deployments or other-repository grant, merge/release or activation approval.",
+      "status": "owner-approved setup; GitHub email verification and credential/interface qualification pending; no App registered or real keys collected",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-CONTROL-APP-AND-PROMPTS-APPROVAL.json",
+      "owner_message": {
+        "owner_message_id": "01a18944-00be-7112-8cb1-4af05c032a75",
+        "turn_id": "01a18943-fcf7-7811-bf90-f926315feaa7",
+        "source": "sources/OWNER-CONTROL-APP-AND-PROMPTS-APPROVAL.json"
+      },
+      "date": "2026-10-29",
+      "rationale": "Direct owner approval to exact reviewed permission proposal aeef98c88d8e7efe21d4b605c4ddd845136063f6ccf04a129ba9ec9b449ca540. Human approval eligibility must be actually verified; no author relabeling or protection bypass.",
+      "supersedes": []
     }
   ]
 }

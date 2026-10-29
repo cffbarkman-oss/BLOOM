@@ -50,9 +50,12 @@
         "evidence/CLAUDE-ENVIRONMENT-BOUNDARIES.json",
         "evidence/REVIEW-CAPABILITY-BOUNDARIES.json",
         "evidence/INTEGRATION-PROTECTION-VERIFIED.json",
-        "evidence/CLAUDE-SCOPED-FILE-PROBE-VERIFIED.json"
+        "evidence/CLAUDE-SCOPED-FILE-PROBE-VERIFIED.json",
+        "evidence/CONTROL-APP-OWNER-APPROVAL.json",
+        "evidence/CONTROL-APP-ENCRYPTED-STORE-OBSERVATION.json",
+        "evidence/CONTROL-APP-SETUP-POSTEXECUTION-REVIEW.json"
       ],
-      "remaining": "Grok scope qualified; current8Codex OS/feature profiles,3reviewer profiles and6Sonnet+Opus native tool boundaries passed. Exact integration-base protection saved/read back; whole-environment/CONTROL integration qualification remains. Colleague owner-deferred.",
+      "remaining": "Grok scope qualified; current8Codex OS/feature profiles,3reviewer profiles and6Sonnet+Opus native tool boundaries passed. Exact integration-base protection saved/read back; whole-environment/CONTROL integration qualification remains. Colleague owner-deferred. Owner-approved Core-only CONTROL App auth/read setup helper has12key-free tests and actual synthetic protected-store qualification; GitHub email/registration/real identity and typed integration operations remain.",
       "responsible": "CONTROL / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -65,7 +68,7 @@
         "CI-VERIFICATION.json",
         "REVIEW-PROTOCOL.md"
       ],
-      "remaining": "All3required hosted names passed on8fe26157 for push/PR.69local tests/source validation pass after subsequent source fixes; new checkpoint needs exact-head CI. Existing board12states verified. Full task-to-merge/independent-approval pilot remains.",
+      "remaining": "All3required hosted names passed one007e07f for push/PR.69local tests/source validation pass after subsequent source fixes; new checkpoint needs exact-head CI. Existing board12states verified. Full task-to-merge/independent-approval pilot remains.",
       "responsible": "CONTROL / PROMPTS",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -119,7 +122,7 @@
         "REVIEW-PROTOCOL.md",
         "TASK-PROTOCOL.md"
       ],
-      "remaining": "69deterministic local tests pass; both original DeepSeek implementations pass9/9 protected tests. Fair Harness variant, real native parallel/recovery/CONTROL/CI/independent-approval/merge/postmerge and Opus repair/design chain qualification remain.",
+      "remaining": "69deterministic local tests pass; both original DeepSeek implementations pass9/9 protected tests. Fair Harness variant, real native parallel/recovery/CONTROL/CI/independent-approval/merge/postmerge and Opus repair/design chain qualification remain. PROMPTS returned two scoped pilot proposals; mainSol task isMEDIUM and requires owner exception or alternateLOW selection. No issue/number/reservation/launch yet.",
       "responsible": "CONTROL / implementors / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
