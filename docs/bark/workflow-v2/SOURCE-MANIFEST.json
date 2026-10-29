@@ -68,6 +68,11 @@
       "sha256": "9898fab306d6d68f559014682a3f3f55a24f016c287d757cbdd233b26202f23d"
     },
     {
+      "path": "GROK-NATIVE-PERMISSION-TEST-OWNER-REPORT.json",
+      "bytes": 4714,
+      "sha256": "038a1a8042bdc7b4d658f5a52eae7708f7ac898c19cd1ddebd7b26614cad7b17"
+    },
+    {
       "path": "GROK-ORIGINAL-PILOT-EVIDENCE.json",
       "bytes": 10853,
       "sha256": "9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37"
@@ -76,6 +81,21 @@
       "path": "GROK-ORIGINAL-VERSION-AND-DIGEST.txt",
       "bytes": 4080,
       "sha256": "f3738e52ed63e3a5ae21925af7074c7d4cc836780fe2efecf6b64714fa12feb7"
+    },
+    {
+      "path": "GROK-ORIGINAL-core-setup-record.json",
+      "bytes": 1751,
+      "sha256": "0e1d7bc52146b54eb87b8d0c215cefe6bba28ff4527bed6b89f89f8ca1950572"
+    },
+    {
+      "path": "GROK-ORIGINAL-native-permission-probe-evidence.json",
+      "bytes": 5542,
+      "sha256": "bde5676abf7b4f0431e674b508606c284a29c7aa0c674ddabdfc21fb2f521749"
+    },
+    {
+      "path": "GROK-ORIGINAL-research-setup-record.json",
+      "bytes": 2353,
+      "sha256": "0faa4ce1508f2eaa2e4101a9d3772625720f323d1261bf4481b3f79a0ee4566f"
     },
     {
       "path": "GROK-PERMISSION-PROBE-OWNER-RELAY.json",
