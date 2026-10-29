@@ -2,13 +2,13 @@
 
 **No cutover event has occurred.** The target CONTROL appointment is owner-approved; operational authority depends on this verified transition. Do not silently reassign old leases or mutate an old controller merely to inspect it.
 
-Verified Mac preservation set: 6,956 source files read back with SHA-256 checks; three Git bundles verified; dirty HEAD patches and repository/status/ref inventories preserved. Archive is 256,109,532 bytes, SHA-256 `610ccc4887914af6d6ffec16d71473bda42f888fd0784522fd510c212e9db2b3`. Local location is in the migration preservation manifest. Dependency/build caches are excluded. SQLite databases use read-only backup API copies; no application controller initialization occurs. Cloud state is a separate required preservation set.
+Verified Mac preservation set: 6,956 source files read back with SHA-256 checks; three Git bundles verified; dirty HEAD patches and repository/status/ref inventories preserved. Archive is 256,109,532 bytes, SHA-256 `610ccc4887914af6d6ffec16d71473bda42f888fd0784522fd510c212e9db2b3`. Local location is in the migration preservation manifest. Dependency/build caches are excluded. SQLite databases use read-only backup API copies; no application controller initialization occurs. Cloud state is a separate required preservation set. The private cloud export at6718032159bb00547d43d1223a2b5a1bc5f9e800 is now independently retrieved/restored: all112snapshots,199refs/1275commits/17635objects and source-journal snapshots verify. Five original missing commits are recovered; nine remote-only tips and205filemodes are covered by the existing verified Mac bundle. Actual destination generation4 backup/currentwriters and the explicit authority fence remain separate required gates.
 
 Baseline set:
 
 - Published carrier `d9d282f871a105c2c7944383d1fc9d46ab89f05c`.
 - Accepted finite I11 runtime `a0bb766c805b749a0009de01af3f5c4343710616` and independent review `378c466e494803d60897de25424f91599cde51e6`.
-- Unpublished cloud metadata reported as d01a4aa3: preserve/review its exact full commit and delta separately.
+- Cloud metadata d01a4aa30b9b86c81792f63dd0a27c76b241597c: originalcommit/delta preserved in the verified export; review/reconcile its11documentation/register files before adoption. No runtime change inferred.
 - CP-C04 packet 7113229c: publication is not execution.
 - CP-C03 original candidate `74536f6d462695dc2ffc1ef15c4dee512bb3ba42` remains unaccepted; original failing browser evidence preserved. Mac correction SHA-256 `d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435` is verified as saved evidence, not accepted code.
 - CP-R01 actual saved session `8685ffa2-985b-498b-b3d6-fdb039621942` reviewed the original candidate, not the correction; result pending adjudication. Do not replay its stale not-started reservation.

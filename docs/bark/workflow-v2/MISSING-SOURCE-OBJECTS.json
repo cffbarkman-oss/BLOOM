@@ -10,5 +10,11 @@
   ],
   "clone_is_shallow": false,
   "remote_refs_cloned": 97,
-  "impact": "Published runtime bytes and 27 I11 receipts match, but standalone historical source verification fails without these original objects. Requires verified cloud source/export; no fabricated replacement objects or relaxed checks."
+  "impact": "Published runtime bytes and 27 I11 receipts match, but standalone historical source verification fails without these original objects. Requires verified cloud source/export; no fabricated replacement objects or relaxed checks.",
+  "status": "RECOVERED_AND_INDEPENDENTLY_VERIFIED_2026_10_29",
+  "original_gap_retained_for_provenance": true,
+  "recovery_source": "6718032159bb00547d43d1223a2b5a1bc5f9e800",
+  "recovery_pack_manifest": "history-recovery/MANIFEST.json",
+  "recovery_evidence": "evidence/CLOUD-PRESERVATION-RESTORATION-ASSESSMENT.json",
+  "current_impact": "Five original source commit IDs and raw bytes recovered; unchanged sourcechecker and all10existingworkspacecontracts pass via pinned94objectlookup. HostedCIpublication/execution is separate."
 }

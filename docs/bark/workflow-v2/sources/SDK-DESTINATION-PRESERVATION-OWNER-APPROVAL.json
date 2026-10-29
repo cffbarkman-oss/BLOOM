@@ -1,0 +1,14 @@
+{
+  "scope": "Explicit one-time authorization to send the reviewed SDK destination preservation-only request; no model/inference/authrepair/task replay/authoritytransfer.",
+  "records": [
+    {
+      "source_file": "rollout-2026-10-28T23-28-29-01a18374-7089-7a82-ac40-d7cb28ad1ce6_01a184a1-0bac-7412-9cf1-7896758ad005.jsonl",
+      "line": 4210,
+      "timestamp": "2026-10-29T15:15:32.460Z",
+      "message_id": "msg_01a1883b-07e8-7441-807e-55c1235512c7",
+      "role": "user",
+      "text": "<send_user_message_question_reply>\n[{\"questionItemId\":\"[\\\"request_user_input_async\\\",\\\"call_564feb7389da49af97f7dffcc08cbbb1\\\",0]\",\"question\":\"May I send the reviewed [preservation-only request](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/SDK-DESTINATION-PRESERVATION-REQUEST.txt) to “Bark - SDK pilot continuation”? It requests a bounded read-only backup of that destination’s actual journal, with no model calls, authentication repair, task replay or authority transfer. Your workflow requires explicit permission for messages to another chat; the earlier approval covered WORKING only.\",\"answer\":\"Authorize the preservation message\"}]\n</send_user_message_question_reply>\n",
+      "sha256": "f4b3c8ef553f02e1bf8328ae5871ffff03cd7d51c823e7a3058ea5e4d1a20f63"
+    }
+  ]
+}

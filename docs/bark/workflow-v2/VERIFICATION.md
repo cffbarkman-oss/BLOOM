@@ -1,25 +1,32 @@
 # Migration verification matrix
 
+Current resolution, 29 October 2026: [Grok access qualification](evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json) is complete for the approved current shared-caller scope. [Cloud restoration](evidence/CLOUD-PRESERVATION-RESTORATION-ASSESSMENT.json) verifies all 177 transport files, 112 snapshots and the five original missing commits. The unchanged source checker and 10 workspace contracts pass with the pinned 94-object lookup; four new recovery/rejection tests pass. Hosted CI and all activation gates remain separate.
+
 This record separates construction, local tests, live integration and activation. No stage is complete merely because files exist.
 
 | Stage | Current evidence | Required remaining acceptance |
 |---|---|---|
-| 0 Audit/preserve/freeze | Mac preservation verified; current GitHub carrier/main/PR heads read; CP-C03/CP-R01 saved evidence recovered; cloud preservation request sent with owner authorization | Retrieve/verify complete cloud export, writer state, journals/leases/outboxes and explicit old-authority fence |
-| 1 History migration | Original V2 approval and proposals recovered; 149/C/P/X checks independently verified; incremental PROMPTS source and structured provenance prepared | Initial source and structured knowledge published/read back; additional original Bloom and context records in this checkpoint; exact missing-reply and originating-chat gaps retained |
-| 2 Repositories/permissions | Existing private Core retained; private Research created and verified | Grok Core-ref denial FAILED; owner-approved restricted replacement and new positive/negative tests pending; colleague identity/grants; effective worker restrictions |
-| 3 Tasks/protection/CI | Task/Issue contract, negative controls and CI constructed; original main rule inspected; independent approval strengthening prepared | Main save/readback complete with three required checks and independent approval; private board with 14 states created and Issue14 blocked; ready negative PR15 required failures/disabled merge verified and closed. Effective direct-push/worker restrictions and eligible independent review still pending |
-| 4 CONTROL | Approved target authority and recovery contract constructed | Stable shared local repository, dedicated native session, validated capture/review context, actual fenced authority transfer |
-| 5 Five workers | Approved models preserved; Codex login present; native Sonnet and Opus model probes; isolated native DeepSeek configuration parses; owner-entered direct provider check returns HTTP402 | Local worktrees/config/session isolation, DeepSeek auth/provider/tool pilot, three native Claude environments, effective prohibited-operation tests |
-| 6 Grok/Opus | Research corpus published/read back; TOKEN identity/read report hashes match; bounded probe created both refs and Core prohibition FAILED; account-wide restricted replacement approved, forms prepared; Opus model probe and official local Figma plugin installation succeed | Original bot contracts, effective Core-read-only/Research-write enforcement and file publishing, Figma MCP auth/read/write, approved design package and independent worker retrieval |
-| 7 End-to-end pilots | Local artifact/ownership infrastructure fixtures pass; no synthetic product feature created | Real approved low-risk task via PROMPTS→worker→CONTROL→PR/CI→independent human approval→merge→post-merge/recovery; DeepSeek-specific pilot |
-| 8 Activation | Target cutover/admin activation authorized conditionally by owner | All mandatory gates pass; old controller fenced, explicit event recorded; no old task replay or feature assignment |
-| 9 Measurement | Scorecard and requested worker/model fields constructed | Actual observation windows, accepted-task/merge/quality/cost/recovery evidence; no invented zeroes or throughput claims |
+| 0 Audit/preserve/freeze | Verified Mac set and restored private cloud export; all 112 snapshots, refs/objects and source-journal backups checked; five original commits recovered; nine remote-only heads/modes corroborated | Actual destination journal/current writers, fresh external quiescence, reconciled leases/outboxes and explicit old-authority fence |
+| 1 History | Exact original owner decisions/qualifications and later source provenance preserved; latest PROMPTS overlap reconciled | Inaccessible original-message/attachment/specialist-contract gaps remain explicit; no guessed reconstruction |
+| 2 Repositories/permissions | Current approved Grok access qualified with recorded limits; private Core/Research established | Implementation-worker/direct-push restrictions; owner-deferred colleague identity/access |
+| 3 Tasks/protection/CI | Board/protection/required checks and negative merge gate recorded; four offline history-recovery controls and 10 unchanged workspace contracts pass locally | Hosted CI on new recovery code and eligible independent approval; no weakened source check |
+| 4 CONTROL | Target contract and capture/recovery tools prepared | Native session/worktree, context, exclusive fenced transfer |
+| 5 Five workers | Target models retained; finite native probes and isolated provider configuration | Live native routing, context, permissions, recovery and DeepSeek auth/pilot |
+| 6 Grok/Opus | Grok current access and corpus preservation qualified; Opus model/plugin checked | Owner-deferred Figma authentication/design handoff and actual design-to-worker retrieval |
+| 7 End-to-end pilots | Infrastructure fixtures and source checks recorded | Real original-workflow and DeepSeek tasks through CONTROL, CI, independent human approval, merge and post-merge recovery |
+| 8 Activation | Conditional target appointment approved; no effective event | All required gates, old-authority fence and exclusive successor acknowledgement |
+| 9 Measurement | Scorecard prepared | Real accepted-output, quality, cost, review/rework and recovery observations |
+
 
 Local tests cover complete binary/untracked/ignored-in-scope/rename/deletion/mode/symlink reconstruction; conflicting ownership and case aliases; unresolved dependencies/cycles; wrong base; changed specs; missing self-review; bounded credential detection; corrupted/missing/interrupted snapshots; stale epochs/assignment obligations/main; hidden-index edits and Git replacement refs. These are infrastructure fixtures, not a passing product pilot or effective operating-system permission verdict.
 
 Preserve existing `Static artifact integrity`. The new workflow adds `Bark workflow contract and handoff` and `Bark accepted runtime contracts`, using actual existing Node tests and built-in Python tooling. Browser, database, financial execution, full accessibility/native/mobile and specialist security qualification remain separate where not demonstrated. Do not label these narrow checks a complete application test suite.
 
 Hosted negative test completed in ready PR15: both deliberate failures marked Required, independent review required, merging blocked and button disabled. PR15 closed without merge; branch and evidence preserved. This does not establish direct-push denial or isolate check failure from the simultaneous missing-review gate. Required independent approval must be supplied by an eligible human; never manufacture it through the PR author.
+
+## Historical verification chronology
+
+The earlier failures below remain historical evidence; the current restoration and recovery results above supersede only their resolved gaps.
 
 A fresh full-history Mac clone verified all 27 I11 evidence artifact hashes and zero phase-a runtime differences from the accepted runtime. However, 5 of 30 referenced original commits in the current assembly manifest are absent from the published repository. The original source-verification tests fail at the first missing commit (092d7130...). Preserve MISSING-SOURCE-OBJECTS.json and the actual failure log; do not replace those commits or weaken verification. The cloud preservation export must resolve this before readiness. CI uses full history and the existing phase-a npm build/test command rather than assuming generated kernel files already exist.
 

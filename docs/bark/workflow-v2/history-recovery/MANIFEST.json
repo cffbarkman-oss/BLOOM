@@ -1,0 +1,491 @@
+{
+  "provenance_commit": "6718032159bb00547d43d1223a2b5a1bc5f9e800",
+  "existing_verification_repository_head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "closure_objects_checked": 13881,
+  "required_commits": [
+    "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+    "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+    "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+    "f124407bd1107c58ee6906f845696759caa0aa5b",
+    "f146e762b055060d67b863a062251b2facd32ad5"
+  ],
+  "objects": [
+    {
+      "oid": "06e3778da8407a288d0dbeca4fa4a7f0d6e97ae5",
+      "type": "tree",
+      "bytes": 1350
+    },
+    {
+      "oid": "08062b15906ee8b2007419beb6aea8558497ba52",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "08bf441d0768a643c9724e8f9538f1c165c30456",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+      "type": "commit",
+      "bytes": 301
+    },
+    {
+      "oid": "0956a0bfc23f7b7e713fa156197e90366e390e8b",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "0cf00069a3e6e3e1af41e893a3d82d8e41125e7c",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "0e9794d68c72e370f09e7da8f8a2c841e9631ebb",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "10cc922c7d7ff39d214279ee2542314c9c5a4f36",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "142cd6f4549a05337ca30daa75e357158f72926d",
+      "type": "tree",
+      "bytes": 516
+    },
+    {
+      "oid": "14bcf3e9cde60c36cc08fdb01febf79ad06664bb",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "16be4a16032cb8bb411820e1cb4f7f8624dbe9ba",
+      "type": "tree",
+      "bytes": 288
+    },
+    {
+      "oid": "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+      "type": "commit",
+      "bytes": 303
+    },
+    {
+      "oid": "20de216d3c1317ab3ea3b96c1fcdf41b8cae7e7e",
+      "type": "tree",
+      "bytes": 283
+    },
+    {
+      "oid": "2240ef7f918335fbd6948a765fbee03a99cd40d3",
+      "type": "tree",
+      "bytes": 136
+    },
+    {
+      "oid": "26e2b566b874f3c58dff93f431ad46321593be51",
+      "type": "tree",
+      "bytes": 1350
+    },
+    {
+      "oid": "285466a88d9dae8f2435d4dd073a72331a89ba74",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "293b97126624d08386e34ec9402722918b7e880b",
+      "type": "tree",
+      "bytes": 1350
+    },
+    {
+      "oid": "2958fcc88cd180e67e86a679966837c8091d3e72",
+      "type": "tree",
+      "bytes": 288
+    },
+    {
+      "oid": "2ef75a226fe4d6b68ba259c4491dd107a96d378f",
+      "type": "commit",
+      "bytes": 305
+    },
+    {
+      "oid": "30a3fe56941ad07b822a7a70cfcb4fd5061a014a",
+      "type": "tree",
+      "bytes": 1350
+    },
+    {
+      "oid": "3118a5012b0f13e15e12385925821656748a3312",
+      "type": "tree",
+      "bytes": 245
+    },
+    {
+      "oid": "35dbed9eaefa04d99bef17305a3ac5413aef10bb",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "3c2b69039b8bd2147dd61f910b7fdb9eb0a1f422",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "3e4341345a417996e55738d4af2bbae56e2aea69",
+      "type": "tree",
+      "bytes": 516
+    },
+    {
+      "oid": "3f9f81616fe07da47e8d5d0531649b9b96a965d2",
+      "type": "commit",
+      "bytes": 311
+    },
+    {
+      "oid": "4130adf62a4768d26d2d124257980fa168ae0300",
+      "type": "commit",
+      "bytes": 308
+    },
+    {
+      "oid": "4188d1e4cc2eb17853ccb2e87ca707e98255d045",
+      "type": "tree",
+      "bytes": 283
+    },
+    {
+      "oid": "440432db1be55c6114b5691a9e484359a470e6a2",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "444571db5b64dce921a5707d1441cbe8a8765dd9",
+      "type": "commit",
+      "bytes": 298
+    },
+    {
+      "oid": "4651fd6a7ac7eb7523712cc7a7a8bb6949aa53df",
+      "type": "tree",
+      "bytes": 245
+    },
+    {
+      "oid": "48668507f95478bb34741f25e245000ea80448ae",
+      "type": "tree",
+      "bytes": 1826
+    },
+    {
+      "oid": "4d06b7671c55fd48e2ba0527a1db5a1af5d9a4c9",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "4efc82dfa2e1d77ab8a3366344198bd9e38807b6",
+      "type": "tree",
+      "bytes": 702
+    },
+    {
+      "oid": "501879257cc3f349d11ae80d7931896f05954da9",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "52640ca729279b28a1f432201e855e6cde069e67",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "53a474394eee2f276862fcbdd61117d4d78b1a10",
+      "type": "commit",
+      "bytes": 305
+    },
+    {
+      "oid": "5afc19a2cbd245108e0e44b4d9452c7f238fc306",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "5cae625551f557677bcdbda31901b186dc554e90",
+      "type": "tree",
+      "bytes": 1350
+    },
+    {
+      "oid": "5d09c2651d29acf53b9d797e1fc5f6470a7e8bb7",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "616f39fd37cebb51ec32a1428c0e161daa86f6c1",
+      "type": "tree",
+      "bytes": 261
+    },
+    {
+      "oid": "64216b992aa46ae0043d40b04b329d882488c2ac",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "64b7cff008f93bfbb8ddbcbd14a254328fa088b5",
+      "type": "tree",
+      "bytes": 1350
+    },
+    {
+      "oid": "6648cdede8e1a8801a72f5368a3678cba3f68bf7",
+      "type": "tree",
+      "bytes": 516
+    },
+    {
+      "oid": "6a04d6ed7e0e7f63fd0a2b5251404f73956a24de",
+      "type": "tree",
+      "bytes": 516
+    },
+    {
+      "oid": "6a4fc3cfcb23d61fa450bb7ff87330ae0c65815b",
+      "type": "tree",
+      "bytes": 1350
+    },
+    {
+      "oid": "6afc0d94bdaacc69e89a4d29cd3c3bfde8570872",
+      "type": "tree",
+      "bytes": 288
+    },
+    {
+      "oid": "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+      "type": "commit",
+      "bytes": 287
+    },
+    {
+      "oid": "7315c655f390a2d7ced6b31a429515dfc9f03934",
+      "type": "tree",
+      "bytes": 38
+    },
+    {
+      "oid": "76b00d3586c46c3fc893e713c22e02f97a285202",
+      "type": "tree",
+      "bytes": 245
+    },
+    {
+      "oid": "795d5e2027e18a0382d7c90342bb252a60f5120a",
+      "type": "tree",
+      "bytes": 705
+    },
+    {
+      "oid": "7ad48337be6be255208de1db502064e2edaece10",
+      "type": "tree",
+      "bytes": 885
+    },
+    {
+      "oid": "7d81d81baa4af05c15e86d450c4cb69bdce95e91",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "82297b70bba24fb90dbbd4ab8e38f2dbf32995fb",
+      "type": "tree",
+      "bytes": 705
+    },
+    {
+      "oid": "8701426d38679d69ef4314476615364baec30405",
+      "type": "tree",
+      "bytes": 288
+    },
+    {
+      "oid": "87bd37f919a08cdcd0b718dd303ae3a54a30441a",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "889b62716bb5c3f160facdcbbd629dc229dcf542",
+      "type": "tree",
+      "bytes": 1826
+    },
+    {
+      "oid": "891e693782e1560909e33eeda536f94c07db6c44",
+      "type": "tree",
+      "bytes": 1350
+    },
+    {
+      "oid": "8ab25dc952454358bee3091adb5b14ed305d000e",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "8bc4bebf55ec67dbec70b71e524a7664d3929258",
+      "type": "tree",
+      "bytes": 288
+    },
+    {
+      "oid": "9310c574516f850ddc7d12e7f07c3ff78544d6fe",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "931267ebf75f10352eeba7f45213f9c810683695",
+      "type": "tree",
+      "bytes": 288
+    },
+    {
+      "oid": "93e785f56d60d898c833bf84639f2c7b13770b8b",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "96692ad5c42a79a3fb64ce5be532363af8114157",
+      "type": "tree",
+      "bytes": 516
+    },
+    {
+      "oid": "9859bbcd99f50ca21e418b13de37a47a2a8ab139",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "9944fd492d3c9f7df3f611759962d8f32646f187",
+      "type": "tree",
+      "bytes": 702
+    },
+    {
+      "oid": "9d917a8a380c855638cf4c3ffde46699a7b193a9",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "a1561a99b843948d4eb983651b57dedff04fe7ce",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "a3c5bb05b89a0755c92758a1903eacb584af411c",
+      "type": "tree",
+      "bytes": 1826
+    },
+    {
+      "oid": "a5c901a9133df756a768d613858982aa07174cfa",
+      "type": "tree",
+      "bytes": 245
+    },
+    {
+      "oid": "a65bd3c6e66604aa6543d7d83eff8c256d6d9d1d",
+      "type": "tree",
+      "bytes": 283
+    },
+    {
+      "oid": "a83714d4137d5370a8ee11456cc9cda2c4630471",
+      "type": "tree",
+      "bytes": 4708
+    },
+    {
+      "oid": "b30f9f63758813a3a39373adda4b36b4f9d161f3",
+      "type": "tree",
+      "bytes": 288
+    },
+    {
+      "oid": "ba6121b33b3be63a997b070d4e3e169a0ca3ef3e",
+      "type": "tree",
+      "bytes": 288
+    },
+    {
+      "oid": "bf3f4b54004b8a2942b4da4db50b1f0389eba547",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "c009c072ff25fd7d70f5047eb52664fbc401e370",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "c14131dead6c774053f39e0da0ff9b94f6b2f98e",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "c5e067e46384f42be017f8b1fea6f46e065807fc",
+      "type": "tree",
+      "bytes": 245
+    },
+    {
+      "oid": "c8a493f8381fe2d4f31a6b92fbb8bcbc6fd49a3f",
+      "type": "tree",
+      "bytes": 516
+    },
+    {
+      "oid": "d21eb83bdf8c9b77d42bd59f211dac13374d5422",
+      "type": "commit",
+      "bytes": 290
+    },
+    {
+      "oid": "d2a0cde2c2a3dbae1bea2d116d38aaae16f68ac3",
+      "type": "tree",
+      "bytes": 245
+    },
+    {
+      "oid": "d72f3ae13af5b8a0d95f51e19b410cfd9daf112d",
+      "type": "tree",
+      "bytes": 516
+    },
+    {
+      "oid": "df57a30e9bfaa83be08c7ffb55934843b9febf67",
+      "type": "tree",
+      "bytes": 357
+    },
+    {
+      "oid": "e21aea19cd0e24f996b747fec7036f6f72085308",
+      "type": "tree",
+      "bytes": 4832
+    },
+    {
+      "oid": "e37c25905a92edd0eedc0b8932afb61d021ebeee",
+      "type": "tree",
+      "bytes": 283
+    },
+    {
+      "oid": "e3a29cdbb82762f1db7937aaceb747048afb1f65",
+      "type": "tree",
+      "bytes": 516
+    },
+    {
+      "oid": "e46e5e8bf378841736ef687fd880cd4d48f76e19",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "e5e373ebfa1a3dc863601d0e02e6babb8b06e7ef",
+      "type": "tree",
+      "bytes": 4526
+    },
+    {
+      "oid": "e75d4567b43ed5a2eb69882299a698cab6b5c22d",
+      "type": "tree",
+      "bytes": 705
+    },
+    {
+      "oid": "ea6e6e98f15a190ed3ee655f029ec274e1cb45f6",
+      "type": "tree",
+      "bytes": 701
+    },
+    {
+      "oid": "f124407bd1107c58ee6906f845696759caa0aa5b",
+      "type": "commit",
+      "bytes": 313
+    },
+    {
+      "oid": "f146e762b055060d67b863a062251b2facd32ad5",
+      "type": "commit",
+      "bytes": 299
+    },
+    {
+      "oid": "f6f50c8c3cc3105555ae438f6ab15eb574875895",
+      "type": "tree",
+      "bytes": 245
+    },
+    {
+      "oid": "f7c0790481f7bf4ec8b7f5af819258e990917927",
+      "type": "tree",
+      "bytes": 84
+    },
+    {
+      "oid": "f81fb39a5e304aecfbadfa18e317a41186f97182",
+      "type": "tree",
+      "bytes": 702
+    }
+  ],
+  "pack_bytes": 16078,
+  "pack_sha256": "c7d299686e1897fca3713aafe914fe789128dca505cdc3c150643e518a7ee960",
+  "notes": "Original content-addressed objects only, selected because absent from the existing full verification clone. No commit recreated; no refs/working tree/config changed.",
+  "schema": 1,
+  "artifact": "source-objects.pack.b64",
+  "encoded_bytes": 21440,
+  "encoded_sha256": "345f7ad0edd6766f371da3ba0de8116c73cef6e2cf26139cb23a075f97e8be6d"
+}

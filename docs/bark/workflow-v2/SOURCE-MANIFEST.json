@@ -18,6 +18,21 @@
       "sha256": "96b0d9694d2726bb0d1489c60f436b2b3f98830ffd3a17e7c7b1668661aca1ab"
     },
     {
+      "path": "CLOUD-ORIGINAL-FREEZE-PREPARATION.json",
+      "bytes": 5982,
+      "sha256": "9c3dc26d6d57fadef531b3836212d235f4354a5d78d600d6b8d0da39ad8056a6"
+    },
+    {
+      "path": "CLOUD-ORIGINAL-PUBLICATION-RECEIPT.json",
+      "bytes": 4754,
+      "sha256": "e1f1706ac8d5199ab0bf5713c5b1c11a40106d83f95794c51f295e5984641a63"
+    },
+    {
+      "path": "CLOUD-WORKING-PRESERVATION-OWNER-RELAY.json",
+      "bytes": 23985,
+      "sha256": "1674f00b7a8b728c57370e642c96090d807dd10f7848f9cae718350e092cf22f"
+    },
+    {
       "path": "CURRENT-OWNER-RESUMPTION-DECISIONS.json",
       "bytes": 1687,
       "sha256": "b4f9fb9027d14854407fecf0f852350c948a9a4bbcdd01d4ec5dd06598e187be"
@@ -78,6 +93,11 @@
       "sha256": "038a1a8042bdc7b4d658f5a52eae7708f7ac898c19cd1ddebd7b26614cad7b17"
     },
     {
+      "path": "GROK-ORIGIN-CLOUDAGENT-OWNER-REPORT.json",
+      "bytes": 3462,
+      "sha256": "a89a40e0e8fd6c508f9d5a0edce017d94ede0ad00558e33c4520b658f6ed272e"
+    },
+    {
       "path": "GROK-ORIGINAL-PILOT-EVIDENCE.json",
       "bytes": 10853,
       "sha256": "9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37"
@@ -101,6 +121,11 @@
       "path": "GROK-ORIGINAL-native-permission-probe-evidence.json",
       "bytes": 5542,
       "sha256": "bde5676abf7b4f0431e674b508606c284a29c7aa0c674ddabdfc21fb2f521749"
+    },
+    {
+      "path": "GROK-ORIGINAL-origin-cloudagent-route-evidence.json",
+      "bytes": 8209,
+      "sha256": "1ddfb59b0b5248c03b136d7acfc9657d214fe9ff17edbc18e1819e9ba84d1350"
     },
     {
       "path": "GROK-ORIGINAL-post-disconnect-access-audit.json",
@@ -163,6 +188,11 @@
       "sha256": "375d7e7b82dbe413bbbcd5d2a6fff9e39dc06df853210d1a98bb45054c53f24a"
     },
     {
+      "path": "PROMPTS-LATEST-STRATEGIC-RECONCILIATION-OWNER-SUPPLIED.txt",
+      "bytes": 45839,
+      "sha256": "3d2864491b595c77e0b96656127d569e28180045cc54e386f3df2291712ebe4d"
+    },
+    {
       "path": "PROMPTS-POST-ARCHIVE-MESSAGES.json",
       "bytes": 1285334,
       "sha256": "65a6bb65512fd4c69fd9b800bd8fb5c1d088abaef22972c59a1c178a1786d68c"
@@ -171,6 +201,11 @@
       "path": "PROMPTS-PRE-ARCHIVE-CONTEXT-EDITS.json",
       "bytes": 8087,
       "sha256": "0ba7ad244fe1838fc09dd17409dad1cd25d374ced18c2055a1f9ddb6e6c4c2e4"
+    },
+    {
+      "path": "SDK-DESTINATION-PRESERVATION-OWNER-APPROVAL.json",
+      "bytes": 1310,
+      "sha256": "abea04997a65735fe50ebf9b87e58cf521a2828bca6ce2ef4fc2a1d602e38ab3"
     },
     {
       "path": "STAGE0-OPERATIONAL-AUDIT.txt",

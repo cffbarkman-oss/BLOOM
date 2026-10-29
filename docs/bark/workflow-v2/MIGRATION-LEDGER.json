@@ -2,7 +2,7 @@
   "migration": "Bark Workflow V2",
   "date": "2026-10-28",
   "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
-  "state": "Stage 0 cloud preservation/fence blocked; independent construction and publication completed to checkpoint; V2 inactive",
+  "state": "Grok current access qualified; cloud export restored; original source objects recovered; hosted recovery CI and destination preservation pending; V2 inactive",
   "completed": [
     "Read all three supplied files",
     "Retrieved all four available Bark - QUESTIONS reader pages",
@@ -49,20 +49,23 @@
     "Prepared separate operational launcher with independently verified pinned Linux binary SHA256; independent review PASS, 10 local tests pass. No real keys, native operational installation or GitHub permission probes performed.",
     "Preserved subsequent Grok UninstallMcpServer approval-review refusal; no wording/two-turn bypass attempted. Manual native app cleanup requested.",
     "Both dummy pilot entries manually uninstalled per owner; native Installed UI independently shows only Gmail, GitHub and Origin. Latest cloud process check remains TOKEN-reported zero. Real native Core-read/Research-write setup is reviewed/prepared but uninstalled; owner defers it until returning in a couple of hours. Original broad GitHub route remains unchanged. V2 remains inactive; real Grok setup alone will not complete ten-stage migration.",
-    "Preserved newly supplied 51882-byte historical WORKING 2/Stage 0/migration planning selection, with mixed user/assistant attribution and unresolved original-message continuity explicitly retained. Produced current full ten-stage readiness comparison."
+    "Preserved newly supplied 51882-byte historical WORKING 2/Stage 0/migration planning selection, with mixed user/assistant attribution and unresolved original-message continuity explicitly retained. Produced current full ten-stage readiness comparison.",
+    "Qualified current approved Grok access using exact original evidence, provider scopes, permission tests, old-route disconnect and complete current-caller Origin/CloudAgent listing checks; no global App changes",
+    "Retrieved all 177 pinned private cloud preservation files and independently verified original archives, 112 snapshots, 199 refs, 1275 commits, 17635 objects, 5151 Git blobs, 685 CAS objects and two source-journal logical backups",
+    "Recovered and independently verified the five exact original missing commits; existing source checker and all 10 unchanged workspace contracts pass using only the 94-object offline lookup pack",
+    "Corroborated all nine remote-only tips and 205 text-file modes against existing full Mac clone and previously verified repository-3.bundle",
+    "Four new offline recovery/rejection tests and independent code/object review PASS; cold hosted CI recovery code prepared without weakening original checks",
+    "Preserved and reconciled owner-supplied latest PROMPTS source; current owner approvals remain authoritative",
+    "Owner explicitly authorized SDK destination preservation-only message; sent to exact continuation chat; no model/auth repair or authority transfer"
   ],
   "blockers": [
-    "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
-    "Git CLI remote access denied 403",
-    "GitHub connector administration endpoint denied 403",
-    "Full earlier Bloom - Questions history not returned by reader; assistant responses referenced rather than supplied",
-    "Cloud host status currently unavailable after authorized preservation dispatch",
-    "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass.",
-    "DeepSeek API connection attempt returned HTTP402; available account credit needed before reattempt",
-    "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested. Restricted replacement approved but not applied.",
-    "Figma OAuth and read/write validation deferred by owner after official plugin installation",
-    "TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.",
-    "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized."
+    "Actual destination generation-4 journal/current writer evidence and fresh external quiescence; owner-authorized preservation request sent, in progress",
+    "Explicit old-authority fence and reconciled leases/metadata/quarantined candidates before exclusive transfer",
+    "Operational CONTROL and five workers, effective restrictions and real workflow/DeepSeek pilots",
+    "DeepSeek last verified direct API result HTTP402; successful secure native authentication/pilot not yet established",
+    "Eligible independent GitHub approver and hosted required checks; no author self-approval or bypass",
+    "Owner-deferred Figma and colleague setup remain separate",
+    "Explicit original chat/attachment/specialist-contract gaps remain where inaccessible"
   ],
   "modified_existing_files": [],
   "github_mutations": [
@@ -115,47 +118,56 @@
       "target": "Grok GitHub account-wide",
       "owner_approved": true,
       "approval_message_id": "msg_01a184b4-c66a-74b2-bdda-39bda3a9269e",
-      "applied": false,
-      "status": "two restricted token forms prepared; secure destination and owner secret entry pending"
+      "applied": true,
+      "status": "Restricted connections installed; old authenticated route disconnected; current approved Grok access scope qualified, with exact limits in evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json"
     }
   ],
   "workers_launched": [],
   "production_actions": [],
   "next_safe_actions": [
-    "Recover cloud export and original source objects; do not guess or weaken checks",
-    "Verify exact effective permissions, set required CI/review protections, finish native board/worktree/session/MCP setup only within preservation gates",
-    "Run real approved task and DeepSeek pilots, require eligible independent review, record cutover only after all required gates pass",
-    "Resume Figma OAuth only on owner instruction; do not grant guessed identities or widen access",
-    "Finish remaining effective credential/direct-push tests after exact identities and supported boundaries are known",
-    "Use actual Grok-token positive/negative evidence; do not test with migration-operator credentials or infer token scope from owner-role flags"
+    "Retrieve actual SDK destination preservation receipt and verify its current journal/ownership without Store initialization",
+    "Publish and read back history recovery code, then verify hosted CI on the exact new head",
+    "Reconcile saved metadata/leases/results and fresh external writer state; record explicit old-authority fence only within approved gates",
+    "Complete operational CONTROL/workers, real original-workflow and DeepSeek pilots, eligible independent review and conditional cutover"
   ],
   "rollback": "No old authority, processes, queues or worktrees changed. Retain all new migration records and preservation copies. Never reset or delete source checkouts. V2 remains inactive; do not replay historical tasks.",
-  "owner_pending": [
-    "WORKING preservation export and freeze-preparation receipt"
-  ],
+  "owner_pending": [],
   "github_state": {
     "core_pr": 13,
-    "core_head": "cfe050e888c0e03acba831089526071bcc2fcbe5",
+    "core_head": "3b79df3ec169482c930d12525fd841eb1ca39aeb",
     "core_tree": "37103c7a04648d00ea86a90a64c7d7b575f5d5be",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
     "ci_run": 40739871794,
     "ci_workflow_handoff": "success",
-    "ci_accepted_runtime_source": "failure",
+    "ci_accepted_runtime_source": "Local recovery+unchanged10contractsPASS; new hosted recovery job pending",
     "merges": [],
-    "note": "Known published parent before manual cleanup and return/readiness checkpoint; no merge.",
+    "note": "Last verified published parent before current recovery delta; consult actual PR head/publication receipt for the new checkpoint",
     "project": "https://github.com/users/cffbarkman-oss/projects/1",
     "negative_pr": 15
   },
   "pending_owner_actions": [
-    "Check existing DeepSeek account balance before rerunning the secure provider connection check",
-    "Restore cloud WORKING availability to retrieve the already-authorized preservation export and missing original Git source objects",
-    "When owner returns, resume the reviewed secure Core/Research token setup and bounded permission verification; no automatic wake-up created."
+    "DeepSeek balance/secure native pilot prerequisites when upstream gates permit",
+    "Eligible independent GitHub approval identity; colleague setup remains owner-deferred",
+    "Figma authentication only when owner resumes that deferred setup"
   ],
   "owner_deferred": [
     "Colleague setup",
-    "Figma sign-in and file selection",
-    "Real Grok GitHub setup until owner returns in a couple of hours"
+    "Figma sign-in and file selection"
   ],
-  "latest_update_local": "2026-10-29"
+  "latest_update_local": "2026-10-29",
+  "historical_blockers_retained": [
+    "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
+    "Git CLI remote access denied 403",
+    "GitHub connector administration endpoint denied 403",
+    "Full earlier Bloom - Questions history not returned by reader; assistant responses referenced rather than supplied",
+    "Cloud host status currently unavailable after authorized preservation dispatch",
+    "Fresh full-history clone lacks 5 original assembly-source commit objects; existing source verification fails. Missing exact IDs recorded; no bypass.",
+    "DeepSeek API connection attempt returned HTTP402; available account credit needed before reattempt",
+    "The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested. Restricted replacement approved but not applied.",
+    "Figma OAuth and read/write validation deferred by owner after official plugin installation",
+    "TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.",
+    "GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized."
+  ],
+  "completed_entries_are_historical_chronology": true
 }
