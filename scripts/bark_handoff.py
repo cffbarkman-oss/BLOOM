@@ -30,8 +30,14 @@ def require(ok, message):
         raise ValueError(message)
 
 def git(root, *args):
-    environment={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}
-    result = subprocess.run(['git','--no-replace-objects','--no-optional-locks','-C',str(root),*args],capture_output=True,env=environment)
+    # CONTROL may inspect a candidate with local Git configuration. Do not let
+    # ls-files execute its fsmonitor callback under CONTROL's wider permissions.
+    environment={'PATH':'/usr/bin:/bin','LANG':'C','LC_ALL':'C',
+                 'GIT_CONFIG_GLOBAL':'/dev/null','GIT_CONFIG_SYSTEM':'/dev/null',
+                 'GIT_CONFIG_NOSYSTEM':'1','GIT_NO_REPLACE_OBJECTS':'1'}
+    result = subprocess.run(['/usr/bin/git','--no-replace-objects','--no-optional-locks',
+                             '-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null',
+                             '-C',str(root),*args],capture_output=True,env=environment)
     require(result.returncode == 0, 'Git operation failed: '+result.stderr.decode(errors='replace'))
     return result.stdout
 

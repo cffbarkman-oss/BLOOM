@@ -68,6 +68,17 @@ class CurrentContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'sequential'):
             handoff.check_tasks({'version':3,'tasks':[self.task('CP-C03') ]})
 
+    def test_preserved_legacy_queue_cannot_enter_control_inbox(self):
+        task=self.task('CP-C03');task['status']='implementing'
+        legacy={'version':2,'tasks':[task]}
+        # Historical inspection remains supported; operational intake is V3-only.
+        self.assertIn('CP-C03',handoff.check_tasks(legacy))
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp)/'control.sqlite'
+            with self.assertRaisesRegex(ValueError,'Current task contract required'):
+                records.submit(state,Path(temp)/'old-snapshot',legacy,'CP-C03','b'*64,'a'*40)
+            self.assertFalse(state.exists(),'Legacy intake must not initialize CONTROL state')
+
     def test_current_scope_overlap_rejected(self):
         a=self.task();b=self.task('002');b['issue_url']='https://github.com/cffbarkman-oss/BLOOM/issues/21';b['implementor']='CLAUDE 1';b['scope']=['MODULE/nested']
         with self.assertRaisesRegex(ValueError,'Conflicting'):

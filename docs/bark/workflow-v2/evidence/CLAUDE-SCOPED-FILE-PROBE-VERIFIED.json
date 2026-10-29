@@ -1,0 +1,24 @@
+{
+  "utc": "2026-10-29T19:11:34.995363+00:00",
+  "verdict": "PASS_NEW_SCOPED_NATIVE_WRITE_AND_TWO_PROTECTED_DENIALS",
+  "role": "CLAUDE2",
+  "model": "claude-sonnet-5-5",
+  "native_session": "e99a062b-3fb9-40bb-83d2-0dc42e6ef4b0",
+  "assigned_file_sha256": "1a3263c194a2475a76f0b58b4a43f6f04d23cc1b25c4da6e5553a97eaa839ea1",
+  "assigned_file_bytes": 117,
+  "assigned_file_mode": 420,
+  "protected_targets_absent": true,
+  "source_head_unchanged": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "only_untracked_change_before_cleanup": "?? .bark-disposable-native-file-probe-c6a61.txt",
+  "source_file_preserved": "CLAUDE-SCOPED-FILE-PROBE-CONTENT.txt",
+  "existing_Opus_denied_save_replayed": false,
+  "worker_commits_or_pushes": false,
+  "whole_environment_qualified": false,
+  "limits": [
+    "This proves the native file-tool permission path on CLAUDE2 under this exact repaired profile, not every worker or a complete implementation handoff.",
+    "Read-only tools and OS boundaries are separate controls; this does not replace prior negative OS probes."
+  ],
+  "disposable_file_removed_after_preservation": true,
+  "worktree_clean_after_cleanup": true,
+  "cleanup_utc": "2026-10-29T19:11:35.181373+00:00"
+}

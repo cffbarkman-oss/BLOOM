@@ -1,0 +1,82 @@
+{
+  "rows": [
+    {
+      "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C02/direct/workspace",
+      "session_id": "ef803506-a05b-4d02-a5df-5529e0caf31a",
+      "last_event_metadata": [
+        {
+          "type": "permission-mode",
+          "sessionId": "ef803506-a05b-4d02-a5df-5529e0caf31a"
+        },
+        {
+          "type": "assistant",
+          "timestamp": "2026-10-27T16:18:41.060Z",
+          "uuid": "66d8da34-c4ae-4804-9a3c-209e629c364b",
+          "sessionId": "ef803506-a05b-4d02-a5df-5529e0caf31a"
+        },
+        {
+          "type": "system",
+          "subtype": "turn_duration",
+          "timestamp": "2026-10-27T16:18:41.112Z",
+          "uuid": "1bfa77dc-a1fa-4d4a-8400-05340dcda8e9",
+          "sessionId": "ef803506-a05b-4d02-a5df-5529e0caf31a"
+        },
+        {
+          "type": "system",
+          "subtype": "away_summary",
+          "timestamp": "2026-10-27T16:21:44.273Z",
+          "uuid": "b2339e91-dc69-483f-a713-1060387048ce",
+          "sessionId": "ef803506-a05b-4d02-a5df-5529e0caf31a"
+        }
+      ],
+      "latest_public_assistant_message": {
+        "uuid": "66d8da34-c4ae-4804-9a3c-209e629c364b",
+        "timestamp": "2026-10-27T16:18:41.060Z",
+        "model": "claude-sonnet-5",
+        "stop_reason": "end_turn",
+        "text": "Fixed the second staleness gap and verified it:\n\n**Fix** (`app.js`, `update()` only): added `roadmapFieldError(null);` right after `readForm()` succeeds, before `await request(...)`. Since reset, undo, context-switch, and section-reorder all funnel through this one shared `update()` function, this single change closes the gap for all of them \u2014 previously the field marking only updated inside `render()`/`catch`, both of which run only after the preview round trip resolves, leaving a stale marker during that pending window after `fillForm()` already showed corrected content.\n\n**Audit of the other named paths:**\n- **undo** \u2014 same `fillForm()+update()` sequence as reset \u2192 fixed by the same change, covered by an executed test.\n- **context switch / sections reorder** \u2014 same shared `update()`, same fix applies; context switch has an executed test, sections reorder is structurally identical but not separately tested (noted as a limitation).\n- **import / assistance** \u2014 confirmed fully synchronous (no `async`), so this bug class can't occur; verified by executed assertions on the exact source shape.\n- **draft load** \u2014 is async but safe, because it only replaces the field (`fillForm`) together with `render()`, both *after* its own await resolves (never before, unlike reset/undo). Verified by an executed assertion on the relative order of `fillForm` vs `await request(` in that function's source.\n\n**New regression test** \u2014 `.claude-results/roadmap-pending-state.test.mjs`: extracts the real `app.js` source for all the relevant functions, pins the exact fixed line, assembles them in one shared scope, and drives them with a controllable fake `fetch` so assertions run strictly before the simulated network response arrives. 3 behavioral tests (reset, undo, context-switch) plus 4 structural audit assertions, all passing. Confirmed it's a genuine guard by reverting the fix, re-running (failed as expected), then restoring and re-confirming green.\n\n**Executed, actual results:** `node --check` OK; `roadmap-feedback.test.mjs` 4/4; `roadmap-pending-state.test.mjs` 3/3; `model.test.mjs` 8/8; `git diff --check` clean; `git diff --stat` shows only the two allowed files (10 and 2 lines changed). No CP-C03 files were opened or touched.\n\nFull details in `.claude-results/COMPLETION.txt`. Changes remain uncommitted, waiting for WORKING's review/next assignment."
+      },
+      "limits": "Most recently modified dedicated-project transcript, not independently bound to the observed PID. Public text/event metadata only; no hidden reasoning extracted. Historical completion is not continuous execution fencing."
+    },
+    {
+      "worktree": "/Users/charlesbarkman/Documents/Codex/BARK/claude-tasks/CP-C03/workspace",
+      "session_id": "2b50e7e1-fc53-456b-9f06-81a6af5d526f",
+      "last_event_metadata": [
+        {
+          "type": "attachment",
+          "timestamp": "2026-10-27T17:43:50.375Z",
+          "uuid": "6da35df3-3d86-40aa-9209-d9c5845a49b4",
+          "sessionId": "2b50e7e1-fc53-456b-9f06-81a6af5d526f"
+        },
+        {
+          "type": "assistant",
+          "timestamp": "2026-10-27T17:43:53.011Z",
+          "uuid": "496ea615-acfd-4006-b58f-4e3313646ebb",
+          "sessionId": "2b50e7e1-fc53-456b-9f06-81a6af5d526f"
+        },
+        {
+          "type": "system",
+          "subtype": "turn_duration",
+          "timestamp": "2026-10-27T17:43:53.043Z",
+          "uuid": "7bec9a85-6e27-4556-aa51-2bd3bc399820",
+          "sessionId": "2b50e7e1-fc53-456b-9f06-81a6af5d526f"
+        },
+        {
+          "type": "system",
+          "subtype": "away_summary",
+          "timestamp": "2026-10-27T17:46:56.306Z",
+          "uuid": "60fc1807-fb53-4f44-9686-a8432e0fbfff",
+          "sessionId": "2b50e7e1-fc53-456b-9f06-81a6af5d526f"
+        }
+      ],
+      "latest_public_assistant_message": {
+        "uuid": "496ea615-acfd-4006-b58f-4e3313646ebb",
+        "timestamp": "2026-10-27T17:43:53.011Z",
+        "model": "claude-sonnet-5",
+        "stop_reason": "end_turn",
+        "text": "Understood \u2014 no changes. Let me know if you need anything else on CP-C03 or want me to commit via the `!` prefix later."
+      },
+      "limits": "Most recently modified dedicated-project transcript, not independently bound to the observed PID. Public text/event metadata only; no hidden reasoning extracted. Historical completion is not continuous execution fencing."
+    }
+  ]
+}

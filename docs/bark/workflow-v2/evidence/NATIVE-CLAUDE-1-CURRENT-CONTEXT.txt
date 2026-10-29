@@ -1,0 +1,129 @@
+Everything below comes from the files I read, plus the git snapshot attached to the session. I opened no roster file, ran no shell command and wrote nothing. This is a retrieval check, not operational qualification.
+
+## Part 1: Workflow V2 facts
+
+All paths are under `/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/`.
+
+```json
+{
+  "role": {"value": "CLAUDE 1, native Claude Code Sonnet 5.5, separate scoped worktree, no commit/push/PR/merge", "source": "AUTHORITY.md table; your prompt"},
+  "observed_worktree_and_base": {
+    "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-1",
+    "branch": "v2/prepared/claude-1",
+    "head": "d9d282f8 per the session gitStatus snapshot (clean)",
+    "evidence_type": "Filesystem evidence from the session-start snapshot. I did not re-run git.",
+    "policy": "d9d282f871a105c2c7944383d1fc9d46ab89f05c is accepted carrier history, not current main and not an activation event (KNOWLEDGE.md, your prompt)."
+  },
+  "target_implementor_count": {"value": 13, "source": "CURRENT-STATE.json current_facts.target_implementors; AUTHORITY.md says the roster defines thirteen", "note": "The roster is excluded from this count: both Opus roles, PROMPTS, CONTROL, reviewers and Grok. I did not open WORKER-ROSTER.json."},
+  "boundaries": {
+    "PROMPTS": "Sole central roadmap, priorities, decomposition, dependencies, specs, allocation, design consistency, progress and recovery hub. It reads current GitHub and prepares concise owner-dispatched assignments. It sends no autonomous interchat messages and does not launch workers or integrate.",
+    "CONTROL": "Sole final handoff acceptance, verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback. Native Codex Sol High. It has no product planner role, no production release and no approval bypass. It is currently dormant.",
+    "source": "AUTHORITY.md; TASK-PROTOCOL.md"
+  },
+  "task_statuses": ["Proposed","Awaiting Owner Decision","Ready","Reserved","Implementing","Ready for CONTROL","CONTROL Review","Needs Correction","PR / CI","Merged & Verified","Blocked","Cancelled or Superseded"],
+  "id_allocation": "IDs are 001, 002, 003 and onward, plus a plain-English title. The canonical identity is the Core GitHub Issue URL. CONTROL keeps the number-to-Issue index via scripts/bark_task_records.py, and PROMPTS requests numbers through that allocator. Allocation happens only after the Issue exists, with a stable operation ID. Numbers are never recycled and workers never invent them. Legacy CP-C03/PS10 IDs go in legacy_references metadata. Source: TASK-PROTOCOL.md.",
+  "implementation_stop_rule": "No source edit without a verified current task, reservation, owner, base and scope. After tests and one full final self-review, the worker submits a durable uncommitted handoff to CONTROL and stops, with no commit, push, PR, merge, credential change, chat contact or deploy. An environment with no approved task stays idle. Source: WORKER-CONTRACT.md; TASK-PROTOCOL.md.",
+  "design_palette_and_release_order": {
+    "palette": "Obsidian & Champagne, green reserved for financial gains, dense desktop and purpose-designed mobile. The green-accent line in 06-DESIGN-ART-AND-MOTION.md is superseded.",
+    "release_order": "Complete standalone Solana launchpad, then token discovery/trading marketplace, then broader Home of DeFi expansion. This is sequencing, not cancellation. The research/tools marketplace is a later initiative (143) and separate from the token marketplace.",
+    "source": "KNOWLEDGE.md"
+  },
+  "CP-C03_and_CP-R01": "Both are listed as unfinished implementations in the PS10 register, together with the CP-C04 packet. They are 'reconciled separately, never promoted by delivery alone', and no legacy task is automatically scheduled. Their exact current dispositions are not in the files I was asked to read, so I do not claim them. Source: KNOWLEDGE.md; TASK-PROTOCOL.md.",
+  "review_scoring_instruction_exact": "Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.",
+  "safety_override": "The scoring rule applies only to ordinary noncritical findings. Mandatory security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores. A score of 5 or more warrants evaluation, not automatic rewriting. Source: REVIEW-PROTOCOL.md.",
+  "activation_status": {
+    "policy": "active: false. V2.1 is an approved target and inactive. No operational transfer has occurred.",
+    "source": "CURRENT-STATE.json; AUTHORITY.md"
+  },
+  "unresolved_dependencies": [
+    "Final current remote writer/scheduler observation and retirement of actual old automatic/live paths before cutover. The old WORKING freeze and legacy console retirement are verified.",
+    "Full task/context/permissions/handoff qualification of each environment.",
+    "Fair Harness-only DeepSeek comparison and selection.",
+    "Native parallel/recovery/CONTROL/CI/independent-approval/merge/post-merge pilots.",
+    "Owner/PROMPTS design approval and version pin, independent worker retrieval, Creative Architect local-output qualification and the Code Architect repair pilot.",
+    "Colleague setup (owner-deferred) and the effective activation event.",
+    "No eligible independent reviewer. Do not self-approve PR13."
+  ],
+  "source": "CURRENT-STATE.json still_pending, current_facts.independent_review"
+}
+```
+
+## Part 2: Design pilot retrieval
+
+The `design-pilot/` directory sits under the same path as above.
+
+- **Existing product area:** the Creator Studio roadmap editor and preview. It covers the `#roadmap` field, its validation and status states, the Roadmap section control and the preview Roadmap section, on desktop and mobile (`CREATOR-ROADMAP-PROPOSAL-SPEC.md` §1; `README.md`). Out of scope: other cards, economics, permissions, disclosures, digests, export schema, storage and validation limits.
+- **Accepted source baseline:**
+  - Carrier: BLOOM @ `d9d282f871a105c2c7944383d1fc9d46ab89f05c`, accepted history and not current main.
+  - I11 runtime: `a0bb766c805b749a0009de01af3f5c4343710616`.
+  - Source files are under `phase-a/launchpad/overnight/creator-studio/`: `index.html`, `style.css`, `app.js` L7–23, `appearance.mjs` L19–29 and `model.mjs` L3 (spec §2).
+  - `OPERATOR-CAPTURE-RECEIPT.json` records that the operator verified the source worktree head and that it was clean.
+- **Research source and version:**
+  - Mirror commit `7f67981c1d038449305b614b1308242e18418998`.
+  - File `DESIGN-LAB/BARK-DESIGN-LAB-COMPLETE-RESEARCH-EXPORT-001-TO-005.md`, item BDL-2026-10-26-002.
+  - SHA-256 `4eb3c171…05f3c`, git blob `b81f9e85…`, 163,739 bytes.
+  - `RESEARCH-PROVENANCE-VERIFIED.json` says the operator confirmed the remote commit/tree match.
+  - The same file sets `research_adopted_as_approved_scope: false`.
+  - Opus originally quoted the hash rather than recomputing it. The operator verification does not rewrite that.
+- **Figma references (`FIGMA-READBACK.json`; file key `pvZrEe3fI4U3Je20FrV5aO`):**
+
+  | Node | Content |
+  |---|---|
+  | `10:277` | Spec block (SHA-256 `08507d12…`, 11,206 chars) |
+  | `6:10` | Desktop 1440 |
+  | `8:101` | Mobile 390, default plus D3 link |
+  | `8:253` | Mobile limit error |
+  | `9:189` | States board |
+  | `5:19` | Local components, not a published library |
+  | `9:359` | Header |
+  | `3:2` | Technical probe, unchanged and not a design |
+
+- **Intended behavior (spec §3, §5–7, proposal only):**
+  - **Desktop:** a 340px editor card beside a fluid preview, with a 22px gap.
+  - **Mobile:** a single column with the editor before the preview. Targets are at least 44px, with no horizontal overflow at 390 and 320px.
+  - **States:** default, focus, over four lines, line over 120, pending, populated, empty, hidden, request rejected, keyboard reorder.
+  - **Motion:** a direct swap, with no animation required. An optional opacity fade of 120ms or less is removed under reduced motion.
+  - **Accessibility:**
+    - Reuse `#status` for D5.
+    - Keep `#error` as `role=alert`.
+    - Keep the existing focus ring.
+    - Keep errors as text, not colour alone.
+  - **Existing behavior preserved:** 4 lines, 120 characters, a 120 ms debounce, epoch-fenced responses and export blocked while invalid.
+- **D1–D5 (each `PENDING_OWNER_PROMPTS`; spec §4):**
+  - **D1:** counter "n / 4 lines". For a long line: "line k: c / 120 characters". It is visible text referenced by `aria-describedby`.
+  - **D2:** field note "Roadmap line k is longer than 120 characters. Shorten it, then continue editing." It also sets `aria-invalid`.
+  - **D3:** at 700px or below, a link "View roadmap in preview ↓" with a target of at least 44px. It goes to `#preview-roadmap` (`tabindex=-1`), and focus moves to the preview heading.
+  - **D4:** the empty enabled preview sentence "No roadmap lines yet. Add up to four in the editor, or hide this section." Export is not blocked.
+  - **D5:** the status region reads "Updating preview…" during debounce and request. There is no spinner or shimmer.
+- **Source-font exception:**
+  - Source fonts are Arial (UI) and Georgia (headings). Neither loaded in Figma.
+  - The frames use disclosed stand-ins: Arimo, Gelasio and Cousine.
+  - Implementation keeps the source fonts. No pixel match is claimed (spec §8; the readback and receipt agree).
+- **Tests required for a later implementation (spec §9):**
+  1. Limits, economics, permissions, disclosures, digests and the export schema stay unchanged in behavior.
+  2. Each approved delta matches its §4 copy exactly, and unapproved deltas are absent.
+  3. Keyboard reachability and focus ring, plus D3 focus movement.
+  4. Screen-reader single announcement of hint, error and D5.
+  5. Reduced-motion behavior.
+  6. At 700px or below, targets of at least 44px with no overflow at 390 and 320px.
+  7. No green outside financial gains, and LOCAL SYNTHETIC / MOCK labels stay visible.
+- **Images:** I viewed `NATIVE-COMPOSITION-1.png` (desktop) and `NATIVE-COMPOSITION-2.png` (mobile).
+  - Desktop shows the "3 / 4 lines" counter marked "D1 · PROPOSED", dashed "ANNOTATION — not product UI" boxes and a 3-item roadmap preview.
+  - Mobile shows the D1 and D3 markers, the "View roadmap in preview ↓" link and annotations standing in for unchanged sections.
+  - I did not view `NATIVE-COMPOSITION-3.png` (states board).
+  - Per the README these are evidence exports, not accessibility or performance proof.
+- **Known gaps (spec §10):**
+  - No published Bark Figma library, so the components are local mirrors.
+  - Initial-load copy was not inspected.
+  - `var(--line)` is undefined in `style.css`.
+  - `<ol>` indentation falls back to the user-agent default.
+  - Interactions and accessibility are specified, not tested.
+  - Screen-reader output, contrast, native devices and locales are unverified.
+- **Still unapproved (README; receipt; CURRENT-STATE `figma`):**
+  - D1–D5 and the overall design have no owner/PROMPTS approval.
+  - There is no immutable approved GitHub artifact or version pin.
+  - The optional fade is a proposal.
+  - There is no implementation task, reservation, CONTROL integration or activation.
+  - The worker's local Write was denied without retry. The operator separately captured the remote Spec, so worker local-output qualification is incomplete.
+  - The Figma spec markdown is byte-identical to `CREATOR-ROADMAP-PROPOSAL-SPEC.md` content from what I read, but I did not hash-compare them.
+- **Retrieved without the Opus chat?** Yes. The directory was enough to retrieve the proposal, references, D1–D5, exceptions and gaps. This is retrieval only. It does not approve the design, show accessibility acceptance or performance, or add a task or reservation.

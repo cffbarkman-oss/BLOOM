@@ -5,5 +5,8 @@
   "authorization": "Owner explicitly answered Authorize this freeze request in current chat on29October2026",
   "sent_once": true,
   "effective_fence_verified": false,
-  "authority_transferred": false
+  "authority_transferred": false,
+  "receipt_commit": "e6aa8577b324064b38ec5bb60e336e125ecf2680",
+  "receipt_verified": true,
+  "owner_authority_freeze_recorded": true
 }

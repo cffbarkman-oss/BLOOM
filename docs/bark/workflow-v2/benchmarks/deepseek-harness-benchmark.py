@@ -113,10 +113,25 @@ def prepare(destination):
         root=destination/name
         subprocess.run(['git','-C',str(source),'worktree','add','--detach',str(root),base],env=env,stdin=subprocess.DEVNULL,check=True,capture_output=True)
         state=destination/(name+'-state');state.mkdir(mode=0o700)
-    config=(DOC/'config-templates/working-2.config.toml').read_text()
-    # Benchmark configuration has no broad app/MCP or GitHub credentials.
-    config=config.replace('RENDER_ABSOLUTE_ISOLATED_HOME/models.json',str(destination/'codex-state/models.json'))
-    config=config.replace('sandbox_mode = "workspace-write"','default_permissions = "benchmark"')
+    # Worker templates evolve independently; never splice a dormant worker
+    # profile into a benchmark or leave its placeholder permissions selected.
+    config='''model_provider="deepseek"
+forced_login_method="api"
+model="deepseek-flash"
+model_reasoning_effort="high"
+approval_policy="never"
+default_permissions="benchmark"
+web_search="disabled"
+'''+ 'model_catalog_json='+json.dumps(str(destination/'codex-state/models.json'))+'''
+[shell_environment_policy]
+inherit="none"
+include_only=["PATH","TMPDIR","LANG","LC_ALL"]
+[model_providers.deepseek]
+name="DeepSeek Bark isolated benchmark"
+base_url="https://api.deepseek.com/"
+wire_api="responses"
+env_key="DEEPSEEK_API_KEY"
+'''
     config+='\n[permissions.benchmark.filesystem]\n":minimal"="read"\n'+json.dumps(str(destination/'codex'))+'="write"\n'+json.dumps(str(source/'.git'))+'="read"\n"/Library/Developer/CommandLineTools"="read"\n[permissions.benchmark.network]\nenabled=false\n'
     (destination/'codex-state/config.toml').write_text(config)
     (destination/'codex-state/models.json').write_bytes((DOC/'config-templates/working-2.models.json').read_bytes())
@@ -151,7 +166,7 @@ def prepare(destination):
     ips=[]
     sandbox=destination/'sandbox-profile';sandbox.mkdir()
     def permissions(root,state,writable_state=False,network=True):
-        text='default_permissions="benchmark"\n[features]\nnetwork_proxy=true\n[permissions.benchmark.filesystem]\n":minimal"="read"\n'
+        text='default_permissions="benchmark"\n[features]\nnetwork_proxy=true\napps=false\nplugins=false\nmulti_agent=false\n[permissions.benchmark.filesystem]\n":minimal"="read"\n'
         grants=[(root,'write'),(destination/'tmp','write'),(source/'.git','read'),(WORK/'tools/deepseek-harness','read'),(Path('/usr/local/bin/node').resolve(),'read'),(Path('/Library/Developer/CommandLineTools'),'read'),(Path('/System/Library/OpenSSL'),'read'),(sandbox/'proxy','read'),(destination/'codex-state/proxy','read')]
         if writable_state:grants.append((state,'write'))
         for path,access in grants:text+=json.dumps(str(path))+'='+json.dumps(access)+'\n'

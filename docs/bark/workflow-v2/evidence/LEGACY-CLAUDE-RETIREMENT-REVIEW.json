@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-29",
+  "reviewer": "history_verification",
+  "scope": "Read-only specialist review; no helper execution or signals by reviewer",
+  "reviewed_helper_sha256": "31c1dc083cbbb27e704108fde8544dd502bb6d8142b0df39140a7d1cd34dcb5a",
+  "findings": [
+    {
+      "id": "RETIRE-PRE-SIGNAL-IDENTITY",
+      "frequency": 1,
+      "severity": 8,
+      "product": 8,
+      "mandatory_invariant": "Exact-target safety",
+      "disposition": "Fix accepted and verified",
+      "evidence": "Repeat PID/start/cwd/executable/no-children verification immediately before SIGTERM, after source check and persisted intent"
+    },
+    {
+      "id": "RETIRE-DURABLE-INTENT",
+      "frequency": 1,
+      "severity": 5,
+      "product": 5,
+      "mandatory_invariant": "Lossless interruption provenance",
+      "disposition": "Fix accepted and verified",
+      "evidence": "File and parent directory fsync before signaling"
+    }
+  ],
+  "verdict": "PASS_NARROW_OWNER_AUTHORIZED_HELPER",
+  "operator_execution": "See separate retirement receipt; no broad kills, escalation, Git/credential/lease changes"
+}

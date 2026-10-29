@@ -27,7 +27,7 @@ assert hashlib.sha256((ROOT/'docs/bark/knowledge/READINESS-APPROVALS.json').read
 workflow=json.loads((DOC/'DECISION-REGISTER.json').read_text())
 workflow_ids=[d['id'] for d in workflow['decisions']]
 # Preserve the initial register exactly; append the four later owner approvals.
-assert len(workflow_ids)==24 and len(set(workflow_ids))==24 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,25)}, 'Workflow decision coverage failure'
+assert len(workflow_ids)==25 and len(set(workflow_ids))==25 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,26)}, 'Workflow decision coverage failure'
 assert hashlib.sha256(json.dumps(workflow['decisions'][:14],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='d8e8a874d03217622e2bd918c6735c79a50a3a861979b9fee9a68e0b7a5a8b77', 'Initial workflow decisions changed'
 later_sources={
     'V2-15':'GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json',
@@ -52,8 +52,15 @@ for name,sha in final_sources.items():
 message=json.loads((DOC/'sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json').read_text())
 assert message['role']=='user' and message['message_id']=='msg_01a18848-59a8-7ba2-bec5-cda239b3cb9d'
 assert '# BARK WORKFLOW V2 — FINAL ARCHITECTURAL AMENDMENT' in message['text']
-for d in workflow['decisions'][18:]:
+for d in workflow['decisions'][18:24]:
     assert (DOC/d['source']).is_file() and d['owner_message']['owner_message_id']==message['message_id'], 'Final amendment provenance missing'
+figma=workflow['decisions'][24]
+assert figma['id']=='V2-25' and figma['source']=='sources/OWNER-FIGMA-MCP-ACCESS-APPROVAL.json'
+assert hashlib.sha256((DOC/figma['source']).read_bytes()).hexdigest()=='830500ab9d546db0c50d1250b771230ef42bf6ec0bc9cfef845461f7a442b940', 'Original Figma consent source changed'
+figma_source=json.loads((DOC/figma['source']).read_text())
+figma_owner=next(r for r in figma_source['records'] if r['message_id']=='msg_01a188d9-7e3c-7942-98f0-86c708684ae1')
+assert figma_owner['role']=='user' and figma['owner_message']['owner_message_id']==figma_owner['message_id']
+assert 'call_3f912c46b0634a7fadd556903ccda127' in figma_owner['text'] and 'done, i did it in safari, can you verify' in figma_owner['text']
 roster=json.loads((DOC/'WORKER-ROSTER.json').read_text())
 assert roster['target_implementors']==13 and len(roster['workers'])==13
 assert len({w['id'] for w in roster['workers']})==13

@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import shlex
 from pathlib import Path
 import subprocess
 import tarfile
@@ -35,6 +36,18 @@ class HandoffTests(unittest.TestCase):
     def git(self,*args):
         return subprocess.check_output(['git','-C',str(self.root),*args],stderr=subprocess.DEVNULL).decode()
     def capture(self):return h.capture(self.root,self.task,self.snapshot,self.evidence)
+    def test_capture_never_executes_candidate_fsmonitor(self):
+        marker=self.base/'outside-worker-marker'
+        hook=self.base/'candidate-fsmonitor'
+        hook.write_text('#!/bin/sh\nprintf ran > '+shlex.quote(str(marker))+"\nprintf 'token\\000'\n")
+        hook.chmod(0o755)
+        self.git('config','core.fsmonitor',str(hook))
+        # Prove this fixture can trigger the unsafe read-only Git path.
+        self.git('ls-files','--stage','-z')
+        self.assertTrue(marker.exists())
+        marker.unlink()
+        self.capture()
+        self.assertFalse(marker.exists(),'CONTROL capture executed candidate Git configuration')
     def test_complete_roundtrip(self):
         (self.root/'module/old.txt').write_text('after\n');(self.root/'module/delete.txt').unlink()
         (self.root/'module/rename.txt').rename(self.root/'module/renamed.txt')

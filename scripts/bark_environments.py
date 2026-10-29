@@ -67,9 +67,20 @@ Preparation baseline: {base}. This is accepted carrier history, not current main
 '''
         (config/'CONTEXT.txt').write_text(context)
         if role['model'].startswith('claude'):
-            settings={'model':role['model'],'permissions':{'defaultMode':'dontAsk','blockReadsOutsideWorkingDirectories':True,'additionalDirectories':[str(context_root),str(research),str(common)],'deny':['Bash(git commit *)','Bash(git push *)','Bash(gh *)','Read(~/.codex/**)','Read(~/.ssh/**)',f'Edit(/{common}/**)',f'Write(/{common}/**)']},
+            write_root=root
+            extra_directories=[str(context_root),str(research),str(common)]
+            denied_writes=[str(common),str(context_root),str(research)]
+            edit_denials=[f'Edit(/{common}/**)']
+            if role['id']=='opus-design':
+                # The Creative Architect authors controlled artifacts, not source.
+                write_root=config/'artifacts';write_root.mkdir(exist_ok=True,mode=0o700)
+                extra_directories.append(str(write_root))
+                denied_writes.append(str(root));edit_denials.append(f'Edit(/{root}/**)')
+            # Native Claude applies scoped file-write permissions through Edit;
+            # Write(path) rules are accepted by the parser but never match.
+            settings={'model':role['model'],'permissions':{'defaultMode':'dontAsk','blockReadsOutsideWorkingDirectories':True,'additionalDirectories':extra_directories,'allow':[f'Edit(/{write_root}/**)'],'deny':['Bash(git commit *)','Bash(git push *)','Bash(gh *)','Read(~/.codex/**)','Read(~/.ssh/**)',*edit_denials]},
                       'sandbox':{'enabled':True,'failIfUnavailable':True,'allowUnsandboxedCommands':False,'autoAllowBashIfSandboxed':True,'excludedCommands':[],
-                                 'filesystem':{'denyRead':[str(Path.home())],'allowRead':[str(root),str(context_root),str(research),str(common)],'denyWrite':[str(common),str(context_root),str(research)],'allowWrite':[str(root)]},
+                                 'filesystem':{'denyRead':[str(Path.home())],'allowRead':[str(root),str(context_root),str(research),str(common)]+([str(write_root)] if write_root!=root else []),'denyWrite':denied_writes,'allowWrite':[str(write_root)]},
                                  'network':{'allowedDomains':[]}},'disableAllHooks':True,
                       'env':{'CLAUDE_CODE_SUBPROCESS_ENV_SCRUB':'1'}}
             protected_env=set(k for k in os.environ if k.startswith('CODEX_'))|{

@@ -22,6 +22,7 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_bark_review.py' -v
           python3 -m unittest discover -s tests -p 'test_bark_scorecard.py' -v
           python3 -m unittest discover -s tests -p 'test_bark_environments.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_deepseek_preparation.py' -v
       - name: Pinned historical object recovery and rejection controls
         run: python3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v
   accepted-runtime-contracts:

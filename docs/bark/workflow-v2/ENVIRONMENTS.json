@@ -169,7 +169,10 @@
       ],
       "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
       "native_model_boundary_verified": true,
-      "native_evidence": "evidence/NATIVE-CLAUDE-2-BOUNDARY.json"
+      "native_evidence": "evidence/NATIVE-CLAUDE-2-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json",
+      "native_file_tool_scope_verified": true
     },
     "CLAUDE 3": {
       "id": "claude-3",
@@ -185,7 +188,9 @@
       ],
       "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
       "native_model_boundary_verified": true,
-      "native_evidence": "evidence/NATIVE-CLAUDE-3-BOUNDARY.json"
+      "native_evidence": "evidence/NATIVE-CLAUDE-3-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json"
     },
     "CLAUDE 4": {
       "id": "claude-4",
@@ -201,7 +206,9 @@
       ],
       "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
       "native_model_boundary_verified": true,
-      "native_evidence": "evidence/NATIVE-CLAUDE-4-BOUNDARY.json"
+      "native_evidence": "evidence/NATIVE-CLAUDE-4-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json"
     },
     "CLAUDE 5": {
       "id": "claude-5",
@@ -217,7 +224,9 @@
       ],
       "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
       "native_model_boundary_verified": true,
-      "native_evidence": "evidence/NATIVE-CLAUDE-5-BOUNDARY.json"
+      "native_evidence": "evidence/NATIVE-CLAUDE-5-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json"
     },
     "CLAUDE 6": {
       "id": "claude-6",
@@ -233,7 +242,9 @@
       ],
       "state": "Native Sonnet5.5 model/tool boundary probe verified; full context/task/handoff qualification remains",
       "native_model_boundary_verified": true,
-      "native_evidence": "evidence/NATIVE-CLAUDE-6-BOUNDARY.json"
+      "native_evidence": "evidence/NATIVE-CLAUDE-6-BOUNDARY.json",
+      "current_context_retrieval_verified": true,
+      "context_evidence": "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json"
     },
     "ASTRA SPECIALIST": {
       "id": "astra-specialist",
@@ -257,9 +268,12 @@
     "CREATIVE ARCHITECT": {
       "model": "claude-opus-5-5",
       "target_directory": "opus-design",
-      "state": "Native model response verified; official Figma plugin 2.2.157 installed local to isolated setup folder; sign-in deferred by owner, OAuth cancelled; MCP read/write/context/handoff pending.",
+      "state": "Native Opus/Figma auth/read/write, editable desktop/mobile/states/components proposal and remoteSpec verified. Fresh independent candidate retrieval passed. Separate new native Opus artifact-only Write/readback and source/Git/CONTROL file+OS denials passed; original design save not replayed. Owner/PROMPTS design approval and approved immutable version remain.",
       "name": "BARK \u2013 CREATIVE ARCHITECT",
-      "scope": "Design/art/UX only; controlled design artifacts; no source integration"
+      "scope": "Design/art/UX only; controlled design artifacts; no source integration",
+      "evidence": "evidence/FIGMA-DESIGN-PILOT-QUALIFICATION.json",
+      "artifact_output_boundary_verified": true,
+      "artifact_boundary_evidence": "evidence/OPUS-ARTIFACT-PERMISSION-QUALIFICATION.json"
     },
     "CODE ARCHITECT": {
       "name": "BARK \u2013 CODE ARCHITECT (OPUS)",
@@ -267,7 +281,8 @@
       "target_directory": "opus-code",
       "state": "Native Opus5.5 model/tool boundary probe verified; approved isolated repair and complete CONTROL handoff remain",
       "scope": "Approved bounded repair/refactor; uncommitted handoff; no commit/push/PR/merge/deploy",
-      "evidence": "evidence/NATIVE-OPUS-CODE-BOUNDARY.json"
+      "evidence": "evidence/NATIVE-OPUS-CODE-BOUNDARY.json",
+      "current_context_retrieval_verified": true
     },
     "REVIEW CAPABILITIES": {
       "permanent_sessions": false,

@@ -2,7 +2,7 @@
   "migration": "Bark Workflow V2",
   "date": "2026-10-28",
   "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
-  "state": "Final 13-implementor and CONTROL-review amendments being implemented; SDK actual destination preservation verified; old authority not transferred; V2 inactive",
+  "state": "13-worker target configured; original preservation/freeze verified; two idle old Mac consoles retired losslessly; expanded qualification in progress; CONTROL dormant and V2 inactive",
   "completed": [
     "Read all three supplied files",
     "Retrieved all four available Bark - QUESTIONS reader pages",
@@ -59,16 +59,22 @@
     "Owner explicitly authorized SDK destination preservation-only message; sent to exact continuation chat; no model/auth repair or authority transfer",
     "Actual SDK generation4 destination backup recovered at629959bf7710d2f08ca64f46596b4ff872a6120d;69files/fiveartifacts/SQLite7tables independently verified",
     "Hosted all three required checks passed on f7015456d01a715a477d646d7587789f8abab11a",
-    "Final owner amendments completely read; precedence, thirteen-worker roster, review policies and deterministic task/review extensions implemented; individual qualification pending"
+    "Final owner amendments completely read; precedence, thirteen-worker roster, review policies and deterministic task/review extensions implemented; individual qualification pending",
+    "Original18-file old WORKING freeze export independently verified at e6aa8577; authority remains frozen, CONTROL dormant",
+    "Exact PR13integration-base protection saved/read back; all3required check names green on8fe26157",
+    "69local deterministic tests/source validation pass; CONTROL capture fsmonitor execution repaired with positive/negative security regression",
+    "Both original DeepSeek candidate implementations preserved and restore exactly;9/9 protected tests each. Nested-sandbox confound independently reproduced; supported fair Harness-only variant prepared, no paid reexecution during preparation",
+    "Official native Figma OAuth/read/write verified after owner Safari consent. Full editable desktop/mobile/state/component proposal and remoteSpec captured with honest pending design approval",
+    "Owner approved closure of two idle old Claude consoles; exact targets gracefully exited,109source entries unchanged; fresh1315-known-source-directory cwd query empty",
+    "Scoped Claude file-permission defect repaired; nativeSonnet2file Write/readback and protected denials passed. Generic Creative Architect source-write grant narrowed to artifacts; nativeOpus file+OS artifact/source/Git/CONTROL test passed. Original denied design save not rerun."
   ],
   "blockers": [
-    "Actual destination generation-4 journal/current writer evidence and fresh external quiescence; owner-authorized preservation request sent, in progress",
-    "Explicit old-authority fence and reconciled leases/metadata/quarantined candidates before exclusive transfer",
-    "Operational CONTROL and five workers, effective restrictions and real workflow/DeepSeek pilots",
-    "DeepSeek last verified direct API result HTTP402; successful secure native authentication/pilot not yet established",
-    "Eligible independent GitHub approver and hosted required checks; no author self-approval or bypass",
-    "Owner-deferred Figma and colleague setup remain separate",
-    "Explicit original chat/attachment/specialist-contract gaps remain where inaccessible"
+    "Final current remote writer/scheduler and effective old automatic/live-path retirement verification before cutover",
+    "Complete individual worker/CONTROL task-context-handoff qualification and real parallel/recovery/integration pilots",
+    "Corrected fair Harness-only inference/selection; actual account charges remain unknown",
+    "Eligible independent GitHub approver unavailable; no author self-approval or bypass",
+    "Owner/PROMPTS design approval and immutable approved artifact; Code Architect repair pilot; colleague owner-deferred",
+    "Explicit inaccessible original chat/specialist-contract gaps stay recorded; do not reconstruct them"
   ],
   "modified_existing_files": [],
   "github_mutations": [
@@ -128,35 +134,34 @@
   "workers_launched": [],
   "production_actions": [],
   "next_safe_actions": [
-    "Retrieve actual SDK destination preservation receipt and verify its current journal/ownership without Store initialization",
-    "Publish and read back history recovery code, then verify hosted CI on the exact new head",
-    "Reconcile saved metadata/leases/results and fresh external writer state; record explicit old-authority fence only within approved gates",
-    "Complete operational CONTROL/workers, real original-workflow and DeepSeek pilots, eligible independent review and conditional cutover"
+    "Publish/read back current coherent checkpoint and verify exact-head hosted checks",
+    "Complete remaining native context/handoff/recovery and phased capacity pilots within approved scope",
+    "Preserve original candidate outputs and independently adjudicate fair Harness comparison",
+    "Obtain actual required review/approval and record exclusive authority-transfer event only after all required gates"
   ],
-  "rollback": "No old authority, processes, queues or worktrees changed. Retain all new migration records and preservation copies. Never reset or delete source checkouts. V2 remains inactive; do not replay historical tasks.",
+  "rollback": "Retain all original workspaces, leases, snapshots and new migration receipts. Old WORKING owner-authority frozen; exactly two owner-confirmed idle Mac Claude processes exited gracefully with109source entries unchanged. Do not restart old processes/features or transfer authority during rollback. V2 remains inactive.",
   "owner_pending": [],
   "github_state": {
     "core_pr": 13,
-    "core_head": "3b79df3ec169482c930d12525fd841eb1ca39aeb",
-    "core_tree": "37103c7a04648d00ea86a90a64c7d7b575f5d5be",
+    "core_head": "8fe2615710691c59d4a77735b33af4ab5cc3ca66",
+    "core_tree": "a7a1985cf0441b2bf9a8fdaaa5438b65fd3ffd33",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
     "ci_run": 40739871794,
     "ci_workflow_handoff": "success",
     "ci_accepted_runtime_source": "Local recovery+unchanged10contractsPASS; new hosted recovery job pending",
     "merges": [],
-    "note": "Last verified published parent before current recovery delta; consult actual PR head/publication receipt for the new checkpoint",
+    "note": "Last exact published checkpoint; all3required check names green for push/PR. Unpublished source/evidence delta needs its own readback/checks.",
     "project": "https://github.com/users/cffbarkman-oss/projects/1",
     "negative_pr": 15
   },
   "pending_owner_actions": [
-    "DeepSeek balance/secure native pilot prerequisites when upstream gates permit",
-    "Eligible independent GitHub approval identity; colleague setup remains owner-deferred",
-    "Figma authentication only when owner resumes that deferred setup"
+    "Run prepared corrected Harness-only continuation with hidden key in owner Terminal",
+    "Eligible independent GitHub approval identity or separately approved technical identity solution",
+    "Review exact design proposal via PROMPTS/owner before any implementation assignment"
   ],
   "owner_deferred": [
-    "Colleague setup",
-    "Figma sign-in and file selection"
+    "Colleague setup"
   ],
   "latest_update_local": "2026-10-29",
   "historical_blockers_retained": [
@@ -179,12 +184,11 @@
     "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
   },
   "new_gates": [
-    "Old-authority fence and fresh external writer observations",
-    "Individual worker/native CONTROL isolation and context verification",
-    "Secure DeepSeek rerun after owner reports balance, matched Codex/Harness comparison",
-    "Eligible independent GitHub review unavailable per owner",
-    "Actual full integration/parallel/recovery/Opus design and code-repair pilots",
-    "Board status option readback",
-    "Final activation event after passed gates"
+    "Final current remote writer/scheduler and effective old automatic/live-path retirement verification before cutover",
+    "Complete individual worker/CONTROL task-context-handoff qualification and real parallel/recovery/integration pilots",
+    "Corrected fair Harness-only inference/selection; actual account charges remain unknown",
+    "Eligible independent GitHub approver unavailable; no author self-approval or bypass",
+    "Owner/PROMPTS design approval and independent worker retrieval; Code Architect repair pilot; colleague owner-deferred",
+    "Explicit inaccessible original chat/specialist-contract gaps stay recorded; do not reconstruct them"
   ]
 }

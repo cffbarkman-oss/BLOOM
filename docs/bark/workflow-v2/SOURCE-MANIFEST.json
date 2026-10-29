@@ -286,6 +286,11 @@
       "path": "OWNER-FINAL-CONTROL-AMENDMENT.txt",
       "bytes": 13104,
       "sha256": "3ddf52c269947bcb7501ca219a9c30d26f55a26736a615b52f6b24657b93f3db"
+    },
+    {
+      "path": "OWNER-FIGMA-MCP-ACCESS-APPROVAL.json",
+      "bytes": 1108,
+      "sha256": "830500ab9d546db0c50d1250b771230ef42bf6ec0bc9cfef845461f7a442b940"
     }
   ]
 }

@@ -16,12 +16,18 @@
     "grok_scope": "qualified Core-read/Research-write; old broad route disconnected; current alternate-route qualification passed",
     "token_expiries": "25 March 2027; owner says unchanged",
     "board_lifecycle": "all twelve required labels verified on existing Project1; three legacy labels preserved",
-    "hosted_ci": "All three required names pass on04ebed39ec0aec3a8ee0ceaee43ca05f618d29e6 for push and PR; proof-only successor checkpoint requires its own automatic checks.",
-    "deepseek": "Actual DeepSeek inference through Codex completed the pinned fixture with9/9 tests;66.923s. Base inspection reconciled without another model call. Official Harness continuation pending; exact backend1017 build is documented alias mapping, not a returned build identifier. Actual account cost unknown.",
+    "hosted_ci": "All three required names passed for push and PR on published8fe2615710691c59d4a77735b33af4ab5cc3ca66. New source changes require their own exact-head automatic checks.",
+    "deepseek": "Both original candidates produced uncommitted fixture implementations passing9/9 protected tests. Codex also ran its own tests; original Harness shell was blocked by independently reproduced nested-sandbox conflict. Corrected Harness-only variant is prepared with the same outer boundary; fair inference/selection pending. Actual account charges unknown.",
     "manual_status_update": "approved owner/CONTROL fallback; automatic credential-bearing updater intentionally unconfigured, not a blocker",
     "independent_review": "owner confirms no eligible independent reviewer; cffbarkman-oss is PR13author; do not self-approve",
     "native_boundaries": "Current8Codex OS/feature profiles and3read-only reviewer profiles pass; all6nativeSonnet workers andOpusCodeArchitect passed bounded tool probes. Context/bootstrap proofs forSol/CONTROL/Astra remain preparation, not active assignments.",
-    "integration_base_protection": "Saved and read back exact integration-base rule85547333: independent/latest-push approval,3GitHubActions checks, up-to-date/conversation resolution, noadminbypass/force/delete. PR13visibly requiresreview and remains draft."
+    "integration_base_protection": "Saved and read back exact integration-base rule85547333: independent/latest-push approval,3GitHubActions checks, up-to-date/conversation resolution, noadminbypass/force/delete. PR13visibly requiresreview and remains draft.",
+    "old_working": "Owner-authority frozen from2026-10-29T16:09:20.494295UTC; original receipt e6aa8577 exact18file readback verified. Effective old automatic/live path retirement and external quiescence remain separate gaps; CONTROL dormant.",
+    "handoff_security": "Git fsmonitor execution in CONTROL capture independently reproduced/fixed;69local tests and source validation pass. Legacy contract rejection precedes inbox state initialization. Benchmark preparation no longer inherits unrelated broad worker defaults.",
+    "figma": "Official Figma native auth/read/write and full editable desktop/mobile/state/component proposal/remoteSpec verified. FreshSonnet1candidate retrieval passed without Opus chat. Separate new native Opus file/OS test qualified future artifact-only output while denying source/Git/CONTROL writes. Original denied design save remains denied, not replayed. Owner/PROMPTS design approval and immutable approved version remain.",
+    "legacy_claude_retirement": "Owner confirmed exactly two old consoles idle/no unsent input and approved closure. PIDs98243/98970 received one graceful SIGTERM each and exited;109source entries unchanged. Expanded1315-known-directory Mac cwd query found no remaining matching process. Historical workspaces/leases unchanged; remote/current scheduler observations remain scoped gaps.",
+    "native_contexts": "Fresh native Sonnet2-6 and CodeArchitect read-only current context retrieval recorded. Sonnet1 independently retrieved candidate design without Opus chat; its general-context response did not re-read roster/exact legacy dispositions. Full task/handoff qualification remains.",
+    "native_file_tools": "Corrected documented Edit-rule setup passed representative native Sonnet2 assigned Write/readback and protected-Git/CONTROL-state denials. One synthetic file preserved then removed; prepared source remains clean. This does not requalify every role or repeat the original Opus save."
   },
   "evidence": [
     "evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json",
@@ -33,14 +39,27 @@
     "evidence/REVIEW-CAPABILITY-BOUNDARIES.json",
     "benchmarks/CODEX-BASE-RECONCILIATION.json",
     "benchmarks/codex-RESULT.json",
-    "evidence/INTEGRATION-PROTECTION-VERIFIED.json"
+    "evidence/INTEGRATION-PROTECTION-VERIFIED.json",
+    "evidence/OLD-WORKING-FREEZE-ASSESSMENT.json",
+    "evidence/HANDOFF-FSMONITOR-REPAIR.json",
+    "evidence/FIGMA-ACCESS-QUALIFICATION.json",
+    "evidence/FIGMA-DESIGN-PILOT-QUALIFICATION.json",
+    "evidence/LEGACY-CLAUDE-RETIREMENT-RECEIPT.json",
+    "evidence/BARK-MAC-POST-RETIREMENT-CWD-OBSERVATION.json",
+    "evidence/BENCHMARK-OPERATOR-PRESERVATION.json",
+    "evidence/CLAUDE-CURRENT-CONTEXT-QUALIFICATION.json",
+    "evidence/CLAUDE-SCOPED-WRITE-RULE-REPAIR.json",
+    "evidence/CLAUDE-SCOPED-FILE-PROBE-VERIFIED.json",
+    "design-pilot/INDEPENDENT-WORKER-RETRIEVAL.json",
+    "evidence/OPUS-ARTIFACT-PERMISSION-QUALIFICATION.json",
+    "evidence/CREATIVE-ARTIFACT-ROLE-BOUNDARY-REPAIR.json"
   ],
   "still_pending": [
-    "Old-authority freeze receipt and fresh external writer/lease observations",
+    "Original old WORKING owner-authority freeze verified and two observed idle legacy Mac consoles retired losslessly; final current remote writer/scheduler and actual old automatic/live-path retirement evidence before cutover remain.",
     "Complete task/context/permissions/handoff qualification of each environment and correct native launch with current settings",
-    "Official Harness comparison, independent security assessment and selected DeepSeek harness",
+    "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification if wider Harness adoption is proposed",
     "Full native parallel/recovery/CONTROL/CI/independentapproval/merge/postmerge pilots",
-    "Opus design/Figma and CodeArchitect repair pilots",
+    "Owner/PROMPTS design approval and immutable approved version; candidate retrieval and future Creative Architect artifact-only output tests passed. CodeArchitect repair pilot remains.",
     "Colleague setup (owner-deferred) and effective activation event"
   ],
   "historical_record_rule": "RESUMPTION-UPDATE.json, older readiness/CI reports and source audits retain dated observations. Their unresolved fields do not override later current evidence."

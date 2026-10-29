@@ -47,6 +47,18 @@ class PreparationIsolationTests(unittest.TestCase):
                 self.assertEqual((Path(row['worktree'])/'source.txt').read_text(),'approved original\n')
                 self.assertEqual(row['base'],original)
                 self.assertTrue(row['clean'])
+                if row['model'].startswith('claude'):
+                    settings=json.loads((Path(row['configuration'])/'claude.settings.json').read_text())
+                    write_root=Path(row['configuration'])/'artifacts' if row['id']=='opus-design' else Path(row['worktree'])
+                    # Native Claude checks file-writing tools against Edit(path),
+                    # not Write(path). A scoped Write rule silently never matches.
+                    self.assertEqual(['Edit(/'+str(write_root)+'/**)'],settings['permissions'].get('allow',[]))
+                    self.assertFalse(any(rule.startswith('Write(') for rule in settings['permissions']['allow']))
+                    self.assertIn('Edit(/'+str(repo/'.git')+'/**)',settings['permissions']['deny'])
+                    self.assertEqual(settings['sandbox']['filesystem']['allowWrite'],[str(write_root)])
+                    if row['id']=='opus-design':
+                        self.assertIn(row['worktree'],settings['sandbox']['filesystem']['denyWrite'])
+                        self.assertIn('Edit(/'+row['worktree']+'/**)',settings['permissions']['deny'])
             # The fixture replacement ref is retained, not silently deleted.
             self.assertEqual(git('rev-parse','refs/replace/'+original),replacement)
 
