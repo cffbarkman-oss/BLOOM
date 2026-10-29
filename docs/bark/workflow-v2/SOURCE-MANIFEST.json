@@ -28,6 +28,11 @@
       "sha256": "b96edabc036f31d5015003ee6dbb15f56dc037d4ef39160cc9c05ee15e097d68"
     },
     {
+      "path": "GROK-DUMMY-CARDS-OWNER-CONFIRMATION.json",
+      "bytes": 602,
+      "sha256": "f393e1e74e59e3eabc50777b20bdf836c3e5137cd2eeb09da3b8977dca62be1d"
+    },
+    {
       "path": "GROK-DUMMY-LAUNCHER-OWNER-APPROVAL.json",
       "bytes": 1239,
       "sha256": "89ab411791d08589d99dd8cc5dde6a5f5bc3166abfdf70a029599271a631d060"
@@ -41,6 +46,16 @@
       "path": "GROK-DUMMY-PILOT-OWNER-REPORT.txt",
       "bytes": 7109,
       "sha256": "8a6b3ed1426530576dec8e3cd8a65e1d3d6ecb49338cc5f346c052fa3e7950ad"
+    },
+    {
+      "path": "GROK-ORIGINAL-PILOT-EVIDENCE.json",
+      "bytes": 10853,
+      "sha256": "9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37"
+    },
+    {
+      "path": "GROK-ORIGINAL-VERSION-AND-DIGEST.txt",
+      "bytes": 4080,
+      "sha256": "f3738e52ed63e3a5ae21925af7074c7d4cc836780fe2efecf6b64714fa12feb7"
     },
     {
       "path": "GROK-PERMISSION-PROBE-OWNER-RELAY.json",

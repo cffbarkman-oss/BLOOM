@@ -1,7 +1,7 @@
 {
   "date_local": "2026-10-29",
   "source": "sources/GROK-DUMMY-PILOT-OWNER-REPORT.txt",
-  "attribution": "Owner-supplied TOKEN report; original cloud pilot-evidence.json not yet retrieved",
+  "attribution": "Owner-supplied TOKEN report plus original evidence artifacts now retrieved; artifact contents independently checked locally, cloud execution still source-attributed",
   "reported_results": {
     "platform": "Linux 6.12.94+ x86_64",
     "official_binary": "2.0.3",
@@ -29,8 +29,8 @@
   "material_limits": [
     "No native AddMcpServer registration was exercised; direct stdio startup is not native-host acceptance",
     "Secure-card variables reaching native MCP spawner remain explicitly UNTESTED",
-    "Complete personal-host schema and raw evidence file unavailable locally; report is not an independent tool trace",
-    "Do not treat inherited GITHUB_TOOLSETS=all as safe merely because an explicit flag might be added; launcher uses an allowlisted child environment"
+    "Do not treat inherited GITHUB_TOOLSETS=all as safe merely because an explicit flag might be added; launcher uses an allowlisted child environment",
+    "Original JSON supports direct-stdio tool lists and recorded exits; it does not contain native registration/secure-variable inheritance or 91-tool widening trace."
   ],
   "scope_reconciliation": {
     "owner_contract": "OWNER-MIGRATION-MANDATE.txt lines 549-555 explicitly treat Grok shared computer and credentials as a single boundary",
@@ -44,7 +44,11 @@
     "cloud_executed": false,
     "launcher_sha256": "23c6b9bac4eea8161ffd2d42b5e94d5c824fb20ddda62c8bcb2f07402ee45944",
     "local_pure_tests_passed": 6,
-    "real_credentials_allowed": false
+    "real_credentials_allowed": false,
+    "dummy_cards_owner_confirmed_saved": true,
+    "cloud_native_extension_result": "pending"
   },
-  "v2_active": false
+  "v2_active": false,
+  "original_evidence_retrieved": true,
+  "original_evidence_readback": "evidence/GROK-ORIGINAL-PILOT-READBACK.json"
 }

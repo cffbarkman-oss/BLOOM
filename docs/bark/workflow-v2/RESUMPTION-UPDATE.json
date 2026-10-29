@@ -102,7 +102,7 @@
     "research_write": "branch creation PASS; file publication UNTESTED",
     "core_write_prohibition": "FAIL: Core branch creation succeeded",
     "reported_file_commit_tool_absence": "not independently verified",
-    "next_probe": "Owner approved the dummy-only launcher extension in msg_01a184e7-0974-7a72-8374-aaeefab2a1f8. Not yet dispatched/executed on Grok; no real credentials or existing access change authorized.",
+    "next_probe": "Await authorized TOKEN native-registration/inheritance result; owner confirms both dummy cards saved. No real keys.",
     "new_credentials_or_grants": false,
     "probe_source_message_id": "msg_01a184b0-3956-7ca0-9ad1-11baf0786775",
     "probe_evidence": "evidence/GROK-PERMISSION-PROBE-RESULT.json",
@@ -115,11 +115,14 @@
     "dummy_pilot_approved": true,
     "dummy_pilot_executed": "owner-relayed TOKEN report; direct stdio only",
     "dummy_pilot_result": "reported 26/7 tools, cleanup complete; native host binding UNTESTED",
-    "raw_pilot_evidence": "not retrieved; /workspace/bark-migration/grok-mcp-pilot/pilot-evidence.json",
+    "raw_pilot_evidence": "retrieved and hash checked; sources/GROK-ORIGINAL-PILOT-EVIDENCE.json",
     "native_mcp_registration_tested": false,
     "dummy_launcher_extension_owner_approved": true,
     "dummy_launcher_extension_executed": false,
-    "shared_boundary_requirement": "All Grok Bots share one approved account/computer boundary; per-Bot backend isolation is not required by the original mandate"
+    "shared_boundary_requirement": "All Grok Bots share one approved account/computer boundary; per-Bot backend isolation is not required by the original mandate",
+    "raw_pilot_evidence_retrieved": true,
+    "original_version_digest_evidence_retrieved": true,
+    "dummy_cards_owner_confirmed_saved": true
   },
   "latest_update_local": "2026-10-29"
 }
