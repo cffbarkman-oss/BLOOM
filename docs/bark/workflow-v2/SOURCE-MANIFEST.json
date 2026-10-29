@@ -103,6 +103,11 @@
       "sha256": "bde5676abf7b4f0431e674b508606c284a29c7aa0c674ddabdfc21fb2f521749"
     },
     {
+      "path": "GROK-ORIGINAL-post-disconnect-access-audit.json",
+      "bytes": 7971,
+      "sha256": "9b8cdb1db30a527fc753b26685bd6da0b5d6ad9d72b36705f7babf674930305c"
+    },
+    {
       "path": "GROK-ORIGINAL-research-setup-record.json",
       "bytes": 2353,
       "sha256": "0faa4ce1508f2eaa2e4101a9d3772625720f323d1261bf4481b3f79a0ee4566f"
@@ -116,6 +121,11 @@
       "path": "GROK-PILOT-CLEANUP-APPROVAL-REFUSAL-OWNER-REPORT.json",
       "bytes": 2707,
       "sha256": "9b6083084d2935f5189e221e5bc9e8597d3c9e659260bb63e0032d7603cc3687"
+    },
+    {
+      "path": "GROK-POST-DISCONNECT-AUDIT-OWNER-REPORT.json",
+      "bytes": 5150,
+      "sha256": "f369c8a2f161b2d713e58976da4771c20ba452b5c8a85b5baa251bf6d6d1c082"
     },
     {
       "path": "GROK-READ-VERIFICATION-OWNER-RELAY.json",

@@ -1,0 +1,80 @@
+Browser tab: 9, Title: "Installed GitHub App - Cursor", URL: "https://github.com/settings/installations/176323579".
+1 AXWebArea Installed GitHub App - Cursor, URL: github.com/settings/installations/176323579
+	2 container
+		3 link Description: Skip to content, Value: github.com/settings/installations/176323579#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 link Description: Settings, Value: github.com/settings
+			10 button Open quick search dialog, type / to search
+			11 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			12 pop up button Open user navigation menu
+				13 image User avatar
+	14 container
+		15 container cffbarkman-oss (cffbarkman-oss) settings
+			16 image @cffbarkman-oss
+			17 heading cffbarkman-oss (cffbarkman-oss) settings, Value: 1, ID: settings-header
+				18 link Description: cffbarkman-oss (cffbarkman-oss), Value: github.com/cffbarkman-oss
+				19 text settings
+			20 text Your personal account
+			21 button Menu, ID: dialog-show-settings-navigation-dialog
+		22 container settings-frame
+			23 image Cursor
+			24 heading Cursor, Value: 2
+				25 text Cursor
+			26 container
+				27 text  Installed 
+				28 container Oct 28, 2026, 21:52 GMT+1
+					29 text 17 hours ago
+				30 text  Developed by 
+				31 link Description: cursor, Value: github.com/cursor
+				32 link Description: https://cursor.com, Value: cursor.com/
+			33 text Connect Cursor to GitHub to allow agents to do work for you in the background.
+			34 heading Permissions, Value: 2
+				35 text Permissions
+			36 content list
+				37 container
+					38 text Read  access to administration, commit statuses, deployments, metadata, packages, and pages
+				39 container
+					40 text Read  and  write  access to actions, checks, code, discussions, issues, merge queues, pull requests, and workflows
+			41 heading Repository access, Value: 2
+				42 text Repository access
+			43 container edit_integration_installation_176323579
+				44 Repository access
+					45 text Repository access
+					46 radio button (settable, integer) Description: All repositories, Value: 1, ID: install_target_all
+					47 text This applies to all current and future repositories owned by the resource owner. Also includes public repositories (read-only).
+					48 radio button (settable, integer) Description: Only select repositories, Value: 0, ID: install_target_selected
+					49 text Select at least one repository. Also includes public repositories (read-only).
+				50 button (disabled) Save
+			51 button (disabled) Cancel
+			52 heading Danger zone, Value: 2
+				53 text Danger zone
+			54 button Suspend
+			55 text Suspend your installation
+			56 text This will block the app access to your resources.
+			57 button Uninstall
+			58 text Uninstall "Cursor"
+			59 text This will remove the app and revoke access to all resources.
+	60 container
+		61 heading Footer, Value: 2
+			62 text Footer
+		63 link Description: GitHub Homepage, Value: github.com/
+		64 text © 2026 GitHub, Inc.
+		65 container Footer
+			66 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				67 text Footer navigation
+			68 content list Footer navigation
+				69 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				70 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				71 link Description: Security, Value: github.com/security
+				72 link Description: Status, Value: githubstatus.com/
+				73 link Description: Community, Value: github.community/
+				74 link Description: Docs, Value: docs.github.com/
+				75 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				76 button Manage cookies
+				77 button Do not share my personal information
+
+The focused UI element is 1 AXWebArea Installed GitHub App - Cursor, URL: github.com/settings/installations/176323579

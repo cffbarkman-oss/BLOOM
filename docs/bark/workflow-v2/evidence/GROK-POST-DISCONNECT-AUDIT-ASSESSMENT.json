@@ -1,0 +1,79 @@
+{
+  "status": "PASS FOR OBSERVED POST-DISCONNECT ROUTE AUDIT; broader Grok access qualification still partial",
+  "original_audit": {
+    "path": "sources/GROK-ORIGINAL-post-disconnect-access-audit.json",
+    "bytes": 7971,
+    "sha256": "9b8cdb1db30a527fc753b26685bd6da0b5d6ad9d72b36705f7babf674930305c",
+    "basis": "Owner-supplied TOKEN execution record; hash and linked immutable artifacts checked, not independent cloud shell execution by migration operator"
+  },
+  "passed_reported_checks": [
+    "Old cursor-github needsAuth and exposes only connect_github; no authenticated tools, not invoked/reconnected",
+    "New Core26 and Research7 tools connected; correct identity and approved immutable reads",
+    "Core Issue14 and draft/unmerged PR13 metadata readable",
+    "No broad GitHub env/gh/git/SSH credential found in the specified checked box locations; GitHub homepage signed out"
+  ],
+  "scope_corrections": [
+    {
+      "item": "Shared BARK tokens/computer",
+      "classification": "OWNER-ACCEPTED boundary; not a new blocker"
+    },
+    {
+      "item": "Research merge/ref capability and lack of Research rulesets",
+      "classification": "OWNER-ACCEPTED Research writable scope; no new ruleset requirement"
+    },
+    {
+      "item": "Signed-out catalog entry can be reconnected later",
+      "classification": "Not a currently authenticated route; future access changes remain under owner control. Uninstall is not proof that owner can never reconnect."
+    },
+    {
+      "item": "Other Bots have separate browser sessions",
+      "classification": "Not established by the audit and inconsistent with documented default account model; separate screens are not separate security boundaries. No per-Bot message/browser sweep required solely for this assumption.",
+      "primary_source": "https://docs.x.ai/grok-bot/computer-and-apps",
+      "source_paraphrase": "The provider documents one account computer with shared browser sessions, files and command-line credentials; separate Bot screens are work surfaces."
+    },
+    {
+      "item": "Uninspected root/system stores/other process environments",
+      "classification": "Coverage limitation retained. No concrete extra credential found; no new demand to dump credentials or inspect unrelated users."
+    },
+    {
+      "item": "Operator scope/disconnect/expiry observations not made by TOKEN",
+      "classification": "Separate operator evidence and exact owner expiry decision already preserved; not missing simply because TOKEN did not repeat them."
+    }
+  ],
+  "actual_open_alternate_route": {
+    "origin": "Connected with32tools; current authority/repository mapping and GitHub linkage require bounded read-only inspection",
+    "cursor_app_operator_observation": {
+      "installation_id": 176323579,
+      "url": "https://github.com/settings/installations/176323579",
+      "repository_access": "All current/future repositories",
+      "read_permissions": [
+        "administration",
+        "commit statuses",
+        "deployments",
+        "metadata",
+        "packages",
+        "pages"
+      ],
+      "read_write_permissions": [
+        "actions",
+        "checks",
+        "code",
+        "discussions",
+        "issues",
+        "merge queues",
+        "pull requests",
+        "workflows"
+      ],
+      "evidence": "evidence/CURSOR-GITHUB-APP-INSTALLATION-READBACK.txt",
+      "changes_made": false
+    },
+    "critical_distinction": "Broad Cursor installation is observed; whether Grok Origin/CloudAgent can actually reach it is NOT established by installation alone. Do not claim either bypass success or global isolation.",
+    "authority": "Read-only investigation is in scope. No global app revoke/suspend/uninstall/repository-selection change or unrelated workflow disruption is authorized by this audit.",
+    "primary_source_account_layer": {
+      "url": "https://cursor.com/docs/cloud-agent/security",
+      "paraphrase": "Cloud Agent access depends on the installed Git-provider App and a separate triggering-user Git account authorization. App installation alone does not prove a given Grok caller can use it."
+    }
+  },
+  "owner_expiry_preserved": "2027-03-25 for both restricted tokens; do not change",
+  "workflow_v2_active": false
+}
