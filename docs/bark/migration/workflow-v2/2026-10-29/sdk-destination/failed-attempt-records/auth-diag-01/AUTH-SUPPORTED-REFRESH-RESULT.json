@@ -1,0 +1,31 @@
+{
+  "scope": "ONE_SUPPORTED_EXISTING_ACCOUNT_PROACTIVE_REFRESH_NO_MODEL",
+  "installedRuntime": "0.159.2",
+  "source": "Installed GetAccountParams schema and https://learn.chatgpt.com/docs/app-server#1-check-auth-state",
+  "startedUtc": "2026-10-26T21:49:41.730Z",
+  "sharedDaemonUsed": false,
+  "loginLogoutOrTokenInputPerformed": false,
+  "credentialFilesReadOrCopiedByAgent": false,
+  "globalConfigChanged": false,
+  "workerProfileChanged": false,
+  "rollback": "Close only private stdio diagnostic process; no custom authentication/routing/profile changes to undo. Credential lifecycle remains inside supported CLI; no credential backups or token rollback attempted.",
+  "before": {
+    "accountPresent": true,
+    "accountType": "chatgpt",
+    "requiresOpenaiAuth": true,
+    "rawAccountEmailPlanTokensOrRoutingRecorded": false
+  },
+  "proactiveRefresh": {
+    "accountPresent": true,
+    "accountType": "chatgpt",
+    "requiresOpenaiAuth": true,
+    "rawAccountEmailPlanTokensOrRoutingRecorded": false
+  },
+  "refreshRequestCount": 1,
+  "result": "ACCOUNT_READ_RETURNED_NOT_PROOF_OF_INFERENCE_AUTH",
+  "finishedUtc": "2026-10-26T21:49:41.842Z",
+  "privateProcessExit": 0,
+  "privateProcessSignal": null,
+  "discardedStderrBytes": 0,
+  "unexpectedServerRequests": 0
+}

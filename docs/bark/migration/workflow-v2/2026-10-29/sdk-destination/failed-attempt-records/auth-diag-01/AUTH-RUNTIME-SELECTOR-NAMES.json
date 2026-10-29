@@ -1,0 +1,32 @@
+{
+  "scope": "NATIVE_AUTH_RUNTIME_SELECTOR_NAMES_PRESENCE_ONLY",
+  "selectors": [
+    {
+      "name": "CODEX_CAAS_SESSION_ID",
+      "present": true,
+      "forwardedByNativeProfile": true
+    },
+    {
+      "name": "CODEX_EXEC_SERVER_PROXY_PRIVATE_IPS_VIA_UPSTREAM",
+      "present": true,
+      "forwardedByNativeProfile": true
+    },
+    {
+      "name": "CODEX_EXEC_SERVER_REMOTE_BASE_URL",
+      "present": true,
+      "forwardedByNativeProfile": true
+    },
+    {
+      "name": "CODEX_PROXY_CERT",
+      "present": true,
+      "forwardedByNativeProfile": true
+    },
+    {
+      "name": "CODEX_SESSION_ID",
+      "present": true,
+      "forwardedByNativeProfile": true
+    }
+  ],
+  "environmentValuesReadOrRecorded": false,
+  "existingProviderChanged": false
+}

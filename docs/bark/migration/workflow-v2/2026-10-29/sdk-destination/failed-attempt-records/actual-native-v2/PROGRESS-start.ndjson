@@ -1,0 +1,6 @@
+{"observedUtc":"2026-10-26T21:17:51.767Z","type":"thread.started","thread_id":"01a17a13-a92a-7093-b64b-199145c0767e"}
+{"observedUtc":"2026-10-26T21:17:51.780Z","type":"item.completed","itemType":"error","itemId":"item_0"}
+{"observedUtc":"2026-10-26T21:17:51.806Z","type":"turn.started"}
+{"observedUtc":"2026-10-26T21:17:52.420Z","type":"error","transport":{"category":"UNCLASSIFIED_STREAM_ERROR","status":null,"host":null,"port":null}}
+{"observedUtc":"2026-10-26T21:17:52.432Z","type":"turn.failed","transport":{"category":"UNCLASSIFIED_STREAM_ERROR","status":null,"host":null,"port":null}}
+{"observedUtc":"2026-10-26T21:17:52.621Z","type":"stream_unverified","cancelRequested":false}

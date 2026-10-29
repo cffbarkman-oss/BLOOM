@@ -1,0 +1,15 @@
+{
+  "observed_utc": "2026-10-29T15:17:36.411254+00:00",
+  "diagnostic_ancestry_excluded": [
+    450,
+    520,
+    522,
+    523,
+    524,
+    527
+  ],
+  "non_ancestry_bark_processes": [],
+  "raw_arguments_or_environments_recorded": false,
+  "signals_sent": false,
+  "application_store_opened": false
+}

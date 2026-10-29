@@ -1,0 +1,39 @@
+{
+  "kind": "NEW_ACTUAL_TRIAL_PREPARATION_NOT_OLD_SESSION_RECOVERY",
+  "proposed_attempt": "AE-T01-native-v2",
+  "canonical_task": "AE-T01",
+  "state": "NOT_RESERVED_NOT_DISPATCHED",
+  "owner": "Existing destination pilot lane; product WORKING unchanged",
+  "old_attempt": "AE-T01-native-v1",
+  "old_session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+  "old_dispatch_outbox": "acknowledged retained; never replay",
+  "journal_generation_held": 3,
+  "new_session_required": true,
+  "old_session_portability": "UNAVAILABLE_NOT_RECOVERED",
+  "task_root_mapping": {
+    "source": "/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure",
+    "destination": "/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure",
+    "policy": "Explicit source to destination mapping only; old reservations not rewritten",
+    "paths": [
+      "closure.mjs",
+      "closure.test.mjs",
+      "check.mjs",
+      "evidence"
+    ],
+    "immutable_task_sha256": "fdd14eb5f7968cae005b452d7406f5cdf288175cc5786345538007a4dd3de729"
+  },
+  "new_trial_gate": "Original nonterminal canonical AE-T01 reservation must be reconciled/closed by trusted coordinator with preserved stopped-attempt evidence before reserving AE-T01-native-v2; Store uniqueness must not be bypassed. No second writer/controller.",
+  "source_base": "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+  "wiring_candidate": "740022b783d1b7b46470cb98de106ed4de4919ac",
+  "review": "Assigned existing WORKING reviewer; pending. This runtime context evidence must be included in acceptance.",
+  "trusted_command_context": "Supported require_escalated per-command invocation; no change to inner named profile, host policy or global permissions. No added daemon socket mount.",
+  "model": "gpt-6.1-sol",
+  "effort": "xhigh",
+  "speed_override": null,
+  "worker_network_enabled": false,
+  "useful_work": "Inspect existing unaccepted closure baseline; improve a concrete uncovered parser/graph case if needed. Preserve exact file hashes and completed checks in an owned checkpoint; no repeated accepted product campaign.",
+  "interruption": "Only after actual model canaries pass and useful output/checkpoint exist, trusted controller commits cancellation intent before signalling; then verify termination and durable preservation.",
+  "recovery": "Recover the new trial session only if positively available; distinguish it from old nonportable session. Verify exact checkpoint hashes and avoid repeating unchanged completed work.",
+  "successor": "AE-T02 only after exact accepted source pin and dependency-ready canonical admission, exact candidate independent acceptance and source/integration requirements; no automatic invented successor.",
+  "model_requests_performed": 0
+}

@@ -1,0 +1,80 @@
+{
+  "candidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "verdict": "ACCEPTED_FINITE_NATIVE_INVOCATION_PREPARATION_ONLY",
+  "supersededCandidate": "740022b783d1b7b46470cb98de106ed4de4919ac",
+  "findingClosure": {
+    "NATIVE-CANCEL-BEFORE-DELIVERY": "CLOSED_ON_875"
+  },
+  "remainingMaterialFindings": [],
+  "firstToolUtc": "2026-10-26T20:43:52.781557439Z",
+  "resumedFirstToolUtc": "2026-10-26T21:08:48Z",
+  "checksStoppedUtc": "2026-10-26T21:13:42.114344+00:00",
+  "reviewConfiguration": "EXISTING_UNCHANGED_EFFECTIVE_MODEL_EFFORT_SPEED_UNOBSERVABLE",
+  "commands": [
+    {
+      "command": "node native-cancel-before-delivery.mjs /tmp/bark-native-875-review",
+      "exit": 0,
+      "unchangedOriginalRepro": true
+    },
+    {
+      "command": "node native-875-boundaries.mjs /tmp/bark-native-875-review",
+      "exit": 0,
+      "checks": 5
+    },
+    {
+      "command": "node --test engineering/ae-pilot/test/native-invocation.test.mjs",
+      "cwd": "/tmp/bark-native-875-review",
+      "exit": 0,
+      "groups": 9
+    },
+    {
+      "command": "python3 native-bounded-audit.py /tmp/bark-native-740-review",
+      "exit": 0
+    },
+    {
+      "command": "python3 native-875-source-audit.py /tmp/bark-native-875-review",
+      "exit": 0
+    },
+    {
+      "command": "python3 native-mcp-receipt-audit.py",
+      "exit": 0
+    }
+  ],
+  "sourceSupplementCommits": [
+    "6fa881b0097ad17756505676b1c3262b41b44c5b",
+    "021ffd181ba13d7fb0d2b82918f1686c7769b08d",
+    "af882e2573e667b48b5ff2b4fab40e58fca5e7d2",
+    "3013ee9ff26fcb14c85d9e253a954f1d2b9e8627",
+    "ac5eb7dc4cec51ac86ba025982711ddf367b5244",
+    "f83d34a44a90b2c157f525986fa2885ab43ad68c"
+  ],
+  "nativeOrModelOrTransportRequestsByReviewer": 0,
+  "transferredWriterOpenedOrRestorePerformed": false,
+  "rawCredentialsConfigOrBase64Retained": false,
+  "actualModelTaskRecoveryProgression": "NOT_RUN_NOT_QUALIFIED",
+  "productionOrSecurityAppointment": false,
+  "artifactSha256": {
+    "CANCEL-REPRO.txt": "65c8dcff222f805b56c9bf274e76fe1d3e373ddc02b3a81e4b3e8999173abc91",
+    "FINDING.md": "a62a1a5a3f1dc42ba5d2a96f324228c48981afc74eb451c3ffc037dc840eeddd",
+    "SOURCE-AVAILABILITY.txt": "4c5f9789213173cde5f16e04e9d9cd7f6d8693c69cc0a466f2a45beaa60c9a71",
+    "VERDICT-875.md": "b26158aed572af23db368f93bbdb30d97419d3d27036df42ef699d89b720abe8",
+    "accepted-layered-verifier.txt": "69e2d14c4068d3e1b0cd3f7c823398ba89d460501e5fce03518911184b66ec84",
+    "backup-audit.json": "4fcc101d5ca117af4d888d7b3b8b6c009972b6ad4df69a453bbc035a138d1c27",
+    "bounded-audit-initial-oracle-failure.txt": "5c0a2f4124d7e9a611fe49a837cfce07ec528f43fb847c902d51a669f3148e14",
+    "bounded-audit.txt": "5db0a6edcfcf41546a30c027cac03ccdc16eb9b8dabbc983825ae39c21b75e03",
+    "cancel-875.txt": "dd17d4bbec288d799d884513d73de1b10fdf01ffaf65a820cb677a7aa6aad177",
+    "historical-base.txt": "6e594be2261715aa20f2689ca3faeac8f96f0678b8d1c4561cabc8f3692198b3",
+    "historical-candidate.txt": "6e594be2261715aa20f2689ca3faeac8f96f0678b8d1c4561cabc8f3692198b3",
+    "native-875-boundaries-initial-fixture-error.txt": "071a153a7553e6f1ec517b1095bed3f22d23125cabd9e43867b17c6d05e78284",
+    "native-875-boundaries.mjs": "f69a49d90ee0fe4f1c266f2f944a38d52c8741965ffc473275ed1d5aa5b8f706",
+    "native-875-boundaries.txt": "8076242df412af14d7af2eac270f850a757b01bce127ead3870289f778c971d1",
+    "native-875-source-audit.py": "8541ef200f0cdcff985986b0fb3fcf5888292580b4e29de8825492410cb09e34",
+    "native-875-source-audit.txt": "ea2ff817eabc5fc46cf8304e40ae16cb75a9c82dd71af021fe3027b58f0ace0b",
+    "native-875-tests.txt": "03318d4ad7bc544b8938a12baaf5aa55ef8abb5c3a6400dae278e0656929ae3d",
+    "native-bounded-audit.py": "ff86dab22b1d698f4b358297b4e8ad63470fba9c7e08695b9e75993ee290ef7f",
+    "native-cancel-before-delivery.mjs": "50ec75aa42acf43980c9422534ab5d40ce234612e7270457e8386d29284e4601",
+    "native-mcp-receipt-audit.py": "245bdb1d5e56ffde4923f761af6cdfa331f2e3a62c49dd47d99eff6d4da0cdde",
+    "native-mcp-receipt-audit.txt": "100277b9c02a3384ef2359f37a71320f9e554f03631e035f17f7aed4809cf675",
+    "native-tests.txt": "ff0dbda98682d9c15c531b07ca5764ff01499b59e74c22aa33fe970b81781fa8"
+  }
+}

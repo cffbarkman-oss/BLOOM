@@ -1,0 +1,90 @@
+{
+  "recordedUtc": "2026-10-26T21:51:27.291603+00:00",
+  "authority": "AE-AUTH-DIAG-01; exclusive continuation pilot diagnostic",
+  "status": "SUPPORTED_NONINTERACTIVE_REFRESH_DID_NOT_ESTABLISH_USABLE_AUTH",
+  "failedAttemptEvidence": "8f72c3ea5fd558c3cb1f425e5e435719275dfd83",
+  "nativeCandidateUnchanged": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "runtime": "0.159.2",
+  "boundEnvironment": "ccarenv_b64_Y2NhcmVudl85MmVmODYwNTQzZGM4MTkxYmZlZGM4YTdlZTg1Y2YwYw",
+  "verified": {
+    "nativeHttpStatus": 401,
+    "nativeErrorEnum": "unauthorized",
+    "safeMessageFragments": [
+      "Your access token could not be refreshed",
+      "Please sign in again"
+    ],
+    "explicitRequestId": null,
+    "storedAuthMetadata": "Supported doctor reports File storage, chatgpt mode, ChatGPT token presence true, API key false, agent identity false; these are metadata, not independent credential validity",
+    "nativeAccountRead": "Private stdio account/read reports chatgpt and requiresOpenaiAuth=true",
+    "supportedRefresh": "Installed GetAccountParams schema and official App Server guide support account/read refreshToken=true in managed ChatGPT mode; exactly one proactive-refresh RPC issued",
+    "refreshOutcome": "RPC returned account metadata without error. Subsequent no-inference doctor WebSocket handshake still reports401/unauthorized; a successful account/read does not prove successful token renewal or usable inference auth",
+    "runtimeSelectors": "All observed approved auth/runtime selector names are already forwarded by accepted native profile; no omitted required selector was established",
+    "readiness": "Current Cloud Environment status remains enforced restricted policy, no configured secret/runtime-variable/outbound-identity bindings. This does not determine the credential failure cause"
+  },
+  "notVerified": [
+    "Whether stored auth is synthetic or independently issued",
+    "Whether token is expired, revoked, refresh-invalid, or subject to a host binding mismatch",
+    "Whether a normal human CLI login can persist and operate safely in this managed host",
+    "Specific backend refresh rejection reason; no request ID present in inspected safe error fields"
+  ],
+  "actionsTaken": [
+    "Read official auth and App Server documentation plus installed0.159.2 protocol schema",
+    "Supported CLI doctor output projected to fixed auth/runtime statuses only; raw report discarded",
+    "One private stdio account/read proactive refresh with existing account references, no token inputs and no thread/model creation",
+    "Closed private diagnostic process normally; shared daemon was not used or restarted",
+    "Post-refresh no-inference auth handshake verification;401 retained"
+  ],
+  "rollback": "Private process closed. No custom auth/profile/routing/global configuration was changed, no credential backup copied, no token rollback attempted. Normal CLI-internal credential lifecycle was left to the supported API.",
+  "humanAction": {
+    "documentedCommand": "codex login",
+    "alternativeIfAlreadyEnabled": "codex login --device-auth",
+    "actor": "Account owner in a supported user-controlled terminal, using the same existing account",
+    "importantLimit": "These are documented local CLI human sign-in flows, not verified managed-host repair instructions. Do not run blindly, logout the managed host, enable device auth, copy auth caches or add a token/key. Host administrator/platform support must first confirm that such sign-in is supported for this managed continuation environment, or restore its existing same-account native CLI authentication through the supported platform mechanism. No specific host-refresh settings control is documented or exposed, so none is invented.",
+    "supportEvidence": "Bound environment ID above; native session01a17a13-a92a-7093-b64b-199145c0767e/turn01a17a13-ab17-78c2-ae41-605ac134af49; unauthorized401; token-refresh failure; proactive refresh returned account metadata but non-inference WebSocket probe still401"
+  },
+  "safety": {
+    "inferenceRetries": 0,
+    "newKeysAccountsProvidersBilling": false,
+    "credentialsValuesReadOrCopiedByAgent": false,
+    "headersTokensOrRawAuthPayloadsRecorded": false,
+    "userConsentFlowStarted": false,
+    "sharedServicesRestarted": false,
+    "globalPolicyChanged": false,
+    "workerNetworkEnabled": false,
+    "modelEffortChanged": false
+  },
+  "journal": "Generation4 unchanged, v1 cancelled/fence3 and old acknowledged dispatch retained, v2 failed/fence4 and acknowledged dispatch retained; no writer/new attempt admitted during auth diagnosis",
+  "actualMilestones": "Real useful model output, model-side canaries, interruption/recovery, exact output acceptance and AE-T02 progression remain blocked/unverified",
+  "productOwner": "Bark \u2013 WORKING",
+  "sources": [
+    "https://learn.chatgpt.com/docs/auth",
+    "https://learn.chatgpt.com/docs/app-server#1-check-auth-state",
+    "https://learn.chatgpt.com/docs/environments/cloud-environments"
+  ],
+  "files": [
+    {
+      "path": "AUTH-DIAG-ERROR-ENUM.json",
+      "sha256": "6d9fa4812b0fe2384cea4e46c4846fc83ef7dc17699b464c417a8a5c1e879694"
+    },
+    {
+      "path": "AUTH-DIAG-SAFE-MESSAGE.json",
+      "sha256": "13b43be151fa46cedc147a380b5d1f810504acb2e3620e78b811005c7e8295c1"
+    },
+    {
+      "path": "AUTH-DOCTOR-TARGETED-METADATA.json",
+      "sha256": "a4c7e68168041efd4982fc4e6262eafcc5384f722bb79ac96bf89009e3d547b3"
+    },
+    {
+      "path": "AUTH-RUNTIME-SELECTOR-NAMES.json",
+      "sha256": "bb34c00215ffa790393044a0617e356bb15eeef6658f8f961495256a369fe9e7"
+    },
+    {
+      "path": "AUTH-SUPPORTED-REFRESH-RESULT.json",
+      "sha256": "156c66d61c3f9b6369fb9ab4df31648c2ac07c76a5ca2f3204197a83d054a33d"
+    },
+    {
+      "path": "AUTH-POSTREFRESH-TRANSPORT.json",
+      "sha256": "31caa9c97dd64e03a875886a3c4b694204964bbcd2df8794988e0af5e3913a15"
+    }
+  ]
+}

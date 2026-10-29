@@ -1,0 +1,8 @@
+Bark SDK destination preservation only. Pilot remains paused/authentication-blocked.
+Actual destination generation4; v1 cancelled/revision7/fence3 and v2 failed/revision5/fence4. Both dispatch effects acknowledged; four retained reservations.
+Logical backup obtained once using sqlite3 mode=ro Connection.backup with1s busy timeout and30s progress abort; readback integrity ok. No Store/controller constructor, inference/auth refresh, worker start, journal generation/lease/authority mutation, outbox replay, merge, PR or deployment.
+No non-ancestry exact Bark process or exclusive writer lock observed at preflight. Diagnostic command ancestry was explicitly excluded. This is bounded point-in-time evidence, not continuous quiescence.
+Raw DB/lock/WAL/SHM copied as a separately labelled stable before-observation set. Source DB/lock/WAL/SHM byte hashes stayed unchanged across backup/readback, but SHM mtime changed. Do not treat SHM time changes as product execution or claim the source was wholly untouched. No journal setting was changed.
+Lossless logical receipt preserves all tables, operation identities, effects, paths and ownership provenance. Generation2 source receipt is provenance only, not a replacement backup.
+Restore/activation/ownership acquisition is not performed or authorized by this export. Operator must independently reconcile processes/locks/effects and obtain migration authority before any constructor/restore/resume. Never make acknowledged effects resendable. Raw SHM/WAL are forensic observations, not instructions to replace a live journal.
+All export lengths, SHA256 and Git blob IDs are in MANIFEST.json; decode numbered parts separately and concatenate, then verify the raw digest.

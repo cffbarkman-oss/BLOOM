@@ -1,0 +1,99 @@
+{
+  "scope": "SUPPORTED_AUTH_DIAGNOSTIC_FIXED_FIELD_PROJECTION",
+  "exit": 0,
+  "checks": [
+    {
+      "id": "auth.credentials",
+      "status": "ok",
+      "summaryClassifiers": [],
+      "details": {
+        "auth storage mode": {
+          "classifiers": [],
+          "safeValue": "File"
+        },
+        "stored auth mode": {
+          "classifiers": [
+            "chatgpt"
+          ],
+          "safeValue": "chatgpt"
+        },
+        "stored API key": {
+          "classifiers": [],
+          "safeValue": "false"
+        },
+        "stored ChatGPT tokens": {
+          "classifiers": [],
+          "safeValue": "true"
+        },
+        "stored agent identity": {
+          "classifiers": [],
+          "safeValue": "false"
+        }
+      }
+    },
+    {
+      "id": "network.env",
+      "status": "ok",
+      "summaryClassifiers": [],
+      "details": {
+        "respect system proxy": {
+          "classifiers": [],
+          "safeValue": "disabled"
+        }
+      }
+    },
+    {
+      "id": "network.provider_reachability",
+      "status": "ok",
+      "summaryClassifiers": [],
+      "details": {
+        "reachability mode": {
+          "classifiers": [
+            "chatgpt"
+          ],
+          "safeValue": "ChatGPT auth"
+        }
+      }
+    },
+    {
+      "id": "network.websocket_reachability",
+      "status": "warning",
+      "summaryClassifiers": [],
+      "details": {
+        "auth mode": {
+          "classifiers": [
+            "chatgpt"
+          ],
+          "safeValue": "chatgpt"
+        },
+        "DNS": {
+          "classifiers": []
+        },
+        "handshake transport error": {
+          "classifiers": [
+            "unauthorized",
+            "401"
+          ]
+        }
+      },
+      "remediationClassifiers": [],
+      "documentedLoginCommandMentioned": false,
+      "documentedDeviceAuthMentioned": false
+    },
+    {
+      "id": "app_server.status",
+      "status": "ok",
+      "summaryClassifiers": [
+        "not running"
+      ],
+      "details": {
+        "status": {
+          "classifiers": [
+            "not running"
+          ],
+          "safeValue": "not running"
+        }
+      }
+    }
+  ]
+}

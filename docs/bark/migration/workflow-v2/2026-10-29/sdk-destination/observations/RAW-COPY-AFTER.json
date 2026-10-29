@@ -1,0 +1,54 @@
+{
+  "observed_utc": "2026-10-29T15:18:54.634587+00:00",
+  "files": [
+    {
+      "path": "/workspace/work/bark-pilot-state/republish01/attempts.sqlite",
+      "name": "attempts.sqlite",
+      "present": true,
+      "mode": "0o600",
+      "uid": 1000,
+      "size": 53248,
+      "mtime_ns": 1793049472619245364,
+      "inode": 786613,
+      "sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9",
+      "stable_during_read": true
+    },
+    {
+      "path": "/workspace/work/bark-pilot-state/republish01/writer.lock",
+      "name": "writer.lock",
+      "present": true,
+      "mode": "0o600",
+      "uid": 1000,
+      "size": 60,
+      "mtime_ns": 1793047747196288196,
+      "inode": 786614,
+      "sha256": "ade8079c383559776826aed18811f394fa49003ed75df7eea9b29f974fe73396",
+      "stable_during_read": true
+    },
+    {
+      "path": "/workspace/work/bark-pilot-state/republish01/attempts.sqlite-wal",
+      "name": "attempts.sqlite-wal",
+      "present": true,
+      "mode": "0o600",
+      "uid": 1000,
+      "size": 0,
+      "mtime_ns": 1793049548092832643,
+      "inode": 791682,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stable_during_read": true
+    },
+    {
+      "path": "/workspace/work/bark-pilot-state/republish01/attempts.sqlite-shm",
+      "name": "attempts.sqlite-shm",
+      "present": true,
+      "mode": "0o600",
+      "uid": 1000,
+      "size": 32768,
+      "mtime_ns": 1793287056412151496,
+      "inode": 791683,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "stable_during_read": true
+    }
+  ],
+  "writer_lock_check": "SHARED_NONBLOCKING_SUCCEEDED"
+}

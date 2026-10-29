@@ -1,0 +1,308 @@
+{
+  "kind": "LOSSLESS_DESTINATION_LOGICAL_SNAPSHOT",
+  "backup": {
+    "path": "/workspace/work/sdk-destination-preservation-2026-10-29/private/destination-logical-backup.sqlite",
+    "bytes": 53248,
+    "sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9",
+    "integrity": [
+      "ok"
+    ],
+    "read_only_readback": true,
+    "backup_attempts": 1,
+    "byte_identical_to_source_database_observed": true
+  },
+  "source": "/workspace/work/bark-pilot-state/republish01",
+  "schema": [
+    {
+      "type": "index",
+      "name": "one_live_task",
+      "tbl_name": "attempts",
+      "sql": "CREATE UNIQUE INDEX one_live_task ON attempts(task) WHERE state NOT IN ('integrated_verified','cancelled','failed','superseded')"
+    },
+    {
+      "type": "index",
+      "name": "sqlite_autoindex_attempts_1",
+      "tbl_name": "attempts",
+      "sql": null
+    },
+    {
+      "type": "index",
+      "name": "sqlite_autoindex_events_1",
+      "tbl_name": "events",
+      "sql": null
+    },
+    {
+      "type": "index",
+      "name": "sqlite_autoindex_outbox_1",
+      "tbl_name": "outbox",
+      "sql": null
+    },
+    {
+      "type": "index",
+      "name": "sqlite_autoindex_reservations_1",
+      "tbl_name": "reservations",
+      "sql": null
+    },
+    {
+      "type": "table",
+      "name": "attempts",
+      "tbl_name": "attempts",
+      "sql": "CREATE TABLE attempts(id TEXT PRIMARY KEY, task TEXT NOT NULL, authority TEXT NOT NULL, capsule TEXT NOT NULL, base TEXT NOT NULL, state TEXT NOT NULL, revision INTEGER NOT NULL, fence INTEGER NOT NULL, worker_pid INTEGER, session TEXT, turn TEXT, last_seq INTEGER NOT NULL DEFAULT -1, candidate TEXT, review TEXT, integrated TEXT, observed TEXT NOT NULL DEFAULT '{}')"
+    },
+    {
+      "type": "table",
+      "name": "audit",
+      "tbl_name": "audit",
+      "sql": "CREATE TABLE audit(id INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT NOT NULL, data TEXT NOT NULL)"
+    },
+    {
+      "type": "table",
+      "name": "events",
+      "tbl_name": "events",
+      "sql": "CREATE TABLE events(event TEXT PRIMARY KEY, attempt TEXT NOT NULL REFERENCES attempts(id), sequence INTEGER NOT NULL, payload_hash TEXT NOT NULL, disposition TEXT NOT NULL)"
+    },
+    {
+      "type": "table",
+      "name": "meta",
+      "tbl_name": "meta",
+      "sql": "CREATE TABLE meta(id INTEGER PRIMARY KEY CHECK(id=1), schema INTEGER NOT NULL, generation INTEGER NOT NULL, journal_id TEXT NOT NULL)"
+    },
+    {
+      "type": "table",
+      "name": "outbox",
+      "tbl_name": "outbox",
+      "sql": "CREATE TABLE outbox(effect TEXT PRIMARY KEY, attempt TEXT NOT NULL REFERENCES attempts(id), kind TEXT NOT NULL, payload_hash TEXT NOT NULL, status TEXT NOT NULL, identity TEXT)"
+    },
+    {
+      "type": "table",
+      "name": "reservations",
+      "tbl_name": "reservations",
+      "sql": "CREATE TABLE reservations(attempt TEXT NOT NULL REFERENCES attempts(id), path TEXT NOT NULL UNIQUE)"
+    },
+    {
+      "type": "table",
+      "name": "sqlite_sequence",
+      "tbl_name": "sqlite_sequence",
+      "sql": "CREATE TABLE sqlite_sequence(name,seq)"
+    }
+  ],
+  "logical_tables": {
+    "attempts": [
+      {
+        "id": "AE-T01-native-v1",
+        "task": "AE-T01",
+        "authority": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+        "capsule": "fdd14eb5f7968cae005b452d7406f5cdf288175cc5786345538007a4dd3de729",
+        "base": "93439b8931981c2907683d1ae8a2c1b9f969a0f2",
+        "state": "cancelled",
+        "revision": 7,
+        "fence": 3,
+        "worker_pid": null,
+        "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+        "turn": null,
+        "last_seq": 1,
+        "candidate": null,
+        "review": null,
+        "integrated": null,
+        "observed": "{\"streamClosed\":false,\"terminalKind\":\"cancelled\",\"usage\":null}"
+      },
+      {
+        "id": "AE-T01-native-v2",
+        "task": "AE-T01",
+        "authority": "docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json",
+        "capsule": "fdd14eb5f7968cae005b452d7406f5cdf288175cc5786345538007a4dd3de729",
+        "base": "f83d34a44a90b2c157f525986fa2885ab43ad68c",
+        "state": "failed",
+        "revision": 5,
+        "fence": 4,
+        "worker_pid": null,
+        "session": "01a17a13-a92a-7093-b64b-199145c0767e",
+        "turn": null,
+        "last_seq": 2,
+        "candidate": null,
+        "review": null,
+        "integrated": null,
+        "observed": "{\"streamClosed\":false,\"terminalKind\":\"failed\",\"usage\":null}"
+      }
+    ],
+    "audit": [
+      {
+        "id": 1,
+        "event": "owner_acquired",
+        "data": "{\"generation\":1,\"owner\":\"ae-controller\"}"
+      },
+      {
+        "id": 2,
+        "event": "reserved",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"paths\":[\"/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/closure.mjs\",\"/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/closure.test.mjs\",\"/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/check.mjs\",\"/workspace/bark-ae-pilot/engineering/ae-pilot/tasks/route-closure/evidence\"],\"task\":\"AE-T01\"}"
+      },
+      {
+        "id": 3,
+        "event": "dispatch_intent",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"effect\":\"AE-T01-native-v1:dispatch\"}"
+      },
+      {
+        "id": 4,
+        "event": "execution_event",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"event\":\"AE-T01-native-v1:stream:0\",\"sequence\":0,\"state\":\"running\"}"
+      },
+      {
+        "id": 5,
+        "event": "owner_acquired",
+        "data": "{\"generation\":2,\"owner\":\"ae-controller-poststop\"}"
+      },
+      {
+        "id": 6,
+        "event": "unverified_stream",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"reason\":\"TERMINAL_EVIDENCE_REQUIRED\"}"
+      },
+      {
+        "id": 7,
+        "event": "owner_acquired",
+        "data": "{\"generation\":3,\"owner\":\"ae-pilot-continuation-exclusive\"}"
+      },
+      {
+        "id": 8,
+        "event": "execution_event",
+        "data": "{\"attempt\":\"AE-T01-native-v1\",\"event\":\"AE-T01-native-v1:source-aborted-reconciled\",\"sequence\":1,\"state\":\"cancelled\"}"
+      },
+      {
+        "id": 9,
+        "event": "owner_acquired",
+        "data": "{\"generation\":4,\"owner\":\"ae-pilot-continuation-exclusive\"}"
+      },
+      {
+        "id": 10,
+        "event": "reserved",
+        "data": "{\"attempt\":\"AE-T01-native-v2\",\"paths\":[\"/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.mjs\",\"/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.test.mjs\",\"/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/check.mjs\",\"/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/evidence\"],\"task\":\"AE-T01\"}"
+      },
+      {
+        "id": 11,
+        "event": "dispatch_intent",
+        "data": "{\"attempt\":\"AE-T01-native-v2\",\"effect\":\"AE-T01-native-v2:dispatch\"}"
+      },
+      {
+        "id": 12,
+        "event": "execution_event",
+        "data": "{\"attempt\":\"AE-T01-native-v2\",\"event\":\"AE-T01-native-v2:control:0\",\"sequence\":0,\"state\":\"running\"}"
+      },
+      {
+        "id": 13,
+        "event": "execution_event",
+        "data": "{\"attempt\":\"AE-T01-native-v2\",\"event\":\"AE-T01-native-v2:control:1\",\"sequence\":1,\"state\":\"running\"}"
+      },
+      {
+        "id": 14,
+        "event": "execution_event",
+        "data": "{\"attempt\":\"AE-T01-native-v2\",\"event\":\"AE-T01-native-v2:control:2\",\"sequence\":2,\"state\":\"failed\"}"
+      }
+    ],
+    "events": [
+      {
+        "event": "AE-T01-native-v1:stream:0",
+        "attempt": "AE-T01-native-v1",
+        "sequence": 0,
+        "payload_hash": "ccdc84045e969c0e6dfa459ab182f3b254229716899ae30496a3a43b8a48d832",
+        "disposition": "applied"
+      },
+      {
+        "event": "AE-T01-native-v1:source-aborted-reconciled",
+        "attempt": "AE-T01-native-v1",
+        "sequence": 1,
+        "payload_hash": "d42de50e9a3c1a77aaf2e3642aae21e75718d8bb6485c1c17dbab2ed822b5555",
+        "disposition": "applied"
+      },
+      {
+        "event": "AE-T01-native-v2:control:0",
+        "attempt": "AE-T01-native-v2",
+        "sequence": 0,
+        "payload_hash": "9c9ae1d0f8ec3ddd2b16bdad3a1b2812466d1043906421ca2a17a8d19507f1e8",
+        "disposition": "applied"
+      },
+      {
+        "event": "AE-T01-native-v2:control:1",
+        "attempt": "AE-T01-native-v2",
+        "sequence": 1,
+        "payload_hash": "5ebfe214549767fdc5654c25abe6be4babc5916bc6fe66d334f3b6c8f2d96eb7",
+        "disposition": "applied"
+      },
+      {
+        "event": "AE-T01-native-v2:control:2",
+        "attempt": "AE-T01-native-v2",
+        "sequence": 2,
+        "payload_hash": "ab3d72d4360b95f47e8b6e6f67f86a8e4927951c82288d03f8efff2d07ddcc93",
+        "disposition": "applied"
+      }
+    ],
+    "meta": [
+      {
+        "id": 1,
+        "schema": 1,
+        "generation": 4,
+        "journal_id": "3fe9c985e1f04644aba039e5f670d11d"
+      }
+    ],
+    "outbox": [
+      {
+        "effect": "AE-T01-native-v1:dispatch",
+        "attempt": "AE-T01-native-v1",
+        "kind": "dispatch",
+        "payload_hash": "24da7b64a91ed5e10407acc8e2013b1507dc658529ef41b6812ab0da1fbada62",
+        "status": "acknowledged",
+        "identity": "01a17975-04f8-7da0-a885-797fd44c57cc"
+      },
+      {
+        "effect": "AE-T01-native-v2:dispatch",
+        "attempt": "AE-T01-native-v2",
+        "kind": "dispatch",
+        "payload_hash": "24da7b64a91ed5e10407acc8e2013b1507dc658529ef41b6812ab0da1fbada62",
+        "status": "acknowledged",
+        "identity": "01a17a13-a92a-7093-b64b-199145c0767e"
+      }
+    ],
+    "reservations": [
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.test.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/check.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/evidence"
+      }
+    ],
+    "sqlite_sequence": [
+      {
+        "name": "audit",
+        "seq": 14
+      }
+    ]
+  },
+  "table_counts": {
+    "attempts": 2,
+    "audit": 14,
+    "events": 5,
+    "meta": 1,
+    "outbox": 2,
+    "reservations": 4,
+    "sqlite_sequence": 1
+  },
+  "writer_lock_marker": {
+    "journal_id": "3fe9c985e1f04644aba039e5f670d11d",
+    "schema": 1
+  },
+  "application_store_or_controller_opened": false,
+  "generation_changed": false,
+  "effects_replayed": false,
+  "leases_or_ownership_changed": false,
+  "source_observation_limits": "Before/after hashes and momentary lock checks, not proof of continuous quiescence. Logical snapshot is authoritative; raw-before files are separately labelled point observations. SQLite may update SHM read marks; no journal setting was changed.",
+  "source_state_same_before_after_backup": false,
+  "source_state_same_before_final": false
+}

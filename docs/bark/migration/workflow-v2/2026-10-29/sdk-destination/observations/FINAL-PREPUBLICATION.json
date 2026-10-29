@@ -1,0 +1,13 @@
+{
+  "observed_utc": "2026-10-29T15:21:22.606862+00:00",
+  "non_ancestry_bark_processes": [],
+  "writer_lock_check": "SHARED_NONBLOCKING_SUCCEEDED",
+  "raw_source_hashes_now": {
+    "attempts.sqlite": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9",
+    "writer.lock": "ade8079c383559776826aed18811f394fa49003ed75df7eea9b29f974fe73396",
+    "attempts.sqlite-wal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempts.sqlite-shm": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+  },
+  "continuous_quiescence_claimed": false,
+  "source_generation_or_ownership_mutated": false
+}

@@ -1,0 +1,37 @@
+{
+  "transfer_commit": "af882e2573e667b48b5ff2b4fab40e58fca5e7d2",
+  "backup_bytes": 53248,
+  "backup_sha256": "77d8a2708cb5b307c062167784d3b9459e7d38245e0d37bc4096bdcc925e0fc0",
+  "backup_git_blob": "f68fdfe97239bf904f551c0debe68e4bee0fbaf0",
+  "inspection_verified": true,
+  "ownership_release_verified": true,
+  "destination_thread_reference_matches": true,
+  "restore_api": "existing Store.restore",
+  "destination": "/workspace/work/bark-pilot-state/republish01",
+  "schema": 1,
+  "generation_before_writer": 2,
+  "attempt": {
+    "id": "AE-T01-native-v1",
+    "task": "AE-T01",
+    "state": "reconciling",
+    "revision": 5,
+    "fence": 2,
+    "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+    "turn": null,
+    "last_seq": 0,
+    "base": "93439b8931981c2907683d1ae8a2c1b9f969a0f2"
+  },
+  "outbox": [
+    {
+      "effect": "AE-T01-native-v1:dispatch",
+      "attempt": "AE-T01-native-v1",
+      "kind": "dispatch",
+      "status": "acknowledged",
+      "identity": "01a17975-04f8-7da0-a885-797fd44c57cc"
+    }
+  ],
+  "source_backup_unchanged": true,
+  "credentials_copied": false,
+  "new_model_request": false,
+  "destination_writer": "NOT_YET_ACQUIRED"
+}

@@ -1,0 +1,21 @@
+{
+  "attempt_count": 1,
+  "source_open": "sqlite3.connect file URI mode=ro; no immutable flag",
+  "source_busy_timeout_seconds": 1.0,
+  "backup_pages_per_step": 16,
+  "progress_deadline_seconds": 30,
+  "started_utc": "2026-10-29T15:18:54.634827+00:00",
+  "source_transaction": "SQLite backup API consistent read; no application Store or controller imported",
+  "source_journal_settings_changed": false,
+  "result": "CONSISTENT_LOGICAL_SNAPSHOT_COMPLETED",
+  "finished_utc": "2026-10-29T15:18:54.638854+00:00",
+  "elapsed_seconds": 0.004034,
+  "progress": [
+    {
+      "status": 101,
+      "remaining_pages": 0,
+      "total_pages": 13,
+      "elapsed_seconds": 0.003843
+    }
+  ]
+}

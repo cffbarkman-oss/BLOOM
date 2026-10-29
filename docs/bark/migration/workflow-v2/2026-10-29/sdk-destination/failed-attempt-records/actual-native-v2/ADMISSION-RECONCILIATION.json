@@ -1,0 +1,11 @@
+{
+  "observedUtc": "2026-10-26T21:16:23.940737+00:00",
+  "reviewCommit": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+  "acceptedCandidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "originalAttemptClosure": "Existing source AE04 turn_aborted receipt plus source quiescent ownership release; observed cancelled at fence3/revision7, reservations released; no original dispatch replay; no retrospective SQL cancellation-order success claimed",
+  "originalOutbox": "acknowledged retained",
+  "preClosureBackupSha256": "9750f544af5fda385472007a6bb31642baee9c1ddeb9dd5a09216da0a24aee60",
+  "writerHandoff": "Interactive fence3 journal holder closed cleanly before reviewed openAttemptJournal controller acquisition; next fence increments by existing Store semantics, same sole destination owner, never overlapping writers",
+  "oldSessionRecovery": false,
+  "nativeRequestsSoFar": 0
+}

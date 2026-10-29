@@ -1,0 +1,21 @@
+{
+  "attempt": "AE-T01-native-v2",
+  "mode": "start",
+  "base": "f83d34a44a90b2c157f525986fa2885ab43ad68c",
+  "acceptedNativeCandidate": "8750422cb158aa60a240c3debe199572529b6cd6",
+  "reviewCommit": "eec0d6f2982d031813b5f40c62bc491ce663bd55",
+  "generation": 4,
+  "taskRootMapping": {
+    "old": "/workspace/BARK-ae-pilot/engineering/ae-pilot/tasks/route-closure",
+    "current": "/workspace/work/BARK-pilot-continuation/engineering/ae-pilot/tasks/route-closure"
+  },
+  "before": {
+    "closure.mjs": "9cc751187f11f5b1fe75c3301332e3a1b07c8f9aa55ec6fc3cb4c37646c80a48",
+    "closure.test.mjs": "c653709145ae63a95fdaa029a122f14f84226bb396fd34bf39679c8c815ea7fb",
+    "check.mjs": "214042885fe7170e9349d9880434dee46f90e06f20c6f6d8f55dcf74e8d14591"
+  },
+  "model": "gpt-6.1-sol",
+  "effort": "xhigh",
+  "speed": null,
+  "oldSessionResumed": false
+}

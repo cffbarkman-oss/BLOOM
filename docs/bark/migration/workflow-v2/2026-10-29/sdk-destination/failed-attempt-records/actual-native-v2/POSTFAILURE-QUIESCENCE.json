@@ -1,0 +1,12 @@
+{
+  "taskSourceUnchanged": {
+    "closure.mjs": true,
+    "closure.test.mjs": true,
+    "check.mjs": true
+  },
+  "noUsefulCheckpoint": true,
+  "noActualModelCanary": true,
+  "writerClosedCleanlyLockQuiescent": true,
+  "nativeControllerCommandExited": true,
+  "noRetryPerformed": true
+}
