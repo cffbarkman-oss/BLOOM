@@ -14,7 +14,7 @@
     },
     {
       "id": "V2-02",
-      "decision": "BARK – CONTROL exclusively reviews, captures, commits, creates PRs, integrates under required checks and independent approvals",
+      "decision": "BARK \u2013 CONTROL exclusively reviews, captures, commits, creates PRs, integrates under required checks and independent approvals",
       "status": "approved-target; cutover-pending",
       "owner_authority": "Charles / owner",
       "source": "sources/owner-v2-approval-browser.txt#bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce",
@@ -147,6 +147,48 @@
       "date": "2026-10-28",
       "rationale": "Protect project boundaries and retain native architecture",
       "supersedes": []
+    },
+    {
+      "id": "V2-15",
+      "decision": "Replace Grok GitHub access account-wide with restricted Core-read and Research-write routes",
+      "status": "approved; implementation-pending",
+      "owner_authority": "Charles / owner",
+      "source": "sources/GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json#msg_01a184b4-c66a-74b2-bdda-39bda3a9269e",
+      "date": "2026-10-28",
+      "rationale": "Existing broad Grok connector failed the Core ref-write prohibition; account-wide effect explicitly approved",
+      "supersedes": []
+    },
+    {
+      "id": "V2-16",
+      "decision": "Run bounded dummy-only official GitHub command-server compatibility pilot; no real credentials",
+      "status": "approved; source-attributed pilot completed",
+      "owner_authority": "Charles / owner",
+      "source": "sources/GROK-DUMMY-PILOT-OWNER-APPROVAL.json#msg_01a184df-21f5-7890-b49d-c66a0194f300",
+      "date": "2026-10-29",
+      "rationale": "Resolve unsupported remote arbitrary secret-header binding without secret exposure",
+      "supersedes": []
+    },
+    {
+      "id": "V2-17",
+      "decision": "Extend dummy pilot with reviewed profile launcher and temporary native registrations",
+      "status": "approved; source-attributed pilot completed; cleanup-pending",
+      "owner_authority": "Charles / owner",
+      "source": "sources/GROK-DUMMY-LAUNCHER-OWNER-APPROVAL.json#msg_01a184e7-0974-7a72-8374-aaeefab2a1f8",
+      "date": "2026-10-29",
+      "rationale": "Demonstrate secure-card variable inheritance and native transport within the approved shared Grok account boundary",
+      "supersedes": []
+    },
+    {
+      "id": "V2-18",
+      "decision": "Owner selected Core read-only; Research writable, explicitly acknowledging Research Contents-write merge/ref-update capability. Neither token may write or merge Core. No administration grant. Research remains proposal material; CONTROL retains exclusive Core implementation integration. Scope decision is approved, not evidence that operational credentials are installed or verified.",
+      "status": "approved; credential-enforcement-pending",
+      "owner_authority": "Charles / owner",
+      "source": "sources/GROK-CORE-READ-RESEARCH-WRITE-OWNER-DECISION.json#msg_01a184fc-2c34-75e2-ac40-d469534b2e8d",
+      "date": "2026-10-29",
+      "rationale": "Owner resolves generic no-merge wording after GitHub permission limitation was disclosed",
+      "supersedes": [
+        "Earlier generic no merge access wording insofar as it covered Research-only technical merge capability"
+      ]
     }
   ]
 }

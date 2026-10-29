@@ -1,5 +1,6 @@
 BARK — GROK OPERATIONAL ACCESS: PERMISSION SCOPE DECISION
-Prepared 29 October 2026. No operational credential setup approved by the dummy pilot.
+Prepared 29 October 2026. OWNER SELECTED CHOICE A in msg_01a184fc-2c34-75e2-ac40-d469534b2e8d. Core read-only; Research writable. Operational setup still not installed.
+The dummy pilot itself did not authorize real credentials; the later owner scope decision and existing account-wide replacement authorization govern the reviewed setup.
 
 Established
 The supplied native-extension evidence records two native stdio registrations with inherited dummy variables, no literal credentials in registration, a four-key child environment, empty per-profile HOME directories and the expected 26 Core/7 Research tools. The launcher deliberately rejects real keys. Processes reportedly stopped; two dormant registrations still await fresh-owner-message cleanup. Actual real-token permissions remain untested.

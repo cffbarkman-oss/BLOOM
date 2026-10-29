@@ -18,3 +18,5 @@
 The historical `HISTORY-COVERAGE.md` still says Phase F. Its hash is valid and its sequencing is superseded. Integrity does not establish current authority.
 
 The archived root AGENTS.md/CLAUDE.md contain useful rules plus obsolete authority, model-count, palette, priority and time-cap statements. Their original carrier bytes are preserved in `sources/carrier-*`. Do not edit the active root instructions until independent contract validation and cutover prerequisites are satisfied. No historical line is erased by this map.
+
+29 October — V2-18: Owner selected Core read-only; Research writable, explicitly acknowledging Research Contents-write merge/ref-update capability. Neither token may write or merge Core. No administration grant. Research remains proposal material; CONTROL retains exclusive Core implementation integration. Scope decision is approved, not evidence that operational credentials are installed or verified. The previously unqualified no-merge wording is clarified for Research only. The rejected zero-merge-in-both-repositories option remains preserved as an unselected proposal in the operational permission decision.

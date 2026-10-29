@@ -1,0 +1,14 @@
+{
+  "scope": "Owner selects Core read-only plus Research writable, with disclosed Research merge capability. No Core writes or merges permitted.",
+  "records": [
+    {
+      "source_file": "rollout-2026-10-28T23-28-29-01a18374-7089-7a82-ac40-d7cb28ad1ce6_01a184a1-0bac-7412-9cf1-7896758ad005.jsonl",
+      "line": 1543,
+      "timestamp": "2026-10-29T00:08:01.353Z",
+      "message_id": "msg_01a184fc-2c34-75e2-ac40-d469534b2e8d",
+      "role": "user",
+      "text": "<send_user_message_question_reply>\n[{\"questionItemId\":\"[\\\"request_user_input_async\\\",\\\"call_6396695ed2a845708e3f85c07f9cab71\\\",0]\",\"question\":\"Before real keys, clarify the merge boundary in [the prepared access decision](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/GROK-RESTRICTED-ACCESS/OPERATIONAL-PERMISSION-DECISION.txt). My earlier approval wording said \u201cno merge access,\u201d but GitHub\u2019s Research file-write permission also permits merges inside Research. Do you approve Core read-only plus Research file/ref writes with that known Research merge capability, or require zero merge capability in both repositories? No Core writes or merges are permitted under either choice.\",\"answer\":\"Core read-only; Research writable\"}]\n</send_user_message_question_reply>\n",
+      "sha256": "e1fd3557420b6d424ac271b52b11c5c556dcbe13d1de403819266e85fe74a9c8"
+    }
+  ]
+}
