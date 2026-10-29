@@ -55,7 +55,7 @@
         "evidence/CONTROL-APP-ENCRYPTED-STORE-OBSERVATION.json",
         "evidence/CONTROL-APP-SETUP-POSTEXECUTION-REVIEW.json"
       ],
-      "remaining": "Grok scope qualified; current8Codex OS/feature profiles,3reviewer profiles and6Sonnet+Opus native tool boundaries passed. Exact integration-base protection saved/read back; whole-environment/CONTROL integration qualification remains. Colleague owner-deferred. Owner-approved Core-only CONTROL App auth/read setup helper has12key-free tests and actual synthetic protected-store qualification; GitHub email/registration/real identity and typed integration operations remain.",
+      "remaining": "Grok scope qualified; current8Codex OS/feature profiles,3reviewer profiles and6Sonnet+Opus native tool boundaries passed. Exact integration-base protection saved/read back; whole-environment/CONTROL integration qualification remains. Colleague owner-deferred. Owner-approved Core-only CONTROL App auth/read setup helper has12key-free tests and actual synthetic protected-store qualification; GitHub email/registration/real identity and actual integration operations remain.",
       "responsible": "CONTROL / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -68,7 +68,7 @@
         "CI-VERIFICATION.json",
         "REVIEW-PROTOCOL.md"
       ],
-      "remaining": "All3required hosted names passed one007e07f for push/PR.69local tests/source validation pass after subsequent source fixes; new checkpoint needs exact-head CI. Existing board12states verified. Full task-to-merge/independent-approval pilot remains.",
+      "remaining": "All3required hosted names passed onabc56c26 for push/PR.69local tests/source validation pass after subsequent source fixes; new checkpoint needs exact-head CI. Existing board12states verified. Full task-to-merge/independent-approval pilot remains. Current99local tests/source validation pass; typed publisher additions require new exact-head hosted checks.",
       "responsible": "CONTROL / PROMPTS",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -79,9 +79,11 @@
       "evidence": [
         "AUTHORITY.md",
         "REVIEW-PROTOCOL.md",
-        "evidence/NATIVE-CODEX-ISOLATION-PROBE.json"
+        "evidence/NATIVE-CODEX-ISOLATION-PROBE.json",
+        "CONTROL-APP.md",
+        "evidence/CONTROL-PUBLISHER-QUALIFICATION.json"
       ],
-      "remaining": "CONTROL native context and3read-only specialist OS capabilities verified. Real handoff intake, independent specialist adjudication, integration/recovery and exclusive authority transfer remain.",
+      "remaining": "CONTROL native context and3read-only specialist OS capabilities verified. Real handoff intake, independent specialist adjudication, integration/recovery and exclusive authority transfer remain. Initial App auth/read storage and typed draft-publisher code independently qualify; actual App authentication/publication/humanreview eligibility still pending.",
       "responsible": "CONTROL",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },

@@ -20,7 +20,7 @@ V3_STATES = {'Proposed','Awaiting Owner Decision','Ready','Reserved','Implementi
              'Merged & Verified','Blocked','Cancelled or Superseded'}
 V3_ACTIVE = {'Reserved','Implementing','Ready for CONTROL','CONTROL Review','Needs Correction','PR / CI'}
 SECRETS = [rb'gh[pousr]_[A-Za-z0-9]{30,}', rb'github_pat_[A-Za-z0-9_]{30,}',
-           rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----', rb'\bsk-[A-Za-z0-9_-]{32,}']
+           rb'-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----', rb'\bsk-[A-Za-z0-9_-]{32,}']
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -51,6 +51,20 @@ def safe_path(name):
 
 def path_key(name):
     return unicodedata.normalize('NFC',name).casefold()
+
+def validate_file_name(name):
+    """Reject known credential files before capture reads their contents."""
+    safe_path(name);filename=path_key(PurePosixPath(name).name)
+    require(filename not in {'auth.json','.credentials.json','credentials.json','.env','.npmrc','.pypirc',
+                             '.netrc','id_rsa','id_ed25519','app-key.pkcs8.pem'} and
+            not filename.endswith('.private-key.pem') and
+            not (filename.startswith('.env.') and filename not in {'.env.example','.env.sample','.env.template'}),
+            'Credential file: '+name)
+
+def validate_file_bytes(name,data):
+    """Shared credential exclusion for captured and accepted publication bytes."""
+    validate_file_name(name)
+    require(not any(re.search(pattern,data) for pattern in SECRETS),'Credential pattern: '+name)
 
 def covered(name, scopes):
     name=path_key(name)
@@ -136,13 +150,9 @@ def file_record(root, name):
         require(not target.is_absolute() and '..' not in target.parts, 'External symlink: '+name)
         return {'path':name,'type':'symlink','mode':0o777,'bytes':len(data),'sha256':digest(data)}, data
     require(stat.S_ISREG(mode), 'Unsupported file type: '+name)
-    filename=path_key(p.name)
-    require(filename not in {'auth.json','.credentials.json','credentials.json','.env','.npmrc','.pypirc',
-                             '.netrc','id_rsa','id_ed25519'} and
-            not (filename.startswith('.env.') and filename not in {'.env.example','.env.sample','.env.template'}),
-            'Credential file: '+name)
+    validate_file_name(name)
     data = p.read_bytes()
-    require(not any(re.search(pattern,data) for pattern in SECRETS), 'Credential pattern: '+name)
+    validate_file_bytes(name,data)
     return {'path':name,'type':'file','mode':stat.S_IMODE(mode),'bytes':len(data),'sha256':digest(data)}, data
 
 def capture(root, task, destination, evidence):
