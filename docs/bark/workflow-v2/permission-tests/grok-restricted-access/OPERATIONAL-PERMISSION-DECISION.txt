@@ -1,0 +1,26 @@
+BARK — GROK OPERATIONAL ACCESS: PERMISSION SCOPE DECISION
+Prepared 29 October 2026. No operational credential setup approved by the dummy pilot.
+
+Established
+The supplied native-extension evidence records two native stdio registrations with inherited dummy variables, no literal credentials in registration, a four-key child environment, empty per-profile HOME directories and the expected 26 Core/7 Research tools. The launcher deliberately rejects real keys. Processes reportedly stopped; two dormant registrations still await fresh-owner-message cleanup. Actual real-token permissions remain untested.
+
+Approved product authority
+Original mandate: Grok reads authorized Core, writes Research, and does not authorize product implementation. All Grok Bots and their shared cloud computer/credentials form one boundary. CONTROL exclusively accepts/integrates product implementation into Core. The owner approved account-wide removal/replacement of the old broad Grok GitHub route.
+
+Wording requiring owner clarification
+The earlier replacement approval also said 'no administration or merge access'. GitHub's merge endpoint accepts Contents write. A Research Contents-write token can therefore technically authorize merges inside bark-research despite no Pull requests permission and no merge tool. Neither the new launcher nor tool hiding removes that capability. No Core access would be granted to that Research token.
+
+Choice A — Core integration prohibited; Research remains a writable proposal repository
+Core token: only BLOOM; Contents, Issues, Pull requests and automatic Metadata READ ONLY.
+Research token: only bark-research; Contents READ/WRITE and automatic Metadata READ. No account, administration, workflows, actions, PR, issues or secrets grant. Explicitly acknowledge that Contents write includes technical Research ref-update/merge capability; no merge tool will be exposed and no research finding becomes product approval. Core writes/merges remain technically prohibited by both tokens' underlying repository/permission scopes. This is a clarification/change of the earlier generic no-merge phrase, not proof of real-token enforcement.
+Future native operational registrations would use a separate reviewed launcher (the dummy-only launcher stays unchanged), distinct securely entered variables, the verified official v2.0.3 binary, fresh child environments and the same restricted tool profiles. Keys remain off chat, model-visible arguments, Git and plaintext configs. Account-wide shared-runtime visibility is acknowledged; no per-Bot isolation claim. Exact GitHub permission screens and bounded allowed/denied tests must verify scopes. No token generation/entry until the concrete operational launcher and test request are ready for secure handoff. Old broad Grok GitHub routes must be removed before boundary acceptance; no unrelated Mac credentials or services touched.
+
+Choice B — No merge capability in either repository
+Retain a strict no-merge condition even inside Research. Do not generate/install a Research Contents-write token on Grok. Current direct native-token design remains blocked. A different non-bypassable server-side access design would require separate review; no broker, new identity, paid plan, organization transfer or temporary workflow waiver is inferred.
+
+Neither choice activates V2, authorizes product work, waives preservation/history/CI/review gates, or proves any real credential restriction. Colleague and Figma setup remain owner-deferred.
+
+Primary references
+Original authority: docs/bark/workflow-v2/sources/OWNER-MIGRATION-MANDATE.txt lines 549–565.
+https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request
+https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens

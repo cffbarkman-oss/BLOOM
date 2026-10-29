@@ -43,7 +43,8 @@
     "Preserved original 7109-byte owner-supplied TOKEN dummy-pilot report; SHA256 8a6b3ed1426530576dec8e3cd8a65e1d3d6ecb49338cc5f346c052fa3e7950ad. Independently verified official v2.0.3 tag points to reported binary commit.",
     "Owner approved the dummy-only launcher extension in msg_01a184e7-0974-7a72-8374-aaeefab2a1f8. Not yet dispatched/executed on Grok; no real credentials or existing access change authorized.",
     "Prepared dummy-only profile launcher; six local environment/profile/failure tests pass. No real key accepted by launcher.",
-    "Original pilot-evidence.json (10853 bytes) and version-and-digest-evidence.txt (4080 bytes) retrieved from owner-supplied Downloads files and preserved exactly. JSON SHA256 9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37 matches the supplied digest record. Internal version, 26 Core/7 Research tools, read-only Core arguments/stderr and recorded zero exits validate. Owner confirms both dummy cards saved. Native registration/inheritance and current cloud cleanup remain unverified; no real-token test or V2 activation."
+    "Original pilot-evidence.json (10853 bytes) and version-and-digest-evidence.txt (4080 bytes) retrieved from owner-supplied Downloads files and preserved exactly. JSON SHA256 9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37 matches the supplied digest record. Internal version, 26 Core/7 Research tools, read-only Core arguments/stderr and recorded zero exits validate. Owner confirms both dummy cards saved. Native registration/inheritance and current cloud cleanup remain unverified; no real-token test or V2 activation.",
+    "Owner supplied native launcher-extension report and structured evidence: both native registrations reportedly connected/ready over stdio, inherited named dummy variables with env omitted, exposed 26 Core/7 Research tools, and child environments contained only GITHUB_PERSONAL_ACCESS_TOKEN/HOME/LANG/PATH. Local artifact consistency and exact profile/hash checks pass. Cloud execution remains source-attributed. Pilot processes reportedly stopped; two dormant registrations remain until fresh owner-message cleanup. Real credentials and effective permissions untested."
   ],
   "blockers": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
@@ -129,22 +130,23 @@
   ],
   "github_state": {
     "core_pr": 13,
-    "core_head": "9939c629b01846e00bf9b927ba83151a48556c49",
-    "core_tree": "23d449fdb7a244b68761f9c9a31879622314c4f1",
+    "core_head": "8a98e16870047f9411ccbe6ab36a813b01a796a5",
+    "core_tree": "2671d99d5c1c182259252d8e35be9104c5bf9af3",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
     "ci_run": 40739871794,
     "ci_workflow_handoff": "success",
     "ci_accepted_runtime_source": "failure",
     "merges": [],
-    "note": "Known published parent before original-evidence preservation checkpoint; no merges.",
+    "note": "Known parent before native-extension evidence checkpoint; no merge.",
     "project": "https://github.com/users/cffbarkman-oss/projects/1",
     "negative_pr": 15
   },
   "pending_owner_actions": [
     "Check existing DeepSeek account balance before rerunning the secure provider connection check",
-    "Return TOKEN native-registration/inheritance extension report and evidence after the already-entered dummy cards; no real credentials.",
-    "Restore cloud WORKING availability to retrieve the already-authorized preservation export and missing original Git source objects"
+    "Send exact fresh TOKEN message to remove only the two dormant pilot registrations, then return absence/process check confirmation.",
+    "Restore cloud WORKING availability to retrieve the already-authorized preservation export and missing original Git source objects",
+    "Clarify whether no-merge means Core integration prohibition or also zero Research merge capability; current Research Contents-write route not installed."
   ],
   "owner_deferred": [
     "Colleague setup",
