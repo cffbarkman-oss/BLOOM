@@ -1,0 +1,71 @@
+Browser tab: 9, Title: "Fine-grained Personal Access Tokens", URL: "https://github.com/settings/personal-access-tokens/22019291".
+1 AXWebArea Fine-grained Personal Access Tokens, URL: github.com/settings/personal-access-tokens/22019291
+	2 container
+		3 link Description: Skip to content, Value: github.com/settings/personal-access-tokens/22019291#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 button Open quick search dialog, type / to search
+			8 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			9 pop up button Open user navigation menu
+				10 image User avatar
+	11 container
+		12 container Developer settings
+			13 content list
+				14 link Description: GitHub Apps, Value: github.com/settings/apps, ID: item-9e93245f-36ee-422b-872d-52f17518890f
+				15 link Description: OAuth Apps, Value: github.com/settings/developers, ID: item-a523697a-ac0d-475b-af59-84732ef731ff
+				16 container
+					17 button (expanded) Personal access tokens, ID: personal-access-tokens-menu-item, Secondary Actions: Collapse
+					18 content list Personal access tokens
+						19 link Description: Fine-grained tokens, Value: github.com/settings/personal-access-tokens, ID: item-a42921a0-c47c-456a-9e3d-f7084fae89ac
+						20 link Description: Tokens (classic), Value: github.com/settings/tokens, ID: item-552716c0-fe8f-4c5c-b48a-929e24fdb33a
+		21 container Description: Personal access token, ID: edit_user_programmatic_access_22019291
+			22 heading Bark Grok Research Write, Value: 2
+				23 text Bark Grok Research Write
+			24 text Research contents only for approved Grok shared-account replacement
+			25 button Edit, ID: js-token-action-edit
+		26 text Created  today .
+		27 button (collapsed) Delete, Secondary Actions: Expand
+		28 text Expires on Thu, Mar 25 2027
+		29 link Description: Regenerate token, Value: github.com/settings/personal-access-tokens/22019291/regenerate
+		30 heading Access on @cffbarkman-oss cffbarkman-oss, Value: 3, ID: resource_owner_subheading
+			31 text Access on 
+			32 image @cffbarkman-oss
+			33 link Description: cffbarkman-oss, Value: github.com/cffbarkman-oss
+		34 button Edit
+		35 container js-grant-summary
+			36 heading Repository access, Value: 4
+				37 text Repository access
+			38 content list
+				39 text cffbarkman-oss/bark-research
+			40 heading User permissions, Value: 4
+				41 text User permissions
+			42 heading This token does not have any user permissions., Value: 5
+				43 text This token does not have any user permissions.
+			44 heading Repository permissions, Value: 4
+				45 text Repository permissions
+			46 content list
+				47 container
+					48 text Read  access to metadata
+				49 container
+					50 text Read  and  Write  access to code
+	51 container
+		52 heading Footer, Value: 2
+			53 text Footer
+		54 link Description: GitHub Homepage, Value: github.com/
+		55 text © 2026 GitHub, Inc.
+		56 container Footer
+			57 heading Footer navigation, Value: 3, ID: sr-footer-heading
+				58 text Footer navigation
+			59 content list Footer navigation
+				60 link Description: Terms, Value: docs.github.com/site-policy/github-terms/github-terms-of-service
+				61 link Description: Privacy, Value: docs.github.com/site-policy/privacy-policies/github-privacy-statement
+				62 link Description: Security, Value: github.com/security
+				63 link Description: Status, Value: githubstatus.com/
+				64 link Description: Community, Value: github.community/
+				65 link Description: Docs, Value: docs.github.com/
+				66 link Description: Contact, Value: support.github.com/?tags=dotcom-footer
+				67 button Manage cookies
+				68 button Do not share my personal information
+
+The focused UI element is 1 AXWebArea Fine-grained Personal Access Tokens, URL: github.com/settings/personal-access-tokens/22019291

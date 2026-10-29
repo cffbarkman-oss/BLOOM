@@ -33,6 +33,11 @@
       "sha256": "b01f5ab6c705ff3009cf8ab4411054d79a30ad95ffe068636be66cdf88c6775d"
     },
     {
+      "path": "GROK-CORE-DENIAL-AND-OLD-ROUTE-REMOVAL-OWNER-REPORTS.json",
+      "bytes": 3840,
+      "sha256": "f91e6a60a3bebc2c928047613fa00b8e7ece559ea03ec3cc322d040700d2b637"
+    },
+    {
       "path": "GROK-CORE-READ-RESEARCH-WRITE-OWNER-DECISION.json",
       "bytes": 1381,
       "sha256": "ed2594f88f9e7941d5a2ed7066961df36eeabdc19b51c928f8ed760a5389d870"
@@ -88,6 +93,11 @@
       "sha256": "0e1d7bc52146b54eb87b8d0c215cefe6bba28ff4527bed6b89f89f8ca1950572"
     },
     {
+      "path": "GROK-ORIGINAL-core-token-denial-probe-evidence.json",
+      "bytes": 1244,
+      "sha256": "f38da86f7825de3e3e4fb806e065c84545230da147c402ffc4351606109d7928"
+    },
+    {
       "path": "GROK-ORIGINAL-native-permission-probe-evidence.json",
       "bytes": 5542,
       "sha256": "bde5676abf7b4f0431e674b508606c284a29c7aa0c674ddabdfc21fb2f521749"
@@ -121,6 +131,11 @@
       "path": "GROK-REMOTE-AUTH-BLOCKER-OWNER-RELAY.json",
       "bytes": 4615,
       "sha256": "31df2dfdf4c66139105401d3a10144cb8d9238cd6ff84a755131e978be1ed616"
+    },
+    {
+      "path": "GROK-TOKEN-EXPIRY-OWNER-DECISION.json",
+      "bytes": 1147,
+      "sha256": "ce9a9638bc40ac10ee46b1bd23282bf5cff54dbe05a8532fb4c452f68b27d0e1"
     },
     {
       "path": "OWNER-MIGRATION-MANDATE.txt",

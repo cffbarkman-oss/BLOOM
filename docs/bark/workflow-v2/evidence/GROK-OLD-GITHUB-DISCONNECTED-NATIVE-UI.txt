@@ -1,0 +1,31 @@
+container Connect Apps
+						7 container
+							8 button Close
+							9 button Back
+							10 container
+								11 heading GitHub, Value: 3
+									12 text GitHub
+								13 button Connect GitHub
+								14 text Read and act on pull requests, issues, checks, and code
+								15 heading Apps, Value: 3
+									16 text Apps
+								17 text 1 GitHub Connector
+								18 heading Information, Value: 3
+									19 text Information
+								20 definition list
+									21 container Capabilities
+										22 text Capabilities
+									23 text 1 app
+									24 container Website
+										25 text Website
+									26 text github.com
+									27 container Availability
+										28 text Availability
+									29 text Built-in
+30 menu bar
+	31 Grok Bot
+	32 File
+	33 Edit
+	34 View
+	35 Window
+	36 Help
