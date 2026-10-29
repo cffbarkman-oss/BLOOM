@@ -1,0 +1,117 @@
+{
+  "verified_utc": "2026-10-29T15:23:17.650814+00:00",
+  "repository": "cffbarkman-oss/BLOOM",
+  "private_repository_confirmed": true,
+  "branch": "migration/preservation-sdk-destination-2026-10-29",
+  "immutable_export_commit": "b341d5012f7f8cb0d8e7655996a6bc7bd4f4159d",
+  "verification_transport": "Fresh bare repository fetched from private GitHub, not local source objects; existing connector independently fetched summary at same commit",
+  "published_files_verified": 70,
+  "all_published_git_blob_ids_and_text_sha256_verified": true,
+  "manifest": {
+    "bytes": 29994,
+    "sha256": "61e5246097f5252ba9d774063371e24ebbea479ef27888eda7e321617939e103",
+    "git_blob": "d9efafa4bb18c0f81145f9968b2ec6400be1f419"
+  },
+  "artifacts": [
+    {
+      "artifact": "destination-logical-backup.sqlite",
+      "bytes": 53248,
+      "sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9",
+      "parts": 9,
+      "verified": true
+    },
+    {
+      "artifact": "raw-before/attempts.sqlite",
+      "bytes": 53248,
+      "sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9",
+      "parts": 9,
+      "verified": true
+    },
+    {
+      "artifact": "raw-before/attempts.sqlite-shm",
+      "bytes": 32768,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "parts": 6,
+      "verified": true
+    },
+    {
+      "artifact": "raw-before/attempts.sqlite-wal",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parts": 1,
+      "verified": true
+    },
+    {
+      "artifact": "raw-before/writer.lock",
+      "bytes": 60,
+      "sha256": "ade8079c383559776826aed18811f394fa49003ed75df7eea9b29f974fe73396",
+      "parts": 1,
+      "verified": true
+    }
+  ],
+  "reconstructed_backup_readback": {
+    "integrity": [
+      "ok"
+    ],
+    "all_logical_rows_equal_lossless_receipt": true,
+    "generation": [
+      4
+    ],
+    "attempts": [
+      {
+        "id": "AE-T01-native-v1",
+        "state": "cancelled",
+        "revision": 7,
+        "fence": 3,
+        "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+        "turn": null,
+        "last_seq": 1
+      },
+      {
+        "id": "AE-T01-native-v2",
+        "state": "failed",
+        "revision": 5,
+        "fence": 4,
+        "session": "01a17a13-a92a-7093-b64b-199145c0767e",
+        "turn": null,
+        "last_seq": 2
+      }
+    ],
+    "outbox": [
+      {
+        "effect": "AE-T01-native-v1:dispatch",
+        "kind": "dispatch",
+        "status": "acknowledged",
+        "identity": "01a17975-04f8-7da0-a885-797fd44c57cc"
+      },
+      {
+        "effect": "AE-T01-native-v2:dispatch",
+        "kind": "dispatch",
+        "status": "acknowledged",
+        "identity": "01a17a13-a92a-7093-b64b-199145c0767e"
+      }
+    ],
+    "reservations": [
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.test.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/check.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/evidence"
+      }
+    ]
+  },
+  "source_or_effects_mutated_by_verification": false,
+  "activation_or_ownership_transfer": false,
+  "model_or_auth_requests": 0,
+  "stop_after_preservation": true
+}
