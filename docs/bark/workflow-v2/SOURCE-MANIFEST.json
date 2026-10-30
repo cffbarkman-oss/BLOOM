@@ -306,6 +306,16 @@
       "path": "PROMPTS-PILOT-PREPARATION-REPLY.json",
       "bytes": 14280,
       "sha256": "4c17aee8368e8209e76f4d0b9c45ae8aabf8c1e5a2e277eb6eec07802536967e"
+    },
+    {
+      "path": "OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json",
+      "bytes": 2060,
+      "sha256": "db659a06037ed5bcd76eec88d5eef88af6e2883b73fa89358b0704a714340344"
+    },
+    {
+      "path": "PROMPTS-LOW-RISK-MAIN-PILOT-REPLY.json",
+      "bytes": 10216,
+      "sha256": "1514544516df52a21321dfc394061566997e656927776f2ba8e49816cdb9775a"
     }
   ]
 }

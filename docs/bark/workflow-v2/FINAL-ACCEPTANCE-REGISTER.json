@@ -55,7 +55,7 @@
         "evidence/CONTROL-APP-ENCRYPTED-STORE-OBSERVATION.json",
         "evidence/CONTROL-APP-SETUP-POSTEXECUTION-REVIEW.json"
       ],
-      "remaining": "Grok scope qualified; current8Codex OS/feature profiles,3reviewer profiles and6Sonnet+Opus native tool boundaries passed. Exact integration-base protection saved/read back; whole-environment/CONTROL integration qualification remains. Colleague owner-deferred. Owner-approved Core-only CONTROL App auth/read setup helper has12key-free tests and actual synthetic protected-store qualification; GitHub email/registration/real identity and actual integration operations remain.",
+      "remaining": "Grok scope qualified; current8Codex OS/feature profiles,3reviewer profiles and6Sonnet+Opus native tool boundaries passed. Exact integration-base protection saved/read back; whole-environment/CONTROL integration qualification remains. Colleague owner-deferred. Owner-approved Core-only CONTROL App auth/read setup helper has12key-free tests and actual synthetic protected-store qualification; GitHub email/registration/real identity and actual integration operations remain. App registered30October5541072; savedscope readback exact. Ownerprivatekey/install/authremain; registration is not repository access.",
       "responsible": "CONTROL / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -112,7 +112,7 @@
         "design-pilot/INDEPENDENT-WORKER-RETRIEVAL.json",
         "evidence/OPUS-ARTIFACT-PERMISSION-QUALIFICATION.json"
       ],
-      "remaining": "Grok create/read/denial scope verified; existing artifact UPDATE proof remains. Native Opus/Figma full editable Core/Research-informed proposal/remoteSpec captured; fresh independent candidate retrieval and future artifact-only file/OS output qualification passed. Owner/PROMPTS approval and exact approved immutable artifact/version remain. No product implementation.",
+      "remaining": "Grok create/read/denial scope verified; existing artifact UPDATE proof remains. Native Opus/Figma full editable Core/Research-informed proposal/remoteSpec captured; fresh independent candidate retrieval and future artifact-only file/OS output qualification passed. Owner/PROMPTS approval and exact approved immutable artifact/version remain. No product implementation. OwnerV2-28 now approves only exactboundedD1-D5; approvedv1spec/manifest and independent review prepared. Immutable publication/readback and freshapprovedversion retrieval remain; historicalcandidate receipts retain originalpendingstatus.",
       "responsible": "Grok / Creative Architect / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -124,7 +124,7 @@
         "REVIEW-PROTOCOL.md",
         "TASK-PROTOCOL.md"
       ],
-      "remaining": "69deterministic local tests pass; both original DeepSeek implementations pass9/9 protected tests. Fair Harness variant, real native parallel/recovery/CONTROL/CI/independent-approval/merge/postmerge and Opus repair/design chain qualification remain. PROMPTS returned two scoped pilot proposals; mainSol task isMEDIUM and requires owner exception or alternateLOW selection. No issue/number/reservation/launch yet.",
+      "remaining": "69deterministic local tests pass; both original DeepSeek implementations pass9/9 protected tests. Fair Harness variant, real native parallel/recovery/CONTROL/CI/independent-approval/merge/postmerge and Opus repair/design chain qualification remain. PROMPTS returned two scoped pilot proposals; mainSol task isMEDIUM and requires owner exception or alternateLOW selection. No issue/number/reservation/launch yet. OwnerV2-27 keptLOW; PROMPTS replacedmainproposal withLOW existing-scorecard ownerreport; MEDIUMpreflight deferred. Both disjointpilot specs prepared; canonicalIssue/allocator/sourcebase/manualdispatch remain.",
       "responsible": "CONTROL / implementors / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -8659,5 +8659,6 @@
     }
   ],
   "coverage": "Every nonempty non-heading source clause is retained with exact line provenance. Status remains incomplete unless an actual narrow evidence set establishes completion. Historical inventory assertions are not acceptance proof.",
-  "assessment_schema": "Requirement rows inherit evidence, freshness, remaining actions and responsible component from stage_status via assessment_ref. Narrow verified overrides retain their status; everything else remains open until its own gate is demonstrated."
+  "assessment_schema": "Requirement rows inherit evidence, freshness, remaining actions and responsible component from stage_status via assessment_ref. Narrow verified overrides retain their status; everything else remains open until its own gate is demonstrated.",
+  "updated_utc": "2026-10-30T12:14:01.279055+00:00"
 }

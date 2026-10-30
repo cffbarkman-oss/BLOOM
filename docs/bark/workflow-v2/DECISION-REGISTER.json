@@ -315,6 +315,36 @@
       "date": "2026-10-29",
       "rationale": "Direct owner approval to exact reviewed permission proposal aeef98c88d8e7efe21d4b605c4ddd845136063f6ccf04a129ba9ec9b449ca540. Human approval eligibility must be actually verified; no author relabeling or protection bypass.",
       "supersedes": []
+    },
+    {
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json",
+      "owner_message": {
+        "owner_message_id": "01a18cb0-a12d-72d2-b1b7-0cbcb55e222d",
+        "turn_id": "01a18cb0-9b02-7e21-85d0-5a7fce689458",
+        "source": "sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json"
+      },
+      "date": "2026-10-30",
+      "supersedes": [],
+      "id": "V2-27",
+      "decision": "Keep the main migration implementation pilot LOW risk. Do not adopt or relabel the proposed MEDIUM-risk native-worker preflight checker as the main pilot. PROMPTS must select a genuinely LOW-risk replacement; no merge or activation approval.",
+      "status": "owner constraint effective; replacement planning requested; no task allocated or dispatched",
+      "rationale": "Direct answer Keep the main pilot LOW risk to call_2b1f105b93024e169168c4ebb5e0aa6f preserves the original completion-mandate LOW-risk gate."
+    },
+    {
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json",
+      "owner_message": {
+        "owner_message_id": "01a18cb0-a12d-72d2-b1b7-0cbcb55e222d",
+        "turn_id": "01a18cb0-9b02-7e21-85d0-5a7fce689458",
+        "source": "sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json"
+      },
+      "date": "2026-10-30",
+      "supersedes": [],
+      "id": "V2-28",
+      "decision": "Approve only D1-D5 under the exact bounded design scope ed1df4ea661a6e6c0fab048d0ce74d9abbd929519cd95f0c509022431e031135, tied to original candidate08507d1206fc24ef033b7ee74445ec11ad25923ca7bf4cd811cd7ab913bad20c. Roadmap-enabled deliberate mobile link/focus; existing validator semantics and error priority; animation deferred; production fonts unchanged; all stated qualifications remain. This approves the design baseline, not implementation/merge/release/activation.",
+      "status": "owner-approved bounded design baseline; immutable record/retrieval qualification in progress",
+      "rationale": "Direct answer Approve the bounded design scope to call_09ed37e145e54cc28eaa60b90c9396e0; original message and exact request preserved."
     }
   ]
 }

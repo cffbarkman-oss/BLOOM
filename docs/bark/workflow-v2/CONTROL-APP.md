@@ -2,7 +2,7 @@
 
 The owner approved the exact [Core-only App setup](requests/CONTROL-GITHUB-IDENTITY-DECISION.txt); [V2-26](DECISION-REGISTER.json) preserves the original answer and proposal hash. This creates a dedicated integration identity for CONTROL. It creates no additional planning or integration authority.
 
-The App is not yet registered by the migration operator. The initial `scripts/bark_control_app.py` interface supports only encrypted key import and fixed authentication/read qualification. The separate `scripts/bark_control_publish.py` extension now has [independent code/fake-server qualification](evidence/CONTROL-PUBLISHER-QUALIFICATION.json) for an owner-operated accepted-bundle draft publication. No real App authentication, publication or human-review eligibility has been tested. Neither interface permits reviews, approvals, review dismissal, merges, releases or deployments. Task updates retain the approved manual owner/CONTROL fallback.
+The App was registered on 30 October 2026 as `bark-control-cffbarkman-oss`, App ID `5541072`; [the registration and saved permission readback](evidence/CONTROL-APP-REGISTRATION-20261030.json) preserve the observation. No key or installation has yet been observed; GitHub requires an owner-generated private key before installation. The initial `scripts/bark_control_app.py` interface supports only encrypted key import and fixed authentication/read qualification. The separate `scripts/bark_control_publish.py` extension now has [independent code/fake-server qualification](evidence/CONTROL-PUBLISHER-QUALIFICATION.json) for an owner-operated accepted-bundle draft publication. No real App authentication, publication or human-review eligibility has been tested. Neither interface permits reviews, approvals, review dismissal, merges, releases or deployments. Task updates retain the approved manual owner/CONTROL fallback.
 
 ## Approved scope
 
@@ -22,7 +22,7 @@ Before real entry, the helper requires protected qualification receipts that pin
 
 ## Remaining acceptance
 
-Complete GitHub identity verification, register/install the precise App, verify displayed scope and safely import its key. Then qualify actual App identity, selected installation, narrowly minted token and Core read through the fixed helper.
+GitHub identity verification and registration are complete. Finish the owner private-key step, install only on BLOOM, verify the actual displayed installation scope and safely import the key. Then qualify actual App identity, selected installation, narrowly minted token and Core read through the fixed helper.
 
 The typed extension accepts one protected request and an independently accepted exact file bundle, with exact parent/base commits, file preimages and meaningful changes. It excludes credential files/patterns and workflow edits; it checks the entire projected tree for Mac path collisions before writes. Binary bytes, regular-file modes and deletions are supported. Every blob is read back byte for byte and the resulting complete tree is checked before creating a commit. The returned commit must actually identify the App as author and committer. Only a new `control/<operation>` branch and an App-authored draft PR are supported; existing refs are never updated.
 

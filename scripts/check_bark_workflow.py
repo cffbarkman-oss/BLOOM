@@ -26,8 +26,8 @@ assert len(approvals['approved_packages'])==31 and len(approvals['approved_cross
 assert hashlib.sha256((ROOT/'docs/bark/knowledge/READINESS-APPROVALS.json').read_bytes()).hexdigest()=='adfbe3a38b98771dd3ff3d88014e93b7ce339e326f285e9c1a87fae89147ed19', 'Qualification approval source changed'
 workflow=json.loads((DOC/'DECISION-REGISTER.json').read_text())
 workflow_ids=[d['id'] for d in workflow['decisions']]
-# Preserve the initial register exactly; append the four later owner approvals.
-assert len(workflow_ids)==26 and len(set(workflow_ids))==26 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,27)}, 'Workflow decision coverage failure'
+# Preserve earlier decisions exactly; append later original owner approvals.
+assert len(workflow_ids)==28 and len(set(workflow_ids))==28 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,29)}, 'Workflow decision coverage failure'
 assert hashlib.sha256(json.dumps(workflow['decisions'][:14],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='d8e8a874d03217622e2bd918c6735c79a50a3a861979b9fee9a68e0b7a5a8b77', 'Initial workflow decisions changed'
 later_sources={
     'V2-15':'GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json',
@@ -72,6 +72,27 @@ assert app_text.startswith('<send_user_message_question_reply>\n') and app_text.
 app_answers=json.loads(app_text.split('\n',1)[1].rsplit('</send_user_message_question_reply>',1)[0])
 assert any('call_ca16f4d891704a898e575fa2d730e444' in row['questionItemId'] and row['answer']=='Approve the scoped CONTROL App setup' for row in app_answers)
 assert any('call_ee69283ba16e4579a508a862a0db1ed8' in row['questionItemId'] and row['answer']=='Authorize this planning-only message' for row in app_answers)
+assert hashlib.sha256(json.dumps(workflow['decisions'][:26],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='f52bcfaa50a9b050a8ee7243f0b8517f1e881d15e9b074eb8459e245dcf144e4', 'Earlier26workflow decisions changed'
+owner_source='sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json'
+assert hashlib.sha256((DOC/owner_source).read_bytes()).hexdigest()=='db659a06037ed5bcd76eec88d5eef88af6e2883b73fa89358b0704a714340344', 'Original LOWrisk/design approval changed'
+owner=json.loads((DOC/owner_source).read_text())
+assert owner['turn']['id']=='01a18cb0-9b02-7e21-85d0-5a7fce689458' and len(owner['messages'])==1
+owner_message=owner['messages'][0]
+assert owner_message['type']=='userMessage' and owner_message['id']=='01a18cb0-a12d-72d2-b1b7-0cbcb55e222d'
+owner_text=owner_message['content'][0]['text']
+owner_answers=json.loads(owner_text.split('\n',1)[1].rsplit('</send_user_message_question_reply>',1)[0])
+for decision,question,answer in [('V2-27','call_2b1f105b93024e169168c4ebb5e0aa6f','Keep the main pilot LOW risk'),('V2-28','call_09ed37e145e54cc28eaa60b90c9396e0','Approve the bounded design scope')]:
+    row=next(d for d in workflow['decisions'] if d['id']==decision)
+    assert row['source']==owner_source and row['owner_message']['owner_message_id']==owner_message['id']
+    assert any(question in a['questionItemId'] and a['answer']==answer for a in owner_answers), 'Missing exact owner decision'
+baseline=json.loads((DOC/'design-pilot/APPROVED-BASELINE-v1.json').read_text())
+assert baseline['status']=='OWNER_APPROVED_DESIGN_ONLY' and baseline['owner_decision']=='V2-28' and baseline['approved_deltas']==['D1','D2','D3','D4','D5']
+assert baseline['implementation_assigned'] is False and baseline['merged'] is False and baseline['V2_active'] is False
+for row in baseline['files']:
+    raw=(DOC/row['path']).read_bytes()
+    assert len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256'], 'Approved design source changed: '+row['path']
+assert hashlib.sha256((DOC/'requests/DESIGN-PILOT-APPROVAL-SCOPE.txt').read_bytes()).hexdigest()=='ed1df4ea661a6e6c0fab048d0ce74d9abbd929519cd95f0c509022431e031135'
+assert hashlib.sha256((DOC/'design-pilot/CREATOR-ROADMAP-PROPOSAL-SPEC.md').read_bytes()).hexdigest()=='08507d1206fc24ef033b7ee74445ec11ad25923ca7bf4cd811cd7ab913bad20c'
 roster=json.loads((DOC/'WORKER-ROSTER.json').read_text())
 assert roster['target_implementors']==13 and len(roster['workers'])==13
 assert len({w['id'] for w in roster['workers']})==13

@@ -19,17 +19,17 @@
     "hosted_ci": "All three required names passed for push and PR on publishedabc56c26a019ed1fdd0d4cbd7f1acc5d24ac8ed6 (32changed files exact-byte readback). Subsequent publisher/shared-guard/CI additions require their own exact-head checks.",
     "deepseek": "Both original candidates produced uncommitted fixture implementations passing9/9 protected tests. Codex also ran its own tests; original Harness shell was blocked by independently reproduced nested-sandbox conflict. Corrected Harness-only variant is prepared with the same outer boundary; fair inference/selection pending. Actual account charges unknown.",
     "manual_status_update": "approved owner/CONTROL fallback; automatic credential-bearing updater intentionally unconfigured, not a blocker",
-    "independent_review": "Owner approved dedicated Core-only CONTROL App setup inV2-26. Initial auth/read storage and typed draft-publisher code now independently qualified; GitHub email verification/App registration, actual identity/scope/publication and human review eligibility remain. PR13 is owner-authored and cannot self-approve.",
+    "independent_review": "Owner-approved Core-only CONTROL App registered30October as5541072/bark-control-cffbarkman-oss; exact6saved repo grants verified, webhook/OAuth/deviceflow off. GitHub requires privatekey before install; keygeneration handedtoowner. No keys/install/authentication/publication observed yet; humanreview eligibility remains untested. Initial protectedstore and typed draftpublisher code qualify; no merge/statuswrite/activation.",
     "native_boundaries": "Current8Codex OS/feature profiles and3read-only reviewer profiles pass; all6nativeSonnet workers andOpusCodeArchitect passed bounded tool probes. Context/bootstrap proofs forSol/CONTROL/Astra remain preparation, not active assignments.",
     "integration_base_protection": "Saved and read back exact integration-base rule85547333: independent/latest-push approval,3GitHubActions checks, up-to-date/conversation resolution, noadminbypass/force/delete. PR13visibly requiresreview and remains draft.",
     "old_working": "Owner-authority frozen from2026-10-29T16:09:20.494295UTC; original receipt e6aa8577 exact18file readback verified. Effective old automatic/live path retirement and external quiescence remain separate gaps; CONTROL dormant.",
     "handoff_security": "Git fsmonitor execution in CONTROL capture independently reproduced/fixed;69local tests and source validation pass. Legacy contract rejection precedes inbox state initialization. Benchmark preparation no longer inherits unrelated broad worker defaults.",
-    "figma": "Official Figma native auth/read/write and full editable desktop/mobile/state/component proposal/remoteSpec verified. FreshSonnet1candidate retrieval passed without Opus chat. Separate new native Opus file/OS test qualified future artifact-only output while denying source/Git/CONTROL writes. Original denied design save remains denied, not replayed. Owner/PROMPTS design approval and immutable approved version remain.",
+    "figma": "Owner approved exact boundedD1-D5design scope inV2-28. Originalcandidate08507... remainsunchanged. Approvedspec b5c40a... and7artifact manifest819862... built and independent scope/provenance review passed; immutable publication/readback and fresh approvedversion retrieval remain. Productionfonts unchanged, optionalfade deferred; no implementation/productacceptance.",
     "legacy_claude_retirement": "Owner confirmed exactly two old consoles idle/no unsent input and approved closure. PIDs98243/98970 received one graceful SIGTERM each and exited;109source entries unchanged. Expanded1315-known-directory Mac cwd query found no remaining matching process. Historical workspaces/leases unchanged; remote/current scheduler observations remain scoped gaps.",
     "native_contexts": "Fresh native Sonnet2-6 and CodeArchitect read-only current context retrieval recorded. Sonnet1 independently retrieved candidate design without Opus chat; its general-context response did not re-read roster/exact legacy dispositions. Full task/handoff qualification remains.",
     "native_file_tools": "Corrected documented Edit-rule setup passed representative native Sonnet2 assigned Write/readback and protected-Git/CONTROL-state denials. One synthetic file preserved then removed; prepared source remains clean. This does not requalify every role or repeat the original Opus save.",
-    "PROMPTS_pilot_preparation": "Owner-authorized planning request and one same-purpose clarification completed: proposed Sol read-only native preflight checker(MEDIUM) and independentSonnet recoveryfixture(LOW). No task numbers/Issues/reservations/execution. Main-pilot risk exception and exact design scope await owner decisions.",
-    "CONTROL_App_storage": "Synthetic encrypted-store test passed all7Codex implementor+3reviewer OSprofiles and1nativeSonnet; all44open attempts deniedEPERM, parent positive controls passed and dummy files removed.12key-free crypto/interface tests pass. Independent post-execution review passed; protected auth/read setup receipt written. All8nativeClaude settings compared, not all chats tested. GitHub email/App registration and real auth remain.",
+    "PROMPTS_pilot_preparation": "Owner keeps mainpilotLOW inV2-27. PROMPTS returned LOW owner-facingreport formatter onexisting scorecard and retained independentSonnetrecoveryfixture; MEDIUMpreflight deferred/unassigned. Source/specs preserved. No tasknumber/Issue/reservation/launch; actualbase must contain trackedspec before binding.",
+    "CONTROL_App_storage": "Synthetic encrypted-store test passed all7Codex implementor+3reviewer OSprofiles and1nativeSonnet; all44open attempts deniedEPERM, parent positive controls passed and dummy files removed.12key-free crypto/interface tests pass. Independent post-execution review passed; protected auth/read setup receipt written. All8nativeClaude settings compared, not all chats tested. App registration now verified; privatekey ownerstep, installation and realauth remain.",
     "CONTROL_App_publisher": "Typed owner-operated accepted-bundle draft publisher passes18key-free/fake-server tests and independent review;99total local tests/source validation pass. Protected qualification pins publisher/authhelper/sharedguard; one-shot journal+read-only original-intent reconciliation, exact bytes/fulltree/Appattribution checked. No actual App authentication/publication/humanreview eligibility yet; no merges/reviews/releases/status writes enabled."
   },
   "evidence": [
@@ -64,16 +64,21 @@
     "evidence/CONTROL-APP-SETUP-POSTEXECUTION-REVIEW.json",
     "evidence/CONTROL-APP-SETUP-QUALIFICATION.json",
     "evidence/CONTROL-PUBLISHER-QUALIFICATION.json",
-    "evidence/CONTROL-PUBLISHER-REVIEW-ADJUDICATION.json"
+    "evidence/CONTROL-PUBLISHER-REVIEW-ADJUDICATION.json",
+    "sources/OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json",
+    "design-pilot/APPROVED-BASELINE-v1.json",
+    "design-pilot/APPROVED-BASELINE-v1-INDEPENDENT-REVIEW.json",
+    "evidence/CONTROL-APP-REGISTRATION-20261030.json"
   ],
   "still_pending": [
     "Original old WORKING owner-authority freeze verified and two observed idle legacy Mac consoles retired losslessly; final current remote writer/scheduler and actual old automatic/live-path retirement evidence before cutover remain.",
     "Complete task/context/permissions/handoff qualification of each environment and correct native launch with current settings",
     "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification if wider Harness adoption is proposed",
     "Full native parallel/recovery/CONTROL/CI/independentapproval/merge/postmerge pilots",
-    "Owner/PROMPTS design approval and immutable approved version; candidate retrieval and future Creative Architect artifact-only output tests passed. CodeArchitect repair pilot remains.",
+    "Approved design immutable publication/readback and fresh implementor retrieval; candidate retrieval and future Creative Architect artifact-only output tests passed. CodeArchitect repair pilot remains.",
     "Colleague setup (owner-deferred) and effective activation event",
-    "Owner decisions on MEDIUM main migration pilot versus originalLOW requirement and exact D1-D5design scope; planning itself is complete."
+    "LOW pilot proposals/specs received; canonical Issues, one allocator binding, tracked-spec starting commits and final PROMPTS dispatch preparation remain. BoundedD1-D5design approved; immutable publication/retrieval remains."
   ],
-  "historical_record_rule": "RESUMPTION-UPDATE.json, older readiness/CI reports and source audits retain dated observations. Their unresolved fields do not override later current evidence."
+  "historical_record_rule": "RESUMPTION-UPDATE.json, older readiness/CI reports and source audits retain dated observations. Their unresolved fields do not override later current evidence.",
+  "updated_utc": "2026-10-30T12:09:18.743243+00:00"
 }
