@@ -316,6 +316,11 @@
       "path": "PROMPTS-LOW-RISK-MAIN-PILOT-REPLY.json",
       "bytes": 10216,
       "sha256": "1514544516df52a21321dfc394061566997e656927776f2ba8e49816cdb9775a"
+    },
+    {
+      "path": "PROMPTS-CANONICAL-PILOT-HOLD-REPLY.json",
+      "bytes": 10591,
+      "sha256": "9ccf04b3c8dc9dbefb3ddbae2cee1a97ad98f013369bc1e0a1ad17e63bc9f3c6"
     }
   ]
 }
