@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_utc": "2026-10-29T15:44:43.786039+00:00",
-  "verdict": "NOT READY \u2014 WITH SPECIFIC FAILURES",
+  "verdict": "NOT READY — WITH SPECIFIC FAILURES",
   "v2_active": false,
   "priority": [
     "OWNER-FINAL-CONTROL-AMENDMENT.txt",
@@ -33,9 +33,17 @@
         "SOURCE-MANIFEST.json",
         "DECISION-REGISTER.json",
         "AUTHORITY.md",
-        "WORKER-ROSTER.json"
+        "WORKER-ROSTER.json",
+        "evidence/CONTROL-APP-INSTALLATION-20261030.json",
+        "evidence/PILOT-ENVIRONMENT-PREPARATION.json",
+        "evidence/PILOT-ENVIRONMENT-FIRST-INCONCLUSIVE.json",
+        "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+        "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
+        "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
+        "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
+        "tasks/CURRENT-TASK-EXPORT.json"
       ],
-      "remaining": "Current owner sources/contracts preserved. Native Sol/Claude contexts retrieve approved role/product/authority facts; freshSonnet2-6/CodeArchitect current context receipts and Sonnet1candidate design retrieval captured. Full per-task handoff qualification and activated AGENTS/CLAUDE entrypoints remain.",
+      "remaining": "Approved original history/owner amendments preserved. Fresh native approved-design retrieval verified at0c600fe8 without Opus chat. Complete per-task context/launch/handoff and activated authoritative entrypoints remain.",
       "responsible": "Migration operator / PROMPTS",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -53,9 +61,17 @@
         "evidence/CLAUDE-SCOPED-FILE-PROBE-VERIFIED.json",
         "evidence/CONTROL-APP-OWNER-APPROVAL.json",
         "evidence/CONTROL-APP-ENCRYPTED-STORE-OBSERVATION.json",
-        "evidence/CONTROL-APP-SETUP-POSTEXECUTION-REVIEW.json"
+        "evidence/CONTROL-APP-SETUP-POSTEXECUTION-REVIEW.json",
+        "evidence/CONTROL-APP-INSTALLATION-20261030.json",
+        "evidence/PILOT-ENVIRONMENT-PREPARATION.json",
+        "evidence/PILOT-ENVIRONMENT-FIRST-INCONCLUSIVE.json",
+        "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+        "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
+        "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
+        "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
+        "tasks/CURRENT-TASK-EXPORT.json"
       ],
-      "remaining": "Grok scope qualified; current8Codex OS/feature profiles,3reviewer profiles and6Sonnet+Opus native tool boundaries passed. Exact integration-base protection saved/read back; whole-environment/CONTROL integration qualification remains. Colleague owner-deferred. Owner-approved Core-only CONTROL App auth/read setup helper has12key-free tests and actual synthetic protected-store qualification; GitHub email/registration/real identity and actual integration operations remain. App registered30October5541072; savedscope readback exact. Ownerprivatekey/install/authremain; registration is not repository access.",
+      "remaining": "CONTROL App5541072 is installed176882537 on BLOOM only with exact six approved grants. Keypair exists; private download/import and actual App identity/scope/Core read/publication remain. Finite task-specific file/OS checks pass, not all ordinary launch paths. Grok update proof and owner-deferred colleague remain.",
       "responsible": "CONTROL / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -66,9 +82,17 @@
       "evidence": [
         "TASK-PROTOCOL.md",
         "CI-VERIFICATION.json",
-        "REVIEW-PROTOCOL.md"
+        "REVIEW-PROTOCOL.md",
+        "evidence/CONTROL-APP-INSTALLATION-20261030.json",
+        "evidence/PILOT-ENVIRONMENT-PREPARATION.json",
+        "evidence/PILOT-ENVIRONMENT-FIRST-INCONCLUSIVE.json",
+        "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+        "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
+        "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
+        "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
+        "tasks/CURRENT-TASK-EXPORT.json"
       ],
-      "remaining": "All3required hosted names passed onabc56c26 for push/PR.69local tests/source validation pass after subsequent source fixes; new checkpoint needs exact-head CI. Existing board12states verified. Full task-to-merge/independent-approval pilot remains. Current99local tests/source validation pass; typed publisher additions require new exact-head hosted checks.",
+      "remaining": "All three required hosted names pass for push/PR at0c600fe8; exact22file readback and99local tests/source validation. Issues16/17 bind001/002 through one allocator and are Blocked/NOT_ADMITTED on the existing board. Real lifecycle/handoff/CI/human approval/merge/post-merge remain; new checkpoint needs own checks.",
       "responsible": "CONTROL / PROMPTS",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -81,9 +105,17 @@
         "REVIEW-PROTOCOL.md",
         "evidence/NATIVE-CODEX-ISOLATION-PROBE.json",
         "CONTROL-APP.md",
-        "evidence/CONTROL-PUBLISHER-QUALIFICATION.json"
+        "evidence/CONTROL-PUBLISHER-QUALIFICATION.json",
+        "evidence/CONTROL-APP-INSTALLATION-20261030.json",
+        "evidence/PILOT-ENVIRONMENT-PREPARATION.json",
+        "evidence/PILOT-ENVIRONMENT-FIRST-INCONCLUSIVE.json",
+        "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+        "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
+        "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
+        "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
+        "tasks/CURRENT-TASK-EXPORT.json"
       ],
-      "remaining": "CONTROL native context and3read-only specialist OS capabilities verified. Real handoff intake, independent specialist adjudication, integration/recovery and exclusive authority transfer remain. Initial App auth/read storage and typed draft-publisher code independently qualify; actual App authentication/publication/humanreview eligibility still pending.",
+      "remaining": "Protected store/auth and accepted-bundle draft publisher code qualify. App is installed Core-only; real credential import/authentication/publication/human-review eligibility and actual CONTROL intake/review/recovery/integration remain. No merge or authority transfer.",
       "responsible": "CONTROL",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -94,9 +126,17 @@
       "evidence": [
         "WORKER-ROSTER.json",
         "ENVIRONMENTS.json",
-        "WORKER-CONTRACT.md"
+        "WORKER-CONTRACT.md",
+        "evidence/CONTROL-APP-INSTALLATION-20261030.json",
+        "evidence/PILOT-ENVIRONMENT-PREPARATION.json",
+        "evidence/PILOT-ENVIRONMENT-FIRST-INCONCLUSIVE.json",
+        "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+        "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
+        "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
+        "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
+        "tasks/CURRENT-TASK-EXPORT.json"
       ],
-      "remaining": "16dormant role worktrees; native boundary/model/context proofs qualified separately. Both original DeepSeek fixture outputs pass9/9 protected tests, but original Harness shell conflict confounds comparison. Corrected supported Harness-only variant prepared; owner hidden-key execution/selection and full handoff/concurrency qualification remain.",
+      "remaining": "Sixteen dormant role worktrees plus two fresh exact-base pilot checkouts are prepared, not additional operational workers. Finite Task001 OS and nativeSonnet2 file/OS boundaries pass. Actual Sol task model/context, ordinary launch/handoff/recovery and real parallel capacity remain. Fair Harness selection is pending.",
       "responsible": "Migration operator",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -110,9 +150,17 @@
         "evidence/FIGMA-ACCESS-QUALIFICATION.json",
         "evidence/FIGMA-DESIGN-PILOT-QUALIFICATION.json",
         "design-pilot/INDEPENDENT-WORKER-RETRIEVAL.json",
-        "evidence/OPUS-ARTIFACT-PERMISSION-QUALIFICATION.json"
+        "evidence/OPUS-ARTIFACT-PERMISSION-QUALIFICATION.json",
+        "evidence/CONTROL-APP-INSTALLATION-20261030.json",
+        "evidence/PILOT-ENVIRONMENT-PREPARATION.json",
+        "evidence/PILOT-ENVIRONMENT-FIRST-INCONCLUSIVE.json",
+        "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+        "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
+        "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
+        "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
+        "tasks/CURRENT-TASK-EXPORT.json"
       ],
-      "remaining": "Grok create/read/denial scope verified; existing artifact UPDATE proof remains. Native Opus/Figma full editable Core/Research-informed proposal/remoteSpec captured; fresh independent candidate retrieval and future artifact-only file/OS output qualification passed. Owner/PROMPTS approval and exact approved immutable artifact/version remain. No product implementation. OwnerV2-28 now approves only exactboundedD1-D5; approvedv1spec/manifest and independent review prepared. Immutable publication/readback and freshapprovedversion retrieval remain; historicalcandidate receipts retain originalpendingstatus.",
+      "remaining": "Grok create/read/denial scope verified; existing-artifact UPDATE proof remains. Exact boundedD1-D5 approved design v1 published and freshly retrieved in a native Sonnet session without Opus chat. No runtime/accessibility/performance/implementation acceptance. Opus Code Architect isolated repair remains.",
       "responsible": "Grok / Creative Architect / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -122,9 +170,17 @@
       "status": "IN PROGRESS",
       "evidence": [
         "REVIEW-PROTOCOL.md",
-        "TASK-PROTOCOL.md"
+        "TASK-PROTOCOL.md",
+        "evidence/CONTROL-APP-INSTALLATION-20261030.json",
+        "evidence/PILOT-ENVIRONMENT-PREPARATION.json",
+        "evidence/PILOT-ENVIRONMENT-FIRST-INCONCLUSIVE.json",
+        "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+        "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
+        "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
+        "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
+        "tasks/CURRENT-TASK-EXPORT.json"
       ],
-      "remaining": "69deterministic local tests pass; both original DeepSeek implementations pass9/9 protected tests. Fair Harness variant, real native parallel/recovery/CONTROL/CI/independent-approval/merge/postmerge and Opus repair/design chain qualification remain. PROMPTS returned two scoped pilot proposals; mainSol task isMEDIUM and requires owner exception or alternateLOW selection. No issue/number/reservation/launch yet. OwnerV2-27 keptLOW; PROMPTS replacedmainproposal withLOW existing-scorecard ownerreport; MEDIUMpreflight deferred. Both disjointpilot specs prepared; canonicalIssue/allocator/sourcebase/manualdispatch remain.",
+      "remaining": "LOW scorecard-report Task001 and disjoint Sonnet-recovery Task002 are canonical Issues16/17, tracked-spec exact-base bound, Blocked/NOT_ADMITTED and not dispatched. Environment/file checks alone pass. Actual task implementation, reviewed interruption protocol, recovery/handoff/CONTROL, required CI/human approval/merge/post-merge and parallel/review/Opus repair pilots remain.",
       "responsible": "CONTROL / implementors / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -135,7 +191,7 @@
       "evidence": [
         "CUTOVER.md"
       ],
-      "remaining": "Required independent GitHub reviewer unavailable per owner; also waiting for old-authority fence and complete mandatory qualification. No activation.",
+      "remaining": "App-authored publication is prepared to enable human-owner review without self-approval; real authentication/publication/eligibility remain unverified. Original old-authority freeze verified; final current writer/scheduler/entrypoint retirement, all mandatory pilots and effective activation event remain. No cutover.",
       "responsible": "Owner / CONTROL",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -163,7 +219,7 @@
     },
     {
       "requirement_id": "COMP-S02-L0007",
-      "required_outcome": "**Your assignment is to FINISH the entire migration, integration and verification process\u2014not simply report what is left, prepare another plan or complete only the current Grok GitHub authentication step.**",
+      "required_outcome": "**Your assignment is to FINISH the entire migration, integration and verification process—not simply report what is left, prepare another plan or complete only the current Grok GitHub authentication step.**",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L7",
       "source_section": "0. EXECUTIVE DIRECTIVE",
       "stage": 6,
@@ -519,7 +575,7 @@
     },
     {
       "requirement_id": "COMP-S03-L0071",
-      "required_outcome": "10. Real worker \u2192 CONTROL \u2192 CI \u2192 review \u2192 merge \u2192 post-merge tests.",
+      "required_outcome": "10. Real worker → CONTROL → CI → review → merge → post-merge tests.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L71",
       "source_section": "1. RECONSTRUCT THE CURRENT STATE BEFORE CONTINUING",
       "stage": 5,
@@ -827,7 +883,7 @@
       "requirement_id": "COMP-S06-L0128",
       "required_outcome": "This remains a critical prerequisite.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L128",
-      "source_section": "2. COMPLETE STAGE 0 \u2014 LOSSLESS OLD-WORKFLOW HANDOVER",
+      "source_section": "2. COMPLETE STAGE 0 — LOSSLESS OLD-WORKFLOW HANDOVER",
       "stage": 0,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-0"
@@ -1096,7 +1152,7 @@
     },
     {
       "requirement_id": "COMP-S09-L0173",
-      "required_outcome": "Establish exactly which scheduler, controller, lease and integration rights are transferring to the new BARK \u2013 CONTROL system.",
+      "required_outcome": "Establish exactly which scheduler, controller, lease and integration rights are transferring to the new BARK – CONTROL system.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L173",
       "source_section": "Fence the previous controller",
       "stage": 4,
@@ -1179,7 +1235,7 @@
       "requirement_id": "COMP-S10-L0195",
       "required_outcome": "Verify the full historical migration rather than assuming that saved files equal complete context.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L195",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1188,7 +1244,7 @@
       "requirement_id": "COMP-S10-L0197",
       "required_outcome": "The historical source inventory must preserve all recoverable material relating to:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L197",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 0,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-0"
@@ -1197,7 +1253,7 @@
       "requirement_id": "COMP-S10-L0199",
       "required_outcome": "- Bloom's original vision.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L199",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1206,7 +1262,7 @@
       "requirement_id": "COMP-S10-L0200",
       "required_outcome": "- Its evolution into Bark.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L200",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1215,7 +1271,7 @@
       "requirement_id": "COMP-S10-L0201",
       "required_outcome": "- The complete Home of DeFi vision.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L201",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1224,7 +1280,7 @@
       "requirement_id": "COMP-S10-L0202",
       "required_outcome": "- Launchpad-first development.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L202",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1233,7 +1289,7 @@
       "requirement_id": "COMP-S10-L0203",
       "required_outcome": "- Token marketplace expansion.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L203",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1242,7 +1298,7 @@
       "requirement_id": "COMP-S10-L0204",
       "required_outcome": "- All subsequent product domains.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L204",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1251,25 +1307,25 @@
       "requirement_id": "COMP-S10-L0205",
       "required_outcome": "- All 149 owner decisions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L205",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
     },
     {
       "requirement_id": "COMP-S10-L0206",
-      "required_outcome": "- C01\u2013C11 approved clarifications.",
+      "required_outcome": "- C01–C11 approved clarifications.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L206",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
     },
     {
       "requirement_id": "COMP-S10-L0207",
-      "required_outcome": "- P01\u2013P31 qualification packages.",
+      "required_outcome": "- P01–P31 qualification packages.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L207",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1278,7 +1334,7 @@
       "requirement_id": "COMP-S10-L0208",
       "required_outcome": "- Six cross-product checks.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L208",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1287,7 +1343,7 @@
       "requirement_id": "COMP-S10-L0209",
       "required_outcome": "- Later owner amendments.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L209",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1296,7 +1352,7 @@
       "requirement_id": "COMP-S10-L0210",
       "required_outcome": "- Financial and launchpad policies.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L210",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
@@ -1305,7 +1361,7 @@
       "requirement_id": "COMP-S10-L0211",
       "required_outcome": "- Obsidian & Champagne design direction.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L211",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1314,7 +1370,7 @@
       "requirement_id": "COMP-S10-L0212",
       "required_outcome": "- Product specifications and journeys.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L212",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
@@ -1323,7 +1379,7 @@
       "requirement_id": "COMP-S10-L0213",
       "required_outcome": "- Architecture and implementation evidence.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L213",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1332,7 +1388,7 @@
       "requirement_id": "COMP-S10-L0214",
       "required_outcome": "- Historical research and creative materials.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L214",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 6,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-6"
@@ -1341,7 +1397,7 @@
       "requirement_id": "COMP-S10-L0215",
       "required_outcome": "- Past agent instructions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L215",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1350,7 +1406,7 @@
       "requirement_id": "COMP-S10-L0216",
       "required_outcome": "- Superseded rules.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L216",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1359,7 +1415,7 @@
       "requirement_id": "COMP-S10-L0217",
       "required_outcome": "- Unresolved decisions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L217",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
@@ -1368,7 +1424,7 @@
       "requirement_id": "COMP-S10-L0218",
       "required_outcome": "- Relevant source conversations and artifacts.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L218",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1377,7 +1433,7 @@
       "requirement_id": "COMP-S10-L0219",
       "required_outcome": "- Complete Workflow V2 owner approvals.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L219",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1386,7 +1442,7 @@
       "requirement_id": "COMP-S10-L0221",
       "required_outcome": "Preserve exact numerical parameters, source references, qualifications and historical relationships.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L221",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 0,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-0"
@@ -1395,7 +1451,7 @@
       "requirement_id": "COMP-S10-L0223",
       "required_outcome": "Do not turn old proposals into approved decisions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L223",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
@@ -1404,7 +1460,7 @@
       "requirement_id": "COMP-S10-L0225",
       "required_outcome": "Do not discard the broader product vision to make the initial launchpad scope smaller.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L225",
-      "source_section": "3. COMPLETE STAGE 1 \u2014 AUTHORITATIVE HISTORICAL KNOWLEDGE",
+      "source_section": "3. COMPLETE STAGE 1 — AUTHORITATIVE HISTORICAL KNOWLEDGE",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -1548,7 +1604,7 @@
       "requirement_id": "COMP-S13-L0257",
       "required_outcome": "The intended architecture is:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L257",
-      "source_section": "4. COMPLETE STAGE 2 \u2014 BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
+      "source_section": "4. COMPLETE STAGE 2 — BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
       "stage": 2,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-2"
@@ -1557,7 +1613,7 @@
       "requirement_id": "COMP-S13-L0259",
       "required_outcome": "**Bark Core:** Existing private BLOOM repository, retained as the authoritative application and knowledge repository.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L259",
-      "source_section": "4. COMPLETE STAGE 2 \u2014 BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
+      "source_section": "4. COMPLETE STAGE 2 — BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
       "stage": 2,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-2"
@@ -1566,7 +1622,7 @@
       "requirement_id": "COMP-S13-L0261",
       "required_outcome": "**Bark Research:** Separate private repository for the eight Grok research specialists and related research artifacts.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L261",
-      "source_section": "4. COMPLETE STAGE 2 \u2014 BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
+      "source_section": "4. COMPLETE STAGE 2 — BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
       "stage": 6,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-6"
@@ -1575,7 +1631,7 @@
       "requirement_id": "COMP-S13-L0263",
       "required_outcome": "Verify actual repository identities, ownership, privacy, contents and access.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L263",
-      "source_section": "4. COMPLETE STAGE 2 \u2014 BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
+      "source_section": "4. COMPLETE STAGE 2 — BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
       "stage": 2,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-2"
@@ -1584,7 +1640,7 @@
       "requirement_id": "COMP-S13-L0265",
       "required_outcome": "Do not create duplicates if the intended repositories already exist.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L265",
-      "source_section": "4. COMPLETE STAGE 2 \u2014 BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
+      "source_section": "4. COMPLETE STAGE 2 — BOTH GITHUB REPOSITORIES AND REAL PERMISSIONS",
       "stage": 2,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-2"
@@ -1735,7 +1791,7 @@
     },
     {
       "requirement_id": "COMP-S14-L0291",
-      "required_outcome": "Claude Code 1\u20133:",
+      "required_outcome": "Claude Code 1–3:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L291",
       "source_section": "Required effective permissions",
       "stage": 2,
@@ -1963,7 +2019,7 @@
       "requirement_id": "COMP-S16-L0334",
       "required_outcome": "Verify and finish the GitHub task board and task-state system.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L334",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -1972,7 +2028,7 @@
       "requirement_id": "COMP-S16-L0336",
       "required_outcome": "There must be exactly one authoritative live implementation/task ownership system.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L336",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -1981,7 +2037,7 @@
       "requirement_id": "COMP-S16-L0338",
       "required_outcome": "Do not permit both the historical controller database and the new GitHub register to independently allocate current tasks.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L338",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -1990,7 +2046,7 @@
       "requirement_id": "COMP-S16-L0340",
       "required_outcome": "Every implementation task must have:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L340",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -1999,7 +2055,7 @@
       "requirement_id": "COMP-S16-L0342",
       "required_outcome": "- Unique ID.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L342",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2008,7 +2064,7 @@
       "requirement_id": "COMP-S16-L0343",
       "required_outcome": "- Approved objective.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L343",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2017,7 +2073,7 @@
       "requirement_id": "COMP-S16-L0344",
       "required_outcome": "- Human owner.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L344",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2026,7 +2082,7 @@
       "requirement_id": "COMP-S16-L0345",
       "required_outcome": "- Assigned implementor.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L345",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2035,7 +2091,7 @@
       "requirement_id": "COMP-S16-L0346",
       "required_outcome": "- Priority.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L346",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2044,7 +2100,7 @@
       "requirement_id": "COMP-S16-L0347",
       "required_outcome": "- Approved specification and version.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L347",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2053,7 +2109,7 @@
       "requirement_id": "COMP-S16-L0348",
       "required_outcome": "- Exact base commit.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L348",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2062,7 +2118,7 @@
       "requirement_id": "COMP-S16-L0349",
       "required_outcome": "- Allowed files/modules.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L349",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2071,7 +2127,7 @@
       "requirement_id": "COMP-S16-L0350",
       "required_outcome": "- Dependencies.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L350",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2080,7 +2136,7 @@
       "requirement_id": "COMP-S16-L0351",
       "required_outcome": "- Reservation.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L351",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2089,7 +2145,7 @@
       "requirement_id": "COMP-S16-L0352",
       "required_outcome": "- Status.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L352",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2098,7 +2154,7 @@
       "requirement_id": "COMP-S16-L0353",
       "required_outcome": "- Risk level.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L353",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2107,7 +2163,7 @@
       "requirement_id": "COMP-S16-L0354",
       "required_outcome": "- Required verification.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L354",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2116,7 +2172,7 @@
       "requirement_id": "COMP-S16-L0355",
       "required_outcome": "- Handoff location.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L355",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2125,7 +2181,7 @@
       "requirement_id": "COMP-S16-L0356",
       "required_outcome": "- CONTROL review state.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L356",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2134,7 +2190,7 @@
       "requirement_id": "COMP-S16-L0357",
       "required_outcome": "- PR and CI links.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L357",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2143,7 +2199,7 @@
       "requirement_id": "COMP-S16-L0358",
       "required_outcome": "- Final acceptance evidence.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L358",
-      "source_section": "5. COMPLETE STAGE 3 \u2014 TASK CONTROL, OWNERSHIP AND CI",
+      "source_section": "5. COMPLETE STAGE 3 — TASK CONTROL, OWNERSHIP AND CI",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2421,9 +2477,9 @@
     },
     {
       "requirement_id": "COMP-S20-L0414",
-      "required_outcome": "Finish creation and configuration of the dedicated BARK \u2013 CONTROL environment.",
+      "required_outcome": "Finish creation and configuration of the dedicated BARK – CONTROL environment.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L414",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2432,7 +2488,7 @@
       "requirement_id": "COMP-S20-L0416",
       "required_outcome": "CONTROL must be a genuinely separate Codex session/workspace, not merely a document describing a role.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L416",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2441,7 +2497,7 @@
       "requirement_id": "COMP-S20-L0418",
       "required_outcome": "Verify:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L418",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2450,7 +2506,7 @@
       "requirement_id": "COMP-S20-L0420",
       "required_outcome": "- Its selected model and reasoning settings.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L420",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2459,7 +2515,7 @@
       "requirement_id": "COMP-S20-L0421",
       "required_outcome": "- Its local workspace.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L421",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2468,7 +2524,7 @@
       "requirement_id": "COMP-S20-L0422",
       "required_outcome": "- Its GitHub identity and permissions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L422",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2477,7 +2533,7 @@
       "requirement_id": "COMP-S20-L0423",
       "required_outcome": "- Its access to relevant project documentation.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L423",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2486,7 +2542,7 @@
       "requirement_id": "COMP-S20-L0424",
       "required_outcome": "- Its ability to read worker worktrees.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L424",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -2495,7 +2551,7 @@
       "requirement_id": "COMP-S20-L0425",
       "required_outcome": "- Its access to complete handoff artifacts.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L425",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2504,7 +2560,7 @@
       "requirement_id": "COMP-S20-L0426",
       "required_outcome": "- Its isolation from ordinary implementation.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L426",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2513,7 +2569,7 @@
       "requirement_id": "COMP-S20-L0427",
       "required_outcome": "- Its ownership of integration operations.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L427",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2522,7 +2578,7 @@
       "requirement_id": "COMP-S20-L0428",
       "required_outcome": "- Its recovery and durable-state procedures.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L428",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2531,7 +2587,7 @@
       "requirement_id": "COMP-S20-L0430",
       "required_outcome": "CONTROL is the only authorized code-integration actor under Workflow V2.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L430",
-      "source_section": "6. COMPLETE STAGE 4 \u2014 BARK \u2013 CONTROL",
+      "source_section": "6. COMPLETE STAGE 4 — BARK – CONTROL",
       "stage": 4,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-4"
@@ -2792,7 +2848,7 @@
       "requirement_id": "COMP-S23-L0475",
       "required_outcome": "Finish establishing all five workers on the agreed shared-local-worktree architecture.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L475",
-      "source_section": "7. COMPLETE STAGE 5 \u2014 ALL FIVE IMPLEMENTATION WORKERS",
+      "source_section": "7. COMPLETE STAGE 5 — ALL FIVE IMPLEMENTATION WORKERS",
       "stage": 5,
       "status": "NOT APPLICABLE",
       "assessment_ref": "stage-5",
@@ -3045,7 +3101,7 @@
       "requirement_id": "COMP-S26-L0526",
       "required_outcome": "Verify all three native Claude Code worker environments.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L526",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -3054,7 +3110,7 @@
       "requirement_id": "COMP-S26-L0528",
       "required_outcome": "Each requires:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L528",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3063,7 +3119,7 @@
       "requirement_id": "COMP-S26-L0530",
       "required_outcome": "- Intended Sonnet model.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L530",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3072,7 +3128,7 @@
       "requirement_id": "COMP-S26-L0531",
       "required_outcome": "- Independent local worktree.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L531",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3081,7 +3137,7 @@
       "requirement_id": "COMP-S26-L0532",
       "required_outcome": "- Correct shared project context.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L532",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3090,7 +3146,7 @@
       "requirement_id": "COMP-S26-L0533",
       "required_outcome": "- Correct task ownership checks.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L533",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
@@ -3099,7 +3155,7 @@
       "requirement_id": "COMP-S26-L0534",
       "required_outcome": "- Local scoped execution.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L534",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3108,7 +3164,7 @@
       "requirement_id": "COMP-S26-L0535",
       "required_outcome": "- Relevant test capability.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L535",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3117,7 +3173,7 @@
       "requirement_id": "COMP-S26-L0536",
       "required_outcome": "- Worker self-review.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L536",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -3126,7 +3182,7 @@
       "requirement_id": "COMP-S26-L0537",
       "required_outcome": "- No direct commit/push/merge authority.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L537",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3135,7 +3191,7 @@
       "requirement_id": "COMP-S26-L0538",
       "required_outcome": "- Durable handoff mechanism.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L538",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3144,7 +3200,7 @@
       "requirement_id": "COMP-S26-L0540",
       "required_outcome": "Do not simply open three Terminal windows and call the setup complete.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L540",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3153,7 +3209,7 @@
       "requirement_id": "COMP-S26-L0542",
       "required_outcome": "Prove they can work independently without contaminating each other's changes.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L542",
-      "source_section": "CLAUDE CODE 1\u20133",
+      "source_section": "CLAUDE CODE 1–3",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -3540,7 +3596,7 @@
       "requirement_id": "COMP-S31-L0623",
       "required_outcome": "The migration is not proven until the complete development lifecycle works.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L623",
-      "source_section": "9. COMPLETE STAGE 7 \u2014 REAL END-TO-END PILOTS",
+      "source_section": "9. COMPLETE STAGE 7 — REAL END-TO-END PILOTS",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3549,7 +3605,7 @@
       "requirement_id": "COMP-S32-L0627",
       "required_outcome": "Choose one existing, approved, low-risk, valuable Bark task.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L627",
-      "source_section": "Pilot A \u2014 Main implementation workflow",
+      "source_section": "Pilot A — Main implementation workflow",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3558,7 +3614,7 @@
       "requirement_id": "COMP-S32-L0629",
       "required_outcome": "Confirm its ownership and dependencies.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L629",
-      "source_section": "Pilot A \u2014 Main implementation workflow",
+      "source_section": "Pilot A — Main implementation workflow",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3567,16 +3623,16 @@
       "requirement_id": "COMP-S32-L0631",
       "required_outcome": "Execute:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L631",
-      "source_section": "Pilot A \u2014 Main implementation workflow",
+      "source_section": "Pilot A — Main implementation workflow",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
     },
     {
       "requirement_id": "COMP-S32-L0633",
-      "required_outcome": "PROMPTS \u2192 approved task \u2192 assigned worker \u2192 scoped implementation \u2192 worker self-review \u2192 uncommitted handoff \u2192 CONTROL independent verification \u2192 integration commit \u2192 PR \u2192 GitHub CI \u2192 independent approval \u2192 authorized merge \u2192 post-merge verification \u2192 task closure and evidence preservation.",
+      "required_outcome": "PROMPTS → approved task → assigned worker → scoped implementation → worker self-review → uncommitted handoff → CONTROL independent verification → integration commit → PR → GitHub CI → independent approval → authorized merge → post-merge verification → task closure and evidence preservation.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L633",
-      "source_section": "Pilot A \u2014 Main implementation workflow",
+      "source_section": "Pilot A — Main implementation workflow",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3585,7 +3641,7 @@
       "requirement_id": "COMP-S32-L0635",
       "required_outcome": "Do not invent a meaningless feature.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L635",
-      "source_section": "Pilot A \u2014 Main implementation workflow",
+      "source_section": "Pilot A — Main implementation workflow",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3594,7 +3650,7 @@
       "requirement_id": "COMP-S32-L0637",
       "required_outcome": "Do not merge an implementation that fails required checks merely to obtain a green workflow status.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L637",
-      "source_section": "Pilot A \u2014 Main implementation workflow",
+      "source_section": "Pilot A — Main implementation workflow",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3603,7 +3659,7 @@
       "requirement_id": "COMP-S32-L0639",
       "required_outcome": "If the owner must supply independent PR approval, prepare the PR and provide the exact approval action. Do not fabricate approval or bypass it.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L639",
-      "source_section": "Pilot A \u2014 Main implementation workflow",
+      "source_section": "Pilot A — Main implementation workflow",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3612,7 +3668,7 @@
       "requirement_id": "COMP-S33-L0643",
       "required_outcome": "After real API authentication succeeds, run a separate low-risk, authorized implementation pilot.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L643",
-      "source_section": "Pilot B \u2014 DeepSeek WORKING 2",
+      "source_section": "Pilot B — DeepSeek WORKING 2",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3621,7 +3677,7 @@
       "requirement_id": "COMP-S33-L0645",
       "required_outcome": "Prove it uses DeepSeek, not WORKING 1's model.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L645",
-      "source_section": "Pilot B \u2014 DeepSeek WORKING 2",
+      "source_section": "Pilot B — DeepSeek WORKING 2",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3630,7 +3686,7 @@
       "requirement_id": "COMP-S33-L0647",
       "required_outcome": "Confirm CONTROL accepts or rejects it based on actual quality.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L647",
-      "source_section": "Pilot B \u2014 DeepSeek WORKING 2",
+      "source_section": "Pilot B — DeepSeek WORKING 2",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3639,7 +3695,7 @@
       "requirement_id": "COMP-S34-L0651",
       "required_outcome": "Test at least two workers on independent scoped tasks or safe test fixtures.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L651",
-      "source_section": "Pilot C \u2014 Parallel ownership",
+      "source_section": "Pilot C — Parallel ownership",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3648,7 +3704,7 @@
       "requirement_id": "COMP-S34-L0653",
       "required_outcome": "Verify that shared resources, file reservations and integration baselines do not conflict.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L653",
-      "source_section": "Pilot C \u2014 Parallel ownership",
+      "source_section": "Pilot C — Parallel ownership",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3657,7 +3713,7 @@
       "requirement_id": "COMP-S34-L0655",
       "required_outcome": "Verify that overlapping reservations are rejected.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L655",
-      "source_section": "Pilot C \u2014 Parallel ownership",
+      "source_section": "Pilot C — Parallel ownership",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3666,7 +3722,7 @@
       "requirement_id": "COMP-S35-L0659",
       "required_outcome": "Interrupt an isolated, non-production test session at a safe checkpoint.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L659",
-      "source_section": "Pilot D \u2014 Recovery",
+      "source_section": "Pilot D — Recovery",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3675,7 +3731,7 @@
       "requirement_id": "COMP-S35-L0661",
       "required_outcome": "Recover from durable GitHub/local state using a fresh agent context.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L661",
-      "source_section": "Pilot D \u2014 Recovery",
+      "source_section": "Pilot D — Recovery",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3684,16 +3740,16 @@
       "requirement_id": "COMP-S35-L0663",
       "required_outcome": "Verify no repeated commits, duplicate task dispatch or lost uncommitted artifacts.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L663",
-      "source_section": "Pilot D \u2014 Recovery",
+      "source_section": "Pilot D — Recovery",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
     },
     {
       "requirement_id": "COMP-S36-L0667",
-      "required_outcome": "Demonstrate Grok research \u2192 authoritative proposal \u2192 approved design/specification \u2192 worker retrieval.",
+      "required_outcome": "Demonstrate Grok research → authoritative proposal → approved design/specification → worker retrieval.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L667",
-      "source_section": "Pilot E \u2014 Research and design",
+      "source_section": "Pilot E — Research and design",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3702,7 +3758,7 @@
       "requirement_id": "COMP-S36-L0669",
       "required_outcome": "Do not pretend an unapproved proposal is an owner decision.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L669",
-      "source_section": "Pilot E \u2014 Research and design",
+      "source_section": "Pilot E — Research and design",
       "stage": 7,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-7"
@@ -3729,7 +3785,7 @@
       "requirement_id": "COMP-S38-L0681",
       "required_outcome": "Prepare the definitive cutover report.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L681",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3738,7 +3794,7 @@
       "requirement_id": "COMP-S38-L0683",
       "required_outcome": "Verify:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L683",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3747,7 +3803,7 @@
       "requirement_id": "COMP-S38-L0685",
       "required_outcome": "- Old integration authority is fenced.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L685",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3756,7 +3812,7 @@
       "requirement_id": "COMP-S38-L0686",
       "required_outcome": "- No old task loops can restart unexpectedly.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L686",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3765,7 +3821,7 @@
       "requirement_id": "COMP-S38-L0687",
       "required_outcome": "- No duplicate controller exists.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L687",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3774,7 +3830,7 @@
       "requirement_id": "COMP-S38-L0688",
       "required_outcome": "- All current worker roles and credentials are correct.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L688",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3783,7 +3839,7 @@
       "requirement_id": "COMP-S38-L0689",
       "required_outcome": "- PROMPTS can inspect authoritative task state.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L689",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3792,7 +3848,7 @@
       "requirement_id": "COMP-S38-L0690",
       "required_outcome": "- CONTROL has exclusive integration authority.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L690",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3801,7 +3857,7 @@
       "requirement_id": "COMP-S38-L0691",
       "required_outcome": "- GitHub enforces the required controls.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L691",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3810,7 +3866,7 @@
       "requirement_id": "COMP-S38-L0692",
       "required_outcome": "- Relevant history and decisions are accessible.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L692",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3819,7 +3875,7 @@
       "requirement_id": "COMP-S38-L0693",
       "required_outcome": "- All required pilots pass.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L693",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3828,7 +3884,7 @@
       "requirement_id": "COMP-S38-L0695",
       "required_outcome": "Complete permitted administrative activation.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L695",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3837,7 +3893,7 @@
       "requirement_id": "COMP-S38-L0697",
       "required_outcome": "Do not silently resume previous feature-development tasks.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L697",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3846,7 +3902,7 @@
       "requirement_id": "COMP-S38-L0699",
       "required_outcome": "Do not begin production trading, public deployment or live settlement.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L699",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3855,7 +3911,7 @@
       "requirement_id": "COMP-S38-L0701",
       "required_outcome": "Do not dispatch new product features without the owner's requested PROMPTS assignments.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L701",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3864,7 +3920,7 @@
       "requirement_id": "COMP-S38-L0703",
       "required_outcome": "If a final explicit human approval is required for an authority transfer, repository operation or merge, present the exact approval and continue with other authorized activities.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L703",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3873,7 +3929,7 @@
       "requirement_id": "COMP-S38-L0705",
       "required_outcome": "Record the activation event, governing version and final authority roster.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L705",
-      "source_section": "10. COMPLETE STAGE 8 \u2014 AUTHORITY CUTOVER AND ACTIVATION",
+      "source_section": "10. COMPLETE STAGE 8 — AUTHORITY CUTOVER AND ACTIVATION",
       "stage": 8,
       "status": "BLOCKED BY OWNER ACTION",
       "assessment_ref": "stage-8"
@@ -3882,7 +3938,7 @@
       "requirement_id": "COMP-S39-L0711",
       "required_outcome": "Implement an actual, durable workflow scorecard.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L711",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3891,7 +3947,7 @@
       "requirement_id": "COMP-S39-L0713",
       "required_outcome": "Track:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L713",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3900,7 +3956,7 @@
       "requirement_id": "COMP-S39-L0715",
       "required_outcome": "- Completed and accepted work.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L715",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3909,7 +3965,7 @@
       "requirement_id": "COMP-S39-L0716",
       "required_outcome": "- Assignment-to-merge lead time.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L716",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3918,7 +3974,7 @@
       "requirement_id": "COMP-S39-L0717",
       "required_outcome": "- Worker first-pass acceptance.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L717",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3927,7 +3983,7 @@
       "requirement_id": "COMP-S39-L0718",
       "required_outcome": "- CONTROL review time.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L718",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3936,7 +3992,7 @@
       "requirement_id": "COMP-S39-L0719",
       "required_outcome": "- Rework.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L719",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3945,7 +4001,7 @@
       "requirement_id": "COMP-S39-L0720",
       "required_outcome": "- CI failures.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L720",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3954,7 +4010,7 @@
       "requirement_id": "COMP-S39-L0721",
       "required_outcome": "- Regressions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L721",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3963,7 +4019,7 @@
       "requirement_id": "COMP-S39-L0722",
       "required_outcome": "- Worker utilization.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L722",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3972,7 +4028,7 @@
       "requirement_id": "COMP-S39-L0723",
       "required_outcome": "- Real parallelism.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L723",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3981,7 +4037,7 @@
       "requirement_id": "COMP-S39-L0724",
       "required_outcome": "- Idle capacity caused by missing ready work.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L724",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3990,7 +4046,7 @@
       "requirement_id": "COMP-S39-L0725",
       "required_outcome": "- Scope conflicts.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L725",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -3999,7 +4055,7 @@
       "requirement_id": "COMP-S39-L0726",
       "required_outcome": "- Duplicate work.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L726",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4008,7 +4064,7 @@
       "requirement_id": "COMP-S39-L0727",
       "required_outcome": "- Integration queue age.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L727",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4017,7 +4073,7 @@
       "requirement_id": "COMP-S39-L0728",
       "required_outcome": "- Model usage.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L728",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4026,7 +4082,7 @@
       "requirement_id": "COMP-S39-L0729",
       "required_outcome": "- Cost per accepted implementation.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L729",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4035,7 +4091,7 @@
       "requirement_id": "COMP-S39-L0730",
       "required_outcome": "- Recovery success.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L730",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4044,7 +4100,7 @@
       "requirement_id": "COMP-S39-L0731",
       "required_outcome": "- Tool/context failures.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L731",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4053,7 +4109,7 @@
       "requirement_id": "COMP-S39-L0732",
       "required_outcome": "- Unauthorized action attempts.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L732",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4062,7 +4118,7 @@
       "requirement_id": "COMP-S39-L0733",
       "required_outcome": "- Post-merge failures.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L733",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4071,7 +4127,7 @@
       "requirement_id": "COMP-S39-L0735",
       "required_outcome": "Separate verified measurements from estimates and unpopulated metrics.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L735",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4080,7 +4136,7 @@
       "requirement_id": "COMP-S39-L0737",
       "required_outcome": "Preserve model-specific evidence for WORKING 1, WORKING 2 and the three Claude Code workers.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L737",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4089,7 +4145,7 @@
       "requirement_id": "COMP-S39-L0739",
       "required_outcome": "Do not invent historical performance baselines.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L739",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4098,7 +4154,7 @@
       "requirement_id": "COMP-S39-L0741",
       "required_outcome": "Provide a useful owner-facing status report showing completed features, current active work, blocked work, integration queue and outstanding decisions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L741",
-      "source_section": "11. COMPLETE STAGE 9 \u2014 OBSERVABILITY AND MEASUREMENT",
+      "source_section": "11. COMPLETE STAGE 9 — OBSERVABILITY AND MEASUREMENT",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -4485,7 +4541,7 @@
       "requirement_id": "COMP-S56-L0854",
       "required_outcome": "Work through the entire requirements matrix.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L854",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4494,7 +4550,7 @@
       "requirement_id": "COMP-S56-L0856",
       "required_outcome": "Perform all operations that are technically available and authorized.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L856",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4503,7 +4559,7 @@
       "requirement_id": "COMP-S56-L0858",
       "required_outcome": "If an authentication step requires me to sign in, provide a concise, exact request for that action, but do not abandon the rest of the migration.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L858",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
@@ -4512,7 +4568,7 @@
       "requirement_id": "COMP-S56-L0860",
       "required_outcome": "If one provider is temporarily blocked, complete independent tasks in other stages.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L860",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
@@ -4521,7 +4577,7 @@
       "requirement_id": "COMP-S56-L0862",
       "required_outcome": "Maintain a live migration ledger with:",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L862",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4530,7 +4586,7 @@
       "requirement_id": "COMP-S56-L0864",
       "required_outcome": "- Current stage.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L864",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4539,7 +4595,7 @@
       "requirement_id": "COMP-S56-L0865",
       "required_outcome": "- Completed operations.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L865",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4548,7 +4604,7 @@
       "requirement_id": "COMP-S56-L0866",
       "required_outcome": "- Evidence.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L866",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4557,7 +4613,7 @@
       "requirement_id": "COMP-S56-L0867",
       "required_outcome": "- Remaining work.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L867",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4566,7 +4622,7 @@
       "requirement_id": "COMP-S56-L0868",
       "required_outcome": "- Blockers.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L868",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4575,7 +4631,7 @@
       "requirement_id": "COMP-S56-L0869",
       "required_outcome": "- Required owner actions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L869",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4584,7 +4640,7 @@
       "requirement_id": "COMP-S56-L0870",
       "required_outcome": "- Next safe steps.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L870",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4593,7 +4649,7 @@
       "requirement_id": "COMP-S56-L0871",
       "required_outcome": "- Recovery instructions.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L871",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4602,7 +4658,7 @@
       "requirement_id": "COMP-S56-L0873",
       "required_outcome": "Update this ledger after meaningful state changes.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L873",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4611,7 +4667,7 @@
       "requirement_id": "COMP-S56-L0875",
       "required_outcome": "Do not repeatedly ask me to approve previously approved design choices.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L875",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4620,7 +4676,7 @@
       "requirement_id": "COMP-S56-L0877",
       "required_outcome": "Do not declare completion while required verification remains outstanding.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L877",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4629,7 +4685,7 @@
       "requirement_id": "COMP-S56-L0879",
       "required_outcome": "No artificial usage cap, token budget or time ceiling applies.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L879",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 3,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-3"
@@ -4638,7 +4694,7 @@
       "requirement_id": "COMP-S56-L0881",
       "required_outcome": "Do not perform excessive redundant analysis either: reuse valid evidence, but independently verify material outcomes where necessary.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L881",
-      "source_section": "14. EXECUTION POLICY \u2014 DO NOT STOP AT ANOTHER PARTIAL REPORT",
+      "source_section": "14. EXECUTION POLICY — DO NOT STOP AT ANOTHER PARTIAL REPORT",
       "stage": 1,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-1"
@@ -4735,7 +4791,7 @@
     },
     {
       "requirement_id": "COMP-S57-L0899",
-      "required_outcome": "9. BARK \u2013 CONTROL operational verification.",
+      "required_outcome": "9. BARK – CONTROL operational verification.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L899",
       "source_section": "15. FINAL REQUIRED DELIVERABLES",
       "stage": 4,
@@ -4906,7 +4962,7 @@
     },
     {
       "requirement_id": "COMP-S57-L0921",
-      "required_outcome": "- PARTIALLY OPERATIONAL \u2014 WITH SPECIFIC BLOCKERS.",
+      "required_outcome": "- PARTIALLY OPERATIONAL — WITH SPECIFIC BLOCKERS.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L921",
       "source_section": "15. FINAL REQUIRED DELIVERABLES",
       "stage": 3,
@@ -4915,7 +4971,7 @@
     },
     {
       "requirement_id": "COMP-S57-L0922",
-      "required_outcome": "- NOT READY \u2014 WITH SPECIFIC FAILURES.",
+      "required_outcome": "- NOT READY — WITH SPECIFIC FAILURES.",
       "source": "sources/OWNER-FINAL-COMPLETION-MANDATE.txt#L922",
       "source_section": "15. FINAL REQUIRED DELIVERABLES",
       "stage": 3,
@@ -5086,7 +5142,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0023",
-      "required_outcome": "- WORKING 1 \u2014 GPT-6.1 Sol Medium.",
+      "required_outcome": "- WORKING 1 — GPT-6.1 Sol Medium.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L23",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5095,7 +5151,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0024",
-      "required_outcome": "- WORKING 2 \u2014 DeepSeek V4.1 Flash-1017.",
+      "required_outcome": "- WORKING 2 — DeepSeek V4.1 Flash-1017.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L24",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5104,7 +5160,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0025",
-      "required_outcome": "- WORKING 3 \u2014 DeepSeek V4.1 Flash-1017.",
+      "required_outcome": "- WORKING 3 — DeepSeek V4.1 Flash-1017.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L25",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5113,7 +5169,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0026",
-      "required_outcome": "- WORKING 4 \u2014 DeepSeek V4.1 Flash-1017.",
+      "required_outcome": "- WORKING 4 — DeepSeek V4.1 Flash-1017.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L26",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5122,7 +5178,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0027",
-      "required_outcome": "- WORKING 5 \u2014 DeepSeek V4.1 Flash-1017.",
+      "required_outcome": "- WORKING 5 — DeepSeek V4.1 Flash-1017.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L27",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5131,7 +5187,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0028",
-      "required_outcome": "- WORKING 6 \u2014 DeepSeek V4.1 Flash-1017.",
+      "required_outcome": "- WORKING 6 — DeepSeek V4.1 Flash-1017.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L28",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5149,7 +5205,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0032",
-      "required_outcome": "- CLAUDE 1 \u2014 Sonnet 5.5.",
+      "required_outcome": "- CLAUDE 1 — Sonnet 5.5.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L32",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5158,7 +5214,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0033",
-      "required_outcome": "- CLAUDE 2 \u2014 Sonnet 5.5.",
+      "required_outcome": "- CLAUDE 2 — Sonnet 5.5.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L33",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5167,7 +5223,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0034",
-      "required_outcome": "- CLAUDE 3 \u2014 Sonnet 5.5.",
+      "required_outcome": "- CLAUDE 3 — Sonnet 5.5.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L34",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5176,7 +5232,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0035",
-      "required_outcome": "- CLAUDE 4 \u2014 Sonnet 5.5.",
+      "required_outcome": "- CLAUDE 4 — Sonnet 5.5.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L35",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5185,7 +5241,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0036",
-      "required_outcome": "- CLAUDE 5 \u2014 Sonnet 5.5.",
+      "required_outcome": "- CLAUDE 5 — Sonnet 5.5.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L36",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5194,7 +5250,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0037",
-      "required_outcome": "- CLAUDE 6 \u2014 Sonnet 5.5.",
+      "required_outcome": "- CLAUDE 6 — Sonnet 5.5.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L37",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 5,
@@ -5212,7 +5268,7 @@
     },
     {
       "requirement_id": "ARCH-S03-L0041",
-      "required_outcome": "- ASTRA SPECIALIST \u2014 GPT-6 Astra Medium, activated when a difficult approved engineering task warrants it.",
+      "required_outcome": "- ASTRA SPECIALIST — GPT-6 Astra Medium, activated when a difficult approved engineering task warrants it.",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L41",
       "source_section": "1. Expand the implementation architecture to 13 workers",
       "stage": 8,
@@ -5590,7 +5646,7 @@
     },
     {
       "requirement_id": "ARCH-S06-L0115",
-      "required_outcome": "001 \u2014 Launchpad Token Creation UI",
+      "required_outcome": "001 — Launchpad Token Creation UI",
       "source": "sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt#L115",
       "source_section": "4. Replace complex task identifiers",
       "stage": 3,
@@ -7057,7 +7113,7 @@
     },
     {
       "requirement_id": "CTRL-S03-L0021",
-      "required_outcome": "BARK \u2013 CONTROL remains the sole authoritative integration controller.",
+      "required_outcome": "BARK – CONTROL remains the sole authoritative integration controller.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L21",
       "source_section": "1. Preserve one exclusive integration authority",
       "stage": 4,
@@ -7471,7 +7527,7 @@
     },
     {
       "requirement_id": "CTRL-S06-L0106",
-      "required_outcome": "- Frequency score, 1\u201310.",
+      "required_outcome": "- Frequency score, 1–10.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L106",
       "source_section": "4. Exact bug-scoring instruction",
       "stage": 4,
@@ -7480,7 +7536,7 @@
     },
     {
       "requirement_id": "CTRL-S06-L0107",
-      "required_outcome": "- Severity score, 1\u201310.",
+      "required_outcome": "- Severity score, 1–10.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L107",
       "source_section": "4. Exact bug-scoring instruction",
       "stage": 4,
@@ -7489,7 +7545,7 @@
     },
     {
       "requirement_id": "CTRL-S06-L0108",
-      "required_outcome": "- Frequency \u00d7 severity.",
+      "required_outcome": "- Frequency × severity.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L108",
       "source_section": "4. Exact bug-scoring instruction",
       "stage": 4,
@@ -7707,7 +7763,7 @@
       "requirement_id": "CTRL-S08-L0151",
       "required_outcome": "Create a separate, on-demand code-improvement role using Claude Opus 5.5.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L151",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7716,16 +7772,16 @@
       "requirement_id": "CTRL-S08-L0153",
       "required_outcome": "Preferred environment: native Claude Code in an isolated local worktree, using the actual repository, approved specifications, terminal, tests and relevant project context.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L153",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
     },
     {
       "requirement_id": "CTRL-S08-L0155",
-      "required_outcome": "Keep this role distinct from BARK \u2013 CREATIVE ARCHITECT.",
+      "required_outcome": "Keep this role distinct from BARK – CREATIVE ARCHITECT.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L155",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 6,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-6"
@@ -7734,7 +7790,7 @@
       "requirement_id": "CTRL-S08-L0157",
       "required_outcome": "The Code Architect may:",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L157",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7743,7 +7799,7 @@
       "requirement_id": "CTRL-S08-L0159",
       "required_outcome": "- Diagnose difficult implementation defects.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L159",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7752,7 +7808,7 @@
       "requirement_id": "CTRL-S08-L0160",
       "required_outcome": "- Recommend simpler and more maintainable architecture.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L160",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7761,7 +7817,7 @@
       "requirement_id": "CTRL-S08-L0161",
       "required_outcome": "- Repair complicated verified issues.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L161",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7770,7 +7826,7 @@
       "requirement_id": "CTRL-S08-L0162",
       "required_outcome": "- Improve performance when justified by measurements.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L162",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 9,
       "status": "IMPLEMENTED BUT UNVERIFIED",
       "assessment_ref": "stage-9"
@@ -7779,7 +7835,7 @@
       "requirement_id": "CTRL-S08-L0163",
       "required_outcome": "- Address legitimate technical debt when explicitly assigned.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L163",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7788,7 +7844,7 @@
       "requirement_id": "CTRL-S08-L0164",
       "required_outcome": "- Refactor bounded code where the expected benefit outweighs the regression risk.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L164",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7797,7 +7853,7 @@
       "requirement_id": "CTRL-S08-L0166",
       "required_outcome": "The Code Architect must NOT:",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L166",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7806,7 +7862,7 @@
       "requirement_id": "CTRL-S08-L0168",
       "required_outcome": "- Rewrite every implementation by default.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L168",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7815,7 +7871,7 @@
       "requirement_id": "CTRL-S08-L0169",
       "required_outcome": "- Introduce unapproved features.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L169",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7824,7 +7880,7 @@
       "requirement_id": "CTRL-S08-L0170",
       "required_outcome": "- Redesign stable systems merely for stylistic preference.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L170",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7833,7 +7889,7 @@
       "requirement_id": "CTRL-S08-L0171",
       "required_outcome": "- Independently change fundamental product decisions.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L171",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7842,7 +7898,7 @@
       "requirement_id": "CTRL-S08-L0172",
       "required_outcome": "- Bypass CONTROL's review.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L172",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7851,7 +7907,7 @@
       "requirement_id": "CTRL-S08-L0173",
       "required_outcome": "- Commit, push, merge or deploy.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L173",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7860,7 +7916,7 @@
       "requirement_id": "CTRL-S08-L0174",
       "required_outcome": "- Become another autonomous development controller.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L174",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7869,7 +7925,7 @@
       "requirement_id": "CTRL-S08-L0176",
       "required_outcome": "CONTROL may recommend Opus involvement, but task ownership and any new implementation assignment must follow the approved PROMPTS/owner authorization process.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L176",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7878,7 +7934,7 @@
       "requirement_id": "CTRL-S08-L0178",
       "required_outcome": "For ordinary bugs, prefer scoped corrections by the original implementor or authorized integration fixes by CONTROL.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L178",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7887,7 +7943,7 @@
       "requirement_id": "CTRL-S08-L0180",
       "required_outcome": "All Opus modifications return to CONTROL for independent review.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L180",
-      "source_section": "6. Introduce BARK \u2013 CODE ARCHITECT (OPUS)",
+      "source_section": "6. Introduce BARK – CODE ARCHITECT (OPUS)",
       "stage": 5,
       "status": "IN PROGRESS",
       "assessment_ref": "stage-5"
@@ -7912,7 +7968,7 @@
     },
     {
       "requirement_id": "CTRL-S09-L0188",
-      "required_outcome": "Interpret this as avoiding speculative features, unnecessary generalization and hypothetical compatibility layers\u2014not as permission to ignore existing requirements, realistic failure modes, security invariants or financial recovery cases.",
+      "required_outcome": "Interpret this as avoiding speculative features, unnecessary generalization and hypothetical compatibility layers—not as permission to ignore existing requirements, realistic failure modes, security invariants or financial recovery cases.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L188",
       "source_section": "7. Review for unnecessary code changes",
       "stage": 4,
@@ -8425,7 +8481,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0285",
-      "required_outcome": "Stage 1 \u2014 Preserve versioned review policy and Code Architect role.",
+      "required_outcome": "Stage 1 — Preserve versioned review policy and Code Architect role.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L285",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 5,
@@ -8434,7 +8490,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0287",
-      "required_outcome": "Stage 2 \u2014 Configure any additional reviewer and Opus permissions.",
+      "required_outcome": "Stage 2 — Configure any additional reviewer and Opus permissions.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L287",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 4,
@@ -8443,7 +8499,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0289",
-      "required_outcome": "Stage 3 \u2014 Establish review findings and bug-triage records inside the existing task system.",
+      "required_outcome": "Stage 3 — Establish review findings and bug-triage records inside the existing task system.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L289",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 4,
@@ -8452,7 +8508,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0291",
-      "required_outcome": "Stage 4 \u2014 Give CONTROL parallel review coordination and adjudication capabilities.",
+      "required_outcome": "Stage 4 — Give CONTROL parallel review coordination and adjudication capabilities.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L291",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 4,
@@ -8461,7 +8517,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0293",
-      "required_outcome": "Stage 5 \u2014 Configure an isolated on-demand Opus Code Architect environment.",
+      "required_outcome": "Stage 5 — Configure an isolated on-demand Opus Code Architect environment.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L293",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 5,
@@ -8470,7 +8526,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0295",
-      "required_outcome": "Stage 6 \u2014 Preserve separation between Opus Creative Architect and Opus Code Architect.",
+      "required_outcome": "Stage 6 — Preserve separation between Opus Creative Architect and Opus Code Architect.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L295",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 6,
@@ -8479,7 +8535,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0297",
-      "required_outcome": "Stage 7 \u2014 Test risk-based reviews, scored bug triage, bounded repair, no-repeat findings and real integration.",
+      "required_outcome": "Stage 7 — Test risk-based reviews, scored bug triage, bounded repair, no-repeat findings and real integration.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L297",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 4,
@@ -8488,7 +8544,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0299",
-      "required_outcome": "Stage 8 \u2014 Activate only verified review capabilities under the approved authority contract.",
+      "required_outcome": "Stage 8 — Activate only verified review capabilities under the approved authority contract.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L299",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 8,
@@ -8497,7 +8553,7 @@
     },
     {
       "requirement_id": "CTRL-S14-L0301",
-      "required_outcome": "Stage 9 \u2014 Measure review throughput, rework and actual effect on accepted development output.",
+      "required_outcome": "Stage 9 — Measure review throughput, rework and actual effect on accepted development output.",
       "source": "sources/OWNER-FINAL-CONTROL-AMENDMENT.txt#L301",
       "source_section": "12. Integrate into the existing ten-stage migration",
       "stage": 9,
@@ -8660,5 +8716,5 @@
   ],
   "coverage": "Every nonempty non-heading source clause is retained with exact line provenance. Status remains incomplete unless an actual narrow evidence set establishes completion. Historical inventory assertions are not acceptance proof.",
   "assessment_schema": "Requirement rows inherit evidence, freshness, remaining actions and responsible component from stage_status via assessment_ref. Narrow verified overrides retain their status; everything else remains open until its own gate is demonstrated.",
-  "updated_utc": "2026-10-30T12:14:01.279055+00:00"
+  "updated_utc": "2026-10-30T13:07:43.994449+00:00"
 }

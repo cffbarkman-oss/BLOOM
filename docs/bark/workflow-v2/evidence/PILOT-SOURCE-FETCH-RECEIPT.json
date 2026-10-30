@@ -1,0 +1,18 @@
+{
+  "transport": "Existing nativeGitHubDesktop Fetchorigin; no pull/checkout/commit",
+  "before": {
+    "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "branch": "migration/workflow-v2-2026-10-28",
+    "index_sha256": "13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68",
+    "status_sha256": "0d3da0db550224ca4a14b0bd97e143cca603f431c8b5a45601c7760c842c3b75"
+  },
+  "after": {
+    "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "branch": "migration/workflow-v2-2026-10-28",
+    "index_sha256": "13f25abe9734585225d602c2cc3695134b77c697214d8fafdd904ddf1a42ff68",
+    "status_sha256": "0d3da0db550224ca4a14b0bd97e143cca603f431c8b5a45601c7760c842c3b75"
+  },
+  "unchanged": true,
+  "verified_fetched_base": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "scorecard_source_and_test_blobs_unchanged_from_PROMPTS_baseline": true
+}

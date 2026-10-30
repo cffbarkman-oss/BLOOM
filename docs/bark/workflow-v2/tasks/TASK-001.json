@@ -1,0 +1,63 @@
+{
+  "priority": "migration-pilot",
+  "human_owner": "Charles / owner",
+  "status": "Blocked",
+  "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4",
+  "dependencies": [],
+  "risk": "LOW",
+  "ownership_epoch": 1,
+  "assignment_revision": 1,
+  "integration_status": "not-submitted",
+  "acceptance_evidence": [],
+  "review_path": "Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge",
+  "production_release": "not-authorized",
+  "handoff_reference": null,
+  "reservation_status": "NOT_ADMITTED",
+  "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+  "environment_verification": {
+    "status": "FILESYSTEM_SCOPE_VERIFIED_ONLY",
+    "config_sha256": "a1419ce197e05a19da03351259f9eec76efbfef2ef2fbd1fcd9c6cff01c71577",
+    "source_base_and_tracked_spec_verified": true,
+    "native_model_observed": null,
+    "native_model_context_and_actual_launch_mode": "PENDING_BEFORE_ADMISSION",
+    "source": "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json"
+  },
+  "manual_owner_dispatch": "NOT_SENT",
+  "blockers": [
+    "Actual launch-mode/context/preflight and explicit finite pilot admission",
+    "Final PROMPTS canonical task prompt and manual owner dispatch",
+    "Real CONTROL App authentication/publication/human-review route for complete integration pilot"
+  ],
+  "legacy_references": [],
+  "id": "001",
+  "title": "Add a readable evidence-qualified owner report to the existing workflow scorecard",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+  "objective": "Provide a readable evidence-qualified view of supplied workflow data without changing calculations or task authority",
+  "implementor": "WORKING 1",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "medium",
+  "specification": {
+    "path": "docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md",
+    "sha256": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59",
+    "version": "v1 at0c600fe8275746ec8fa4a39e33b9b3e128e74bcd"
+  },
+  "scope": [
+    "scripts/bark_scorecard.py",
+    "tests/test_bark_scorecard.py",
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+  ],
+  "verification": [
+    "python3 -m unittest discover -s tests -p test_bark_scorecard.py",
+    "git diff --check"
+  ],
+  "acceptance_criteria": [
+    "Existing JSON/measure validation and calculations unchanged",
+    "Explicit Markdown shows provenance/task-level states/evidence/missing-data limits",
+    "No live-process implication, invented decisions/throughput/actual account charges",
+    "Inert deterministic text; no input/state/network/credential mutation",
+    "Focused tests/final self-review and complete uncommitted durable handoff"
+  ],
+  "uncommitted_handoff_staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions",
+  "prepared_configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001"
+}

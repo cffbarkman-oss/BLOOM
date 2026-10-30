@@ -2,7 +2,7 @@
   "migration": "Bark Workflow V2",
   "date": "2026-10-28",
   "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
-  "state": "13-worker target configured; original preservation/freeze verified; two idle old Mac consoles retired losslessly; expanded qualification in progress; CONTROL dormant and V2 inactive",
+  "state": "Thirteen-worker target prepared; scoped App installed and two canonical pilots blocked; no admitted implementation, CONTROL dormant, V2 inactive",
   "completed": [
     "Read all three supplied files",
     "Retrieved all four available Bark - QUESTIONS reader pages",
@@ -73,15 +73,21 @@
     "Typed owner-operated CONTROL accepted-bundle draft publisher independently qualified with18key-free/fake-server regressions;99total local tests/source validation pass. Credential exclusions, case/path graph and original-intent reconciliation findings fixed and verified. Protected qualification pins all3security code dependencies. No real App credentials/publication/merge/activation.",
     "30October original owner decisions preserved: mainpilot staysLOW (V2-27), exactboundedD1-D5design approved (V2-28); previous26rows unchanged. Approveddesign spec+7artifact manifest and independent scope/provenance review prepared; no implementation.",
     "CONTROL App registered5541072/bark-control-cffbarkman-oss; saved6repo grants verified, webhook/OAuth/deviceflow disabled. No keypairs/clientsecrets/install yet; owner key-generation handoff pending.",
-    "Same authorized PROMPTS planning purpose returned LOW ownerreport formatter onexisting scorecard and retained disjointSonnetrecoveryfixture; MEDIUMpreflight deferred/unassigned. Specifications prepared; no Issues/numbers/reservations/workerlaunch."
+    "Same authorized PROMPTS planning purpose returned LOW ownerreport formatter onexisting scorecard and retained disjointSonnetrecoveryfixture; MEDIUMpreflight deferred/unassigned. Specifications prepared; no Issues/numbers/reservations/workerlaunch.",
+    "30 October: owner-approved CONTROL App5541072 installation176882537 read back as Only selected repositories / one BLOOM repository, exact six approved grants. Existing owner-created keypair preserved; no agent opened a key or generated a duplicate.",
+    "30 October: approved design baseline v1 published at0c600fe8 with exact22file readback and six required hosted jobs green; a fresh native Sonnet1 session successfully retrieved six approved source files without Opus chat.",
+    "30 October: real Core Issues16/17 allocated once through the single protected number index as001/002, tracked specs bound to0c600fe8, both displayed Blocked on existing Project1; no admitted reservation or dispatch.",
+    "30 October: two task-specific worktrees/state/staging prepared; existing55-file source index unchanged. Finite actual filesystem/native-tool boundaries passed with explicit retained initial inconclusive absent-target evidence. No implementation or parallel capacity claimed.",
+    "30 October: read-only SQLite backup of the initial number bindings preserved with restoration fence; no second live allocator created."
   ],
   "blockers": [
-    "Final current remote writer/scheduler and effective old automatic/live-path retirement verification before cutover",
-    "Complete individual worker/CONTROL task-context-handoff qualification and real parallel/recovery/integration pilots",
-    "Corrected fair Harness-only inference/selection; actual account charges remain unknown",
-    "Registered scoped CONTROL App needs ownerprivatekey/Core-onlyinstall/real auth, actual typed draft publication and human-review eligibility; code qualification passes, no self-approval/bypass",
-    "Approved boundeddesign immutable publication/readback/retrieval; Code Architect repair pilot; colleague owner-deferred",
-    "Explicit inaccessible original chat/specialist-contract gaps stay recorded; do not reconstruct them"
+    "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
+    "Owner locates the existing App private-key download, imports securely and verifies real App identity/scope/Core read; actual typed draft publication and eligible human review remain.",
+    "Current task/model/context/ordinary launch qualification, final PROMPTS task prompts, explicit finite admission and manual owner dispatch for Tasks001/002. No historical feature replay.",
+    "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
+    "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
+    "Real parallel capacity, Opus Code Architect repair and remaining individual worker qualifications; Grok existing-artifact update test.",
+    "Colleague setup alone is owner-deferred; explicit effective activation event remains gated on all required acceptance."
   ],
   "modified_existing_files": [],
   "github_mutations": [
@@ -150,27 +156,32 @@
   "owner_pending": [],
   "github_state": {
     "core_pr": 13,
-    "core_head": "8fe2615710691c59d4a77735b33af4ab5cc3ca66",
-    "core_tree": "a7a1985cf0441b2bf9a8fdaaa5438b65fd3ffd33",
+    "core_head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+    "core_tree": "ea517850ac1f4a75b7b25bb090f395d799fae148",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
-    "ci_run": 40739871794,
+    "ci_run": 41054232746,
     "ci_workflow_handoff": "success",
-    "ci_accepted_runtime_source": "Local recovery+unchanged10contractsPASS; new hosted recovery job pending",
+    "ci_accepted_runtime_source": "success at0c600fe8; subsequent changes require their own exact-head checks",
     "merges": [],
-    "note": "Last exact published checkpoint; all3required check names green for push/PR. Unpublished source/evidence delta needs its own readback/checks.",
+    "note": "Last published exact-byte source checkpoint. New evidence is not hosted-verified until the next checkpoint. No merge.",
     "project": "https://github.com/users/cffbarkman-oss/projects/1",
-    "negative_pr": 15
+    "negative_pr": 15,
+    "task_issues": {
+      "001": 16,
+      "002": 17
+    }
   },
   "pending_owner_actions": [
-    "Run prepared corrected Harness-only continuation with hidden key in owner Terminal",
-    "Eligible independent GitHub approval identity or separately approved technical identity solution",
-    "Review exact design proposal via PROMPTS/owner before any implementation assignment"
+    "Locate the existing downloaded App .pem without opening/pasting contents or generating a duplicate; then secure hidden-terminal import/verification.",
+    "Run the prepared corrected Harness-only continuation with hidden key in the owner Terminal; no purchases.",
+    "Manually dispatch final PROMPTS task prompts only after exact task admission and launch/recovery gates are satisfied.",
+    "Eligible human approval of actual App-authored PR and separately authorized merge/cutover when ready."
   ],
   "owner_deferred": [
     "Colleague setup"
   ],
-  "latest_update_local": "2026-10-29",
+  "latest_update_local": "2026-10-30T13:07:43.994449+00:00",
   "historical_blockers_retained": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
     "Git CLI remote access denied 403",
@@ -191,11 +202,12 @@
     "source": "sources/OWNER-FINAL-AMENDMENTS-MESSAGE.json"
   },
   "new_gates": [
-    "Final current remote writer/scheduler and effective old automatic/live-path retirement verification before cutover",
-    "Complete individual worker/CONTROL task-context-handoff qualification and real parallel/recovery/integration pilots",
-    "Corrected fair Harness-only inference/selection; actual account charges remain unknown",
-    "Eligible independent GitHub approver unavailable; no author self-approval or bypass",
-    "Owner/PROMPTS design approval and independent worker retrieval; Code Architect repair pilot; colleague owner-deferred",
-    "Explicit inaccessible original chat/specialist-contract gaps stay recorded; do not reconstruct them"
+    "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
+    "Owner locates the existing App private-key download, imports securely and verifies real App identity/scope/Core read; actual typed draft publication and eligible human review remain.",
+    "Current task/model/context/ordinary launch qualification, final PROMPTS task prompts, explicit finite admission and manual owner dispatch for Tasks001/002. No historical feature replay.",
+    "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
+    "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
+    "Real parallel capacity, Opus Code Architect repair and remaining individual worker qualifications; Grok existing-artifact update test.",
+    "Colleague setup alone is owner-deferred; explicit effective activation event remains gated on all required acceptance."
   ]
 }
