@@ -69,9 +69,11 @@
         "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
         "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
         "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
-        "tasks/CURRENT-TASK-EXPORT.json"
+        "tasks/CURRENT-TASK-EXPORT.json",
+        "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
+        "evidence/CONTROL-APP-ACCESS-20261031.json"
       ],
-      "remaining": "CONTROL App5541072 is installed176882537 on BLOOM only with exact six approved grants. Keypair exists; private download/import and actual App identity/scope/Core read/publication remain. Finite task-specific file/OS checks pass, not all ordinary launch paths. Grok update proof and owner-deferred colleague remain.",
+      "remaining": "Real owner-operated App identity/exact permissions/installation and one-private-Core-token/read qualification passed31October. Encrypted owner-only import verified. Actual typed publication and eligible human review remain. Previous install-wide UI observation stays separately attributed. Worker ordinary-launch boundaries, Grok artifact update and owner-deferred colleague remain.",
       "responsible": "CONTROL / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -90,9 +92,11 @@
         "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
         "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
         "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
-        "tasks/CURRENT-TASK-EXPORT.json"
+        "tasks/CURRENT-TASK-EXPORT.json",
+        "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
+        "evidence/CONTROL-APP-ACCESS-20261031.json"
       ],
-      "remaining": "All three required hosted names pass for push/PR at0c600fe8; exact22file readback and99local tests/source validation. Issues16/17 bind001/002 through one allocator and are Blocked/NOT_ADMITTED on the existing board. Real lifecycle/handoff/CI/human approval/merge/post-merge remain; new checkpoint needs own checks.",
+      "remaining": "All three hosted names passed for push/PR at a9878308 with exact prior34file readback;99local tests/source validation. Both canonical Issues remain Blocked/NOT_ADMITTED; final PROMPTS HOLD drafts exist. New App-authored publication and actual full lifecycle/CI/human approval/merge/postmerge remain.",
       "responsible": "CONTROL / PROMPTS",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -113,9 +117,11 @@
         "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
         "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
         "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
-        "tasks/CURRENT-TASK-EXPORT.json"
+        "tasks/CURRENT-TASK-EXPORT.json",
+        "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
+        "evidence/CONTROL-APP-ACCESS-20261031.json"
       ],
-      "remaining": "Protected store/auth and accepted-bundle draft publisher code qualify. App is installed Core-only; real credential import/authentication/publication/human-review eligibility and actual CONTROL intake/review/recovery/integration remain. No merge or authority transfer.",
+      "remaining": "Protected-store/auth and typed draft-publisher code qualify. Actual App5541072 authentication, exact permissions, installation176882537 and one-private-BLOOM-token/read passed. Real accepted-bundle publication/CI/human-review eligibility and native CONTROL intake/review/recovery/integration remain. No merge or authority transfer.",
       "responsible": "CONTROL",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -178,9 +184,11 @@
         "evidence/PILOT-SOURCE-FETCH-RECEIPT.json",
         "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
         "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
-        "tasks/CURRENT-TASK-EXPORT.json"
+        "tasks/CURRENT-TASK-EXPORT.json",
+        "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
+        "evidence/CONTROL-APP-ACCESS-20261031.json"
       ],
-      "remaining": "LOW scorecard-report Task001 and disjoint Sonnet-recovery Task002 are canonical Issues16/17, tracked-spec exact-base bound, Blocked/NOT_ADMITTED and not dispatched. Environment/file checks alone pass. Actual task implementation, reviewed interruption protocol, recovery/handoff/CONTROL, required CI/human approval/merge/post-merge and parallel/review/Opus repair pilots remain.",
+      "remaining": "LOW Task001 and disjoint Task002 remain Blocked/NOT_ADMITTED, with exact tracked specs/base and final PROMPTS HOLD drafts. Actual task model/context/launch, reviewed interruption protocol, manual dispatch, implementation/handoff/recovery/parallel/CONTROL/CI/approval/merge/postmerge and Opus repair remain. Real App authentication/read is now verified; publication is a separate pending pilot.",
       "responsible": "CONTROL / implementors / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -189,9 +197,11 @@
       "name": "Gated cutover and activation",
       "status": "BLOCKED BY OWNER ACTION",
       "evidence": [
-        "CUTOVER.md"
+        "CUTOVER.md",
+        "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
+        "evidence/CONTROL-APP-ACCESS-20261031.json"
       ],
-      "remaining": "App-authored publication is prepared to enable human-owner review without self-approval; real authentication/publication/eligibility remain unverified. Original old-authority freeze verified; final current writer/scheduler/entrypoint retirement, all mandatory pilots and effective activation event remain. No cutover.",
+      "remaining": "Real App authentication/read is verified, but actual App-authored draft publication/human-owner review eligibility and required approvals remain. Original old-authority freeze is verified; final current writer/scheduler/entrypoint retirement, mandatory pilots and effective activation event remain. No cutover.",
       "responsible": "Owner / CONTROL",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -8716,5 +8726,5 @@
   ],
   "coverage": "Every nonempty non-heading source clause is retained with exact line provenance. Status remains incomplete unless an actual narrow evidence set establishes completion. Historical inventory assertions are not acceptance proof.",
   "assessment_schema": "Requirement rows inherit evidence, freshness, remaining actions and responsible component from stage_status via assessment_ref. Narrow verified overrides retain their status; everything else remains open until its own gate is demonstrated.",
-  "updated_utc": "2026-10-30T13:07:43.994449+00:00"
+  "updated_utc": "2026-10-31T22:38:49.943190+00:00"
 }

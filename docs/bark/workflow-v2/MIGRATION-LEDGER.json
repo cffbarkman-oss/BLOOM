@@ -2,7 +2,7 @@
   "migration": "Bark Workflow V2",
   "date": "2026-10-28",
   "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
-  "state": "Thirteen-worker target prepared; scoped App installed and two canonical pilots blocked; no admitted implementation, CONTROL dormant, V2 inactive",
+  "state": "Real scoped App authentication/read verified; thirteen-worker target prepared and two canonical pilots blocked; CONTROL dormant, V2 inactive",
   "completed": [
     "Read all three supplied files",
     "Retrieved all four available Bark - QUESTIONS reader pages",
@@ -78,12 +78,13 @@
     "30 October: approved design baseline v1 published at0c600fe8 with exact22file readback and six required hosted jobs green; a fresh native Sonnet1 session successfully retrieved six approved source files without Opus chat.",
     "30 October: real Core Issues16/17 allocated once through the single protected number index as001/002, tracked specs bound to0c600fe8, both displayed Blocked on existing Project1; no admitted reservation or dispatch.",
     "30 October: two task-specific worktrees/state/staging prepared; existing55-file source index unchanged. Finite actual filesystem/native-tool boundaries passed with explicit retained initial inconclusive absent-target evidence. No implementation or parallel capacity claimed.",
-    "30 October: read-only SQLite backup of the initial number bindings preserved with restoration fence; no second live allocator created."
+    "30 October: read-only SQLite backup of the initial number bindings preserved with restoration fence; no second live allocator created.",
+    "31October: owner encrypted/imported the replacement App key and fixed helper verified real App5541072/installation176882537/exact six permissions, selected-repository installation, minted token restricted to one private BLOOM repository and main read a1eb2d0d. No source write, human-review eligibility or activation established."
   ],
   "blockers": [
     "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
-    "Owner locates the existing App private-key download, imports securely and verifies real App identity/scope/Core read; actual typed draft publication and eligible human review remain.",
-    "Current task/model/context/ordinary launch qualification, final PROMPTS task prompts, explicit finite admission and manual owner dispatch for Tasks001/002. No historical feature replay.",
+    "Real App authentication/Core-only token/read passed. Actual typed App-authored draft publication, exact readback/CI and eligible human approval remain; no author self-approval or bypass.",
+    "Current task/model/context/ordinary launch qualification, explicit finite admission and manual owner dispatch for Tasks001/002. Final PROMPTS HOLD drafts exist; they do not authorize execution. No historical feature replay.",
     "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
     "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
     "Real parallel capacity, Opus Code Architect repair and remaining individual worker qualifications; Grok existing-artifact update test.",
@@ -156,15 +157,15 @@
   "owner_pending": [],
   "github_state": {
     "core_pr": 13,
-    "core_head": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
-    "core_tree": "ea517850ac1f4a75b7b25bb090f395d799fae148",
+    "core_head": "a98783086567c85421fd1e8525b110185836aadb",
+    "core_tree": "046563198f446f12c9dfc838db737773a010df12",
     "research_head": "7f67981c1d038449305b614b1308242e18418998",
     "issue": 14,
-    "ci_run": 41054232746,
+    "ci_run": 41061683448,
     "ci_workflow_handoff": "success",
-    "ci_accepted_runtime_source": "success at0c600fe8; subsequent changes require their own exact-head checks",
+    "ci_accepted_runtime_source": "success at a9878308 for push and PR; new App-authored source must pass its own checks",
     "merges": [],
-    "note": "Last published exact-byte source checkpoint. New evidence is not hosted-verified until the next checkpoint. No merge.",
+    "note": "Existing PR13 and full source history retained. Planned App-authored draft inherits this exact parent plus meaningful reviewed authentication evidence; no existing ref update.",
     "project": "https://github.com/users/cffbarkman-oss/projects/1",
     "negative_pr": 15,
     "task_issues": {
@@ -173,7 +174,7 @@
     }
   },
   "pending_owner_actions": [
-    "Locate the existing downloaded App .pem without opening/pasting contents or generating a duplicate; then secure hidden-terminal import/verification.",
+    "Review the exact independently accepted authentication-evidence draft-publication request and run the qualified one-shot CONTROL publisher with hidden passphrase. No merge/activation included.",
     "Run the prepared corrected Harness-only continuation with hidden key in the owner Terminal; no purchases.",
     "Manually dispatch final PROMPTS task prompts only after exact task admission and launch/recovery gates are satisfied.",
     "Eligible human approval of actual App-authored PR and separately authorized merge/cutover when ready."
@@ -181,7 +182,7 @@
   "owner_deferred": [
     "Colleague setup"
   ],
-  "latest_update_local": "2026-10-30T13:07:43.994449+00:00",
+  "latest_update_local": "2026-10-31T22:38:49.943190+00:00",
   "historical_blockers_retained": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
     "Git CLI remote access denied 403",
@@ -203,8 +204,8 @@
   },
   "new_gates": [
     "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
-    "Owner locates the existing App private-key download, imports securely and verifies real App identity/scope/Core read; actual typed draft publication and eligible human review remain.",
-    "Current task/model/context/ordinary launch qualification, final PROMPTS task prompts, explicit finite admission and manual owner dispatch for Tasks001/002. No historical feature replay.",
+    "Real App authentication/Core-only token/read passed. Actual typed App-authored draft publication, exact readback/CI and eligible human approval remain; no author self-approval or bypass.",
+    "Current task/model/context/ordinary launch qualification, explicit finite admission and manual owner dispatch for Tasks001/002. Final PROMPTS HOLD drafts exist; they do not authorize execution. No historical feature replay.",
     "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
     "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
     "Real parallel capacity, Opus Code Architect repair and remaining individual worker qualifications; Grok existing-artifact update test.",

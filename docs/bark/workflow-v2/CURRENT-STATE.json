@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "date": "2026-10-30",
+  "date": "2026-10-31",
   "authority_contract": "V2.1 approved target; inactive",
   "active": false,
   "precedence": [
@@ -16,10 +16,10 @@
     "grok_scope": "qualified Core-read/Research-write; old broad route disconnected; current alternate-route qualification passed",
     "token_expiries": "25 March 2027; owner says unchanged",
     "board_lifecycle": "all twelve required labels verified on existing Project1; three legacy labels preserved",
-    "hosted_ci": "All three required names passed for push and PR on 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd; all 22 changed files read back byte for byte. Subsequent evidence/metadata changes require their own exact-head checks.",
+    "hosted_ci": "All three required names passed for push and PR at a98783086567c85421fd1e8525b110185836aadb. The preceding30-file installation/task/design checkpoint and four-file PROMPTS HOLD-source addendum were read back exactly. New authentication-evidence publication requires its own exact-head checks.",
     "deepseek": "Both original candidates produced uncommitted fixture implementations passing9/9 protected tests. Codex also ran its own tests; original Harness shell was blocked by independently reproduced nested-sandbox conflict. Corrected Harness-only variant is prepared with the same outer boundary; fair inference/selection pending. Actual account charges unknown.",
     "manual_status_update": "approved owner/CONTROL fallback; automatic credential-bearing updater intentionally unconfigured, not a blocker",
-    "independent_review": "Owner-approved CONTROL App 5541072 is installed as 176882537 on BLOOM only, with the exact six approved grants. One existing owner-created public keypair is recorded; no duplicate generated. Private download location/import remains unresolved. No real App authentication/publication or human-owner review eligibility is established; no merge or activation.",
+    "independent_review": "Owner-operated App authentication/read qualification passed31October: genuine App5541072, installation176882537, exact six grants, selected-repository installation and minted token listing exactly private BLOOM. Earlier UI proved sole selected repository. Typed publication and actual human-owner review eligibility remain unverified; no merge/activation.",
     "native_boundaries": "Current8Codex OS/feature profiles and3read-only reviewer profiles pass; all6nativeSonnet workers andOpusCodeArchitect passed bounded tool probes. Context/bootstrap proofs forSol/CONTROL/Astra remain preparation, not active assignments.",
     "integration_base_protection": "Saved and read back exact integration-base rule85547333: independent/latest-push approval,3GitHubActions checks, up-to-date/conversation resolution, noadminbypass/force/delete. PR13visibly requiresreview and remains draft.",
     "old_working": "Owner-authority frozen from2026-10-29T16:09:20.494295UTC; original receipt e6aa8577 exact18file readback verified. Effective old automatic/live path retirement and external quiescence remain separate gaps; CONTROL dormant.",
@@ -28,10 +28,17 @@
     "legacy_claude_retirement": "Owner confirmed exactly two old consoles idle/no unsent input and approved closure. PIDs98243/98970 received one graceful SIGTERM each and exited;109source entries unchanged. Expanded1315-known-directory Mac cwd query found no remaining matching process. Historical workspaces/leases unchanged; remote/current scheduler observations remain scoped gaps.",
     "native_contexts": "Fresh native Sonnet2-6 and CodeArchitect read-only current context retrieval recorded. Sonnet1 independently retrieved candidate design without Opus chat; its general-context response did not re-read roster/exact legacy dispositions. Full task/handoff qualification remains.",
     "native_file_tools": "Corrected documented Edit-rule setup passed representative native Sonnet2 assigned Write/readback and protected-Git/CONTROL-state denials. One synthetic file preserved then removed; prepared source remains clean. This does not requalify every role or repeat the original Opus save.",
-    "PROMPTS_pilot_preparation": "PROMPTS selected LOW-risk owner scorecard report and independent LOW-risk Sonnet recovery fixture; MEDIUM preflight remains deferred/unassigned. The one protected allocator binds 001/Issue16 to WORKING 1 and 002/Issue17 to CLAUDE 2. Both have tracked specs at exact base 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, appear Blocked on existing Project1, are NOT_ADMITTED and have not been manually dispatched.",
-    "CONTROL_App_storage": "Synthetic encrypted-store test passed all7Codex implementor+3reviewer OSprofiles and1nativeSonnet; all44opens deniedEPERM, positive controls passed and DUMMY files removed.12key-free crypto/interface tests and independent review passed; protected setup receipts are installed. All8nativeClaude settings compared, not all chats tested. App registration and BLOOM-only installation176882537 are verified. Existing owner-created keypair private download/import and real authentication remain; no agent opened a real key.",
-    "CONTROL_App_publisher": "Typed owner-operated accepted-bundle draft publisher passes18key-free/fake-server tests and independent review;99total local tests/source validation pass. Protected qualification pins publisher/authhelper/sharedguard; one-shot journal+read-only original-intent reconciliation, exact bytes/fulltree/Appattribution checked. No actual App authentication/publication/humanreview eligibility yet; no merges/reviews/releases/status writes enabled.",
-    "initial_task_environments": "Two fresh exact-base task checkouts, separate execution state and handoff staging are prepared without resetting dormant role worktrees or the original 55-file staged index. Finite actual OS/file-tool checks passed; the first absent-README result remains inconclusive history. Task001 live Sol model/context and both actual launch/admission modes remain unverified. Task002 interruption protocol remains pending review/binding. No implementation or concurrent capacity is proven."
+    "PROMPTS_pilot_preparation": "PROMPTS selected LOW-risk owner scorecard report and independent LOW-risk Sonnet recovery fixture; MEDIUM preflight remains deferred/unassigned. The one protected allocator binds 001/Issue16 to WORKING 1 and 002/Issue17 to CLAUDE 2. Both have tracked specs at exact base 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, appear Blocked on existing Project1, are NOT_ADMITTED and have not been manually dispatched. Final canonical-record retrieval and independently source-reviewed HOLD assignment drafts are preserved at a98783086567c85421fd1e8525b110185836aadb; actual admission/launch qualification and manual dispatch remain pending.",
+    "CONTROL_App_storage": "Replacement App key downloaded by owner31October after original private download could not be located. Owner-operated reviewed helper encrypted/read-back verified the new key; protected file metadata0600/1886bytes observed without opening its contents. The passphrase is not stored. Actual authentication/read passed. Original public keypair5105012 and plaintext download were not removed by the operator. Earlier synthetic-store qualification and exact code pins remain; cleanup is separate and owner-gated.",
+    "CONTROL_App_publisher": "Typed owner-operated accepted-bundle draft publisher remains independently code-qualified:18publication tests,99total local tests, exact publisher/auth/shared-guard pins and protected one-shot recovery journal. Real authentication now passed; actual Git object/ref/PR publication and eligible human review remain untested. No review submission/dismissal/merge/release/deployment/status write interface enabled.",
+    "initial_task_environments": "Two fresh exact-base task checkouts, separate execution state and handoff staging are prepared without resetting dormant role worktrees or the original 55-file staged index. Finite actual OS/file-tool checks passed; the first absent-README result remains inconclusive history. Task001 live Sol model/context and both actual launch/admission modes remain unverified. Task002 interruption protocol remains pending review/binding. No implementation or concurrent capacity is proven.",
+    "actual_CONTROL_App_access": {
+      "source": "evidence/CONTROL-APP-ACCESS-20261031.json",
+      "verdict": "PASS_APP_IDENTITY_CORE_ONLY_TOKEN_AND_READ",
+      "observed_utc": "2026-10-31T22:36:31.634864+00:00",
+      "write_tested": false,
+      "human_review_eligibility_tested": false
+    }
   },
   "evidence": [
     "evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json",
@@ -78,17 +85,20 @@
     "evidence/TASK-INDEX-INITIAL-BACKUP-RECEIPT.json",
     "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
     "tasks/CURRENT-TASK-EXPORT.json",
-    "evidence/INSTALLED-APP-PILOT-CHECKPOINT-REVIEW.json"
+    "evidence/INSTALLED-APP-PILOT-CHECKPOINT-REVIEW.json",
+    "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
+    "evidence/CONTROL-APP-ACCESS-20261031.json",
+    "evidence/PROMPTS-HOLD-SOURCE-REVIEW.json"
   ],
   "still_pending": [
     "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
-    "Owner locates the existing App private-key download, imports securely and verifies real App identity/scope/Core read; actual typed draft publication and eligible human review remain.",
-    "Current task/model/context/ordinary launch qualification, final PROMPTS task prompts, explicit finite admission and manual owner dispatch for Tasks001/002. No historical feature replay.",
+    "Real App authentication/Core-only token/read passed. Actual typed App-authored draft publication, exact readback/CI and eligible human approval remain; no author self-approval or bypass.",
+    "Current task/model/context/ordinary launch qualification, explicit finite admission and manual owner dispatch for Tasks001/002. Final PROMPTS HOLD drafts exist; they do not authorize execution. No historical feature replay.",
     "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
     "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
     "Real parallel capacity, Opus Code Architect repair and remaining individual worker qualifications; Grok existing-artifact update test.",
     "Colleague setup alone is owner-deferred; explicit effective activation event remains gated on all required acceptance."
   ],
   "historical_record_rule": "RESUMPTION-UPDATE.json, older readiness/CI reports and source audits retain dated observations. Their unresolved fields do not override later current evidence.",
-  "updated_utc": "2026-10-30T13:07:43.994449+00:00"
+  "updated_utc": "2026-10-31T22:38:49.943190+00:00"
 }
