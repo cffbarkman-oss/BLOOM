@@ -7,6 +7,7 @@ reconciliation; it is never retried by this utility.
 """
 import argparse
 import base64
+import datetime
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -24,6 +25,7 @@ BASES={'main','workstreams/ps04-integration-2026-10-26'}
 PARENTS=BASES|{'migration/workflow-v2-2026-10-28'}
 ROOTS={'docs','scripts','tests','phase-a','qualification'}
 LIMIT=8*1024*1024
+APP_BOT_ID=350263885
 
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def canonical(data):return json.dumps(data,sort_keys=True,separators=(',',':')).encode()
@@ -169,14 +171,55 @@ def validate_marker(marker,raw,op):
     app.require(marker.get('request_sha256')==digest(raw),'Request changed since original start; preserve original intent')
     app.require(marker.get('publisher_sha256')==digest(Path(__file__).read_bytes()) and marker.get('helper_sha256')==digest(Path(app.__file__).read_bytes()) and marker.get('handoff_sha256')==digest(Path(handoff.__file__).read_bytes()),'Original publication code changed; explicit recovery review required')
 
-def publish(data,client,log):
-    """No automatic retries. `log` durably records every completed effect."""
+def verify_app_commit_identity(result,app_slug):
+    """Recognize App authorship and GitHub's verified service signing separately."""
+    bot=app_slug+'[bot]';author=result.get('author') or {};committer=result.get('committer') or {}
+    app.require(author.get('login')==bot,'Commit was not genuinely App-authored')
+    if committer.get('login')==bot:return 'APP_AUTHOR_APP_COMMITTER'
+    raw=result.get('commit') or {};raw_author=raw.get('author') or {};raw_committer=raw.get('committer') or {}
+    verified=raw.get('verification') or {};bot_id=author.get('id')
+    app.require(author.get('type')=='Bot' and type(bot_id) is int and bot_id==APP_BOT_ID and
+                raw_author.get('name')==bot and raw_author.get('email')==str(bot_id)+'+'+bot+'@users.noreply.github.com',
+                'GitHub-signed commit has unexpected App author metadata')
+    app.require(committer.get('login')=='web-flow' and committer.get('id')==19864447 and committer.get('type')=='User' and
+                raw_committer.get('name')=='GitHub' and raw_committer.get('email')=='noreply@github.com' and
+                verified.get('verified') is True and verified.get('reason')=='valid' and
+                isinstance(verified.get('signature'),str) and bool(verified['signature']) and
+                isinstance(verified.get('payload'),str) and bool(verified['payload']),
+                'Commit has neither the App committer nor GitHub verified service signing')
+    payload=verified['payload'];parts=payload.split('\n\n',1)
+    app.require(len(parts)==2 and parts[1]==raw.get('message'),'Verified signed message differs from commit')
+    parents=[x['sha'] for x in result.get('parents',[])]
+    lines=parts[0].split('\n');expected=['tree '+raw.get('tree',{}).get('sha','')]+['parent '+x for x in parents]
+    app.require(lines[:len(expected)]==expected and len(lines)==len(expected)+2,'Verified signed tree/parents differ from commit')
+    for line,kind,metadata in zip(lines[len(expected):],['author','committer'],[raw_author,raw_committer]):
+        prefix=kind+' '+metadata['name']+' <'+metadata['email']+'> '
+        app.require(line.startswith(prefix),'Verified signed identity differs from commit')
+        clock=re.fullmatch(r'([0-9]+) ([+-][0-9]{4})',line[len(prefix):])
+        app.require(clock is not None,'Invalid signed identity time')
+        try:
+            actual_time=datetime.datetime.fromtimestamp(int(clock[1]),datetime.timezone.utc)
+            reported_time=datetime.datetime.fromisoformat(metadata['date'].replace('Z','+00:00'))
+        except (KeyError,TypeError,ValueError,OverflowError):raise app.BoundaryError('Invalid reported identity time') from None
+        app.require(actual_time==reported_time,'Verified signed identity time differs from commit')
+    return 'APP_AUTHOR_GITHUB_VERIFIED_SERVICE_COMMITTER'
+
+def publish(data,client,log,*,verified_source_parent=None):
+    """No retries. An internal recovery caller may bind a separately verified parent.
+
+    The normal CLI never supplies that override. Live parent/base leases always
+    use the original request; recovery verifies its preserved intermediate
+    commit before invoking this shared exact-tree publication engine.
+    """
     p=plan(data)
     app.require(client.call('GET',branch_path(p['parent_branch']))['object']['sha']==p['parent_sha'],'Parent branch changed')
     app.require(client.call('GET',branch_path(p['base_branch']))['object']['sha']==p['base_sha'],'Destination branch changed')
     app.require(client.call('GET',branch_path(p['head_branch'])) is None,'Operation branch already exists; reconcile')
     app.require(client.call('GET',client.pr_list_path())==[],'Operation PR already exists; reconcile')
-    parent=client.call('GET',PREFIX+'/git/commits/'+p['parent_sha']);base_tree=parent['tree']['sha'];app.require(sha(base_tree),'Invalid parent tree')
+    source_parent=p['parent_sha'] if verified_source_parent is None else verified_source_parent
+    app.require(sha(source_parent),'Invalid verified recovery source')
+    if verified_source_parent is not None:client.allow_object_read('git/commits',source_parent)
+    parent=client.call('GET',PREFIX+'/git/commits/'+source_parent);base_tree=parent['tree']['sha'];app.require(sha(base_tree),'Invalid parent tree')
     client.allow_object_read('git/trees',base_tree)
     original=leaf_tree(client.call('GET',PREFIX+'/git/trees/'+base_tree+'?recursive=1'));expected=dict(original);entries=[]
     # Check every preimage before the first immutable Git object is created.
@@ -203,12 +246,11 @@ def publish(data,client,log):
     tree=client.call('POST',PREFIX+'/git/trees',payload)['sha'];app.require(sha(tree) and tree!=base_tree,'No meaningful tree change')
     log('tree',{'sha':tree});client.allow_object_read('git/trees',tree)
     app.require(leaf_tree(client.call('GET',PREFIX+'/git/trees/'+tree+'?recursive=1'))==expected,'Complete resulting tree differs from accepted bundle')
-    payload={'message':p['message'],'tree':tree,'parents':[p['parent_sha']]};client.allow_payload('commit',payload)
+    payload={'message':p['message'],'tree':tree,'parents':[source_parent]};client.allow_payload('commit',payload)
     commit=client.call('POST',PREFIX+'/git/commits',payload)['sha'];app.require(sha(commit),'Invalid integration commit');log('commit',{'sha':commit})
     client.allow_object_read('commits',commit);authored=client.call('GET',PREFIX+'/commits/'+commit)
-    bot=client.app_slug+'[bot]'
-    app.require(authored.get('author',{}).get('login')==bot and authored.get('committer',{}).get('login')==bot,'Commit was not genuinely App-authored and committed')
-    app.require(authored.get('commit',{}).get('tree',{}).get('sha')==tree and [x['sha'] for x in authored.get('parents',[])]==[p['parent_sha']],'Commit source binding mismatch')
+    bot=client.app_slug+'[bot]';attribution=verify_app_commit_identity(authored,client.app_slug)
+    app.require(authored.get('commit',{}).get('tree',{}).get('sha')==tree and [x['sha'] for x in authored.get('parents',[])]==[source_parent],'Commit source binding mismatch')
     # A new branch only: never update main, a protected base or an existing ref.
     app.require(client.call('GET',branch_path(p['parent_branch']))['object']['sha']==p['parent_sha'],'Parent changed during publication')
     app.require(client.call('GET',branch_path(p['base_branch']))['object']['sha']==p['base_sha'],'Destination changed during publication')
@@ -225,7 +267,7 @@ def publish(data,client,log):
     url='https://github.com/'+app.REPO+'/pull/'+str(number)
     app.require(result.get('html_url')==url,'Unexpected PR URL');log('pr',{'number':number,'url':url,'sha':commit})
     app.require(client.call('GET',branch_path(p['head_branch']))['object']['sha']==commit,'Head changed after PR creation')
-    return {'operation_id':p['operation_id'],'commit':commit,'pr_url':url,'pr_number':number,'draft':True,'merged':False,'human_review_eligibility_tested':False,'CI_status':'NOT_QUALIFIED_BY_PUBLICATION','V2_active':False}
+    return {'operation_id':p['operation_id'],'commit':commit,'source_parent_commit':source_parent,'commit_attribution':attribution,'pr_url':url,'pr_number':number,'draft':True,'merged':False,'human_review_eligibility_tested':False,'CI_status':'NOT_QUALIFIED_BY_PUBLICATION','V2_active':False}
 
 def qualified_extension(state):
     receipt=json.loads(app.private_read(state/'QUALIFIED-PUBLISHER.json'))
@@ -236,7 +278,8 @@ def qualified_extension(state):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=['publish','reconcile']);parser.add_argument('operation_id');args=parser.parse_args()
     op=operation(args.operation_id);state=app.private_directory(app.STATE);app.require_qualified_setup(state);qualified_extension(state)
-    raw=app.private_read(state/'requests'/(op+'.json'),limit=LIMIT*2);data=plan(json.loads(raw));app.require(data['operation_id']==op,'Request/operation mismatch');acceptance(state,data)
+    raw=app.private_read(state/'requests'/(op+'.json'),limit=LIMIT*2);data=plan(json.loads(raw));app.require(data['operation_id']==op,'Request/operation mismatch');accepted=acceptance(state,data)
+    app.require(accepted.get('recovery_required') is not True,'Recovery-only intent requires the separately qualified recovery entry point')
     folder=state/'publications';app.private_directory(folder);marker=folder/(op+'.STARTED.json')
     if args.command=='publish':app.require(not marker.exists(),'One-shot operation already started; use read-only reconcile')
     else:

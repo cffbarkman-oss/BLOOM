@@ -71,9 +71,10 @@
         "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
         "tasks/CURRENT-TASK-EXPORT.json",
         "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
-        "evidence/CONTROL-APP-ACCESS-20261031.json"
+        "evidence/CONTROL-APP-ACCESS-20261031.json",
+        "evidence/CONTROL-PUBLISH-RECOVERY-20261031.json"
       ],
-      "remaining": "Real owner-operated App identity/exact permissions/installation and one-private-Core-token/read qualification passed31October. Encrypted owner-only import verified. Actual typed publication and eligible human review remain. Previous install-wide UI observation stays separately attributed. Worker ordinary-launch boundaries, Grok artifact update and owner-deferred colleague remain.",
+      "remaining": "Real owner-operated App identity/exact permissions/installation and one-private-Core-token/read qualification passed31October. Encrypted owner-only import verified. Actual typed publication and eligible human review remain. Previous install-wide UI observation stays separately attributed. Worker ordinary-launch boundaries, Grok artifact update and owner-deferred colleague remain. First realApp immutable-object writes are verified; a false rejection of GitHub service signing stopped beforebranch/PR. Exact reviewed signing-validation recovery, actual draft/ref writes and new-head CI remain. Originalattempt cannot be replayed.",
       "responsible": "CONTROL / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -94,9 +95,10 @@
         "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
         "tasks/CURRENT-TASK-EXPORT.json",
         "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
-        "evidence/CONTROL-APP-ACCESS-20261031.json"
+        "evidence/CONTROL-APP-ACCESS-20261031.json",
+        "evidence/CONTROL-PUBLISH-RECOVERY-20261031.json"
       ],
-      "remaining": "All three hosted names passed for push/PR at a9878308 with exact prior34file readback;99local tests/source validation. Both canonical Issues remain Blocked/NOT_ADMITTED; final PROMPTS HOLD drafts exist. New App-authored publication and actual full lifecycle/CI/human approval/merge/postmerge remain.",
+      "remaining": "All three hosted names passed for push/PR at a9878308 with exact prior34file readback;99local tests/source validation. Both canonical Issues remain Blocked/NOT_ADMITTED; final PROMPTS HOLD drafts exist. New App-authored publication and actual full lifecycle/CI/human approval/merge/postmerge remain. First realApp immutable-object writes are verified; a false rejection of GitHub service signing stopped beforebranch/PR. Exact reviewed signing-validation recovery, actual draft/ref writes and new-head CI remain. Originalattempt cannot be replayed.",
       "responsible": "CONTROL / PROMPTS",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -119,9 +121,10 @@
         "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
         "tasks/CURRENT-TASK-EXPORT.json",
         "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
-        "evidence/CONTROL-APP-ACCESS-20261031.json"
+        "evidence/CONTROL-APP-ACCESS-20261031.json",
+        "evidence/CONTROL-PUBLISH-RECOVERY-20261031.json"
       ],
-      "remaining": "Protected-store/auth and typed draft-publisher code qualify. Actual App5541072 authentication, exact permissions, installation176882537 and one-private-BLOOM-token/read passed. Real accepted-bundle publication/CI/human-review eligibility and native CONTROL intake/review/recovery/integration remain. No merge or authority transfer.",
+      "remaining": "Protected-store/auth and typed draft-publisher code qualify. Actual App5541072 authentication, exact permissions, installation176882537 and one-private-BLOOM-token/read passed. Real accepted-bundle publication/CI/human-review eligibility and native CONTROL intake/review/recovery/integration remain. No merge or authority transfer. First realApp immutable-object writes are verified; a false rejection of GitHub service signing stopped beforebranch/PR. Exact reviewed signing-validation recovery, actual draft/ref writes and new-head CI remain. Originalattempt cannot be replayed.",
       "responsible": "CONTROL",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -186,9 +189,10 @@
         "design-pilot/APPROVED-v1-INDEPENDENT-RETRIEVAL.json",
         "tasks/CURRENT-TASK-EXPORT.json",
         "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
-        "evidence/CONTROL-APP-ACCESS-20261031.json"
+        "evidence/CONTROL-APP-ACCESS-20261031.json",
+        "evidence/CONTROL-PUBLISH-RECOVERY-20261031.json"
       ],
-      "remaining": "LOW Task001 and disjoint Task002 remain Blocked/NOT_ADMITTED, with exact tracked specs/base and final PROMPTS HOLD drafts. Actual task model/context/launch, reviewed interruption protocol, manual dispatch, implementation/handoff/recovery/parallel/CONTROL/CI/approval/merge/postmerge and Opus repair remain. Real App authentication/read is now verified; publication is a separate pending pilot.",
+      "remaining": "LOW Task001 and disjoint Task002 remain Blocked/NOT_ADMITTED, with exact tracked specs/base and final PROMPTS HOLD drafts. Actual task model/context/launch, reviewed interruption protocol, manual dispatch, implementation/handoff/recovery/parallel/CONTROL/CI/approval/merge/postmerge and Opus repair remain. Real App authentication/read is now verified; publication is a separate pending pilot. First realApp immutable-object writes are verified; a false rejection of GitHub service signing stopped beforebranch/PR. Exact reviewed signing-validation recovery, actual draft/ref writes and new-head CI remain. Originalattempt cannot be replayed.",
       "responsible": "CONTROL / implementors / owner",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -199,9 +203,10 @@
       "evidence": [
         "CUTOVER.md",
         "evidence/CONTROL-APP-ENCRYPTED-IMPORT-20261031.json",
-        "evidence/CONTROL-APP-ACCESS-20261031.json"
+        "evidence/CONTROL-APP-ACCESS-20261031.json",
+        "evidence/CONTROL-PUBLISH-RECOVERY-20261031.json"
       ],
-      "remaining": "Real App authentication/read is verified, but actual App-authored draft publication/human-owner review eligibility and required approvals remain. Original old-authority freeze is verified; final current writer/scheduler/entrypoint retirement, mandatory pilots and effective activation event remain. No cutover.",
+      "remaining": "Real App authentication/read is verified, but actual App-authored draft publication/human-owner review eligibility and required approvals remain. Original old-authority freeze is verified; final current writer/scheduler/entrypoint retirement, mandatory pilots and effective activation event remain. No cutover. First realApp immutable-object writes are verified; a false rejection of GitHub service signing stopped beforebranch/PR. Exact reviewed signing-validation recovery, actual draft/ref writes and new-head CI remain. Originalattempt cannot be replayed.",
       "responsible": "Owner / CONTROL",
       "evidence_freshness": "See timestamps in linked original receipts. Assessment time is not the time of every underlying observation."
     },
@@ -8726,5 +8731,5 @@
   ],
   "coverage": "Every nonempty non-heading source clause is retained with exact line provenance. Status remains incomplete unless an actual narrow evidence set establishes completion. Historical inventory assertions are not acceptance proof.",
   "assessment_schema": "Requirement rows inherit evidence, freshness, remaining actions and responsible component from stage_status via assessment_ref. Narrow verified overrides retain their status; everything else remains open until its own gate is demonstrated.",
-  "updated_utc": "2026-10-31T22:38:49.943190+00:00"
+  "updated_utc": "2026-10-31T22:57:47.884379+00:00"
 }

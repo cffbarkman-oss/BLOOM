@@ -2,7 +2,7 @@
   "migration": "Bark Workflow V2",
   "date": "2026-10-28",
   "authority": "Owner current migration mandate; original approval bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce in Bark - QUESTIONS; later WORKING 2 instruction 509bcd92-06c5-49d3-80d5-94c2885dee0f",
-  "state": "Real scoped App authentication/read verified; thirteen-worker target prepared and two canonical pilots blocked; CONTROL dormant, V2 inactive",
+  "state": "App authentication and partial immutable-object publication verified; explicit signing-validation recovery pending; V2 inactive",
   "completed": [
     "Read all three supplied files",
     "Retrieved all four available Bark - QUESTIONS reader pages",
@@ -79,11 +79,12 @@
     "30 October: real Core Issues16/17 allocated once through the single protected number index as001/002, tracked specs bound to0c600fe8, both displayed Blocked on existing Project1; no admitted reservation or dispatch.",
     "30 October: two task-specific worktrees/state/staging prepared; existing55-file source index unchanged. Finite actual filesystem/native-tool boundaries passed with explicit retained initial inconclusive absent-target evidence. No implementation or parallel capacity claimed.",
     "30 October: read-only SQLite backup of the initial number bindings preserved with restoration fence; no second live allocator created.",
-    "31October: owner encrypted/imported the replacement App key and fixed helper verified real App5541072/installation176882537/exact six permissions, selected-repository installation, minted token restricted to one private BLOOM repository and main read a1eb2d0d. No source write, human-review eligibility or activation established."
+    "31October: owner encrypted/imported the replacement App key and fixed helper verified real App5541072/installation176882537/exact six permissions, selected-repository installation, minted token restricted to one private BLOOM repository and main read a1eb2d0d. No source write, human-review eligibility or activation established.",
+    "31October: firstactualApp publication created8accepted blobs/tree and App-authored711e60d3; overstrict committer validation rejected valid GitHub web-flow signing beforeanybranch/PR. Originalcode/request/acceptance/10effects preserved; read-only reconciliation confirms originalsource/base unchanged."
   ],
   "blockers": [
     "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
-    "Real App authentication/Core-only token/read passed. Actual typed App-authored draft publication, exact readback/CI and eligible human approval remain; no author self-approval or bypass.",
+    "Actual App authentication and immutable-object writes are verified. Firstoperation stopped at overstrict attribution check with no branch/PR. Separately qualified owner-operated recovery, actual draft/ref writes, new-head CI and eligible human approval remain; original attempt is fenced.",
     "Current task/model/context/ordinary launch qualification, explicit finite admission and manual owner dispatch for Tasks001/002. Final PROMPTS HOLD drafts exist; they do not authorize execution. No historical feature replay.",
     "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
     "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
@@ -174,7 +175,7 @@
     }
   },
   "pending_owner_actions": [
-    "Review the exact independently accepted authentication-evidence draft-publication request and run the qualified one-shot CONTROL publisher with hidden passphrase. No merge/activation included.",
+    "Run only the separately qualified FINALIZE recovery command after independent review; never rerun originalPUBLISH or remove its marker. No merge or activation.",
     "Run the prepared corrected Harness-only continuation with hidden key in the owner Terminal; no purchases.",
     "Manually dispatch final PROMPTS task prompts only after exact task admission and launch/recovery gates are satisfied.",
     "Eligible human approval of actual App-authored PR and separately authorized merge/cutover when ready."
@@ -182,7 +183,7 @@
   "owner_deferred": [
     "Colleague setup"
   ],
-  "latest_update_local": "2026-10-31T22:38:49.943190+00:00",
+  "latest_update_local": "2026-10-31T22:57:47.884379+00:00",
   "historical_blockers_retained": [
     "Cloud WORKING unpublished d01a4aa3 metadata, 112 worktrees and pilot journal are not mounted on this Mac; current complete preservation and fencing unverified",
     "Git CLI remote access denied 403",
@@ -204,7 +205,7 @@
   },
   "new_gates": [
     "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
-    "Real App authentication/Core-only token/read passed. Actual typed App-authored draft publication, exact readback/CI and eligible human approval remain; no author self-approval or bypass.",
+    "Actual App authentication and immutable-object writes are verified. Firstoperation stopped at overstrict attribution check with no branch/PR. Separately qualified owner-operated recovery, actual draft/ref writes, new-head CI and eligible human approval remain; original attempt is fenced.",
     "Current task/model/context/ordinary launch qualification, explicit finite admission and manual owner dispatch for Tasks001/002. Final PROMPTS HOLD drafts exist; they do not authorize execution. No historical feature replay.",
     "Reviewed actual Task002 interruption protocol, complete uncommitted handoff, independent CONTROL intake/review/reconstruction, required CI, human approval and separately authorized merge/post-merge pilots.",
     "Fair official Harness-only comparison, selected DeepSeek harness and dependency qualification for any wider adoption; actual account charges remain unknown.",
