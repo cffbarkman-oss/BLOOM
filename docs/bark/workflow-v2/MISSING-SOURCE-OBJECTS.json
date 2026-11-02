@@ -1,0 +1,20 @@
+{
+  "manifest": "phase-a/launchpad/overnight/workspace-index/RUNTIME-ASSEMBLY-PS10-PENDING-SUPPORT.json",
+  "commit_refs_checked": 30,
+  "missing_commit_objects": [
+    "092d7130b4d7f85bff19539df7b6d1f0046e173e",
+    "19bb626ba93c972a4a5ebcdf982c423b0feec778",
+    "716b1945732b48d275b8f4b4d82d619e81dd61c2",
+    "f124407bd1107c58ee6906f845696759caa0aa5b",
+    "f146e762b055060d67b863a062251b2facd32ad5"
+  ],
+  "clone_is_shallow": false,
+  "remote_refs_cloned": 97,
+  "impact": "Published runtime bytes and 27 I11 receipts match, but standalone historical source verification fails without these original objects. Requires verified cloud source/export; no fabricated replacement objects or relaxed checks.",
+  "status": "RECOVERED_AND_INDEPENDENTLY_VERIFIED_2026_10_29",
+  "original_gap_retained_for_provenance": true,
+  "recovery_source": "6718032159bb00547d43d1223a2b5a1bc5f9e800",
+  "recovery_pack_manifest": "history-recovery/MANIFEST.json",
+  "recovery_evidence": "evidence/CLOUD-PRESERVATION-RESTORATION-ASSESSMENT.json",
+  "current_impact": "Five original source commit IDs and raw bytes recovered; unchanged sourcechecker and all10existingworkspacecontracts pass via pinned94objectlookup. HostedCIpublication/execution is separate."
+}

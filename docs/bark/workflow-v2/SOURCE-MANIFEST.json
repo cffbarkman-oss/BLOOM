@@ -1,0 +1,356 @@
+{
+  "date": "2026-10-28",
+  "scope": "Original supplied files and retrieved visible sources; no hidden reasoning; reference-only replies explicitly missing",
+  "sources": [
+    {
+      "path": "BLOOM-L111-ORIGINAL-WIREFRAME-PROPOSAL.txt",
+      "bytes": 10962,
+      "sha256": "9b310fef5a996cd3e054e75110e476d1031efe9d1ad574a98f91fd82c96e2438"
+    },
+    {
+      "path": "BLOOM-L188-ORIGINAL-REVIEW-HANDOFFS.txt",
+      "bytes": 5799,
+      "sha256": "f9b62d92f8ee2bf603c62b81f991acf9aac636add78e63b85874d78197c66556"
+    },
+    {
+      "path": "BLOOM-ORIGINAL-VISIBLE-MESSAGES.json",
+      "bytes": 106740,
+      "sha256": "96b0d9694d2726bb0d1489c60f436b2b3f98830ffd3a17e7c7b1668661aca1ab"
+    },
+    {
+      "path": "CLOUD-ORIGINAL-FREEZE-PREPARATION.json",
+      "bytes": 5982,
+      "sha256": "9c3dc26d6d57fadef531b3836212d235f4354a5d78d600d6b8d0da39ad8056a6"
+    },
+    {
+      "path": "CLOUD-ORIGINAL-PUBLICATION-RECEIPT.json",
+      "bytes": 4754,
+      "sha256": "e1f1706ac8d5199ab0bf5713c5b1c11a40106d83f95794c51f295e5984641a63"
+    },
+    {
+      "path": "CLOUD-WORKING-PRESERVATION-OWNER-RELAY.json",
+      "bytes": 23985,
+      "sha256": "1674f00b7a8b728c57370e642c96090d807dd10f7848f9cae718350e092cf22f"
+    },
+    {
+      "path": "CURRENT-OWNER-RESUMPTION-DECISIONS.json",
+      "bytes": 1687,
+      "sha256": "b4f9fb9027d14854407fecf0f852350c948a9a4bbcdd01d4ec5dd06598e187be"
+    },
+    {
+      "path": "GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json",
+      "bytes": 1312,
+      "sha256": "b96edabc036f31d5015003ee6dbb15f56dc037d4ef39160cc9c05ee15e097d68"
+    },
+    {
+      "path": "GROK-CLEANUP-AND-RETURN-OWNER-INSTRUCTION.json",
+      "bytes": 1069,
+      "sha256": "b01f5ab6c705ff3009cf8ab4411054d79a30ad95ffe068636be66cdf88c6775d"
+    },
+    {
+      "path": "GROK-CORE-DENIAL-AND-OLD-ROUTE-REMOVAL-OWNER-REPORTS.json",
+      "bytes": 3840,
+      "sha256": "f91e6a60a3bebc2c928047613fa00b8e7ece559ea03ec3cc322d040700d2b637"
+    },
+    {
+      "path": "GROK-CORE-READ-RESEARCH-WRITE-OWNER-DECISION.json",
+      "bytes": 1381,
+      "sha256": "ed2594f88f9e7941d5a2ed7066961df36eeabdc19b51c928f8ed760a5389d870"
+    },
+    {
+      "path": "GROK-DUMMY-CARDS-OWNER-CONFIRMATION.json",
+      "bytes": 602,
+      "sha256": "f393e1e74e59e3eabc50777b20bdf836c3e5137cd2eeb09da3b8977dca62be1d"
+    },
+    {
+      "path": "GROK-DUMMY-LAUNCHER-OWNER-APPROVAL.json",
+      "bytes": 1239,
+      "sha256": "89ab411791d08589d99dd8cc5dde6a5f5bc3166abfdf70a029599271a631d060"
+    },
+    {
+      "path": "GROK-DUMMY-PILOT-OWNER-APPROVAL.json",
+      "bytes": 1290,
+      "sha256": "c059abb41c9bd199f798e1665586b6afc2e730ea3324d7e1b6bc509cdc7e3a70"
+    },
+    {
+      "path": "GROK-DUMMY-PILOT-OWNER-REPORT.txt",
+      "bytes": 7109,
+      "sha256": "8a6b3ed1426530576dec8e3cd8a65e1d3d6ecb49338cc5f346c052fa3e7950ad"
+    },
+    {
+      "path": "GROK-LAUNCHER-EXTENSION-EVIDENCE.json",
+      "bytes": 3630,
+      "sha256": "d106527ef27f34bfe3359212a67b24d46655de892d412d95c9424a86f43b7ad5"
+    },
+    {
+      "path": "GROK-LAUNCHER-EXTENSION-OWNER-REPORT.txt",
+      "bytes": 5190,
+      "sha256": "9898fab306d6d68f559014682a3f3f55a24f016c287d757cbdd233b26202f23d"
+    },
+    {
+      "path": "GROK-NATIVE-PERMISSION-TEST-OWNER-REPORT.json",
+      "bytes": 4714,
+      "sha256": "038a1a8042bdc7b4d658f5a52eae7708f7ac898c19cd1ddebd7b26614cad7b17"
+    },
+    {
+      "path": "GROK-ORIGIN-CLOUDAGENT-OWNER-REPORT.json",
+      "bytes": 3462,
+      "sha256": "a89a40e0e8fd6c508f9d5a0edce017d94ede0ad00558e33c4520b658f6ed272e"
+    },
+    {
+      "path": "GROK-ORIGINAL-PILOT-EVIDENCE.json",
+      "bytes": 10853,
+      "sha256": "9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37"
+    },
+    {
+      "path": "GROK-ORIGINAL-VERSION-AND-DIGEST.txt",
+      "bytes": 4080,
+      "sha256": "f3738e52ed63e3a5ae21925af7074c7d4cc836780fe2efecf6b64714fa12feb7"
+    },
+    {
+      "path": "GROK-ORIGINAL-core-setup-record.json",
+      "bytes": 1751,
+      "sha256": "0e1d7bc52146b54eb87b8d0c215cefe6bba28ff4527bed6b89f89f8ca1950572"
+    },
+    {
+      "path": "GROK-ORIGINAL-core-token-denial-probe-evidence.json",
+      "bytes": 1244,
+      "sha256": "f38da86f7825de3e3e4fb806e065c84545230da147c402ffc4351606109d7928"
+    },
+    {
+      "path": "GROK-ORIGINAL-native-permission-probe-evidence.json",
+      "bytes": 5542,
+      "sha256": "bde5676abf7b4f0431e674b508606c284a29c7aa0c674ddabdfc21fb2f521749"
+    },
+    {
+      "path": "GROK-ORIGINAL-origin-cloudagent-route-evidence.json",
+      "bytes": 8209,
+      "sha256": "1ddfb59b0b5248c03b136d7acfc9657d214fe9ff17edbc18e1819e9ba84d1350"
+    },
+    {
+      "path": "GROK-ORIGINAL-post-disconnect-access-audit.json",
+      "bytes": 7971,
+      "sha256": "9b8cdb1db30a527fc753b26685bd6da0b5d6ad9d72b36705f7babf674930305c"
+    },
+    {
+      "path": "GROK-ORIGINAL-research-setup-record.json",
+      "bytes": 2353,
+      "sha256": "0faa4ce1508f2eaa2e4101a9d3772625720f323d1261bf4481b3f79a0ee4566f"
+    },
+    {
+      "path": "GROK-PERMISSION-PROBE-OWNER-RELAY.json",
+      "bytes": 4138,
+      "sha256": "8ff36bf5675043842b41f54d64c5ab85e9fff466a42721b3974d5cf54a133bfd"
+    },
+    {
+      "path": "GROK-PILOT-CLEANUP-APPROVAL-REFUSAL-OWNER-REPORT.json",
+      "bytes": 2707,
+      "sha256": "9b6083084d2935f5189e221e5bc9e8597d3c9e659260bb63e0032d7603cc3687"
+    },
+    {
+      "path": "GROK-POST-DISCONNECT-AUDIT-OWNER-REPORT.json",
+      "bytes": 5150,
+      "sha256": "f369c8a2f161b2d713e58976da4771c20ba452b5c8a85b5baa251bf6d6d1c082"
+    },
+    {
+      "path": "GROK-READ-VERIFICATION-OWNER-RELAY.json",
+      "bytes": 10787,
+      "sha256": "f31e9081841dd90489cbaf1fff0f64aba4a111b37b36021c9bc92a32d14b1ff2"
+    },
+    {
+      "path": "GROK-REAL-RESTRICTED-SETUP-OWNER-REPORTS.json",
+      "bytes": 9348,
+      "sha256": "a1c91fa9cb8a268983f7aa56f6de63fb14d9be55f9e750efa71aaabd5180cc2a"
+    },
+    {
+      "path": "GROK-REMOTE-AUTH-BLOCKER-OWNER-RELAY.json",
+      "bytes": 4615,
+      "sha256": "31df2dfdf4c66139105401d3a10144cb8d9238cd6ff84a755131e978be1ed616"
+    },
+    {
+      "path": "GROK-TOKEN-EXPIRY-OWNER-DECISION.json",
+      "bytes": 1147,
+      "sha256": "ce9a9638bc40ac10ee46b1bd23282bf5cff54dbe05a8532fb4c452f68b27d0e1"
+    },
+    {
+      "path": "OWNER-MIGRATION-MANDATE.txt",
+      "bytes": 41715,
+      "sha256": "7ce7cde25356298a19db9dd5ecaddfda9d26f050ffc999cbeb7ab430d64282fc"
+    },
+    {
+      "path": "OWNER-SUPPLIED-WORKING2-AND-STAGE0-PLANNING-EXCERPT.txt",
+      "bytes": 51882,
+      "sha256": "ca5a96650f1e56af880a1723bdc7811a525b787ff7ade35e0ca24f3ebe7f0225"
+    },
+    {
+      "path": "PROMPT-HELP-BARK-PLANNING-TURN.json",
+      "bytes": 2736,
+      "sha256": "375d7e7b82dbe413bbbcd5d2a6fff9e39dc06df853210d1a98bb45054c53f24a"
+    },
+    {
+      "path": "PROMPTS-LATEST-STRATEGIC-RECONCILIATION-OWNER-SUPPLIED.txt",
+      "bytes": 45839,
+      "sha256": "3d2864491b595c77e0b96656127d569e28180045cc54e386f3df2291712ebe4d"
+    },
+    {
+      "path": "PROMPTS-POST-ARCHIVE-MESSAGES.json",
+      "bytes": 1285334,
+      "sha256": "65a6bb65512fd4c69fd9b800bd8fb5c1d088abaef22972c59a1c178a1786d68c"
+    },
+    {
+      "path": "PROMPTS-PRE-ARCHIVE-CONTEXT-EDITS.json",
+      "bytes": 8087,
+      "sha256": "0ba7ad244fe1838fc09dd17409dad1cd25d374ced18c2055a1f9ddb6e6c4c2e4"
+    },
+    {
+      "path": "SDK-DESTINATION-PRESERVATION-OWNER-APPROVAL.json",
+      "bytes": 1310,
+      "sha256": "abea04997a65735fe50ebf9b87e58cf521a2828bca6ce2ef4fc2a1d602e38ab3"
+    },
+    {
+      "path": "STAGE0-OPERATIONAL-AUDIT.txt",
+      "bytes": 19143,
+      "sha256": "e70cdda22fa6e0f605379cb04612f39b3449218a649ab3cddefbe5009b0dac7f"
+    },
+    {
+      "path": "STAGE0-STRATEGIC-RECONCILIATION.txt",
+      "bytes": 75263,
+      "sha256": "8791083c2277306488bce43a55782c3562f6ac5e8ebc07812515a113a26808ae"
+    },
+    {
+      "path": "bark-questions-reader-page-1.json",
+      "bytes": 33309,
+      "sha256": "26fd51c90d6eef468e63af4e4c4b227ac17736ebbd1c2f7fd0a3d8f007996d16"
+    },
+    {
+      "path": "bark-questions-reader-page-2.json",
+      "bytes": 9088,
+      "sha256": "f49e3741a447096ecc1876898c8bac18ecb6bb6e53b07b67aacdd360e9e3847c"
+    },
+    {
+      "path": "bark-questions-reader-page-3.json",
+      "bytes": 10440,
+      "sha256": "5ae2080fdde3696ff2ce18eeac68bf43697fc560260eafd160e28682c9320e55"
+    },
+    {
+      "path": "bark-questions-reader-page-4.json",
+      "bytes": 15463,
+      "sha256": "28521df620065efd14a0f97c85e631d8c43a5d9e546aaaba0b5247f122144fd9"
+    },
+    {
+      "path": "bloom-questions-reader.json",
+      "bytes": 4263,
+      "sha256": "34eb85639f40680aa985462c1f0ff052bcd43adba8e887c4d46b57519b4db6c0"
+    },
+    {
+      "path": "carrier-AGENTS.md",
+      "bytes": 16433,
+      "sha256": "e82b9bf453a01c88898dc0b447cd54a54118952c67d9ea39f2714e1d25344a0d"
+    },
+    {
+      "path": "carrier-CLAUDE.md",
+      "bytes": 10532,
+      "sha256": "ee2e004cdf4d0f4ee064d1a9a7d709dba43b57857b09ad48804e62fd245f6b51"
+    },
+    {
+      "path": "carrier-quality.yml",
+      "bytes": 427,
+      "sha256": "1d9845897db2d54d845eff4c477f3bab9b27e80cc5dec72a7315f659d630268e"
+    },
+    {
+      "path": "owner-v2-approval-browser.txt",
+      "bytes": 6620,
+      "sha256": "c5d8760068b3ad8a50391fc77f3355846f05bbfd80629670d3140cf027c307f3"
+    },
+    {
+      "path": "selected-proposals-browser.txt",
+      "bytes": 47990,
+      "sha256": "e3027d1a10ef4390dd0b2c33cfeefa25941143ae9e8993ac990297c72fa13c1e"
+    },
+    {
+      "path": "OWNER-FINAL-AMENDMENTS-MESSAGE.json",
+      "bytes": 16770,
+      "sha256": "5164efbea5b0fd4f33d8f9ebe343c794e376c2d539f8d5d44c252b89bc62c5ac"
+    },
+    {
+      "path": "OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt",
+      "bytes": 13846,
+      "sha256": "8632f07286800e08a73b98c67889d671edfd22b07e6537f29da86738a83aad76"
+    },
+    {
+      "path": "OWNER-FINAL-COMPLETION-MANDATE.txt",
+      "bytes": 31803,
+      "sha256": "ded693ded26f1528c6eeb6b40c7617c454623747e63135eda4fd99fb7db16138"
+    },
+    {
+      "path": "OWNER-FINAL-CONTROL-AMENDMENT.txt",
+      "bytes": 13104,
+      "sha256": "3ddf52c269947bcb7501ca219a9c30d26f55a26736a615b52f6b24657b93f3db"
+    },
+    {
+      "path": "OWNER-FIGMA-MCP-ACCESS-APPROVAL.json",
+      "bytes": 1108,
+      "sha256": "830500ab9d546db0c50d1250b771230ef42bf6ec0bc9cfef845461f7a442b940"
+    },
+    {
+      "path": "OWNER-CONTROL-APP-AND-PROMPTS-APPROVAL.json",
+      "bytes": 1973,
+      "sha256": "53c187560c189bd6bbac31fb6252cff5b14963c30480bdbfd21e6e5cf22aa4b1"
+    },
+    {
+      "path": "PROMPTS-PILOT-PREPARATION-FIRST-REPLY.json",
+      "bytes": 3261,
+      "sha256": "39d68f4ba41b5d0e22b7f65f9b529690ea0667a25c78aed360d0f0c13f726076"
+    },
+    {
+      "path": "PROMPTS-PILOT-PREPARATION-REPLY.json",
+      "bytes": 14280,
+      "sha256": "4c17aee8368e8209e76f4d0b9c45ae8aabf8c1e5a2e277eb6eec07802536967e"
+    },
+    {
+      "path": "OWNER-LOW-RISK-AND-BOUNDED-DESIGN-APPROVAL.json",
+      "bytes": 2060,
+      "sha256": "db659a06037ed5bcd76eec88d5eef88af6e2883b73fa89358b0704a714340344"
+    },
+    {
+      "path": "PROMPTS-LOW-RISK-MAIN-PILOT-REPLY.json",
+      "bytes": 10216,
+      "sha256": "1514544516df52a21321dfc394061566997e656927776f2ba8e49816cdb9775a"
+    },
+    {
+      "path": "PROMPTS-CANONICAL-PILOT-HOLD-REPLY.json",
+      "bytes": 10591,
+      "sha256": "9ccf04b3c8dc9dbefb3ddbae2cee1a97ad98f013369bc1e0a1ad17e63bc9f3c6"
+    },
+    {
+      "path": "OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "bytes": 38325,
+      "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2"
+    },
+    {
+      "path": "OWNER-MASTER-ACCEPTANCE-ADOPTION.json",
+      "bytes": 1914,
+      "sha256": "b51c89e42b42a7ec074d8f5f385bd681c0a7adbddc17c63e1d02e4416677e459"
+    },
+    {
+      "path": "PROMPTS-MASTER-REFRESH-FIRST-REPLY.json",
+      "bytes": 8994,
+      "sha256": "69c6780b022c5a9941bcc90dac9c7a0822a47bed2a441c9a50af1653e1310383"
+    },
+    {
+      "path": "PROMPTS-POST-HUMAN-APPROVAL-PILOT-PLANNING.json",
+      "bytes": 10157,
+      "sha256": "9ad0fdfae7166d6228e8d5f8abaad4fd61e668b91e4c26fb10ae09de0fd4f7fd"
+    },
+    {
+      "path": "PROMPTS-TASK001-CORRECTION-PLANNING.json",
+      "bytes": 4747,
+      "sha256": "9e1fa719f185b3263ebf6d9cf4d412aac783b2eabf86e4be34d7062732bf7f3b"
+    },
+    {
+      "path": "PROMPTS-MASTER-CORRECTION-COMPATIBILITY-REPLY.json",
+      "bytes": 5275,
+      "sha256": "dd3e0bf1fbbfa89ad81c74e699f1b1cf9fdaecec7c4d0c06cf7e8d63addc6ba7"
+    }
+  ]
+}

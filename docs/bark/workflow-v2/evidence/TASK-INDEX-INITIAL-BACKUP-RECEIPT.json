@@ -1,0 +1,19 @@
+{
+  "utc": "2026-10-30T12:56:34.676545+00:00",
+  "kind": "READONLY_BACKUP_NOT_A_SECOND_LIVE_ALLOCATOR",
+  "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-records/task-index.sqlite",
+  "backup": "TASK-INDEX-INITIAL-READONLY-BACKUP.sqlite-backup",
+  "bytes": 28672,
+  "sha256": "bd655458af76f855051459e7d95e851f89923c4619d83549b861ab25333db9d7",
+  "allocations": [
+    {
+      "id": "001",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16"
+    },
+    {
+      "id": "002",
+      "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17"
+    }
+  ],
+  "restore_rule": "Fence anylive allocator and reconcile authoritative Issues/operation IDs before explicit restoration. Never auto-initialize another scheduler or recycle numbers."
+}

@@ -1,0 +1,12 @@
+{
+  "manifest": {
+    "sha256": "640ad7fe8225db6c2bca0d26fa10b2ed87fcbdfe33bef6daf61998704b772760",
+    "bytes": 21667,
+    "mode": 420,
+    "type": "file"
+  },
+  "files_verified": 132,
+  "version": "5.9.3",
+  "all_bytes_sizes_equal": true,
+  "installation_or_download": false
+}

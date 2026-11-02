@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-29",
+  "finding_id": "MIGRATION-HANDOFF-FSMONITOR-001",
+  "status": "FIXED_INDEPENDENT_REVIEW_PASS",
+  "frequency": 2,
+  "severity": 8,
+  "score": 16,
+  "confidence": "high; independently reproduced",
+  "mandatory_invariant": "CONTROL capture must not execute candidate-controlled Git callbacks under its broader intake permissions",
+  "observed_defect": "Actual capture ls-files calls executed core.fsmonitor configured to a harmless outside-worker marker script in a temporary fixture. No OS sandbox escape or real-repository exploit was observed.",
+  "fix": "Pinned /usr/bin/git; minimal key-free Git env; no global/system config/replacements; forced fsmonitor=false and hooksPath=/dev/null.",
+  "source_sha256": "d43a54467f22ce89b11a45972dbb054bae71696932b7338c50cb722eaea6c9e4",
+  "regression": "test_capture_never_executes_candidate_fsmonitor: positive ordinary ls-files control executes fixture callback; repaired capture does not.",
+  "independent_review": "history_verification PASS repair and draft publication;68/68tests and historical source validation pass.",
+  "legacy_intake_regression": "Valid V2 preservation contract cannot enter V3 CONTROL inbox; rejection occurs before state initialization.",
+  "no_merge_or_activation": true
+}

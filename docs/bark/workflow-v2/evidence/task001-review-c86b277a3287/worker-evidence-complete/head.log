@@ -1,0 +1,8 @@
+COMMAND: ['/usr/bin/git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.excludesFile=/dev/null', 'rev-parse', 'HEAD']
+EXIT: 0
+STDOUT:
+0c600fe8275746ec8fa4a39e33b9b3e128e74bcd
+
+STDERR:
+git: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-t1Qxsrvq' (errno=Operation not permitted)
+git: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-czDoSQyn' (errno=Operation not permitted)

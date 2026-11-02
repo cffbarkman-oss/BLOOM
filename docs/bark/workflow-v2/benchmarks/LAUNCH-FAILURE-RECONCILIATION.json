@@ -1,0 +1,10 @@
+{
+  "native_process_launched": false,
+  "reason": "Popen rejected None executable before process creation",
+  "owner_report": "Exact Terminal traceback in current chat; helper could not resolve codex in owner PATH",
+  "original_started_sha256": "03fc99b8bccf2efa9d9083f73cae5bdba01e81d8b4603331a78e98dad641bb05",
+  "model_lookup_http": 200,
+  "model_inference_calls": 0,
+  "provider_key_saved": false,
+  "benchmark_sources_unchanged": true
+}

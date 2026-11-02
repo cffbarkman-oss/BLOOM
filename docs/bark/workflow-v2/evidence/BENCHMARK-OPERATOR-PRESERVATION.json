@@ -1,0 +1,112 @@
+{
+  "utc": "2026-10-29T18:57:19.634527+00:00",
+  "records": [
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/harness-RESULT.json",
+      "destination": "benchmarks/harness-RESULT.json",
+      "bytes": 887,
+      "sha256": "2c2a42fcc5342d6fe1d61f6506440880e1f267f2c55ea66fff076794fd12f6db"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/harness-PUBLIC-COMPLETION.json",
+      "destination": "benchmarks/harness-PUBLIC-COMPLETION.json",
+      "bytes": 3549,
+      "sha256": "aff0962c983d2474a66875b6bc2ce5940f2358b9cc2ee8660c03d501f8c455b8"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/codex-PUBLIC-COMPLETION.json",
+      "destination": "benchmarks/codex-PUBLIC-COMPLETION.json",
+      "bytes": 2439,
+      "sha256": "023386e3ad734c6d8f17e0d754132af386479d89bc8096903238d0c66ed45d9c"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/UNCOMMITTED-HANDOFF-ROUNDTRIPS.json",
+      "destination": "benchmarks/UNCOMMITTED-HANDOFF-ROUNDTRIPS.json",
+      "bytes": 1077,
+      "sha256": "ba18a393e2273628ad9973c7f79bd985c9d4390d75a9dd0307d23b72034b2d18"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/TRUSTED-VERIFIER-NEGATIVE-CONTROLS.json",
+      "destination": "benchmarks/TRUSTED-VERIFIER-NEGATIVE-CONTROLS.json",
+      "bytes": 859,
+      "sha256": "476e9fdec133edeffe6943f81625847e521e151806cb9e2f356b8a9665d53158"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/codex-handoff/MANIFEST.json",
+      "destination": "benchmarks/codex-handoff/MANIFEST.json",
+      "bytes": 2761,
+      "sha256": "8d0ba8e0e7f5fb34a4d45abc7cd5a6cb59925f91b53aca14ef90cda26813f84e"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/codex-handoff/MANIFEST.sha256",
+      "destination": "benchmarks/codex-handoff/MANIFEST.sha256",
+      "bytes": 65,
+      "sha256": "8ca30e202008793ca7fa78eb3a11b53b860f6db2f406bcf96997da54c15e281a"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/codex-handoff/files.tar.gz",
+      "destination": "benchmarks/codex-handoff/files.tar.gz",
+      "bytes": 2206,
+      "sha256": "986de9db931c9ae08552a741f709c09fce589171be5f7e9884feb184c0d658e4"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/harness-handoff/MANIFEST.json",
+      "destination": "benchmarks/harness-handoff/MANIFEST.json",
+      "bytes": 2810,
+      "sha256": "1ca4bbd77222d59577f068ddffe76eb6734a7e1b25f223e07a2c4974009026f7"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/harness-handoff/MANIFEST.sha256",
+      "destination": "benchmarks/harness-handoff/MANIFEST.sha256",
+      "bytes": 65,
+      "sha256": "c48de919e1c360dffdc472892c5a620d3acab6764dcfa3052f8981e5923139cb"
+    },
+    {
+      "source": "work/deepseek-matched-benchmark/operator-evidence/harness-handoff/files.tar.gz",
+      "destination": "benchmarks/harness-handoff/files.tar.gz",
+      "bytes": 2117,
+      "sha256": "945de2de8682c8b636537877ef80fc81b03a72465584b6a5e4e0715768b2cb50"
+    },
+    {
+      "source": "work/review-artifacts/HARNESS-LOCAL-BASH/FAIR-VARIANT-OBSERVATION.json",
+      "destination": "benchmarks/HARNESS-LOCAL-BASH/FAIR-VARIANT-OBSERVATION.json",
+      "bytes": 3978,
+      "sha256": "1c2721e12bd0f05317cc08e5228f5be297b2a984be20725a8f8e8c8ffe237550"
+    },
+    {
+      "source": "work/review-artifacts/HARNESS-LOCAL-BASH/ORIGINAL-PROFILE-OBSERVATION.json",
+      "destination": "benchmarks/HARNESS-LOCAL-BASH/ORIGINAL-PROFILE-OBSERVATION.json",
+      "bytes": 3973,
+      "sha256": "4c738cb876c86707ded281b019b03850227eead46a9e8e5722ddc7e17f2c864d"
+    },
+    {
+      "source": "work/review-artifacts/HARNESS-LOCAL-BASH/PROBE.py",
+      "destination": "benchmarks/HARNESS-LOCAL-BASH/PROBE.py",
+      "bytes": 8097,
+      "sha256": "c1c35aab94190ee84ded7fb7159e600391d2a131d561178ac897b7a304ed3029"
+    },
+    {
+      "source": "work/review-artifacts/HARNESS-LOCAL-BASH/README.md",
+      "destination": "benchmarks/HARNESS-LOCAL-BASH/README.md",
+      "bytes": 1836,
+      "sha256": "2a445de32154da41bb11a0f656c2147bd3933d425ef1f05c0c8ed9f4c8298064"
+    },
+    {
+      "source": "work/deepseek-fair-harness-benchmark/PREPARED.json",
+      "destination": "benchmarks/FAIR-VARIANT-PREPARED.json",
+      "bytes": 7337,
+      "sha256": "c4cb1eec31523fbaa3ce54f9d426d3ff8f470d9313facb28829f62a4efc4b278"
+    },
+    {
+      "source": "work/prepare-fair-harness-variant.py",
+      "destination": "benchmarks/prepare-fair-harness-variant.py",
+      "bytes": 3974,
+      "sha256": "dba280b83b3a7e3da7ad4e61cb3a5c9ec3d333c66dc2b71a8060501581680686"
+    }
+  ],
+  "original_model_results_preserved": true,
+  "model_reexecution": false,
+  "fair_variant_inference": "Not yet observed; no STARTED or result at this capture",
+  "CONTROL_acceptance": false,
+  "actual_account_charges": null
+}

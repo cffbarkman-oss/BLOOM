@@ -1,0 +1,33 @@
+test_archive_corruption_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_assume_unchanged_cannot_hide_out_of_scope_edit (test_bark_handoff.HandoffTests) ... ok
+test_changed_objective_risk_verification_rejected (test_bark_handoff.HandoffTests) ... ok
+test_complete_roundtrip (test_bark_handoff.HandoffTests) ... ok
+test_dependency_cycle_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_duplicate_worker_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_environment_variants_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_external_symlink_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_interrupted_incomplete_snapshot_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_late_untracked_file_rejects_capture (test_bark_handoff.HandoffTests) ... ok
+test_mac_case_alias_scope_conflict (test_bark_handoff.HandoffTests) ... ok
+test_main_advance_requires_requalification (test_bark_handoff.HandoffTests) ... ok
+test_manifest_corruption_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_missing_handoff_file_forbidden_even_with_resealed_archive (test_bark_handoff.HandoffTests) ... ok
+test_missing_self_review_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_overwrite_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_ownership_conflict (test_bark_handoff.HandoffTests) ... ok
+test_replacement_commit_cannot_substitute_approved_tree (test_bark_handoff.HandoffTests) ... ok
+test_secret_pattern_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_skip_worktree_cannot_hide_out_of_scope_edit (test_bark_handoff.HandoffTests) ... ok
+test_snapshot_inside_worker_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_staged_deletion_explicitly_preserved (test_bark_handoff.HandoffTests) ... ok
+test_stale_ownership_epoch_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_unapproved_specification_change_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_untracked_out_of_scope_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_unverified_dependency_forbidden (test_bark_handoff.HandoffTests) ... ok
+test_valid_bound_submission (test_bark_handoff.HandoffTests) ... ok
+test_wrong_base_forbidden (test_bark_handoff.HandoffTests) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.360s
+
+OK

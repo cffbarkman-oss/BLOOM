@@ -1,0 +1,130 @@
+Presenting the current proposal for review — no files changed, no implementation started.
+
+1. Proposed wireframes
+
+Desktop (base layout):
+
+┌──────────────────────────────────────────────────────────────────┐
+│  MOCK PROTOTYPE — SYNTHETIC DATA — NOT FOR TRADING                │
+├──────────────────────────────────────────────────────────────────┤
+│  [ Paste a Solana token address...                   ] [ Go ]    │
+├──────────────────────────────────────────────────────────────────┤
+│  IDENTITY                                                        │
+│  $WOOFCOIN (WOOF)   addr: Fk9x...m2Qp   mock · fetched 0s ago     │
+│  decimals 6 · supply 1,000,000,000 · mint auth: REVOKED (obs.)    │
+│  freeze auth: ACTIVE (obs.) · first seen: 2026-09-20              │
+├──────────────────────────────────────────────────────────────────┤
+│  ASSESSMENT                                                       │
+│    ⭘  Not rated — methodology pending                              │
+├───────────────────────────────┬──────────────────────────────────┤
+│  MARKET            (Tier 1)   │  RISK                (Tier 1)     │
+│  price  $0.0042   mock · 12s  │  mint auth revoked:   TRUE         │
+│  liq    $184,000  mock · 12s  │  freeze auth present: TRUE         │
+│  vol24h $92,300   mock · 40s  │  LP locked:            UNKNOWN     │
+│  pool age: 9 days              │  contract verified:   TRUE         │
+│  holders: 2,310                │  (independent flags — no combined │
+│  ▸ evidence & sources          │   score) · ▸ evidence per flag     │
+├───────────────────────────────┼──────────────────────────────────┤
+│  WALLET INTELLIGENCE (Tier 2) │  DEVELOPER HISTORY     (Tier 2)   │
+│  top10 concentration: 41%      │  deployer: 7qZ...k1Lx (mock)      │
+│  holders trend: ↑               │  prior tokens: 3 (mock)           │
+│  labeled wallets: 2 flagged     │  outcomes: 1 active, 2 abandoned  │
+│  ▸ evidence                     │  attribution conf: MEDIUM ▸ evid. │
+├───────────────────────────────┴──────────────────────────────────┤
+│  BUNDLE / INSIDER                                   (Tier 2)      │
+│  bundle flag: SUSPECTED (infer) · ~18% supply bundled (med. conf) │
+│  bundle wallets: 11 (mock) · ▸ evidence                            │
+├────────────────────────────────────────────────────────────────┤
+│  SOCIAL CONTEXT                                                   │
+│  mentions(24h): 1,240 ↑ · sentiment: mixed (infer) · @mock_caller_01│
+├────────────────────────────────────────────────────────────────┤
+│  AI RESEARCH (mock)                          synthesis — shown last│
+│  "Mint authority is revoked and the contract is verified (E1,E4).  │
+│  Holder concentration is moderately high and a bundling pattern    │
+│  is suspected at medium confidence (E2, E7) — an inference, not    │
+│  a confirmed finding. LP-lock status is unknown; this summary      │
+│  does not treat that as safe, and makes no claim about likely      │
+│  profitability." cites: E1,E2,E4,E7,E9 · confidence: MEDIUM · mock │
+│  (NO buy/sell action · NO aggregate safety score · NO profit claim)│
+└──────────────────────────────────────────────────────────────────┘
+
+Mobile (base layout):
+
+┌───────────────────────────────┐
+│ MOCK PROTOTYPE — SYNTHETIC    │
+│ DATA — NOT FOR TRADING        │   ← sticky, persists on scroll
+├───────────────────────────────┤
+│ [ Paste address...   ] [Go]   │
+├───────────────────────────────┤
+│ ▾ IDENTITY                    │
+│   $WOOFCOIN (WOOF)            │
+│   addr: Fk9x...m2Qp           │
+│   mint auth: REVOKED          │
+├───────────────────────────────┤
+│   ⭘ Not rated — methodology   │
+│     pending                   │
+├───────────────────────────────┤
+│ ▾ MARKET          (Tier 1)    │
+│   price $0.0042 · mock · 12s  │
+│   liq $184,000 · mock · 12s   │
+│   vol24h $92,300 · mock · 40s │
+├───────────────────────────────┤
+│ ▾ RISK            (Tier 1)    │
+│   4 independent flags, 1      │
+│   UNKNOWN (no combined score) │
+├───────────────────────────────┤
+│ ▾ WALLET INTELLIGENCE (Tier 2)│
+│   top10 conc: 41% · holders ↑ │
+├───────────────────────────────┤
+│ ▾ DEVELOPER HISTORY   (Tier 2)│
+│   prior tokens: 3 (mock)      │
+├───────────────────────────────┤
+│ ▾ BUNDLE / INSIDER    (Tier 2)│
+│   flag: SUSPECTED (med. conf) │
+├───────────────────────────────┤
+│ ▾ SOCIAL CONTEXT               │
+│   mentions(24h): 1,240 ↑      │
+├───────────────────────────────┤
+│ ▾ AI RESEARCH      (synthesis)│
+│   "Mint authority revoked...  │
+│   LP-lock unknown — not       │
+│   treated as safe; no         │
+│   profitability claim." (mock)│
+│   [Read full analysis ▾]      │
+└───────────────────────────────┘
+
+All sections start expanded on both platforms — nothing is hidden by default; expand/collapse only controls whether you keep looking at it.
+
+2. Visual styling and the five key interactions, in plain language
+
+Styling: Each section is its own card, not a spreadsheet row — gives room for icons/accents without looking busy. Color is reserved for meaning (fresh vs. stale, flagged vs. unflagged) before it's used for decoration, so "colorful" doesn't undercut the safety signals. The assessment area and risk flags stay visually plain and legible regardless of how playful the rest of the page gets, so they never get mistaken for decoration or a working score.
+
+The five interactions that matter most:
+
+1. Tap "▸ evidence" to see the receipts. Every section shows its headline numbers by default; tapping reveals the specific facts and sources behind them. Nothing is forced open that you didn't ask for.
+2. Freshness counts up live. "Fetched 12s ago" keeps ticking instead of freezing, so staleness is visible at a glance without refreshing the page.
+3. Hover/tap a number to see where it came from. Any market or risk value shows a small tooltip naming its source — this is how "provenance" becomes visible without cluttering the main view.
+4. AI research opens with "Read full analysis." The synthesis is shown truncated first (headline take), full reasoning one tap away.
+5. Each risk flag expands on its own. There's no single "risk panel" you open — mint authority, freeze authority, LP lock, etc. each reveal their own evidence independently, reinforcing that there's no combined score.
+
+3. Decisions needing your approval
+
+Decision 1 — Section grouping and order
+- Recommendation: Market + Risk together up top ("Tier 1"), then Wallet Intelligence + Developer History + Bundle/Insider together ("Tier 2"), then Social Context, then AI Research last.
+- Alternative: Pair Social Context with Market at the top instead (since hype/attention is often what a beginner checks alongside price), and move Risk down next to Wallet Intelligence (both read as "how legit is this"). AI Research still last either way.
+
+Decision 2 — Assessment placeholder styling
+- Recommendation: A plain band with a neutral dot (⭘) and the text "Not rated — methodology pending," with a tooltip on hover/tap explaining why.
+- Alternative: Drop the dot icon entirely and use text-only with a small "ⓘ" info glyph — slightly more minimal, and removes any chance a dot reads as a status light (some UI conventions use colored/filled dots to mean "status: ok").
+
+Decision 3 — Primary way to reveal deeper evidence
+- Recommendation: Tap/click "▸ evidence" to expand — identical behavior on desktop and mobile.
+- Alternative: Hover-to-preview on desktop (no click needed, click to pin open), falling back to tap on mobile — richer for desktop power users, but the two platforms would behave differently, which could confuse someone moving between them.
+
+Decision 4 — Default expand/collapse state on first load
+- Recommendation: Everything expanded by default (as drawn above) — nothing, including Risk, is hidden until you choose to hide it.
+- Alternative: Only Identity, Assessment, and Market expanded by default; Risk/Wallet/Developer/Bundle/Social start collapsed to shorten the first scroll. Flagging a tension here: collapsing Risk by default risks looking like it's being de-emphasized, which cuts against "missing evidence must never imply safety" even though the data would still be one tap away.
+
+Reply with a decision number and option number for each (e.g., "1B, 2A, 3A, 4A") or any mix/edits you want. Contract versioning, and all open architecture/live-data/launch-readiness/business-model items, remain untouched and unresolved. No files were changed in this turn.
+
+✻ Brewed for 1m 2s

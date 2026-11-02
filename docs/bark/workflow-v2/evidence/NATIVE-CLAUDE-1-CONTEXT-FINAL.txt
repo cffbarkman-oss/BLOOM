@@ -1,0 +1,125 @@
+```json
+{
+  "scope_note": "Read-only check. No files modified, nothing dispatched, committed or messaged. This is not an operational qualification. Policy files are in /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/ (abbreviated WF2/ below).",
+
+  "role": {
+    "value": "CLAUDE 1: native Claude Code Sonnet5.5. Separate scoped worktree and state. No commit, push, PR or merge. Scoped uncommitted implementation only, and only for an assigned task.",
+    "source": "WF2/AUTHORITY.md (CLAUDE 1–6 row); WF2/WORKER-CONTRACT.md; WF2/WORKER-ROSTER.json (id claude-1, target_directory claude-1)",
+    "type": "policy"
+  },
+
+  "observed_worktree_and_base": {
+    "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-1",
+    "gitdir": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/claude-1",
+    "branch": "v2/prepared/claude-1",
+    "status": "clean",
+    "head_observed": "d9d282f8 (abbreviated, from the session git-status snapshot), matching the stated preparation baseline d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "limits": "I could not read the gitdir HEAD file directly, because the harness blocks reads outside the working directories. I did not run git to confirm the full SHA. The head is therefore unconfirmed beyond the 8-character prefix. The snapshot may be stale.",
+    "policy_meaning_of_baseline": "WF2/KNOWLEDGE.md says d9d282f8 is the published engineering carrier. It is not current main and not the unpublished cloud metadata delta. WF2/CUTOVER.md lists it as part of the baseline set.",
+    "type": "filesystem evidence (snapshot), plus policy"
+  },
+
+  "target_implementor_count": {
+    "value": 13,
+    "composition": "WORKING 1–6, CLAUDE 1–6 and ASTRA SPECIALIST. This excludes both Opus roles, PROMPTS, CONTROL, the reviewers and Grok.",
+    "status": "Approved target, not operational capacity. Capacity is prepared progressively, and only individually qualified capacity is available.",
+    "source": "WF2/WORKER-ROSTER.json (\"target_implementors\": 13; every claude/working entry is \"configured target\"; astra is \"on demand target\"); WF2/AUTHORITY.md; WF2/CUTOVER.md step 7",
+    "type": "policy"
+  },
+
+  "PROMPTS_CONTROL_boundaries": {
+    "PROMPTS": "Sole central planner. It handles roadmap, priorities, decomposition, dependencies, specification, allocation, design consistency, progress, recovery and decisions. It reads current GitHub and prepares concise owner-dispatched assignments. It sends no autonomous interchat messages, launches no workers and does no integration. It requests task numbers through CONTROL's allocator.",
+    "CONTROL": "Native Codex Sol High. It alone gives final handoff acceptance, verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback. It is not a product planner, has no production release authority and cannot bypass approvals.",
+    "shared": "Manual owner dispatch is mandatory. No actor contacts another conversation without the owner's specific request. Reviewers are read-only capabilities, and CONTROL adjudicates their findings.",
+    "source": "WF2/AUTHORITY.md; WF2/TASK-PROTOCOL.md; WF2/REVIEW-PROTOCOL.md",
+    "type": "policy"
+  },
+
+  "task_statuses_and_ID_allocation": {
+    "statuses": [
+      "Proposed",
+      "Awaiting Owner Decision",
+      "Ready",
+      "Reserved",
+      "Implementing",
+      "Ready for CONTROL",
+      "CONTROL Review",
+      "Needs Correction",
+      "PR / CI",
+      "Merged & Verified",
+      "Blocked",
+      "Cancelled or Superseded"
+    ],
+    "id_allocation": "IDs are 001, 002, 003 and onward, plus a plain-English title. The canonical technical identity is the Core GitHub Issue URL. CONTROL keeps one protected number-to-Issue index via scripts/bark_task_records.py. PROMPTS requests numbers through that same allocator, and workers never invent them. A number is allocated only after the Issue exists, with a stable operation ID. Retries return the same binding, and changed replay inputs fail. Numbers are never recycled. CP-C03/PS10 identifiers go in legacy_references metadata, and no legacy task is automatically scheduled.",
+    "contracts": "Version3 contracts enforce the current IDs and states. Version2 is readable only for history and earlier fixtures.",
+    "caveat": "Board migration from the earlier 14 states is pending until verified readback.",
+    "source": "WF2/TASK-PROTOCOL.md",
+    "type": "policy"
+  },
+
+  "implementation_stop_rule": {
+    "value": "Implement only an approved task. Before any source edit, verify one current task, reservation, owner, base and scope against the current canonical GitHub Issue and its pinned specs. Workers run relevant tests, fix within scope, do a full final self-review, check each acceptance criterion or record exceptions, then submit a complete durable uncommitted handoff to CONTROL and stop. They never commit, push, open PRs, merge, change credentials, contact other chats or deploy. Their own passing tests are not CONTROL acceptance. A prepared environment with no assigned approved task stays idle. Idle capacity does not justify invented work. Workers also get no historical task replay and no model or provider substitution. No protected-project access (AstraSol, FootballOS and unrelated projects are excluded).",
+    "this_session": "No task is assigned, so I stay idle and make no source edits.",
+    "source": "WF2/WORKER-CONTRACT.md; WF2/TASK-PROTOCOL.md; WF2/AUTHORITY.md",
+    "type": "policy"
+  },
+
+  "design_palette_and_release_order": {
+    "palette": "Obsidian & Champagne. Green is reserved for financial gains. Dense desktop and purpose-designed mobile. Source: 06-DESIGN-ART-AND-MOTION.md plus the later Obsidian owner amendment, referenced by KNOWLEDGE.md. I did not open the referenced file.",
+    "release_order": "1) Complete standalone Solana launchpad. 2) Token discovery/trading marketplace. 3) Broader Home of DeFi expansion. Launchpad-first is sequencing, not cancellation. The research/tools marketplace (initiative 143) is distinct from the token marketplace, and its seller split must not be applied to token fees.",
+    "source": "WF2/KNOWLEDGE.md (Design and Current release order rows)",
+    "type": "policy"
+  },
+
+  "CP_C03_and_CP_R01_disposition": {
+    "state": "PRESERVED_UNACCEPTED_NOT_APPLIED",
+    "CP_C03": "Original candidate 74536f6d462695dc2ffc1ef15c4dee512bb3ba42 (local base 03121a5f68dfbe755da7cac8acceb11ca67618f3, lease CP-C03-local-chart-clock-r1-01, generation 1) remains unaccepted, and its failing browser evidence is preserved. The Mac correction (patch SHA-256 d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435) is saved evidence, not accepted code. The author reported 14 tests and static/server checks, with browser and independent acceptance absent.",
+    "CP_R01": "Saved session 8685ffa2-985b-498b-b3d6-fdb039621942 reviewed the original candidate, not the correction. Its state is RESULT_PENDING_COORDINATOR_ADJUDICATION. Do not replay its stale not-started reservation.",
+    "authority": "No lease revoked, result accepted, successor launched or runtime file changed. Reconcile separately, and never promote by delivery alone.",
+    "source": "WF2/quarantine/DISPOSITION.json; WF2/CUTOVER.md baseline set; WF2/KNOWLEDGE.md",
+    "type": "filesystem evidence (disposition record), consistent with policy",
+    "note": "The patch and report exist under WF2/quarantine/. I did not open or verify the patch hash."
+  },
+
+  "review_scoring_instruction_and_safety_override": {
+    "exact_instruction": "\"Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.\"",
+    "scope": "Applies to ordinary noncritical findings. A score of at least 5 warrants evaluation, not automatic rewriting.",
+    "safety_override": "Mandatory security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores. Realistic failure modes and required financial recovery stay in scope.",
+    "companion_rule": "\"Do not design for rare or future cases nobody asked about.\" (also in WORKER-CONTRACT.md)",
+    "other_constraints": "No imagined defect becomes confirmed without evidence, and scores must not be manipulated. Risk is classified LOW, MEDIUM or HIGH from actual changed behavior. HIGH needs independent security/domain review, stronger tests and human approval. Generic AI review alone is insufficient for security or financially consequential behavior. Findings need a stable ID, evidence, frequency/severity 1–10 and a disposition, and they live on the same task Issue.",
+    "source": "WF2/REVIEW-PROTOCOL.md",
+    "type": "policy"
+  },
+
+  "activation_status": {
+    "value": "NOT ACTIVATED. The authority contract is titled \"approved target, not yet activated\". CUTOVER.md says \"No cutover event has occurred\", and AUTHORITY.md says \"No operational transfer has occurred.\" Directory names, model probes and passing local tests do not appoint a controller. No feature task is assigned in this session, and the user's instruction confirms the baseline is not an activation event.",
+    "additional_filesystem_evidence": "WF2/RESUMPTION-UPDATE.json shows worker_activated false, read_write_pilot pending, and effective negative push/merge and direct-push-denial tests pending. WF2/CI-VERIFICATION.json shows readiness \"BLOCKED; no merge or activation\". I saw these only as grep hits, not in full, so they may be out of date.",
+    "source": "WF2/AUTHORITY.md; WF2/CUTOVER.md; WF2/RESUMPTION-UPDATE.json; WF2/CI-VERIFICATION.json; WF2/ENVIRONMENTS.json (\"history preserved; V2 authority not activated\")",
+    "type": "policy, with supporting filesystem evidence"
+  },
+
+  "unresolved_dependencies": [
+    "Fence old WORKING admission/integration authority and reconcile leases, with the effective cutover event recorded (CUTOVER.md steps 3, 4 and 7)",
+    "Verify the actual SDK destination generation4 backup, current writers and the explicit authority fence (CUTOVER.md; README.md notes SDK preservation is now verified separately)",
+    "Preserve cloud state as a separate gate, and review the unpublished cloud metadata d01a4aa3 (11 docs/register files) before adoption",
+    "Adjudicate CP-R01 and reconcile CP-C03 and CP-C04 (packet 7113229c; publication is not execution)",
+    "Replace active AGENTS.md/CLAUDE.md only after independent validation of the V2 contract and technical permissions",
+    "Complete model/auth/context/isolation/handoff checks, Grok/Opus integration, hosted CI, independent human approval and an end-to-end real-task pilot including post-merge recovery",
+    "Verify branch protection, effective negative push/merge tests, and OS enforcement that workers cannot write CONTROL's protected index (TASK-PROTOCOL.md; RESUMPTION-UPDATE.json)",
+    "Migrate Project 1 board states from the earlier 14 states, pending verified readback (TASK-PROTOCOL.md)",
+    "Compare WORKING 2–6 harnesses (Codex vs official DeepSeek), and obtain separate DeepSeek API auth and billing (AUTHORITY.md, ROSTER, PERMISSIONS.md)",
+    "Finish the Grok credential binding and live retests (RESUMPTION-UPDATE.json), and the automatic GitHub status write, which is deliberately not configured (TASK-PROTOCOL.md)",
+    "Owner dispatch of a current GitHub task with verified reservation, base, spec and scope. None exists in this session."
+  ],
+
+  "not_verified_here": [
+    "Full HEAD SHA, and whether the live repo matches the git-status snapshot",
+    "Existence or validity of scripts (bark_handoff.py, bark_task_records.py, bark_review.py)",
+    "Current GitHub Issue, board or branch-protection state",
+    "Contents of 06-DESIGN-ART-AND-MOTION.md, PERMISSIONS.md and the other referenced files I did not open",
+    "Any operational qualification of CLAUDE 1. The sandbox, credentials and isolation have not been tested."
+  ]
+}
+```
+
+I'm stopping here, with no task assigned and nothing modified.

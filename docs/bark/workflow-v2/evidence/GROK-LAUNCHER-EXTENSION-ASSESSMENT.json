@@ -1,0 +1,42 @@
+{
+  "date_local": "2026-10-29",
+  "sources": [
+    {
+      "original_path": "/Users/charlesbarkman/.codex/attachments/bb1708a5-eee6-4002-9afd-150e7d317905/Pasted text.txt",
+      "preserved_path": "sources/GROK-LAUNCHER-EXTENSION-OWNER-REPORT.txt",
+      "bytes": 5190,
+      "sha256": "9898fab306d6d68f559014682a3f3f55a24f016c287d757cbdd233b26202f23d"
+    },
+    {
+      "original_path": "/Users/charlesbarkman/Downloads/launcher-extension-evidence.json",
+      "preserved_path": "sources/GROK-LAUNCHER-EXTENSION-EVIDENCE.json",
+      "bytes": 3630,
+      "sha256": "d106527ef27f34bfe3359212a67b24d46655de892d412d95c9424a86f43b7ad5"
+    }
+  ],
+  "artifact_consistency": "PASS",
+  "native_registration_inheritance": "PASS supported by supplied TOKEN report and structured evidence; not independently observed on cloud",
+  "tools": {
+    "core": 26,
+    "research": 7
+  },
+  "env_keys_only": [
+    "GITHUB_PERSONAL_ACCESS_TOKEN",
+    "HOME",
+    "LANG",
+    "PATH"
+  ],
+  "registration_env_field": null,
+  "reported_empty_homes": true,
+  "reported_pilot_processes_remaining": [],
+  "dormant_registrations_remaining": [
+    "user-bark-pilot-core-dummy",
+    "user-bark-pilot-research-dummy"
+  ],
+  "cleanup": "INCOMPLETE: host refused UninstallMcpServer on secret-card-resumed turn; fresh owner-started message requested",
+  "real_credentials_used": false,
+  "permission_tests_with_real_tokens": "NOT_RUN",
+  "old_broad_grok_route": "Unchanged; previous Core-write prohibition failure still applies",
+  "research_merge_restriction": "Contents write also permits merge APIs; tool filtering does not remove credential capability",
+  "v2_active": false
+}

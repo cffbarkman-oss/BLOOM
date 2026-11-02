@@ -1,0 +1,28 @@
+{
+  "actual_raw_log_module_counts": {
+    "test_bark_control_app": 12,
+    "test_bark_control_publish": 33,
+    "test_bark_deepseek_preparation": 1,
+    "test_bark_environments": 16,
+    "test_bark_handoff": 30,
+    "test_bark_review": 13,
+    "test_bark_scorecard": 14,
+    "test_bark_source_history": 4,
+    "test_bark_task_records": 13
+  },
+  "actual_total": 136,
+  "actual_passed": 136,
+  "recorded_prior_module_counts": {
+    "test_bark_control_app": 12,
+    "test_bark_control_publish": 33,
+    "test_bark_deepseek_preparation": 1,
+    "test_bark_environments": 15,
+    "test_bark_handoff": 30,
+    "test_bark_review": 13,
+    "test_bark_scorecard": 14,
+    "test_bark_source_history": 4,
+    "test_bark_task_records": 13
+  },
+  "discrepancy": "Prior report records test_bark_environments=15; raw log has16. Prior module subtotal135 while actual total136 is correct. Original preserved without edit; no tests rerun.",
+  "impact": "Evidence summary correction only; actual 136 pass/exit0 remains verified"
+}

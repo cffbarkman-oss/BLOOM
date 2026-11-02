@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "utc": "2026-10-29T20:53:56.090368+00:00",
+  "publisher_sha256": "fdad542d4faae3b3822a21101229fca199a54e0dfbc9a44c8d5238c19bf3eab3",
+  "helper_sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+  "handoff_sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+  "review": "PASS_TYPED_DRAFT_PUBLICATION_ONLY",
+  "reviewer": "/root/history_verification",
+  "negative_controls": "PASS",
+  "local_tests": 99,
+  "test_source_sha256": "fe388d0f99fca0f6de9feffdb8c30698b5e8f54cea03d2cfa41778111391230d",
+  "test_log_sha256": "310a5450ec5dbf6369f99bd3da7293c4608457321eb9642bb112fda4c68ed2d4",
+  "source_validation_log_sha256": "d62de9757a6508c911c3c025804de75c8d65fa9de48f5c13edf05f610db15757",
+  "storage_probe_sha256": "89d4b87f0ec4d4874034a8025c2f79b170f3bc73fce54a1f70bfbdf68a413502",
+  "scope": "Code/fake-server qualification of one owner-operated accepted-bundle draft-publication interface only",
+  "real_credentials_used": false,
+  "actual_App_publication_executed": false,
+  "human_review_eligibility_tested": false,
+  "merge_allowed": false,
+  "V2_active": false,
+  "findings": [
+    {
+      "id": "CONTROL-PUBLISH-CREDENTIAL-EXCLUSION",
+      "frequency": 2,
+      "severity": 8,
+      "product": 16,
+      "mandatory_invariant": true,
+      "status": "Fix accepted and verified",
+      "evidence": "Sensitive names/protected case variants and recognizable payloads rejected before network; shared capture rejects names before reading"
+    },
+    {
+      "id": "CONTROL-PUBLISH-PATH-ALIASES",
+      "frequency": 2,
+      "severity": 6,
+      "product": 12,
+      "mandatory_invariant": true,
+      "status": "Fix accepted and verified",
+      "evidence": "Complete projected leaf/component/file-directory graph checked before POST; delete+case-rename positive verified"
+    },
+    {
+      "id": "CONTROL-PUBLISH-ORIGINAL-INTENT",
+      "frequency": 2,
+      "severity": 5,
+      "product": 10,
+      "mandatory_invariant": true,
+      "status": "Fix accepted and verified",
+      "evidence": "Protected start marker binds operation/request and all3code hashes before key entry; replay rejected/read-only reconcile tested"
+    }
+  ],
+  "limits": [
+    "Real App registration/installation-wide scope/authentication and actual publication remain unverified",
+    "No approval/review/dismissal/merge/release/deployment/status-change operation enabled; existing manual status fallback remains",
+    "Only immutable new Git objects, one new operation-bound branch and genuine App-authored draftPR are supported",
+    "Future code/guard change invalidates qualification; interrupted publication never automatically retries"
+  ]
+}

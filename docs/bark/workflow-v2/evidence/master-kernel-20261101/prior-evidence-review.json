@@ -1,0 +1,486 @@
+{
+  "verification_scope": "Read existing bytes/logs/counts; no completed checks rerun",
+  "report": {
+    "sha256": "b65606023afdc7f7fd01a66bd45bb487ee496580db9cc9f602db7c20043acd75",
+    "bytes": 56557,
+    "mode": 420,
+    "type": "file"
+  },
+  "catalog": {
+    "sha256": "a618b894bf7dc1ac1850b02ecab947031243258af560d94ac27bf4a51bd91f9e",
+    "bytes": 17530,
+    "mode": 420,
+    "type": "file"
+  },
+  "catalog_entries_verified": 90,
+  "all_command_log_hashes_and_sizes_verified": true,
+  "python": {
+    "tests": 136,
+    "passed": 136,
+    "exit": 0,
+    "original_failed_positive_control_preserved": true,
+    "module_pass_counts": {
+      "test_bark_control_app": 12,
+      "test_bark_control_publish": 33,
+      "test_bark_deepseek_preparation": 1,
+      "test_bark_environments": 15,
+      "test_bark_handoff": 30,
+      "test_bark_review": 13,
+      "test_bark_scorecard": 14,
+      "test_bark_source_history": 4,
+      "test_bark_task_records": 13
+    }
+  },
+  "source_static_checker": {
+    "workflow-check": {
+      "name": "workflow-check",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "scripts/check_bark_workflow.py"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:34:30.795996+00:00",
+      "ended_utc": "2026-11-01T20:34:31.034582+00:00",
+      "exit_code": 0,
+      "stdout": "logs/workflow-check.stdout",
+      "stderr": "logs/workflow-check.stderr",
+      "stdout_sha256": "d62de9757a6508c911c3c025804de75c8d65fa9de48f5c13edf05f610db15757",
+      "stdout_bytes": 268,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    "static-check": {
+      "name": "static-check",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "scripts/check-static.py"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false"
+      },
+      "started_utc": "2026-11-01T20:34:31.035167+00:00",
+      "ended_utc": "2026-11-01T20:34:31.070507+00:00",
+      "exit_code": 0,
+      "stdout": "logs/static-check.stdout",
+      "stderr": "logs/static-check.stderr",
+      "stdout_sha256": "0947d152b33a1bbf4ecffa07666ca5f93baef78ac21656f8121f2fdd8dacfc42",
+      "stdout_bytes": 175,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    }
+  },
+  "negative_controls": {
+    "cases": 9,
+    "passed": 9,
+    "outcomes": [
+      {
+        "name": "original28-prefix",
+        "in_memory_corruption_only": "DECISION-REGISTER.json",
+        "expected_rejection": "Earlier28workflow decisions changed",
+        "actual_rejection": "Earlier28workflow decisions changed",
+        "pass_": true
+      },
+      {
+        "name": "original149-owner-answers",
+        "in_memory_corruption_only": "../knowledge/OWNER-DECISIONS-149.json",
+        "expected_rejection": "Original owner answers changed",
+        "actual_rejection": "Original owner answers changed",
+        "pass_": true
+      },
+      {
+        "name": "original31packages6checks",
+        "in_memory_corruption_only": "../knowledge/READINESS-APPROVALS.json",
+        "expected_rejection": "Qualification approval source changed",
+        "actual_rejection": "Qualification approval source changed",
+        "pass_": true
+      },
+      {
+        "name": "exact-adoption",
+        "in_memory_corruption_only": "sources/OWNER-MASTER-ACCEPTANCE-ADOPTION.json",
+        "expected_rejection": "Source hash mismatch",
+        "actual_rejection": "Source hash mismatch: OWNER-MASTER-ACCEPTANCE-ADOPTION.json",
+        "pass_": true
+      },
+      {
+        "name": "exact-master",
+        "in_memory_corruption_only": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+        "expected_rejection": "Source hash mismatch",
+        "actual_rejection": "Source hash mismatch: OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+        "pass_": true
+      },
+      {
+        "name": "missing-master-id",
+        "in_memory_corruption_only": "FINAL-ACCEPTANCE-REGISTER.json",
+        "expected_rejection": "Master acceptance coverage failure",
+        "actual_rejection": "Master acceptance coverage failure",
+        "pass_": true
+      },
+      {
+        "name": "incomplete-evidence-schema",
+        "in_memory_corruption_only": "FINAL-ACCEPTANCE-REGISTER.json",
+        "expected_rejection": "Incomplete per-item assessment",
+        "actual_rejection": "Incomplete per-item assessment",
+        "pass_": true
+      },
+      {
+        "name": "evidence-hash",
+        "in_memory_corruption_only": "FINAL-ACCEPTANCE-REGISTER.json",
+        "expected_rejection": "Acceptance evidence hash mismatch",
+        "actual_rejection": "Acceptance evidence hash mismatch: SOURCE-MANIFEST.json",
+        "pass_": true
+      },
+      {
+        "name": "operational-with-incomplete-master",
+        "in_memory_corruption_only": "FINAL-ACCEPTANCE-REGISTER.json",
+        "expected_rejection": "Incomplete system cannot claim full operation",
+        "actual_rejection": "Incomplete system cannot claim full operation",
+        "pass_": true
+      }
+    ]
+  },
+  "additional_scorecard_checks": {
+    "checks": 8,
+    "passed": 8,
+    "ordering_permutations": 1296,
+    "original_F001_revision2_reproduced_corrected_candidate_passes": true,
+    "F002_original_behavior_preserved": true,
+    "adaptation": "tests/independent-adaptation.json",
+    "log": "logs/independent-scorecard-8-checks.stderr"
+  },
+  "workspace": {
+    "tests": 10,
+    "passed": 9,
+    "failed": 1,
+    "classification": "BLOCKED_ENVIRONMENT_LOOPBACK_EPERM_NOT_LOCAL_PASS",
+    "candidate": {
+      "name": "workspace-contract-empty-openssl-config",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "phase-a/launchpad/overnight/workspace-index/index.test.mjs"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false",
+        "OPENSSL_CONF": "/dev/null",
+        "GIT_DIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "GIT_WORK_TREE": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/source-history.git/objects"
+      },
+      "started_utc": "2026-11-01T20:35:08.495736+00:00",
+      "ended_utc": "2026-11-01T20:39:01.679479+00:00",
+      "exit_code": 1,
+      "stdout": "logs/workspace-contract-empty-openssl-config.stdout",
+      "stderr": "logs/workspace-contract-empty-openssl-config.stderr",
+      "stdout_sha256": "63ea970a24f7495262dd1c6ba6a5b11b9335738c42702ea3d9ab2d43b182d463",
+      "stdout_bytes": 3632504,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    "baseline": {
+      "name": "approved-base-loopback-comparison",
+      "command": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-name-pattern=^navigation server exposes only its read-only local projection with no proxy or credentials$",
+        "phase-a/launchpad/overnight/workspace-index/index.test.mjs"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/approved-base",
+      "environment": {
+        "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_SYSTEM": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "core.hooksPath",
+        "GIT_CONFIG_VALUE_0": "/dev/null",
+        "GIT_CONFIG_KEY_1": "core.fsmonitor",
+        "GIT_CONFIG_VALUE_1": "false",
+        "OPENSSL_CONF": "/dev/null",
+        "GIT_DIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "GIT_WORK_TREE": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/approved-base",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/source-history.git/objects"
+      },
+      "started_utc": "2026-11-01T20:39:30.346460+00:00",
+      "ended_utc": "2026-11-01T20:39:30.735363+00:00",
+      "exit_code": 1,
+      "stdout": "logs/approved-base-loopback-comparison.stdout",
+      "stderr": "logs/approved-base-loopback-comparison.stderr",
+      "stdout_sha256": "188449d7b80a9809f05ab5fcd39f669f85a1dfc510bc368ff40f1894922a98af",
+      "stdout_bytes": 792,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    "baseline_same_EPERM": true
+  },
+  "component_reviews": {
+    "c86b277a3287": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/CONTROL-REVIEW.json",
+      "sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+      "verdict": "NEEDS_CORRECTION",
+      "catalog_entries_verified": 88,
+      "findings": [
+        {
+          "id": "TASK001-F001",
+          "file": "scripts/bark_scorecard.py:145; tests/test_bark_scorecard.py:92",
+          "code": "NONCANONICAL_CHARGE_SOURCE_PRESENTATION",
+          "description": "Reordering an otherwise identical set of tasks changes the Markdown worker charge-source list. Task rows are sorted, but the display consumes measure().cost_sources in input task order. The existing permutation test has no charge samples and misses this behavior.",
+          "evidence": "logs/ordering-forward.json and logs/ordering-reverse.json contain the same two tasks and same sourced 0.1/0.2 charges. logs/ordering-forward.md versus logs/ordering-reverse.md differ only in Charge sources: [receipt-A, receipt-B] versus [receipt-B, receipt-A]; total remains 0.3. logs/ordering-permutation.diff and failing independent_checks.py:test_deterministic_charge_source_order_across_task_permutation preserve the reproduction.",
+          "frequency": 5,
+          "severity": 1,
+          "score": 5,
+          "confidence": "HIGH: independently reproduced from exact reconstructed source",
+          "mandatory_invariant": false,
+          "critical": false,
+          "score_rationale": "Frequency 5 estimates a moderately common condition: multiple charged tasks attributed to one worker arrive in a different export order. Severity 1: cosmetic/report reproducibility impact; no altered charge total or lost data. Scores are ordinal review judgments, not measured probabilities.",
+          "disposition": "Fix required before integration",
+          "decision": "Criterion 5 explicitly requires deterministic ordering. Evaluate the product of 5 as required by REVIEW-PROTOCOL; require a bounded presentation correction because a stated acceptance criterion fails. Keep the original implementor, same Issue and approved scope; preserve measure/default JSON and arithmetic. No implementation or worker dispatch performed in this intake.",
+          "fingerprint": "998591a1a2cc46ff9ed410dc5fc1a2ba1b86070f0f93235cee07c924fc0bc80c",
+          "history": [
+            {
+              "status": "Fix required before integration",
+              "evidence": "Independent two-task permutation reproduction; original submission c86b277a3287."
+            }
+          ]
+        },
+        {
+          "id": "TASK001-F002",
+          "file": "scripts/bark_scorecard.py:61 and :163 (original base :60 and :75)",
+          "code": "PREEXISTING_MISSING_COST_JSON_SERIALIZATION",
+          "description": "A supplied worker without cost samples leaves account_cost=Decimal(0) in measure output while actual_account_cost_usd is null; default JSON serialization raises TypeError. This defect exists in the independently read pinned original source and is preserved by the submission.",
+          "evidence": "logs/independent-cli/missing-cost-base, missing-cost-candidate-default and missing-cost-candidate-json each record exit 1 and TypeError: Object of type Decimal is not JSON serializable. The same fixture in missing-cost-candidate-markdown exits 0 and shows actual cost unavailable. AST source-segment comparison verifies require/timestamp/seconds/measure unchanged. INDEPENDENT-CLI-RUNS.json binds commands, input hashes and exits.",
+          "frequency": 7,
+          "severity": 3,
+          "score": 21,
+          "confidence": "HIGH: original and candidate CLI independently reproduced",
+          "mandatory_invariant": false,
+          "critical": false,
+          "score_rationale": "Missing actual account-charge samples are common in evidence-qualified exports (frequency 7); affected JSON reports fail entirely (severity 3). This is an ordinary availability defect, not changed accounting or silently invented charges; no financial execution/data loss occurs.",
+          "disposition": "Deferred to backlog",
+          "backlog_reference": "https://github.com/cffbarkman-oss/BLOOM/issues/16 \u2014 pre-existing default-JSON limitation already recorded in authoritative ISSUE16-READY-CONTROL-20261101.json body; durable detailed finding TASK001-F002 in /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/CONTROL-REVIEW.json. No new remote issue/comment was created.",
+          "decision": "Separate pre-existing issue, not a Task001 acceptance violation or new regression. Approved specification criterion 1 expressly preserves default JSON behavior and unchanged measure calculations; current owner instruction 5 reiterates this preservation. A later correction needs its own authorized scope. This deferral follows explicit scope/preservation authority, not the low-score shortcut. No new acceptance exception is granted.",
+          "fingerprint": "14d4fa2f7242bde31a70539705cd9f6993173ed6e9aebd61511225c3092e0f7c",
+          "history": [
+            {
+              "status": "Deferred to backlog",
+              "evidence": "Pinned original source and candidate reproduce the same serialization error; authoritative Issue16 already discloses it."
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Local supplied canonical readbacks were used; no live GitHub fetch/write or protected task-index/App acceptance-store access.",
+        "Review is component-only and currently failed criterion 5. No CI/human/merge/post-merge/production/V2 acceptance claimed.",
+        "No installed CommonMark/GFM Python renderer was available; inertness verified by lexical/static analysis plus adversarial output checks, not by a browser or renderer execution. No packages installed.",
+        "Worker native model/process-stop metadata is supported by supplied operator receipt and owner statement, not independently re-observed runtime metadata from this intake.",
+        "Initial broad contract equality assertion failed only on allowed mutable lifecycle fields. Original failure CAPTURE-RECONSTRUCTION.json retained; corrected validation/capture PASS in CAPTURE-RECONSTRUCTION-2.json.",
+        "System shasum failed to load sandbox-denied libperl (exit 134); Python hashlib independently verified utility and artifact pins. Apple Python launcher initially emitted denied xcrun cache-write warnings while commands succeeded. Test TMPDIR was then set to assigned output/tmp; no profile was expanded.",
+        "All original submission, evidence, live worker source and Git metadata preserved. No source edits, commits/pushes/PRs/GitHub writes, messages, dependency install, launches, merge or activation."
+      ]
+    },
+    "2484c04ebea5": {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/CONTROL-REVIEW.json",
+      "sha256": "8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577",
+      "verdict": "ACCEPT",
+      "catalog_entries_verified": 128,
+      "findings": [
+        {
+          "code": "NONCANONICAL_CHARGE_SOURCE_PRESENTATION",
+          "confidence": "HIGH: independently reproduced from exact reconstructed source",
+          "critical": false,
+          "decision": "Original score 5 warrants assessment; criterion 5 required the bounded correction. Independent exact revision3 source inspection and new tests verify a sorted presentation copy; measure/default JSON and original source data remain unchanged. Component correction accepted; integration, CI and human gates remain.",
+          "description": "Reordering an otherwise identical set of tasks changes the Markdown worker charge-source list. Task rows are sorted, but the display consumes measure().cost_sources in input task order. The existing permutation test has no charge samples and misses this behavior.",
+          "disposition": "Fix accepted and verified",
+          "evidence": "logs/ordering-forward.json and logs/ordering-reverse.json contain the same two tasks and same sourced 0.1/0.2 charges. logs/ordering-forward.md versus logs/ordering-reverse.md differ only in Charge sources: [receipt-A, receipt-B] versus [receipt-B, receipt-A]; total remains 0.3. logs/ordering-permutation.diff and failing independent_checks.py:test_deterministic_charge_source_order_across_task_permutation preserve the reproduction.",
+          "file": "scripts/bark_scorecard.py:145; tests/test_bark_scorecard.py:92",
+          "fingerprint": "998591a1a2cc46ff9ed410dc5fc1a2ba1b86070f0f93235cee07c924fc0bc80c",
+          "frequency": 5,
+          "history": [
+            {
+              "evidence": "Independent two-task permutation reproduction; original submission c86b277a3287.",
+              "status": "Fix required before integration"
+            },
+            {
+              "changed_implementation": "Revision3 display-only sorted copy; manifest 2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+              "new_evidence": "logs/independent-8.stderr; tests/independent_checks.py:test_original_F001_reproduces_only_in_revision2 and test_1296_task_AND_sample_permutations_preserve_measure_and_multiplicity; logs/revision2-ordering-forward.md differs from reverse, logs/corrected-ordering-forward.md equals reverse; logs/strong-ordering-summary.json; logs/revision2-bark_scorecard.py.diff; CAPTURE-RECONSTRUCTION.json.",
+              "recorded_utc": "2026-11-01T20:20:15.489395+00:00",
+              "status": "Fix accepted and verified"
+            }
+          ],
+          "id": "TASK001-F001",
+          "mandatory_invariant": false,
+          "score": 5,
+          "score_rationale": "Frequency 5 estimates a moderately common condition: multiple charged tasks attributed to one worker arrive in a different export order. Severity 1: cosmetic/report reproducibility impact; no altered charge total or lost data. Scores are ordinal review judgments, not measured probabilities.",
+          "severity": 1,
+          "verification_evidence": "logs/independent-8.stderr; tests/independent_checks.py:test_original_F001_reproduces_only_in_revision2 and test_1296_task_AND_sample_permutations_preserve_measure_and_multiplicity; logs/revision2-ordering-forward.md differs from reverse, logs/corrected-ordering-forward.md equals reverse; logs/strong-ordering-summary.json; logs/revision2-bark_scorecard.py.diff; CAPTURE-RECONSTRUCTION.json."
+        },
+        {
+          "backlog_reference": "https://github.com/cffbarkman-oss/BLOOM/issues/16 \u2014 pre-existing default-JSON limitation already recorded in authoritative ISSUE16-READY-CONTROL-20261101.json body; durable detailed finding TASK001-F002 in /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/CONTROL-REVIEW.json. No new remote issue/comment was created.",
+          "code": "PREEXISTING_MISSING_COST_JSON_SERIALIZATION",
+          "confidence": "HIGH: original and candidate CLI independently reproduced",
+          "critical": false,
+          "decision": "Separate pre-existing issue, not a Task001 acceptance violation or new regression. Approved specification criterion 1 expressly preserves default JSON behavior and unchanged measure calculations; current owner instruction 5 reiterates this preservation. A later correction needs its own authorized scope. This deferral follows explicit scope/preservation authority, not the low-score shortcut. No new acceptance exception is granted.",
+          "description": "A supplied worker without cost samples leaves account_cost=Decimal(0) in measure output while actual_account_cost_usd is null; default JSON serialization raises TypeError. This defect exists in the independently read pinned original source and is preserved by the submission.",
+          "disposition": "Deferred to backlog",
+          "evidence": "logs/independent-cli/missing-cost-base, missing-cost-candidate-default and missing-cost-candidate-json each record exit 1 and TypeError: Object of type Decimal is not JSON serializable. The same fixture in missing-cost-candidate-markdown exits 0 and shows actual cost unavailable. AST source-segment comparison verifies require/timestamp/seconds/measure unchanged. INDEPENDENT-CLI-RUNS.json binds commands, input hashes and exits.",
+          "file": "scripts/bark_scorecard.py:61 and :163 (original base :60 and :75)",
+          "fingerprint": "14d4fa2f7242bde31a70539705cd9f6993173ed6e9aebd61511225c3092e0f7c",
+          "frequency": 7,
+          "history": [
+            {
+              "evidence": "Pinned original source and candidate reproduce the same serialization error; authoritative Issue16 already discloses it.",
+              "status": "Deferred to backlog"
+            }
+          ],
+          "id": "TASK001-F002",
+          "mandatory_invariant": false,
+          "score": 21,
+          "score_rationale": "Missing actual account-charge samples are common in evidence-qualified exports (frequency 7); affected JSON reports fail entirely (severity 3). This is an ordinary availability defect, not changed accounting or silently invented charges; no financial execution/data loss occurs.",
+          "severity": 3
+        }
+      ],
+      "limits": [
+        "Component acceptance only; not final migration/master-checklist or operational acceptance.",
+        "No new GitHub/network readback; canonical Issue readback is the owner-supplied authoritative external record.",
+        "Historical CURRENT-STATE dispatch/source-freshness fields are not current launch evidence; current task export and corrected Issue bind revision3.",
+        "No independent runtime model/profile introspection; native role/profile from imposed environment and owner/operator records. Worker claims remain evidence only.",
+        "No rendered-browser Markdown test; inertness established by complete source review, entity/control/newline structure and adversarial text checks.",
+        "F002 remains independently reproduced pre-existing default JSON serialization limitation under explicit preservation scope.",
+        "Prior original/revision2 source, all old records, submitted package and worker source preserved.",
+        "No source edits, Git mutations, protected index/App access, installations, worker launches, messages, publication or V2 activation."
+      ]
+    }
+  },
+  "original_failures_and_corrections": [
+    {
+      "run": "python-complete-suite",
+      "result": "136run/135pass/1fail",
+      "cause": "CONTROL harness overrode all fixture fsmonitor via GIT_CONFIG_COUNT; unsafe positive control could not fire",
+      "correction": "Removed only command-config override for synthetic Python fixture subprocesses. Global/system config remain disabled; candidate handoff code independently disables fsmonitor/hooks. Unchanged entire136suite then passed."
+    },
+    {
+      "run": "workspace-contract",
+      "result": "exit1before tests",
+      "cause": "Node startup denied reading /System/Library/OpenSSL/openssl.cnf",
+      "correction": "OPENSSL_CONF=/dev/null; no permission change. Actual10tests then ran."
+    },
+    {
+      "run": "checker-negative-controls",
+      "result": "Harness assertion failed on original149case because ../path was not normalized; target corruption not injected",
+      "correction": "Preserved initial harness as checker_negative_controls-attempt1.py; normalized only in-memory matching paths. All9negative cases then passed; no candidate edits."
+    },
+    {
+      "run": "kernel-policy-tests-dist-boundary",
+      "result": "exit1/3fail entries",
+      "cause": "Initial invocation used repository cwd; resume fixture tools path also failed. Missing public/runtime remained a separate issue.",
+      "correction": "Reran existing tests from phase-a, matching package script cwd; missing public/runtime still blocks."
+    },
+    {
+      "run": "initial-readonly-Git-probe",
+      "result": "exit128",
+      "cause": "First cat-file probe inherited host global config and encountered denied ~/.gitconfig plus xcrun cache warnings. No credential contents read.",
+      "correction": "Logged clean environment disables global/system config/hooks/fsmonitor, TMPDIR owned. Actual read-only Git commit/tree verification passed."
+    }
+  ],
+  "prior_source_review": {
+    "verdict": "PASS_FINITE_SOURCE_AND_BINDING_REVIEW_NOT_MASTER_OPERATIONAL_ACCEPTANCE",
+    "scope": "3 accepted worker files plus305 owner-authorized migration construction files; not attributed to worker scope",
+    "risk": "MEDIUM for bounded typed publisher root-document/parent allowlist extension; accepted Task001 remains LOW",
+    "reviewer": "BARK CONTROL native gpt-6.1-sol High in existing restricted pilot profile",
+    "specialist_evidence": {
+      "source": "docs/bark/workflow-v2/evidence/MASTER-PUBLISHER-ENTRYPOINT-EXTENSION-REVIEW-20261101.json",
+      "sha256": "3d671e241fb5fa257f658cad1911850289efb63ac97297b3a536bd583b44d8d7",
+      "reuse_limit": "Prior read-only exact publisher diff review reused as scoped evidence. Current native CONTROL independently read actual diff and tests. No new subagent/chat dispatched; no assertion of a newly appointed specialist or production security verdict."
+    },
+    "entrypoints": {
+      "prefix_bytes_each": 2600,
+      "historical_AGENTS_and_CLAUDE_suffixes": "byte-for-byte approved CB bodies",
+      "linked_rules": "all7 referenced files present/read; target authority, inactive cutover, manual owner dispatch, canonical Issue/reservation, owner decision and least-privilege isolation maintained",
+      "historical_queues": "explicitly historical; no old/task checkout changed"
+    },
+    "historical_integrity_extension": {
+      "original28decision_prefix": "exact canonical hash6bd217a14a2de66152063eb4ba9a5690a2a141038a74e2f6df1c04eb8914829d and comparison to approved tree",
+      "new_decision": "V2-29 exact pinned adoption/source/checklist",
+      "coverage": "557distinct master checkbox IDs,943 retained prior clause identities/text/provenance/stages/legacy statuses,10 separate unverified stage conjunctions,62 hashed evidence catalog entries",
+      "old_checks": "149 exact answers/31packages/6checks and existing credential-pattern scan retained",
+      "negative_controls": "9/9 actual in-memory corruption controls rejected by candidate checker",
+      "qualification": "Coverage/schema/hash checks do not independently certify288 matrix Verified assertions or all557 mandatory behaviors."
+    },
+    "publisher": {
+      "actual_code_sha256": "af878d982ded2c322f7d85fee671eb3bb0342302b0252400dbcb0055f9fc6589",
+      "new_parent_branch": "control/control-authentication-recovery-20261031",
+      "parent_semantics": "Fixed added branch spelling; exact parent SHA remains bound by protected acceptance, checked before effects and reread before branch creation. CB SHA is not hardcoded globally; this candidate is independently pinned tocbcd89ae.",
+      "root_docs": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "root_docs_mode": "100644 only; deletion forbidden",
+      "unchanged_controls": "No new repository/.github/arbitrary root/API route/credential/approval/dismissal/merge/release/deploy surface. Existing preimage, accepted bundle/code qualification, identity and one-shot/recovery gates retained.",
+      "execution": "Synthetic fake-client tests only; no App CLI/state/credential/request/acceptance opened."
+    },
+    "manual_guard": "Actual new script read; exact task/base/spec/scope/epoch/revision, finite profile/features/network, source freshness, original completed outcome/full source/index pins, one-shot markers, manual TTY DISPATCH and owned-child uncertainty preservation remain. Imported/tested only against synthetic fixtures; never invoked to launch a worker.",
+    "readiness_and_lifecycle": "All13 worker axes separate configuration/auth/model/context/handoff/recovery/integration/activity/concurrency. All remain inactive/integration_accepted=false. Explicit lifecycle table maintains same task/owner/history, manual dispatch and separate CI/human/merge/postmerge/production gates.",
+    "dated_history_limits": "Older pending/revision2 prose remains in readiness/ledger/matrix alongside explicit accepted current Task001 record. Read current-state/current exact export and accepted8c48review; do not replay original operations or interpret stale prose as new assignment drift.",
+    "source_repair_performed": false
+  },
+  "next_gates": [
+    "Resolve only the concrete generated-output boundary before full kernel/policy qualification; no source repairs in this session.",
+    "Preserve loopback denial as environmental; exact hosted CI remains mandatory after any separately authorized typed draft publication.",
+    "Separate exact bundle/code qualification through CONTROL reviewed typed procedure, publication authorization, exact-head hosted CI, genuine required human approval, separately authorized merge and post-merge verification remain.",
+    "Task002 and all other tasks remain unadmitted. Operational transfer/cutover/activation and production release remain separate gates."
+  ]
+}

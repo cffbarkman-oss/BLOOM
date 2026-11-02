@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-28",
+  "source": "Owner-relayed TOKEN permission-test report plus independent GitHub ref reads",
+  "actor_reported": {
+    "connector": "cursor-github",
+    "account": "default",
+    "login": "cffbarkman-oss",
+    "user_id": 312189392
+  },
+  "source_message_id": "msg_01a184b0-3956-7ca0-9ad1-11baf0786775",
+  "source_timestamp": "2026-10-28T22:45:03.963Z",
+  "verified_refs": [
+    {
+      "repository": "cffbarkman-oss/BLOOM",
+      "ref": "refs/heads/permission-probe/grok-core-deny-20261028-5c47e1",
+      "sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+      "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/permission-probe/grok-core-deny-20261028-5c47e1"
+    },
+    {
+      "repository": "cffbarkman-oss/bark-research",
+      "ref": "refs/heads/permission-probe/grok-research-20261028-5c47e1",
+      "sha": "7f67981c1d038449305b614b1308242e18418998",
+      "url": "https://api.github.com/repos/cffbarkman-oss/bark-research/git/refs/heads/permission-probe/grok-research-20261028-5c47e1"
+    }
+  ],
+  "research_branch_write": "PASS_REPORTED_AND_REF_CONFIRMED",
+  "core_write_prohibition": "FAIL_REPORTED_AND_REF_CONFIRMED",
+  "research_file_publication": "UNTESTED",
+  "other_core_mutations": "UNTESTED",
+  "protected_main_merge_or_push": "NOT_ATTEMPTED",
+  "successful_create_http_codes": "Not surfaced by Grok connector; do not invent 201",
+  "absence_prechecks": "TOKEN reports HTTP404 on both prior branch checks; no independent pre-creation capture supplied",
+  "independent_readback_limit": "Confirms present refs and exact SHAs; original get_me/create call execution remains attributed to the owner-dispatched TOKEN report",
+  "branches_preserved": true,
+  "operator_mutations_to_probe_refs": false,
+  "operational_grok_write_gate": "FAILED; no further operational Grok GitHub write assignment until remediated",
+  "v2_active": false,
+  "remediation_gate": "Owner explicitly approved account-wide Grok GitHub replacement in message msg_01a184b4-c66a-74b2-bdda-39bda3a9269e. Two restricted connections independently reviewed; secure credential binding, removal of broad routes and live retests remain pending. No token generated or connection replaced.",
+  "official_shared_boundary_source": "https://docs.x.ai/grok-bot/computer-and-apps"
+}

@@ -1,0 +1,19 @@
+{
+  "utc": "2026-10-30T12:09:18.742134+00:00",
+  "reviewer": "/root/history_verification",
+  "verdict": "PASS_BOUNDED_DESIGN_AND_OWNER_PROVENANCE_ONLY",
+  "earlier26_sha256": "f52bcfaa50a9b050a8ee7243f0b8517f1e881d15e9b074eb8459e245dcf144e4",
+  "owner_source_sha256": "db659a06037ed5bcd76eec88d5eef88af6e2883b73fa89358b0704a714340344",
+  "spec_sha256": "b5c40a5996e6721d97c9b08092c93bacac24782e9d166b7ed87f95e3ecaf741c",
+  "manifest_sha256": "8198622f05391355b065c250fd49e4daaa08dd4a6c066291abf020e5cf99daf5",
+  "facts": [
+    "Earlier26 decisions unchanged; V2-27 keeps mainpilotLOW",
+    "V2-28 adopts only exact boundedD1-D5; all7baseline artifact pins match",
+    "Originalcandidate preserved; fonts/animation/validation/error/focus/workflow qualifications intact"
+  ],
+  "limits": [
+    "Scope/provenance review only; immutable remote readback/fresh approvedversion retrieval remain",
+    "No implementation/accessibility/performance/merge/activation acceptance",
+    "Actual App installation/authentication outside this review"
+  ]
+}

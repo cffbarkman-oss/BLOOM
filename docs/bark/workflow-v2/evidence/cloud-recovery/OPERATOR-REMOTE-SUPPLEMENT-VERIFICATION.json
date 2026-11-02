@@ -1,0 +1,1464 @@
+{
+  "status": "PASS",
+  "scope": "Nine remote-only heads missing from original cloud local store; recovered from existing complete Mac verification clone, without changing old refs",
+  "heads": [
+    "24f8a96146cd51db55b8adeef521e6419b5e48a0",
+    "0ae43d4296f784163a6f3d0be1b739a73c509f42",
+    "081590ca56eabcf6e21c5b6433690598e749f2e3",
+    "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+    "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+    "7113229c1d792257b7894305f360d55604aaec3f",
+    "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "e9f87e1c6dadd84e03c11362f0eeba7c2e640209",
+    "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6"
+  ],
+  "changed_text_files_verified": 205,
+  "full_reachable_objects_in_existing_clone": 14131,
+  "original_modes_resolved": true,
+  "rows": [
+    {
+      "commit": "24f8a96146cd51db55b8adeef521e6419b5e48a0",
+      "path": "scripts/check-static.py",
+      "mode": "100644",
+      "blob": "73dc22977663bc9c830ddfb4b07586dd62e58a52",
+      "sha256": "ac3eb4f82cc39e54b69a317ed7a4971c62b3624ec21e298dcc0deccb1f4d8d22"
+    },
+    {
+      "commit": "0ae43d4296f784163a6f3d0be1b739a73c509f42",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/AE-PILOT-05.txt",
+      "mode": "100644",
+      "blob": "bdd61d06995b3453d89b2386e11851bddde0652d",
+      "sha256": "9d3f516caf91cf899743e971b8e88b83272f45fab0ffd8db49c9d370aac3cd1c"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "blob": "c0cf837c15458fd752706befbfaf430603d30cef",
+      "sha256": "e88e998023b9d89331365b62ffebcc01a0a1e81ebc7274625599d2937e10fdb9"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "CLAUDE.md",
+      "mode": "100644",
+      "blob": "6b4ced5d70c534f5caa406ea02883927f111a711",
+      "sha256": "b67fc77da41bff299d4ec07505b95b3b14241c906fb1f4a40d7e87463652efa9"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/DECISIONS.md",
+      "mode": "100644",
+      "blob": "b09f5e1a37dd7092b39601f31ce0477c79af5fe5",
+      "sha256": "ee0894abaf4d84dd4c74ad80197f5b7865bd723713fcbd1988b9b4c8592f992e"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/DOCUMENTATION_SYNC_2026-10-23.md",
+      "mode": "100644",
+      "blob": "514635af820a9805e773d0d3e665abdac67a9732",
+      "sha256": "6d8322e6c43b0cadba6b5b5dcf80827465d7d2d54f3674e03d5dcf2777065a54"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/DOCUMENTATION_SYNC_MANIFEST_2026-10-23.sha256",
+      "mode": "100644",
+      "blob": "f4114c5b1a50eedf110f37e055a47f79aa8b0223",
+      "sha256": "ca5f873e43763c28239920584988d869ccd3c4764d69161e195973d4e04440dd"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/OWNER_DIRECTION_2026-10-23.md",
+      "mode": "100644",
+      "blob": "4f8397ee21974f07ee9d7c13bddde6f5ba228977",
+      "sha256": "d164c661fe6a0e88cf20803478d35df88071a35955da5afe9ade279d49acd293"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/ACCOUNT-PROFILE-WALLET-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "e96de7f4cf360d32df208c190f8e6967741aaea4",
+      "sha256": "6bb629b16fd057a9757533bab68488c802e4c2c6b119aacc0dbc99e2958c273d"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/ACCOUNT-WALLETS-MULTICHAIN-LAUNCHPAD.md",
+      "mode": "100644",
+      "blob": "a150ee30101e844100423128de43da3db956b0a2",
+      "sha256": "4b9cc2f41bc508b64a498f10acb731f8fe0a4e38a0a6c03964cf7003d79d6f93"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/AI-MANDATE-LIMITS-AND-OVERRIDES-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "70ebbe9eec264809b82a3987dc828b47431a4b39",
+      "sha256": "9d82ae0c2e2ceed37287bf78671cd7020ddd7455986e88f1b28cb26ea19e672f"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/ALWAYS-ON-AUTOMATION-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "3e702885db88533f4f54a78bcd4bfeb8bf2fe79f",
+      "sha256": "c9708b48842e5e3106709aee19df0d731d6d91dfe556331f04412a54e251a8e9"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/ARCHITECTURE-REVIEW-VALIDATION-2026-10-23.json",
+      "mode": "100644",
+      "blob": "97866ead3d5bfc9d07d856a7e959a2232431b1e8",
+      "sha256": "28739cbde7f9411cb8139390a03e6d5c93b9fc238e7d74924ab6c9f9f8b1b8fd"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/AUTOMATION-CONTROL-CENTER-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "c5a4c4122f1a41d502cbb3ea4aacc6f09092c2b7",
+      "sha256": "bf81f12a58b72d842605ad7a65408103f6264183aee2d6166ae2da8b095dfdf7"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/AUTOMATION-NETWORKS-SOCIAL-RESEARCH-2026-10-23.md",
+      "mode": "100644",
+      "blob": "2609ba42ad0fabaee9425a73c076a4847e276b86",
+      "sha256": "66445d017f9c87d864802a3e95f9b35ca8eee03460caa027e400c14ff288b6b2"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/B-FEED-RANKING-AND-PERSONALIZATION-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "003ef99eed18506fcf3e38c9e5af9e131aee1227",
+      "sha256": "2f2b26c090032fcdde7b6cbd71ae3f1f033d43f6e6884a92af73ba90c3eae86e"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/B-SOCIAL-MILESTONE.md",
+      "mode": "100644",
+      "blob": "557d431712ab32f5401b41e81f57632e11eb1484",
+      "sha256": "722b18798e5cc566394bf2e9e5e3cbe444e50eae517a4d03bf21139961093e44"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/BLOOP-AND-THESIS-PUBLISHING-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "c22ae8654a30b102380aaad753a714804d5607fc",
+      "sha256": "e9323fc5c7322cae1820964da24f595afc619de916e882ecd76041dcc23e468a"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/BOOSTING-AND-LIQUIDITY-RECYCLING-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "4133e24e4c69d59964184ec5d45d9591cf44cd84",
+      "sha256": "e40549b63831635bbbbbce6e284994fee335f17632a8615402f811f736010d6b"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/BOOSTING-POLICY-OPTIONS.md",
+      "mode": "100644",
+      "blob": "12ac571fcb4a5cd7ff6a575cac1531f73b05b6fa",
+      "sha256": "a4b8163acb8c97aaf5a3a0b62f6bc600cd5eae79a3e1dce13a09fc8d0fe69bfc"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/BUILD-READINESS-DECISION-MAP.md",
+      "mode": "100644",
+      "blob": "4dcd66651eaa849bc7b88dad675a3c032daa45db",
+      "sha256": "7402f48b2a0ed1e3b2341957d9844cc1df6fc8b9b9fa70dcde305e40a8189034"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/COLLATERAL-AND-COUNTERPARTY-RESEARCH.md",
+      "mode": "100644",
+      "blob": "c19a98f6b19e9fab6cee37ae78d5aeb0f76380d3",
+      "sha256": "09d9503f29cbf521420d73fa455346f69397634e48325da7d43b4b0e3b18fb1c"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/COMPETITION-ACCOUNTS-AND-FUNDING-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "4c9f611dcd9a72b5a0637b21d8293f541b915b9c",
+      "sha256": "1c3c6e391c564533254afc53c141d0608b163b169305f47ce42890c7ed14a274"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/COMPETITIVE-PAPER-CAPITAL-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "658b68e2e1b54292d908201a94b1d533c44d12bd",
+      "sha256": "ed79040bc31534c4c7680bb3bf80d11846f7daf9ba0891614615eec45c0cd7af"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/COPY-ALLOCATION-AND-EXECUTION-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "eb4cdc0a7525230cb22ba6fb47f6aadbfd5314bc",
+      "sha256": "e8ce921a822f73b164525431abecd3ba414f92961598148f76beb52053e846f4"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/COPY-SOURCE-DISCOVERY-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "4428c03d23f7ac0706b23f2e80fad42d47e02645",
+      "sha256": "a95899e422a9c0d9ddccfbaecf572ce3c5199f6ac2178ec8c9513aad2487a697"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/COPY-SOURCES-AND-PRIVACY-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "1f536bbe5c3b54f36478c713c9809ad43006a584",
+      "sha256": "1e9dfe6275e37bb87eeae613817ce0351acdf13b962633875a29a06829ab2126"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/CREATOR-REVENUE-AND-LAUNCH-COSTS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "e897bc2bf58b9077bb937b52cb7791c55082f9a0",
+      "sha256": "44da9b7e32b5a2150dda7337d452e720350180236e0dd5677999703cccf939d5"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/CREATOR-REWARD-DESTINATIONS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "12f3acd2ae87dd85404169f2585ce26fd8def4a7",
+      "sha256": "d713374857ba2245c33d8380614286ab12d75de0d9242e69bd40f3ef735c5668"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/CREATOR-REWARD-DISTRIBUTION-MECHANICS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "fbe225cf153d90e50a2c1e167d23a0ddfebf4fb8",
+      "sha256": "bcb3497fd8ab36144d25a199032373da20a51999d5b7b06d63edc2b1d935c83f"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/DEFI-ACTIONS-AI-ELIGIBILITY-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "9a7c7b056a8efa2084f89d13f6c3df71ec05e7b7",
+      "sha256": "98db738786af790546820635219bcfccd8db1cc21abaa6e280b610aaeef9c0a1"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/EARLY-DEPENDENCIES-AND-INTELLIGENCE-PREPARATION.md",
+      "mode": "100644",
+      "blob": "0b6cf2420887a4853ae394a0dc9b094734cb68cf",
+      "sha256": "f8247b2d529f51593b9b440b1f94fa98c4024f68208afbac3c6b735477f94bab"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/EARLY-WORK-TIMING-COSTS-AND-EXECUTION-PLAN.md",
+      "mode": "100644",
+      "blob": "3abe7a7fb71c93fe99b2871ca20a88385b516121",
+      "sha256": "640f5d4b14e171057b4ce4fd706978e3e3e4519d74f0b1781c5c362608681de8"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/EXECUTION-QUALITY-PRIORITIES-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "5e415b4f081872036eb7ed2256456ba088027da1",
+      "sha256": "655915d795b1cce8ca61e2c3be530d68b52372f81f61fa56d167d577f5334c8f"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FEE-INCLUSIVE-LAUNCH-SETTINGS-ANALYSIS.py",
+      "mode": "100644",
+      "blob": "69071e3f01d566cf56273240e5686daa861ea564",
+      "sha256": "ba7883bca20b26e13413ee75c9fa30e3db34df40d5b8e728349295eff32d5a47"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FEE-INCLUSIVE-LAUNCH-SETTINGS-CALCULATIONS.json",
+      "mode": "100644",
+      "blob": "b4dd6a54f0ffabe9edefbced4457576eb0ae1b2e",
+      "sha256": "1a14102e9e16781a2638e633cd3400178c056fab019584b53328119d1443d154"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FEE-INCLUSIVE-LAUNCH-SETTINGS-VALIDATION.json",
+      "mode": "100644",
+      "blob": "44644d3359b39bd87b0a96188b5bb091e1f3f338",
+      "sha256": "e93c3cea19ff8375d2a9ac0628ffc4a52a82713144891a144d608e03cce9d066"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FEE-INCLUSIVE-LAUNCH-SETTINGS-VALIDATION.md",
+      "mode": "100644",
+      "blob": "16ccae93e7d5baed7041e5e49f74d8b9730e5060",
+      "sha256": "cca68470f4349cb86415010d3c800aee6e41f574a61f45f1e52f9ca481f3c5fa"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FEE-REWARDS-AND-GROWTH-MODEL.md",
+      "mode": "100644",
+      "blob": "53cd168d4bd38afea59ebbabed1059f98544c6ff",
+      "sha256": "0fafd03d969654ca4aa5b3c0b9cc65fc67a0963a056929baeccbf9085efd8c0b"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FILTER-EVALUATION-PLAN.md",
+      "mode": "100644",
+      "blob": "54cc920247ccd354283504b061c0bbbec66b5b2c",
+      "sha256": "d9091677eeeac2e5aad985d1487987985a2e2df6273d70e0d353a1e4c8a6cce0"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FIRST-DELIVERY-AND-DEVICE-SPLIT-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "ad869e95b72c028f94b5b5cf96de05f4dbdffb10",
+      "sha256": "9815f720c6aec8cf0a37ac86ac9ce76b8c5f87982e603347963afcbc1f4996c0"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FREE-PAID-AGENT-CAPABILITIES-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "245921325993f72f4e926aee12f8941197db1adf",
+      "sha256": "cff5fdd2a4accbfbc72d322eabc9abbf841ce21dbccca5f46689450fc7972948"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FUNDING-CROSS-CHAIN-TRANSFERS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "005dd8c3f92869d2814cfe7b8eac4dc56188098e",
+      "sha256": "878fd2edcbb73037f585e2882486d7ea162a79165b22a6de3d41e1a77a9a69c8"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FUNDING-EXECUTION-AND-RECOVERY-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "7abbdf0fa415c5dd885239f97da730e626639e0c",
+      "sha256": "da0dc9c64e6363ec7d084d8f5dfff39104f6c3ec50ffb83881092cff68ff3a63"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/FUNDING-EXECUTION-AND-RECOVERY-VALIDATION.json",
+      "mode": "100644",
+      "blob": "994a3a52b80eca3e8ca15293cbeb40781b1e2d3d",
+      "sha256": "685f0f082c8266bf2ffa0269ede4beee691be06fc0166095dd839df8a51de396"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/INCOMPLETE-AND-ABANDONED-LAUNCHES-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "849f67600925ba31f3f38cad6004b686ab951a8d",
+      "sha256": "115782541d209039703de94250189a470c9667f1eef272008d8b1806d6051195"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/INITIAL-LEAGUE-PLACEMENT-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "930dc3877e6491c0f9e4c3f0090a3b7cabb3cb28",
+      "sha256": "2a3b1e828a1ecdfccc605909318570c5629442a85b86cfae15ce8713fa2edea0"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/INTELLIGENCE-QUALITY-AND-COVERAGE-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "77c712f94ed5062682db3e348a2eb439695af079",
+      "sha256": "5b05522b09919e453a489ef84287a55c9108cccc3f4a9e33e54eb68002768324"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCH-ADMISSION-AND-READINESS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "5eaa3472e59e48d5d7e69bb81266d31be512eff5",
+      "sha256": "5d021cbaf62a0a6ca1ce788ed0c74612e1fb780b40975a6f9317e45bb12aca00"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCH-BLOCKCHAIN-ASSET-COVERAGE-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "f5d83bcba5e7b70b2ed1ce1a080c3a5b61b56a55",
+      "sha256": "c2e300ca482b0fc84ef27e792ed983746ddd5fb86785b422f069dd01aac16631"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCH-COLLATERAL-OPTIONS.md",
+      "mode": "100644",
+      "blob": "0b3daa28c5dee14bb44790ffe9fc013833936656",
+      "sha256": "1c18563476aec06a3ff0617e16701e0ab96d0b5aedaa1c8262a423d2812cf4df"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCH-FUNDING-AND-QUOTE-ASSETS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "4e775bce7f68251cd23e199845d5c6daa1d11cb2",
+      "sha256": "2f16dc866b3dcab9103a51f55a83ad73d2b60c9604f5275ffeae325e7ddc4948"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCH-FUNDING-ASSET-COMPARISON.md",
+      "mode": "100644",
+      "blob": "fd3a0660f649413f53e9f73c71637e0657fb81f6",
+      "sha256": "4769a493fbc3f50129b449e99f3691c8195d7cdc227cb62167e98e7780a06609"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCH-FUNDING-ASSET-VALIDATION.json",
+      "mode": "100644",
+      "blob": "d0f0400e12f167fd16f229302d1260c58bd685a8",
+      "sha256": "84c7ab013d04b73a582b72cfa3547083398bbda9711c008b04ba68cbf6b4ef39"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCH-LEVERAGE-MARKETS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "ca98ca1ed0ffd49cfde8bcd066429590f246ffdc",
+      "sha256": "0553b1e2da161b562de2820a73ab0a0cc4b20132d125d8ed3884b52eff03b49e"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCH-LIQUIDITY-AND-PRICE-FORMATION-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "587a0cfe8fb1e1af16bbf447ad51344bbfce914f",
+      "sha256": "bdd27f5aa19dccaec8a2b9fef6e82fee80550d4f25eb2f6b3c4156bf790dfde1"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-ARCHITECTURE-AND-CONTROLS-REVIEW.md",
+      "mode": "100644",
+      "blob": "73524e43b8b14c3ecdaf4d296d965486b7c3e031",
+      "sha256": "2358aaa3d1800d30a657b4643afd3c085ebfd4a079b1309fde3ae27f65bd7434"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-CREATION-EXPERIENCE-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "e51145946146d460457f0f6d1257db23d39b5a18",
+      "sha256": "4eb0cc086962b6eae227eb1ef1ba6836529487706858937dbcc5adfd95c772f6"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-DELIVERY-AND-SEQUENCING-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "fa53da4b661456862e35858d6c868f3da7e185ad",
+      "sha256": "256bb8354bca842b3b9e8ec2bf8df35928d4b2b7d6a7a6e34b54360c6633a2bb"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-ECONOMICS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "9ca23555a1a6c22d20253e471ae7153a1cc92c49",
+      "sha256": "6667638f6806bc455757a677e7b5bb17471d2f79036bf69f76e01a2a5bd946c9"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-FEE-SCENARIOS.md",
+      "mode": "100644",
+      "blob": "da3362745e9d859fc38ce6df7da08a4b141372ed",
+      "sha256": "9dcb6f40527a48753b834ad04cace0bbef4bf93bb1325ade01ff7c6234e27a16"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-NETWORK-AND-TEMPLATE-COVERAGE-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "8b6bcc2324afaa8e4c94526ed69b355dee89fc1c",
+      "sha256": "174692518fca739d86ce7bdee095c7223a6b39a55e09c63bea31b78ab385e66e"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-PROVIDER-TEMPLATE-CALCULATIONS.json",
+      "mode": "100644",
+      "blob": "5ec86c321ec32e58807d9a5c65f7f1de82b95ca2",
+      "sha256": "f442db2e7b09f9d06902666394f2f5eea90d2664af3243dded752fac6cdad110"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-PROVIDER-TEMPLATE-COMPARISON.md",
+      "mode": "100644",
+      "blob": "d17799c48e7f0eb2f27de6c49f894b1bbfe99d7d",
+      "sha256": "f607885f0af3caeec57410a2a18fdcf10183e59fe3f7565bdb24e18c4480788c"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-PROVIDER-TEMPLATE-VALIDATION.json",
+      "mode": "100644",
+      "blob": "c33f4d5c393f7b2af72583e5548a101144fbae8e",
+      "sha256": "4cb51b80cab731f054376eb5e6c400d2fc2dfb10681c15deffa8dbb67d19d3dd"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LAUNCHPAD-READINESS-REVIEW-2026-10-23.md",
+      "mode": "100644",
+      "blob": "708c2f85b4f8b6b93a19d4663425efd85fa1b89e",
+      "sha256": "8d1f46391199b6fec197a95d2194427a4f3684c0388ba8114e82f94aa2b4448d"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LEADERBOARDS-AND-TOURNAMENTS-DIRECTION.md",
+      "mode": "100644",
+      "blob": "db2e60c8fc697a4a2e745819f6c6d996ce3ef826",
+      "sha256": "b0f934d362abecb970e16b826f29adef2197a60fe6e760cfcfb51239487934ed"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LEVERAGE-ACCESS-REGIONS.md",
+      "mode": "100644",
+      "blob": "26817552aa88b9e8797f9660702ec5c74ab54a90",
+      "sha256": "be8ad16ec6c59346353adb2ab80ddd892a1799cc87c9730d1d7aaa8fde7036f4"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LEVERAGE-INTEGRATION-MODEL.md",
+      "mode": "100644",
+      "blob": "b18e57bd2f40dea4162b4511b651e56c899a6089",
+      "sha256": "0796c90ba6cddc4bd76cc86c514aa37f9214f9bca64be3398fb9e0bc58f7a4af"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LEVERAGE-LIMITS-AND-PROTECTIONS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "43e76fb1ca4f084bb277fcc4081c19ee4e67118a",
+      "sha256": "de0d082c7360bbc3aee553e9576582f522065a120130f6ecd3e652aaf5b3dbcb"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LEVERAGE-PROVIDER-COMPARISON.md",
+      "mode": "100644",
+      "blob": "3756079e4069dff54a20e7d82d625e65ac1efbb2",
+      "sha256": "8f9239399000d3a52dbe5b7d04ef9caaa5e85435b058266c205f84e58858c4c1"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LEVERAGED-MEMECOINS-RESEARCH.md",
+      "mode": "100644",
+      "blob": "dc337aee27746f988e17dffe799e08d8bfefa226",
+      "sha256": "87ad8a4f4b86a3ec70804dac3bbb7d53f1ab51c9001fa59fc15808639dde1147"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LIQUIDITY-LOCK-CONFIGURATION-COMPARISON.md",
+      "mode": "100644",
+      "blob": "81439465428f6e7ffdb2018e0a5673bb8fe93e22",
+      "sha256": "4e1f1414a85601e543dc2460d353b36ed43701ed91420f5f7ca1e4cc08ea18db"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LIQUIDITY-LOCK-CONFIGURATION-VALIDATION.json",
+      "mode": "100644",
+      "blob": "e8b2e45800a710af5a3295b9f455f115618257bd",
+      "sha256": "47abc9c402f6aedd850e4a4a1b03ec2d8f33b2aedcd999ec687dd0e7b47f5360"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LIQUIDITY-LOCK-CONFIGURATIONS.json",
+      "mode": "100644",
+      "blob": "55bc31e3338b51c8e139e0760161702185ce0f27",
+      "sha256": "b08b8ccfd9875b5d6e02aed29e0a6773b4fdda958fcc43110ec80361c8ff54a2"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LIQUIDITY-OWNERSHIP-AND-PROTECTION-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "06c34614f4fcd1181c0ce23de50a3f32123c53d1",
+      "sha256": "a18138be4b27af6b83b836c8a7d7d9891f249b224aad79bc17a9d17e6bcc6ccf"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LIVE-COMMUNICATION-EXPERIENCE-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "15f1ab1da78393666a7b79d085b13aa9e8cc840c",
+      "sha256": "ea8c3eb7ce8ef9ca915cd862541858ea5ed2a3dde23d2220567fd15c0289519e"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LIVE-LEAGUE-STARTING-CAPITAL-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "db379a4cf36d454183a616d8a91693cb1d95a011",
+      "sha256": "d40e9d14eac71dcc202ea06d01dbab5425c94db453a73cd75e667b443145e136"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/LIVESTREAMING-DIRECTION.md",
+      "mode": "100644",
+      "blob": "fdd038df1cc09e190d0af8599486c672e27d9fb0",
+      "sha256": "592cc43c71cdf5314cf73e0b8e51455b5b6139dce17d0d1467b7549a0ebed8f0"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/MONTHLY-PNL-LEAGUES-DIRECTION.md",
+      "mode": "100644",
+      "blob": "8859729b2c45e95f978146585361dc48329161b7",
+      "sha256": "f0a129578204022b25ab59ac52b8c1dc8cada4832b83535e6af919f5f41137de"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/MULTICHAIN-LIQUIDITY-AND-GRADUATION-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "8c60041f304037a985dd1e9da1ecbd8cef2a62c7",
+      "sha256": "426f11d4c4dbf1a0967a481929718bf5f1d53a83da73d29846f5fdf9909d6f1d"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/MULTICHAIN-TOKEN-MODEL-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "fcd813941832e6473bfadd93e6dd5ac4866e797b",
+      "sha256": "248d8b5b4c03f45d1f2f0f497913de42727a0b67e25efd414e2fa582c0326da8"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/NOTIFICATIONS-AND-ACTIVITY-PRIVACY-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "a891d26b2486be09ff3ae2496cf6ad05c36e3ccb",
+      "sha256": "000521be5948e09c8539a338cc835733b6ab1a80b6d3dd98c612ab78e31a1452"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/NUMERICAL-LAUNCH-SETTINGS-CALCULATIONS.json",
+      "mode": "100644",
+      "blob": "d344c90bbd87206c4fd7966bfb8f0d674fad9920",
+      "sha256": "07d8ade09f6d0ab2eaacb489830cf9e637d008af01e4748e41d6307aa0bbfbf4"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/NUMERICAL-LAUNCH-SETTINGS-COMPARISON.md",
+      "mode": "100644",
+      "blob": "ca06891a667b6922094c213a90676cac5e1a6e98",
+      "sha256": "1d27e202fa1030d1a169fcf1e91a655fa94521f9b8a59f9a3ba16b7554372313"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/OPTIONAL-EXCHANGE-ACCOUNT-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "b93a2663a5af4ab81c2ec0946c4ed369b2a158a1",
+      "sha256": "6a71606cd016ffff04426bcbe50a1f8c07f7cc73ba7df3626d2e8d02491d99b6"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/OPTIONAL-LAUNCH-FILTERS-PRESETS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "4f709b73add9b08a153c3a586c0cfa4b62c18b8a",
+      "sha256": "f9d72b22d27adb48f123553c76b4c5406be428aea39d23442ef43904e6424a62"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/OWNER-ADDITIONS.md",
+      "mode": "100644",
+      "blob": "d84faebffff2c5323c768054b2f4876c920827a0",
+      "sha256": "dfb430046ac7e8598fa057a4777549db0b45d20173cf48d1396fecd6eb6087fd"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/PAPER-TRADING-AND-PERFORMANCE-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "17f2a9df173b8e8a34fce1fda0c84731708b9781",
+      "sha256": "ef3ebf89a78c9589e9d4cd1ad94a8cae72aeec139fe023ef2f92f4b0a3717f0b"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/PRIZE-FUNDING-AND-ENTRY-FEES-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "bd90774898a1a396291f26f2e91c9b5305e0d558",
+      "sha256": "f1c01d6df475cd89ea8e4021cd3331b608768101a8d22fe8aa68f8287029413a"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/PROJECT-COIN-COMMUNITY-HUBS-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "1f5af21727e0b8d6a426e07f8d2d54e9ea445ac6",
+      "sha256": "e93b4b4b0d5e5c534c89cc8605716b17a38e032d719f6794aec0840d3f2b5278"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/QUICK-LAUNCH-PRESET-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "25e6ff42f76babba61ced06df7ec9849a137d671",
+      "sha256": "abcee4a5ff13a97f6620a70ba3873e44b8d1553e99f4a8bbfe799fd8c1c2bc85"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/RANKS-BLOOMS-X.md",
+      "mode": "100644",
+      "blob": "bc91a348afda420c1420afde96d28610ccb7ea72",
+      "sha256": "5e24ae3cf7e55a3c4e365f837a3c0265eff05232f74ff385d21c39b3ddbae98e"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/REMAINING-MAJOR-DECISIONS-REVIEW.md",
+      "mode": "100644",
+      "blob": "bad5bc1133d7f8ca2e90b7d684b13f95e265363d",
+      "sha256": "5f50f5902d02932bf97a35e9506e49f2aba7c1667c114be9df539d0450be910a"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/SOLANA-ETHEREUM-LAUNCH-DEPTH-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "575d9bb00a0e5c900b172956ae3137768b616961",
+      "sha256": "ff9d3ee60a5d9fdf1d1a31fc3d0f80a30a806e247ea6b9104a1d7ca04ef2f54c"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/SOLANA-ROBINHOOD-LAUNCH-DEPTH.md",
+      "mode": "100644",
+      "blob": "e391329423167195a8f6baeeba918987a7def33c",
+      "sha256": "c22ad59526cb163a3276bb3061adab36ce4b97daf22cdcff7f1495302d58ecef"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/STANDALONE-COPY-TRADING-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "4ad255352331c8c3f44406e3c820c52b185367b6",
+      "sha256": "bfaef3ee6244e9039dc06f0423b14f37d603cb27294297b487a7c9c93f6980bb"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/SUBSCRIPTION-CHANGES-AND-RUNNING-AUTOMATION-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "04591a23c62bba0a40f4ba63f24d1f7eb6f49ca3",
+      "sha256": "9ec6bdc5caf3861ce4c5593b5bfd3e9b6973b0cbe2fc8e48e61e0aadde67e860"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/SUSTAINABLE-TOKEN-GROWTH-RESEARCH.md",
+      "mode": "100644",
+      "blob": "01a51e3f2f696bdaed0d70ee776de5a3e99f99a0",
+      "sha256": "fc22af4884e72b3de4e422429b73b88aaa4fb4094b94033797a044ebc987edaa"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/TENX-LEVERAGE-REFERENCE-REVIEW.md",
+      "mode": "100644",
+      "blob": "8e3e43425d5d4a4dd7c6ba2c283cdd04e7702a9e",
+      "sha256": "837bada3b6fa4d5a8e8135ca83c2cba9dc426a5e4d037cb46853690a3cf4e7eb"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/TOKEN-SUPPLY-ALLOCATION-AND-AUTHORITIES-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "85b69e4a31c2641526c47d98addf95c0faf75dc6",
+      "sha256": "35fba59fd7e0e3a35033acd89eefb5498db71b36ed7a82f3baef887f9ef44b82"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/TOURNAMENT-LAUNCH-SCOPE-AND-PRIZES-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "99695e8d7e25803eec1625f00bbec4379a3880ad",
+      "sha256": "259277d2bbd09b3f0034aeb6460ac76799b3badb6bcbb79f813d9644f0d47f0d"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/TRADER-OUTCOMES-RESEARCH-AND-DIRECTION.md",
+      "mode": "100644",
+      "blob": "c6f79cf20c3d141e26722e75d170a3adab91c575",
+      "sha256": "e1207cb59ea536ce01e6bad130ff9e25a2312f3ee9cfb6cfb2f57cf4d9723caf"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/TRADING-TERMINAL-FEE-COMPARISON.md",
+      "mode": "100644",
+      "blob": "085e7d8a14b8678201a1ed862d8779aa830b1a8f",
+      "sha256": "6411561876e1da85ae07a383f08610882c6819ddc1280f1941de315638937b2f"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/VALIDATION-2026-10-23.json",
+      "mode": "100644",
+      "blob": "25b649c752a9cb6ecd53d13f26bcb656faa87b04",
+      "sha256": "5f64fc795c0393917a0440f7917ae4433fff7b415ec84dd0f591e65455b594e9"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/WALLET-CONTROL-RECOVERY-PROPOSAL.md",
+      "mode": "100644",
+      "blob": "c870a1a0d7d5ba4d7c39d66bfb45b2e59808ca71",
+      "sha256": "26f52e6daf46de11cd820d855b027d6cd3c39313879c47ff054e13565e474213"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/01_SCOPE_AND_JOURNEYS.md",
+      "mode": "100644",
+      "blob": "c1f911c74cd3261d6c68b531b17b5bec3fde7389",
+      "sha256": "936bea1152bbb8bcc61ac347ed80253f6b1f2ef2771f6719b7ef7d89554c995c"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/02_ARCHITECTURE_AND_DEPENDENCIES.md",
+      "mode": "100644",
+      "blob": "2936fa8656a941b46bbfb0da55036e585b3c0397",
+      "sha256": "097b0b46d56a3ff260e16d721e2e0468371800f5916dfdcd8dbc7283cc0d5692"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/03_ACCEPTANCE_AND_COVERAGE.md",
+      "mode": "100644",
+      "blob": "f9cb74b5ef61f7106690104cbd78a39997f09009",
+      "sha256": "77de40574e150978a788311c7cfe8ccb399767480f76ca0f0569645d614e066d"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/04_EFFORT_AND_COSTS.md",
+      "mode": "100644",
+      "blob": "e59743747b71477d61d5544ea0bb1d25615c70de",
+      "sha256": "bfb4bfa9204dfb1c553f6210122a881bc4359a26cc61a816cd9f16224e358556"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/05_AUTHORIZATION_AND_HANDOFF.md",
+      "mode": "100644",
+      "blob": "0a98e40a35a4a08150844e8a0d8dff87db3fabae",
+      "sha256": "fcf15fb338e7480cb7f391c56d3e4d559ae5a27ff4b0af1558a03770a5f23311"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/COVERAGE.json",
+      "mode": "100644",
+      "blob": "5fefebd72c13ec4d03df419cf4736e3d2b92d78c",
+      "sha256": "e661e32abe0b19bc6e6430498a758ce65dd0f06063db030c01901aaff42e16e8"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/MANIFEST.sha256",
+      "mode": "100644",
+      "blob": "cf2fdd92c48c14f8686fbecdfa8a59b158912ce4",
+      "sha256": "42833e35c273cb874e5be9ab1c680da405cf3a75688a751e40e3c9122c038542"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/README.md",
+      "mode": "100644",
+      "blob": "6e5100dc35c2b3ead1301437037f7bc13bb5e530",
+      "sha256": "1bf401773eab312f73e9367e62bb038a844bcd54769ce07376057a8dd82bf663"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/first-build-package-2026-10-23/VALIDATION.json",
+      "mode": "100644",
+      "blob": "022e6aa32f239b7dca64f6162653c78590f1f11a",
+      "sha256": "59bd2ce513683b6c519cdfe41a13e4c4a3a972e81620894b27442b78670f9afd"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/implementation-preflight-2026-10-23/01_REPOSITORY_AND_OWNERSHIP.md",
+      "mode": "100644",
+      "blob": "c2b8a729fe9fa125a0c468cf8e4f1663f91f70f9",
+      "sha256": "c39fb2c6ac507092bd067e82a1272b2d921c8122e1b38471df42f3f23119e4fb"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/implementation-preflight-2026-10-23/02_TOOLCHAIN_AND_SETUP.md",
+      "mode": "100644",
+      "blob": "d856d478ae37e4929cd1f38537c482fb469821e4",
+      "sha256": "28b8dc38071a9f18b8278b128c19948eb2d0bd1c2404c8a59d6a69f3c24f465a"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/implementation-preflight-2026-10-23/03_AUTHORIZATION.md",
+      "mode": "100644",
+      "blob": "ba93e2aa9c0b0bc1677f824ae0a48b609e0026fe",
+      "sha256": "0f3ba34523f67668da68542d83f90ad3d63947e7195526b4a2835930d8a60018"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/implementation-preflight-2026-10-23/EVIDENCE.json",
+      "mode": "100644",
+      "blob": "2616f25f2ba2b0d85c450232d8b5edc1c7c88d70",
+      "sha256": "f0773357a3a79e23d2a8f5342a4762c5f1bce9c8a2385dcf6a08ed4ebaa91b67"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/implementation-preflight-2026-10-23/MANIFEST.sha256",
+      "mode": "100644",
+      "blob": "a593126e4d2c4628c10f350ec53c18c66b1c95e0",
+      "sha256": "5bd6336655c8f828781ce535e5e17863bfe3893fcfbca885ecc60afe0efe3ee4"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/implementation-preflight-2026-10-23/README.md",
+      "mode": "100644",
+      "blob": "8fc5ae1abd0451e31a9f455486e511a82453dfc0",
+      "sha256": "bc210813f61876c0fb53a30a556a6dc0cc432f473e464973e46b9f048569852b"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/implementation-preflight-2026-10-23/VALIDATION.json",
+      "mode": "100644",
+      "blob": "db20ff15053140cc69fbfe14f84e605337458200",
+      "sha256": "09771755d5fc6a8ccd8aa1c06218533bff07783435053479b5819de86e5c1360"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/01_NETWORKS_AND_PROVIDERS.md",
+      "mode": "100644",
+      "blob": "0b6a87220e4a952e2de839d04b39f993fd9fde39",
+      "sha256": "e4f0a5e6c8f38b7270f3b784697897ae02c51ce9cb5579255ee49d341d4d9d40"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/02_ARCHITECTURE.md",
+      "mode": "100644",
+      "blob": "6796261eecd58c50b69df39dfaabe42e491e2eb9",
+      "sha256": "042b4cb59c862edea0abd7c12227a547f787982a8d0ff3cab2cd6ba642eef866"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/03_ECONOMICS_AND_COSTS.md",
+      "mode": "100644",
+      "blob": "92a96d22d189cfba2f92f33299bb3f7092edcf56",
+      "sha256": "f419dd67074a4026a600d559a17d56487fffb1c9def5408880ad0dfb8bb172ae"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/04_DELIVERY_AND_ACCEPTANCE.md",
+      "mode": "100644",
+      "blob": "b055f23e4769b12a1d30d938d598b725111f8f86",
+      "sha256": "6a1ed41cd0f947e57424c82b43c5dd2111775888343ebc3e5d7f052b3f3e7552"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/05_RISKS_AND_OWNER_DECISIONS.md",
+      "mode": "100644",
+      "blob": "c1e4cd9c48c3d8f2faf316aa05cae57ab390925e",
+      "sha256": "41750af2e85f15f8aed746f836bda0ad261b24fe94f4efd42aed65de0c9ebccf"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/06_HANDOFF.md",
+      "mode": "100644",
+      "blob": "c464ddd8e0254597583b7248a2405962aa4564da",
+      "sha256": "1ada0acab24f6477a7326f2c176a1d527d60c7c6ab300807b7ba30bd693e8037"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/07_SOURCES.md",
+      "mode": "100644",
+      "blob": "00c73515a9a005999c31815f6000c9af3df60251",
+      "sha256": "ee8d2944066db799c9300d5962600dea1a94a18594e95357a7b670ffbceb32f3"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/MANIFEST.sha256",
+      "mode": "100644",
+      "blob": "e246722d6003cf06df94c44435680a85cf624748",
+      "sha256": "631fd8ec22e25b9f9cb0ad977033d18f99727e453f80d1374d7b15e835a17ad6"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/README.md",
+      "mode": "100644",
+      "blob": "0ccf3574907f4350b9a3590c80cc47d7fd89f597",
+      "sha256": "4f49cd921e3ad3a9ab6efb625daa04ed9d96a9c3bbb52697346c2265ab34e411"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-feasibility-2026-10-23/VALIDATION.json",
+      "mode": "100644",
+      "blob": "53df437e9d9ee3c9a2d06043bdf293f37ace605c",
+      "sha256": "09848687390a7d9f702521bbaf327865ad0e4f10629f41c36ac323e0005f6022"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/01_PROVIDER_FINDINGS.md",
+      "mode": "100644",
+      "blob": "89fb5bbf3ce863968b6f8773c8088e67c3cdb2ff",
+      "sha256": "c151653197d3b390d1393d4918c29932fdb340b9b682835d5327e9a8f8cb3c4d"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/02_NETWORKS_AND_TRANSPORT.md",
+      "mode": "100644",
+      "blob": "7d75f55d1ea431ed3e1b0c5676af4255c033d550",
+      "sha256": "62a7f223e833ea5f980b6bbb99127c710b46ec0dd1500a39b766025dbb49aca3"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/03_ACCEPTANCE_AND_NEXT_STEP.md",
+      "mode": "100644",
+      "blob": "2bb1b6e839414315f0ec6dfa85a75fa638906468",
+      "sha256": "7f4e1d0e9b971033cd7fb150b10b23a71ce3e834e6f5e15d15f5bb337b5cdda5"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/CODE-PRESENCE-CHECKS.JSON",
+      "mode": "100644",
+      "blob": "4e9ffac330f44607d3b3fc98d86510d9e8892383",
+      "sha256": "9b7bdf65a22c0bec07e91c5f03b8ed5c7abe2d087b2756ada8552208e3e71145"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/INSTANCE_ASSESSMENT.json",
+      "mode": "100644",
+      "blob": "e8cd252b1bf374c8f0ab6cba557129274c8c89d0",
+      "sha256": "643fa7940cf59fd5b9af211938f08d2dc5470a215c8c7af922c525e2e58d3af7"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/MANIFEST.sha256",
+      "mode": "100644",
+      "blob": "42810e531ae2c91a01707de45d78f8884890fb82",
+      "sha256": "5faca334f7075a81637232479bbf22d2892a693ade9ae99db293b610c0db3619"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/NETWORK_BINDINGS.json",
+      "mode": "100644",
+      "blob": "f65fceab70583858709dbe9b823bcc32813025b3",
+      "sha256": "41850239059e6e8bfc680bbf934a261be3393b5dab5084cf121c8b2c7f70ef83"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/PRIOR-FILES.json",
+      "mode": "100644",
+      "blob": "447e934eb21c718f567f857c8fd64cf1ee35191e",
+      "sha256": "184b88ce59fdbd8389dde39e5d5ba28ac6f6b220558a8b517cd341a0ce42f0dc"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/README.md",
+      "mode": "100644",
+      "blob": "72d93a8f754e291bad043deb836717144e2d478d",
+      "sha256": "25c81f11a94a6ea29505ec21d16f920614760f93c52a1749e818d04c8329f555"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/ROBINHOOD-ASSET-READS.JSON",
+      "mode": "100644",
+      "blob": "07071a3c82edbdc2ba23101b7a91d61ed13433f6",
+      "sha256": "71addf49c4323827c83f1753dc4ccff238cfd8dea267091c91a1d5f56a3246ff"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/RPC-ATTEMPTS.JSON",
+      "mode": "100644",
+      "blob": "7a4f4c7d1b8a7ce5ea8fbb3d4837aa1731edfbce",
+      "sha256": "bb037eb6f5e487e6a56f42be8a8e1614c8474fedb2118cc981ba73bb6d7553ba"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/SOURCE_PINS.json",
+      "mode": "100644",
+      "blob": "6988b0652384fdc1f28362f95934743dc0b52ffd",
+      "sha256": "ba4ff41709ceebc66601a46a02e90a50a6d12a9fea69ed701c59f79be4dacf3f"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/VALIDATION.json",
+      "mode": "100644",
+      "blob": "ca494932132dec803acd332e6b07eb3e42a9dd8e",
+      "sha256": "eb8d9bd6badeaae0e1cef16088c86f0228436eace9b346df4a768db82cbba9eb"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/hyperevm_hyperswap_v2_factory.hex",
+      "mode": "100644",
+      "blob": "cd14c209032a7cc58e50c83d2dc4521f6597683a",
+      "sha256": "34741e9208382101f54f9c9213176f39984ce3eaa084fd99e57b382de7285989"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/hyperevm_hyperswap_v2_router.hex",
+      "mode": "100644",
+      "blob": "23e9068b6bd3dbd2a53af33713f29a385726620e",
+      "sha256": "98b62c3e4cbedd1a3b4de379e704497474f56772241443d9fba654efed44e891"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/hyperevm_v4_pool_manager.hex",
+      "mode": "100644",
+      "blob": "aff0b210fc4acf76154c015f8b2b12e1f8eb6259",
+      "sha256": "155f44bb606aee82274841ae767501d41e3a716789a753e9bc336eccfb75799e"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/hyperevm_v4_position_manager.hex",
+      "mode": "100644",
+      "blob": "103045ebfc4aa0edb1d9bfee8734123ada9612e6",
+      "sha256": "6575b1a88dde52e46058b5ead4dc4b0bbd214b6293e5d67786de2ec3b59c548c"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/robinhood_pool_manager.hex",
+      "mode": "100644",
+      "blob": "6e5d4bb67e90413d01f4e5fc39560b3eb777581c",
+      "sha256": "dc9622b1fc330db4b042937696cb18f2fd04f9044f19cca3a74a0ea47bf3352f"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/robinhood_position_manager.hex",
+      "mode": "100644",
+      "blob": "d80db5c50e502e6fd1dc5c235bc635136432491a",
+      "sha256": "1cf96ad1c31be16eb4d2282db93e8a69d9d04aee578ed9d9ed3cbf4024034ab8"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-technical-feasibility-2026-10-23/observed-runtime/robinhood_router.hex",
+      "mode": "100644",
+      "blob": "51537115e1b114423276611c108263689776600c",
+      "sha256": "9c00a5f73066268a70fb4b149a87dc0112d6126922ab10950498eee359dec544"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/01_COMMON_SPECIFICATION.md",
+      "mode": "100644",
+      "blob": "23d01263e3652046f494da3dab1546d243942ac5",
+      "sha256": "e100876b74697d70af621e60b530dbaf1b4df48bc42a186080e2c2586ab4cc3f"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/02_PROVIDER_TEMPLATES.md",
+      "mode": "100644",
+      "blob": "9e822f1e2335d3423731056cf6a51ba3ff94d91f",
+      "sha256": "8cca2b61d28d94ea6286f5b40ca1c31fbf0117d789ac1e786a48f55ae74f0d67"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/03_QUALIFICATION_PLAN.md",
+      "mode": "100644",
+      "blob": "ed811f0159cecc8071177e133c646e61471211fe",
+      "sha256": "16dbf6e163adc129fc9bfdc3bd07606dc2e39c2378330f54139305ee63bf6f91"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/MANIFEST.sha256",
+      "mode": "100644",
+      "blob": "ad574d24be62a4504bfbd55c263a89f10509d984",
+      "sha256": "7afbca5fbc67cd09373805bf6c10bf77d0a85f119e4331198e30b7461db85f57"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/PRIOR-FILES.json",
+      "mode": "100644",
+      "blob": "b3735cbe9d0d2f58059ac220aa26930a59cffcc6",
+      "sha256": "e34c3faac498ba36d3e5b652d5ae17164b5cd2fa23f92368999d66325bd1c376"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/README.md",
+      "mode": "100644",
+      "blob": "e9066bbce07043af1b32c35093664eb7f2a680f5",
+      "sha256": "669c4e6e0ce0585d5f4a8d9eeb7a60ddb1a4602d06700ea0ac164ed5c95d22d3"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/TEMPLATE_REGISTRY.json",
+      "mode": "100644",
+      "blob": "0710eab1e2d8000450321b905f61d333bc081f58",
+      "sha256": "324380c5259ce92f53abc8878a262ab667867f831395cd50bcf4602616c2e936"
+    },
+    {
+      "commit": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "path": "docs/product-decisions/2026-10-21/launchpad-template-specifications-2026-10-23/VALIDATION.json",
+      "mode": "100644",
+      "blob": "7b583543406cab7d8a4fe38f2c1b3100cfd722c8",
+      "sha256": "a39b53cc1ef8ccaec3a8f97cc226d022057235ec356e0a15c5201d7490cedde8"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "blob": "e26d92a2839460be499753355e6a0e3f3f27198c",
+      "sha256": "35eae407768eb211279358e5f4ecedbb5a807e5f9138d23e0535677797c85914"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "CLAUDE.md",
+      "mode": "100644",
+      "blob": "f9e2f9cd7401978c97738e2e12ba92e02015586d",
+      "sha256": "d2742a02f0f7f67f0f6b86ddf76660e1a158a9dc16a1dfa5bd0bed1830ba43f2"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/DECISIONS.md",
+      "mode": "100644",
+      "blob": "ba150357c895c4b8c4c46ed41225a9dbe65619bb",
+      "sha256": "9b68c45ee086274a957ef6fbe10cdcd6ea4a03448a685cc0e6b4b8dfb73152b9"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/FOUNDATION.md",
+      "mode": "100644",
+      "blob": "9abab87f240c235a161c289e98b02635afcc77c1",
+      "sha256": "9492cb927a4d4f12f2cf8d2303af4325750add326530c3f1e9e3d0e5e7bcf348"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/OWNER_DIRECTION_2026-10-19.md",
+      "mode": "100644",
+      "blob": "61314b7cd2e674ad80f32fc6c13afb1251d44885",
+      "sha256": "b9cfb1789b73935e1a20a0cffa20549566790fc1b370902d80b17bf18fb10a5f"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/TOKEN_PAGE_SPEC.md",
+      "mode": "100644",
+      "blob": "e8fdd9f54a9e104574e5c75d7691928f5b193bb3",
+      "sha256": "82e2ba5070913875244f6820ad60f6e97a2eef19400819e7bbd19ce1e8482965"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/recovery/2026-10-19/03_COMPLETE_PRODUCT_VISION.md",
+      "mode": "100644",
+      "blob": "19cb7b6c458c1ac3fd06f6f7c0543fbbb6d04994",
+      "sha256": "0a57d55bb31cca40f1c617dd2bd327fed89f3c8843111a4d6a96d1f1456a453e"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/recovery/2026-10-19/04_COMPLETE_SCREEN_AND_UX_BLUEPRINT.md",
+      "mode": "100644",
+      "blob": "848c382391690e71ccb0c934a80365a0a21273dc",
+      "sha256": "e931dba9bbafe126cf3a8bd25ab82cb8446713a149e0248c1092b5fb4b49fa28"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/recovery/2026-10-19/05_TECHNICAL_ARCHITECTURE.md",
+      "mode": "100644",
+      "blob": "385ebd3abcf5cf4237d4783e7182c88fa01f9765",
+      "sha256": "ad30f942b3491b154f77642129fbb7bbbcb722a1590af8c0f6c85427e075e20d"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/recovery/2026-10-19/06_BUSINESS_AND_COMPETITIVE_STRATEGY.md",
+      "mode": "100644",
+      "blob": "cba0e1d4d348c89e07bfdae6af4bad446873cb1c",
+      "sha256": "94b71ed8b8506669592f19b736e7da4837cbab020876e59bd1f4411a68b97560"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/recovery/2026-10-19/07_PRODUCT_DECISIONS_FOR_OWNER.md",
+      "mode": "100644",
+      "blob": "0e02718d8d5d14c12db83f16475fe874a2bf579a",
+      "sha256": "5f8b60cc3050fa11b4a541f342911837c45940345ce3fcc5716d4db058d9e320"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/recovery/2026-10-19/08_DEVELOPMENT_ROADMAP.md",
+      "mode": "100644",
+      "blob": "893744ec0300baceba8af0dcc529e571d3393658",
+      "sha256": "f1d3d234a930c8f2e382664ecae91f09cbc783d33f0e49397e5bd711128ede05"
+    },
+    {
+      "commit": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "path": "docs/recovery/2026-10-19/10_EXECUTIVE_OVERVIEW.md",
+      "mode": "100644",
+      "blob": "10a734225e906e4ecc6cb5064792e6676585d4dc",
+      "sha256": "415683d7d772097cbae32dd144eb8bd95f5716215d301ddcc0f6ad1ba1cb3b6f"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/01_RECOVERY_REPORT.md",
+      "mode": "100644",
+      "blob": "ff349caa56fb74fe9ef86595db54a3206208937c",
+      "sha256": "f4d1c382d177b4a043c9abbe1e78cf10e6f0c969257a48ee20205e7f467f32ec"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/02_HISTORICAL_DECISION_REGISTER.md",
+      "mode": "100644",
+      "blob": "056986cc719b2f477ac73da69caeab2569db4262",
+      "sha256": "5d95afffd5624e3adebc98490fab37d3b91387f7df5a221b5843ddeff5e002e0"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/03_COMPLETE_PRODUCT_VISION.md",
+      "mode": "100644",
+      "blob": "2e295b3abc91f0ec7ca8b97f19f3af6d124ef7de",
+      "sha256": "9c91a0db88706ca4624f86b20d9d641dd018ce2d9ea86dd418ac09b0bd4080a2"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/04_COMPLETE_SCREEN_AND_UX_BLUEPRINT.md",
+      "mode": "100644",
+      "blob": "9dc8d49a0a530e24d35b0dca80082330275e8eb6",
+      "sha256": "d44797ac239c6dd78978149ac705ba620dc2f32fd8e6e1e915f103b78f340b14"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/05_TECHNICAL_ARCHITECTURE.md",
+      "mode": "100644",
+      "blob": "feac2bcfa909e1953a96358111717b87197c16b6",
+      "sha256": "1674ad09d443579f2d24f00c197e84507eaf861be39b67bf81adcd29cdabda82"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/06_BUSINESS_AND_COMPETITIVE_STRATEGY.md",
+      "mode": "100644",
+      "blob": "03ac77e3394eeb32da6c9a08d57a77cf502e5697",
+      "sha256": "c5724f6566aa9c4ddb2b1a06b4cc1f372b12906da3830a2fdff88bc8f37e332a"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/07_PRODUCT_DECISIONS_FOR_OWNER.md",
+      "mode": "100644",
+      "blob": "446923284c3ddaf36f7a13bad6eda99b8090a201",
+      "sha256": "d75fae09e26337d10882cdce437edb10c51e83999c107db02ea0df71bfd351eb"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/08_DEVELOPMENT_ROADMAP.md",
+      "mode": "100644",
+      "blob": "65883f79352452ab580cfe0b636b08fc84f5b28b",
+      "sha256": "c1a57c708d9d7f51cd66111e312978f12ae88007cc10ebe361f188eac9f4f437"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/09_HISTORICAL_SOURCE_INDEX.md",
+      "mode": "100644",
+      "blob": "c5d6733ebd58e5c0bc16c5126f94fe761337cd41",
+      "sha256": "1e3c35bff378ee8738e04f59f50a0e2d9437cc42936cbd36cce5029b97fa57f7"
+    },
+    {
+      "commit": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "path": "docs/recovery/2026-10-19/10_EXECUTIVE_OVERVIEW.md",
+      "mode": "100644",
+      "blob": "3ab8aad0508d765e23d11f9b5a3eab773a42f3fd",
+      "sha256": "dadf39cb6eab5a56b6d33117ca54c4915a80e975d7ee41fca9bbfbb939366c3d"
+    },
+    {
+      "commit": "7113229c1d792257b7894305f360d55604aaec3f",
+      "path": "docs/bark/engineering/2026-10-27-cp-c04/EXTRACT.py",
+      "mode": "100644",
+      "blob": "8ba3ef072c67e3e8325f7969720d8a525cd46875",
+      "sha256": "5d59a6fafda5002828b06c02dd6848a146003ce163310fa9382001b76d08c8e1"
+    },
+    {
+      "commit": "7113229c1d792257b7894305f360d55604aaec3f",
+      "path": "docs/bark/engineering/2026-10-27-cp-c04/INITIALIZATION.txt",
+      "mode": "100644",
+      "blob": "a8ad7f969105767920b38e2af3b1911cf8293e93",
+      "sha256": "0dcb238cc7dc9c1915ad53acfb733a688f05065b40f42ae242e630762d37ae98"
+    },
+    {
+      "commit": "7113229c1d792257b7894305f360d55604aaec3f",
+      "path": "docs/bark/engineering/2026-10-27-cp-c04/PACKAGING-CHECK.json",
+      "mode": "100644",
+      "blob": "28e2cddaf2069af16f251c150750831e08068bbf",
+      "sha256": "c5233bd7b070e730bdaa28faeb9ec2f53273341e00dde7ea3d9c26e5acdb1c82"
+    },
+    {
+      "commit": "7113229c1d792257b7894305f360d55604aaec3f",
+      "path": "docs/bark/engineering/2026-10-27-cp-c04/README.md",
+      "mode": "100644",
+      "blob": "1242d03ae52dd78146b45bc42d13602adb8ec0e0",
+      "sha256": "04a4dc9d2040f64db3cbef4e6ef6dfcbd09ad9c4a503b468fe925be23635e966"
+    },
+    {
+      "commit": "7113229c1d792257b7894305f360d55604aaec3f",
+      "path": "docs/bark/engineering/2026-10-27-cp-c04/SHA256SUMS.json",
+      "mode": "100644",
+      "blob": "5d0b204265fcf760346661d00a618bf8aff35ceb",
+      "sha256": "2eafd842b964937827acaf380da898faa39f1c5a559d996d93afdab0bdee27d9"
+    },
+    {
+      "commit": "7113229c1d792257b7894305f360d55604aaec3f",
+      "path": "docs/bark/engineering/2026-10-27-cp-c04/SOURCE-RESOLUTION.json",
+      "mode": "100644",
+      "blob": "ee9cdbaf32d5062ac040b30a1ea09a3f5397d5ce",
+      "sha256": "9b8b70f9739b95619b3942339ff44e9a7cb29f867192f174c0fc8277ee3b93a6"
+    },
+    {
+      "commit": "7113229c1d792257b7894305f360d55604aaec3f",
+      "path": "docs/bark/engineering/2026-10-27-cp-c04/SOURCE.json",
+      "mode": "100644",
+      "blob": "5f6f02371d5c7d3405f00ab165d0fc23d1ed293c",
+      "sha256": "8d5cc5e4340906bb62d02753d992ae518dd0f865e6116b1087a813fecb5beec7"
+    },
+    {
+      "commit": "7113229c1d792257b7894305f360d55604aaec3f",
+      "path": "docs/bark/engineering/2026-10-27-cp-c04/TASK.json",
+      "mode": "100644",
+      "blob": "8f441ea40555d26130b8334934230f39c5fd0c4d",
+      "sha256": "944d78967109dc063feec60296cee5b1240d0ca8495dda27ca87f98ff910a125"
+    },
+    {
+      "commit": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+      "path": ".github/workflows/quality.yml",
+      "mode": "100644",
+      "blob": "17f5c5d0398d9bb755345d462005d14226a21789",
+      "sha256": "4c40b4aa2b5ceb1a92c893f9bda12738255f0212bc2b2dfa440eb027cb2e3a37"
+    },
+    {
+      "commit": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+      "path": "scripts/check-static.py",
+      "mode": "100644",
+      "blob": "73dc22977663bc9c830ddfb4b07586dd62e58a52",
+      "sha256": "ac3eb4f82cc39e54b69a317ed7a4971c62b3624ec21e298dcc0deccb1f4d8d22"
+    },
+    {
+      "commit": "e9f87e1c6dadd84e03c11362f0eeba7c2e640209",
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "blob": "5991852fe792b4ee981feb8990628624d2e5dbda",
+      "sha256": "cbea084cdfae546f1eae89c8ef41543fa40d4dbe5b7a798e8c54aba1e8dd4a0d"
+    },
+    {
+      "commit": "e9f87e1c6dadd84e03c11362f0eeba7c2e640209",
+      "path": "docs/MIGRATION_HANDOFF.md",
+      "mode": "100644",
+      "blob": "3e30b1907a2ea5ab970ed95298ba4a091e242ca7",
+      "sha256": "abe7adff0ba10720cb8dee486cdbebe5a8494699af42039b8a9635168113cb99"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/AUTH-DIAG-ERROR-ENUM.json",
+      "mode": "100644",
+      "blob": "8582d12f029e38c15eb1aa6d63aa2035878321bf",
+      "sha256": "6d9fa4812b0fe2384cea4e46c4846fc83ef7dc17699b464c417a8a5c1e879694"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/AUTH-DIAG-SAFE-MESSAGE.json",
+      "mode": "100644",
+      "blob": "a7e8b5444c3ab1451cc92556dded54e5bcc6349c",
+      "sha256": "13b43be151fa46cedc147a380b5d1f810504acb2e3620e78b811005c7e8295c1"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/AUTH-DOCTOR-TARGETED-METADATA.json",
+      "mode": "100644",
+      "blob": "71cd2ee6ad31f9e773e5707e7467007015b867d1",
+      "sha256": "a4c7e68168041efd4982fc4e6262eafcc5384f722bb79ac96bf89009e3d547b3"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/AUTH-POSTREFRESH-TRANSPORT.json",
+      "mode": "100644",
+      "blob": "f8cc78f3bdbb70acb7cd01531097251102300b8c",
+      "sha256": "31caa9c97dd64e03a875886a3c4b694204964bbcd2df8794988e0af5e3913a15"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/AUTH-RUNTIME-SELECTOR-NAMES.json",
+      "mode": "100644",
+      "blob": "62a82176c09fc56a89d1537cdc5aa0c30dc1b50d",
+      "sha256": "bb34c00215ffa790393044a0617e356bb15eeef6658f8f961495256a369fe9e7"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/AUTH-SUPPORTED-REFRESH-RESULT.json",
+      "mode": "100644",
+      "blob": "39c984946a121a2c54c9133a76de0329fee76a14",
+      "sha256": "156c66d61c3f9b6369fb9ab4df31648c2ac07c76a5ca2f3204197a83d054a33d"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/INSTALLED-GetAccountParams.json",
+      "mode": "100644",
+      "blob": "445e90c101fc1290c615cc2795a03b3e3317e656",
+      "sha256": "30b545275f60975b55bd6fbaafd70f15505801d14168ee82d3931b6e93c78aab"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/OWNER-ACTION.txt",
+      "mode": "100644",
+      "blob": "a58477598f1b0a46de8765b3c0a72b171e4ecc44",
+      "sha256": "8187ee9048c747044d694ebdec28b263e5783d98620bee7e012baca9f846dd1f"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/RECEIPT.json",
+      "mode": "100644",
+      "blob": "3c34432ca982b81c715596e9d0b5e3d83b798a53",
+      "sha256": "d9b73a3ebb01e5e4c32c5c18f3cc68b538c160d0b0b96994c27b1aee57616665"
+    },
+    {
+      "commit": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+      "path": "docs/bark/engineering/2026-10-26-ae-pilot/auth-diag-01/auth-refresh-once.mjs",
+      "mode": "100644",
+      "blob": "ff22f70713aa70263d2061cb079d4e91cfd2dd34",
+      "sha256": "6ea6a5f6b2d39bb5f4a9764f9774be8e21b2e4a37ef5905d23d2f7ab524d2b17"
+    }
+  ],
+  "source_repo": "work/bark-core",
+  "historical_shallow_export_unchanged": true,
+  "authority_transferred": false,
+  "existing_verified_mac_bundle": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/preservation/2026-10-28/repository-3.bundle",
+    "sha256": "7a0afd323ca23889bd2369da7f979adc82923fb500d4bd283e2ffa7af9235f88",
+    "bytes": 70376287,
+    "all_nine_original_heads_advertised": true
+  }
+}

@@ -1,0 +1,31 @@
+BARK — OWNER-APPROVED DUMMY-ONLY GITHUB MCP PILOT
+
+I approve this bounded compatibility pilot on Grok's cloud computer. This is separate from operational credential setup. Use no real key, existing OAuth login, browser sign-in, Git credential or fallback account. Preserve all Bot history and both existing permission-probe branches.
+
+1. Inspect cloud OS/architecture, available runtimes, command-MCP registration schema and secure-variable binding metadata. Report names/schema only; never dump environment values, credential stores, browser cookies or unrelated files. Verify whether two command connections can each receive a distinct secure variable as GITHUB_PERSONAL_ACCESS_TOKEN without exposing or persisting its value. Do not request or create any real secret.
+
+2. Use only GitHub's official github/github-mcp-server release v2.0.3. If supported by the observed cloud platform, download its matching archive into /workspace/bark-migration/grok-mcp-pilot and verify SHA256 before extraction/execution:
+
+Linux x86_64:
+https://github.com/github/github-mcp-server/releases/download/v2.0.3/github-mcp-server_Linux_x86_64.tar.gz
+SHA256 f797c20fe02a755865d0e2d46184ab47e31bf1619b0855b8d89c531e45a651c2
+
+Linux arm64:
+https://github.com/github/github-mcp-server/releases/download/v2.0.3/github-mcp-server_Linux_arm64.tar.gz
+SHA256 5d2ddc71273fec8917e8f42cf19f26a6bd7acbb679b3a57de2917018b2eadf82
+
+Stop on an unsupported platform or digest mismatch. Do not install Docker, packages, services, tunnels or a custom intermediary; do not build from source. Read official version/help and pinned configuration as needed.
+
+3. If supported, start at most TWO temporary official stdio instances with a scrubbed environment and deliberately invalid NON-SECRET DUMMY credentials only:
+Core profile: stdio --read-only --toolsets=context,repos,issues,pull_requests
+Research profile: stdio --tools=get_me,get_file_contents,get_commit,list_branches,create_branch,create_or_update_file,push_files
+
+Call only MCP initialize and list-tools. Do not invoke get_me or any other GitHub operation. Do not reuse the production connection names; use bark-pilot-core-dummy and bark-pilot-research-dummy. Do not assume placeholder interpolation works. Ensure inherited GITHUB_* configuration cannot widen either profile. If safe environment separation or the supported host binding cannot be established, stop and report it.
+
+4. If a secure-card compatibility test is necessary, label it DUMMY TEST and use only a deliberately non-secret test value. Never collect a real PAT. Verify separate binding without printing secret values. Stop both pilot processes afterward. Preserve non-secret configuration/evidence; do not remove existing work. Clearly report any dormant pilot registration that remains.
+
+5. Return exact host schema, binary version/archive digest, observed transport, tool lists, how two secure variables would bind, what was actually tested and precise limitations. Successful dummy transport does not establish real GitHub permissions or readiness.
+
+Permission correction: GitHub Contents write can also authorize PR merge endpoints, even without Pull requests write. A hidden merge tool does not remove that underlying credential power. Identify the unresolved enforcement requirement; do not invent a no-merge guarantee or relax it.
+
+No real GitHub repository read/write, file/ref changes, Issues, PRs, merges, disconnects, logouts, revocations, payments, account/team conversions, new identities, messages to other Bots, feature work, worker activation or V2 cutover. No permanent broker or system service. Stop after the pilot report.

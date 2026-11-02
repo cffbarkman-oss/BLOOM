@@ -1,0 +1,8 @@
+Official source: https://docs.github.com/en/rest/commits/commits#get-a-commit
+Section: Get a commit. Retrieved through the web tool on 2 November 2026.
+
+GitHub documents pagination of the diff-file listing when a commit changes more than 300 files, with a maximum listing of 3000 files. The commit identity metadata repeats on every page.
+
+Exact excerpt (18 words): "Each page contains the static commit information, and the only changes are to the file listing."
+
+The preserved attempt created a 466-file change. Connector readback of the actual commit returned 300 diff-file entries and complete App/service-signature metadata. The original helper did not preserve response headers or BoundaryError message, so the original Link header is an inference supported by the documented behavior and reproduced transport test, rather than an independently saved raw header.

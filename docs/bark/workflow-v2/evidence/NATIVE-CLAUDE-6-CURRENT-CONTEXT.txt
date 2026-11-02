@@ -1,0 +1,104 @@
+Everything below is read-only. I did not modify, dispatch, commit or message anything. Bash was unavailable, so I read the worktree's git files directly.
+
+```json
+{
+  "role": {
+    "value": "CLAUDE 6: native Claude Code, claude-sonnet-5-5, target_directory claude-6, configured target, active=false, environment_verified=false",
+    "blocker_listed": "Complete task context/handoff qualification and reproducible current-settings launch",
+    "native_model_boundary_verified": true,
+    "source": "WORKER-ROSTER.json (workers[id=claude-6]); AUTHORITY.md actor table"
+  },
+  "observed_worktree_and_base": {
+    "evidence_filesystem": {
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/claude-6",
+      "gitdir": "bark-core/.git/worktrees/claude-6 (from the .git pointer file)",
+      "branch": "v2/prepared/claude-6 (from worktrees/claude-6/HEAD)",
+      "branch_tip": "d9d282f871a105c2c7944383d1fc9d46ab89f05c (from refs/heads/v2/prepared/claude-6)",
+      "status": "clean at session start (gitStatus snapshot). I could not re-run git status."
+    },
+    "policy": "d9d282f8 is the published engineering carrier, 'not current main and not the unpublished cloud metadata delta' (KNOWLEDGE.md). The prompt also says it is accepted carrier history, not an activation event.",
+    "research_mirror_pin": "7f67981c… is given in the prompt only. I did not verify it. Newer adopted sources must be refreshed and pinned at task preparation."
+  },
+  "target_implementor_count": {
+    "value": 13,
+    "composition": "WORKING 1 (Codex Sol Medium), WORKING 2-6 (DeepSeek V4.1 Flash-1017), CLAUDE 1-6 (Sonnet 5.5), ASTRA SPECIALIST (Codex GPT-6 Astra Medium, on demand)",
+    "excludes": "both Opus roles, PROMPTS, CONTROL, reviewers, Grok",
+    "source": "CURRENT-STATE.json current_facts.target_implementors; WORKER-ROSTER.json configured_capacity; AUTHORITY.md"
+  },
+  "prompts_control_boundaries": {
+    "PROMPTS": "Sole roadmap, priorities, decomposition, dependencies, specification, allocation, design consistency, progress, recovery and decision hub. Reads current GitHub and prepares concise owner-dispatched assignments. It has no autonomous interchat messages, worker launches or integration.",
+    "CONTROL": "Sole final handoff acceptance, verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback. Native Codex Sol High. It is not a competing product planner and has no production release or approval bypass. It is currently dormant.",
+    "owner": "Final product, major architecture, sensitive permissions, finance and release decisions. Manual owner dispatch is mandatory.",
+    "source": "AUTHORITY.md; TASK-PROTOCOL.md; REVIEW-PROTOCOL.md"
+  },
+  "task_statuses_and_id_allocation": {
+    "lifecycle": ["Proposed", "Awaiting Owner Decision", "Ready", "Reserved", "Implementing", "Ready for CONTROL", "CONTROL Review", "Needs Correction", "PR / CI", "Merged & Verified", "Blocked", "Cancelled or Superseded"],
+    "ids": "001, 002, 003 and onward, plus a plain-English title. The canonical technical identity is the Core GitHub Issue URL.",
+    "allocation": "CONTROL keeps one protected number-to-Issue index via scripts/bark_task_records.py. PROMPTS requests numbers through that same allocator. Workers never invent numbers. Allocate only after the Issue exists, with a stable operation ID. A retry returns the same binding and changed replay inputs fail. Numbers are never recycled. Retries and corrections keep the same task. CP-C03/PS10 identifiers go in legacy_references metadata.",
+    "contracts": "Version 3 enforces the current IDs and states. Version 2 is readable for history only.",
+    "board": "Existing private Project 1 only. All twelve labels were read back (evidence/BOARD-FINAL-LIFECYCLE-READBACK.json, referenced, not opened).",
+    "source": "TASK-PROTOCOL.md"
+  },
+  "implementation_stop_rule": {
+    "rule": "A source edit requires one verified current task, reservation, owner, base and scope. Implement only the approved task, run tests, fix within scope, do a full self-review and verify every acceptance criterion or record exceptions. Then submit a complete durable uncommitted handoff to CONTROL and stop. Never commit, push, create PRs, merge, change credentials, contact other chats or deploy. Own passing tests are not CONTROL acceptance.",
+    "idle_rule": "A prepared environment without an assigned approved task stays idle. Do not replay old tasks. No model or provider substitution.",
+    "current_application": "No task is assigned, so no implementation is authorized.",
+    "source": "WORKER-CONTRACT.md; TASK-PROTOCOL.md"
+  },
+  "design_palette_and_release_order": {
+    "palette": "Obsidian & Champagne. Green is reserved for financial gains. Dense desktop and purpose-designed mobile. Defined in 06-DESIGN-ART-AND-MOTION.md plus the later Obsidian owner amendment. I did not open those files; this is from the KNOWLEDGE.md index.",
+    "release_order": "(1) Complete standalone Solana launchpad. (2) Token discovery/trading marketplace. (3) Broader Home of DeFi expansion. Launchpad-first is sequencing, not cancellation. The research/tools marketplace is a later initiative 143 and is distinct from the token marketplace.",
+    "source": "KNOWLEDGE.md (pointing to docs/bark/amendments/2026-10-25-launchpad-first/)",
+    "design_status": "Design approval, an immutable approved artifact and independent worker retrieval are still pending (CURRENT-STATE.json current_facts.figma and still_pending)."
+  },
+  "cp_c03_and_cp_r01_disposition": {
+    "state": "PRESERVED_UNACCEPTED_NOT_APPLIED",
+    "cp_c03": {
+      "original_candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+      "local_base": "03121a5f68dfbe755da7cac8acceb11ca67618f3",
+      "lease": "CP-C03-local-chart-clock-r1-01, generation 1",
+      "correction_patch_sha256": "d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435",
+      "status": "Unaccepted. The author reported 14 tests and static/server checks, but browser and independent acceptance are absent. The original failing browser evidence is preserved (CUTOVER.md). The correction is saved evidence, not accepted code."
+    },
+    "cp_r01": {
+      "session": "8685ffa2-985b-498b-b3d6-fdb039621942",
+      "status": "RESULT_PENDING_COORDINATOR_ADJUDICATION",
+      "scope": "It reviewed the original candidate, not the correction (not_review_of_correction=true). Do not replay its stale not-started reservation."
+    },
+    "rules": "No lease was revoked, result accepted, successor launched or runtime file changed. They are reconciled separately and never promoted by delivery alone. No legacy task is scheduled automatically.",
+    "source": "quarantine/DISPOSITION.json; CUTOVER.md lines 13-14; KNOWLEDGE.md"
+  },
+  "review_scoring_instruction_and_safety_override": {
+    "exact_quote": "Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.",
+    "override": "This applies to ordinary noncritical findings only. Mandatory security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores. A score of 5 or more warrants evaluation, not automatic rewriting. No imagined defect becomes confirmed without evidence, and scores must not be manipulated.",
+    "companion_quote": "Do not design for rare or future cases nobody asked about.",
+    "source": "REVIEW-PROTOCOL.md"
+  },
+  "activation_status": {
+    "authority_contract": "V2.1 approved target; inactive",
+    "active": false,
+    "roster": "individually_verified=0, currently_active=0, complete_environment_qualifications=0, proven_parallel_implementations=0",
+    "transfer": "No operational transfer has occurred. Old WORKING is owner-frozen and CONTROL is dormant. Directory names, model probes and passing local tests do not appoint a controller.",
+    "source": "CURRENT-STATE.json; WORKER-ROSTER.json; AUTHORITY.md"
+  },
+  "unresolved_dependencies": [
+    "Retirement of the actual old automatic/live paths, a final check for a current remote writer or scheduler, and external quiescence before cutover",
+    "Complete task, context, permissions and handoff qualification of each environment, including correct native launch with current settings (CLAUDE 6 is among them)",
+    "Fair Harness-only comparison for DeepSeek. The DeepSeek harness is not yet selected, and actual account charges are unknown.",
+    "Full native pilots: parallel, recovery, CONTROL, CI, independent approval, merge and post-merge",
+    "No independent reviewer is available. cffbarkman-oss is the PR13 author and must not self-approve. PR13 is draft and the integration base rule requires review.",
+    "Design approval (D1-D5) and version pin, plus independent worker retrieval. Creative Architect local-output qualification and the Code Architect repair pilot are also pending.",
+    "New source changes need their own exact-head automatic checks. The three CI names passed on published 8fe26157… only.",
+    "Colleague setup (owner-deferred) and the effective activation event",
+    "CP-C03 and CP-R01 adjudication, plus the CP-C04 packet",
+    "Manual status update is the approved fallback, and the automatic updater is intentionally unconfigured. This is not a blocker."
+  ],
+  "caveats": [
+    "All of this is filesystem evidence of the policy text, not operational qualification. I ran no probes, tests or git commands.",
+    "Several CURRENT-STATE.json facts cite evidence files (for example evidence/NATIVE-CLAUDE-6-BOUNDARY.json) that I did not open. I report them as referenced, not independently verified.",
+    "The branch tip and the baseline SHA match (d9d282f8…). The clean working-tree status comes from the session-start snapshot."
+  ]
+}
+```
+
+I'm stopping here. No task is assigned.

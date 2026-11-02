@@ -1,0 +1,37 @@
+{
+  "name": "python-complete-suite-fixture-env",
+  "command": [
+    "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_bark_*.py",
+    "-v"
+  ],
+  "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101",
+  "environment": {
+    "PATH": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin:/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:/usr/bin:/bin",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-review-master-20261101/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_SYSTEM": "/dev/null",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_NO_REPLACE_OBJECTS": "1",
+    "GIT_OPTIONAL_LOCKS": "0"
+  },
+  "started_utc": "2026-11-01T20:35:07.242319+00:00",
+  "ended_utc": "2026-11-01T20:35:35.103655+00:00",
+  "exit_code": 0,
+  "stdout": "logs/python-complete-suite-fixture-env.stdout",
+  "stderr": "logs/python-complete-suite-fixture-env.stderr",
+  "stdout_sha256": "3c0c60b0c92e7a0fa4fa7197c2600e07a1703a86f9415d820aa6351aa3dd64cb",
+  "stdout_bytes": 462,
+  "stderr_sha256": "9ff603a496c8a6f3d7a4a45dd10426d50f81423080ea5249cd5a318e2bad0dc0",
+  "stderr_bytes": 19833
+}

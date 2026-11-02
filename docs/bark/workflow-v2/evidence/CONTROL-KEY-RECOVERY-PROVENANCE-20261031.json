@@ -1,0 +1,65 @@
+{
+  "observed_utc": "2026-10-30T15:27:02.799Z",
+  "app_id": 5541072,
+  "installation_id": 176882537,
+  "scope": "BLOOM only; existing grants unchanged",
+  "existing_keypair_id": 5105012,
+  "owner_answer": {
+    "question_item": "[\"request_user_input_async\",\"call_9a12e2fbc04d4535b9bbae81e6a95941\",0]",
+    "answer": "I don’t see a downloaded file"
+  },
+  "download_status": "NOT_LOCATED; owner does not see file; no claim of recovered private material",
+  "official_source": "https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps",
+  "official_fact": "GitHub downloads private PEM on generation and stores only public portion.",
+  "recovery_preparation": "Opened new Safari tab at existing App settings; signed in as cffbarkman-oss; fresh GitHub email-verification screen observed. Existing in-app tab retained for handoff.",
+  "new_key_generated": false,
+  "existing_key_deleted": false,
+  "private_key_read": false,
+  "credentials_imported": false,
+  "owner_required": "Enter emailed code directly in Safari and click Verify; then inspect key page before owner performs a replacement download.",
+  "V2_active": false,
+  "events": [
+    {
+      "utc": "2026-10-30T15:34:55.279458+00:00",
+      "owner_verification_answer": "done",
+      "observed_safari_title": "GitHub App settings - bark-control-cffbarkman-oss",
+      "credential_page_controls_observed": false,
+      "computer_control_gap": "Safari AX contains no page HTML after switch; screenshot timeout; existing in-app transport closed; single rebind also closed",
+      "owner_handoff": "Safari App settings: Credentials > Key pairs > New key once; allow download; preserve existing key; report downloaded filename metadata only. No further operator credential action performed."
+    },
+    {
+      "utc": "2026-10-31T22:10:36.294923+00:00",
+      "owner_answer": "downloaded",
+      "metadata_only_download_observed": {
+        "filename": "bark-control-cffbarkman-oss.2026-10-31.private-key.pem",
+        "bytes": 1675,
+        "symlink": false,
+        "owner_only_mode": "0600"
+      },
+      "helper_sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+      "qualification_matches": true,
+      "runtime_cryptography_version": "50.0.2",
+      "contents_read_by_agent": false,
+      "encrypted_store_present_before_import": false,
+      "new_GitHub_keypair_id": "not yet observed",
+      "old_key_unchanged_by_operator": true
+    },
+    {
+      "utc": "2026-10-31T22:14:25.279917+00:00",
+      "owner_answer": "Import finished",
+      "import_receipt_verified": true,
+      "encrypted_file_mode": "0600",
+      "actual_App_access_receipt_present": false,
+      "private_key_contents_read": false
+    },
+    {
+      "utc": "2026-10-31T22:39:05.791902+00:00",
+      "actual_access_receipt": "ACCESS-1793486191635639000.json",
+      "verdict": "PASS_APP_IDENTITY_CORE_ONLY_TOKEN_AND_READ",
+      "source_write_tested": false,
+      "human_review_eligibility_tested": false,
+      "credential_values_recorded": false
+    }
+  ],
+  "current_status": "APP_AUTHENTICATION_CORE_ONLY_TOKEN_READ_VERIFIED_DRAFT_PUBLICATION_PENDING"
+}

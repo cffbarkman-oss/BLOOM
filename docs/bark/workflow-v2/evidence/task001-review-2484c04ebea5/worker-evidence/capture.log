@@ -1,0 +1,3 @@
+PASS: capture; no integration or production action
+python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-Cxs99pc2' (errno=Operation not permitted)
+python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-bQ9bxJGG' (errno=Operation not permitted)

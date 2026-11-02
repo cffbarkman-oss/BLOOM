@@ -1,0 +1,69 @@
+{
+  "cases": 9,
+  "passed": 9,
+  "outcomes": [
+    {
+      "name": "original28-prefix",
+      "in_memory_corruption_only": "DECISION-REGISTER.json",
+      "expected_rejection": "Earlier28workflow decisions changed",
+      "actual_rejection": "Earlier28workflow decisions changed",
+      "pass_": true
+    },
+    {
+      "name": "original149-owner-answers",
+      "in_memory_corruption_only": "../knowledge/OWNER-DECISIONS-149.json",
+      "expected_rejection": "Original owner answers changed",
+      "actual_rejection": "Original owner answers changed",
+      "pass_": true
+    },
+    {
+      "name": "original31packages6checks",
+      "in_memory_corruption_only": "../knowledge/READINESS-APPROVALS.json",
+      "expected_rejection": "Qualification approval source changed",
+      "actual_rejection": "Qualification approval source changed",
+      "pass_": true
+    },
+    {
+      "name": "exact-adoption",
+      "in_memory_corruption_only": "sources/OWNER-MASTER-ACCEPTANCE-ADOPTION.json",
+      "expected_rejection": "Source hash mismatch",
+      "actual_rejection": "Source hash mismatch: OWNER-MASTER-ACCEPTANCE-ADOPTION.json",
+      "pass_": true
+    },
+    {
+      "name": "exact-master",
+      "in_memory_corruption_only": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "expected_rejection": "Source hash mismatch",
+      "actual_rejection": "Source hash mismatch: OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "pass_": true
+    },
+    {
+      "name": "missing-master-id",
+      "in_memory_corruption_only": "FINAL-ACCEPTANCE-REGISTER.json",
+      "expected_rejection": "Master acceptance coverage failure",
+      "actual_rejection": "Master acceptance coverage failure",
+      "pass_": true
+    },
+    {
+      "name": "incomplete-evidence-schema",
+      "in_memory_corruption_only": "FINAL-ACCEPTANCE-REGISTER.json",
+      "expected_rejection": "Incomplete per-item assessment",
+      "actual_rejection": "Incomplete per-item assessment",
+      "pass_": true
+    },
+    {
+      "name": "evidence-hash",
+      "in_memory_corruption_only": "FINAL-ACCEPTANCE-REGISTER.json",
+      "expected_rejection": "Acceptance evidence hash mismatch",
+      "actual_rejection": "Acceptance evidence hash mismatch: SOURCE-MANIFEST.json",
+      "pass_": true
+    },
+    {
+      "name": "operational-with-incomplete-master",
+      "in_memory_corruption_only": "FINAL-ACCEPTANCE-REGISTER.json",
+      "expected_rejection": "Incomplete system cannot claim full operation",
+      "actual_rejection": "Incomplete system cannot claim full operation",
+      "pass_": true
+    }
+  ]
+}

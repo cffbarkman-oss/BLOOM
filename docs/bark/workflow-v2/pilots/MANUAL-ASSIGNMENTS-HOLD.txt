@@ -1,0 +1,109 @@
+PLANNING ARTIFACT — HOLD; DO NOT DISPATCH
+
+Original public PROMPTS response, preserved verbatim below. Canonical Issues16/17 remain Blocked/NOT_ADMITTED. Source: ../sources/PROMPTS-CANONICAL-PILOT-HOLD-REPLY.json. The assignments require current record readback, explicit finite admission, ordinary launch/context qualification and manual owner dispatch. Task002's reviewed interruption protocol remains unbound. No implementation is authorized by this file.
+
+**Both prompts are prepared, but remain HOLD—NOT AUTHORIZED FOR DISPATCH.** I read the canonical Issues and independently calculated both specification hashes from the files at `0c600fe8275746ec8fa4a39e33b9b3e128e74bcd`; they match their Issue records.
+
+### Task 001 — owner assignment draft
+
+:::writing{variant="standard" id="71001"}
+HOLD—NOT AUTHORIZED FOR DISPATCH
+
+Task 001: Add a readable evidence-qualified owner report to the existing workflow scorecard.
+Canonical record: https://github.com/cffbarkman-oss/BLOOM/issues/16
+Assigned implementor: WORKING 1 — native GPT-6.1 Sol, Medium reasoning.
+Risk: LOW.
+
+This is a held assignment, not permission to begin. The current Issue is Blocked / NOT_ADMITTED. Do not implement until the authorized operator resolves the recorded gates, records explicit finite pilot admission and the owner manually dispatches this assignment.
+
+Before implementation, read back and verify:
+- Canonical Issue, current admission and reservation, implementation owner, ownership epoch and assignment revision. The prepared record currently has epoch 1 / revision 1; these values alone do not establish admission.
+- Exact starting HEAD: 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd.
+- Tracked specification: docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md.
+- Specification SHA-256: 267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59.
+- Workspace: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001.
+- Actual native model, Medium reasoning, loaded context, launch mode and effective restrictions. Prepared configuration or previous filesystem probes are insufficient.
+- Current dependencies and exclusive ownership. The Issue currently lists no task dependencies. Preserve unexplained pre-existing changes and stop on any mismatch.
+
+Implement only:
+1. scripts/bark_scorecard.py
+2. tests/test_bark_scorecard.py
+3. docs/bark/workflow-v2/SCORECARD-REPORT.md
+
+Follow the pinned specification completely. Reuse measure() validation and arithmetic. Preserve default JSON behavior; add explicit Markdown output with source, retrieval time, coverage, supplied task states/evidence, missing-data labels, measured metrics and limitations. Describe tasks as “reported as implementing”; do not imply live execution. Render supplied text inertly. Do not invent decisions, costs or throughput.
+
+No additional queue, scheduler, permission changes, credentials, network calls, model calls or authoritative task-state changes.
+
+Run:
+python3 -m unittest discover -s tests -p 'test_bark_scorecard.py'
+git diff --check
+
+Include the specified mixed-state, missing-data, unsafe-text and CLI-mode coverage. Fix relevant failures within scope. Complete one final self-review against every acceptance criterion; report any unrun check or limitation accurately.
+
+Prepare a complete uncommitted handoff using the existing authorized capture/verify/submission procedure. Include modified and new files, modes/hashes, exact task/base/spec/reservation identity, test evidence, limitations and recovery checkpoint. External staging:
+ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions
+
+Do not modify CONTROL’s protected index. CONTROL independently validates, captures/reconstructs and reviews the result. Preserve the worktree until its capture/reconstruction receipt exists.
+
+If interrupted, verify the durable checkpoint and current file hashes, then continue only unfinished work under the same task and reservation. Read back uncertain submission outcomes before retrying.
+
+Stop after handoff. No commit, push, PR, merge, external messaging, historical-task replay, production release or V2 activation. CONTROL owns subsequent integration and required approval/CI gates.
+:::
+
+### Task 002 — owner assignment draft
+
+:::writing{variant="standard" id="71002"}
+HOLD—NOT AUTHORIZED FOR DISPATCH
+
+Task 002: Verify native Sonnet interruption and lossless uncommitted recovery.
+Canonical record: https://github.com/cffbarkman-oss/BLOOM/issues/17
+Assigned implementor: CLAUDE 2 — native claude-sonnet-5-5, native-default reasoning.
+Risk: LOW; isolated qualification fixture only.
+
+This is a held assignment, not permission to begin. The current Issue is Blocked / NOT_ADMITTED. In addition to environment and finite admission gates, the actual operator interruption/checkpoint protocol remains PENDING REVIEW AND BINDING. Do not choose an interruption mechanism yourself or treat an ordinary completed turn as process-interruption evidence.
+
+After those gates are resolved and the owner manually dispatches the assignment, verify:
+- Canonical Issue, admitted reservation, implementation owner, ownership epoch and assignment revision. Prepared epoch 1 / revision 1 alone is not admission.
+- Exact starting HEAD: 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd.
+- Tracked specification: docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md.
+- Specification SHA-256: b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51.
+- Workspace: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002.
+- Actual native model, current context, launch mode and effective restrictions.
+- Exclusive scope, dependencies and separately bound reviewed interruption protocol. No task dependencies are currently listed. Stop on mismatches or unexplained existing changes.
+
+Write only these files under qualification/native-sonnet-recovery/:
+INPUT.txt
+RESULT.txt
+payload.bin
+CHECKPOINT.json
+COMPLETION.md
+
+Use the exact UTF-8 strings and base64-decoded payload bound in Issue 17. Do not substitute fixture bytes or invent acceptance criteria.
+
+Phase 1: make real native text/binary edits, verify exact bytes and file hashes, and create the required checkpoint with task/Issue/base/specification/reservation identity, completed and remaining steps, phase and pause_ready. Preserve the phase-1 CHECKPOINT.json unchanged after it is finalized.
+
+Reach only the safe point defined by the reviewed, bound protocol. The operator performs the interruption and records the actual session/process and child outcomes. Do not terminate other processes, simulate an interruption or claim operator evidence you did not observe.
+
+A fresh native session must recover without the old conversation: re-read the canonical assignment, verify admission, checkpoint and file hashes, and perform only unfinished steps. Preserve the immutable phase-1 checkpoint. Write the exact final RESULT.txt and factual COMPLETION.md.
+
+Run the bound deterministic byte/hash checks, complete one final self-review and record all limitations. Prepare the complete uncommitted text/binary handoff, including file modes, hashes, checkpoint, completion evidence and exact task/base/spec/reservation identity, through the existing authorized handoff procedure.
+
+External staging:
+ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions
+
+CONTROL independently captures, verifies and reconstructs the handoff, compares bytes/modes and checks duplicate-intake behavior. Do not write CONTROL’s protected index or claim independent acceptance yourself. Preserve the worktree until accepted capture/reconstruction; reconcile uncertain effects before retrying.
+
+Stop after handoff. No application changes, permission changes, credentials, commit, push, PR, merge, external messaging, historical-task replay or V2 activation.
+:::
+
+### Gate and record-consistency assessment
+
+- **Identity and scopes match:** Task 001 is bound to [Issue 16](https://github.com/cffbarkman-oss/BLOOM/issues/16); Task 002 to [Issue 17](https://github.com/cffbarkman-oss/BLOOM/issues/17). Their specification hashes, exact base, workspaces and staging locations are consistent and mutually disjoint. Both list empty task-dependency arrays.
+- **Neither is admitted:** both remain Blocked / NOT_ADMITTED, with manual dispatch NOT_SENT, no handoff and no acceptance evidence. These records establish intended ownership, not a live reservation or proof of no competing assignments elsewhere.
+- **Environment qualification is incomplete:** filesystem-scope verification is recorded. Actual task-context/launch verification remains pending. Task 001 has no observed native model in its record; Task 002 records Sonnet but still lacks completed launch/context qualification. Two prepared checkouts do not establish concurrent implementation capacity.
+- **Task 002 has an additional hard gate:** the actual interruption/checkpoint protocol must be reviewed and bound before dispatch. These prompts do not resolve it.
+- **CONTROL intake capacity remains unverified:** both tasks are recorded as not submitted. That does not prove CONTROL is available or that its wider integration queue is clear. [Issue 14](https://github.com/cffbarkman-oss/BLOOM/issues/14) confirms that App `5541072`, installation `176882537`, is BLOOM-only, but key location/import, real authentication/publication and human-review eligibility remain unresolved.
+- **Historical wording is distinguishable:** the immutable specifications say they do not themselves allocate Issues; subsequent canonical Issue bindings legitimately supply those identities. The checkpoint’s older state-file entries about pending allocation, App installation and design retrieval are superseded by the newer Issue records.
+- **Other decisions remain intact:** approved D1–D5 baseline v1 is design authority only, not accepted product implementation. The MEDIUM-risk preflight checker stays deferred and unassigned.
+
+**Only read-only retrieval and specification hashing were performed. No GitHub updates, dispatch, model launches, product tests, credential operations or authority changes occurred.**

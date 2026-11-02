@@ -1,0 +1,154 @@
+{
+  "sources": {
+    "authority": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+    "knowledge": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/KNOWLEDGE.md",
+    "roster": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-ROSTER.json",
+    "worker": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+    "task": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+    "review": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+    "cutover": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CUTOVER.md",
+    "disposition": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/quarantine/DISPOSITION.json",
+    "readiness": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-READINESS-2026-10-29.txt",
+    "worktree_pointer": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/control/.git",
+    "head": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/control/HEAD",
+    "branch_ref": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/refs/heads/v2/prepared/control"
+  },
+  "role": {
+    "assigned": "BARK – CONTROL",
+    "scope": "Bounded read-only migration verification; no feature task or authority transfer.",
+    "sources": ["authority", "current user instruction"]
+  },
+  "filesystem_evidence": {
+    "observed_worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/control",
+    "git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/control",
+    "branch": "v2/prepared/control",
+    "observed_ref_base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "method": "Working-directory observation and direct reads of .git, HEAD and branch-ref files.",
+    "limitations": "Git commands failed because Apple developer tools are unavailable. Working-tree cleanliness and current main were not verified.",
+    "sources": ["worktree_pointer", "head", "branch_ref"]
+  },
+  "policy": {
+    "baseline": {
+      "sha": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "meaning": "Accepted published engineering carrier history; neither current main nor an activation event.",
+      "sources": ["knowledge", "cutover"]
+    },
+    "target_implementors": {
+      "count": 13,
+      "composition": [
+        "WORKING 1: native Codex Sol Medium",
+        "WORKING 2–6: DeepSeek V4.1 Flash-1017 through a selected verified harness",
+        "CLAUDE 1–6: native Claude Code Sonnet5.5",
+        "ASTRA SPECIALIST: native Codex GPT-6 Astra Medium, on demand"
+      ],
+      "excluded_from_count": [
+        "PROMPTS",
+        "CONTROL",
+        "Reviewers",
+        "Code Architect",
+        "Creative Architect",
+        "Grok"
+      ],
+      "recorded_individually_verified": 0,
+      "recorded_active": 0,
+      "recorded_proven_concurrent_capacity": 0,
+      "qualification": "Roster declarations, not operational measurements established by this check.",
+      "sources": ["authority", "roster"]
+    },
+    "boundaries": {
+      "PROMPTS": "Sole central roadmap, priorities, decomposition, dependencies, specification, allocation, design consistency, progress, recovery and decision hub. Reads current GitHub and prepares owner-dispatched assignments; no autonomous messaging, worker launches or integration.",
+      "CONTROL": "Sole final handoff acceptance, verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback. No competing product planning, production release or approval bypass. These target responsibilities are not activated by this check.",
+      "owner": "Final product, major architecture, sensitive permissions, finance and release decisions; required independent approvals remain gates.",
+      "dispatch": "Manual owner dispatch is mandatory. No autonomous interchat contact.",
+      "sources": ["authority"]
+    },
+    "tasks": {
+      "canonical_identity": "One Core GitHub Issue URL per task; existing private Bark Project1 remains authoritative.",
+      "required_statuses": [
+        "Proposed",
+        "Awaiting Owner Decision",
+        "Ready",
+        "Reserved",
+        "Implementing",
+        "Ready for CONTROL",
+        "CONTROL Review",
+        "Needs Correction",
+        "PR / CI",
+        "Merged & Verified",
+        "Blocked",
+        "Cancelled or Superseded"
+      ],
+      "id_allocation": "001, 002, 003 onward plus a plain-English title. CONTROL maintains the protected number-to-Issue index through scripts/bark_task_records.py; PROMPTS requests numbers through that allocator. Allocate only after the Issue exists, using a stable operation ID. Never recycle numbers; retries and corrections retain the same task. Workers cannot invent IDs.",
+      "historical_tasks": "No automatic scheduling or queue import. Preserve legacy identifiers and exact sources in legacy_references.",
+      "sources": ["task"]
+    },
+    "implementation_stop_rule": {
+      "before_editing": "Require a current owner-dispatched approved GitHub task and verified reservation, owner, worktree, exact base, pinned specification, dependencies and scope. Without an assigned approved task, remain idle.",
+      "after_implementation": "Run relevant tests, investigate failures, fix within scope, complete final self-review, verify every acceptance criterion or record exceptions, deliver a complete durable uncommitted handoff to CONTROL, then stop.",
+      "prohibitions": "Workers must not commit, push, create PRs, merge, change credentials, contact other chats or deploy. This verification authorizes none of those actions.",
+      "sources": ["worker", "task", "current user instruction"]
+    },
+    "design_and_release_order": {
+      "palette": "Obsidian & Champagne; green reserved for financial gains.",
+      "devices": "Dense desktop and purpose-designed mobile.",
+      "release_order": [
+        "Complete standalone Solana launchpad",
+        "Token discovery/trading marketplace",
+        "Broader Home of DeFi expansion"
+      ],
+      "qualification": "Launchpad-first is sequencing, not cancellation. The later research/tools marketplace is distinct.",
+      "sources": ["knowledge"]
+    },
+    "legacy_disposition": {
+      "CP-C03": {
+        "state": "PRESERVED_UNACCEPTED_NOT_APPLIED",
+        "original_candidate": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+        "correction_sha256": "d08c0d02a7c52dc77bfb05c00127d349ab95d27f074ddee65ece8dc2d2b80435",
+        "meaning": "Correction preserved as evidence, not accepted code; browser and independent acceptance remain absent."
+      },
+      "CP-R01": {
+        "session": "8685ffa2-985b-498b-b3d6-fdb039621942",
+        "state": "RESULT_PENDING_COORDINATOR_ADJUDICATION",
+        "reviewed": "Original CP-C03 candidate, not the correction.",
+        "restriction": "Do not replay the stale not-started reservation."
+      },
+      "sources": ["cutover", "disposition"]
+    },
+    "review": {
+      "exact_scoring_instruction": "Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.",
+      "safety_override": "Mandatory security, authorization, accounting, settlement, asset-integrity, financial-loss and data-loss invariants override low scores.",
+      "interpretation": "The scoring rule applies to ordinary noncritical findings. A product of at least 5 warrants evaluation, not automatic rewriting. Findings require evidence; scores must not be manipulated.",
+      "high_risk_gate": "Independent security/domain review, stronger relevant tests and human approval; generic AI review alone is insufficient for security or financially consequential behavior.",
+      "sources": ["review"]
+    }
+  },
+  "recorded_activation_status": {
+    "status": "NOT READY — WITH SPECIFIC FAILURES",
+    "active": false,
+    "authority_transferred": false,
+    "cutover_event_recorded": false,
+    "qualification": "Status reported by the retrieved contracts and readiness record; external operational state was not independently requalified.",
+    "sources": ["authority", "roster", "cutover", "readiness"]
+  },
+  "recorded_unresolved_dependencies": {
+    "items": [
+      "Explicit old WORKING admission/integration fence, reconciled leases and fresh writer/scheduler observations.",
+      "Unfinished-task and cloud metadata reconciliation before adoption.",
+      "Dedicated CONTROL and required workers' context/model/isolation/handoff qualification, including protected-index enforcement and phased capacity measurement.",
+      "Secure real DeepSeek request and matched official Harness/Codex comparison; earlier HTTP 402 is historical.",
+      "Current GitHub board lifecycle migration and verified readback; amended hosted CI.",
+      "Eligible independent GitHub reviewer: the recorded owner/PR author cannot approve its own PR.",
+      "Actual handoff-to-merge, post-merge and recovery pilots with required approvals.",
+      "Creative Figma sign-in/full design chain, Code Architect isolated repair pilot and colleague collaboration remain unverified or owner-deferred.",
+      "Explicit effective cutover event after all mandatory gates pass."
+    ],
+    "sources": ["authority", "roster", "task", "cutover", "readiness"]
+  },
+  "verification_outcome": {
+    "read_only": true,
+    "modifications_or_dispatches": false,
+    "commits_pushes_prs_merges_releases_or_interchat_messages": false,
+    "operational_qualification_claimed": false,
+    "stopped_after_reporting": true
+  }
+}

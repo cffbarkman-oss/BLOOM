@@ -1,0 +1,12 @@
+{
+  "utc": "2026-10-29T18:58:42.443712+00:00",
+  "role": "migration operator supplemental provenance verification",
+  "research_commit": "7f67981c1d038449305b614b1308242e18418998",
+  "path": "DESIGN-LAB/BARK-DESIGN-LAB-COMPLETE-RESEARCH-EXPORT-001-TO-005.md",
+  "bytes": 163739,
+  "sha256": "4eb3c171ce75b016f150abb9fcc621ac1afb5aced4ef1a9e78e4dc5f34f05f3c",
+  "git_blob": "b81f9e85d105595fed665b89073883fd63325d6e",
+  "remote_immutable_commit_tree_sha_match": true,
+  "native_original_limitation_preserved": "Opus quoted the source hash rather than recomputing it; this subsequent operator verification does not rewrite that observation.",
+  "research_adopted_as_approved_scope": false
+}

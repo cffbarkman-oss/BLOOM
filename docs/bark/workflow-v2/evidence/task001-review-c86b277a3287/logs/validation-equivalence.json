@@ -1,0 +1,146 @@
+[
+  {
+    "case": "missing-source",
+    "results": [
+      "ValueError: Source, retrieval time and coverage scope required",
+      "ValueError: Source, retrieval time and coverage scope required",
+      "ValueError: Source, retrieval time and coverage scope required"
+    ]
+  },
+  {
+    "case": "missing-scope",
+    "results": [
+      "ValueError: Source, retrieval time and coverage scope required",
+      "ValueError: Source, retrieval time and coverage scope required",
+      "ValueError: Source, retrieval time and coverage scope required"
+    ]
+  },
+  {
+    "case": "missing-retrieved_at",
+    "results": [
+      "ValueError: Source, retrieval time and coverage scope required",
+      "ValueError: Source, retrieval time and coverage scope required",
+      "ValueError: Source, retrieval time and coverage scope required"
+    ]
+  },
+  {
+    "case": "missing-merged_sha",
+    "results": [
+      "ValueError: Acceptance evidence missing",
+      "ValueError: Acceptance evidence missing",
+      "ValueError: Acceptance evidence missing"
+    ]
+  },
+  {
+    "case": "missing-post_merge_evidence",
+    "results": [
+      "ValueError: Acceptance evidence missing",
+      "ValueError: Acceptance evidence missing",
+      "ValueError: Acceptance evidence missing"
+    ]
+  },
+  {
+    "case": "duplicate",
+    "results": [
+      "ValueError: Duplicate task or Issue in scorecard export",
+      "ValueError: Duplicate task or Issue in scorecard export",
+      "ValueError: Duplicate task or Issue in scorecard export"
+    ]
+  },
+  {
+    "case": "{'merged_sha': 'invalid'}",
+    "results": [
+      "ValueError: Acceptance evidence missing",
+      "ValueError: Acceptance evidence missing",
+      "ValueError: Acceptance evidence missing"
+    ]
+  },
+  {
+    "case": "{'reviews': [{'verdict': 'maybe'}]}",
+    "results": [
+      "ValueError: Unknown review verdict",
+      "ValueError: Unknown review verdict",
+      "ValueError: Unknown review verdict"
+    ]
+  },
+  {
+    "case": "{'assigned_at': '2026-11-01T18:00:00Z', 'merged_verified_at': '2026-11-01T17:00:00Z'}",
+    "results": [
+      "ValueError: Negative event duration",
+      "ValueError: Negative event duration",
+      "ValueError: Negative event duration"
+    ]
+  },
+  {
+    "case": "{'provider_usage': [{'source': '', 'tokens': 1}]}",
+    "results": [
+      "ValueError: Unsourced provider usage",
+      "ValueError: Unsourced provider usage",
+      "ValueError: Unsourced provider usage"
+    ]
+  },
+  {
+    "case": "{'provider_usage': [{'source': 'receipt', 'tokens': True}]}",
+    "results": [
+      "ValueError: Unsourced provider usage",
+      "ValueError: Unsourced provider usage",
+      "ValueError: Unsourced provider usage"
+    ]
+  },
+  {
+    "case": "{'costs': [{'kind': 'list-price-estimate', 'currency': 'USD', 'source': 'receipt', 'amount': '1'}]}",
+    "results": [
+      "ValueError: Only sourced actual account charges may be aggregated",
+      "ValueError: Only sourced actual account charges may be aggregated",
+      "ValueError: Only sourced actual account charges may be aggregated"
+    ]
+  },
+  {
+    "case": "{'costs': [{'kind': 'account-charge', 'currency': 'USD', 'source': '', 'amount': '1'}]}",
+    "results": [
+      "ValueError: Only sourced actual account charges may be aggregated",
+      "ValueError: Only sourced actual account charges may be aggregated",
+      "ValueError: Only sourced actual account charges may be aggregated"
+    ]
+  },
+  {
+    "case": "{'costs': [{'kind': 'account-charge', 'currency': 'USD', 'source': 'receipt', 'amount': '-1'}]}",
+    "results": [
+      "ValueError: Invalid actual charge",
+      "ValueError: Invalid actual charge",
+      "ValueError: Invalid actual charge"
+    ]
+  },
+  {
+    "case": "{'costs': [{'kind': 'account-charge', 'currency': 'USD', 'source': 'receipt', 'amount': 'NaN'}]}",
+    "results": [
+      "ValueError: Invalid actual charge",
+      "ValueError: Invalid actual charge",
+      "ValueError: Invalid actual charge"
+    ]
+  },
+  {
+    "case": "{'costs': [{'kind': 'account-charge', 'currency': 'USD', 'source': 'receipt', 'amount': 'Infinity'}]}",
+    "results": [
+      "ValueError: Invalid actual charge",
+      "ValueError: Invalid actual charge",
+      "ValueError: Invalid actual charge"
+    ]
+  },
+  {
+    "case": "{'costs': [{'kind': 'account-charge', 'currency': 'EUR', 'source': 'receipt', 'amount': '1'}]}",
+    "results": [
+      "ValueError: Only sourced actual account charges may be aggregated",
+      "ValueError: Only sourced actual account charges may be aggregated",
+      "ValueError: Only sourced actual account charges may be aggregated"
+    ]
+  },
+  {
+    "case": "{'status': 'CONTROL Review', 'submitted_at': '2026-11-01T20:00:00Z'}",
+    "results": [
+      "ValueError: Submission timestamp is after retrieval",
+      "ValueError: Submission timestamp is after retrieval",
+      "ValueError: Submission timestamp is after retrieval"
+    ]
+  }
+]

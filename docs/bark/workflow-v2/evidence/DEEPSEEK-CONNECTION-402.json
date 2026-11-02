@@ -1,0 +1,16 @@
+{
+  "attempt_id": "deepseek-connection-594e492e5e434f67944eacf0114198ab",
+  "created_utc": "2026-10-28T20:37:20.584421+00:00",
+  "endpoint": "https://api.deepseek.com/responses",
+  "requested_model": "deepseek-flash",
+  "owner_target": "DeepSeek-V4.1-Flash-1017",
+  "native_cli_authenticated": false,
+  "native_tool_task_pilot": "pending",
+  "tools_available": [],
+  "key_saved": false,
+  "network_attempt_started": true,
+  "outcome": "http_error",
+  "limits": "Provider-only Responses API test. No agent process or tool executor exists. Backend build identity and native Codex/worktree/isolation/end-to-end pilots remain separate. Usage is provider telemetry, not a billing receipt.",
+  "http_status": 402,
+  "elapsed_seconds": 79.282
+}

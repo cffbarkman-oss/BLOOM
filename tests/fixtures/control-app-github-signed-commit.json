@@ -1,0 +1,76 @@
+{
+  "sha": "711e60d38b371c319addbec45a4a70f56fa0330a",
+  "author": {
+    "login": "bark-control-cffbarkman-oss[bot]",
+    "id": 350263885,
+    "node_id": "BOT_kgDOFOCaTQ",
+    "avatar_url": "https://avatars.githubusercontent.com/u/312189392?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D",
+    "html_url": "https://github.com/apps/bark-control-cffbarkman-oss",
+    "followers_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/followers",
+    "following_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/following{/other_user}",
+    "gists_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/subscriptions",
+    "organizations_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/orgs",
+    "repos_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/repos",
+    "events_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/bark-control-cffbarkman-oss%5Bbot%5D/received_events",
+    "type": "Bot",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "web-flow",
+    "id": 19864447,
+    "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/web-flow",
+    "html_url": "https://github.com/web-flow",
+    "followers_url": "https://api.github.com/users/web-flow/followers",
+    "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+    "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+    "organizations_url": "https://api.github.com/users/web-flow/orgs",
+    "repos_url": "https://api.github.com/users/web-flow/repos",
+    "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/web-flow/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "commit": {
+    "author": {
+      "name": "bark-control-cffbarkman-oss[bot]",
+      "email": "350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com",
+      "date": "2026-10-31T22:47:27Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-10-31T22:47:27Z"
+    },
+    "message": "Record real scoped CONTROL authentication and reconcile migration readiness",
+    "tree": {
+      "sha": "a45b72474e875462728f0426e5345b153cee7f39",
+      "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/trees/a45b72474e875462728f0426e5345b153cee7f39"
+    },
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq5m//CRC1aQ7uu5UhlAAAzEYQAFDeHhx1Ew0xo9/TpNEtKw80\nrVNNSR3cBUE+iUWbYyCkapVOtrr3vmZXuZaQRWPmElL6q/Kkd2OCfTAo7Q18eqeJ\nOIvbNyQQlO2Mz3Jj4C6IPjW+HSKkXaPADQE7xo5oFZK3eyqIDwNtby5sbVFOVinq\nfKyKdXSkzYa5i9M/L7qr69qSuxlcpsx+3dujJxUHsm08IJyFC4boooowxrUfOiJp\n3eSy+HQEVKJOmf53B0abzIZ7WX0JPwBlOXBfB5DTH5qEGRr4+484PqYAEZp2sKfJ\nP49BI5b3K+/JOdQ9d6B3mqQdT91EZv+2TaruS/mONtGRhjMQUl3XRzgIf82SjlLy\n65mbtPmerz/wNNGygW+7SoZ/2FISwDvKFNILpegNGMhQU2rVj9MD4K42h8vTSYkT\n/yBOU8ko3UNmhfKqa0rv60Fv1SgTbBU5HGCLaInMQCtGUGlG8Cb21BBqHhdBXMuM\nGuyanj3grz3BYr9hFBcL9u8myynA/l6Z6xQbWqWAvu9dXi711Wm1OPmmp8CVl8Vh\nV4Fv99LTUWdnpiDFZyGDvOyd7YDboOGEP9nDEOlSU+Y5/VlGeS6BOKnP41Yhnrse\nnbkV5iQh4mg1Mgopm6xEfxA4p3fiYPrsGEdrAIcpiZBvaKmbVtUOvbLVCXBbr7TC\nt+pbBd3t9oYy2uJuZTEj\n=53Q9\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree a45b72474e875462728f0426e5345b153cee7f39\nparent a98783086567c85421fd1e8525b110185836aadb\nauthor bark-control-cffbarkman-oss[bot] <350263885+bark-control-cffbarkman-oss[bot]@users.noreply.github.com> 1793486847 +0000\ncommitter GitHub <noreply@github.com> 1793486847 +0000\n\nRecord real scoped CONTROL authentication and reconcile migration readiness",
+      "verified_at": "2026-10-31T22:47:27Z"
+    }
+  },
+  "parents": [
+    {
+      "sha": "a98783086567c85421fd1e8525b110185836aadb",
+      "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/commits/a98783086567c85421fd1e8525b110185836aadb",
+      "html_url": "https://github.com/cffbarkman-oss/BLOOM/commit/a98783086567c85421fd1e8525b110185836aadb"
+    }
+  ]
+}

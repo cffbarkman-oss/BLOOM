@@ -1,0 +1,870 @@
+Bloom/Bark historical and strategic reconciliation
+Bark Workflow V2 is approved as the target architecture, but activation is explicitly on hold. This reconciliation does not select its implementation details or restart development.
+
+The recovered record supports a coherent product direction: Bark is the long-term Home of DeFi, beginning with a complete Solana launchpad, followed by token-marketplace expansion. Trading, intelligence, AI, community and later financial products remain part of the approved vision. They have not been discarded to create a smaller launchpad-only business.
+
+The most important distinction throughout this inventory is:
+An approved product direction is not necessarily a finalized production parameter, an implemented feature, an independently accepted build, or permission to launch.
+
+Evidence coverage and authority
+The local history archive records:
+- 1,623 user/assistant messages, including 607 user messages.
+- 393 indexed proposal/approval relationships. These are retrieval aids, not 393 independently approved decisions.
+- 1,039 files across 39 earlier artifact groups.
+- A preserved 231-file local scaffold.
+- A consolidated register of 149 owner decisions, followed by approved clarification and qualification packages.
+That archive covers the accessible history of this planning conversation and recovered material from several earlier conversations. It is not proof that every historical Bark-related chat has been exported completely. Some earlier conversations were recovered only as bounded summaries or truncated messages.
+
+Sources: [History coverage](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/HISTORY-COVERAGE.md), [archived messages](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/conversation/MESSAGES.json), [historical source index](/Users/charlesbarkman/Documents/Codex/BARK/preserved-scaffold/working-tree/docs/recovery/2026-10-19/09_HISTORICAL_SOURCE_INDEX.md).
+
+For this reconciliation, authority is distinguished as follows:
+Classification	Meaning
+Approved	Supported by an actual owner instruction or an approval record tied to that instruction.
+Approved direction; details provisional	The intended behavior is approved, but exact parameters, suppliers or qualification remain open.
+Delegated specification	Details prepared within an approved direction; not automatically an owner-approved expenditure or production commitment.
+Proposed	An assistant, researcher or collaborator recommendation without sufficient approval evidence.
+Historically reported	A saved report describes implementation or review; it is not a fresh inspection of WORKING.
+Superseded	A later instruction explicitly changes the earlier rule.
+Unverified or missing	The necessary source or current evidence was not recovered.
+
+
+A later specific owner instruction governs an earlier conflicting instruction. A later assistant proposal does not.
+1. Complete project vision inventory
+1.1 Origin, identity and positioning
+Bloom began as a “Bloomberg for memecoins” / “Home of Memecoins” concept: a serious, accessible product combining token investigation, trading context and intelligence.
+
+The ambition expanded into the Home of DeFi, with five broad intelligence areas:
+1. Market intelligence.
+2. Token intelligence.
+3. Wallet intelligence.
+4. Portfolio intelligence.
+5. Social intelligence.
+The product is intended for beginners through experienced traders. The quality objective is a premium, understandable, expressive product—not a deliberately weak free version or a terminal usable only by experts.
+
+On 25 October, you explicitly confirmed Bark as the intended public name, subject to clearance. Historical Bloom filenames, repository names and technical identifiers remain evidence of the project’s history; they do not establish a separate product.
+
+Sources: [Original decisions](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/DECISIONS.md), [consolidated product specification](/Users/charlesbarkman/Documents/Codex/BARK/strategy/bark-production-implementation-strategy-2026-10-25/02-PRODUCT-SPECIFICATION.md), [owner clarifications](/Users/charlesbarkman/Documents/Codex/BARK/strategy/bark-production-implementation-strategy-2026-10-25/OWNER-CLARIFICATIONS.json).
+1.2 Product domains that must survive migration
+Domain	Preserved direction	Position in the roadmap
+Standalone launchpad	Complete creator-to-trader experience, both curve launches and separately funded direct-pool launches.	First feature to complete and qualify for release.
+Token marketplace	Token discovery, investigation, buying and selling, expanding the launchpad experience.	Follows launchpad-first delivery.
+Trading terminal	Dense desktop workspace, focused mobile experience, advanced charts, orders, positions and evidence.	Essential subset in launchpad; broader terminal develops afterward.
+Token intelligence	Market, developer, wallet, holder, bundle/manipulation and social evidence with provenance and uncertainty.	Shared foundations and progressive product depth.
+AI assistant	Useful free assistant, research and explanation, with qualified paid intelligence and automation.	Integrated progressively; not dependent on completing a broad model experiment first.
+AI execution and management	Task execution and autonomous management under explicit, enforceable mandates.	Approved product direction; financial implementation and live qualification remain separate.
+Portfolio	Accurate performance, cash flows, fees, debts, valuation and attribution.	Supports trading and later management capabilities.
+Copy trading	Standalone copy functionality with its own permissions and controls.	Broader product roadmap.
+Leverage and DeFi	Qualified external execution, isolated collateral, optional genuine shared collateral, lending, staking and liquidity provision.	Qualification-dependent expansion.
+Cross-chain activity	Explicit source, destination, settlement, refund and recovery states.	Later qualified expansion; not implied by Solana launchpad completion.
+Community and social	Native posts/theses, follows, groups, messages, reputation, moderation and appeals.	Selected launchpad community functions first; broader social system remains approved.
+Media	Calls, video, stages, livestreams and screen sharing with explicit processing/replay choices.	Broader product scope.
+Progression and competitions	Community, live and paper progression; leagues, achievements and funded competitions with separate rules.	Selected first-release progression plus later qualified expansion.
+Creator economy	Creator rewards, beneficiary distributions, qualified boosts, later tips/subscriptions/content.	Different mechanisms have different readiness gates.
+Commercial model	Free access plus two paid plans; transparent fees, rewards and referrals.	Final prices and collectible economics remain unresolved.
+Developer and team products	Licensed APIs, exports and small-team workspaces with explicit roles.	Later initiatives.
+Bark chain and separate marketing token	Settlement-focused chain research and a distinct marketing-token initiative with separate economics.	Later, separately qualified—not current launchpad blockers.
+Research/tools marketplace	Curated research and tools.	A later marketplace distinct from the token-trading marketplace.
+
+
+Geographic, network and device scope
+The preserved broader roadmap includes Solana, Robinhood’s chain, Ethereum, Base, BNB Smart Chain, HyperEVM, Arc and Ink, with different intended intelligence depth.
+
+This is a historical target list, not evidence that every network is qualified, available or part of the first Solana launchpad release.
+
+The broader product also preserves:
+- Web and native iOS/Android ambitions.
+- A deliberately designed mobile experience rather than a reduced desktop layout.
+- A 16-language planning catalogue.
+- Global public ambition subject to capability-specific eligibility.
+- Actual device, accessibility and language qualification before corresponding readiness claims.
+Long-term initiatives 128–149
+These remain preserved directions rather than cancelled ideas:
+- Settlement-focused blockchain and qualified Ethereum L2 architecture.
+- Staged governance and separately justified chain economics.
+- Separate marketing-token timing, utility, allocations and treasury arrangements.
+- Distinct Bitcoin asset and launchpad products.
+- Additional-network qualification.
+- Reviewed strategy composition.
+- Opt-in encrypted-community migration.
+- Reviewed token-mechanics catalogue.
+- A separate future recyclable-liquidity template, without weakening existing protected liquidity.
+- Qualified stock/tokenized-instrument creator rewards.
+- Research/tools marketplace.
+- Commercial APIs and licensed exports.
+- Team workspaces.
+- Protocol, governance, flows and macro modules.
+- Specialist derivatives research.
+- Creator tips and qualified paid content.
+- Gated public roadmap commitments with provisional dates.
+Source: [Later initiatives 128–149](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-release-specification-and-budget-2026-10-24/LATER-INITIATIVES.md).
+2. Chronological decision register
+This register identifies the major changes in governing direction. The linked 149-decision register preserves the detailed product answers beneath this chronology.
+Period	Decision or change	Governing status
+Earliest recovered planning	“Bloomberg for memecoins,” broad intelligence and accessible premium quality.	Original vision; retained and expanded.
+1 October	Foundation work and narrow static/specification work approved. AstraSol priority, separate ownership and no duplicate intelligence engine.	Historical authorization. Later Bark execution permissions changed; ownership boundaries remain relevant.
+1 October	Evidence drawers, visible warnings, explicit unknown/unavailable states, no invented safety methodology.	Retained product principles.
+19 October	Home of DeFi direction, five intelligence areas, richer social identity/community ambitions.	Approved expanded vision.
+19 October	Earlier intelligence/social foundation and D01–D44 records carried forward.	Historical specification layer; not proof all features were built.
+21 October	Free AI assistant plus paid intelligence/automation; broad model pool and automatic routing, including affordable models.	Approved direction. Supersedes premium-only conversational assistant framing.
+21 October	Layered social/X approach and rapid, low-cost arrival of relevant information.	Approved direction; data rights and integration qualification remain necessary.
+22 October	Fees approved for further modeling; isolated and optional genuine shared collateral investigated.	Modeling direction, not final production tariff or collateral qualification.
+22 October	Expanded conditional orders, ladders, price/percentage/market-cap triggers; task-executing assistant and autonomous manager distinguished.	Approved product scope; not unrestricted execution permission.
+23 October	Provider shortlist, implementation preflight, AI mandates/paper work and test planning advanced.	Planning/qualification approvals, not universal supplier selection.
+24 October	149 owner answers consolidated; C01–C11 recommendations approved.	Authoritative product directions, with delegated and provisional details explicitly retained.
+25 October	P01–P31 qualification packages and X01–X06 cross-checks approved; complete journeys, screens and chart catalogue requested.	Planning completion approved. That approval did not itself authorize spending or implementation.
+25 October	Original 1,053-line development/strategy instruction supplied.	Major governing source, subject to subsequent amendments.
+25 October	Bark public-name direction confirmed; developer/bundle intelligence remains shared Astra-owned capability with Bark UX.	Approved ownership/product direction.
+25 October	Strategy approved; complete history transfer and bounded implementation subsequently authorized.	Historical execution authorization, now paused by current reconciliation request.
+25 October	Launchpad-first, then token marketplace.	Current product sequencing. Supersedes launchpad deferral in older plans.
+25 October	Obsidian & Champagne; green reserved for financial gains; dense desktop and distinct mobile; reuse-first strengthened.	Current approved visual direction.
+26 October	Full standalone launchpad boundary, both launch paths, protections, claims, support and pilot structure reconciled.	Approved scope; production qualification remains open.
+26 October	Product-policy package approved: fractional carry, asset owed, consented conversion, finalized settlement, reconciliation, accrued rights, independent appeals and separated payment authority.	Approved design policies.
+26 October	Dedicated liquid compensation reserve/replenishment; three-month operating target with six-month comparison.	Approved planning direction, no funded amount established.
+26 October	Neodyme first, Sec3 alternative.	Shortlist preference only, not appointment.
+26 October	All product/architecture/engineering time ceilings and associated stopping deadline removed.	Supersedes 4/8/12-hour ceilings. Does not remove spending, security or release gates.
+26–27 October	Bounded SDK execution/recovery pilot; narrow network exception; separate continuation task.	Pilot authorization. Actual authenticated execution/recovery/progression remained unverified in recovered evidence.
+26–27 October	Claude review trial, then scoped editing/testing, then assigned-branch and draft-PR publication.	Approved bounded collaborator workflow. Merge/release ownership retained.
+27 October	Multiple Claude windows requested for useful independent work, including reviews and other Bark areas.	Assessment and efficient utilization approved; fixed ten-window deployment not established.
+27 October	Grok Design Lab exports and report 003–005 images received.	Research inputs received; blanket dependency adoption not established.
+28 October	Read-only reconciliation; no restart, contact, dispatch or development.	Current governing instruction.
+Current request	Workflow V2 approved as target architecture, activation withheld.	Authoritative target approval; exact V2 architecture source still needs recovery.
+
+
+The archived message identifiers supporting important early approvals include L5196 and L5227 for free AI/routing, L15323 for C01–C11, L15901 for the qualification packages, L16321 for Bark/shared ownership, and L16915 for history transfer and bounded implementation. These identifiers belong to the archived planning export, not Git commits.
+
+Sources: [Archived messages](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/conversation/MESSAGES.json), [149 approved decisions](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-owner-decisions-2026-10-24/APPROVED-DECISIONS.json), [package approvals](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-build-readiness-pack-2026-10-25/APPROVALS.json), [time-limit supersession](/Users/charlesbarkman/Documents/Codex/BARK/owner-decision-reconciliation-2026-10-26/PS10-HANDOFF.txt).
+3. Current approved roadmap and dependencies
+3.1 First: complete and qualify the standalone Solana launchpad
+The approved first release includes:
+- Curve launch and separately funded direct-pool launch.
+- Quick creation and visual creator studio.
+- Discovery and project pages.
+- Curve and post-graduation trading.
+- Embedded and connected-wallet experiences.
+- Costs, warnings, transaction states, uncertainty and recovery.
+- Claims and support.
+- Announcements and moderated public project chat.
+- Optional free creation assistance.
+- Required creator-share beneficiary distributions.
+- Selected progression, cashback and referral functionality.
+The initial order scope includes immediate orders, limits using price/percentage/market-cap conditions, ladders, stop-loss/take-profit, linked cancellation and partial-fill behavior.
+
+The initial chart scope includes OHLC/candles, volume, time/scale controls, trend/momentum tools, drawings, launch/liquidity/trade markers, saved desktop layouts and focused mobile views.
+
+A small synthetic assembly does not satisfy this complete release boundary.
+
+Sources: [Launchpad-first amendment](/Users/charlesbarkman/Documents/Codex/BARK/OWNER-DIRECTION-2026-10-25-LAUNCHPAD-FIRST.md), [consolidated scope](/Users/charlesbarkman/Documents/Codex/BARK/MARKETPLACE-INITIAL-SCOPE-2026-10-25.md), [sequencing approval](/Users/charlesbarkman/Documents/Codex/BARK/first-release-sequencing-approval-2026-10-26/README.md).
+3.2 Then: token-marketplace expansion
+This extends token discovery, trading and investigation beyond the first launchpad experience. It is not the later curated research/tools marketplace.
+
+Broader charting, specialist order types, replay/backtesting, Pine compatibility evaluation, copy trading and portfolio/AI management remain in the roadmap. Their later placement is sequencing, not cancellation.
+3.3 Broader Home of DeFi expansion
+The preserved roadmap then expands through qualified intelligence, social/community, automation, cross-chain and DeFi capabilities, with later chain/token/API/team initiatives separately gated.
+
+Independent approved work was historically allowed to proceed when another component was blocked. A specialist security-review dependency should not have stopped unrelated product engineering.
+
+That continuation rule is currently subordinate to your explicit read-only pause.
+3.4 Dependencies that cannot be erased by scheduling
+Dependency	Why it matters
+Exact provider/program/configuration selection	Protections must hold across the actual combined authority model.
+Source-use rights	Publicly available code is not automatically reusable under every intended use.
+Exact claims and settlement	Primary and fallback paths must preserve the amount and asset owed.
+Qualified security assessment	AI review or preparation does not substitute for an appointed specialist.
+Funded obligations and operating coverage	Policies alone do not provide compensation cash, payment authority or incident response.
+Device/accessibility/language qualification	Browser screenshots do not establish native or physical-device readiness.
+Integrated pilot evidence	Local test passes do not establish production readiness.
+Explicit release approval	Development, draft PRs and successful tests do not authorize shipping.
+
+
+4. Product specification inventory
+4.1 The 149-decision register
+These are the principal decision families that must be migrated without flattening their distinctions:
+IDs	Subject
+001–007	Validation, quality and product acceptance
+008–017	Brand, UX, layout, design and creative treatment
+018–026	Accounts, wallets, identity, merging and recovery
+027–039	Data, history, intelligence, evidence and alerts
+040–049	Execution, funding, orders and copy behavior
+050–055	Leverage and DeFi
+056–063	AI, mandates, model behavior and paper activity
+064–076	Social content, theses, disclosures and communication
+077–083	Verification, communities and media
+084–094	Progression, leagues, competitions and organizers
+095–106	Launchpad mechanics and creator/beneficiary behavior
+107–119	Commercial policy, eligibility, privacy and records
+120–127	Operations, engineering, costs and ownership
+128–149	Later initiatives and public commitments
+
+
+The complete machine-readable source should remain authoritative for the individual answers; this report does not replace it with a shorter rewritten register.
+
+Source: [Approved decision register](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-owner-decisions-2026-10-24/APPROVED-DECISIONS.json).
+4.2 C01–C11 clarification layer
+These recommendations were approved on 24 October. They are not eleven unanswered owner questions.
+
+They cover:
+- Benchmarking, devices and independent review.
+- Language and translation qualification.
+- Adaptive information density.
+- Chart technology and feature coverage.
+- Historical data depth and retention.
+- Separate evidence measures rather than an invented overall safety grade.
+- Alerts and outgoing integrations.
+- Opt-in, inspectable assistant memory.
+- Clearly identified paid placement.
+- Age/eligibility separation.
+- Costed quality milestones without silent scope reductions.
+Later instructions refine some of them—for example, Bark-native chart tools at launch and later Pine evaluation must be preserved rather than reverting to an earlier assumption of a mandatory licensed chart solution.
+
+Source: [C01–C11 approvals](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-release-specification-and-budget-2026-10-24/C01-C11-APPROVALS.json).
+4.3 P01–P31 qualification packages
+These cover acceptance/devices, design, charts, locales, wallet recovery, funding, history, evidence/valuation, developer/manipulation intelligence, execution capacity, copy, leverage, DeFi, AI strategies/routing, paper accounting, social/X, communities, media, prizes, progression, launchpad, beneficiaries/boosts, prices, external policy inputs, records, infrastructure, budget, operators, shared Astra capabilities and handoff.
+
+Approval of these packages means the qualification work and directions were approved. It does not mean all 31 areas were qualified.
+
+Six cross-product checks were also approved. Additional integration specifications cover account merging, memory, alerts, sponsorship, eligibility, layout/art handoff, security and lifecycle changes.
+
+Sources: [Package approvals](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-build-readiness-pack-2026-10-25/APPROVALS.json), [cross-product details](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-build-readiness-pack-2026-10-25/CROSS-PRODUCT-EDGE-CASES.md).
+4.4 Approved financial/product-policy directions
+These require particularly careful preservation:
+- Candidate A: timed 11% allocation over 25 hours and 89% protected allocation; no private-principal release merely because time expires.
+- Restricted-controller qualification direction.
+- Exact creator claims from segregated earned fees as the primary direction.
+- Native payout plus an exact funded top-up as a fallback qualification direction.
+- Configuration A remains provisional; net migration outcomes and provider deductions must reconcile.
+- Carry fractional entitlements without forfeiture.
+- Pay the asset owed.
+- Conversion disabled unless separately consented.
+- Distinguish confirmed progress from finalized settlement.
+- Reconcile uncertain requests before retry.
+- Preserve accrued beneficiary rights through changes and recovery.
+- Verified Bark-caused direct-loss compensation is distinct from correcting money already owed.
+- No new pilot deductible; verified uncontested portions through funded controls.
+- Uninvolved appeals and separate payment preparation/approval.
+- Dedicated liquid Bark-owned compensation reserve with replenishment.
+The modeled curve fee of 0.60% service + 0.03% creator + 0.05% ecosystem = 0.68% is not a universal finalized production schedule. Likewise, preserved cashback/referral formulas must not be silently reduced, but their production economics still require reconciliation.
+
+Sources: [Consolidated launchpad/economics scope](/Users/charlesbarkman/Documents/Codex/BARK/MARKETPLACE-INITIAL-SCOPE-2026-10-25.md), [approved policy handoff](/Users/charlesbarkman/Documents/Codex/BARK/owner-decision-reconciliation-2026-10-26/PS06-HANDOFF.txt), [subsequent approval reconciliation](/Users/charlesbarkman/Documents/Codex/BARK/owner-decision-reconciliation-2026-10-26/PS07-HANDOFF.txt).
+4.5 Architecture: accepted direction versus candidate technology
+The accepted planning direction includes:
+- Modular core with isolated financial execution, intelligence, media and external-service boundaries.
+- Durable domain records, ledger/outbox patterns and explicit recovery.
+- Deterministic permission and signing enforcement outside the AI model.
+- Idempotency, reconciliation and explicit transaction state.
+- Integer asset units/scaled prices rather than floating-point money.
+- Separate demo, practice, event and live authority.
+- Evidence, execution, accounting and capability contracts with versions and provenance.
+- Shared intelligence consumed through approved interfaces, without duplicating AstraSol’s engine.
+React/TypeScript/Next, React Native/Expo, specific wallet providers, chart packages, media providers and other technologies appear as candidates or planning recommendations. They must not all be migrated as final supplier selections.
+
+Source: [Architecture](/Users/charlesbarkman/Documents/Codex/BARK/strategy/bark-production-implementation-strategy-2026-10-25/05-ARCHITECTURE.md).
+4.6 Specification scale and implementation boundary
+The consolidated planning pack records 20 journeys, 42 screen/action/state/device entries, 22 chart groups and 280 coverage cells, alongside the 149 decisions.
+
+Those counts describe specification coverage. They do not describe completed implementation.
+
+The preserved implementation history includes synthetic UI/state components, integrations, review findings and frozen candidates. Current WORKING activity, current branch heads and complete feature acceptance are not verified by this read-only historical reconciliation.
+5. Design, research and collaborator inventory
+5.1 Approved design direction
+The visual history contains genuine supersessions:
+1. Early Bloom petals/gradient mock direction.
+2. More expressive premium assistant and original art.
+3. Night Orchard.
+4. Obsidian & Champagne, with green reserved for financial gains.
+The current preserved direction includes:
+- Dense, keyboard-capable desktop interfaces.
+- Purpose-designed focused mobile journeys.
+- Original mascots, rank/achievement art, roadmap illustrations and share surfaces.
+- Readable, restrained financial controls.
+- Reduced-motion and accessibility requirements.
+- Evidence available through explicit interaction, not hover alone.
+- No copying of another project’s protected art or identity.
+“Premium,” “playful” and “expressive” remain goals, but do not authorize abandoning the latest palette or introducing unapproved visual redesigns.
+
+Source: [Obsidian amendment](/Users/charlesbarkman/Documents/Codex/BARK/OWNER-UPDATE-2026-10-25-OBSIDIAN.md), [design/art/motion specification](/Users/charlesbarkman/Documents/Codex/BARK/strategy/bark-production-implementation-strategy-2026-10-25/06-DESIGN-ART-AND-MOTION.md).
+5.2 Grok research division
+The eight preserved specialist identities are:
+Specialist	Established subject area	Evidence limitation
+CULTURE	Community and culture	Full individual instruction/output archive not recovered.
+STUDIO	Brand, art and creative direction	Full individual archive not recovered.
+GROWTH	Distribution and acquisition	Full individual archive not recovered.
+LOOP	Product growth and retention loops	Full individual archive not recovered.
+TOKEN	Tokenomics and economics	Full individual archive not recovered.
+RADAR	Competitor and opportunity intelligence	Full individual archive not recovered.
+Design Lab	Product UX, visual references and implementation research	Reports 001–005 and later image submissions received.
+Reuse Research	Reusable technologies and implementation opportunities	A report reference exists; complete source not located in the reviewed inventory.
+
+
+These descriptions preserve the known division of subject matter. They are not substitutes for the original bot contracts, which still need recovery.
+
+The approved Grok trial was public-only and subject to safety checks. Shared browser/account context was not established as reliable isolation. Private code, credentials and unrelated project material were not automatically authorized for transfer.
+5.3 Research actually received
+Two Design Lab exports were received:
+- BARK-DESIGN-LAB-COMPLETE-RESEARCH-EXPORT-001-TO-005.md
+- BARK-DESIGN-LAB-COMPLETE-RESEARCH-EXPORT-001-TO-003.md
+They overlap. They should not be counted as two independent research corpora.
+
+The five reports cover:
+Report	Subject
+001	Web-app/product experience references
+002	Creative landing pages and roadmap presentation
+003	Trading terminals, dense workspaces and hotkeys
+004	AI interfaces, character animation and tool interaction
+005	Social/PnL sharing and presentation technologies
+
+
+You subsequently supplied 18 images: eight for report 003, five for 004 and five for 005.
+
+Sources: [Research intake folder](/Users/charlesbarkman/Documents/Codex/BARK/design-lab-intake-2026-10-27), [001–005 original export](/Users/charlesbarkman/Downloads/BARK-DESIGN-LAB-COMPLETE-RESEARCH-EXPORT-001-TO-005.md).
+Important limitations in those images
+The screenshots are useful references, but several captions make stronger claims than the visible evidence establishes:
+- A Hyperliquid documentation page is not an interactive chart demonstration.
+- Tensor’s odds/YOLO screen is not proof of a standard execution workspace.
+- The supplied Axiom Pulse image shows one visible column, not a demonstrated three-column workflow.
+- Dockview’s title card does not demonstrate docking behavior.
+- Rive’s article header does not demonstrate animation performance or state-machine implementation.
+- Assistant-UI’s approval card does not establish Bark’s permission enforcement.
+- Vercel’s gener
+
+
+
+
+
+
+Bloom/Bark historical and strategic reconciliation
+Bark Workflow V2 is approved as the target architecture, but activation remains on hold. This report preserves the existing product direction and historical decisions; it does not select a new workflow, restart development or issue instructions.
+
+The central finding is that Bark’s vision has expanded, while its immediate delivery priority has narrowed:
+- The original Bloom concept was a “Bloomberg for memecoins.”
+- It developed into a Solana-first Home of DeFi spanning intelligence, trading, AI, portfolios and community.
+- The subsequent sequencing decision made the complete standalone launchpad the first product to finish and ship, followed by expansion into the token marketplace.
+- That sequencing did not cancel the broader product vision.
+- Many remaining items are implementation or qualification dependencies—not unanswered product-policy questions.
+Evidence coverage and authority
+The recovered archive records 1,623 user/assistant messages, including 607 user messages, and an inventory of 1,039 files across 39 earlier artifact groups. It also preserves a 231-file scaffold. Its 393 indexed proposal/approval pairs are retrieval aids, not 393 independently approved decisions.
+
+This is a reconciliation of the accessible conversation, archived registers, specifications, approval records and saved handoffs. It is not a claim that every historical chat has been recovered, every archived file has been independently validated, or every implementation has been accepted. The gaps are listed below. [History coverage](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/HISTORY-COVERAGE.md)
+
+I distinguish:
+- Approved: supported by an owner decision or an explicit approval record.
+- Approved direction, qualification pending: the intended outcome is settled, but providers, implementation, funding or evidence remain incomplete.
+- Delegated specification: detail prepared under approved planning authority; not automatically a production commitment.
+- Proposed: a recommendation without located approval.
+- Superseded: replaced by a later, more specific instruction.
+- Unverified: evidence is missing, incomplete or historical.
+An assistant recommendation, research finding, successful test, delivered message or acknowledged handoff is not by itself an owner approval or product acceptance.
+1. Complete project vision inventory
+1.1 Evolution from Bloom to Bark
+The earliest recovered concept was “Bloomberg for memecoins (Bloomcoin)”: accessible intelligence for Solana memecoin participants, from beginners to experienced traders.
+
+Bloom’s early foundation emphasized:
+- Token, market, wallet, developer, bundle and social intelligence.
+- Clear evidence behind warnings and conclusions.
+- A premium, playful and approachable experience.
+- Reuse of AstraSol intelligence rather than duplicating its engines.
+- A token-page foundation before broader execution functionality.
+By 19 October, the owner’s direction explicitly described a Home of DeFi, with five major intelligence areas and social profiles, status and communities.
+
+On 25 October, Bark became the intended public name, subject to the external clearance process. Historical Bloom filenames, repository names and documents therefore remain valid provenance; they are not evidence of a second product or a cancelled specification.
+
+Sources: [Original decision record](/Users/charlesbarkman/Documents/Codex/BLOOM/docs/DECISIONS.md), [historical source index](/Users/charlesbarkman/Documents/Codex/BARK/preserved-scaffold/working-tree/docs/recovery/2026-10-19/09_HISTORICAL_SOURCE_INDEX.md), [archived conversation](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/conversation/MESSAGES.json).
+1.2 Preserved product vision
+Area	Established direction	Position in the roadmap
+Home of DeFi	One coherent product for discovering, understanding, trading and managing assets, with community and AI integrated into the experience.	Long-term governing vision.
+Solana-first	Deep initial Solana functionality, beginning with memecoins and launchpad journeys.	Immediate implementation priority.
+Standalone launchpad	Complete creator-to-trader product, including curve launches and separately funded direct-pool launches.	First product to complete and ship.
+Token marketplace	Discovery, investigation and trading across the qualified token universe.	Expansion following the launchpad.
+Trading workspace	Dense desktop workspace; focused mobile experience; charts, orders, positions and evidence remain connected without silently changing trading context.	Essential launchpad subset first; broader terminal subsequently.
+Intelligence	Market, token, wallet, portfolio and social intelligence, including developer and manipulation evidence.	Shared foundations developed where relevant to the current product.
+AI assistant	Free conversational assistance; paid intelligence and automation capabilities; evidence-aware answers and governed tools.	Preserved product direction; integration and qualification staged.
+AI execution and management	Task execution and autonomous portfolio/strategy management are distinct capabilities governed by explicit permissions and deterministic controls.	Requires separate financial and operational qualification.
+Orders and automation	Immediate and conditional orders, ladders, linked exits, partial-fill handling and durable operation when the client is offline.	First-release subset explicitly defined; advanced capabilities follow.
+Portfolio and accounting	Accurate positions, net flows, fees, debt, valuations, provenance and uncertain-state handling.	Fundamental across financial journeys.
+Practice and events	Demo, personal practice, competition and live modes remain clearly separate.	Staged qualification; practice resets cannot alter live or event records.
+Community	Native posts/Ruffs, theses, follows, friends, messaging, project groups, holder/tier groups and moderation/appeals.	Launchpad-required community first; broader social system later.
+Media	Calls, video, stages, livestreaming and screen sharing with explicit processing and replay permissions.	Broader roadmap, not automatically a standalone-launchpad blocker.
+Progression	Community, live and paper progression with separate evidence, earned-right protections and subscription-independent status.	Required subsets staged with relevant capabilities.
+Competitions	Dedicated event accounts, frozen rules, accountable organizers and funded prizes.	Qualification-dependent.
+Cross-chain and DeFi	Qualified funding, bridging, leverage, lending, staking and liquidity journeys.	Broader expansion; not permission for immediate financial execution.
+Developer/team products	Licensed data/API access and small-team workspaces with explicit roles and ownership.	Later initiatives.
+Bark blockchain and marketing token	Potential settlement-focused Ethereum L2 and a separate marketing-token initiative, with distinct economics and rights.	Later qualified initiatives; no issuance or chain launch authorization inferred.
+
+
+The broader network planning included Solana, Robinhood’s chain, Ethereum, Base, BNB Smart Chain, HyperEVM, Arc and Ink, with differing intended depth. That is a historical product target—not evidence that all networks are available, integrated or part of the first standalone launchpad release.
+
+The broader device vision includes web and native iOS/Android. Responsive browser previews do not establish native-app or physical-device qualification.
+
+Sources: [Consolidated product specification](/Users/charlesbarkman/Documents/Codex/BARK/strategy/bark-production-implementation-strategy-2026-10-25/02-PRODUCT-SPECIFICATION.md), [149-decision register](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-owner-decisions-2026-10-24/APPROVED-DECISIONS.json), [later initiatives 128–149](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-release-specification-and-budget-2026-10-24/LATER-INITIATIVES.md).
+1.3 Product principles that remain authoritative
+These recur across the approved records:
+- Missing evidence must not imply safety.
+- Unknown, unavailable and unsupported are different states.
+- Coverage, freshness, provenance and confidence must remain explicit.
+- No invented overall safety grade or unsupported methodology.
+- Evidence must be accessible by click/tap; hover cannot be essential.
+- Financial calculations and asset identities must be exact.
+- AI-generated text is not execution authority.
+- Accrued rights, claims and user work must survive migration and recovery.
+- Premium presentation must not conceal uncertainty or misrepresent qualification.
+- Quality is demonstrated behavior, not merely code, tests or a completion claim.
+The original signature intelligence questions remain useful context:
+1. What changed?
+2. What supports this claim?
+3. What does this mean for my position?
+Later journey descriptions complement these; they do not erase them.
+2. Chronological decision register
+The following is the decision-relevant chronology. Detailed numerical and feature-level decisions remain in the linked canonical registers rather than being replaced by a shorter paraphrase.
+Period	Decision or development	Authority and current effect
+Earliest recovered planning	“Bloomberg for memecoins,” subsequently Bloom; Solana intelligence for a broad audience.	Foundational vision. Some originating chats are only partially recovered.
+1 October	Foundation, Bloom 0.1 planning and static mock work approved. Evidence-first token intelligence and nonduplication of AstraSol established.	Historical approval was narrow; later product and execution authority expanded it.
+1–19 October	Token-page, multi-tab intelligence and premium assistant explorations; historical decisions D01–D35, later D36–D44 additions.	Preserve original decisions and later amendments. Do not treat an old mock as the final design.
+19 October	Explicit Home of DeFi direction: five intelligence areas plus social identity, communities and status.	Governing long-term vision. Archived message L168.
+21 October	Free assistant, paid intelligence/automation, a broad qualified model pool and automatic routing approved for planning.	Supersedes premium-only conversational access. Messages L5196, L5227.
+21 October	Layered product approach and rapid, economical X/social-data arrival endorsed.	Data rights, quality and provider qualification still required. L6863.
+22 October	Fee directions approved for further modelling; isolated memecoin collateral and optional genuine shared collateral investigated.	Not final production economics. L7909.
+22 October	Founding qualification, advanced conditional-order direction, AI task execution and autonomous-manager distinction reinforced.	Supersedes the earliest research-only assistant boundary as product vision; execution permissions remain separate. L9223.
+23 October	Provider shortlist, preflight, testing and mandate/paper-review planning approved.	Shortlist/preflight approval is not supplier appointment or live qualification.
+24 October	149 owner decisions consolidated; C01–C11 recommendations explicitly approved.	Authoritative planning directions, including delegated details. Some numbers remain pilots or qualification inputs.
+25 October	P01–P31, six cross-checks and later commitment process approved.	Approval record explicitly says planning completion—not product implementation, spending or supplier contact in that turn.
+25 October	Original 1,053-line development strategy supplied; Bark intended public name confirmed; developer/bundle intelligence assigned to shared Astra ownership with Bark UX.	Core product/workflow authority, subsequently amended.
+25 October	Strategy approved, historical omissions repaired, bounded Phase A authorized.	Historical execution authorization; not blanket production authority.
+25 October	Launchpad first, token marketplace next.	Supersedes earlier token-first and launchpad-later sequencing.
+25 October	Obsidian & Champagne direction approved; green reserved for financial gains.	Supersedes earlier visual palettes.
+26 October	Full standalone-release scope, protection/settlement directions, pilots, operational coverage and funding categories reconciled.	Full scope preserved; synthetic slices do not replace it.
+26 October	Product policies approved: fractional carry, asset owed, consented conversion, final settlement treatment, reconciliation before retry, accrued beneficiary rights and dispute/payment safeguards.	Design requirements; no automatic financial implementation or launch permission.
+26 October	Neodyme first, Sec3 alternative; dedicated liquid reserve and replenishment; three-month runway target, six-month comparison.	Shortlist and funding-planning choices, not appointments or funded amounts.
+26 October	Product/architecture time ceilings and their associated outer deadline removed.	Explicitly supersedes the 4/8/12-hour limits. Does not remove spending, ownership or production gates.
+26–27 October	Isolated SDK pilot approved; narrow network exception approved; actual model execution remained authentication-blocked in the located evidence.	Optional engineering pilot, not a prerequisite for Bark product development.
+26–27 October	Claude review trial, scoped coding/testing, then assigned-branch/draft-PR publication approved. Public-only Grok trial conditionally approved.	Bounded collaborator permissions; WORKING retains orchestration and integration.
+27 October	Multiple Claude windows requested for useful independent work, including reviews; manual prompt transfer accepted.	Assess useful concurrency; no mandate to keep ten windows busy regardless of value.
+27 October	Design Lab exports and report 003–005 images received.	Research inputs, not proof that all suggested dependencies or technical claims were adopted.
+28 October	Read-only strategic reconciliation requested; no old work to resume.	Current pause governing this conversation. Old quiet monitor was subsequently deleted.
+Current instruction	Workflow V2 approved as target architecture; activation prohibited for now.	Authoritative target approval. Exact V2 architecture source still needs identification.
+
+
+Sources: [Archived messages](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/conversation/MESSAGES.json), [original owner request](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/OWNER-REQUEST.txt), [P01–P31 approval record](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-build-readiness-pack-2026-10-25/APPROVALS.json), [PS10 removal of ceilings](/Users/charlesbarkman/Documents/Codex/BARK/owner-decision-reconciliation-2026-10-26/PS10-HANDOFF.txt).
+3. Current approved roadmap and dependencies
+3.1 First: complete standalone Solana launchpad
+The approved scope includes:
+- Curve launches and separately funded direct-pool launches.
+- Quick launch and visual creator studio.
+- Discovery and project pages.
+- Curve and post-graduation trading.
+- Embedded and connected-wallet journeys.
+- Explicit costs, warnings, request states, recovery, claims and support.
+- Announcements and moderated public project chat.
+- Optional free creation assistance.
+- Initial progression, cashback/referrals and required beneficiary-distribution behavior.
+- Required claims and support journeys, rather than a successful-path-only demo.
+Initial trading scope includes immediate orders, price/percentage/market-cap conditions, ladders, stop-loss/take-profit, linked cancellation and partial-fill handling.
+
+Initial chart scope includes candles/OHLC, volume, time and scale controls, relevant studies and drawings, launch/liquidity/trade markers, saved desktop arrangements and focused mobile behavior.
+
+Later specialist charts, replay/backtesting, Pine compatibility, more advanced orders, copying and portfolio automation remain preserved expansion work.
+
+The approved pilot progression was 15 → 30 → 60 cumulative participants, with an intended final mix of 30 experienced users, 15 beginners, 10 creators and five organizers. This is a qualification plan—not evidence that participants were recruited or sessions ran.
+
+Sources: [Launchpad-first direction](/Users/charlesbarkman/Documents/Codex/BARK/OWNER-DIRECTION-2026-10-25-LAUNCHPAD-FIRST.md), [sequencing approval](/Users/charlesbarkman/Documents/Codex/BARK/first-release-sequencing-approval-2026-10-26/README.md), [consolidated release scope](/Users/charlesbarkman/Documents/Codex/BARK/MARKETPLACE-INITIAL-SCOPE-2026-10-25.md).
+3.2 Then: token marketplace expansion
+“Marketplace” has two different meanings in the history:
+1. Token marketplace: discovery and trading expansion following the launchpad.
+2. Curated research/tools marketplace: a later creator/developer product, represented by decision 143.
+They must not be merged into one roadmap item. A proposed research/tools revenue split is not a token-trading fee schedule.
+3.3 Broader Home of DeFi expansion
+Preserved subsequent scope includes:
+- Full intelligence and trading workspace.
+- Additional qualified networks.
+- Copy trading and bounded strategy composition.
+- AI execution/management.
+- Portfolio, leverage and DeFi functionality.
+- Broader social, media, progression and competitions.
+- Licensed APIs, team workspaces and specialist modules.
+- Separately qualified chain, token and Bitcoin initiatives.
+The later-initiative register also preserves creator monetization, opt-in encrypted-community migration, reviewed token mechanics and a distinct future recyclable-liquidity template. That future template does not change existing protected-liquidity rights.
+3.4 Dependencies that must not be confused with product indecision
+Dependency	What remains
+Mechanism compatibility	Exact provider/program/version/configuration evidence and combined authority analysis.
+Financial correctness	Rounding, denomination, fees, claims, settlement and recovery demonstrated together.
+Security	Appointed qualified independent reviewer and closure of relevant findings.
+Operations	Named primary/backup responders, appeals, payment authorities and tested absence/escalation paths.
+Funding	Actual sources, accessible funds, reserve amounts, replenishment and operating runway.
+Product integration	Complete creator-to-trader journeys and consistent context across components.
+Qualification	Devices, accessibility, languages, performance, reliability and pilots.
+Release	Owner release approval after evidence is assembled.
+
+
+A blocked dependency affects its dependent work. Historically, it did not authorize abandoning independent approved product work. The present read-only instruction nevertheless prevents restarting any of that work now.
+4. Product specification inventory
+4.1 Core authoritative specification families
+Family	Contents and significance
+Original foundation decisions	Early product intent, evidence semantics, tab behavior, original constraints and subsequent annotations.
+Recovered historical sources	Originating chats, early repository history, known truncation and missing material.
+149 owner decisions	Comprehensive product-choice inventory.
+C01–C11 clarification approvals	Resolves the eleven clarification groups; older “awaiting approval” wording is stale.
+P01–P31 qualification packages	Converts the product directions into implementation and qualification requirements. These are not 31 unanswered owner questions.
+Cross-product checks	Account merging, memory, alerts, disclosures, eligibility interfaces, layout/context, security and lifecycle interactions.
+1,053-line owner strategy	Product completeness, reuse, quality, orchestration, measurement and division of authority.
+Production implementation strategy	Sixteen consolidated planning documents, with later amendments taking precedence.
+Launchpad sequencing/protection/funding amendments	Corrects older launchpad phase placement and records current rights and policy directions.
+Later owner handoffs	Records newly approved policies, removal of time ceilings and collaborator permissions. Handoff delivery is distinct from execution.
+
+
+The consolidated specification describes 20 journeys, 42 screen/action/state/device entries, 22 chart groups and 280 coverage cells. These are scope-accounting artifacts, not evidence that the application implements all of them. [Strategy directory](/Users/charlesbarkman/Documents/Codex/BARK/strategy/bark-production-implementation-strategy-2026-10-25)
+4.2 Coverage of all 149 owner decisions
+IDs	Specification area
+001–007	Validation and acceptance
+008–017	Branding, design and UX
+018–026	Accounts, wallets, identity and recovery
+027–039	Data, intelligence, evidence and alerts
+040–049	Execution, funding and copying
+050–055	Leverage and DeFi
+056–063	AI, mandates, memory and practice
+064–076	Social content and interaction
+077–083	Verification, groups and media
+084–094	Progression, competitions and organizers
+095–106	Launchpad and associated mechanics
+107–119	Commercial structure, eligibility and records
+120–127	Operations and engineering
+128–149	Later initiatives and commitment process
+
+
+The exact choices remain in the [approved 149-decision register](/Users/charlesbarkman/Documents/Codex/BARK/complete-history/prior-artifacts/bloom-owner-decisions-2026-10-24/APPROVED-DECISIONS.json). Migration should preserve those IDs and original answers rather than replacing them with this grouping.
+4.3 P01–P31 package inventory
+IDs	Packages
+P01–P04	Acceptance/devices; visual naming; charts; locales
+P05–P09	Wallet/recovery; funding/cash-out; data/history; evidence/valuation; developer/manipulation intelligence
+P10–P16	Routing/speed/capacity; copying; leverage; DeFi; AI strategies; model routing; practice accounting
+P17–P23	X/social sources; communities; media; prizes; progression; launchpad; boosts/beneficiaries
+P24–P31	Pricing; legal inputs; records; infrastructure; budget; operators; shared Astra interfaces; engineering handoff
+
+
+The approved planning locale set contains 16 languages/locales, including English, Swedish, major European languages, Arabic, Hindi, Indonesian, Japanese, Korean, Vietnamese and both Chinese variants. Critical translations, RTL behavior and actual usability remain qualification work.
+
+Identifier collision warning: these P01–P31 packages are not the same as later PS04 product tasks called P01/P02, or financial protection labels P1/P2. Similar C01 labels also occur in different planning contexts. Migration needs namespaces, not silent renumbering.
+4.4 Protection, settlement and economics
+The following distinctions are especially important:
+- Candidate A protections: preserve the specified timed 11%/protected 89% arrangement and the 25-hour condition; expiry does not silently authorize private principal release.
+- Controller Option 2: selected qualification direction, not an already qualified controller.
+- Primary exact-claim route and funded fallback: preserve exact obligations; choosing a direction does not prove provider compatibility.
+- Configuration A: provisional economic baseline, including the billion-token supply and specified net-liquidity targets; provider deductions and exact production reconciliation remain unresolved.
+- Curve fee model: the historical .60% + .03% + .05% = .68% is not a universal finalized production tariff.
+- Cashback/referral formulas remain preserved inputs; no silent reward cuts or fee stacking.
+- Fractional entitlements carry forward without forfeiture.
+- Pay the asset owed; conversion requires separate consent.
+- Distinguish confirmed progress from finalized settlement.
+- Reconcile uncertain requests before retrying.
+- Preserve accrued beneficiary rights through recipient changes, upgrades and recovery.
+- Verified Bark-caused direct-loss compensation is separate from correcting money already owed.
+- No new pilot deductible; verified uncontested portions go through funded controls.
+- Appeals must be uninvolved; payment preparation and approval are separated.
+Funding categories remain distinct:
+
+D delivery, O operating costs, W settlement working cash, R compensation reserve, J incident surge, C backing shortfall for amounts owed, Q restricted capital and A accessible Bark-owned funds.
+
+The selected runway planning target is three months, with a six-month comparison. The earlier six-month recommendation is superseded.
+
+Sources: [PS06 approved policy handoff](/Users/charlesbarkman/Documents/Codex/BARK/owner-decision-reconciliation-2026-10-26/PS06-HANDOFF.txt), [PS07 subsequent approval reconciliation](/Users/charlesbarkman/Documents/Codex/BARK/owner-decision-reconciliation-2026-10-26/PS07-HANDOFF.txt), [release scope](/Users/charlesbarkman/Documents/Codex/BARK/MARKETPLACE-INITIAL-SCOPE-2026-10-25.md).
+4.5 Architecture and reuse
+The accepted planning architecture favors:
+- A modular core with explicit execution, intelligence, media and external-service boundaries.
+- Durable records and outbox/ledger patterns; disposable caches.
+- Exact asset identifiers and integer/scaled financial representations.
+- Deterministic permission enforcement outside the model.
+- Separate signer and AI gateway responsibilities.
+- Idempotency, reconciliation and explicit uncertain states.
+- Versioned contracts for evidence, intents, accounting and capabilities.
+- Separation of demo, practice, event and live authority.
+PostgreSQL, Valkey, object storage and the proposed frontend/mobile stack appear in architecture planning. Their appearance in an approved strategy does not establish that every technology has been installed or permanently selected.
+
+Reuse evaluation explicitly includes forking, extracting components, integrating libraries/SDKs, studying behavior and original implementation where justified. It requires source rights, version/provenance, security, maintenance, fit, cost and exit considerations.
+
+The listed chart, wallet, routing, media, analytics and UI technologies remain a mixture of candidates and recommendations. The owner’s request to consider lalalune/pumpfun-source did not establish its rights or compatibility.
+
+Sources: [Architecture](/Users/charlesbarkman/Documents/Codex/BARK/strategy/bark-production-implementation-strategy-2026-10-25/05-ARCHITECTURE.md), [ownership and reuse](/Users/charlesbarkman/Documents/Codex/BARK/strategy/bark-production-implementation-strategy-2026-10-25/03-OWNERSHIP-AND-REUSE.md).
+5. Design, research and external collaborators
+5.1 Approved design direction
+The current recovered direction is:
+- Obsidian & Champagne foundation.
+- Green reserved for financial gains.
+- Dense, keyboard-capable desktop interfaces.
+- Purpose-built focused mobile experiences.
+- Original mascot/art world, achievements and illustrated roadmap.
+- Clear, restrained financial controls alongside more expressive community/profile surfaces.
+- Accessible warnings using more than color.
+- Reduced-motion and multilingual/RTL treatment.
+- Actual rendered review before final visual acceptance.
+Earlier petal gradients and Night Orchard are historical explorations. Inspiration from existing NFT/art ecosystems does not grant rights to copy their assets.
+
+WCAG 2.2 AA is an approved web target; it is not a completed conformance claim. [Approved visual amendment](/Users/charlesbarkman/Documents/Codex/BARK/OWNER-UPDATE-2026-10-25-OBSIDIAN.md)
+5.2 Eight Grok research specialists
+Specialist	Established subject area
+CULTURE	Community and culture
+STUDIO	Brand and creative work
+GROWTH	Distribution and acquisition
+LOOP	Product growth and retention loops
+TOKEN	Tokenomics and economic research
+RADAR	Competitor intelligence
+Design Lab	Product, UX and creative/technical design research
+Reuse Research	Reusable technologies and implementation research
+
+
+These role descriptions are supported by the names and supplied context. I have not located complete authoritative instruction exports for all eight bots, so the table must not be treated as a reconstruction of their exact contracts.
+
+The established handoff principle is to preserve the research, source links and limitations, then reconcile it against approved requirements. Research does not directly overwrite the product specification or become an implementation assignment.
+5.3 Received research versus expected research
+Received and preserved:
+- Design Lab complete research export 001–005.
+- Earlier overlapping export 001–003.
+- Eighteen supplied screenshots: report 003 has eight, 004 has five, 005 has five.
+- Claude’s initial readiness report and subsequent task/result records.
+The two Design Lab exports overlap. They should not be counted as eight unique reports or maintained as competing current authorities.
+
+Referenced but incompletely recovered:
+- Reuse Research BR-2026-10-26-001.
+- Full individual outputs and instructions for the other Grok specialists.
+- Original interactive assets, demonstrations and some source pages underlying screenshots.
+[Design Lab intake](/Users/charlesbarkman/Documents/Codex/BARK/design-lab-intake-2026-10-27)
+5.4 Research limitations that must survive migration
+Several supplied screenshot captions overstate what the images demonstrate:
+- Report 003 includes order-type documentation, a Tensor odds interface, one visible Axiom list and a Dockview title card—not proof of every claimed terminal behavior.
+- Report 004 includes article/documentation pages, not measured animation performance or a qualified Bark permission/tool lifecycle.
+- Report 005 includes a PnL-card concept and renderer/component examples—not actual Bark returns, privacy verification, benchmark results or production notification behavior.
+- Hiding an amount while exposing a transaction identifier may still reveal financial information; the illustrated privacy claim is not established.
+- One renderer timing shown in a playground is not a Bark performance benchmark.
+The owner’s enthusiasm and broad endorsement are preserved. They do not silently authorize every dependency, technical claim, financial representation or palette change in the reports.
+5.5 Claude, Opus and human collaborators
+Claude arrangements with located approval evidence:
+1. Isolated review trial.
+2. Scoped file editing and testing.
+3. Assigned branches and draft PR publication.
+4. Manual prompt handoff by the owner.
+5. Independent review and integration controlled by WORKING.
+6. Assessment of more concurrent windows, including review tasks and non-launchpad Bark work.
+Not established:
+- A permanently approved fixed ten-window configuration.
+- Unlimited tool, credential or repository access.
+- Automatic notification merely because Claude exits.
+- A completed, measured concurrency study proving the optimal number of windows.
+- A binding Opus-specific allocation, default model or budget arrangement. I did not locate the source needed to reconstruct such an approval.
+The intention to support two human developers is preserved. Named identities, component assignments, access scopes and active ownership reservations were not located.
+6. Superseded or contradictory instructions
+Older instruction or interpretation	Current reconciliation
+Bloom as the final public identity	Bark is the intended public name; historical Bloom records remain provenance.
+Token-page/marketplace first; launchpad later	Launchpad first, token marketplace expansion next.
+Standalone release can be represented by a small synthetic slice	Full approved creator-to-trader scope remains required.
+Premium-only conversational assistant	Later owner approval includes a free assistant, with paid intelligence/automation.
+Assistant is research-only forever	Later product direction includes governed execution and management; implementation authority is still separate.
+Early gradient/Night Orchard palette	Obsidian & Champagne amendment governs.
+Green as general brand decoration	Reserved for financial gains under the later amendment.
+Mandatory licensed principal chart implementation	Later native-at-launch direction and deferred Pine evaluation must be preserved.
+C01–C11 or P01–P31 still entirely awaiting approval	Later explicit approvals exist. Qualification gaps remain.
+Six-month runway recommendation	Three-month target, six-month comparison.
+Four product/eight architecture/twelve combined hours and associated stop	Explicitly superseded by PS10. Historical usage stays recorded.
+A closed task queue means Bark is complete	Explicitly rejected; useful approved successor search was required during authorized execution.
+Constant reminders are necessary for continuation	Owner requested one quiet exception monitor, no repetitive principle or progress prompts.
+Quiet monitor remains active	It was deleted following the read-only pause.
+Publishing a result proves WORKING has started or accepted it	Delivery, execution, review and integration are separate states.
+Git worktrees provide a security boundary	They isolate changes, not credentials, services, queues or all machine access.
+SDK controller tests prove model execution and recovery	Actual authenticated model execution remained separately unverified.
+More agents/windows necessarily improve speed	Accepted throughput, review capacity, rework and cost govern scaling.
+Older AstraSol-first language alone determines current Bark sequencing	Later owner instructions prioritize Bark and the launchpad; noninterference and ownership boundaries remain. Cross-project resource authority must not be silently rewritten.
+Removal of time ceilings grants unlimited spending or production access	It does not.
+Workflow V2 target approval authorizes activation	Latest instruction expressly prohibits activation.
+
+
+Some source documents contain both useful enduring requirements and obsolete sequencing. They should be retained with explicit supersession links, not deleted or silently rewritten.
+7. Unresolved decisions and dependencies
+7.1 Owner or external commitments still requiring evidence
+Item	Settled	Still unresolved
+Security reviewer	Neodyme preferred; Sec3 alternative	Named lead, independence, availability, exact scope, agreement and price
+Legal work	Owner reports a hired legal team; development conversation should not undertake that work	Their actual clearance, entity and policy outputs are not in this record
+Provider compatibility	Preserve Candidate A protections	Exact programs, versions, configurations and demonstrated compatibility
+Source-use rights	Reuse-first obligation	Rights/provenance for each selected source or dependency
+Launch economics	Provisional Configuration A and preserved reward/fee directions	Final production schedules, deductions, collectible revenue and reconciled costs
+Compensation	Direct-loss policy and no new pilot deductible	Funded caps, payment deadlines and actual controls
+Operators	Hybrid operating direction	Named primary/backup responders, appeal reviewers and payment authorities
+Reserves	Dedicated liquid Bark-owned reserve and replenishment	Amount, funding source, access, controls and thresholds
+Settlement	Exact obligations, carry, asset owed, consented conversion and reconciliation	Concrete arithmetic, finality, signing, upgrade and recovery implementation
+Beneficiary adapters	Accrued rights preserved	Qualified adapters and failure/migration behavior
+Live readiness	Evidence plus owner release approval	Completed integrated qualification and final approval
+Workflow V2	Target architecture approved	Exact authoritative specification and later activation instruction
+Human collaborators	Two-developer intention	Names, access, ownership and handoff arrangements
+
+
+These are not grounds to reopen already approved product policies. Several require proposals grounded in implementation or external evidence before a meaningful owner choice can be made.
+7.2 Investigations and proposals not permanently adopted
+- Optimal Claude concurrency and division between implementation and review.
+- Opus-specific arrangements, if any, whose approval source is missing.
+- DeepSeek or other lower-cost engineering-agent allocations.
+- Permanent adoption of the Codex SDK execution/recovery pilot.
+- Heavy orchestration systems such as Temporal, Gas Town or Open SWE.
+- Advanced shared-memory infrastructure.
+- Final provider and library selections from research shortlists.
+- Broad product model/routing evaluation after representative integrated services exist.
+DeepSeek appears in earlier product-model research direction. That is not evidence of a permanent engineering-agent role or credentials/budget approval.
+8. Sources requiring export, recovery or reconciliation
+8.1 Historical chats
+Source	Recovered coverage	Gap
+Memecoin – Questions, formerly Build AI Memecoin Trader	Five returned turns indexed; originating concept identified	Cannot equate the returned subset with the entire original conversation
+Bloom, local Codex	Twenty returned turns across three pages, with historical decision anchors	Long original content and attachments still need provenance continuity
+Establish Bloom Foundation	Two returned turns	Long messages were truncated
+Set up BLOOM	Two returned turns	Environment setup evidence, not a complete product history
+Bloom – Questions	One reuse-related turn	Answer truncated; no installation inferred
+Axiom revenue model	Two exploratory turns	Research is not production-fee approval
+CONTROL	Latest two historical turns indexed	No complete controller history or fresh authority state established
+This PROMPTS conversation	Large consolidated export plus later local records	Archived cutoff predates later amendments; one export is not the entire present history
+WORKING and pilot continuation	Saved receipts, candidates and historical reports	Current operational state deliberately not queried
+Workflow V2 conversation/document	Current owner says target approved	Exact architecture, version, approval message and source not located
+Opus arrangements	General Claude collaboration history exists	Exact proposal and approval, if elsewhere, not located
+
+
+[Historical source index](/Users/charlesbarkman/Documents/Codex/BARK/preserved-scaffold/working-tree/docs/recovery/2026-10-19/09_HISTORICAL_SOURCE_INDEX.md)
+8.2 Outstanding handoff and checkpoint reconciliation
+The last pre-interruption requests concerned:
+- Current launchpad previews.
+- CP-C03 corrections and report transfer.
+- Additional useful Claude tasks and the multi-window assessment.
+- Intake of Design Lab report images.
+Historical saved evidence distinguished:
+- CP-C02 acceptance from earlier rejected/candidate states.
+- CP-C03 author-reported corrections from independent browser acceptance.
+- A Claude review result from WORKING adjudication.
+- A prepared successor packet from successful publication and actual start.
+- Retrieved preview images from a complete, current combined-build walkthrough.
+These distinctions must remain intact during migration. I have not contacted WORKING to refresh them, and I am not presenting historical reports as its current state.
+8.3 Other missing or incomplete material
+- Complete instructions and output registers for all eight Grok specialists.
+- Full Reuse Research report and its source-rights evidence.
+- Any final multi-window assessment outside the located local records.
+- Full source for an approved Opus arrangement.
+- Named human-developer assignments.
+- Current legal-team outputs, funding commitments and operational roster.
+- Final response to the SDK authentication support escalation.
+- Exact provenance for previews claimed to represent the latest combined build.
+The archive is substantial, but these gaps prevent an honest “all history recovered and migration complete” certification.
+9. Proposed GitHub knowledge structure — not implemented
+The proposal below is an inventory destination, not a new execution queue or selected Workflow V2 design.
+docs/bark/
+  INDEX.md
+  authority/
+    current-authority.md
+    approval-register.*
+    supersession-register.*
+  product/
+    vision.md
+    release-sequence.md
+    requirements/
+    journeys/
+    economics-and-rights/
+  architecture/
+    accepted/
+    proposals/
+    interfaces/
+    reuse-register.*
+  design/
+    direction.md
+    references/
+    acceptance/
+  research/
+    intake-register.*
+    design-lab/
+    reuse/
+    specialist-reports/
+  engineering/
+    responsibilities.md
+    workflow-v2/
+    collaborator-contracts/
+    verification-policy.md
+  qualification/
+    readiness-register.*
+    security/
+    operations/
+    devices-accessibility-locales/
+  history/
+    source-manifest.*
+    conversations/
+    owner-requests/
+    superseded-documents/
+To avoid duplication:
+1. Store each original source once, with a stable identifier and content hash.
+2. Keep immutable owner statements and approval evidence separate from summaries.
+3. Make current requirements reference their source and supersession chain.
+4. Preserve overlapping exports as provenance, while indexing shared content once.
+5. Keep research recommendations separate from accepted architecture.
+6. Keep implementation task state in WORKING’s existing canonical system; do not create a second competing task register.
+7. Give each requirement a trace to implementation, frozen candidate, review and qualification evidence.
+8. Namespace repeated IDs such as clarification C01, qualification P01 and implementation P01.
+9. Mark source freshness and whether a status is reported, verified or independently accepted.
+10. Keep sensitive operational/credential material out of general project knowledge.
+No directories or files were created.
+10. Migration completeness checklist
+Check	Reconciliation status
+Original Bloom concept identified	Recovered
+Bloom → Bark rename and provenance preserved	Recovered
+Home of DeFi vision preserved	Recovered
+Launchpad-first → token marketplace sequencing identified	Recovered
+Full standalone release distinguished from prototypes	Recovered
+149 owner-decision register located	Recovered
+C01–C11 and P01–P31 later approvals identified	Recovered
+Later initiatives 128–149 retained	Recovered
+Protection, economics and accrued-right policies separated from qualification	Recovered
+Current palette and earlier visual supersessions identified	Recovered
+Architecture/reuse directions separated from candidates	Recovered
+PROMPTS/WORKING/owner responsibilities reconstructed	Recovered
+Removed time limits distinguished from continuing permission gates	Recovered
+Claude permissions and manual handoff boundaries reconstructed	Recovered
+SDK pilot separated from product dependencies	Recovered
+Eight Grok specialists accounted for by role	Recovered at role level
+All eight specialist contracts and outputs recovered	Incomplete
+Exact Opus arrangement recovered	Not located
+Exact approved Workflow V2 specification recovered	Not located
+Two human developers’ operational arrangements recovered	Incomplete
+All historical chats and attachments complete	Not established
+Latest WORKING execution and acceptance state verified	Deliberately not queried
+Every implementation linked to its governing requirement and review	Not yet certified
+Proposed GitHub structure populated	Not performed
+Workflow V2 activated	Not performed
+
+
+Final reconciliation
+The recoverable record supports a coherent product direction: Bark is the broader Home of DeFi product; the complete Solana launchpad is its first shipping priority; token marketplace expansion follows; shared intelligence, reuse, truthful evidence and independently verified quality remain governing principles.
+
+The largest migration risks are stale approval labels, repeated identifiers, old sequencing embedded in otherwise useful documents, research being mistaken for adopted architecture, and delivery being mistaken for execution or acceptance.
+
+This assignment was read-only. I did not contact WORKING, dispatch agents, modify repositories or plans, create specifications, activate Workflow V2 or resume prior development. I am stopping here.
+
+  
+17:35
+
+
+
+
+
+
+
+Confirm that: 
+1. Every unfinished implementation is accounted for, including uncommitted changes.
+2. Existing controller/scheduler behavior is understood, and you have an approved method to pause or retire it without losing work.
+3. The current approved product decisions are distinguished from older Bloom rules.
+
+
+
+
+
+
+
+17:44
+
+
+
+
+
+
+Only item 3 is confirmed at the planning-record level. Items 1 and 2 remain incomplete. My reconciliation was not a full operational migration audit.
+1. Every unfinished implementation, including uncommitted changes — not yet confirmed.
+   Known unfinished tasks and handoffs are identified, but I have not inspected every active checkout, worktree, Claude workspace, local Git change and remote candidate. I cannot certify that all uncommitted work is accounted for.
+2. Controller/scheduler behavior and an approved lossless shutdown method — not yet confirmed.
+   The intended responsibilities and historical coordination rules are understood. The old PROMPTS quiet monitor was deleted, but that does not establish that every controller, scheduler or worker is stopped. Current execution behavior, in-flight work, persisted state and recovery procedures have not been fully verified. No comprehensive pause/retirement procedure has been established and approved in this reconciliation.
+3. Current approved decisions distinguished from older Bloom rules — confirmed within the recovered evidence.
+   The report separates current approvals, provisional details, superseded instructions and unresolved conflicts. Older Bloom requirements remain valid where later decisions did not replace them. Missing sources—including the exact Workflow V2 specification and any separate Opus approval—remain explicitly unverified.
+The reconciliation is therefore a strategic baseline, not certification that the project is ready for a lossless workflow migration. No additional action has been initiated.

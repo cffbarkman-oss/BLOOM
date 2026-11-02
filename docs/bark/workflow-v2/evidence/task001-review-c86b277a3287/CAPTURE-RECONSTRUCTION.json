@@ -1,0 +1,19 @@
+{
+  "started_utc": "2026-11-01T19:27:59.981050+00:00",
+  "failures": [
+    {
+      "error": "",
+      "traceback": "Traceback (most recent call last):\n  File \"<stdin>\", line 20, in <module>\nAssertionError\n"
+    }
+  ],
+  "context_sha256": {
+    "CURRENT-STATE.json": "69578b6b5885110e6754a7faa65c54c10c2a95d1b95b3e8768178a5c1b2ead79",
+    "AUTHORITY.md": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+    "TASK-PROTOCOL.md": "9a1ff47e6804ae51ce03b44297a36bc1d784e1aaa3784ea50998face45fd19d8",
+    "REVIEW-PROTOCOL.md": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+    "tasks/CURRENT-TASK-EXPORT.json": "9e7730bb63ec8f4c16940df5919bd8883379429ef6afc671949ce62686b3df01",
+    "tasks/issue-readbacks/ISSUE16-READY-CONTROL-20261101.json": "b990d496cc4da391a1084b916ebf24322327c355a458a104d50f748811b75f0c",
+    "pilots/SCORECARD-OWNER-REPORT-SPEC.md": "267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59"
+  },
+  "verdict": "FAIL"
+}

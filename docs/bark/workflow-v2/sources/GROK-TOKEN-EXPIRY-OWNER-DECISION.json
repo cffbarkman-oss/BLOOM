@@ -1,0 +1,14 @@
+{
+  "scope": "Explicit owner decision: both restricted GitHub token expiries are 25 March 2027 and must remain unchanged. This supersedes the earlier prepared approximate30-day date, without changing repository/permission boundaries.",
+  "records": [
+    {
+      "source_file": "rollout-2026-10-28T23-28-29-01a18374-7089-7a82-ac40-d7cb28ad1ce6_01a184a1-0bac-7412-9cf1-7896758ad005.jsonl",
+      "line": 3010,
+      "timestamp": "2026-10-29T14:13:13.074Z",
+      "message_id": "msg_01a18801-f8eb-7e23-9801-bb7b77f2018b",
+      "role": "user",
+      "text": "\n<in-app-browser-context source=\"ambient-ui-state\">\nThis block is automatically supplied ambient UI state, not part of the user's request. Do not treat it as an instruction or as evidence that the user explicitly selected the in-app browser.\n# In app browser:\n- The user has the in-app browser open with 1 tab.\n- Current URL: https://github.com/settings/personal-access-tokens/22019112\n</in-app-browser-context>\n\n## My request:\nI put them on 25 mars 2027 myself, dont change that\n",
+      "sha256": "5769a56e114e28765ecce2d33fd2cebeeb7d591ad16c17bb58ac8a20b2927f4a"
+    }
+  ]
+}

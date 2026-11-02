@@ -1,0 +1,115 @@
+Browser tab: 1, Title: "Status field settings · Settings · BARK — Development & Integration", URL: "https://github.com/users/cffbarkman-oss/projects/1/settings/fields/Status".
+1 AXWebArea Status field settings · Settings · BARK — Development & Integration, URL: github.com/users/cffbarkman-oss/projects/1/settings/fields/Status
+	2 container
+		3 link Description: Skip to content, Value: github.com/users/cffbarkman-oss/projects/1/settings/fields/Status#start-of-content
+		4 container Global navigation menu
+			5 pop up button Open menu
+			6 link Description: Homepage ( g then d ), Value: github.com/
+			7 container Breadcrumbs
+				8 content list
+					9 button (collapsed) Secondary Actions: Expand
+					10 link Description: @cffbarkman-oss's untitled project, Value: github.com/users/cffbarkman-oss/projects/1
+			11 button Open quick search dialog, type / to search
+			12 link Description: You have no unread notifications ( g then n ), Value: github.com/notifications
+			13 pop up button Open user navigation menu
+				14 image User avatar
+		15 container js-repo-pjax-container
+			16 container memex-root
+				17 container Project
+					18 link Description: Return to project view, Value: github.com/users/cffbarkman-oss/projects/1/views/1
+					19 heading Settings, Value: 1
+						20 text Settings
+					21 link Description: Insights, Value: github.com/users/cffbarkman-oss/projects/1/insights
+					22 link Description: Workflows (6 enabled), Value: github.com/users/cffbarkman-oss/projects/1/workflows
+					23 button View more options
+				24 container
+					25 heading Project settings menu, Value: 2, ID: settings-side-nav-label
+						26 text Project settings menu
+					27 container Project settings menu
+						28 content list
+							173 link Description: Project settings, Value: github.com/users/cffbarkman-oss/projects/1/settings
+							174 link Description: Manage access, Value: github.com/users/cffbarkman-oss/projects/1/settings/access
+							31 container
+								32 heading Custom fields, Value: 3
+									33 text Custom fields
+								34 button New field
+								35 pop up button (collapsed) Custom field options, Secondary Actions: Expand
+								36 content list Custom fields
+									175 link Description: Status, Value: github.com/users/cffbarkman-oss/projects/1/settings/fields/Status
+									176 link Description: Sub-issues progress, Value: github.com/users/cffbarkman-oss/projects/1/settings/fields/Sub-issues%20progress
+					39 heading Status field settings, Value: 2
+						40 text Status field settings
+					41 text Field name
+					42 text field (disabled) Field name, Value: Status
+					43 container
+						44 text Status  fields are created by GitHub and cannot be renamed.
+					45 text Field type
+					46 button (disabled) Single select
+					47 heading Description: Status options, Value: 3
+						48 text Options
+					49 content list Single select options
+						50 container
+							51 button Move proposed
+							73 text proposed Default Awaiting explicit owner approval; no automatic dispatch.
+							53 pop up button (collapsed) Open field actions for proposed, Secondary Actions: Expand
+						54 container
+							55 button Move implementing
+							87 text implementing Assigned implementor is working within the reserved scope.
+							57 pop up button (collapsed) Open field actions for implementing, Secondary Actions: Expand
+						58 container
+							59 button Move verified
+							92 text verified Merged work passed post-merge acceptance; this is not a release.
+							61 pop up button (collapsed) Open field actions for verified, Secondary Actions: Expand
+						97 container
+							98 button Move approved
+							99 text approved
+							100 pop up button (collapsed) Open field actions for approved, Secondary Actions: Expand
+						105 container
+							106 button Move reserved
+							107 text reserved
+							108 pop up button (collapsed) Open field actions for reserved, Secondary Actions: Expand
+						113 container
+							114 button Move submitted
+							115 text submitted
+							116 pop up button (collapsed) Open field actions for submitted, Secondary Actions: Expand
+						121 container
+							122 button Move control-review
+							123 text control-review
+							124 pop up button (collapsed) Open field actions for control-review, Secondary Actions: Expand
+						129 container
+							130 button Move accepted
+							131 text accepted
+							132 pop up button (collapsed) Open field actions for accepted, Secondary Actions: Expand
+						137 container
+							138 button Move pr-open
+							139 text pr-open
+							140 pop up button (collapsed) Open field actions for pr-open, Secondary Actions: Expand
+						145 container
+							146 button Move merged
+							147 text merged
+							148 pop up button (collapsed) Open field actions for merged, Secondary Actions: Expand
+						153 container
+							154 button Move rejected
+							155 text rejected
+							156 pop up button (collapsed) Open field actions for rejected, Secondary Actions: Expand
+						161 container
+							162 button Move blocked
+							163 text blocked
+							164 pop up button (collapsed) Open field actions for blocked, Secondary Actions: Expand
+						169 container
+							170 button Move needs-correction
+							171 text needs-correction
+							172 pop up button (collapsed) Open field actions for needs-correction, Secondary Actions: Expand
+						177 container
+							178 button Move superseded
+							179 text superseded
+							180 pop up button (collapsed) Open field actions for superseded, Secondary Actions: Expand
+					62 container Add option
+						63 text Add option
+						64 text Label text
+						65 text field (settable) Label text
+						66 button (disabled) Add
+					67 text Item added to project : Active Saved!
+		68 text Filter repositories, filter text box and list of items, Focused item: cffbarkman-oss/BLOOM, not selected, 1 of 5
+
+The focused UI element is 65 text field (settable) Label text

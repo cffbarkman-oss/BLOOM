@@ -1,0 +1,21 @@
+{
+  "source": "CONTROL independent fixture",
+  "retrieved_at": "2026-11-01T19:00:00Z",
+  "scope": "two supplied tasks, no throughput claim",
+  "tasks": [
+    {
+      "id": "001",
+      "issue_url": "https://example.test/1",
+      "worker": "WORKING 1",
+      "model": "fixture",
+      "status": "Implementing"
+    },
+    {
+      "id": "002",
+      "issue_url": "https://example.test/2",
+      "worker": "WORKING 1",
+      "model": "fixture",
+      "status": "Blocked"
+    }
+  ]
+}

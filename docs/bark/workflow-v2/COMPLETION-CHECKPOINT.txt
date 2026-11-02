@@ -1,0 +1,148 @@
+BARK WORKFLOW V2 — VERIFIED CONSTRUCTION CHECKPOINT
+28 October 2026
+Readiness: NOT READY. Construction is partially complete; V2 remains inactive.
+Latest resumption facts: RESUMPTION-UPDATE.json. Main protections and native task board are now configured; DeepSeek returned HTTP402; colleague and Figma sign-in remain owner-deferred. Earlier checkpoint bytes remain in Git history.
+
+A. EXECUTIVE COMPLETION REPORT
+
+Published the migration implementation and historical knowledge additions in draft PR 13:
+https://github.com/cffbarkman-oss/BLOOM/pull/13
+Historical checkpoint commit: 58047070d242f6c75d718281f38518290e4195a4
+This PR targets the preserved integration carrier branch, not main. It has not been merged. Existing product runtime, root instructions, old worktrees and controller ownership have not been replaced.
+
+Created and populated private Research:
+https://github.com/cffbarkman-oss/bark-research
+Verified Research commit: 7f67981c1d038449305b614b1308242e18418998
+39 files read back against Git blob hashes: research protocol/index, eight specialist scope documents, original overlapping Design Lab reports and supplied image/intake assets. Five unique reports are preserved; overlapping exports are not counted as additional research.
+
+Authoritative migration tracking issue:
+https://github.com/cffbarkman-oss/BLOOM/issues/14
+
+Constructed authority and task contracts, source/decision/supersession registers, knowledge index, cutover/recovery rules, environment/permission inventories, task issue form, CI workflow, an isolated DeepSeek configuration, and complete uncommitted-artifact capture/reconstruction tools. Independent helper review and 28 meaningful tests passed. These deliverables are implemented infrastructure; they do not establish a working five-worker development operation.
+
+Private native board: https://github.com/users/cffbarkman-oss/projects/1. All 14 protocol states exist; Core is the default repository, migration Issue14 is blocked, and all six initially enabled automatic admission/closure/status workflows were disabled and individually read back. No historical task queue was imported.
+
+B. HISTORICAL MIGRATION VERIFICATION
+
+Read the complete owner migration mandate and both supplied Stage 0 reports. Located Bark - QUESTIONS and Bloom - Questions. Retrieved all four available Bark reader pages, comprising 36 available turns. Separately recovered the complete rendered 6,620-character owner approval and 47,743-character selected architecture/Opus proposals when the reader truncated the selected content.
+
+Approval provenance: owner message bf73e5ff-1030-4cd1-a79f-eeaeaf9cf3ce, 28 October 2026 16:01:46.141 UTC. Later owner message 509bcd92-06c5-49d3-80d5-94c2885dee0f, 16:42:39.595 UTC, explicitly adds WORKING 2 using DeepSeek V4.1 Flash-1017. Exploratory model questions are not treated as that approval.
+
+Independently verified all 149 owner answers against the original source, all 1,623 archived message hashes including 607 user messages, all 1,094 archive-manifest entries, C01–C11 approval, P01–P31 and X01–X06 approval, and specification accounting. Preserved 849 later visible PROMPTS records beyond the older archive. Three earlier manual writing-block edit notices are also preserved; 23 non-decision runtime envelopes are indexed by hash and retained locally. No tool traces or hidden reasoning were published as dialogue.
+
+Recovered 45 substantive original local Bloom messages: 20 user and 25 assistant, complete text with original line, timestamp, ID and hash. Recovered both referenced original pasted attachments. The initial cached originating chat is explicitly bounded; pasted reports remain author-reported. Early token-page-first sequencing, premium-only assistance, old priority arrangements and obsolete design proposals remain historical where later explicit owner decisions supersede them. Current directions include launchpad-first, free assistant, Obsidian & Champagne with green reserved for gains, native charts at launch/Pine later, and the broader Home of DeFi ambition.
+
+Precisely unresolved:
+- Bark original assistant replies dd29887e-fbb6-42fd-8b46-03c819b698f1 (ten-stage setup) and 13607ec0-76a6-4f1d-945a-9353a502121e (DeepSeek explanation) remain reference-only/unloaded. The current owner mandate supplies operative instructions; it is not mislabeled as recovery of those replies.
+- Bloom - Questions reader exposes five recent turns with no continuation and assistant references. The separate complete originating conversation remains unrecovered.
+- Full original contracts/outputs for all eight Grok specialists, complete Reuse Research BR-2026-10-26-001, and some interactive design references remain incomplete.
+- Cloud WORKING unpublished metadata, worktrees, journal/outbox/lease state and distinct SDK source/destination histories remain inaccessible for verification.
+
+C. REPOSITORY AND PERMISSION INVENTORY
+
+Core: existing private cffbarkman-oss/BLOOM. Main observed at a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f; integration carrier d9d282f871a105c2c7944383d1fc9d46ab89f05c; accepted runtime I11 a0bb766c805b749a0009de01af3f5c4343710616. Existing draft PRs 5–12 were inspected, not merged or replayed.
+
+Research: private cffbarkman-oss/bark-research, created and populated as above. Owner cffbarkman-oss identity and repository private/admin access verified. Connector content writes work; its administration endpoint returns 403. Terminal Git HTTPS access also returned 403. GitHub Desktop successfully cloned full Core history using its existing authentication; this does not repair terminal Git credentials.
+
+Existing main rule requires a PR, Static artifact integrity, up-to-date branch and resolved conversations; it dismisses stale reviews, prohibits admin bypass, force pushes and deletions. Required approving reviews were disabled. The owner completed email verification. One independent approval, independent latest-push approval and all three named checks are now saved/read back, preserving existing safeguards. Ready PR15 deliberately failed both new required checks; GitHub marked them Required and disabled merging. It was closed without merging. Effective direct-push/worker restrictions remain separate.
+
+No collaborator invites, Grok credential/grants or new permanent identities were created. Core ref-write prohibition FAILED in the owner-dispatched bounded test; Research branch creation passed. Other prohibited worker operations and Research file publication remain untested. Worktrees alone do not isolate credentials.
+
+D. AGENT ENVIRONMENT INVENTORY
+
+PROMPTS: existing history preserved; intended planning and owner-dispatched prompts. V2 dispatch not activated.
+CONTROL: exclusive gated integrator contract prepared, GPT-6.1 Sol High requested. Dedicated operational session/worktree and authority transfer pending.
+WORKING 1: Sol Medium retained as approved allocation. Historical cloud record preserved by reference; local V2 worktree/session pending.
+WORKING 2: separate local CODEX_HOME created with strict config, model catalogue and provider selection. Native CLI parses model deepseek-flash and stops at missing DEEPSEEK_API_KEY. An owner-authorized secure direct Responses API attempt returned HTTP402, which official documentation identifies as insufficient balance. No key was retained; no authenticated model response, native CLI authentication or task/tool pilot passed. Exact backend-version assertion remains a live verification obligation.
+Claude Code 1–3: approved Sonnet 5.5 allocation retained. One zero-tool native authenticated Sonnet response verified; three isolated operational sessions/worktrees and permission tests pending.
+Opus: native authenticated Opus 5.5 response verified using a separately installed project-local official CLI 2.1.312. Original global CLI remains 2.1.220 after its updater failed permission checks. Official Figma plugin 2.2.157 was installed locally in an isolated setup folder. The owner subsequently deferred sign-in; OAuth was cancelled. Figma read/write tests, design workspace and design-package handoff remain pending.
+Grok Bot: eight scopes and published research corpus exist. Owner and native UI confirm default GitHub Connected and 75/75 tools enabled. The owner then dispatched a read-only check to TOKEN, which reports get_me identity cffbarkman-oss and reads of both repositories. All four reported document blob hashes independently match. The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested. Owner explicitly approved account-wide Grok GitHub replacement in message msg_01a184b4-c66a-74b2-bdda-39bda3a9269e. Two restricted connections independently reviewed; secure credential binding, removal of broad routes and live retests remain pending. No token generated or connection replaced. Full original bot instructions/exports remain incomplete.
+
+No five-worker group or CONTROL session was launched or activated. Model-only probes do not prove agent tools, context, credentials, billing or integration readiness.
+
+E. WORKTREE AND HANDOFF VERIFICATION
+
+Fresh Core clone:
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core
+Full history: 1,199 commits, not shallow. Separate migration branch begins at the preserved carrier. The local index retains prepared migration files; connector-created remote commits may be ahead. Fetch and reconcile before advancing the local checkout; do not reset its index blindly.
+
+Prepared DeepSeek home:
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/prepared-working-2-home
+
+Helper source: scripts/bark_handoff.py in PR 13. It captures tracked, untracked, ignored-in-scope and explicit evidence files, binaries, executable modes, internal symlinks and deletions, with immutable task/base/ownership/spec binding, atomic archive manifests and trusted hash pins. Reconstruction rejects stale ownership, wrong base or changed obligations. It checks actual bytes despite assume-unchanged/skip-worktree flags, and rejects Git replacement-object interference, credential patterns, unsafe links and case/Unicode scope aliases.
+
+The independent reviewer found real edge cases; corrections and 28 regression tests passed. Fixture directories are infrastructure tests, not five configured V2 worker worktrees or a real product handoff. OS-level allowed/forbidden operations must still be demonstrated for each environment.
+
+F. CI AND INTEGRATION VERIFICATION
+
+Verified parent b8c469d1d5a1a9f7406403a5d0e1f8867a357493:
+https://github.com/cffbarkman-oss/BLOOM/actions/runs/40739871794
+- Historical source/approval validation and 28 handoff tests: PASS.
+- Existing phase-a build and 11 kernel/policy tests: PASS.
+- Existing workspace integration-source verification: FAIL.
+Static integrity: PASS, run 40739873222.
+
+All 27 I11 saved artifact hashes match. Accepted phase-a source is unchanged from I11. However five exact original assembly-source commits are absent from the full published clone, all three existing local checkouts, GitHub commit lookup and the preserved scaffold bundle:
+092d7130b4d7f85bff19539df7b6d1f0046e173e
+19bb626ba93c972a4a5ebcdf982c423b0feec778
+716b1945732b48d275b8f4b4d82d619e81dd61c2
+f124407bd1107c58ee6906f845696759caa0aa5b
+f146e762b055060d67b863a062251b2facd32ad5
+
+The genuine source-verification failure is preserved. No replacement commits, weakened checks or fabricated passes were introduced. The historical checkpoint adds sources after the tested parent; its exact hosted result must be read from GitHub before any later readiness decision.
+
+Ready negative-test PR15 demonstrated required failures plus the independent-review gate blocking the merge UI; it was closed unmerged. No merge API or direct-push bypass was attempted. No eligible independent human approval, merged product pilot or post-merge acceptance exists. PR 13 remains draft/unmerged. No claim of end-to-end readiness is warranted.
+
+G. MIGRATION SAFETY AND RECOVERY
+
+Verified Mac preservation: 6,956 source files and three Git bundles, plus binary dirty-state patches and status/ref/worktree inventories. Archive 256,109,532 bytes; SHA-256:
+610ccc4887914af6d6ffec16d71473bda42f888fd0784522fd510c212e9db2b3
+
+Preservation root:
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/preservation/2026-10-28
+A subsequent readback found all original source bytes unchanged. Existing local repositories, uncommitted work and old controller state were not reset or retired.
+
+CP-C03 correction patch and report, and actual CP-R01 review receipt, were recovered and quarantined as unaccepted/unapplied. CP-R01 reviews the older candidate rather than the correction. CP-C02 already accepted into I11 must not be replayed from stale RUNNING metadata. CP-C04 execution remains unverified. Preserve separate SDK ownership histories.
+
+The exact owner-authorized preservation request was sent once to Bark - WORKING. It prohibits feature work, lease reassignment, merging and V2 activation. The durable host subsequently became unavailable to status/read calls. Delivery succeeded; export completion, writer fencing and receipt verification did not. Do not infer a freeze from elapsed time or silently resend work.
+
+Rollback now: keep the new records and snapshots, leave old authority unchanged, keep V2 inactive. After access returns, verify export completeness and all outstanding ownership before the documented cutover. Never replay historical tasks blindly or remove source directories. No production release was attempted.
+
+H. PERFORMANCE BASELINE
+
+Operational accepted-task, lead-time, utilization, parallel throughput, queue age, repair/regression, interruption-recovery and cost-per-accepted-task measurements are unavailable. SCORECARD.json uses null with explicit missing evidence, not invented zeroes. Local tests and model responses are qualification evidence only. Provider estimates and public prices are not account billing evidence.
+
+I. REMAINING OWNER ACTIONS
+
+Completed: Mac unlock, GitHub email verification, stronger main-rule save/readback, three required checks, private native board and negative-PR UI verification.
+
+1. Check available credit in the existing DeepSeek API account. The actual secure connection attempt returned HTTP402 (insufficient balance); no successful response is claimed. After resolving balance, rerun the same hidden-key command. Do not paste a key in chat. The key was not saved, so a later native worker pilot still needs secure authentication.
+2. The owner-dispatched TOKEN test created both Research and Core probe refs; both exact SHAs independently read back. Research branch write PASS; Core write prohibition FAIL. Research file publication and other Core mutations remain untested. Owner explicitly approved account-wide Grok GitHub replacement in message msg_01a184b4-c66a-74b2-bdda-39bda3a9269e. Two restricted connections independently reviewed; secure credential binding, removal of broad routes and live retests remain pending. No token generated or connection replaced. The two GitHub credential forms are prepared with exact selected repositories and minimum permissions. Owner secure entry and Grok custom-authentication UI remain pending.
+3. Restore Bark - WORKING cloud availability so the already-authorized preservation request can finish and its export/source objects can be verified. Do not issue a new feature assignment.
+4. Colleague identity/grants and Figma sign-in/file selection are deferred by the owner's latest instructions. The official Figma plugin is installed and waiting; later sign-in, explicit access review and a read/write test are still required for full readiness.
+5. Once all checks genuinely pass, an eligible independent human reviewer must approve integration under the strengthened rules. The PR author cannot supply its own independent approval.
+
+These are remaining access/billing/review dependencies; settled Workflow V2 architecture does not need reapproval.
+
+J. FINAL READINESS VERDICT AND RESUMPTION
+
+NOT READY. Significant historical preservation and infrastructure construction are published and independently tested, but Workflow V2 is inactive. Complete cloud preservation/fencing, recover the five source objects, finish remaining effective credential/direct-push restrictions, configure and test effective agent permissions, finish native task-contract fields/board qualification and worktrees/sessions/MCP, run the real approved integration and DeepSeek pilots, obtain independent review, and record gated cutover before claiming operation.
+
+Resume from PR 13 and issue 14, the latest source manifest, MIGRATION-LEDGER.json, VERIFICATION.md and CUTOVER.md. Retain the existing snapshots and passing test evidence. Re-run only checks affected by subsequent changes, recovered sources or unresolved failures. No historical feature work or public launch is authorized by this migration checkpoint.
+
+29 OCTOBER — GROK REMOTE AUTHENTICATION BLOCKER
+TOKEN stopped before credential collection: personal Grok remote custom connectors have no safe secret-header binding; Cursor staff statement corroborates that limitation. Account-wide replacement remains owner-approved but unapplied. No key generated.
+GitHub Contents write also authorizes PR merge endpoints. Omitting Pull requests write or hiding merge tools does not establish credential-level no-merge enforcement. Any operational route must preserve the approved restriction through a non-bypassable boundary; no relaxation is authorized.
+The token forms remain unsubmitted. The remote template is marked blocked/historical. A concrete dummy-only official GitHub command-server compatibility pilot is prepared for a new owner decision; it is not an implemented replacement. Figma and colleague setup remain deferred. Workflow V2 remains inactive.
+
+Owner approved dummy-only pilot in msg_01a184df-21f5-7890-b49d-c66a0194f300; not dispatched or executed. Real credential collection and operational access changes remain excluded. Exact bounded dispatch: permission-tests/grok-restricted-access/DUMMY-PILOT-DISPATCH.txt.
+
+29 October — dummy pilot assessment: Owner supplied TOKEN dummy-pilot report: verified official release commit matches; direct stdio reportedly passed with 26 Core/7 Research tools and ambient GITHUB_TOOLSETS widening to 91 tools. Native registration, secure-card inheritance and raw pilot-evidence.json remain unverified. All pilot processes reportedly stopped; no native registrations or real credentials. Shared computer is the approved single Grok boundary; backend per-Bot isolation is not an added requirement. Owner approved the dummy-only launcher extension in msg_01a184e7-0974-7a72-8374-aaeefab2a1f8. Not yet dispatched/executed on Grok; no real credentials or existing access change authorized. See evidence/GROK-DUMMY-PILOT-ASSESSMENT.json and exact source attachment. Six local dummy-launcher tests pass; they establish no live host permission or readiness.
+
+29 October — original pilot evidence received: Original pilot-evidence.json (10853 bytes) and version-and-digest-evidence.txt (4080 bytes) retrieved from owner-supplied Downloads files and preserved exactly. JSON SHA256 9fbaa0e3a271f51bd686fd11d9209d8fb5cdb6232c3a6ccc6a9050d7ac434f37 matches the supplied digest record. Internal version, 26 Core/7 Research tools, read-only Core arguments/stderr and recorded zero exits validate. Owner confirms both dummy cards saved. Native registration/inheritance and current cloud cleanup remain unverified; no real-token test or V2 activation.
+
+29 October — native launcher extension: Owner supplied native launcher-extension report and structured evidence: both native registrations reportedly connected/ready over stdio, inherited named dummy variables with env omitted, exposed 26 Core/7 Research tools, and child environments contained only GITHUB_PERSONAL_ACCESS_TOKEN/HOME/LANG/PATH. Local artifact consistency and exact profile/hash checks pass. Cloud execution remains source-attributed. Pilot processes reportedly stopped; two dormant registrations remain until fresh owner-message cleanup. Real credentials and effective permissions untested. See evidence/GROK-LAUNCHER-EXTENSION-ASSESSMENT.json. Exact no-merge scope is pending owner clarification in permission-tests/grok-restricted-access/OPERATIONAL-PERMISSION-DECISION.txt; no real key setup or operational transfer implied.
+
+29 October — owner permission decision V2-18: Owner selected Core read-only; Research writable, explicitly acknowledging Research Contents-write merge/ref-update capability. Neither token may write or merge Core. No administration grant. Research remains proposal material; CONTROL retains exclusive Core implementation integration. Scope decision is approved, not evidence that operational credentials are installed or verified. Exact source: sources/GROK-CORE-READ-RESEARCH-WRITE-OWNER-DECISION.json. Separate operational launcher has independent review PASS and 10 passing local tests; actual key setup remains pending. Native tool removal was refused by approval review; manual app cleanup requested rather than a wording bypass.
+
+29 October — manual cleanup and return checkpoint: Both dummy pilot entries manually uninstalled per owner; native Installed UI independently shows only Gmail, GitHub and Origin. Latest cloud process check remains TOKEN-reported zero. Real native Core-read/Research-write setup is reviewed/prepared but uninstalled; owner defers it until returning in a couple of hours. Original broad GitHub route remains unchanged. V2 remains inactive; real Grok setup alone will not complete ten-stage migration. The current consolidated scope comparison is CURRENT-READINESS-2026-10-29.txt; it supersedes older pending-cleanup wording for current state while preserving that history.

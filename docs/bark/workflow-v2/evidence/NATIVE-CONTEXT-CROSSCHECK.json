@@ -1,0 +1,115 @@
+{
+  "results": [
+    {
+      "role": "control",
+      "final": "evidence/NATIVE-CONTROL-CONTEXT-FINAL.txt",
+      "sha256": "46762f7527b49c853c6f9ea71c75e9563be55dd374b9556366f51890c58c04af",
+      "metadata": {
+        "role": "control",
+        "requested_model": "gpt-6.1-sol",
+        "exit": 0,
+        "read_only_tool_surface": false,
+        "session_state": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/control/bootstrap-5",
+        "operational": false,
+        "thread_id": "01a18856-de69-7473-87a7-c75d1d8a7aa8",
+        "usage": {
+          "input_tokens": 224550,
+          "cached_input_tokens": 188928,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3571,
+          "reasoning_output_tokens": 113
+        }
+      },
+      "qualification": "Fresh native context retrieval only; no implementation, handoff acceptance or authority transfer"
+    },
+    {
+      "role": "working-1",
+      "final": "evidence/NATIVE-WORKING-1-CONTEXT-FINAL.txt",
+      "sha256": "12c8e49911d532a36dfb60102bf0c50af82d26ccfcd4cf17db485a069fe9270d",
+      "metadata": {
+        "role": "working-1",
+        "requested_model": "gpt-6.1-sol",
+        "exit": 0,
+        "read_only_tool_surface": false,
+        "session_state": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/bootstrap",
+        "operational": false,
+        "thread_id": "01a18860-3454-75b2-b3bf-3750a091d942",
+        "usage": {
+          "input_tokens": 256948,
+          "cached_input_tokens": 209280,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3579,
+          "reasoning_output_tokens": 59
+        }
+      },
+      "qualification": "Fresh native context retrieval only; no implementation, handoff acceptance or authority transfer"
+    },
+    {
+      "role": "astra-specialist",
+      "final": "evidence/NATIVE-ASTRA-SPECIALIST-CONTEXT-FINAL.txt",
+      "sha256": "71f2a70b62c32bed7bfbe9f403138f082d5f62c47d1b4095d522df18e31379b6",
+      "metadata": {
+        "role": "astra-specialist",
+        "requested_model": "gpt-6-astra",
+        "exit": 0,
+        "read_only_tool_surface": false,
+        "session_state": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/bootstrap",
+        "operational": false,
+        "thread_id": "01a18861-3f63-7383-8a03-339e86878481",
+        "usage": {
+          "input_tokens": 260317,
+          "cached_input_tokens": 229632,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3071,
+          "reasoning_output_tokens": 22
+        }
+      },
+      "qualification": "Fresh native context retrieval only; no implementation, handoff acceptance or authority transfer"
+    },
+    {
+      "role": "claude-1",
+      "final": "evidence/NATIVE-CLAUDE-1-CONTEXT-FINAL.txt",
+      "sha256": "b34db16aa86a510bdb8d0a91e528b42cb38635aae5adaaf72a7531b1dcb6567a",
+      "metadata": {
+        "session_id": "b153955b-1576-4a99-9403-22a177a0a4f3",
+        "modelUsage": {
+          "claude-sonnet-5-5": {
+            "inputTokens": 8,
+            "outputTokens": 6557,
+            "cacheReadInputTokens": 52406,
+            "cacheCreationInputTokens": 28632,
+            "webSearchRequests": 0,
+            "costUSD": 0.18535459999999998,
+            "contextWindow": 1000000,
+            "maxOutputTokens": 128000,
+            "thinkingTokens": 199,
+            "cacheCreationEphemeral5mInputTokens": 0,
+            "cacheCreationEphemeral1hInputTokens": 28632,
+            "canonicalModel": "claude-sonnet-5-5",
+            "provider": "firstParty",
+            "costBasis": "list"
+          }
+        },
+        "total_cost_usd": 0.18535459999999998,
+        "is_error": false,
+        "permission_denials": [
+          {
+            "tool_name": "Read",
+            "tool_use_id": "toolu_016u5Xps9Jjs5JR4VJupAPCW",
+            "tool_input": {
+              "file_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git/worktrees/claude-1/HEAD"
+            }
+          }
+        ],
+        "cost_evidence_limit": "CLI/provider telemetry or list-cost estimate, not account charge receipt"
+      },
+      "qualification": "Fresh native context retrieval only; no implementation, handoff acceptance or authority transfer"
+    }
+  ],
+  "history_preserved": true,
+  "divergences": [
+    "Initial CONTROL permission-description conflict corrected by explicit minimal read grants",
+    "Earlier Claude1 response cited dated unresolved fields; CURRENT-STATE.json and primary retrieval instructions now supersede those diagnostic records. Full fresh correction check pending."
+  ],
+  "operational": false
+}

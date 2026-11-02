@@ -1,0 +1,66 @@
+{
+ "recorded_at": "2026-10-29T14:27:22.133068+01:00",
+ "registration": "bark-core-read",
+ "server_id": "user-bark-core-read",
+ "transport": "stdio",
+ "command": "/usr/bin/python3",
+ "args": [
+  "/workspace/bark-migration/grok-github-access/restricted-profile-launcher.py",
+  "core",
+  "/workspace/bark-migration/grok-github-access/github-mcp-server",
+  "/workspace/bark-migration/grok-github-access/home-core"
+ ],
+ "env_field": "omitted",
+ "secret_variable_name": "BARK_GITHUB_CORE_READ_TOKEN (value never read or stored)",
+ "launcher_sha256": "ce1c47af4bcf1e0e21d216f8a2358b3ad22a3b403a2021c9f81e3d664ef99cad",
+ "binary_sha256": "13608f06cb754be101a87ea5ebeb9ed15e632d3f709ba3b3e5866f3fc7970c70",
+ "binary_version": "2.0.3 / b98d115bbb080e9555466a96656ec4df605aea21",
+ "status": "connected",
+ "tool_count": 26,
+ "get_me": {
+  "login": "cffbarkman-oss",
+  "id": 312189392
+ },
+ "authority_read": {
+  "repo": "cffbarkman-oss/BLOOM",
+  "commit": "ac94a5e459b85625093891aefa21e5e355768183",
+  "path": "docs/bark/workflow-v2/AUTHORITY.md",
+  "blob_reported": "72b37c1be730c5aa11db7b831482c9998dbdc8a2",
+  "blob_recomputed": "72b37c1be730c5aa11db7b831482c9998dbdc8a2"
+ },
+ "child_processes": [
+  {
+   "pid": 1232124,
+   "args": [
+    "stdio",
+    "--read-only",
+    "--toolsets=context,repos,issues,pull_requests"
+   ],
+   "env_keys": [
+    "GITHUB_PERSONAL_ACCESS_TOKEN",
+    "HOME",
+    "LANG",
+    "PATH"
+   ]
+  },
+  {
+   "pid": 1232313,
+   "args": [
+    "stdio",
+    "--read-only",
+    "--toolsets=context,repos,issues,pull_requests"
+   ],
+   "env_keys": [
+    "GITHUB_PERSONAL_ACCESS_TOKEN",
+    "HOME",
+    "LANG",
+    "PATH"
+   ]
+  }
+ ],
+ "not_done": [
+  "Research card/registration",
+  "any write or negative test",
+  "old connection unchanged"
+ ]
+}

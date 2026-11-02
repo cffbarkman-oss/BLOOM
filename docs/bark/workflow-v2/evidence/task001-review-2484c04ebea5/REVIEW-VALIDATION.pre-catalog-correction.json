@@ -1,0 +1,9 @@
+{
+  "component_accepted": true,
+  "global_V2_active": false,
+  "prior_review_sha256": "38ca71b387f486e941b6f9f1a259bb3f0bc2a3f5b080428132d69e0de400c403",
+  "record_valid": true,
+  "resolved_findings_exact_current_binding": true,
+  "review_sha256": "d2b8ab38d4a5343d4c720d2e41f7152da49f78bb555c8ad029d5541ca993ca3f",
+  "verdict": "ACCEPT"
+}

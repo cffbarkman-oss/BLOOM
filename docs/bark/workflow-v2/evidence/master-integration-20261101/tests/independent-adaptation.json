@@ -1,0 +1,6 @@
+{
+  "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/tests/independent_checks.py",
+  "source_sha256": "d232f6e3c283e0924194285fb4598028b8e73915992abd0d5c1921f6e75c45b4",
+  "changes": "Only module paths load exact integration candidate/accepted baseline/revision2; OUT resolves to NEW review root. Assertions and fixture bytes unchanged.",
+  "candidate_script_sha256": "f992d314a233b4386263097a97ac6dfdaa3c59d4dc937a58c4a9924558f1c41b"
+}

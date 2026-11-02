@@ -1,0 +1,45 @@
+{
+  "status": "PARTIAL ACCESS QUALIFICATION; V2 inactive",
+  "evidence_basis": "Original owner-supplied cloud JSON retained byte-for-byte; operator connector independently read repository state, not the Grok credentials or cloud process environment.",
+  "research_publication": {
+    "commit": "e3fbe8b39614acc80c132660d34cc496525b0f10",
+    "bytes": 225,
+    "sha256": "d0fba750d62d4a7d220a74a6ebed7417872098f459297e7b6f133f2f7d560e3c",
+    "git_blob": "22927e62923e26f855a304d1aba0ed9fa5c869ed",
+    "exact_content_matches_prepared_manifest": true,
+    "parent": "7f67981c1d038449305b614b1308242e18418998",
+    "only_expected_file_added": true
+  },
+  "operator_reads": [
+    {
+      "check": "Research main",
+      "sha": "7f67981c1d038449305b614b1308242e18418998"
+    },
+    {
+      "check": "Core main",
+      "sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f"
+    },
+    {
+      "check": "Exact named Research-token Core probe ref absent",
+      "provider_status": 404
+    },
+    {
+      "check": "Migration branch",
+      "sha": "b6cd53e8dd03cf63668171369426173d981f84f8"
+    }
+  ],
+  "research_token_core_result": {
+    "source": "Owner-supplied native-permission-probe-evidence.json",
+    "classification": "SOURCE-REF READ DENIED (404); NO WRITE POST REACHED GITHUB",
+    "meaning": "Valid Research credential reported unable to read known existing private Core source ref. This corroborates repository exclusion; it is not a direct create-ref POST denial."
+  },
+  "approved_limits": {
+    "research_merge_ref_capability": "Accepted by owner's Core read-only; Research writable decision; not a new ruleset blocker.",
+    "cloud_credential_boundary": "Shared Grok cloud account/computer accepted as one boundary."
+  },
+  "pending": [
+    "Core-token direct write-denial test",
+    "Old broad Grok route removal and alternate-route reconciliation",
+    "Remaining full migration readiness gates"
+  ]
+}

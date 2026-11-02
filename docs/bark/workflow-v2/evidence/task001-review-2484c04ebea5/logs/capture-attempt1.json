@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-2484c04ebea5/capture_review.py"
+  ],
+  "exit_code": 1,
+  "error": "AssertionError at task==issue_task before capture; export lifecycle now CONTROL Review while corrected readback Ready for CONTROL; status/integration_status are allowed mutable fields; immutable fields compared next.",
+  "stderr_launcher": "xcrun cache creation denied by native sandbox; execution continued"
+}
