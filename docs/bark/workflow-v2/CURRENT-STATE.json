@@ -178,6 +178,67 @@
       "source_integrity": "5781 planned files and Git/worker snapshots unchanged after tests",
       "current_source_changes_require_fresh_qualification": true,
       "V2_active": false
+    },
+    "Task001_draft_publication": {
+      "recorded_utc": "2026-11-02T13:29:00.706689+00:00",
+      "verdict": "ORIGINAL_OBJECTS_PRESERVED_DRAFT_PUBLICATION_FAILED_RECOVERY_PENDING",
+      "operation": "task-001-master-checklist-20261102",
+      "observed_effects": {
+        "blobs": 466,
+        "tree": 1,
+        "commit": 1,
+        "branch": 0,
+        "PR": 0
+      },
+      "existing_commit": "a59661231190f5da043d5e3364549e6db0fd066b",
+      "existing_tree": "31b09287f89dabc0b52d45fec2d7c39c628ef09b",
+      "source_parent": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+      "original_records": "ORIGINAL-OPERATION-PRESERVATION.json",
+      "commit_identity_readback": "EXISTING-COMMIT-METADATA.json",
+      "identity": "APP_AUTHOR_GITHUB_VERIFIED_SERVICE_COMMITTER",
+      "original_branch_search": {
+        "exact_query": "control/task-001-master-checklist-20261102",
+        "branches": [],
+        "cursor": null
+      },
+      "original_PR_search": {
+        "head": "control/task-001-master-checklist-20261102",
+        "state": "all",
+        "results": []
+      },
+      "diagnosis": {
+        "evidence": "Original transport rejects any rel=next; realcommitfetch returns300of466fileentries, exactstaticidentity and expectedtree; documentedGitHubpagination repeatsstaticcommitmetadata. Synthetictransporttest reproducesguardfailure.",
+        "limits": "Original raw responseheaders and BoundaryError message were not recorded; exactoriginalexceptionmessage is an inference, not a preserved raw header.",
+        "findings": [
+          {
+            "id": "CONTROL-PUBLISH-COMMIT-DIFF-PAGINATION",
+            "frequency": 10,
+            "frequency_scope": "Deterministic in the affected >300-file commit path; organization-wide incidence unknown",
+            "severity": 3,
+            "product": 30,
+            "status": "Fix required before integration",
+            "requirement_violation": true,
+            "reason": "Current exact draft stopped afterimmutable upload because diff-file pagination was incorrectly required for identity. No source loss or unauthorized branch write."
+          },
+          {
+            "id": "CONTROL-RECOVERY-REQUEST-BOUND",
+            "frequency": 10,
+            "frequency_scope": "Current40.5MB originalrequest necessarily exceeds previous16MB recoveryreadbound",
+            "severity": 3,
+            "product": 30,
+            "status": "Fix required before integration",
+            "requirement_violation": true,
+            "reason": "Recoverymust accept the samealreadybounded64MBrequestformat as the qualified publisher; no grant/credential expansion."
+          }
+        ]
+      },
+      "repair": "Registered exactcommitidentityGET only may receivepageddiff; stripsfiles/stats, validatesexactSHA. FullGitblob/tree/PRcompleteness and8MBresponse/4MBfile/32MBbundle/64MBrequestbounds retained. Recoveryusesmatching64MBrequestreadbound.",
+      "synthetic_tests": 39,
+      "specialist_and_CONTROL_qualification": "PENDING_BEFORE_PROTECTED_RECOVERY_INTENT",
+      "no_original_object_replay": true,
+      "no_new_remote_writes_by_operator": true,
+      "merge": false,
+      "V2_active": false
     }
   },
   "evidence": [
@@ -242,9 +303,11 @@
     "evidence/TASK001-CONTROL-CUSTODY-20261101.json",
     "evidence/TASK001-INBOX-SUBMISSION-20261101.json",
     "evidence/TASK001-CORRECTED-COMPONENT-ACCEPTANCE-20261101.json",
-    "evidence/master-kernel-20261101/OPERATOR-PRESERVATION-RECEIPT.json"
+    "evidence/master-kernel-20261101/OPERATOR-PRESERVATION-RECEIPT.json",
+    "evidence/task001-publication-recovery-20261102/ASSESSMENT.json"
   ],
   "still_pending": [
+    "OriginalTask001publicationstoppedafter466blobs/tree/commita596612; no branch/PR. Reconcileandqualifyminimalexisting-commitrecovery; neverrerunoriginaloperation.",
     "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
     "PR18 App-authored publication/exact tree/CI and actual human owner approval passed at exact cbcd89ae head. Controlled integration/merge/post-merge and full worker/CONTROL pilots remain; no merge or activation. Original failed operation and completed recovery must not be rerun.",
     "Task001 corrected component accepted; new final candidate review/draft publication, exact-head CI, human review, separately authorized merge/postmerge remain. Task002 and expanded parallel/recovery pilots held.",
@@ -254,6 +317,6 @@
     "Colleague setup alone is owner-deferred; explicit effective activation event remains gated on all required acceptance."
   ],
   "historical_record_rule": "RESUMPTION-UPDATE.json, older readiness/CI reports and source audits retain dated observations. Their unresolved fields do not override later current evidence.",
-  "updated_utc": "2026-11-02T09:40:24.727017+00:00",
+  "updated_utc": "2026-11-02T13:29:00.706689+00:00",
   "source_status_note": "This local current-state update follows immutable PR18. It is not yet a source commit on PR18. Canonical Issue14 is the GitHub status record; PR18 source remains frozen for review."
 }

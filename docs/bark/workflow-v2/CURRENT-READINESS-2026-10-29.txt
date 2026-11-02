@@ -1,3 +1,13 @@
+BARK WORKFLOW V2 — LATEST PUBLICATION CHECKPOINT, 2 NOVEMBER 2026
+
+NOT READY; V2 remains inactive. Task 001's corrected component is accepted. The owner ran the newly prepared PUBLISH operation once. It created all 466 exact blobs, tree31b09287f89dabc0b52d45fec2d7c39c628ef09b and App-authored commita59661231190f5da043d5e3364549e6db0fd066b, then stopped before branch/PR creation. Exact original records and objects are preserved. Neither worker launch nor original PUBLISH may be rerun.
+
+Current recovery repairs only commit-metadata diff pagination and the stale recovery-request size bound. A 39-test synthetic suite passes; independent technical/security and native CONTROL qualification of the exact repair are required before a new protected recovery intent. Recovery must reuse the existing commit and upload only the small reviewed repair/evidence delta. No merge, release, permission expansion or activation is authorized. Original HTTP headers were not logged; the pagination diagnosis is supported by actual300-file response, official documentation and a transport reproduction, not a saved header.
+
+The canonical matrix marks the Task001 commit-and-PR pilot requirement Failed for this attempt, while preserving actual component and immutable-object success. Future success must be observed independently. Required exact-head CI, human review, separately authorized merge/postmerge, remaining worker/recovery/parallel/Grok/Opus and cutover gates remain.
+
+PRESERVED EARLIER SNAPSHOT — the text below describes the source-qualification checkpoint before the publication attempt. Its pending-publication/review wording is dated history, superseded by the update above and canonical Issue14/16.
+
 BARK WORKFLOW V2 — CURRENT READINESS
 2 November 2026 — Task 001 correction component accepted; integration pending
 

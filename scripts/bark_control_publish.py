@@ -105,6 +105,7 @@ class PublicationClient:
         self.reads={branch_path(p['parent_branch']),branch_path(p['base_branch']),branch_path(p['head_branch']),
                     PREFIX+'/git/commits/'+p['parent_sha'],self.pr_list_path()}
         self.payloads={};self.optional={branch_path(p['head_branch'])}
+        self.commit_identity_reads=set()
 
     def pr_list_path(self):
         return PREFIX+'/pulls?'+urllib.parse.urlencode({'state':'all','head':app.OWNER+':'+self.data['head_branch'],'base':self.data['base_branch'],'per_page':100})
@@ -122,7 +123,9 @@ class PublicationClient:
 
     def allow_object_read(self,kind,object_sha):
         app.require(kind in {'git/blobs','git/trees','git/commits','commits'} and sha(object_sha),'Invalid verified object')
-        self.reads.add(PREFIX+'/'+kind+'/'+object_sha+('?recursive=1' if kind=='git/trees' else ''))
+        path=commit_identity_path(object_sha) if kind=='commits' else PREFIX+'/'+kind+'/'+object_sha+('?recursive=1' if kind=='git/trees' else '')
+        self.reads.add(path)
+        if kind=='commits':self.commit_identity_reads.add(path)
 
     def allow_payload(self,kind,body):
         # Each operation below constructs its own fixed semantic payload. No
@@ -141,12 +144,23 @@ class PublicationClient:
             headers={'Authorization':'Bearer '+self.token,'Accept':'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2026-03-10'})
         try:
             with self.auth.opener.open(request,timeout=30) as response:
-                app.require('rel="next"' not in response.headers.get('Link',''),'Incomplete response pagination')
+                # GitHub paginates only the diff-file list on this endpoint;
+                # static commit identity is complete on each page. File/tree
+                # acceptance uses the separate complete Git-object checks.
+                identity_only=method=='GET' and path in self.commit_identity_reads
+                app.require('rel="next"' not in response.headers.get('Link','') or identity_only,
+                            'Incomplete response pagination')
                 raw=response.read(LIMIT+1);app.require(len(raw)<=LIMIT,'Response too large')
         except urllib.error.HTTPError as error:
             if method=='GET' and path in self.optional and error.code==404:return None
             raise app.BoundaryError('Publication API stopped (HTTP '+str(error.code)+'); reconcile before another attempt') from None
-        return json.loads(raw)
+        result=json.loads(raw)
+        if identity_only:
+            app.require(isinstance(result,dict) and result.get('sha')==path.rsplit('/',1)[1].split('?',1)[0],
+                        'Commit metadata identity mismatch')
+            # A partial diff can never escape as an accepted file inventory.
+            return {key:result.get(key) for key in ['sha','author','committer','commit','parents']}
+        return result
 
 def leaf_tree(result):
     app.require(result.get('truncated') is False,'Truncated tree cannot qualify publication')
@@ -157,6 +171,10 @@ def leaf_tree(result):
         app.require(row.get('path') not in leaves and sha(row.get('sha')),'Invalid/duplicate tree entry')
         leaves[row['path']]={'mode':row['mode'],'type':row['type'],'sha':row['sha']}
     return leaves
+
+def commit_identity_path(commit):
+    app.require(sha(commit),'Exact commit identity required')
+    return PREFIX+'/commits/'+commit+'?per_page=1'
 
 def pr_body(data):return data['body']+'\n\n<!-- bark-control-operation: '+data['operation_id']+' -->'
 
@@ -253,7 +271,7 @@ def publish(data,client,log,*,verified_source_parent=None):
     app.require(leaf_tree(client.call('GET',PREFIX+'/git/trees/'+tree+'?recursive=1'))==expected,'Complete resulting tree differs from accepted bundle')
     payload={'message':p['message'],'tree':tree,'parents':[source_parent]};client.allow_payload('commit',payload)
     commit=client.call('POST',PREFIX+'/git/commits',payload)['sha'];app.require(sha(commit),'Invalid integration commit');log('commit',{'sha':commit})
-    client.allow_object_read('commits',commit);authored=client.call('GET',PREFIX+'/commits/'+commit)
+    client.allow_object_read('commits',commit);authored=client.call('GET',commit_identity_path(commit))
     bot=client.app_slug+'[bot]';attribution=verify_app_commit_identity(authored,client.app_slug)
     app.require(authored.get('commit',{}).get('tree',{}).get('sha')==tree and [x['sha'] for x in authored.get('parents',[])]==[source_parent],'Commit source binding mismatch')
     # A new branch only: never update main, a protected base or an existing ref.

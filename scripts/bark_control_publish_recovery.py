@@ -22,7 +22,7 @@ def verify_original(data,record,client):
     pub.app.require(client.call('GET',old_ref) is None and client.call('GET',old_prs)==[],
                     'Original ref/PR has an unresolved effect; do not duplicate it')
     client.allow_object_read('commits',commit)
-    authored=client.call('GET',pub.PREFIX+'/commits/'+commit)
+    authored=client.call('GET',pub.commit_identity_path(commit))
     pub.app.require(authored.get('sha')==commit,'Preserved commit identity mismatch')
     attribution=pub.verify_app_commit_identity(authored,client.app_slug)
     pub.app.require(authored.get('commit',{}).get('tree',{}).get('sha')==tree and
@@ -59,7 +59,7 @@ def load_recovery(state,op):
     pub.app.require(set(r)==required and r['version']==1 and r['operation_id']==op and
                     r['status']=='ACCEPTED_RECOVERY_NO_ORIGINAL_OBJECT_REPLAY','Unaccepted recovery intent')
     old=pub.operation(r['original_operation_id']);pub.app.require(old!=op,'Recovery must preserve the original operation')
-    original_raw=pub.app.private_read(state/'requests'/(old+'.json'),limit=pub.LIMIT*2)
+    original_raw=pub.app.private_read(state/'requests'/(old+'.json'),limit=pub.BUNDLE_LIMIT*2)
     pub.app.require(pub.digest(original_raw)==r['original_request_sha256'],'Original request changed')
     original=pub.plan(json.loads(original_raw));pub.app.require(original['operation_id']==old,'Original request/operation mismatch');pub.acceptance(state,original)
     marker_raw=pub.app.private_read(state/'publications'/(old+'.STARTED.json'))
@@ -88,7 +88,7 @@ def load_recovery(state,op):
         elif index==count:pub.app.require(effect.get('effect')=='tree' and effect.get('sha')==r['existing_tree'],'Unexpected original tree effect')
         else:pub.app.require(effect.get('effect')=='commit' and effect.get('sha')==r['existing_commit'],'Unexpected original commit effect')
     pub.app.require(not (state/'publications'/(old+'.COMPLETE.json')).exists(),'Original operation completed; do not duplicate')
-    repair_raw=pub.app.private_read(state/'requests'/(op+'.json'),limit=pub.LIMIT*2)
+    repair_raw=pub.app.private_read(state/'requests'/(op+'.json'),limit=pub.BUNDLE_LIMIT*2)
     pub.app.require(pub.digest(repair_raw)==r['repair_request_sha256'],'Recovery request changed')
     repair=pub.plan(json.loads(repair_raw));pub.app.require(repair['operation_id']==op,'Recovery operation mismatch');accepted=pub.acceptance(state,repair)
     pub.app.require(accepted.get('recovery_required') is True and accepted.get('source_parent_sha')==r['existing_commit'],

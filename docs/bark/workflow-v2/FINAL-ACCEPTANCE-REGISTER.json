@@ -28388,18 +28388,14 @@
       "source": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt#L414",
       "source_section": "4G. CONTROL integration responsibilities",
       "stage": 4,
-      "status": "Blocked",
+      "status": "Partially Verified",
       "evidence_refs": [
-        "EV-062273fd89c6",
-        "EV-20e117f930cf",
-        "EV-7bd7cdb08121",
-        "EV-68ba11a53c65",
-        "EV-497c13a97afa"
+        "EV-TASK001-PUBLICATION-STOP"
       ],
-      "what_was_actually_tested": "Actual restricted native CONTROL SolHigh captured/reconstructed all5462files and reviewed the three-file change.13focused tests pass;5/6extra checks pass. CONTROL correctly returned NEEDS_CORRECTION. App-authored construction PR18 has exact-head CI and real human approval, unmerged.",
-      "remaining_work": "Task001 correction, target-base integration, exact-result CI/approval/authorized merge/postmerge and final exclusive operational transfer remain.",
-      "next_safe_action": "Continue original-worker correction only after manual owner dispatch; independently intake/re-review the fresh handoff.",
-      "owner_authorization_required": false,
+      "what_was_actually_tested": "ActualApp-authoredintegrationcommitandexpectedfulltreeexist; nooperationbranchorTask001PRcreated. Originalobjectsarepreserved,notacceptedasanoperationalhandover.",
+      "remaining_work": "Completequalifiedpreserved-commitrecovery,newheadCI/reviewandtheauthorizedintegrationlifecycle.",
+      "next_safe_action": "Reusetheexistingcommitthroughreviewedrecovery;neverrerunoriginalPUBLISH.",
+      "owner_authorization_required": true,
       "assessment_scope": "control",
       "checked_box_treated_as_proof": false,
       "assessment_utc": "2026-11-01T20:11:24.389069+00:00"
@@ -31330,18 +31326,14 @@
       "source": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt#L617",
       "source_section": "7A. Complete feature lifecycle pilot",
       "stage": 7,
-      "status": "Blocked",
+      "status": "Failed",
       "evidence_refs": [
-        "EV-062273fd89c6",
-        "EV-20e117f930cf",
-        "EV-7bd7cdb08121",
-        "EV-68ba11a53c65",
-        "EV-497c13a97afa"
+        "EV-TASK001-PUBLICATION-STOP"
       ],
-      "what_was_actually_tested": "Actual restricted native CONTROL SolHigh captured/reconstructed all5462files and reviewed the three-file change.13focused tests pass;5/6extra checks pass. CONTROL correctly returned NEEDS_CORRECTION. App-authored construction PR18 has exact-head CI and real human approval, unmerged.",
-      "remaining_work": "Task001 correction, target-base integration, exact-result CI/approval/authorized merge/postmerge and final exclusive operational transfer remain.",
-      "next_safe_action": "Continue original-worker correction only after manual owner dispatch; independently intake/re-review the fresh handoff.",
-      "owner_authorization_required": false,
+      "what_was_actually_tested": "OwneroperatedtypedPUBLISHcreated466exactblobs,acceptedtree31b092...andApp-authoredcommita596612..., thenstoppedbeforebranch/PR. CurrentTask001commit-and-PRcriteriondidnotpass. Workercomponent2484/8c48isunchangedandaccepted.",
+      "remaining_work": "Independentlyqualifyandexecuteoneboundrecoverythatreusestheexistingcommitwithoutreplaying466blobwrites; verifyactualnewdraft/exacttree. CI/human/merge/postmergearestillseparategates.",
+      "next_safe_action": "Reviewtheminimalpagination/request-boundrepairandprotectedrecoveryintent;ownerenterspassphraseonlyafterconcretequalification.",
+      "owner_authorization_required": true,
       "assessment_scope": "control",
       "checked_box_treated_as_proof": false,
       "assessment_utc": "2026-11-01T20:11:24.389069+00:00"
@@ -34905,7 +34897,7 @@
   ],
   "coverage": "Every nonempty non-heading source clause is retained with exact line provenance. Status remains incomplete unless an actual narrow evidence set establishes completion. Historical inventory assertions are not acceptance proof.",
   "assessment_schema": "One canonical register: preserved legacy source clauses plus every557master checkbox assessed explicitly. Evidence catalog resolves exact observed file bytes; original observation/test scope/freshness is retained. Shared legacy context is not newly verified behavior. Runtime, source preparation, publication and final acceptance remain distinct.",
-  "updated_utc": "2026-11-02T09:40:24.727017+00:00",
+  "updated_utc": "2026-11-02T13:29:00.706689+00:00",
   "post_publication_update": {
     "observed_utc": "2026-11-01T12:15:03Z",
     "source": "evidence/CONTROL-APP-PUBLICATION-PR18-20261101.json",
@@ -35398,8 +35390,8 @@
     },
     "EV-202ef1095194": {
       "path": "CURRENT-STATE.json",
-      "sha256": "3be4cc864355e88ee13ee15a409fef3e9f463c9dfd6588bd379fa27e3535a582",
-      "bytes": 19311,
+      "sha256": "398e922048b90928534b609608e493c02458daeda2ccbe6bc5480e0ccdbf2ca1",
+      "bytes": 22724,
       "verification": "File bytes observed this reconciliation; technical result remains scoped to the original dated observation/test. Existence alone is not a behavior pass."
     },
     "EV-MASTER-HISTORY-INDEPENDENT": {
@@ -35443,6 +35435,12 @@
       "sha256": "eae9cc59dce1c99e7ed32749a257618d32a29986307462f32a255cd159e37161",
       "bytes": 2030,
       "verification": "OfficialDeepSeekdocumentation maps actualAPIalias to approved1017version, resolving model-routing label gap without paidcall; no internalweightsattestation."
+    },
+    "EV-TASK001-PUBLICATION-STOP": {
+      "path": "evidence/task001-publication-recovery-20261102/ASSESSMENT.json",
+      "sha256": "c8dd6c5d33db4c1145e8d8ea09124602eead7914d9f4a1d66501bcb12f812d29",
+      "bytes": 2924,
+      "verification": "Actuallocaloperationjournal,read-onlyremotecommitmetadata,emptybranch/PRsearchesanddefinedsyntheticreproductions; originalHTTPheadernotpreserved."
     }
   },
   "assessment_profiles": {
@@ -35712,10 +35710,11 @@
     "binding_noncheckbox_clauses": "Entire source, stage acceptance paragraphs, exact quoted review rules, precedence and final verdict definitions retained unchanged; every checkbox explicitly represented. No required safety/authority/financial gate waived."
   },
   "master_summary": {
-    "Blocked": 75,
-    "Not Started": 4,
-    "Partially Verified": 191,
-    "Verified": 287
+    "Verified": 287,
+    "Partially Verified": 192,
+    "Blocked": 73,
+    "Failed": 1,
+    "Not Started": 4
   },
   "legacy_summary": {
     "Partially Verified": 920,
@@ -35781,5 +35780,66 @@
     "handoff_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
     "component_accepted": true,
     "integration_CI_merge": false
+  },
+  "latest_publication_attempt": {
+    "recorded_utc": "2026-11-02T13:29:00.706689+00:00",
+    "verdict": "ORIGINAL_OBJECTS_PRESERVED_DRAFT_PUBLICATION_FAILED_RECOVERY_PENDING",
+    "operation": "task-001-master-checklist-20261102",
+    "observed_effects": {
+      "blobs": 466,
+      "tree": 1,
+      "commit": 1,
+      "branch": 0,
+      "PR": 0
+    },
+    "existing_commit": "a59661231190f5da043d5e3364549e6db0fd066b",
+    "existing_tree": "31b09287f89dabc0b52d45fec2d7c39c628ef09b",
+    "source_parent": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+    "original_records": "ORIGINAL-OPERATION-PRESERVATION.json",
+    "commit_identity_readback": "EXISTING-COMMIT-METADATA.json",
+    "identity": "APP_AUTHOR_GITHUB_VERIFIED_SERVICE_COMMITTER",
+    "original_branch_search": {
+      "exact_query": "control/task-001-master-checklist-20261102",
+      "branches": [],
+      "cursor": null
+    },
+    "original_PR_search": {
+      "head": "control/task-001-master-checklist-20261102",
+      "state": "all",
+      "results": []
+    },
+    "diagnosis": {
+      "evidence": "Original transport rejects any rel=next; realcommitfetch returns300of466fileentries, exactstaticidentity and expectedtree; documentedGitHubpagination repeatsstaticcommitmetadata. Synthetictransporttest reproducesguardfailure.",
+      "limits": "Original raw responseheaders and BoundaryError message were not recorded; exactoriginalexceptionmessage is an inference, not a preserved raw header.",
+      "findings": [
+        {
+          "id": "CONTROL-PUBLISH-COMMIT-DIFF-PAGINATION",
+          "frequency": 10,
+          "frequency_scope": "Deterministic in the affected >300-file commit path; organization-wide incidence unknown",
+          "severity": 3,
+          "product": 30,
+          "status": "Fix required before integration",
+          "requirement_violation": true,
+          "reason": "Current exact draft stopped afterimmutable upload because diff-file pagination was incorrectly required for identity. No source loss or unauthorized branch write."
+        },
+        {
+          "id": "CONTROL-RECOVERY-REQUEST-BOUND",
+          "frequency": 10,
+          "frequency_scope": "Current40.5MB originalrequest necessarily exceeds previous16MB recoveryreadbound",
+          "severity": 3,
+          "product": 30,
+          "status": "Fix required before integration",
+          "requirement_violation": true,
+          "reason": "Recoverymust accept the samealreadybounded64MBrequestformat as the qualified publisher; no grant/credential expansion."
+        }
+      ]
+    },
+    "repair": "Registered exactcommitidentityGET uses fixed per_page=1, may receive paged diff, stripsfiles/stats and validatesexactSHA. FullGitblob/tree/PRcompleteness and8MBresponse/4MBfile/32MBbundle/64MBrequestbounds retained. Recoveryusesmatching64MBrequestreadbound.",
+    "synthetic_tests": 39,
+    "specialist_and_CONTROL_qualification": "PENDING_BEFORE_PROTECTED_RECOVERY_INTENT",
+    "no_original_object_replay": true,
+    "no_new_remote_writes_by_operator": true,
+    "merge": false,
+    "V2_active": false
   }
 }

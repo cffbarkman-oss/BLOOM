@@ -54,7 +54,7 @@ class FakePublication:
         elif method=='POST' and path.endswith('/git/blobs'):r={'sha':pub.blob(base64.b64decode(body['content']))}
         elif method=='POST' and path.endswith('/git/trees'):r={'sha':'d'*40}
         elif method=='POST' and path.endswith('/git/commits'):r={'sha':'e'*40}
-        elif method=='GET' and path.endswith('/commits/'+'e'*40):r={'author':{'login':self.app_slug+'[bot]'},'committer':{'login':self.app_slug+'[bot]'},'commit':{'tree':{'sha':'d'*40}},'parents':[{'sha':self.p['parent_sha']}]}
+        elif method=='GET' and path==pub.commit_identity_path('e'*40):r={'author':{'login':self.app_slug+'[bot]'},'committer':{'login':self.app_slug+'[bot]'},'commit':{'tree':{'sha':'d'*40}},'parents':[{'sha':self.p['parent_sha']}]}
         elif method=='POST' and path.endswith('/git/refs'):self.branch=body['sha'];r={'ref':body['ref'],'object':{'sha':body['sha']}}
         elif method=='POST' and path.endswith('/pulls'):r={'number':23,'html_url':'https://github.com/'+app.REPO+'/pull/23','user':{'login':self.app_slug+'[bot]'},'state':'open','draft':True,'title':body['title'],'body':body['body'],'head':{'sha':self.branch,'ref':self.p['head_branch']},'base':{'ref':self.p['base_branch']}}
         else:raise AssertionError('Unexpected request '+method+' '+path)
@@ -62,6 +62,45 @@ class FakePublication:
         return r
 
 class PublicationTests(unittest.TestCase):
+    def response(self,data,link='',raw=None):
+        class Response:
+            headers={'Link':link}
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def read(self,n):return (pub.canonical(data) if raw is None else raw)[:n]
+        return Response()
+
+    def test_paginated_commit_read_returns_identity_never_partial_file_inventory(self):
+        c=pub.PublicationClient(request());c.token='DUMMY_NOT_A_REAL_TOKEN';s='e'*40
+        c.allow_object_read('commits',s);path=pub.commit_identity_path(s)
+        data={'sha':s,'author':{'login':'bark-control-dummy[bot]'},
+              'committer':{'login':'bark-control-dummy[bot]'},'commit':{'tree':{'sha':'d'*40}},
+              'parents':[{'sha':'a'*40}],'files':[{'filename':'partial-only'}],'stats':{'total':1}}
+        with patch.object(c.auth.opener,'open',return_value=self.response(data,'<https://api.github.com/next>; rel="next"')) as opened:
+            result=c.call('GET',path)
+        self.assertTrue(path.endswith('?per_page=1'))
+        self.assertEqual(opened.call_args[0][0].full_url,'https://api.github.com'+path)
+        self.assertEqual(opened.call_count,1);self.assertNotIn('files',result);self.assertNotIn('stats',result)
+        self.assertEqual(pub.verify_app_commit_identity(result,'bark-control-dummy'),'APP_AUTHOR_APP_COMMITTER')
+        self.assertEqual(result['parents'],data['parents'])
+
+    def test_tree_and_pr_list_pagination_still_fail_closed(self):
+        c=pub.PublicationClient(request());c.token='DUMMY_NOT_A_REAL_TOKEN';c.allow_object_read('git/trees','d'*40)
+        for path in [pub.PREFIX+'/git/trees/'+'d'*40+'?recursive=1',c.pr_list_path()]:
+            with self.subTest(path=path),patch.object(c.auth.opener,'open',return_value=self.response({},'next; rel="next"')):
+                with self.assertRaisesRegex(app.BoundaryError,'Incomplete response pagination'):c.call('GET',path)
+
+    def test_metadata_route_mismatch_and_response_size_still_rejected(self):
+        c=pub.PublicationClient(request());c.token='DUMMY_NOT_A_REAL_TOKEN';s='e'*40;c.allow_object_read('commits',s)
+        path=pub.commit_identity_path(s)
+        with patch.object(c.auth.opener,'open',return_value=self.response({'sha':'f'*40},'next; rel="next"')):
+            with self.assertRaisesRegex(app.BoundaryError,'metadata identity mismatch'):c.call('GET',path)
+        with patch.object(c.auth.opener,'open',return_value=self.response({},'next; rel="next"',b'x'*(pub.LIMIT+1))):
+            with self.assertRaisesRegex(app.BoundaryError,'Response too large'):c.call('GET',path)
+        with patch.object(c.auth.opener,'open',side_effect=AssertionError('No unregistered route')):
+            for other in [path+'&page=2',pub.PREFIX+'/commits/'+s,pub.commit_identity_path('f'*40)]:
+                with self.assertRaises(app.BoundaryError):c.call('GET',other)
+
     def test_evidence_bundle_can_exceed_response_limit_without_large_individual_blob(self):
         p=request();encoded=base64.b64encode(b'x'*(3*1024*1024)).decode()
         p['files']=[{'path':f'docs/evidence-{i}.txt','mode':'100644','before_sha':None,'content_base64':encoded} for i in range(3)]
@@ -152,7 +191,7 @@ class PublicationTests(unittest.TestCase):
     def test_owner_authored_commit_cannot_be_presented_as_app(self):
         p=request()
         def change(c,m,path,r):
-            if path.endswith('/commits/'+'e'*40):r['author']['login']=app.OWNER
+            if path==pub.commit_identity_path('e'*40):r['author']['login']=app.OWNER
             return r
         c=FakePublication(p,change)
         with self.assertRaises(app.BoundaryError):pub.publish(p,c,lambda *args:None)
@@ -339,7 +378,7 @@ class RecoveryFake(FakePublication):
     def call(self,m,path,body=None):
         if m=='GET' and path==pub.branch_path(self.original['head_branch']):r=None
         elif path==pub.PublicationClient(self.original).pr_list_path():r=[]
-        elif m=='GET' and path==pub.PREFIX+'/commits/'+self.existing:
+        elif m=='GET' and path==pub.commit_identity_path(self.existing):
             r={'sha':self.existing,'author':{'login':self.app_slug+'[bot]'},'committer':{'login':self.app_slug+'[bot]'},
                'commit':{'tree':{'sha':self.existing_tree},'message':self.original['message']},'parents':[{'sha':self.original['parent_sha']}]}
         elif m=='GET' and path.endswith('/git/commits/'+self.existing):r={'tree':{'sha':self.existing_tree}}
@@ -349,7 +388,7 @@ class RecoveryFake(FakePublication):
             # FakePublication's fresh commit must name the preserved intermediate,
             # while the live source branch remains the original anchor.
             r=super().call(m,path,body)
-            if m=='GET' and path.endswith('/commits/'+'e'*40):r['parents']=[{'sha':self.existing}]
+            if m=='GET' and path==pub.commit_identity_path('e'*40):r['parents']=[{'sha':self.existing}]
             return r
         self.calls.append((m,path,body))
         if self.change:r=self.change(self,m,path,r)
@@ -391,7 +430,7 @@ class RecoveryTests(unittest.TestCase):
             def change(c,m,path,r):
                 if kind=='blob' and '/git/blobs/' in path:r['content']=base64.b64encode(b'wrong').decode()
                 if kind=='tree' and path.endswith(c.existing_tree+'?recursive=1'):r['tree'].append({'path':'docs/unapproved','mode':'100644','type':'blob','sha':'f'*40})
-                if kind=='message' and path.endswith('/commits/'+c.existing):r['commit']['message']='changed'
+                if kind=='message' and path==pub.commit_identity_path(c.existing):r['commit']['message']='changed'
                 return r
             if kind=='destination':original['base_sha']='f'*40
             c=RecoveryFake(p,original,change)
@@ -401,6 +440,25 @@ class RecoveryTests(unittest.TestCase):
 
 
 class RecoveryIntentTests(unittest.TestCase):
+    def test_recovery_reads_original_request_above_old_16mib_bound_before_auth(self):
+        with tempfile.TemporaryDirectory() as temp:
+            state=Path(temp).resolve();old,repair=self.prepared(state)
+            original_path=state/'requests'/(old['operation_id']+'.json')
+            original_raw=original_path.read_bytes()+b' '*(pub.LIMIT*2)
+            self.assertGreater(len(original_raw),pub.LIMIT*2)
+            original_path.write_bytes(original_raw)
+            marker_path=state/'publications'/(old['operation_id']+'.STARTED.json')
+            marker=json.loads(marker_path.read_bytes());marker['request_sha256']=pub.digest(original_raw)
+            marker_path.write_bytes(pub.canonical(marker)+b'\n')
+            record_path=state/'recovery'/(repair['operation_id']+'.json')
+            record=json.loads(record_path.read_bytes());record.update(original_request_sha256=pub.digest(original_raw),original_marker_sha256=pub.digest(marker_path.read_bytes()))
+            record_path.write_bytes(pub.canonical(record)+b'\n')
+            with patch.object(app,'hidden',side_effect=AssertionError('No credential prompt')):
+                _,actual,_,_,_=recovery.load_recovery(state,repair['operation_id'])
+            self.assertEqual(actual,old)
+            with original_path.open('wb') as f:f.truncate(pub.BUNDLE_LIMIT*2+1)
+            with self.assertRaises(app.BoundaryError):recovery.load_recovery(state,repair['operation_id'])
+
     def prepared(self,state):
         for name in ['requests','acceptance','publications','recovery']:(state/name).mkdir(mode=0o700)
         old=request();repair=repair_request()
