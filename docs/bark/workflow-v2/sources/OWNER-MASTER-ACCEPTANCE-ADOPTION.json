@@ -1,0 +1,10 @@
+{
+  "role": "user",
+  "source_type": "Direct owner instruction in this migration conversation accompanying attached final checklist",
+  "message_id": null,
+  "message_id_limit": "Exact message UUID is not exposed by the current attachment context; no UUID invented",
+  "attachment_original_path": "/Users/charlesbarkman/.codex/attachments/add4ee15-c84a-4948-b5ea-bf55948ffd8e/Pasted text.txt",
+  "attachment_preserved_path": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+  "attachment_sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2",
+  "text": "This is the final master acceptance checklist for Bark Workflow V2, consolidating the complete migration mandate, 13-worker amendment and CONTROL/code-quality amendment.\nRead it in full and compare every requirement against your actual current implementation and the existing migration ledger.\nTreat the checklist as the final acceptance standard. Do not interpret a checked or documented requirement as verified unless actual technical evidence supports it.\nContinue completing outstanding authorized migration work, including missing integration tests, authentication, permissions, handoffs, historical preservation, worker configurations, review capabilities and recovery.\nDo not recreate components that are already correctly implemented. Do not weaken earlier requirements or change the approved authority structure.\nMaintain one comprehensive acceptance matrix showing Verified, Partially Verified, Blocked, Failed or Not Started, with evidence and next actions.\nYou may identify and fix additional deficiencies necessary for a safe, reliable workflow, but must preserve the owner approval gates.\nDo not declare the migration fully operational until all mandatory acceptance conditions pass.\nContinue from your latest verified checkpoint. Do not automatically resume old Bark feature-development tasks. (see pasted text)"
+}

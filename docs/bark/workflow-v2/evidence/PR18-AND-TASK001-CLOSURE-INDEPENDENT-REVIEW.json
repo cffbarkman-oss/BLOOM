@@ -1,0 +1,32 @@
+{
+  "recorded_utc": "2026-11-01",
+  "reviewer": "/root/history_verification",
+  "publication_verdict": "PASS_EVIDENCE_CLOSURE_WITH_ONE_CURRENT_RECORD_CORRECTION",
+  "context_verdict": "PASS_FINITE_CONTEXT_EVIDENCE_ONLY",
+  "finding": {
+    "id": "PR18-CURRENT-STAGE-STALE",
+    "frequency": 5,
+    "severity": 2,
+    "product": 10,
+    "status": "RESOLVED",
+    "fix": "Replaced stage-level stale pending-publication/CI/UI-eligibility strings and refreshed updated_utc; original mandate requirement entries unchanged.",
+    "reviewer_verified_register_sha256": "966257b7b06cc7bed3166102e6a1e4c6339f5f45c76265a627907a6d8519c524",
+    "subsequent_metadata_only_change": "Optional reviewer wording correction: Canonical Issues001/002 changed to Canonical Tasks001/002 (Issues16/17)."
+  },
+  "verified": [
+    "Protected COMPLETE and exact publication receipt agree on operation/head/parent/PR/draft/no-merge/no-replay",
+    "Receipt/output byte identity and six exact-head successful job entries",
+    "Human UI eligibility distinguished from actual submitted approval",
+    "Both native CLI turn_context records independently match gpt-6.1-sol/medium and reported permissions",
+    "Current profile pin a1419ce... and receipt/event/report hashes match",
+    "Denied initial snapshot and separate successful current-Issue read preserved distinctly",
+    "No admission, dispatch, interactive qualification, implementation, handoff acceptance or concurrency claim"
+  ],
+  "publication_receipt_sha256": "5821548fbde611de179c552b8841ef7a83bb8e813e7633edfb337714af7732bd",
+  "task001_qualification_sha256": "f0bd156bb892f0b9c810255cfcc05ecdaabb66f28fa8a5e979863447bbdaf16c",
+  "limits": [
+    "Reviewer assessed GitHub/job observations through operator-recorded evidence, without repeating remote queries.",
+    "No credentials, tests, publication or qualification rerun; no external mutations.",
+    "Review accepts finite evidence accuracy, not workflow completion, operational transfer or merge."
+  ]
+}

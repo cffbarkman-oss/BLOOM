@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-01",
+  "verdict": "PASS_REAL_HUMAN_OWNER_APPROVAL_EXACT_PR18_HEAD",
+  "pr_url": "https://github.com/cffbarkman-oss/BLOOM/pull/18",
+  "head_sha": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+  "base_sha": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "app_author": "bark-control-cffbarkman-oss[bot]",
+  "human_reviewer": "cffbarkman-oss",
+  "human_reviewer_id": 312189392,
+  "review_id": 5728726425,
+  "review_url": "https://github.com/cffbarkman-oss/BLOOM/pull/18#pullrequestreview-5728726425",
+  "review_state": "APPROVED",
+  "submitted_at": "2026-11-01T15:00:48Z",
+  "review_commit": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+  "author_and_reviewer_distinct": true,
+  "state": "open",
+  "draft": false,
+  "merged": false,
+  "mergeable_state": "clean",
+  "approval_submitted_by_AI": false,
+  "limits": [
+    "Owner approval is for the construction baseline. No merge, cutover, release, worker dispatch or operational CONTROL transfer is created by this receipt.",
+    "Approval applies only to the exact reviewed head; any changed head needs current gate verification."
+  ]
+}

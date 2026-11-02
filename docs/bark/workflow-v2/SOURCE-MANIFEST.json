@@ -321,6 +321,36 @@
       "path": "PROMPTS-CANONICAL-PILOT-HOLD-REPLY.json",
       "bytes": 10591,
       "sha256": "9ccf04b3c8dc9dbefb3ddbae2cee1a97ad98f013369bc1e0a1ad17e63bc9f3c6"
+    },
+    {
+      "path": "OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "bytes": 38325,
+      "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2"
+    },
+    {
+      "path": "OWNER-MASTER-ACCEPTANCE-ADOPTION.json",
+      "bytes": 1914,
+      "sha256": "b51c89e42b42a7ec074d8f5f385bd681c0a7adbddc17c63e1d02e4416677e459"
+    },
+    {
+      "path": "PROMPTS-MASTER-REFRESH-FIRST-REPLY.json",
+      "bytes": 8994,
+      "sha256": "69c6780b022c5a9941bcc90dac9c7a0822a47bed2a441c9a50af1653e1310383"
+    },
+    {
+      "path": "PROMPTS-POST-HUMAN-APPROVAL-PILOT-PLANNING.json",
+      "bytes": 10157,
+      "sha256": "9ad0fdfae7166d6228e8d5f8abaad4fd61e668b91e4c26fb10ae09de0fd4f7fd"
+    },
+    {
+      "path": "PROMPTS-TASK001-CORRECTION-PLANNING.json",
+      "bytes": 4747,
+      "sha256": "9e1fa719f185b3263ebf6d9cf4d412aac783b2eabf86e4be34d7062732bf7f3b"
+    },
+    {
+      "path": "PROMPTS-MASTER-CORRECTION-COMPATIBILITY-REPLY.json",
+      "bytes": 5275,
+      "sha256": "dd3e0bf1fbbfa89ad81c74e699f1b1cf9fdaecec7c4d0c06cf7e8d63addc6ba7"
     }
   ]
 }

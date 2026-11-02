@@ -27,7 +27,30 @@ assert hashlib.sha256((ROOT/'docs/bark/knowledge/READINESS-APPROVALS.json').read
 workflow=json.loads((DOC/'DECISION-REGISTER.json').read_text())
 workflow_ids=[d['id'] for d in workflow['decisions']]
 # Preserve earlier decisions exactly; append later original owner approvals.
-assert len(workflow_ids)==28 and len(set(workflow_ids))==28 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,29)}, 'Workflow decision coverage failure'
+assert len(workflow_ids)==29 and len(set(workflow_ids))==29 and set(workflow_ids)=={f'V2-{i:02}' for i in range(1,30)}, 'Workflow decision coverage failure'
+assert hashlib.sha256(json.dumps(workflow['decisions'][:28],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='6bd217a14a2de66152063eb4ba9a5690a2a141038a74e2f6df1c04eb8914829d', 'Earlier28workflow decisions changed'
+master_adoption=workflow['decisions'][28]
+assert master_adoption['id']=='V2-29' and master_adoption['source']=='sources/OWNER-MASTER-ACCEPTANCE-ADOPTION.json'
+adoption_raw=(DOC/master_adoption['source']).read_bytes()
+assert hashlib.sha256(adoption_raw).hexdigest()=='b51c89e42b42a7ec074d8f5f385bd681c0a7adbddc17c63e1d02e4416677e459', 'Original master adoption source changed'
+adoption=json.loads(adoption_raw)
+assert adoption['role']=='user' and adoption['attachment_preserved_path']=='sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt'
+master_raw=(DOC/adoption['attachment_preserved_path']).read_bytes()
+assert hashlib.sha256(master_raw).hexdigest()==adoption['attachment_sha256']=='85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2', 'Original master checklist changed'
+matrix=json.loads((DOC/'FINAL-ACCEPTANCE-REGISTER.json').read_text())
+from bark_acceptance import validate_master_matrix
+matrix_counts=validate_master_matrix(matrix,master_raw)
+assert matrix_counts=={'checkboxes':557,'stage_acceptances':10,'unique_requirement_ids':1510}, 'Master/prior requirement coverage failure'
+legacy_raw=(DOC/'evidence/master-checklist-reconciliation/BEFORE-FINAL-ACCEPTANCE-REGISTER.json').read_bytes()
+assert hashlib.sha256(legacy_raw).hexdigest()=='a1843f6a5e319998198818a7bd75f7c9399452e2e2bb78871dd0a3316f66dfb0', 'Original prior acceptance register changed'
+original_clauses={row['requirement_id']:(row['required_outcome'],row['source']) for row in json.loads(legacy_raw)['requirements']}
+current_clauses={row['requirement_id']:(row['required_outcome'],row['source']) for row in matrix['requirements'] if not row['requirement_id'].startswith('MASTER-')}
+assert len(original_clauses)==943 and current_clauses==original_clauses, 'Earlier nonconflicting source clauses lost or rewritten'
+for evidence in matrix['evidence_catalog'].values():
+    evidence_path=(DOC/evidence['path']).resolve()
+    assert evidence_path.is_relative_to(DOC.resolve()) and evidence_path.is_file(), 'Acceptance evidence outside approved documentation'
+    raw=evidence_path.read_bytes()
+    assert len(raw)==evidence['bytes'] and hashlib.sha256(raw).hexdigest()==evidence['sha256'], 'Acceptance evidence hash mismatch: '+evidence['path']
 assert hashlib.sha256(json.dumps(workflow['decisions'][:14],sort_keys=True,separators=(',',':')).encode()).hexdigest()=='d8e8a874d03217622e2bd918c6735c79a50a3a861979b9fee9a68e0b7a5a8b77', 'Initial workflow decisions changed'
 later_sources={
     'V2-15':'GROK-ACCOUNT-REPLACEMENT-OWNER-APPROVAL.json',

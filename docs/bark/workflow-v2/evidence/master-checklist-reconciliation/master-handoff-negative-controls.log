@@ -1,0 +1,35 @@
+test_archive_corruption_forbidden (test_bark_handoff.HandoffTests.test_archive_corruption_forbidden) ... ok
+test_assume_unchanged_cannot_hide_out_of_scope_edit (test_bark_handoff.HandoffTests.test_assume_unchanged_cannot_hide_out_of_scope_edit) ... ok
+test_capture_never_executes_candidate_fsmonitor (test_bark_handoff.HandoffTests.test_capture_never_executes_candidate_fsmonitor) ... ok
+test_changed_objective_risk_verification_rejected (test_bark_handoff.HandoffTests.test_changed_objective_risk_verification_rejected) ... ok
+test_complete_roundtrip (test_bark_handoff.HandoffTests.test_complete_roundtrip) ... ok
+test_control_review_pin_does_not_invalidate_worker_assignment (test_bark_handoff.HandoffTests.test_control_review_pin_does_not_invalidate_worker_assignment) ... ok
+test_dependency_cycle_forbidden (test_bark_handoff.HandoffTests.test_dependency_cycle_forbidden) ... ok
+test_duplicate_worker_forbidden (test_bark_handoff.HandoffTests.test_duplicate_worker_forbidden) ... ok
+test_environment_variants_forbidden (test_bark_handoff.HandoffTests.test_environment_variants_forbidden) ... ok
+test_external_symlink_forbidden (test_bark_handoff.HandoffTests.test_external_symlink_forbidden) ... ok
+test_interrupted_incomplete_snapshot_forbidden (test_bark_handoff.HandoffTests.test_interrupted_incomplete_snapshot_forbidden) ... ok
+test_late_untracked_file_rejects_capture (test_bark_handoff.HandoffTests.test_late_untracked_file_rejects_capture) ... ok
+test_mac_case_alias_scope_conflict (test_bark_handoff.HandoffTests.test_mac_case_alias_scope_conflict) ... ok
+test_main_advance_requires_requalification (test_bark_handoff.HandoffTests.test_main_advance_requires_requalification) ... ok
+test_manifest_corruption_forbidden (test_bark_handoff.HandoffTests.test_manifest_corruption_forbidden) ... ok
+test_missing_handoff_file_forbidden_even_with_resealed_archive (test_bark_handoff.HandoffTests.test_missing_handoff_file_forbidden_even_with_resealed_archive) ... ok
+test_missing_self_review_forbidden (test_bark_handoff.HandoffTests.test_missing_self_review_forbidden) ... ok
+test_overwrite_forbidden (test_bark_handoff.HandoffTests.test_overwrite_forbidden) ... ok
+test_ownership_conflict (test_bark_handoff.HandoffTests.test_ownership_conflict) ... ok
+test_replacement_commit_cannot_substitute_approved_tree (test_bark_handoff.HandoffTests.test_replacement_commit_cannot_substitute_approved_tree) ... ok
+test_secret_pattern_forbidden (test_bark_handoff.HandoffTests.test_secret_pattern_forbidden) ... ok
+test_skip_worktree_cannot_hide_out_of_scope_edit (test_bark_handoff.HandoffTests.test_skip_worktree_cannot_hide_out_of_scope_edit) ... ok
+test_snapshot_inside_worker_forbidden (test_bark_handoff.HandoffTests.test_snapshot_inside_worker_forbidden) ... ok
+test_staged_deletion_explicitly_preserved (test_bark_handoff.HandoffTests.test_staged_deletion_explicitly_preserved) ... ok
+test_stale_ownership_epoch_forbidden (test_bark_handoff.HandoffTests.test_stale_ownership_epoch_forbidden) ... ok
+test_unapproved_specification_change_forbidden (test_bark_handoff.HandoffTests.test_unapproved_specification_change_forbidden) ... ok
+test_untracked_out_of_scope_forbidden (test_bark_handoff.HandoffTests.test_untracked_out_of_scope_forbidden) ... ok
+test_unverified_dependency_forbidden (test_bark_handoff.HandoffTests.test_unverified_dependency_forbidden) ... ok
+test_valid_bound_submission (test_bark_handoff.HandoffTests.test_valid_bound_submission) ... ok
+test_wrong_base_forbidden (test_bark_handoff.HandoffTests.test_wrong_base_forbidden) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 6.437s
+
+OK

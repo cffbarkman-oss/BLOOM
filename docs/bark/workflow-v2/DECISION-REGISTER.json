@@ -345,6 +345,18 @@
       "decision": "Approve only D1-D5 under the exact bounded design scope ed1df4ea661a6e6c0fab048d0ce74d9abbd929519cd95f0c509022431e031135, tied to original candidate08507d1206fc24ef033b7ee74445ec11ad25923ca7bf4cd811cd7ab913bad20c. Roadmap-enabled deliberate mobile link/focus; existing validator semantics and error priority; animation deferred; production fonts unchanged; all stated qualifications remain. This approves the design baseline, not implementation/merge/release/activation.",
       "status": "owner-approved bounded design baseline; immutable record/retrieval qualification in progress",
       "rationale": "Direct answer Approve the bounded design scope to call_09ed37e145e54cc28eaa60b90c9396e0; original message and exact request preserved."
+    },
+    {
+      "id": "V2-29",
+      "decision": "Adopt the supplied complete master checklist as final acceptance standard. Assess every item by actual technical evidence with five explicit statuses; retain nonconflicting earlier mandates,13worker/PROMPTSplanning/CONTROLintegration authority, preservation/isolation/recovery and owner gates. Continue authorized migration only; no historical feature resumption or claim of full operation before all mandatory conditions pass.",
+      "status": "acceptance standard effective; verification ongoing; no activation/merge/release approval",
+      "owner_authority": "Charles / owner",
+      "source": "sources/OWNER-MASTER-ACCEPTANCE-ADOPTION.json",
+      "date": "2026-11-01",
+      "rationale": "Direct current owner request supplies/adopts the final master checklist, SHA25685008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2; attachment checkboxes are not technical proof.",
+      "supersedes": [
+        "Prior less detailed acceptance-status accounting where inconsistent; no earlier nonconflicting requirement or owner gate waived"
+      ]
     }
   ]
 }

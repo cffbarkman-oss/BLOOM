@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "measurement_state": "No operational V2 product pilot yet; do not infer throughput from tests or model probes.",
+  "measurement_state": "Single actual finite Task001 implementation/handoff and rejected independent review observed; full operational workflow unqualified.",
   "metrics": {
     "accepted_implementations_per_week": {
       "value": null,
@@ -13,14 +13,18 @@
       "evidence": null
     },
     "first_pass_acceptance": {
-      "value": null,
-      "unit": "define per approved observation window",
-      "evidence": null
+      "value": 0,
+      "sample_count": 1,
+      "unit": "fraction of one initial submission",
+      "evidence": "evidence/TASK001-OBSERVED-MEASUREMENTS-20261101.json",
+      "qualification": "Single finite sample; not generalized operational performance"
     },
     "control_rejection_rate": {
-      "value": null,
-      "unit": "define per approved observation window",
-      "evidence": null
+      "value": 1,
+      "sample_count": 1,
+      "unit": "fraction of one initial submission",
+      "evidence": "evidence/TASK001-OBSERVED-MEASUREMENTS-20261101.json",
+      "qualification": "Single finite sample; not generalized operational performance"
     },
     "repair_rate": {
       "value": null,
@@ -93,19 +97,25 @@
       "evidence": null
     },
     "review_handoff_count": {
-      "value": null,
-      "unit": "per explicit observation window",
-      "evidence": null
+      "value": 1,
+      "sample_count": 1,
+      "unit": "handoffs",
+      "evidence": "evidence/TASK001-OBSERVED-MEASUREMENTS-20261101.json",
+      "qualification": "Single finite sample; not generalized operational performance"
     },
     "review_queue_age": {
-      "value": null,
-      "unit": "per explicit observation window",
-      "evidence": null
+      "value": 190.72697,
+      "sample_count": 1,
+      "unit": "seconds wall-clock",
+      "evidence": "evidence/TASK001-OBSERVED-MEASUREMENTS-20261101.json",
+      "qualification": "Single finite sample; not generalized operational performance"
     },
     "average_review_effort": {
-      "value": null,
-      "unit": "per explicit observation window",
-      "evidence": null
+      "value": 485.000058,
+      "sample_count": 1,
+      "unit": "seconds wall-clock",
+      "evidence": "evidence/TASK001-OBSERVED-MEASUREMENTS-20261101.json",
+      "qualification": "Single finite sample; not generalized operational performance"
     },
     "specialist_review_usage": {
       "value": null,
@@ -172,27 +182,27 @@
     "working-2": {
       "requested_model": "DeepSeek-V4.1-Flash-1017",
       "effort": "high",
-      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+      "harness": "Codex preferred after completed matched benchmark; per-profile qualification pending"
     },
     "working-3": {
       "requested_model": "DeepSeek-V4.1-Flash-1017",
       "effort": "high",
-      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+      "harness": "Codex preferred after completed matched benchmark; per-profile qualification pending"
     },
     "working-4": {
       "requested_model": "DeepSeek-V4.1-Flash-1017",
       "effort": "high",
-      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+      "harness": "Codex preferred after completed matched benchmark; per-profile qualification pending"
     },
     "working-5": {
       "requested_model": "DeepSeek-V4.1-Flash-1017",
       "effort": "high",
-      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+      "harness": "Codex preferred after completed matched benchmark; per-profile qualification pending"
     },
     "working-6": {
       "requested_model": "DeepSeek-V4.1-Flash-1017",
       "effort": "high",
-      "harness": "Codex versus official DeepSeek Harness: benchmark pending"
+      "harness": "Codex preferred after completed matched benchmark; per-profile qualification pending"
     },
     "claude-1": {
       "requested_model": "claude-sonnet-5-5",
@@ -234,5 +244,58 @@
     "requested_model": "gpt-6.1-sol",
     "effort": "high"
   },
-  "cost_policy": "Use actual account/provider evidence; CLI token/cost estimates are not bills. Do not silently change approved allocation."
+  "cost_policy": "Use actual account/provider evidence; CLI token/cost estimates are not bills. Do not silently change approved allocation.",
+  "updated_utc": "2026-11-01T20:12:29.071301+00:00",
+  "finite_observations": {
+    "recorded_utc": "2026-11-01T20:12:29.071301+00:00",
+    "observation_scope": "Single actual finite Task001 original submission through first independent review, not an operational-throughput observation window",
+    "submission_count": 1,
+    "first_pass_component_acceptance": {
+      "numerator": 0,
+      "denominator": 1
+    },
+    "submissions_requiring_correction": {
+      "numerator": 1,
+      "denominator": 1
+    },
+    "accepted_integrated_tasks": 0,
+    "first_control_review_wall_seconds": 485.000058,
+    "verified_inbox_to_native_review_start_seconds": 190.72697,
+    "review_start_utc": "2026-11-01T19:27:09.670708+00:00",
+    "review_end_utc": "2026-11-01T19:35:14.670766+00:00",
+    "inbox_recorded_utc": "2026-11-01T19:23:58.943738+00:00",
+    "cli_reported_token_usage": {
+      "WORKING1": {
+        "input_tokens": 1116272,
+        "cached_input_tokens": 1061120,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11040,
+        "reasoning_output_tokens": 1280
+      },
+      "CONTROL": {
+        "input_tokens": 1666710,
+        "cached_input_tokens": 1591040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 21535,
+        "reasoning_output_tokens": 5354
+      }
+    },
+    "actual_account_cost_usd": null,
+    "cost_per_accepted_task_usd": null,
+    "correction_effectiveness": null,
+    "postmerge_regressions": null,
+    "safe_parallel_capacity": null,
+    "limitations": [
+      "CLI token counts are reported usage, not provider account charges",
+      "Wall time includes native tool/test activity and context work, not pure model compute",
+      "One rejected submission is not a general quality, cost, resource or throughput estimate",
+      "No accepted merged-task denominator; do not divide by zero or invent zero cost/regressions",
+      "No real parallel implementation pilot was run"
+    ],
+    "sources": [
+      "evidence/TASK001-INBOX-SUBMISSION-20261101.json",
+      "evidence/TASK001-CONTROL-REVIEW-VERIFIED-20261101.json",
+      "evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json"
+    ]
+  }
 }

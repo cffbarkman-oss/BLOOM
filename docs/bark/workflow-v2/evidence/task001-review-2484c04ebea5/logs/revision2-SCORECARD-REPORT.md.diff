@@ -1,0 +1,13 @@
+--- revision2/docs/bark/workflow-v2/SCORECARD-REPORT.md
++++ reconstructed/docs/bark/workflow-v2/SCORECARD-REPORT.md
+@@ -41,7 +41,9 @@
+ limitation. Markdown renders the same missing costs as unavailable. A sourced
+ zero charge is supported in both modes; do not invent one to bypass the limitation.
+ 
+-Task order is deterministic by ID and Issue within fixed sections. Supplied text
++Task order is deterministic by ID and Issue within fixed sections. Displayed charge
++sources are sorted by their canonical JSON text, retaining duplicate samples and
++leaving measurement order unchanged. Supplied text
+ is displayed as literal text: punctuation is encoded as character references and
+ control characters/line breaks become visible escapes. Embedded Markdown, HTML,
+ links and line breaks cannot create report sections or active links. Structured

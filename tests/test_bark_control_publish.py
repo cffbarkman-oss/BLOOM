@@ -62,6 +62,33 @@ class FakePublication:
         return r
 
 class PublicationTests(unittest.TestCase):
+    def test_evidence_bundle_can_exceed_response_limit_without_large_individual_blob(self):
+        p=request();encoded=base64.b64encode(b'x'*(3*1024*1024)).decode()
+        p['files']=[{'path':f'docs/evidence-{i}.txt','mode':'100644','before_sha':None,'content_base64':encoded} for i in range(3)]
+        self.assertIs(pub.plan(p),p)
+        self.assertLess(pub.FILE_LIMIT*4//3+1024*1024,pub.LIMIT)
+
+    def test_oversized_blob_and_aggregate_refused_before_network(self):
+        p=request();p['files'][0]['content_base64']=base64.b64encode(b'x'*(pub.FILE_LIMIT+1)).decode()
+        with self.assertRaisesRegex(app.BoundaryError,'readback size'):pub.plan(p)
+        encoded=base64.b64encode(b'x'*(4*1024*1024)).decode()
+        p=request();p['files']=[{'path':f'docs/oversize-{i}.txt','mode':'100644','before_sha':None,'content_base64':encoded} for i in range(9)]
+        with self.assertRaisesRegex(app.BoundaryError,'bundle too large'):pub.plan(p)
+
+    def test_only_named_nonexecutable_entrypoints_and_qualified_parent_added(self):
+        for name in ['AGENTS.md','CLAUDE.md']:
+            p=request();p['files'][0]['path']=name;p['parent_branch']='control/control-authentication-recovery-20261031'
+            self.assertIs(pub.plan(p),p)
+            p['files'][0]['mode']='100755'
+            with self.assertRaises(app.BoundaryError):pub.plan(p)
+            p['files'][0].update(mode=None,content_base64=None)
+            with self.assertRaises(app.BoundaryError):pub.plan(p)
+        for name in ['README.md','AGENTS.md/extra','.env','CLAUDE.md.bak','config.toml','.github/AGENTS.md']:
+            p=request();p['files'][0]['path']=name
+            with self.assertRaises(app.BoundaryError):pub.plan(p)
+        p=request();p['parent_branch']='control/unknown-unreviewed-parent'
+        with self.assertRaises(app.BoundaryError):pub.plan(p)
+
     def test_exact_binary_bundle_tree_app_identity_and_draft(self):
         p=request();c=FakePublication(p);effects=[];result=pub.publish(p,c,lambda kind,facts:effects.append((kind,facts)))
         self.assertEqual(result['commit'],'e'*40);self.assertEqual(result['pr_url'],'https://github.com/'+app.REPO+'/pull/23')

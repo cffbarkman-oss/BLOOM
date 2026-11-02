@@ -1,0 +1,38 @@
+TASK 001 — CONDITIONAL OWNER-DISPATCH ASSIGNMENT
+Do not execute while Issue 16 remains Blocked / NOT_ADMITTED. This prompt becomes usable only after the temporary migration operator records finite admission, the current reservation, exact launch profile and verified handoff route, and the owner manually dispatches it.
+
+Canonical task: https://github.com/cffbarkman-oss/BLOOM/issues/16
+Implementor: WORKING 1, native gpt-6.1-sol, Medium reasoning.
+Risk: LOW.
+Workspace: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001
+Exact starting SHA: 0c600fe8275746ec8fa4a39e33b9b3e128e74bcd
+Specification: docs/bark/workflow-v2/pilots/SCORECARD-OWNER-REPORT-SPEC.md
+Specification SHA-256: 267a2d7e0f443b70a5d258489e54ac9882a443ea72e3fd77c81810d09cdc2b59
+Qualified configuration SHA-256: 9ed20744087f031d7331292ee5a3d7056ca9348c5ee7fda19df45961e5b17123
+
+Read the permanent project context through the operator-qualified read-only context location: current AUTHORITY.md, KNOWLEDGE.md, TASK-PROTOCOL.md and WORKER-CONTRACT.md, plus the current canonical Issue snapshot and pinned specification. Historical context does not override newer recorded authority.
+
+Before writing, verify current admission/reservation, owner, epoch/revision, exact HEAD/specification hash, actual native model/Medium setting, launch profile, workspace, dependencies and exclusive scope. Prepared epoch/revision values alone are not admission. Stop on mismatch or unexplained changes; do not reset or discard files. Do not silently change the base to PR18.
+
+Implement only:
+- scripts/bark_scorecard.py
+- tests/test_bark_scorecard.py
+- docs/bark/workflow-v2/SCORECARD-REPORT.md
+
+Complete the pinned specification: preserve default JSON and existing measure() validation/arithmetic; add explicit Markdown output showing supplied provenance, task-level states/evidence, missing-data labels, metrics and limitations. Use “reported as implementing,” not an assertion of live activity. Render supplied text inertly and deterministically. No invented decisions, throughput or account costs.
+
+Run:
+python3 -m unittest discover -s tests -p 'test_bark_scorecard.py'
+git diff --check
+
+Cover the specified mixed states, missing data, unsafe text and both CLI modes. Repair relevant failures within scope. Perform one final self-review against every acceptance criterion and record unrun checks or exceptions honestly.
+
+Leave all work uncommitted. Prepare the complete handoff using the operator-bound existing capture/verify procedure, including changed/new files, modes/hashes, task/base/spec/reservation identity, tests, limitations and recovery checkpoint. Durable staging outside the checkout:
+ /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions
+
+Do not write CONTROL’s protected index. Preserve the checkout until independent capture/reconstruction acceptance. After interruption, verify the durable checkpoint and files and continue only unfinished steps; reconcile uncertain submission receipts before retrying.
+
+Stop after handoff. No commit, push, PR, merge, external messaging, permission changes, credentials, historical-task replay, production release or V2 activation. CONTROL’s authorized verification/integration route owns subsequent acceptance, CI and approval steps.
+
+Operator binding: original PROMPTS conditional assignment is preserved verbatim in sources/PROMPTS-POST-HUMAN-APPROVAL-PILOT-PLANNING.json. Only the exact native configuration pin above was rebound to the context-only update verified in session01a197a6-2d23-76e2-84d7-84ed4f05b04b. Model/permissions/features/environment unchanged. The current canonical admitted reservation is epoch1/revision2. This text still requires the owner's manual delivery; the protected launcher supplies the actual launch envelope and derived execution contract. No blanket merge, release or activation.
+

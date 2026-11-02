@@ -1,0 +1,86 @@
+{
+  "recorded_utc": "2026-11-01T20:50:47.780096+00:00",
+  "authority": "Current manual user dispatch for finite qualification only; V2.1 target inactive",
+  "sources": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+      "sha256": "22e5ed37ebc3eac5f476f9f236fa1e1389fccf5044d54a2629683b5c72268fa2",
+      "bytes": 18438
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "sha256": "15eee1a9a37660363c236941448e4fa7250685d2ab5f7e2e678945d8a8f11681",
+      "bytes": 4472
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07",
+      "bytes": 8307
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+      "bytes": 3005
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-FINAL-CONTROL-AMENDMENT.txt",
+      "sha256": "3ddf52c269947bcb7501ca219a9c30d26f55a26736a615b52f6b24657b93f3db",
+      "bytes": 13104
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-FINAL-ARCHITECTURAL-AMENDMENT.txt",
+      "sha256": "8632f07286800e08a73b98c67889d671edfd22b07e6537f29da86738a83aad76",
+      "bytes": 13846
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-FINAL-COMPLETION-MANDATE.txt",
+      "sha256": "ded693ded26f1528c6eeb6b40c7617c454623747e63135eda4fd99fb7db16138",
+      "bytes": 31803
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/TASK-001.json",
+      "sha256": "247a76eb7e62422cdfe5b4bc78beaf015a34e0b9a95ac05fc77f60706e4e614c",
+      "bytes": 9834
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json",
+      "sha256": "c779e7bfe015b2a606cb299eb9a70ffc97d8a566cc82ea8f396ab3c2df6e290a",
+      "bytes": 15928
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/issue-readbacks/ISSUE16-CORRECTED-READY-CONTROL-20261101.json",
+      "sha256": "1f7c49c4ba763a58552b42157f17170cbb3a8ccf7ce8a7f5e9a557b07a4fa77a",
+      "bytes": 16212
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101/docs/bark/workflow-v2/CONTROL-APP.md",
+      "sha256": "7ec9a10b3b580bda4a11eb9606e972c9e2138b076a3b23fa8bd8b123e32fd8cd",
+      "bytes": 11084
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/integration-build/candidate-master-20261101/scripts/bark_control_publish.py",
+      "sha256": "af878d982ded2c322f7d85fee671eb3bb0342302b0252400dbcb0055f9fc6589",
+      "bytes": 25232
+    }
+  ],
+  "current_reservation": "001/Issue16; WORKING1, epoch1/revision3; base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd; externally pinned2484 handoff and accepted8c48 review",
+  "dated_issue_limit": "Corrected Ready-for-CONTROL readback establishes revision3 assignment and externally pinned2484 handoff. Current local export advances to CONTROL Review/component accepted and8c48; no remote refresh attempted under network-disabled profile. Dated stale revision2/current-state fields do not override exact current export.",
+  "interpretation": "Task protocol CONTROL Review to PR / CI requires exact accepted handoff, base requalification and relevant integration checks; exact-head CI and genuine independent approval precede Merged & Verified. Draft-only publisher is explicitly a separate pre-merge step. This permits a finite source-readiness qualification for obtaining hosted CI with clearly scoped local tests and a preserved environment-blocked test; no full runtime integration acceptance or fabricated exception follows.",
+  "publisher_contract": "Typed publisher requires protected exact-bundle acceptance, technical_review/tests PASS, risk-appropriate specialist evidence and separately qualified exact code. This report cannot create those protected records or treat the blocked HTTP test as PASS. Any later tests PASS must explicitly scope runnable local source/integrity checks and retain the mandatory hosted gate, or publication must remain blocked. No publisher route/code change is proposed.",
+  "risk": "Task001 LOW; supplemental migration/publisher MEDIUM per pinned prior source review. Reuse reviewed exact prior specialist evidence only within its stated scope; no new appointment or production security verdict.",
+  "pre_execution_gate": "Original owned run EXIT/exit0 and no competing integration writer must be verified before candidate execution. User states previous run completed/stopped; direct directory/EXIT read denied, and no readable immutable closure copy found. Kernel sequence not executed.",
+  "mandatory_checks_before_merge": [
+    "Bark workflow contract and handoff",
+    "Bark accepted runtime contracts",
+    "Static artifact integrity"
+  ],
+  "mandatory_conditions": [
+    "Checks must succeed for actual candidate publication head and required events; no inheritance from PR18/cbcd89ae.",
+    "Hosted accepted-runtime job must execute unchanged workspace HTTP listener test successfully; local EPERM remains blocked.",
+    "At least one eligible genuinely independent/latest-push approval, stale-review dismissal, up-to-date base and resolved conversations; no bypass/force/deletion.",
+    "Separately authorized merge and post-merge verification; deployment and activation remain separate."
+  ],
+  "no_protected_acceptance_created": true,
+  "publication_authorized": false,
+  "V2_active": false
+}

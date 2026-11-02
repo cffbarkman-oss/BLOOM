@@ -1,0 +1,58 @@
+# Workflow scorecard owner report
+
+- Source: CONTROL independent synthetic fixture
+- Retrieved at: 2026&#45;11&#45;01T19&#58;00&#58;00Z
+- Coverage: local fixture only&#59; not observed throughput
+- Supplied task count: 0
+
+States and evidence are supplied export claims. The export does not prove a process is currently running.
+Empty or fixture data does not establish operational throughput.
+
+## Merged & Verified
+
+No tasks supplied in this category.
+
+## Tasks reported as implementing
+
+No tasks supplied in this category.
+
+## Blocked tasks
+
+No tasks supplied in this category.
+
+## CONTROL intake and review
+
+No tasks supplied in this category.
+
+## Outstanding owner decisions
+
+No tasks supplied in this category.
+Additional supplied owner decisions: not supplied
+
+## Other supplied task states
+
+No tasks supplied in this category.
+
+## Measured metrics
+
+- Accepted tasks: 0
+- Supplied status counts: not supplied
+- Mean assignment to verified (seconds): unavailable; samples: 0
+- Mean review duration (seconds): unavailable; samples: 0
+- First-pass acceptance (fraction): unavailable; samples: 0
+- Maximum CONTROL queue age (seconds): unavailable; samples: 0
+
+### Worker measurements
+
+No worker measurements supplied; usage and actual account costs unavailable.
+
+## Limitations
+
+Input coverage and evidence determine validity. Empty or fixture data does not establish operational throughput.
+Missing titles, reasons and decision descriptions are not supplied. Missing usage or charges are unavailable.
+Account charges include only supplied sourced actual charges; list-price estimates are not actual charges.
+Supplied evidence is displayed without fetching or independently verifying it. Partial samples do not cover all tasks.
+- Unmeasured: utilization without activity intervals
+- Unmeasured: regressions without post&#45;merge observations
+- Unmeasured: unknown provider charges
+- Unmeasured: recovery without actual receipts

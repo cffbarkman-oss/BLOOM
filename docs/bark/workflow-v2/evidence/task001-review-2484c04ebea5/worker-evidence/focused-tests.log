@@ -1,0 +1,7 @@
+python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-PfTWudvI' (errno=Operation not permitted)
+python3: error: couldn't create cache file '/var/folders/5k/n_d34l5j70xf43wj5v3t4g080000gn/T/xcrun_db-f5wHgArQ' (errno=Operation not permitted)
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.566s
+
+OK

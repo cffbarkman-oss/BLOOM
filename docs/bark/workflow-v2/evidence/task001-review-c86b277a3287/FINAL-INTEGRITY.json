@@ -1,0 +1,123 @@
+{
+  "observed_utc": "2026-11-01T19:33:08.510575+00:00",
+  "verdict": "PASS",
+  "archive_members": 5462,
+  "archive_header_modes_sizes_types_match": true,
+  "reconstructed_all_records_unchanged_after_tests": true,
+  "reconstructed_exact_membership_after_tests": true,
+  "live_worker_all_records_still_match_submission": true,
+  "worker_index_still_equal": true,
+  "worker_HEAD": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+  "current_task_status": "CONTROL Review",
+  "current_assignment_validation": "PASS",
+  "task002_held": true,
+  "worker_evidence_complete_copies": [
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/EVIDENCE.json",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/EVIDENCE.json",
+      "bytes": 7541,
+      "mode": 420,
+      "sha256": "eef9480163846be3379341cc0029ae800c551b78ac85dff894c7abf9b9346a9f"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/EXECUTION-CONTRACT.json",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/EXECUTION-CONTRACT.json",
+      "bytes": 12535,
+      "mode": 420,
+      "sha256": "4f1b52e7b6a9f690deff70186213524abba3f69a593af5231ada3baa9c400f6f"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/HANDOFF-RECEIPT.json",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/HANDOFF-RECEIPT.json",
+      "bytes": 3933,
+      "mode": 420,
+      "sha256": "b49984cafc1813c740a075a71cf00676253a9cbbf6615f807233a5059d383e47"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/baseline-review.log",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/baseline-review.log",
+      "bytes": 300,
+      "mode": 420,
+      "sha256": "0f74d4feecd2e36e14f3348f9066edf69d6f35726331195f985d77841e742c77"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/baseline-source.log",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/baseline-source.log",
+      "bytes": 5273,
+      "mode": 420,
+      "sha256": "1f02d3db79557c3aab4547e91a798b6285d0cf3a12009584e35b7c6fe06f5233"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/diff-check.log",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/diff-check.log",
+      "bytes": 474,
+      "mode": 420,
+      "sha256": "8f07712620144aca32b8420d882f75c3f85a505ceb27ef788b20e5344be65f38"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/focused-tests.log",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/focused-tests.log",
+      "bytes": 523,
+      "mode": 420,
+      "sha256": "8ed8033c29168aef76254176aa0c49ecf1e64c056e751fbbbc9fc7a84b5730d5"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/head.log",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/head.log",
+      "bytes": 517,
+      "mode": 420,
+      "sha256": "c7a3452784c0013f7392e63609dc480bb3b161d4aaf3a0a5dae501444a4b4c7c"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/snapshot-verify.log",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/snapshot-verify.log",
+      "bytes": 383,
+      "mode": 420,
+      "sha256": "f249494c9daf395d3751cbdd176e2edb32e616febd340894dc519a6dffd020c4"
+    },
+    {
+      "source": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-c86b277a3287/status.log",
+      "preserved": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/worker-evidence-complete/status.log",
+      "bytes": 582,
+      "mode": 420,
+      "sha256": "d1259e826393ca919d68fb82ade74a912e99d3d6488e299dd7595ec855bdec5f"
+    }
+  ],
+  "diff_check": {
+    "command": [
+      "/usr/bin/git",
+      "--no-replace-objects",
+      "--no-optional-locks",
+      "-c",
+      "core.fsmonitor=false",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "core.excludesFile=/dev/null",
+      "-C",
+      "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+      "diff",
+      "--no-ext-diff",
+      "--no-textconv",
+      "--check",
+      "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
+      "--",
+      "scripts/bark_scorecard.py",
+      "tests/test_bark_scorecard.py",
+      "docs/bark/workflow-v2/SCORECARD-REPORT.md"
+    ],
+    "environment": {
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "GIT_CONFIG_GLOBAL": "/dev/null",
+      "GIT_CONFIG_SYSTEM": "/dev/null",
+      "GIT_CONFIG_NOSYSTEM": "1",
+      "GIT_NO_REPLACE_OBJECTS": "1",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/review-c86b277a3287/tmp"
+    },
+    "exit_code": 0,
+    "stdout": "logs/diff-check-final.stdout.log",
+    "stderr": "logs/diff-check-final.stderr.log"
+  }
+}

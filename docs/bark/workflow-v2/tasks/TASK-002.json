@@ -26,8 +26,8 @@
   "manual_owner_dispatch": "NOT_SENT",
   "blockers": [
     "Actual launch-mode/context/preflight and explicit finite pilot admission",
-    "Final PROMPTS canonical task prompt and manual owner dispatch",
-    "Real CONTROL App authentication/publication/human-review route for complete integration pilot",
+    "Final PROMPTS HOLD assignment exists; manual owner dispatch remains NOT_SENT",
+    "Actual human approval and controlled CONTROL intake/review/integration/merge/post-merge remain for full end-to-end acceptance; PR18 App publication/CI/UI eligibility passed",
     "Reviewed actual interruption/checkpoint protocol bound before dispatch"
   ],
   "legacy_references": [],

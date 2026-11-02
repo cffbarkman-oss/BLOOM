@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETE_UNCOMMITTED_HANDOFF_VERIFIED_NOT_CONTROL_ACCEPTANCE",
+  "task_id": "001",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/16",
+  "operation_id": "task-001-owner-scorecard-correction-20261101",
+  "ownership_epoch": 1,
+  "assignment_revision": 3,
+  "manifest_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+  "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/snapshot",
+  "files": 5462,
+  "changes": [
+    "docs/bark/workflow-v2/SCORECARD-REPORT.md",
+    "scripts/bark_scorecard.py",
+    "tests/test_bark_scorecard.py"
+  ],
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+        "capture",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/EXECUTION-CONTRACT.json",
+        "001",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/EVIDENCE.json",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/snapshot"
+      ],
+      "exit_code": 0,
+      "evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/capture.log"
+    },
+    {
+      "command": [
+        "python3",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+        "verify",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/snapshot"
+      ],
+      "exit_code": 0,
+      "evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101/snapshot-verify.log"
+    }
+  ],
+  "original_manifest_unchanged": true,
+  "remaining": "Operator must independently pin digest on canonical Issue16 and CONTROL must independently reconstruct/review; worker stops here."
+}

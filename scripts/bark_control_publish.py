@@ -22,9 +22,12 @@ import bark_handoff as handoff
 
 PREFIX='/repos/'+app.REPO
 BASES={'main','workstreams/ps04-integration-2026-10-26'}
-PARENTS=BASES|{'migration/workflow-v2-2026-10-28'}
+PARENTS=BASES|{'migration/workflow-v2-2026-10-28','control/control-authentication-recovery-20261031'}
 ROOTS={'docs','scripts','tests','phase-a','qualification'}
+ENTRYPOINTS={'AGENTS.md','CLAUDE.md'}
 LIMIT=8*1024*1024
+FILE_LIMIT=4*1024*1024
+BUNDLE_LIMIT=32*1024*1024
 APP_BOT_ID=350263885
 
 def digest(raw):return hashlib.sha256(raw).hexdigest()
@@ -39,7 +42,7 @@ def path_allowed(path):
     app.require(isinstance(path,str) and path.isascii() and '\\' not in path and '\x00' not in path,'Invalid file path')
     p=PurePosixPath(path)
     app.require(not p.is_absolute() and str(p)==path and all(s not in {'','.','..','.git'} for s in p.parts),'Noncanonical file path')
-    app.require(len(p.parts)>1 and p.parts[0] in ROOTS,'File path outside approved source roots; workflow/credential changes unsupported')
+    app.require(path in ENTRYPOINTS or (len(p.parts)>1 and p.parts[0] in ROOTS),'File path outside approved source roots; workflow/credential changes unsupported')
     try:handoff.safe_path(path)
     except ValueError as error:raise app.BoundaryError(str(error)) from None
 
@@ -61,15 +64,17 @@ def plan(data):
         path_allowed(row['path']);app.require(row['path'] not in seen,'Duplicate file path');seen.add(row['path'])
         app.require(row['before_sha'] is None or sha(row['before_sha']),'Invalid file preimage')
         if row['content_base64'] is None:
+            app.require(row['path'] not in ENTRYPOINTS,'Required instruction entrypoints cannot be deleted')
             app.require(row['before_sha'] is not None and row['mode'] is None,'Only an existing file may be deleted')
         else:
-            app.require(row['mode'] in {'100644','100755'} and isinstance(row['content_base64'],str),'Only regular files supported')
+            app.require(row['mode'] in ({'100644'} if row['path'] in ENTRYPOINTS else {'100644','100755'}) and isinstance(row['content_base64'],str),'Only permitted regular file modes supported')
             try:raw=base64.b64decode(row['content_base64'],validate=True)
             except (ValueError,TypeError):raise app.BoundaryError('Noncanonical base64') from None
             app.require(base64.b64encode(raw).decode()==row['content_base64'],'Noncanonical base64')
+            app.require(len(raw)<=FILE_LIMIT,'File exceeds bounded blob readback size')
             try:handoff.validate_file_bytes(row['path'],raw)
             except ValueError as error:raise app.BoundaryError(str(error)) from None
-            size+=len(raw);app.require(size<=LIMIT,'File bundle too large')
+            size+=len(raw);app.require(size<=BUNDLE_LIMIT,'File bundle too large')
     return data
 
 def acceptance(state,data):
@@ -278,7 +283,7 @@ def qualified_extension(state):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=['publish','reconcile']);parser.add_argument('operation_id');args=parser.parse_args()
     op=operation(args.operation_id);state=app.private_directory(app.STATE);app.require_qualified_setup(state);qualified_extension(state)
-    raw=app.private_read(state/'requests'/(op+'.json'),limit=LIMIT*2);data=plan(json.loads(raw));app.require(data['operation_id']==op,'Request/operation mismatch');accepted=acceptance(state,data)
+    raw=app.private_read(state/'requests'/(op+'.json'),limit=BUNDLE_LIMIT*2);data=plan(json.loads(raw));app.require(data['operation_id']==op,'Request/operation mismatch');accepted=acceptance(state,data)
     app.require(accepted.get('recovery_required') is not True,'Recovery-only intent requires the separately qualified recovery entry point')
     folder=state/'publications';app.private_directory(folder);marker=folder/(op+'.STARTED.json')
     if args.command=='publish':app.require(not marker.exists(),'One-shot operation already started; use read-only reconcile')

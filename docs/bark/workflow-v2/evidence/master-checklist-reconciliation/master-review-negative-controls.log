@@ -1,0 +1,18 @@
+test_current_disposition_must_match_history (test_bark_review.ReviewTests.test_current_disposition_must_match_history) ... ok
+test_duplicate_findings_rejected (test_bark_review.ReviewTests.test_duplicate_findings_rejected) ... ok
+test_durable_adjudication_cannot_be_removed_or_reopened (test_bark_review.ReviewTests.test_durable_adjudication_cannot_be_removed_or_reopened) ... ok
+test_financial_invariant_overrides_low_score (test_bark_review.ReviewTests.test_financial_invariant_overrides_low_score) ... ok
+test_fix_needs_verification (test_bark_review.ReviewTests.test_fix_needs_verification) ... ok
+test_high_risk_needs_specialist_and_human (test_bark_review.ReviewTests.test_high_risk_needs_specialist_and_human) ... ok
+test_low_noncritical_finding_deferred_without_rewrite (test_bark_review.ReviewTests.test_low_noncritical_finding_deferred_without_rewrite) ... ok
+test_reopen_directly_to_fix_also_requires_evidence (test_bark_review.ReviewTests.test_reopen_directly_to_fix_also_requires_evidence) ... ok
+test_reopen_requires_new_evidence (test_bark_review.ReviewTests.test_reopen_requires_new_evidence) ... ok
+test_risk_downgrade_rejected (test_bark_review.ReviewTests.test_risk_downgrade_rejected) ... ok
+test_scores_cannot_hide_incorrect_product (test_bark_review.ReviewTests.test_scores_cannot_hide_incorrect_product) ... ok
+test_serious_open_findings_block_acceptance (test_bark_review.ReviewTests.test_serious_open_findings_block_acceptance) ... ok
+test_unrelated_review_cannot_qualify_current_task (test_bark_review.ReviewTests.test_unrelated_review_cannot_qualify_current_task) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.003s
+
+OK

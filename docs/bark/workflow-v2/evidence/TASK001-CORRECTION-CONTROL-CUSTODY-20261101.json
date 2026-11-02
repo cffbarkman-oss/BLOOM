@@ -1,0 +1,19 @@
+{
+  "recorded_utc": "2026-11-01T20:13:22.332159+00:00",
+  "task": "001",
+  "manifest_sha256": "2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be",
+  "source_worker_stage": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/001/submissions/task-001-owner-scorecard-correction-20261101",
+  "CONTROL_preserved_stage": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-2484c04ebea5",
+  "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-2484c04ebea5/snapshot",
+  "complete_snapshot_and_all_worker_evidence_copied": true,
+  "source_bytes_unchanged": true,
+  "file_count": 5462,
+  "archive_sha256": "e2b88e2996e56a9cd5d06e33b2004f6dd40adc5d8f3c0eb0d0a5bcc9929b692b",
+  "receiver_executable_code_not_run": true,
+  "implementation_acceptance": false,
+  "V2_active": false,
+  "resource_observation": {
+    "free_bytes_before": 35713245184,
+    "calculated_capture_restore_additional_bytes": 324062924
+  }
+}

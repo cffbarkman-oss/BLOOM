@@ -9,6 +9,44 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import bark_task_records as records
 import bark_handoff as handoff
+import bark_acceptance as acceptance
+
+
+class MasterAcceptanceMatrixTests(unittest.TestCase):
+    def fixture(self):
+        source=b'- [ ] First behavior.\n- [ ] Second behavior.\n**Stage 0 acceptance:** Both behaviors and the stage gate pass.\n'
+        rows=[]
+        for n,text in [(1,'First behavior.'),(2,'Second behavior.'),(3,'Both behaviors and the stage gate pass.')]:
+            row={'requirement_id':f'MASTER-L{n:04}','required_outcome':text,'status':'Verified','evidence_refs':['EV'],'what_was_actually_tested':'Observed fixture behavior','remaining_work':'Retain scope','next_safe_action':'Retain evidence','owner_authorization_required':False}
+            if n==3:row.update(item_kind='stage_acceptance',stage=0)
+            rows.append(row)
+        rows.append({'requirement_id':'COMP-LEGACY','status':'Verified'})
+        return source,{'requirements':rows,'evidence_catalog':{'EV':{}},'verdict':'NOT READY — MATERIAL FAILURES REMAIN','v2_active':False}
+    def test_complete_source_bound_matrix_preserves_stage_gate(self):
+        source,matrix=self.fixture()
+        self.assertEqual(acceptance.validate_master_matrix(matrix,source),{'checkboxes':2,'stage_acceptances':1,'unique_requirement_ids':4})
+    def test_duplicate_checkbox_or_legacy_identity_cannot_hide_a_contradiction(self):
+        for index in [0,3]:
+            source,matrix=self.fixture();duplicate=copy.deepcopy(matrix['requirements'][index]);duplicate['status']='Failed';matrix['requirements'].append(duplicate)
+            with self.assertRaisesRegex(AssertionError,'Duplicate'):acceptance.validate_master_matrix(matrix,source)
+    def test_missing_or_substituted_stage_acceptance_rejected(self):
+        source,matrix=self.fixture();matrix['requirements'].pop(2)
+        with self.assertRaisesRegex(AssertionError,'coverage'):acceptance.validate_master_matrix(matrix,source)
+        source,matrix=self.fixture();matrix['requirements'][2]['required_outcome']='Ignore the stage gate'
+        with self.assertRaisesRegex(AssertionError,'text mismatch'):acceptance.validate_master_matrix(matrix,source)
+    def test_stage_status_and_proof_are_not_exempt(self):
+        for field,value in [('status','IN PROGRESS'),('evidence_refs',[]),('stage',9),('owner_authorization_required',0)]:
+            source,matrix=self.fixture();matrix['requirements'][2][field]=value
+            with self.assertRaises(AssertionError):acceptance.validate_master_matrix(matrix,source)
+    def test_verified_checkboxes_cannot_override_blocked_stage(self):
+        source,matrix=self.fixture();matrix.update(verdict='FULLY VERIFIED AND OPERATIONAL',v2_active=True);matrix['requirements'][2]['status']='Blocked'
+        with self.assertRaisesRegex(AssertionError,'Incomplete mandatory'):acceptance.validate_master_matrix(matrix,source)
+    def test_verified_master_cannot_discard_incomplete_prior_mandate(self):
+        source,matrix=self.fixture();matrix.update(verdict='FULLY VERIFIED AND OPERATIONAL',v2_active=True);matrix['requirements'][3]['status']='Partially Verified'
+        with self.assertRaisesRegex(AssertionError,'Incomplete mandatory'):acceptance.validate_master_matrix(matrix,source)
+    def test_full_readiness_requires_actual_activation(self):
+        source,matrix=self.fixture();matrix['verdict']='FULLY VERIFIED AND OPERATIONAL'
+        with self.assertRaisesRegex(AssertionError,'activation'):acceptance.validate_master_matrix(matrix,source)
 
 
 class TaskNumberTests(unittest.TestCase):

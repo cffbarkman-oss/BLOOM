@@ -1,0 +1,32 @@
+{
+  "reviewer": "/root/history_verification",
+  "recorded_date": "2026-11-01",
+  "verdict": "ACCEPT_FINITE_ADMISSION_AND_OWNER_DISPATCH_PREPARATION_ONLY",
+  "dispatcher_sha256": "b74d15347d7c7e287c55f0b08f2da8de873ddb60077fafe9323eed0cba8f2a54",
+  "tests_sha256": "1ad8dbce0d65f4fda6f21d0427d587a24ab9e0f07728a94bdb8de986b0bd2d35",
+  "proposed_admission_sha256": "a67b53cf5d8bf4ca3f2976a4c3bb7409c08d47aa6243574a06267c859fc19838",
+  "assignment_sha256": "db8bbb196cbdf122212ee132639f6920a27bc76198d6b123efbf630d458b5bc7",
+  "preflight_evidence_sha256": "353ec96a558ae2891d527c8dd07c383880e572404d25f029d3ef2e7f978c949f",
+  "local_tests": 124,
+  "finding": {
+    "id": "MANUAL-PILOT-POSTSPAWN-RECOVERY",
+    "frequency": 2,
+    "severity": 5,
+    "product": 10,
+    "status": "RESOLVED",
+    "evidence": "Exclusive STARTED plus conflicting runtime guards. Any exception after spawn signals only owned group once, bounded wait, records PID and leader running/exit state. Injected receipt failures cover confirmed exit vs timeout. No force-kill or replay."
+  },
+  "checks": [
+    "Task001 same Issue16, LOW risk, WORKING1, exact0cbase/spec/three-file scope and epoch1; revision2 binds changed assignment",
+    "PROMPTS assignment unchanged except explicit qualified context pin rebind and appended operator binding",
+    "Native SolMedium and CONTROL SolHigh metadata independently verified; same worker permissions",
+    "Restricted CONTROL intake writes own capture/review evidence only; worker/Git/index read-only, App store denied",
+    "Canonical reservation/readback and exact protected intent still must precede manual launch"
+  ],
+  "limits": [
+    "Preparation review performs no admission or dispatch",
+    "No full handoff/intake/integration/merge/activation accepted",
+    "Owned-leader wait is not universal descendant quiescence; unknown outcomes require operator reconciliation",
+    "Reviewers reran no models, tests or credentials"
+  ]
+}
