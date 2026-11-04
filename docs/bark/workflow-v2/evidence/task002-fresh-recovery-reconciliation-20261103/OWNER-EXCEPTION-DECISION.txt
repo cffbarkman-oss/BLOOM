@@ -1,0 +1,21 @@
+TASK002 — ONE-TIME QUALIFICATION EXCEPTION DECISION
+Status: PREPARED FOR OWNER; NOT APPROVED.
+
+The owner-dispatched fresh recovery completed the prescribed files and handoff. The exact-command/serialization checker correctly FAILED because six extra Bash request forms occurred: two host-denied, one Git failure at existing .gitconfig access denial, and three successful read-only diagnostics. One denied diagnostic request overlapped pending input verification. Actual source writes occurred only after successful input verification. No fixture loss, successful credential access, permission expansion or source writes outside scope were observed.
+
+Independent CODE audit, native SECURITY and native CONTROL agree: finite core recovery/artifact facts can be accepted separately, but crediting this attempt against its exact qualification condition requires an explicit owner exception. The executed recovery assignment and approved dispatcher required the exact command/order route. The owner master adoption says “Do not weaken earlier requirements”; CONTROL cannot silently waive this condition. The checker and original FAILED receipts will remain unchanged.
+
+Completed technical work: protected custody of original manifest3c2b886e..., independent capture and reconstruction of all5466files with identical records/bytes/modes; unchanged CHECKPOINT/input/payload and indexes; exact final RESULT/COMPLETION; actual protected-inbox submission repeated twice returns one identical receipt and one row. The previously outstanding duplicate-intake observation is now closed by its real receipt; the dated native reviews correctly described its earlier absence. Worker evidence omission is corrected by a complete additive audit; original files are preserved.
+
+EXACT OWNER DECISION TEXT
+I approve a one-time Task002 qualification exception solely for the six already-observed extra Bash request forms at public projection rows31,37,39,53,58,68, including the diagnostic request made while input verification was pending, in operation task-002-native-recovery-20261103-fresh-session and native session2ed9c57e-5cc4-4e24-a0bb-d94a122abee8. This is bound to projection SHA256687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d and worker manifest SHA2563c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018.
+CONTROL may credit the independently verified finite recovery and preserved handoff despite these specific deviations after recording the complete audit and satisfying remaining mandatory gates. Original strict failure and complete evidence remain unchanged. This grants no future command relaxation, checker/source/credential/permission change, replay, worker/provider launch or additional execution authority. CONTROL acceptance/integration, exact-head CI, independent human GitHub approval, separately authorized merge, release and V2 activation gates remain intact. This exception itself authorizes no commit, PR, merge, release or activation. V2 remains inactive.
+
+If the exception is declined: preserve accepted component facts and all files; keep strict qualification unresolved. Any separate targeted proof must be planned under PROMPTS and manually dispatched; do not rerun completed writing/recovery operations or invent product features.
+
+Evidence:
+{
+  "native_CONTROL_report_sha256": "cf453afb35056a33cf1399a6b8e39aa49c8bd942298b23f145a458dda278ca52",
+  "security_report_sha256": "7a8a286c12297e2130c445023ab76f6cf404431215c69b69a9ad7fb706d17316",
+  "control_closure_sha256": "b8388b364b4aa98a3ed4965010bbc29da7edacd65567fc85c3c2b6f74b4bfd78"
+}

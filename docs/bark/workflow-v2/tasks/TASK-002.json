@@ -1,35 +1,70 @@
 {
   "priority": "migration-pilot",
   "human_owner": "Charles / owner",
-  "status": "Blocked",
+  "status": "CONTROL Review",
   "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
-  "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4",
-  "dependencies": [],
+  "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4; owner-authorized PROMPTS postmerge turn01a1a0b2-ac6e-7dd2-b018-760390db85ec conditional r2 checkpoint-gate plan; exact technical qualification/admission evidence required",
+  "dependencies": [
+    "001"
+  ],
   "risk": "LOW",
   "ownership_epoch": 1,
-  "assignment_revision": 1,
-  "integration_status": "not-submitted",
-  "acceptance_evidence": [],
+  "assignment_revision": 2,
+  "integration_status": "CONTROL component accepted with explicit Task002-only owner exception; strict runtime FAILED retained. Exact integration-base qualification, CI/human approval/authorized merge/postmerge remain.",
+  "acceptance_evidence": [
+    {
+      "source": "evidence/task002-phase1-failure-reconciliation-20261103",
+      "scope": "Actual owner DISPATCH observed,4fixture files verified; original parent AttributeError preserved. No actual interruption/CONTROL acceptance yet."
+    },
+    {
+      "source": "evidence/task002-phase1-failure-reconciliation-20261103/ORIGINAL-JOB-EXIT-AND-PRESERVATION.json",
+      "scope": "Actual four-file fixture/native context verified; original observer failed and client auto-backgrounded gate. Original kernel exits0/143; no owner signal. NOT qualified foreground interruption or recovery."
+    },
+    {
+      "source": "evidence/task002-actual-correction-recovery-20261103",
+      "scope": "Actual native Sonnet5.5 correction cf37c9aa context10Reads/pendingforeground/targetedSIGINT/gate130/native0/quiescence/checkpoint/source preservation. Original failure remains historical; no fresh recovery or final acceptance yet."
+    },
+    {
+      "source": "evidence/task002-fresh-recovery-reconciliation-20261103",
+      "scope": "Actual fresh native2ed9Sonnet5.5 exited0, all11Reads/inputverification before actualWrite, fiveexactfixturefiles and full5466fileuncommittedsnapshot preserved. Strict exact-command/ordering guard correctly FAILED; no waiver or task acceptance. Independent audit and CONTROL reconstruction verified narrower facts."
+    },
+    {
+      "source": "evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-INBOX-AND-DEDUPE-RECEIPT.json",
+      "scope": "Actual verified protected inbox item and repeated identical submission produce one row and same receipt. Assigned workerbase only, not integration requalification or implementation acceptance."
+    },
+    {
+      "source": "evidence/task002-owner-exception-integration-20261103/CONTROL-STRUCTURED-COMPONENT-REVIEW.json",
+      "scope": "Actual owner-approved one-time exception resolves strict qualification finding for this finite component only. Native CONTROL artifacts accepted, full current handoff/intake/dedup verified; original runtime failure and all later gates preserved."
+    }
+  ],
   "review_path": "Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge",
   "production_release": "not-authorized",
-  "handoff_reference": null,
-  "reservation_status": "NOT_ADMITTED",
+  "handoff_reference": {
+    "location": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/submitted-3c2b886e0bc9/snapshot",
+    "worker_source_location": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/snapshot",
+    "manifest_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+    "observed_native_session": "2ed9c57e-5cc4-4e24-a0bb-d94a122abee8",
+    "observed_model": "claude-sonnet-5-5",
+    "implementation_accepted": true,
+    "strict_sequence": "FAILED_NOT_WAIVED",
+    "component_accepted": true,
+    "full_pilot_accepted": false,
+    "qualification_exception_approved": true
+  },
+  "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
   "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002",
   "environment_verification": {
-    "status": "FILESYSTEM_SCOPE_VERIFIED_ONLY",
+    "status": "BOUNDED_NATIVE_CONTEXT_FILESYSTEM_AND_FIXED_GATE_RUNTIME_QUALIFIED; ACTUAL_TASK002_PILOT_PENDING",
     "config_sha256": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
     "source_base_and_tracked_spec_verified": true,
     "native_model_observed": "claude-sonnet-5-5",
-    "native_model_context_and_actual_launch_mode": "PENDING_BEFORE_ADMISSION",
-    "source": "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json"
+    "native_model_context_and_actual_launch_mode": "Native Read/Bash support compatibility only; actual Task002 writes/interruption/fresh recovery/handoff remain",
+    "source": "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+    "gate_startup_session": "9a247bc9-de39-43c8-ae51-50aaedf2650f",
+    "gate_runtime_session": "042247e7-8207-4563-bce2-eff42b542a6c"
   },
-  "manual_owner_dispatch": "NOT_SENT",
-  "blockers": [
-    "Actual launch-mode/context/preflight and explicit finite pilot admission",
-    "Final PROMPTS HOLD assignment exists; manual owner dispatch remains NOT_SENT",
-    "Actual human approval and controlled CONTROL intake/review/integration/merge/post-merge remain for full end-to-end acceptance; PR18 App publication/CI/UI eligibility passed",
-    "Reviewed actual interruption/checkpoint protocol bound before dispatch"
-  ],
+  "manual_owner_dispatch": "OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED",
+  "blockers": [],
   "legacy_references": [],
   "id": "002",
   "title": "Verify native Sonnet interruption and lossless uncommitted recovery",
@@ -78,8 +113,33 @@
     ],
     "phase1_checkpoint_immutable": true,
     "completion_rule": "Fresh session preserves phase1CHECKPOINT.json, writes finalRESULT andCOMPLETION with actual checks/limitations; do not invent interruption/independentacceptance evidence",
-    "operator_interruption_protocol": "PENDING_REVIEW_AND_BINDING_BEFORE_DISPATCH"
+    "operator_interruption_protocol": {
+      "path": "docs/bark/workflow-v2/pilots/TASK-002-OPERATOR-PROTOCOL.txt",
+      "sha256": "5466a8372a3e086b7624b00c097a8a9f56ff83c3cf7b20805b7a1b75478664e9",
+      "version": "r2",
+      "phase1_operation": "task-002-native-recovery-20261103-phase1",
+      "recovery_operation": "task-002-native-recovery-20261103-fresh-session",
+      "gate_sha256": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+      "dispatcher_sha256": "d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789",
+      "expected_modes": {
+        "INPUT.txt": 420,
+        "RESULT.txt": 420,
+        "payload.bin": 420,
+        "CHECKPOINT.json": 420,
+        "COMPLETION.md": 420
+      },
+      "handoff_manual_dispatch_tag": "OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED",
+      "coverage": "Pending foreground tool call after durable checkpoint only; no arbitrary crash/machine-loss claim"
+    }
   },
   "uncommitted_handoff_staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions",
-  "prepared_configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002"
+  "prepared_configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002",
+  "protocol_revision_provenance": {
+    "previous_revision": 1,
+    "epoch_unchanged": true,
+    "base_and_spec_unchanged": true,
+    "source": "evidence/prompts-postmerge-planning-20261103/PROMPTS-ORIGINAL-REPLY.txt",
+    "classification": "Conditional planner proposal implemented by migration operator, not owner product approval or dispatch"
+  },
+  "last_review_sha256": "8134ebf0924a8d3531d2298bc495c1673a10f6988482b65bd2ccd0afe5f3a38c"
 }

@@ -1,0 +1,40 @@
+BARK WORKFLOW V2 — LATEST PUBLICATION CHECKPOINT, 2 NOVEMBER 2026
+
+NOT READY; V2 remains inactive. Task 001's corrected component is accepted. The owner ran the newly prepared PUBLISH operation once. It created all 466 exact blobs, tree31b09287f89dabc0b52d45fec2d7c39c628ef09b and App-authored commita59661231190f5da043d5e3364549e6db0fd066b, then stopped before branch/PR creation. Exact original records and objects are preserved. Neither worker launch nor original PUBLISH may be rerun.
+
+Current recovery repairs only commit-metadata diff pagination and the stale recovery-request size bound. A 39-test synthetic suite passes; independent technical/security and native CONTROL qualification of the exact repair are required before a new protected recovery intent. Recovery must reuse the existing commit and upload only the small reviewed repair/evidence delta. No merge, release, permission expansion or activation is authorized. Original HTTP headers were not logged; the pagination diagnosis is supported by actual300-file response, official documentation and a transport reproduction, not a saved header.
+
+The canonical matrix marks the Task001 commit-and-PR pilot requirement Failed for this attempt, while preserving actual component and immutable-object success. Future success must be observed independently. Required exact-head CI, human review, separately authorized merge/postmerge, remaining worker/recovery/parallel/Grok/Opus and cutover gates remain.
+
+PRESERVED EARLIER SNAPSHOT — the text below describes the source-qualification checkpoint before the publication attempt. Its pending-publication/review wording is dated history, superseded by the update above and canonical Issue14/16.
+
+BARK WORKFLOW V2 — CURRENT READINESS
+2 November 2026 — Task 001 correction component accepted; integration pending
+
+NOT READY. V2 inactive. No operational authority transfer, historical feature replay, merge, release or deployment.
+
+Task 001 / Issue16 remains CONTROL Review, WORKING1, epoch1/revision3. The owner manually dispatched the original implementation and F001-only correction; both native SolMedium runs completed and their complete uncommitted handoffs are preserved. Corrected handoff2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be was captured and reconstructed (5462files). Native CONTROL review8c48103e497467fe77b29d198f99c57888c3ead47d7122bc1b9a8a2ff44a9577 accepted the component after14focused tests,8additionalchecks and1296permutations. TASK001-F001 is Fix accepted and verified. Original failure/fingerprint/history remain. TASK001-F002 remains Deferred to backlog under the explicit defaultJSON/measure preservation scope. No correction or worker rerun is pending or permitted.
+
+The board and canonical Issue16 show CONTROL Review, not Needs Correction or Merged & Verified. Component acceptance is separate from approved-base integration, exact-head CI, human approval, authorized merge, postmerge and activation. Task002 remains Blocked/NOT_ADMITTED/NOT_SENT.
+
+The first frozen integration candidate passed136Python tests, source/static validation and11kernel/policy tests under restricted native CONTROL. The workspace suite passed9/10; its unchanged HTTP-listener test was locally blocked by EPERM and failed identically on the unchanged approved baseline. It is not a local pass and must pass in required hosted CI for the actual new head. The native review stream disconnected after those checks, before final draft-readiness adjudication. Its process1 and all completed evidence are preserved; no failed stream is treated as acceptance.
+
+The final source candidate adds the reviewed master validator/publisher changes and complete prior evidence. Its actual145Python tests and source/static checks now pass under the same restricted native CONTROL profile. Final independent technical/security review and scoped draft-CI readiness adjudication remain in progress. This document does not create a protected publication acceptance. Current source/evidence updates are local prepared work, not a new published GitHub commit.
+
+The owner master checklist is preserved verbatim, SHA25685008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2. One FINAL-ACCEPTANCE-REGISTER.json covers557checkbox requirements,10stage acceptance statements and943prior clauses with actual evidence scopes and remaining gates. The validator prevents duplicateIDs, loststageconditions and unsupported full-operation status; structural checks do not prove all behavior.
+
+Published carrier PR18 remains open, non-draft and unmerged atcbcd89ae81b7a005be14597c9176480e18cfa838, protected integration based9d282f871a105c2c7944383d1fc9d46ab89f05c. Its six successful hosted jobs and actual human review5728726425 apply only to that head. PR13 and original failed/recovered publication operations remain preserved. A new accepted exact source draft requires the scoped CONTROL App, owner-operated hidden passphrase, its own CI/human review and separately authorized merge. Existing safeguards are not waived.
+
+Historical owner sources, Mac/cloud preservation, five recovered commits, actual SDK destination generation4, oldWORKINGfreeze and exactly two observed legacy-console retirements remain verified within original receipt scope/freshness. I11runtimea0bb766c/review378c466e and CP/PS provenance remain preserved; no replay. Final fresh remote-writer/scheduler/old-entrypoint retirement checks and effective cutover event remain required.
+
+Grok Core-read/Research-write qualification and old broad-route disconnect remain supported within recorded scope; shared cloud secrets are not per-bot isolation. Existing-artifact update proof remains. Both token expiries stay25March2027. CONTROL App5541072/installation176882537 remains BLOOM-only with the six approved grants; no new access or approval/dismissal/release/deploy route. Credential cleanup remains separately owner-gated. Colleague setup alone is owner-deferred.
+
+Approved boundedD1-D5 Figma baseline and native retrieval remain; font substitutions disclosed, production fonts unchanged, motion deferred. This is not runtime/accessibility/performance acceptance. Separate OpusCodeArchitectrepair pilot remains.
+
+Thirteen-worker architecture is configured capacity. Actual WORKING1 implementation/correction/handoff and finite CONTROL component acceptance are verified. Active implementors0; proven concurrent implementation capacity0; all13completeenvironments not yet qualified. Task002 actual targeted interruption/fresh-session recovery still needs reviewed binding/admission/manual owner dispatch. Additional DeepSeek/nativeClaude/Astra environment/handoff/recovery/parallel and CONTROLcapacity pilots remain. No invented product feature or second orchestrator.
+
+DeepSeek matched comparison is completed and preserved; Codex is preferred for further qualification, not blanket adoption across five workers. Official provider docs map deepseek-flash to approvedV4.1Flash-1017; opaqueweights/privateaccountcapacity are not attested. Actual provider charges remain unknown. Do not repeat completed paid candidates.
+
+Remaining acceptance: final exact source review and draft publication; required exact-head CI including locally blockedHTTPtest; independent human review; separately authorized merge/postmerge; remaining Task002/recovery/parallel/handoff/Grok/Opus/model/permission pilots; final quiescence/retirement/rollback/cutover; measured throughput, cost, review and resource capacity. No migration stage is completed solely by local tests, configs, directories, a successful process or a draft PR.
+
+Prior current-readiness body is preserved verbatim at evidence/master-checklist-reconciliation/CURRENT-READINESS-BEFORE-FINAL-DOC-REPAIR-20261102.txt. Earlier reports retain their original observation times; current canonical Issue16 and the latest explicit source receipts supersede their pending-correction language.

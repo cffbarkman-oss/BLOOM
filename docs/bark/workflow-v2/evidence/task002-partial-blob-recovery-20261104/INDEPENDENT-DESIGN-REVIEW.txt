@@ -1,0 +1,67 @@
+TASK 002 PARTIAL-BLOB RECOVERY — INDEPENDENT PRESERVATION/DESIGN REVIEW
+Date: 2026-11-04
+Reviewer role: temporary read-only preservation/recovery-intent reviewer under migration AGENTS.md and REVIEW-PROTOCOL.md. No operational CONTROL transfer.
+
+VERDICT
+ACCEPT_MINIMAL_TYPED_PARTIAL_BLOB_CONTINUATION_DESIGN_CONDITIONALLY.
+The proposed historical immutable-object proof cache is a defensible way to avoid replaying 398 acknowledged blob POSTs. Fresh GET of every previously verified object is not intrinsically required when the exact protected journals, accepted bytes and unchanged sequential publisher establish the completed historical readback. This is design acceptance only. The newly inspected wrapper and its additive publication payload are not thereby qualified, installed, authorized for execution or accepted as an operational workflow. Correct the observed proof-count wording below before final qualification, and bind actual scope/actions in fresh independent HIGH-risk review and owner-operated CONTINUE authorization.
+
+BOUNDARIES AND MATERIAL INSPECTED
+Read-only local inspection of archived non-secret originals in work/v2-local/control-capture/pilot-002/partial-blob-reconciliation-20261104, accepted CANDIDATE-PUBLICATION.json, and work/migration/scripts/bark_control_blob_resume.py. No protected App store, credentials, provider/worker execution, private traces, GitHub/network calls, source edits or test reruns. Only this report is written. Root-reported 52 passing tests are not independently rerun or accepted here.
+
+EXACT PROVENANCE VERIFIED
+LOCAL-RECONCILIATION.json SHA256:
+70a5f701037eb6a5053f1aeea793d47c7bfb36a83416e499fbf954bb12018cc6
+REMOTE-READBACKS.json SHA256:
+82c726b7f814f0ed06a28d99cf3f9f2276560ba6f572fecb75f490881f132ce0
+ORIGINAL-STARTED.json SHA256 (465 bytes):
+796502cb3b89fe56b18454ca71cf4f19d16406cfe844fa61b4effdefc620130b
+ORIGINAL-ACCEPTANCE-NONSECRET.json SHA256:
+2a9654156eeaf1e32453eaffbb161790e7413c3cd9c00653ea43d9e35a9cea71
+Reconstructing the current original request from the immutable accepted candidate files and the archived acceptance metadata produces exactly:
+00c8df0e2683479c626d13ad2c04e987275c73bcef7183a3554fca6b622853ef
+Canonical unchanged 417-row files SHA256:
+bcb1fe826a29bbcb66b5254fa18444ee349732c6ec25cb2a965905e60faf2646
+No deletion rows. Original operation:
+task-002-network-recovery-20261104
+Parent/base:
+e220c1f57da6da568202988886523119d2aa7138
+
+Archived unchanged source hashes:
+bark_control_publish.py ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876
+bark_control_app.py 1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+bark_handoff.py cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+Inspected wrapper snapshot SHA256:
+d3f46ce57b44a7620c65fda958f28088bf88d5a7763df9110ea361afad57a822
+Later source repairs must receive fresh exact qualification; this report describes that snapshot only.
+
+EFFECT BOUNDARY AND PRESERVATION
+The archived inventory contains exactly 398 contiguous numbered blob entries. Every inventory ordinal/name, effect, path and expected Git blob SHA matches the same ordinal in the accepted payload. The last entry is qualification/native-sonnet-recovery/CHECKPOINT.json, Git blob 678d7154c1660e02fb8a3ff8b52eeb49bf0cbfc4. Row399 is qualification/native-sonnet-recovery/COMPLETION.md. There are 19 unjournaled original rows.
+
+The unchanged publisher logs each blob immediately AFTER a successful POST result/expected-SHA check and BEFORE its GET/exact-base64 readback check. It cannot reach the next blob POST until that preceding GET check passed. Consequently the root-captured protected inventory plus pinned source establishes 398 acknowledged POSTs and 397 completed historical exact readback checks. It does not establish that the final GET completed or whether the next POST had an unacknowledged effect. No later tree/commit/ref/PR path can be reached before the remaining loop and its checks complete. Root inventory reports no COMPLETE and no later effect journal.
+
+This reviewer saw the non-secret inventory and its individual journal SHA256 pins, not the actual protected journal files. Runtime qualification MUST compare every actual original journal's exact private bytes against those pins and verify the complete journal set; inventory alone is not a replacement for that check. The inspected load() explicitly performs those checks and rejects changed/additional journals, a changed original request/marker/source, or original COMPLETE.
+
+Archived connector readbacks show the integration parent at e220..., original operation head404, matching PR list empty. These are present observations supplied in the archive, not continuous historical proof. TimeoutError does not identify the original exact transport route or cause. Do not relabel it DNS failure or assert that every unjournaled POST was never attempted.
+
+SMALLEST SAFE DESIGN
+1. Keep the original request, acceptance, STARTED marker and all398 journals unchanged and fenced. Never rerun the ordinary publisher or create another full417-object upload. Use a separately qualified one-shot typed continuation around the unchanged publisher, not a second hand-coded integration engine.
+2. Validate original request/marker/source and exact journal prefix before any source write. Bind the new wrapper, acceptance, request and protected qualification hashes. Preserve the unchanged417-row prefix exactly; any appended helper/tests/CI hook/evidence are NEW payload and require their own exact review/acceptance, not merely reuse of the previous417-file acceptance. The parent now proposes a separate task-002-partial-blob-recovery-20261104 operation/head; that is acceptable if the new immutable intent explicitly records it and freshly verifies both old and new heads/PRs absent.
+3. Cache only an object whose accepted exact bytes and Git blob SHA are bound to a historical authenticated exact GET proven by a successor journal. Hash reuse across identical bytes is safe: the proof concerns the immutable object, not whether a later file path has its own POST acknowledgement. Do not claim those responses are fresh remote observations. The inspected code labels them PRIOR_EXACT_READBACK_PROVEN_BY_SUCCESSOR_JOURNAL_NOT_FRESH_GET and logs REUSED_BOUND_PRIOR_READBACK.
+4. Require a current exact GET of the final acknowledged boundary object. A404, mismatch, authentication failure or timeout for this known-success object means stop/reconcile, never automatically rePOST it. For remaining expected objects lacking a qualifying historical proof, GET the exact expected blob SHA; reuse exact bytes if present, or POST once only after explicit404 on the authorized endpoint. Timeout/403/5xx are not absence. After a new POST, require a real exact readback. If its response/readback is lost, keep the new marker/diagnostics and stop without automatic retries.
+5. Keep all parent/base/head/PR queries, preimage checks, complete parent/result-tree reads, commit/App identity checks and branch/PR verification live and typed. Never serve those from the proof cache. The source's exact resulting-tree and App-identity/ref checks remain important independent constraints. Historical-cache reuse does not purport to prove current byte availability for every object. An unavailable object or failed full-tree creation/check must stop; it must not trigger fallback reuploads or weaken verification.
+6. A separate exclusive STARTED marker and fresh protected authorization must bind original intent/journal inventory and all new code/payload. Require owner Terminal CONTINUE and the existing hidden passphrase. No secret chat entry, permission expansion, TLS weakening, source API expansion, review/merge/release/activation is included. Recheck mutable protected qualification and journal invariants after the human wait, or establish an explicit exclusive protected-state stability interval before authentication/source effects.
+7. Record honest action provenance. Virtual/cached POST acknowledgements must never become indistinguishable 'new POST succeeded' journal entries. Existing publication_action tags are the right approach. Add actual counters for cached historical checks, live GET reuse, new POST attempts/successes and uncertain boundary, rather than infer them from row count. Diagnostics should use bounded phase/method/ordinal/expected SHA and exception/numeric status classes only, never credentials, request bodies, raw exception strings or unfiltered transport reasons.
+
+CONFIRMED REPORTING DETAIL TO CORRECT BEFORE QUALIFICATION
+Finding PBR-001: the inspected wrapper's COMPLETE metadata hardcodes historical_readback_proofs_reused=397, but the accepted payload contains duplicate objects. Row398's SHA also occurs at row272; journal_proofs correctly removes that SHA from the historical cache so the boundary object is read live. Therefore row272 is also read live rather than reused from historical proof. There are 354 distinct objects in the first397 rows; excluding the boundary object leaves353 cached distinct objects. Historical proof availability (397 completed prior readback checks), actual cache hits, distinct cached objects and live GET counts are different quantities. Record each as observed; do not report397 historical reuses merely because397 prior checks existed.
+
+The 19 unjournaled rows are not19 unknown distinct objects. Rows399,400,401,402,403,404,407,408,409,414 match previously proven object SHAs. The inspected client reuses those immutable-object proofs. This is technically defensible, but the final design/owner-facing scope must say 'live GET for every object lacking qualifying prior proof' rather than 'all19 rows receive live GET'. No readback can establish whether an earlier lost POST of the same immutable object happened, and that history should remain unknown.
+
+This is an evidence/reporting correction, not a recommendation to reupload or manufacture another product task. The stronger fix is truthful derived counters and exact proof classification. Other recommendations above are qualification conditions, not claims of additional discovered runtime failures.
+
+MEANINGFUL QUALIFICATION COVERAGE REQUIRED
+Verify fail-closed handling of wrong request/source/marker; changed, missing, extra, reordered or mismatched journals; cache-only calls making zero network POSTs; boundary404/mismatch/timeout never POSTing; unproven GET exact reuse versus explicit404 create-once; lost POST response stopping without later effects; duplicate-SHA rows and truthful counters; uncached auth/ref/tree/commit/PR paths; altered parent stopping; exclusive one-shot marker/no replay; provenance-labelled journals and secret-free diagnostics. Reuse prior unchanged-publisher tests/reviews where their exact hashes still apply. Do not claim new tests pass solely from this design review.
+
+LIMITS / FINAL GATES
+No publication, hosted CI, human review, merge, production release or V2 activation is verified here. The exact newly appended files/new acceptance and final source/helper test qualification are outside this frozen design conclusion. Historical proof reuse is valid only with trusted actual protected journals and pinned sequential source; arbitrary worker reports or cached digests would not suffice. Existing failure evidence, owner exception provenance, original states and low-score deferrals remain preserved. No new runtime orchestrator, background agent or financial commitment is required by this design.

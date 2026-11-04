@@ -1,0 +1,27 @@
+{
+  "utc": "2026-11-02T15:53:10.745066+00:00",
+  "all_process_cwd_scan_bark": [],
+  "framework_and_children": [
+    {
+      "pid": 447,
+      "ppid": 0,
+      "name": "codex",
+      "state": "S"
+    },
+    {
+      "pid": 1910,
+      "ppid": 447,
+      "name": "bash",
+      "state": "S"
+    },
+    {
+      "pid": 1913,
+      "ppid": 1910,
+      "name": "python3",
+      "state": "R"
+    }
+  ],
+  "common_git_lock_paths": [],
+  "guard_pending_sidecars": [],
+  "no_command_arguments_environment_or_auth_read": true
+}

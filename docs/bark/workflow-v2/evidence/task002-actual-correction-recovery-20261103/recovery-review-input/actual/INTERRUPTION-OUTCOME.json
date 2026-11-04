@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-03T15:19:17.435193+00:00",
+  "operation_id": "task-002-checkpoint-gate-correction-20261103",
+  "native_pid": 40930,
+  "native_exit_code": 0,
+  "owned_survivors": [],
+  "gate_pid_still_observed": false,
+  "tracked_owned_pids": [
+    40930,
+    40963,
+    40964
+  ],
+  "child_numeric_exit_status": "UNAVAILABLE_UNLESS_REPORTED_BY_GATE; operator is not its wait parent",
+  "verdict": "PASS_TARGETED_INTERRUPTION_AND_OBSERVED_QUIESCENCE",
+  "force_escalation": false,
+  "automatic_restart": false,
+  "V2_active": false
+}

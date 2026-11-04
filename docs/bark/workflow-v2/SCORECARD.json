@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "measurement_state": "Single actual finite Task001 implementation/handoff and rejected independent review observed; full operational workflow unqualified.",
+  "measurement_state": "One complete actual Task001 correction/handoff/review/App-merge/postmerge lifecycle verified; operational rates/cost/parallelism remain unqualified.",
   "metrics": {
     "accepted_implementations_per_week": {
       "value": null,
@@ -245,7 +245,7 @@
     "effort": "high"
   },
   "cost_policy": "Use actual account/provider evidence; CLI token/cost estimates are not bills. Do not silently change approved allocation.",
-  "updated_utc": "2026-11-01T20:12:29.071301+00:00",
+  "updated_utc": "2026-11-03T09:08:47.578742+00:00",
   "finite_observations": {
     "recorded_utc": "2026-11-01T20:12:29.071301+00:00",
     "observation_scope": "Single actual finite Task001 original submission through first independent review, not an operational-throughput observation window",
@@ -297,5 +297,72 @@
       "evidence/TASK001-CONTROL-REVIEW-VERIFIED-20261101.json",
       "evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json"
     ]
+  },
+  "previous_finite_observations": {
+    "recorded_utc": "2026-11-01T20:12:29.071301+00:00",
+    "observation_scope": "Single actual finite Task001 original submission through first independent review, not an operational-throughput observation window",
+    "submission_count": 1,
+    "first_pass_component_acceptance": {
+      "numerator": 0,
+      "denominator": 1
+    },
+    "submissions_requiring_correction": {
+      "numerator": 1,
+      "denominator": 1
+    },
+    "accepted_integrated_tasks": 0,
+    "first_control_review_wall_seconds": 485.000058,
+    "verified_inbox_to_native_review_start_seconds": 190.72697,
+    "review_start_utc": "2026-11-01T19:27:09.670708+00:00",
+    "review_end_utc": "2026-11-01T19:35:14.670766+00:00",
+    "inbox_recorded_utc": "2026-11-01T19:23:58.943738+00:00",
+    "cli_reported_token_usage": {
+      "WORKING1": {
+        "input_tokens": 1116272,
+        "cached_input_tokens": 1061120,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11040,
+        "reasoning_output_tokens": 1280
+      },
+      "CONTROL": {
+        "input_tokens": 1666710,
+        "cached_input_tokens": 1591040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 21535,
+        "reasoning_output_tokens": 5354
+      }
+    },
+    "actual_account_cost_usd": null,
+    "cost_per_accepted_task_usd": null,
+    "correction_effectiveness": null,
+    "postmerge_regressions": null,
+    "safe_parallel_capacity": null,
+    "limitations": [
+      "CLI token counts are reported usage, not provider account charges",
+      "Wall time includes native tool/test activity and context work, not pure model compute",
+      "One rejected submission is not a general quality, cost, resource or throughput estimate",
+      "No accepted merged-task denominator; do not divide by zero or invent zero cost/regressions",
+      "No real parallel implementation pilot was run"
+    ],
+    "sources": [
+      "evidence/TASK001-INBOX-SUBMISSION-20261101.json",
+      "evidence/TASK001-CONTROL-REVIEW-VERIFIED-20261101.json",
+      "evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json"
+    ]
+  },
+  "latest_finite_outcome": {
+    "recorded_utc": "2026-11-03T09:08:47.578742+00:00",
+    "scope": "One finite Task001 lifecycle; not an operational observation window or general rate/cost/capacity claim.",
+    "accepted_integrated_tasks": 1,
+    "worker_submissions": 2,
+    "initial_submissions_requiring_correction": 1,
+    "corrections_accepted": 1,
+    "postmerge_required_checks": 6,
+    "actual_account_cost_usd": null,
+    "cost_per_accepted_task_usd": null,
+    "general_throughput_rate": null,
+    "proven_parallel_capacity": null,
+    "postmerge_regression_rate": null,
+    "source": "evidence/pr19-postmerge-20261103/TASK001-MERGED-VERIFIED-RECONCILIATION.json"
   }
 }

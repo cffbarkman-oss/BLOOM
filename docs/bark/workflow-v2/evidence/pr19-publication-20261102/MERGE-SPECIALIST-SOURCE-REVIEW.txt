@@ -1,0 +1,52 @@
+PR19 MERGE — INDEPENDENT SOURCE SECURITY/CORRECTNESS REVIEW
+Reviewed 2 November 2026 by the owner-authorized read-only specialist.
+
+SOURCE VERDICT: ACCEPT_SOURCE_INTERFACE_CONDITIONAL_ON_REVIEWED_TRUSTED_OWNER_WRITER_EXCLUSION.
+OPERATIONAL VERDICT: HOLD. This report is not merge authorization, a protected qualification receipt, evidence that writers are currently held, or permission to enter credentials/execute MERGE PR19.
+
+Exact scope
+PR19; head42401a20069c127773eeee896f30289d9263f1bb; base d9d282f871a105c2c7944383d1fc9d46ab89f05c; tree7f6f72bdeed9e93012022262d2aac616815f257e; integration branch workstreams/ps04-integration-2026-10-26; human review5738326006. These are source-bound expected values. This review did not independently refresh live GitHub state or the actual human review. Runtime must perform its fixed live checks.
+
+Finding PR19-MERGE-F001
+Original location: merge_once preflight/STARTED/PUT and subsequent parent validation. Current source lines125–178 retain the underlying API limitation explicitly.
+Frequency2 x severity7 =14. Mandatory exact-scope override: a merge into an unaccepted base is an irreversible effect even if postconditions reject it afterward. Current incidence is unknown; frequency is a conditional race assessment, not a measured production rate.
+Original reproduced behavior: a synthetic target-base advancement after preflight allowed one PUT and merged=True, then failed the parent check. GitHub's REST merge sha field binds the pull-request head, not the base. No server-side expected-base CAS is claimed.
+Disposition: MITIGATED ONLY CONDITIONAL ON GENUINE REVIEWED WRITER EXCLUSION AND OWNER ACKNOWLEDGEMENT. Not a server-atomically fixed defect. Operational qualification remains HOLD until the actual exclusion evidence is independently assessed and the owner confirms the finite pause. Do not close the finding as an unconditional technical race fix.
+
+Reviewed mitigation
+The protected qualification must hash-bind PR19-WRITER-HOLD.json. qualified() checks current merge/helper source pins, exact head/base/tree/review, specialist/native CONTROL/negative-control qualification, and the hold's exact raw hash before credential entry; main checks again after the owner's phrase and before merge. writer_hold() validates exact operation/repository/branch/base/head; owner-confirmation status with source and exact text; a current timezone-aware admission window; nonempty held route evidence/qualification; no declared unresolved routes; and the explicit trusted-owner/non-atomic trust model. It forbids automatic release. Admission expiry blocks stale admission and never releases writers after an attempt. merge_once checks the hold before and after preflight, records its canonical digest/trust model plus code pins in the durable STARTED record, and only then attempts the one fixed PUT.
+This is semantic validation of protected operator evidence, not independent proof that every possible writer is listed or stopped. Genuine confirmation provenance, known route completeness, held pending merges/automations and validity through postmerge or uncertain-effect reconciliation must be assessed before the protected operational qualification is created. A fabricated or incomplete but structurally valid record would not establish exclusion. A second read is freshness only. The new open-PR read rejects competing auto_merge routes for this target, with pagination still failing closed; it does not prove absence of other writers or future route changes. That remaining coverage belongs to the explicit reviewed exclusion contract.
+
+Other source boundaries
+One allowed source mutation: fixed PUT /repos/cffbarkman-oss/BLOOM/pulls/19/merge with exact HEAD and merge_method=merge plus fixed message. No generic URL/body/PR/ref, review/approval/dismissal, publication, ref deletion, release, deployment, task update, activation or permission change. Auth uses the unchanged scoped CONTROL App helper, fixed GitHub TLS endpoint, no proxy or redirect. Credentials remain owner-terminal-only; no child processes or credential output are introduced.
+Preflight binds exact PR/repository/author/head/ref/base/tree, current exact owner approval, no unresolved requested changes, six pinned successful GitHub Actions check IDs/names/head, successful complete status inventory, target ref and final PR readback. Owner TTY and exact MERGE PR19 phrase precede the merge path. STARTED uses the unchanged owner-only exclusive/fsynced private_create; competing instances cannot both create it. Existing operation records prevent replay. The in-process client marks a PUT attempted before transport and refuses a second PUT, including after timeout. Interrupted/uncertain operations preserve their records and require explicit independent reconciliation; there is no blind retry or automatic rollback.
+Successful completion additionally requires the returned merge commit's exact tree and ordered parents [BASE,HEAD], closed/merged exact PR attributed to the App, and target-ref equality with that commit. These are post-effect checks, not a pre-effect atomic fence. Completion explicitly leaves merged-head CI and task-state verification pending and V2 inactive. No operational cutover or feature resumption is established.
+
+Actual key-free verification
+Ran /usr/bin/python3 with bytecode writes disabled against only tests/test_bark_control_merge_pr19.py:19 tests passed in0.058s. No real credentials, model worker, GitHub request or merge operation was used. Regressions include missing/stale/wrong hold refusal before any API calls; trust/release semantics; competing auto-merge rejection; an intentionally failing residual base-race fixture with one PUT/no COMPLETE; exact merge readback; durable-intent failure; source/repository/head/base/review/CI/status changes; final-read race; uncertain PUT/no retry; wrong postmerge tree/parents/attribution; fixed mutation routes; pagination/size/redirect denial; and current qualification/source-pin checks. These synthetic tests do not attest live exclusion or actual merge success.
+
+Remaining gates
+1. Preserve genuine owner pause confirmation and independently assess exact finite writer-hold evidence, current known-route holds and unresolved-route absence. The operator currently reports this confirmation pending; this specialist has not inspected any operational hold record.
+2. Obtain native CONTROL qualification of these exact source/test bytes and install only an accepted exact protected qualification/hold. This report creates neither.
+3. Ask for separate explicit owner merge authorization. The owner must run the fixed one-shot Terminal command and phrase only within the accepted admission window. Keep all writers held through postmerge or uncertain-effect reconciliation; expiry alone is not release.
+4. Preserve actual results, independently inspect postmerge state/required merged-head CI and authorize explicit writer release only after the appropriate reconciliation. No retry, release/deploy, workflow activation or historical task resumption follows from this review.
+
+Reviewed source SHA256 pins
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_merge_pr19.py
+10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/tests/test_bark_control_merge_pr19.py
+7d1c3a08de2880a16bde1e661ac003ede476e901398cca718b1bc432ad37a8a2
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_app.py
+1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py
+ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish_recovery.py
+d66a364cc5e983a5bcab6915f0e18e576801e36855261c90f3a08482eb607f98
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py
+cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+
+Official API reference checked during the original source review:
+https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request
+The documented sha parameter is an expected PR-head SHA; no expected-base parameter is listed. The present review retains that limitation without claiming stronger enforcement.
+
+Only this new report was written. No source, protected state, task/lease, Git, credentials, permissions or GitHub state was changed by this review.

@@ -1,0 +1,232 @@
+{
+  "kind": "MIGRATION_READ_ONLY_CURRENT_WRITER_REFRESH",
+  "started_utc": "2026-11-02T15:48:16.749496+00:00",
+  "finished_utc": "2026-11-02T15:48:16.777225+00:00",
+  "destination_root": "/workspace/work/BARK-pilot-continuation",
+  "journal_directory": "/workspace/work/bark-pilot-state/republish01",
+  "source_files_before": [
+    {
+      "name": "attempts.sqlite",
+      "present": true,
+      "mode": "0o600",
+      "bytes": 53248,
+      "inode": 786613,
+      "mtime_ns": 1793049472619245364,
+      "symlink": false,
+      "sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9"
+    },
+    {
+      "name": "writer.lock",
+      "present": true,
+      "mode": "0o600",
+      "bytes": 60,
+      "inode": 786614,
+      "mtime_ns": 1793047747196288196,
+      "symlink": false,
+      "sha256": "ade8079c383559776826aed18811f394fa49003ed75df7eea9b29f974fe73396"
+    },
+    {
+      "name": "attempts.sqlite-wal",
+      "present": true,
+      "mode": "0o600",
+      "bytes": 0,
+      "inode": 791682,
+      "mtime_ns": 1793049548092832643,
+      "symlink": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "attempts.sqlite-shm",
+      "present": true,
+      "mode": "0o600",
+      "bytes": 32768,
+      "inode": 791683,
+      "mtime_ns": 1793287134635188472,
+      "symlink": false,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+    }
+  ],
+  "source_files_after": [
+    {
+      "name": "attempts.sqlite",
+      "present": true,
+      "mode": "0o600",
+      "bytes": 53248,
+      "inode": 786613,
+      "mtime_ns": 1793049472619245364,
+      "symlink": false,
+      "sha256": "8ae2b5994f467d07c2d69f95a84883e9e931ce4fa9117b6ae3ab9be98b4b5fc9"
+    },
+    {
+      "name": "writer.lock",
+      "present": true,
+      "mode": "0o600",
+      "bytes": 60,
+      "inode": 786614,
+      "mtime_ns": 1793047747196288196,
+      "symlink": false,
+      "sha256": "ade8079c383559776826aed18811f394fa49003ed75df7eea9b29f974fe73396"
+    },
+    {
+      "name": "attempts.sqlite-wal",
+      "present": true,
+      "mode": "0o600",
+      "bytes": 0,
+      "inode": 791682,
+      "mtime_ns": 1793049548092832643,
+      "symlink": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "attempts.sqlite-shm",
+      "present": true,
+      "mode": "0o600",
+      "bytes": 32768,
+      "inode": 791683,
+      "mtime_ns": 1793287134635188472,
+      "symlink": false,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+    }
+  ],
+  "source_file_bytes_and_recorded_metadata_unchanged": true,
+  "writer_lock": {
+    "method": "brief shared nonblocking flock on existing lock opened rb; no writer lock or lease",
+    "result": "SHARED_CHECK_SUCCEEDED_NO_EXCLUSIVE_LOCK_OBSERVED",
+    "proc_locks_matches": []
+  },
+  "non_ancestry_known_bark_processes_and_children": [],
+  "diagnostic_ancestry_excluded": [
+    448,
+    499,
+    501,
+    502,
+    503,
+    506
+  ],
+  "processes_examined": 11,
+  "process_metadata_unreadable_count": 8,
+  "git_metadata": {
+    "head": "f4c0a54c0a76cb2c88ae45b7c1556805ca7f33e6",
+    "branch": "refs/heads/pilot/republish-native-preparation",
+    "known_lock_markers": [
+      {
+        "name": "index.lock",
+        "present": false
+      },
+      {
+        "name": "HEAD.lock",
+        "present": false
+      },
+      {
+        "name": "packed-refs.lock",
+        "present": false
+      },
+      {
+        "name": "shallow.lock",
+        "present": false
+      },
+      {
+        "name": "refs/heads/workstreams/ps04-integration-2026-10-26.lock",
+        "present": false
+      },
+      {
+        "name": "refs/heads/pilot/republish-native-preparation.lock",
+        "present": false
+      }
+    ]
+  },
+  "known_runtime_directory_metadata": [
+    {
+      "name": "fictional-denied",
+      "is_directory": true,
+      "is_symlink": false,
+      "bytes": 4096,
+      "mode": "0o700"
+    },
+    {
+      "name": "unlisted-sibling",
+      "is_directory": true,
+      "is_symlink": false,
+      "bytes": 4096,
+      "mode": "0o700"
+    }
+  ],
+  "current_journal_metadata": {
+    "basis": "Source DB exact SHA256 matches verified generation4 preservation snapshot and observed WAL empty; no SQLite connection or constructor opened",
+    "generation": [
+      4
+    ],
+    "attempts": [
+      {
+        "id": "AE-T01-native-v1",
+        "state": "cancelled",
+        "revision": 7,
+        "fence": 3,
+        "session": "01a17975-04f8-7da0-a885-797fd44c57cc",
+        "turn": null,
+        "last_seq": 1
+      },
+      {
+        "id": "AE-T01-native-v2",
+        "state": "failed",
+        "revision": 5,
+        "fence": 4,
+        "session": "01a17a13-a92a-7093-b64b-199145c0767e",
+        "turn": null,
+        "last_seq": 2
+      }
+    ],
+    "outbox": [
+      {
+        "effect": "AE-T01-native-v1:dispatch",
+        "kind": "dispatch",
+        "status": "acknowledged",
+        "identity": "01a17975-04f8-7da0-a885-797fd44c57cc"
+      },
+      {
+        "effect": "AE-T01-native-v2:dispatch",
+        "kind": "dispatch",
+        "status": "acknowledged",
+        "identity": "01a17a13-a92a-7093-b64b-199145c0767e"
+      }
+    ],
+    "reservations": [
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/closure.test.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/check.mjs"
+      },
+      {
+        "attempt": "AE-T01-native-v2",
+        "path": "/workspace/work/bark-pilot-continuation/engineering/ae-pilot/tasks/route-closure/evidence"
+      }
+    ],
+    "last_recorded_owner": {
+      "generation": 4,
+      "owner": "ae-pilot-continuation-exclusive"
+    }
+  },
+  "inaccessible_surfaces": [],
+  "coverage_limits": [
+    "Bounded local process/lock/file observations are not continuous quiescence proof",
+    "No remote scheduler, other-chat queue or GitHub in-flight operation was queried; no local Git/GitHub effect process or known lock marker absence proves remote absence"
+  ],
+  "preserved_holds": [
+    "Pilot remains authentication-blocked and paused",
+    "No model/writer/successor entrypoint is authorized to run",
+    "Source relinquishment and destination ownership are unchanged",
+    "Hold remains through operator postmerge or uncertain-effect reconciliation; expiry is not release"
+  ],
+  "prohibited_actions_performed": false,
+  "sqlite_connection_opened": false,
+  "writer_lock_acquired": false,
+  "ownership_or_generation_transferred": false,
+  "merge_authorized": false
+}

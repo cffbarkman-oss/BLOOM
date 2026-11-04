@@ -1,0 +1,28 @@
+{
+  "observed_utc": "2026-11-02T14:40:18.378486+00:00",
+  "task001_status": "PR / CI",
+  "matrix": {
+    "Verified": 294,
+    "Partially Verified": 190,
+    "Blocked": 69,
+    "Failed": 0,
+    "Not Started": 4
+  },
+  "verified_rows": [
+    "MASTER-L0410",
+    "MASTER-L0413",
+    "MASTER-L0414",
+    "MASTER-L0415",
+    "MASTER-L0416",
+    "MASTER-L0617",
+    "MASTER-L0618"
+  ],
+  "immutable_assignment_preserved": true,
+  "github_issue_readback": "EXACT_PASS_ISSUES14_AND16",
+  "source_updates_not_yet_committed_to_PR19": true,
+  "V2_active": false,
+  "github_evidence_comment": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6579955735",
+  "board_status": "PR / CI; actual UI readback after reload",
+  "board_evidence": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/PR19-TASK001-BOARD-20261102.png",
+  "human_review": "PENDING_NO_AI_APPROVAL"
+}

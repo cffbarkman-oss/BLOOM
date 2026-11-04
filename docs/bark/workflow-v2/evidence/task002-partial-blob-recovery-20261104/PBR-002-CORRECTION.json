@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "finding": "PBR-002",
+  "file": "scripts/bark_control_blob_resume.py",
+  "description": "Inherited transport collapsed explicitHTTP404 and successfulJSONnull intoNone; malformed success could authorize a newblobPOST without404",
+  "frequency": 1,
+  "severity": 4,
+  "score": 4,
+  "mandatory_invariant": true,
+  "disposition": "Fix implemented and regression-tested; fresh exactHIGHreview required before acceptance",
+  "confidence": "High: actualcredential-freefakeHTTP200null reproducedGETthenPOST; nativeCONTROLindependentlyfound samecontrolflow",
+  "original_source_sha256": "8926c9ff432f06b5c8082524e17b5b9807f7115c022d06d1c914e2f95f25b4d2",
+  "repaired_source_sha256": "ab17c0e7c9c6c9803b38aba1a2d3b926b3fe5c3eeeeb256edbede936eb3b39d7",
+  "repair": "Status-only opener records boundedintegerHTTPstatus, no request/body/headers. Every nullableGET requiresactual404andoptionaltypedroute; successfulnull/non404/timeoutcannotauthorizePOST. SourcePOSTattempts countactualtransportopens; rawreason/exceptionstringsneverlogged.",
+  "review_history": "InitialnativeSECURITYPASS retained; newcounterexampleandnativeCONTROLNEEDS_CORRECTIONsupersedeits absence-ruleclaim. No qualificationorhelperexecutioneverinstalled.",
+  "original417unchanged": true,
+  "original_journals_unchanged": true,
+  "V2_active": false
+}

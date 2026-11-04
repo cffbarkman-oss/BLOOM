@@ -1,0 +1,14 @@
+{
+  "HOST": {
+    "remote_sha256": "41b1621bd78546076a9790753d655b97e277239580ba59fdaab0dd2a55374c6f",
+    "exact_reconstruction_from_observed_source_and_output": true,
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-REMOTE-EXACT-HOST-20261102.txt",
+    "bytes": 2483
+  },
+  "LIMITS": {
+    "remote_sha256": "5f61b16c789dd8b930941d38bc4c4e329f3e5e39cde22408749b319a3f973068",
+    "exact_reconstruction_from_observed_source_and_output": true,
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-REMOTE-EXACT-LIMITS-20261102.txt",
+    "bytes": 1685
+  }
+}

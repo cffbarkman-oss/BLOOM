@@ -1,0 +1,178 @@
+{
+  "operation_id": "task-001-pr19-merge-reconciled-20261102",
+  "repository": "cffbarkman-oss/BLOOM",
+  "branch": "workstreams/ps04-integration-2026-10-26",
+  "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "head": "42401a20069c127773eeee896f30289d9263f1bb",
+  "valid_from": "2026-11-02T15:59:49.661109+00:00",
+  "admission_expires": "2026-11-02T21:59:49.661109+00:00",
+  "window_qualification": "Admission freshness only; no model/time budget. Once started, all holds continue through explicit postmerge or uncertain-effect reconciliation even if admission expires.",
+  "owner_confirmation": {
+    "status": "CONFIRMED_BY_HUMAN_OWNER",
+    "source": "Direct human reply to call_fd89b35203e945a48ccf1166b7f74172",
+    "exact_text": "Authorize both read-only checks",
+    "approved_request_sha256": "0a8f83ec4dfe5ed7cdb5bd38668e80245ad8504841c331c4123748e072b5db8d",
+    "scope": "Prospective renewal of the two exact known-route hold clauses in the owner-approved messages, acknowledged by both hosts. Not retrospective inactivity certification, all-host visibility or merge authorization.",
+    "prior_unsure_reply": "I am unsure, but i think so.",
+    "prior_unsure_interpretation": "NOT_CONFIRMED_RETROSPECTIVE_ACTIVITY"
+  },
+  "trust_model": "TRUSTED_OWNER_WRITER_EXCLUSION_NOT_SERVER_ATOMICITY",
+  "release_rule": "EXPLICIT_OPERATOR_RELEASE_AFTER_POSTMERGE_OR_RECONCILIATION",
+  "known_writer_routes": [
+    {
+      "route": "Old WORKING admission/scheduling/integration",
+      "held": true,
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-WRITER-RECEIPT-20261102.json",
+          "sha256": "f78b077e11a98241d116e91adeed6f805cc52b39a16f9b29c6ae51ca2c299d61",
+          "qualification": "Current known-host process/ref/worktree/guard observation",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-CURRENT-WRITER-RECEIPT-20261102.json"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-PROCESS-READBACK-20261102.json",
+          "sha256": "92c8ecb528fcfe2683f8253eb15f7615f34affcf3ed3bc62bbdbaad06ad7316b",
+          "qualification": "Only read-only diagnostic framework children, no Git locks/pending guard sidecars",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-CURRENT-PROCESS-READBACK-20261102.json"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/WORKING-CURRENT-WRITER-PROVENANCE-20261102.json",
+          "sha256": "eb48cc123041e8ab0a37735a204bf649cdadca4c15141e0ea9bbb75f559f3d08",
+          "qualification": "Exact approved request and explicit renewed hold through reconciliation",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/WORKING-CURRENT-WRITER-PROVENANCE-20261102.json"
+        }
+      ],
+      "qualification": "199refs/112worktree heads/statuses match freeze, no known writer/scheduler/pending effect. Original d01 localmetadata and remoteD9 retained. Manual tools/stale entrypoints remain possible, but old authority explicitly holds through reconciliation; no global technical fence claimed."
+    },
+    {
+      "route": "SDK destination pilot/model/writer/successor",
+      "held": true,
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-RECEIPT-20261102.json",
+          "sha256": "5af13ba99fc92c3b9e8c19a342dd7041ed9e1dac7b1154b5270511762f1ff65f",
+          "qualification": "Current bounded process/lock/file observation",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/SDK-CURRENT-WRITER-RECEIPT-20261102.json"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-PROVENANCE-20261102.json",
+          "sha256": "ca05a170be8616e50e9d44e2c0d8fa74a9c64d28348c83092e481db0eb409bcd",
+          "qualification": "Exact owner-approved request and explicit paused entrypoint acknowledgement",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/SDK-CURRENT-WRITER-PROVENANCE-20261102.json"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SDK-CURRENT-WRITER-ORIGINAL-TOOL-OUTPUT-20261102.json",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/SDK-CURRENT-WRITER-ORIGINAL-TOOL-OUTPUT-20261102.json",
+          "sha256": "b115878e67f287224d115ca50549d867a72576c4aeb2f446024b2d8c83b263a0",
+          "qualification": "Original exact SDK command stdout retained as a string; nanosecond integers recovered without binary64 rounding."
+        }
+      ],
+      "qualification": "No accessible known writer/child/local Git effect/exclusive lock. Current DBhash matches preservedgeneration4, WALempty; all4file bytes/metadata unchanged. Eight process entries unreadable and external scheduler/queues/inflight not inspected; coverage limits do not establish an identified unresolved known Bark writer."
+    },
+    {
+      "route": "Local Task001/002 and dormant V2 implementors",
+      "held": true,
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-TASK001-PRESERVATION.json",
+          "sha256": "dac7b51b1046ca509b7fddfdb3d2696e131e0b1f732be212bb0af59bdf5b48e4",
+          "qualification": "Current accepted3files/base/sharedindex unchanged",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/CURRENT-TASK001-PRESERVATION.json"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/PR19-LOCAL-PROCESS-METADATA-20261102.json",
+          "sha256": "adcf89e15924ab90a451ced8b42306659a2f33e7d05a3f81a088da3d07601c98",
+          "qualification": "PID/cwd metadata only; no unrelated source or arguments",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/PR19-LOCAL-PROCESS-METADATA-20261102.json"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-TASK-EXPORT.json",
+          "sha256": "c3c6faf8db42f17d004d524ed036a49f2e0cab8ae7412f1c7e4c6fe688abe689",
+          "qualification": "Task001 submitted/accepted/currentPRCI; Task002 blocked/notadmitted/notsent",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json"
+        }
+      ],
+      "qualification": "No new implementation admission or manual dispatch. Actual accepted W1 runs ended and source remains intact. No known native ClaudeCLI/Python product worker observed. Other Codex process names alone do not prove activity or full host quiescence. Existing owner pause/manual-dispatch rules remain."
+    },
+    {
+      "route": "Grok Core mutation route",
+      "held": true,
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/CURRENT-STATE.json",
+          "sha256": "c08773b59accb3524ed09f5dcc3ef0e77437cb2d7a14ae9f114c7e5ee4812fbe",
+          "qualification": "Preserved scoped CoreRO/ResearchRW credential enforcement, old broad route disconnect and alternate-route audit scopes",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json"
+        }
+      ],
+      "qualification": "Recorded technical CoreRO boundary/Research token Core denial and old broad route disconnect remain unchanged in migration records. No credential change/reconnection authorized or performed. This is not a fresh Grok credential probe or proof against future human reconnection; Research-only writes are outside this integration ref."
+    },
+    {
+      "route": "Scoped CONTROL App and migration operator",
+      "held": true,
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/QUALIFICATION.json",
+          "sha256": "562bd390f59a47eff7919716300b72540b6de3a162283869a034cccca7a4ba00",
+          "qualification": "Exact fixed source19negative controls and native read-only CONTROL review",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/QUALIFICATION.json"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/SPECIALIST-SOURCE-REVIEW.txt",
+          "sha256": "e76bcecfd7d3fbab8e3213bd8bed8610a88da572dc578ba4e9f4a41c5ccf7594",
+          "qualification": "Independent source/security conditional assessment",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/SPECIALIST-SOURCE-REVIEW.txt"
+        },
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/OWNER-READONLY-WRITER-REFRESH-AUTHORIZATION-20261102.json",
+          "sha256": "cedb4acdd9f473637f2b76159b11162078616443c9077b3f72aab7c73b9753b2",
+          "qualification": "Exact bounded read-only dispatch, no merge authorization",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/OWNER-READONLY-WRITER-REFRESH-AUTHORIZATION-20261102.json"
+        }
+      ],
+      "qualification": "Existing publisher/recovery/credential interfaces unchanged and cannot update protected base. New interface remains unqualified/uninstalled until accepted hold and separate owner merge authorization. Ordinary worker/reviewer profiles deny App store. No other integration mutation is authorized; exact one-shot marker fences competing invocations of this helper only."
+    },
+    {
+      "route": "GitHub auto-merge and Actions routes",
+      "held": true,
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/GITHUB-CURRENT-WRITE-ROUTES-20261102.json",
+          "sha256": "ceef8a4ca62632ab9526433f3ea11a9a1b1c8059044b52fd3670d3d21f714698",
+          "qualification": "Current all11openPRautoMerge null; queued0/inprogress0",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/GITHUB-CURRENT-WRITE-ROUTES-20261102.json"
+        }
+      ],
+      "qualification": "No observed pending automatic GitHub write path. API listing is point-in-time, not hidden scheduler/inflight proof; current strict branch review/check/up-to-date/noadminbypass protections are retained."
+    },
+    {
+      "route": "Known local legacy follow-up",
+      "held": true,
+      "evidence": [
+        {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-qualification-20261102/hold-evidence/LOCAL-LEGACY-FOLLOWUP-STATUS-20261102.json",
+          "sha256": "d8c549279344144a2f390e141832e40523d5f148a3bef04316dc05c2cce163a2",
+          "qualification": "Current matching legacy follow-up remains PAUSED; no mutation",
+          "original_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/pr19-publication-20261102/LOCAL-LEGACY-FOLLOWUP-STATUS-20261102.json"
+        }
+      ],
+      "qualification": "Paused legacy entrypoint retained; neither resumed nor deleted. No known automatic Bark product dispatch found. No claim of every off-host scheduler or OS service visibility."
+    }
+  ],
+  "unresolved_routes": [],
+  "coverage_limits": [
+    "SDK8unreadable process entries have unknown identities; no identity inferred. Its inaccessible_surfaces:[] must not be interpreted as full visibility.",
+    "WORKING remotePR metadata failed; operator independently read current PR19 exact head/base/unmerged/clean.",
+    "No global/continuous/full-host quiescence or technical retirement of every legacy entrypoint is claimed. Those broader cutover gates remain.",
+    "This is a trusted-owner, cooperating-known-route exclusion for one integration operation; GitHub merge REST does not compare-and-swap expectedBASE.",
+    "Separate genuine owner MERGE PR19 authorization, all live preflight reads, actual merge/postmergeCI/task verification remain pending."
+  ],
+  "merge_authorized": false,
+  "V2_active": false,
+  "evidence_freeze": "Every route evidence file was byte-pinned and copied to this hold-evidence directory to avoid mutable current-metadata pointers. Original paths retained as provenance.",
+  "lossless_metadata_repair": {
+    "finding": "PR19-EVIDENCE-F001",
+    "status": "FIXED_FROM_ORIGINAL_RAW_SOURCE_NOT_HOST_RERUN",
+    "scope": "Only derived SDK integer metadata/provenance. Original source/backup bytes, hash strings, modes, sizes and before/after equality were not changed."
+  }
+}

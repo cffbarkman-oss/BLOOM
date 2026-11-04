@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-03T21:05:08.056317+00:00",
+  "verdict": "ACCEPT_TASK002_FINITE_COMPONENT_WITH_OWNER_EXCEPTION_INTEGRATION_PENDING",
+  "review_sha256": "8134ebf0924a8d3531d2298bc495c1673a10f6988482b65bd2ccd0afe5f3a38c",
+  "owner_approval_sha256": "53533c7348be9d40800a519634b8a410f2bd730e6d8d2cd848c072cbd8a40348",
+  "handoff_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+  "component_accepted": true,
+  "strict_runtime_result": "FAILED_UNCHANGED",
+  "all_findings_adjudicated": true,
+  "future_checks_permissions_CI_human_merge_activation_unchanged": true,
+  "new_worker_or_replay": false,
+  "integration_accepted": false,
+  "merged_verified": false,
+  "V2_active": false
+}

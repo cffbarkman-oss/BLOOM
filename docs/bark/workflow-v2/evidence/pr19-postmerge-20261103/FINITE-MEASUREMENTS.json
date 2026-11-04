@@ -1,0 +1,15 @@
+{
+  "recorded_utc": "2026-11-03T09:08:47.578742+00:00",
+  "scope": "One finite Task001 lifecycle; not an operational observation window or general rate/cost/capacity claim.",
+  "accepted_integrated_tasks": 1,
+  "worker_submissions": 2,
+  "initial_submissions_requiring_correction": 1,
+  "corrections_accepted": 1,
+  "postmerge_required_checks": 6,
+  "actual_account_cost_usd": null,
+  "cost_per_accepted_task_usd": null,
+  "general_throughput_rate": null,
+  "proven_parallel_capacity": null,
+  "postmerge_regression_rate": null,
+  "source": "evidence/pr19-postmerge-20261103/TASK001-MERGED-VERIFIED-RECONCILIATION.json"
+}
