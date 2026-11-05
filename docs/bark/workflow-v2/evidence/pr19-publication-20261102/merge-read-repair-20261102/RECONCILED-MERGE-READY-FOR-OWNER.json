@@ -1,0 +1,33 @@
+{
+  "utc": "2026-11-02T18:09:14.208243+00:00",
+  "verdict": "READY_FOR_OWNER_AUTHORIZED_RECONCILED_EXACT_PR19_MERGE",
+  "operation_id": "task-001-pr19-merge-reconciled-20261102",
+  "original_operation_id": "task-001-pr19-merge-20261102",
+  "original_stop": "NO_ORIGINAL_REPOSITORY_PUT_VERIFIED; exact original first failing stage UNKNOWN_NOT_LOGGED",
+  "head": "42401a20069c127773eeee896f30289d9263f1bb",
+  "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+  "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+  "review_id": 5738326006,
+  "protected_qualification_sha256": "c28d212193fa3467792ee9f6d47b418d99cdf0119212fef1292fab8f21a000b9",
+  "writer_hold_sha256": "535594c865cb0dd04a1ac8abfebd902ae32e7bfe34ccab018bb07f3d86eb4873",
+  "admission_expires": "2026-11-02T21:59:49.661109+00:00",
+  "specialist_repair_review_sha256": "21bfd15220b9330ebb47fa049e63dcc73c587e47ec6af877d93d457865f4d2e0",
+  "native_repair_qualification_sha256": "f3fda99efbbfd4824c750e37126b9653101074a61d6d74c5de0e8e9137dc64da",
+  "native_session": "01a19d6d-7f5d-7360-a460-73a6813da0b8",
+  "focused_tests": 21,
+  "offline_permission_replay": "PASS_SYNTHETIC_ONLY_ZERO_NETWORK_OR_REAL_CREDENTIALS",
+  "repair": "Removed only redundant ungranted combinedstatus API; retained all6exact required Check Runs/review/source gates; durable one-shot safe diagnostics.",
+  "owner_merge_authorization": "PENDING_OWNER_NEW_RECONCILED_COMMAND_AND_MERGE_PR19_PHRASE",
+  "new_permissions": false,
+  "credentials_loaded_during_repair": false,
+  "merge_attempted": false,
+  "merged": false,
+  "postmerge_CI": "PENDING_ACTUAL_MERGED_HEAD",
+  "V2_active": false,
+  "limits": [
+    "Original actual first failing stage unknown; synthetic403 is not recovered live evidence.",
+    "Trusted-owner known-route exclusion, no expectedBASECAS/globalcontinuousfence; SDK8unknownprocessmetadata retained.",
+    "Same admission expiry; no automatic hold release; live preflight/actualmerge/postmergeCI/taskverification remain."
+  ],
+  "source_archive_comment": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6584580583"
+}

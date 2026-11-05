@@ -1,0 +1,1 @@
+{"exit_code": 0, "command": ["/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_bark_control_publish.py", "-v"], "scope": "Credential-free non-AI candidate tests, normal process permissions; no real workers, provider or GitHub calls"}

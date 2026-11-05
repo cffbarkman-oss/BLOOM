@@ -213,4 +213,13 @@ class CorrectionPilotGuardTests(unittest.TestCase):
                     spawn.assert_not_called()
 
 
+def load_tests(loader,suite,pattern):
+    # The existing CI job selects this environment module explicitly. Include
+    # its native recovery boundary suites without changing workflow grants.
+    # Broad discovery already finds those modules, so avoid duplicate execution.
+    if pattern in (None,'test_bark_environments.py'):
+        for module in ['test_bark_native_recovery_gate','test_bark_native_recovery','test_bark_checkpoint_continuation']:
+            suite.addTests(loader.loadTestsFromName(module))
+    return suite
+
 if __name__=='__main__':unittest.main()

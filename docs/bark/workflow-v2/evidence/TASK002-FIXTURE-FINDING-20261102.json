@@ -1,0 +1,33 @@
+{
+  "id": "TASK002-F001",
+  "recorded_utc": "2026-11-02T10:16:38.932566+00:00",
+  "file": "scripts/bark_recovery_fixture.py",
+  "description": "The trusted caller phase argument accepts True and1.0 as phase1 through Python equality; checkpoint JSON phase itself strictly requires integer1.",
+  "reproduction": [
+    {
+      "input_type": "bool",
+      "input": true,
+      "status": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY",
+      "reported_phase_type": "bool",
+      "task_admitted": false
+    },
+    {
+      "input_type": "float",
+      "input": 1.0,
+      "status": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY",
+      "reported_phase_type": "float",
+      "task_admitted": false
+    }
+  ],
+  "frequency": 2,
+  "severity": 1,
+  "product": 2,
+  "confidence": "Direct synthetic reproduction",
+  "mandatory_invariant_violation": false,
+  "disposition": "Deferred to backlog",
+  "reason": "Noncritical caller type issue below5; do not rewrite helper. Actual owner dispatcher must bind literal integer phase, trusted task, exact external checkpoint digest and modes before use. The helper grants no admission or effects.",
+  "source_sha256": "73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734",
+  "implementation_dispatched": false,
+  "actual_interruption": false,
+  "V2_active": false
+}

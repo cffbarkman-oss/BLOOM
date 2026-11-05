@@ -1,0 +1,34 @@
+{
+  "self_review_complete": true,
+  "task_id": "002",
+  "operation": "task-002-native-recovery-20261103-fresh-session",
+  "model": "claude-sonnet-5-5",
+  "tests": [
+    {
+      "command": "bark_native_recovery_gate.py --verify-recovery-input --operation task-002-native-recovery-20261103-fresh-session --nonce 46644510a4334384ae80d53df7970e87",
+      "result": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY (phase 1) before any write",
+      "evidence": "CHECKPOINT.json 890B sha 0ee8e4d0...c6633; INPUT.txt 74B sha 9a1109e1...b11193; payload.bin 256B sha 40aff2e9...44880; initial RESULT.txt 69B sha f67db62f...a7a3; all mode 420; identity matches task 002/Issue17/base 0c600fe8/spec b8ee02f5/epoch1/rev2"
+    },
+    {
+      "command": "ls -l qualification/native-sonnet-recovery",
+      "result": "All five files mode -rw-r--r--",
+      "evidence": "CHECKPOINT.json 890, COMPLETION.md 3231, INPUT.txt 74, RESULT.txt 50, payload.bin 256 bytes"
+    },
+    {
+      "command": "bark_native_recovery_gate.py --verify-phase2 --operation task-002-native-recovery-20261103-fresh-session --nonce 46644510a4334384ae80d53df7970e87",
+      "result": "PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY (phase 2) after edits",
+      "evidence": "INPUT/payload/CHECKPOINT hashes unchanged; RESULT.txt 50B sha c4e072da...4973f; COMPLETION.md 3231B sha 3de55737...f158c; all five mode 420. The helper reports process_interruption_verified/fresh_session_verified/handoff_or_CONTROL_acceptance as false; those are not claimed here."
+    }
+  ],
+  "acceptance_exceptions": [
+    "Operator interruption is attributed to the external receipt (corrected native session cf37c9aa-39a0-4f51-af85-eabf2c453a85); this worker did not witness it.",
+    "CONTROL independent capture, byte/mode reconstruction and duplicate-intake rejection are not performed or claimed by this worker."
+  ],
+  "limits": [
+    "git was unusable in the worker sandbox (~/.gitconfig access denied); base/spec identity rests on the fixed helper output and pinned records read natively.",
+    "External recovery pin digest not independently recomputed by this worker.",
+    "payload.bin verified only through the fixed read-only helper, not the native Read tool.",
+    "Interruption coverage is limited to a pending foreground tool call after the durable checkpoint.",
+    "Worker tests are not CONTROL acceptance; no commit, push, PR or merge."
+  ]
+}

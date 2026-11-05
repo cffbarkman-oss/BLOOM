@@ -1,0 +1,67 @@
+PR19 READ REPAIR — INDEPENDENT TECHNICAL/SECURITY REVIEW
+2026-11-02T18:06:18.576760+00:00
+
+VERDICT: ACCEPT_EXACT_FROZEN_REPAIR_SOURCE_AND_RECONCILED_OPERATION_PREPARATION.
+No material source blocker found. This is source/evidence acceptance under the existing code-quality mandate, not merge authorization or a protected operational acceptance. Native CONTROL's exact repair qualification, a new protected qualification binding the reviewed dependencies, and deliberate owner execution of the reconciled one-shot Terminal entry point remain required. No protected acceptance was installed by this review.
+
+Scope and preserved failure
+Frozen directory: /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102
+Manifest SHA2563fb6075ac11bfff8f2074f927bd37eaf093919c2e7ee0bf4a7776257504202dd.
+Original operation task-001-pr19-merge-20261102 is preserved. Original stop reconciliation04946f12c759b8430a1dd4d3d886be5e96ba9127f63525a1a1358245363320a9 reports no STARTED/PUT/result/complete marker and an unmerged PR19 at exact42401a20069c127773eeee896f30289d9263f1bb head/D9 integration base. Given the exact original source's durable STARTED-before-PUT order, this supports no repository merge attempt by that command. This reviewer inspected the supplied reconciliation/source, not live protected state or GitHub. The exact original first failing stage and real HTTP status remain UNKNOWN_NOT_LOGGED. The permission defect below is confirmed independently; it must not be represented as a recovered actual403 or proven original first cause.
+
+Finding PR19-MERGE-F002 — redundant read requires an ungranted permission
+Frequency10 when preflight reaches the old combined-status call; severity3; product30. Mandatory least-privilege/functional-preflight invariant. Actual occurrence at the first stop is unknown.
+Disposition: FIX ACCEPTED AND VERIFIED IN SOURCE AND OFFLINE CONTROLS.
+Original code calls GET /commits/{HEAD}/status. GitHub documents separate Commit statuses read permission, which the unchanged private-Core App grants do not include. The repaired transport and preflight both omit this endpoint; a negative route test rejects it. No grant or auth helper expansion. All six exact successful github-actions check IDs, three required names, exact HEAD/tree/ref, current independent owner review and no-requested-changes, open PR auto-merge checks and clean final PR read remain. For this fixed required-CI contract, removing the redundant unauthorized status inventory does not waive a required check. Future branch-policy changes are not silently accepted and GitHub protections remain enforced at runtime.
+Primary references checked during review:
+https://docs.github.com/en/rest/commits/statuses#get-the-combined-status-for-a-specific-reference
+https://docs.github.com/en/rest/checks/runs#list-check-runs-for-a-git-reference
+These document Commit statuses read for combined status and Checks read for the retained check-run endpoint. The recorded App already has Checks read.
+
+One-shot, qualification, recovery and credential boundaries
+New operation is task-001-pr19-merge-reconciled-20261102; qualification/hold filenames are distinct. The thin launcher delegates only to this fixed merge implementation and prints an exception class without exception text. Protected qualification binds current merge source/helper/launcher hashes, exact head/base/tree/review, required source/CONTROL/negative-control flags, exact original stop reconciliation, and exact new hold. The old stop marker name matches the original implementation's operation-record glob, fencing a later original CLI invocation. The new path requires that reconciled stop before hidden entry. Existing record/TTY/exact MERGE PR19 phrase checks remain; an exclusive fsynced ADMITTED record is created before asking for the hidden passphrase. Any ADMITTED/STARTED/FAILURE/COMPLETE record prevents reuse. An interrupted partial record is retained, never removed to retry.
+Authenticated failure recording contains only operation ID, exception class, a fixed last API-phase enum (or hidden-entry/local-config label), HTTP integer or null, attempt boolean and fixed no-retry/no-credential flags. No token, passphrase, authorization argument, URL/response body or raw exception text is saved. HTTP code extraction from the unchanged auth helper's redacted fixed error uses only the numeric pattern. If receipt persistence fails, the operator is told to preserve records; no retry or PUT is added. last_phase identifies the last attempted API phase, not every precise local validation cause; null HTTP status is not evidence of an actual HTTP response.
+Source still permits only one exact fixed PR19 merge PUT after durable STARTED. Write-attempt state is set before IO; post-effect readback remains exact tree, ordered[BASE,HEAD] parents, merged/closed PR/App attribution and target ref. Authentication remains the unchanged private-Core helper; proxies/redirects and generic API routes remain prohibited. No approval/dismissal/publication/ref deletion/release/deploy/task mutation/activation operation was introduced.
+
+Retained finding PR19-MERGE-F001
+Underlying expected-BASE CAS limitation is unchanged. Prior specialist score frequency2 x severity7=14 (conditional operational race; unknown actual frequency) is retained, with mandatory exact-base scope override. Disposition remains REVIEWED TRUSTED-OWNER MITIGATION, NOT A SERVER-ATOMIC FIX. The synthetic residual-race test still demonstrates a possible one-PUT/failed-postcondition outcome if cooperating exclusion is violated.
+Reconciled hold535594c865cb0dd04a1ac8abfebd902ae32e7bfe34ccab018bb07f3d86eb4873 differs from accepted holdbcdf1e2d879a7db8c94b55239c79c66a842c53a46bcbfde5650af12bc1b7cf6d ONLY in operation_id. I verified all15 reused frozen evidence hashes. The same prospective owner-approved known-route holds and disclosed limits apply; no new retrospective confirmation is invented. Admission still expires2026-11-02T21:59:49.661109+00:00 and was current at review. No expiry extension or automatic writer release is introduced. Holds continue through explicit postmerge/uncertain-effect reconciliation. SDK's8unreadable process entries remain unknown identities/coverage limits; no global or continuous quiescence, technical retirement or BASE atomicity is asserted.
+
+Actual independent executions
+Only permitted key-free frozen controls were executed with /usr/bin/python3 -B and bytecode writes disabled:
+-21 focused unittest cases:PASS in0.051s. Includes safe HTTP phase/status, authenticated preflight failure with durable ADMITTED/no STARTED/no replay/no dummy secret leakage, all retained source/review/CI/readback/route/hold gates and dependency-hash negatives.
+-Offline replay_permission_boundary.py:PASS_SYNTHETIC_PERMISSION_REPRODUCTION_AND_REPAIRED_PREFLIGHT; old source reaches synthetic unauthorized-status denial; repaired source retains all6checks without that route; zero merge PUTs, network calls and real credentials. The synthetic403 is explicitly not the actual original response.
+No actual merge main/launcher with real credentials, model worker or feature code was run. No broad/full suite claim. The frozen helper and originals match their existing reviewed hashes; existing auth/publisher surfaces were not modified by this review.
+
+Required next boundaries
+Independently qualify/install only the exact repaired source/launcher/original-stop/new-hold bindings through the authorized operator. Preserve originals and keep the old operation fenced. Owner must deliberately use the new one-shot entry point and exact phrase within the existing admission window; old operation or admitted new operation must not be blindly rerun. Required live authentication/PR/ref/tree/review/check-runs/auto-merge reads may still reject; this repair does not guarantee live success or excuse another failure. On uncertainty preserve new records and reconcile read-only. Actual merge, merged-head CI/task-state verification, explicit writer release and any later lifecycle remain separate. V2 stays inactive and no historical task is resumed.
+
+Exact reviewed SHA256 pins
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_app.py
+1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_merge_pr19.py
+de65927713304e8f27eebfeb60194d17a07f313413a7996c405d550e4c9bcd04
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_merge_pr19_reconciled.py
+7c45f5f32d3fe22c2942d4e5f680564df358c8a46d8da43d6599c173e7000029
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/tests/test_bark_control_merge_pr19.py
+17a79e914aede454f3281c36d6e4e4d6fc738a94ca9a96b2e6c39a871bb8d83c
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/REPAIR-MANIFEST.json
+3fb6075ac11bfff8f2074f927bd37eaf093919c2e7ee0bf4a7776257504202dd
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/ORIGINAL-STOP-RECONCILIATION.json
+04946f12c759b8430a1dd4d3d886be5e96ba9127f63525a1a1358245363320a9
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/PR19-WRITER-HOLD.json
+bcdf1e2d879a7db8c94b55239c79c66a842c53a46bcbfde5650af12bc1b7cf6d
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/PR19-WRITER-HOLD-RECONCILED-PREPARED.json
+535594c865cb0dd04a1ac8abfebd902ae32e7bfe34ccab018bb07f3d86eb4873
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/QUALIFIED-PR19-MERGE.json
+00da5e3c53c197116c906fd618b2cdc5827c1f8b323b83f2797360f5e58c9913
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/replay_permission_boundary.py
+651f1fa93b8daa5daff2d73167060296fe3afe8ed883ac19cb9e52e07c8911cd
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/original-bark_control_app.py
+1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/original-bark_control_merge_pr19.py
+10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/original-test_bark_control_merge_pr19.py
+7d1c3a08de2880a16bde1e661ac003ede476e901398cca718b1bc432ad37a8a2
+
+Only this new review report was written outside disposable test fixtures. No source/protected state/Git/tasks/leases/credentials/permissions/GitHub state or other chats were changed. Public official documentation was read; no live GitHub API or host call was made.

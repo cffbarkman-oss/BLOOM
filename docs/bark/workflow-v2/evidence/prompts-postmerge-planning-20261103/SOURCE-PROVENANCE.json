@@ -1,0 +1,12 @@
+{
+  "thread_id": "01a1559a-f6cf-7830-9e2a-336c9ec4cfb3",
+  "host_id": "local",
+  "title": "Bark - PROMPTS",
+  "turn_id": "01a1a0b2-ac6e-7dd2-b018-760390db85ec",
+  "message_id": "msg_04fc8cfc2181d432016ae9a7134f4c8191abd9a629741b48df",
+  "started_at": 1793697426,
+  "completed_at": 1793697632,
+  "classification": "Original assistant planning proposal; not owner approval, task admission, dispatch or activation",
+  "source": "read_thread actual final agentMessage; full text retained, no reasoning/tool internals copied",
+  "V2_active": false
+}

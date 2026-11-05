@@ -1,0 +1,10 @@
+{
+  "mode": "permission-replay",
+  "guard": "Python audit hook denies network I/O, subprocess/exec and protected App-store opens",
+  "blocked_attempts": {
+    "network": 0,
+    "process": 0,
+    "protected_store": 0
+  },
+  "scope": "Python audit events only; source inspected; mocked HTTP and dummy secrets; no OS-wide tracing claim"
+}

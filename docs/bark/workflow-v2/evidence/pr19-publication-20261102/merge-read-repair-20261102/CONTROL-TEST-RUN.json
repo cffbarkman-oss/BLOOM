@@ -1,0 +1,62 @@
+{
+  "runs": [
+    {
+      "mode": "focused-tests",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/CONTROL-OFFLINE-RUNNER.py",
+        "focused-tests"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/control/tmp/pr19-repair-control-20261102",
+      "started_utc": "2026-11-02T18:04:42.069330+00:00",
+      "finished_utc": "2026-11-02T18:04:42.214481+00:00",
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "91c612ca5880a544bb45abaa994ba7fd6d30f16fbcac76c5e9108b45742fb069",
+      "stdout_bytes": 0,
+      "stderr_bytes": 3604,
+      "audit": {
+        "mode": "focused-tests",
+        "guard": "Python audit hook denies network I/O, subprocess/exec and protected App-store opens",
+        "blocked_attempts": {
+          "network": 0,
+          "process": 0,
+          "protected_store": 0
+        },
+        "scope": "Python audit events only; source inspected; mocked HTTP and dummy secrets; no OS-wide tracing claim"
+      }
+    },
+    {
+      "mode": "permission-replay",
+      "argv": [
+        "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/CONTROL-OFFLINE-RUNNER.py",
+        "permission-replay"
+      ],
+      "cwd": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102",
+      "TMPDIR": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/control/tmp/pr19-repair-control-20261102",
+      "started_utc": "2026-11-02T18:04:42.215201+00:00",
+      "finished_utc": "2026-11-02T18:04:42.291745+00:00",
+      "exit_code": 0,
+      "stdout_sha256": "ebba9710fcb429d99cbda2ad2b95508c3ccd48021967d091f8f9ac3bcb706811",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 395,
+      "stderr_bytes": 0,
+      "audit": {
+        "mode": "permission-replay",
+        "guard": "Python audit hook denies network I/O, subprocess/exec and protected App-store opens",
+        "blocked_attempts": {
+          "network": 0,
+          "process": 0,
+          "protected_store": 0
+        },
+        "scope": "Python audit events only; source inspected; mocked HTTP and dummy secrets; no OS-wide tracing claim"
+      }
+    }
+  ],
+  "real_network_or_credentials": false,
+  "old_full_suites_or_hold_sessions_run": false
+}

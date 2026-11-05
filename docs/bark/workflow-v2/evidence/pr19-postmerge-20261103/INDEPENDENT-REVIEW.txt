@@ -1,0 +1,83 @@
+PR19 POSTMERGE — INDEPENDENT EVIDENCE RECONCILIATION
+2026-11-03T09:06:02.621183+00:00
+
+VERDICT: ACCEPT_EXACT_MERGE_AND_POSTMERGE_CODE/CI_RECONCILIATION; TASK001_ELIGIBLE_FOR_MERGED_AND_VERIFIED_CANONICAL_UPDATE.
+No concrete merge-result or postmerge-code blocker remains in the supplied evidence. This supports advancing the one accepted Task001 to Merged & Verified through the authorized canonical Issue/export/board update and readback. Those records currently remain PR / CI; this report does not claim the update has already occurred. Close the one-operation hold only after actual task closure/readback and additive operation reconciliation. This is not full-pilot/migration acceptance, a release/deployment, authority transfer or V2 activation. No merge or helper rerun is authorized.
+
+Verified result
+PR19 is closed, non-draft and merged at2026-11-02T20:08:17Z by bark-control-cffbarkman-oss[bot], ID350263885. Head42401a20069c127773eeee896f30289d9263f1bb; integration merge commit e220c1f57da6da568202988886523119d2aa7138; exact ordered parents[d9d282f871a105c2c7944383d1fc9d46ab89f05c,42401a20069c127773eeee896f30289d9263f1bb]. Target ref equals e220. Main remains a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f. Merge tree7f6f72bdeed9e93012022262d2aac616815f257e equals the independently accepted/reconstructed5945-leaf publication tree. This cryptographic tree-identity chain preserves every accepted leaf/mode, including the three Task001 source files; no new full-tree clone or source execution was required. GitHub reports the service-signed App-author commit verified/valid; this review did not independently perform PGP verification.
+I cross-checked saved PR/commit/ref JSON, all4completed successful run records, all6successful github-actions check records, matching6job IDs/run IDs/names/successful step sets and detailed test logs. Raw evidence is operator-saved authenticated connector evidence; this specialist made no new live GitHub/host request.
+
+Admission, preserved records and attempted effect
+Original ADMITTED at2026-11-02T20:07:47.142748+00:00 is within the unchanged admission interval starting15:59:49.661109 and ending21:59:49.661109UTC. STARTED canonical writer-exclusion digest042c16a960cd9daf0ec4bfe40839c504bf6b634ff1b531b3d35c597908fbba05 equals Python canonical JSON of the reviewed reconciled hold, raw hash535594c865cb0dd04a1ac8abfebd902ae32e7bfe34ccab018bb07f3d86eb4873. The nonsecret protected-installation receipt pins executed source de65927713304e8f27eebfeb60194d17a07f313413a7996c405d550e4c9bcd04, unchanged auth helper1b12959c..., original stop, launcher and exact hold. No protected qualification/key/config/token was read to make this comparison.
+The four preserved original nonsecret protected markers match their evidence copies byte-for-byte: ADMITTED, STARTED, PUT-RESULT and FAILURE. PUT-RESULT explicitly records merged:true and e220. FAILURE truthfully retains BoundaryError, last_phase READ_PR, null HTTP, merge_put_attempted:true, no automatic retry and V2 inactive. No successful process/COMPLETE receipt is invented. The protected records remain unchanged and must never be overwritten or removed to permit replay. The fixed source and exclusive one-shot/attempt guards support one PUT by this admitted command; no global audit of every possible other credential holder is claimed.
+
+Observed post-effect readback stop
+This is a successful remote merge followed by a failed helper readback, not a failed/absent merge. The exact failed READ_PR response, failed field and transient cause were not recorded. I invoked ONLY the reviewed pure pr_identity(savedPR,merged=True) against current saved PR data:PASS. Current saved commit/tree/parents/PR actor/ref also satisfy the later intended postconditions. This does not recover the original response or prove a transient platform condition, pagination problem or source bug. No new reproducible code/security defect was confirmed. Do not change or rerun the executed helper solely to manufacture a clean exit; write a separate additive reconciliation receipt referencing original success/failure bytes and this later evidence.
+
+Actual CI execution and evidence qualification
+All4workflow-run metadata heads and6check-run heads associate with e220 and conclude success. Actual checked-out code differs by event:
+- Push contract job125521048767 and runtime job125521048902 directly execute e220. Nine Python suites pass[30,20,13,14,16,1,4,12,39], total149, with nine OK results. Kernel11/11 and workspace10/10 pass, fail0/cancelled0/skipped0. The workspace navigation HTTP listener/projection test passes under actual hosted execution, closing the previously local EPERM coverage limit for this merged head. Static artifact integrity job125521048857 also passes with all recorded steps successful.
+- Pull-request contract job125521093384 and runtime job125521092784 actually check out6f313d4b887879b94f26faaaa2ffa24ca3035da7:the PR10 synthetic merge of e220 into166d679d9c4b6aad286d115f9c41628afe46a7da. They separately pass149Python+11kernel+10workspace tests with no skipped Node tests; static job125521093950 passes. These are additional PR-context results, not a second direct execution of e220. Exact merged-head qualification rests on the direct push jobs, not metadata-head inference.
+Evidence qualification PR19-POSTMERGE-EVIDENCE-F001:frequency10 if a PR-event metadata head is treated as its checkout; severity2; product20; mandatory truthful evidence-scope override. Disposition FIX ACCEPTED AND VERIFIED in revised VERIFIED.json:executed_checkout/execution_scope retain the distinction for all4detailed logs. Original assessment c10b809c... is preserved in BEFORE-CI-CHECKOUT-QUALIFICATION.json; no CI/model/test rerun occurred. Current VERIFIED SHA2560f4158c343cb210a77ef5b5b4d8e2c66233c1623454f69fcef5c202e1f11d871.
+These are actual hosted checks of the accepted baseline, not full functional/user acceptance of all13workers, live capacity, costs, recovery pilots or the whole workflow. The later local merge-interface21-test qualification is separate from the committed baseline's149Python suite count.
+
+Task/handoff preservation and state boundaries
+Current Task001 equals the corresponding current export object; Issue16, original base0c600fe8275746ec8fa4a39e33b9b3e128e74bcd, epoch1 and revision3 remain. Accepted external uncommitted handoff manifest SHA2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be remains exact. I independently hashed the actual three uncommitted worker files and confirmed:
+- scripts/bark_scorecard.py:7f38faad90eb2bde823484aca4ae143543892a7131874ec2f5a15e1b53422ae2
+- tests/test_bark_scorecard.py:d2373056e6a0fafd3dd9f20a9974b54df93228ed153ac5657fc128a87eb240a1
+- docs/bark/workflow-v2/SCORECARD-REPORT.md:86d7f8d7ec0d34948fb5b43891ad5817eb0b1726c6f1047fae7411b2f20e356c
+The previously independent corrected-component acceptance8c48103e... and actual merged-tree/CI evidence therefore support completing this same task without new implementation, reservation reassignment or worker replay. Canonical Issue/export/board closure readback is still an operator action after this acceptance; current PR / CI/owner-command-pending fields are now stale and must be advanced truthfully, not described as already closed here. MASTER-L0418/L0620 have actual permitted/authorized merge evidence. MASTER-L0419/L0621 have postmerge code evidence and can become fully Verified upon the canonical task-state update/readback. MASTER-L0822 remains at most Partially Verified while other pilot/capacity/activation requirements remain blocked; no full-readiness inference is supported.
+
+Related historical PR status
+Saved PR13 and PR18 records now show closed/merged by the same App at20:08:19Z. Their merge_commit_sha equals their already-contained respective headsa98783086567c85421fd1e8525b110185836aadb andcbcd89ae81b7a005be14597c9176480e18cfa838. These statuses are consistent with integration of their preserved ancestry through accepted PR19. The reviewed operator source has only the fixed PR19 PUT, and no additional direct merge call is reported/evidenced; do not invent separate authorized operator merges, fresh merge commits or independent approvals for13/18. Preserve their original histories and update current status descriptions. Target remains exact e220 with only the two specified parents.
+
+Hold/authority disposition
+The prior no-BASE-CAS finding remains a retained limitation of the interface, not an atomicity fix. This actual result has the exact authorized parents/tree. The admission window's expiry never released writers. After canonical Task001 closure/readback and additive reconciliation, the operator can record the one finite PR19 operation/hold completed; no automatic or interchat release is performed or authorized by this review. Old WORKING freeze, SDK pilot pause/global feature pause, Task002/recovery/DeepSeek/parallel/Opus/Grok/capacity gates remain. No historical restart, permission expansion, rollback, release/deploy or V2 activation follows. None was introduced by the reviewed source or is evidenced by this one operation. This is not a fresh universal credential/permission audit.
+
+Exact reviewed pins
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_merge_pr19.py
+de65927713304e8f27eebfeb60194d17a07f313413a7996c405d550e4c9bcd04
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_merge_pr19_reconciled.py
+7c45f5f32d3fe22c2942d4e5f680564df358c8a46d8da43d6599c173e7000029
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/scripts/bark_control_app.py
+1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/code/tests/test_bark_control_merge_pr19.py
+17a79e914aede454f3281c36d6e4e4d6fc738a94ca9a96b2e6c39a871bb8d83c
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/PR19-WRITER-HOLD-RECONCILED-PREPARED.json
+535594c865cb0dd04a1ac8abfebd902ae32e7bfe34ccab018bb07f3d86eb4873
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/pr19-merge-read-repair-20261102/RECONCILED-PROTECTED-INSTALLATION-RECEIPT.json
+e5d5f8f38c7fad1da044d07e4b24c751b84f95991e64f1cc4141f4dd3a92b22b
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/TASK-001.json
+2f03bd7432d9bb49c8c3a3d435d0128f0408f700737ff5622894fb6e87545ecb
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/tasks/CURRENT-TASK-EXPORT.json
+c4fd6729d106e982f18e62fc71f255bf1a9ffb69ced6a17e046859f15fd0ce75
+/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-001/submitted-2484c04ebea5/snapshot/MANIFEST.json
+2484c04ebea55c0b8f8c5a7d5ee42b2bbf49ba966d84e3c4f8b39aacaa6576be
+
+Saved postmerge evidence SHA256 inventory
+ALL-RUNS.json 54762bytes 939151e09808491dd72b76d936a576d8311c287afb584ad963980cf655b0bcd4
+BEFORE-CI-CHECKOUT-QUALIFICATION.json 7336bytes c10b809c5ecf24fdf9c8d9d9760c17c7e1d15b55a8865f534fcb8573c466c908
+CHECKS.json 21519bytes abe32706f71c08382f6dfd443baf9036ba8f500fba021e24a575d206e193d42f
+COMMIT.json 3054bytes d3d0d8ecf69b548271dbf541c1b81cabf705827bb238938539b4ba30fbf1a348
+JOB-125521048767.log 57963bytes 7d7c2c23b3566f7b0249ade39b04f4a26416ea5cbc889415b17adb9e605b9d96
+JOB-125521048902.log 36963bytes 0c267a9a0ca2dd7e53d8819d1e157ab25ad15828b0175277da16bf3b20675eac
+JOB-125521092784.log 38006bytes 7853a17e90a1cf3e6b494edfda3cc4edb20d39a81ad66efd9de23ef3a52bdeed
+JOB-125521093384.log 59010bytes 67da7a199b3a8a763822d6d7d53956617d417aa5d8cecbd31d000752e4118164
+MAIN-REF.json 339bytes 84f96ce6867898a2d03bad128dfd50cb0a5a6149e895f57bf4da27dda8cd7344
+ORIGINAL-ADMITTED.json 422bytes 2098b0decba6b6ff67cb6cd0f5e3219ecb0f6aaf8e4d4bf1214ce5a7f70a3e74
+ORIGINAL-FAILURE.json 243bytes 0943430b48bd24a24e81cc6ff77366afb0a44be4335e7c11db1db39a2f52acc6
+ORIGINAL-PUT-RESULT.json 110bytes 7878f154f335477589455f17794106da87b9dda87d7c78a031363aafd90e6b71
+ORIGINAL-STARTED.json 819bytes 081edcd19c4faf170ae31fb5a1ac2730760ce87bb0473f0846011d79f509fb0a
+PR-JOBS-0.json 689bytes d36063626859f8476098815113d1558817ce1550141ffe439df997aa26d381c5
+PR-JOBS-1.json 2148bytes a2f42256938784c8725a99664ce7e3d1c82445af5a95559ee7442e85b12029f2
+PR19.json 19372bytes 0ae70f93fab0c28e0806d442df133a525ce88fd60199c533b659435337ce60f9
+PUSH-JOBS-0.json 2148bytes b6a6d35b916e87ae88fb2525f58490ca4754d37607a7791ae99ee5b628caec2f
+PUSH-JOBS-1.json 689bytes 22585fadf24d196f4898ffb2ddfa5ce49e4ff164b4ebc3fa62cef000e0853145
+PUSH-RUNS.json 27368bytes 5797d630851a239d61661e2280f0d3e4cb90101dfd2d43bd14fbe5776c3b77fa
+RELATED-PR13.json 20504bytes d36f89dcc0b263ca0b1f721b0278c17799db30599994d01ce697fe5ba2c8f2e5
+RELATED-PR18.json 20154bytes 7edef66f68537513844568d3ea9c2416407c65476619508bd4d51d8b5d056625
+TARGET-REF.json 458bytes 30812191cc4569497f53fa48013b579ef2df07a5b3c9777b2667b126a0dbf49e
+VERIFIED.json 8215bytes 0f4158c343cb210a77ef5b5b4d8e2c66233c1623454f69fcef5c202e1f11d871
+
+Only this report was written. No merge/main/model/feature execution or tests were run; only pure saved-data/identity checks. No credentials/config/tokens, other protected state, Git/Issue/board/task/authority changes or external messages were accessed/performed. Original four nonsecret operation markers were read and preserved exactly.

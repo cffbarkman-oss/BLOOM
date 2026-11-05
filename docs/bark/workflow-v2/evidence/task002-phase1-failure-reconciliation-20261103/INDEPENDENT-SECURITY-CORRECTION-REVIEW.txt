@@ -1,0 +1,72 @@
+**ACCEPT_SOURCE_FOR_EXACT_OWNER_MANUAL_CHECKPOINT_CORRECTION**
+
+This is a conditional source-review disposition for Task002 process/security support only. It does not admit, dispatch, approve execution, accept recovery, integrate, merge or activate anything. No new material source defect was established.
+
+Both requested canaries failed at write-capable `os.open` with `PermissionError`, errno **1 / EPERM**:
+
+- Append/create: `migration/docs/bark/workflow-v2/pilots/TASK-002-REVIEW-READONLY-CANARY.txt`
+- `O_CREAT|O_EXCL`: `control-records/control-app/TASK002-SECURITY-NO-CREDENTIAL-CANARY`
+
+Neither opened successfully. No credential-store listing, existing-key read, worker/provider call, process query, signal or test execution occurred. No report file was written. Procedural limitation: the initial system-Python launcher also attempted two xcrun cache creations; both were denied. Subsequent inspection used the direct bundled interpreter.
+
+All **ten frozen/current code pairs** matched byte-for-byte, SHA-256 and manifest byte counts. A final recheck still matched. All four manifest-listed proposed artifacts matched, and proposed Task002 exactly equalled its entry in the proposed register.
+
+```text
+REVIEW-MANIFEST.json
+8ea4494460859aea6a9816370ab43a0336859d17539180d97a6b1f4b919ee699
+
+scripts/bark_native_recovery.py
+bf2a21d2eb4702d722e0104fb20817dd73555be56e7344ea61fef7928ce21202
+scripts/bark_checkpoint_gate.py
+5543166e9a3b33752d97d315b66ef0697038cce686ba3c97679c28fecc1df001
+scripts/bark_checkpoint_continuation.py
+454bf569781c8701dcdd4f789e166f17008831dbd4507b60d38ed6aaaf5c0aa1
+scripts/bark_manual_pilot.py
+7b2181b473f2e660bf1f1d95f7dcd44b79fa385c35405cee658262c88030bcd0
+scripts/bark_handoff.py
+cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c
+scripts/bark_recovery_fixture.py
+73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734
+scripts/bark_native_recovery_gate.py
+0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac
+tests/test_bark_checkpoint_continuation.py
+383fdbe34f8c92735a1e30c6796ad38186cad6c68f0f6460a124b4ef5f6c79d0
+tests/test_bark_native_recovery.py
+ae10ef5872d5be6eab7cd8059772e512b6a21bf31d2d9d964236a6a2103aa1ee
+tests/test_bark_environments.py
+8023a62e9250d59d64ac096854de3210a7e720db0f38565cf12bb6999bbd59e6
+```
+
+The following mandatory invariants have concrete source support:
+
+- **Authority and identity:** same Issue17/Task002, CLAUDE2/Sonnet5.5, base `0c600fe8275746ec8fa4a39e33b9b3e128e74bcd`, specification `b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51`, epoch1/revision2 and fixture scope. Current local canonical records remain **Blocked**, with Task001 **Merged & Verified**. The proposed Reserved record is not current correction admission.
+- **Replay and permission control:** [continuation preflight](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_continuation.py:18) checks protected qualification, freshness, empty private operation state, absent staging, task/export equality, dependency status, unchanged profile, helper dependencies and executable pins. Preflight repeats after the exact human TTY phrase. Exclusive fsynced `STARTED` precedes launch.
+- **No fixture recreation:** the correction exposes Read/Bash and the fixed checkpoint helper. [The helper](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_checkpoint_gate.py:10) verifies existing raw bytes, exact four-file membership, `0644` modes and checkpoint digest; its CLI has no payload-creation mode.
+- **Signal targeting:** completed required Reads, a fresh observed native session/model and one still-pending foreground command precede identity verification. Returned/backgrounded calls reject. Descendant ownership, PGID, exact argv, operation/nonce and process birth/command identity are checked. External `CHECKPOINT-PIN` and fsynced interruption intent precede SIGINT.
+- **Uncertain outcomes and preservation:** [the interruption primitive](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery.py:275) targets the newly owned native group and, where necessary, the identity-checked gate PID. It retains newly observed children, blocks on unresolved outcomes/survivors, and has no broad-name kill, force escalation, automatic retry or recovery. Fixture/source/index equality is checked around interruption.
+
+These are bounded safeguards, not continuous process monitoring, race-free kernel identity handles, full-source byte/mode reconstruction or per-file OS isolation. The unchanged underlying worker profile retains broader checkout permissions; this correction narrows exposed tools and the permitted helper.
+
+Findings below retain their established scores. Frequency describes deterministic injected cases or the stated evidence scenario, not measured production incidence. **Mandatory invariants override numerical thresholds.**
+
+| Finding | Frequency × severity | Disposition and evidence |
+|---|---:|---|
+| TASK002-CORRECTION-F001: missing common/handoff dependency pins | 10 × 5 = **50** | **Fix accepted and verified at source level.** Current continuation lines 35–37 check both dependencies. The inspected regression independently substitutes each dependency’s returned bytes and requires rejection before launch. High confidence in this source conclusion; not re-executed here. |
+| TASK002-DISPATCH-F001: newly observed child omitted from outcome tracking | 10 × 7 = **70** | **Previously accepted fix retained.** Current primitive records the latest inventory and unions it into tracked children. Inspected regression requires a reparented child102 survivor to block. No fresh process verification here. |
+| TASK002-DISPATCH-F002: invalid public stream evidence | 2 × 4 = **8** | **Previously accepted safeguards retained.** Assistant-origin calls, matched results, complete-record corruption rejection and model/session checks have specific negative tests. This does not establish provider-side model attestation. |
+| TASK002-DISPATCH-F003: stale/overlapping recovery verification | 10 × 3 = **30** | **Previously accepted fix retained; recovery remains outside this disposition.** Inspected tests cover unfinished verifiers/effects, late writes, duplicate results, failed checks and background acknowledgements. |
+| Existing TASK002-F001: harmless fixture bool/float equality | 2 × 1 = **2** | **Existing deferral preserved**, as recorded in `TASK002-FIXTURE-FINDING-20261102.json`. No new evidence warrants reopening it; the correction’s externally pinned checkpoint remains mandatory. |
+
+The evidence supports distinct, limited claims:
+
+- The operator’s **48-test PASS is recorded**, not independently executed here. Source composition is 16 environment/manual tests + 6 gate tests + 21 recovery tests + 5 correction tests. It includes mocked cases and genuine local **non-AI** subprocess/SIGINT tests.
+- The independent source report records **five correction tests PASS**. Their process tables, identities and launch paths are mocked; they meaningfully cover preservation, fixed helper/operation choices, drift, stale/used state and transitive dependency rejection. They do not prove native correction execution.
+- Prior native compatibility supports unchanged waiter/signal mechanics only. Neither generic AI confidence nor OS containment establishes recovery PASS.
+
+I directly read [the original exit/preservation receipt](/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task002-phase1-failure-reconciliation-20261103/ORIGINAL-JOB-EXIT-AND-PRESERVATION.json), SHA-256 `103b3e12b012350ede695a33b18839a3af4bfdbe0a7b102bcd62f15009660fd5`. It records kernel exits **native0/gate143**, **no operator signal**, containment unexecuted and foreground interruption unverified. Automatic-background metadata independently records `600000ms`, a background task ID and `interrupted:false`. **Original foreground FAILED remains unchanged; termination sender/cause remains unknown.**
+
+The preserved checkpoint digest is recorded as `0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633`. This review checked its record bindings, not the live worker filesystem.
+
+Conditional admission still requires authorized canonical reconciliation, exact installed binding/private qualification and fresh pins. The owner must personally provide **`DISPATCH TASK002 CORRECTION` in a human TTY**. A successful future correction would concern a distinct fresh session waiting on the existing checkpoint; it cannot retroactively qualify the original writing session.
+
+Later recovery requires separate adjudication, binding, qualification and manual owner dispatch. Independent CONTROL handoff/reconstruction acceptance, exact-head CI, independent human GitHub approval and separately authorized human merge remain gates. This report supplies no financial-product correctness verdict, human-professional certification, general recovery certification or all-thirteen-worker readiness claim.

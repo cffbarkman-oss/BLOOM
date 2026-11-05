@@ -1,0 +1,9 @@
+{
+  "utc": "2026-11-02T16:00:37.286499+00:00",
+  "id": "complete-approved-workflow-implementation",
+  "name": "Complete approved workflow implementation",
+  "status": "PAUSED",
+  "target_thread_id": "01a0f7d6-406e-7a21-9a49-5f146c55f68d",
+  "config_sha256": "a12ef96ef6c20fe10c65c55eb575a878ec1543c14bad7aca4c8972b43bafe928",
+  "qualification": "Only matching legacy follow-up metadata/status retained. No automation edit, resumed task or protected-project source import. No claim of other-host schedulers."
+}

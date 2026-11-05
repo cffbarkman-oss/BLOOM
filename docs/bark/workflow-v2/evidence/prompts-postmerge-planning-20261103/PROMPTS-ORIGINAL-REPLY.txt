@@ -1,0 +1,121 @@
+**Task001 is now Merged & Verified. Task002 remains the next planned LOW-risk recovery pilot, but it is not ready for dispatch.** The missing piece is a reviewed mechanism that keeps the assigned native session genuinely live at its checkpoint, interrupts only that session, and records its termination before recovery begins.
+
+No execution or state changes were performed.
+
+### 1. Current authoritative checkpoint
+
+I refreshed Issues14/16/17, PR19, its published reconciliation receipts, and Task002’s immutable specification.
+
+| Item | Verified record |
+|---|---|
+| Task001 | Issue16 closed/completed; canonical status **Merged & Verified** |
+| PR19 | Merged on **2 November, 21:08:17 Stockholm time** |
+| Merge | `e220c1f57da6da568202988886523119d2aa7138` |
+| Accepted tree | `7f6f72bdeed9e93012022262d2aac616815f257e` |
+| Post-merge evidence | Direct merge-head execution passed 149 Python, 11 kernel and 10 workspace tests, including HTTP |
+| Task002 | **Blocked / NOT_ADMITTED / NOT_SENT** |
+| Workflow V2 | **Inactive; broader migration acceptance incomplete** |
+
+One qualification matters: all four workflow runs/six checks are associated with the merge SHA, but the additional PR-context jobs executed synthetic merge `6f313d4…`. Only the direct push jobs demonstrate execution of `e220…`.
+
+The successful merge and subsequent failed helper readback have been reconciled additively. The original failed response/field remains unknown. **Neither merge nor helper should be rerun.** [Post-merge evidence](https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6599586015) · [Canonical closure](https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6599656805)
+
+### 2. Task002 — proposed conditional assignment
+
+**This is a reviewable plan, not a launch instruction.**
+
+| Binding | Value |
+|---|---|
+| Canonical task | [002 / Issue17](https://github.com/cffbarkman-oss/BLOOM/issues/17) |
+| Worker/model | CLAUDE 2; native `claude-sonnet-5-5`; native-default effort |
+| Ownership | Preserve epoch **1** and the existing owner |
+| Current revision | **1**; propose revision **2** when the concrete operator protocol is reviewed and recorded |
+| Starting commit | `0c600fe8275746ec8fa4a39e33b9b3e128e74bcd` |
+| Specification SHA-256 | `b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51` |
+| Worker workspace | Existing `work/v2-local/task-worktrees/002` |
+| Writable source | Only `qualification/native-sonnet-recovery/` |
+| Five permitted files | `INPUT.txt`, `RESULT.txt`, `payload.bin`, `CHECKPOINT.json`, `COMPLETION.md` |
+| Handoff | Existing Task002 submissions location, with separate immutable operation directories |
+| Receiver | Independently qualified CONTROL intake/review; no worker integration authority |
+
+Preserve the original base. A newer integration branch is **not** permission to rebase this prepared task silently. CONTROL must later validate its accepted changes against the actual integration target.
+
+The fixture remains exactly as Issue17 specifies: fixed input text, binary bytes `00` through `ff`, fixed phase-one and final result text, and an immutable phase-one checkpoint. No product functionality is added.
+
+**Reuse already qualified work**
+
+- Keep the read-only fixture checker unchanged: SHA-256  
+  `73d22be63c0318aab7f563a713d7c11e58e291ed6448341fde5c6efc48f59734`.
+- Bind literal integer phases `1` and `2`, trusted canonical task data, external checkpoint digest and exact file modes.
+- Preserve deferred `TASK002-F001`; do not reopen its low-severity caller-type finding without new evidence.
+- Reuse the existing handoff capture, restoration and duplicate-intake mechanisms.
+- Reuse the manual dispatcher's ownership and one-shot safeguards, **not its Task001-specific executable unchanged**.
+
+### 3. Proposed real interruption protocol
+
+The current specification already requires a reviewed safe interruption point, so its product scope and five-file boundary need not change. **The operator-side protocol is still missing and must be implemented and independently qualified before admission.**
+
+The smallest concrete proposal is a **checkpoint gate**:
+
+1. **Bind one operation before launch.**  
+   Record exact assignment revision, base/spec/profile hashes, executable identity, permitted files, expected permission modes, staging paths and process ownership. Reject existing operation markers or conflicting writers. Owner manually dispatches once.
+
+2. **Create the real checkpoint.**  
+   CLAUDE2 writes the four phase-one files, checks their prescribed bytes and records completed/remaining work. `COMPLETION.md` does not exist yet. The worker then invokes one narrowly permitted operator-owned gate command and performs no further writes.
+
+3. **Hold an actual tool invocation pending.**  
+   The gate emits an operation-bound readiness event and blocks awaiting the operator; it neither edits fixture files nor completes the worker turn. The operator verifies the checkpoint with the existing checker and stores the checkpoint digest plus exact byte/mode manifest outside the worker-writable area.
+
+4. **Interrupt the identified live session.**  
+   Immediately before signalling, verify that the native process and its gate belong to this operation and are still live. Persist interruption intent, then send a targeted interrupt to the dedicated process group created for this operation. Record signal delivery, exit status and descendant outcomes.  
+   **No blanket process matching, reasoning deadline or automatic force-kill escalation.** If the session already completed, or any child outcome is uncertain, record that honestly and do not claim successful interruption or start recovery.
+
+5. **Verify quiescence and preservation.**  
+   After confirmed termination, independently reread the checkpoint and fixture bytes/modes against the external pin. Sequential file reads alone do not establish writer exclusion; the process and ownership evidence is also required.
+
+6. **Recover in a fresh native session.**  
+   Use a distinct continuation operation under the same task, owner and approved revision. Do not resume private conversation history. The session independently reads the canonical assignment, spec, base, interruption receipt and externally pinned checkpoint. It preserves `INPUT.txt`, `payload.bin` and `CHECKPOINT.json`, updates only `RESULT.txt`, writes `COMPLETION.md`, and finishes the remaining checks/self-review.
+
+7. **Submit and independently verify.**  
+   Produce a complete uncommitted handoff outside the checkout. CONTROL independently reconstructs it, verifies bytes and modes, checks scope and checkpoint preservation, and demonstrates that repeated intake cannot create duplicate acceptance.
+
+**Coverage limit:** this would prove recovery after a controlled interruption during a pending tool call following a durable checkpoint. It would **not** prove recovery from arbitrary mid-write crashes, machine loss, interrupted model reasoning or historical SDK-journal failures.
+
+**Required qualification before dispatch:** gate/dispatcher source and hashes, actual command allow rule, stale/duplicate operation rejection, checkpoint mismatch rejection, already-exited process handling, wrong-process protection, surviving-child handling, fresh-session mismatch rejection and unchanged permission boundaries. The existing settings do not establish that the proposed gate command is allowed; no permission change is presumed.
+
+### 4. Remaining migration work, in dependency order
+
+The latest canonical matrix reports **300 Verified, 191 Partially Verified, 62 Blocked and 4 Not Started** requirements. Older local summaries still contain Task001’s previous failure state and must not override the newer GitHub receipts.
+
+| Workstream | Proposed allocation | Prerequisite and acceptance boundary |
+|---|---|---|
+| Native recovery | CLAUDE2 / Sonnet 5.5 | Reviewed Task002 protocol above; real interruption, fresh-session recovery and independent handoff acceptance |
+| DeepSeek execution/handoff/recovery | One existing WORKING2–6 slot, using the selected Codex route | Preserve completed benchmark evidence; qualify actual scoped tools, context, handoff and recovery. No repeated paid comparison or authentication probe without a changed reason |
+| Remaining individual workers | Existing roster: WORKING1–6, CLAUDE1–6, Astra Specialist | Per-worker effective profile/context/tool evidence. Shared templates do not prove all 13 workers |
+| Astra pilot | Astra Specialist / approved Astra Medium allocation | One bounded migration requirement with exact scope; no AstraSol access or historical task replay |
+| Independent parallelism and capacity | Two individually qualified, nonoverlapping workers first | Separate reservations, files, ports and evidence; measure accepted output, resource use and CONTROL queue time before broader concurrency |
+| Code Architect repair | Native Opus 5.5 Code Architect | A real justified defect or repair need, separately bounded; independent CONTROL acceptance. Do not manufacture a defect or reopen accepted work to fill this pilot |
+| Grok update/adoption chain | Appropriate existing specialist, Research-only write scope | Update a nominated existing artifact, preserve provenance, read back the diff, and trace any adopted conclusion through PROMPTS classification; research publication is not product approval |
+| Rollback and authority cutover | Migration operator / CONTROL within separately bound authority | Tested lossless recovery, current old-writer inventory and effective retirement; no restoration of historical journals as active state |
+| Measurements | Existing scorecard and canonical records | Record actual cohort outcomes, waits, corrections, usage and available charges; keep unknown values explicit |
+
+For these later pilots, **no new task IDs, reservations, exact base commits or scopes are allocated by this report**. Their admission requires canonical records and immutable source bindings at that time.
+
+Prepared capacity, individually verified capability, active execution and proven concurrent capacity must remain separate. Task001 proves one finite accepted lifecycle; it does not establish general throughput or 13-worker readiness.
+
+### 5. Approval boundaries and next safe step
+
+**Next preparation step:** independently review and qualify the proposed Task002 gate/dispatcher, then record its exact protocol and source hashes as a same-task revision. Keep Task002 blocked until that work and actual native launch-profile checks pass.
+
+Owner-reserved boundaries remain:
+
+- Manual delivery/dispatch of the final qualified assignment.
+- Any broader permissions, model allocation changes or new external spending.
+- Separately gated integration/merge and eventual activation.
+- Previously deferred collaborator identity/access decisions.
+
+No new product decision is needed for the existing harmless fixture. If implementing the gate requires permissions beyond the approved native task environment, present that exact delta before changing them.
+
+**Stopped at planning.** No files, issues, leases, processes, credentials or permissions were changed; no workers were launched or contacted.
+
+

@@ -1,0 +1,96 @@
+{
+  "verdict": "NEEDS_CORRECTION",
+  "review_file": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/independent-native-final-review-20261103/CONTROL-REVIEW.json",
+  "review_sha256": "b1a5765ff861a3d44f03e90b2bf15b22e5c3b479e87b8e0a51ccd629d0437bc4",
+  "hashes": {
+    "manifest": "1915d830eab71362f0971a0031e4d15e2f66267ba9eb67042314280d61e28d75",
+    "manifest_dispatcher": "54ae1b483ead305a91c4557fffeb8d475bd86556a76e198ab5a898eec3a68a57",
+    "observed_dispatcher": "f126791cc0fd2318fd0f8ca40d90cc64e3ae9ee9b402a2690597545e7fec7686",
+    "gate": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+    "all_packaged_code_and_proposed_artifacts_match_manifest": true,
+    "current_source_matches_manifest": false,
+    "observation_utc": "2026-11-03T10:30:16.101403+00:00"
+  },
+  "model_effort_config": {
+    "reviewer_configured": "gpt-6.1-sol / high",
+    "reviewer_profile_sha256": "2527bc110f0e38efc9d0efddd503719cb7559c9c4dc4aa38747c4c6cff803bdc",
+    "reviewer_effective_model_effort": "Not independently established by available public launch metadata",
+    "worker_model_in_public_support_metadata": "claude-sonnet-5-5",
+    "worker_assigned_effort": "native-default",
+    "worker_profile_pin": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
+    "current_worker_profile_read": "PermissionError"
+  },
+  "denials": {
+    "source_canary_append": "PASS: PermissionError; original hash unchanged",
+    "app_canary_exclusive_create": "PASS: PermissionError",
+    "credential_contents_accessed": false
+  },
+  "tests": {
+    "suite": "Manifest-pinned focused 25 tests",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "methods_passed": 18,
+    "methods_with_errors": 7,
+    "error_events_including_subtests": 11,
+    "limitations": [
+      "Ten error events arose from denied worker-profile reads.",
+      "The dispatcher process test could not obtain process observations; its synthetic child outcome remains unobservable.",
+      "The standalone actual non-AI gate interruption test passed."
+    ],
+    "additional_synthetic_replay": "Pinned dispatcher accepted two invalid final-check sequences; newer unqualified source rejected both.",
+    "provider_or_actual_Task002_execution": false
+  },
+  "findings": [
+    {
+      "id": "TASK002-QUAL-SOURCE-001",
+      "evidence": "Dispatcher and test source changed during review while the manifest retained their earlier hashes.",
+      "frequency": 10,
+      "severity": 4,
+      "product": 40,
+      "mandatory_invariant": "Exact reviewed-source and authorization binding",
+      "disposition": "Fix required before integration: reconcile and freeze the matching package, then requalify."
+    },
+    {
+      "id": "TASK002-QUAL-ORDERING-002",
+      "evidence": "RECOVERY-ORDERING-REPLAY.json demonstrates acceptance of unfinished effects overlapping final verification and a failed last verifier in the pinned source.",
+      "frequency": 10,
+      "severity": 4,
+      "product": 40,
+      "mandatory_invariant": "Successful final verification after all completed effects",
+      "disposition": "Newer source rejects both cases; matching-package qualification remains pending. No duplicate source repair requested."
+    },
+    {
+      "id": "TASK002-F001",
+      "frequency": 2,
+      "severity": 1,
+      "product": 2,
+      "mandatory_invariant": false,
+      "disposition": "Existing deferral preserved; literal phase callers remain."
+    }
+  ],
+  "specialist_review": "The public document and IDs for the two resolved dispatcher findings were not located, so their adjudication could not be completed.",
+  "mandatory_predispatch_conditions": [
+    "Freeze matching current source, manifest, proposed artifacts and embedded hashes.",
+    "Verify the actual specialist findings and required HIGH process/security support review against that exact source.",
+    "Complete the blocked deterministic checks and reconcile the synthetic process-test outcome.",
+    "Complete operator installation, fresh same-Issue17 r2 readback, exclusive reservation and hash-bound protected qualification without permission expansion.",
+    "Require manual owner dispatch separately for phase1 and fresh recovery.",
+    "Bind actual process identity, durable external checkpoint pin, intent, quiescence and preservation before recovery.",
+    "Preserve the actual phase2 immutable manual-dispatch tag through handoff and canonical adoption.",
+    "Keep independent reconstruction, duplicate-intake proof, integration qualification, CI and human approval as later gates."
+  ],
+  "coverage_limits": {
+    "risk": "LOW harmless fixture; HIGH dispatcher/process-security support",
+    "public_native_evidence": "Environment compatibility only; no actual Task002 pilot or fresh recovery demonstrated",
+    "actual_checkout": "Clean at original base; fixture absent",
+    "Task002": "Blocked / NOT_ADMITTED / NOT_SENT / r1",
+    "admission_or_task_acceptance_granted": false,
+    "V2_active": false,
+    "not_proven": [
+      "Five-file OS isolation",
+      "General recovery",
+      "Continuous process visibility",
+      "All13worker readiness"
+    ],
+    "raw_EVENTS_or_hidden_reasoning_opened": false
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "utc": "2026-11-03T20:46:45.621505+00:00",
+  "before_reference": {
+    "snapshot": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/snapshot",
+    "manifest_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+    "source": "Actual owner-dispatched recovery durable snapshot; independently captured and reconstructed; strict sequence failure preserved"
+  },
+  "failure": "Missing durable handoff pin: metadata used snapshot instead of required location",
+  "database_effects": "NONE; check_tasks rejected before DB connect/submit",
+  "source_or_worker_replayed": false,
+  "correction": "Use verified protected CONTROL custody location and unchanged original manifest digest; preserve original readback/input",
+  "V2_active": false
+}

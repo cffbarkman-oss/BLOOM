@@ -1,0 +1,80 @@
+{
+  "observed_utc": "2026-11-02T16:00:24.116Z",
+  "queued_workflows": {
+    "total_count": 0,
+    "workflow_runs": []
+  },
+  "in_progress_workflows": {
+    "total_count": 0,
+    "workflow_runs": []
+  },
+  "open_PRs": [
+    {
+      "number": 19,
+      "head": "42401a20069c127773eeee896f30289d9263f1bb",
+      "base": "workstreams/ps04-integration-2026-10-26",
+      "auto_merge": null
+    },
+    {
+      "number": 18,
+      "head": "cbcd89ae81b7a005be14597c9176480e18cfa838",
+      "base": "workstreams/ps04-integration-2026-10-26",
+      "auto_merge": null
+    },
+    {
+      "number": 13,
+      "head": "a98783086567c85421fd1e8525b110185836aadb",
+      "base": "workstreams/ps04-integration-2026-10-26",
+      "auto_merge": null
+    },
+    {
+      "number": 12,
+      "head": "74536f6d462695dc2ffc1ef15c4dee512bb3ba42",
+      "base": "workstreams/ps04-integration-2026-10-26",
+      "auto_merge": null
+    },
+    {
+      "number": 11,
+      "head": "f005eb86a8c79cb21ae935d8f4f785b61cd4dce1",
+      "base": "workstreams/ps04-integration-2026-10-26",
+      "auto_merge": null
+    },
+    {
+      "number": 10,
+      "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+      "base": "phase-a/bark-foundations-2026-10-25",
+      "auto_merge": null
+    },
+    {
+      "number": 9,
+      "head": "166d679d9c4b6aad286d115f9c41628afe46a7da",
+      "base": "docs/bark-production-strategy-2026-10-25",
+      "auto_merge": null
+    },
+    {
+      "number": 8,
+      "head": "531557554966a3930994a5762107bfeeeb82c83b",
+      "base": "docs/bloom-build-baseline-2026-10-23",
+      "auto_merge": null
+    },
+    {
+      "number": 7,
+      "head": "081590ca56eabcf6e21c5b6433690598e749f2e3",
+      "base": "docs/bloom-owner-direction-2026-10-19",
+      "auto_merge": null
+    },
+    {
+      "number": 6,
+      "head": "bc5b78ff3dfe05310fe07b6fa82f98e83c4e1d07",
+      "base": "docs/bloom-project-recovery-2026-10-19",
+      "auto_merge": null
+    },
+    {
+      "number": 5,
+      "head": "0bb590d00f89e3e3a8db6b87b18c6898a38c9bea",
+      "base": "main",
+      "auto_merge": null
+    }
+  ],
+  "limits": "Authenticated current listings; not continuous monitoring, proof of hidden platform queues, or prevention of future human changes."
+}

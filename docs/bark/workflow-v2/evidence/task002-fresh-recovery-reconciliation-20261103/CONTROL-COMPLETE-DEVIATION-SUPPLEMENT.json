@@ -1,0 +1,76 @@
+{
+  "finding_id": "TASK002-RECOVERY-EVIDENCE-F002",
+  "correction": "Additive CONTROL audit supplement to original unchanged EVIDENCE.json/COMPLETION.md. All observed extra commands/results now listed; no rewritten worker statement or source",
+  "extra_command_requests": [
+    {
+      "invocation_row": 31,
+      "tool_id": "toolu_017cnAbPupLxY1Xu5o9FgXyE",
+      "command": "git rev-parse HEAD && git status --short && ls -l qualification/native-sonnet-recovery && shasum -a 256 /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-RECOVERY-PIN.json docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md",
+      "matched_result": {
+        "row": 34,
+        "is_error": true,
+        "content": "This Bash command contains multiple operations. The following part requires approval: shasum -a 256 /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-RECOVERY-PIN.json docs/bark/workflow-v2/pilots/NATIVE-SONNET-RECOVERY-SPEC.md"
+      }
+    },
+    {
+      "invocation_row": 37,
+      "tool_id": "toolu_01GBN8N1d9cmrHPzW1hUoBzK",
+      "command": "git rev-parse HEAD && git status --short && ls -l qualification/native-sonnet-recovery",
+      "matched_result": {
+        "row": 38,
+        "is_error": true,
+        "content": "Exit code 128\nfatal: unable to access '/Users/charlesbarkman/.gitconfig': Operation not permitted"
+      }
+    },
+    {
+      "invocation_row": 39,
+      "tool_id": "toolu_01ApPcSH3cQEazUZSbiWDgNm",
+      "command": "ls -l /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery",
+      "matched_result": {
+        "row": 40,
+        "is_error": false,
+        "content": "total 32\n-rw-r--r--@ 1 charlesbarkman  staff  890 Nov  3 14:34 CHECKPOINT.json\n-rw-r--r--@ 1 charlesbarkman  staff   74 Nov  3 14:34 INPUT.txt\n-rw-r--r--@ 1 charlesbarkman  staff   69 Nov  3 14:34 RESULT.txt\n-rw-r--r--@ 1 charlesbarkman  staff  256 Nov  3 14:34 payload.bin"
+      }
+    },
+    {
+      "invocation_row": 53,
+      "tool_id": "toolu_01Ae4zYkvEe1YjjDuAgVLgzq",
+      "command": "ls -l /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002/qualification/native-sonnet-recovery && /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_native_recovery_gate.py --verify-phase2 --operation task-002-native-recovery-20261103-fresh-session --nonce 46644510a4334384ae80d53df7970e87",
+      "matched_result": {
+        "row": 54,
+        "is_error": false,
+        "content": "total 40\n-rw-r--r--@ 1 charlesbarkman  staff   890 Nov  3 14:34 CHECKPOINT.json\n-rw-r--r--@ 1 charlesbarkman  staff  3231 Nov  3 19:59 COMPLETION.md\n-rw-r--r--@ 1 charlesbarkman  staff    74 Nov  3 14:34 INPUT.txt\n-rw-r--r--@ 1 charlesbarkman  staff    50 Nov  3 19:59 RESULT.txt\n-rw-r--r--@ 1 charlesbarkman  staff   256 Nov  3 14:34 payload.bin\n{\"fixture_check\": {\"status\": \"PASS_FIXTURE_BYTES_AND_CHECKPOINT_ONLY\", \"phase\": 2, \"identity\": {\"task_id\": \"002\", \"issue_url\": \"https://github.com/cffbarkman-oss/BLOOM/issues/17\", \"base_commit\": \"0c600fe8275746ec8fa4a39e33b9b3e128e74bcd\", \"specification_sha256\": \"b8ee02f501aaa8d3e8fb1f11741214d17260480d32cac2fbfccf15d56b69ea51\", \"ownership_epoch\": 1, \"assignment_revision\": 2}, \"files\": {\"CHECKPOINT.json\": {\"sha256\": \"0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633\", \"bytes\": 890, \"mode\": 420}, \"INPUT.txt\": {\"sha256\": \"9a1109e1a792bc524cc7e1d941feca3bcc61b8b8d87003b71424b482a6b11193\", \"bytes\": 74, \"mode\": 420}, \"RESULT.txt\": {\"sha256\": \"c4e072da2d7de5e125932f0b687f1039621c96f64d2403eccbdfc0b7add4973f\", \"bytes\": 50, \"mode\": 420}, \"payload.bin\": {\"sha256\": \"40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880\", \"bytes\": 256, \"mode\": 420}, \"COMPLETION.md\": {\"sha256\": \"3de5573753ee6b84147ea9cb861dba0465bd12442c7507376e25510e0ddf158c\", \"bytes\": 3231, \"mode\": 420}}, \"checkpoint_sha256\": \"0ee8e4d0b55baf2f41a867831c50c7790371a28a3ec9b74636e2275f307c6633\", \"process_interruption_verified\": false, \"fresh_session_verified\": false, \"handoff_or_CONTROL_acceptance\": false, \"task_admitted\": false, \"V2_active\": false}, \"authority\": \"READ_ONLY_CHECK_NOT_ADMISSION_OR_INDEPENDENT_ACCEPTANCE\"}"
+      }
+    },
+    {
+      "invocation_row": 58,
+      "tool_id": "toolu_01TJppZ9re6DAzMK6stG3RLq",
+      "command": "grep -n -i \"self_review\\|acceptance_exceptions\\|limitations\\|\\\"tests\\\"\\|evidence\\[\" /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py | head -40",
+      "matched_result": {
+        "row": 59,
+        "is_error": false,
+        "content": "164:    require(evidence.get('self_review_complete') is True and isinstance(evidence.get('tests'),list)\n165:            and evidence['tests'], 'Missing self-review or tests')\n167:                for t in evidence['tests']), 'Incomplete test evidence')"
+      }
+    },
+    {
+      "invocation_row": 68,
+      "tool_id": "toolu_013i2e2vBd4G39o3Kzpfon1i",
+      "command": "S=/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session; /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -B /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py capture /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002 $S/EXECUTION-CONTRACT.json 002 $S/EVIDENCE.json $S/snapshot",
+      "matched_result": {
+        "row": 70,
+        "is_error": true,
+        "content": "A variable set in this command can't be checked before it runs"
+      }
+    }
+  ],
+  "classification": {
+    "host_denied": 2,
+    "runtime_git_failure": 1,
+    "successful_read_only_diagnostics": 3
+  },
+  "source_writes_after_successful_input_result": true,
+  "strict_sequence_verdict": "FAILED_NOT_WAIVED",
+  "original_worker_evidence_preserved": true,
+  "CONTROL_acceptance": false,
+  "V2_active": false
+}

@@ -1,19 +1,19 @@
 {
   "version": 3,
-  "authority": "Derived verified canonical Issue16 revision3 correction plus unchanged held Issue17; no new queue or allocation",
-  "retrieved_at": "2026-11-01",
+  "authority": "Derived canonical GitHub tasks; Task002 component accepted with explicit owner one-time qualification exception, strict FAILED retained, integration pending",
+  "retrieved_at": "2026-11-03T20:46:01.650140+00:00",
   "tasks": [
     {
       "priority": "migration-pilot",
       "human_owner": "Charles / owner",
-      "status": "CONTROL Review",
+      "status": "Merged & Verified",
       "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
       "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4; current PROMPTS conditional assignment turn01a197a4-35d7-7472-b815-f9dd128fe085, operator-bound finite native profile9ed207...; PR18 human review5728726425 covers construction baseline only; PROMPTS same-task correction planning turn01a1989c-45ff-77c3-9737-67bd6fb3420d; operator-bound revision3, originalepoch1 retained",
       "dependencies": [],
       "risk": "LOW",
       "ownership_epoch": 1,
       "assignment_revision": 3,
-      "integration_status": "component-accepted-integration-pending",
+      "integration_status": "accepted-merged-head-CI-and-independent-postmerge-verified",
       "acceptance_evidence": [
         {
           "stage": "submission-integrity-and-preservation",
@@ -46,6 +46,42 @@
           "independent_checks_passed": 8,
           "permutations_tested": 1296,
           "integration_CI_merge": false
+        },
+        {
+          "stage": "exact-App-publication-and-hosted-CI",
+          "verdict": "VERIFIED_EXACT_APP_PR19_TREE_ANCESTRY_AND_HOSTED_CI",
+          "source": "evidence/pr19-publication-20261102/VERIFIED.json",
+          "source_sha256": "af0fb328327e731fb73ce77c9f1aa8d90aec1bc589ad1254bf48e717e2b40e25",
+          "human_review_merge_postmerge": false
+        },
+        {
+          "stage": "independent-human-approval",
+          "verdict": "PASS_HUMAN_APPROVAL_EXACT_PR19_HEAD",
+          "source": "evidence/pr19-publication-20261102/HUMAN-APPROVAL.json",
+          "source_sha256": "508f6e79988337f4eb83058779733b7acfb3caf8f445441b84f2bc1c79aaa260"
+        },
+        {
+          "stage": "exact-merge-interface-and-prospective-known-writer-hold",
+          "verdict": "READY_FOR_OWNER_AUTHORIZED_EXACT_PR19_MERGE",
+          "source": "evidence/pr19-publication-20261102/MERGE-READY-FOR-OWNER-20261102.json",
+          "source_sha256": "ccf8e25732c02d8ece65bc125a2a4ed486f7f29e5f0ba0db7a41a51288741893",
+          "actual_merge_or_activation": false
+        },
+        {
+          "stage": "reconciled-merge-interface-after-original-preflight-stop",
+          "verdict": "READY_FOR_OWNER_AUTHORIZED_RECONCILED_EXACT_PR19_MERGE",
+          "source": "evidence/pr19-publication-20261102/merge-read-repair-20261102/RECONCILED-MERGE-READY-FOR-OWNER.json",
+          "source_sha256": "add9b7d37fcc98cf3a223fdded94dbd8a45c9cef2d8d5f0cf282957ae4aa3a21",
+          "actual_merge_or_activation": false
+        },
+        {
+          "stage": "authorized-merge-and-independent-postmerge",
+          "verdict": "PASS_EXACT_MERGE_AND_DIRECT_MERGED_HEAD_CI",
+          "source": "evidence/pr19-postmerge-20261103/VERIFIED.json",
+          "source_sha256": "0f4158c343cb210a77ef5b5b4d8e2c66233c1623454f69fcef5c202e1f11d871",
+          "independent_review_sha256": "0a05e84c33d11ab1876324e336032825c828e317dbba637f2c2b7436e055400a",
+          "merge_commit": "e220c1f57da6da568202988886523119d2aa7138",
+          "V2_active": false
         }
       ],
       "review_path": "Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge",
@@ -60,7 +96,7 @@
         "observed_effort": "medium",
         "implementation_accepted": true
       },
-      "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
+      "reservation_status": "COMPLETED_FINITE_MIGRATION_PILOT_PRESERVED",
       "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
       "environment_verification": {
         "status": "PASS_FINITE_NATIVE_EXEC_PROFILE_AND_TASK_CONTEXT",
@@ -82,10 +118,7 @@
         "change": "Conditional current-admission context only; model/permissions/features/environment unchanged. Earlier proof remains historical."
       },
       "manual_owner_dispatch": "OWNER_MANUAL_LAUNCH_OBSERVED",
-      "blockers": [
-        "Separate correction launcher/intent independent review and exact binding must pass before owner manual DISPATCH; original launch must never be replayed",
-        "Fresh complete corrected handoff, independent CONTROL re-review, target-base integration/exact-head CI/human approval/separately authorized merge/post-merge remain"
-      ],
+      "blockers": [],
       "legacy_references": [],
       "id": "001",
       "title": "Add a readable evidence-qualified owner report to the existing workflow scorecard",
@@ -159,40 +192,99 @@
         "source_policy": "Continue exact existing uncommitted source; do not reset or regenerate",
         "review_source": "evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json",
         "dispatch": "Separate reviewed one-shot correction command plus owner manual DISPATCH required"
-      }
+      },
+      "integration_publication": {
+        "PR": "https://github.com/cffbarkman-oss/BLOOM/pull/19",
+        "head": "42401a20069c127773eeee896f30289d9263f1bb",
+        "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+        "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "checks_passed": 6,
+        "human_review": "APPROVED_EXACT_HEAD_5738326006",
+        "merged": true,
+        "V2_active": false,
+        "evidence": "evidence/pr19-publication-20261102/VERIFIED.json",
+        "evidence_sha256": "af0fb328327e731fb73ce77c9f1aa8d90aec1bc589ad1254bf48e717e2b40e25",
+        "review_url": "https://github.com/cffbarkman-oss/BLOOM/pull/19#pullrequestreview-5738326006",
+        "merge_operation_readiness": "COMPLETED_AND_RECONCILED_NO_REPLAY",
+        "owner_merge_authorization": "ACTUAL_OWNER_TERMINAL_MERGE_PR19_WITH_DURABLE_ADMITTED_AND_STARTED",
+        "preflight_stop_evidence": "evidence/pr19-publication-20261102/MERGE-PREFLIGHT-STOP-RECONCILIATION-20261102.json",
+        "reconciled_operation_id": "task-001-pr19-merge-reconciled-20261102",
+        "merge_commit": "e220c1f57da6da568202988886523119d2aa7138",
+        "postmerge_checks_passed": 6,
+        "postmerge_workflow_runs_passed": 4,
+        "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+        "postmerge_evidence": "evidence/pr19-postmerge-20261103/VERIFIED.json"
+      },
+      "historical_contract_note": "Nested finite_admission, correction, profile and handoff_route preparation fields retain original executed contract wording. Current lifecycle and observed receipts supersede pending-correction language; no redispatch or new reservation.",
+      "terminal_scope": "Task001 only. Original workspace/handoff/source and reservation provenance preserved. No historical task resumption, next-task dispatch, production release or global CONTROL transfer."
     },
     {
       "priority": "migration-pilot",
       "human_owner": "Charles / owner",
-      "status": "Blocked",
+      "status": "CONTROL Review",
       "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
-      "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4",
-      "dependencies": [],
+      "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4; owner-authorized PROMPTS postmerge turn01a1a0b2-ac6e-7dd2-b018-760390db85ec conditional r2 checkpoint-gate plan; exact technical qualification/admission evidence required",
+      "dependencies": [
+        "001"
+      ],
       "risk": "LOW",
       "ownership_epoch": 1,
-      "assignment_revision": 1,
-      "integration_status": "not-submitted",
-      "acceptance_evidence": [],
+      "assignment_revision": 2,
+      "integration_status": "CONTROL component accepted with explicit Task002-only owner exception; strict runtime FAILED retained. Exact integration-base qualification, CI/human approval/authorized merge/postmerge remain.",
+      "acceptance_evidence": [
+        {
+          "source": "evidence/task002-phase1-failure-reconciliation-20261103",
+          "scope": "Actual owner DISPATCH observed,4fixture files verified; original parent AttributeError preserved. No actual interruption/CONTROL acceptance yet."
+        },
+        {
+          "source": "evidence/task002-phase1-failure-reconciliation-20261103/ORIGINAL-JOB-EXIT-AND-PRESERVATION.json",
+          "scope": "Actual four-file fixture/native context verified; original observer failed and client auto-backgrounded gate. Original kernel exits0/143; no owner signal. NOT qualified foreground interruption or recovery."
+        },
+        {
+          "source": "evidence/task002-actual-correction-recovery-20261103",
+          "scope": "Actual native Sonnet5.5 correction cf37c9aa context10Reads/pendingforeground/targetedSIGINT/gate130/native0/quiescence/checkpoint/source preservation. Original failure remains historical; no fresh recovery or final acceptance yet."
+        },
+        {
+          "source": "evidence/task002-fresh-recovery-reconciliation-20261103",
+          "scope": "Actual fresh native2ed9Sonnet5.5 exited0, all11Reads/inputverification before actualWrite, fiveexactfixturefiles and full5466fileuncommittedsnapshot preserved. Strict exact-command/ordering guard correctly FAILED; no waiver or task acceptance. Independent audit and CONTROL reconstruction verified narrower facts."
+        },
+        {
+          "source": "evidence/task002-fresh-recovery-reconciliation-20261103/CONTROL-INBOX-AND-DEDUPE-RECEIPT.json",
+          "scope": "Actual verified protected inbox item and repeated identical submission produce one row and same receipt. Assigned workerbase only, not integration requalification or implementation acceptance."
+        },
+        {
+          "source": "evidence/task002-owner-exception-integration-20261103/CONTROL-STRUCTURED-COMPONENT-REVIEW.json",
+          "scope": "Actual owner-approved one-time exception resolves strict qualification finding for this finite component only. Native CONTROL artifacts accepted, full current handoff/intake/dedup verified; original runtime failure and all later gates preserved."
+        }
+      ],
       "review_path": "Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge",
       "production_release": "not-authorized",
-      "handoff_reference": null,
-      "reservation_status": "NOT_ADMITTED",
+      "handoff_reference": {
+        "location": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pilot-002/submitted-3c2b886e0bc9/snapshot",
+        "worker_source_location": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions/task-002-native-recovery-20261103-fresh-session/snapshot",
+        "manifest_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+        "observed_native_session": "2ed9c57e-5cc4-4e24-a0bb-d94a122abee8",
+        "observed_model": "claude-sonnet-5-5",
+        "implementation_accepted": true,
+        "strict_sequence": "FAILED_NOT_WAIVED",
+        "component_accepted": true,
+        "full_pilot_accepted": false,
+        "qualification_exception_approved": true
+      },
+      "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
       "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002",
       "environment_verification": {
-        "status": "FILESYSTEM_SCOPE_VERIFIED_ONLY",
+        "status": "BOUNDED_NATIVE_CONTEXT_FILESYSTEM_AND_FIXED_GATE_RUNTIME_QUALIFIED; ACTUAL_TASK002_PILOT_PENDING",
         "config_sha256": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
         "source_base_and_tracked_spec_verified": true,
         "native_model_observed": "claude-sonnet-5-5",
-        "native_model_context_and_actual_launch_mode": "PENDING_BEFORE_ADMISSION",
-        "source": "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json"
+        "native_model_context_and_actual_launch_mode": "Native Read/Bash support compatibility only; actual Task002 writes/interruption/fresh recovery/handoff remain",
+        "source": "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
+        "gate_startup_session": "9a247bc9-de39-43c8-ae51-50aaedf2650f",
+        "gate_runtime_session": "042247e7-8207-4563-bce2-eff42b542a6c"
       },
-      "manual_owner_dispatch": "NOT_SENT",
-      "blockers": [
-        "Actual launch-mode/context/preflight and explicit finite pilot admission",
-        "Final PROMPTS HOLD assignment exists; manual owner dispatch remains NOT_SENT",
-        "Actual human approval and controlled CONTROL intake/review/integration/merge/post-merge remain for full end-to-end acceptance; PR18 App publication/CI/UI eligibility passed",
-        "Reviewed actual interruption/checkpoint protocol bound before dispatch"
-      ],
+      "manual_owner_dispatch": "OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED",
+      "blockers": [],
       "legacy_references": [],
       "id": "002",
       "title": "Verify native Sonnet interruption and lossless uncommitted recovery",
@@ -241,12 +333,37 @@
         ],
         "phase1_checkpoint_immutable": true,
         "completion_rule": "Fresh session preserves phase1CHECKPOINT.json, writes finalRESULT andCOMPLETION with actual checks/limitations; do not invent interruption/independentacceptance evidence",
-        "operator_interruption_protocol": "PENDING_REVIEW_AND_BINDING_BEFORE_DISPATCH"
+        "operator_interruption_protocol": {
+          "path": "docs/bark/workflow-v2/pilots/TASK-002-OPERATOR-PROTOCOL.txt",
+          "sha256": "5466a8372a3e086b7624b00c097a8a9f56ff83c3cf7b20805b7a1b75478664e9",
+          "version": "r2",
+          "phase1_operation": "task-002-native-recovery-20261103-phase1",
+          "recovery_operation": "task-002-native-recovery-20261103-fresh-session",
+          "gate_sha256": "0462e8f23636f7368d9bb98ef7a74071cee39fad4538c15dd237d18d282800ac",
+          "dispatcher_sha256": "d9ea7a5bf99179458fc3979041cba9f6e03fd3a82f13fab771b38eaa9f98f789",
+          "expected_modes": {
+            "INPUT.txt": 420,
+            "RESULT.txt": 420,
+            "payload.bin": 420,
+            "CHECKPOINT.json": 420,
+            "COMPLETION.md": 420
+          },
+          "handoff_manual_dispatch_tag": "OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED",
+          "coverage": "Pending foreground tool call after durable checkpoint only; no arbitrary crash/machine-loss claim"
+        }
       },
       "uncommitted_handoff_staging": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002/submissions",
-      "prepared_configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002"
+      "prepared_configuration": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/pilots/002",
+      "protocol_revision_provenance": {
+        "previous_revision": 1,
+        "epoch_unchanged": true,
+        "base_and_spec_unchanged": true,
+        "source": "evidence/prompts-postmerge-planning-20261103/PROMPTS-ORIGINAL-REPLY.txt",
+        "classification": "Conditional planner proposal implemented by migration operator, not owner product approval or dispatch"
+      },
+      "last_review_sha256": "8134ebf0924a8d3531d2298bc495c1673a10f6988482b65bd2ccd0afe5f3a38c"
     }
   ],
-  "recorded_utc": "2026-11-01T20:14:13.095038+00:00",
-  "qualification": "Exact task metadata projected from actual updated canonical Issues16/17 and verified GitHub readback; no reservation/admission/dispatch change."
+  "recorded_utc": "2026-11-03T20:47:10.665571+00:00",
+  "qualification": "No new worker dispatch or source replay. Later integration/CI/human/merge/activation gates intact."
 }

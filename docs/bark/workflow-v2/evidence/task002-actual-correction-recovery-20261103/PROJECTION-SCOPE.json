@@ -1,0 +1,5 @@
+{
+  "source_sha256": "78dc09bc1748e242b2b6ee56bbc459d6b0190ccd6417dbfac0c70a934a150f4c",
+  "coverage": "Allowlisted session/model/tool-use and matched result metadata only. Result bodies omitted/hash-bound, hidden reasoning excluded. Actual final stream includes interrupted gate result; inspect invocation prefix separately for pending gate proof. No synthesized model observations.",
+  "rows": 46
+}

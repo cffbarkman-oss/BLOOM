@@ -1,14 +1,14 @@
 {
   "priority": "migration-pilot",
   "human_owner": "Charles / owner",
-  "status": "CONTROL Review",
+  "status": "Merged & Verified",
   "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
   "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4; current PROMPTS conditional assignment turn01a197a4-35d7-7472-b815-f9dd128fe085, operator-bound finite native profile9ed207...; PR18 human review5728726425 covers construction baseline only; PROMPTS same-task correction planning turn01a1989c-45ff-77c3-9737-67bd6fb3420d; operator-bound revision3, originalepoch1 retained",
   "dependencies": [],
   "risk": "LOW",
   "ownership_epoch": 1,
   "assignment_revision": 3,
-  "integration_status": "component-accepted-integration-pending",
+  "integration_status": "accepted-merged-head-CI-and-independent-postmerge-verified",
   "acceptance_evidence": [
     {
       "stage": "submission-integrity-and-preservation",
@@ -41,6 +41,42 @@
       "independent_checks_passed": 8,
       "permutations_tested": 1296,
       "integration_CI_merge": false
+    },
+    {
+      "stage": "exact-App-publication-and-hosted-CI",
+      "verdict": "VERIFIED_EXACT_APP_PR19_TREE_ANCESTRY_AND_HOSTED_CI",
+      "source": "evidence/pr19-publication-20261102/VERIFIED.json",
+      "source_sha256": "af0fb328327e731fb73ce77c9f1aa8d90aec1bc589ad1254bf48e717e2b40e25",
+      "human_review_merge_postmerge": false
+    },
+    {
+      "stage": "independent-human-approval",
+      "verdict": "PASS_HUMAN_APPROVAL_EXACT_PR19_HEAD",
+      "source": "evidence/pr19-publication-20261102/HUMAN-APPROVAL.json",
+      "source_sha256": "508f6e79988337f4eb83058779733b7acfb3caf8f445441b84f2bc1c79aaa260"
+    },
+    {
+      "stage": "exact-merge-interface-and-prospective-known-writer-hold",
+      "verdict": "READY_FOR_OWNER_AUTHORIZED_EXACT_PR19_MERGE",
+      "source": "evidence/pr19-publication-20261102/MERGE-READY-FOR-OWNER-20261102.json",
+      "source_sha256": "ccf8e25732c02d8ece65bc125a2a4ed486f7f29e5f0ba0db7a41a51288741893",
+      "actual_merge_or_activation": false
+    },
+    {
+      "stage": "reconciled-merge-interface-after-original-preflight-stop",
+      "verdict": "READY_FOR_OWNER_AUTHORIZED_RECONCILED_EXACT_PR19_MERGE",
+      "source": "evidence/pr19-publication-20261102/merge-read-repair-20261102/RECONCILED-MERGE-READY-FOR-OWNER.json",
+      "source_sha256": "add9b7d37fcc98cf3a223fdded94dbd8a45c9cef2d8d5f0cf282957ae4aa3a21",
+      "actual_merge_or_activation": false
+    },
+    {
+      "stage": "authorized-merge-and-independent-postmerge",
+      "verdict": "PASS_EXACT_MERGE_AND_DIRECT_MERGED_HEAD_CI",
+      "source": "evidence/pr19-postmerge-20261103/VERIFIED.json",
+      "source_sha256": "0f4158c343cb210a77ef5b5b4d8e2c66233c1623454f69fcef5c202e1f11d871",
+      "independent_review_sha256": "0a05e84c33d11ab1876324e336032825c828e317dbba637f2c2b7436e055400a",
+      "merge_commit": "e220c1f57da6da568202988886523119d2aa7138",
+      "V2_active": false
     }
   ],
   "review_path": "Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge",
@@ -55,7 +91,7 @@
     "observed_effort": "medium",
     "implementation_accepted": true
   },
-  "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
+  "reservation_status": "COMPLETED_FINITE_MIGRATION_PILOT_PRESERVED",
   "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/001",
   "environment_verification": {
     "status": "PASS_FINITE_NATIVE_EXEC_PROFILE_AND_TASK_CONTEXT",
@@ -77,10 +113,7 @@
     "change": "Conditional current-admission context only; model/permissions/features/environment unchanged. Earlier proof remains historical."
   },
   "manual_owner_dispatch": "OWNER_MANUAL_LAUNCH_OBSERVED",
-  "blockers": [
-    "Separate correction launcher/intent independent review and exact binding must pass before owner manual DISPATCH; original launch must never be replayed",
-    "Fresh complete corrected handoff, independent CONTROL re-review, target-base integration/exact-head CI/human approval/separately authorized merge/post-merge remain"
-  ],
+  "blockers": [],
   "legacy_references": [],
   "id": "001",
   "title": "Add a readable evidence-qualified owner report to the existing workflow scorecard",
@@ -154,5 +187,29 @@
     "source_policy": "Continue exact existing uncommitted source; do not reset or regenerate",
     "review_source": "evidence/task001-review-c86b277a3287/CONTROL-REVIEW.json",
     "dispatch": "Separate reviewed one-shot correction command plus owner manual DISPATCH required"
-  }
+  },
+  "integration_publication": {
+    "PR": "https://github.com/cffbarkman-oss/BLOOM/pull/19",
+    "head": "42401a20069c127773eeee896f30289d9263f1bb",
+    "tree": "7f6f72bdeed9e93012022262d2aac616815f257e",
+    "base": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+    "checks_passed": 6,
+    "human_review": "APPROVED_EXACT_HEAD_5738326006",
+    "merged": true,
+    "V2_active": false,
+    "evidence": "evidence/pr19-publication-20261102/VERIFIED.json",
+    "evidence_sha256": "af0fb328327e731fb73ce77c9f1aa8d90aec1bc589ad1254bf48e717e2b40e25",
+    "review_url": "https://github.com/cffbarkman-oss/BLOOM/pull/19#pullrequestreview-5738326006",
+    "merge_operation_readiness": "COMPLETED_AND_RECONCILED_NO_REPLAY",
+    "owner_merge_authorization": "ACTUAL_OWNER_TERMINAL_MERGE_PR19_WITH_DURABLE_ADMITTED_AND_STARTED",
+    "preflight_stop_evidence": "evidence/pr19-publication-20261102/MERGE-PREFLIGHT-STOP-RECONCILIATION-20261102.json",
+    "reconciled_operation_id": "task-001-pr19-merge-reconciled-20261102",
+    "merge_commit": "e220c1f57da6da568202988886523119d2aa7138",
+    "postmerge_checks_passed": 6,
+    "postmerge_workflow_runs_passed": 4,
+    "main_unchanged": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "postmerge_evidence": "evidence/pr19-postmerge-20261103/VERIFIED.json"
+  },
+  "historical_contract_note": "Nested finite_admission, correction, profile and handoff_route preparation fields retain original executed contract wording. Current lifecycle and observed receipts supersede pending-correction language; no redispatch or new reservation.",
+  "terminal_scope": "Task001 only. Original workspace/handoff/source and reservation provenance preserved. No historical task resumption, next-task dispatch, production release or global CONTROL transfer."
 }

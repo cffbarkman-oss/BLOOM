@@ -1,0 +1,19 @@
+{
+  "role": "user",
+  "source": "Owner explicit question reply in this chat; not inferred approval",
+  "question_call_id": "call_ee2ec3ac31b942419a03202da8087de7",
+  "question_item_id": "[\"request_user_input_async\",\"call_ee2ec3ac31b942419a03202da8087de7\",0]",
+  "question": "Approve the [Task 002 one-time exception](</Users/charlesbarkman/Documents/Codex/2026-10-28/h/outputs/TASK002-QUALIFICATION-EXCEPTION-DECISION.txt>)? CONTROL and security verified the preserved work, but six extra diagnostic requests violated the approved exact-command/order condition. Your \u201cdo not weaken earlier requirements\u201d instruction requires your decision before crediting this attempt. The exception keeps the failed check on record and leaves future checks, permissions, CI, human review, merge and activation gates unchanged.",
+  "answer": "Approve this Task 002-only exception",
+  "observed_utc": "2026-11-03T21:02:34.138050+00:00",
+  "approval_time_limit": "Actual source message contains no independent timestamp; observed_utc is receipt preservation time",
+  "prepared_scope_sha256": "49ebbfbb2d3eefe6f29a90fde8387f2198adf308a0722b93eefe081713351d0c",
+  "operation_id": "task-002-native-recovery-20261103-fresh-session",
+  "native_session": "2ed9c57e-5cc4-4e24-a0bb-d94a122abee8",
+  "projection_sha256": "687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d",
+  "manifest_sha256": "3c2b886e0bc93b98e0d2fe4bfb7d72b681ed1027fa77d913ad04827c880ef018",
+  "finding_id": "TASK002-RECOVERY-SEQ-F001",
+  "disposition": "Accepted exception with owner approval when required",
+  "scope": "Only six recorded extra diagnostic command forms and serialization deviation in existing Task002 attempt; strict runtime verdict remains FAILED. No future relaxation, source/checker/permission/credential change, replay, independent review/CI/merge/release/activation waiver.",
+  "V2_active": false
+}

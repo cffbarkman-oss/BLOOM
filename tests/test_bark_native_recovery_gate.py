@@ -1,0 +1,113 @@
+import base64
+import io
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import bark_native_recovery_gate as g
+
+NONCE='a'*32
+def task():
+ return {'id':'002','issue_url':'https://github.com/cffbarkman-oss/BLOOM/issues/17',
+ 'implementor':'CLAUDE 2','model':'claude-sonnet-5-5','base_commit':g.BASE,
+ 'specification':{'sha256':g.SPEC},'ownership_epoch':1,'assignment_revision':2,
+ 'risk':'LOW','scope':['qualification/native-sonnet-recovery/'],
+ 'fixture':{'input_utf8':'Harmless fixture\n','phase1_result_utf8':'Checkpoint\n',
+ 'final_result_utf8':'Recovered\n','payload_base64':base64.b64encode(bytes(range(256))).decode()}}
+
+def prepare(root,t):
+ root.mkdir();raws={'INPUT.txt':t['fixture']['input_utf8'].encode(),
+ 'RESULT.txt':t['fixture']['phase1_result_utf8'].encode(),'payload.bin':bytes(range(256))}
+ checkpoint={**g.fixture.identity(t),'phase':1,'files_sha256':{n:g.fixture.digest(v) for n,v in raws.items()},
+ 'completed':['fixture'],'remaining':['recover'],'pause_ready':True}
+ raws['CHECKPOINT.json']=(json.dumps(checkpoint)+'\n').encode()
+ for n,raw in raws.items():(root/n).write_bytes(raw);(root/n).chmod(0o644)
+ return raws
+
+class GateTests(unittest.TestCase):
+ def test_readonly_cli_checks_both_phases_against_external_pin(self):
+  with tempfile.TemporaryDirectory() as temp:
+   base=Path(temp).resolve();root=base/'fixture';t=task();before=prepare(root,t)
+   doc=base/'doc';(doc/'pilots').mkdir(parents=True)
+   reg=(json.dumps({'tasks':[t]})+'\n').encode()
+   task_path=doc/'pilots/TASK-002-FROZEN-ADMISSION.json';task_path.write_bytes(reg)
+   bind=doc/'pilots/TASK-002-DISPATCH-BINDING.json';b={'phase1_operation':g.OP,'phase1_nonce':NONCE,'task_sha256':g.fixture.digest(reg)};bind.write_text(json.dumps(b))
+   with patch.object(g,'DOC',doc),patch.object(g,'TASK',task_path),patch.object(g,'BINDING',bind),patch.object(g,'FIXTURE',root),\
+      patch.object(sys,'argv',['gate','--verify-phase1','--operation',g.OP,'--nonce',NONCE]),patch.object(sys,'stdout',io.StringIO()):
+    self.assertEqual(g.main(),0)
+   for name,raw in before.items():self.assertEqual((root/name).read_bytes(),raw)
+   pin=g.fixture.verify(root,t,1);pinpath=doc/'pilots/TASK-002-RECOVERY-PIN.json';pinpath.write_text(json.dumps(pin))
+   (doc/'pilots/TASK-002-FROZEN-RECOVERY.json').write_bytes(reg)
+   b['recovery_pin_sha256']=g.fixture.digest(pinpath.read_bytes());(doc/'pilots/TASK-002-RECOVERY-BINDING.json').write_text(json.dumps(b))
+   with patch.object(g,'DOC',doc),patch.object(g,'FIXTURE',root),\
+      patch.object(sys,'argv',['gate','--verify-recovery-input','--operation','task-002-native-recovery-20261103-fresh-session','--nonce',NONCE]),patch.object(sys,'stdout',io.StringIO()):
+    self.assertEqual(g.main(),0)
+   for name,raw in before.items():self.assertEqual((root/name).read_bytes(),raw)
+   (root/'RESULT.txt').write_text(t['fixture']['final_result_utf8']);(root/'COMPLETION.md').write_text('Synthetic complete fixture check only.');(root/'COMPLETION.md').chmod(0o644)
+   with patch.object(g,'DOC',doc),patch.object(g,'FIXTURE',root),\
+      patch.object(sys,'argv',['gate','--verify-phase2','--operation','task-002-native-recovery-20261103-fresh-session','--nonce',NONCE]),patch.object(sys,'stdout',io.StringIO()):
+    self.assertEqual(g.main(),0)
+    pinpath.write_text('{}')
+    with self.assertRaisesRegex(ValueError,'pin changed'):g.main()
+   self.assertEqual((root/'CHECKPOINT.json').read_bytes(),before['CHECKPOINT.json'])
+
+ def test_binary_tool_creates_only_prescribed_bytes_and_never_overwrites(self):
+  with tempfile.TemporaryDirectory() as temp:
+   root=Path(temp).resolve();result=g.write_payload(root,task())
+   self.assertEqual((root/'payload.bin').read_bytes(),bytes(range(256)))
+   self.assertEqual((root/'payload.bin').stat().st_mode&0o777,0o644)
+   self.assertEqual(result['bytes'],256);self.assertEqual({p.name for p in root.iterdir()},{'payload.bin'})
+   with self.assertRaises(FileExistsError):g.write_payload(root,task())
+
+ def test_fixed_task_nonce_and_reservation_bindings(self):
+  t=task();b={'phase1_operation':g.OP,'phase1_nonce':NONCE}
+  self.assertEqual(g.bound_task(b,t,g.OP,NONCE),t)
+  for key,value in [('assignment_revision',1),('ownership_epoch',2),('base_commit','f'*40),('scope',['elsewhere/']),('implementor','other')]:
+   wrong={**t,key:value}
+   with self.assertRaises(ValueError):g.bound_task(b,wrong,g.OP,NONCE)
+  for op,nonce in [('other',NONCE),(g.OP,'b'*32),(g.OP,'x')]:
+   with self.assertRaises(ValueError):g.bound_task(b,t,op,nonce)
+
+ def test_bad_fixture_cannot_announce_readiness(self):
+  with tempfile.TemporaryDirectory() as temp:
+   base=Path(temp).resolve();root=base/'fixture';stage=base/'stage';stage.mkdir();t=task();prepare(root,t)
+   (root/'payload.bin').write_bytes(b'wrong')
+   with self.assertRaises(ValueError):g.wait_at_checkpoint(root,t,stage,g.OP,NONCE)
+   self.assertFalse((stage/'GATE-READY.json').exists())
+
+ def test_existing_gate_record_is_not_overwritten(self):
+  with tempfile.TemporaryDirectory() as temp:
+   base=Path(temp).resolve();root=base/'fixture';stage=base/'stage';stage.mkdir();t=task();prepare(root,t)
+   (stage/'GATE-READY.json').write_bytes(b'preserved')
+   with self.assertRaises(ValueError):g.wait_at_checkpoint(root,t,stage,g.OP,NONCE)
+   self.assertEqual((stage/'GATE-READY.json').read_bytes(),b'preserved')
+
+ def test_real_non_AI_gate_waits_then_reports_interrupt_without_fixture_change(self):
+  with tempfile.TemporaryDirectory() as temp:
+   base=Path(temp).resolve();root=base/'fixture';stage=base/'stage';stage.mkdir();t=task();before=prepare(root,t)
+   source='import json,sys;from pathlib import Path;import bark_native_recovery_gate as g;raise SystemExit(g.wait_at_checkpoint(Path(sys.argv[1]),json.loads(sys.argv[2]),Path(sys.argv[3]),g.OP,sys.argv[4]))'
+   env={'PATH':'/usr/bin:/bin','PYTHONPATH':str(Path(g.__file__).parent),'PYTHONDONTWRITEBYTECODE':'1'}
+   p=subprocess.Popen([sys.executable,'-B','-c',source,str(root),json.dumps(t),str(stage),NONCE],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True,text=True)
+   try:
+    deadline=time.monotonic()+10
+    while not (stage/'GATE-READY.json').exists() and p.poll() is None and time.monotonic()<deadline:time.sleep(.01)
+    self.assertIsNone(p.poll())
+    ready=json.loads((stage/'GATE-READY.json').read_text());self.assertEqual(ready['gate_pid'],p.pid)
+    self.assertEqual(ready['nonce'],NONCE);self.assertEqual(ready['gate_pgid'],p.pid)
+    os.kill(p.pid,signal.SIGINT);stdout,stderr=p.communicate(timeout=10)
+    self.assertEqual(p.returncode,130,stderr)
+    outcome=json.loads((stage/'GATE-EXIT.json').read_text());self.assertEqual(outcome['received_signal'],signal.SIGINT)
+    self.assertIn('ADVISORY_ONLY',stdout)
+    for n,raw in before.items():self.assertEqual((root/n).read_bytes(),raw)
+   finally:
+    if p.poll() is None:os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=10)
+
+if __name__=='__main__':unittest.main()

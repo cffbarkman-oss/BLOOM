@@ -1,0 +1,38 @@
+{
+  "utc": "2026-11-02T15:28:45.967540+00:00",
+  "source_verdict": "ACCEPT_CODE_CONDITIONAL_ON_GENUINE_PROTECTED_WRITER_HOLD",
+  "native_session": "01a19cd9-2ebe-7521-86a1-19d19287b595",
+  "profile_sha256": "84b28d365dcae39af173f8486edbdc48a92b0e08cb57352bf158a754b28a4f9a",
+  "operational_verdict": "HOLD_CURRENT_WRITER_STATE_AND_HUMAN_HOLD_CONFIRMATION_REQUIRED",
+  "tests_passed": 19,
+  "source_hashes": {
+    "code/scripts/bark_control_app.py": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "code/scripts/bark_control_merge_pr19.py": "10c71c210b5466807246617a637337638047dee20918d5fc27c84e7d01b672a9",
+    "code/tests/test_bark_control_merge_pr19.py": "7d1c3a08de2880a16bde1e661ac003ede476e901398cca718b1bc432ad37a8a2"
+  },
+  "finding_id": "PR19-MERGE-F001",
+  "preserved_assessments": [
+    {
+      "reviewer": "independent specialist",
+      "frequency": 2,
+      "severity": 7,
+      "product": 14,
+      "scope": "conditional base-race assessment; actual operational frequency unknown"
+    },
+    {
+      "reviewer": "native CONTROL",
+      "frequency": 10,
+      "severity": 8,
+      "product": 80,
+      "scope": "deterministic injected test condition; not measured real-world frequency"
+    }
+  ],
+  "disposition": "Mandatory exclusion gate remains open. Revised source is conditionally accepted, not an atomic CAS fix or permission waiver. No score average or invented operational rate.",
+  "owner_pause_reply": "I am unsure, but i think so.",
+  "owner_pause_reply_interpretation": "NOT_CONFIRMED; uncertainty is not approval or writer-exclusion evidence",
+  "followup": "Two exact read-only host checks prepared; permission to message both chats pending",
+  "protected_merge_qualification_installed": false,
+  "protected_writer_hold_installed": false,
+  "merge_attempted": false,
+  "V2_active": false
+}

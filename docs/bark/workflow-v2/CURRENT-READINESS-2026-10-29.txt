@@ -1,3 +1,39 @@
+BARK V2 CURRENT CHECKPOINT — 3 NOVEMBER 2026
+
+NOT READY; V2 inactive. Task001 is Merged & Verified, canonical Issue16 closed/completed, current export and existing board read back. Owner-authorized scopedApp merge e220c1f57da6da568202988886523119d2aa7138 has exact accepted tree7f6f72bd/ordered[D9,424]parents. Directpush merged-head149Python+11kernel+10workspace includingHTTPpass; additionalPRcontextchecks pass. Original helper stopped after a successful PUT; exact failed readback field unknown, original markers preserved, no retry or fabricated CLI COMPLETE. One finite operation hold closed only after reconciliation; old WORKING/SDK/globalfeature freezes remain. Main unchanged; no release or authority transfer.
+
+Remaining full13worker/native recovery/DeepSeek/parallel/Opus/Grok/capacity/retirement/rollback/cutover/metrics gates remain. Colleague only is owner-deferred; token expiries25March2027 unchanged.
+
+PRESERVED EARLIER CHECKPOINTS FOLLOW AS DATED HISTORY:
+
+BARK WORKFLOW V2 — EXACT PR19 MERGE READY FOR OWNER DECISION
+2 November 2026
+
+Task001 remains PR / CI. The reviewed fixed merge interface and actual prospective known-writer hold are qualified and protected configuration sealed. Both exact owner-authorized read-only host checks completed; source/index/ref/worktrees and SDKgeneration4 are preserved within explicitly bounded observations. Independent specialist and native CONTROL adjudication accepted exact holdbcdf1e2d...; the19focused tests remain valid without rerun. Current PR19 source/target, six CI jobs and human review5738326006 remain verified. No App credential loaded or merge attempted by the migration operator. The owner may authorize this one operation by running the reviewed command, typing MERGE PR19 and entering the existing local hidden App-key passphrase. Actual live preflight, merge, merged-headCI/task verification and explicit hold reconciliation remain. V2 inactive; all broader migration, retirement, model/parallel/recovery and activation gates remain. Main is not this operation target.
+
+Current qualification/native source and full corrected numeric metadata are archived in GitHub Issue14 comments6582321724/6582376215; actual host receipts6582158540. Original failures, uncertainty and pre-repair copies remain preserved. This is no server BASE CAS or full/global/continuous technical fence.
+
+PRESERVED EARLIER CHECKPOINTS — pending fields below reflect their original dates.
+
+BARK WORKFLOW V2 — PR19 HUMAN APPROVAL VERIFIED; MERGE HELD
+2 November 2026
+
+Human owner review5738326006 approves exact42401a20069c127773eeee896f30289d9263f1bb. Six exact-head hosted checks remain successful. Task001 remains PR / CI. No merge, release or activation.
+
+A separate exact-PR19 CONTROL App merge interface has independent specialist/native CONTROL source review and19focused synthetic tests passing, conditional on a genuine protected writer exclusion. PR19-MERGE-F001 remains open operationally: REST pinsHEAD, not expectedBASE; postconditions are not atomic prevention. Current owner replied unsure about other writers. This is not confirmation. Accessible old WORKING/SDK chats are idle with no newer completed turn than29October; that is not fresh host-process proof. Two bounded read-only current-host requests are prepared; specific permission to message those chats is pending. No operational merge qualification/hold was installed, no real credential opened and no merge attempted.
+
+Master557checkbox accounting now296Verified/190PartiallyVerified/67Blocked/0currentFailed/4NotStarted; all10stage acceptance statements and943priorclauses remain separately tracked. V2 NOT READY/inactive; all remaining pilot, merge/postmerge, retirement/cutover and measurement gates remain.
+
+PRESERVED PREVIOUS PUBLICATION/CI SNAPSHOTS — pending-human-review language below is historical.
+
+BARK WORKFLOW V2 — VERIFIED PR19 PUBLICATION AND CI, 2 NOVEMBER 2026
+
+NOT READY; V2 inactive. Task001 is PR / CI. The owner completed qualified recovery once: App commit 42401a20069c127773eeee896f30289d9263f1bb, PR19 https://github.com/cffbarkman-oss/BLOOM/pull/19. The original commit was reused; original466 uploads were not repeated. All5945 remote leaf entries match the independently accepted candidate, exactly14 repair files. Six hosted checks passed for push/PR:149 Python checks,11 kernel tests and10 workspace tests per event, including actual HTTP listener. Required human review at this exact head remains pending. No merge, release, deployment or authority transfer occurred.
+
+Remaining: human review, separately authorized merge/postmerge, held Task002 targeted interruption/fresh-session recovery, additional model/handoff/parallel/capacity/Grok/Opus pilots, final quiescence/retirement/rollback/cutover and measurements. Colleague alone remains owner-deferred. Token expiries25March2027 unchanged. Full failed-attempt and localHTTPdenial history are preserved below; hosted success does not rewrite local observations.
+
+PRESERVED EARLIER CHECKPOINT — pending publication/CI wording below is historical.
+
 BARK WORKFLOW V2 — LATEST PUBLICATION CHECKPOINT, 2 NOVEMBER 2026
 
 NOT READY; V2 remains inactive. Task 001's corrected component is accepted. The owner ran the newly prepared PUBLISH operation once. It created all 466 exact blobs, tree31b09287f89dabc0b52d45fec2d7c39c628ef09b and App-authored commita59661231190f5da043d5e3364549e6db0fd066b, then stopped before branch/PR creation. Exact original records and objects are preserved. Neither worker launch nor original PUBLISH may be rerun.

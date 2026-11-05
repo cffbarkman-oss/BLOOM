@@ -1,0 +1,5 @@
+Task002 partial-blob recovery, original timeout preserved.
+Original417payload rows remain byte/mode/preimage identical. Added helper/tests/CI-hook/evidence require fresh exact HIGH source/security acceptance.
+LOCAL-RECONCILIATION contains398original exactjournal fields plusname/SHA256. Remove name and sha256, then json.dumps(record,sort_keys=True,separators=(comma,colon)).encode()+newline reconstructs each original journal; its recorded SHA256 must match. Original private files are retained and compared by the continuation loader.
+397completed historical readbacks follow from exact sequential source and successorjournals, not new GET observations. Duplicateobjects share proofs. The lastacknowledgedSHA always needs live exactreadback. Objects lacking prior proof receive liveexpectedSHA GET; only explicit404allows one newPOST. Known398POSTs are neverreplayed.
+Owner CONTINUE and hidden existingApppassphrase remain required. No automaticretry, permissionchanges, productreplay, merge, release orV2activation.

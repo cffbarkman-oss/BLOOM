@@ -1,0 +1,6 @@
+{
+  "raw_trace_sha256": "6f8dc32978457d07c00a93033a1741401a35c184d711e0c6eb4b7aa534077326",
+  "projection_sha256": "687d618fb6394ad81606a860babc8d987720808d78c157bcd6e163fa51ec060d",
+  "coverage": "Exact public tool invocation/matched-result metadata; Bash result bodies retained for actual verifier/diagnostic evidence; Read/Write result bodies omitted; all hidden thinking and assistant prose excluded.",
+  "V2_active": false
+}
