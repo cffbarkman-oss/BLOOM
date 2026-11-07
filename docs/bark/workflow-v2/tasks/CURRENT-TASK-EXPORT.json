@@ -1,7 +1,7 @@
 {
   "version": 3,
-  "authority": "Derived canonical GitHub tasks; Task002 component accepted with explicit owner one-time qualification exception, strict FAILED retained, integration pending",
-  "retrieved_at": "2026-11-03T20:46:01.650140+00:00",
+  "authority": "Derived canonical Issue16 Task001 and Issue17 Task002 terminal finite migration pilots; no new queue, task allocation, reservation or operational authority transfer.",
+  "retrieved_at": "2026-11-05T13:53:43.166432+00:00",
   "tasks": [
     {
       "priority": "migration-pilot",
@@ -221,7 +221,7 @@
     {
       "priority": "migration-pilot",
       "human_owner": "Charles / owner",
-      "status": "CONTROL Review",
+      "status": "Merged & Verified",
       "base_commit": "0c600fe8275746ec8fa4a39e33b9b3e128e74bcd",
       "approval_source": "Owner final completion/architecture/control mandates; V2-27 keeps mainpilotLOW; PROMPTS planning turn01a18cb1-d1af-7222-8f37-beeb52b86df4; owner-authorized PROMPTS postmerge turn01a1a0b2-ac6e-7dd2-b018-760390db85ec conditional r2 checkpoint-gate plan; exact technical qualification/admission evidence required",
       "dependencies": [
@@ -230,7 +230,7 @@
       "risk": "LOW",
       "ownership_epoch": 1,
       "assignment_revision": 2,
-      "integration_status": "CONTROL component accepted with explicit Task002-only owner exception; strict runtime FAILED retained. Exact integration-base qualification, CI/human approval/authorized merge/postmerge remain.",
+      "integration_status": "accepted-merged-head-CI-and-independent-postmerge-verified",
       "acceptance_evidence": [
         {
           "source": "evidence/task002-phase1-failure-reconciliation-20261103",
@@ -255,6 +255,38 @@
         {
           "source": "evidence/task002-owner-exception-integration-20261103/CONTROL-STRUCTURED-COMPONENT-REVIEW.json",
           "scope": "Actual owner-approved one-time exception resolves strict qualification finding for this finite component only. Native CONTROL artifacts accepted, full current handoff/intake/dedup verified; original runtime failure and all later gates preserved."
+        },
+        {
+          "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6615878555",
+          "scope": "Final exact-bundle native CONTROL/security acceptance and protected non-secret publication intent/readback; no publication or hosted CI yet."
+        },
+        {
+          "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6632353230",
+          "scope": "Actual stopped original publication, original preservation and independently reviewed separate unchanged-payload recovery; new protected request ready, not started."
+        },
+        {
+          "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6634881567",
+          "scope": "Actual sourceHigh R2 nativeCONTROL/security qualification, original398journal readback and exact protected request ready; ownerCONTINUE/realpublication/CI/humanreview/merge/postmerge remain."
+        },
+        {
+          "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6635426258",
+          "scope": "Actual pre-network stopped continuation preserved; constructor/config pass and disposable-key crypto/wrapper diagnosis with zero real key/network access. Actual encrypted-key unlock awaits owner-only verification."
+        },
+        {
+          "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6637885714",
+          "scope": "Actual owner read-only App PASS and protected receipt observed; bounded new fixed re-admission design/code/tests prepared, exact HIGH native reviews pending."
+        },
+        {
+          "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6638035321",
+          "scope": "Exact nativeHIGHCONTROL/security source qualification and installedtypedmetadata actual loadvalidated. Realkey/operatornetwork untouched. Actual owner CONTINUE/newApppublication/CI/humanreview/merge/postmerge still pending."
+        },
+        {
+          "source": "https://github.com/cffbarkman-oss/BLOOM/pull/20",
+          "scope": "Actual App draft publication, exact entire remote tree and bytes/modes/preimages match; all6 head CI checks PASS. No human approval, merge, postmerge or activation."
+        },
+        {
+          "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6659673020",
+          "scope": "Actual owner-authorized PR20 merge7958678b, exact tree/ordered parents/App actor/main unchanged, merged-head CI213+11+10, independent CONTROL acceptance; original CLI and strict worker failures retained."
         }
       ],
       "review_path": "Worker focused tests/final self-review; CONTROL independent capture/reconstruction/review; exact-head required CI; human approval and separately authorized merge",
@@ -268,22 +300,23 @@
         "implementation_accepted": true,
         "strict_sequence": "FAILED_NOT_WAIVED",
         "component_accepted": true,
-        "full_pilot_accepted": false,
-        "qualification_exception_approved": true
+        "full_pilot_accepted": true,
+        "qualification_exception_approved": true,
+        "full_pilot_acceptance_scope": "Finite Task002 native recovery lifecycle with explicit Task002-only owner exception; strict FAILED retained, not universal recovery or13worker qualification."
       },
-      "reservation_status": "ADMITTED_FINITE_MIGRATION_PILOT",
+      "reservation_status": "COMPLETED_FINITE_MIGRATION_PILOT_PRESERVED",
       "workspace": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/task-worktrees/002",
       "environment_verification": {
-        "status": "BOUNDED_NATIVE_CONTEXT_FILESYSTEM_AND_FIXED_GATE_RUNTIME_QUALIFIED; ACTUAL_TASK002_PILOT_PENDING",
+        "status": "FINITE_NATIVE_SONNET_TASK002_CONTEXT_EDIT_INTERRUPTION_RECOVERY_HANDOFF_AND_INTEGRATION_VERIFIED_WITH_OWNER_EXCEPTION",
         "config_sha256": "3f1ed8e98b7b4e4dfbdb34e43c23d9e861f905ed498edfd419869554fd0f756a",
         "source_base_and_tracked_spec_verified": true,
         "native_model_observed": "claude-sonnet-5-5",
-        "native_model_context_and_actual_launch_mode": "Native Read/Bash support compatibility only; actual Task002 writes/interruption/fresh recovery/handoff remain",
+        "native_model_context_and_actual_launch_mode": "Observed native Sonnet5.5 sessions; actual targeted interruption, fresh recovery, complete uncommitted handoff and accepted integration. Original failures and Task002-only exception retained.",
         "source": "evidence/PILOT-ENVIRONMENT-QUALIFICATION.json",
         "gate_startup_session": "9a247bc9-de39-43c8-ae51-50aaedf2650f",
         "gate_runtime_session": "042247e7-8207-4563-bce2-eff42b542a6c"
       },
-      "manual_owner_dispatch": "OWNER_PHASE2_MANUAL_DISPATCH_OBSERVED",
+      "manual_owner_dispatch": "PHASE1_CORRECTION_FRESH_RECOVERY_AND_EXACT_PR20_MERGE_OBSERVED",
       "blockers": [],
       "legacy_references": [],
       "id": "002",
@@ -361,9 +394,346 @@
         "source": "evidence/prompts-postmerge-planning-20261103/PROMPTS-ORIGINAL-REPLY.txt",
         "classification": "Conditional planner proposal implemented by migration operator, not owner product approval or dispatch"
       },
-      "last_review_sha256": "8134ebf0924a8d3531d2298bc495c1673a10f6988482b65bd2ccd0afe5f3a38c"
+      "last_review_sha256": "8134ebf0924a8d3531d2298bc495c1673a10f6988482b65bd2ccd0afe5f3a38c",
+      "integration_publication": {
+        "operation_id": "task-002-recovery-owner-exception-20261103",
+        "status": "STARTED_THEN_URLERROR_NO_OBSERVED_BRANCH_OR_PR",
+        "base_sha": "e220c1f57da6da568202988886523119d2aa7138",
+        "candidate_manifest_sha256": "634398827b8997cfd3b300175600814591ad12a3ed724b0e5889d5ab8c3cfe59",
+        "files_sha256": "bcb1fe826a29bbcb66b5254fa18444ee349732c6ec25cb2a965905e60faf2646",
+        "acceptance_sha256": "3111f191a5de911e4d93b52024dcbe476cf962c21ae1025b079dc7c179f4ddd1",
+        "request_sha256": "cb8796de11a68eb3256de12a05b02777f8fc953dfdc0f1aafdadc0c0d0c580e9",
+        "PR_created": false,
+        "hosted_CI_passed": false,
+        "human_review_passed": false,
+        "merge_authorized": false,
+        "V2_active": false,
+        "start_marker_sha256": "19bf3ebd5dd06ceeebfbed2c6f3604d5d6991e5b3e58e906de7a2746fabf6b84",
+        "failure_evidence": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6632225685",
+        "original_network_reason": "UNKNOWN_NOT_RECORDED",
+        "effect_journals": 0,
+        "original_command_closed_to_replay": true
+      },
+      "publication_recovery": {
+        "operation_id": "task-002-network-recovery-20261104",
+        "status": "STARTED_PARTIAL398_BLOBS_THEN_TIMEOUT",
+        "files_sha256": "bcb1fe826a29bbcb66b5254fa18444ee349732c6ec25cb2a965905e60faf2646",
+        "parent_sha": "e220c1f57da6da568202988886523119d2aa7138",
+        "acceptance_sha256": "2a9654156eeaf1e32453eaffbb161790e7413c3cd9c00653ea43d9e35a9cea71",
+        "request_sha256": "00c8df0e2683479c626d13ad2c04e987275c73bcef7183a3554fca6b622853ef",
+        "independent_review_sha256": "182f2199338e9d14a19ce01ebebc3ef99d87eb2731550a190f95ec4e6d0b67b9",
+        "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6632353230",
+        "same_payload": true,
+        "source_changes": false,
+        "new_permissions": false,
+        "PR_created": false,
+        "V2_active": false,
+        "STARTED_marker_sha256": "796502cb3b89fe56b18454ca71cf4f19d16406cfe844fa61b4effdefc620130b",
+        "acknowledged_blobs": 398,
+        "original_command_closed_to_replay": true,
+        "failure_evidence": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6634470908"
+      },
+      "partial_blob_continuation": {
+        "operation_id": "task-002-partial-blob-recovery-20261104",
+        "status": "STARTED_STOPPED_LOCAL_PREFLIGHT_VALUEERROR_NO_NETWORK",
+        "files": 449,
+        "source_support_risk": "HIGH",
+        "files_sha256": "4fa218b21e43d1def1ec0d8b8253da8970ed94ab8ae2c736377b59759dc21b0f",
+        "manifest_sha256": "32dc737ae4d6f27df0cf2e563e9d69f04fc25a1dfe07c19cdfc483eddd7fc971",
+        "request_sha256": "ad9897e779de31164c4d0fdc668f6b69ce298213c10171650c785f7d12409b5c",
+        "acceptance_sha256": "61e47c32801f782a21ab525fa2664dcdf6841c9c83af61dea6b9f289aa5553da",
+        "qualification_sha256": "35b90d54de01bba68fca9b7b9596a48db1022f94c57b7cdfa84d0bf4d9166d9a",
+        "continuation_sha256": "ab17c0e7c9c6c9803b38aba1a2d3b926b3fe5c3eeeeb256edbede936eb3b39d7",
+        "native_security_review_sha256": "60f8b95b939623aeb8ad56958df5a67e7fa07d23ba1d58a78c1a7cd0d35a1152",
+        "native_control_review_sha256": "051e9b93e806504bf77c6530876c0140c2ba4ac0bf9fde87944b8bf108f90838",
+        "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6634881567",
+        "original417unchanged": true,
+        "original398journals_preserved": true,
+        "original_strict_runtime_failed_unchanged": true,
+        "PBR_001": "Fix accepted and verified",
+        "PBR_002": "Fix accepted and verified forR2; blocking rejectedR1 preserved",
+        "tests": "60focused/233full/sourcePASS",
+        "new_sensitive_permissions": false,
+        "credentials_opened_during_qualification": false,
+        "PR_created": false,
+        "V2_active": false,
+        "actual_attempt": {
+          "owner_CONTINUE_observed": true,
+          "error_class": "ValueError",
+          "last_network_phase": "LOCAL_PREFLIGHT",
+          "method": null,
+          "source_POST_attempts": 0,
+          "http_status": null,
+          "numbered_effect_journals": 0,
+          "COMPLETE": false,
+          "original_command_closed_to_replay": true,
+          "evidence": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6635426258"
+        },
+        "next_action": {
+          "kind": "EXISTING_READ_ONLY_APP_ACCESS_VERIFIER",
+          "command": "bark_control_app.py verify",
+          "owner_phrase": "VERIFY",
+          "status": "NOT_STARTED",
+          "credential_entry": "Existing local App-key passphrase only in hidden owner Terminal prompt",
+          "source_write": false,
+          "new_key_or_permission_change": false
+        }
+      },
+      "latest_App_verification": {
+        "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6637885714",
+        "utc": "2026-11-04T17:31:24.247320+00:00",
+        "verdict": "PASS_APP_IDENTITY_CORE_ONLY_TOKEN_AND_READ",
+        "receipt_sha256": "1a61ae1e0a5140471f6e8284b1a813c06d759e12cec418b72c32abb825bfbd3e",
+        "app_id": 5541072,
+        "installation_id": 176882537,
+        "repository": "cffbarkman-oss/BLOOM",
+        "actual_key_or_passphrase_read_by_operator": false,
+        "publication_or_merge": false,
+        "token_reused": false
+      },
+      "key_verified_recovery": {
+        "operation_id": "task-002-key-verified-recovery-20261104",
+        "status": "COMPLETE_PR20_CI_AND_HUMAN_APPROVAL_PASS_UNMERGED",
+        "files": 470,
+        "source_support_risk": "HIGH",
+        "files_sha256": "b6fc5d6878a312224c6dde4a443ac295bd99a6575c03fc26dba2808ab88e2b61",
+        "manifest_sha256": "bb8bab4d3e79052e26104f11c1e8296c2a36ebdab65ba9406cf740c7d6099cf8",
+        "request_sha256": "0246fa3151fd69d39c96ca2847b5bfab449c1189a8e2a71c55115d46be267cd1",
+        "acceptance_sha256": "a3267d539a7a3f988fa140d48ae083e6461b9610ae1e76fc0befd78cef84ae5e",
+        "qualification_sha256": "584520661e05dc7cef17024332a670db2b60ece59a91cfbe5303038153830405",
+        "helper_sha256": "5d5af02d97cd1e634a0a60268854220c17a5b4dee5661f6fe44e1db3076b8659",
+        "native_security_review_sha256": "e17c99a7a0ffc7a3d9ca8fb2d9bfcbb8c3274c165877859222987c65c3c0e93d",
+        "native_control_review_sha256": "913e49d51f577c0070b581ec5a997f3309fbe824f12d59c2b9790fc7dd3eb41e",
+        "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6638035321",
+        "tests": "69focused/242full/sourcePASS",
+        "original398_and_417_and_old_fences_preserved": true,
+        "key_unlock_before_STARTED": true,
+        "actual_owner_CONTINUE_observed": true,
+        "new_credentials_or_permissions": false,
+        "PR_created": true,
+        "V2_active": false,
+        "pr_url": "https://github.com/cffbarkman-oss/BLOOM/pull/20",
+        "commit": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "tree": "d44a4ce52a59421f554d44c1bfb9f37ff14e0870",
+        "hosted_CI_passed": true,
+        "merged": false
+      },
+      "PR20_publication": {
+        "observed_utc": "2026-11-05T08:58:22.485603+00:00",
+        "pr_url": "https://github.com/cffbarkman-oss/BLOOM/pull/20",
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "base": "e220c1f57da6da568202988886523119d2aa7138",
+        "tree": "d44a4ce52a59421f554d44c1bfb9f37ff14e0870",
+        "status": "EXACT_HEAD_HUMAN_APPROVAL_AND_CI_PASS_UNMERGED",
+        "exact_files": 470,
+        "full_result_leaves": 6404,
+        "unaffected_parent_files": 5934,
+        "commit_attribution": "APP_AUTHOR_GITHUB_VERIFIED_SERVICE_COMMITTER",
+        "checks": [
+          {
+            "id": 126830264111,
+            "name": "Static artifact integrity",
+            "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+            "conclusion": "success",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903046695/job/126830264111"
+          },
+          {
+            "id": 126830263788,
+            "name": "Bark workflow contract and handoff",
+            "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+            "conclusion": "success",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903046515/job/126830263788"
+          },
+          {
+            "id": 126830263258,
+            "name": "Bark accepted runtime contracts",
+            "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+            "conclusion": "success",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903046515/job/126830263258"
+          },
+          {
+            "id": 126830234615,
+            "name": "Bark accepted runtime contracts",
+            "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+            "conclusion": "success",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903037910/job/126830234615"
+          },
+          {
+            "id": 126830234470,
+            "name": "Static artifact integrity",
+            "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+            "conclusion": "success",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903037849/job/126830234470"
+          },
+          {
+            "id": 126830234057,
+            "name": "Bark workflow contract and handoff",
+            "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+            "conclusion": "success",
+            "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903037910/job/126830234057"
+          }
+        ],
+        "CI_evidence": {
+          "push": {
+            "python_unittest_runs": [
+              30,
+              20,
+              13,
+              14,
+              50,
+              1,
+              4,
+              12,
+              69
+            ],
+            "python_tests": 213,
+            "kernel_policy_tests": 11,
+            "workspace_integration_tests": 10,
+            "source_validation": "PASS",
+            "workflow_job_id": 126830234057,
+            "runtime_job_id": 126830234615
+          },
+          "pull_request": {
+            "python_unittest_runs": [
+              30,
+              20,
+              13,
+              14,
+              50,
+              1,
+              4,
+              12,
+              69
+            ],
+            "python_tests": 213,
+            "kernel_policy_tests": 11,
+            "workspace_integration_tests": 10,
+            "source_validation": "PASS",
+            "workflow_job_id": 126830263788,
+            "runtime_job_id": 126830263258
+          }
+        },
+        "original398_blob_POSTs_replayed": false,
+        "human_approval": true,
+        "merge_authorized": false,
+        "merged": false,
+        "postmerge_verified": false,
+        "V2_active": false,
+        "release_authorized": false,
+        "source": "https://github.com/cffbarkman-oss/BLOOM/pull/20",
+        "limits": [
+          "Complete saved recursive Git trees, exact accepted raw-byte blob hashes and modes were compared; this operator did not issue 470 fresh blob GETs.",
+          "Publication journals preserve prior binding/readbacks and one live boundary read; only new blobs were POSTed.",
+          "Hosted CI and component acceptance do not supply human approval, merge authorization, postmerge verification or V2 activation.",
+          "The Task002-only owner exception is retained; original strict recovery command/order result remains FAILED_UNCHANGED."
+        ],
+        "human_review": {
+          "id": 5783054643,
+          "reviewer": "cffbarkman-oss",
+          "state": "APPROVED",
+          "commit": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+          "submitted_at": "2026-11-05T09:59:41Z"
+        },
+        "draft": false
+      },
+      "PR20_merge_admission": {
+        "utc": "2026-11-05T11:10:10.151723+00:00",
+        "verdict": "READY_FOR_OWNER_EXACT_PR20_MERGE_NOT_AUTHORIZED_NOT_STARTED",
+        "operation_id": "task-002-pr20-merge-20261105",
+        "PR": 20,
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "base_branch": "workstreams/ps04-integration-2026-10-26",
+        "base": "e220c1f57da6da568202988886523119d2aa7138",
+        "tree": "d44a4ce52a59421f554d44c1bfb9f37ff14e0870",
+        "human_review": 5783054643,
+        "six_CI_checks": "PASS_CURRENT_CONNECTOR_READBACKS",
+        "saved_API_response_preflight": "PASS_EXACT_RUNTIME_PREDICATES_NO_NETWORK_NO_KEY",
+        "saved_preflight_GETs": 7,
+        "qualified_protected_load": "PASS",
+        "qualification_sha256": "4fefc659dcb6a86c818bf579b6e695c83bd889c7100839ef6f1eba7116debec6",
+        "writer_hold_sha256": "7f31bcc69ea4d55db4872bd52195cfbcd117b60c8f5379c8359064e28b2e5222",
+        "source_sha256": "fb9f5b86fb17d29be7993f8711d5027ff01a990303accd3bae5d154e0ad04ea1",
+        "admission_expires": "2026-11-05T16:55:10.561839+00:00",
+        "source_reviews": "HIGH_CONTROL_AND_SECURITY_PASS_CONDITIONAL_HOLD_MET_BY_INDEPENDENT_ACCEPTED17PIN_EVIDENCE",
+        "canonical_qualification": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6656447975",
+        "source_archive": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6656289941",
+        "historical_supplement": [
+          "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6656451712",
+          "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6656454458"
+        ],
+        "source_head_or_original_worker_changed": false,
+        "private_key_or_passphrase_read": false,
+        "ADMITTED_or_STARTED": false,
+        "merge_authorized": false,
+        "merge_attempted": false,
+        "merged": false,
+        "V2_active": false,
+        "owner_required_scope": "Authorize this exact one integration merge only. GitHub does not atomically pin BASE; keep all other Bark feature/worker/pilot/manual or automatic integration writes, credential-route reconnection and protection changes paused until explicit operator postmerge or uncertain-effect reconciliation. Do not retry uncertain effects. No production release, operational CONTROL transfer or V2 activation.",
+        "owner_command": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_merge_pr20.py merge",
+        "owner_phrase": "MERGE PR20",
+        "limitations": [
+          "All auth/ref/tree/PR/review/check/currenthold predicates are repeated live by the owner process; this saved-readback validation is not actual future API execution.",
+          "Current protection observed through browser, enforced by GitHub; no administration token scope added.",
+          "Known-route trusted exclusion, no server BASE CAS/global/continuous fencing.",
+          "RawWORKINGreceipt exact-byte retrieval gap retained; actual compact outputs accepted by independent review for this narrowhold.",
+          "Postmerge exact tree/parents/App attribution/ref, actual merged-head CI and canonical Task002 closure remain future checks."
+        ]
+      },
+      "PR20_postmerge": {
+        "utc": "2026-11-05T13:51:54.338339+00:00",
+        "verdict": "PASS_ACTUAL_PR20_MERGE_POSTMERGE_CI_AND_INDEPENDENT_REVIEW_CANONICAL_INSTALL_PENDING",
+        "operation_id": "task-002-pr20-merge-20261105",
+        "task": "002",
+        "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "base": "e220c1f57da6da568202988886523119d2aa7138",
+        "merge_commit": "7958678b1bd5905d3903e386f48093f5688a86e6",
+        "tree": "d44a4ce52a59421f554d44c1bfb9f37ff14e0870",
+        "ordered_parents": [
+          "e220c1f57da6da568202988886523119d2aa7138",
+          "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e"
+        ],
+        "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+        "merged_at": "2026-11-05T12:46:25Z",
+        "merged_by": "bark-control-cffbarkman-oss[bot]",
+        "human_review": 5783054643,
+        "human_reviewer": "cffbarkman-oss",
+        "owner_authorized_one_integration_merge": true,
+        "task_status": "Merged & Verified",
+        "board_status": "Merged & Verified; same existing Project1 Issue17 item, actual browser readback",
+        "board_evidence": "PROJECT1-MERGED-VERIFIED-AX.txt",
+        "postmerge_CI": "6 check records / 4 runs successful; direct push actually executes7958678b",
+        "direct_push_tests": {
+          "python": 213,
+          "kernel": 11,
+          "workspace_including_HTTP": 10
+        },
+        "additional_PR10_checkout": "3748f64abbcc09092b2f05ad59f4ca831c733c29",
+        "independent_CONTROL": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6659673020",
+        "independent_review": "PASS_PR20_ACTUAL_MERGE_AND_POSTMERGE_COMPONENT_RECONCILIATION_PENDING_CANONICAL_CLOSEOUT",
+        "original_cli": "FAILED_READ_PR_MISSING_SUMMARY_FIELD; original four receipts unchanged; no COMPLETE fabricated",
+        "original_strict_worker_sequence": "FAILED_UNCHANGED",
+        "owner_exception": "Task002-only six diagnostic requests; no future waiver",
+        "readback_repair": {
+          "finding": "PR20-MERGE-READBACK-F002",
+          "status": "INDEPENDENTLY_ACCEPTED_UNINSTALLED_FUTURE_QUALIFICATION_CANDIDATE",
+          "source_sha256": "ea3e2a39cca84001862a96841f535e566d80f5e8b27dceece03d63550f8e31cf",
+          "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6659675216",
+          "reviews": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6659676942",
+          "future_merge_requires_requalification": true
+        },
+        "canonical_issue_closed": false,
+        "canonical_exports_installed": false,
+        "temporary_one_operation_hold_released": false,
+        "server_BASE_CAS": false,
+        "known_route_hold_is_not_global_fencing": true,
+        "original_operations_replayed": false,
+        "production_release": false,
+        "operational_CONTROL_transfer": false,
+        "V2_active": false
+      }
     }
   ],
-  "recorded_utc": "2026-11-03T20:47:10.665571+00:00",
-  "qualification": "No new worker dispatch or source replay. Later integration/CI/human/merge/activation gates intact."
+  "recorded_utc": "2026-11-05T13:53:43.166432+00:00",
+  "qualification": "Actual canonical Issue17 terminal body exactly read back, closed/completed. Same existing Project1 status Merged & Verified survives reload. No new queue/assignment or V2 activation."
 }
