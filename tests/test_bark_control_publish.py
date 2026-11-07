@@ -537,9 +537,12 @@ class RecoveryIntentTests(unittest.TestCase):
             self.assertFalse((state/'publications'/(repair['operation_id']+'.STARTED.json')).exists())
 
 def load_tests(loader, suite, pattern):
-    # Keep continuation negatives in the existing credential-free CI job.
+    # The existing credential-free CI entrypoint runs publication, continuation,
+    # and typed integration boundary negatives. Keep all original suites and
+    # fail visibly if either dedicated module is missing or cannot import.
     if pattern in (None, 'test_bark_control_publish.py'):
         suite.addTests(loader.loadTestsFromName('test_bark_control_blob_resume'))
+        suite.addTests(loader.loadTestsFromName('test_bark_control_merge'))
     return suite
 
 if __name__=='__main__':unittest.main()

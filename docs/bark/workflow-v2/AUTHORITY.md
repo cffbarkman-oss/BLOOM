@@ -8,7 +8,7 @@ Apply the owner sources in order: [CONTROL amendment](sources/OWNER-FINAL-CONTRO
 | PROMPTS | Sole central roadmap/priorities/decomposition/dependencies/specification/allocation/design consistency/progress/recovery/decision hub | Reads current GitHub; prepares concise owner-dispatched assignments; no autonomous interchat messages, worker launches or integration |
 | CONTROL | Sole final handoff acceptance, verification, integration, commits, PR/CI, gated merge, post-merge evidence and rollback | Native Codex Sol High; no competing product planner, production release or approval bypass |
 | WORKING 1 | Native Codex Sol Medium | Scoped uncommitted implementation only |
-| WORKING 2–6 | DeepSeek V4.1 Flash-1017 through selected verified harness | Harness comparison pending; isolated state; no provider substitution |
+| WORKING 2–6 | DeepSeek V4.1 Flash-1017 through selected verified harness | Completed comparison prefers Codex for subsequent qualification; isolated state; no provider substitution |
 | CLAUDE 1–6 | Native Claude Code Sonnet5.5 | Separate scoped worktrees/state; no commit/push/PR/merge |
 | ASTRA SPECIALIST | Codex GPT-6 Astra Medium, on demand | Difficult approved implementation; no orchestration/integration or AstraSol access |
 | Specialist reviewers | CODE; SECURITY & FINANCIAL; FRONTEND & UX | Reusable read-only capabilities, no permanent competing controllers; findings adjudicated by CONTROL |

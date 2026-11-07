@@ -1,0 +1,134 @@
+{
+  "observed_utc": "2026-11-05T08:58:22.485603+00:00",
+  "task_id": "002",
+  "issue_url": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+  "task_status": "PR / CI",
+  "publication": {
+    "observed_utc": "2026-11-05T08:56:03.540944+00:00",
+    "verdict": "PASS_EXACT_DRAFT_PUBLICATION_AND_HEAD_CI_HUMAN_REVIEW_PENDING",
+    "operation_id": "task-002-key-verified-recovery-20261104",
+    "pr": "https://github.com/cffbarkman-oss/BLOOM/pull/20",
+    "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+    "parent": "e220c1f57da6da568202988886523119d2aa7138",
+    "tree": "d44a4ce52a59421f554d44c1bfb9f37ff14e0870",
+    "commit_attribution": "APP_AUTHOR_GITHUB_VERIFIED_SERVICE_COMMITTER",
+    "request_sha256": "0246fa3151fd69d39c96ca2847b5bfab449c1189a8e2a71c55115d46be267cd1",
+    "acceptance_sha256": "a3267d539a7a3f988fa140d48ae083e6461b9610ae1e76fc0befd78cef84ae5e",
+    "files_sha256": "b6fc5d6878a312224c6dde4a443ac295bd99a6575c03fc26dba2808ab88e2b61",
+    "decoded_bundle_bytes": 13186267,
+    "remote_initial_readbacks_sha256": "fd4bec726f7c8cd3d92f9fd582590f7ebdd17d29f6eb09885b6d89f64e5fc0f3",
+    "complete_record_sha256": "7f37fee1700c285ab11c685b8ff1f5fca9c06c4eac33962b8059f70c3bd707f1",
+    "entire_parent_leaves": 5945,
+    "entire_head_leaves": 6404,
+    "all_accepted_file_bytes_and_modes_bound_to_remote_git_objects": true,
+    "unchanged_parent_files_verified": 5934,
+    "exact_changed_files": 470,
+    "complete_operation_journals": 474,
+    "blob_publication_actions": {
+      "REUSED_BOUND_PRIOR_READBACK": 409,
+      "REUSED_LIVE_EXACT_READBACK": 2,
+      "CREATE_MISSING_ONCE": 59
+    },
+    "acknowledged_blob_POSTs_replayed": false,
+    "checks": [
+      {
+        "id": 126830264111,
+        "name": "Static artifact integrity",
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "conclusion": "success",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903046695/job/126830264111"
+      },
+      {
+        "id": 126830263788,
+        "name": "Bark workflow contract and handoff",
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "conclusion": "success",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903046515/job/126830263788"
+      },
+      {
+        "id": 126830263258,
+        "name": "Bark accepted runtime contracts",
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "conclusion": "success",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903046515/job/126830263258"
+      },
+      {
+        "id": 126830234615,
+        "name": "Bark accepted runtime contracts",
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "conclusion": "success",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903037910/job/126830234615"
+      },
+      {
+        "id": 126830234470,
+        "name": "Static artifact integrity",
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "conclusion": "success",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903037849/job/126830234470"
+      },
+      {
+        "id": 126830234057,
+        "name": "Bark workflow contract and handoff",
+        "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+        "conclusion": "success",
+        "url": "https://github.com/cffbarkman-oss/BLOOM/actions/runs/41903037910/job/126830234057"
+      }
+    ],
+    "human_reviews": [],
+    "draft": true,
+    "merged": false,
+    "V2_active": false,
+    "limits": [
+      "Complete saved recursive Git trees, exact accepted raw-byte blob hashes and modes were compared; this operator did not issue 470 fresh blob GETs.",
+      "Publication journals preserve prior binding/readbacks and one live boundary read; only new blobs were POSTed.",
+      "Hosted CI and component acceptance do not supply human approval, merge authorization, postmerge verification or V2 activation.",
+      "The Task002-only owner exception is retained; original strict recovery command/order result remains FAILED_UNCHANGED."
+    ]
+  },
+  "CI_execution": {
+    "push": {
+      "python_unittest_runs": [
+        30,
+        20,
+        13,
+        14,
+        50,
+        1,
+        4,
+        12,
+        69
+      ],
+      "python_tests": 213,
+      "kernel_policy_tests": 11,
+      "workspace_integration_tests": 10,
+      "source_validation": "PASS",
+      "workflow_job_id": 126830234057,
+      "runtime_job_id": 126830234615
+    },
+    "pull_request": {
+      "python_unittest_runs": [
+        30,
+        20,
+        13,
+        14,
+        50,
+        1,
+        4,
+        12,
+        69
+      ],
+      "python_tests": 213,
+      "kernel_policy_tests": 11,
+      "workspace_integration_tests": 10,
+      "source_validation": "PASS",
+      "workflow_job_id": 126830263788,
+      "runtime_job_id": 126830263258
+    }
+  },
+  "board_status": "PR / CI; existing Issue17 Project1 item, no new card",
+  "original_strict_command_order_result": "FAILED_UNCHANGED",
+  "owner_exception": "Approved for Task002 only; no future guard relaxation",
+  "next_required_owner_action": "Human review of exact PR20 head; no merge yet",
+  "merged": false,
+  "V2_active": false
+}
