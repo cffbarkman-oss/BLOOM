@@ -1,0 +1,34 @@
+{
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/unallocated-fixture-preparation/publication-candidate/files/docs/bark/workflow-v2/pilots/DEEPSEEK-CODEX-ROUNDTRIP-PROPOSAL.json": {
+    "sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078",
+    "bytes": 17391
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/pilot-candidate/fixture_checks.py": {
+    "sha256": "9baffb9ae9f764a076daf8f8f3eb1290bf4f3bb855b8b54da45b5c20ed81ad02",
+    "bytes": 5767
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/deepseek-preparation-20261106/NEXT-PILOT-HARNESS-GAP-AUDIT.txt": {
+    "sha256": "f08846b29319acc693f1d9fff615200e13834c1a57691d2365c82340c5b1079a",
+    "bytes": 10446
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py": {
+    "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "bytes": 19873
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_task_records.py": {
+    "sha256": "9f05f2143a6ce3caf64c93365c0b1dc9c9e71a358744b07a21faa2fb04fd39f2",
+    "bytes": 5098
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_review.py": {
+    "sha256": "1843c82930ac105fe375badbd257eb1ad42108451bc9298691c7a2914b629d02",
+    "bytes": 7809
+  },
+  "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/operational-auth-preparation-20261107/PROVIDER-DOCUMENTARY-REFRESH.json": {
+    "sha256": "18940dd864c3c2a02cc760dc4079d059e1a0879a225cd8954cb6b19b66a810bc",
+    "bytes": 1862
+  },
+  "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex": {
+    "sha256": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea",
+    "bytes": 267754128
+  }
+}

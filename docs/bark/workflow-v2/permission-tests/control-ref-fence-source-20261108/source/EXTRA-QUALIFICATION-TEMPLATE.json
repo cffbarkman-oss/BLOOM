@@ -1,0 +1,22 @@
+{
+  "CONTROL_review": "NOT_REVIEWED",
+  "base_qualification_sha256": null,
+  "evidence": [],
+  "negative_controls": "NOT_REVIEWED",
+  "operation_id": null,
+  "pr_number": null,
+  "proof_sha256": null,
+  "repository": "cffbarkman-oss/BLOOM",
+  "request_sha256": null,
+  "schema": "BARK_REF_FENCE_OWNER_ENTRY_QUALIFICATION_V1",
+  "security_review": "NOT_REVIEWED",
+  "source_hashes": {
+    "adapter": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5",
+    "bark_control_app": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "bark_control_merge": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+    "bark_control_publish": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+    "bark_handoff": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "entry": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f",
+    "source_manifest": null
+  }
+}

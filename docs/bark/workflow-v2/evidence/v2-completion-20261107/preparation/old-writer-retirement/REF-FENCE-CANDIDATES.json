@@ -1,0 +1,47 @@
+{
+  "status": "PROPOSED_NOT_INSTALLED_NOT_OWNER_APPROVED",
+  "repository": "cffbarkman-oss/BLOOM",
+  "repository_id": 1400582760,
+  "endpoint_for_each_future_reviewed_request": "POST /repos/cffbarkman-oss/BLOOM/rulesets",
+  "execution": "Owner GitHub settings only after separate approval; no new Administration credential",
+  "preconditions": [
+    "Existing plan supports private-repository branch/tag rulesets without upgrade",
+    "Live rules and existing classic protections captured and independently reviewed",
+    "CONTROL App5541072 is installed only on BLOOM as installation176882537",
+    "CONTROL bypass is limited to these new ref-fence rules and never existing review/CI protections",
+    "Existing CI and manual review remain usable",
+    "Legacy route administration privileges and rule-removal routes assessed",
+    "Independent review and owner approves exact payloads, blast radius, rollback and probe plan"
+  ],
+  "payloads": [
+    {
+      "name": "Bark V2 CONTROL-only branch ref fence",
+      "target": "branch",
+      "enforcement": "active",
+      "bypass_actors": [
+        {"actor_id": 5541072, "actor_type": "Integration", "bypass_mode": "always"}
+      ],
+      "conditions": {"ref_name": {"include": ["~ALL"], "exclude": []}},
+      "rules": [
+        {"type": "creation"},
+        {"type": "update", "parameters": {"update_allows_fetch_and_merge": false}},
+        {"type": "deletion"}
+      ]
+    },
+    {
+      "name": "Bark V2 migration tag ref freeze",
+      "target": "tag",
+      "enforcement": "active",
+      "bypass_actors": [],
+      "conditions": {"ref_name": {"include": ["~ALL"], "exclude": []}},
+      "rules": [
+        {"type": "creation"},
+        {"type": "update", "parameters": {"update_allows_fetch_and_merge": false}},
+        {"type": "deletion"}
+      ]
+    }
+  ],
+  "not_a_full_credential_fence": true,
+  "not_a_base_compare_and_swap": true,
+  "not_an_activation_or_merge_approval": true
+}

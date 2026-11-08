@@ -1,0 +1,182 @@
+{
+  "utc": "2026-11-07T17:44:05.891475+00:00",
+  "review_type": "AUTHOR_SELF_CHECK_NOT_INDEPENDENT_REVIEW",
+  "verdict": "PROPOSAL_SCOPE_SELF_CHECK_PASSES_EXECUTION_REMAINS_BLOCKED",
+  "independent_reviewer_required": true,
+  "original_packet_hashes": [
+    {
+      "file": "REF-FENCE-CANDIDATES.json",
+      "sha256": "7057533d682e935b894ec6a3cc03e1e6d5cb6ceb46265088afd0ac45f07b8e9c",
+      "matches_original_packet": true
+    },
+    {
+      "file": "RETIREMENT-DECISION.json",
+      "sha256": "f18ff2be3a9f179ea4b1fa6085f3411c28d35e869ff36ae790156eba4cf4a9c1",
+      "matches_original_packet": true
+    },
+    {
+      "file": "RETIREMENT-PROPOSAL.md",
+      "sha256": "06e5c8091f3ecb1ebcdaded88cf8f805dbcc0c000a155bad027d41fabd39c115",
+      "matches_original_packet": true
+    },
+    {
+      "file": "SOURCE-MANIFEST.json",
+      "sha256": "80059c628d73bebe77c635dda262bd4e2ecc970182a5c59dc6b64f383fe8a80d",
+      "matches_original_packet": true
+    }
+  ],
+  "source_hashes": [
+    {
+      "path": "work/migration/AGENTS.md",
+      "sha256": "e5fd9347518de0ae07816108ad6c128713f0703433729239d9dc7c897efe1dc6",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/CUTOVER.md",
+      "sha256": "88df97dd0a4508db073bf30fa472f5ed5dc9260d98992480b7304a0260885841",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "sha256": "13d05958655574c0dd5b665fba1d6daae53da592b36e1c21eec34140fcdf87d5",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CLOUD-PRESERVATION-RESTORATION-ASSESSMENT.json",
+      "sha256": "12334d3e1082b73c8e341c4eeb7e75c33c4e9455d92be787f3374809631b9b18",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/SDK-DESTINATION-PRESERVATION-VERIFIED.json",
+      "sha256": "84aeee0c9f7b241344a6b046cf021a4dac419626f8c6a471386fb42c45d93d3d",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/OLD-WORKING-FREEZE-ASSESSMENT.json",
+      "sha256": "3b7550ffe45c5dd66a29579485ce865e1ae564b5870d809f45a91b8c24d25ee6",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CURSOR-GITHUB-APP-INSTALLATION-READBACK.txt",
+      "sha256": "d5753676ec74ba9cd48180bc703e60cf76418512998113646bcca5857247dabd",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/migration/docs/bark/workflow-v2/evidence/CONTROL-APP-INSTALLED-SCOPE-20261030.txt",
+      "sha256": "c7e1ec2e8b8e21ec02eaa1fb761da6f423dfaf445396e4bd3ac651476e610012",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/cloud-access-investigation-20261107/PRESERVED-EXPORT-CONTINUATION-AUDIT.json",
+      "sha256": "db6093106f4b58f5e018a06d4588dd4ad6cfcbcc9e31935af913f496b090c5c3",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/cloud-access-investigation-20261107/INVESTIGATION-CONCLUSIONS.json",
+      "sha256": "6782a8560d89a848af9490542ba4cf28e48fee92c9df41b3c39251c0cfb0ef60",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/v2-local/control-capture/pr23-publication-20261107/review-20261107/INTEGRATION-PROTECTION-AFTER-UPDATE.txt",
+      "sha256": "69e73c186c731bcfb9d23ab9cb4d35bf8fc038ecda50987b8d7ef5280b4c4a0b",
+      "matches_source_packet": true
+    },
+    {
+      "path": "work/v2-local/control-capture/deepseek-preparation-20261106/post-human-review-preparation/PR21-WRITER-EXCLUSION-ADJUDICATION.txt",
+      "sha256": "f88df8c6b1b46cd9ea63c04931929b0bb67b29ada1cbb3e94c21015bc3b86b0e",
+      "matches_source_packet": true
+    }
+  ],
+  "scope_checks": {
+    "BLOOM_only_ref_candidates": true,
+    "CONTROL_bypass_uses_app5541072_not_installation176882537": true,
+    "no_tag_bypass": true,
+    "existing_review_CI_rules_not_copied_into_bypassed_fence": true,
+    "Cursor176323579_not_assumed_legacy_Codex_route": true,
+    "installation166980896_unidentified_not_revoked": true,
+    "existing_owner_apps_grok_expiries_and_other_projects_preserved": true,
+    "credential_route_removal_and_host_process_retirement_distinguished": true,
+    "no_oldjournal_initialization_or_lease_deletion": true,
+    "no_missingchat_to_quiescent_inference": true,
+    "source_ref_fence_not_claimed_full_credential_fence_or_base_CAS": true
+  },
+  "execution_blocking_prerequisites": [
+    {
+      "id": "route_identity",
+      "status": "Blocked",
+      "required": "Read-only name/slug/grants and provider/host binding for166980896 and every actual old Bark credential. Current connector identity cannot establish old-worker token identity."
+    },
+    {
+      "id": "shared_read_client",
+      "status": "Blocked",
+      "required": "Identify current PROMPTS/migration GitHub connector consumers; preserve/qualify authoritative reads before removing a shared installation repository."
+    },
+    {
+      "id": "all_repo_selection",
+      "status": "Blocked",
+      "required": "Capture exact complete before/after approved repository ID sets; changing all-repositories to selected affects future repository access and needs that separate blast radius disclosed."
+    },
+    {
+      "id": "ruleset_plan",
+      "status": "Unverified",
+      "required": "BLOOM is private; existing plan must support private branch/tag rulesets. GitHubPro/Team/Enterprise support documented; do not infer plan from classic branch protection and do not upgrade/spend."
+    },
+    {
+      "id": "admin_routes",
+      "status": "Unverified",
+      "required": "Identify credentials with Administration write or edit repository rules permission. Such a caller can remove/edit the proposed fence; no comprehensive legacy denial claim until addressed."
+    },
+    {
+      "id": "effective_target_and_schema",
+      "status": "Unverified",
+      "required": "The saved payloads match reviewed REST fields but have not been submitted or validated against current GitHub. Confirm all-branches/all-tags effective targeting, accepted update parameter for each target and installed App bypass identity through settings/readback; do not treat syntactically valid JSON as server qualification."
+    },
+    {
+      "id": "existing_rule_layering",
+      "status": "Unverified current execution",
+      "required": "Capture complete live protections/rules and show new CONTROL bypass affects only ref-fence rules. Existing human approval/CI/no-admin-bypass requirements must remain effective."
+    },
+    {
+      "id": "all_affected_clients",
+      "status": "Unverified",
+      "required": "All branch/tag matches include owner pushes and current automation; qualify CI and typed CONTROL publication; owner human reviews can remain usable."
+    },
+    {
+      "id": "owner_exact_access_approval",
+      "status": "Not approved",
+      "required": "Specific sensitive-change approval for exact named route/repository difference or exact rulesets. Current instruction approves preparation only."
+    },
+    {
+      "id": "positive_negative_qualification",
+      "status": "Not started",
+      "required": "Separate bounded operation for each denied/surviving caller with current base, one attempt and evidence. No real permission probes run; unavailable old caller stays unobserved."
+    },
+    {
+      "id": "host_late_effects",
+      "status": "Unverified",
+      "required": "GitHub route exclusion does not stop local work or recover post-snapshot files. Preserve gap; reconcile effects/leases and quarantine recovered late results before transfer."
+    }
+  ],
+  "technical_errors_found": [],
+  "clarification_required_before_execution": "Exact API/UI acceptance and all-tags target coverage remain unqualified. No guessed permission settings or target selection may be applied merely because this proposal contains payloads.",
+  "primary_docs_checked": [
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository",
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+    "https://docs.github.com/en/rest/repos/rules",
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+    "https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps",
+    "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+  ],
+  "access_changes": false,
+  "provider_native_calls": false,
+  "permission_probes": false,
+  "user_chats_contacted": false,
+  "source_execution": false,
+  "retirement_packet_original_files_edited": false,
+  "V2_active": false
+}

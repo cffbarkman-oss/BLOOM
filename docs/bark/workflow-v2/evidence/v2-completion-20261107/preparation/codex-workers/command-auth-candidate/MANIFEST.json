@@ -1,0 +1,85 @@
+{
+  "utc": "2026-11-07T17:53:47.539706+00:00",
+  "revision": "R2_REQUIRES_INDEPENDENT_REVIEW",
+  "kind": "PUBLIC_DUMMY_SOURCE_AND_FAKE_SYSCALL_TESTS_ONLY",
+  "files": [
+    {
+      "path": "OFFLINE-ADAPTER-TESTS-R2.txt",
+      "bytes": 1459,
+      "sha256": "4bfafbf87ed14279f97338179b7d0074ff664bd21237a37800b16fe657a5c7f6"
+    },
+    {
+      "path": "OFFLINE-HELPER-TESTS-R2.txt",
+      "bytes": 1463,
+      "sha256": "d3134a9e593bc7b5d3e0ef64f27a7badc30d53bac7cd01e7fdb704bcc9921280"
+    },
+    {
+      "path": "OFFLINE-TESTS-R2.txt",
+      "bytes": 2877,
+      "sha256": "dc4fa5935bb311f3ea058d00effd22a079df98423c8987bf3f3d8ad982bc659d"
+    },
+    {
+      "path": "OFFLINE-TESTS.txt",
+      "bytes": 2053,
+      "sha256": "48a9823af1a0d8a14cf1d931bbd436a32395d3798f02a30b264771c26866d535"
+    },
+    {
+      "path": "R2-CHANGES.md",
+      "bytes": 2188,
+      "sha256": "25b4aa6a2a579fdd70233956ff749d5bfff7507f7d5f10582ec8b4031bccd1ed"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7279,
+      "sha256": "9cd8cd8f57421799f96ddd7490ab4cf957c987959fdc324b51f0c9a1051a760f"
+    },
+    {
+      "path": "REUSED-SOURCE-PINS.json",
+      "bytes": 2062,
+      "sha256": "e18d01a8ce404f8c67055ea2e608b9ffc9deb96a9176c4b649a2edc507ec8e7c"
+    },
+    {
+      "path": "delivery_candidate.py",
+      "bytes": 9366,
+      "sha256": "e14bd033b22f8ff09415798efd06f96544375118800ad1309d095dc18356cf17"
+    },
+    {
+      "path": "fifo_adapter_candidate.py",
+      "bytes": 7929,
+      "sha256": "32cac66365e45a65a7baee49337868505a1b350a7a0de71b09a4be5f1befaa67"
+    },
+    {
+      "path": "fixed_dummy_helper.py",
+      "bytes": 5289,
+      "sha256": "bd4d12bc1a82ed4d25ff18e922271644e31466b37ce0e16d1a5037a452bb1d91"
+    },
+    {
+      "path": "test_delivery_candidate.py",
+      "bytes": 11549,
+      "sha256": "d64c7b2882fafb7dbbcdc1bd6f11fabad8969a8ee5ea3a7eb7d8c7cd280dccb9"
+    },
+    {
+      "path": "test_fifo_adapter_candidate.py",
+      "bytes": 7761,
+      "sha256": "a0e6091abc380ae498cf10529519c8e9f41cf4ac1635a907e114d54a3cf18392"
+    },
+    {
+      "path": "test_fixed_dummy_helper.py",
+      "bytes": 6361,
+      "sha256": "2cfdea6c6f601fbcf12ba4620afd30efbae5ff395a99ff744323263717603205"
+    }
+  ],
+  "lifecycle_tests": 20,
+  "fifo_adapter_tests": 10,
+  "helper_tests": 9,
+  "offline_tests": "ALL39_PASS",
+  "prior_revision": "REJECTED_COUNTEREXAMPLES_PRESERVED",
+  "actual_native_or_security_probe_executions": 0,
+  "actual_fifo_or_channel_created": false,
+  "provider_calls": 0,
+  "actual_credentials_accessed": false,
+  "live_configs_or_access_changed": false,
+  "actual_native_runtime_bound": false,
+  "real_keys_supported": false,
+  "runtime_secret_boundary_qualified": false
+}

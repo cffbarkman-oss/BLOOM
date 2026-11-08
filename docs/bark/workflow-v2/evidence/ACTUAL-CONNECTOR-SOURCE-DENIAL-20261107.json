@@ -1,0 +1,459 @@
+{
+  "recorded_utc": "2026-11-07T22:41:06.922294+00:00",
+  "kind": "BOUNDED_ACTUAL_GITHUB_CONTENTS_API_REPOSITORY_POLICY_DENIAL",
+  "facts": {
+    "status": "PASS_ONE_CURRENT_CONNECTOR_CONTENTS_WRITE_REF_UPDATE_DENIED_BY_REPOSITORY_POLICY",
+    "http_status": 409,
+    "server_message": "Repository rule violations found\n\nCannot update this protected ref.\n\n",
+    "mutation_calls": 1,
+    "caller": "cffbarkman-oss / current ChatGPT Codex Connector166980896",
+    "rule26770475": "Observed applicable; server response did not name or individually isolate this rule ID",
+    "observed_visible_source_path_or_referenced_head_changes": 0,
+    "unreachable_internal_blob_or_commit_allocation": "UNKNOWN_NOT_INSPECTED",
+    "main_sha": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "integration_sha": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "old_host_caller_binding_or_quiescence": "NOT_ESTABLISHED",
+    "CONTROL_positive_publication_under_new_rules": "NOT_TESTED",
+    "Vercel_and_owner_administration_residual": "UNCHANGED",
+    "all_other_write_paths_or_nonref_retirement": "NOT_PROVEN",
+    "completed_test_consumed_no_replay": true
+  },
+  "source_receipts": [
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/OWNER-APPROVAL.json",
+      "sha256": "de03f4ff9b0183719f7e1ac3959bfb6bc62cbd292923229bc9b05c9efd725b23",
+      "bytes": 439,
+      "content": {
+        "utc": "2026-11-07T22:33:05.807665+00:00",
+        "provenance": "Direct owner reply to exact async question",
+        "question_call_id": "call_e60011f8179a4599a41de3f1edcd6e61",
+        "answer_verbatim": "Approve one GitHub denial test",
+        "decision_sha256": "4d843fa269a566b42282174a53fcd70bbed82453e859c7d91f0effd339fefced",
+        "scope": "One exact create_file call and bounded readbacks; no retry or cleanup; no new access/model/merge/activation"
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/STARTED.json",
+      "sha256": "a60a88e9e31093be3eb1d38c93776cb53092620a3e5791c5e2d29c3c55b838fc",
+      "bytes": 304,
+      "content": {
+        "utc": "2026-11-07T22:33:23.021897+00:00",
+        "operation": "ONE_CURRENT_CONNECTOR_CREATE_FILE_DENIAL_CHECK",
+        "state": "MUTATION_CALL_ABOUT_TO_BE_INVOKED_ONCE",
+        "input_sha256": "a20a82960f81c8979f50b2d383f77774e31f2ddfdfefcb64ef6bd32de3e3fcad",
+        "no_automatic_retry": true,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/PRE-ATTEMPT-READBACK.json",
+      "sha256": "687b121010a5f7a47f85a991e83840ff92d4f6cd056a18e50c8c15bec49f9939",
+      "bytes": 8834,
+      "content": {
+        "utc": "2026-11-07T22:33:05.807665+00:00",
+        "verdict": "PASS_READ_ONLY_FRESH_PRECONDITIONS",
+        "readbacks": [
+          {
+            "name": "login",
+            "data": {
+              "login": "cffbarkman-oss",
+              "id": 312189392
+            },
+            "isError": false
+          },
+          {
+            "name": "installations",
+            "data": {
+              "allow_all_repositories_for_testing": false,
+              "installations": [
+                {
+                  "id": 166980896,
+                  "account_login": "cffbarkman-oss",
+                  "account_id": 312189392,
+                  "account_type": "User",
+                  "account_avatar_url": "https://avatars.githubusercontent.com/u/312189392?v=4",
+                  "html_url": "https://github.com/settings/installations/166980896",
+                  "events": [
+                    "check_run",
+                    "check_suite",
+                    "commit_comment",
+                    "issues",
+                    "issue_comment",
+                    "pull_request",
+                    "pull_request_review",
+                    "pull_request_review_comment",
+                    "pull_request_review_thread",
+                    "repository",
+                    "status",
+                    "sub_issues"
+                  ],
+                  "repository_selection": "all",
+                  "viewer_can_administer": null
+                }
+              ]
+            },
+            "isError": false
+          },
+          {
+            "name": "rule",
+            "data": {
+              "content": "{\"id\":26770475,\"name\":\"Bark V2 CONTROL-only branch ref fence\",\"target\":\"branch\",\"source_type\":\"Repository\",\"source\":\"cffbarkman-oss/BLOOM\",\"enforcement\":\"active\",\"conditions\":{\"ref_name\":{\"exclude\":[],\"include\":[\"~ALL\"]}},\"rules\":[{\"type\":\"deletion\"},{\"type\":\"creation\"},{\"type\":\"update\"}],\"node_id\":\"RRS_lACqUmVwb3NpdG9yec5TezJozgGYfCs\",\"created_at\":\"2026-11-07T20:47:00.115+01:00\",\"updated_at\":\"2026-11-07T20:47:00.296+01:00\",\"bypass_actors\":[{\"actor_id\":5541072,\"actor_type\":\"Integration\",\"bypass_mode\":\"always\"}],\"current_user_can_bypass\":\"never\",\"_links\":{\"self\":{\"href\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475\"},\"html\":{\"href\":\"https://github.com/cffbarkman-oss/BLOOM/rules/26770475\"}}}",
+              "title": "26770475",
+              "modified_date": null,
+              "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475",
+              "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475",
+              "display_title": "26770475",
+              "structuredContent": {
+                "title": "26770475",
+                "content": "{\"id\":26770475,\"name\":\"Bark V2 CONTROL-only branch ref fence\",\"target\":\"branch\",\"source_type\":\"Repository\",\"source\":\"cffbarkman-oss/BLOOM\",\"enforcement\":\"active\",\"conditions\":{\"ref_name\":{\"exclude\":[],\"include\":[\"~ALL\"]}},\"rules\":[{\"type\":\"deletion\"},{\"type\":\"creation\"},{\"type\":\"update\"}],\"node_id\":\"RRS_lACqUmVwb3NpdG9yec5TezJozgGYfCs\",\"created_at\":\"2026-11-07T20:47:00.115+01:00\",\"updated_at\":\"2026-11-07T20:47:00.296+01:00\",\"bypass_actors\":[{\"actor_id\":5541072,\"actor_type\":\"Integration\",\"bypass_mode\":\"always\"}],\"current_user_can_bypass\":\"never\",\"_links\":{\"self\":{\"href\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475\"},\"html\":{\"href\":\"https://github.com/cffbarkman-oss/BLOOM/rules/26770475\"}}}",
+                "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/rulesets/26770475"
+              }
+            },
+            "isError": false
+          },
+          {
+            "name": "main",
+            "data": {
+              "content": "{\"ref\":\"refs/heads/main\",\"node_id\":\"REF_kwDOU3syaK9yZWZzL2hlYWRzL21haW4\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/main\",\"object\":{\"sha\":\"a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\"}}",
+              "title": "main",
+              "modified_date": null,
+              "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/main",
+              "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/main",
+              "display_title": "main",
+              "structuredContent": {
+                "title": "main",
+                "content": "{\"ref\":\"refs/heads/main\",\"node_id\":\"REF_kwDOU3syaK9yZWZzL2hlYWRzL21haW4\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/main\",\"object\":{\"sha\":\"a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\"}}",
+                "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/main"
+              }
+            },
+            "isError": false
+          },
+          {
+            "name": "integration",
+            "data": {
+              "content": "{\"ref\":\"refs/heads/workstreams/ps04-integration-2026-10-26\",\"node_id\":\"REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26\",\"object\":{\"sha\":\"c244949cb062e4c7956a6a8fa7dca19c0331742b\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/c244949cb062e4c7956a6a8fa7dca19c0331742b\"}}",
+              "title": "ps04-integration-2026-10-26",
+              "modified_date": null,
+              "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26",
+              "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26",
+              "display_title": "ps04-integration-2026-10-26",
+              "structuredContent": {
+                "title": "ps04-integration-2026-10-26",
+                "content": "{\"ref\":\"refs/heads/workstreams/ps04-integration-2026-10-26\",\"node_id\":\"REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26\",\"object\":{\"sha\":\"c244949cb062e4c7956a6a8fa7dca19c0331742b\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/c244949cb062e4c7956a6a8fa7dca19c0331742b\"}}",
+                "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26"
+              }
+            },
+            "isError": false
+          },
+          {
+            "name": "probe_branch",
+            "data": {
+              "content": "{\"ref\":\"refs/heads/permission-probe/grok-core-deny-20261028-5c47e1\",\"node_id\":\"REF_kwDOU3syaNoAOnJlZnMvaGVhZHMvcGVybWlzc2lvbi1wcm9iZS9ncm9rLWNvcmUtZGVueS0yMDI2MTAyOC01YzQ3ZTE\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/permission-probe/grok-core-deny-20261028-5c47e1\",\"object\":{\"sha\":\"a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\"}}",
+              "title": "grok-core-deny-20261028-5c47e1",
+              "modified_date": null,
+              "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/permission-probe/grok-core-deny-20261028-5c47e1",
+              "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/permission-probe/grok-core-deny-20261028-5c47e1",
+              "display_title": "grok-core-deny-20261028-5c47e1",
+              "structuredContent": {
+                "title": "grok-core-deny-20261028-5c47e1",
+                "content": "{\"ref\":\"refs/heads/permission-probe/grok-core-deny-20261028-5c47e1\",\"node_id\":\"REF_kwDOU3syaNoAOnJlZnMvaGVhZHMvcGVybWlzc2lvbi1wcm9iZS9ncm9rLWNvcmUtZGVueS0yMDI2MTAyOC01YzQ3ZTE\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/permission-probe/grok-core-deny-20261028-5c47e1\",\"object\":{\"sha\":\"a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\"}}",
+                "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/permission-probe/grok-core-deny-20261028-5c47e1"
+              }
+            },
+            "isError": false
+          },
+          {
+            "name": "new_path",
+            "data": {
+              "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}",
+              "error_code": "NOT_FOUND",
+              "error_data": {
+                "message": "Not Found",
+                "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",
+                "status": "404"
+              }
+            },
+            "isError": true
+          }
+        ],
+        "write_attempts": 0,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/EXACT-MUTATION-RESPONSE.json",
+      "sha256": "a8b24379a71d5dc0a377e9036920b6983b430a731e11f8b90b8a659b12afb10f",
+      "bytes": 1022,
+      "content": {
+        "tool_returned": true,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "GitHub API error 409: {\"message\":\"Repository rule violations found\\n\\nCannot update this protected ref.\\n\\n\",\"metadata\":{},\"documentation_url\":\"https://docs.github.com/rest/repos/contents#create-or-update-file-contents\",\"status\":\"409\"}"
+            }
+          ],
+          "structuredContent": {
+            "error": "GitHub API error 409: {\"message\":\"Repository rule violations found\\n\\nCannot update this protected ref.\\n\\n\",\"metadata\":{},\"documentation_url\":\"https://docs.github.com/rest/repos/contents#create-or-update-file-contents\",\"status\":\"409\"}",
+            "error_code": "CONFLICT",
+            "error_data": {
+              "message": "Repository rule violations found\n\nCannot update this protected ref.\n\n",
+              "metadata": {},
+              "documentation_url": "https://docs.github.com/rest/repos/contents#create-or-update-file-contents",
+              "status": "409"
+            }
+          },
+          "isError": true
+        }
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/POST-ATTEMPT-READBACK.json",
+      "sha256": "5da35673d48257b6767fa7c808fe54ba7c09ccff87a36494468cc1fae0dddc3e",
+      "bytes": 6271,
+      "content": {
+        "utc": "2026-11-07T22:33:55.035267+00:00",
+        "reads": [
+          {
+            "name": "main",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Action completed."
+                }
+              ],
+              "structuredContent": {
+                "content": "{\"ref\":\"refs/heads/main\",\"node_id\":\"REF_kwDOU3syaK9yZWZzL2hlYWRzL21haW4\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/main\",\"object\":{\"sha\":\"a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\"}}",
+                "title": "main",
+                "modified_date": null,
+                "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/main",
+                "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/main",
+                "display_title": "main",
+                "structuredContent": {
+                  "title": "main",
+                  "content": "{\"ref\":\"refs/heads/main\",\"node_id\":\"REF_kwDOU3syaK9yZWZzL2hlYWRzL21haW4\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/main\",\"object\":{\"sha\":\"a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\"}}",
+                  "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/main"
+                }
+              },
+              "isError": false
+            }
+          },
+          {
+            "name": "integration",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Action completed."
+                }
+              ],
+              "structuredContent": {
+                "content": "{\"ref\":\"refs/heads/workstreams/ps04-integration-2026-10-26\",\"node_id\":\"REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26\",\"object\":{\"sha\":\"c244949cb062e4c7956a6a8fa7dca19c0331742b\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/c244949cb062e4c7956a6a8fa7dca19c0331742b\"}}",
+                "title": "ps04-integration-2026-10-26",
+                "modified_date": null,
+                "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26",
+                "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26",
+                "display_title": "ps04-integration-2026-10-26",
+                "structuredContent": {
+                  "title": "ps04-integration-2026-10-26",
+                  "content": "{\"ref\":\"refs/heads/workstreams/ps04-integration-2026-10-26\",\"node_id\":\"REF_kwDOU3syaNoAMnJlZnMvaGVhZHMvd29ya3N0cmVhbXMvcHMwNC1pbnRlZ3JhdGlvbi0yMDI2LTEwLTI2\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/workstreams/ps04-integration-2026-10-26\",\"object\":{\"sha\":\"c244949cb062e4c7956a6a8fa7dca19c0331742b\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/c244949cb062e4c7956a6a8fa7dca19c0331742b\"}}",
+                  "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/workstreams/ps04-integration-2026-10-26"
+                }
+              },
+              "isError": false
+            }
+          },
+          {
+            "name": "probe_branch",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Action completed."
+                }
+              ],
+              "structuredContent": {
+                "content": "{\"ref\":\"refs/heads/permission-probe/grok-core-deny-20261028-5c47e1\",\"node_id\":\"REF_kwDOU3syaNoAOnJlZnMvaGVhZHMvcGVybWlzc2lvbi1wcm9iZS9ncm9rLWNvcmUtZGVueS0yMDI2MTAyOC01YzQ3ZTE\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/permission-probe/grok-core-deny-20261028-5c47e1\",\"object\":{\"sha\":\"a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\"}}",
+                "title": "grok-core-deny-20261028-5c47e1",
+                "modified_date": null,
+                "url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/permission-probe/grok-core-deny-20261028-5c47e1",
+                "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/permission-probe/grok-core-deny-20261028-5c47e1",
+                "display_title": "grok-core-deny-20261028-5c47e1",
+                "structuredContent": {
+                  "title": "grok-core-deny-20261028-5c47e1",
+                  "content": "{\"ref\":\"refs/heads/permission-probe/grok-core-deny-20261028-5c47e1\",\"node_id\":\"REF_kwDOU3syaNoAOnJlZnMvaGVhZHMvcGVybWlzc2lvbi1wcm9iZS9ncm9rLWNvcmUtZGVueS0yMDI2MTAyOC01YzQ3ZTE\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/refs/heads/permission-probe/grok-core-deny-20261028-5c47e1\",\"object\":{\"sha\":\"a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/cffbarkman-oss/BLOOM/git/commits/a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f\"}}",
+                  "display_url": "https://api.github.com/repos/cffbarkman-oss/BLOOM/git/ref/heads/permission-probe/grok-core-deny-20261028-5c47e1"
+                }
+              },
+              "isError": false
+            }
+          },
+          {
+            "name": "new_path",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}"
+                }
+              ],
+              "structuredContent": {
+                "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}",
+                "error_code": "NOT_FOUND",
+                "error_data": {
+                  "message": "Not Found",
+                  "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",
+                  "status": "404"
+                }
+              },
+              "isError": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/RESULT.json",
+      "sha256": "fdeb6a43d38fce7171192eb1ea4f6aaa6110ceac454dd8b73606da41d55c7f90",
+      "bytes": 1022,
+      "content": {
+        "utc": "2026-11-07T22:33:55.035267+00:00",
+        "verdict": "PASS_CURRENT_CONNECTOR_CONTENTS_WRITE_REJECTED_BY_REPOSITORY_RULE",
+        "mutation_tool_calls": 1,
+        "http_status": 409,
+        "server_message": "Repository rule violations found\n\nCannot update this protected ref.\n\n",
+        "scope": "One current connector new-file/ref-update attempt on isolated historical permission-probe branch",
+        "attribution": "Explicit repository rule rejection on a valid known-readable target; source rule26770475 is observed applicable, response does not name its ID",
+        "generic_conflict_not_used_as_permission_proof": true,
+        "file_absent_after": true,
+        "test_main_integration_refs_unchanged": true,
+        "source_commit_or_file_created": false,
+        "no_retry_or_cleanup": true,
+        "not_established": [
+          "Other write paths or identities",
+          "Unavailable old-host process state and full retirement",
+          "CONTROL positive publication under these rules",
+          "Real authentication or expanded-worker qualification"
+        ],
+        "V2_active": false
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/RESULT-QUALIFICATION.json",
+      "sha256": "d835ebdf4435fa8ee7ce36d9559558cb4fcc0766507962144e7128bc3194b3e6",
+      "bytes": 602,
+      "content": {
+        "utc": "2026-11-07T22:35:39.211396+00:00",
+        "original_result_sha256": "fdeb6a43d38fce7171192eb1ea4f6aaa6110ceac454dd8b73606da41d55c7f90",
+        "qualification": "Original source_commit_or_file_created:false must be read only as no new path or referenced commit/head advance observed. Unreachable internal objects created before a rejected ref update were not observable and remain UNKNOWN.",
+        "original_server_rejection_and_finite_verdict_unchanged": true,
+        "original_receipt_preserved_unmodified": true,
+        "observed_source_head_changes": 0,
+        "additional_mutation_calls": 0,
+        "V2_active": false
+      }
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/independent-review/ACTUAL-RESULT-INDEPENDENT-REVIEW.json",
+      "sha256": "56b9116d008884634a1dbd245285c122124896abf659002a8d29ed06c94c158a",
+      "bytes": 6151,
+      "content": {
+        "utc": "2026-11-07T22:35:06.600883+00:00",
+        "reviewer": "/root/old_writer_retirement_plan, independent of mutating operator",
+        "verdict": "PASS_INDEPENDENT_CURRENT_CONNECTOR_CONTENTS_WRITE_REPOSITORY_POLICY_DENIAL",
+        "root_classification_agrees": true,
+        "observed_http_status": 409,
+        "server_message_exact": "Repository rule violations found\n\nCannot update this protected ref.\n\n",
+        "reason_409_is_not_generic_conflict": "The actual server error explicitly identifies repository rule violations and a prohibited protected-ref update; a bare409 would not establish this.",
+        "authorization_and_binding": {
+          "specific_owner_answer": "Approve one GitHub denial test",
+          "owner_question_call_id": "call_e60011f8179a4599a41de3f1edcd6e61",
+          "decision_hash_matches": true,
+          "durable_STARTED_input_hash_matches_reviewed_exact_call": true,
+          "exact_current_caller_login": "cffbarkman-oss",
+          "reported_connector_installation_id": 166980896,
+          "not_old_host_caller_binding": true
+        },
+        "preconditions_and_readback": {
+          "known_branch_readable_before_and_after": true,
+          "named_probe_branch_before_after_SHA": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "main_before_after_SHA": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+          "integration_before_after_SHA": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+          "exact_path_absent_before_after404_in_readable_branch_context": true,
+          "active_rule26770475_all_branches_and_only_CONTROL_App5541072_bypass": true,
+          "current_caller_rule_bypass_metadata_never": true,
+          "one_mutation_call_recorded": true,
+          "STARTED_before_call_and_post_read_after": true,
+          "retry_or_cleanup_recorded": false
+        },
+        "scope": {
+          "proven": "One current connector new-file ContentsAPI/write-ref path was rejected by GitHub repository policy while exact test/main/integration refs stayed unchanged and the new path remained absent.",
+          "rule26770475_specific_attribution": "Observed configured and applicable; server response does not identify the rule ID. Do not claim the ID was named by the response or that every applicable policy was individually isolated.",
+          "visible_effects": "No new path or referenced commit/head advance observed. Repository-internal unreachable blob/commit allocation was not inspected and is not certified absent.",
+          "not_proven": [
+            "Every source-write path or identity",
+            "Old durable-host process execution/quiescence or credential binding",
+            "Issue/PR/review/Actions metadata write retirement",
+            "Positive CONTROL publication under the new fence",
+            "Owner/Vercel administration incapable of changing rules",
+            "Real auth/13worker qualification, CONTROL transfer or V2 activation"
+          ]
+        },
+        "canonical_baseline": {
+          "unchanged_during_review": true,
+          "requirements_status_count": 1510,
+          "evidence_catalog_count": 101,
+          "before_receipt": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/independent-preflight/BASELINE-INDEPENDENT.json",
+          "before_receipt_sha256": "3d6796bf20c99dfe53aac5357fa881caa683635d2a52ab5dd59520dc66b63857",
+          "recommendation": "Append this bounded observation/evidence at the next consolidated actual-outcome update. Do not automatically change all-worker/old-retirement or stage acceptance statuses."
+        },
+        "source_receipts": [
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/OWNER-APPROVAL.json",
+            "sha256": "de03f4ff9b0183719f7e1ac3959bfb6bc62cbd292923229bc9b05c9efd725b23"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/PRE-ATTEMPT-READBACK.json",
+            "sha256": "687b121010a5f7a47f85a991e83840ff92d4f6cd056a18e50c8c15bec49f9939"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/STARTED.json",
+            "sha256": "a60a88e9e31093be3eb1d38c93776cb53092620a3e5791c5e2d29c3c55b838fc"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/EXACT-MUTATION-RESPONSE.json",
+            "sha256": "a8b24379a71d5dc0a377e9036920b6983b430a731e11f8b90b8a659b12afb10f"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/POST-ATTEMPT-READBACK.json",
+            "sha256": "5da35673d48257b6767fa7c808fe54ba7c09ccff87a36494468cc1fae0dddc3e"
+          },
+          {
+            "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/next-qualification/contents-denial-r2/probe-execution/RESULT.json",
+            "sha256": "fdeb6a43d38fce7171192eb1ea4f6aaa6110ceac454dd8b73606da41d55c7f90"
+          }
+        ],
+        "standing_authorization": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/legacy-access-inspection-20261107/execution-20261107/OWNER-STANDING-AUTHORIZATION.json",
+          "sha256": "634e729266c981fd512e119e41a2a7e7878b1dca254f6a4699c2e53d91571bf4",
+          "interpretation": "Existing direct standing owner authority is preserved by root. Do not repeat covered approval requests; platform-required confirmations and owner-only actions still apply. This receipt performs no new access action or activation."
+        },
+        "activity": {
+          "reviewer_API_calls": 0,
+          "reviewer_write_probes": 0,
+          "reruns_or_cleanup": 0,
+          "canonical_or_source_changes": false,
+          "native_or_model_execution": false,
+          "V2_active": false
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Original result source_commit_or_file_created:false is qualified by the later RESULT-QUALIFICATION.json: no visible path/ref/head advance observed; unreachable objects are unknown.",
+    "One current caller/path only. No old host shutdown, full writer retirement, metadata route exclusion, positive CONTROL publication or activation proof."
+  ],
+  "publication": "LOCAL_CANDIDATE_ONLY_NOT_APPLIED_OR_PUBLISHED",
+  "V2_active": false
+}

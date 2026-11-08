@@ -1,0 +1,40 @@
+test_bools_not_finite_call_counts (__main__.Offline.test_bools_not_finite_call_counts) ... ok
+test_candidate_cannot_prompt_or_launch (__main__.Offline.test_candidate_cannot_prompt_or_launch) ... ok
+test_clean_exec_preserves_tty_and_precedes_key (__main__.Offline.test_clean_exec_preserves_tty_and_precedes_key) ... ok
+test_complete_cleanup_is_exact_once_and_zeroizes (__main__.Offline.test_complete_cleanup_is_exact_once_and_zeroizes) ... ok
+test_effective_task_root_replaces_never_adds_old_writer (__main__.Offline.test_effective_task_root_replaces_never_adds_old_writer) ... ok
+test_factory_one_shot_consumed_before_any_io (__main__.Offline.test_factory_one_shot_consumed_before_any_io) ... ok
+test_factory_requires_prior_owner_dispatch (__main__.Offline.test_factory_requires_prior_owner_dispatch) ... ok
+test_five_profiles_reuse_permissions_and_remove_env_auth (__main__.Offline.test_five_profiles_reuse_permissions_and_remove_env_auth) ... ok
+test_identity_network_failure_never_retries (__main__.Offline.test_identity_network_failure_never_retries) ... ok
+test_identity_redirect_is_refused (__main__.Offline.test_identity_redirect_is_refused) ... ok
+test_identity_refuses_echo_and_malformed (__main__.Offline.test_identity_refuses_echo_and_malformed) ... ok
+test_installed_changed_module_refused_before_compile (__main__.Offline.test_installed_changed_module_refused_before_compile) ... ok
+test_internal_stage_rejects_wrong_values_and_extra_names (__main__.Offline.test_internal_stage_rejects_wrong_values_and_extra_names) ... ok
+test_local_loader_uses_exact_source_not_stale_bytecode (__main__.Offline.test_local_loader_uses_exact_source_not_stale_bytecode) ... ok
+test_no_unapproved_role_endpoint_or_model (__main__.Offline.test_no_unapproved_role_endpoint_or_model) ... ok
+test_null_allocation_is_preparation_not_admission (__main__.Offline.test_null_allocation_is_preparation_not_admission) ... ok
+test_one_fixed_identity_request_no_raw_output (__main__.Offline.test_one_fixed_identity_request_no_raw_output) ... ok
+test_opaque_value_control_chars_and_size (__main__.Offline.test_opaque_value_control_chars_and_size) ... ok
+test_post_open_fstat_fault_keeps_owned_fd_and_preserves_unbound_path (__main__.Offline.test_post_open_fstat_fault_keeps_owned_fd_and_preserves_unbound_path) ... ok
+test_post_open_parent_stat_fault_retains_fifo_identity_for_cleanup (__main__.Offline.test_post_open_parent_stat_fault_retains_fifo_identity_for_cleanup) ... ok
+test_prepare_cli_has_no_io_or_key (__main__.Offline.test_prepare_cli_has_no_io_or_key) ... ok
+test_read1_drains_redaction_output_before_another_underlying_read (__main__.Offline.test_read1_drains_redaction_output_before_another_underlying_read) ... ok
+test_read1_preserves_partial_key_and_explicit_eof (__main__.Offline.test_read1_preserves_partial_key_and_explicit_eof) ... ok
+test_receipt_no_prose_or_tool_claims (__main__.Offline.test_receipt_no_prose_or_tool_claims) ... ok
+test_redactor_all_byte_boundaries (__main__.Offline.test_redactor_all_byte_boundaries) ... ok
+test_redactor_does_not_hold_public_json_line_for_future_output (__main__.Offline.test_redactor_does_not_hold_public_json_line_for_future_output) ... ok
+test_redactor_line_api (__main__.Offline.test_redactor_line_api) ... ok
+test_resolver_marker_refuses_reentry_before_read (__main__.Offline.test_resolver_marker_refuses_reentry_before_read) ... ok
+test_resolver_one_read_then_exclusive_marker_blocks_reentry (__main__.Offline.test_resolver_one_read_then_exclusive_marker_blocks_reentry) ... ok
+test_resolver_rejects_parent_expiry_before_fifo_io (__main__.Offline.test_resolver_rejects_parent_expiry_before_fifo_io) ... ok
+test_returned_exec_is_failure_never_prompt (__main__.Offline.test_returned_exec_is_failure_never_prompt) ... ok
+test_source_pin_refuses_before_compile (__main__.Offline.test_source_pin_refuses_before_compile) ... ok
+test_unbound_channel_preserved_not_false_cleanup (__main__.Offline.test_unbound_channel_preserved_not_false_cleanup) ... ok
+test_uncertain_child_never_cleans_or_zeroizes (__main__.Offline.test_uncertain_child_never_cleans_or_zeroizes) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 0.028s
+
+OK
+

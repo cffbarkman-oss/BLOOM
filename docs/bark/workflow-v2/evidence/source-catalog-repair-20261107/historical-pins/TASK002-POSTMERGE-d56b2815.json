@@ -1,0 +1,53 @@
+{
+  "utc": "2026-11-05T13:53:43.166432+00:00",
+  "verdict": "PASS_TASK002_MERGED_VERIFIED_CANONICAL_ISSUE_EXPORT_AND_PROJECT_CLOSED",
+  "operation_id": "task-002-pr20-merge-20261105",
+  "task": "002",
+  "issue": "https://github.com/cffbarkman-oss/BLOOM/issues/17",
+  "head": "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e",
+  "base": "e220c1f57da6da568202988886523119d2aa7138",
+  "merge_commit": "7958678b1bd5905d3903e386f48093f5688a86e6",
+  "tree": "d44a4ce52a59421f554d44c1bfb9f37ff14e0870",
+  "ordered_parents": [
+    "e220c1f57da6da568202988886523119d2aa7138",
+    "14187f91c16940f5f5b9bd5d1ac1461f6b7b349e"
+  ],
+  "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+  "merged_at": "2026-11-05T12:46:25Z",
+  "merged_by": "bark-control-cffbarkman-oss[bot]",
+  "human_review": 5783054643,
+  "human_reviewer": "cffbarkman-oss",
+  "owner_authorized_one_integration_merge": true,
+  "task_status": "Merged & Verified",
+  "board_status": "Merged & Verified; same existing Project1 Issue17 item, actual browser readback",
+  "board_evidence": "PROJECT1-MERGED-VERIFIED-AX.txt",
+  "postmerge_CI": "6 check records / 4 runs successful; direct push actually executes7958678b",
+  "direct_push_tests": {
+    "python": 213,
+    "kernel": 11,
+    "workspace_including_HTTP": 10
+  },
+  "additional_PR10_checkout": "3748f64abbcc09092b2f05ad59f4ca831c733c29",
+  "independent_CONTROL": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6659673020",
+  "independent_review": "PASS_PR20_ACTUAL_MERGE_AND_POSTMERGE_COMPONENT_RECONCILIATION_PENDING_CANONICAL_CLOSEOUT",
+  "original_cli": "FAILED_READ_PR_MISSING_SUMMARY_FIELD; original four receipts unchanged; no COMPLETE fabricated",
+  "original_strict_worker_sequence": "FAILED_UNCHANGED",
+  "owner_exception": "Task002-only six diagnostic requests; no future waiver",
+  "readback_repair": {
+    "finding": "PR20-MERGE-READBACK-F002",
+    "status": "INDEPENDENTLY_ACCEPTED_UNINSTALLED_FUTURE_QUALIFICATION_CANDIDATE",
+    "source_sha256": "ea3e2a39cca84001862a96841f535e566d80f5e8b27dceece03d63550f8e31cf",
+    "source": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6659675216",
+    "reviews": "https://github.com/cffbarkman-oss/BLOOM/issues/17#issuecomment-6659676942",
+    "future_merge_requires_requalification": true
+  },
+  "canonical_issue_closed": true,
+  "canonical_exports_installed": true,
+  "temporary_one_operation_hold_released": false,
+  "server_BASE_CAS": false,
+  "known_route_hold_is_not_global_fencing": true,
+  "original_operations_replayed": false,
+  "production_release": false,
+  "operational_CONTROL_transfer": false,
+  "V2_active": false
+}

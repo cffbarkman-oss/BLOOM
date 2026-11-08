@@ -1,0 +1,19 @@
+test_charge_sources_are_deterministic_without_mutation (test_bark_scorecard.ScorecardTests.test_charge_sources_are_deterministic_without_mutation) ... ok
+test_cli_missing_costs_preserves_existing_json_limitation (test_bark_scorecard.ScorecardTests.test_cli_missing_costs_preserves_existing_json_limitation) ... ok
+test_cli_modes_preserve_input (test_bark_scorecard.ScorecardTests.test_cli_modes_preserve_input) ... ok
+test_inert_deterministic_report_does_not_mutate_input (test_bark_scorecard.ScorecardTests.test_inert_deterministic_report_does_not_mutate_input) ... ok
+test_list_cost_is_not_account_cost (test_bark_scorecard.ScorecardTests.test_list_cost_is_not_account_cost) ... ok
+test_markdown_mixed_states_evidence_and_missing_data (test_bark_scorecard.ScorecardTests.test_markdown_mixed_states_evidence_and_missing_data) ... ok
+test_markdown_reuses_validation_and_actual_charge_arithmetic (test_bark_scorecard.ScorecardTests.test_markdown_reuses_validation_and_actual_charge_arithmetic) ... ok
+test_missing_decisions_reasons_and_empty_report (test_bark_scorecard.ScorecardTests.test_missing_decisions_reasons_and_empty_report) ... ok
+test_missing_post_merge_proof_rejected (test_bark_scorecard.ScorecardTests.test_missing_post_merge_proof_rejected) ... ok
+test_missing_samples_remain_null (test_bark_scorecard.ScorecardTests.test_missing_samples_remain_null) ... ok
+test_negative_duration_rejected (test_bark_scorecard.ScorecardTests.test_negative_duration_rejected) ... ok
+test_real_event_arithmetic_and_decimal_cost (test_bark_scorecard.ScorecardTests.test_real_event_arithmetic_and_decimal_cost) ... ok
+test_unfinished_review_is_not_rejection (test_bark_scorecard.ScorecardTests.test_unfinished_review_is_not_rejection) ... ok
+test_unknown_review_verdict_is_rejected (test_bark_scorecard.ScorecardTests.test_unknown_review_verdict_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.177s
+
+OK

@@ -1,0 +1,46 @@
+{
+  "revision": "R2_CLARITY_ONLY",
+  "original_manifest": "FILES-MANIFEST.json remains unchanged and describes R1; before-r2 contains original changed bytes",
+  "files": [
+    {
+      "file": "AUTHOR-SELF-CHECK.json",
+      "bytes": 9152,
+      "sha256": "dfa6f496f5e8dc656874b9f01c48d9b50bcb591d08dcb9b525b56a89f0bdd431"
+    },
+    {
+      "file": "FILES-MANIFEST.json",
+      "bytes": 705,
+      "sha256": "2709cbc48e84a889ee9a2bfa41c2d535dd5ce8ec3ef145cba088286e7838c49f"
+    },
+    {
+      "file": "INDEPENDENT-PREPARATION-REVIEW.json",
+      "bytes": 3553,
+      "sha256": "857b1d292389decc80507cd47ab1fef0afe7fcf1342e51cfe9a1de644c40d4d3"
+    },
+    {
+      "file": "REF-FENCE-CANDIDATES.json",
+      "bytes": 1945,
+      "sha256": "7057533d682e935b894ec6a3cc03e1e6d5cb6ceb46265088afd0ac45f07b8e9c"
+    },
+    {
+      "file": "RETIREMENT-DECISION.json",
+      "bytes": 4732,
+      "sha256": "52d5314e7166bd057d078a9b9f4806e57259016d9a9d745922e567d89668e4ca"
+    },
+    {
+      "file": "RETIREMENT-PROPOSAL.md",
+      "bytes": 18313,
+      "sha256": "92cde567d7d27b7cef70ab225549eb47a8a29a3a3b40ee0547c8e9249b8a4fe3"
+    },
+    {
+      "file": "REVISION-R2.json",
+      "bytes": 1341,
+      "sha256": "cacabeacbb13d948e92dc52192083be16544a04422e0f3eedfa42a1d31c0ed45"
+    },
+    {
+      "file": "SOURCE-MANIFEST.json",
+      "bytes": 3621,
+      "sha256": "80059c628d73bebe77c635dda262bd4e2ecc970182a5c59dc6b64f383fe8a80d"
+    }
+  ]
+}

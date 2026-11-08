@@ -1,0 +1,54 @@
+{
+  "driver_tests": 30,
+  "encoding_tests": 10,
+  "files": {
+    "OBSERVED-PROTOCOL-RESULT.json": {
+      "bytes": 1918,
+      "sha256": "18fc3f4358faf938c1baf3272cc206853f279c55b199fc7a5f169ed6ef840961"
+    },
+    "dependencies/bark_handoff.py": {
+      "bytes": 19873,
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+    },
+    "dependencies/fixture_checks.py": {
+      "bytes": 5767,
+      "sha256": "9baffb9ae9f764a076daf8f8f3eb1290bf4f3bb855b8b54da45b5c20ed81ad02"
+    },
+    "dependencies/owned_process_guard.py": {
+      "bytes": 16601,
+      "sha256": "319684d7bf58c3546bbe5224eb836ccef86a405586d54d4e1b501700b35c8229"
+    },
+    "dependencies/proposal.json": {
+      "bytes": 17391,
+      "sha256": "ca0d1c78df182f633958a0abbabe32386f89ea238c18a60e3afa976350bb5078"
+    },
+    "driver/checkpoint_gate.py": {
+      "bytes": 2913,
+      "sha256": "18844b86a070e7a7bc546a1ff0e0e0bd48ac09008a6df19fb50d0dd6eccff105"
+    },
+    "driver/owner_driver.py": {
+      "bytes": 48543,
+      "sha256": "d5668a19532b889a53ff56b0028ddfa341e72b437e52b792cbd767036fe99a5f"
+    },
+    "driver/test_driver.py": {
+      "bytes": 42343,
+      "sha256": "e1554af059a8eda4d3c11c62969a84beb8cee925ad6c2ef16931327fbdd6c3f7"
+    },
+    "pure/codex_public_events.py": {
+      "bytes": 9016,
+      "sha256": "8fdcb57ddc5ed11508de4707a31259eb7e6da4cfc0ba64aa5141a82ea5e9e4e7"
+    },
+    "pure/pilot_adapter.py": {
+      "bytes": 20145,
+      "sha256": "ec2fc85fffc32362ac57204840ea6b102ce83242e86a797e70a7f6b1d4bde723"
+    },
+    "pure/test_preparation.py": {
+      "bytes": 22881,
+      "sha256": "a5cae8abb9495490dacf52c1830e0b03cc85d604eabbc0273b78b750ca2f22bb"
+    },
+    "test_command_encoding.py": {
+      "bytes": 7326,
+      "sha256": "0d1123a88f5ff4b40fd795702b92028a56c67b60c49f5f9e05089d3237ea890f"
+    }
+  }
+}

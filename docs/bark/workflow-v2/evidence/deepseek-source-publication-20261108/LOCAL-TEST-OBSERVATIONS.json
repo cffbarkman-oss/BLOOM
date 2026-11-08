@@ -1,0 +1,40 @@
+{
+  "schema": "BARK_LOCAL_PUBLICATION_SOURCE_TEST_OBSERVATIONS_V1",
+  "actual_local_observations": [
+    {
+      "command": "python3 -B -m unittest discover -s tests -p test_bark_deepseek_preparation.py -k source_offline -v",
+      "exit": 0,
+      "outer_tests": 2,
+      "nested": {
+        "auth": 71,
+        "pure": 19,
+        "driver": 28,
+        "helper": 8
+      }
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tests -p test_bark_source_history.py -v",
+      "exit": 0,
+      "tests": 10,
+      "original": 4,
+      "new": 6
+    },
+    {
+      "command": "python3 -B scripts/check_bark_workflow.py",
+      "exit": 0,
+      "observed": "Source hashes,149 owner answers,31 packages,6 cross-checks,workflow provenance and credential scan passed."
+    },
+    {
+      "command": "python3 -B -m unittest discover -s ordinary-agent-toggle-candidate -p test_profiles.py -v",
+      "exit": 0,
+      "tests": 4,
+      "scope": "Exact7configdeltas and existing5DeepSeek render compatibility only."
+    }
+  ],
+  "limits": [
+    "The original benchmark test was not rerun.",
+    "No hosted GitHub CI was observed.",
+    "No model/provider, credential input, installation, worker launch, merge or activation."
+  ],
+  "V2_active": false
+}

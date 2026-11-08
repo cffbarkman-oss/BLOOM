@@ -1,0 +1,9 @@
+{
+  "utc": "2026-11-07T13:11:32.112472+00:00",
+  "owned_group": 85921,
+  "signal_attempts": 1,
+  "signal": "SIGINT",
+  "remaining": [],
+  "outcome": "PASS_EXACT_OWNED_SYNTHETIC_GROUP_ABSENT",
+  "V2_active": false
+}

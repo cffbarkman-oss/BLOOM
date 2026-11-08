@@ -1,0 +1,55 @@
+test_active_json_created_then_raised_is_preserved_as_incomplete (__main__.Offline.test_active_json_created_then_raised_is_preserved_as_incomplete) ... ok
+test_any_installed_or_external_pin_drift_stops_preflight (__main__.Offline.test_any_installed_or_external_pin_drift_stops_preflight) ... ok
+test_approved_phase_specific_prompt_and_plan_revalidate_against_own_pin (__main__.Offline.test_approved_phase_specific_prompt_and_plan_revalidate_against_own_pin) ... ok
+test_bools_not_finite_call_counts (__main__.Offline.test_bools_not_finite_call_counts) ... ok
+test_candidate_cannot_prompt_or_launch (__main__.Offline.test_candidate_cannot_prompt_or_launch) ... ok
+test_clean_exec_preserves_tty_and_precedes_key (__main__.Offline.test_clean_exec_preserves_tty_and_precedes_key) ... ok
+test_closed_lifecycle_cannot_resume_delivery (__main__.Offline.test_closed_lifecycle_cannot_resume_delivery) ... ok
+test_complete_cleanup_is_exact_once_and_zeroizes (__main__.Offline.test_complete_cleanup_is_exact_once_and_zeroizes) ... ok
+test_effective_task_root_replaces_never_adds_old_writer (__main__.Offline.test_effective_task_root_replaces_never_adds_old_writer) ... ok
+test_external_accepted_pin_is_public_readonly_property (__main__.Offline.test_external_accepted_pin_is_public_readonly_property) ... ok
+test_factory_constructor_requires_external_prekey_binding_pin (__main__.Offline.test_factory_constructor_requires_external_prekey_binding_pin) ... ok
+test_factory_mutated_task_prompt_or_plan_rejected_before_any_effect (__main__.Offline.test_factory_mutated_task_prompt_or_plan_rejected_before_any_effect) ... ok
+test_factory_one_shot_consumed_before_any_io (__main__.Offline.test_factory_one_shot_consumed_before_any_io) ... ok
+test_factory_requires_prior_owner_dispatch (__main__.Offline.test_factory_requires_prior_owner_dispatch) ... ok
+test_fifo_created_then_raised_is_preserved_as_incomplete (__main__.Offline.test_fifo_created_then_raised_is_preserved_as_incomplete) ... ok
+test_five_profiles_reuse_permissions_and_remove_env_auth (__main__.Offline.test_five_profiles_reuse_permissions_and_remove_env_auth) ... ok
+test_hidden_prompt_refuses_echoing_getpass_fallback (__main__.Offline.test_hidden_prompt_refuses_echoing_getpass_fallback) ... ok
+test_identity_network_failure_never_retries (__main__.Offline.test_identity_network_failure_never_retries) ... ok
+test_identity_redirect_is_refused (__main__.Offline.test_identity_redirect_is_refused) ... ok
+test_identity_refuses_echo_and_malformed (__main__.Offline.test_identity_refuses_echo_and_malformed) ... ok
+test_installed_changed_module_refused_before_compile (__main__.Offline.test_installed_changed_module_refused_before_compile) ... ok
+test_internal_stage_rejects_wrong_values_and_extra_names (__main__.Offline.test_internal_stage_rejects_wrong_values_and_extra_names) ... ok
+test_local_loader_uses_exact_source_not_stale_bytecode (__main__.Offline.test_local_loader_uses_exact_source_not_stale_bytecode) ... ok
+test_no_unapproved_role_endpoint_or_model (__main__.Offline.test_no_unapproved_role_endpoint_or_model) ... ok
+test_null_allocation_is_preparation_not_admission (__main__.Offline.test_null_allocation_is_preparation_not_admission) ... ok
+test_one_fixed_identity_request_no_raw_output (__main__.Offline.test_one_fixed_identity_request_no_raw_output) ... ok
+test_opaque_value_control_chars_and_size (__main__.Offline.test_opaque_value_control_chars_and_size) ... ok
+test_post_open_fstat_fault_keeps_owned_fd_and_preserves_unbound_path (__main__.Offline.test_post_open_fstat_fault_keeps_owned_fd_and_preserves_unbound_path) ... ok
+test_post_open_parent_stat_fault_retains_fifo_identity_for_cleanup (__main__.Offline.test_post_open_parent_stat_fault_retains_fifo_identity_for_cleanup) ... ok
+test_prepare_cli_has_no_io_or_key (__main__.Offline.test_prepare_cli_has_no_io_or_key) ... ok
+test_private_root_symlink_or_wrong_mode_refused_without_creation (__main__.Offline.test_private_root_symlink_or_wrong_mode_refused_without_creation) ... ok
+test_profile_refuses_an_ancestor_grant_of_auth_state (__main__.Offline.test_profile_refuses_an_ancestor_grant_of_auth_state) ... ok
+test_protected_admission_drift_during_owner_input_fails_before_effects (__main__.Offline.test_protected_admission_drift_during_owner_input_fails_before_effects) ... ok
+test_provider_usage_preserves_actual_zero_numeric_and_unknown (__main__.Offline.test_provider_usage_preserves_actual_zero_numeric_and_unknown) ... ok
+test_read1_drains_redaction_output_before_another_underlying_read (__main__.Offline.test_read1_drains_redaction_output_before_another_underlying_read) ... ok
+test_read1_preserves_partial_key_and_explicit_eof (__main__.Offline.test_read1_preserves_partial_key_and_explicit_eof) ... ok
+test_receipt_no_prose_or_tool_claims (__main__.Offline.test_receipt_no_prose_or_tool_claims) ... ok
+test_redactor_all_byte_boundaries (__main__.Offline.test_redactor_all_byte_boundaries) ... ok
+test_redactor_does_not_hold_public_json_line_for_future_output (__main__.Offline.test_redactor_does_not_hold_public_json_line_for_future_output) ... ok
+test_redactor_line_api (__main__.Offline.test_redactor_line_api) ... ok
+test_reentrant_cleanup_never_closes_or_unlinks_twice (__main__.Offline.test_reentrant_cleanup_never_closes_or_unlinks_twice) ... ok
+test_resolver_marker_refuses_reentry_before_read (__main__.Offline.test_resolver_marker_refuses_reentry_before_read) ... ok
+test_resolver_one_read_then_exclusive_marker_blocks_reentry (__main__.Offline.test_resolver_one_read_then_exclusive_marker_blocks_reentry) ... ok
+test_resolver_rejects_parent_expiry_before_fifo_io (__main__.Offline.test_resolver_rejects_parent_expiry_before_fifo_io) ... ok
+test_returned_exec_is_failure_never_prompt (__main__.Offline.test_returned_exec_is_failure_never_prompt) ... ok
+test_revalidation_repeats_driver_preflight_for_base_and_lease_changes (__main__.Offline.test_revalidation_repeats_driver_preflight_for_base_and_lease_changes) ... ok
+test_source_pin_refuses_before_compile (__main__.Offline.test_source_pin_refuses_before_compile) ... ok
+test_unbound_channel_preserved_not_false_cleanup (__main__.Offline.test_unbound_channel_preserved_not_false_cleanup) ... ok
+test_uncertain_child_never_cleans_or_zeroizes (__main__.Offline.test_uncertain_child_never_cleans_or_zeroizes) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 0.035s
+
+OK
+

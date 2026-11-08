@@ -1,0 +1,46 @@
+{
+  "schema": "BARK_SHARED_CI_EXTENSION_INDEPENDENT_SOURCE_R2",
+  "verdict": "ACCEPT_SOURCE_AND_126_NESTED_OFFLINE_TESTS_NOT_HOSTED_QUALIFICATION",
+  "manifest_sha256": "272a307f2af6f3a2d5b28217b135231dfc13c3709b700a6d51ef54d5aa64ca1a",
+  "test_result_sha256": "ef7fdce2b0715411bfd5f444b9c9600ac6983adf512caceba77026c3c7b3a204",
+  "source_checks": {
+    "all_70_manifest_members_exact": true,
+    "10_driver_public_dependencies_match_exact_independently_reviewed_originals": [
+      "pure/pilot_adapter.py",
+      "pure/codex_public_events.py",
+      "pure/test_preparation.py",
+      "driver/owner_driver.py",
+      "driver/test_driver.py",
+      "driver/checkpoint_gate.py",
+      "dependencies/bark_handoff.py",
+      "dependencies/fixture_checks.py",
+      "dependencies/proposal.json",
+      "dependencies/owned_process_guard.py"
+    ],
+    "auth_40_files_and_manifest_exact_R4": true,
+    "original_benchmark_class_AST_unchanged": true,
+    "original_preclass_imports_and_dependency_loader_bytes_unchanged": true,
+    "original_benchmark_dependency_bytes_unchanged": true,
+    "no_workflow_yaml_changes_staged": true,
+    "production_path_or_permissions_guards_modified": false,
+    "own_shared_helper_identical_to_staged_copy": true
+  },
+  "reviewed_controls": [
+    "External exact manifest pin checked before source loading; all member hashes/lengths and source/manifest after-readback enforced.",
+    "Relative paths only, no parent/absolute aliases, no symlink ancestors and regular single-link source members.",
+    "Only explicit public auth/pure/driver/config bytes are provided at logical paths; unmapped read/open/descriptor/code paths reject instead of falling back to host state.",
+    "Source modules compile exact loaded bytes; no candidate cached-bytecode import and no production path-guard relaxation.",
+    "Broad runtime/network/key/input/SQLite/write/FD/signal traps remain active; reviewed suite-specific fakes override only their intended controls.",
+    "Fresh nested TestLoaders make all expected suites run despite incompatible outer default filter; observed auth71+pure19+driver28+helper8=126.",
+    "Existing benchmark method and imports preserved; this review intentionally ran only the two newly selected CI tests."
+  ],
+  "findings": [],
+  "severity_and_frequency": "No actionable defect found in the inspected R2 scope. Prior extension R1 and source driver live-read race remain preserved; driver R2 fix is copied exactly. This is a single local mocked run, not a population failure estimate.",
+  "limits": [
+    "Prepared staged CI extension, not publication or hosted CI success.",
+    "No actual native/runtime/model/provider/key/task/index/admission/access operation occurred.",
+    "Trusted standard-library loading is outside this finite test mapping; the helper is not a security boundary against malicious arbitrary Python.",
+    "No migration activation or complete-worker qualification is implied."
+  ],
+  "V2_active": false
+}
