@@ -1,0 +1,15 @@
+test_changed_wrapper_bytes_rejected_even_with_same_payload (test_command_encoding.CommandEncodingTests.test_changed_wrapper_bytes_rejected_even_with_same_payload) ... ok
+test_current_regular_interpreter_passes_and_known_alias_stays_rejected (test_command_encoding.CommandEncodingTests.test_current_regular_interpreter_passes_and_known_alias_stays_rejected) ... ok
+test_driver_protocol_admits_exact_proof_and_runtime_only (test_command_encoding.CommandEncodingTests.test_driver_protocol_admits_exact_proof_and_runtime_only) ... ok
+test_driver_refuses_proof_content_change (test_command_encoding.CommandEncodingTests.test_driver_refuses_proof_content_change) ... ok
+test_exact_observed_wrapper_produces_payload_and_native_pins (test_command_encoding.CommandEncodingTests.test_exact_observed_wrapper_produces_payload_and_native_pins) ... ok
+test_payload_prefix_suffix_do_not_receive_test_credit (test_command_encoding.CommandEncodingTests.test_payload_prefix_suffix_do_not_receive_test_credit) ... ok
+test_prefix_suffix_wrong_shell_and_extra_argv_rejected (test_command_encoding.CommandEncodingTests.test_prefix_suffix_wrong_shell_and_extra_argv_rejected) ... ok
+test_raw_default_retains_literal_hash_behavior (test_command_encoding.CommandEncodingTests.test_raw_default_retains_literal_hash_behavior) ... ok
+test_real_shape_own_test_then_checkpoint_is_recognized (test_command_encoding.CommandEncodingTests.test_real_shape_own_test_then_checkpoint_is_recognized) ... ok
+test_unknown_encoding_is_not_guessed (test_command_encoding.CommandEncodingTests.test_unknown_encoding_is_not_guessed) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.008s
+
+OK

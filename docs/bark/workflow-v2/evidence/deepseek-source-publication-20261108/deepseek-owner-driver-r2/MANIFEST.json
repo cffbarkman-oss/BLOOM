@@ -1,0 +1,66 @@
+{
+  "R1_independent_review": {
+    "bytes": 4108,
+    "sha256": "ddafff979bdcdcae3cf646d8357b0fa86313248663ac8ff1f040dd27fd4681c6"
+  },
+  "R1_manifest_sha256": "d45fe6b56fc5f01cf935777ae79b4ed4720ec9e0cf430e43d44c7da0b7f83945",
+  "R1_preserved": "rejected-r1-live-path-race",
+  "V2_active": false,
+  "actual_native_provider_key_task_index_or_signal_calls": false,
+  "auth_R4_tests_separately_frozen": 71,
+  "current_profile_or_permission_changes": false,
+  "external_source_count": 24,
+  "external_source_inventory_sha256": "e30e9a70fb10c414e03a8f15a917186e40a4d10fbbb3eb19b846ba745210dbdf",
+  "file_count": 9,
+  "files": {
+    "OFFLINE-TESTS-R2.txt": {
+      "bytes": 4891,
+      "sha256": "c91e906b6414ca26c2de6cf066deaedb44f7439ace80fe964a098f00158e8842"
+    },
+    "OFFLINE-TESTS.txt": {
+      "bytes": 4183,
+      "sha256": "3cd87809d602940fbcb2a96fa054ed439192bc10f7564287f898d4856b4fc87b"
+    },
+    "PREPARED-BINDING-TEMPLATE.json": {
+      "bytes": 2274,
+      "sha256": "ae32e725a7814437f40d1b5533e30e0a526c23d34552db128aa5f9f185d32929"
+    },
+    "README.md": {
+      "bytes": 8464,
+      "sha256": "b1289ed77a7ddd69a564adfaf99ce93de3aa9cb38955125291c30cf70d23f10c"
+    },
+    "REVISION-HISTORY.json": {
+      "bytes": 765,
+      "sha256": "7ff36c9906ea6033d5aee0da0edfcb1c86f32f7e11c89db69bc3dc8aaf737ca2"
+    },
+    "SOURCE-PINS.json": {
+      "bytes": 5942,
+      "sha256": "e30e9a70fb10c414e03a8f15a917186e40a4d10fbbb3eb19b846ba745210dbdf"
+    },
+    "checkpoint_gate.py": {
+      "bytes": 2913,
+      "sha256": "18844b86a070e7a7bc546a1ff0e0e0bd48ac09008a6df19fb50d0dd6eccff105"
+    },
+    "owner_driver.py": {
+      "bytes": 47033,
+      "sha256": "5db631ee5a451979bce6e3c8f7348bfca64ada56fc1f178a7bdc594cab8cbff1"
+    },
+    "test_driver.py": {
+      "bytes": 41024,
+      "sha256": "49511cb746b7a8a1224b439247fb70c9f199c039ee60f97d63ba73bdef508441"
+    }
+  },
+  "meaningful_fully_mocked_tests": 28,
+  "public_source": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/permission-tests/deepseek-qualification-gate-20261107.py": {
+      "bytes": 2913,
+      "sha256": "18844b86a070e7a7bc546a1ff0e0e0bd48ac09008a6df19fb50d0dd6eccff105"
+    }
+  },
+  "pure_tests_separately_frozen": 19,
+  "revision": "R2_DESCRIPTOR_SAFE_LIVE_SOURCE_READS",
+  "schema": "BARK_FINITE_DEEPSEEK_OWNER_DRIVER_SOURCE_V1",
+  "status": "FROZEN_SOURCE_ONLY_NOT_INSTALLED_NOT_ADMITTED",
+  "unallocated_task_issue_lease": true,
+  "utc": "2026-11-08T00:12:49.191329+00:00"
+}

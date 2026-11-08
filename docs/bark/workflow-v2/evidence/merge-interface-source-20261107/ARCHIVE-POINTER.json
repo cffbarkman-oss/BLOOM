@@ -1,0 +1,24 @@
+{
+  "kind": "EXACT_EXISTING_PRIVATE_GITHUB_KNOWLEDGE_ARCHIVE_POINTER_NOT_REEXECUTION",
+  "closeout_index": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6699599447",
+  "closeout_delta_gzip_sha256": "699fc772d0c8d00b1655e25c551742c4806a976ee6edf9d69247eda6d3b242d2",
+  "closeout_delta_bytes": 119294,
+  "closeout_delta_parts": [
+    "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6699538365",
+    "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6699539626",
+    "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6699540917"
+  ],
+  "base_gzip_sha256": "9c9644042e35f695866d8129e56e6305d3a356ade82d505c83c6b12904fcc3b2",
+  "base_index": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6698954331",
+  "history_rule": "The closeout delta depends on the exact9c base; resolve only by the recorded complete hashes and verify every reconstructed target hash/bytes/mode in a new quarantine. Never execute archived commands, reset markers, replay tasks, initialize a controller database or overwrite live state.",
+  "prior_verification": "Root-recorded actual GitHub part readback and independent exact reassembly are linked by the existing indexes; this candidate preparation performs no new remote retrieval.",
+  "precise_gap_retained": "The initial nonexecuted121-record SELECTION list exact bytes remain unavailable; its hash and recovery limits are retained by the prior9c catalog. Do not guess its membership or claim every temporary byte was recovered.",
+  "excluded_from_this_source_bundle": [
+    "raw .local model streams",
+    "private credentials or protected App storage",
+    "new unexecuted security candidate or unqualified real-key route",
+    ".github workflow changes",
+    "worker task or lease state changes"
+  ],
+  "V2_active": false
+}

@@ -1,0 +1,130 @@
+{
+  "expected_tests": 20,
+  "files": {
+    "dependencies/scripts/bark_control_app.py": {
+      "bytes": 15866,
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d"
+    },
+    "dependencies/scripts/bark_control_merge.py": {
+      "bytes": 25670,
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+    },
+    "dependencies/scripts/bark_control_publish.py": {
+      "bytes": 26468,
+      "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876"
+    },
+    "dependencies/scripts/bark_handoff.py": {
+      "bytes": 19873,
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+    },
+    "dependencies/tests/test_bark_control_merge.py": {
+      "bytes": 32199,
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87"
+    },
+    "source/EXTRA-QUALIFICATION-TEMPLATE.json": {
+      "bytes": 952,
+      "sha256": "4d5f887527dbdf2adf915a38de33b138d7c94210e885d1f85debf342872a1410"
+    },
+    "source/LAUNCH-TEMPLATE.json": {
+      "bytes": 646,
+      "sha256": "318125555335f6398bcaa7b8b930561dae823e4c567c7786fb7e821d61667266"
+    },
+    "source/MANIFEST.json": {
+      "bytes": 4001,
+      "sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4"
+    },
+    "source/OBSERVED-FACTS.json": {
+      "bytes": 3056,
+      "sha256": "8c0683da6154538bc6e1e750692d9de5c3e14546b6a0d2eafe26fa1cd2844ac4"
+    },
+    "source/OFFLINE-TESTS-R3.txt": {
+      "bytes": 1975,
+      "sha256": "89b35d6517c6a5a0afac2fa4ac97206eb3c13516d0c878433d42c60fbd66685f"
+    },
+    "source/OFFLINE-TESTS.txt": {
+      "bytes": 1551,
+      "sha256": "c05950656ac626a00cf6bc77bd8dffe45686ce7968fd44c450b21fc8510538fc"
+    },
+    "source/OWNER-ENTRY-FIRST-TEST-FAILURE.txt": {
+      "bytes": 2250,
+      "sha256": "29b9298a08dc82389d4ac84dd2150ccfcb5386744da2a6ec7d220a86e2466613"
+    },
+    "source/OWNER-ENTRY-OFFLINE-TESTS-R3.txt": {
+      "bytes": 1158,
+      "sha256": "e881c75d0fb023ac2e0506d352b6b291ca22f0dd8b0712037eec68ab6a6d44ee"
+    },
+    "source/OWNER-ENTRY-OFFLINE-TESTS.txt": {
+      "bytes": 1158,
+      "sha256": "a38c1c114f0b301bae97de4883d51721d8236efdd3d7fb035d9d40ac89f64dc0"
+    },
+    "source/POLICY-PROOF-TEMPLATE.json": {
+      "bytes": 3513,
+      "sha256": "c72f5b1246094bb4a7a82fe62d32f2e95b7630e09b5190e1a30335096506e107"
+    },
+    "source/README.md": {
+      "bytes": 4670,
+      "sha256": "f5829032a47849b001ebfa143b742f58da3718c5023baa347a92c7548b11e958"
+    },
+    "source/REVISION-R2.json": {
+      "bytes": 716,
+      "sha256": "1495f50def5aba9ceb58e722b78869c966f29864053ed76d82e913971ab96d66"
+    },
+    "source/REVISION-R3.json": {
+      "bytes": 944,
+      "sha256": "bdd4a9a6033743393c625c681c301bf22edd8ca704f503368c8d47de12911c0d"
+    },
+    "source/SOURCE-ANALYSIS.json": {
+      "bytes": 2472,
+      "sha256": "fce9b0a7ded04069bb3b718c6e1df248f8cbd30858371e922744e390eb27630f"
+    },
+    "source/SOURCE-PINS.json": {
+      "bytes": 3732,
+      "sha256": "780c7bf35eb0d88f7536f2592c9ed60b48759fa17af416f2cdad2348c747e569"
+    },
+    "source/before/bark_control_merge.py": {
+      "bytes": 25670,
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+    },
+    "source/before/test_bark_control_merge.py": {
+      "bytes": 32199,
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87"
+    },
+    "source/evidence/third-rule/ACTUAL-RULE-26780130.json": {
+      "bytes": 894,
+      "sha256": "77dcb614af9d310eeb5c87f940b773b1f5596797898dfdc3853210925e8ddfa3"
+    },
+    "source/evidence/third-rule/CREATE-READBACK.json": {
+      "bytes": 477,
+      "sha256": "8f997fbfb6cd195e3bf08d8d6bf90414596f25f014a47bf49479d02e909c7d07"
+    },
+    "source/evidence/third-rule/POSTCREATION-INDEPENDENT-REVIEW.json": {
+      "bytes": 2327,
+      "sha256": "1d679a45d7e7e6c824d4d134b5cd8998d473f3af2f497b62f8e385c2dff58444"
+    },
+    "source/evidence/third-rule/ROOT-POLICY-REVIEW.json": {
+      "bytes": 926,
+      "sha256": "0af576eee50ea7748c4cdb2ded3b8e6ccf44fc3b1fd85c8853848d8d69dce138"
+    },
+    "source/owner_entry.py": {
+      "bytes": 8718,
+      "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+    },
+    "source/ref_fence_adapter.py": {
+      "bytes": 14210,
+      "sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5"
+    },
+    "source/test_owner_entry.py": {
+      "bytes": 8210,
+      "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013"
+    },
+    "source/test_ref_fence_adapter.py": {
+      "bytes": 11697,
+      "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b"
+    },
+    "test_ref_fence_combined.py": {
+      "bytes": 1019,
+      "sha256": "6cf03b577527c7deea98b2c92addd2e29b34ffe73aa6361e41921ab2a21b7cfb"
+    }
+  },
+  "source_manifest_sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4"
+}

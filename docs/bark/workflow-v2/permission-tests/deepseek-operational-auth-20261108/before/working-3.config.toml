@@ -1,0 +1,43 @@
+model_provider = "deepseek"
+forced_login_method = "api"
+model_catalog_json = "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/models.json"
+model = "deepseek-flash"
+model_reasoning_effort = "high"
+approval_policy = "never"
+default_permissions = "worker"
+web_search = "disabled"
+developer_instructions = "Bark Workflow V2 migration preparation only. Role: WORKING 3.\nRead /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json first, then AUTHORITY.md, KNOWLEDGE.md, WORKER-CONTRACT.md, TASK-PROTOCOL.md and REVIEW-PROTOCOL.md.\nThese are the latest owner amendments. Historical AGENTS/CLAUDE rules remain historical where superseded.\nShared approved context is read-only at /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration. The authorized Research mirror is read-only at /Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research, pinned to Research main7f67981c1d038449305b614b1308242e18418998. Task preparation must refresh and pin any newer adopted source; do not infer live synchronization.\nOlder RESUMPTION-UPDATE/CI/readiness reports are dated evidence, not current authority. Resolve changed gate facts using CURRENT-STATE.json and its linked receipts; do not resurrect superseded blocker text.\nNo feature task is assigned. Do not replay old queues or transfer authority. No commit, push, PR, merge, release or interchat messaging.\nOnly a current owner-dispatched GitHub task with verified reservation/base/spec/scope authorizes implementation.\nPreparation baseline: d9d282f871a105c2c7944383d1fc9d46ab89f05c. This is accepted carrier history, not current main or an activation event.\n"
+
+[features]
+apps = false
+plugins = false
+multi_agent = false
+
+[permissions.worker]
+[permissions.worker.filesystem]
+":minimal" = "read"
+"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-3" = "write"
+"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration" = "read"
+"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/research" = "read"
+"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git" = "read"
+"/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/tmp" = "write"
+"/Library/Developer/CommandLineTools" = "read"
+"/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies" = "read"
+[permissions.worker.network]
+enabled = false
+
+[shell_environment_policy]
+inherit = "none"
+include_only = ["PATH", "TMPDIR", "LANG", "LC_ALL"]
+[shell_environment_policy.set]
+PATH = "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+TMPDIR = "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/tmp"
+GIT_CONFIG_GLOBAL = "/dev/null"
+GIT_CONFIG_NOSYSTEM = "1"
+GIT_NO_REPLACE_OBJECTS = "1"
+
+[model_providers.deepseek]
+name = "DeepSeek Bark isolated worker"
+base_url = "https://api.deepseek.com/"
+wire_api = "responses"
+env_key = "DEEPSEEK_API_KEY"

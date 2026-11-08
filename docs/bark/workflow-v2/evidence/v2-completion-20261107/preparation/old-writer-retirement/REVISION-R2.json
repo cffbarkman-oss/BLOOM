@@ -1,0 +1,31 @@
+{
+  "utc": "2026-11-07T17:46:53.559009+00:00",
+  "revision": "R2_CLARITY_ONLY",
+  "root_authorization": "Parent requested exactly these two clarity fixes; no sensitive/external action",
+  "changes": [
+    {
+      "file": "RETIREMENT-PROPOSAL.md",
+      "before_bytes": 18068,
+      "before_sha256": "06e5c8091f3ecb1ebcdaded88cf8f805dbcc0c000a155bad027d41fabd39c115",
+      "after_bytes": 18313,
+      "after_sha256": "92cde567d7d27b7cef70ab225549eb47a8a29a3a3b40ee0547c8e9249b8a4fe3"
+    },
+    {
+      "file": "RETIREMENT-DECISION.json",
+      "before_bytes": 4589,
+      "before_sha256": "f18ff2be3a9f179ea4b1fa6085f3411c28d35e869ff36ae790156eba4cf4a9c1",
+      "after_bytes": 4732,
+      "after_sha256": "52d5314e7166bd057d078a9b9f4806e57259016d9a9d745922e567d89668e4ca"
+    }
+  ],
+  "meaning": [
+    "Qualified GitHub route exclusion is credential containment, never actual host-quiescence evidence.",
+    "Selected-repository mode excludes unselected ordinary future repositories from its previous all-repositories grant, but GitHub automatically grants app-created repositories; track exception explicitly."
+  ],
+  "original_manifest_preserved": true,
+  "original_files_preserved_at": "before-r2",
+  "independent_rereview_required": true,
+  "access_changed": false,
+  "provider_or_model_calls": false,
+  "merge_or_activation": false
+}

@@ -1,0 +1,135 @@
+{
+  "reviewer": "Claude worker setup audit agent, independent of root reconciliation script author",
+  "observed_utc": "2026-11-07T17:55:08.961725+00:00",
+  "reviewed_script": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/reconcile_current_knowledge.py",
+    "bytes": 21752,
+    "sha256": "cef4719e424a4bc7596a67f9adfe42b65db6a3fdf84eb92e1579d5ba2794e270"
+  },
+  "verdict": "ACCEPT_SOURCE_FOR_GATED_LOCAL_METADATA_PROJECTION_NOT_EXECUTION_RECEIPT",
+  "material_open_findings": [],
+  "prior_findings_resolved": [
+    {
+      "id": "PROJECTION-R1-COUNTS",
+      "finding": "Initial script counted every MASTER prefix and asserted557; that would halt on567rows after creating the preparation destination.",
+      "resolution": "Reviewed source derives557checkbox IDs from exact sealed source line syntax; separately retains10stage acceptance clauses and their counts. No row dropped.",
+      "clarification": "The stored master_summary was already correct for its explicit557checkbox scope. It was not stale; the initial reviewer all-prefix interpretation was corrected."
+    },
+    {
+      "id": "PROJECTION-R1-ATOMIC",
+      "finding": "Initial save loop could truncate or mix canonical projections on interruption.",
+      "resolution": "Four candidate payloads are parsed/staged/fsynced first; before/after hashes and IN_PROGRESS status precede individually atomic mode-preserving replacements; CURRENT-STATE last, exact readbacks, explicit reconciliation marker and no automatic replay. Cross-file atomicity is not falsely claimed."
+    },
+    {
+      "id": "PROJECTION-R1-INPUTS",
+      "finding": "Initial recursive mirroring was not bound to a frozen reviewed file set and runtime match used saved booleans.",
+      "resolution": "Frozen membership/hash verification precedes work and repeats before canonical writes; copies compare exact expected bytes, symlink paths/unsupported extensions/known credential filenames rejected; both executable hashes rechecked before projection."
+    }
+  ],
+  "independently_checked_count_semantics": {
+    "all_requirement_rows": 1510,
+    "unique_requirement_ids": 1510,
+    "master_checkbox_rows": 557,
+    "additional_master_stage_clauses": 10,
+    "total_master_source_rows": 567,
+    "stage_clause_ids": [
+      "MASTER-L0095",
+      "MASTER-L0168",
+      "MASTER-L0216",
+      "MASTER-L0302",
+      "MASTER-L0422",
+      "MASTER-L0523",
+      "MASTER-L0593",
+      "MASTER-L0650",
+      "MASTER-L0675",
+      "MASTER-L0735"
+    ],
+    "checkbox_summary_before": {
+      "Partially Verified": 185,
+      "Blocked": 57,
+      "Verified": 308,
+      "Failed": 3,
+      "Not Started": 4
+    },
+    "checkbox_summary_after_literal_six_updates": {
+      "Partially Verified": 184,
+      "Blocked": 57,
+      "Verified": 309,
+      "Failed": 3,
+      "Not Started": 4
+    },
+    "stage_clause_summary_unchanged": {
+      "Blocked": 9,
+      "Partially Verified": 1
+    },
+    "only_status_promotion": [
+      "MASTER-L0817"
+    ],
+    "MASTER_L0817_source_outcome": "Thirteen-worker roster with individual readiness status.",
+    "promotion_scope": "Narrow roster/readiness reporting artifact only, not actual worker operation or package publication."
+  },
+  "current_preflight_source_receipts": [
+    {
+      "file": "CURRENT-STATE.json",
+      "sha256": "fde65a952caeead041601c66e8501a7b64c7f400bdd949107f3f8096d0f006ce",
+      "bytes": 175207,
+      "mode": "0o644",
+      "active": false,
+      "v2_active": null
+    },
+    {
+      "file": "MIGRATION-LEDGER.json",
+      "sha256": "5cab39bf4794014765acd8fd325b8d32d8b2fbd84cc2e47eab26b0863fcfb7d4",
+      "bytes": 168695,
+      "mode": "0o644",
+      "active": null,
+      "v2_active": null
+    },
+    {
+      "file": "FINAL-ACCEPTANCE-REGISTER.json",
+      "sha256": "6d5ecc044f0125a88e629c10c1b600ff1bf63a181fd52dc276a39ee8f21bb9e4",
+      "bytes": 3486584,
+      "mode": "0o644",
+      "active": null,
+      "v2_active": false
+    },
+    {
+      "file": "WORKER-ROSTER.json",
+      "sha256": "75176ee8b98f5562ffae85d50832d2075d3c8d087653f44414c4a8d7cd1b796e",
+      "bytes": 26928,
+      "mode": "0o644",
+      "active": false,
+      "v2_active": null
+    }
+  ],
+  "catalog_entries_before": 97,
+  "new_evidence_key_absent_before_projection": true,
+  "safety_scope_review": {
+    "no_source_authority_model_role_or_historical_readiness_axis_edit_in_script": true,
+    "no_task_register_or_ownership_mutation": true,
+    "all1510source_ID_outcome_bindings_and_stage_status_preserved": true,
+    "six_row_assessments_keep_prior_assessments_and_append_one_evidence_ref": true,
+    "Failed_credential_row_stays_Failed_and_other_failures_retained": true,
+    "five_DeepSeek_slots_explicitly_blocked_for_real_key_admission": true,
+    "thirteen_static_passes_not_runtime_model_permission_handoff_recovery_or_concurrency_qualification": true,
+    "retirement_and_owner_access_gates_preserved": true,
+    "new_unpublished_local_evidence_not_claimed_GitHub_published": true,
+    "false_activation_and_no_transfer_merge_release_preserved": true,
+    "unknown_old_host_not_called_quiescent": true,
+    "no_chats_auth_environment_secret_provider_native_GitHub_or_access_action": true
+  },
+  "required_before_actual_run": [
+    "Finish all candidate/report edits in the five source groups, then freeze exact reviewed non-secret membership/bytes in FROZEN-INPUTS.json. That manifest does not exist yet at this review; no execution approval or mirror verification is inferred.",
+    "Confirm reviewed script SHA and canonical before-state/source/runtime pins unchanged; if any drift, stop and reconcile/review.",
+    "Inspect frozen inventory and non-secret content scope, including newly prepared dummy command-auth candidate; no auth stores/raw model logs or credential values.",
+    "Run only the reviewed one-shot data projection after prerequisites. On any partial state preserve before/candidates/markers; do not delete DEST to rerun.",
+    "Independently compare actual post-run canonical files,1510identity/source/stage bindings, unchanged old97catalog entries, historical worker axes and exact frozen artifact readbacks. This report is source review, not post-execution acceptance."
+  ],
+  "robustness_note_not_blocking_current_input": "Top-level precondition uses active with v2_active fallback; current four inputs independently have both flags false/absent and later register false-activation asserted. A future reusable variant should test both flags independently rather than coalescing them.",
+  "script_executed_or_imported_by_reviewer": false,
+  "canonical_files_changed_by_reviewer": false,
+  "access_changed": false,
+  "provider_native_calls": 0,
+  "private_external_writes": 0,
+  "V2_active": false
+}

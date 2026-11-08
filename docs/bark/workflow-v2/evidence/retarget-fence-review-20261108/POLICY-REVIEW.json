@@ -1,0 +1,102 @@
+{
+  "schema": "BARK_PR_BASE_RETARGET_CONTAINMENT_POLICY_REVIEW_V1",
+  "observed_utc": "2026-11-08T00:39:53.669103+00:00",
+  "verdict": "PROPOSED_CONTROL_WILDCARD_EXCEPTION_DOES_NOT_FULLY_CONTAIN_RETARGET_RACE",
+  "source_pins": {
+    "work/migration/scripts/bark_control_publish.py": {
+      "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+      "bytes": 26468
+    },
+    "work/migration/scripts/bark_control_publish_recovery.py": {
+      "sha256": "d66a364cc5e983a5bcab6915f0e18e576801e36855261c90f3a08482eb607f98",
+      "bytes": 11477
+    },
+    "work/migration/scripts/bark_control_blob_resume.py": {
+      "sha256": "5d5af02d97cd1e634a0a60268854220c17a5b4dee5661f6fe44e1db3076b8659",
+      "bytes": 23049
+    },
+    "work/migration/scripts/bark_control_merge.py": {
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+      "bytes": 25670
+    },
+    "work/migration/docs/bark/workflow-v2/CUTOVER.md": {
+      "sha256": "88df97dd0a4508db073bf30fa472f5ed5dc9260d98992480b7304a0260885841",
+      "bytes": 5848
+    }
+  },
+  "reviewed_proposal": {
+    "name": "Bark V2 migration immutable non-integration refs",
+    "target": "branch",
+    "enforcement": "active",
+    "bypass_actors": [],
+    "conditions": {
+      "ref_name": {
+        "include": [
+          "~ALL"
+        ],
+        "exclude": [
+          "refs/heads/workstreams/ps04-integration-2026-10-26",
+          "refs/heads/control/**"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "update"
+      },
+      {
+        "type": "deletion"
+      }
+    ]
+  },
+  "concrete_counterexample": {
+    "condition": "PR passes prechecks with integration base; an authorized metadata actor retargets it before the merge PUT to another existing control/<operation> branch.",
+    "why_possible": "The merge endpoint pins head SHA, not base. The proposed rule exempts every control/** target; the existing global rule allows the CONTROL App to update those refs.",
+    "scope": "Policy/code reasoning only. No PR was retargeted, no write attempted, and no actual malicious action is claimed.",
+    "unsafe_target_example": "refs/heads/control/control-merge-source-ci-20261107"
+  },
+  "stronger_preparation_only_alternative": {
+    "name": "Bark V2 migration immutable non-integration refs",
+    "target": "branch",
+    "enforcement": "active",
+    "bypass_actors": [],
+    "conditions": {
+      "ref_name": {
+        "include": [
+          "~ALL"
+        ],
+        "exclude": [
+          "refs/heads/workstreams/ps04-integration-2026-10-26"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "update"
+      },
+      {
+        "type": "deletion"
+      }
+    ]
+  },
+  "compatibility": {
+    "normal_CONTROL_publication": "Preserved. Current publish writes one new refs/heads/control/<operation> via POST /git/refs. The additive rule restricts updates/deletions, not creation. Existing global rule still limits creation to CONTROL App.",
+    "publication_recovery": "Current recovery paths also reuse preserved objects and create one new operation-bound branch; no PATCH of an existing ref is needed.",
+    "intended_integration_merge": "Exact integration branch is excluded from the additive freeze and still governed by existing review/CI/global-App controls.",
+    "main_and_historical_refs": "Updates/deletions denied by additive rule without a bypass, including for CONTROL App. No main/release authorization is added.",
+    "existing_control_head_edits": "Intentionally denied in stronger alternative. Any workflow requiring force/normal push onto an existing control branch must use the existing new-operation publication path or obtain a separately reviewed policy change.",
+    "branch_deletion_and_auto_cleanup": "Source-head deletion becomes prohibited outside integration, which preserves evidence. Do not retry cleanup/deletion if refused; current auto-delete setting is not established by this review.",
+    "rollback": "Local evidence/state restoration remains possible, but any actual non-integration ref rewrite would require a separately reviewed rollback access change and owner authority. Never weaken the fence silently."
+  },
+  "remaining_boundaries": [
+    "This does not fix or bypass PR23 aggregate mergeable_state=blocked; keep existing clean predicate.",
+    "Retained legitimate administration-capable routes can alter policy. The scoped conclusion assumes the rules remain active and exact; read back immediately around the integration window.",
+    "Unknown old-host processes or credentials remain unknown. No universal process shutdown or lost-chat recovery requirement is invented.",
+    "Issue/PR/Actions metadata permissions remain; under the stronger maintained rule they cannot make a CONTROL merge update a different existing target ref. They can still cause rejected operations or misleading metadata.",
+    "Current publisher/source-interface restrictions and protected App key custody remain required."
+  ],
+  "next_safe_action": "Root may independently review the single-exception alternative and current rule/classic settings. This artifact does not authorize or execute creation.",
+  "rule_or_permission_changes_performed": false,
+  "GitHub_or_native_operations": false,
+  "V2_active": false
+}

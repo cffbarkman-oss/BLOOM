@@ -1,0 +1,39 @@
+{
+  "utc": "2026-11-07T17:45:03.085244+00:00",
+  "kind": "PUBLIC_DUMMY_OFFLINE_LIFECYCLE_CANDIDATE_ONLY",
+  "files": [
+    {
+      "path": "OFFLINE-TESTS.txt",
+      "bytes": 2053,
+      "sha256": "48a9823af1a0d8a14cf1d931bbd436a32395d3798f02a30b264771c26866d535"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4968,
+      "sha256": "b45f404c1b4a3b7fed58719e6d864e092f2b1e34784d85cc9131a5e1b67b2c86"
+    },
+    {
+      "path": "REUSED-SOURCE-PINS.json",
+      "bytes": 2062,
+      "sha256": "e18d01a8ce404f8c67055ea2e608b9ffc9deb96a9176c4b649a2edc507ec8e7c"
+    },
+    {
+      "path": "delivery_candidate.py",
+      "bytes": 7553,
+      "sha256": "1da1caa1693257297168deaa14e87b72302e82a463035f93986200f8e3be4a78"
+    },
+    {
+      "path": "test_delivery_candidate.py",
+      "bytes": 8434,
+      "sha256": "6d4c9ece6c846f0688d9d19af2b9dbb9029cb2cfb0c7e9dd63a81cea9e7eaf1a"
+    }
+  ],
+  "test_count": 14,
+  "offline_tests": "PASS",
+  "native_or_security_probe_executions": 0,
+  "provider_calls": 0,
+  "actual_credentials_accessed": false,
+  "live_configs_or_access_changed": false,
+  "runtime_adapter_bound": false,
+  "runtime_or_secret_boundary_qualified": false
+}

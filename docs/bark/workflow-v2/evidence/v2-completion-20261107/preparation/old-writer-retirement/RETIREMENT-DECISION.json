@@ -1,0 +1,57 @@
+{
+  "record_id": "bark-legacy-writer-retirement-proposal-20261107",
+  "status": "PREPARED_REQUIRES_INDEPENDENT_REVIEW_AND_OWNER_ACCESS_DECISION",
+  "owner_instruction": "Continue V2 from the preserved exports and finish setting up the13 implementers. Prepare a safe way to retire the old writers, and ask me before changing any access.",
+  "scope": "Bark only; no unrelated project inspection or access changes",
+  "approval_performed": false,
+  "access_changed": false,
+  "source_writes_performed": false,
+  "negative_probes_performed": false,
+  "chats_contacted": false,
+  "processes_probed_or_signalled": false,
+  "controller_or_journal_initialized": false,
+  "merge_or_activation_performed": false,
+  "preferred_change": {
+    "operation": "Remove only BLOOM repository1400582760 from an independently confirmed legacy-only GitHub App installation, preserving other approved access",
+    "confirmed_legacy_route": null,
+    "confirmed_installation_id": null,
+    "before_repository_ids": null,
+    "after_repository_ids": null,
+    "executable_now": false,
+    "blocked_on": [
+      "Bind old durable-host GitHub credentials to actual app/installation/PAT/OAuth/deploy-key route",
+      "Identify installation166980896 and all affected current connector consumers",
+      "Capture exact before/after repository selections and any change from all-current-and-future mode",
+      "Qualify retained authoritative knowledge and CONTROL access",
+      "Owner approval of exact sensitive change"
+    ]
+  },
+  "optional_containment": {
+    "operation": "Add exact two BLOOM-only branch/tag ref-fence rulesets in REF-FENCE-CANDIDATES.json",
+    "scope": "All BLOOM branches restricted to existing CONTROL App5541072; all BLOOM tags frozen with no bypass",
+    "shared_other_repositories_affected": false,
+    "owner_direct_source_writes_affected": true,
+    "human_pr_reviews_preserved": true,
+    "existing_ci_review_rules_preserved": true,
+    "executable_now": false,
+    "qualification_prerequisites": ["Live rule and plan checks", "Independent review", "Exact owner access approval", "Bounded denial/positive-control plan"],
+    "cannot_establish": ["Host termination", "Revoked credentials", "No administrative bypass route", "Issue/PR/Actions prohibition", "No unexported later files", "Atomic target-base merge pin"]
+  },
+  "do_not_modify": [
+    "CONTROL App5541072/installation176882537 or its six current grants/encrypted key storage",
+    "Grok restricted profiles and owner-selected25March2027 expiries",
+    "Other project repositories and all-repository applications without a separately reviewed owner decision",
+    "Original preservation artifacts, leases, operation IDs, SDK ACKs and journal generations",
+    "Existing main/integration review and CI protections"
+  ],
+  "retirement_requirements": [
+    {"requirement": "Historical exports remain intact", "status": "Verified", "evidence": "WORKING671803.../SDK629959... current audit; SOURCE-MANIFEST.json"},
+    {"requirement": "Old owner-authority freeze", "status": "Verified", "evidence": "e6aa8577...18originalfiles; does not prove technical fence"},
+    {"requirement": "Current old durable-host execution quiescence", "status": "Blocked", "next_action": "Obtain actual current provider/host execution-state evidence. Missing chat access and GitHub credential/ref-route exclusion cannot verify host quiescence; assess any bounded credential containment separately under Legacy GitHub writes excluded."},
+    {"requirement": "Correct legacy credential identity", "status": "Partially Verified", "evidence": "Cursor176323579 known; CONTROL176882537 known; connector166980896 unknown", "next_action": "Read-only app/grant/client inventory"},
+    {"requirement": "Legacy GitHub writes excluded", "status": "Not Started", "next_action": "Exact independently reviewed owner-approved repository exclusion and/or scoped qualified ref fence"},
+    {"requirement": "Late legacy result intake rejection", "status": "Partially Verified", "evidence": "Existing V3 intake rejects historical V2; no new transfer/admission epoch activated", "next_action": "Bind generation/Issue/base/reservation to reviewed effective transfer event and reconcile legacy effects"},
+    {"requirement": "Post-snapshot effects and legacy reservations reconciled", "status": "Partially Verified", "evidence": "Historical CP-C03/CP-C04/CP-R01/SDK classifications retained; later inaccessible host effects unknown", "next_action": "Current GitHub effect comparison and quarantine; no replay"},
+    {"requirement": "Operational CONTROL transfer and V2 activation", "status": "Not Started", "next_action": "All mandatory acceptance conditions and owner gates; not authorized by this proposal"}
+  ]
+}

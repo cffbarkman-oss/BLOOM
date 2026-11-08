@@ -1,0 +1,103 @@
+{
+  "utc": "2026-11-07T17:38:09.128455+00:00",
+  "live_files": [
+    {
+      "slot": "working-1",
+      "kind": "config",
+      "unchanged": true
+    },
+    {
+      "slot": "working-1",
+      "kind": "context",
+      "unchanged": true
+    },
+    {
+      "slot": "working-2",
+      "kind": "config",
+      "unchanged": true
+    },
+    {
+      "slot": "working-2",
+      "kind": "context",
+      "unchanged": true
+    },
+    {
+      "slot": "working-2",
+      "kind": "catalog",
+      "unchanged": true
+    },
+    {
+      "slot": "working-3",
+      "kind": "config",
+      "unchanged": true
+    },
+    {
+      "slot": "working-3",
+      "kind": "context",
+      "unchanged": true
+    },
+    {
+      "slot": "working-3",
+      "kind": "catalog",
+      "unchanged": true
+    },
+    {
+      "slot": "working-4",
+      "kind": "config",
+      "unchanged": true
+    },
+    {
+      "slot": "working-4",
+      "kind": "context",
+      "unchanged": true
+    },
+    {
+      "slot": "working-4",
+      "kind": "catalog",
+      "unchanged": true
+    },
+    {
+      "slot": "working-5",
+      "kind": "config",
+      "unchanged": true
+    },
+    {
+      "slot": "working-5",
+      "kind": "context",
+      "unchanged": true
+    },
+    {
+      "slot": "working-5",
+      "kind": "catalog",
+      "unchanged": true
+    },
+    {
+      "slot": "working-6",
+      "kind": "config",
+      "unchanged": true
+    },
+    {
+      "slot": "working-6",
+      "kind": "context",
+      "unchanged": true
+    },
+    {
+      "slot": "working-6",
+      "kind": "catalog",
+      "unchanged": true
+    },
+    {
+      "slot": "astra-specialist",
+      "kind": "config",
+      "unchanged": true
+    },
+    {
+      "slot": "astra-specialist",
+      "kind": "context",
+      "unchanged": true
+    }
+  ],
+  "all_live_profiles_unchanged": true,
+  "access_changes": false,
+  "model_runs": 0
+}

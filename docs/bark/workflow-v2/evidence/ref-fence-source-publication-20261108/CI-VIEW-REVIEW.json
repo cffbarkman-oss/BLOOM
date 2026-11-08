@@ -1,0 +1,14 @@
+{
+  "V2_active": false,
+  "actual_private_state_API_key_native_or_worker_effects": false,
+  "core24files_byte_identical": true,
+  "core_source_semantics_independent_review": "Handled separately by old_writer_retirement_plan",
+  "declared_files_verified": 38,
+  "manifest_sha256": "5df6d89e918566814c7e8a309162307363b376b8d7f82f4c6f47e45907d3473a",
+  "nested_tests_asserted": 20,
+  "one_outer_test_passed": true,
+  "shared_guard_original_prefix_unchanged": true,
+  "source_manifest_sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4",
+  "testhook_previous_prefix_unchanged_except_helperpin": true,
+  "verdict": "ACCEPT_PORTABLE_CI_INTEGRATION_ONLY"
+}

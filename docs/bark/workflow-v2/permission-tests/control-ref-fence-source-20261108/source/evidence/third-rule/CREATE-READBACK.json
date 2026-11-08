@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-08T00:42:26.174790+00:00",
+  "verdict": "PASS_EXACT_ADDITIVE_RULE_CONFIGURATION_READBACK",
+  "rule_id": 26780130,
+  "actual_sha256": "77dcb614af9d310eeb5c87f940b773b1f5596797898dfdc3853210925e8ddfa3",
+  "exact_payload_matches": true,
+  "rule_order_semantic_not_byte_order": true,
+  "old_rules_readback": [
+    26770475,
+    26773250
+  ],
+  "no_write_probe_or_merge": true,
+  "runtime_enforcement": "NOT_PROVEN_BY_CONFIGURATION_ONLY",
+  "V2_active": false
+}

@@ -1,0 +1,54 @@
+{
+  "recorded_utc": "2026-11-07T18:01:21.148180+00:00",
+  "status": "CONTINUED_FROM_EXPORTS_STATIC_SETUPS_CHECKED_RUNTIME_GATES_OPEN",
+  "configured_static_profiles": 13,
+  "role_only_catalog_fixes": 4,
+  "offline_admission_checker_tests": 13,
+  "dummy_auth_source_tests": 39,
+  "dummy_auth_adopted": false,
+  "current_complete_environment_qualifications": 0,
+  "new_native_worker_dispatches": 0,
+  "proven_simultaneous_model_workers": 0,
+  "DeepSeek_real_key_admission_blocked_slots": 5,
+  "retirement": "INDEPENDENTLY_REVIEWED_PREPARATION_ONLY",
+  "canonical_files": [
+    {
+      "path": "CURRENT-STATE.json",
+      "before_sha256": "fde65a952caeead041601c66e8501a7b64c7f400bdd949107f3f8096d0f006ce",
+      "after_sha256": "6db76d5ec210f6b929a398a2734ff5728233af0e8ace18113e9a0af8b49d03a3"
+    },
+    {
+      "path": "MIGRATION-LEDGER.json",
+      "before_sha256": "5cab39bf4794014765acd8fd325b8d32d8b2fbd84cc2e47eab26b0863fcfb7d4",
+      "after_sha256": "3f053a24344c2e67479813a12b514d81b242f949ad93e423183481d547c74e8a"
+    },
+    {
+      "path": "FINAL-ACCEPTANCE-REGISTER.json",
+      "before_sha256": "6d5ecc044f0125a88e629c10c1b600ff1bf63a181fd52dc276a39ee8f21bb9e4",
+      "after_sha256": "80a26220a8b57a778c686cb75488b6b6c05757051697bd977ee9358933407739"
+    },
+    {
+      "path": "WORKER-ROSTER.json",
+      "before_sha256": "75176ee8b98f5562ffae85d50832d2075d3c8d087653f44414c4a8d7cd1b796e",
+      "after_sha256": "422c4931b738072d7b46b1f01f8629cf6d3e009e437f58e75efee8d1e40a0655"
+    }
+  ],
+  "requirements": 1510,
+  "master_checkbox_summary": {
+    "Blocked": 57,
+    "Verified": 309,
+    "Partially Verified": 184,
+    "Not Started": 4,
+    "Failed": 3
+  },
+  "independent_postreview_sha256": "79d7eef4202f46f0d572c48dd29a450bdb95af1d32142765d332cf7a0b64061c",
+  "next_owner_step": "Complete pending GitHub email identity verification for read-only installation166980896 inspection. Ask owner before ANY access difference. No actual change is approved by this checkpoint.",
+  "access_changed": false,
+  "GitHub_writes": 0,
+  "new_knowledge_publication": "PENDING_AUTHORIZED_PROCESS",
+  "PR23_merged": false,
+  "CONTROL_transfer": false,
+  "V2_active": false,
+  "old_host_quiescence": "UNKNOWN",
+  "original_preservation_and_pauses": "RETAINED"
+}

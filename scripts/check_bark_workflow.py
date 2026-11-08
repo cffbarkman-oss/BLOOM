@@ -14,6 +14,8 @@ for row in manifest['sources']:
     assert row['path'] not in expected, 'Duplicate source manifest entry'
     expected.add(row['path']);raw=path.read_bytes()
     assert len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256'], 'Source hash mismatch: '+row['path']
+from bark_source_catalog import verify_supplement
+expected.update(verify_supplement(DOC, expected, '69e47890b7b0e9eb28674ae7eaef3e4fe49d6ca1e2491a722a4f1f8791edb15d'))
 assert expected=={p.name for p in (DOC/'sources').iterdir() if p.is_file()}, 'Unindexed historical source'
 
 decisions=json.loads((ROOT/'docs/bark/knowledge/OWNER-DECISIONS-149.json').read_text())

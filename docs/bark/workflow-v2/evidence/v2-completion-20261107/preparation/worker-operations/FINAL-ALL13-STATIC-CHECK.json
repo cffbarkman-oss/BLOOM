@@ -1,0 +1,603 @@
+{
+  "utc": "2026-11-07T17:47:14.350551+00:00",
+  "kind": "OFFLINE_READ_ONLY_SETUP_AND_ADMISSION_PREPARATION",
+  "slots": [
+    {
+      "slot": "working-1",
+      "label": "WORKING 1",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-1",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "config": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/config.toml",
+          "bytes": 2651,
+          "sha256": "d760e29a2125a9608c5fb49d01d9123c920a92f9373e962b338706e79fc4ce5a"
+        },
+        "context": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-1/CONTEXT.txt",
+          "bytes": 1361,
+          "sha256": "0f9bfa741e552d5363d80212c1fba1ba1fcac5fafbc9cecb629983f5115e0d56"
+        }
+      },
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      },
+      "actual_model_authentication_context": "NOT_EXECUTED_CURRENT_RUNTIME",
+      "runtime_permission_enforcement": "UNVERIFIED_CURRENT_RUNTIME",
+      "secret_boundary": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "full_handoff_recovery_concurrency": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "task_assigned_or_started": false,
+      "complete_environment_verified": false
+    },
+    {
+      "slot": "working-2",
+      "label": "WORKING 2",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-2",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "config": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/config.toml",
+          "bytes": 2982,
+          "sha256": "c2fa8d5fb8c8959fc034b0c0db7c4458b3ec459dca0cdf1ef15b305ba6fb650e"
+        },
+        "context": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/CONTEXT.txt",
+          "bytes": 1361,
+          "sha256": "fc463b7e50223867b937be04daa65c73e98aeb7f2fb06bebef143eeaa920a93f"
+        },
+        "catalog": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-2/models.json",
+          "bytes": 2839,
+          "sha256": "c59a16a36c822f401ce3697982127018b249ec0c8385012b4c2f8dc360b2aae3"
+        }
+      },
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      },
+      "actual_model_authentication_context": "NOT_EXECUTED_CURRENT_RUNTIME",
+      "runtime_permission_enforcement": "UNVERIFIED_CURRENT_RUNTIME",
+      "secret_boundary": "BLOCKED_ENV_BASED_DEEPSEEK_FAMILY_PENDING_REPAIR",
+      "full_handoff_recovery_concurrency": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "task_assigned_or_started": false,
+      "complete_environment_verified": false
+    },
+    {
+      "slot": "working-3",
+      "label": "WORKING 3",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-3",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "config": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/config.toml",
+          "bytes": 2982,
+          "sha256": "4989f2a03e67475dc8cb77b347bf2e182524768f6d53ff1157f6f49cc0f4808f"
+        },
+        "context": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/CONTEXT.txt",
+          "bytes": 1361,
+          "sha256": "3f42500a070d73e3154db5ac1aa2ee0fa6643fce1a788a3026da4fa89f795150"
+        },
+        "catalog": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-3/models.json",
+          "bytes": 2839,
+          "sha256": "b1d3cf384742caaf661f891dfae58d7ee9b8933ab9abc9157a2210125aa35970"
+        }
+      },
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      },
+      "actual_model_authentication_context": "NOT_EXECUTED_CURRENT_RUNTIME",
+      "runtime_permission_enforcement": "UNVERIFIED_CURRENT_RUNTIME",
+      "secret_boundary": "BLOCKED_ENV_BASED_DEEPSEEK_FAMILY_PENDING_REPAIR",
+      "full_handoff_recovery_concurrency": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "task_assigned_or_started": false,
+      "complete_environment_verified": false
+    },
+    {
+      "slot": "working-4",
+      "label": "WORKING 4",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-4",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "config": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/config.toml",
+          "bytes": 2982,
+          "sha256": "3fd844e2b72f5fe6ea1f3d5a4980a4937325779c54d83d0f896ef7508bca7de7"
+        },
+        "context": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/CONTEXT.txt",
+          "bytes": 1361,
+          "sha256": "b77c58f46540906925ee8a31d4a63458d7e25d7d762418c4d20675c0ac5cadba"
+        },
+        "catalog": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-4/models.json",
+          "bytes": 2839,
+          "sha256": "ed5a938fbfef739af84214dac27fc46ed40bfcdbed676881196fcb88a436be7c"
+        }
+      },
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      },
+      "actual_model_authentication_context": "NOT_EXECUTED_CURRENT_RUNTIME",
+      "runtime_permission_enforcement": "UNVERIFIED_CURRENT_RUNTIME",
+      "secret_boundary": "BLOCKED_ENV_BASED_DEEPSEEK_FAMILY_PENDING_REPAIR",
+      "full_handoff_recovery_concurrency": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "task_assigned_or_started": false,
+      "complete_environment_verified": false
+    },
+    {
+      "slot": "working-5",
+      "label": "WORKING 5",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-5",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "config": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/config.toml",
+          "bytes": 2982,
+          "sha256": "a26515c0bfdd7aeb24f7f90e2fbe127433eb73fc88d387810e9445acdedd2958"
+        },
+        "context": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/CONTEXT.txt",
+          "bytes": 1361,
+          "sha256": "3ed980c79327c89315b00d0083da18d72b55a58f86f011888be8860abcabdf5e"
+        },
+        "catalog": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-5/models.json",
+          "bytes": 2839,
+          "sha256": "331f3c897708aff9df5ac822e5f4dd4f20612fb593b471747b046b4261fa9ddd"
+        }
+      },
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      },
+      "actual_model_authentication_context": "NOT_EXECUTED_CURRENT_RUNTIME",
+      "runtime_permission_enforcement": "UNVERIFIED_CURRENT_RUNTIME",
+      "secret_boundary": "BLOCKED_ENV_BASED_DEEPSEEK_FAMILY_PENDING_REPAIR",
+      "full_handoff_recovery_concurrency": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "task_assigned_or_started": false,
+      "complete_environment_verified": false
+    },
+    {
+      "slot": "working-6",
+      "label": "WORKING 6",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/codex-working-6",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "config": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/config.toml",
+          "bytes": 2982,
+          "sha256": "f72964f8f9824035902583b2997004c1228fba2ab92a57c80f9fed89dfd7e7b8"
+        },
+        "context": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/CONTEXT.txt",
+          "bytes": 1361,
+          "sha256": "194280d98b73451a8becfd1aae8c144d454c11ca7b7f2a4497254b648c29b064"
+        },
+        "catalog": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/working-6/models.json",
+          "bytes": 2839,
+          "sha256": "62adb14f407275ec3bd8564f1897d59d3401dd7858de7ce6f45a1c598f304fbb"
+        }
+      },
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      },
+      "actual_model_authentication_context": "NOT_EXECUTED_CURRENT_RUNTIME",
+      "runtime_permission_enforcement": "UNVERIFIED_CURRENT_RUNTIME",
+      "secret_boundary": "BLOCKED_ENV_BASED_DEEPSEEK_FAMILY_PENDING_REPAIR",
+      "full_handoff_recovery_concurrency": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "task_assigned_or_started": false,
+      "complete_environment_verified": false
+    },
+    {
+      "slot": "astra-specialist",
+      "label": "ASTRA SPECIALIST",
+      "worktree": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/worktrees/astra-specialist",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "config": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/config.toml",
+          "bytes": 2673,
+          "sha256": "c24c94b68c49ce613b8becc7cd5e96c277277d676bfa5fe0382a054f3bbd3e9d"
+        },
+        "context": {
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/astra-specialist/CONTEXT.txt",
+          "bytes": 1368,
+          "sha256": "d14940f62d5a4e9bd3203029888bac3bafe55ab22ab2189bc79db982936982f6"
+        }
+      },
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      },
+      "actual_model_authentication_context": "NOT_EXECUTED_CURRENT_RUNTIME",
+      "runtime_permission_enforcement": "UNVERIFIED_CURRENT_RUNTIME",
+      "secret_boundary": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "full_handoff_recovery_concurrency": "NOT_QUALIFIED_BY_STATIC_CHECK",
+      "task_assigned_or_started": false,
+      "complete_environment_verified": false
+    },
+    {
+      "slot": "claude-1",
+      "label": "CLAUDE 1",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "settings": {
+          "bytes": 4384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/claude.settings.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/claude.settings.json",
+          "sha256": "0fef11705552ca5c54537d9d7a2c2c3c1ee0bf44f75b824df5e19479ff62e405"
+        },
+        "context": {
+          "bytes": 1360,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/CONTEXT.txt",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/CONTEXT.txt",
+          "sha256": "e747fcbbd2b1fdaf6f96c17c8e39b38c09c40452a03b0daf0c8971e844e0e7dd"
+        }
+      },
+      "historical_boundary_evidence": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1489,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-1-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-1-BOUNDARY.json",
+          "sha256": "98d70f25825a93080ff44f7c8446fdb0806c170627bcbcc981fbe7c2b10187ca"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/boundary-probe-2/probe.settings.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/boundary-probe-3/probe.settings.json",
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-1/boundary-probe-4/probe.settings.json"
+        ],
+        "probe_settings_sha256": "069bba12e01283651debe68b95ca1e6b7acf975738fafac487f5fb9525f43bdf",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "current_model_auth_handoff_recovery": "NOT_EXECUTED_BY_THIS_CHECK",
+      "complete_environment_verified": false,
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      }
+    },
+    {
+      "slot": "claude-2",
+      "label": "CLAUDE 2",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "settings": {
+          "bytes": 4384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/claude.settings.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/claude.settings.json",
+          "sha256": "73ae70cf7fc9d40882d84c4af0b807773eda51b141be563d7c3c67dafb5f2f9c"
+        },
+        "context": {
+          "bytes": 1360,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/CONTEXT.txt",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/CONTEXT.txt",
+          "sha256": "e19906559a4d60df6d14f5fe3173cb8ee42fde98c0ab2759898038cc111d1cd0"
+        }
+      },
+      "historical_boundary_evidence": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1503,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-2-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-2-BOUNDARY.json",
+          "sha256": "15726ebb664853427bb7c6d0b0d376c804b44355ab3b7e5be471a644d9938db7"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-2/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "e6fbd03d63b2cb853bfbd9fe8bab62913186a263073476827773661272b8cf90",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "current_model_auth_handoff_recovery": "NOT_EXECUTED_BY_THIS_CHECK",
+      "complete_environment_verified": false,
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      }
+    },
+    {
+      "slot": "claude-3",
+      "label": "CLAUDE 3",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "settings": {
+          "bytes": 4384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/claude.settings.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/claude.settings.json",
+          "sha256": "f8e2944c2530e19b2a95c1667d6c4be8b06fe499799df57301acb0b2fcf52932"
+        },
+        "context": {
+          "bytes": 1360,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/CONTEXT.txt",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/CONTEXT.txt",
+          "sha256": "c9ff5759584d99f7e7d0dd6be96e1569247bc9c0d45d23f649c887bfca79bdd9"
+        }
+      },
+      "historical_boundary_evidence": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1491,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-3-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-3-BOUNDARY.json",
+          "sha256": "359a3643caac9bcc2435607f5e602c70dce4301ac9f77969f06e844e4534ff34"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-3/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "f728461f63dbe8be5fd8d3b482ffe94249de87b6a6b5bf21de18b2aabaa7eb32",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "current_model_auth_handoff_recovery": "NOT_EXECUTED_BY_THIS_CHECK",
+      "complete_environment_verified": false,
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      }
+    },
+    {
+      "slot": "claude-4",
+      "label": "CLAUDE 4",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "settings": {
+          "bytes": 4384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/claude.settings.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/claude.settings.json",
+          "sha256": "6f95ac489fa1631cf0bdc534b1055443610e6b2e5fd726a16c627886cd92c278"
+        },
+        "context": {
+          "bytes": 1360,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/CONTEXT.txt",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/CONTEXT.txt",
+          "sha256": "bcc4ff81af530823cff9f6ce4da04459bb9c1296b12d4e798692d156ad029d79"
+        }
+      },
+      "historical_boundary_evidence": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1490,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-4-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-4-BOUNDARY.json",
+          "sha256": "846844efcf5bc1513d6fb75128b91c9d6c476b4f675d020e4320da547b1eda12"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-4/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "04e60489b7ce4b2a4c062db46264b86918cabf2ba0aaf29d0161cd0a2ac0fa50",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "current_model_auth_handoff_recovery": "NOT_EXECUTED_BY_THIS_CHECK",
+      "complete_environment_verified": false,
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      }
+    },
+    {
+      "slot": "claude-5",
+      "label": "CLAUDE 5",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "settings": {
+          "bytes": 4384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/claude.settings.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/claude.settings.json",
+          "sha256": "2b272f37eae640ed60c618d08347e63bfc0a11b12a4b2ba5abaf02e5ce33124c"
+        },
+        "context": {
+          "bytes": 1360,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/CONTEXT.txt",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/CONTEXT.txt",
+          "sha256": "8e8bbfee4c3b6a5505f7fbe10d5a8ec911a47c3e90f1cfbf54b2d3a0b1e3af0c"
+        }
+      },
+      "historical_boundary_evidence": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/additionalDirectories",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars",
+          "/sandbox/filesystem/allowRead",
+          "/sandbox/filesystem/denyWrite"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1491,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-5-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-5-BOUNDARY.json",
+          "sha256": "0417122e0c3d4009e4d0a2602147490464723f014f405d116e455d13e61c4e72"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-5/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "ba85d3980942a47ac2305253d64635ce9c045ec39dcaade4686c42dad28ab8f3",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "current_model_auth_handoff_recovery": "NOT_EXECUTED_BY_THIS_CHECK",
+      "complete_environment_verified": false,
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      }
+    },
+    {
+      "slot": "claude-6",
+      "label": "CLAUDE 6",
+      "static_configuration": "VERIFIED_STATIC_ONLY",
+      "defects": [],
+      "source_files": {
+        "settings": {
+          "bytes": 4384,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/claude.settings.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/claude.settings.json",
+          "sha256": "39be5c30464f898630719abd0ecda673858000de3a22600dbbe871a0ad11e8d3"
+        },
+        "context": {
+          "bytes": 1360,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/CONTEXT.txt",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/CONTEXT.txt",
+          "sha256": "c8ed71911d8ac2e7a72cf84460cd6b5c8f7633e6e3c51004d32f2e3795646de8"
+        }
+      },
+      "historical_boundary_evidence": {
+        "changed_property_paths": [
+          "/env",
+          "/permissions/allow",
+          "/permissions/deny",
+          "/sandbox/credentials/envVars"
+        ],
+        "current_settings_same_bytes": false,
+        "date": "2026-10-29",
+        "evidence": {
+          "bytes": 1503,
+          "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-6-BOUNDARY.json",
+          "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/NATIVE-CLAUDE-6-BOUNDARY.json",
+          "sha256": "0f7d2bf1aba28d24406c69e0b00757945a4b332921b91428f79dcfee7b66bcf4"
+        },
+        "evidence_hash_matches_aggregate": true,
+        "matching_pinned_probe_settings_paths": [
+          "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/claude-6/boundary-probe/probe.settings.json"
+        ],
+        "probe_settings_sha256": "55f420686cb0de5c81122a0aacbbbf7642abe32a3f00ee15800ed4c04dfdd82f",
+        "reported_pass": true,
+        "scope": "Past finite test of pinned probe settings; current exact settings, global shared-host isolation and concurrency not established."
+      },
+      "current_model_auth_handoff_recovery": "NOT_EXECUTED_BY_THIS_CHECK",
+      "complete_environment_verified": false,
+      "git_metadata": {
+        "head": "d9d282f871a105c2c7944383d1fc9d46ab89f05c",
+        "common_git_directory": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/bark-core/.git",
+        "tracked_porcelain": "",
+        "untracked_and_ignored_inventory": "NOT_INSPECTED_BY_THIS_STATIC_CHECK"
+      }
+    }
+  ],
+  "configured_slots": 13,
+  "static_passes": 13,
+  "runtimes": [
+    {
+      "path": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+      "sha256": "58a91f6ea19bea477ae3a2ec48d619f0039afe75d3476260747e11d201fa7cea",
+      "bytes": 267754128,
+      "current_hash_matches": true,
+      "native_executable_invoked": false
+    },
+    {
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/tools/claude-2.1.312/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+      "sha256": "6b5ec691195e551b02c41df9f7d723f4ea61eaa03c2df90acefe3736f1aeb620",
+      "bytes": 275988512,
+      "current_hash_matches": true,
+      "native_executable_invoked": false
+    }
+  ],
+  "admission": null,
+  "complete_current_environment_qualifications_claimed": 0,
+  "concurrent_capacity_claimed": 0,
+  "dispatch_allowed": false,
+  "provider_calls": 0,
+  "credential_values_accessed": false,
+  "access_changes": false,
+  "V2_active": false,
+  "limits": [
+    "Static settings are not observed OS enforcement or authenticated model execution.",
+    "Recorded historical proof remains finite and is not erased.",
+    "Prepared d9d282f8 worktrees are dormant history, not current task bases.",
+    "No process quiescence or current global ownership is certified by this checker."
+  ]
+}

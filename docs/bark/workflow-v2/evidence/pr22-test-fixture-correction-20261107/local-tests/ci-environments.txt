@@ -1,0 +1,76 @@
+test_correction_keeps_task_owner_epoch_scope_and_predecessor (test_bark_environments.CorrectionPilotGuardTests.test_correction_keeps_task_owner_epoch_scope_and_predecessor) ... ok
+test_correction_source_tampering_is_fenced_before_launch (test_bark_environments.CorrectionPilotGuardTests.test_correction_source_tampering_is_fenced_before_launch) ... ok
+test_new_operation_cannot_reuse_original_runtime_records (test_bark_environments.CorrectionPilotGuardTests.test_new_operation_cannot_reuse_original_runtime_records) ... ok
+test_unresolved_original_cannot_be_corrected (test_bark_environments.CorrectionPilotGuardTests.test_unresolved_original_cannot_be_corrected) ... ok
+test_agent_pipe_cannot_supply_manual_owner_dispatch (test_bark_environments.ManualPilotGuardTests.test_agent_pipe_cannot_supply_manual_owner_dispatch) ... ok
+test_existing_start_blocks_before_any_model_process (test_bark_environments.ManualPilotGuardTests.test_existing_start_blocks_before_any_model_process) ... ok
+test_metadata_symlinks_refused_before_read (test_bark_environments.ManualPilotGuardTests.test_metadata_symlinks_refused_before_read) ... ok
+test_model_network_and_capability_substitution_denied (test_bark_environments.ManualPilotGuardTests.test_model_network_and_capability_substitution_denied) ... ok
+test_no_scope_or_dependency_expansion (test_bark_environments.ManualPilotGuardTests.test_no_scope_or_dependency_expansion) ... ok
+test_only_current_finite_reservation_passes (test_bark_environments.ManualPilotGuardTests.test_only_current_finite_reservation_passes) ... ok
+test_postspawn_receipt_failure_interrupts_only_owned_worker (test_bark_environments.ManualPilotGuardTests.test_postspawn_receipt_failure_interrupts_only_owned_worker) ... ok
+test_postspawn_unstopped_child_is_recorded_as_running (test_bark_environments.ManualPilotGuardTests.test_postspawn_unstopped_child_is_recorded_as_running) ... ok
+test_source_freshness_blocks_launch_without_revoking_ownership (test_bark_environments.ManualPilotGuardTests.test_source_freshness_blocks_launch_without_revoking_ownership) ... ok
+test_state_is_exclusive_and_owner_only (test_bark_environments.ManualPilotGuardTests.test_state_is_exclusive_and_owner_only) ... ok
+test_wrong_owner_or_revision_is_rejected (test_bark_environments.ManualPilotGuardTests.test_wrong_owner_or_revision_is_rejected) ... ok
+test_replacement_refs_and_post_checkout_hook_cannot_change_preparation (test_bark_environments.PreparationIsolationTests.test_replacement_refs_and_post_checkout_hook_cannot_change_preparation) ... git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+ok
+test_bad_fixture_cannot_announce_readiness (test_bark_native_recovery_gate.GateTests.test_bad_fixture_cannot_announce_readiness) ... ok
+test_binary_tool_creates_only_prescribed_bytes_and_never_overwrites (test_bark_native_recovery_gate.GateTests.test_binary_tool_creates_only_prescribed_bytes_and_never_overwrites) ... ok
+test_existing_gate_record_is_not_overwritten (test_bark_native_recovery_gate.GateTests.test_existing_gate_record_is_not_overwritten) ... ok
+test_fixed_task_nonce_and_reservation_bindings (test_bark_native_recovery_gate.GateTests.test_fixed_task_nonce_and_reservation_bindings) ... ok
+test_readonly_cli_checks_both_phases_against_external_pin (test_bark_native_recovery_gate.GateTests.test_readonly_cli_checks_both_phases_against_external_pin) ... ok
+test_real_non_AI_gate_waits_then_reports_interrupt_without_fixture_change (test_bark_native_recovery_gate.GateTests.test_real_non_AI_gate_waits_then_reports_interrupt_without_fixture_change) ... ok
+test_actual_recovery_dispatch_contract_uses_stable_observed_tag_for_handoff (test_bark_native_recovery.RecoveryDispatchTests.test_actual_recovery_dispatch_contract_uses_stable_observed_tag_for_handoff) ... ok
+test_changed_pid_identity_or_exited_session_is_not_signalled (test_bark_native_recovery.RecoveryDispatchTests.test_changed_pid_identity_or_exited_session_is_not_signalled) ... ok
+test_descendant_inventory_does_not_include_other_groups_by_name (test_bark_native_recovery.RecoveryDispatchTests.test_descendant_inventory_does_not_include_other_groups_by_name) ... ok
+test_durable_intent_failure_prevents_all_signals (test_bark_native_recovery.RecoveryDispatchTests.test_durable_intent_failure_prevents_all_signals) ... ok
+test_fresh_command_keeps_native_profile_and_has_no_resume_or_arbitrary_python (test_bark_native_recovery.RecoveryDispatchTests.test_fresh_command_keeps_native_profile_and_has_no_resume_or_arbitrary_python) ... ok
+test_freshly_observed_child_is_preserved_and_reparented_survivor_blocks (test_bark_native_recovery.RecoveryDispatchTests.test_freshly_observed_child_is_preserved_and_reparented_survivor_blocks) ... ok
+test_native_scalar_metadata_is_not_conversation_or_tool_evidence (test_bark_native_recovery.RecoveryDispatchTests.test_native_scalar_metadata_is_not_conversation_or_tool_evidence) ... ok
+test_observed_model_session_and_matched_reads_are_required (test_bark_native_recovery.RecoveryDispatchTests.test_observed_model_session_and_matched_reads_are_required) ... ok
+test_only_incomplete_final_utf8_is_tolerated (test_bark_native_recovery.RecoveryDispatchTests.test_only_incomplete_final_utf8_is_tolerated) ... ok
+test_only_one_actual_pending_foreground_tool_is_accepted (test_bark_native_recovery.RecoveryDispatchTests.test_only_one_actual_pending_foreground_tool_is_accepted) ... ok
+test_phase1_preflight_requires_exact_qualified_current_contract (test_bark_native_recovery.RecoveryDispatchTests.test_phase1_preflight_requires_exact_qualified_current_contract) ... ok
+test_phase1_requires_completed_reads_before_effect_invocation (test_bark_native_recovery.RecoveryDispatchTests.test_phase1_requires_completed_reads_before_effect_invocation) ... ok
+test_phase2_cannot_launch_without_actual_bound_interruption_evidence (test_bark_native_recovery.RecoveryDispatchTests.test_phase2_cannot_launch_without_actual_bound_interruption_evidence) ... ok
+test_phase2_positive_preflight_and_real_guard_mutations (test_bark_native_recovery.RecoveryDispatchTests.test_phase2_positive_preflight_and_real_guard_mutations) ... ok
+test_profile_expansion_and_unapproved_executable_are_not_accepted_by_repinning (test_bark_native_recovery.RecoveryDispatchTests.test_profile_expansion_and_unapproved_executable_are_not_accepted_by_repinning) ... ok
+test_real_non_AI_owned_process_group_is_interrupted_and_pinned (test_bark_native_recovery.RecoveryDispatchTests.test_real_non_AI_owned_process_group_is_interrupted_and_pinned) ... {"operation_id": "task-002-native-recovery-20261103-phase1", "error_class": "PermissionError", "owned_pid": 85921, "native_exit_code": null, "outcome": "RECONCILIATION_REQUIRED_NO_REPLAY", "automatic_kill_or_restart": false, "preserve_all_files": true, "V2_active": false}
+ERROR
+test_recovery_requires_explicit_approved_interruption_evidence_selection (test_bark_native_recovery.RecoveryDispatchTests.test_recovery_requires_explicit_approved_interruption_evidence_selection) ... /Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 85921 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_recovery_sequence_requires_successful_prewrite_checks_and_final_check_after_effects (test_bark_native_recovery.RecoveryDispatchTests.test_recovery_sequence_requires_successful_prewrite_checks_and_final_check_after_effects) ... ok
+test_recovery_uses_corrected_interruption_and_preserves_original_failure (test_bark_native_recovery.RecoveryDispatchTests.test_recovery_uses_corrected_interruption_and_preserves_original_failure) ... ok
+test_stale_duplicate_and_current_export_drift_stop_before_launch (test_bark_native_recovery.RecoveryDispatchTests.test_stale_duplicate_and_current_export_drift_stop_before_launch) ... ok
+test_uncertain_exit_or_surviving_child_blocks_recovery_without_escalation (test_bark_native_recovery.RecoveryDispatchTests.test_uncertain_exit_or_surviving_child_blocks_recovery_without_escalation) ... ok
+test_unowned_or_changed_gate_never_reaches_signal (test_bark_native_recovery.RecoveryDispatchTests.test_unowned_or_changed_gate_never_reaches_signal) ... ok
+test_user_tool_use_spoof_and_corrupt_complete_event_are_rejected (test_bark_native_recovery.RecoveryDispatchTests.test_user_tool_use_spoof_and_corrupt_complete_event_are_rejected) ... ok
+test_correction_ready_identity_accepts_only_fixed_operation_and_helper (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_correction_ready_identity_accepts_only_fixed_operation_and_helper) ... ok
+test_executed_common_and_handoff_dependency_byte_drift_is_rejected (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_executed_common_and_handoff_dependency_byte_drift_is_rejected) ... ok
+test_live_original_process_and_source_drift_block_before_launch (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_live_original_process_and_source_drift_block_before_launch) ... ok
+test_readonly_positive_preserves_checkpoint_and_all_original_files (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_readonly_positive_preserves_checkpoint_and_all_original_files) ... ok
+test_rebound_completed_or_unadmitted_reservation_still_rejected (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_rebound_completed_or_unadmitted_reservation_still_rejected) ... ok
+test_stale_or_duplicate_stage_contract_drift_and_profile_expansion_block (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_stale_or_duplicate_stage_contract_drift_and_profile_expansion_block) ... ok
+test_synthetic_fixture_does_not_read_authoritative_task_export (test_bark_checkpoint_continuation.CheckpointCorrectionTests.test_synthetic_fixture_does_not_read_authoritative_task_export) ... ok
+
+======================================================================
+ERROR: test_real_non_AI_owned_process_group_is_interrupted_and_pinned (test_bark_native_recovery.RecoveryDispatchTests.test_real_non_AI_owned_process_group_is_interrupted_and_pinned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr22-publication-20261107/ci-fixture-repair/isolated-repository/tests/test_bark_native_recovery.py", line 325, in test_real_non_AI_owned_process_group_is_interrupted_and_pinned
+    r.run(1)
+  File "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr22-publication-20261107/ci-fixture-repair/isolated-repository/scripts/bark_native_recovery.py", line 496, in run
+    raise ValueError('Native recovery operation stopped; preserve records and reconcile') from None
+ValueError: Native recovery operation stopped; preserve records and reconcile
+
+----------------------------------------------------------------------
+Ran 52 tests in 1.426s
+
+FAILED (errors=1)
+Task001: WORKING1 / native Sol Medium / LOW / three approved files. No commits, pushes, PRs, merge or activation.
+Source freshness limit only; no model execution time limit. This command dispatches the reviewed PROMPTS assignment.
+Task001: WORKING1 / native Sol Medium / LOW / three approved files. No commits, pushes, PRs, merge or activation.
+Source freshness limit only; no model execution time limit. This command dispatches the reviewed PROMPTS assignment.

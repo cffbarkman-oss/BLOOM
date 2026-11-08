@@ -1,0 +1,7 @@
+{
+  "role": "user",
+  "questionItemId": "[\"request_user_input_async\",\"call_1afee1d3e448499d915b2bd587184043\",0]",
+  "answer": "Approve the index comment",
+  "scope": "Exact completion-index comment in COMPLETION-INDEX-COMMENT.txt to private BLOOM Issue14 only; no code execution, credentials, merge or activation",
+  "V2_active": false
+}

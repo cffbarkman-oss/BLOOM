@@ -1,0 +1,55 @@
+{
+  "V2_active": false,
+  "actual_API_calls": 0,
+  "asynchronous_mutation_not_added": true,
+  "counterexample": "The old helper refuses mergeable_state=blocked before PUT even when synthetic exact ref-only exemption and all ordinary review/CI/source checks hold. The new fake case preserves blocked and still requires every other gate.",
+  "new_access_or_permission_grant": false,
+  "official_sources": [
+    {
+      "facts": [
+        "Synchronous endpoint takes head SHA; no documented bypass_rules body field.",
+        "Asynchronous endpoint exposes bypass_rules for eligible actor; processing may retry and remain pending."
+      ],
+      "selected_inference": "Keep single synchronous PUT to avoid introducing background retry/queue lifetime. Whether this endpoint applies the existing App exemption is still unobserved.",
+      "url": "https://docs.github.com/en/rest/pulls/pulls"
+    },
+    {
+      "facts": [
+        "Ruleset endpoints expose active rule scope and caller bypass metadata."
+      ],
+      "limit": "App projection may omit actor list, so reviewed owner list and version must match the fresh App rule.",
+      "url": "https://docs.github.com/en/rest/repos/rules"
+    },
+    {
+      "facts": [
+        "GitHub Apps can receive ruleset bypass permissions."
+      ],
+      "limit": "This existing single ruleset exemption does not authorize a change to classic review/CI protections.",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository"
+    }
+  ],
+  "old_helper_preserved": true,
+  "operational_unknowns": [
+    "Fresh App raw rule updated_at must be readable/match owner source.",
+    "Actual synchronous merge may still be denied; 403/405 is final, no fallback.",
+    "No server-side base CAS exists; owner prospective hold and exact postmerge tree/parents/main checks remain required.",
+    "Protected qualification/owner entrypoint integration must be independently reviewed before any invocation."
+  ],
+  "status": "SOURCE_ONLY_NOT_OPERATIONALLY_ADMITTED",
+  "third_rule_requirement": {
+    "fresh_App_read_and_reviewed_owner_proof_required": true,
+    "id": 26780130,
+    "no_bypass": true,
+    "scope": {
+      "ref_name": {
+        "exclude": [
+          "refs/heads/workstreams/ps04-integration-2026-10-26"
+        ],
+        "include": [
+          "~ALL"
+        ]
+      }
+    },
+    "version": "2026-11-08T01:42:12.455+01:00"
+  }
+}

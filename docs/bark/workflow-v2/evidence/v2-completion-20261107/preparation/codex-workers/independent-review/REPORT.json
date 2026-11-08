@@ -1,0 +1,50 @@
+{
+  "utc": "2026-11-07T17:38:19.200375+00:00",
+  "reviewer": "independent subagent old_writer_retirement_plan; not candidate author",
+  "verdict": "PASS_EXACT_FOUR_CATALOG_ROLE_CORRECTIONS_ONLY",
+  "reviewed_slots": [
+    "working-3",
+    "working-4",
+    "working-5",
+    "working-6"
+  ],
+  "changed_json_paths": [
+    "models[0].base_instructions",
+    "models[0].model_messages.instructions_template"
+  ],
+  "exact_byte_change": "Only two WORKING2 identity strings replaced by each assigned WORKING3/4/5/6 identity; JSON structure/format/length preserved",
+  "live_catalogs_still_unmodified": true,
+  "permissions_provider_auth_model_capabilities_security_changed": false,
+  "independent_tests": {
+    "cases": 9,
+    "exit_code": 0,
+    "result": "PASS"
+  },
+  "independent_static_checker": {
+    "current_passes": 3,
+    "candidate_passes": 7,
+    "worker_count": 7,
+    "reproduces_saved_results_except_utc": true
+  },
+  "other_nonsecret_config_context_catalog_roster_fingerprints_preserved": 36,
+  "worktree_heads_common_git_tracked_status_unchanged_between_reads": true,
+  "untracked_ignored_inventory_complete": false,
+  "runtime_provider_authentication_model_execution": false,
+  "runtime_permissions_qualified": false,
+  "secret_boundary_qualified": false,
+  "deepseek_env_secret_family_blocker_retained": true,
+  "handoff_recovery_concurrency_qualified_by_this_review": false,
+  "role_only_apply_recommendation": "Parent may apply only exact reviewed candidate bytes if each live source still matches source_sha256; preserve before copies and perform independent post-apply comparison. Stop on any drift.",
+  "remaining_limitations": [
+    "Static checker validates prepared text/configuration only; it does not qualify model version, provider transport, API authorization, actual tool permissions, secrets, interruption/recovery, handoff acceptance or concurrency.",
+    "Existing workers are dormant; no task/model launched.",
+    "Historical worktree HEAD d9d282f is explicitly a preparation baseline, not current integration or an activation event.",
+    "Nine tests validate checker rejection signals, not runtime enforcement.",
+    "Read-only source snapshots preserve nominated files; no claim to inspect credential files, process environments or all untracked/ignored work."
+  ],
+  "access_changed": false,
+  "credential_values_accessed": false,
+  "provider_calls": 0,
+  "operational_activation": false,
+  "implementation_files_modified_by_reviewer": false
+}

@@ -1,0 +1,23 @@
+{
+  "V2_active": false,
+  "actual_native_provider_key_or_access_effects": false,
+  "driver_finding": {
+    "impact": "After the preceding source/binding checks pass, real pre-key preparation rejects the supported Python alias before key entry. Existing mocked whole-phase tests bypass prepare and did not expose the mismatch.",
+    "known_current_path": "/Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "literal_target": "python3.12",
+    "location": "owner-driver-candidate/owner_driver.py PYTHON + _prepare read(PYTHON)",
+    "remedy": "Use the explicit pinned regular python3.12 path, retain generic alias refusal, and add a mocked current-layout preflight regression.",
+    "source_read_observation": {
+      "error_class": "ValueError",
+      "message": "Symlink source/receipt",
+      "rejected": true
+    }
+  },
+  "manifest_sha256": "eb56b6296862f67c7ff14f55f3e6ad0e633ada7c36bf51d277c14147acd796e5",
+  "parser_review": "Opt-in exact zsh-c wrapper extraction, distinct payload/native hashes and unchanged raw default are acceptable within prepared source scope. Actual provider/worker integration remains unqualified.",
+  "prior_frozen_sources_preserved": true,
+  "source_files_unchanged": true,
+  "tests_passed": true,
+  "tests_run": 58,
+  "verdict": "CHANGES_REQUESTED_CURRENT_DRIVER_INTERPRETER_ALIAS"
+}

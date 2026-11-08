@@ -1,0 +1,159 @@
+{
+  "reviewed_author_manifest": [
+    {
+      "bytes": 5366,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/QUALIFICATION-PLAN.txt",
+      "relative_path": "QUALIFICATION-PLAN.txt",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/QUALIFICATION-PLAN.txt",
+      "sha256": "efb8cb5b4adb264d38cb2525177adb7a1b2273496d8763ee96cc86f4a6ae881f"
+    },
+    {
+      "bytes": 2060,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/REPORT.json",
+      "relative_path": "REPORT.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/REPORT.json",
+      "sha256": "8525a1a60f69423d79153715d9343b999a3e93f3517dedd4a15a3683fcb6fc48"
+    },
+    {
+      "bytes": 32174,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/STATIC-READINESS.json",
+      "relative_path": "STATIC-READINESS.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/STATIC-READINESS.json",
+      "sha256": "3cafea804449ad0ac205fcc3ad38383eb20c7fce890a41f5899408c8e392917a"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-1.json",
+      "relative_path": "launch-specs/claude-1.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-1.json",
+      "sha256": "51b4db72fda418335dfb0b049f767f504f4d57937aca87ea5025d2073d11ea2f"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-2.json",
+      "relative_path": "launch-specs/claude-2.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-2.json",
+      "sha256": "89164f0c63534643dba1bce21529355a9962bba31a9e7a03924a7066bba29c5f"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-3.json",
+      "relative_path": "launch-specs/claude-3.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-3.json",
+      "sha256": "62a0077329e6dba0459a1993c2be93739d723ae46071f9a5c31800d1df9e880f"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-4.json",
+      "relative_path": "launch-specs/claude-4.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-4.json",
+      "sha256": "abe445b84c454bd7c3349cb255cd3d9e99107d3248d27664f5b5518b813db77d"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-5.json",
+      "relative_path": "launch-specs/claude-5.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-5.json",
+      "sha256": "e28805c473e35fc77b894b619e4d64ca8d2c1530fdfda27875ae67a1db943821"
+    },
+    {
+      "bytes": 3519,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-6.json",
+      "relative_path": "launch-specs/claude-6.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/claude-workers/launch-specs/claude-6.json",
+      "sha256": "958a76e8454a919e80206d7fe7fa94e952ba36cfd2d3bd55cefd6a249fdbd245"
+    }
+  ],
+  "additional_source_pins": [
+    {
+      "bytes": 175207,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/CURRENT-STATE.json",
+      "sha256": "fde65a952caeead041601c66e8501a7b64c7f400bdd949107f3f8096d0f006ce"
+    },
+    {
+      "bytes": 4509,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/AUTHORITY.md",
+      "sha256": "13d05958655574c0dd5b665fba1d6daae53da592b36e1c21eec34140fcdf87d5"
+    },
+    {
+      "bytes": 4543,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/KNOWLEDGE.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/KNOWLEDGE.md",
+      "sha256": "a9205425c41300b94d9e68aa134f589958dddb543860c03e6ea2881de1f33f75"
+    },
+    {
+      "bytes": 1500,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/WORKER-CONTRACT.md",
+      "sha256": "a5372da0ebe04d95d271ad0d9e7451b76d4d1446024ed0a67131a3d156c6b7aa"
+    },
+    {
+      "bytes": 8307,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/TASK-PROTOCOL.md",
+      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07"
+    },
+    {
+      "bytes": 3005,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/REVIEW-PROTOCOL.md",
+      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4"
+    },
+    {
+      "bytes": 38325,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
+      "sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2"
+    },
+    {
+      "bytes": 2724,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/CLAUDE-ENVIRONMENT-BOUNDARIES.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/CLAUDE-ENVIRONMENT-BOUNDARIES.json",
+      "sha256": "1edc3c35ab1682e815ae570026644b29cf67079b6365d2fd789244926c029050"
+    },
+    {
+      "bytes": 3528,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-DISPATCH-BINDING.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/pilots/TASK-002-DISPATCH-BINDING.json",
+      "sha256": "bcdc833e350d0c51a51533296917b33a344c1de387b8a4a68f948b554759f0d8"
+    },
+    {
+      "bytes": 1895,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/OWNER-APPROVED-TASK002-EXCEPTION.json",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/docs/bark/workflow-v2/evidence/task002-owner-exception-integration-20261103/OWNER-APPROVED-TASK002-EXCEPTION.json",
+      "sha256": "53533c7348be9d40800a519634b8a410f2bd730e6d8d2cd848c072cbd8a40348"
+    },
+    {
+      "bytes": 10025,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_environments.py",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_environments.py",
+      "sha256": "01529fcc01a9f8474b0c77493f0730e9ad71b9f6191fb1d049c4331470d5f43a"
+    },
+    {
+      "bytes": 19873,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+    },
+    {
+      "bytes": 5098,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_task_records.py",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_task_records.py",
+      "sha256": "9f05f2143a6ce3caf64c93365c0b1dc9c9e71a358744b07a21faa2fb04fd39f2"
+    },
+    {
+      "bytes": 7809,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_review.py",
+      "resolved_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_review.py",
+      "sha256": "1843c82930ac105fe375badbd257eb1ad42108451bc9298691c7a2914b629d02"
+    }
+  ],
+  "operations_source_hashes": {
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/worker-operations/check_worker_setup.py": "dabd319c4d1ff0244696d1a3f92938ca21ce3bae4c37067ff114cea6e83cbeb0",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/worker-operations/test_worker_setup.py": "8262280350dc8077642bc06213842c8c545b2cf25a6e78b0ce60a4c100ef9ea8",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/worker-operations/CHECKER-BINDINGS.json": "f1dcc64ada66b03d2a53b207378a7019ea2f558a6f6bc1a93cba153ee78bb119",
+    "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/v2-completion-20261107/worker-operations/OWNER-RUNBOOK.md": "4e8820fe3d32cfb453cf028f8b0c4918397c259015082ac767feae3e2dab3bb2"
+  }
+}
