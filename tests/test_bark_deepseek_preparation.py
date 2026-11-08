@@ -51,7 +51,7 @@ def _load_exact_source_view():
     import types
     path = ROOT / 'docs/bark/workflow-v2/permission-tests/portable_source_views.py'
     source = path.read_bytes()
-    if hashlib.sha256(source).hexdigest() != '0b75f7caf27c1adefa622433b8848ca982df8f1c3b73fa9573f350176c3e6735':
+    if hashlib.sha256(source).hexdigest() != '23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75':
         raise AssertionError('Reviewed shared source view changed')
     module = types.ModuleType('bark_shared_source_view_ci')
     module.__file__ = str(path)
@@ -113,5 +113,24 @@ class RefFenceSourcePreparationTests(unittest.TestCase):
         result = _load_exact_source_view().run_ref_fence(packet, 'bd1029eb3322ff48a1447f506de45951d65c583aa7f41ad76a0f8a7fc9c307ec')
         self.assertTrue(result['successful'],result['suites'])
         self.assertEqual([(s['suite'],s['tests_run']) for s in result['suites']],[('ref_fence',20)])
+        self.assertEqual(result['actual_native_or_provider_effects'],0)
+        self.assertFalse(result['production_source_modified'])
+
+
+class SixFileScopePreparationTests(unittest.TestCase):
+    def test_six_file_scope_source_offline(self):
+        packet=ROOT/'docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108'
+        result=_load_exact_source_view().run_file_scope(packet,'e5622dc0579ca81df683fa0462a5c189f4a41304a7388b3dd60d95c4a391ead2')
+        self.assertTrue(result['successful'],result['suites'])
+        self.assertEqual([(s['suite'],s['tests_run']) for s in result['suites']],[('scope_auth',71),('scope_pure',19),('scope_driver',30),('scope_render',14)])
+        self.assertEqual(result['actual_native_or_provider_effects'],0)
+        self.assertFalse(result['production_source_modified'])
+
+class RefFenceR4PreparationTests(unittest.TestCase):
+    def test_ref_fence_r4_source_offline(self):
+        packet=ROOT/'docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108'
+        result=_load_exact_source_view().run_ref_fence_r4(packet,'4cc931a992ff1602e478943c69900890aba9a024c81753bbd0155165b1443da9')
+        self.assertTrue(result['successful'],result['suites'])
+        self.assertEqual([(s['suite'],s['tests_run']) for s in result['suites']],[('ref_fence_r4',47)])
         self.assertEqual(result['actual_native_or_provider_effects'],0)
         self.assertFalse(result['production_source_modified'])

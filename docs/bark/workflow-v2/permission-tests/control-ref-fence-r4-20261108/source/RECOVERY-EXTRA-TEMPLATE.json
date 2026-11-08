@@ -1,0 +1,33 @@
+{
+  "CONTROL_review": "PENDING",
+  "base_qualification_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "evidence": [],
+  "negative_controls": "PENDING",
+  "operation_id": "pr24-timezone-reconciled-merge-20261108",
+  "original_operation_id": "pr24-reviewed-source-merge-20261108",
+  "original_records_sha256": {
+    "merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe",
+    "merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93",
+    "merge-holds/pr24-reviewed-source-merge-20261108.json": "301a58e83c52883b43ad78958c1745aba4ef3553407e143cc7333e176c732f61",
+    "merge-qualifications/pr24-reviewed-source-merge-20261108.json": "1bd1058445c6f9ed7c968e27c4c0431bfdb8bf0dba16f484ecf35400b50fad26",
+    "merge-qualifications/pr24-reviewed-source-merge-20261108.ref-fence.json": "248817fb04c1306d200494fa9bb776f7f1caa882c37a739c83f7d82a3f0b24f1",
+    "merge-requests/pr24-reviewed-source-merge-20261108.json": "ac6575e1807e995bd821f63692b0b7220cf1caa154c14ef931e6007c093d8476",
+    "merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json": "d9aaa3fb0949f5e4e2a6168bbf3f23631057f4a8183635d3d3d031e7aaa4e7b3"
+  },
+  "pr_number": 24,
+  "proof_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "repository": "cffbarkman-oss/BLOOM",
+  "request_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "schema": "BARK_REF_FENCE_OWNER_RECOVERY_QUALIFICATION_V1",
+  "security_review": "PENDING",
+  "source_hashes": {
+    "adapter": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698",
+    "bark_control_app": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d",
+    "bark_control_merge": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af",
+    "bark_control_publish": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876",
+    "bark_handoff": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c",
+    "entry": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548",
+    "recovery_entry": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a",
+    "source_manifest": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "tests": 15,
+  "passed": 15,
+  "failed": 0,
+  "native_invocations": 0,
+  "listeners": 0,
+  "provider_calls": 0,
+  "live_profile_changes": 0,
+  "V2_active": false
+}

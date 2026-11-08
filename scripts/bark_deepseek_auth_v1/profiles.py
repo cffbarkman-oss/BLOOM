@@ -1,9 +1,10 @@
 """Reproducible isolated DeepSeek auth profiles; no live profile mutation."""
 import copy
 import json
+from pathlib import Path
 
 
-def render(base, worker, common, task_root=None):
+def render(base, worker, common, task_root=None, task_scope=None):
     common.role(worker)
     value = copy.deepcopy(base)
     provider = value['model_providers']['deepseek']
@@ -26,9 +27,17 @@ def render(base, worker, common, task_root=None):
         if path.startswith('/') and access in ('read', 'write'):
             common.require(not common.STATE.is_relative_to(path), 'Worker grant exposes private auth state')
     if task_root is not None:
-        old = str(common.WORK / 'v2-local/worktrees' / ('codex-' + worker))
+        root = Path(task_root)
+        parent = common.WORK / 'v2-local/worktrees'
+        common.require(root.is_absolute() and root != parent and root.is_relative_to(parent)
+                       and '..' not in root.parts, 'Task root outside approved worktrees')
+        common.require(type(task_scope) in (list, tuple) and tuple(task_scope) == common.SCOPE,
+                       'Exact approved six-file task scope required')
+        old = str(parent / ('codex-' + worker))
         common.require(fs.pop(old, None) == 'write', 'Existing own-worktree scope changed')
-        fs[str(task_root)] = 'write'
+        fs[str(root)] = 'read'
+        for relative in task_scope:
+            fs[str(root / relative)] = 'write'
     return value
 
 

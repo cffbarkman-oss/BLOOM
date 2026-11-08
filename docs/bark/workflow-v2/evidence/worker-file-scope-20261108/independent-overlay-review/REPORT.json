@@ -1,0 +1,35 @@
+{
+  "boundary": "Only mapping/privacy review; independent CI semantics are not re-reviewed by their author. Canonical current metadata113 and rootinstaller/postmerge metadata outside this97overlay remain separate.",
+  "duplicate_mappings_exact": 14,
+  "executable_destinations": [
+    "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/run-public-canary.command"
+  ],
+  "existing_reviewed_CI_members_preserved": 66,
+  "files": 97,
+  "group_counts": {
+    "ci-proof": 5,
+    "compatibility-proof": 7,
+    "reviewed-canary-source": 10,
+    "reviewed-ci-overlay": 66,
+    "sanitized-canary-evidence": 7,
+    "scope-review": 2
+  },
+  "index_sha256": "8376fddb63d90b9fc5739a02497a9b77e48ccf024038b6d7aed4c0e8051882e7",
+  "not_performed": [
+    "checkout mutation",
+    "Git write",
+    "network",
+    "provider/native",
+    "credential access",
+    "publication",
+    "installation",
+    "task admission"
+  ],
+  "observed_utc": "2026-11-08T02:36:24.811614+00:00",
+  "path_and_mode_checks": "Unique relative POSIX destinations; no traversal/credential/Git/runtime directory members. Each source regular non-symlink and exact hash/size/mode;14aliases byte-identical.",
+  "privacy": "All97payloads UTF8 source, test, public fixture or bounded metadata. Reviewed canaryRESULT includes publiccommand/thread/process metadata, not rawmodel text orrealkeys. No PEM/privatePAT patterns; staticcode references token/key handling are not credentials.",
+  "schema": "BARK_97_FILE_OVERLAY_MAPPING_PRIVACY_REVIEW_V1",
+  "source_index_unchanged": true,
+  "total_bytes": 678621,
+  "verdict": "ACCEPT_EXACT_MAPPING_AND_PUBLIC_METADATA_SCOPE"
+}

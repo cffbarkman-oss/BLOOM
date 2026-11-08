@@ -1,0 +1,11 @@
+{
+  "V2_active": false,
+  "actual_App_network_native_or_credentials": false,
+  "offline_methods": 15,
+  "recovery_entry_sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a",
+  "result": "PASS_OFFLINE_NOT_ADMITTED",
+  "schema": "BARK_RECOVERY_SOURCE_DEVELOPMENT_V1",
+  "source_or_protected_state_changed": false,
+  "test_receipt_sha256": "ce76ef297d682a8be83a76393ae8dffc59e6c8097d8e306347df3c678bb3571f",
+  "tests_sha256": "56ac2ee5856cc06f46887471a487170c952491de5b79a41a906fbfad0c98bae3"
+}

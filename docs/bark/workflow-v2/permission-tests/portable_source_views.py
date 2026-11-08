@@ -213,3 +213,72 @@ def run_ref_fence(packet, expected_manifest_sha256):
     verify_after()
     return {'successful':all(r['successful'] for r in result), 'suites':result,
         'actual_native_or_provider_effects':0, 'production_source_modified':False, 'hosted_CI':False}
+
+
+def run_file_scope(packet, expected_manifest_sha256):
+    """Only the reviewed task permission refinement; original packets unchanged."""
+    frozen, verify, manifest, _ = _read_packet(packet, expected_manifest_sha256)
+    auth, verify_auth, _, auth_raw = _read_packet(Path(packet).parent/'deepseek-operational-auth-20261108', AUTH_MANIFEST_SHA256)
+    binding, verify_binding, _, _ = _read_packet(Path(packet).parent/'native-command-binding-20261108', '189a3e96b0332a64e013f5e0839054404843a4913d0f6177137127d06a0165f4')
+    source = WORK/'v2-local/control-capture/task003-file-scope-refinement-20261108'
+    native = WORK/'v2-local/control-capture/native-command-binding-source-20261108'
+    raw = frozen['source/MANIFEST.json']
+    require(hashlib.sha256(raw).hexdigest() == '24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f', 'Original refinement manifest changed')
+    rows = json.loads(raw)['files']
+    require(set(frozen) == {'source/'+r['path'] for r in rows} | {'source/MANIFEST.json','adapted/test_operational_auth.py','adapted/test_driver.py'}, 'Scope packet inventory changed')
+    for row in rows:
+        body=frozen['source/'+row['path']]
+        require(len(body)==row['bytes'] and hashlib.sha256(body).hexdigest()==row['sha256'], 'Refinement source changed')
+    repository=Path(packet).parents[4]
+    for name in ('profiles.py','entry.py'):
+        require((repository/'scripts/bark_deepseek_auth_v1'/name).read_bytes()==frozen['source/candidate/'+name], 'Canonical auth source differs from reviewed candidate')
+    aliases={AUTH/name:body for name,body in auth.items()};aliases[AUTH/'MANIFEST.json']=auth_raw
+    for n in range(2,7):aliases[WORK/f'v2-local/state/working-{n}/config.toml']=auth[f'before/working-{n}.config.toml']
+    for name,body in frozen.items():
+        if name.startswith('source/'):aliases[source/name.removeprefix('source/')]=body
+    aliases[AUTH/'source/profiles.py']=frozen['source/candidate/profiles.py']
+    aliases[AUTH/'source/entry.py']=frozen['source/candidate/entry.py']
+    aliases[AUTH/'test_operational_auth.py']=frozen['adapted/test_operational_auth.py']
+    fixed={'pure/pilot_adapter.py':native/'pilot_adapter.py','pure/codex_public_events.py':native/'codex_public_events.py',
+        'pure/test_preparation.py':native/'test_preparation.py','driver/owner_driver.py':native/'owner-driver-candidate/owner_driver.py',
+        'driver/test_driver.py':native/'owner-driver-candidate/test_driver.py','driver/checkpoint_gate.py':native/'owner-driver-candidate/checkpoint_gate.py',
+        'test_command_encoding.py':native/'test_command_encoding.py','OBSERVED-PROTOCOL-RESULT.json':native/'OBSERVED-PROTOCOL-RESULT.json',
+        'dependencies/bark_handoff.py':WORK/'migration/scripts/bark_handoff.py',
+        'dependencies/fixture_checks.py':WORK/'v2-local/control-capture/deepseek-preparation-20261106/pilot-candidate/fixture_checks.py',
+        'dependencies/proposal.json':WORK/'v2-local/control-capture/deepseek-preparation-20261106/unallocated-fixture-preparation/publication-candidate/files/docs/bark/workflow-v2/pilots/DEEPSEEK-CODEX-ROUNDTRIP-PROPOSAL.json',
+        'dependencies/owned_process_guard.py':WORK/'v2-local/control-capture/pr21-postmerge-20261107/security-next-source-audit/mach-control-candidate/run_candidate.py'}
+    require(set(binding)==set(fixed),'Existing binding packet changed')
+    for name,path in fixed.items():aliases[path]=binding[name]
+    aliases[WORK/'v2-local/control-capture/native-agent-tools-qualification-20261108/RESULT.json']=binding['OBSERVED-PROTOCOL-RESULT.json']
+    aliases[native/'owner-driver-candidate/test_driver.py']=frozen['adapted/test_driver.py']
+    require(manifest.get('expected_counts')==[71,19,30,14],'Scope test counts changed')
+    result=_execute(aliases,[('scope_auth',AUTH/'test_operational_auth.py',71),('scope_pure',native/'test_preparation.py',19),
+        ('scope_driver',native/'owner-driver-candidate/test_driver.py',30),('scope_render',source/'test_refinement.py',14)])
+    verify();verify_auth();verify_binding()
+    for name in ('profiles.py','entry.py'):
+        require((repository/'scripts/bark_deepseek_auth_v1'/name).read_bytes()==frozen['source/candidate/'+name], 'Canonical auth source changed during checks')
+    return {'successful':all(r['successful'] for r in result),'suites':result,'actual_native_or_provider_effects':0,'production_source_modified':False,'hosted_CI':False}
+
+
+def run_ref_fence_r4(packet, expected_manifest_sha256):
+    """Public R4 source and exact no-PUT recovery tests; no live operation."""
+    frozen, verify, manifest, _ = _read_packet(packet, expected_manifest_sha256)
+    root=WORK/'v2-local/control-capture/control-ref-fence-merge-r4-20261108'
+    raw=frozen['source/MANIFEST.json']
+    require(hashlib.sha256(raw).hexdigest()=='20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f','Original R4 manifest changed')
+    source_manifest=json.loads(raw)
+    dependencies={'scripts/bark_handoff.py','scripts/bark_control_app.py','scripts/bark_control_publish.py','scripts/bark_control_merge.py','tests/test_bark_control_merge.py'}
+    require(set(frozen)=={'source/'+n for n in source_manifest['files']}|{'source/MANIFEST.json','test_r4_combined.py'}|{'dependencies/'+n for n in dependencies},'R4 inventory changed')
+    aliases={}
+    for name,body in frozen.items():
+        if name.startswith('source/'):aliases[root/name.removeprefix('source/')]=body
+        elif name.startswith('dependencies/'):aliases[WORK/'migration'/name.removeprefix('dependencies/')]=body
+        elif name=='test_r4_combined.py':aliases[root/name]=body
+        else:raise ValueError('Undeclared R4 source')
+    for name,row in source_manifest['files'].items():
+        body=frozen['source/'+name]
+        require(len(body)==row['bytes'] and hashlib.sha256(body).hexdigest()==row['sha256'],'R4 source changed')
+    require(manifest.get('expected_tests')==47,'R4 test count changed')
+    result=_execute(aliases,[('ref_fence_r4',root/'test_r4_combined.py',47)])
+    verify()
+    return {'successful':all(r['successful'] for r in result),'suites':result,'actual_native_or_provider_effects':0,'production_source_modified':False,'hosted_CI':False}

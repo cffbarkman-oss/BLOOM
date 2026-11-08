@@ -1,0 +1,71 @@
+{
+  "V2_active": false,
+  "files": [
+    {
+      "bytes": 577,
+      "path": "DOCS-PROVENANCE.json",
+      "sha256": "3837c4c9eb28261fe0096054ccb954312d4beb87c6021bc753be71144595fa3b"
+    },
+    {
+      "bytes": 316,
+      "path": "OFFLINE-RESULT.json",
+      "sha256": "dc4469dc4082e0a26b7b18a9315e8c4d4dec40d7aa05b23fafa55d322541c54d"
+    },
+    {
+      "bytes": 3578,
+      "path": "README.md",
+      "sha256": "5cb0e0a8b14923700522cad27ce9d2b1209cbab962d985b33f4ffb36703ebc05"
+    },
+    {
+      "bytes": 488,
+      "path": "SOURCE-PINS.json",
+      "sha256": "378a14fca3b46c88b7408e444d00078491d0ab4ba2cc1c44a415e01146e27c0f"
+    },
+    {
+      "bytes": 2268,
+      "path": "SOURCE.patch",
+      "sha256": "de12fe2eb5279c711b65ba3800b6e6bf0d9e40fbfcd3881ff71c1c813084f64f"
+    },
+    {
+      "bytes": 18276,
+      "path": "before/entry.py",
+      "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c"
+    },
+    {
+      "bytes": 3284,
+      "path": "before/profiles.py",
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    {
+      "bytes": 18294,
+      "path": "candidate/entry.py",
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f"
+    },
+    {
+      "bytes": 3808,
+      "path": "candidate/profiles.py",
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+    },
+    {
+      "bytes": 3008,
+      "path": "fixtures/working-2.config.toml",
+      "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed"
+    },
+    {
+      "bytes": 290,
+      "path": "initial-test/OBSERVED-RESULT.json",
+      "sha256": "9e15a9e72cac2211686239ada7df8ab337cb11b4cfc08e65d67260acef5e30b2"
+    },
+    {
+      "bytes": 5460,
+      "path": "initial-test/test_refinement.py",
+      "sha256": "f497d3f0fef22abbfeab9f0742a345135f6df8475c9da6b8c834c7215f4538ca"
+    },
+    {
+      "bytes": 5469,
+      "path": "test_refinement.py",
+      "sha256": "a16a703fa315b4ad3e8b6beec493b604779f20a6b30319b99c190f9f536387b9"
+    }
+  ],
+  "status": "PREPARED_NOT_APPLIED"
+}

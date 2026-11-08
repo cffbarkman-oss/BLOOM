@@ -1,0 +1,158 @@
+{
+  "R3_manifest_sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4",
+  "actual_auth_or_merge": false,
+  "actual_diagnostic_sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6",
+  "files": {
+    "ACTUAL-POLICY-DIAGNOSTIC.json": {
+      "bytes": 12171,
+      "sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6"
+    },
+    "ALL-OFFLINE-TESTS.txt": {
+      "bytes": 6460,
+      "sha256": "6ce3e8b6a41b1865b274f78696ac175e3da158bb7d2c1bf65bd1e3939133a771"
+    },
+    "CORE-SOURCE-RESULT.json": {
+      "bytes": 747,
+      "sha256": "e1438ff31700d8df7b0d0da1522e266dd436015af8e7b19439088a7b7f52af3f"
+    },
+    "README.md": {
+      "bytes": 2067,
+      "sha256": "28c53265fa3137fcd027e89a85c2b51b0a5d549794c8c7922dba518c68c29d4c"
+    },
+    "RECOVERY-DEVELOPMENT-RESULT.json": {
+      "bytes": 515,
+      "sha256": "e63515ca4e4de30155ccae8f76bfbd88ffe18cca81da5be0571672e4d311410f"
+    },
+    "RECOVERY-EXTRA-TEMPLATE.json": {
+      "bytes": 2389,
+      "sha256": "0ef55786e8a76d8316f4b2159dd6c61d9283f87f39b6296a31112207a8506bc1"
+    },
+    "RECOVERY-LAUNCHER-CHECK.json": {
+      "bytes": 226,
+      "sha256": "cf59ce737db0f15c923facc4ae9809479eb879d4a9263b70df8b60b399ac5c04"
+    },
+    "RECOVERY-OFFLINE-14.txt": {
+      "bytes": 1855,
+      "sha256": "32d2b1c8355b5c087eec814c055830e9fe4f8daa2da2061aef47868cf78df160"
+    },
+    "RECOVERY-OFFLINE-TESTS.txt": {
+      "bytes": 1983,
+      "sha256": "ce76ef297d682a8be83a76393ae8dffc59e6c8097d8e306347df3c678bb3571f"
+    },
+    "RECOVERY-README.md": {
+      "bytes": 1710,
+      "sha256": "677fdc398613021700d0b85e0c007356513960d0f26214c3b323f75224a3887b"
+    },
+    "TIMESTAMP-CHANGE.patch": {
+      "bytes": 10012,
+      "sha256": "bc1a1c8b168e9c6f4df7fc4491bd267cf1b6afd981ad1d43b19262a99e408e39"
+    },
+    "before/MANIFEST-R3.json": {
+      "bytes": 4001,
+      "sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4"
+    },
+    "before/owner_entry.py": {
+      "bytes": 8718,
+      "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+    },
+    "before/ref_fence_adapter.py": {
+      "bytes": 14210,
+      "sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5"
+    },
+    "before/test_owner_entry.py": {
+      "bytes": 8210,
+      "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013"
+    },
+    "before/test_ref_fence_adapter.py": {
+      "bytes": 11697,
+      "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b"
+    },
+    "independent-core-review/OFFLINE-RESULT.txt": {
+      "bytes": 3098,
+      "sha256": "ecacad57e6028ed7a9e3357d0db01db71c2c6b77edfab21e9d57077755191e9a"
+    },
+    "independent-core-review/REPORT.json": {
+      "bytes": 1960,
+      "sha256": "cc0e1ebd5966662f6af8446e18097bf4ec3b3906419657a29f9d6a64768e7c8f"
+    },
+    "merge-pr24-recovery.command": {
+      "bytes": 315,
+      "sha256": "5b4f8800df8025f58c0540201634a6ab99de843984ced4589172c4dca49efad6"
+    },
+    "owner_entry.py": {
+      "bytes": 8823,
+      "sha256": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548"
+    },
+    "recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json": {
+      "bytes": 1090,
+      "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe"
+    },
+    "recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json": {
+      "bytes": 243,
+      "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93"
+    },
+    "recovery-before/merge-holds/pr24-reviewed-source-merge-20261108.json": {
+      "bytes": 6406,
+      "sha256": "301a58e83c52883b43ad78958c1745aba4ef3553407e143cc7333e176c732f61"
+    },
+    "recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.json": {
+      "bytes": 3237,
+      "sha256": "1bd1058445c6f9ed7c968e27c4c0431bfdb8bf0dba16f484ecf35400b50fad26"
+    },
+    "recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.ref-fence.json": {
+      "bytes": 3434,
+      "sha256": "248817fb04c1306d200494fa9bb776f7f1caa882c37a739c83f7d82a3f0b24f1"
+    },
+    "recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.json": {
+      "bytes": 1085,
+      "sha256": "ac6575e1807e995bd821f63692b0b7220cf1caa154c14ef931e6007c093d8476"
+    },
+    "recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json": {
+      "bytes": 3568,
+      "sha256": "d9aaa3fb0949f5e4e2a6168bbf3f23631057f4a8183635d3d3d031e7aaa4e7b3"
+    },
+    "recovery-before/owner_entry_R3.py": {
+      "bytes": 8718,
+      "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+    },
+    "recovery-development-initial/FIRST-TEST-RESULT.json": {
+      "bytes": 426,
+      "sha256": "58847f791ab74bf4045491f098d11024539a0aa7549ff16c2cbc3131da1a3c0a"
+    },
+    "recovery-development-initial/recovery_entry.py": {
+      "bytes": 13248,
+      "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a"
+    },
+    "recovery-development-initial/test_recovery_entry.py": {
+      "bytes": 11727,
+      "sha256": "cd3e0c5b5ecd1f2b807bc9f88ba77262749fb15f492e684f1e266ccdd3e0d781"
+    },
+    "recovery_entry.py": {
+      "bytes": 13248,
+      "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a"
+    },
+    "ref_fence_adapter.py": {
+      "bytes": 16326,
+      "sha256": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698"
+    },
+    "test_owner_entry.py": {
+      "bytes": 8210,
+      "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013"
+    },
+    "test_recovery_entry.py": {
+      "bytes": 14036,
+      "sha256": "56ac2ee5856cc06f46887471a487170c952491de5b79a41a906fbfad0c98bae3"
+    },
+    "test_ref_fence_adapter.py": {
+      "bytes": 11697,
+      "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b"
+    },
+    "test_timestamp_repair.py": {
+      "bytes": 5437,
+      "sha256": "b4f5a208dcd78b7a5ca1b6e20c98cef603e002e09c0dc7f1cac37cc316758542"
+    }
+  },
+  "revision": "R4_EXACT_INSTANT_AND_EXPLICIT_NO_PUT_RECOVERY",
+  "schema": "BARK_REF_FENCE_SYNC_MERGE_ADAPTER_SOURCE_V1",
+  "status": "SOURCE_PREPARED_NOT_INSTALLED_NOT_ADMITTED"
+}
