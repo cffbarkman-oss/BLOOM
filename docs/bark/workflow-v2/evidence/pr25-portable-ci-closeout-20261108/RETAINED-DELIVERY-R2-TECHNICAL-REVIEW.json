@@ -1,0 +1,75 @@
+{
+  "actual_effect_traps": "Outer process/network/input/keyFD/exec/signal/SQLite and protected-state/key filesystem reads denied. Tests use synthetic RSA only in memory and in-memory fakeFD/protectedjournal/transport surfaces.",
+  "additional_independent_pure_negative_checks": 11,
+  "author_tests_independently_passed": 34,
+  "changed_production_function_only": "read_retained_key",
+  "external_pins_verified": [
+    {
+      "bytes": 15866,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_app.py",
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d"
+    },
+    {
+      "bytes": 19873,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_handoff.py",
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+    },
+    {
+      "bytes": 26514,
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_control_publish.py",
+      "sha256": "471bb8288292e32e4415887829455f659092d38ceac9318ecd937dfe3f243499"
+    }
+  ],
+  "findings": [],
+  "frozen_members_before_after": 11,
+  "manifest": {
+    "bytes": 2561,
+    "sha256": "fa699940b685e2546ac2fa192669b969a31f8aef6ed83044ee69ea47adc0fbb2"
+  },
+  "not_performed": [
+    "Actual private key open/read/hash",
+    "App authentication/token mint/network",
+    "Protected Gate/admission writes",
+    "Publication/model/native/provider action",
+    "Source/config/permission mutation"
+  ],
+  "remaining_gates": [
+    "Root creates protected Gate only after exact final source/request/acceptance/config plus actual independent technical/security report hashes are bound.",
+    "Separately qualified actual stable-FD/public-fingerprint/read-only App verification must succeed before the single fixed draft publication is admitted.",
+    "Human GitHub review, manual implementor dispatch, access/finance/merge/production/activation and applicable system execution gates remain."
+  ],
+  "resolved_findings": [
+    {
+      "id": "R1_FIFO_OPEN_RACE",
+      "resolution": "O_NONBLOCK added to the same fixed NOFOLLOW+CLOEXEC read-only open. If a FIFO replaces the prior regular leaf, open cannot block waiting for a writer; exact FD regular-file/identity check still rejects before any read. New fake regression verifies flag/pre-read refusal/one close."
+    },
+    {
+      "id": "R2_UNRETURNED_BUFFER_CLOSE_FAILURE",
+      "resolution": "If close raises after a successful read but before the caller receives the return buffer, local raw bytearray is wiped and exception propagated; descriptor close is not retried. New fake regression verifies local zeroing and single close."
+    }
+  ],
+  "retained_R1": {
+    "manifest_sha256": "f54f7ee22ec478b61254323049116e9cab9a3310475d74cfc5f9e0d114ce66f5",
+    "not_ready_disposition_sha256": "78c2467341677850e3dda480477b7809d42ba1cb526df26bf95fd49d3648152b",
+    "technical_report_sha256": "6336ffecbb9aa915c54e5ff2b72836b897071321f1c1cfe2e562bffc63dc66c4"
+  },
+  "reviewed_utc": "2026-11-08T03:59:32.748508+00:00",
+  "schema": "BARK_RETAINED_FIXED_KEY_DELIVERY_R2_INDEPENDENT_TECHNICAL_REVIEW_V1",
+  "source": {
+    "bytes": 17617,
+    "sha256": "1b931e16974c79b08745ab8e332bf9cae3d19b845dce779fa175ab1f882e4abd"
+  },
+  "source_boundaries_retained": [
+    "Only fixed qualify-read/publish for one OP and exact request/base/parent/new draft; no arbitrary key/path/URL/operation/permission CLI.",
+    "Protected exact source/directive/import/request/acceptance/config gate and original App/publisher qualification refreshed before auth/source effects; phase and original publisher one-shot intent/effect journals remain unchanged.",
+    "Actual public fingerprint verification remains mandatory inside trusted helper before any network. Metadata/filename do not establish current key identity.",
+    "Original App crypto/authentication and typed publication methods unchanged; no TTY/input simulation, no subprocess, no token/password/raw-key persistent record or worker/model delivery.",
+    "Whitelisted success metadata and class/numeric-only failure records; uncertain/interrupted outcomes consumed and preserved without replay.",
+    "Exact two source-pinned shell wrappers parse as pinned regular Python3.12-I-B-c and retained-key source bootstrap; no stdin redirection, generic arguments or raw-key path in launch code."
+  ],
+  "test_log": {
+    "bytes": 6289,
+    "sha256": "7f95ccb81fa8c3ed607409cd8acf22911663a9312799a0d21d49bb4547d46944"
+  },
+  "verdict": "PASS_R2_SOURCE_AND_SYNTHETIC_TESTS_ONLY_NOT_ACTUAL_AUTHENTICATION"
+}

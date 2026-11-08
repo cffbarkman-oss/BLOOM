@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+exec /Users/charlesbarkman/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 -I -B -c 'from pathlib import Path;import hashlib,sys;p=Path('"'"'/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/pr25-portable-ci-closeout-20261108/retained-key-delivery/retained_key_publication.py'"'"');h='"'"'1b931e16974c79b08745ab8e332bf9cae3d19b845dce779fa175ab1f882e4abd'"'"';assert not any(x.is_symlink() for x in [p,*p.parents]);r=p.read_bytes();assert hashlib.sha256(r).hexdigest()==h;sys.argv=[str(p),'"'"'qualify-read'"'"'];exec(compile(r,str(p),'"'"'exec'"'"'),{'"'"'__name__'"'"':'"'"'__main__'"'"','"'"'__file__'"'"':str(p),'"'"'__verified_entry_sha256'"'"':h})'

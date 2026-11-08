@@ -1,0 +1,30 @@
+{
+  "schema": "BARK_RETAINED_KEY_FIXED_PUBLICATION_GATE_V1",
+  "operation_id": "pr25-portable-ci-closeout-20261108",
+  "status": "NOT_ADMITTED_SOURCE_REVIEW_PENDING",
+  "source_sha256": "1b931e16974c79b08745ab8e332bf9cae3d19b845dce779fa175ab1f882e4abd",
+  "request_sha256": null,
+  "acceptance_sha256": null,
+  "app_config_sha256": null,
+  "owner_directive_sha256": "5faf6f469fe8751a76ebf70ea2098878697ca1786cc45e070311ae2bf0249f1e",
+  "import_receipt_sha256": "e8cb7d2419a7f178a790cc7108f2d139ecbe270fd2588261738ab0e6b3d43a84",
+  "key_identity": {
+    "device": 16777231,
+    "inode": 78928577,
+    "size": 1675,
+    "mtime_ns": 1793484556501302862,
+    "ctime_ns": 1793484611321978735,
+    "uid": 501,
+    "mode": 384,
+    "nlink": 1
+  },
+  "technical_review": "PENDING",
+  "technical_review_sha256": null,
+  "security_review": "PENDING",
+  "security_review_sha256": null,
+  "authorized_modes": [
+    "qualify-read",
+    "publish"
+  ],
+  "credential_delivery": "RETAINED_ORIGINAL_FIXED_APP_KEY_IN_MEMORY_ONLY"
+}

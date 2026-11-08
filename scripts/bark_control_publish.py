@@ -22,7 +22,7 @@ import bark_handoff as handoff
 
 PREFIX='/repos/'+app.REPO
 BASES={'main','workstreams/ps04-integration-2026-10-26'}
-PARENTS=BASES|{'migration/workflow-v2-2026-10-28','control/control-authentication-recovery-20261031'}
+PARENTS=BASES|{'migration/workflow-v2-2026-10-28','control/control-authentication-recovery-20261031','control/worker-file-scope-closeout-20261108'}
 ROOTS={'docs','scripts','tests','phase-a','qualification'}
 ENTRYPOINTS={'AGENTS.md','CLAUDE.md'}
 LIMIT=8*1024*1024
