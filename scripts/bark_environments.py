@@ -139,6 +139,9 @@ GIT_NO_REPLACE_OBJECTS = "1"
                 marker='[permissions.worker.network]'
                 additions=json.dumps(str(destination/'worktrees'))+' = "read"\n'+json.dumps(str(capture))+' = "write"\n'+json.dumps(str(records))+' = "write"\n'
                 text=text.replace(marker,additions+marker)
+            if role['id'] != 'control':
+                text = text.replace('[features]\n', '[features]\ngoals = false\n', 1)
+                text += '\n[agents]\nenabled = false\n'
             (config/'config.toml').write_text(text)
         rows.append({'id':role['id'],'model':role['model'],'worktree':str(root),'configuration':str(config),'base':base,'branch':branch,'clean':not bool(git(root,'status','--porcelain')),'individually_verified':False,'active':False})
     after=hashlib.sha256((common/'index').read_bytes()).hexdigest() if (common/'index').exists() else None

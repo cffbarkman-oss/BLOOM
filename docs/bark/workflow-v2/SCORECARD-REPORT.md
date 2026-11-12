@@ -35,11 +35,12 @@ Missing usage/cost samples remain **unavailable**, while a sourced zero remains
 zero. List-price estimates are rejected by the existing actual-charge validation.
 Partially supplied measurements cover only their samples, not every task.
 
-Existing JSON limitation: a worker with no cost samples leaves an internal
-`Decimal` in `measure()` output, so JSON serialization fails for that input.
-This task preserves `measure()` and default JSON behavior, including this
-limitation. Markdown renders the same missing costs as unavailable. A sourced
-zero charge is supported in both modes; do not invent one to bypass the limitation.
+JSON represents missing actual cost samples as `null`; Markdown displays them as
+unavailable. Sourced actual charges retain exact decimal arithmetic and are
+represented as decimal strings in JSON, including `"0"` for a sourced zero.
+An internal accumulator is never exposed in the measured output. Do not invent
+a zero charge for an unknown cost. This corrects the pre-existing missing-cost
+serialization finding TASK001-F002 without changing the recorded Task 001 result.
 
 Task order is deterministic by ID and Issue within fixed sections. Displayed charge
 sources are sorted by their canonical JSON text, retaining duplicate samples and

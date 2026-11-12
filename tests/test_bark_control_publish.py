@@ -56,7 +56,7 @@ class FakePublication:
         elif method=='POST' and path.endswith('/git/commits'):r={'sha':'e'*40}
         elif method=='GET' and path==pub.commit_identity_path('e'*40):r={'author':{'login':self.app_slug+'[bot]'},'committer':{'login':self.app_slug+'[bot]'},'commit':{'tree':{'sha':'d'*40}},'parents':[{'sha':self.p['parent_sha']}]}
         elif method=='POST' and path.endswith('/git/refs'):self.branch=body['sha'];r={'ref':body['ref'],'object':{'sha':body['sha']}}
-        elif method=='POST' and path.endswith('/pulls'):r={'number':23,'html_url':'https://github.com/'+app.REPO+'/pull/23','user':{'login':self.app_slug+'[bot]'},'state':'open','draft':True,'title':body['title'],'body':body['body'],'head':{'sha':self.branch,'ref':self.p['head_branch']},'base':{'ref':self.p['base_branch']}}
+        elif method=='POST' and path.endswith('/pulls'):r={'number':23,'html_url':'https://github.com/'+app.REPO+'/pull/23','user':{'login':self.app_slug+'[bot]'},'state':'open','draft':True,'title':body['title'],'body':body['body'],'head':{'sha':self.branch,'ref':self.p['head_branch']},'base':{'ref':self.p['base_branch'],'sha':self.p['base_sha']}}
         else:raise AssertionError('Unexpected request '+method+' '+path)
         if self.change:r=self.change(self,method,path,r)
         return r
@@ -545,4 +545,141 @@ def load_tests(loader, suite, pattern):
         suite.addTests(loader.loadTestsFromName('test_bark_control_merge'))
     return suite
 
+
+# Exact completed PR25 read-parent controls run in the existing hosted suite.
+_completed_read_parent_original=sys.modules[__name__]
+_COMPLETED_READ_PARENT='control/worker-file-scope-closeout-20261108'
+_COMPLETED_READ_HEAD='71fe0a97aec5157c247f8041c8f0eb1ad3448133'
+_COMPLETED_READ_BASE='fade54570607e39a082b0918035d632498906709'
+
+def _completed_read_parent_request():
+    value=_completed_read_parent_original.request()
+    value.update(parent_branch=_COMPLETED_READ_PARENT,parent_sha=_COMPLETED_READ_HEAD,base_sha=_COMPLETED_READ_BASE)
+    return value
+
+class CompletedReadParentTests(unittest.TestCase):
+    def test_exact_completed_branch_can_be_read_parent_for_new_draft(self):
+        plan=_completed_read_parent_request();client=_completed_read_parent_original.FakePublication(plan)
+        result=pub.publish(plan,client,lambda *args:None)
+        self.assertEqual(result['source_parent_commit'],_COMPLETED_READ_HEAD)
+        blobs=[body for method,path,body in client.calls if method=='POST' and path.endswith('/git/blobs')]
+        commits=[body for method,path,body in client.calls if method=='POST' and path.endswith('/git/commits')]
+        refs=[body for method,path,body in client.calls if method=='POST' and path.endswith('/git/refs')]
+        self.assertEqual(len(blobs),1)
+        self.assertEqual(commits[0]['parents'],[_COMPLETED_READ_HEAD])
+        self.assertEqual(refs,[{'ref':'refs/heads/'+plan['head_branch'],'sha':'e'*40}])
+        self.assertEqual(client.new['docs/keep.txt'],client.old['docs/keep.txt'])
+        self.assertFalse(any(method in ('PATCH','PUT','DELETE') for method,path,body in client.calls))
+
+    def test_nearby_changed_or_wildcard_parent_branch_is_rejected(self):
+        for branch in [_COMPLETED_READ_PARENT+'x','control/worker-file-scope-closeout-20261109','control/*',_COMPLETED_READ_PARENT+'/extra']:
+            value=_completed_read_parent_request();value['parent_branch']=branch
+            with self.subTest(branch=branch),self.assertRaises(pub.app.BoundaryError):pub.plan(value)
+
+    def test_changed_requested_or_observed_parent_sha_stops_before_post(self):
+        for changed_request in (False,True):
+            value=_completed_read_parent_request()
+            if changed_request:value['parent_sha']='f'*40
+            def change(client,method,path,result):
+                if method=='GET' and path==pub.branch_path(_COMPLETED_READ_PARENT):
+                    result['object']['sha']=_COMPLETED_READ_HEAD if changed_request else 'f'*40
+                return result
+            client=_completed_read_parent_original.FakePublication(value,change)
+            with self.subTest(changed_request=changed_request),self.assertRaisesRegex(pub.app.BoundaryError,'Parent branch changed'):
+                pub.publish(value,client,lambda *args:None)
+            self.assertFalse(any(method=='POST' for method,path,body in client.calls))
+
+    def test_unsupported_base_and_changed_base_sha_rejected(self):
+        value=_completed_read_parent_request();value['base_branch']='control/not-a-base'
+        with self.assertRaises(pub.app.BoundaryError):pub.plan(value)
+        value=_completed_read_parent_request()
+        def change(client,method,path,result):
+            if method=='GET' and path==pub.branch_path(value['base_branch']):result['object']['sha']='f'*40
+            return result
+        client=_completed_read_parent_original.FakePublication(value,change)
+        with self.assertRaisesRegex(pub.app.BoundaryError,'Destination branch changed'):
+            pub.publish(value,client,lambda *args:None)
+        self.assertFalse(any(method=='POST' for method,path,body in client.calls))
+
+    def test_existing_parent_ref_patch_still_rejected_before_network(self):
+        client=pub.PublicationClient(_completed_read_parent_request());client.token='PUBLIC_DUMMY_ONLY'
+        with patch.object(client.auth.opener,'open',side_effect=AssertionError('NETWORK_FORBIDDEN')):
+            for method in ('PATCH','PUT','DELETE'):
+                with self.subTest(method=method),self.assertRaises(pub.app.BoundaryError):
+                    client.call(method,pub.branch_path(_COMPLETED_READ_PARENT),{'sha':'f'*40,'force':False})
+
+    def test_acceptance_still_binds_exact_source_parent(self):
+        value=_completed_read_parent_request();record=_completed_read_parent_original.approval(value)
+        value['parent_sha']='f'*40
+        with patch.object(pub.app,'private_read',return_value=pub.canonical(record)):
+            value['acceptance_sha256']=pub.digest(pub.canonical(record))
+            with self.assertRaisesRegex(pub.app.BoundaryError,'Acceptance/source mismatch'):
+                pub.acceptance(Path('/PUBLIC_FAKE_STATE'),value)
+
+
 if __name__=='__main__':unittest.main()
+
+
+class RetainedKeyDeliveryHostedTests(unittest.TestCase):
+    def test_exact_fixed_retained_delivery_source_in_existing_crypto_lane(self):
+        import types as _retained_types
+        _retained_root=Path(__file__).resolve().parents[1]
+        _retained_source=_retained_root/'tests/test_bark_retained_key_delivery.py'
+        _retained_raw=_retained_source.read_bytes()
+        self.assertEqual(hashlib.sha256(_retained_raw).hexdigest(),'3495ef84fad443a974798b6e32808bcc5ae6a7ce217e8e3cc389d37879ed2557')
+        _retained_module=_retained_types.ModuleType('retained_delivery_hosted_discovery')
+        _retained_module.__file__=str(_retained_source)
+        exec(compile(_retained_raw,str(_retained_source),'exec'),_retained_module.__dict__)
+        _retained_result=_retained_module.run_portable(_retained_root)
+        self.assertEqual(_retained_result['test_methods'],34)
+        self.assertEqual(_retained_result['failures'],0)
+        self.assertEqual(_retained_result['errors'],0)
+        self.assertEqual(_retained_result['unknown_read_attempts'],0)
+        self.assertEqual(_retained_result['runtime_effect_attempts'],0)
+        self.assertTrue(_retained_result['original_fixed_bootstrap_rejected'])
+        self.assertTrue(_retained_module.verify_swallowed_write_rejected(_retained_root))
+
+
+class ReturnedBaseReadbackTests(unittest.TestCase):
+    def publish(self,mode):
+        p=request();logs=[];state={'base':p['base_sha'],'reads':0}
+        def change(c,method,path,result):
+            if method=='GET' and path==pub.branch_path(p['base_branch']):
+                state['reads']+=1
+                if mode=='early' and state['reads']==2:state['base']='f'*40
+                result['object']['sha']=state['base']
+            if method=='POST' and path.endswith('/git/refs') and mode=='late':state['base']='f'*40
+            if method=='POST' and path.endswith('/pulls'):
+                result['base']['sha']=state['base']
+                if mode=='missing':result['base'].pop('sha')
+                if mode=='wrong':result['base']['sha']='f'*40
+            return result
+        c=FakePublication(p,change)
+        try:result=pub.publish(p,c,lambda kind,facts:logs.append({'effect':kind,**facts}));error=None
+        except app.BoundaryError as e:result=None;error=type(e).__name__
+        return p,c,logs,result,error
+    def test_exact_returned_base_succeeds_draft_only(self):
+        p,c,logs,result,error=self.publish('same')
+        self.assertIsNone(error);self.assertTrue(result['draft']);self.assertFalse(result['merged'])
+        self.assertEqual(sum(m=='POST' and path.endswith('/pulls') for m,path,b in c.calls),1)
+        self.assertEqual([x['effect'] for x in logs].count('pr'),1)
+    def test_late_base_change_stops_after_one_acknowledged_PR_without_retry(self):
+        p,c,logs,result,error=self.publish('late')
+        self.assertEqual(error,'BoundaryError');self.assertIsNone(result)
+        self.assertEqual(sum(m=='POST' and path.endswith('/pulls') for m,path,b in c.calls),1)
+        ack=[x for x in logs if x['effect']=='pr'];self.assertEqual(len(ack),1)
+        self.assertEqual(ack[0]['number'],23);self.assertEqual(ack[0]['url'],'https://github.com/'+app.REPO+'/pull/23')
+        self.assertEqual(ack[0]['sha'],'e'*40)
+        self.assertFalse(any(m in ('PUT','PATCH','DELETE') for m,path,b in c.calls))
+    def test_wrong_or_missing_returned_base_is_fail_closed_with_identity_ack(self):
+        for mode in ('wrong','missing'):
+            with self.subTest(mode=mode):
+                p,c,logs,result,error=self.publish(mode)
+                self.assertEqual(error,'BoundaryError');self.assertIsNone(result)
+                self.assertEqual(sum(m=='POST' and path.endswith('/pulls') for m,path,b in c.calls),1)
+                self.assertEqual([x['effect'] for x in logs].count('pr'),1)
+    def test_early_drift_keeps_existing_before_ref_guard(self):
+        p,c,logs,result,error=self.publish('early')
+        self.assertEqual(error,'BoundaryError');self.assertIsNone(result)
+        self.assertFalse(any(m=='POST' and path.endswith(('/git/refs','/pulls')) for m,path,b in c.calls))
+

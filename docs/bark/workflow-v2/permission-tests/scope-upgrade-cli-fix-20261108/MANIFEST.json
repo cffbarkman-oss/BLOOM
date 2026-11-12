@@ -1,0 +1,145 @@
+{
+  "actual_install_admission_provider": false,
+  "base_packet_manifest_sha256": "61749f8d7d24b076ce3859a17e772abff9f7f6705f822a3f1ab4a8c4d1714896",
+  "expected_tests": 35,
+  "files": {
+    "inputs/PLAN.json": {
+      "bytes": 3268,
+      "mode": 420,
+      "sha256": "dbec42d6be632a5d8f4ba0a13cd212d1d6af7dbff120d8b59baa475a792daeb3"
+    },
+    "inputs/before/entry.py": {
+      "bytes": 18276,
+      "mode": 420,
+      "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c"
+    },
+    "inputs/before/profiles.py": {
+      "bytes": 3284,
+      "mode": 420,
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    "inputs/candidate/entry.py": {
+      "bytes": 18294,
+      "mode": 420,
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f"
+    },
+    "inputs/candidate/profiles.py": {
+      "bytes": 3808,
+      "mode": 420,
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+    },
+    "inputs/installation-after.json": {
+      "bytes": 5117,
+      "mode": 420,
+      "sha256": "87dc0e18956f48694d1dd3ae9f486ce77833010ae94da662789f95635e27c9ed"
+    },
+    "inputs/installation-before.json": {
+      "bytes": 5117,
+      "mode": 420,
+      "sha256": "a18918dcc4d06335fca6c4b09f820ee50073fe60fa16de7f232a68bded913cf7"
+    },
+    "inputs/original-installation-plan.json": {
+      "bytes": 8556,
+      "mode": 420,
+      "sha256": "81a180944fa721b6d6571b5fbc55f44cbb7f9cbcea00d8ce9188f9cd67f00967"
+    },
+    "inputs/original-installer.py": {
+      "bytes": 18561,
+      "mode": 420,
+      "sha256": "ae73cd53fac98f0148debaed0d9017116f53d16978f976a09b58de8af4eadf73"
+    },
+    "metadata/test_metadata_view.py": {
+      "bytes": 3746,
+      "mode": 420,
+      "sha256": "12b713361b92a5aa8bdfc9b33052a74fd04ac646775c46b6619a8cfc80a72a26"
+    },
+    "profiles/astra-specialist.config.toml": {
+      "bytes": 2699,
+      "mode": 420,
+      "sha256": "1654d72ee855c220d110f200864e0a5ee014aff4935bc13f25415d4a9ffe03e5"
+    },
+    "profiles/working-1.config.toml": {
+      "bytes": 2677,
+      "mode": 420,
+      "sha256": "74a62409bc4f06b9f350933cb5aa46eb4870658fb5759a4e1cea751ac93857b0"
+    },
+    "profiles/working-2.config.toml": {
+      "bytes": 3008,
+      "mode": 420,
+      "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed"
+    },
+    "profiles/working-3.config.toml": {
+      "bytes": 3008,
+      "mode": 420,
+      "sha256": "df819d21de6886afff7e7532078abdd852294af6e9ea4da5334d1cf619209b51"
+    },
+    "profiles/working-4.config.toml": {
+      "bytes": 3008,
+      "mode": 420,
+      "sha256": "4a5c498eeccb517a31366a7bff357fcf72117bbae92a0fffba7774162c950142"
+    },
+    "profiles/working-5.config.toml": {
+      "bytes": 3008,
+      "mode": 420,
+      "sha256": "80235a8ce158b4bc6f5d60f19267c5b93c4884ec1902d3990de308d1641575fc"
+    },
+    "profiles/working-6.config.toml": {
+      "bytes": 3008,
+      "mode": 420,
+      "sha256": "13cb2cf8df90322ef9e2b13c76583e8675d6b0f90e5ebaff56a6de9373c38ca0"
+    },
+    "retained/common.py": {
+      "bytes": 8709,
+      "mode": 420,
+      "sha256": "36e224a372a627287d2ab917c9e29f657258604bb8703a46174ea6c621c5bb56"
+    },
+    "retained/native_factory.py": {
+      "bytes": 14452,
+      "mode": 420,
+      "sha256": "ca508cf284d42c9ded94400d6e82a453d5c3e16cd2b1d0a7ba2039265787ac75"
+    },
+    "retained/owner_driver.py": {
+      "bytes": 48543,
+      "mode": 420,
+      "sha256": "d5668a19532b889a53ff56b0028ddfa341e72b437e52b792cbd767036fe99a5f"
+    },
+    "retained/provider_identity.py": {
+      "bytes": 1361,
+      "mode": 420,
+      "sha256": "7a95672decc6a41333273ed4cbd90714734c62f3ba3e49dd8a14c63c82b8bd9e"
+    },
+    "retained/resolver.py": {
+      "bytes": 5532,
+      "mode": 420,
+      "sha256": "6101caeca9d1141c004ffce0c18ec4ada5c4a7f362f6c6f27d294a75a7ec6a9f"
+    },
+    "retained/storage.py": {
+      "bytes": 2067,
+      "mode": 420,
+      "sha256": "ab76522eeb58eaba490d8efe7d7817e61bddee85c7c30a99e6b5d0645cb74f8a"
+    },
+    "retained/storage_observation.py": {
+      "bytes": 5567,
+      "mode": 420,
+      "sha256": "a24084ff0cbdca611df15d6d7de94e828e59e4f370ce1b2c8d905f0526b44796"
+    },
+    "source/test_upgrade.py": {
+      "bytes": 28217,
+      "mode": 420,
+      "sha256": "b24ffcfe14799f2a031a7d0cc6480eec068ae1ba51b6fd3a8b26bad9f8b3f4bc"
+    },
+    "source/upgrade_reviewed_source.py": {
+      "bytes": 20537,
+      "mode": 420,
+      "sha256": "a8decc6e287499c7d057e69893263b4e4c93b395e9dce7884e43d2524cfc9365"
+    }
+  },
+  "hosted_metadata_fault_methods": 5,
+  "new_fixed_source_path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/r7-mandatory-finding-fixes-20261108/candidate/upgrade_reviewed_source.py",
+  "old_b024_packet_changed": false,
+  "plan_sha256": "dbec42d6be632a5d8f4ba0a13cd212d1d6af7dbff120d8b59baa475a792daeb3",
+  "schema": "BARK_PUBLIC_SCOPE_UPGRADE_CLI_FIX_PACKET_V1",
+  "test_sha256": "b24ffcfe14799f2a031a7d0cc6480eec068ae1ba51b6fd3a8b26bad9f8b3f4bc",
+  "updater_sha256": "a8decc6e287499c7d057e69893263b4e4c93b395e9dce7884e43d2524cfc9365",
+  "virtual_metadata": "Exact public sources/lexical ancestors only; existing _read_packet/_execute and path/hash guards retained."
+}

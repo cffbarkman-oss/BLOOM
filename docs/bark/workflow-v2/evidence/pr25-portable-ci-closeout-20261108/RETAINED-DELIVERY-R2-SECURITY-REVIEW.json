@@ -1,0 +1,82 @@
+{
+  "schema": "BARK_RETAINED_KEY_DELIVERY_INDEPENDENT_SECURITY_REVIEW_R2_V1",
+  "utc": "2026-11-08T03:59:19.338884+00:00",
+  "verdict": "PASS_SOURCE_AND_SYNTHETIC_DOMAIN_FOR_EXACT_GATED_DELIVERY_ONLY",
+  "manifest_sha256": "fa699940b685e2546ac2fa192669b969a31f8aef6ed83044ee69ea47adc0fbb2",
+  "source_sha256": "1b931e16974c79b08745ab8e332bf9cae3d19b845dce779fa175ab1f882e4abd",
+  "test_source_sha256": "7ba46b30b90fe43e9386d128e1c63bc5d716e1f9f66eb194b6995d3354dc1ad9",
+  "members_verified": 11,
+  "external_pins_verified": 3,
+  "independent_offline_tests": {
+    "run": 34,
+    "failures": 0,
+    "errors": 0,
+    "scope": "Synthetic in-memory RSA, fake FD/stat/open/read/close and mocked metadata/transport only. Additional outer process/network/private-path/private-FD traps active."
+  },
+  "r1_preservation": {
+    "original_manifest_sha256": "f54f7ee22ec478b61254323049116e9cab9a3310475d74cfc5f9e0d114ce66f5",
+    "all11_members_exact": true,
+    "original_independent_report_sha256": "26af413565b5e243d8e83b10d7861f490d6f0495bfd3ecca862570173b1eb614",
+    "report_preserved_exact": true
+  },
+  "r2_delta": {
+    "only_changed_production_ast_function": "read_retained_key",
+    "changes": [
+      "O_NONBLOCK added to exact O_RDONLY/NOFOLLOW/CLOEXEC open, retaining regular/full-identity checks before any read.",
+      "If close raises, wipe reader-local unreturned bytearray and propagate; no descriptor-close retry."
+    ],
+    "new_fake_regressions": 2,
+    "gate_schema_scope_and_all_other_production_functions_unchanged": true,
+    "launchers_and_metadata_repin_only": true
+  },
+  "findings": [
+    {
+      "id": "RETAINED-FD-NONBLOCK",
+      "status": "RESOLVED_SOURCE_AND_FAKE_REGRESSION",
+      "severity_ordinal_1_to_10": 4,
+      "frequency_ordinal_1_to_10": 2
+    },
+    {
+      "id": "RETAINED-CLOSE-FAILURE-WIPE",
+      "status": "RESOLVED_SOURCE_AND_FAKE_REGRESSION",
+      "severity_ordinal_1_to_10": 3,
+      "frequency_ordinal_1_to_10": 2
+    }
+  ],
+  "open_blocking_source_findings": [],
+  "authority_assessment": {
+    "owner_directive_sha256": "5faf6f469fe8751a76ebf70ea2098878697ca1786cc45e070311ae2bf0249f1e",
+    "basis": "Later owner request explicitly asks operator to do approved publication internally/on the Mac and authorizes continuing migration use. Root can record one narrow credential-delivery adaptation for this already approved draft. Owner did not explicitly name the PEM; this is a bounded interpretation, not blanket permission to inspect credentials.",
+    "operation_id": "pr25-portable-ci-closeout-20261108",
+    "authorized_effect_scope": "One fixed authentication/read qualification followed by this one exact already accepted draft publication through the unchanged qualified typed publisher, using existing App/BLOOM grants.",
+    "requires_root_protected_exact_gate": true,
+    "does_not_remove_original_general_owner_TTY_interface": true
+  },
+  "critical_invariants_verified": [
+    "Exact isolated regular interpreter and hashed-source bootstrap; exact-byte compile of three pinned public helper modules.",
+    "Protected Gate/source/directive/import-public-metadata/accepted-request/config/review pins are required before private file read.",
+    "Fixed filename and full expected key metadata; single-link0600 owner regular FD, bounded bytes, stable FD/path identity and public fingerprint match before any network.",
+    "Random process-only encryption password; no private key/password/JWT/token in files, argv, env, stdout, model prompt or worker process in this source.",
+    "Only five existing App qualification routes (including token mint) before typed publication; original accepted request, grants and source destination unchanged.",
+    "Durable create-only phase intent precedes key read; no automatic retry; prior exact read receipt required for publication; original publication STARTED and numbered journals preserved.",
+    "Pre-auth and post-auth/pre-publication input checks and deferred SIGINT/TERM active gates retained; fixed scalar receipt projections and class/numeric-only errors."
+  ],
+  "actual_execution_prerequisites": [
+    "Root explicitly accepts this one-operation authority interpretation and both independent source reviews.",
+    "Final exact accepted request, acceptance and current configuration must be protected and hash-bound in approved Gate; current template alone remains unadmitted.",
+    "Refresh only permitted key metadata, then one qualify-read command. Actual derived public fingerprint must equal imported expected fingerprint before any network. A mismatch/failure consumes the phase and requires reconciliation, never blind rerun.",
+    "Verify actual safe qualification receipt before separate fixed publication command. A source publication failure preserves old journals and stops without retry."
+  ],
+  "limits": [
+    "No real PEM contents, actual derived fingerprint, token mint, auth/API request, protected Gate or attempt was read/created by this review. Expected fingerprint is imported public metadata until actual qualified execution.",
+    "Synthetic/fake tests do not establish actual network reachability or publication success.",
+    "No universal same-UID/debugger/swap/process-memory erasure claim; immutable crypto intermediates may remain in trusted process memory.",
+    "This fixed helper constrains its own use; it does not reduce the App signing key broader capabilities or change existing App permissions.",
+    "No human review, merge, implementor dispatch, new financial commitment, CONTROL authority transfer or V2 activation is authorized by this review."
+  ],
+  "candidate_source_changed_by_reviewer": false,
+  "real_private_key_read": false,
+  "actual_api_requests": 0,
+  "protected_state_or_gate_created": false,
+  "judgment_scale": "Severity/frequency are ordinal reviewer judgments, not observed incident-rate statistics."
+}

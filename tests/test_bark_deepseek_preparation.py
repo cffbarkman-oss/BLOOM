@@ -51,7 +51,7 @@ def _load_exact_source_view():
     import types
     path = ROOT / 'docs/bark/workflow-v2/permission-tests/portable_source_views.py'
     source = path.read_bytes()
-    if hashlib.sha256(source).hexdigest() != '23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75':
+    if hashlib.sha256(source).hexdigest() != '9e578a688d42ad8e4ad18a023d1c298e398adfefccce7baf56f3afae29422115':
         raise AssertionError('Reviewed shared source view changed')
     module = types.ModuleType('bark_shared_source_view_ci')
     module.__file__ = str(path)
@@ -134,3 +134,72 @@ class RefFenceR4PreparationTests(unittest.TestCase):
         self.assertEqual([(s['suite'],s['tests_run']) for s in result['suites']],[('ref_fence_r4',47)])
         self.assertEqual(result['actual_native_or_provider_effects'],0)
         self.assertFalse(result['production_source_modified'])
+
+
+class CIImportSourceGuardTests(unittest.TestCase):
+    def test_named_public_imports_cannot_fall_back_to_live_source(self):
+        import hashlib
+        import io
+        import types
+        path=ROOT/'docs/bark/workflow-v2/permission-tests/pr25-ci-import-correction-20261108/test_ci_import_guard.py'
+        raw=path.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!='98a1ed1bd6a25294e3c1436da8abc7d6a2b90d63196cb2e655b9140bc9153d39':
+            raise AssertionError('Reviewed CI import regression source changed')
+        module=types.ModuleType('bark_ci_import_regression');module.__file__=str(path)
+        exec(compile(raw,str(path),'exec'),module.__dict__)
+        result=unittest.TextTestRunner(stream=io.StringIO(),verbosity=2).run(unittest.TestLoader().loadTestsFromModule(module))
+        self.assertTrue(result.wasSuccessful())
+        self.assertEqual(result.testsRun,8)
+
+
+class ScopeUpgradePreparationTests(unittest.TestCase):
+    def test_three_file_scope_upgrade_source_offline(self):
+        packet=ROOT/'docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108'
+        result=_load_exact_source_view().run_scope_upgrade(packet,'61749f8d7d24b076ce3859a17e772abff9f7f6705f822a3f1ab4a8c4d1714896')
+        self.assertTrue(result['successful'],result['suites'])
+        self.assertEqual([(s['suite'],s['tests_run']) for s in result['suites']],[('scope_upgrade',29)])
+        import contextlib
+        import hashlib
+        import io
+        import types
+        fault_source=packet/'metadata/test_metadata_view.py'
+        raw=fault_source.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!='f53bdc00e910a2e61fc68d9fa08820d0ac1c89e9c897f66a541bb28eeb03f2d0':
+            raise AssertionError('Reviewed metadata fault source changed')
+        module=types.ModuleType('bark_scope_metadata_regressions');module.__file__=str(fault_source)
+        exec(compile(raw,str(fault_source),'exec'),module.__dict__)
+        with contextlib.ExitStack() as traps:
+            for name in ('subprocess.Popen','subprocess.run','socket.socket','socket.create_connection',
+                         'urllib.request.urlopen','urllib.request.OpenerDirector.open','getpass.getpass','builtins.input',
+                         'ctypes.CDLL','os.execve','os.execv','os.fork','os.kill','os.killpg','sqlite3.connect'):
+                traps.enter_context(mock.patch(name,side_effect=AssertionError('ACTUAL_RUNTIME_NETWORK_KEY_FORBIDDEN')))
+            faults=unittest.TextTestRunner(stream=io.StringIO(),verbosity=2).run(unittest.TestLoader().loadTestsFromModule(module))
+        self.assertTrue(faults.wasSuccessful())
+        self.assertEqual(faults.testsRun,5)
+        self.assertEqual(result['public_source_files_verified'],26)
+        self.assertEqual(result['actual_native_or_provider_effects'],0)
+        self.assertFalse(result['production_source_modified'])
+
+
+class ScopeUpgradeCliFixPreparationTests(unittest.TestCase):
+    def test_revised_scope_updater_cli_failure_status_offline(self):
+        import contextlib,hashlib,io,types
+        helper=ROOT/'docs/bark/workflow-v2/permission-tests/portable_scope_upgrade_cli_fix.py'
+        source=helper.read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(),'2871432050fb133205457ff531fc7796a83f6926f639c64fbbdc3fbd27dceb97')
+        module=types.ModuleType('scope_cli_fix_source_view');module.__file__=str(helper)
+        exec(compile(source,str(helper),'exec'),module.__dict__)
+        packet=ROOT/'docs/bark/workflow-v2/permission-tests/scope-upgrade-cli-fix-20261108'
+        result=module.run_scope_upgrade_cli_fix(packet,'9ac01b3425e170f203367d93c4f5d9bfd1d157cf7643ad7a079ee8c5548c3e8f')
+        self.assertTrue(result['successful'],result['suites'])
+        self.assertEqual([(x['suite'],x['tests_run']) for x in result['suites']],[('scope_upgrade',35)])
+        self.assertEqual(result['actual_native_or_provider_effects'],0)
+        raw=(packet/'metadata/test_metadata_view.py').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),'12b713361b92a5aa8bdfc9b33052a74fd04ac646775c46b6619a8cfc80a72a26')
+        checks=types.ModuleType('scope_cli_fix_metadata_faults');checks.__file__=str(packet/'metadata/test_metadata_view.py')
+        exec(compile(raw,checks.__file__,'exec'),checks.__dict__)
+        with contextlib.ExitStack() as traps:
+            for name in ('subprocess.Popen','subprocess.run','socket.socket','socket.create_connection','urllib.request.urlopen','urllib.request.OpenerDirector.open','getpass.getpass','builtins.input','ctypes.CDLL','os.execve','os.fork','os.kill','os.killpg','sqlite3.connect'):
+                traps.enter_context(mock.patch(name,side_effect=AssertionError('ACTUAL_RUNTIME_FORBIDDEN')))
+            stream=io.StringIO();ran=unittest.TextTestRunner(stream=stream,verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(checks))
+        self.assertTrue(ran.wasSuccessful(),stream.getvalue());self.assertEqual(ran.testsRun,5)

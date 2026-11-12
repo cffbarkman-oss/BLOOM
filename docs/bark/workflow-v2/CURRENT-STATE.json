@@ -290,6 +290,36 @@
       "workflow_runs": 4,
       "writer_hold_released": false
     },
+    "PR25_publication": {
+      "CI_checks": {
+        "fail": 2,
+        "pass": 4
+      },
+      "PR": 25,
+      "Task003_allocated": false,
+      "Task003_dispatched": false,
+      "V2_active": false,
+      "base": "fade54570607e39a082b0918035d632498906709",
+      "finding": {
+        "disposition": "Fix required before integration",
+        "evidence": "ModuleNotFoundError: No module named 'bark_control_app' in relocated R4 dependency import before its 47-case suite executes.",
+        "frequency": 10,
+        "frequency_scope": "Both observed Linux CI executions fail at the same R4 import; not a universal cross-host rate.",
+        "id": "CONTROL-CI-R4-NAMED-IMPORT-PORTABILITY",
+        "mandatory_CI_invariant": true,
+        "product": 40,
+        "severity": 4
+      },
+      "head": "71fe0a97aec5157c247f8041c8f0eb1ad3448133",
+      "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+      "next_action": "Finish minimal exact-source CI portability correction and independent review. Preserve failed PR25/head and all old evidence; reuse its immutable source in a subsequent qualified draft. No Ready/merge/source adoption until actual new-head CI and human review pass.",
+      "observed_utc": "2026-11-08T02:53:23.890719+00:00",
+      "publication_operation": "worker-file-scope-closeout-20261108",
+      "source_adoption_performed": false,
+      "source_file_payloads": 117,
+      "status": "Published draft; FAILED required CI; not ready for human approval or merge",
+      "tree": "3426b55c5a6e0dbc32dfa48b537653ae3b680aa0"
+    },
     "PROMPTS_pilot_preparation": "Task001 and Task002 finite pilots completed, including approved Task002-only exception. The6November next DeepSeek planning-only request is approved and sent once; proposed specification pending. No new task allocation, worker/provider execution or activation.",
     "Task001_actual_submission": {
       "custody": "evidence/TASK001-CONTROL-CUSTODY-20261101.json",
@@ -878,7 +908,7 @@
     "token_expiries": "25 March 2027; owner says unchanged",
     "worker_static_setup": "13/13 existing static profiles checked;4role-onlycatalog fixes independently verified.0completecurrent environments/0newdispatches/0provenconcurrent.5DeepSeekblocked for real-key admission."
   },
-  "current_status_precedence": "Latest Task003 permission preparation is latest_Task003_public_six_leaf_canary: actual native58a91 public-dummy run passed6permitted operations and8explicit errno1denials with exactfinalfiles and ownedchild closure. This verifies the candidate permission form only. Liveprofiles/entry source remain original whole-worktreewrite; the reviewed2source narrowing andofflineCI extension requireCONTROLpublication,exact-headCI/humanreview andbounded3fileadoption beforeactualTask003 admission. Task003 remainsunallocated,notdispatched,P02notfullyverified. EarlierPR24integration/holdcloseout and sourceinstallation remainhistoricalverifiedfacts; all1510requirement rows/statuses,113prior evidenceentries andstages stay unchanged. No production, CONTROL transfer orV2activation.",
+  "current_status_precedence": "Latest independent overnight progress is latest_overnight_progress_20261108: one synthetic13-process handoff/inbox/closure/restore fixture verified after its explicit preserved intake-state continuation, not actual13model concurrency; the2-file local publisher read-parent extension was independently adopted and its maintenance window closed. A3-file scope updater is reviewed source only. PR25 remains the published FAILED-CI draft at71fe0a97; prepare one consolidated repair draft reusing that source, preserving original failure and all gates. NarrowedDeepSeeksource/Task003 remain unadopted/unallocated/unlaunched. No requirement row/stage/readiness promotion, credential access, global CONTROL transfer or V2 activation.",
   "current_status_precedence_history": [
     {
       "observed_before": "2026-11-07T18:25:50.551615+00:00",
@@ -890,7 +920,7 @@
     },
     {
       "observed_before": "2026-11-07T22:41:06.922294+00:00",
-      "text": "Owner-approved limited source protections are saved: BLOOM branch rule26770475 Active/allbranches with sole CONTROL App5541072 Always bypass of this new fence; tag rule26773250 Active/alltags with no bypass. Exactly two creation effects/readbacks; that owner creation permission is consumed. Existing main/integration one/latest-push/stale approval, three exact GitHubActions check bindings, up-to-date/conversation/no-admin-bypass/force-delete safeguards remain unchanged. REST/UI omit update parameters; stored false and exact serialization equivalence are unverified, with current fork:false applicability inference retained. Effective-branch GET was rejected by the connector wrapper400, not a caller denial. No write probe or actual CONTROL publication under the new rules has run. Vercel/owner administration and Issue/PR/Actions routes remain; old-host linkage/quiescence/full retirement are unknown. Separately approved one-shot native fixed-dummy compatibility passed its finite first-header/second-callback-refusal classifier; native exit1 was expected, driver exit0. No real key/provider/model/billing call or live auth adoption. Real DeepSeek2–6 admission and private caller/channel/memory/OS/egress/recovery/handoff/concurrency gates remain. No task/merge/release/CONTROL transfer/V2 activation; PR23 stays open/Ready/unmerged66c74986 at basec244949c/main a1eb2d0d. All1510requirement statuses/counts/stages and old failures remain; new evidence is local/unpublished. Further write probes, real credential-route adoption, access changes or rollback require their applicable separate owner decision."
+      "text": "Owner-approved limited source protections are saved: BLOOM branch rule26770475 Active/allbranches with sole CONTROL App5541072 Always bypass of this new fence; tag rule26773250 Active/alltags with no bypass. Exactly two creation effects/readbacks; that owner creation permission is consumed. Existing main/integration one/latest-push/stale approval, three exact GitHubActions check bindings, up-to-date/conversation/no-admin-bypass/force-delete safeguards remain unchanged. REST/UI omit update parameters; stored false and exact serialization equivalence are unverified, with current fork:false applicability inference retained. Effective-branch GET was rejected by the connector wrapper400, not a caller denial. No write probe or actual CONTROL publication under the new rules has run. Vercel/owner administration and Issue/PR/Actions routes remain; old-host linkage/quiescence/full retirement are unknown. Separately approved one-shot native fixed-dummy compatibility passed its finite first-header/second-callback-refusal classifier; native exit1 was expected, driver exit0. No real key/provider/model/billing call or live auth adoption. Real DeepSeek2\u20136 admission and private caller/channel/memory/OS/egress/recovery/handoff/concurrency gates remain. No task/merge/release/CONTROL transfer/V2 activation; PR23 stays open/Ready/unmerged66c74986 at basec244949c/main a1eb2d0d. All1510requirement statuses/counts/stages and old failures remain; new evidence is local/unpublished. Further write probes, real credential-route adoption, access changes or rollback require their applicable separate owner decision."
     }
   ],
   "date": "2026-11-07",
@@ -1090,7 +1120,9 @@
     "evidence/OWNER-STANDING-MIGRATION-AUTHORIZATION-20261107.json",
     "evidence/PR24-POLICY-DIAGNOSTIC-R4-PREPARATION-20261108.json",
     "evidence/PR24-MERGED-VERIFIED-OBSERVATIONS-20261108.json",
-    "evidence/TASK003-PUBLIC-SIX-LEAF-CANARY-20261108.json"
+    "evidence/TASK003-PUBLIC-SIX-LEAF-CANARY-20261108.json",
+    "evidence/PR25-PUBLISHED-CI-FAILURE-AND-ALL13-STATIC-20261108.json",
+    "evidence/OVERNIGHT-SYNTHETIC-HANDOFF-AND-LOCAL-PUBLISHER-20261108.json"
   ],
   "grok_update_precedence_history": [
     {
@@ -2844,6 +2876,39 @@
     "requirement_status_changes": false,
     "sha256": "8c47f4ed827ea9527e5e36df315bf5dc2366d3ee7eeeaeb1f1d2c5fdbab12e6e"
   },
+  "latest_PR25_publication": {
+    "CI_checks": {
+      "fail": 2,
+      "pass": 4
+    },
+    "PR": 25,
+    "Task003_allocated": false,
+    "Task003_dispatched": false,
+    "V2_active": false,
+    "base": "fade54570607e39a082b0918035d632498906709",
+    "evidence": "evidence/PR25-PUBLISHED-CI-FAILURE-AND-ALL13-STATIC-20261108.json",
+    "evidence_id": "EV-ae6a82da1f08",
+    "finding": {
+      "disposition": "Fix required before integration",
+      "evidence": "ModuleNotFoundError: No module named 'bark_control_app' in relocated R4 dependency import before its 47-case suite executes.",
+      "frequency": 10,
+      "frequency_scope": "Both observed Linux CI executions fail at the same R4 import; not a universal cross-host rate.",
+      "id": "CONTROL-CI-R4-NAMED-IMPORT-PORTABILITY",
+      "mandatory_CI_invariant": true,
+      "product": 40,
+      "severity": 4
+    },
+    "head": "71fe0a97aec5157c247f8041c8f0eb1ad3448133",
+    "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "next_action": "Finish minimal exact-source CI portability correction and independent review. Preserve failed PR25/head and all old evidence; reuse its immutable source in a subsequent qualified draft. No Ready/merge/source adoption until actual new-head CI and human review pass.",
+    "observed_utc": "2026-11-08T02:53:23.890719+00:00",
+    "publication_operation": "worker-file-scope-closeout-20261108",
+    "sha256": "ae6a82da1f083e4f513bc9fe848b0c8bc8cfaa4aa36d7e4db78378a1a5f4e710",
+    "source_adoption_performed": false,
+    "source_file_payloads": 117,
+    "status": "Published draft; FAILED required CI; not ready for human approval or merge",
+    "tree": "3426b55c5a6e0dbc32dfa48b537653ae3b680aa0"
+  },
   "latest_PROMPTS_followup": {
     "V2_active": false,
     "authority": "Planner proposal; no owner product approval/admission/dispatch granted",
@@ -3064,6 +3129,16 @@
     "source_profile_maintenance": "CLOSED_VERIFIED",
     "status": "VERIFIED_LOCAL_SOURCE_INSTALLATION_COMPLETE",
     "worker_qualified": false
+  },
+  "latest_overnight_progress_20261108": {
+    "PR25_CI_still_failed": true,
+    "V2_active": false,
+    "actual_model_workers_started": false,
+    "evidence": "evidence/OVERNIGHT-SYNTHETIC-HANDOFF-AND-LOCAL-PUBLISHER-20261108.json",
+    "evidence_id": "EV-3eb3460c573c",
+    "next_action": "Finish consolidated exact-source repair and independent checks; retain protected human/key/CI/merge/adoption gates. No task dispatch.",
+    "sha256": "3eb3460c573c2a2cb21371635f2d3566304fd1495e5470f3a532519c2dcc159b",
+    "source_adoption_of_DeepSeek_narrowing": false
   },
   "latest_owner_approved_limited_execution": {
     "V2_active": false,
@@ -3907,6 +3982,12 @@
       "preserved_at_utc": "2026-11-08T02:31:43.058546+00:00"
     }
   ],
+  "overnight_progress_precedence_history": [
+    {
+      "prior": "Latest publication is PR25 at71fe0a97: exact117-file App publication verified;4checks passed/2required workflow-contract checks FAILED on the relocated R4 named import. Preserve failure and repair source before Ready/human approval/merge. All13 dormant static profiles and both runtime hashes were freshly checked, but no model/auth/task/concurrency qualification is added. The public six-leaf canary remains finite and the narrowing source is not adopted. Task003 remains unallocated/unlaunched; all existing1510row statuses/stages and prior114evidence entries remain unchanged. V2 remains inactive.",
+      "recorded_utc": "2026-11-08T03:16:48.225178+00:00"
+    }
+  ],
   "postpublication_precedence_history": [
     {
       "current_status_precedence": "Latest dated construction observation is latest_end_of_construction_observations_20261108. Actual third ref rule26780130 was created/read back while prior rules remain recorded; this is not old-host shutdown or V2 activation. The current public-dummy native protocol observed exact zsh-c wrapping and collaboration suppression with agents.enabled=false; goals remain advertised. Seven ordinary-worker profile changes and revised driver/auth sources are reviewed preparation, not live installation or provider qualification. Preserve all1510 requirement rows, previous106 evidence records and master/stage/task statuses. Whole-bundle review/publication, real hostedCI and human approval, exact task admission/manual provider pilot, retirement/rollback/concurrency/metrics and authority-transfer gates remain.",
@@ -3934,6 +4015,12 @@
       "current_status_precedence": "Latest Grok finite capability observation is latest_Grok_finite_update_acceptance_20261108: exact CREATE and UPDATE now verify only MASTER-L0199 and MASTER-L0548. Prior stop/pending descriptions remain dated history. The complete Research-to-approved-spec/implementation flow, wider permission coverage, individual workers, stage acceptance and all three material security failures remain unchanged. Preserve prior PR24/source/CI evidence and remaining owner gates; no release, CONTROL transfer or V2 activation is inferred.",
       "preserved_utc": "2026-11-08T01:52:40.130690+00:00",
       "updated_utc": "2026-11-08T01:29:38.650588+00:00"
+    }
+  ],
+  "pr25_publication_precedence_history": [
+    {
+      "prior": "Latest Task003 permission preparation is latest_Task003_public_six_leaf_canary: actual native58a91 public-dummy run passed6permitted operations and8explicit errno1denials with exactfinalfiles and ownedchild closure. This verifies the candidate permission form only. Liveprofiles/entry source remain original whole-worktreewrite; the reviewed2source narrowing andofflineCI extension requireCONTROLpublication,exact-headCI/humanreview andbounded3fileadoption beforeactualTask003 admission. Task003 remainsunallocated,notdispatched,P02notfullyverified. EarlierPR24integration/holdcloseout and sourceinstallation remainhistoricalverifiedfacts; all1510requirement rows/statuses,113prior evidenceentries andstages stay unchanged. No production, CONTROL transfer orV2activation.",
+      "recorded_utc": "2026-11-08T02:53:23.890719+00:00"
     }
   ],
   "precedence": [
@@ -4210,6 +4297,6 @@
       ]
     }
   ],
-  "updated_utc": "2026-11-08T02:36:45.015339+00:00",
+  "updated_utc": "2026-11-08T03:16:48.225178+00:00",
   "version": 1
 }
