@@ -1593,6 +1593,11 @@ up with an expensive streaming tier and an unchanged user experience.
 
 ---
 
+**Machine-checked status.** The table above is a plan; [docs/claims.md](claims.md) is the
+measured version of it, generated from docs/claims.json by scripts/claims.mjs. Every item marked
+built must name a package that exists and contain at least one test, and CI fails otherwise. Current
+state: **11 built, 7 partial, 7 prose** of 25.
+
 ## Launch mechanics: the matrix Bark's engineers should design against
 
 Five venues, side by side, from on-chain observation and vendor documentation. This is the table

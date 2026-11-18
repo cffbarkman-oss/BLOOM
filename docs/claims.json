@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "generatedFrom": "docs/research/bark-map.md - Final synthesis, top 25",
+  "items": [
+    {
+      "rank": 1,
+      "title": "Own the decoder layer",
+      "status": "built",
+      "packages": [
+        "pumpfun",
+        "pumpswap",
+        "bags"
+      ],
+      "evidence": "curve, AMM and bags decoders with fixture tests"
+    },
+    {
+      "rank": 2,
+      "title": "Managed data slice: Helius + Jupiter V2 + GoPlus",
+      "status": "partial",
+      "packages": [
+        "venues"
+      ],
+      "evidence": "adapters exist; no key, so live calls are unverified end to end"
+    },
+    {
+      "rank": 3,
+      "title": "Configurable launch parameters",
+      "status": "built",
+      "packages": [
+        "launch"
+      ],
+      "evidence": "LaunchConfig with named validation errors"
+    },
+    {
+      "rank": 4,
+      "title": "Execution state machine + settlement reconciliation",
+      "status": "built",
+      "packages": [
+        "execution"
+      ],
+      "evidence": "lifecycle and reconcileSwap"
+    },
+    {
+      "rank": 5,
+      "title": "Concentration, clustering, bundle detection",
+      "status": "built",
+      "packages": [
+        "market-intel"
+      ],
+      "evidence": "HHI, top-N, union-find clusters, bundle heuristics"
+    },
+    {
+      "rank": 6,
+      "title": "Decaying fee schedule",
+      "status": "built",
+      "packages": [
+        "launch"
+      ],
+      "evidence": "fixed, linear and exponential with floor convergence"
+    },
+    {
+      "rank": 7,
+      "title": "Reserved supply with staged release",
+      "status": "built",
+      "packages": [
+        "launch"
+      ],
+      "evidence": "rounds summing to 10000 bps, floored once"
+    },
+    {
+      "rank": 8,
+      "title": "Milestone-based creator fees",
+      "status": "built",
+      "packages": [
+        "rewards"
+      ],
+      "evidence": "monotonic rates capped at 10%"
+    },
+    {
+      "rank": 9,
+      "title": "Creator + holder fee routes",
+      "status": "prose",
+      "packages": [],
+      "evidence": "account model not decided"
+    },
+    {
+      "rank": 10,
+      "title": "Order entry: pre-computed orders, total cost",
+      "status": "prose",
+      "packages": [],
+      "evidence": "specified in F34; no surface built"
+    },
+    {
+      "rank": 11,
+      "title": "Charting on lightweight-charts",
+      "status": "partial",
+      "packages": [
+        "chart"
+      ],
+      "evidence": "data contract built; no renderer yet"
+    },
+    {
+      "rank": 12,
+      "title": "Referral graph + tiered cashback",
+      "status": "built",
+      "packages": [
+        "rewards"
+      ],
+      "evidence": "tiers, three-level split with ceiling, dust to platform"
+    },
+    {
+      "rank": 13,
+      "title": "Wallet labels with provenance",
+      "status": "prose",
+      "packages": [],
+      "evidence": "clusters exist; no label store"
+    },
+    {
+      "rank": 14,
+      "title": "Live launch discovery",
+      "status": "built",
+      "packages": [
+        "pumpfun"
+      ],
+      "evidence": "watch command over websocket"
+    },
+    {
+      "rank": 15,
+      "title": "Graduated-token coverage via PumpSwap",
+      "status": "built",
+      "packages": [
+        "pumpswap"
+      ],
+      "evidence": "pool model reproduces captured trades to one lamport"
+    },
+    {
+      "rank": 16,
+      "title": "Authenticity: lookalike + signed claims",
+      "status": "partial",
+      "packages": [
+        "market-intel"
+      ],
+      "evidence": "lookalike detector built; signed claims not"
+    },
+    {
+      "rank": 17,
+      "title": "PnL from balance deltas",
+      "status": "partial",
+      "packages": [
+        "execution"
+      ],
+      "evidence": "reconcileSwap compares deltas; no portfolio PnL"
+    },
+    {
+      "rank": 18,
+      "title": "Public explainable metrics API",
+      "status": "partial",
+      "packages": [
+        "api"
+      ],
+      "evidence": "HTTP contract as data; no server"
+    },
+    {
+      "rank": 19,
+      "title": "Honeypot detection via sell simulation",
+      "status": "prose",
+      "packages": [],
+      "evidence": "specified in F37; needs simulateTransaction"
+    },
+    {
+      "rank": 20,
+      "title": "Instrument the four latency gaps",
+      "status": "prose",
+      "packages": [],
+      "evidence": "specified in F42"
+    },
+    {
+      "rank": 21,
+      "title": "Wallet Standard integration",
+      "status": "prose",
+      "packages": [],
+      "evidence": "not started"
+    },
+    {
+      "rank": 22,
+      "title": "Embedded wallets for onboarding",
+      "status": "prose",
+      "packages": [],
+      "evidence": "provider decision pending"
+    },
+    {
+      "rank": 23,
+      "title": "Risk factors inline",
+      "status": "built",
+      "packages": [
+        "venues"
+      ],
+      "evidence": "GoPlus factors, one per authority"
+    },
+    {
+      "rank": 24,
+      "title": "Own indexer + ClickHouse",
+      "status": "partial",
+      "packages": [
+        "stream"
+      ],
+      "evidence": "event contract built; no indexer or store"
+    },
+    {
+      "rank": 25,
+      "title": "Publish a labelled benchmark",
+      "status": "partial",
+      "packages": [
+        "eval"
+      ],
+      "evidence": "harness built; labels and a pre-registered rule missing"
+    }
+  ]
+}
