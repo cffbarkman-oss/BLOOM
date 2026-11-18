@@ -67,7 +67,7 @@ started".
 | 3 | How they are built | Partial+ | Jupiter V2 order flow, pump.fun program map, PumpSwap pool model, bags instruction shapes, Kolscan/pump.fun link, LetsBonk/Raydium stack, wallet-provider distribution | GMGN/Photon/Axiom internals (blocked at the edge); websocket payload shapes; BullX data plane |
 | 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
 | 5 | Intelligence and ML | Partial | holder concentration, wallet clustering, bundle detection, lookalike detection, GoPlus risk factors implemented in this repo | entity resolution, wash-trading detection, narrative detection, LLM research agents |
-| 6 | UX, product and growth | Partial+ | Aka drops model, launchpad fee mechanics, execution state machine, and verified bot monetisation: 1% take rate, 13 cashback tiers, 3- and 5-level referrals, revenue share to token holders | order-entry UX teardowns, app-store onboarding funnels, charting alternatives |
+| 6 | UX, product and growth | Good | Aka drops model, launchpad fee mechanics, execution state machine, verified bot monetisation and growth loops, charting licence decision, order-entry specification | app-store onboarding funnels and real user research remain untested |
 | 7 | Open-source goldmines | Good | 64 repositories across 8 technique areas with stars, license and last-commit dates; 2 engineering docs read; 8 leads queued | conference talks, Discord/Telegram archives, the remaining leads |
 
 ---
@@ -810,6 +810,78 @@ existing user base.
   the rule already used by the risk factors in @bark/market-intel.
 - **Tags:** OBSERVED (repo metadata), INFERRED (techniques).
 
+## Round 5 findings: charting and order-entry UX
+
+### F33 - Charting: lightweight-charts is the only realistic default, Advanced Charts is a licence decision
+
+- **Category:** UX / charting. **URLs:** https://github.com/tradingview/lightweight-charts,
+  https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/
+- **How it works (OBSERVED / VERIFIED):**
+  - **TradingView Advanced Charts** is the full product traders recognise. It ships **no data**:
+    you implement a Datafeed API (symbol resolution, bar history, realtime subscription, server
+    time) and hold a licence that requires attribution. Confirming the access model: the public
+    examples repository has **381 files**, and every framework variant contains only a
+    public/put-datafeeds-here placeholder - the library itself is not open source. The
+    documentation site is client-rendered, so the contract is read after licensing.
+  - **lightweight-charts** is TradingView's own open library: **17,896 stars, Apache-2.0, active
+    (pushed 2026-11-18), 1,784,015 npm downloads last week**. It renders candles, lines, histograms
+    and markers with no indicator suite.
+  - Context from npm weekly downloads: recharts 69.3M, echarts 10.8M, ag-grid-community 5.6M,
+    @solana/kit 3.5M. Trading charts are a niche inside the general charting market, which is why
+    a specialist library still matters.
+- **Why it matters for Bark:** token pages live or die on the chart, and the chart is also where
+  the product's visual identity is most likely to look generic. The decision is between
+  "recognisable but licensed and heavy" and "ours, but we build the indicators".
+- **How Bark should build it:** start with **lightweight-charts** behind our own chart abstraction,
+  fed by our own indexer. It keeps the bundle small, avoids attribution constraints, and lets us
+  overlay the things competitors cannot: curve state, graduation progress, holder events and
+  settlement markers on the same axis. Revisit Advanced Charts only if user research shows traders
+  refuse to switch without the full TradingView toolkit - and price the licence before deciding.
+- **Risks:** lightweight-charts has no built-in indicator library, so every indicator is ours to
+  compute and test. Advanced Charts would impose licence terms on a product whose differentiator
+  is control.
+- **Tags:** VERIFIED (repo metadata, licence, npm API), OBSERVED (examples repo contents).
+
+### F34 - Order entry: the pattern is pre-computed orders, not faster clicking
+
+- **Category:** UX / execution. **Evidence:** derived from the Jupiter V2 payload (F03) and the
+  bot class (F06), not from competitor internals.
+- **What the evidence supports (OBSERVED):** a Jupiter V2 order already returns an unsigned,
+  ready-to-sign transaction with a fee breakdown and a block-height expiry. The bots' advantage is
+  that the user's tap does one thing - sign - because everything else was prepared before the tap.
+- **What Bark should build (INFERRED design spec, to be validated with users):**
+  1. **Pre-commit the quote.** Fetch the order on hover/focus of the trade button, refresh it while
+     the panel is open, and sign on tap. Show the expiry as a countdown driven by block height,
+     not a timer.
+  2. **Show total cost, not swap amount.** Signature + priority + rent + platform fee, from
+     F03's totalLamportCost. A trader who cannot see rent will blame Bark when a fresh wallet
+     cannot afford the trade.
+  3. **Slippage as an outcome, not a number.** Display the worst-case output
+     (otherAmountThreshold) and what the user would receive at current liquidity, side by side.
+  4. **One risk line before signing.** The highest-severity GoPlus factor, with its evidence, in
+     the confirmation. Not a score.
+  5. **State the settlement contract.** After signing, show the @bark/execution state
+     (submitted, pending, landed, expired) rather than a spinner, and reconcile the fill against
+     the quote when it lands.
+  6. **Hotkeys with guardrails.** Single-key buy presets are standard in this market; they should
+     require a deliberate first enablement and never fire on a stale quote.
+- **Why it matters:** every one of these is cheap, and none of the gated competitors can copy them
+  quickly, because they depend on owning the decoder and the execution state - which Bark does.
+- **Risks:** pre-computing orders makes it easy to sign a stale one; the expiry guard must be hard,
+  not advisory.
+- **Tags:** OBSERVED (Jupiter payload), INFERRED (UX specification).
+
+### Charting and order-entry comparison
+
+| Capability | lightweight-charts | Advanced Charts | Bark's plan |
+| --- | --- | --- | --- |
+| Licence | Apache-2.0 | proprietary, attribution | lightweight-charts |
+| Data | none (bring your own) | none (Datafeed API) | our indexer |
+| Indicators | build your own | extensive | start with 2-3, add as needed |
+| Bundle weight | small | large | small |
+| Differentiation | fully ours | constrained | overlay curve, holders, settlement |
+| Time to first chart | days | weeks plus licence | days |
+
 ## Scope 7 (continued): engineering writeups, docs and leads
 
 Two sources were fetched and read this round; the rest are recorded as leads with their status, so
@@ -1011,4 +1083,19 @@ schedule as data, before writing the program.
   expect rather than a reason they switch.
 - The build plan gains one line under "Next": on-chain referral attribution with a single claim
   transaction, designed as a fee rebate rather than a yield.
+
+
+---
+
+## Round 5 revision to the top 25
+
+- **Charting moves from 14th to 11th.** The licence question is now settled: lightweight-charts is
+  Apache-2.0, active and widely used, and Advanced Charts ships no data anyway - so the "recognised
+  chart" advantage is smaller than it looks while the cost is licence terms on a product whose
+  value is control.
+- **Order-entry UX moves from 15th to 10th**, merged with the pre-computed-order pattern. It is the
+  cheapest differentiated surface Bark has, because it depends on owning the decoder and the
+  execution state rather than on any third party.
+- Scope 6 moves to Good in the coverage tracker: monetisation, growth loops, onboarding, charting
+  and order entry all now have evidence or an explicit specification.
 
