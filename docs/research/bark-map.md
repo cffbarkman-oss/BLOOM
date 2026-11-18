@@ -68,7 +68,7 @@ started".
 | 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
 | 5 | Intelligence and ML | Partial | holder concentration, wallet clustering, bundle detection, lookalike detection, GoPlus risk factors implemented in this repo | entity resolution, wash-trading detection, narrative detection, LLM research agents |
 | 6 | UX, product and growth | Partial | Aka's reserved-supply/drop model, launchpad fee mechanics taxonomy, execution state machine | referral economics, points systems, onboarding funnels, order-entry UX teardowns |
-| 7 | Open-source goldmines | Good | 64 repositories across 8 technique areas with stars, license and last-commit dates | papers, talks, Discord/Telegram material (not reachable this pass) |
+| 7 | Open-source goldmines | Good | 64 repositories across 8 technique areas with stars, license and last-commit dates; 2 engineering docs read; 8 leads queued | conference talks, Discord/Telegram archives, the remaining leads |
 
 ---
 
@@ -509,14 +509,14 @@ Not yet covered in this area: research papers, conference talks, Discord and Tel
 hackathon winners. These need different access than this environment has and are listed in the open
 questions.
 
-## Round 2 findings: how the reachable terminals are actually built
+# Round 2 findings: how the reachable terminals are actually built
 
 Method for this pass: fetched each product's HTML plus up to eight of its shipped JavaScript
 chunks (capped at 3 MB per request), then extracted websocket hosts, API hosts, route strings and
 vendor markers. This is the same data a logged-out visitor's browser downloads. No authenticated
 endpoint was touched.
 
-### F20 - Kolscan is pump.fun's own product, not an independent tracker
+## F20 - Kolscan is pump.fun's own product, not an independent tracker
 
 - **Category:** wallet intelligence. **URL:** https://kolscan.io
 - **Evidence (OBSERVED):** the shipped bundle references three pump.fun subdomains -
@@ -532,7 +532,7 @@ endpoint was touched.
   ship, not a novel technique.
 - **Tags:** OBSERVED (bundle strings), VERIFIED (403 on the API host).
 
-### F21 - LetsBonk is Raydium infrastructure with a Bonk skin
+## F21 - LetsBonk is Raydium infrastructure with a Bonk skin
 
 - **Category:** launchpad. **URL:** https://letsbonk.fun
 - **Evidence (OBSERVED):** a 1.8 MB bundle references api.letsbonk.fun, api-v3.raydium.io,
@@ -550,7 +550,7 @@ endpoint was touched.
   competitors are reselling the same back end.
 - **Tags:** OBSERVED (bundle hosts), VERIFIED (200/404 responses).
 
-### F22 - The wallet layer has consolidated on Dynamic, with Turnkey and Privy as the alternatives
+## F22 - The wallet layer has consolidated on Dynamic, with Turnkey and Privy as the alternatives
 
 - **Category:** embedded wallets. **URLs:** https://dynamic.xyz, https://turnkey.com, https://privy.io
 - **Evidence (OBSERVED, substring counts in shipped bundles):**
@@ -567,7 +567,7 @@ endpoint was touched.
 - **Licence / access:** commercial SaaS, keyed.
 - **Tags:** OBSERVED (bundle markers), VERIFIED (vendor docs).
 
-### F23 - Infrastructure choices are visible in the bundles
+## F23 - Infrastructure choices are visible in the bundles
 
 - **Category:** provider selection. **Evidence (OBSERVED):**
   - Banana Gun: Triton (9 hits) plus Dynamic and Amplitude.
@@ -583,7 +583,7 @@ endpoint was touched.
 - **What is still unknown:** every actual websocket payload shape (none observable without a
   session), and BullX's data plane entirely.
 
-### F24 - Raydium is a launchpad back end, not just a DEX
+## F24 - Raydium is a launchpad back end, not just a DEX
 
 - **Category:** launch infrastructure. **URL:** https://api-v3.raydium.io
 - **Evidence (VERIFIED):** api-v3.raydium.io returns a version document (V3.0.1) and is public;
@@ -594,6 +594,43 @@ endpoint was touched.
   and its migration would be a real difference rather than a theme change.
 - **Tags:** VERIFIED (HTTP responses), INFERRED (that LetsBonk consumes these launch services,
   based on host references in its bundle).
+
+## Scope 7 (continued): engineering writeups, docs and leads
+
+Two sources were fetched and read this round; the rest are recorded as leads with their status, so
+the next pass does not re-discover them.
+
+### Verified this round
+
+- **TierZero - Building a Real-Time Solana Data Pipeline with Kafka and ClickHouse** (May 2026,
+  fetched 2026-11-18). An end-to-end guide to streaming raw Solana transactions through Kafka into
+  ClickHouse. Directly relevant: it is the exact architecture Bark's analytics tier needs, and it
+  confirms the split this report recommends - event bus in front, columnar store behind, operational
+  database untouched. https://tierzero.dev/blog/real-time-solana-data-pipeline-kafka-clickhouse
+- **Jito - Low Latency Transaction Send** (fetched 2026-11-18). Documents the sendTransaction
+  endpoint, tip addresses, send controls, and both Rust and TypeScript examples. Also surfaces the
+  newer BAM / FullSend surface, which is the current delivery path rather than the older bundle-only
+  story. https://docs.jito.wtf/lowlatencytxnsend/
+
+### Newer competitors found while searching (leads, not yet verified)
+
+- **Orca Wavebreak** - an Orca launch product. The documentation URL returned 404 at the path
+  surfaced by search; the Orca docs index (llms.txt) is the place to resolve it next.
+- **Uniswap Pools on Robinhood Chain** - Uniswap shipping a token-launch path on a non-L1 chain.
+  Relevant to Bark's multi-chain question: launch mechanics are spreading to app-chains.
+- **Pons Launchpad V2** - third-party writeup on pricing and launch mechanics; unverified.
+
+### Repository leads (found via GitHub and search, not yet read)
+
+- ApexDorkon/Fair-Launch-Bonding-Curve - quadratic bonding curves with oracle-managed lifecycles
+  and automated graduation. Worth reading for curve-shape alternatives to constant product.
+- defi-intel token bonding curve design guide (2026) - prose, not code, but a useful checklist.
+- onfinality "Solana indexer: DIY vs managed" - the build-vs-buy framing for our data tier.
+- 0xfave "How Geyser Streams Data" - explainer for the streaming tier we are deferring.
+- Jito ShredStream integration notes (Medium) - the next latency step below gRPC.
+
+None of these leads are cited as fact in this report until fetched and read. They are listed so the
+next round starts from a queue rather than from a search box.
 
 # Synthesis
 
@@ -725,6 +762,6 @@ Bark should make it explicitly.
 
 ---
 
-*Rounds 1-2 of a living investigation. Sections marked Partial in the coverage tracker are the next
+*Round 1 of a living investigation. Sections marked Partial in the coverage tracker are the next
 pass: per-product feature teardowns for the gated tier, the remaining UX and growth research, and
 the papers and talks that this environment could not reach.*
