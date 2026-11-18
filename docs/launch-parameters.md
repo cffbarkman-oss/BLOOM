@@ -1,0 +1,107 @@
+# Launch parameters: the six knobs, as code
+
+The research map (docs/research/bark-map.md, F25 and F26) found that Raydium LaunchLab exposes
+supply-on-curve, target, curve percentage, vesting, creator fee and post-migration policy, while
+Meteora DBC adds configurable multi-segment curves and a decaying fee schedule. This document
+records the subset Bark implements, why each bound exists, and where it lives in code.
+
+The rule followed throughout: **a creator may configure a launch, but may not configure one that is
+mathematically unfair.** Bounds are part of the product, not a back-office setting.
+
+---
+
+## The configuration
+
+~~~ts
+interface LaunchConfig {
+  totalSupply: bigint;      // base units
+  onCurveBps: number;       // share sold on the curve
+  targetLamports: bigint;   // quote raised before graduation
+  protocolFeeBps: number;
+  creatorFeeBps: number;
+  referralFeeBps: number;
+  feeSchedule: FeeSchedule;
+  migration: "cpmm" | "damm-v2" | "pumpswap";
+}
+~~~
+
+Implemented in packages/launch/src/config.ts.
+
+| Field | Bound | Why this bound |
+| --- | --- | --- |
+| onCurveBps | 1,000-9,000 | below 10% the curve cannot price discovery; above 90% there is no float |
+| targetLamports | at least 24 SOL | Raydium's configurable floor; matching it keeps launches comparable |
+| any single fee | at most 500 bps | no single recipient should take more than half a percent per trade |
+| sum of fees | at most 1,000 bps | the market ceiling is about 1% and a trade must remain worth making |
+
+Validation returns **named error codes** rather than a boolean, so a UI can explain the rejection
+instead of saying "invalid configuration".
+
+---
+
+## The decaying fee schedule
+
+~~~ts
+interface FeeSchedule {
+  mode: "fixed" | "linear" | "exponential";
+  cliffBps: number;   // fee at open
+  floorBps: number;   // fee at and after the final period
+  periods: number;    // decay steps
+}
+~~~
+
+Implemented in packages/launch/src/fee-schedule.ts.
+
+- **fixed** - the fee never changes. Simple, and the reason sniping is profitable everywhere.
+- **linear** - decreases by the same amount each period. Meteora's documentation calls this "a
+  clear anti-sniper schedule", and it is: the first block pays the cliff, the patient pay the floor.
+- **exponential** - decreases by a constant ratio each period, converging exactly on the floor.
+
+Two decisions worth stating:
+
+1. **An exponential schedule requires a non-zero floor**, because a geometric decay never reaches
+   zero. Rather than silently approximating, validation rejects it and points the creator at linear.
+2. **Period 0 always pays the cliff**, and negative periods clamp to 0. Off-by-one fees at launch
+   are how a launch looks rigged.
+
+Rendering the schedule is a first-class requirement: scheduleTable() exists so the creator - and
+every buyer - can see the fee curve before signing. A schedule a user cannot see is
+indistinguishable from a hidden fee.
+
+---
+
+## Splitting the fee exactly
+
+Implemented in packages/launch/src/fees.ts.
+
+Every share is floored, and the remainder goes to the protocol:
+
+~~~ts
+const share = (bps) => (gross * BigInt(bps)) / 10_000n;
+const dust = gross - creator - referral - protocolBase;
+~~~
+
+This makes the split exact by construction: **the parts always sum to the whole**, and the rounding
+direction is a documented decision rather than an accident. splitFee() returns the dust explicitly
+so a UI can show it, and assertSplitBalances() fails loudly in tests if the invariant ever breaks.
+
+---
+
+## What this deliberately does not model
+
+- **Priority fees, signature fees and rent.** Those are network and account costs, not platform
+  take. Conflating them is how a UI ends up hiding the true cost of a trade; they belong in the
+  execution layer, which reports total lamport cost.
+- **Multi-segment curves.** Meteora supports up to 16 points. Bark starts with a single constant
+  product and a decaying fee, because a piecewise curve is a governance surface before it is a
+  feature.
+- **Vesting.** Aka's staged drops and Raydium's optional vesting are the model, but the schedule
+  must be computable from public state before it ships. That is the next package, not this one.
+
+---
+
+## Tests
+
+Eleven tests in packages/launch/test/launch.test.ts cover the bounds, both decay modes, period
+clamping, exact splitting of awkward amounts, dust assignment and the documented constants. They run
+offline, like every other test in this repository.
