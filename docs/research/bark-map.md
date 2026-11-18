@@ -774,6 +774,42 @@ layer is always funded from the same take rate. Bark should decide deliberately 
 one, because adding it later means retrofitting identity, attribution and accounting across an
 existing user base.
 
+
+### F32 - Detection research is thin in the open, which is the opportunity
+
+- **Category:** intelligence and ML (scope 5). **Evidence:** GitHub search API, 2026-11-18.
+- **What exists (OBSERVED):** the best open repositories in each detection category are small:
+  KOKOSde/onchain-sybil-detector (MIT, 42 stars), T2Project/RugPullDetection (30, no licence),
+  ChainAware/behavioral-prediction-mcp (MIT, 10), nitishabharathi/Washtrade-Detection (MIT, 7),
+  apostleoffinance/Solana-Forensic-Analysis-Toolkit (MIT, 7), ImMike/crypto-wallet-address-labels
+  (MIT, 5). By comparison, LLM quant-agent frameworks are large: OpenByteInc/QuantDinger
+  (Apache-2.0, 13,853 stars), krakenfx/kraken-cli (MIT, 814), 51bitquant/ai-hedge-fund-crypto
+  (MIT, 629).
+- **Why it matters for Bark:** there is no mature open implementation of wash-trading detection,
+  entity resolution or honeypot detection to borrow. That is unusual in this entire research -
+  most categories have a usable open option - and it means the intelligence layer is where Bark
+  can genuinely differentiate, because competitors build it privately and nobody publishes a
+  reference.
+- **What the literature does agree on, and Bark can implement directly (INFERRED from the shape of
+  the problem, consistent with the repos above):**
+  - **Wash trading:** self-matching wallets, round-trip volume within a short window, and funding
+    trees that never leave the cluster. The detector is a graph query, not a model.
+  - **Sybil / cluster:** funding-source union-find (already in @bark/market-intel) plus temporal
+    co-movement. Cheap and explainable.
+  - **Bundle / sniper:** same-slot entries with adjacent transaction indexes and a shared funder
+    (already implemented).
+  - **Honeypot:** simulate the sell path before the buy; a token that cannot be sold is a
+    settlement failure, not a sentiment problem. This needs simulation, which Bark's execution
+    layer does not yet have.
+  - **Rug detection:** authority status (GoPlus), LP custody, and deployer history, each reported
+    as a separate factor rather than a score.
+- **How Bark should build it:** implement wash-trading and honeypot checks next, and **publish the
+  methodology**. In a category where nobody shares, a public, explainable detector is both a
+  product feature and a credibility asset.
+- **Risks:** false positives are reputational. Every detector must link to the evidence, which is
+  the rule already used by the risk factors in @bark/market-intel.
+- **Tags:** OBSERVED (repo metadata), INFERRED (techniques).
+
 ## Scope 7 (continued): engineering writeups, docs and leads
 
 Two sources were fetched and read this round; the rest are recorded as leads with their status, so
