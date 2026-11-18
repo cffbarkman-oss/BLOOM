@@ -31,6 +31,7 @@
 - [Round 6 findings: the gated tier was never really gated](#round-6-findings-the-gated-tier-was-never-really-gated)
 - [Round 7 findings: detection, sentiment and entity resolution](#round-7-findings-detection-sentiment-and-entity-resolution)
 - [Round 8 findings: App Store as the last public surface](#round-8-findings-app-store-as-the-last-public-surface)
+- [Round 10 findings: measured latency, not vendor claims](#round-10-findings-measured-latency-not-vendor-claims)
 - [Scope 7 (continued): engineering writeups, docs and leads](#scope-7-continued-engineering-writeups-docs-and-leads)
 - [1. Top 25 highest-leverage items for Bark, ranked](#1-top-25-highest-leverage-items-for-bark-ranked)
 - [2. Capability matrix](#2-capability-matrix)
@@ -42,6 +43,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -114,6 +116,7 @@ finding; the chapter shows which scope area the finding serves.
 | F40 | Most of the named competitors have no native app, and that is a finding | Round 8 findings: App Store as the last public surface |
 | F41 | GMGN's 13 chains: the multi-chain question, answered by a competitor | Round 8 findings: App Store as the last public surface |
 ---
+| F42 | Latency from one vantage point: the assumptions that did not survive | Round 10 findings: measured latency, not vendor claims |
 
 ## Boundaries: what this investigation does and does not do
 
@@ -1234,6 +1237,66 @@ ratings and update dates. Results are quoted as returned on 2026-11-19.
   BullX, Padre and Bloom are web or Telegram only.
 - No change to the ranked list. Mobile stays in "Later", with one refinement to the build plan:
   design mobile-first from the start, so a native app is a packaging step rather than a redesign.
+
+## Round 10 findings: measured latency, not vendor claims
+
+Every performance claim in this report until now was a vendor claim. This round measured five public
+endpoints from a single machine in Stockholm on 2026-11-19: four requests each, 350 ms apart, total
+time recorded with curl. Small samples, one vantage point - enough to establish order of magnitude
+and to kill assumptions, not enough to characterise a provider.
+
+### F42 - Latency from one vantage point: the assumptions that did not survive
+
+- **Category:** infrastructure measurement. **Method:** curl to each URL, four samples, median and
+  range of total time; JSON-RPC for Solana endpoints.
+- **Results (OBSERVED):**
+
+| Endpoint | Status codes | Median | Range |
+| --- | --- | --- | --- |
+| Jupiter Swap V2 order | 200 x4 | **0.113 s** | 0.104-0.208 s |
+| Solana RPC via publicnode | 200 x3 | **0.070 s** | - |
+| Raydium api-v3 version | 200 x4 | 0.284 s | 0.280-0.343 s |
+| GoPlus token security | 200 x4 | 0.340 s | 0.280-0.395 s |
+| Pyth Hermes feeds | 200 x4 | 0.341 s | 0.302-0.448 s |
+| Solana public mainnet-beta RPC | **403 x4** | - | - |
+| Ankr public Solana RPC | **403 x3** | - | - |
+| Helius without a key | **401 x3** | - | - |
+
+- **What this refutes:**
+  1. **"Public RPC is the slow fallback."** The official public endpoint did not answer at all
+     (403 on every attempt), while a community endpoint answered in **70 ms** - faster than every
+     other service measured. Availability, not latency, is the real difference between tiers, and
+     it can fail completely rather than degrade.
+  2. **"Aggregator routing is slow."** A full Jupiter V2 order - routing across three venues,
+     building an unsigned transaction, pricing fees - returned in **113 ms**. The routing layer is
+     not the bottleneck; signing and submission are where the user's time goes.
+  3. **"Risk checks are free."** GoPlus and Pyth each cost about **340 ms**. A token page that
+     blocks render on risk data is a third of a second slower than one that does not, which is the
+     argument for streaming these into the page rather than gating it.
+- **What it does not tell us:** anything about Bark's production path. These are single-hop
+  measurements from one machine to provider edges. They say nothing about (a) time from quote to
+  signature, (b) time from submission to status, (c) indexer lag under load, or (d) behaviour at
+  the 99th percentile during congestion. Those four are the numbers that decide whether Bark feels
+  fast, and only Bark's own telemetry can produce them.
+- **How Bark should build it:** instrument the four gaps above from day one, with the quote
+  timestamp carried through the order record. @bark/execution already timestamps every transition,
+  so the measurement is a export away rather than a new subsystem.
+- **Risks:** benchmarking a provider with many requests is abusive; four samples is enough to
+  establish magnitude and not enough to blame anyone for a percentile.
+- **Tags:** OBSERVED (single-vantage measurements), INFERRED (implications).
+
+### The honest state of performance knowledge
+
+| Question | Currently answerable? |
+| --- | --- |
+| How fast does a quote come back? | yes, one provider, one location |
+| How fast is routing? | yes, Jupiter only |
+| How long from tap to signature? | no - needs a wallet and a user |
+| How long from submit to confirmed? | no - needs funded transactions |
+| How far behind is an indexer? | no - needs a running indexer |
+| What happens at p99 under congestion? | no - needs sustained load |
+
+Three of six. The other three are the ones traders feel.
 
 ## Scope 7 (continued): engineering writeups, docs and leads
 
