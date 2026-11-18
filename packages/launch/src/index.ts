@@ -10,5 +10,6 @@
 export * from "./config.js";
 export * from "./reserved.js";
 export * from "./migration.js";
+export * from "./claims.js";
 export * from "./fee-schedule.js";
 export * from "./fees.js";

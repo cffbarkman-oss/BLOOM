@@ -41,10 +41,13 @@
 - [5. Open questions and what to investigate next](#5-open-questions-and-what-to-investigate-next)
 - [Final synthesis: top 25 re-derived from all 42 findings](#final-synthesis-top-25-re-derived-from-all-42-findings)
 - [Launch mechanics: the matrix Bark's engineers should design against](#launch-mechanics-the-matrix-barks-engineers-should-design-against)
+- [Round 16 findings: who may claim what](#round-16-findings-who-may-claim-what)
+- [Coverage audit: every named target](#coverage-audit-every-named-target)
 - [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -122,6 +125,7 @@ finding; the chapter shows which scope area the finding serves.
 ---
 | F42 | Latency from one vantage point: the assumptions that did not survive | Round 10 findings: measured latency, not vendor claims |
 | F43 | Migration mechanics: surplus, leftover and the fee-key trick | Round 14 findings: what happens at the moment of graduation |
+| F44 | The claim model: permissionless collection, fixed destinations | Round 16 findings: who may claim what |
 
 ## Boundaries: what this investigation does and does not do
 
@@ -1596,6 +1600,91 @@ Three readings of this table:
    Bark publishing its own event schema is a structural advantage for every integration built on
    top of it.
 
+
+## Round 16 findings: who may claim what
+
+### F44 - The claim model: permissionless collection, fixed destinations
+
+- **Category:** launch infrastructure. **URLs:** docs.raydium.io/user-flows/how-creator-fees-work,
+  docs.meteora.ag/core-products/dbc/accounts-and-permissions
+- **Why it matters for Bark:** a fee that cannot be claimed exactly once, by the right party, to
+  the right address, is not a fee - it is an accounting argument waiting for a support ticket.
+- **How it works (VERIFIED):**
+  - **Raydium, phase 1:** creator fees accrue in the quote token on the curve at a platform-set
+    rate, and are claimed through a dedicated flow. Graduation stops new accrual; **any existing
+    balance remains claimable**.
+  - **Raydium, phase 2:** CPMM creator fees accrue only when the pool's AmmConfig has a non-zero
+    creator-fee rate. By default the launch creator becomes the CPMM pool creator, but a platform
+    can set **platform_cp_creator** and that address receives the rights instead. The recorded
+    creator can claim directly, and **any payer can trigger collection - but CPMM fixes the
+    destination to the creator's canonical token account**.
+  - **Meteora:** the reusable PoolConfig declares a **fee claimer** and a **leftover receiver**;
+    the live VirtualPool stores **fee balances, migration progress, surplus and claim flags**.
+    Token-2022 quote mints that are not permissionless-supported need an operator-created
+    **TokenBadge** allowlist entry.
+- **The invariant both share:** *the trigger is permissionless, the destination is not.* That is
+  what makes claims safe to automate - a bot, a keeper, or a stranger can pay the transaction fee
+  to release someone else's earnings and cannot redirect a lamport.
+- **How Bark should build it (implemented this round):** packages/launch/src/claims.ts models
+  accrual buckets with a policy per bucket (claimer, permissionless flag, canonical destination).
+  claim() checks the requester, the destination and the balance, refuses non-positive claims, and
+  refuses to clamp an over-claim to the balance. Eight tests cover partial claims, stranger
+  collection, redirected payments, empty buckets and additive accrual.
+- **Risks:** a canonical destination means a compromised key cannot be rescued by pointing fees
+  elsewhere - good for users, unforgiving for the owner. Bark must make destination changes an
+  explicitly announced, on-chain, time-locked action if it supports them at all.
+- **Tags:** VERIFIED (two documentation pages fetched), OBSERVED (implementation).
+
+---
+
+## Coverage audit: every named target
+
+The brief names 29 competitors explicitly. This is where each one actually stands after sixteen
+rounds, with the honest depth of coverage rather than a claim of completeness.
+
+| Target | Depth | Where |
+| --- | --- | --- |
+| GMGN | Deep - docs, exact fees, agent API, 13-chain claim | F36, F40, F41 |
+| Axiom | Deep - full feature inventory, exact fee tiers, Trader Scan | F35 |
+| pump.fun | Deep - on-chain program map, curve, graduation, events | F01, F02 |
+| BonkBot | Deep - 1% fee, 13 cashback tiers, 3-level referral | F28, F29, F30 |
+| Jupiter | Deep - V2 order flow verified against live API | F03, F42 |
+| Raydium (as LaunchLab) | Deep - specification, creator fees, migration fee key change | F25, F44 |
+| Meteora | Deep - universal curve, fee scheduler, migration, surplus, claims | F26, F43, F44 |
+| bags | Medium - two swap programs decoded, no events published | F04 |
+| Aka | Medium - open API, reserved supply, staged drops | F05 |
+| LetsBonk | Medium - Raydium infrastructure identified from bundle | F21 |
+| Kolscan | Medium - identified as a pump.fun subdomain | F20 |
+| Bubblemaps | Medium - API and product verified | F17 |
+| Trojan | Medium - five-layer referral, Arena ranks; headline fee not published | F30 |
+| Banana Gun | Medium - revenue share to holders; headline fee not published | F28 |
+| BullX | Shallow - bundle hosts only, data plane opaque | F07, F23 |
+| Padre | Shallow - Turnkey marker in bundle, docs empty | F23 |
+| Maestro | Shallow - homepage only | F06 |
+| Moonshot | Shallow - app listing, "crypto, stock, tokens and collectibles" | F40 |
+| DEX Screener | Shallow - app listing and public site | F40 |
+| DexTools | Shallow - homepage | F07 |
+| Nansen | Shallow - page markers, embedded wallet | F16 |
+| Cielo | Shallow - page markers | F16 |
+| Hyperliquid | Shallow - site, plus Axiom's perps integration | F35 |
+| Drift | Shallow - bundle markers | F23 |
+| Phantom | Shallow - app listing, 20M+ users claim | F40 |
+| Backpack | Shallow - app listing | F40 |
+| Binance Web3 Wallet | Shallow - JS challenge, no content | Triage table |
+| Photon | Blocked - Cloudflare, no docs, no app listing | F08, F40 |
+| Bloom | Blocked - sub-2KB shell, no docs | F07 |
+| Defined.fi | Blocked - Vercel checkpoint | Triage table |
+| Arkham | Blocked - Cloudflare | F08 |
+
+**Reading the table honestly:** eight targets are deep, six medium, fifteen shallow or blocked. The
+shallow tier is not a failure of effort - BullX, Padre, Photon, Bloom, Defined.fi and Arkham were
+attempted through bundles, documentation subdomains and app-store listings, and none yielded
+observable internals. What is *not* covered is therefore an access problem, not a method problem,
+and the report says which is which instead of implying uniform depth.
+
+**The newer competitors found while searching:** Orca Wavebreak (a launch product, docs path
+unresolved), Uniswap Pools on Robinhood Chain, and Pons Launchpad V2 - all recorded as leads in the
+scope 7 section rather than as findings, because none has been verified.
 
 ## Appendix A: consolidated fee and take-rate table
 
