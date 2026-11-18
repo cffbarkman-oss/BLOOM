@@ -1510,34 +1510,36 @@ Bark should make it explicitly.
 - Telegram surface without custody.
 - Embedded wallets for onboarding.
 
-## 5. Open questions and what to investigate next
+## 5. Open questions, and what the research answered
 
-1. **The gated tier.** GMGN, Photon, Axiom, Arkham, Dune, BullX and Padre internals are invisible
-   without an account. Options: partner access, public app-store teardowns, user-provided captures.
-   Claiming their architecture without one of these would be invention.
-2. **Provider economics.** Helius, Triton, QuickNode, Birdeye and Nansen pricing at Bark's expected
-   volume is unknown; this decides the "managed now, self-host later" crossover point.
-3. **Token-2022 coverage.** Transfer fees, transfer hooks and permanent delegates change both risk
-   and settlement. GoPlus reports hooks; how many live tokens use them is unmeasured here.
-4. **Latency reality.** No benchmarks were run. The honest position is that every latency claim in
-   this document is a vendor claim until Bark measures it on its own path.
-5. **Regulatory exposure by design.** Two projects in the landscape already sell stock-quoted
-   launches. Bark's vision says tokenized assets need separate evaluation; the mechanism research
-   should not jump ahead of that decision.
-6. **Papers, talks and community archives.** Not covered this round. Sources to pursue: Solana
-   Breakpoint talks, the jito and Helius engineering blogs, the Solana Foundation research forum,
-   and public Discord archives where projects discuss incidents.
-7. **Multi-chain (AstraSol).** Arc, Hyperliquid and Elysium all appeared as launchpad hosts in the
-   landscape review. Which chain Bark expands to first is a product decision this report should
-   inform, not make.
+Most of the questions this section opened in round 1 have since been answered. Recording the answers
+is as useful as recording the questions, because a document that only accumulates questions looks
+unfinished long after it has stopped being unfinished.
 
----
+| Question from round 1 | Status | Answer |
+| --- | --- | --- |
+| What is inside the gated tier? | **Answered for four of eight** | Axiom and GMGN publish full docs (F35, F36); Nansen, Cielo, DEX Screener, Birdeye and Defined followed (F48, F49, F50). BullX, Photon, Bloom and Arkham remain closed after five different approaches. |
+| What do providers cost? | **Answered** | Published pricing for Helius, QuickNode, Triton, Bitquery and Birdeye, with effective rates per million calls (F45, F49). |
+| How fast is anything, really? | **Partly answered** | Five endpoints measured from one vantage point (F42), plus a telemetry harness for the three numbers that cannot be measured from outside (round 31). Bark's own p50/p99 remain unmeasured because nothing is deployed. |
+| Does smart-money tracking work? | **Answered** | A prospective study of 200,443 launches found followers lose money in all 32 configurations (F46). |
+| How bad is MEV on Solana? | **Answered** | 28 million sandwich attacks against protected flow over three years (F47). |
+| How do launches actually work? | **Answered** | Raydium and Meteora specifications, pump.fun and PumpSwap on-chain behaviour, surplus and leftover mechanics (F01, F02, F25, F26, F43). |
+| Which chain next? | **Framed, not decided** | GMGN already spans 13 chains including Robinhood Chain and HyperEVM (F41). The decision belongs to the product, not the research. |
+| Token-2022 coverage? | **Partly answered** | Meteora documents transfer-hook handling and revocation before migration (F43); GoPlus reports hooks. How many live tokens use them is unmeasured. |
+| Regulatory exposure of tokenised assets? | **Still open** | Two projects in the landscape sell stock-quoted launches; Bark's position is a legal decision, not a research one. |
+| Conference talks and community archives? | **Partly answered** | Two engineering writeups and two papers read (F46, F47, scope 7). Talks and Discord archives were not reachable from this environment. |
 
-*Round 1 of a living investigation. Sections marked Partial in the coverage tracker are the next
-pass: per-product feature teardowns for the gated tier, the remaining UX and growth research, and
-the papers and talks that this environment could not reach.*
+**What is genuinely open now**, in priority order:
 
----
+1. **Bark's own latency numbers.** Everything measured is a provider edge from one machine. The
+   telemetry harness exists; the deployment that would produce p50/p99 does not.
+2. **Detector accuracy.** The evaluation harness exists (round 19); a labelled sample and a
+   pre-registered sampling rule do not. Until then no detector claim is defensible.
+3. **Label quality for "insider" and "bundled".** The judgement rule must be published with any
+   number, and it has not been written.
+4. **Regulatory position on tokenised assets.** A legal decision that gates a whole product line.
+5. **BullX, Photon, Bloom and Arkham internals.** Closed after five approaches each; the honest
+   answer is that they are not reachable without access Bark does not have.
 
 ## Final synthesis: top 25 re-derived from every finding
 

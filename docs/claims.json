@@ -183,9 +183,11 @@
     {
       "rank": 21,
       "title": "Wallet Standard integration",
-      "status": "prose",
-      "packages": [],
-      "evidence": "not started"
+      "status": "partial",
+      "packages": [
+        "wallet"
+      ],
+      "evidence": "capability checks and deterministic selection built; host integration not wired"
     },
     {
       "rank": 22,
