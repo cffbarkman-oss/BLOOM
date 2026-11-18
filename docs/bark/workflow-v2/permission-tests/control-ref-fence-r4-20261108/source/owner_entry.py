@@ -18,7 +18,7 @@ MODULES=(
     ('bark_control_app','1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d'),
     ('bark_control_publish','ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876'),
     ('bark_control_merge','38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af'))
-ADAPTER_SHA='aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698'
+ADAPTER_SHA='aa0c57e83771fc235aa385982f90faa62c1dc2bceaccf71eb1b298f5c41b400f'
 
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def require(ok,message):

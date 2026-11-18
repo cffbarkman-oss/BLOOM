@@ -10,7 +10,7 @@ from unittest import mock
 
 HERE=Path(__file__).resolve().parent
 REPOSITORY=HERE.parents[4]
-HELPER_SHA256='9e578a688d42ad8e4ad18a023d1c298e398adfefccce7baf56f3afae29422115'
+HELPER_SHA256='a72755b4a6d52569aec415ac4ec4c91b72bf62af3cea7dcd0878f12727663740'
 
 def load():
     path=REPOSITORY/'docs/bark/workflow-v2/permission-tests/portable_source_views.py'
@@ -63,12 +63,21 @@ class NamedImportGuard(unittest.TestCase):
 
     def test_hash_update_is_only_test_hook_change(self):
         old=(HERE/'before/test_bark_deepseek_preparation.py').read_text();new=(REPOSITORY/'tests/test_bark_deepseek_preparation.py').read_text();pin=HELPER_SHA256
+        # Account for the reviewed timestamp parser revision while retaining
+        # the exact original import-hook comparison.
+        r4_pin='f56ebc2280a0d49f6a8c7b4efd81768207604ca72c9a0674f3e8fc381a1b3040'
+        self.assertEqual(new.count(r4_pin),1)
+        new=new.replace(r4_pin,'4cc931a992ff1602e478943c69900890aba9a024c81753bbd0155165b1443da9',1)
         self.assertTrue(new.replace(pin,'23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75').startswith(old))
         classes=[x for x in ast.parse(new).body if isinstance(x,ast.ClassDef)]
         self.assertEqual(len(classes),10)
 
     def test_packet_and_effect_guards_ast_unchanged(self):
-        old=ast.parse((HERE/'before/portable_source_views.py').read_bytes());new=ast.parse((REPOSITORY/'docs/bark/workflow-v2/permission-tests/portable_source_views.py').read_bytes())
+        old=ast.parse((HERE/'before/portable_source_views.py').read_bytes())
+        current=(REPOSITORY/'docs/bark/workflow-v2/permission-tests/portable_source_views.py').read_bytes()
+        r4_pin=b'350071cdf4300ed67ae9f239d9c23fd3f79b5eaf9e2d5fd7aef389bf8d4ba8c2'
+        self.assertEqual(current.count(r4_pin),1)
+        new=ast.parse(current.replace(r4_pin,b'20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f',1))
         for name in ['_read_packet','run_auth','run_driver_pure','run_command_binding','run_ref_fence','run_file_scope','run_ref_fence_r4']:
             a=next((n for n in old.body if isinstance(n,ast.FunctionDef) and n.name==name),None)
             b=next((n for n in new.body if isinstance(n,ast.FunctionDef) and n.name==name),None)

@@ -5,7 +5,7 @@ import stat
 import types
 from unittest import mock
 BASE_SOURCE=Path(__file__).with_name('portable_source_views.py')
-BASE_SHA256='9e578a688d42ad8e4ad18a023d1c298e398adfefccce7baf56f3afae29422115'
+BASE_SHA256='a72755b4a6d52569aec415ac4ec4c91b72bf62af3cea7dcd0878f12727663740'
 _raw=BASE_SOURCE.read_bytes()
 if hashlib.sha256(_raw).hexdigest()!=BASE_SHA256:raise ValueError('Original source view changed')
 _base=types.ModuleType('unchanged_bark_public_source_view');_base.__file__=str(BASE_SOURCE)
@@ -63,7 +63,9 @@ def run_scope_upgrade_cli_fix(packet,expected_manifest_sha256):
         path=Path(path)
         require(path in aliases or path in ancestors,'Unmapped public path resolution forbidden')
         return path
-    with mock.patch.object(Path,'lstat',public_lstat),mock.patch.object(Path,'resolve',public_resolve):
+    with (mock.patch.object(Path,'lstat',public_lstat),
+          mock.patch.object(Path,'is_symlink',lambda path: stat.S_ISLNK(public_lstat(path).st_mode)),
+          mock.patch.object(Path,'resolve',public_resolve)):
         result=_execute(aliases,[('scope_upgrade',updater/'test_upgrade.py',35)])
     verify();modes_unchanged()
     return {'successful':all(r['successful'] for r in result),'suites':result,'public_source_files_verified':len(frozen),

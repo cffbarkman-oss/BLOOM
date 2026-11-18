@@ -11,7 +11,7 @@ from unittest import mock
 HERE=Path(__file__).resolve().parent
 PACKET=HERE.parent
 HELPER=HERE.parents[1]/'portable_scope_upgrade_cli_fix.py'
-HELPER_SHA256='2871432050fb133205457ff531fc7796a83f6926f639c64fbbdc3fbd27dceb97'
+HELPER_SHA256='e1c826234503dc47fbc0a8fc732a1c4c00c58a6b6491cc75399d9d5a1ba0bc62'
 
 def loaded():
     p=HELPER;raw=p.read_bytes()

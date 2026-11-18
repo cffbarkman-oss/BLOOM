@@ -1,6 +1,7 @@
 """Partial-publication recovery using dummy objects only; no network or secrets."""
 import base64
 import copy
+import io
 import json
 from pathlib import Path
 import sys
@@ -382,6 +383,13 @@ class ContinuationIntentTests(unittest.TestCase):
             self.assertEqual(check.call_count, 1)
 
 
+class TerminalBuffer(io.StringIO):
+    """In-memory stream for tests that exercise the interactive entry point."""
+
+    def isatty(self):
+        return True
+
+
 class KeyCustodyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -428,7 +436,6 @@ class KeyCustodyTests(unittest.TestCase):
                         resume.unlock_before_start(state, b'DUMMY_WRONG_PASSWORD' if kind == 'password' else self.password)
 
     def test_actual_main_wrong_unlock_preserves_failure_without_start_or_auth(self):
-        from unittest.mock import Mock
         with tempfile.TemporaryDirectory() as temp:
             state = Path(temp).resolve()
             ContinuationIntentTests().prepared(state)
@@ -436,7 +443,7 @@ class KeyCustodyTests(unittest.TestCase):
             with patch.object(pub.app, 'STATE', state), patch.object(pub.app, 'require_qualified_setup'), patch.object(pub, 'qualified_extension'), \
                  patch('sys.argv', ['resume', 'continue', resume.CONTINUATION]), patch('builtins.input', return_value='CONTINUE'), \
                  patch.object(pub.app, 'hidden', return_value='DUMMY_WRONG_PASSWORD'), \
-                 patch.object(sys, 'stdin', Mock(isatty=lambda: True)), patch.object(sys, 'stdout', Mock(isatty=lambda: True)), \
+                 patch.object(sys, 'stdin', TerminalBuffer()), patch.object(sys, 'stdout', TerminalBuffer()), \
                  patch.object(resume.ResumeClient, 'authenticate', side_effect=AssertionError('No authentication')) as auth:
                 with self.assertRaises(ValueError):
                     resume.main()
@@ -464,7 +471,7 @@ class KeyCustodyTests(unittest.TestCase):
             with patch.object(pub.app, 'STATE', state), patch.object(pub.app, 'require_qualified_setup'), patch.object(pub, 'qualified_extension'), \
                  patch('sys.argv', ['resume', 'continue', resume.CONTINUATION]), patch('builtins.input', return_value='CONTINUE'), \
                  patch.object(pub.app, 'hidden', return_value=self.password.decode()), \
-                 patch.object(sys, 'stdin', Mock(isatty=lambda: True)), patch.object(sys, 'stdout', Mock(isatty=lambda: True)), \
+                 patch.object(sys, 'stdin', TerminalBuffer()), patch.object(sys, 'stdout', TerminalBuffer()), \
                  patch.object(resume, 'ResumeClient', return_value=fake), patch.object(pub, 'publish', return_value={'draft': True, 'merged': False}):
                 resume.main()
             fake.authenticate.assert_called_once()

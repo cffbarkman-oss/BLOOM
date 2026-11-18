@@ -154,13 +154,29 @@ class OrdinaryGeneratorParityTests(unittest.TestCase):
         self.assertEqual(ast.dump(Remove().visit(new),include_attributes=False),ast.dump(old,include_attributes=False))
 
     def test_existing_CI_environment_discovery_adds_only_this_pure_suite(self):
-        tree=ast.parse((ROOT/'tests/test_bark_environments.py').read_bytes())
+        source=(ROOT/'tests/test_bark_environments.py').read_bytes()
+        tree=ast.parse(source)
         hook=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='load_tests')
         target=next(n for n in ast.walk(hook) if isinstance(n,ast.For))
         self.assertIsInstance(target.iter,ast.List)
         self.assertEqual([n.value for n in target.iter.elts],['test_bark_native_recovery_gate','test_bark_native_recovery','test_bark_checkpoint_continuation','test_bark_generator_parity'])
-        target.iter.elts.pop()
-        self.assertEqual(sha(ast.dump(tree,include_attributes=False).encode()),FIXTURE['ci_hook_before_normalized_AST_sha256'])
+        # ast.dump formatting changes across Python versions. Preserve the
+        # stronger original byte pin after removing exactly the allowed token.
+        addition=b",'test_bark_generator_parity'"
+        self.assertEqual(source.count(addition),1)
+        self.assertEqual(sha(source.replace(addition,b'',1)),FIXTURE['ci_hook_before_sha256'])
+
+    def test_CI_discovery_rejects_missing_extra_or_unrelated_source_changes(self):
+        path=ROOT/'tests/test_bark_environments.py'
+        original=path.read_bytes()
+        mutations=[original.replace(b",'test_bark_generator_parity'",b'',1),
+                   original.replace(b",'test_bark_generator_parity'",b",'unexpected_suite'",1),
+                   original+b'\n# Unrelated change is outside the approved hook delta.\n']
+        for changed in mutations:
+            with self.subTest(source_sha256=sha(changed)):
+                with mock.patch.object(Path,'read_bytes',return_value=changed):
+                    with self.assertRaises(AssertionError):
+                        self.test_existing_CI_environment_discovery_adds_only_this_pure_suite()
 
     def test_existing_seven_goal_candidate_profiles_match_without_recreating_live_profiles(self):
         self.assertEqual(len(FIXTURE['roles']),7)

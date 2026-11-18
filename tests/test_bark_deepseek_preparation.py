@@ -51,7 +51,7 @@ def _load_exact_source_view():
     import types
     path = ROOT / 'docs/bark/workflow-v2/permission-tests/portable_source_views.py'
     source = path.read_bytes()
-    if hashlib.sha256(source).hexdigest() != '9e578a688d42ad8e4ad18a023d1c298e398adfefccce7baf56f3afae29422115':
+    if hashlib.sha256(source).hexdigest() != 'a72755b4a6d52569aec415ac4ec4c91b72bf62af3cea7dcd0878f12727663740':
         raise AssertionError('Reviewed shared source view changed')
     module = types.ModuleType('bark_shared_source_view_ci')
     module.__file__ = str(path)
@@ -129,7 +129,7 @@ class SixFileScopePreparationTests(unittest.TestCase):
 class RefFenceR4PreparationTests(unittest.TestCase):
     def test_ref_fence_r4_source_offline(self):
         packet=ROOT/'docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108'
-        result=_load_exact_source_view().run_ref_fence_r4(packet,'4cc931a992ff1602e478943c69900890aba9a024c81753bbd0155165b1443da9')
+        result=_load_exact_source_view().run_ref_fence_r4(packet,'f56ebc2280a0d49f6a8c7b4efd81768207604ca72c9a0674f3e8fc381a1b3040')
         self.assertTrue(result['successful'],result['suites'])
         self.assertEqual([(s['suite'],s['tests_run']) for s in result['suites']],[('ref_fence_r4',47)])
         self.assertEqual(result['actual_native_or_provider_effects'],0)
@@ -143,7 +143,7 @@ class CIImportSourceGuardTests(unittest.TestCase):
         import types
         path=ROOT/'docs/bark/workflow-v2/permission-tests/pr25-ci-import-correction-20261108/test_ci_import_guard.py'
         raw=path.read_bytes()
-        if hashlib.sha256(raw).hexdigest()!='98a1ed1bd6a25294e3c1436da8abc7d6a2b90d63196cb2e655b9140bc9153d39':
+        if hashlib.sha256(raw).hexdigest()!='69dc04fb83d089490d6b1d8eb8030eae99c8e2417cc860ce023eaff17acccb6d':
             raise AssertionError('Reviewed CI import regression source changed')
         module=types.ModuleType('bark_ci_import_regression');module.__file__=str(path)
         exec(compile(raw,str(path),'exec'),module.__dict__)
@@ -155,7 +155,7 @@ class CIImportSourceGuardTests(unittest.TestCase):
 class ScopeUpgradePreparationTests(unittest.TestCase):
     def test_three_file_scope_upgrade_source_offline(self):
         packet=ROOT/'docs/bark/workflow-v2/permission-tests/scope-upgrade-source-20261108'
-        result=_load_exact_source_view().run_scope_upgrade(packet,'61749f8d7d24b076ce3859a17e772abff9f7f6705f822a3f1ab4a8c4d1714896')
+        result=_load_exact_source_view().run_scope_upgrade(packet,'605225995a847e76987f5312883f5b32244d5bfe48784f9405bc02f23245389f')
         self.assertTrue(result['successful'],result['suites'])
         self.assertEqual([(s['suite'],s['tests_run']) for s in result['suites']],[('scope_upgrade',29)])
         import contextlib
@@ -164,7 +164,7 @@ class ScopeUpgradePreparationTests(unittest.TestCase):
         import types
         fault_source=packet/'metadata/test_metadata_view.py'
         raw=fault_source.read_bytes()
-        if hashlib.sha256(raw).hexdigest()!='f53bdc00e910a2e61fc68d9fa08820d0ac1c89e9c897f66a541bb28eeb03f2d0':
+        if hashlib.sha256(raw).hexdigest()!='debbd7449d48dc8fc4301d79b9749008fbc4275783bcee9cdf51af9e0f1540af':
             raise AssertionError('Reviewed metadata fault source changed')
         module=types.ModuleType('bark_scope_metadata_regressions');module.__file__=str(fault_source)
         exec(compile(raw,str(fault_source),'exec'),module.__dict__)
@@ -186,16 +186,16 @@ class ScopeUpgradeCliFixPreparationTests(unittest.TestCase):
         import contextlib,hashlib,io,types
         helper=ROOT/'docs/bark/workflow-v2/permission-tests/portable_scope_upgrade_cli_fix.py'
         source=helper.read_bytes()
-        self.assertEqual(hashlib.sha256(source).hexdigest(),'2871432050fb133205457ff531fc7796a83f6926f639c64fbbdc3fbd27dceb97')
+        self.assertEqual(hashlib.sha256(source).hexdigest(),'e1c826234503dc47fbc0a8fc732a1c4c00c58a6b6491cc75399d9d5a1ba0bc62')
         module=types.ModuleType('scope_cli_fix_source_view');module.__file__=str(helper)
         exec(compile(source,str(helper),'exec'),module.__dict__)
         packet=ROOT/'docs/bark/workflow-v2/permission-tests/scope-upgrade-cli-fix-20261108'
-        result=module.run_scope_upgrade_cli_fix(packet,'9ac01b3425e170f203367d93c4f5d9bfd1d157cf7643ad7a079ee8c5548c3e8f')
+        result=module.run_scope_upgrade_cli_fix(packet,'06597934ca726e21ea8a797c9777b7556a066d67f098135a0b5b46969210061e')
         self.assertTrue(result['successful'],result['suites'])
         self.assertEqual([(x['suite'],x['tests_run']) for x in result['suites']],[('scope_upgrade',35)])
         self.assertEqual(result['actual_native_or_provider_effects'],0)
         raw=(packet/'metadata/test_metadata_view.py').read_bytes()
-        self.assertEqual(hashlib.sha256(raw).hexdigest(),'12b713361b92a5aa8bdfc9b33052a74fd04ac646775c46b6619a8cfc80a72a26')
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),'3f40f1ab0d1d26427e89c61dd71432fdb84cf1991eae76b71da32b5cbcb36e56')
         checks=types.ModuleType('scope_cli_fix_metadata_faults');checks.__file__=str(packet/'metadata/test_metadata_view.py')
         exec(compile(raw,checks.__file__,'exec'),checks.__dict__)
         with contextlib.ExitStack() as traps:
