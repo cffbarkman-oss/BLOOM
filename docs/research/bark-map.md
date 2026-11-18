@@ -1557,11 +1557,13 @@ supersedes every earlier ranking in this document.
 | 22 | Embedded wallets for onboarding, never custody | F22, F31 | 3-4 weeks |
 | 23 | Risk factors inline on the token page | F18, F36 (GMGN's 30% top-10 rule) | 1 week |
 | 24 | Own indexer + ClickHouse for history and research | F13, F15, F42 | 4-6 weeks |
-| 25 | Telegram surface without custody | F06, F30 | 4-6 weeks |
+| 25 | Publish a labelled benchmark for Bark's detectors | F37, F46, F47 (prospective sampling, placebo sets, honest error reporting) | 1-2 weeks |
 
-**Deferred deliberately:** the streaming tier (F11, F23 in the earlier list) and a Jito delivery
-path (F10) stay out of the top 25 until #20 produces numbers showing data latency or inclusion
-latency is the constraint. Buying infrastructure before measuring the bottleneck is how teams end
+**Deferred deliberately:** the streaming tier (F11), a Jito delivery path (F10) and the Telegram
+surface (F06, F30) stay out of the top 25 until #20 produces numbers showing data latency or
+inclusion latency is the constraint. Telegram is deferred for a different reason: it is a
+distribution and support organisation as much as a product surface, and shipping it before the
+custody-free infrastructure exists would mean shipping the one thing Bark has ruled out. Buying infrastructure before measuring the bottleneck is how teams end
 up with an expensive streaming tier and an unchanged user experience.
 
 ### What changed from the previous list, and why
@@ -1811,7 +1813,7 @@ terminal sells, and both reach conclusions the market does not advertise.
 - **#13 (wallet labels with provenance) stays, but its framing changes.** Labels are a transparency
   feature, not an alpha feature. The evidence says following them is unprofitable; the value is in
   showing *who is in the trade and how they got in*, plus the late-buyer cash-flow fairness metric.
-- **A new item enters at #24: publish a labelled benchmark for Bark's detectors.** Round 7 said no
+- **A new item enters at #25: publish a labelled benchmark for Bark's detectors.** Round 7 said no
   public benchmark exists. These papers show how to build one - prospective sampling, out-of-sample
   validation, placebo sets and honest reporting of evaluation errors. Bark publishing a confusion
   matrix would be the first in the market.
