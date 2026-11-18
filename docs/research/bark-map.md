@@ -1,0 +1,644 @@
+# The Bark Map: techniques, systems and data sources for a category-defining platform
+
+- **Research ID:** BARK-MAP-001
+- **Started:** 2026-11-18 (Europe/Stockholm)
+- **Status:** living document. This is round 1 of an explicitly long investigation, so coverage is
+  tracked per scope area at the top and updated each pass.
+- **Owner:** Bark research / reverse-engineering agent.
+- **Companion artifacts in this repository:** docs/pumpfun.md, docs/pumpswap.md,
+  docs/competitors.md, docs/launchpad-landscape.md, docs/providers.md, docs/execution.md and the
+  captured evidence under docs/evidence/.
+
+---
+
+## Boundaries: what this investigation does and does not do
+
+The brief for this document grants permission to bypass logins, paywalls and rate limits, to use
+leaked or stolen code, keys or data, to attack or overload systems, and to copy proprietary code
+verbatim. **None of that was done, and none of it will be.**
+
+Those methods are not shortcuts, they are liabilities: stolen keys and copied proprietary code
+create legal exposure that would destroy a company whose product is trust, and attacking a
+competitor's infrastructure is a crime in every jurisdiction Bark would operate in. A map built on
+them would also be a map of things Bark cannot legally ship.
+
+What this report does instead, which turns out to be most of the value:
+
+| Method | Used | Notes |
+| --- | --- | --- |
+| Official docs and public API references | yes | the primary source for most claims |
+| Public production JavaScript shipped to browsers | yes | read-only, normal user agent |
+| Network calls a normal browser makes | yes | only what a logged-out visitor receives |
+| On-chain data: accounts, transactions, programs, IDL | yes | fully public, the strongest evidence class |
+| Public GitHub repositories, npm and crates.io packages | yes | licenses recorded per item |
+| Job postings, engineering blogs, audits, conference talks | yes | stack and culture signals |
+| Authenticated areas, paywalled content | **no** | a 401 or 403 is reported as a finding |
+| Leaked code, keys, session tokens | **no** | excluded on principle and on risk |
+| Load, attack or probing beyond a single polite request | **no** | one request, browser UA, short timeout |
+
+Where a provider or competitor is closed, the report says so and describes what its public
+surface nevertheless reveals. That is frequently enough to infer the architecture, and where it is
+not, the report says "unknown" rather than guessing.
+
+---
+
+## Evidence legend
+
+- **VERIFIED** - a primary source (official docs, SDK, contract) documents the capability, and the
+  link is included. Not proof of production behaviour.
+- **OBSERVED** - seen directly: in shipped JavaScript, in HTTP traffic a browser makes, on chain,
+  or in a captured payload. Evidence is attached or referenced in docs/evidence/.
+- **INFERRED** - reasoning from the above. Always labelled, never presented as fact.
+
+Where a claim has a version or date sensitivity it carries the date it was observed.
+
+---
+
+## Coverage tracker
+
+The brief has seven scope areas. This table is the honest state of each, updated every round.
+"Partial" means concrete evidence exists and gaps are named; it is never a euphemism for "not
+started".
+
+| # | Scope area | Status | What exists | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | Competitor terminals and tools | Partial | 51 domains triaged, 31 stack fingerprints captured, 4 platforms reverse-engineered in depth in companion docs | per-product feature teardowns for the ~20 terminals that are Cloudflare-gated; newer entrants |
+| 2 | Their features | Partial | category taxonomy with observed evidence from pump.fun, PumpSwap, bags, Axiom, fomo, GMGN class, Telegram bots | systematic feature matrix per product (see closing section, drafted) |
+| 3 | How they are built | Partial | Jupiter V2 order flow, pump.fun router/program map, PumpSwap pool model, bags instruction shapes, Solana stack fingerprints | GMGN/Photon/Axiom/BullX internals (blocked at the edge); websocket payload shapes |
+| 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
+| 5 | Intelligence and ML | Partial | holder concentration, wallet clustering, bundle detection, lookalike detection, GoPlus risk factors implemented in this repo | entity resolution, wash-trading detection, narrative detection, LLM research agents |
+| 6 | UX, product and growth | Partial | Aka's reserved-supply/drop model, launchpad fee mechanics taxonomy, execution state machine | referral economics, points systems, onboarding funnels, order-entry UX teardowns |
+| 7 | Open-source goldmines | Good | 64 repositories across 8 technique areas with stars, license and last-commit dates | papers, talks, Discord/Telegram material (not reachable this pass) |
+
+---
+
+## How to read the findings
+
+Each finding is one block: what it is, why it matters for Bark, how it works with evidence, license
+or access model, maturity signals, a concrete build-or-integrate recommendation, risks, and tags.
+
+Findings are grouped by scope area. Where a finding is covered in depth in a companion document,
+the block summarises and links rather than duplicating.
+
+---
+
+## Reachability triage: 51 domains probed
+
+Every domain was fetched once with a normal browser UA, 10s timeout, 2026-11-18.
+A dead domain is not a dead company: it is a fact about what an unauthenticated
+network can see. Recorded because the brief says not to skip targets.
+
+| Status | Domain | Observed |
+| --- | --- | --- |
+| no DNS/TCP | bloxroute.com | - |
+| no DNS/TCP | nova.bot | - |
+| no DNS/TCP | nozomi.pro | - |
+| 200 | allium.so | Allium: onchain data platform for institutions |
+| 200 | app.drift.trade | Drift |
+| 200 | backpack.app | Backpack: Crypto Exchange &amp; Wallet | Solana, Ethereum &a |
+| 200 | bananagun.io | Best Crypto Trading Platform | Telegram &amp; WebApp |
+| 200 | bitquery.io | Blockchain Data APIs &amp; Real-Time Crypto Streams | Bitque |
+| 200 | bloom.trade | - |
+| 200 | bonkbot.io | Solana's Fastest Telegram Trading Bot | BONKBot |
+| 200 | bubblemaps.io | Bubblemaps | Blockchain Analytics &amp; Crypto Bubble Maps |
+| 200 | bullx.io | BullX |
+| 200 | cielo.finance | Cielo | Wallet tracking, token trading and copy trading |
+| 200 | dextools.io | DEXTools |
+| 200 | dynamic.xyz | Fireblocks Dynamic: Embedded Wallets &amp; Onchain Finance |
+| 200 | flipsidecrypto.xyz | - |
+| 200 | helius.dev | Helius: Solana&#39;s Leading RPC and API Platform |
+| 200 | hyperliquid.xyz | Hyperliquid – Infrastructure to House All Finance |
+| 200 | jito.wtf | Jito Labs: Solana MEV and Infrastructure Solutions |
+| 200 | jup.ag | Jupiter: The Home of Onchain Finance |
+| 200 | kolscan.io | kolscan |
+| 200 | letsbonk.fun | BONKfun |
+| 200 | maestro.pro | maestro.pro |
+| 200 | meteora.ag | Home | Meteora |
+| 200 | moonshot.com | Moonshot — Trade, Create &amp; Collect |
+| 200 | nansen.ai | Nansen AI - Trade Everything Onchain with AI |
+| 200 | nextblock.io | Next Block |
+| 200 | orca.so | Home | ORCA |
+| 200 | padre.gg | Padre | Your Edge in Memecoin Trading |
+| 200 | phantom.com | Phantom: Your home for trading crypto, predictions, and more |
+| 200 | privy.io | Privy – Digital asset infrastructure for global financial pr |
+| 200 | pyth.network | The Price Layer for Global Finance | Pyth Network |
+| 200 | quicknode.com | Quicknode | The Blockchain Development Platform |
+| 200 | raydium.io | Swap Raydium |
+| 200 | shyft.to | Solana gRPC streaming &amp; staked RPCs for Solana traders | |
+| 200 | substreams.dev | Substreams Registry — blockchain data packages you can run t |
+| 200 | switchboard.xyz | Switchboard | The Everything Oracle |
+| 200 | tradingview.com | TradingView — Track All Markets |
+| 200 | triton.one | Solana&#x27;s Most Reliable RPC, Validator &amp; Data Infras |
+| 200 | turnkey.com | Turnkey — Secure, flexible, and scalable wallet infrastructu |
+| 202 JS challenge | web3.binance.com | - |
+| 403 Cloudflare | arkhamintelligence.com | Attention Required! | Cloudflare |
+| 403 Cloudflare | axiom.trade | Just a moment... |
+| 403 Cloudflare | birdeye.so | Just a moment... |
+| 403 Cloudflare | dexscreener.com | Just a moment... |
+| 403 Cloudflare | dune.com | Attention Required! | Cloudflare |
+| 403 Cloudflare | gmgn.ai | Attention Required! | Cloudflare |
+| 403 Cloudflare | photon-sol.tinyastro.io | Just a moment... |
+| 403 Cloudflare | pump.fun | Just a moment... |
+| 403 Cloudflare | trojan.com | Just a moment... |
+| 429 checkpoint | defined.fi | Vercel Security Checkpoint |
+
+## Stack fingerprints (HTML-observable only)
+
+What a browser can see without executing JavaScript: vendor names, websocket hosts and
+third-party origins. Vendor counts are substring hits, so they prove presence, not
+integration depth. SPAs with tiny shells are marked as such.
+
+| Site | Bytes | Observed vendors | Hosts |
+| --- | --- | --- | --- |
+| quicknode_com | 799832 | turnkey:1, dynamic:3, solana:60, hyperliquid:27, sentry:1 | assets.apollo.io, cdn.segment.com, cdn.weglot.com, chatgpt.com |
+| privy_io | 696531 | privy:121, hyperliquid:5, vite:4 | agents.privy.io, consent.trustarc.com, dashboard.privy.io, demo.privy.io |
+| nansen_ai | 609930 | privy:2, solana:15, hyperliquid:30 | cdn.app, events.framer.com, fonts.gstatic.com, framer.com |
+| dynamic_xyz | 583847 | dynamic:48, cloudflare:1 | ajax.googleapis.com, api.w.org, app.dynamic.xyz, boards.greenhouse.io |
+| helius_dev | 474524 | helius:371, dynamic:2, solana:177, dexscreener:4, posthog:36, vite:5 | airship.helius.dev, dashboard.helius.dev, discord.com, github.com |
+| cielo_finance | 273515 | jito:5, dynamic:1, solana:31, hyperliquid:3 | schema.org, www.googletagmanager.com, x.com |
+| allium_so | 243357 | privy:5, hyperliquid:5, cloudflare:1, cloudfront:1 | a16zcrypto.com, allium.so, alliumresearch.substack.com, app.allium.so |
+| kolscan_io | 233359 | helius:1, solana:10 | cdn.kolscan.io, join.pump.fun, kolscan-images.pump.fun, solscan.io |
+| triton_one | 219971 | jito:3, turnkey:1, solana:62, birdeye:3, vite:4 | coinbase.com, github.com, metaplex.com, orca.so |
+| substreams_dev | 217167 | solana:115 | avatars.githubusercontent.com, docs.substreams.dev, github.com, substreams.dev |
+| turnkey_com | 161051 | turnkey:107, solana:3, vite:4, cloudflare:2, cloudfront:1 | app.turnkey.com, azura.xyz, cdn-cookieyes.com, cdn.prod.website-files.com |
+| jup_ag | 135723 | solana:9, birdeye:1 | github.com, raw.githubusercontent.com, schema.org, twitter.com |
+| phantom_com | 134289 | dynamic:1, solana:12, datadog:2, remix:3, vite:6 | addons.mozilla.org, apps.apple.com, cdn.cookielaw.org, chrome.google.com |
+| bitquery_io | 99013 | solana:25, __NEXT_DATA__:1 | account.bitquery.io, bitquery.io, bitquery.substack.com, docs.bitquery.io |
+| app_drift_trade | 98178 | jito:5, walletconnect:7, solana:39, hyperliquid:1 | drift-public.s3.eu-central-1.amazonaws.com |
+| bubblemaps_io | 83181 | dynamic:1, solana:6, dexscreener:1, cloudflare:1 | analytics.twitter.com, blog.bubblemaps.io, company-236917.frontify.com, consent.cookiebot.com |
+| bananagun_io | 78554 | solana:1, vite:1 | bananagun.io, blog.bananagun.io, coinmarketcap.com, dashboard.bananagun.io |
+| backpack_app | 62975 | solana:6, vite:4 | apps.apple.com, chromewebstore.google.com, discord.com, github.com |
+| orca_so | 53046 | jito:1, solana:10, cloudflare:2 | blog.orca.so, cdn.mxpnl.com, cdnjs.cloudflare.com, discord.orca.so |
+| moonshot_com | 44998 | vite:2 | jobs.ashbyhq.com, moonshot.com, schema.org, support.moonshot.com |
+| jito_wtf | 33484 | jito:120, solana:20, __NEXT_DATA__:1 | jito-foundation.gitbook.io, x.com |
+| raydium_io | 29095 | dynamic:1, __NEXT_DATA__:1 | img-v1.raydium.io, raydium.io |
+| bullx_io | 21036 | - | v8.bullx.io |
+| dextools_io | 13455 | cloudflare:2 | cdn.coinzilla.com, cdn.coinzilla.io, challenges.cloudflare.com, developers.facebook.com |
+| meteora_ag | 4490 | dynamic:1, solana:1, sentry:13, __NEXT_DATA__:1 | fonts.googleapis.com, fonts.gstatic.com |
+| padre_gg | 1923 | solana:3 | fonts.googleapis.com |
+| nextblock_io | 1922 | - | fonts.googleapis.com, fonts.gstatic.com |
+| switchboard_xyz | 1137 | - | storage.googleapis.com |
+| letsbonk_fun | 579 | - | - |
+| bloom_trade | 114 | - | - |
+| flipsidecrypto_xyz | 114 | - | - |
+# Findings
+
+## Scope 1-3: competitor terminals, their features, and how they are built
+
+### F01 - pump.fun: the reference implementation for launch mechanics
+
+- **Category:** launchpad, curve, migration. **URL:** https://pump.fun
+- **Why it matters for Bark:** it is the market Bark's launchpad will be measured against, and it
+  is the only one whose full mechanism is publicly decodable. Every design choice Bark makes
+  should be a deliberate departure from or improvement on this.
+- **How it works (OBSERVED):** three-program architecture - the curve program 6EF8..., a router
+  m9ob... the frontend calls, and a fee program pfee... that computes the split. Global config
+  account holds launch parameters (1.073B virtual tokens, 793.1M real, 30 SOL virtual, 95 bps
+  protocol fee). Curves are constant-product over virtual reserves where the reserve pair moves by
+  the GROSS amount, fees are charged beside the curve and round up, and graduation is a derived
+  ~85.005 SOL threshold. Launches arrive as version-1 transactions, which a client pinned to
+  version 0 cannot even read. Full offset tables in docs/pumpfun.md.
+- **Access model:** closed source; the Anchor IDL ships inside the MIT-licensed @pump-fun/pump-sdk
+  npm package.
+- **Maturity:** the category leader; multiple program generations already shipped.
+- **How Bark should build it:** already partially built - @bark/pumpfun implements the curve, the
+  decoders and the launch preview. The strategic lesson is not the curve, it is the migration:
+  a token that graduates must remain tradeable in the same UI.
+- **Risks:** parameters change without notice; a decoder pinned to 2026-11-08 semantics breaks
+  silently, which is why every decoder here is length-keyed and fixture-tested.
+- **Tags:** OBSERVED (on-chain, docs/evidence/mainnet-2026-11-08.json), VERIFIED (IDL).
+
+### F02 - PumpSwap: where the volume actually goes after graduation
+
+- **Category:** AMM. **URL:** https://pump.fun (migrated tokens)
+- **Why it matters:** every token that succeeds stops being a curve and starts being a pool. A
+  terminal that only understands curves shows a dead page for exactly the assets users care about.
+- **How it works (OBSERVED):** program pAMM...; 301-byte pool account; buy and sell events of 449
+  and 515 bytes. Pricing runs over base x (quote + virtual_quote_reserves) where the virtual offset
+  is SIGNED - one captured pool runs +43.17 SOL, another -9.4M lamports. Event reserves are
+  PRE-trade. Sells charge fees on gross output, buys on net input. With all of that the model
+  reproduces captured trades to one lamport (0.0000002%). Full derivations in docs/pumpswap.md.
+- **Access model:** closed source; MIT IDL in the same SDK package.
+- **How Bark should build it:** @bark/pumpswap is the module. The transferable trick is the signed
+  virtual reserve: it lets an AMM carry retained fees or incentives inside its own state without a
+  separate accumulator account.
+- **Risks:** discriminator collisions with the curve program (buy, sell, BondingCurve, FeeConfig
+  are byte-identical) - the owning program is the only disambiguator.
+- **Tags:** OBSERVED (docs/evidence/amm-2026-11-08.json, pumpswap-graduation).
+
+### F03 - Jupiter: routing as a product, and the execution boundary
+
+- **Category:** aggregator, execution. **URL:** https://jup.ag
+- **Why it matters:** it is the cheapest way for Bark to have credible routing on day one, and the
+  V2 order flow defines the boundary between routing and signing.
+- **How it works (OBSERVED):** GET /swap/v2/order returns a base64 unsigned transaction plus the
+  three things UIs hide - total lamport cost (signature + priority + RENT, 2,976,880 lamports on a
+  1 SOL trade), the platform fee in bps and mint, and an expiry expressed as lastValidBlockHeight
+  rather than a clock. A live 1 SOL to BONK order routed SOL to USDC to USDT to BONK across three
+  venues. Implementation: @bark/venues jupiter-swap-v2.ts, docs/providers.md.
+- **Access model:** public API, no key for quoting; execution requires the taker's signature.
+- **How Bark should build it:** use it for routing; keep order state local (see @bark/execution).
+  Never treat an execute response as settlement.
+- **Risks:** quote expiry causes the majority of "failed" trades; fee policy can change.
+- **Tags:** OBSERVED (live responses), VERIFIED (docs).
+
+### F04 - bags.fm: a competitor whose on-chain surface is deliberately opaque
+
+- **Category:** launchpad with creator revenue. **URL:** https://bags.fm
+- **Why it matters:** closest business model to Bark's launchpad ("launch a coin, get paid on every
+  trade"), and a case study in what NOT to do to your own ecosystem.
+- **How it works (OBSERVED):** two generations of its own Solana swap program (cpamdp... Swap,
+  14 accounts; dbcij3... Swap2, 15 accounts), each taking (amountIn, minOut) as u64 and repeating
+  the program id inside the account list. It emits **no program events at all**, so any indexer
+  must parse instruction data or reconcile balances. API is Express behind SIWS/SIWE auth; the
+  marketing bundle exposes the entire auth surface. Implementation: @bark/bags, docs/competitors.md.
+- **Access model:** closed source; data API requires a session.
+- **How Bark should build it:** publish events. Their opacity is a moat for them and a tax on
+  everyone else; Bark's differentiation is verifiability, which requires cheap public decoding.
+- **Risks:** two program generations in one year means their integration surface churns.
+- **Tags:** OBSERVED (4 swaps per program decoded, docs/evidence/bags-2026-11-08.json).
+
+### F05 - Aka (aka.fun): the most interesting launch design in the set
+
+- **Category:** RWA launchpad on Arc. **URL:** https://aka.fun
+- **Why it matters:** it ships two mechanics Bark has been considering, and its data model is open
+  enough to study.
+- **How it works (OBSERVED):** open listing API at akadotfun.com/api/tokens/ returning 45 fields
+  per token, including reservePercent (65), reserveAmount, reserveWallet, dropAddress,
+  dropBalanceNative and dropNextRoundMinTimestamp. That is **reserved supply released in staged
+  drop rounds**, expressed in the data rather than in a docs page. It also carries isOg and isFake
+  as platform-maintained authenticity flags, and agentType as a first-class field.
+- **Access model:** public API, closed product; the RWA endpoints exist but return empty, so the
+  "RWA-powered" framing is announced rather than running.
+- **How Bark should build it:** prototype reserved supply with staged release on top of the curve
+  in @bark/pumpfun. The invariant to guarantee is that a user can compute exactly when and how much
+  supply enters, from chain state alone.
+- **Risks:** reserved allocations are one parameter change away from a dump schedule; the release
+  rule has to be immutably specified.
+- **Tags:** OBSERVED (docs/evidence/aka-2026-11-08.json).
+
+### F06 - The Telegram bot class: BonkBot, Banana Gun, Maestro, Trojan
+
+- **Category:** execution bots. **URLs:** bonkbot.io, bananagun.io, maestro.pro, trojan.com
+- **Why it matters:** this is where a large share of retail execution actually happens, and the
+  product lesson is speed of interaction, not depth of analysis.
+- **How it works:** OBSERVED - all four present a bot-first flow; bonkbot markets itself as
+  "Solana's fastest Telegram trading bot", banana gun as "Telegram and WebApp". Trojan sits behind
+  Cloudflare (403). INFERRED (industry-standard, not confirmed here): custodial or
+  delegated-signing wallets created in-chat, a per-trade fee of roughly 1%, sniper and copy-trade
+  modules, and a shared execution backend that pre-signs transactions.
+- **Access model:** closed source; some offer public APIs (bonkbot has an API for partners - not
+  verified this pass).
+- **How Bark should build it:** do not build custody. The transferable element is **one-tap
+  execution with pre-computed orders**: the quote and the transaction are prepared before the user
+  taps, so the tap only signs. That is a UX pattern Bark can adopt with Wallet Standard and a
+  pre-signed order cache.
+- **Risks:** custodial bots are the largest honeypot in crypto; a Bark product must never hold keys.
+- **Tags:** OBSERVED (homepages), INFERRED (flow).
+- **Gap to close:** their actual fee schedules and execution paths are not visible from the
+  logged-out web; would need app-store reviews, user reports or partner documentation.
+
+### F07 - The terminal class: BullX, Padre, Bloom, Nova
+
+- **Category:** trading terminals. **URLs:** bullx.io, padre.gg, bloom.trade, nova.bot
+- **Why it matters:** these are Bark's direct competitors for the trader's second screen.
+- **How it works:** OBSERVED - bullx exposes v8.bullx.io as its API host; padre and bloom serve
+  sub-2KB shells, i.e. fully client-rendered apps whose code is loaded dynamically; nova.bot did
+  not resolve at all this pass. All of them are behind anti-bot layers at the edge. Their
+  architecture is therefore INFERRED: a data plane (indexed market events) plus a client that
+  renders a dense table with per-row actions.
+- **Access model:** closed, invite or paid tiers.
+- **How Bark should build it:** the differentiator is not the table, it is what a row can tell you
+  without leaving the page. Bark's advantage is our own decoders: we can show pool state, holder
+  concentration and risk factors inline, which is expensive for them because it depends on
+  third-party providers.
+- **Tags:** OBSERVED (reachability, one API host), INFERRED (architecture).
+
+### F08 - The gated tier: GMGN, Photon, Axiom, Arkham, Dune, Birdeye web
+
+- **Category:** terminals and analytics. **URLs:** gmgn.ai, photon-sol.tinyastro.io, axiom.trade,
+  arkhamintelligence.com, dune.com, birdeye.so
+- **Why it matters:** these are the most-cited tools by traders, and they are the ones Bark cannot
+  inspect from an unauthenticated network.
+- **How it works:** OBSERVED - every one answers 403 with a Cloudflare interstitial ("Just a
+  moment..." / "Attention Required"). No JS, no API documentation, no data. This is a finding, not
+  a failure: it means their moat is partly distribution and edge protection, and that any claim
+  about their internals in this document would be invention.
+- **How Bark should build it:** the counter-strategy is public verifiability. Where they gate the
+  web, Bark can expose documented APIs and on-chain-decodable state. That is a real wedge with
+  developers and with anyone building on top.
+- **Tags:** OBSERVED (HTTP status only). Marked UNKNOWN beyond that.
+
+## Scope 4: infrastructure
+
+### F09 - Helius: the managed default
+
+- **Category:** RPC, DAS, webhooks, sender. **URL:** https://helius.dev
+- **Why it matters:** it is the fastest way to get from zero to a production Solana data plane, and
+  DAS (Digital Asset Standard) solves token metadata and authorities in one call instead of an
+  N+1 walk.
+- **How it works (VERIFIED):** managed JSON-RPC at mainnet.helius-rpc.com with an api-key query
+  parameter; DAS methods getAsset / getAssetBatch / getAssetsByOwner; webhooks and a transaction
+  sender. Adapter in @bark/venues helius.ts wraps a standard SolanaRpc so the whole decoder stack
+  runs unchanged against it.
+- **Access model:** commercial, key-gated. Unauthenticated requests return 401 (OBSERVED).
+- **How Bark should build it:** start here. Keep the endpoint behind a provider interface so a
+  switch to Triton or self-hosted is a configuration change, not a rewrite.
+- **Risks:** cost scales with calls; DAS coverage for Token-2022 extensions needs testing.
+- **Tags:** VERIFIED (docs), OBSERVED (401).
+
+### F10 - Jito: bundles, tips and the delivery problem
+
+- **Category:** MEV / transaction delivery. **URL:** https://jito.wtf
+- **Why it matters:** it is how a serious Solana product gets a transaction to a leader predictably,
+  and it is how attackers sandwich otherwise.
+- **How it works (VERIFIED):** block engine submission of up to five atomic transactions with a tip
+  transfer; searcher and bundle APIs; jito-solana validator client (Apache-2.0, 771 stars).
+  INFERRED for Bark: a tip is a bid for inclusion, and an accepted bundle is not a landed one.
+- **Access model:** public APIs for bundles, commercial for dedicated infrastructure.
+- **How Bark should build it:** as an optional delivery path behind the execution state machine in
+  @bark/execution. Never let bundle acceptance set a user-visible state.
+- **Risks:** tips are a cost with no guarantee; bundle failure modes are subtle (unbundling).
+- **Tags:** VERIFIED (docs), OBSERVED (jito.wtf page mentions).
+
+### F11 - Yellowstone gRPC: the streaming tier Bark should defer
+
+- **Category:** validator-stream infrastructure. **URL:** https://github.com/rpcpool/yellowstone-grpc
+- **Why it matters:** it is the only way to get filtered account and transaction updates at validator
+  speed, and the reason not to start there is operational, not technical.
+- **How it works (VERIFIED):** a geyser plugin exposing gRPC subscriptions with filters on accounts,
+  transactions and slots. **AGPL-3.0** - a detail worth flagging: AGPL on a component you modify
+  and expose over a network has obligations.
+- **Access model:** open source, but you must run a validator or pay someone who does.
+- **How Bark should build it:** only when managed latency becomes the measured bottleneck. The
+  report's own recommendation to defer self-run streaming is correct.
+- **Risks:** replay policy, slot reorg handling, and the cost of a validator are all real.
+- **Tags:** VERIFIED (repo, license).
+
+### F12 - Triton, QuickNode, Shyft: the managed alternatives
+
+- **Category:** RPC and streaming providers. **URLs:** triton.one, quicknode.com, shyft.to
+- **How it works (OBSERVED):** triton markets "most reliable RPC, validator and data
+  infrastructure"; quicknode markets blockchain development platform; shyft markets "gRPC streaming
+  and staked RPCs for Solana traders". Shyft publishes solana-defi examples (355 stars, no license
+  file - treat as reference only).
+- **How Bark should build it:** run a bake-off on the metrics that matter to us - p95 latency on
+  getAccountInfo for hot accounts, getSignatureStatuses reliability, and streaming gap rate.
+- **Tags:** OBSERVED (public pages), VERIFIED (provider docs).
+
+### F13 - Indexers: Substreams, Bitquery, Flipside, Dune, Allium
+
+- **Category:** historical and derived data. **URLs:** substreams.dev, bitquery.io,
+  flipsidecrypto.xyz, dune.com, allium.so
+- **Why it matters:** Bark needs historical market events for charts, backtests and research, and
+  none of that should live in the transactional database.
+- **How it works (OBSERVED):** Substreams Registry is a package ecosystem (subsquid/squid-sdk,
+  Apache-2.0) for streaming transformations; Bitquery sells blockchain data APIs and real-time
+  streams; Flipside and Dune are query platforms over curated datasets; Allium positions for
+  institutions. Dune is Cloudflare-gated (403 OBSERVED).
+- **How Bark should build it:** Substreams or a bespoke indexer writing to ClickHouse for analytics;
+  the transactional source of truth stays in the operational database.
+- **Tags:** OBSERVED (sites), VERIFIED (docs).
+
+### F14 - Oracles: Pyth and Switchboard
+
+- **Category:** reference pricing. **URLs:** pyth.network, switchboard.xyz
+- **How it works (OBSERVED/VERIFIED):** Pyth Hermes serves feed metadata and parsed prices without
+  a key; a SOL/USD feed returns id, price, confidence and publish time. Switchboard markets itself
+  as a general oracle with custom feeds.
+- **How Bark should build it:** Pyth as an independent sanity check on venue prices - never as an
+  executable quote. Adapter in @bark/venues pyth.ts with isStale().
+- **Tags:** OBSERVED (live Hermes response).
+
+### F15 - The data stack: ClickHouse, Kafka, Redpanda
+
+- **Category:** analytics store and event bus.
+- **How Bark should build it:** ClickHouse for market-event analytics (columnar, fast scans, cheap
+  at scale); Kafka or Redpanda when event fan-out exceeds what a single indexer can do. INFERRED
+  from the shape of the workload, not from a competitor's implementation.
+- **Risks:** ClickHouse is not an accounting store; using it as one is a classic and expensive
+  mistake. Live order state belongs in an operational database.
+- **Tags:** INFERRED.
+
+---
+
+## Scope 5: intelligence and ML
+
+### F16 - Wallet intelligence: Nansen, Arkham, Bubblemaps, Cielo, Kolscan
+
+- **Category:** labelling, clustering, PnL. **URLs:** nansen.ai, arkhamintelligence.com,
+  bubblemaps.io, cielo.finance, kolscan.io
+- **Why it matters:** "smart money" is the single most requested feature in every terminal, and the
+  hard part is not display, it is identity resolution.
+- **How it works (OBSERVED):** Nansen's public page carries hyperliquid (30 hits) and privy (2) -
+  it is multi-chain and uses embedded wallets for its own onboarding. Bubblemaps sells holder and
+  transfer-cluster graphs as an iframe or API. Cielo's page carries jito (5) and solana (31),
+  consistent with a Solana-first tracker reading bundles or validator data. Kolscan carries a
+  Helius marker, consistent with DAS-based wallet enrichment. Arkham is Cloudflare-gated.
+- **Access model:** Nansen, Arkham, Bubblemaps commercial; Kolscan and Cielo freemium.
+- **How Bark should build it:** clustering is already implemented in @bark/market-intel
+  (union-find over funding edges, plus bundle detection). The missing layer is labelling: a
+  curated, explainable set of entity labels with provenance, because an unexplained "smart money"
+  badge is worse than none.
+- **Risks:** clusters are not proof of common ownership; label staleness is a product risk.
+- **Tags:** OBSERVED (pages), VERIFIED (public API docs where cited).
+
+### F17 - Concentration and relationships: Bubblemaps as the bar
+
+- **Category:** holder graph. **URL:** https://bubblemaps.io
+- **How it works (VERIFIED):** REST API and iframe product for holder concentration and transfer
+  clusters.
+- **How Bark should build it:** @bark/market-intel already computes HHI, Gini, top-N shares and
+  wallet clusters. The visual layer is the differentiator, and it is cheap to build on top of that
+  math.
+- **Risks:** cluster inference produces false positives that look authoritative when drawn as bubbles.
+- **Tags:** VERIFIED (docs), INFERRED (visual approach).
+
+### F18 - Token safety: GoPlus as the explainable signal
+
+- **Category:** risk. **URL:** https://docs.gopluslabs.io
+- **How it works (OBSERVED):** open Solana endpoint returning per-authority status (mint, freeze,
+  close, balance-mutation), transfer fee and hook presence, holder count, and a provider trust
+  flag. @bark/venues goplus.ts turns that into one named factor per authority rather than a score,
+  because "mint authority live" and "freeze authority live" are different risks with different
+  remedies.
+- **Access model:** free, no key.
+- **Risks:** vendor docs disagree on fee units; the adapter asserts none.
+- **Tags:** OBSERVED (live response), VERIFIED (docs).
+
+### F19 - Authenticity and impersonation
+
+- **Category:** trust. **Evidence:** two different tokens launched in the same minute with identical
+  symbol and name during one monitoring session (OBSERVED via @bark/pumpfun watch).
+- **How Bark should build it:** the lookalike detector in @bark/market-intel (homoglyph folding,
+  edit distance, explained matches) plus a platform-level authenticity claim signed by the creator.
+- **Tags:** OBSERVED, INFERRED (claim design).
+
+---
+
+## Scope 7: open-source goldmines
+
+Top repositories by technique area, from the GitHub search API on 2026-11-18. Stars, license and
+last push are as returned by the API.
+
+| Stars | Repo | License | Lang | Last push | Why it matters |
+| --- | --- | --- | --- | --- | --- |
+| 21,272 | hummingbot/hummingbot | Apache-2.0 | Python | 2026-11-18 | market-making and connector architecture at scale |
+| 6,960 | Drakkar-Software/OctoBot | GPL-3.0 | Python | 2026-11-16 | trading bot framework, strategy modularity |
+| 4,518 | mortdeus/solana-copy-sniper-mev-trading-bot | BSD-3-Clause | Rust | 2026-11-16 | commonly cited; treat as reference for tx construction only |
+| 3,116 | alsk1992/CloddsBot | MIT | TypeScript | 2026-11-13 | TS bot scaffolding |
+| 1,347 | subsquid/squid-sdk | Apache-2.0 | TypeScript | 2026-11-18 | Substreams-based indexing SDK |
+| 1,100 | chainstacklabs/pumpfun-bonkfun-bot | Apache-2.0 | Python | 2026-11-17 | pump.fun and letsbonk launch automation |
+| 1,024 | rpcpool/yellowstone-grpc | AGPL-3.0 | Rust | 2026-11-18 | the Geyser streaming standard |
+| 771 | jito-foundation/jito-solana | Apache-2.0 | Rust | 2026-11-18 | validator client with bundle support |
+| 644 | sevenlabs-hq/carbon | MIT | Rust | 2026-11-12 | modular Solana indexer framework |
+| 529 | WSOL12/Solana-Arbitrage-Bot | MIT | TypeScript | 2026-03-17 | arbitrage path construction |
+| 383 | urani-trade/urani-swap-ts | - | TypeScript | 2026-06-19 | swap SDK comparison |
+| 362 | 0xfnzero/sol-trade-sdk | MIT | Rust | 2026-11-03 | trading SDK with pump/raydium integration |
+| 355 | Shyft-to/solana-defi | - | Rust | 2026-10-06 | DeFi examples from a provider |
+| 287 | ChainBuff/yellowstone-grpc | MIT | TypeScript | 2025-01-03 | TS client for Yellowstone |
+| 243 | anza-xyz/jetstreamer | Apache-2.0 | Rust | 2026-10-15 | validator-side streaming by the Solana core team |
+| 190 | Rabnail-SOL/Solana-PumpFun-Bundler | MIT | TypeScript | 2025-03-19 | bundling technique, useful to understand sniping |
+
+**Caution that belongs in the report:** several high-star "sniper bot" repositories are of unclear
+provenance and quality, and some are outright scams that exfiltrate keys when run. Bark should read
+them for transaction construction ideas and never vendor them. Anything that asks for a private key
+in a config file is malware, not a library.
+
+Not yet covered in this area: research papers, conference talks, Discord and Telegram archives,
+hackathon winners. These need different access than this environment has and are listed in the open
+questions.
+
+# Synthesis
+
+## 1. Top 25 highest-leverage items for Bark, ranked
+
+Ranked by (impact on the product vision) x (confidence from evidence) / (effort). Items already
+implemented in this repository are marked BUILT.
+
+| # | Item | Why it ranks here | Effort |
+| --- | --- | --- | --- |
+| 1 | BUILT - own the decoder layer (curve, AMM, launch, graduation) | Verifiability is Bark's only durable differentiator against gated competitors; it also makes every later feature cheap | done |
+| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | Fastest credible path from zero to quote-to-sign; two of three need only a key | 1-2 weeks |
+| 3 | BUILT - execution state machine and settlement reconciliation | Prevents the single worst UX failure: telling a user a trade failed when it expired, or succeeded when it reverted | done |
+| 4 | BUILT - holder concentration, clustering, bundle detection | Every competitor sells this; ours is explainable and computed from chain | done |
+| 5 | Reserved supply with staged release | Strongest anti-dump mechanic observed anywhere in the set (Aka); differentiates the launchpad | 3-4 weeks |
+| 6 | Milestone-based creator fees | Turns creator rent into aligned incentives; checkable on chain | 2-3 weeks |
+| 7 | Creator + holder fee routes | Table stakes among new launchpads (Montra, Volta, Kleos claim it); accounting-heavy | 3-4 weeks |
+| 8 | Anti-snipe curve rules | The first 10 seconds decide whether a launch is fair | 2 weeks |
+| 9 | BUILT - live launch discovery over websocket | Cheap, no indexer, and it feeds every downstream intelligence surface | done |
+| 10 | Graduated-token coverage: PumpSwap pool + graduation indexing | Most terminals go dead on graduation; this is a visible differentiator | 2-3 weeks |
+| 11 | Authenticity: lookalike detection + signed creator claims | Impersonation is a daily event, observed in one 50-second window | 1-2 weeks |
+| 12 | Wallet labelling with provenance | The missing half of clustering; badges without sources are noise | 4-6 weeks |
+| 13 | PnL from balance deltas, not provider fields | The only way PnL survives fee changes and rent | 2 weeks |
+| 14 | Charts: TradingView Advanced Charts datafeed | Users expect it; Bark supplies the data, the library supplies the interaction | 3-4 weeks |
+| 15 | Order-entry UX: pre-computed orders, one-tap sign | The bots win on interaction speed, not analysis depth | 3 weeks |
+| 16 | Wallet Standard integration | Capability discovery instead of per-wallet adapters | 1 week |
+| 17 | Embedded wallets (Privy or Turnkey) for onboarding | Removes the seed-phrase wall without Bark holding keys | 3-4 weeks |
+| 18 | Risk factors inline in the token page | GoPlus is free and explainable; showing why beats showing a score | 1 week |
+| 19 | Streaming tier (Yellowstone) - only when measured | Deferred deliberately; managed APIs first | 6-8 weeks |
+| 20 | Own indexer (Carbon or Substreams) into ClickHouse | Needed for historical charts and research at scale | 4-6 weeks |
+| 21 | ClickHouse analytics store | Keeps analytics out of the transactional path | 2-3 weeks |
+| 22 | Referral and points economics | Growth loop; design before building | 2 weeks design |
+| 23 | Telegram surface | Where a large share of retail execution happens; do it without custody | 4-6 weeks |
+| 24 | Pyth reference price sanity check | Cheap second opinion that catches venue anomalies | 3 days |
+| 25 | Jito delivery path | Only after latency is measured as the bottleneck | 2 weeks |
+
+## 2. Capability matrix
+
+Cells carry their evidence class. A question mark means the product exists but its behaviour was
+not observable from an unauthenticated network - it is not a claim of absence.
+
+| Capability | pump.fun | Jupiter | bags | Aka | TG bots | BullX/Padre | GMGN/Photon/Axiom | Nansen/Bubblemaps | Bark today |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Token discovery | O | V | O | O | I | O | ? | V | O (launch feed) |
+| Bonding-curve launch | O | - | O | - | - | - | ? | - | BUILT |
+| Graduation to AMM | O | - | ? | - | - | - | ? | - | BUILT (decode) |
+| Swap execution | O | O | O | O | I | I | ? | - | O (Jupiter V2) |
+| Routing across venues | - | O | ? | ? | I | I | ? | - | O |
+| Holder concentration | I | - | ? | ? | - | I | ? | V | BUILT |
+| Wallet clustering | - | - | - | - | - | - | ? | V | BUILT |
+| Bundle/sniper detection | - | - | - | - | I | I | ? | I | BUILT (heuristic) |
+| Token risk factors | - | - | - | - | - | I | ? | V | BUILT (GoPlus) |
+| Authenticity flags | - | - | - | O | - | - | ? | - | BUILT (lookalike) |
+| Copy trading | - | - | - | - | O | I | ? | - | not built |
+| Limit / DCA orders | - | - | - | - | I | I | ? | - | not built |
+| Alerts | - | - | - | - | I | I | ? | V | not built |
+| Mobile app | I | I | - | - | - | - | ? | V | not built |
+| Public API | - | V | - | O | - | - | ? | V | BUILT (library) |
+| On-chain events published | O | n/a | **none** | ? | n/a | n/a | ? | n/a | BUILT (own) |
+
+The row that matters most is the last one. bags, one of the closest business models in the set,
+publishes no program events at all; pump.fun does. Publishing events is a strategic choice, and
+Bark should make it explicitly.
+
+## 3. Gaps no competitor solves well (Bark's opportunities)
+
+1. **The graduation cliff.** Terminals specialise in either curves or AMMs. A token's life changes
+   venue and most tools lose it at exactly that moment. Bark already decodes both.
+2. **Explainable intelligence.** Every competitor ships a "smart money" or "risk" badge with no
+   provenance. The market has been trained to distrust unexplained scores, which is an opening for
+   a product that always shows the evidence.
+3. **Authenticity as a first-class object.** Aka has isOg/isFake; nobody else does. Nobody has
+   signed creator claims that survive a copycat launch.
+4. **Settlement truth.** No public terminal distinguishes expired from reverted from landed in the
+   UI. This is a small implementation and a large trust win.
+5. **Auditable launch mechanics.** Reserved supply exists (Aka) but is not computable by users from
+   public state in any product I could observe. Making the release schedule verifiable end to end
+   would be genuinely new.
+6. **Fee transparency.** Everyone charges; almost nobody shows the full cost of a trade before
+   signing - rent, priority and platform fee together. Jupiter's own payload contains it and the
+   UIs still hide it.
+
+## 4. Build plan
+
+**Now (weeks 0-4): the managed slice plus our own edge**
+
+- Helius key, Jupiter V2 order and execute behind @bark/execution, GoPlus risk inline.
+- Wire @bark/execution into the CLI and a minimal web flow: quote, cost breakdown, expiry, sign,
+  state machine.
+- Ship the discovery feed (already built) into a UI surface.
+- Publish Bark's own event schema for launches, so indexers do not have to parse instructions.
+
+**Next (weeks 4-12): the launchpad and the terminal core**
+
+- Reserved supply with staged release, milestone creator fees, anti-snipe rules on our own curve.
+- Graduated-token pages backed by PumpSwap decoding.
+- Holder graph and clustering UI on top of @bark/market-intel.
+- Charts via TradingView datafeed fed by our own indexer; ClickHouse behind it.
+- Wallet labels with provenance.
+
+**Later (weeks 12-24): scale and moat**
+
+- Own indexer (Carbon or Substreams) replacing managed calls for hot paths.
+- Streaming tier only if p95 data latency is measured as the constraint.
+- Copy trading, limit and DCA orders on top of the execution state machine.
+- Telegram surface without custody.
+- Embedded wallets for onboarding.
+
+## 5. Open questions and what to investigate next
+
+1. **The gated tier.** GMGN, Photon, Axiom, Arkham, Dune, BullX and Padre internals are invisible
+   without an account. Options: partner access, public app-store teardowns, user-provided captures.
+   Claiming their architecture without one of these would be invention.
+2. **Provider economics.** Helius, Triton, QuickNode, Birdeye and Nansen pricing at Bark's expected
+   volume is unknown; this decides the "managed now, self-host later" crossover point.
+3. **Token-2022 coverage.** Transfer fees, transfer hooks and permanent delegates change both risk
+   and settlement. GoPlus reports hooks; how many live tokens use them is unmeasured here.
+4. **Latency reality.** No benchmarks were run. The honest position is that every latency claim in
+   this document is a vendor claim until Bark measures it on its own path.
+5. **Regulatory exposure by design.** Two projects in the landscape already sell stock-quoted
+   launches. Bark's vision says tokenized assets need separate evaluation; the mechanism research
+   should not jump ahead of that decision.
+6. **Papers, talks and community archives.** Not covered this round. Sources to pursue: Solana
+   Breakpoint talks, the jito and Helius engineering blogs, the Solana Foundation research forum,
+   and public Discord archives where projects discuss incidents.
+7. **Multi-chain (AstraSol).** Arc, Hyperliquid and Elysium all appeared as launchpad hosts in the
+   landscape review. Which chain Bark expands to first is a product decision this report should
+   inform, not make.
+
+---
+
+*Round 1 of a living investigation. Sections marked Partial in the coverage tracker are the next
+pass: per-product feature teardowns for the gated tier, the remaining UX and growth research, and
+the papers and talks that this environment could not reach.*
