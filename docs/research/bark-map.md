@@ -47,10 +47,12 @@
 - [Round 18 findings: what the literature actually establishes](#round-18-findings-what-the-literature-actually-establishes)
 - [Round 21 findings: five more documentation sites, and one that lied](#round-21-findings-five-more-documentation-sites-and-one-that-lied)
 - [Round 22 findings: Birdeye and Defined were never really closed](#round-22-findings-birdeye-and-defined-were-never-really-closed)
+- [Round 23 findings: what the blocked tier ships anyway](#round-23-findings-what-the-blocked-tier-ships-anyway)
 - [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -141,6 +143,7 @@ finding; the chapter shows which scope area the finding serves.
 | F48 | Nansen, Cielo and DEX Screener publish real documentation; Padre's llms.txt is a decoy | Round 21 findings: five more documentation sites, and one that lied |
 | F49 | Birdeye prices in compute units and rate-limits per account | Round 22 findings: Birdeye and Defined were never really closed |
 | F50 | Defined.fi documents a composable panel model | Round 22 findings: Birdeye and Defined were never really closed |
+| F51 | Arkham ships an exchange SDK; DexTools ships embeddable widgets; BullX's GitHub org is a stranger | Round 23 findings: what the blocked tier ships anyway |
 
 ## Boundaries: what this investigation does and does not do
 
@@ -1685,7 +1688,7 @@ depth rather than a claim of completeness.
 | Maestro | Shallow - homepage only | F06 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
 | DEX Screener | Medium - API reference and WebSockets docs | F48 |
-| DexTools | Shallow - homepage | F07 |
+| DexTools | Medium - official widget docs repos (chart 69 stars, aggregator 58), no licence | F51 |
 | Nansen | Medium - full API docs, AI agent access | F48 |
 | Cielo | Medium - copy-trading spec, agents, Telegram | F48 |
 | Hyperliquid | Shallow - site, plus Axiom's perps integration | F35 |
@@ -1696,9 +1699,9 @@ depth rather than a claim of completeness.
 | Photon | Blocked - Cloudflare, no docs, no app listing | F08, F40 |
 | Bloom | Blocked - sub-2KB shell, no docs | F07 |
 | Defined.fi | Medium - docs live: launchpad panel, composable layout | F50 |
-| Arkham | Blocked - Cloudflare | F08 |
+| Arkham | Medium - MIT exchange SDK on npm (0.0.1); intelligence platform still gated | F51 |
 
-**Reading the table honestly:** of 32 tracked targets, **7 are deep**, **13 medium**, **9 shallow** and **3 blocked**. The shallow tier is not a failure of effort - BullX, Padre, Photon, Bloom, Arkham, Maestro and DexTools have each been attempted through bundles, documentation subdomains, API hosts and app-store listings, and none yielded observable internals. Round 22 corrected the opposite error: three targets previously recorded as blocked had public documentation all along, so "blocked" now means the documentation subdomain, the API host and the app listing have all been tried.
+**Reading the table honestly:** of 32 tracked targets, **7 are deep**, **15 medium**, **8 shallow** and **2 blocked**. Round 23 moved two more out of the blocked tier and found that one apparent footprint - a GitHub org named bullx - belongs to an unrelated project, which is the kind of collision that turns a sloppy report into a false claim. "Blocked" now means documentation subdomain, API host, app listing, open-source footprint and job board have all been tried.
 shallow tier is not a failure of effort - BullX, Padre, Photon, Bloom, Defined.fi and Arkham were
 attempted through bundles, documentation subdomains and app-store listings, and none yielded
 observable internals. What is *not* covered is therefore an access problem, not a method problem,
@@ -1960,6 +1963,45 @@ The corrected rule for this report: a target is only "blocked" after the documen
 the API host and the app-store listing have all been attempted. BullX, Bloom, Photon, Arkham,
 Maestro and DexTools now meet that bar and remain blocked; Birdeye and Defined did not, and their
 rows are corrected in the coverage audit.
+
+## Round 23 findings: what the blocked tier ships anyway
+
+The corrected rule says a target is blocked only after docs, API host, app listing and - this round -
+its open-source footprint and hiring surface have been tried. Two of the six turned out to ship
+something. One turned out to be a name collision.
+
+### F51 - Arkham ships an exchange SDK; DexTools ships embeddable widgets; BullX's GitHub org is a stranger
+
+- **Category:** competitor intelligence. **URLs:** npmjs.com/package/@arkhamintelligence/sdk,
+  github.com/dextools-io/chart-widget
+- **What was found (OBSERVED):**
+  - **Arkham** publishes **@arkhamintelligence/sdk** on npm: **MIT**, version **0.0.1**, published
+    2025-10-15, depending only on ws. Its description is "Arkham **Exchange** TypeScript SDK" and the
+    repository is arkhamintelligence/arkham-sdk-typescript with **0 stars** and no activity since
+    publication. So the open surface is the exchange product, not the intelligence platform, and it
+    is an alpha. Arkham's intelligence side remains Cloudflare-gated.
+  - **DexTools** runs a real GitHub org, **dextools-io**, whose most visible repos are documentation
+    for embeddable widgets: **chart-widget (69 stars, updated 2026-11-09)** and **aggregator-widget
+    (58 stars)**. The chart widget README is explicit that it is a public documentation repo, that
+    it renders an iframe for any pool, and that chart display is provided by **TradingView**. Neither
+    repo carries a license, so the code is readable but not reusable.
+  - **BullX's GitHub org is a stranger.** github.com/bullx exists, but its repositories are a
+    password vault, "internetsheild", "windowscleaner" and a RAG project - unrelated to the trading
+    terminal. Attributing them to BullX would be a fabrication, and this is the kind of collision a
+    less careful report would have cited as a finding.
+  - **Job boards yielded nothing.** None of the six blocked targets has a public Ashby or Greenhouse
+    board under its obvious slug, so hiring-surface reconnaissance is closed for all of them.
+- **Why it matters for Bark:** the DexTools widget is a distribution strategy, not a feature. A chart
+  that any site can embed, with "powered by" attribution, spreads the brand across the long tail of
+  token pages that Bark would otherwise have to acquire one by one. That is cheaper than marketing
+  and it compounds.
+- **How Bark should build it:** ship a Bark chart widget (lightweight-charts inside an iframe with a
+  single embed script) before shipping a mobile app. It reuses the charting decision from F33, gives
+  every launchpad and token page a reason to link back, and creates a surface where "we show the
+  total cost and the release schedule" is visible to people who are not yet users.
+- **Risks:** widgets are an abuse surface (embedded on phishing sites) and a support burden. Bark
+  needs an allowlist or a signed embed parameter, and a kill switch per partner.
+- **Tags:** OBSERVED (npm metadata, repos, README), VERIFIED (package license and versions).
 
 ## Appendix A: consolidated fee and take-rate table
 
