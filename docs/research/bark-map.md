@@ -38,11 +38,13 @@
 - [3. Gaps no competitor solves well (Bark's opportunities)](#3-gaps-no-competitor-solves-well-barks-opportunities)
 - [4. Build plan](#4-build-plan)
 - [5. Open questions and what to investigate next](#5-open-questions-and-what-to-investigate-next)
-- [Consolidated top 25 (supersedes the round 3-5 revisions)](#consolidated-top-25-supersedes-the-round-3-5-revisions)
+- [Final synthesis: top 25 re-derived from all 42 findings](#final-synthesis-top-25-re-derived-from-all-42-findings)
+- [Launch mechanics: the matrix Bark's engineers should design against](#launch-mechanics-the-matrix-barks-engineers-should-design-against)
 - [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -1471,49 +1473,88 @@ the papers and talks that this environment could not reach.*
 
 ---
 
-## Consolidated top 25 (supersedes the round 3-5 revisions)
+## Final synthesis: top 25 re-derived from all 42 findings
 
-Rounds 3, 4 and 5 appended deltas to the original ranking. This is the merged list after round 6,
-and it replaces them. Positions without a note are unchanged from the original.
+The consolidated list in the previous section was assembled incrementally. This one is derived in a
+single pass from the full evidence set, with each item tied to the findings that justify it, and it
+supersedes every earlier ranking in this document.
 
-| # | Item | Change | Effort |
+| # | Item | Justified by | Effort |
 | --- | --- | --- | --- |
-| 1 | BUILT - own the decoder layer | - | done |
-| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | - | 1-2 weeks |
-| 3 | Configurable launch parameters (the six Raydium knobs) | up from 5 | 3-4 weeks |
-| 4 | BUILT - execution state machine + settlement reconciliation | - | done |
-| 5 | BUILT - concentration, clustering, bundle detection | - | done |
-| 6 | Decaying fee schedule as anti-snipe | new (replaces F08) | 2 weeks |
-| 7 | Reserved supply with staged release | down from 5 | 3-4 weeks |
-| 8 | Milestone-based creator fees | - | 2-3 weeks |
-| 9 | Creator + holder fee routes | - | 3-4 weeks |
-| 10 | Order-entry UX: pre-computed orders, total-cost display | up from 15 | 3 weeks |
-| 11 | Charting on lightweight-charts behind our abstraction | up from 14 | 2-3 weeks |
-| 12 | Referral graph + tiered cashback (fee rebate, not yield) | new | 3 weeks |
-| 13 | Wallet labels with provenance, including trader-scan parity | down from 12 | 4-6 weeks |
-| 14 | BUILT - live launch discovery over websocket | - | done |
-| 15 | Graduated-token coverage via PumpSwap decoding | - | 2-3 weeks |
-| 16 | Authenticity: lookalike detection + signed creator claims | - | 1-2 weeks |
-| 17 | PnL from balance deltas, not provider fields | - | 2 weeks |
-| 18 | Public explainable metrics API | new (GMGN/Raydium are selling this) | 4 weeks |
-| 19 | Wallet Standard integration | - | 1 week |
-| 20 | Embedded wallets for onboarding (no custody) | - | 3-4 weeks |
-| 21 | Risk factors inline in the token page | - | 1 week |
-| 22 | Own indexer (Carbon/Substreams) + ClickHouse | - | 4-6 weeks |
-| 23 | Streaming tier (Yellowstone) - only when measured | - | 6-8 weeks |
-| 24 | Telegram surface without custody | - | 4-6 weeks |
-| 25 | Jito delivery path | - | 2 weeks |
+| 1 | Own the decoder layer - curve, AMM, launch, graduation | F01, F02, F04 (competitors publish no or few events) | done |
+| 2 | Managed slice: Helius + Jupiter V2 + GoPlus | F09, F03, F18, F42 (113 ms quote, 340 ms risk) | 1-2 weeks |
+| 3 | Configurable launch parameters | F25 (six Raydium knobs), F26 (Meteora design space) | 3-4 weeks |
+| 4 | Execution state machine + settlement reconciliation | F03, F27 (fees are the product) | done |
+| 5 | Concentration, clustering, bundle detection | F16, F17, F39 | done |
+| 6 | Decaying fee schedule as anti-snipe | F26 (cliff + linear/exponential), F27 | 2 weeks |
+| 7 | Reserved supply with staged release | F05 (Aka), F25 (vesting) | 3-4 weeks |
+| 8 | Milestone-based creator fees | F25 (two-phase creator fees) | 2-3 weeks |
+| 9 | Creator + holder fee routes | F25, F27, F28 | 3-4 weeks |
+| 10 | Order entry: pre-computed orders, total cost shown | F34, F42 (routing is not the bottleneck) | 3 weeks |
+| 11 | Charting on lightweight-charts behind our abstraction | F33 (Advanced Charts ships no data) | 2-3 weeks |
+| 12 | Referral graph + tiered cashback, as a fee rebate | F28, F29, F30, F35 (Axiom's exact tiers) | 3 weeks |
+| 13 | Wallet labels with provenance and trader-scan parity | F16, F35 (Axiom Trader Scan), F39 | 4-6 weeks |
+| 14 | Live launch discovery over websocket | F01, F14 | done |
+| 15 | Graduated-token coverage via PumpSwap decoding | F02 | 2-3 weeks |
+| 16 | Authenticity: lookalike detection + signed creator claims | F19, F05 (isOg/isFake), F25 (permissionless risk) | 1-2 weeks |
+| 17 | PnL from balance deltas, not provider fields | F03, F42, @bark/execution | 2 weeks |
+| 18 | Public explainable metrics API | F36 (GMGN Agent API), F24 (Raydium services) | 4 weeks |
+| 19 | Honeypot detection via sell-path simulation | F37 (simulate, do not guess) | 2 weeks |
+| 20 | Instrument the four unmeasured latency gaps | F42 (three of six questions unanswerable) | 1 week |
+| 21 | Wallet Standard integration | F22 (wallet provider concentration) | 1 week |
+| 22 | Embedded wallets for onboarding, never custody | F22, F31 | 3-4 weeks |
+| 23 | Risk factors inline on the token page | F18, F36 (GMGN's 30% top-10 rule) | 1 week |
+| 24 | Own indexer + ClickHouse for history and research | F13, F15, F42 | 4-6 weeks |
+| 25 | Telegram surface without custody | F06, F30 | 4-6 weeks |
 
-Two additions are load-bearing. **#18 (public explainable API)** exists because GMGN now sells
-"snipers, insiders, bundled wallets" as an agent API and Raydium sells launch data services: if
-Bark does not publish its own metrics, the intelligence layer becomes a commodity that competitors
-resell into Bark's market. **#12 (referral + cashback)** exists because BONKbot and Axiom have
-proven that the payout graph, not the chart, is what retains a trader.
+**Deferred deliberately:** the streaming tier (F11, F23 in the earlier list) and a Jito delivery
+path (F10) stay out of the top 25 until #20 produces numbers showing data latency or inclusion
+latency is the constraint. Buying infrastructure before measuring the bottleneck is how teams end
+up with an expensive streaming tier and an unchanged user experience.
 
-Item 3 moving up is the consequence of reading both launch specifications: the parameter surface is
-the product, and Bark cannot decide it late.
+### What changed from the previous list, and why
+
+- **Honeypot simulation enters at 19.** Round 7 established that a simulated sell is the only
+  unfakeable check, and no competitor documents one. That is a differentiator, not a nice-to-have.
+- **Latency instrumentation enters at 20.** Round 10 showed three of six performance questions
+  cannot be answered today. An unmeasured product cannot improve, and the instrumentation is
+  nearly free because the execution layer already timestamps transitions.
+- **Streaming and Jito leave the top 25** to the deferred list above. Both are correct
+  technologies applied at the wrong time.
+- **Everything else keeps its position**, because the evidence behind it did not change.
 
 ---
+
+## Launch mechanics: the matrix Bark's engineers should design against
+
+Five venues, side by side, from on-chain observation and vendor documentation. This is the table
+that decides what Bark's first product actually is.
+
+| | pump.fun | Raydium LaunchLab | Meteora DBC | Aka | bags |
+| --- | --- | --- | --- | --- | --- |
+| Curve | constant product over virtual reserves | bonding curve, default or custom | unbounded segments, **up to 16 points** | unknown | unknown |
+| Supply on curve | 793.1M of 1.073B virtual | **51-80%** configurable | configurable | **65% reserved**, staged | unknown |
+| Graduation | derived ~85.005 SOL | **85 SOL** fixed, or from **24 SOL** custom | configurable quote threshold | staged drops | unknown |
+| Graduation trigger | automatic at threshold | **first transaction past threshold**, callable by anyone | at configured threshold | time-gated rounds | unknown |
+| Post-graduation | PumpSwap AMM | Raydium **CPMM** | Meteora **DAMM v2** | unknown | unknown |
+| Fee model | 95 bps protocol + 30 bps creator | platform-set creator fee, two phases | **base + dynamic**, with cliff/linear/exponential scheduler | unknown | creator revenue share |
+| Referral | none observed | **0.1%** per trade | supported | unknown | unknown |
+| Events published | **yes**, IDL in MIT SDK | yes (data services) | documented | unknown | **none** |
+| Evidence | OBSERVED | VERIFIED | VERIFIED | OBSERVED | OBSERVED |
+
+Three readings of this table:
+
+1. **The graduation trigger is a design decision.** pump.fun and Raydium fire automatically at a
+   threshold; Aka gates on time. The first creates a race (which is what snipers exploit), the
+   second creates a schedule. Bark can do better than both by making the release schedule
+   *computable before launch* and *verifiable after*.
+2. **Only one venue has a decaying fee.** Meteora. Everyone else charges flat, which is why
+   sniping is profitable on every other launchpad: the first block costs the same as the
+   thousandth. Pricing the early blocks is the cheapest fairness mechanism available.
+3. **Only pump.fun publishes events.** The rest either publish none or publish behind a service.
+   Bark publishing its own event schema is a structural advantage for every integration built on
+   top of it.
+
 
 ## Appendix A: consolidated fee and take-rate table
 
