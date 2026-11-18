@@ -1,0 +1,290 @@
+{
+  "CI_discovery_result_sha256": "3812c5412b1db07353029d5f49fd28572caa95053131bf1f405d7902cfef6fcc",
+  "YAML_changes": false,
+  "actual_native_provider_or_key_calls": false,
+  "canonical_script_paths": [
+    "scripts/bark_deepseek_auth_v1/profiles.py",
+    "scripts/bark_deepseek_auth_v1/entry.py"
+  ],
+  "existing_helper_sha256": "0b75f7caf27c1adefa622433b8848ca982df8f1c3b73fa9573f350176c3e6735",
+  "existing_test_module_sha256": "e9bbe4fd6101b5d8c86eb5688af118c0cab82e52369c486936b393bf1966f06d",
+  "file_count": 66,
+  "files": {
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/MANIFEST.json": {
+      "bytes": 7399,
+      "sha256": "4cc931a992ff1602e478943c69900890aba9a024c81753bbd0155165b1443da9"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_app.py": {
+      "bytes": 15866,
+      "sha256": "1b12959c97c18b7bdd44948dccded2b0479a9fc32a4fde5496e4d9e0d2eb839d"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_merge.py": {
+      "bytes": 25670,
+      "sha256": "38b6dd1e1fefef23c87e2b76380a57a4b930471e49accadfa8066b11102e49af"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_control_publish.py": {
+      "bytes": 26468,
+      "sha256": "ce899b82eaf14eed26448546dc40b8124ff98e1ec6227ac8dcfe26ee8d579876"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/scripts/bark_handoff.py": {
+      "bytes": 19873,
+      "sha256": "cee937adce56d8acf3acee75042ff9abc1eaac4b583d9dd9baf51a5beb3d9f0c"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/dependencies/tests/test_bark_control_merge.py": {
+      "bytes": 32199,
+      "sha256": "6b2278a7eb42cadd2187d0f604fbf7483f5c20dd52f63b9201b7e3537e750e87"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ACTUAL-POLICY-DIAGNOSTIC.json": {
+      "bytes": 12171,
+      "sha256": "3e7dce4cb69ba491aaf9cd10732c6f714bfabfb462efbbd3adaa3762f92756e6"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ALL-OFFLINE-TESTS.txt": {
+      "bytes": 6460,
+      "sha256": "6ce3e8b6a41b1865b274f78696ac175e3da158bb7d2c1bf65bd1e3939133a771"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/CORE-SOURCE-RESULT.json": {
+      "bytes": 747,
+      "sha256": "e1438ff31700d8df7b0d0da1522e266dd436015af8e7b19439088a7b7f52af3f"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/MANIFEST.json": {
+      "bytes": 6273,
+      "sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/README.md": {
+      "bytes": 2067,
+      "sha256": "28c53265fa3137fcd027e89a85c2b51b0a5d549794c8c7922dba518c68c29d4c"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-DEVELOPMENT-RESULT.json": {
+      "bytes": 515,
+      "sha256": "e63515ca4e4de30155ccae8f76bfbd88ffe18cca81da5be0571672e4d311410f"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-EXTRA-TEMPLATE.json": {
+      "bytes": 2389,
+      "sha256": "0ef55786e8a76d8316f4b2159dd6c61d9283f87f39b6296a31112207a8506bc1"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-LAUNCHER-CHECK.json": {
+      "bytes": 226,
+      "sha256": "cf59ce737db0f15c923facc4ae9809479eb879d4a9263b70df8b60b399ac5c04"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-OFFLINE-14.txt": {
+      "bytes": 1855,
+      "sha256": "32d2b1c8355b5c087eec814c055830e9fe4f8daa2da2061aef47868cf78df160"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-OFFLINE-TESTS.txt": {
+      "bytes": 1983,
+      "sha256": "ce76ef297d682a8be83a76393ae8dffc59e6c8097d8e306347df3c678bb3571f"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/RECOVERY-README.md": {
+      "bytes": 1710,
+      "sha256": "677fdc398613021700d0b85e0c007356513960d0f26214c3b323f75224a3887b"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/TIMESTAMP-CHANGE.patch": {
+      "bytes": 10012,
+      "sha256": "bc1a1c8b168e9c6f4df7fc4491bd267cf1b6afd981ad1d43b19262a99e408e39"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/MANIFEST-R3.json": {
+      "bytes": 4001,
+      "sha256": "9825f5ca53be1bdc80d5fff17c1c5dee47d2db2319da58433fa0304e7dbd2ae4"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/owner_entry.py": {
+      "bytes": 8718,
+      "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/ref_fence_adapter.py": {
+      "bytes": 14210,
+      "sha256": "6e45967b5722b3a2f4915f0dd0da3d2d39341d80634df5b5918d2cbf14274ed5"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/test_owner_entry.py": {
+      "bytes": 8210,
+      "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/before/test_ref_fence_adapter.py": {
+      "bytes": 11697,
+      "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/independent-core-review/OFFLINE-RESULT.txt": {
+      "bytes": 3098,
+      "sha256": "ecacad57e6028ed7a9e3357d0db01db71c2c6b77edfab21e9d57077755191e9a"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/independent-core-review/REPORT.json": {
+      "bytes": 1960,
+      "sha256": "cc0e1ebd5966662f6af8446e18097bf4ec3b3906419657a29f9d6a64768e7c8f"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/merge-pr24-recovery.command": {
+      "bytes": 315,
+      "sha256": "5b4f8800df8025f58c0540201634a6ab99de843984ced4589172c4dca49efad6"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/owner_entry.py": {
+      "bytes": 8823,
+      "sha256": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json": {
+      "bytes": 1090,
+      "sha256": "344cbfb937995645d469d0682c7d4c7edd95bec74b5edc9202033a3971b341fe"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.FAILURE.json": {
+      "bytes": 243,
+      "sha256": "0677bf7d35e4c59a16abe9cec169903e4e79c9396835b1d49f276e44ea6c7a93"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-holds/pr24-reviewed-source-merge-20261108.json": {
+      "bytes": 6406,
+      "sha256": "301a58e83c52883b43ad78958c1745aba4ef3553407e143cc7333e176c732f61"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.json": {
+      "bytes": 3237,
+      "sha256": "1bd1058445c6f9ed7c968e27c4c0431bfdb8bf0dba16f484ecf35400b50fad26"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-qualifications/pr24-reviewed-source-merge-20261108.ref-fence.json": {
+      "bytes": 3434,
+      "sha256": "248817fb04c1306d200494fa9bb776f7f1caa882c37a739c83f7d82a3f0b24f1"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.json": {
+      "bytes": 1085,
+      "sha256": "ac6575e1807e995bd821f63692b0b7220cf1caa154c14ef931e6007c093d8476"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/merge-requests/pr24-reviewed-source-merge-20261108.ref-fence-proof.json": {
+      "bytes": 3568,
+      "sha256": "d9aaa3fb0949f5e4e2a6168bbf3f23631057f4a8183635d3d3d031e7aaa4e7b3"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-before/owner_entry_R3.py": {
+      "bytes": 8718,
+      "sha256": "a7fd49844b86d75b316c417bcc02eb62c152909c371d34546dbc5caa6b722e9f"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/FIRST-TEST-RESULT.json": {
+      "bytes": 426,
+      "sha256": "58847f791ab74bf4045491f098d11024539a0aa7549ff16c2cbc3131da1a3c0a"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/recovery_entry.py": {
+      "bytes": 13248,
+      "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery-development-initial/test_recovery_entry.py": {
+      "bytes": 11727,
+      "sha256": "cd3e0c5b5ecd1f2b807bc9f88ba77262749fb15f492e684f1e266ccdd3e0d781"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/recovery_entry.py": {
+      "bytes": 13248,
+      "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/ref_fence_adapter.py": {
+      "bytes": 16326,
+      "sha256": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_owner_entry.py": {
+      "bytes": 8210,
+      "sha256": "485f5da7b5e5f163f5a073f911d4053264cf941b876dfccb0086d094ad576013"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_recovery_entry.py": {
+      "bytes": 14036,
+      "sha256": "56ac2ee5856cc06f46887471a487170c952491de5b79a41a906fbfad0c98bae3"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_ref_fence_adapter.py": {
+      "bytes": 11697,
+      "sha256": "c0929389b5534ccfaaf73eb84ed839bd25383450984edc87cdd1e52b444de45b"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/source/test_timestamp_repair.py": {
+      "bytes": 5437,
+      "sha256": "b4f5a208dcd78b7a5ca1b6e20c98cef603e002e09c0dc7f1cac37cc316758542"
+    },
+    "docs/bark/workflow-v2/permission-tests/control-ref-fence-r4-20261108/test_r4_combined.py": {
+      "bytes": 4415,
+      "sha256": "b61577e5e982707086280db14398da0afac09183baa5e5b42f38a8bc5895557d"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/MANIFEST.json": {
+      "bytes": 2588,
+      "sha256": "e5622dc0579ca81df683fa0462a5c189f4a41304a7388b3dd60d95c4a391ead2"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/adapted/test_driver.py": {
+      "bytes": 42452,
+      "sha256": "a8eaf84b529c75679f1dd434196cfe1f8aaa5c6b4e9cc86dc6d8cae4348ad545"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/adapted/test_operational_auth.py": {
+      "bytes": 51472,
+      "sha256": "3ad8d2d54a201d5c8a75376b6bd0a96e5c8bab99ec7dd78b13e0395700191310"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/DOCS-PROVENANCE.json": {
+      "bytes": 577,
+      "sha256": "3837c4c9eb28261fe0096054ccb954312d4beb87c6021bc753be71144595fa3b"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/MANIFEST.json": {
+      "bytes": 2091,
+      "sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/OFFLINE-RESULT.json": {
+      "bytes": 316,
+      "sha256": "dc4469dc4082e0a26b7b18a9315e8c4d4dec40d7aa05b23fafa55d322541c54d"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/README.md": {
+      "bytes": 3578,
+      "sha256": "5cb0e0a8b14923700522cad27ce9d2b1209cbab962d985b33f4ffb36703ebc05"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE-PINS.json": {
+      "bytes": 488,
+      "sha256": "378a14fca3b46c88b7408e444d00078491d0ab4ba2cc1c44a415e01146e27c0f"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/SOURCE.patch": {
+      "bytes": 2268,
+      "sha256": "de12fe2eb5279c711b65ba3800b6e6bf0d9e40fbfcd3881ff71c1c813084f64f"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/entry.py": {
+      "bytes": 18276,
+      "sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/before/profiles.py": {
+      "bytes": 3284,
+      "sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/entry.py": {
+      "bytes": 18294,
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/candidate/profiles.py": {
+      "bytes": 3808,
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/fixtures/working-2.config.toml": {
+      "bytes": 3008,
+      "sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/OBSERVED-RESULT.json": {
+      "bytes": 290,
+      "sha256": "9e15a9e72cac2211686239ada7df8ab337cb11b4cfc08e65d67260acef5e30b2"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/initial-test/test_refinement.py": {
+      "bytes": 5460,
+      "sha256": "f497d3f0fef22abbfeab9f0742a345135f6df8475c9da6b8c834c7215f4538ca"
+    },
+    "docs/bark/workflow-v2/permission-tests/deepseek-file-scope-20261108/source/test_refinement.py": {
+      "bytes": 5469,
+      "sha256": "a16a703fa315b4ad3e8b6beec493b604779f20a6b30319b99c190f9f536387b9"
+    },
+    "docs/bark/workflow-v2/permission-tests/portable_source_views.py": {
+      "bytes": 21335,
+      "sha256": "23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75"
+    },
+    "scripts/bark_deepseek_auth_v1/entry.py": {
+      "bytes": 18294,
+      "sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f"
+    },
+    "scripts/bark_deepseek_auth_v1/profiles.py": {
+      "bytes": 3808,
+      "sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+    },
+    "tests/test_bark_deepseek_preparation.py": {
+      "bytes": 8049,
+      "sha256": "76477571b263b70ec1952e6f34cc5a2a712a255ad16195bca17550bd335f15c0"
+    }
+  },
+  "installed": false,
+  "nested_methods_are_not_unique": true,
+  "new_helper_sha256": "23c5af0b9a6ac8d0c2dcc0f0ada97e67dc7864f16903b851e6d229e52c800f75",
+  "new_nested_method_counts": {
+    "file_scope": 134,
+    "ref_fence_r4": 47
+  },
+  "new_test_module_sha256": "76477571b263b70ec1952e6f34cc5a2a712a255ad16195bca17550bd335f15c0",
+  "outer_test_count": 7,
+  "published": false,
+  "schema": "BARK_TASK003_SCOPE_R4_CI_EXTENSION_V1",
+  "status": "FROZEN_SOURCE_ONLY_NOT_PUBLISHED_NOT_INSTALLED"
+}

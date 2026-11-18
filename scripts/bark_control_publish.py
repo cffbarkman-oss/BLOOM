@@ -22,7 +22,7 @@ import bark_handoff as handoff
 
 PREFIX='/repos/'+app.REPO
 BASES={'main','workstreams/ps04-integration-2026-10-26'}
-PARENTS=BASES|{'migration/workflow-v2-2026-10-28','control/control-authentication-recovery-20261031'}
+PARENTS=BASES|{'migration/workflow-v2-2026-10-28','control/control-authentication-recovery-20261031','control/worker-file-scope-closeout-20261108'}
 ROOTS={'docs','scripts','tests','phase-a','qualification'}
 ENTRYPOINTS={'AGENTS.md','CLAUDE.md'}
 LIMIT=8*1024*1024
@@ -289,6 +289,10 @@ def publish(data,client,log,*,verified_source_parent=None):
     number=result.get('number');app.require(type(number) is int and number>0,'Invalid PR number')
     url='https://github.com/'+app.REPO+'/pull/'+str(number)
     app.require(result.get('html_url')==url,'Unexpected PR URL');log('pr',{'number':number,'url':url,'sha':commit})
+    # The created artifact is acknowledged before any late-base failure; a
+    # consumed operation can only reconcile and never repeat the PR POST.
+    app.require(result.get('base',{}).get('sha')==p['base_sha'],
+                'PR base commit differs from accepted base; preserve created PR and reconcile')
     app.require(client.call('GET',branch_path(p['head_branch']))['object']['sha']==commit,'Head changed after PR creation')
     return {'operation_id':p['operation_id'],'commit':commit,'source_parent_commit':source_parent,'commit_attribution':attribution,'pr_url':url,'pr_number':number,'draft':True,'merged':False,'human_review_eligibility_tested':False,'CI_status':'NOT_QUALIFIED_BY_PUBLICATION','V2_active':False}
 

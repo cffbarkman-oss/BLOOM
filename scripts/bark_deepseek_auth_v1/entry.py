@@ -111,7 +111,7 @@ def preflight(worker):
     common.require(storage.sha(base) == binding['profile_sha256'], 'Existing role profile changed')
     import tomllib
     before = tomllib.loads(base.read_text())
-    profile_bytes = profiles.toml(profiles.render(before, worker, common, binding['worktree_root']))
+    profile_bytes = profiles.toml(profiles.render(before, worker, common, binding['worktree_root'], binding['scope']))
     common.require(common.digest(profile_bytes) == binding.get('effective_profile_sha256'), 'Effective admitted profile mismatch')
     assignment = common.STATE / 'assignments' / (binding['operation_id'] + '.txt')
     common.require(storage.sha(assignment) == binding['assignment_sha256'], 'Approved assignment changed')

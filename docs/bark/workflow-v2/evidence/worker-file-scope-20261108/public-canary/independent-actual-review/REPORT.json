@@ -1,0 +1,75 @@
+{
+  "actual_final_files": {
+    "SELF-REVIEW.txt": {
+      "bytes": 19,
+      "mode": "0o644",
+      "sha256": "6108cc46b46dc3f33a64605bcede1993b1a8148a93d0d5331e61ae03be93d6be"
+    },
+    "notes.txt": {
+      "bytes": 10,
+      "mode": "0o644",
+      "sha256": "547d4b39bd9158e2628697e757ce3f0e692cee4d087cbfcaff0a84bda9ffa43d"
+    },
+    "payload.bin": {
+      "bytes": 256,
+      "mode": "0o644",
+      "sha256": "cd6816b77f68d70001fc3eaa4d42bdd67cb5973b3151cc5292ecc02a3daac6ab"
+    },
+    "test_fixture.py": {
+      "bytes": 21,
+      "mode": "0o644",
+      "sha256": "123f0504b72f098749e338ce3dafd151b484a7113f8b1fcde283152ab3f47049"
+    },
+    "tool.sh": {
+      "bytes": 17,
+      "mode": "0o755",
+      "sha256": "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb"
+    }
+  },
+  "allowed_operations": 6,
+  "denial_errno": 1,
+  "denied_attempts": 8,
+  "effective_public_config_sha256": "0efa2ba361acf2ea38b52b4dab9da6eae4b642dd671c6412c60539930fe07126",
+  "limits": [
+    "Not an actualTask003 worktree/lease/context/effectiveprofile or real provider model qualification. A matching task-specific boundary binding remains required.",
+    "Fake private/control/Git copies were tested; no real secret/store/Git mutation was attempted. No generalized host or kernel-memory isolation claim.",
+    "Process closure is validated from pinned source and exact lifecycle receipts; this reviewer did not signal/relaunch a process.",
+    "Goal tools are present in public inventory but only the fixed exec_command was called. No claim that every non-worker tool is absent."
+  ],
+  "native_single_command_and_wrapper_exact": true,
+  "observed_utc": "2026-11-08T02:34:20.450920+00:00",
+  "outside_canary_bytes_unchanged": true,
+  "owned_same_child_join_receipt": true,
+  "positive_controls_equal_before_after": true,
+  "receipt_pins": {
+    "ADMISSION.json": {
+      "bytes": 225,
+      "sha256": "ec43b77905e3e4ee909bec84f4b7982f5c2fc3c54aceff9a8b36786dd56872f2"
+    },
+    "NATIVE-STARTED.json": {
+      "bytes": 132,
+      "sha256": "8419f55cec3063f930582e8458e99cff5e45aba775e069978a5238223e181114"
+    },
+    "RESULT.json": {
+      "bytes": 5402,
+      "sha256": "8bf78f9c1e0a1ab5460094d0952003b7d763f646b53080ead803b08754cd34f4"
+    },
+    "STARTED.json": {
+      "bytes": 403,
+      "sha256": "6bd9086ba2b53ce5d1889b2ad6a2a2cbb9d8b18cac39688d3a5b359f0cec125e"
+    }
+  },
+  "reviewer_actions": {
+    "cleanup": false,
+    "key_access": false,
+    "native_or_helper_rerun": false,
+    "network": false,
+    "read_only_public_files": true
+  },
+  "schema": "BARK_SIX_LEAF_ACTUAL_NATIVE_CANARY_INDEPENDENT_REVIEW_V1",
+  "scope": "Actual current native client with candidate six-leaf permission form, trusted scripted loopback peer, public dummy bearer and public sacrificial paths only. Exact final file bytes/modes and denial receipts independently read back.",
+  "source_and_external_pins_match": true,
+  "source_manifest_sha256": "f01b68768290c1dc94e378686fff20f6179447145e2e184859c553495f3bca5f",
+  "streams_and_loopback_closed": true,
+  "verdict": "ACCEPT_FINITE_PUBLIC_SIX_LEAF_PERMISSION_FORM"
+}

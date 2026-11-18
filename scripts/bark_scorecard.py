@@ -58,7 +58,8 @@ def measure(export):
     rows=[]
     for (worker,model),data in sorted(workers.items()):
         if not data['usage_samples']:data['provider_tokens']=None
-        data['actual_account_cost_usd']=str(data.pop('account_cost')) if data['cost_sources'] else None
+        account_cost=data.pop('account_cost')
+        data['actual_account_cost_usd']=str(account_cost) if data['cost_sources'] else None
         rows.append({'worker':worker,'model':model,**data})
     return {'source':export['source'],'retrieved_at':export['retrieved_at'],'scope':export['scope'],
             'status_counts':dict(counts),'accepted_tasks':counts['Merged & Verified'],

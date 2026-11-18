@@ -180,7 +180,7 @@
     "status": "APPROVED_BY_EXPLICIT_CURRENT_USER_REPLY",
     "task": "002"
   },
-  "current_status_precedence": "Latest dated construction observation is latest_end_of_construction_observations_20261108. Actual third ref rule26780130 was created/read back while prior rules remain recorded; this is not old-host shutdown or V2 activation. The current public-dummy native protocol observed exact zsh-c wrapping and collaboration suppression with agents.enabled=false; goals remain advertised. Seven ordinary-worker profile changes and revised driver/auth sources are reviewed preparation, not live installation or provider qualification. Preserve all1510 requirement rows, previous106 evidence records and master/stage/task statuses. Whole-bundle review/publication, real hostedCI and human approval, exact task admission/manual provider pilot, retirement/rollback/concurrency/metrics and authority-transfer gates remain.",
+  "current_status_precedence": "Latest independent overnight progress is latest_overnight_progress_20261108: one synthetic13-process handoff/inbox/closure/restore fixture verified after its explicit preserved intake-state continuation, not actual13model concurrency; the2-file local publisher read-parent extension was independently adopted and its maintenance window closed. A3-file scope updater is reviewed source only. PR25 remains the published FAILED-CI draft at71fe0a97; prepare one consolidated repair draft reusing that source, preserving original failure and all gates. NarrowedDeepSeeksource/Task003 remain unadopted/unallocated/unlaunched. No requirement row/stage/readiness promotion, credential access, global CONTROL transfer or V2 activation.",
   "current_status_precedence_history": [
     {
       "observed_before": "2026-11-07T18:25:50.551615+00:00",
@@ -416,6 +416,14 @@
       "002": 17
     }
   },
+  "grok_update_precedence_history": [
+    {
+      "current_status_precedence": "Latest dated publication/preservation observation is latest_postpublication_and_preservation_observations_20261108. PR24 exact483-file source atf7cedc2f is published and Ready with six same-head CI checks; it is unmerged and runtime integration remainsc244949c. The published107-entry base is preserved, all106 prior evidence entries and1510 requirement rows/statuses remain exact, and one dated observation is appended. Inert restoration and remote archive/index preservation passed in their finite scopes. InstallerR2 is source-only/unapplied. GrokR3 remains for owner manual dispatch with no successful update result observed. These facts do not establish worker qualification, concurrency, live rollback, oldhost shutdown, CONTROL transfer or activation. Human review, exact installation/admission and owner manual operations remain distinct.",
+      "preserved_utc": "2026-11-08T01:29:38.650588+00:00",
+      "source_file_sha256": "2abb3f8d6f6593dad3f56a289bbde505788e7d3624edaacb57f8dd7e7cf667a5",
+      "updated_utc": "2026-11-08T01:22:57.659830+00:00"
+    }
+  ],
   "historical_blockers_before_Task002_postmerge": [
     "Current final remote writer/scheduler and effective old automatic/live entrypoint retirement observations before cutover; original preservation/freeze and scoped legacy-console retirement remain verified.",
     "Task002 exact publication/hostedCI verified; genuine human review, separately authorized merge and postmerge remain. Broader individual/parallel/rollback/cutover gates are not credited by this finite component.",
@@ -1204,6 +1212,21 @@
     "utc": "2026-11-06T22:07:37.491694+00:00",
     "verdict": "HUMAN_APPROVAL_VERIFIED_AND_DUMMY_CREDENTIAL_BOUNDARY_FAILED",
     "worker_or_provider_execution": false
+  },
+  "latest_Grok_finite_update_acceptance_20261108": {
+    "Research_commit": "289bce8738e9947675fe32b7ead9f0683bfb3742",
+    "V2_active": false,
+    "acceptance_comment": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715619919",
+    "broader_Grok_and_stage_requirements_unchanged": true,
+    "evidence": "evidence/GROK-FINITE-CREATE-UPDATE-ACCEPTANCE-20261108.json",
+    "observed_utc": "2026-11-08T01:29:38.650588+00:00",
+    "prior_stop_preserved": true,
+    "scope": "Finite Research CREATE and same-file UPDATE only",
+    "sha256": "a2679c80b1d05ca9333035485f571a8ad2ce4c42144724b8d26197990cb0e8a8",
+    "verified_requirements": [
+      "MASTER-L0199",
+      "MASTER-L0548"
+    ]
   },
   "latest_PR18_review_state": {
     "draft": false,
@@ -2177,6 +2200,140 @@
     "status": "HUMAN_REVIEW_VERIFIED_PREMERGE_GATED",
     "worker_or_provider_execution": false
   },
+  "latest_PR24_policy_diagnostic_and_R4_preparation": {
+    "CONTROL_transfer": false,
+    "PR24_merged": false,
+    "R4_manifest_sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f",
+    "R4_review_sha256": "9059715f2e64982e672e83e90b9b081393e5e85be24bfa1a6ec3b02dc68db3f4",
+    "R4_source": "Independently accepted source only;43offline author tests plus4independent composed cases on pinnedPython3.12. Strict version-instant comparison; all other policy/App/review/CI/mutation guards retained.",
+    "V2_active": false,
+    "actual_diagnostic": "Two current App policy samples reproduce only raw timestamp-text mismatch; each offset pair denotes the exact same instant; seven structural fields and App bypass scope agree.",
+    "evidence": "evidence/PR24-POLICY-DIAGNOSTIC-R4-PREPARATION-20261108.json",
+    "evidence_id": "EV-e3f2be678a8a",
+    "final_binding_review_sha256": "70656e2f023fd87281472b356b524c4c02a157a61e65120345c8a0f3162d3d6d",
+    "fresh_classic_observation_sha256": "da80d81ec590dbbe358e2312b8e3b06abac2706d7c26ba5ddb9c0f588da2caa4",
+    "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+    "historical_assertion": "UNKNOWN; original failing response not recorded. Current reproduction is not exact historical forensic proof.",
+    "hold_retained": true,
+    "integration": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "next_action": "Owner runs the fixed reviewed merge-pr24-recovery.command once, enters MERGE PR24 and the existing local App-key passphrase at the hidden prompt. Five protected records and current prekey validation are complete; the entry must freshly validate source/proof/hold, then perform the one separately qualified known-no-PUT recovery and verify its actual result. Preserve originals and stop on any error; do not replay old command.",
+    "observed_diagnostic_utc": "2026-11-08T02:04:51.572213+00:00",
+    "original_merge_PUTs": 0,
+    "original_records_preserved": true,
+    "owner_entry_pending": true,
+    "permission_change": false,
+    "prekey_observed_utc": "2026-11-08T02:14:00.491124+00:00",
+    "prepared_utc": "2026-11-08T02:15:12.813356+00:00",
+    "protected_creation_review_sha256": "e15b296c1275e5ed87b698f54db78c61e15cb48e184640bdb7b8a7d1fb233b44",
+    "protected_prekey_validation": "PASS_ACTUAL_PROTECTED_RECORDS_NO_AUTH",
+    "protected_qualification_records_created": 5,
+    "ready_only_until": "2026-11-08T02:39:18.829000+00:00",
+    "recovery_executed": false,
+    "recovery_operation": "pr24-timezone-reconciled-merge-20261108",
+    "repository_state_source_utc": "2026-11-08T02:09:06.531578+00:00",
+    "requirement_status_changes": false,
+    "sha256": "e3f2be678a8ae9f85452563173d7f2c756d0d91295291c2b049c995682881024",
+    "worker_dispatch": false
+  },
+  "latest_PR24_postmerge": {
+    "CI_scope_limit": "Merged source snapshot containsR3 tests; laterR4owner recovery is separately localverified, nothosted bythissnapshot. Syntheticnestedmethods are notactualworker/providerqualification.",
+    "PR": 24,
+    "V2_active": false,
+    "checks": 6,
+    "direct_push_job_ids": [
+      128601439471,
+      128601439631,
+      128601439793
+    ],
+    "direct_push_run_ids": [
+      42438173491,
+      42438173557
+    ],
+    "evidence": "evidence/PR24-MERGED-VERIFIED-OBSERVATIONS-20261108.json",
+    "evidence_id": "EV-e723084c4f3f",
+    "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+    "human_review_id": 5815929826,
+    "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "merge_commit": "fade54570607e39a082b0918035d632498906709",
+    "merge_put_attempts": 1,
+    "merged_at": "2026-11-08T02:21:12Z",
+    "merged_by": "bark-control-cffbarkman-oss[bot]",
+    "observed_utc": "2026-11-08T02:25:55.266408+00:00",
+    "old_noPUT_operation_preserved": true,
+    "operation_id": "pr24-timezone-reconciled-merge-20261108",
+    "operational_CONTROL_transfer": false,
+    "ordered_parents": [
+      "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+      "f7cedc2fede5ad98fbd77130b1391348a19f5665"
+    ],
+    "original_operation_id": "pr24-reviewed-source-merge-20261108",
+    "postmerge_CI": "PASS_DIRECT_PUSH_EXACT_MERGED_HEAD",
+    "prepared_utc": "2026-11-08T02:26:25.228833+00:00",
+    "previous_base": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "release_candidate_prepared": true,
+    "requirement_status_changes": false,
+    "scope": "Finite PR24 reviewed-source integration and exact merged-head push CI only",
+    "sha256": "e723084c4f3f591dfdeb872b3844c0f43689d86655662f695b42f42eef1da8ae",
+    "status": "Merged & Verified",
+    "tree": "ae49a8e4ee2c5e52b85d2491b0a837608c37b438",
+    "workflow_runs": 4,
+    "writer_hold_released": false
+  },
+  "latest_PR24_prewrite_stop_reconciliation": {
+    "PR24_merged": false,
+    "V2_active": false,
+    "admitted_hold_retained": true,
+    "checks_successful": 6,
+    "evidence": "evidence/PR24-PREWRITE-STOP-OBSERVATIONS-20261108.json",
+    "exact_assertion": "UNKNOWN",
+    "failure_class": "ValueError",
+    "fallback_phase": "MERGED_COMMIT",
+    "head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+    "human_approval": 5815929826,
+    "integration": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "merge_put_attempted": false,
+    "next_action": "Complete independently reviewed bounded diagnostics for exact App response/assertion and prepare a separately qualified recovery operation. Preserve original attempt and protections; no blind retry or relaxed gate.",
+    "observed_utc": "2026-11-08T01:52:40.130690+00:00",
+    "operation_id": "pr24-reviewed-source-merge-20261108",
+    "published_checkpoint": "https://github.com/cffbarkman-oss/BLOOM/issues/14#issuecomment-6715846931",
+    "requirement_status_changes": false,
+    "sha256": "8c47f4ed827ea9527e5e36df315bf5dc2366d3ee7eeeaeb1f1d2c5fdbab12e6e"
+  },
+  "latest_PR25_publication": {
+    "CI_checks": {
+      "fail": 2,
+      "pass": 4
+    },
+    "PR": 25,
+    "Task003_allocated": false,
+    "Task003_dispatched": false,
+    "V2_active": false,
+    "base": "fade54570607e39a082b0918035d632498906709",
+    "evidence": "evidence/PR25-PUBLISHED-CI-FAILURE-AND-ALL13-STATIC-20261108.json",
+    "evidence_id": "EV-ae6a82da1f08",
+    "finding": {
+      "disposition": "Fix required before integration",
+      "evidence": "ModuleNotFoundError: No module named 'bark_control_app' in relocated R4 dependency import before its 47-case suite executes.",
+      "frequency": 10,
+      "frequency_scope": "Both observed Linux CI executions fail at the same R4 import; not a universal cross-host rate.",
+      "id": "CONTROL-CI-R4-NAMED-IMPORT-PORTABILITY",
+      "mandatory_CI_invariant": true,
+      "product": 40,
+      "severity": 4
+    },
+    "head": "71fe0a97aec5157c247f8041c8f0eb1ad3448133",
+    "main": "a1eb2d0dbc6944dc354e11ae6f0d1438ecc1097f",
+    "next_action": "Finish minimal exact-source CI portability correction and independent review. Preserve failed PR25/head and all old evidence; reuse its immutable source in a subsequent qualified draft. No Ready/merge/source adoption until actual new-head CI and human review pass.",
+    "observed_utc": "2026-11-08T02:53:23.890719+00:00",
+    "publication_operation": "worker-file-scope-closeout-20261108",
+    "sha256": "ae6a82da1f083e4f513bc9fe848b0c8bc8cfaa4aa36d7e4db78378a1a5f4e710",
+    "source_adoption_performed": false,
+    "source_file_payloads": 117,
+    "status": "Published draft; FAILED required CI; not ready for human approval or merge",
+    "tree": "3426b55c5a6e0dbc32dfa48b537653ae3b680aa0"
+  },
   "latest_PROMPTS_followup": {
     "V2_active": false,
     "authority": "Planner proposal; no owner product approval/admission/dispatch granted",
@@ -2250,6 +2407,27 @@
     "refreshed_at": "2026-11-01T19:00:14.245452+00:00",
     "source": "evidence/TASK001-SOURCE-FRESHNESS-REFRESH-20261101.json",
     "valid_until": "2026-11-01T21:00:14.245452+00:00"
+  },
+  "latest_Task003_public_six_leaf_canary": {
+    "CI_manifest_sha256": "12503bc89e29f88ba21c41134f1d56515dc6269d66d75fd864bc0406fb1d02eb",
+    "P02_fully_verified": false,
+    "Task003_allocated": false,
+    "Task003_dispatched": false,
+    "V2_active": false,
+    "actual_canary_sha256": "8bf78f9c1e0a1ab5460094d0952003b7d763f646b53080ead803b08754cd34f4",
+    "allowed_operations": 6,
+    "denied_attempts": 8,
+    "evidence": "evidence/TASK003-PUBLIC-SIX-LEAF-CANARY-20261108.json",
+    "evidence_id": "EV-232a18329e9f",
+    "finite_canary_status": "Verified public six-leaf permission form",
+    "independent_review_sha256": "9d37501269ddb06304204b372cc1d28593c162bd00c264b56ebb3f5e019174e0",
+    "next_action": "Publish the reviewed two-source narrowing and offline CI extension through CONTROL; obtain required exact-head CI and owner human review. After approved integration, prepare and verify a bounded replacement of the two source files plus installation-metadata repin (three-file adoption), retaining original bytes. Only then complete actual Task003 allocation/profile/context/boundary admission and owner manual phases; no automatic worker launch.",
+    "recorded_utc": "2026-11-08T02:36:45.015339+00:00",
+    "requirement_status_changes": false,
+    "sha256": "232a18329e9fd1d62c931cd840e5e13edcc2f7a6b76213fd15938f68e3734175",
+    "source_adoption_performed": false,
+    "source_candidate_manifest_sha256": "24f85354de4f0cb111203bff0700e0faa8a011d6d54cf415d359aba6f6c1219f",
+    "source_narrowing_status": "Reviewed candidate; live two files unchanged"
   },
   "latest_WORKING2_private_boundary": {
     "V2_active": false,
@@ -2400,6 +2578,25 @@
     "update_parameter_storage": "UNKNOWN_OMITTED_NOT_ASSUMED_FALSE",
     "write_probes_authorized": false
   },
+  "latest_local_source_installation_20261108": {
+    "P02": "Whole-worktree write is still installed; six-leaf/read-only-root source candidate independently accepted only as preparation. Actual native public-dummy enforcement/adoption remains pending before owner key or Task003 dispatch.",
+    "PR24_added_merge_holds": "RELEASED_VERIFIED_ONLY",
+    "Task003_allocation": false,
+    "V2_active": false,
+    "before_originals_and_snapshots_retained": 7,
+    "evidence": "evidence/LOCAL-SOURCE-INSTALLATION-CLOSEOUT-20261108.json",
+    "evidence_id": "EV-7d01929997d3",
+    "historical_worker_feature_SDK_pauses_retained": true,
+    "installed_files": 17,
+    "next_action": "Finish exact-profile native public-dummy scope validation, then source/adoption gates before any owner key or Task003 worker dispatch. Do not rerun the consumed installer.",
+    "observed_utc": "2026-11-08T02:31:43.058546+00:00",
+    "operation_id": "install-reviewed-auth-agents-20261108",
+    "private_directories": 12,
+    "sha256": "7d01929997d3ca046716685f68be78e8b33e03a49fb2fe147e4df52df6245dbe",
+    "source_profile_maintenance": "CLOSED_VERIFIED",
+    "status": "VERIFIED_LOCAL_SOURCE_INSTALLATION_COMPLETE",
+    "worker_qualified": false
+  },
   "latest_master_acceptance": {
     "V2_active": false,
     "checkboxes": 557,
@@ -2408,6 +2605,16 @@
     "source": "sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt",
     "source_sha256": "85008417811e6d056fe804ade06584332f324271ea9075851876e2669e724af2",
     "stage_acceptances": 10
+  },
+  "latest_overnight_progress_20261108": {
+    "PR25_CI_still_failed": true,
+    "V2_active": false,
+    "actual_model_workers_started": false,
+    "evidence": "evidence/OVERNIGHT-SYNTHETIC-HANDOFF-AND-LOCAL-PUBLISHER-20261108.json",
+    "evidence_id": "EV-3eb3460c573c",
+    "next_action": "Finish consolidated exact-source repair and independent checks; retain protected human/key/CI/merge/adoption gates. No task dispatch.",
+    "sha256": "3eb3460c573c2a2cb21371635f2d3566304fd1495e5470f3a532519c2dcc159b",
+    "source_adoption_of_DeepSeek_narrowing": false
   },
   "latest_owner_approved_limited_execution": {
     "V2_active": false,
@@ -2490,6 +2697,22 @@
     ],
     "sha256": "71d4fb386deb184f5df61c77f735ae61fe147969f6d514879226381789860b37",
     "source_utc": "2026-11-07T22:33:05.807665+00:00"
+  },
+  "latest_postpublication_and_preservation_observations_20261108": {
+    "Grok_R3_owner_dispatch": "PENDING in included receipt",
+    "PR24_head": "f7cedc2fede5ad98fbd77130b1391348a19f5665",
+    "PR24_ready_for_review": true,
+    "PR24_unmerged": true,
+    "V2_active": false,
+    "evidence": "evidence/POSTPUBLICATION-CURRENT-OBSERVATIONS-20261108.json",
+    "exact_head_CI_checks_passed": 6,
+    "inert_restoration_and_remote_preservation_verified": true,
+    "installer_applied": false,
+    "observed_utc": "2026-11-08T01:22:57.659830+00:00",
+    "published_evidence_base": 107,
+    "requirement_status_promotions": false,
+    "runtime_integration_head": "c244949cb062e4c7956a6a8fa7dca19c0331742b",
+    "sha256": "4c53e351aa183d94ed1eca3953dd01316d1042163fc682701da32347c7444768"
   },
   "latest_preserved_export_continuation_and_worker_setup": {
     "V2_active": false,
@@ -3287,6 +3510,18 @@
       "write_probes_authorized": false
     }
   ],
+  "local_source_installation_precedence_history": [
+    {
+      "current_status_precedence": "Latest PR24 state is latest_PR24_postmerge: the single reviewed R4 recovery merged exact head f7cedc2f into c244949c as fade5457, with exact tree/ordered parents/App actor/unchanged main and successful direct-push CI logs checking out that merged commit. This is finite source integration verification, not global V2 or worker qualification. Original failed no-PUT attempt and all source/permission limits remain preserved. Both additional PR24 merge-window holds remain retained pending root explicit release; old WORKING/SDK/feature pauses remain. All1510requirement rows/statuses,111prior evidence entries and stage decisions remain unchanged.",
+      "next_safe_actions": [
+        "Reuse completed transport and R2private-boundary evidence. Prepare/review the clean-preexec real operational source and concrete safe credential/profile difference under standing migration authority; owner-only key entry/manual dispatch and system gates remain. No repeated dummy/401/Mach trial without a concrete change or gap.",
+        "PR21 finite merge/postmerge/CI/final-ref closeout and release of only its added hold are verified. Continue authorized migration preparation while old WORKING/SDK/feature pauses and all admission gates remain. No reapproval, merge replay or automatic worker/model/provider dispatch.",
+        "Continue uncommitted Codex-specific profile/event/process/checkpoint and recovery preparation; reuse shared handoff/task/review system.",
+        "Current pure fixture checker passes8 synthetic tests/all11vectors and independent source review but is uninstalled and qualifies no real model/session/process/test execution."
+      ],
+      "preserved_at_utc": "2026-11-08T02:31:43.058546+00:00"
+    }
+  ],
   "migration": "Bark Workflow V2",
   "modified_existing_files": [],
   "new_gates": [
@@ -3297,10 +3532,15 @@
     "Colleague setup alone is owner-deferred. Operational CONTROL transfer and V2 activation require explicit later effective event after mandatory acceptance."
   ],
   "next_safe_actions": [
-    "Reuse completed transport and R2private-boundary evidence. Prepare/review the clean-preexec real operational source and concrete safe credential/profile difference under standing migration authority; owner-only key entry/manual dispatch and system gates remain. No repeated dummy/401/Mach trial without a concrete change or gap.",
-    "PR21 finite merge/postmerge/CI/final-ref closeout and release of only its added hold are verified. Continue authorized migration preparation while old WORKING/SDK/feature pauses and all admission gates remain. No reapproval, merge replay or automatic worker/model/provider dispatch.",
-    "Continue uncommitted Codex-specific profile/event/process/checkpoint and recovery preparation; reuse shared handoff/task/review system.",
-    "Current pure fixture checker passes8 synthetic tests/all11vectors and independent source review but is uninstalled and qualifies no real model/session/process/test execution."
+    "Finish exact-profile native public-dummy scope validation, then source/adoption gates before any owner key or Task003 worker dispatch. Do not rerun the consumed installer.",
+    "Keep all historical worker/feature/SDK pauses. A closed installation maintenance window does not authorize model execution or CONTROL transfer.",
+    "Preserve consumed installer journal, original failed merge and corrected once-only merge receipts."
+  ],
+  "overnight_progress_precedence_history": [
+    {
+      "prior": "Latest publication is PR25 at71fe0a97: exact117-file App publication verified;4checks passed/2required workflow-contract checks FAILED on the relocated R4 named import. Preserve failure and repair source before Ready/human approval/merge. All13 dormant static profiles and both runtime hashes were freshly checked, but no model/auth/task/concurrency qualification is added. The public six-leaf canary remains finite and the narrowing source is not adopted. Task003 remains unallocated/unlaunched; all existing1510row statuses/stages and prior114evidence entries remain unchanged. V2 remains inactive.",
+      "recorded_utc": "2026-11-08T03:16:48.225178+00:00"
+    }
   ],
   "owner_deferred": [
     "Colleague setup"
@@ -3324,6 +3564,41 @@
       "owner_approved": true,
       "status": "Restricted connections installed; old authenticated route disconnected; current approved Grok access scope qualified, with exact limits in evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json",
       "target": "Grok GitHub account-wide"
+    }
+  ],
+  "postpublication_precedence_history": [
+    {
+      "current_status_precedence": "Latest dated construction observation is latest_end_of_construction_observations_20261108. Actual third ref rule26780130 was created/read back while prior rules remain recorded; this is not old-host shutdown or V2 activation. The current public-dummy native protocol observed exact zsh-c wrapping and collaboration suppression with agents.enabled=false; goals remain advertised. Seven ordinary-worker profile changes and revised driver/auth sources are reviewed preparation, not live installation or provider qualification. Preserve all1510 requirement rows, previous106 evidence records and master/stage/task statuses. Whole-bundle review/publication, real hostedCI and human approval, exact task admission/manual provider pilot, retirement/rollback/concurrency/metrics and authority-transfer gates remain.",
+      "local_before_file_sha256": "d3ca6f7e7a2d3c3d51ac5445b2a6d5ca4cac0bfae89062873cb3a2cbc6a1079a",
+      "preserved_utc": "2026-11-08T01:22:57.659830+00:00",
+      "published_base_file_sha256": "fc50d58cc94182b5b99d5af0122955de65484794167827122433ce4c34ac270a",
+      "updated_utc": "2026-11-08T00:45:33.852896+00:00"
+    }
+  ],
+  "pr24_policy_repair_precedence_history": [
+    {
+      "current_status_precedence": "Latest PR24 operation observation is latest_PR24_prewrite_stop_reconciliation. The owner-admitted operation stopped before STARTED and merge PUT; exact assertion remains unknown. PR24 is open/unmerged at the verified head/base, with six checks and exact human approval retained. The admitted writer hold remains active despite admission expiry. Preserve every requirement status, all prior evidence and original operation records; use bounded reviewed diagnostics/recovery instead of replay. This is not a global V2 failure or activation.",
+      "recorded_utc": "2026-11-08T02:13:45.114827+00:00"
+    }
+  ],
+  "pr24_postmerge_precedence_history": [
+    {
+      "current_status_precedence": "Latest PR24 diagnostic/preparation observation is latest_PR24_policy_diagnostic_and_R4_preparation. The current App diagnostic reproduces literal timestamp mismatch for identical instants; the historical failed response/exact assertion remains unrecorded. R4 source passed43offline author tests plus4independent composed cases. Five protected recovery records are created and independently read back, and actual no-auth prekey validation passed at 2026-11-08T02:14:00.491124+00:00; this admission expires at 2026-11-08T02:39:18.829000+00:00. Next is the single owner-operated known-no-PUT recovery, not record preparation. No recovery execution or merge is established; last remote observation still has PR24 open/unmerged, original admitted hold retained. All1510requirement rows/statuses,110prior evidence entries and stage decisions remain unchanged; no worker, production, CONTROL-transfer or V2 activation is admitted.",
+      "recorded_utc": "2026-11-08T02:26:25.228833+00:00"
+    }
+  ],
+  "pr24_stop_status_precedence_history": [
+    {
+      "before_file_sha256": "5747a277eec55ec10b882003b86d0138420ec845d53fc734694948ac6fdb7400",
+      "current_status_precedence": "Latest Grok finite capability observation is latest_Grok_finite_update_acceptance_20261108: exact CREATE and UPDATE now verify only MASTER-L0199 and MASTER-L0548. Prior stop/pending descriptions remain dated history. The complete Research-to-approved-spec/implementation flow, wider permission coverage, individual workers, stage acceptance and all three material security failures remain unchanged. Preserve prior PR24/source/CI evidence and remaining owner gates; no release, CONTROL transfer or V2 activation is inferred.",
+      "preserved_utc": "2026-11-08T01:52:40.130690+00:00",
+      "updated_utc": "2026-11-08T01:29:38.650588+00:00"
+    }
+  ],
+  "pr25_publication_precedence_history": [
+    {
+      "prior": "Latest Task003 permission preparation is latest_Task003_public_six_leaf_canary: actual native58a91 public-dummy run passed6permitted operations and8explicit errno1denials with exactfinalfiles and ownedchild closure. This verifies the candidate permission form only. Liveprofiles/entry source remain original whole-worktreewrite; the reviewed2source narrowing andofflineCI extension requireCONTROLpublication,exact-headCI/humanreview andbounded3fileadoption beforeactualTask003 admission. Task003 remainsunallocated,notdispatched,P02notfullyverified. EarlierPR24integration/holdcloseout and sourceinstallation remainhistoricalverifiedfacts; all1510requirement rows/statuses,113prior evidenceentries andstages stay unchanged. No production, CONTROL transfer orV2activation.",
+      "recorded_utc": "2026-11-08T02:53:23.890719+00:00"
     }
   ],
   "previous_verified_publications": [
@@ -3493,6 +3768,12 @@
       "worker_replayed": false
     }
   ],
+  "task003_canary_precedence_history": [
+    {
+      "current_status_precedence": "Latest local installation state is latest_local_source_installation_20261108: exact17files/12private directories and7originals+7snapshots independently verified; only the source/profile maintenance window and the two added PR24 merge holds are closed by separate receipts. Historical worker/feature/SDK pauses remain. P02 remains unqualified: installed whole-worktree write is broader than the six-file task; the separately reviewed root-read/six-leaf-write candidate still needs actual native public-dummy enforcement proof and versioned adoption before owner key/Task003 dispatch. All1510requirement rows/statuses,112prior evidence entries and all stage decisions remain unchanged; no worker/model/operational V2 activation.",
+      "recorded_utc": "2026-11-08T02:36:45.015339+00:00"
+    }
+  ],
   "test_closeout_projection_history": [
     {
       "blockers": [
@@ -3569,6 +3850,6 @@
       ]
     }
   ],
-  "updated_utc": "2026-11-08T00:45:33.852896+00:00",
+  "updated_utc": "2026-11-08T03:16:48.225178+00:00",
   "workers_launched": []
 }

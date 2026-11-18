@@ -1,0 +1,50 @@
+{
+  "ci_hook_before_normalized_AST_sha256": "f4cc3119b7ad5f133e7cc73cef04c57eb2981b5e8b18f5ec1341a5277d2e2c98",
+  "ci_hook_before_sha256": "8023a62e9250d59d64ac096854de3210a7e720db0f38565cf12bb6999bbd59e6",
+  "models_or_profiles_created": false,
+  "roles": [
+    {
+      "before_repository_path": "docs/bark/workflow-v2/config-templates/ordinary-agents-current-schema-20261108/after/working-1.toml",
+      "before_sha256": "74a62409bc4f06b9f350933cb5aa46eb4870658fb5759a4e1cea751ac93857b0",
+      "goals_candidate_sha256": "95308540908667639fb93272ae5d6e59cbdf1c9a2d0b377971c722f7de07d937",
+      "id": "working-1"
+    },
+    {
+      "before_repository_path": "docs/bark/workflow-v2/config-templates/ordinary-agents-current-schema-20261108/after/working-2.toml",
+      "before_sha256": "8c5c81646728abc0c036d056c99b5fd36220a543d9c2d6e1bc605c4bd7ad59ed",
+      "goals_candidate_sha256": "780008afa7f65dc11e7e702b2ea0e0347a806f7e2efeeb6bd77c077845357d72",
+      "id": "working-2"
+    },
+    {
+      "before_repository_path": "docs/bark/workflow-v2/config-templates/ordinary-agents-current-schema-20261108/after/working-3.toml",
+      "before_sha256": "df819d21de6886afff7e7532078abdd852294af6e9ea4da5334d1cf619209b51",
+      "goals_candidate_sha256": "f777fb05c4dbb3408009e26a9fdb49614901f77528b66e2bb4b5249a311fdd4d",
+      "id": "working-3"
+    },
+    {
+      "before_repository_path": "docs/bark/workflow-v2/config-templates/ordinary-agents-current-schema-20261108/after/working-4.toml",
+      "before_sha256": "4a5c498eeccb517a31366a7bff357fcf72117bbae92a0fffba7774162c950142",
+      "goals_candidate_sha256": "b29fc222c629b343445ba8952cab948e03f7ddf54674c2df9fa84d8bd37da993",
+      "id": "working-4"
+    },
+    {
+      "before_repository_path": "docs/bark/workflow-v2/config-templates/ordinary-agents-current-schema-20261108/after/working-5.toml",
+      "before_sha256": "80235a8ce158b4bc6f5d60f19267c5b93c4884ec1902d3990de308d1641575fc",
+      "goals_candidate_sha256": "c99b9a65167c7253845d8d5fead56d45c8df86c60bc663312d7662059c9ca27a",
+      "id": "working-5"
+    },
+    {
+      "before_repository_path": "docs/bark/workflow-v2/config-templates/ordinary-agents-current-schema-20261108/after/working-6.toml",
+      "before_sha256": "13cb2cf8df90322ef9e2b13c76583e8675d6b0f90e5ebaff56a6de9373c38ca0",
+      "goals_candidate_sha256": "fa95fb625b867e89da84589f69c3055c261ec57020aae91ec0e7fc096a2343de",
+      "id": "working-6"
+    },
+    {
+      "before_repository_path": "docs/bark/workflow-v2/config-templates/ordinary-agents-current-schema-20261108/after/astra-specialist.toml",
+      "before_sha256": "1654d72ee855c220d110f200864e0a5ee014aff4935bc13f25415d4a9ffe03e5",
+      "goals_candidate_sha256": "a3cb22249fa1513fe155fc39d967524fdd351e848f0513e41976af2000dcc6a7",
+      "id": "astra-specialist"
+    }
+  ],
+  "schema": "BARK_EXISTING_SEVEN_CODEX_ROLE_GOALS_FIXTURE_V1"
+}

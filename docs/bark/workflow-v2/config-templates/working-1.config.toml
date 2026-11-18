@@ -10,6 +10,7 @@ developer_instructions = "Bark Workflow V2 migration preparation only. Role: WOR
 apps = false
 plugins = false
 multi_agent = false
+goals = false
 
 [permissions.worker]
 [permissions.worker.filesystem]

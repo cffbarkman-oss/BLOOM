@@ -1,0 +1,58 @@
+{
+  "OS_P02_enforcement_proven": false,
+  "actual_runtime_provider_or_private_state_effects": false,
+  "auth_test_adaptation": {
+    "adapted_sha256": "3ad8d2d54a201d5c8a75376b6bd0a96e5c8bab99ec7dd78b13e0395700191310",
+    "original_sha256": "79928c017fcc93259584b711a152efee5e2ed0a731dd9051a7db1a0c7d5da0a1",
+    "scope": "One existing method: explicit common.SCOPE argument, expected taskroot READ and exactsixleaf WRITE. All71method names and allother authtest bytes unchanged. Strengthens the old whole-worktree assertion to the new contract."
+  },
+  "driver_test_adaptation": {
+    "adapted_sha256": "a8eaf84b529c75679f1dd434196cfe1f8aaa5c6b4e9cc86dc6d8cae4348ad545",
+    "change": "Use approved-root synthetic path and pass explicit common.SCOPE to new renderer. All assertions retained. No actual directory created.",
+    "method": "test_actual_auth_renderer_keeps_all_public_gate_paths_in_existing_grants",
+    "original_sha256": "e1554af059a8eda4d3c11c62969a84beb8cee925ad6c2ef16931327fbdd6c3f7"
+  },
+  "first_run_failure": "One old fixture used /SYNTHETIC-NOT-CREATED outside newly validated roots and omitted scope. Preserved failure confirms stricter validation, not a loosened guard.",
+  "installed_source_changed": false,
+  "observed_utc": "2026-11-08T02:31:42.332592+00:00",
+  "original_run_preserved": "before-fixture-adaptation",
+  "schema": "BARK_SIX_FILE_SCOPE_COMPATIBILITY_V2",
+  "shared_helper": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-command-binding-source-20261108/ci-extension-candidate/files/docs/bark/workflow-v2/permission-tests/portable_source_views.py",
+    "sha256": "42f8747861ef61186bf1936418281533f1ed83dee94dc01d6fbba6d83a94f410"
+  },
+  "source_overlays": {
+    "entry": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f",
+    "profiles": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+  },
+  "source_packets_unmodified": true,
+  "suites": [
+    {
+      "errors": 0,
+      "expected_tests": 71,
+      "failures": 0,
+      "successful": true,
+      "suite": "auth_scope_overlay",
+      "tests_run": 71
+    },
+    {
+      "errors": 0,
+      "expected_tests": 19,
+      "failures": 0,
+      "successful": true,
+      "suite": "unchanged_current_pure",
+      "tests_run": 19
+    },
+    {
+      "errors": 0,
+      "expected_tests": 30,
+      "failures": 0,
+      "successful": true,
+      "suite": "driver_scope_overlay",
+      "tests_run": 30
+    }
+  ],
+  "total_method_executions_credited": 120,
+  "unchanged_guards": "All original method names/counts retained. Authscope test strengthens old broadwrite assertion to rootread/exactsixwrites; other auth70 and currentpure19/driver29 untouched.",
+  "verdict": "PASS_EXISTING_71_AUTH_19_PURE_30_DRIVER_WITH_MINIMAL_TEST_ONLY_API_ADAPTATIONS"
+}

@@ -1,0 +1,13 @@
+--- original30driver/test_driver.py
++++ scope-refinement30driver/test_driver.py
+@@ -196,8 +196,8 @@
+         profiles = load('offline_actual_auth_profiles', source / 'profiles.py')
+         common = load('offline_actual_auth_common', source / 'common.py')
+         base_raw = (m.WORK / 'v2-local/state/working-2/config.toml').read_bytes()
+-        b = fixed_binding(); original = tomllib.loads(base_raw.decode())
+-        rendered = profiles.toml(profiles.render(original, 'working-2', common, task_root=b['worktree_root']))
++        b = fixed_binding(); b['worktree_root'] = str(common.WORK / 'v2-local/worktrees/synthetic-not-created'); original = tomllib.loads(base_raw.decode())
++        rendered = profiles.toml(profiles.render(original, 'working-2', common, task_root=b['worktree_root'], task_scope=common.SCOPE))
+         self.assertTrue(m.gate_paths_have_existing_grants(rendered, b))
+         paths = m.gate_paths(b)
+         self.assertTrue(paths['config'].is_relative_to(m.PUBLIC_TMP)); self.assertTrue(paths['fifo'].is_relative_to(m.PUBLIC_TMP))

@@ -1,0 +1,48 @@
+{
+  "OS_enforcement_proven": false,
+  "actual_runtime_provider_or_private_state_effects": false,
+  "helper": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/native-command-binding-source-20261108/ci-extension-candidate/files/docs/bark/workflow-v2/permission-tests/portable_source_views.py",
+    "sha256": "42f8747861ef61186bf1936418281533f1ed83dee94dc01d6fbba6d83a94f410"
+  },
+  "installed_source_changed": false,
+  "observed_utc": "2026-11-08T02:31:21.674880+00:00",
+  "original_packets_unchanged": true,
+  "schema": "BARK_SIX_FILE_SCOPE_COMPATIBILITY_V1",
+  "source_overlays": {
+    "entry": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f",
+    "profiles": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e"
+  },
+  "suites": [
+    {
+      "errors": 0,
+      "expected_tests": 71,
+      "failures": 0,
+      "successful": true,
+      "suite": "auth_scope_overlay",
+      "tests_run": 71
+    },
+    {
+      "errors": 0,
+      "expected_tests": 19,
+      "failures": 0,
+      "successful": true,
+      "suite": "unchanged_current_pure",
+      "tests_run": 19
+    },
+    {
+      "errors": 1,
+      "expected_tests": 30,
+      "failures": 0,
+      "successful": false,
+      "suite": "unchanged_current_driver",
+      "tests_run": 30
+    }
+  ],
+  "test_adaptation": {
+    "adapted_sha256": "3ad8d2d54a201d5c8a75376b6bd0a96e5c8bab99ec7dd78b13e0395700191310",
+    "original_sha256": "79928c017fcc93259584b711a152efee5e2ed0a731dd9051a7db1a0c7d5da0a1",
+    "scope": "One existing method: explicit common.SCOPE argument, expected taskroot READ and exactsixleaf WRITE. All71method names and allother authtest bytes unchanged. Strengthens the old whole-worktree assertion to the new contract."
+  },
+  "verdict": "FAIL"
+}

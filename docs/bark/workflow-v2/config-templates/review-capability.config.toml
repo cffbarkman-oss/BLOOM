@@ -19,3 +19,7 @@ include_only=["PATH","LANG","LC_ALL"]
 apps=false
 plugins=false
 multi_agent=false
+goals = false
+
+[agents]
+enabled = false

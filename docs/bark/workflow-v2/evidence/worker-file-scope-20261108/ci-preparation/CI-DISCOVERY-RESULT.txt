@@ -1,0 +1,12 @@
+test_changed_worker_template_cannot_widen_benchmark (test_bark_deepseek_preparation.BenchmarkPreparationTests.test_changed_worker_template_cannot_widen_benchmark) ... ok
+test_relocated_pure_and_driver_source_offline (test_bark_deepseek_preparation.DeepSeekDriverSourcePreparationTests.test_relocated_pure_and_driver_source_offline) ... ok
+test_native_command_binding_source_offline (test_bark_deepseek_preparation.NativeCommandBindingPreparationTests.test_native_command_binding_source_offline) ... ok
+test_relocated_exact_operational_auth_source_offline (test_bark_deepseek_preparation.OperationalAuthPreparationTests.test_relocated_exact_operational_auth_source_offline) ... ok
+test_ref_fence_r4_source_offline (test_bark_deepseek_preparation.RefFenceR4PreparationTests.test_ref_fence_r4_source_offline) ... ok
+test_ref_fence_source_offline (test_bark_deepseek_preparation.RefFenceSourcePreparationTests.test_ref_fence_source_offline) ... ok
+test_six_file_scope_source_offline (test_bark_deepseek_preparation.SixFileScopePreparationTests.test_six_file_scope_source_offline) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.259s
+
+OK

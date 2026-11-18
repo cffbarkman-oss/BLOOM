@@ -1,0 +1,120 @@
+{
+  "V2_active": false,
+  "actual_canary": {
+    "actual_task003_qualified": false,
+    "allowed_operations": 6,
+    "errno": 1,
+    "proof_scope": "Fixed public fake-worktree configuration, one local scripted peer/native execution. No model, key, actual Task003 worktree or live permission adoption.",
+    "refused_operations": 8,
+    "result_sha256": "8bf78f9c1e0a1ab5460094d0952003b7d763f646b53080ead803b08754cd34f4",
+    "review_sha256": "9d37501269ddb06304204b372cc1d28593c162bd00c264b56ebb3f5e019174e0",
+    "verdict": "PASS_PUBLIC_SIX_LEAF_PERMISSION_CANARY_ONLY"
+  },
+  "adoption_sequence": [
+    "Publish the exact reviewed candidate through the existing CONTROL publication route.",
+    "Verify new PR source/tree and required actual CI; obtain owner human approval on that exact head.",
+    "Merge only via separately admitted protected CONTROL operation; verify actual merge tree and merged-head CI.",
+    "Capture a fresh exclusive source/config maintenance hold; verify all current three preimages/modes and all unaffected pins.",
+    "Use a separately qualified three-file upgrade operation with before-images and a durable one-shot journal: profiles.py, entry.py, then installation.json.",
+    "Read back all nine installed source hashes, the full installation metadata, eighteen external pins and unchanged seven role profiles; preserve reconciliation state on any mismatch.",
+    "Only afterward prepare and verify the actual Task003 worktree/effective-profile boundary and manual phase admission."
+  ],
+  "behavior_change": "Task worktree becomes read-only; only six approved absolute task-file paths receive writes; entry passes the exact admitted scope into the renderer. Other grants and auth behavior are retained.",
+  "canonical_repository_sources": [
+    "scripts/bark_deepseek_auth_v1/profiles.py",
+    "scripts/bark_deepseek_auth_v1/entry.py"
+  ],
+  "current_installed_is_previous_source": true,
+  "existing_three_file_plan": {
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/upgrade-plan/PLAN.json",
+    "sha256": "dbec42d6be632a5d8f4ba0a13cd212d1d6af7dbff120d8b59baa475a792daeb3"
+  },
+  "fail_closed_interruption": "Do not infer success or retry on a partial upgrade. Preserve before/after/staging/journal; reconcile exact state. Source/metadata mismatch blocks key entry.",
+  "future_gate_fields": {
+    "human_review_id": null,
+    "maintenance_hold": null,
+    "merge_commit": null,
+    "merged_head_CI": null,
+    "new_PR": null,
+    "reviewed_head": null,
+    "upgrade_operation": null
+  },
+  "installed_source_or_metadata_changed_by_this_record": false,
+  "metadata_repin": {
+    "after_mode": 384,
+    "after_sha256": "87dc0e18956f48694d1dd3ae9f486ce77833010ae94da662789f95635e27c9ed",
+    "before_mode": 384,
+    "before_sha256": "a18918dcc4d06335fca6c4b09f820ee50073fe60fa16de7f232a68bded913cf7",
+    "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/state/deepseek-command-auth/installation.json",
+    "payload": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/upgrade-plan/installation-after.json"
+  },
+  "model_dispatch": false,
+  "not_reused": "The consumed17-file create-only installer must never be replayed or repurposed.",
+  "provenance": [
+    {
+      "local": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/independent-review/REPORT.json",
+      "repository_target": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/scope-independent-review/REPORT.json",
+      "sha256": "7b993a00ead1d732f723c32f4543bb27604106b0706a1ac1272495f4c8a69ce3"
+    },
+    {
+      "local": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/compatibility-checks/REPORT.json",
+      "repository_target": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/compatibility/REPORT.json",
+      "sha256": "5a12b52127ce73f1c9e3adfeb07739fb1849d707512e7172b6e37aa9cb0af0f3"
+    },
+    {
+      "local": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-scope-ci-preparation-20261108/independent-review/REPORT.json",
+      "repository_target": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/ci-preparation/independent-review/REPORT.json",
+      "sha256": "07b65d8391117c8243d1896d501ea5ac4c1085ce4513594af7cc65b724a3756f"
+    },
+    {
+      "local": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/RESULT.json",
+      "repository_target": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/RESULT.json",
+      "sha256": "8bf78f9c1e0a1ab5460094d0952003b7d763f646b53080ead803b08754cd34f4"
+    },
+    {
+      "local": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-six-leaf-canary-20261108/independent-actual-review/REPORT.json",
+      "repository_target": "docs/bark/workflow-v2/evidence/worker-file-scope-20261108/public-canary/independent-actual-review/REPORT.json",
+      "sha256": "9d37501269ddb06304204b372cc1d28593c162bd00c264b56ebb3f5e019174e0"
+    }
+  ],
+  "recorded_utc": "2026-11-08T02:37:34.007479+00:00",
+  "schema": "BARK_TWO_SOURCE_THREE_FILE_ADOPTION_PLAN_V1",
+  "source_changes": [
+    {
+      "after_mode": 384,
+      "after_sha256": "ffb789de085f6cbd6a38a2e382f3884d93da3a7d689122d6fad2896ecedca65e",
+      "before_mode": 384,
+      "before_sha256": "7f88723f1b764c2fada160788b0c311a6507fbf16cd910927a8bde301c84a0b8",
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/profiles.py",
+      "payload": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/candidate/profiles.py"
+    },
+    {
+      "after_mode": 384,
+      "after_sha256": "9862b0c62aa0c054516cc26123382e54da939254d93d36b915f83934f1cecb9f",
+      "before_mode": 384,
+      "before_sha256": "35974af5121dfad7c4bd6aeee3bc8a2ba0b1894f6850f097f4753db45049a94c",
+      "path": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/migration/scripts/bark_deepseek_auth_v1/entry.py",
+      "payload": "/Users/charlesbarkman/Documents/Codex/2026-10-28/h/work/v2-local/control-capture/task003-file-scope-refinement-20261108/candidate/entry.py"
+    }
+  ],
+  "status": "PREPARED_NOT_ADOPTED",
+  "test_evidence": {
+    "composition": {
+      "new_file_scope": 134,
+      "new_ref_fence_R4": 47,
+      "prior_source_views": 205
+    },
+    "distinct_test_count_claimed": false,
+    "nested_method_executions": 386,
+    "next_commit_hosted_CI": "PENDING; local source checks do not establish hosted success.",
+    "selected_local_source_view_cases": 6,
+    "seventh_existing_case": "Unchanged offline benchmark preparation test; uses temporary git/Python fixture operations. It is not one of the six entirely source-view/mocked cases.",
+    "source_and_compatibility": "14 renderer checks; existing71auth/19pure/30driver pass with only necessary scope/root fixture adaptations."
+  },
+  "unchanged": [
+    "Other seven auth source files",
+    "All seven live role profiles",
+    "All eighteen external source/runtime/profile pins",
+    "No credentials, task bindings, resolver channels or runtime state created"
+  ]
+}

@@ -1,5 +1,6 @@
 from pathlib import Path
 import copy
+from decimal import Decimal
 import html
 import json
 import os
@@ -173,18 +174,62 @@ class ScorecardTests(unittest.TestCase):
                 self.assertEqual(path.read_bytes(),before)
             self.assertEqual([p.name for p in Path(directory).iterdir()],['export.json'])
 
-    def test_cli_missing_costs_preserves_existing_json_limitation(self):
+    def test_missing_cost_rows_are_json_serializable_without_mutation(self):
+        for costs in [None,[]]:
+            with self.subTest(costs=costs):
+                data=self.export();task=self.task()
+                if costs is not None:task['costs']=costs
+                data['tasks']=[task];original=copy.deepcopy(data)
+                out=s.measure(data);row=out['workers'][0]
+                self.assertIsNone(row['actual_account_cost_usd'])
+                self.assertEqual(row['cost_sources'],[])
+                self.assertNotIn('account_cost',row)
+                self.assertEqual(json.loads(json.dumps(out)),out)
+                self.assertEqual(data,original)
+
+    def test_json_distinguishes_unknown_zero_and_decimal_actual_costs(self):
+        data=self.export()
+        for number,(worker,costs) in enumerate([
+                ('unknown',[]),
+                ('zero',[Decimal('0')]),
+                ('observed',[Decimal('0.1'),Decimal('0.2')])],1):
+            task=self.task()
+            task.update(id='%03d'%number,issue_url='https://example.test/issues/%d'%number,
+                        worker=worker,costs=[{'kind':'account-charge','currency':'USD',
+                            'source':'receipt-%s-%d'%(worker,index),'amount':amount}
+                            for index,amount in enumerate(costs)])
+            data['tasks'].append(task)
+        original=copy.deepcopy(data)
+        measured=s.measure(data);out=json.loads(json.dumps(measured))
+        rows={row['worker']:row for row in out['workers']}
+        self.assertIsNone(rows['unknown']['actual_account_cost_usd'])
+        self.assertEqual(rows['zero']['actual_account_cost_usd'],'0')
+        self.assertEqual(rows['observed']['actual_account_cost_usd'],'0.3')
+        self.assertEqual([len(rows[name]['cost_sources']) for name in ['unknown','zero','observed']],[0,1,2])
+        self.assertTrue(all('account_cost' not in row for row in rows.values()))
+        self.assertEqual(out,measured)
+        self.assertEqual(data,original)
+
+    def test_cli_missing_costs_supports_default_json_explicit_json_and_markdown(self):
         data=self.mixed_export()
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'export.json';path.write_text(json.dumps(data))
+            before=path.read_bytes()
             command=[sys.executable,str(Path(s.__file__).resolve()),str(path)]
             environment=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
-            default=subprocess.run(command,capture_output=True,text=True,env=environment)
-            self.assertNotEqual(default.returncode,0)
-            self.assertIn('Decimal is not JSON serializable',default.stderr)
+            for options in [[],['--format','json']]:
+                result=subprocess.run(command+options,capture_output=True,text=True,env=environment)
+                self.assertEqual(result.returncode,0,result.stderr)
+                out=json.loads(result.stdout)
+                self.assertEqual(out,s.measure(data))
+                self.assertIsNone(out['workers'][0]['actual_account_cost_usd'])
+                self.assertNotIn('account_cost',out['workers'][0])
+                self.assertEqual(result.stderr,'')
             markdown=subprocess.run(command+['--format','markdown'],capture_output=True,
                                     text=True,env=environment)
             self.assertEqual(markdown.returncode,0,markdown.stderr)
             self.assertIn('Actual account cost (USD): unavailable',markdown.stdout)
+            self.assertEqual(path.read_bytes(),before)
+            self.assertEqual([p.name for p in Path(directory).iterdir()],['export.json'])
 
 if __name__=='__main__':unittest.main()
