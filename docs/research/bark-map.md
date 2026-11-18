@@ -1393,6 +1393,9 @@ next round starts from a queue rather than from a search box.
 
 ## 1. Top 25 highest-leverage items for Bark, ranked
 
+> **Superseded.** This is the ranking as it stood at round 1, kept because the changes are
+> instructive. The current ranking is "Final synthesis" near the end of this document.
+
 Ranked by (impact on the product vision) x (confidence from evidence) / (effort). Items already
 implemented in this repository are marked BUILT.
 
@@ -1525,10 +1528,10 @@ the papers and talks that this environment could not reach.*
 
 ---
 
-## Final synthesis: top 25 re-derived from all 42 findings
+## Final synthesis: top 25 re-derived from every finding
 
-The consolidated list in the previous section was assembled incrementally. This one is derived in a
-single pass from the full evidence set, with each item tied to the findings that justify it, and it
+An earlier list was assembled incrementally across rounds. This one is derived in a single pass
+from the full evidence set, now 47 findings, with each item tied to the findings that justify it, and it
 supersedes every earlier ranking in this document.
 
 | # | Item | Justified by | Effort |
