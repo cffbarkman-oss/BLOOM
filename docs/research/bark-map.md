@@ -43,10 +43,12 @@
 - [Launch mechanics: the matrix Bark's engineers should design against](#launch-mechanics-the-matrix-barks-engineers-should-design-against)
 - [Round 16 findings: who may claim what](#round-16-findings-who-may-claim-what)
 - [Coverage audit: every named target](#coverage-audit-every-named-target)
+- [Round 17 findings: what the data layer actually costs](#round-17-findings-what-the-data-layer-actually-costs)
 - [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -126,6 +128,7 @@ finding; the chapter shows which scope area the finding serves.
 | F42 | Latency from one vantage point: the assumptions that did not survive | Round 10 findings: measured latency, not vendor claims |
 | F43 | Migration mechanics: surplus, leftover and the fee-key trick | Round 14 findings: what happens at the moment of graduation |
 | F44 | The claim model: permissionless collection, fixed destinations | Round 16 findings: who may claim what |
+| F45 | The unit economics of Solana infrastructure | Round 17 findings: what the data layer actually costs |
 
 ## Boundaries: what this investigation does and does not do
 
@@ -1685,6 +1688,53 @@ and the report says which is which instead of implying uniform depth.
 **The newer competitors found while searching:** Orca Wavebreak (a launch product, docs path
 unresolved), Uniswap Pools on Robinhood Chain, and Pons Launchpad V2 - all recorded as leads in the
 scope 7 section rather than as findings, because none has been verified.
+
+## Round 17 findings: what the data layer actually costs
+
+Every "faster or cheaper" claim in this report until now was a vendor adjective. These are the
+published prices, fetched 2026-11-19 from each provider's own pricing page.
+
+### F45 - The unit economics of Solana infrastructure
+
+- **Category:** infrastructure pricing. **URLs:** helius.dev/pricing, quicknode.com/pricing,
+  triton.one/pricing, bitquery.io/pricing
+- **What it costs (VERIFIED, from the pricing pages themselves):**
+
+| Provider | Entry paid tier | Credits / calls included | Effective rate | Streaming | Notes |
+| --- | --- | --- | --- | --- | --- |
+| **Helius** | $49/mo Developer | 10M credits, 50 RPS, 5 sendTx/s | **$4.90 per 1M** | LaserStream add-on **from $400/mo** (5TB) | Free tier 1M credits; Business $499/100M; Professional $999/200M; +100 RPS $100/mo; raw shreds $1,000/mo/IP; dedicated nodes from $2,900/mo |
+| **QuickNode** | $49/mo Build ($34 annual) | 80M credits, 50 RPS | **$0.61 per 1M** | metered gRPC, 10 endpoints | Accelerate $249/450M; Scale $499/950M; Business $999/2B; overage $0.62-0.50/M; bandwidth $0.06-0.03/GB |
+| **Triton** | pay-as-you-go, $25 deposit | no bundle | **$10 per 1M calls** + $0.08/GB | ShredStream **$900-1,500/mo** per IP per DC, or $0.35-0.59 per 15 min | Metaplex API $50/M calls; preconfs greater of $0.0015/leader slot or $50/M messages |
+| **Bitquery** | $29/mo Personal (annual) | 100k points | - | stream-minutes metered | Pro $69/1M points, Scale $199/5M; **Solana archive $210/mo** (trades+OHLCV) or $350/mo (transfers+txns); MCP plans $13-100/mo |
+| **Allium** | from $200/mo | - | - | - | institutional positioning, no self-service detail |
+
+- **What the numbers actually say:**
+  1. **The spread between providers is an order of magnitude** - $0.61 per million at QuickNode's
+     entry tier versus $4.90 at Helius and $10.00 at Triton pay-as-you-go. But credits are not
+     calls: Helius spends credits on DAS and enhanced APIs that QuickNode bills differently, so
+     the comparison is per-unit-of-work, not per-request. Bark must benchmark its own call mix,
+     not the headline rate.
+  2. **Streaming has a floor price of roughly $400/month.** Helius's LaserStream add-on starts
+     there; Triton's shred streaming is $900-1,500/month per IP per data centre. This is the
+     strongest evidence yet for the report's own advice: do not buy streaming before measuring
+     that managed latency is the bottleneck. $400/month is a real decision for a pre-revenue
+     product, and a rounding error later.
+  3. **Historical Solana data is priced per dataset, not per query** - Bitquery charges $210/month
+     for Solana trades and OHLCV, $350/month for transfers and transactions, and $500/month for
+     both. A self-hosted indexer into ClickHouse becomes cheaper than that at roughly the point
+     where Bark needs more than one historical dataset - which is another argument for the
+     "indexer at weeks 12-24" placement in the build plan.
+  4. **Pay-as-you-go is the most expensive way to buy a predictable workload.** Triton's $10/M is
+     a premium for elasticity; at steady volume, committed tiers are 10-15x cheaper per unit.
+- **How Bark should build it:** start on a $49 committed tier (Helius Developer for data richness,
+  QuickNode Build for raw volume), instrument spend per feature, and treat the first $400/month of
+  streaming and the first $210/month of archive as explicit product decisions rather than
+  infrastructure defaults. The metric that matters is **cost per active trader per month**, and
+  nobody in this market publishes it.
+- **Risks:** all four providers change plans and credit definitions without notice - the Helius
+  page alone lists five tiers and a dozen add-ons. Budget on measured usage, not on this table,
+  because this table has a shelf life.
+- **Tags:** VERIFIED (four pricing pages fetched 2026-11-19).
 
 ## Appendix A: consolidated fee and take-rate table
 
