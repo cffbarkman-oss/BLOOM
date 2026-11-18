@@ -1,0 +1,8 @@
+/**
+ * @bark/labels - labels that carry their own justification.
+ *
+ * The structural rule is that a label without a source is rejected, and a high-confidence label
+ * without evidence is rejected too. That is what separates a badge from a rumour.
+ */
+
+export * from "./labels.js";

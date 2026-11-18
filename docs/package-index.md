@@ -32,6 +32,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 11 | - | - |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 12 | - | #25 |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 15 | @bark/solana | #4, #17 |
+| @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 10 | - | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 45 | - | #3, #6, #7, #9 |
 | @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 32 | @bark/solana | #5, #16 |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 44 | @bark/solana | #1, #14 |
@@ -45,4 +46,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 28 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 19 packages, 326 tests.
+**Totals:** 20 packages, 336 tests.

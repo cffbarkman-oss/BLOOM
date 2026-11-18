@@ -113,9 +113,11 @@
     {
       "rank": 13,
       "title": "Wallet labels with provenance",
-      "status": "prose",
-      "packages": [],
-      "evidence": "clusters exist; no label store"
+      "status": "partial",
+      "packages": [
+        "labels"
+      ],
+      "evidence": "labels with provenance, conflicts and staleness built; no label store or sources wired"
     },
     {
       "rank": 14,

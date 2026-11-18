@@ -19,7 +19,7 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 10 | Order entry: pre-computed orders, total cost | prose | - | specified in F34; no surface built |
 | 11 | Charting on lightweight-charts | partial | 9 | data contract built; no renderer yet |
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
-| 13 | Wallet labels with provenance | prose | - | clusters exist; no label store |
+| 13 | Wallet labels with provenance | partial | 10 | labels with provenance, conflicts and staleness built; no label store or sources wired |
 | 14 | Live launch discovery | built | 44 | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 24 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial | 32 | lookalike detector built; signed claims not |
@@ -33,4 +33,4 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 24 | Own indexer + ClickHouse | partial | 11 | event contract built; no indexer or store |
 | 25 | Publish a labelled benchmark | partial | 12 | harness built; labels and a pre-registered rule missing |
 
-**Totals:** 11 built, 11 partial, 3 prose, 0 deferred of 25 ranked items.
+**Totals:** 11 built, 12 partial, 2 prose, 0 deferred of 25 ranked items.
