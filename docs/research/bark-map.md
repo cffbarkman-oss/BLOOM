@@ -1557,7 +1557,7 @@ supersedes every earlier ranking in this document.
 | 22 | Embedded wallets for onboarding, never custody | F22, F31 | 3-4 weeks |
 | 23 | Risk factors inline on the token page | F18, F36 (GMGN's 30% top-10 rule) | 1 week |
 | 24 | Own indexer + ClickHouse for history and research | F13, F15, F42 | 4-6 weeks |
-| 25 | Publish a labelled benchmark for Bark's detectors | F37, F46, F47 (prospective sampling, placebo sets, honest error reporting) | 1-2 weeks |
+| 25 | Publish a labelled benchmark for Bark's detectors | F37, F46, F47 (prospective sampling, placebo sets, honest error reporting) | **HARNESS BUILT** in @bark/eval; labels still required |
 
 **Deferred deliberately:** the streaming tier (F11), a Jito delivery path (F10) and the Telegram
 surface (F06, F30) stay out of the top 25 until #20 produces numbers showing data latency or
