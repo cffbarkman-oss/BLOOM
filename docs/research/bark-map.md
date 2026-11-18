@@ -11,6 +11,35 @@
 
 ---
 
+## Contents
+
+- [Boundaries: what this investigation does and does not do](#boundaries-what-this-investigation-does-and-does-not-do)
+- [Evidence legend](#evidence-legend)
+- [Coverage tracker](#coverage-tracker)
+- [How to read the findings](#how-to-read-the-findings)
+- [Reachability triage: 51 domains probed](#reachability-triage-51-domains-probed)
+- [Stack fingerprints (HTML-observable only)](#stack-fingerprints-html-observable-only)
+- [Scope 1-3: competitor terminals, their features, and how they are built](#scope-1-3-competitor-terminals-their-features-and-how-they-are-built)
+- [Scope 4: infrastructure](#scope-4-infrastructure)
+- [Scope 5: intelligence and ML](#scope-5-intelligence-and-ml)
+- [Scope 7: open-source goldmines](#scope-7-open-source-goldmines)
+- [Round 2 findings: how the reachable terminals are actually built](#round-2-findings-how-the-reachable-terminals-are-actually-built)
+- [Round 3 findings: launch economics and curve design space](#round-3-findings-launch-economics-and-curve-design-space)
+- [Round 4 findings: monetisation, growth loops and onboarding](#round-4-findings-monetisation-growth-loops-and-onboarding)
+- [Round 5 findings: charting and order-entry UX](#round-5-findings-charting-and-order-entry-ux)
+- [Round 6 findings: the gated tier was never really gated](#round-6-findings-the-gated-tier-was-never-really-gated)
+- [Round 7 findings: detection, sentiment and entity resolution](#round-7-findings-detection-sentiment-and-entity-resolution)
+- [Round 8 findings: App Store as the last public surface](#round-8-findings-app-store-as-the-last-public-surface)
+- [Scope 7 (continued): engineering writeups, docs and leads](#scope-7-continued-engineering-writeups-docs-and-leads)
+- [1. Top 25 highest-leverage items for Bark, ranked](#1-top-25-highest-leverage-items-for-bark-ranked)
+- [2. Capability matrix](#2-capability-matrix)
+- [3. Gaps no competitor solves well (Bark's opportunities)](#3-gaps-no-competitor-solves-well-barks-opportunities)
+- [4. Build plan](#4-build-plan)
+- [5. Open questions and what to investigate next](#5-open-questions-and-what-to-investigate-next)
+- [Consolidated top 25 (supersedes the round 3-5 revisions)](#consolidated-top-25-supersedes-the-round-3-5-revisions)
+
+---
+
 ## Boundaries: what this investigation does and does not do
 
 The brief for this document grants permission to bypass logins, paywalls and rate limits, to use
