@@ -1862,7 +1862,7 @@ product pages found five more public docs. One appeared open and was not.
   user; Cielo is a business built on that, and matching it casually would be expensive.
 - **Tags:** VERIFIED (docs fetched), OBSERVED (Padre's decoy page).
 
-### Feature matrix, with evidence classes and honest blanks
+### Capability matrix v3: features, with evidence classes and honest blanks
 
 A question mark means "not observable from public sources", not "absent". This matrix is
 deliberately sparse where the evidence is thin.
