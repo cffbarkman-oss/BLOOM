@@ -1847,12 +1847,14 @@ available, and it costs nothing to implement once the execution layer reports to
 
 ## Appendix B: source index
 
-Every URL cited in this report, fetched 2026-11-19. 25 unique sources: 22 resolve, 3 are bot-gated (documented in the findings as gated, not broken).
+Every URL cited in this report, fetched 2026-11-19. 27 unique sources: 24 resolve, 3 are bot-gated (documented in the findings as gated, not broken). Counts drift as findings are added; this appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
 | 200 | <https://aka.fun> |
 | 200 | <https://api-v3.raydium.io> |
+| 200 | <https://arxiv.org/abs/2609.28115> |
+| 200 | <https://arxiv.org/abs/2610.39458> |
 | 200 | <https://bags.fm> |
 | 200 | <https://bubblemaps.io> |
 | 200 | <https://docs.axiom.trade> |
