@@ -1,0 +1,8 @@
+/**
+ * @bark/tokenpage - one typed view-model for a token page.
+ *
+ * Composition rather than fetching: every input is supplied, every output is decided. A renderer
+ * that draws this object cannot show a different token from the one the API describes.
+ */
+
+export * from "./page.js";

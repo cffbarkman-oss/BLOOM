@@ -1,0 +1,147 @@
+/**
+ * The token page view-model.
+ *
+ * The research map lists what a token page has to show (F18, F34, F37, F46, F19, F25): the chart,
+ * the cost of a trade, the risk factors, holder concentration, the fairness metric, authenticity
+ * and the launch schedule. Implemented as seven independent fetches, each surface would show a
+ * slightly different token - and the differences would be the screenshots that matter.
+ *
+ * So there is one composition function. It is pure: every input is passed in, nothing is fetched,
+ * and the output is a value a renderer can draw without deciding anything.
+ */
+
+import { assertCandles, type Candle, type Marker, markersInWindow } from "@bark/chart";
+
+export interface TokenIdentity {
+  mint: string;
+  symbol: string;
+  name: string;
+  decimals: number;
+}
+
+export type Severity = "low" | "medium" | "high";
+
+export interface RiskFactor {
+  id: string;
+  severity: Severity;
+  /** One sentence a user can act on, never a score. */
+  sentence: string;
+  /** Optional link or reference to the evidence behind the factor. */
+  evidence?: string;
+}
+
+export interface Concentration {
+  holders: number;
+  /** Share of supply held by the top ten wallets, in basis points. */
+  top10Bps: number;
+  /** Herfindahl index over holder shares, 0..1. */
+  hhi: number;
+}
+
+export interface FlowSummary {
+  /** Net lamports spent by buyers who entered after the first N% of the curve. */
+  lateBuyerNetLamports: bigint;
+  /** Net lamports received by wallets that bought in the first N% of the curve. */
+  earlyBuyerNetLamports: bigint;
+  /** Share of volume attributed to one cluster, in basis points. */
+  topClusterVolumeBps: number;
+}
+
+export interface CostSummary {
+  platformFeeBps: number;
+  priorityLamports: bigint;
+  rentLamports: bigint;
+  /** Total lamports the user must have available, including rent. */
+  totalLamports: bigint;
+}
+
+export interface LaunchState {
+  targetLamports: bigint;
+  raisedLamports: bigint;
+  /** Share of reserved supply released so far, in basis points of the reserve. */
+  reservedReleasedBps: number;
+}
+
+export type Phase = "curve" | "graduated";
+
+export interface TokenPage {
+  identity: TokenIdentity;
+  phase: Phase;
+  candles: Candle[];
+  markers: Marker[];
+  cost: CostSummary;
+  risks: RiskFactor[];
+  highestRisk: RiskFactor | null;
+  concentration: Concentration;
+  flow: FlowSummary;
+  launch: LaunchState;
+  authenticity: { verified: boolean; warnings: string[] };
+  /** Unix seconds when this view was composed. */
+  generatedAt: number;
+}
+
+export interface TokenPageInput {
+  identity: TokenIdentity;
+  candles: Candle[];
+  markers: Marker[];
+  cost: CostSummary;
+  risks: RiskFactor[];
+  concentration: Concentration;
+  flow: FlowSummary;
+  launch: LaunchState;
+  authenticity: { verified: boolean; warnings: string[] };
+  now: number;
+  /** Optional display window for markers; defaults to the first and last candle. */
+  window?: { from: number; to: number };
+}
+
+const ORDER: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
+
+export function composeTokenPage(input: TokenPageInput): TokenPage {
+  assertCandles(input.candles);
+
+  const costSum = input.cost.priorityLamports + input.cost.rentLamports;
+  if (costSum < 0n) {
+    throw new Error("cost components cannot be negative");
+  }
+  if (input.cost.platformFeeBps < 0 || input.cost.platformFeeBps > 10_000) {
+    throw new Error("platform fee must be within 0..10000 bps");
+  }
+
+  const from = input.window?.from ?? input.candles[0]?.time ?? 0;
+  const to = input.window?.to ?? input.candles[input.candles.length - 1]?.time ?? 0;
+
+  const sortedRisks = [...input.risks].sort((a, b) => ORDER[b.severity] - ORDER[a.severity]);
+
+  return {
+    identity: input.identity,
+    phase: input.launch.raisedLamports >= input.launch.targetLamports ? "graduated" : "curve",
+    candles: input.candles,
+    markers: markersInWindow(input.markers, from, to),
+    cost: input.cost,
+    risks: sortedRisks,
+    highestRisk: sortedRisks[0] ?? null,
+    concentration: input.concentration,
+    flow: input.flow,
+    launch: input.launch,
+    authenticity: input.authenticity,
+    generatedAt: input.now,
+  };
+}
+
+/**
+ * A one-line fairness verdict derived from the flow summary.
+ *
+ * Deliberately not a score: it states who the trading is coming from and whether the people who
+ * arrived late are under water, which is the empirical definition the launchpad paper used (F46).
+ */
+export function fairnessVerdict(page: TokenPage): string {
+  const late = page.flow.lateBuyerNetLamports;
+  if (late < 0n) {
+    return "late buyers are net down " + (-late).toString() + " lamports";
+  }
+  if (late === 0n) {
+    return "no late-buyer flow recorded yet";
+  }
+  return "late buyers are net up " + late.toString() + " lamports";
+}
