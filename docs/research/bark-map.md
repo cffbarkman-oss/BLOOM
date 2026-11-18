@@ -13,10 +13,11 @@
 
 ## Contents
 
+- [How this document is organised](#how-this-document-is-organised)
+- [Findings index](#findings-index)
 - [Boundaries: what this investigation does and does not do](#boundaries-what-this-investigation-does-and-does-not-do)
 - [Evidence legend](#evidence-legend)
 - [Coverage tracker](#coverage-tracker)
-- [How to read the findings](#how-to-read-the-findings)
 - [Reachability triage: 51 domains probed](#reachability-triage-51-domains-probed)
 - [Stack fingerprints (HTML-observable only)](#stack-fingerprints-html-observable-only)
 - [Scope 1-3: competitor terminals, their features, and how they are built](#scope-1-3-competitor-terminals-their-features-and-how-they-are-built)
@@ -37,7 +38,81 @@
 - [4. Build plan](#4-build-plan)
 - [5. Open questions and what to investigate next](#5-open-questions-and-what-to-investigate-next)
 - [Consolidated top 25 (supersedes the round 3-5 revisions)](#consolidated-top-25-supersedes-the-round-3-5-revisions)
+- [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
+- [Appendix B: source index](#appendix-b-source-index)
 
+---
+
+
+
+## How this document is organised
+
+Two structures coexist deliberately.
+
+**Chronological chapters** record what was found in each research pass. They preserve the evidence
+trail: a claim, the source it came from and the date it was observed. Several chapters open with
+what was attempted and what failed, because a map that hides its dead ends is not a map.
+
+**The synthesis at the end** is the current state of knowledge: the consolidated top 25, two
+capability matrices, the gaps no competitor solves, a phased build plan and open questions. Where
+the synthesis and an early chapter disagree, the synthesis is current.
+
+Each finding carries an evidence class:
+
+- **VERIFIED** - a primary source documents it, with a link.
+- **OBSERVED** - seen directly in shipped code, HTTP responses, on-chain data or a captured payload.
+- **INFERRED** - reasoning from the above, always labelled.
+
+A finding without a link or a capture is marked INFERRED, without exception.
+
+## Findings index
+
+All 41 findings with their chapter, in numerical order. Evidence classes are inside each
+finding; the chapter shows which scope area the finding serves.
+
+| # | Finding | Chapter |
+| --- | --- | --- |
+| F01 | pump.fun: the reference implementation for launch mechanics | Scope 1-3: competitor terminals, their features, and how they are built |
+| F02 | PumpSwap: where the volume actually goes after graduation | Scope 1-3: competitor terminals, their features, and how they are built |
+| F03 | Jupiter: routing as a product, and the execution boundary | Scope 1-3: competitor terminals, their features, and how they are built |
+| F04 | bags.fm: a competitor whose on-chain surface is deliberately opaque | Scope 1-3: competitor terminals, their features, and how they are built |
+| F05 | Aka (aka.fun): the most interesting launch design in the set | Scope 1-3: competitor terminals, their features, and how they are built |
+| F06 | The Telegram bot class: BonkBot, Banana Gun, Maestro, Trojan | Scope 1-3: competitor terminals, their features, and how they are built |
+| F07 | The terminal class: BullX, Padre, Bloom, Nova | Scope 1-3: competitor terminals, their features, and how they are built |
+| F08 | The gated tier: GMGN, Photon, Axiom, Arkham, Dune, Birdeye web | Scope 1-3: competitor terminals, their features, and how they are built |
+| F09 | Helius: the managed default | Scope 4: infrastructure |
+| F10 | Jito: bundles, tips and the delivery problem | Scope 4: infrastructure |
+| F11 | Yellowstone gRPC: the streaming tier Bark should defer | Scope 4: infrastructure |
+| F12 | Triton, QuickNode, Shyft: the managed alternatives | Scope 4: infrastructure |
+| F13 | Indexers: Substreams, Bitquery, Flipside, Dune, Allium | Scope 4: infrastructure |
+| F14 | Oracles: Pyth and Switchboard | Scope 4: infrastructure |
+| F15 | The data stack: ClickHouse, Kafka, Redpanda | Scope 4: infrastructure |
+| F16 | Wallet intelligence: Nansen, Arkham, Bubblemaps, Cielo, Kolscan | Scope 5: intelligence and ML |
+| F17 | Concentration and relationships: Bubblemaps as the bar | Scope 5: intelligence and ML |
+| F18 | Token safety: GoPlus as the explainable signal | Scope 5: intelligence and ML |
+| F19 | Authenticity and impersonation | Scope 5: intelligence and ML |
+| F20 | Kolscan is pump.fun's own product, not an independent tracker | Round 2 findings: how the reachable terminals are actually built |
+| F21 | LetsBonk is Raydium infrastructure with a Bonk skin | Round 2 findings: how the reachable terminals are actually built |
+| F22 | The wallet layer has consolidated on Dynamic, with Turnkey and Privy as the alternatives | Round 2 findings: how the reachable terminals are actually built |
+| F23 | Infrastructure choices are visible in the bundles | Round 2 findings: how the reachable terminals are actually built |
+| F24 | Raydium is a launchpad back end, not just a DEX | Round 2 findings: how the reachable terminals are actually built |
+| F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Round 3 findings: launch economics and curve design space |
+| F26 | Meteora DBC: the most configurable curve design in the market | Round 3 findings: launch economics and curve design space |
+| F27 | What launch economics actually look like across the market | Round 3 findings: launch economics and curve design space |
+| F28 | Bot economics: a 1% take rate wrapped around a rewards flywheel | Round 4 findings: monetisation, growth loops and onboarding |
+| F29 | Cashback tiers are a retention engine, not a discount | Round 4 findings: monetisation, growth loops and onboarding |
+| F30 | Multi-level referral is the actual moat | Round 4 findings: monetisation, growth loops and onboarding |
+| F31 | Onboarding is Telegram for bots, embedded wallets for web terminals | Round 4 findings: monetisation, growth loops and onboarding |
+| F32 | Detection research is thin in the open, which is the opportunity | Round 4 findings: monetisation, growth loops and onboarding |
+| F33 | Charting: lightweight-charts is the only realistic default, Advanced Charts is a licence decision | Round 5 findings: charting and order-entry UX |
+| F34 | Order entry: the pattern is pre-computed orders, not faster clicking | Round 5 findings: charting and order-entry UX |
+| F35 | Axiom: a full terminal with in-house migration sniping | Round 6 findings: the gated tier was never really gated |
+| F36 | GMGN: the API-first competitor, and what its agent API reveals | Round 6 findings: the gated tier was never really gated |
+| F37 | Wash trading and honeypot detection: graph queries plus simulation | Round 7 findings: detection, sentiment and entity resolution |
+| F38 | Social sentiment: LunarCrush is the commodity, narrative detection is not | Round 7 findings: detection, sentiment and entity resolution |
+| F39 | Entity resolution: the funding graph plus four cheap amplifiers | Round 7 findings: detection, sentiment and entity resolution |
+| F40 | Most of the named competitors have no native app, and that is a finding | Round 8 findings: App Store as the last public surface |
+| F41 | GMGN's 13 chains: the multi-chain question, answered by a competitor | Round 8 findings: App Store as the last public surface |
 ---
 
 ## Boundaries: what this investigation does and does not do
@@ -98,16 +173,6 @@ started".
 | 5 | Intelligence and ML | Good | concentration, clustering, bundles, lookalikes and GoPlus factors implemented; wash-trade, honeypot, entity-resolution and narrative specs written this round | no benchmark: accuracy is unproven until a labelled sample exists |
 | 6 | UX, product and growth | Good | Aka drops model, launchpad fee mechanics, execution state machine, verified bot monetisation and growth loops, charting licence decision, order-entry specification | app-store onboarding funnels and real user research remain untested |
 | 7 | Open-source goldmines | Good | 64 repositories across 8 technique areas with stars, license and last-commit dates; 2 engineering docs read; 8 leads queued | conference talks, Discord/Telegram archives, the remaining leads |
-
----
-
-## How to read the findings
-
-Each finding is one block: what it is, why it matters for Bark, how it works with evidence, license
-or access model, maturity signals, a concrete build-or-integrate recommendation, risks, and tags.
-
-Findings are grouped by scope area. Where a finding is covered in depth in a companion document,
-the block summarises and links rather than duplicating.
 
 ---
 
@@ -1385,3 +1450,61 @@ proven that the payout graph, not the chart, is what retains a trader.
 Item 3 moving up is the consequence of reading both launch specifications: the parameter surface is
 the product, and Bark cannot decide it late.
 
+---
+
+## Appendix A: consolidated fee and take-rate table
+
+Every fee figure this report verified or observed, in one place. This supersedes the fee rows
+scattered through the findings; if a number here disagrees with an earlier chapter, this is the
+current one.
+
+| Venue | Gross fee | Net to trader | Rebate / referral | Paid in | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| pump.fun | 95 bps protocol, 30 bps creator (5 bps in global config) | - | none observed | SOL | OBSERVED (on-chain) |
+| PumpSwap | 5 bps protocol + 20 bps LP, 75 bps creator | - | none observed | SOL | OBSERVED (on-chain) |
+| Raydium LaunchLab | platform-set creator fee | - | 0.1% per LaunchLab trade | SOL | VERIFIED (docs) |
+| Meteora DBC | base fee + optional dynamic fee, protocol/partner split | configurable | referral fees supported | quote mint | VERIFIED (docs) |
+| BONKbot | 1% per successful swap | 1% | 5-25% cashback by tier; 30% rev share, 3 levels | SOL | VERIFIED (docs) |
+| GMGN | 1% flat handling fee | 1% | not stated | SOL | VERIFIED (docs) |
+| Axiom | 1% gross | 0.75-0.95% after cashback | cashback 0.05-0.25%; referral on 3 chains | SOL | VERIFIED (docs) |
+| Trojan | not stated | - | Honors from 27.5% rev share, 5 layers; 45% cashback promoted | SOL | VERIFIED (docs) |
+| Banana Gun | not stated | - | 40% of revenue after referrals to token holders | SOL / ETH | VERIFIED (docs) |
+| bags | unknown | - | unknown | SOL | OBSERVED (no events) |
+| Bark (proposed) | one published rate | shown before signing | rebate by tier, referral as fee rebate | quote mint | design |
+
+The row that matters is the last one. Every product above charges about 1% and hides the
+composition; Bark can charge the same and show it. That is the cheapest trust differentiation
+available, and it costs nothing to implement once the execution layer reports total cost.
+---
+
+## Appendix B: source index
+
+Every URL cited in this report, fetched 2026-11-19. 25 unique sources: 22 resolve, 3 are bot-gated (documented in the findings as gated, not broken).
+
+| Status | Source |
+| --- | --- |
+| 200 | <https://aka.fun> |
+| 200 | <https://api-v3.raydium.io> |
+| 200 | <https://bags.fm> |
+| 200 | <https://bubblemaps.io> |
+| 200 | <https://docs.axiom.trade> |
+| 200 | <https://docs.bonkbot.io/rewards/cashback> |
+| 200 | <https://docs.gmgn.ai> |
+| 200 | <https://docs.gopluslabs.io> |
+| 200 | <https://docs.jito.wtf/lowlatencytxnsend/> |
+| 200 | <https://docs.meteora.ag/core-products/dbc/what-is-dbc> |
+| 200 | <https://docs.raydium.io/user-flows/launchlab-overview> |
+| 200 | <https://github.com/rpcpool/yellowstone-grpc> |
+| 200 | <https://github.com/tradingview/lightweight-charts> |
+| 200 | <https://helius.dev> |
+| 200 | <https://jito.wtf> |
+| 200 | <https://jup.ag> |
+| 200 | <https://kolscan.io> |
+| 200 | <https://letsbonk.fun> |
+| 200 | <https://lunarcrush.com/api4> |
+| 200 | <https://privy.io> |
+| 200 | <https://tierzero.dev/blog/real-time-solana-data-pipeline-kafka-clickhouse> |
+| 200 | <https://turnkey.com> |
+| 403 | <https://dynamic.xyz> |
+| 403 | <https://pump.fun> |
+| 403 | <https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/> |
