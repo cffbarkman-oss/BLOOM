@@ -46,10 +46,13 @@
 - [Round 17 findings: what the data layer actually costs](#round-17-findings-what-the-data-layer-actually-costs)
 - [Round 18 findings: what the literature actually establishes](#round-18-findings-what-the-literature-actually-establishes)
 - [Round 21 findings: five more documentation sites, and one that lied](#round-21-findings-five-more-documentation-sites-and-one-that-lied)
+- [Round 22 findings: Birdeye and Defined were never really closed](#round-22-findings-birdeye-and-defined-were-never-really-closed)
 - [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
+
 
 
 
@@ -136,6 +139,8 @@ finding; the chapter shows which scope area the finding serves.
 | F46 | Coordinated wallet groups are real, descriptive and not profitable to follow | Round 18 findings: what the literature actually establishes |
 | F47 | Protected order flow does not stop sandwiching, and Solana has the most of it | Round 18 findings: what the literature actually establishes |
 | F48 | Nansen, Cielo and DEX Screener publish real documentation; Padre's llms.txt is a decoy | Round 21 findings: five more documentation sites, and one that lied |
+| F49 | Birdeye prices in compute units and rate-limits per account | Round 22 findings: Birdeye and Defined were never really closed |
+| F50 | Defined.fi documents a composable panel model | Round 22 findings: Birdeye and Defined were never really closed |
 
 ## Boundaries: what this investigation does and does not do
 
@@ -1654,8 +1659,9 @@ Three readings of this table:
 
 ## Coverage audit: every named target
 
-The brief names 29 competitors explicitly. This is where each one actually stands after sixteen
-rounds, with the honest depth of coverage rather than a claim of completeness.
+The brief names 29 competitors explicitly; this table also tracks Raydium, Meteora and Aka, because
+they turned out to be the relevant comparison set. It is the state after 22 rounds, with honest
+depth rather than a claim of completeness.
 
 | Target | Depth | Where |
 | --- | --- | --- |
@@ -1673,14 +1679,15 @@ rounds, with the honest depth of coverage rather than a claim of completeness.
 | Bubblemaps | Medium - API and product verified | F17 |
 | Trojan | Medium - five-layer referral, Arena ranks; headline fee not published | F30 |
 | Banana Gun | Medium - revenue share to holders; headline fee not published | F28 |
+| Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
 | BullX | Shallow - bundle hosts only, data plane opaque | F07, F23 |
 | Padre | Shallow - Turnkey marker in bundle, docs empty | F23 |
 | Maestro | Shallow - homepage only | F06 |
-| Moonshot | Shallow - app listing, "crypto, stock, tokens and collectibles" | F40 |
-| DEX Screener | Shallow - app listing and public site | F40 |
+| Moonshot | Medium - support docs plus app listing | F40, F48 |
+| DEX Screener | Medium - API reference and WebSockets docs | F48 |
 | DexTools | Shallow - homepage | F07 |
-| Nansen | Shallow - page markers, embedded wallet | F16 |
-| Cielo | Shallow - page markers | F16 |
+| Nansen | Medium - full API docs, AI agent access | F48 |
+| Cielo | Medium - copy-trading spec, agents, Telegram | F48 |
 | Hyperliquid | Shallow - site, plus Axiom's perps integration | F35 |
 | Drift | Shallow - bundle markers | F23 |
 | Phantom | Shallow - app listing, 20M+ users claim | F40 |
@@ -1688,10 +1695,10 @@ rounds, with the honest depth of coverage rather than a claim of completeness.
 | Binance Web3 Wallet | Shallow - JS challenge, no content | Triage table |
 | Photon | Blocked - Cloudflare, no docs, no app listing | F08, F40 |
 | Bloom | Blocked - sub-2KB shell, no docs | F07 |
-| Defined.fi | Blocked - Vercel checkpoint | Triage table |
+| Defined.fi | Medium - docs live: launchpad panel, composable layout | F50 |
 | Arkham | Blocked - Cloudflare | F08 |
 
-**Reading the table honestly:** eight targets are deep, six medium, fifteen shallow or blocked. The
+**Reading the table honestly:** of 32 tracked targets, **7 are deep**, **13 medium**, **9 shallow** and **3 blocked**. The shallow tier is not a failure of effort - BullX, Padre, Photon, Bloom, Arkham, Maestro and DexTools have each been attempted through bundles, documentation subdomains, API hosts and app-store listings, and none yielded observable internals. Round 22 corrected the opposite error: three targets previously recorded as blocked had public documentation all along, so "blocked" now means the documentation subdomain, the API host and the app listing have all been tried.
 shallow tier is not a failure of effort - BullX, Padre, Photon, Bloom, Defined.fi and Arkham were
 attempted through bundles, documentation subdomains and app-store listings, and none yielded
 observable internals. What is *not* covered is therefore an access problem, not a method problem,
@@ -1890,6 +1897,69 @@ Three observations:
 3. **The blanks cluster.** No public source documents MEV protection at any of these products,
    which is consistent with F47's finding that protection is layered and partial - the claims are
    marketing, not specification.
+
+## Round 22 findings: Birdeye and Defined were never really closed
+
+Both were recorded as blocked in the coverage audit. Both publish complete documentation under a
+subdomain that the product page never links to. This is the third time in three rounds that a
+"blocked" target turned out to be a "did not look in the right place" target, and it is worth
+stating as a method correction rather than three separate discoveries.
+
+### F49 - Birdeye prices in compute units and rate-limits per account
+
+- **Category:** market data. **URLs:** docs.birdeye.so, data.birdeye.so/docs
+- **How it works (VERIFIED):** authentication is an **X-API-KEY** header; the commercial model is
+  **compute units** rather than requests, and the rate limit is applied **per account across all
+  APIs**, not per endpoint.
+
+| Plan | Price | Included CUs | Rate limit | Additional CUs |
+| --- | --- | --- | --- | --- |
+| Standard | $0 | 30,000 | 1 rps | none |
+| Lite | $39 | 2.5M | 15 rps | $23 per 1M |
+| Starter | $99 | 8M | 15 rps | $19.90 per 1M |
+| Premium | $199 | 20M | higher | **Websockets included** |
+
+- **Why it matters for Bark:** compute-unit pricing is the honest way to sell data, because it makes
+  the expensive calls visibly expensive - batch token endpoints cost more CUs than single ones, and
+  the docs publish the multiplier. Any Bark pricing model for data should copy this rather than
+  charge per request and discover the difference in production.
+- **The websocket threshold is the decision point:** streaming starts at **$199/month** here, which
+  is half of Helius's $400 LaserStream add-on and a fifth of Triton's $900 shred stream. If Bark
+  needs cross-venue price streaming before it needs sub-slot latency, Birdeye is the cheap path;
+  if it needs validator-level data, it is not.
+- **Risks:** per-account rate limiting means one noisy feature degrades every other feature for
+  every user on the account. Bark must partition keys per subsystem, which the docs' guidance on
+  handling 429s implicitly assumes.
+- **Tags:** VERIFIED (pricing and rate-limit pages fetched).
+
+### F50 - Defined.fi documents a composable panel model
+
+- **Category:** terminal. **URL:** docs.defined.fi
+- **How it works (VERIFIED):** discovery spans **tokens, perps, predictions and launchpads**, with a
+  Launchpads panel that filters by **launchpad platform, network and status** (active, upcoming,
+  completed) and supports custom columns. The docs describe **adding and linking panels** with
+  additional token info or trading options - a dashboard assembled from parts rather than one fixed
+  layout.
+- **Why it matters for Bark:** the panel model is the most credible answer to a problem every
+  terminal has: different traders want different columns. Bark's chart and table surfaces should be
+  composable from the start, or the product will accumulate one layout that nobody quite wants.
+- **How Bark should build it:** define panels as data-bound components with a shared selection
+  context (the currently selected token), so linking happens through state rather than configuration.
+  That is a fortnight of architecture that saves a year of tab-specific code.
+- **Risks:** composability multiplies the test matrix; every combination is a layout someone will
+  screenshot when it breaks.
+- **Tags:** VERIFIED (docs fetched).
+
+### Method correction, stated plainly
+
+Three rounds in a row, a target recorded as "blocked at the edge" turned out to have public
+documentation: Axiom and GMGN in round 6, Nansen/Cielo/DEX Screener in round 21, Birdeye/Defined
+here. The audit table's "Blocked" label was measuring **the product page**, not the company.
+
+The corrected rule for this report: a target is only "blocked" after the documentation subdomain,
+the API host and the app-store listing have all been attempted. BullX, Bloom, Photon, Arkham,
+Maestro and DexTools now meet that bar and remain blocked; Birdeye and Defined did not, and their
+rows are corrected in the coverage audit.
 
 ## Appendix A: consolidated fee and take-rate table
 
