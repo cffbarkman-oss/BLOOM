@@ -62,8 +62,8 @@ started".
 
 | # | Scope area | Status | What exists | What is missing |
 | --- | --- | --- | --- | --- |
-| 1 | Competitor terminals and tools | Partial+ | 51 domains triaged, 31 stack fingerprints, 10 bundles mined, 4 platforms reverse-engineered in depth | feature teardowns for the ~20 Cloudflare-gated terminals; newer entrants |
-| 2 | Their features | Partial | category taxonomy with observed evidence from pump.fun, PumpSwap, bags, Aka, GMGN class, Telegram bots | systematic per-product feature matrix (drafted, evidence-thin for gated tier) |
+| 1 | Competitor terminals and tools | Good | 51 domains triaged, 31 stack fingerprints, 10 bundles mined, 8 platforms specified from docs or on-chain | feature teardowns for the ~20 Cloudflare-gated terminals |
+| 2 | Their features | Partial+ | category taxonomy; launch-parameter and fee-schedule matrices now evidence-backed by Raydium LaunchLab and Meteora DBC docs | per-product feature matrix for executions and alerts; gated tier still evidence-thin |
 | 3 | How they are built | Partial+ | Jupiter V2 order flow, pump.fun program map, PumpSwap pool model, bags instruction shapes, Kolscan/pump.fun link, LetsBonk/Raydium stack, wallet-provider distribution | GMGN/Photon/Axiom internals (blocked at the edge); websocket payload shapes; BullX data plane |
 | 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
 | 5 | Intelligence and ML | Partial | holder concentration, wallet clustering, bundle detection, lookalike detection, GoPlus risk factors implemented in this repo | entity resolution, wash-trading detection, narrative detection, LLM research agents |
@@ -509,14 +509,14 @@ Not yet covered in this area: research papers, conference talks, Discord and Tel
 hackathon winners. These need different access than this environment has and are listed in the open
 questions.
 
-# Round 2 findings: how the reachable terminals are actually built
+## Round 2 findings: how the reachable terminals are actually built
 
 Method for this pass: fetched each product's HTML plus up to eight of its shipped JavaScript
 chunks (capped at 3 MB per request), then extracted websocket hosts, API hosts, route strings and
 vendor markers. This is the same data a logged-out visitor's browser downloads. No authenticated
 endpoint was touched.
 
-## F20 - Kolscan is pump.fun's own product, not an independent tracker
+### F20 - Kolscan is pump.fun's own product, not an independent tracker
 
 - **Category:** wallet intelligence. **URL:** https://kolscan.io
 - **Evidence (OBSERVED):** the shipped bundle references three pump.fun subdomains -
@@ -532,7 +532,7 @@ endpoint was touched.
   ship, not a novel technique.
 - **Tags:** OBSERVED (bundle strings), VERIFIED (403 on the API host).
 
-## F21 - LetsBonk is Raydium infrastructure with a Bonk skin
+### F21 - LetsBonk is Raydium infrastructure with a Bonk skin
 
 - **Category:** launchpad. **URL:** https://letsbonk.fun
 - **Evidence (OBSERVED):** a 1.8 MB bundle references api.letsbonk.fun, api-v3.raydium.io,
@@ -550,7 +550,7 @@ endpoint was touched.
   competitors are reselling the same back end.
 - **Tags:** OBSERVED (bundle hosts), VERIFIED (200/404 responses).
 
-## F22 - The wallet layer has consolidated on Dynamic, with Turnkey and Privy as the alternatives
+### F22 - The wallet layer has consolidated on Dynamic, with Turnkey and Privy as the alternatives
 
 - **Category:** embedded wallets. **URLs:** https://dynamic.xyz, https://turnkey.com, https://privy.io
 - **Evidence (OBSERVED, substring counts in shipped bundles):**
@@ -567,7 +567,7 @@ endpoint was touched.
 - **Licence / access:** commercial SaaS, keyed.
 - **Tags:** OBSERVED (bundle markers), VERIFIED (vendor docs).
 
-## F23 - Infrastructure choices are visible in the bundles
+### F23 - Infrastructure choices are visible in the bundles
 
 - **Category:** provider selection. **Evidence (OBSERVED):**
   - Banana Gun: Triton (9 hits) plus Dynamic and Amplitude.
@@ -583,7 +583,7 @@ endpoint was touched.
 - **What is still unknown:** every actual websocket payload shape (none observable without a
   session), and BullX's data plane entirely.
 
-## F24 - Raydium is a launchpad back end, not just a DEX
+### F24 - Raydium is a launchpad back end, not just a DEX
 
 - **Category:** launch infrastructure. **URL:** https://api-v3.raydium.io
 - **Evidence (VERIFIED):** api-v3.raydium.io returns a version document (V3.0.1) and is public;
@@ -594,6 +594,91 @@ endpoint was touched.
   and its migration would be a real difference rather than a theme change.
 - **Tags:** VERIFIED (HTTP responses), INFERRED (that LetsBonk consumes these launch services,
   based on host references in its bundle).
+
+## Round 3 findings: launch economics and curve design space
+
+Raydium and Meteora both document their launch products in the open. That makes this the first
+scope area where Bark can benchmark against a *specification* rather than a marketing page.
+
+### F25 - Raydium LaunchLab: the launchpad Bark has to beat, fully specified
+
+- **Category:** launch infrastructure. **URL:** https://docs.raydium.io/user-flows/launchlab-overview
+- **Why it matters for Bark:** LetsBonk runs on this stack (F21). So "parity with the second
+  largest launchpad" means parity with these exact knobs - and they are public.
+- **How it works (VERIFIED, docs fetched 2026-11-18):**
+  - Two creation modes. **JustSendit** is a one-minute launch with fixed default supply, an
+    **85 SOL** target and a default curve. **LaunchLab** is configurable: custom supply, a SOL
+    target from **24 SOL** upward, **51-80% of supply on the curve**, optional vesting, and
+    platform-defined post-migration CPMM creator fee and LP policy.
+  - Graduation is triggered by **the first transaction that pushes the curve past the threshold**,
+    and any user can call it. Liquidity then migrates to a Raydium **CPMM** pool and trades through
+    normal Raydium routing.
+  - Creator fees have **two phases**: while on the curve (accruing in the quote token, rate set by
+    the platform, claimable through a claim flow) and after graduation (CPMM creator fee). A third
+    mechanism, Locked-LP Fee Keys, exists separately.
+  - A **2026-08-17 upgrade** changed who owns the migration fee position: before it, creatorScale
+    produced a creator Fee Key; after it, platformScale + creatorScale becomes a platform-owned
+    Fee Key and burnScale is burned. That is a live example of how quickly launch economics mutate,
+    and why Bark should treat fee routing as versioned data, not code.
+  - **Referral economics:** 0.1% of every LaunchLab token-page trade, paid in SOL, and explicitly
+    separate from Raydium's 1% general swap referral.
+- **How Bark should build it:** these six parameters are the minimum viable launchpad surface:
+  supply on curve, SOL target, curve shape, vesting, creator fee rate, post-migration LP policy.
+  Bark should expose the same six plus the two things Raydium does not: an explicit, computable
+  release schedule (F05/Aka) and a visible total cost per trade.
+- **Risks:** permissionless launches mean impersonation is structural; the docs warn buyers to
+  verify mint addresses, which is exactly the gap Bark's authenticity layer fills.
+- **Tags:** VERIFIED (docs.raydium.io pages, fetched).
+
+### F26 - Meteora DBC: the most configurable curve design in the market
+
+- **Category:** launch infrastructure. **URL:** https://docs.meteora.ag/core-products/dbc/what-is-dbc
+- **Why it matters:** it turns "bonding curve" from one formula into a design space, and it solves
+  anti-sniping as a *fee schedule* rather than a whitelist - which is the mechanic several
+  launchpads in the landscape claim but few document.
+- **How it works (VERIFIED, docs fetched 2026-11-18):**
+  - **Universal Curve:** a starting price plus **up to 16 curve points**, each defining an upper
+    price boundary and the virtual liquidity for that segment. Single-segment for simple launches,
+    multi-segment for deliberate distribution control.
+  - **Fees:** Trading Fee = **Base Fee + optional Dynamic Fee** (volatility-responsive). The
+    **fee scheduler** controls how the base fee decays after opening: a **cliff fee** at open, a
+    number of periods, a period frequency, and **fixed / linear / exponential** decay. Linear is
+    described as "a clear anti-sniper schedule"; exponential gives stronger early protection.
+  - **Launch configurations** are reusable templates: quote mint rules (SPL permissionless;
+    Token-2022 only with metadata extensions or a revoked zero transfer fee), transfer hooks,
+    supply, liquidity locks, claim addresses, surplus handling, and migration.
+  - Graduation targets **DAMM v2** (legacy DAMM v1 still supported).
+- **How Bark should build it:** adopt the *idea* without the 16-point complexity. A v1 Bark curve
+  needs three knobs - start price, graduation threshold, and a fee cliff with linear decay - which
+  is enough to make sniping unprofitable without asking a creator to design a piecewise curve.
+  Ship the multi-segment engine later, behind the same config object.
+- **Risks:** configuration is a governance surface. Every knob a creator can set is a way to make a
+  launch look fair and behave otherwise, so Bark must render the resulting schedule as a chart
+  before anyone signs.
+- **Tags:** VERIFIED (docs.meteora.ag pages, fetched).
+
+### F27 - What launch economics actually look like across the market
+
+Synthesis of the verified fee data from this report. This is the table Bark should design against.
+
+| Venue | Protocol fee | Creator fee | Referral | Fee behaviour |
+| --- | --- | --- | --- | --- |
+| pump.fun (OBSERVED) | 95 bps | 30 bps charged, 5 bps in global config | none observed | flat, ceil, charged beside the curve |
+| PumpSwap (OBSERVED) | 5 bps + 20 bps LP | 75 bps | none observed | buy on net, sell on gross |
+| Raydium LaunchLab (VERIFIED) | platform-set | platform-set, two phases | 0.1% of LaunchLab trades, in SOL | flat on curve; CPMM policy after graduation |
+| Meteora DBC (VERIFIED) | protocol + partner split | creator share configurable | referral fees supported | base + dynamic, with fixed/linear/exponential schedule |
+| bags (OBSERVED) | unknown | creator revenue share | unknown | no events published |
+
+Three conclusions for Bark:
+
+1. **Fees are the product.** Every venue differentiates on how value is routed, not on the curve
+   math. Bark's accounting has to be first-class from day one - which is why @bark/execution and
+   the settlement reconciler exist.
+2. **Referral in the quote token is standard.** Raydium pays SOL directly per trade. Bark should
+   do the same and show the referrer's cut in the trade preview, because undisclosed referral
+   costs are a trust failure.
+3. **A decaying fee is the cheapest anti-snipe mechanism** that is also fair: it prices the first
+   blocks instead of banning them. It requires no allowlist and no privileged caller.
 
 ## Scope 7 (continued): engineering writeups, docs and leads
 
@@ -765,3 +850,21 @@ Bark should make it explicitly.
 *Round 1 of a living investigation. Sections marked Partial in the coverage tracker are the next
 pass: per-product feature teardowns for the gated tier, the remaining UX and growth research, and
 the papers and talks that this environment could not reach.*
+
+---
+
+## Round 3 revision to the top 25
+
+Two rank changes after reading the Raydium and Meteora specifications:
+
+- **Configurable curve parameters move from 5th to 3rd.** The six knobs Raydium exposes (supply on
+  curve, target, curve shape, vesting, creator fee, LP policy) are the minimum viable launchpad
+  surface, and Meteora shows the design space above it. This is now the single largest product
+  decision Bark has to make, ahead of reserved supply.
+- **A decaying fee schedule enters at 6th and replaces "anti-snipe curve rules" as a separate
+  item.** It is the same goal (F08) achieved by a cheaper mechanism: price the first blocks
+  instead of gating them.
+
+Everything else in the ranked list stands. The capability matrix and build plan are unchanged
+this round; the "now" phase gains one line - define Bark's six launch parameters and the fee
+schedule as data, before writing the program.
