@@ -2061,3 +2061,11 @@ Every URL cited in this report, fetched 2026-11-19. 27 unique sources: 24 resolv
 | 403 | <https://dynamic.xyz> |
 | 403 | <https://pump.fun> |
 | 403 | <https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/> |
+
+**Proposed addition, not yet ranked:** the **chart widget** (F51, built as @bark/embed). It is a
+distribution lever rather than a feature - a chart embedded on other people's token pages spreads
+the brand without acquisition spend - so it belongs immediately after #11 (charting) ships, since
+it reuses the same rendering decision. It is listed here rather than inserted to keep the top 25
+stable across rounds; the contract, threat model and kill switch already exist in
+packages/embed.
+
