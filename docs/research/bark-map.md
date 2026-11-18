@@ -67,7 +67,7 @@ started".
 | 3 | How they are built | Partial+ | Jupiter V2 order flow, pump.fun program map, PumpSwap pool model, bags instruction shapes, Kolscan/pump.fun link, LetsBonk/Raydium stack, wallet-provider distribution | GMGN/Photon/Axiom internals (blocked at the edge); websocket payload shapes; BullX data plane |
 | 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
 | 5 | Intelligence and ML | Partial | holder concentration, wallet clustering, bundle detection, lookalike detection, GoPlus risk factors implemented in this repo | entity resolution, wash-trading detection, narrative detection, LLM research agents |
-| 6 | UX, product and growth | Partial | Aka's reserved-supply/drop model, launchpad fee mechanics taxonomy, execution state machine | referral economics, points systems, onboarding funnels, order-entry UX teardowns |
+| 6 | UX, product and growth | Partial+ | Aka drops model, launchpad fee mechanics, execution state machine, and verified bot monetisation: 1% take rate, 13 cashback tiers, 3- and 5-level referrals, revenue share to token holders | order-entry UX teardowns, app-store onboarding funnels, charting alternatives |
 | 7 | Open-source goldmines | Good | 64 repositories across 8 technique areas with stars, license and last-commit dates; 2 engineering docs read; 8 leads queued | conference talks, Discord/Telegram archives, the remaining leads |
 
 ---
@@ -680,6 +680,100 @@ Three conclusions for Bark:
 3. **A decaying fee is the cheapest anti-snipe mechanism** that is also fair: it prices the first
    blocks instead of banning them. It requires no allowlist and no privileged caller.
 
+## Round 4 findings: monetisation, growth loops and onboarding
+
+Scope 6 is the least technical and most underrated area. These products are not winning on
+algorithms; they are winning on take-rate design and referral graphs. All numbers below are from
+public documentation fetched 2026-11-18.
+
+### F28 - Bot economics: a 1% take rate wrapped around a rewards flywheel
+
+- **Category:** monetisation. **URLs:** docs.bonkbot.io/fee-structure, docs.bananagun.io,
+  docs.trojan.com
+- **How it works (VERIFIED):**
+  - **BONKbot** charges **1% per successful swap**, free to set up and use. Unsuccessful
+    transactions are not charged, which is a small but important trust signal.
+  - **Banana Gun** routes **40% of bot revenue (after referrals)** to token holders who stake at
+    least **50 BANANA**; claims open at **0.1 ETH / 0.1 SOL**, paid on Solana only in SOL, and
+    every token claimed is **bought back from the market** so the reward is not inflationary.
+  - **Trojan** monetises through an Arena rank system plus referrals rather than a headline fee.
+- **Why it matters for Bark:** a 1% take rate is the market price for Telegram execution. Bark's
+  monetisation has to come from somewhere else - either a better product at the same rate, or a
+  different revenue line (launchpad fees, data, pro tier) that does not tax every trade.
+- **How Bark should build it:** pick one primary revenue line and be explicit about it. If trading
+  fees are the line, 1% is the ceiling the market will tolerate. The differentiator is showing the
+  fee and where it goes before signing, which no bot does.
+- **Risks:** rewards funded from trading revenue are a security-like promise in some
+  jurisdictions; "40% of revenue" is a marketing claim with accounting obligations behind it.
+- **Tags:** VERIFIED (docs pages).
+
+### F29 - Cashback tiers are a retention engine, not a discount
+
+- **Category:** growth loop. **URL:** https://docs.bonkbot.io/rewards/cashback
+- **How it works (VERIFIED):** BONKbot pays a **cashback percentage of fees** that scales across
+  **13 tiers**: Iron 5%, Bronze I-III 10/10.5/11%, Silver I-III 12.5/14/16%, Gold I-III
+  17.5/20/22%, Platinum I-III 23/24/25%. Tier is set by **trailing trading volume**, personal
+  volume counts with a **5x multiplier**, and it is paid instantly in SOL with no lockup.
+- **Why it matters:** this is a volume-based loyalty program that costs nothing until someone
+  trades, and it compounds with referrals (F30). It is the most sophisticated growth mechanic
+  found in this whole investigation.
+- **How Bark should build it:** the same shape works for us, using our own on-chain volume as the
+  source of truth rather than a server-side ledger - which makes the tier auditable. Start with
+  five tiers, not thirteen.
+- **Risks:** cashback + referrals can stack into negative unit economics; model it before launch.
+- **Tags:** VERIFIED (docs page with the full tier table).
+
+### F30 - Multi-level referral is the actual moat
+
+- **Category:** distribution. **URLs:** docs.bonkbot.io/rewards/referrals, docs.trojan.com/trojan-arena/referral-system
+- **How it works (VERIFIED):**
+  - **BONKbot**: flat **30% revenue share** paid in SOL for every trade by a referral, across a
+    **three-tier** structure (direct, level 2, level 3), combinable with cashback in one claim.
+  - **Trojan**: a **five-layer** referral system it claims to have pioneered onchain, with
+    "Referral Honors" levels starting at **27.5% total revenue share** and rising with rank and
+    referral quests; cashback up to **45%** is promoted through the Arena.
+  - Both tie referral earnings to a **rank** progression, which converts a payout into a game.
+- **Why it matters for Bark:** these referral graphs are the reason a bot with a worse UI keeps its
+  volume. A user who earns from three levels does not switch for a better chart.
+- **How Bark should build it:** on-chain referral attribution, one claim transaction, and a public
+  page per referrer showing earnings and the wallets they brought in. Three tiers is enough;
+  five is a recruitment pyramid and invites the wrong users.
+- **Risks:** multi-level referral compensation is regulated marketing in several jurisdictions;
+  build it as a fee rebate, not as a promise of returns.
+- **Tags:** VERIFIED (docs pages).
+
+### F31 - Onboarding is Telegram for bots, embedded wallets for web terminals
+
+- **Category:** onboarding. **URLs:** bonkbot.io, bananagun.io, dynamic.xyz, turnkey.com, privy.io
+- **How it works (OBSERVED for provider distribution in F22; INFERRED for the flow):** the bots
+  onboard by doing nothing - a Telegram account, an in-chat balance, no seed phrase. The web
+  terminals onboard through an embedded wallet from Dynamic (six products), Turnkey (Padre) or
+  Privy (Nansen, Aka).
+- **Why it matters:** the single biggest drop-off in a trading product is the gap between wanting
+  to trade and having a funded wallet. The bots win that gap by holding funds.
+- **How Bark should build it:** wallet-native sign-in (Sign In With Solana) as the primary path,
+  an embedded wallet as the secondary path, and **never custody**. The onboarding promise should
+  be "your wallet, one tap", not "trust us with your balance".
+- **Risks:** embedded wallets shift the recovery problem to Bark; SIWS shifts it to the user but
+  keeps Bark out of custody. The second is the right trade for a terminal whose differentiator is
+  verifiability.
+- **Tags:** VERIFIED (provider docs), OBSERVED (bundle markers), INFERRED (flow).
+
+### Growth mechanics comparison
+
+| Product | Take rate | Rewards | Referral depth | Points / ranks |
+| --- | --- | --- | --- | --- |
+| BONKbot (VERIFIED) | 1% per successful swap | 5-25% cashback across 13 volume tiers | 3 levels, 30% rev share | Telemetry |
+| Banana Gun (VERIFIED) | not stated in docs fetched | 40% of revenue after referrals to token holders | not stated | token staking |
+| Trojan (VERIFIED) | not stated in docs fetched | up to 45% cashback promoted | 5 layers, 27.5%+ | Arena ranks, Gold |
+| Raydium LaunchLab (VERIFIED) | creator/platform split | n/a | 0.1% per trade | none |
+| pump.fun (OBSERVED) | 95 bps protocol + creator | unknown | none observed | none observed |
+
+The pattern: **every product that survives long enough adds a rewards layer**, and the rewards
+layer is always funded from the same take rate. Bark should decide deliberately whether to have
+one, because adding it later means retrofitting identity, attribution and accounting across an
+existing user base.
+
 ## Scope 7 (continued): engineering writeups, docs and leads
 
 Two sources were fetched and read this round; the rest are recorded as leads with their status, so
@@ -847,7 +941,7 @@ Bark should make it explicitly.
 
 ---
 
-*Rounds 1-3 of a living investigation. Sections marked Partial in the coverage tracker are the next
+*Round 1 of a living investigation. Sections marked Partial in the coverage tracker are the next
 pass: per-product feature teardowns for the gated tier, the remaining UX and growth research, and
 the papers and talks that this environment could not reach.*
 
@@ -868,3 +962,17 @@ Two rank changes after reading the Raydium and Meteora specifications:
 Everything else in the ranked list stands. The capability matrix and build plan are unchanged
 this round; the "now" phase gains one line - define Bark's six launch parameters and the fee
 schedule as data, before writing the program.
+
+---
+
+## Round 4 revision to the top 25
+
+- **"Referral graph + tiered cashback" enters at 12th**, displacing wallet labelling by one place.
+  The evidence is unambiguous: BONKbot runs 13 cashback tiers and a three-level referral at 30%
+  revenue share; Trojan runs five levels and ranks. This is why a worse product keeps its volume,
+  and it is cheaper to build than any intelligence feature.
+- **Wallet labelling moves to 13th.** Still important for the terminal, but it is a feature users
+  expect rather than a reason they switch.
+- The build plan gains one line under "Next": on-chain referral attribution with a single claim
+  transaction, designed as a fee rebate rather than a yield.
+
