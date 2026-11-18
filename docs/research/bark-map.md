@@ -64,7 +64,7 @@ started".
 | --- | --- | --- | --- | --- |
 | 1 | Competitor terminals and tools | Good+ | 51 domains triaged, 31 stack fingerprints, 10 bundles mined, 10 platforms specified from docs or on-chain, plus the two most-cited gated terminals documented from their own public docs | BullX, Photon, Bloom and Padre publish no equivalent documentation |
 | 2 | Their features | Good | category taxonomy; launch parameter and fee matrices from Raydium and Meteora; Axiom and GMGN feature inventories and exact fee tables from their own docs | execution and alert feature matrix remains partly inferred |
-| 3 | How they are built | Partial+ | Jupiter V2 order flow, pump.fun program map, PumpSwap pool model, bags instruction shapes, Kolscan/pump.fun link, LetsBonk/Raydium stack, wallet-provider distribution | GMGN/Photon/Axiom internals (blocked at the edge); websocket payload shapes; BullX data plane |
+| 3 | How they are built | Partial+ | Jupiter V2 order flow, pump.fun program map, PumpSwap pool model, bags instruction shapes, Kolscan/pump.fun link, LetsBonk/Raydium stack, Axiom and GMGN from their docs, wallet-provider distribution | BullX, Photon, Bloom and Padre: no docs, no bundle endpoints, no app listing after three independent attempts; no websocket payload shapes observable without a session |
 | 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
 | 5 | Intelligence and ML | Good | concentration, clustering, bundles, lookalikes and GoPlus factors implemented; wash-trade, honeypot, entity-resolution and narrative specs written this round | no benchmark: accuracy is unproven until a labelled sample exists |
 | 6 | UX, product and growth | Good | Aka drops model, launchpad fee mechanics, execution state machine, verified bot monetisation and growth loops, charting licence decision, order-entry specification | app-store onboarding funnels and real user research remain untested |
@@ -1078,6 +1078,68 @@ research.
 The honest gap that stays open: **no public benchmark exists** for any of these detectors. Bark can
 build them, but it cannot claim accuracy until it labels a sample by hand and publishes the
 confusion matrix. That is the credibility move nobody in this market has made.
+
+## Round 8 findings: App Store as the last public surface
+
+With the web apps Cloudflare-gated and no docs for BullX, Photon, Bloom or Padre, the App Store
+search API was the last unauthenticated surface left. It returns listing metadata, descriptions,
+ratings and update dates. Results are quoted as returned on 2026-11-19.
+
+### F40 - Most of the named competitors have no native app, and that is a finding
+
+- **Category:** distribution. **Source:** iTunes search API, US storefront.
+- **What was found (OBSERVED):**
+  - **Native apps exist and are large:** Phantom **64,285 ratings** at 4.78, Moonshot **28,763** at
+    4.23, DEX Screener **5,519** at 4.86, Jupiter Mobile **2,387** at 4.89, Backpack **241** at 4.40,
+    GMGN **196** at 4.33.
+  - **No app found** for BONKbot, Banana Gun, Trojan, Photon, BullX, Padre or Bloom under their own
+    names; searches return unrelated apps with similar words, which is itself the strongest
+    available signal that no listing exists in the US storefront.
+- **Why it matters for Bark:** mobile is often assumed to be table stakes. In this market it is a
+  **differentiator held by the wallets and the two largest terminals**, while the execution-first
+  products (bots, BullX, Padre) are web or Telegram only. That means a well-built mobile app is a
+  credible wedge against exactly the products Bark competes with for order flow - provided the
+  execution is as fast as their web apps.
+- **Adoption signals worth keeping:** ratings counts are a rough proxy, not a metric. Phantom is
+  marketed as "20M+ users" on the listing; Moonshot's rating count is two orders of magnitude above
+  GMGN's, which does not match the market's perception of either product's relevance - a reminder
+  that store ratings measure consumer installs, not trading volume.
+- **How Bark should build it:** treat mobile as a **later** phase but design the web app
+  mobile-first now. The bots' Telegram advantage is really a mobile advantage (no laptop), and a
+  responsive web app that signs with Wallet Standard captures most of it without an app-store
+  review cycle.
+- **Tags:** OBSERVED (iTunes search API), INFERRED (implications).
+
+### F41 - GMGN's 13 chains: the multi-chain question, answered by a competitor
+
+- **Category:** expansion. **Source:** GMGN iOS listing description, fetched 2026-11-19.
+- **What it says (VERIFIED quote from the listing):** GMGN is "a mobile app for meme coins
+  discovery, wallet tracking, market signals, and real-time alerts across **13 chains**: Solana,
+  BNB Chain, Robinhood Chain, Base, HyperEVM, Ethereum, X Layer, Arbitrum, Avalanche, Stable, ..."
+- **Why it matters for Bark:** this is the concrete counter-argument to a Solana-only roadmap. The
+  largest Telegram-native terminal already spans 13 chains, including **Robinhood Chain** and
+  **HyperEVM** - two networks this report met from other directions this month (Uniswap launching
+  on Robinhood Chain, Hyperliquid's perps). Multi-chain is not a future state for the category; it
+  is the current competitive baseline.
+- **How Bark should build it:** the portability decision is architectural, not cosmetic. Bark's
+  decoder layer is chain-shaped (Solana accounts, PDAs, versioned transactions), so the second
+  chain should be chosen for **mechanism similarity** - an EVM launchpad with a bonding curve maps
+  cleanly, a UTXO chain does not. Arc, Hyperliquid and BNB Chain are the candidates the landscape
+  review already surfaced.
+- **Risks:** spanning chains triples the indexing cost and fragments liquidity. GMGN's 13 chains
+  are a marketing claim with a thin app behind it (196 ratings); breadth is not the same as depth.
+- **Tags:** VERIFIED (listing text), INFERRED (architecture advice).
+
+### What round 8 changes
+
+- **Scope 3 stays Partial+**, and the reason is now precise: the gated tier's *documentation* gave
+  us Axiom and GMGN internals (round 6), while BullX, Photon, Bloom and Padre have no docs, no
+  observable bundle endpoints and no app listing. Three independent attempts have now failed for
+  the same four products, which is a stable conclusion rather than a gap in effort.
+- **The distribution picture is complete:** wallets and two terminals are mobile-native; bots,
+  BullX, Padre and Bloom are web or Telegram only.
+- No change to the ranked list. Mobile stays in "Later", with one refinement to the build plan:
+  design mobile-first from the start, so a native app is a packaging step rather than a redesign.
 
 ## Scope 7 (continued): engineering writeups, docs and leads
 
