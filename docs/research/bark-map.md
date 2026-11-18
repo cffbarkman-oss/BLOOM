@@ -39,16 +39,18 @@
 - [3. Gaps no competitor solves well (Bark's opportunities)](#3-gaps-no-competitor-solves-well-barks-opportunities)
 - [4. Build plan](#4-build-plan)
 - [5. Open questions and what to investigate next](#5-open-questions-and-what-to-investigate-next)
-- [Final synthesis: top 25 re-derived from all 42 findings](#final-synthesis-top-25-re-derived-from-all-42-findings)
+- [Final synthesis: top 25 re-derived from every finding](#final-synthesis-top-25-re-derived-from-every-finding)
 - [Launch mechanics: the matrix Bark's engineers should design against](#launch-mechanics-the-matrix-barks-engineers-should-design-against)
 - [Round 16 findings: who may claim what](#round-16-findings-who-may-claim-what)
 - [Coverage audit: every named target](#coverage-audit-every-named-target)
 - [Round 17 findings: what the data layer actually costs](#round-17-findings-what-the-data-layer-actually-costs)
 - [Round 18 findings: what the literature actually establishes](#round-18-findings-what-the-literature-actually-establishes)
+- [Round 21 findings: five more documentation sites, and one that lied](#round-21-findings-five-more-documentation-sites-and-one-that-lied)
 - [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -133,6 +135,7 @@ finding; the chapter shows which scope area the finding serves.
 | F45 | The unit economics of Solana infrastructure | Round 17 findings: what the data layer actually costs |
 | F46 | Coordinated wallet groups are real, descriptive and not profitable to follow | Round 18 findings: what the literature actually establishes |
 | F47 | Protected order flow does not stop sandwiching, and Solana has the most of it | Round 18 findings: what the literature actually establishes |
+| F48 | Nansen, Cielo and DEX Screener publish real documentation; Padre's llms.txt is a decoy | Round 21 findings: five more documentation sites, and one that lied |
 
 ## Boundaries: what this investigation does and does not do
 
@@ -1822,6 +1825,71 @@ terminal sells, and both reach conclusions the market does not advertise.
   matrix would be the first in the market.
 - **MEV claims move from implicit to explicit.** Every "protection" statement must name its layer
   and its limits, because the literature says the guarantee is weaker than users assume.
+
+## Round 21 findings: five more documentation sites, and one that lied
+
+The shallow tier was shallower than it needed to be. Probing documentation subdomains rather than
+product pages found five more public docs. One appeared open and was not.
+
+### F48 - Nansen, Cielo and DEX Screener publish real documentation; Padre's llms.txt is a decoy
+
+- **Category:** competitor intelligence. **URLs:** docs.nansen.ai, docs.cielo.finance,
+  docs.dexscreener.com, docs.defined.fi, support.moonshot.com
+- **What was found (OBSERVED):**
+  - **Nansen** publishes full API documentation with getting started, rate limits, endpoint
+    overview, and an **AI Agent Access** page - it is selling data access, not just a dashboard.
+  - **Cielo** publishes the most complete copy-trading specification found anywhere in this
+    research: agents copy **up to 250 wallets on Free, 750 on Pro and 2,000 on Whale**; they copy
+    **SOL, USDC and USD1** trades on Solana; skip tokens by **market cap, age and launch
+    platform**; enter immediately or wait to buy the dip; and exit by copying the wallet's sells,
+    **stop loss, take profit, trailing stop, time limit and break-even**. A new agent can be shown
+    **how the setup would have performed over the last 7 days** before being switched on.
+  - **DEX Screener** documents an **API reference and a WebSockets API**, plus trending, boosting,
+    metas and TradingView charts - its data layer is a product, not just a page render.
+  - **Defined.fi** and **Moonshot** also serve documentation (Moonshot's under support.moonshot.com).
+  - **Padre is the decoy.** docs.padre.gg returns 200 and its llms.txt is 21 KB, but the content is
+    an error page referencing a Vite bundle and a vite-proxy-backend-api path. A 200 with the right
+    size and no content is worse than a 404, because it looks like a source.
+- **Why it matters for Bark:** the copy-trading spec is the clearest example of a feature Bark can
+  now describe precisely - and of one the literature says does not work (F46). Cielo's 7-day
+  pre-flight backtest is the right UX response to that tension: it shows the user the strategy's
+  history before they commit, which is what an honest product does with a mechanism it knows is
+  unreliable.
+- **How Bark should build it:** copy the *specification* of the exit rules (stop, target, trailing,
+  time limit, break-even) because those are genuinely useful risk controls; do not promise the
+  edge. And adopt the pre-flight backtest pattern for every strategy, including our own detectors.
+- **Risks:** 2,000-wallet agents and multi-stablecoin copying imply significant infrastructure per
+  user; Cielo is a business built on that, and matching it casually would be expensive.
+- **Tags:** VERIFIED (docs fetched), OBSERVED (Padre's decoy page).
+
+### Feature matrix, with evidence classes and honest blanks
+
+A question mark means "not observable from public sources", not "absent". This matrix is
+deliberately sparse where the evidence is thin.
+
+| Feature | GMGN | Axiom | Cielo | Nansen | DEX Screener | BonkBot | Padre | Bark target |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Copy trading | ? | ? | **V** (250-2,000 wallets) | ? | - | ? | ? | Next |
+| Alerts | **V** (sniper/following/limit) | ? | ? | ? | ? | ? | ? | Next |
+| Limit orders | **V** | **V** | ? | - | - | ? | ? | Next |
+| DCA | ? | - | ? | - | - | ? | ? | Later |
+| MEV protection | ? | ? | ? | - | - | ? | ? | Honest claims only |
+| Mobile app | **V** | ? | ? | ? | **V** | ? | ? | Later |
+| Telegram | **V** | ? | **V** | ? | - | **V** | ? | Deferred |
+| Public API | **V** (agent API) | ? | ? | **V** | **V** (+WS) | ? | ? | Now |
+| Wallet labels | ? | **V** (trader scan) | **V** (profiles) | **V** | - | - | ? | Next |
+| PnL | ? | **V** (realized) | ? | **V** | ? | ? | ? | Now (deltas) |
+
+Three observations:
+
+1. **Public API is becoming a category.** GMGN, Nansen and DEX Screener all sell one. A terminal
+   without an API is now the exception, which raises the cost of not shipping #18.
+2. **Copy trading is documented by exactly one competitor** - and it is the feature the literature
+   says underperforms. That combination is an opening: be the product that shows the backtest
+   instead of the promise.
+3. **The blanks cluster.** No public source documents MEV protection at any of these products,
+   which is consistent with F47's finding that protection is layered and partial - the claims are
+   marketing, not specification.
 
 ## Appendix A: consolidated fee and take-rate table
 
