@@ -847,7 +847,7 @@ Bark should make it explicitly.
 
 ---
 
-*Round 1 of a living investigation. Sections marked Partial in the coverage tracker are the next
+*Rounds 1-3 of a living investigation. Sections marked Partial in the coverage tracker are the next
 pass: per-product feature teardowns for the gated tier, the remaining UX and growth research, and
 the papers and talks that this environment could not reach.*
 
