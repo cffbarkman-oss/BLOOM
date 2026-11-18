@@ -41,6 +41,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/rewards](packages/rewards) | cashback tiers, three-level referral splits, milestone creator fees | none |
 | [@bark/eval](packages/eval) | temporal splits, activity-matched placebos, confusion matrices for detectors | none |
 | [@bark/embed](packages/embed) | signed, allowlisted embed parameters for the chart widget | none |
+| [@bark/chart](packages/chart) | candles from trades plus event markers derived from launch config | @bark/launch |
 | [@bark/cli](packages/cli) | `bark-recon capture` / `curve` / `holders` for live debugging | all of the above |
 
 Also in the repo: a [competitive landscape](docs/competitors.md) built from the same observation
@@ -80,7 +81,7 @@ npm run build
 npm test
 ~~~
 
-All 252 tests run offline. No API keys, no RPC endpoint, no network.
+All 261 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

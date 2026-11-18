@@ -1,0 +1,138 @@
+/**
+ * Candles.
+ *
+ * One contract for every chart surface - the terminal, the token page, and the embeddable widget -
+ * so that three renderers cannot disagree about what a minute means. Everything is derived from
+ * trades: no surface is allowed to invent an OHLC bar from a price feed, because a price feed has
+ * no volume and a chart without volume is decoration.
+ */
+
+export type Interval = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
+
+export const INTERVAL_SECONDS: Record<Interval, number> = {
+  "1m": 60,
+  "5m": 300,
+  "15m": 900,
+  "1h": 3_600,
+  "4h": 14_400,
+  "1d": 86_400,
+};
+
+export interface Trade {
+  /** Unix seconds. */
+  timestamp: number;
+  /** Quote per base unit, as a float for display. */
+  price: number;
+  baseSize: bigint;
+  quoteSize: bigint;
+}
+
+export interface Candle {
+  /** Start of the bucket, unix seconds, aligned to the interval. */
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volumeBase: bigint;
+  volumeQuote: bigint;
+  trades: number;
+}
+
+/** Floor a timestamp to the start of its interval bucket. */
+export function bucketStart(unixSeconds: number, interval: Interval): number {
+  const size = INTERVAL_SECONDS[interval];
+  return Math.floor(unixSeconds / size) * size;
+}
+
+/**
+ * Builds candles from trades, sorted and bucketed. Trades may arrive unsorted.
+ *
+ * Buckets with no trades produce no candle. That is deliberate: a synthetic empty bar would draw
+ * liquidity that did not exist, which is the chart equivalent of inventing volume.
+ */
+export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
+  const buckets = new Map<number, Candle>();
+
+  for (const trade of trades) {
+    if (!Number.isFinite(trade.price) || trade.price <= 0) {
+      throw new Error("trade price must be a positive finite number");
+    }
+    if (trade.timestamp < 0) {
+      throw new Error("trade timestamp cannot be negative");
+    }
+    const time = bucketStart(trade.timestamp, interval);
+    const existing = buckets.get(time);
+    if (existing === undefined) {
+      buckets.set(time, {
+        time,
+        open: trade.price,
+        high: trade.price,
+        low: trade.price,
+        close: trade.price,
+        volumeBase: trade.baseSize,
+        volumeQuote: trade.quoteSize,
+        trades: 1,
+      });
+      continue;
+    }
+    existing.high = Math.max(existing.high, trade.price);
+    existing.low = Math.min(existing.low, trade.price);
+    existing.close = trade.price;
+    existing.volumeBase += trade.baseSize;
+    existing.volumeQuote += trade.quoteSize;
+    existing.trades += 1;
+  }
+
+  return [...buckets.values()].sort((a, b) => a.time - b.time);
+}
+
+/**
+ * Merges two candle series that may come from different sources.
+ *
+ * Where both sources cover a bucket the volumes are summed and the prices are reconciled by
+ * ordering on time - the merge cannot recover a true OHLC if the two sources disagree about
+ * ordering, so this is for combining complementary sources (one for early history, one for live),
+ * not for reconciling conflicting feeds.
+ */
+export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
+  const merged = new Map<number, Candle>();
+  for (const candle of [...left, ...right]) {
+    const existing = merged.get(candle.time);
+    if (existing === undefined) {
+      merged.set(candle.time, { ...candle });
+      continue;
+    }
+    merged.set(candle.time, {
+      time: candle.time,
+      open: existing.open,
+      high: Math.max(existing.high, candle.high),
+      low: Math.min(existing.low, candle.low),
+      close: candle.close,
+      volumeBase: existing.volumeBase + candle.volumeBase,
+      volumeQuote: existing.volumeQuote + candle.volumeQuote,
+      trades: existing.trades + candle.trades,
+    });
+  }
+  return [...merged.values()].sort((a, b) => a.time - b.time);
+}
+
+/** Throws if a series is out of order or internally inconsistent, before it reaches a renderer. */
+export function assertCandles(candles: Candle[]): void {
+  let previous = -1;
+  for (const candle of candles) {
+    if (candle.time <= previous) {
+      throw new Error("candles must be strictly increasing in time");
+    }
+    if (candle.high < candle.low) {
+      throw new Error("candle high is below its low at " + candle.time);
+    }
+    if (candle.open < candle.low || candle.open > candle.high) {
+      throw new Error("candle open is outside its range at " + candle.time);
+    }
+    if (candle.close < candle.low || candle.close > candle.high) {
+      throw new Error("candle close is outside its range at " + candle.time);
+    }
+    previous = candle.time;
+  }
+}

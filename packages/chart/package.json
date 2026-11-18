@@ -1,0 +1,19 @@
+{
+  "name": "@bark/chart",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Candles and event markers: the data contract behind every chart surface.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@bark/launch": "0.1.0"
+  }
+}
