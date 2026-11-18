@@ -1,0 +1,15 @@
+/**
+ * @bark/eval - measuring detectors instead of asserting them.
+ *
+ * Round 7 of the research established that no public benchmark exists for any of these
+ * detectors. Round 18's papers supplied the method: prospective sampling, temporal
+ * out-of-sample validation, activity-matched placebos, and honest reporting of the errors that
+ * otherwise become apparent profit.
+ *
+ * This package is that method as code, so a Bark detector's first public claim can be a
+ * confusion matrix rather than a screenshot.
+ */
+
+export * from "./metrics.js";
+export * from "./split.js";
+export * from "./placebo.js";

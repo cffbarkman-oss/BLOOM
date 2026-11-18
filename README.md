@@ -39,6 +39,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/execution](packages/execution) | order lifecycle (quoted to landed) and settlement reconciliation | @bark/solana |
 | [@bark/launch](packages/launch) | launch parameters, decaying fee schedule, exact fee splitting, reserved supply, migration | none |
 | [@bark/rewards](packages/rewards) | cashback tiers, three-level referral splits, milestone creator fees | none |
+| [@bark/eval](packages/eval) | temporal splits, activity-matched placebos, confusion matrices for detectors | none |
 | [@bark/cli](packages/cli) | `bark-recon capture` / `curve` / `holders` for live debugging | all of the above |
 
 Also in the repo: a [competitive landscape](docs/competitors.md) built from the same observation
@@ -78,7 +79,7 @@ npm run build
 npm test
 ~~~
 
-All 229 tests run offline. No API keys, no RPC endpoint, no network.
+All 241 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 
