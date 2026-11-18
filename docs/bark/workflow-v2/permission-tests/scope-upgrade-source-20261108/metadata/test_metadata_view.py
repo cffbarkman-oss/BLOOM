@@ -11,7 +11,7 @@ from unittest import mock
 HERE=Path(__file__).resolve().parent
 PACKET=HERE.parent
 HELPER=HERE.parents[1]/'portable_source_views.py'
-HELPER_SHA256='9e578a688d42ad8e4ad18a023d1c298e398adfefccce7baf56f3afae29422115'
+HELPER_SHA256='a72755b4a6d52569aec415ac4ec4c91b72bf62af3cea7dcd0878f12727663740'
 
 def loaded():
     p=HELPER;raw=p.read_bytes()

@@ -36,7 +36,8 @@ def rule_instant(value):
     # RFC3339 seconds with explicit offset, at most Python's exact microsecond
     # precision. Never truncate extra precision or interpret a naive/local date.
     require(type(value) is str and re.fullmatch(
-        r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])',value)
+        r'[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]'
+        r'(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])',value)
         and not value.endswith('-00:00'),
         'Invalid rule timestamp')
     try:
