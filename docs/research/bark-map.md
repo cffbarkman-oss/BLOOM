@@ -62,9 +62,9 @@ started".
 
 | # | Scope area | Status | What exists | What is missing |
 | --- | --- | --- | --- | --- |
-| 1 | Competitor terminals and tools | Partial | 51 domains triaged, 31 stack fingerprints captured, 4 platforms reverse-engineered in depth in companion docs | per-product feature teardowns for the ~20 terminals that are Cloudflare-gated; newer entrants |
-| 2 | Their features | Partial | category taxonomy with observed evidence from pump.fun, PumpSwap, bags, Axiom, fomo, GMGN class, Telegram bots | systematic feature matrix per product (see closing section, drafted) |
-| 3 | How they are built | Partial | Jupiter V2 order flow, pump.fun router/program map, PumpSwap pool model, bags instruction shapes, Solana stack fingerprints | GMGN/Photon/Axiom/BullX internals (blocked at the edge); websocket payload shapes |
+| 1 | Competitor terminals and tools | Partial+ | 51 domains triaged, 31 stack fingerprints, 10 bundles mined, 4 platforms reverse-engineered in depth | feature teardowns for the ~20 Cloudflare-gated terminals; newer entrants |
+| 2 | Their features | Partial | category taxonomy with observed evidence from pump.fun, PumpSwap, bags, Aka, GMGN class, Telegram bots | systematic per-product feature matrix (drafted, evidence-thin for gated tier) |
+| 3 | How they are built | Partial+ | Jupiter V2 order flow, pump.fun program map, PumpSwap pool model, bags instruction shapes, Kolscan/pump.fun link, LetsBonk/Raydium stack, wallet-provider distribution | GMGN/Photon/Axiom internals (blocked at the edge); websocket payload shapes; BullX data plane |
 | 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
 | 5 | Intelligence and ML | Partial | holder concentration, wallet clustering, bundle detection, lookalike detection, GoPlus risk factors implemented in this repo | entity resolution, wash-trading detection, narrative detection, LLM research agents |
 | 6 | UX, product and growth | Partial | Aka's reserved-supply/drop model, launchpad fee mechanics taxonomy, execution state machine | referral economics, points systems, onboarding funnels, order-entry UX teardowns |
@@ -509,6 +509,92 @@ Not yet covered in this area: research papers, conference talks, Discord and Tel
 hackathon winners. These need different access than this environment has and are listed in the open
 questions.
 
+## Round 2 findings: how the reachable terminals are actually built
+
+Method for this pass: fetched each product's HTML plus up to eight of its shipped JavaScript
+chunks (capped at 3 MB per request), then extracted websocket hosts, API hosts, route strings and
+vendor markers. This is the same data a logged-out visitor's browser downloads. No authenticated
+endpoint was touched.
+
+### F20 - Kolscan is pump.fun's own product, not an independent tracker
+
+- **Category:** wallet intelligence. **URL:** https://kolscan.io
+- **Evidence (OBSERVED):** the shipped bundle references three pump.fun subdomains -
+  kolscan-api.pump.fun, kolscan-images.pump.fun and join.pump.fun - and the string "pump" appears
+  413 times in 1.05 MB of JavaScript.
+- **Why it matters for Bark:** the market treats Kolscan as an independent KOL tracker. It is a
+  pump.fun surface. That changes the competitive read: pump.fun is not just a launchpad, it is
+  already running the wallet-intelligence layer that Bark plans to compete on.
+- **Access model:** closed source; kolscan-api.pump.fun answers 403 Cloudflare to an
+  unauthenticated request.
+- **What Bark should take:** the leaderboard shape (ranked wallets with PnL and trade history) is
+  the product, and the data behind it is derivable from our own decoders. The lesson is speed to
+  ship, not a novel technique.
+- **Tags:** OBSERVED (bundle strings), VERIFIED (403 on the API host).
+
+### F21 - LetsBonk is Raydium infrastructure with a Bonk skin
+
+- **Category:** launchpad. **URL:** https://letsbonk.fun
+- **Evidence (OBSERVED):** a 1.8 MB bundle references api.letsbonk.fun, api-v3.raydium.io,
+  launch-mint-v1.raydium.io, launch-history-v1.raydium.io, dynamic-ipfs.raydium.io and
+  img-v1.raydium.io, with the string "raydium" appearing 64 times. api.letsbonk.fun is live and
+  answers a JSON 404 (an Express-style API that exists but does not expose guessed routes).
+  api-v3.raydium.io answers 200 with a version document. The three launch-* hosts answer
+  "Hello World!" at the root, meaning the services are up and the routes are undocumented.
+- **Why it matters:** the "second largest launchpad" is a front end over Raydium's launch
+  infrastructure. If Bark wants parity on launch mechanics, Raydium is the vendor, not Bonk. It
+  also means an outage or policy change at Raydium reaches Bonk's product.
+- **Access model:** closed product on semi-public Raydium services; api-v3 is public.
+- **How Bark should build it:** treat Raydium's launch stack as a benchmark and a fallback, not a
+  dependency. Our own curve plus our own migration path is the differentiator precisely because
+  competitors are reselling the same back end.
+- **Tags:** OBSERVED (bundle hosts), VERIFIED (200/404 responses).
+
+### F22 - The wallet layer has consolidated on Dynamic, with Turnkey and Privy as the alternatives
+
+- **Category:** embedded wallets. **URLs:** https://dynamic.xyz, https://turnkey.com, https://privy.io
+- **Evidence (OBSERVED, substring counts in shipped bundles):**
+  dynamic 678 in Banana Gun, 27 in LetsBonk, 18 in Kolscan, 16 in BullX, 5 in Moonshot, 1 in
+  Cielo; turnkey 1 in Padre; privy in Nansen (2) and Aka (5). All three vendors publish public
+  documentation and SDKs.
+- **Why it matters for Bark:** onboarding is the largest drop-off in any trading product, and the
+  market has already chosen a small set of providers. Bark does not need to invent this; it needs
+  to decide who controls signing.
+- **How Bark should build it:** pick one provider behind our own interface (the report's earlier
+  recommendation), and keep Wallet Standard for external wallets. Dynamic for breadth, Turnkey for
+  policy-controlled signing, Privy for the simplest onboarding. The decision that matters is
+  recovery and who can sign, not the vendor's UI.
+- **Licence / access:** commercial SaaS, keyed.
+- **Tags:** OBSERVED (bundle markers), VERIFIED (vendor docs).
+
+### F23 - Infrastructure choices are visible in the bundles
+
+- **Category:** provider selection. **Evidence (OBSERVED):**
+  - Banana Gun: Triton (9 hits) plus Dynamic and Amplitude.
+  - Padre: Turnkey, Jupiter, Mixpanel behind a proxy host (mp-proxy-*.a.run.app).
+  - Kolscan: a Helius marker, Sentry, Cloudflare.
+  - BullX: Dynamic only - 1.09 MB of JavaScript with no API host, no websocket and no route
+    strings, i.e. chunked and resolved at runtime.
+  - BullX and LetsBonk both reference devnet, testnet and mainnet-beta RPC endpoints, which is
+    typical of a client that lets users switch clusters.
+- **Why it matters:** it tells Bark which infrastructure is battle-tested by products at this
+  scale, and it shows that most of them do **not** run their own streaming tier. The managed-slice
+  strategy is therefore the mainstream choice, not a shortcut.
+- **What is still unknown:** every actual websocket payload shape (none observable without a
+  session), and BullX's data plane entirely.
+
+### F24 - Raydium is a launchpad back end, not just a DEX
+
+- **Category:** launch infrastructure. **URL:** https://api-v3.raydium.io
+- **Evidence (VERIFIED):** api-v3.raydium.io returns a version document (V3.0.1) and is public;
+  launch-mint-v1.raydium.io, launch-history-v1.raydium.io and dynamic-ipfs.raydium.io respond at
+  the root, so the services exist.
+- **Why it matters:** it suggests a structural opening. If multiple launchpads resell the same
+  Raydium back end, their differentiation is cosmetic. Bark owning its curve, its fee accounting
+  and its migration would be a real difference rather than a theme change.
+- **Tags:** VERIFIED (HTTP responses), INFERRED (that LetsBonk consumes these launch services,
+  based on host references in its bundle).
+
 # Synthesis
 
 ## 1. Top 25 highest-leverage items for Bark, ranked
@@ -639,6 +725,6 @@ Bark should make it explicitly.
 
 ---
 
-*Round 1 of a living investigation. Sections marked Partial in the coverage tracker are the next
+*Rounds 1-2 of a living investigation. Sections marked Partial in the coverage tracker are the next
 pass: per-product feature teardowns for the gated tier, the remaining UX and growth research, and
 the papers and talks that this environment could not reach.*
