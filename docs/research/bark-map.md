@@ -882,6 +882,37 @@ existing user base.
 | Differentiation | fully ours | constrained | overlay curve, holders, settlement |
 | Time to first chart | days | weeks plus licence | days |
 
+
+### Capability matrix v2: execution and growth surfaces
+
+The first matrix (in the synthesis) compares intelligence features. This one covers the surfaces
+where products actually compete for order flow. Cells carry their evidence class; a question mark
+means "not observable from public sources", not "absent".
+
+| Capability | BONKbot | Banana Gun | Trojan | Padre | BullX | pump.fun | Jupiter | Raydium LaunchLab | Bark target |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Telegram access | V | V | V | ? | ? | - | - | - | Later |
+| Web terminal | O | V | O | V | V | O | V | V | Now |
+| DCA orders | ? | ? | V | ? | ? | - | - | - | Next |
+| Copy trading | ? | ? | ? | ? | ? | - | - | - | Next |
+| Limit orders | ? | ? | ? | ? | ? | - | - | ? | Next |
+| Cashback / rewards | V (13 tiers) | V (revenue share) | V (45% promoted) | ? | ? | ? | ? | - | Next |
+| Referral depth | V (3 levels) | ? | V (5 layers) | ? | ? | none observed | ? | V (0.1%) | Next |
+| Mobile app | ? | ? | ? | ? | ? | ? | V | ? | Later |
+| Public API | ? | ? | ? | ? | ? | gated | V | V | Now |
+| On-chain events | n/a | n/a | n/a | n/a | n/a | V | n/a | V | Now |
+
+Reading the table: the terminal column is crowded and undifferentiated, while the growth column is
+where two products (BONKbot, Trojan) have built something competitors have not copied. That is the
+opposite of what the market usually assumes - it is not the chart that retains a trader, it is the
+payout graph.
+
+For Bark, the "Now" column is the differentiator (web terminal, public API, on-chain events), and
+"Next" is where the retention mechanics live. The one cell worth noting is the last row: of the
+nine products, only pump.fun and Raydium publish decodable on-chain events. Bark publishing them
+is a structural advantage for anyone building on top of us.
+
+
 ## Scope 7 (continued): engineering writeups, docs and leads
 
 Two sources were fetched and read this round; the rest are recorded as leads with their status, so
