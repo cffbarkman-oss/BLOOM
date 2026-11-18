@@ -32,6 +32,7 @@
 - [Round 7 findings: detection, sentiment and entity resolution](#round-7-findings-detection-sentiment-and-entity-resolution)
 - [Round 8 findings: App Store as the last public surface](#round-8-findings-app-store-as-the-last-public-surface)
 - [Round 10 findings: measured latency, not vendor claims](#round-10-findings-measured-latency-not-vendor-claims)
+- [Round 14 findings: what happens at the moment of graduation](#round-14-findings-what-happens-at-the-moment-of-graduation)
 - [Scope 7 (continued): engineering writeups, docs and leads](#scope-7-continued-engineering-writeups-docs-and-leads)
 - [1. Top 25 highest-leverage items for Bark, ranked](#1-top-25-highest-leverage-items-for-bark-ranked)
 - [2. Capability matrix](#2-capability-matrix)
@@ -44,6 +45,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -119,6 +121,7 @@ finding; the chapter shows which scope area the finding serves.
 | F41 | GMGN's 13 chains: the multi-chain question, answered by a competitor | Round 8 findings: App Store as the last public surface |
 ---
 | F42 | Latency from one vantage point: the assumptions that did not survive | Round 10 findings: measured latency, not vendor claims |
+| F43 | Migration mechanics: surplus, leftover and the fee-key trick | Round 14 findings: what happens at the moment of graduation |
 
 ## Boundaries: what this investigation does and does not do
 
@@ -1299,6 +1302,44 @@ and to kill assumptions, not enough to characterise a provider.
 | What happens at p99 under congestion? | no - needs sustained load |
 
 Three of six. The other three are the ones traders feel.
+
+## Round 14 findings: what happens at the moment of graduation
+
+Three documents answer the questions every launchpad gets wrong at the handoff from curve to pool.
+All fetched 2026-11-19.
+
+### F43 - Migration mechanics: surplus, leftover and the fee-key trick
+
+- **Category:** launch infrastructure. **URLs:** docs.meteora.ag/core-products/dbc/migration-and-liquidity,
+  docs.meteora.ag/core-products/dbc/surplus-and-leftover, docs.raydium.io/user-flows/burn-and-earn
+- **Why it matters for Bark:** graduation is where a launch stops being a game and becomes a
+  market. It is also where a token's remaining value is quietly divided, usually without the
+  buyers being told the rule.
+- **How it works (VERIFIED):**
+  - **Meteora tracks migration as explicit states** - PreBondingCurve, then a sequence of
+    migration steps, then DAMM pool live. For Token-2022 transfer-hook pools it **revokes the
+    base mint's transfer-hook program id and authority before migrating**, so the graduated mint
+    does not depend on hook remaining accounts.
+  - **Surplus** = quote reserve minus the migration threshold. It exists whenever the completing
+    swap overshoots, and it is claimed by **protocol, partner and creator** in configured shares.
+  - **Leftover** = unsold base tokens on a fixed-supply launch, sent to a configured
+    **leftover_receiver**. It does not stay in the pool account.
+  - **Raydium's Burn & Earn**: what looks like burning is an LP position **escrowed permanently**
+    - the liquidity can never be withdrawn, fees keep accruing, and a **transferable Fee Key NFT**
+    represents the right to collect them. Whoever holds the key owns the fee stream.
+- **What this reveals about incentives:** a permanently locked position with a transferable fee key
+  is a financial instrument. Raydium's 2026-08-17 upgrade reassigning the migration fee position
+  from creator to platform shows how much money sits in that key, and how a policy change can move
+  it between parties after a launch has already been sold to buyers.
+- **How Bark should build it (implemented this round):** the policy is fixed in the launch config
+  before the token exists, not at migration time. packages/launch/src/migration.ts enforces:
+  the surplus split must sum to exactly 10,000 bps (no unowned surplus), the leftover receiver is
+  a named role, the lock share is bounded, and a split fee key requires both owners to have a
+  non-zero share. planBalances() asserts that every lamport and base unit is accounted for.
+- **Risks:** surplus is only observable after the completing swap, so the split must be a policy
+  applied to an amount rather than a number promised in advance. Locked liquidity is permanent -
+  a creator who misunderstands this has no remedy, which makes the pre-sign warning mandatory.
+- **Tags:** VERIFIED (three documentation pages fetched), OBSERVED (implementation in this repo).
 
 ## Scope 7 (continued): engineering writeups, docs and leads
 

@@ -151,3 +151,43 @@ the next-round pointer, the table, and the rejection paths.
 - **Liquidity locks.** Meteora exposes them as configuration; Bark should add them with the
   migration module, not before.
 
+
+---
+
+## Migration: surplus, leftover and the fee key
+
+Implemented in packages/launch/src/migration.ts, from F43. Graduation is where a launch quietly
+divides the remaining value, so every part of the division is declared before the token exists.
+
+~~~ts
+interface MigrationConfig {
+  venue: "cpmm" | "damm-v2" | "pumpswap";
+  surplusCreatorBps: number;   // + surplusProtocolBps must equal 10000
+  surplusProtocolBps: number;
+  leftoverReceiver: "creator" | "treasury" | "burn";
+  lockBps: number;             // share of LP locked permanently
+  feeKeyOwner: "creator" | "platform" | "split";
+}
+~~~
+
+Four rules:
+
+1. **The surplus split must sum to exactly 10,000 bps.** Surplus is quote reserve minus threshold,
+   and it only exists when the completing swap overshoots. An incomplete split leaves value
+   unowned, which is how a launch ends with a stranded balance and an argument.
+2. **Leftover has a named receiver.** Unsold base tokens on a fixed supply always exist; "it stays
+   in the pool account" is not a policy.
+3. **Locked liquidity is permanent, and its fee stream is an owned object.** Raydium's Burn & Earn
+   escrows the position forever while a transferable Fee Key carries the right to collect fees. A
+   split key requires both owners to hold a non-zero share - otherwise one of them owns nothing
+   while the UI says otherwise.
+4. **The policy is fixed at configuration time.** Raydium's 2026-08-17 upgrade moved the migration
+   fee position from creator to platform after launches had already been sold. Bark's config
+   cannot be reinterpreted at migration; the plan either matches it or planBalances() fails.
+
+planBalances() asserts that pool quote + surplus equals the reserve, and surplus shares sum to the
+surplus. If the accounting does not close, the migration does not happen.
+
+Nine tests cover exact-threshold completions, overshoot splitting, dust assignment, a reserve below
+threshold (a caller error, not a zero surplus), lock bounds, the split-key rule, and the balancing
+invariant.
