@@ -66,7 +66,7 @@ started".
 | 2 | Their features | Good | category taxonomy; launch parameter and fee matrices from Raydium and Meteora; Axiom and GMGN feature inventories and exact fee tables from their own docs | execution and alert feature matrix remains partly inferred |
 | 3 | How they are built | Partial+ | Jupiter V2 order flow, pump.fun program map, PumpSwap pool model, bags instruction shapes, Kolscan/pump.fun link, LetsBonk/Raydium stack, wallet-provider distribution | GMGN/Photon/Axiom internals (blocked at the edge); websocket payload shapes; BullX data plane |
 | 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
-| 5 | Intelligence and ML | Partial | holder concentration, wallet clustering, bundle detection, lookalike detection, GoPlus risk factors implemented in this repo | entity resolution, wash-trading detection, narrative detection, LLM research agents |
+| 5 | Intelligence and ML | Good | concentration, clustering, bundles, lookalikes and GoPlus factors implemented; wash-trade, honeypot, entity-resolution and narrative specs written this round | no benchmark: accuracy is unproven until a labelled sample exists |
 | 6 | UX, product and growth | Good | Aka drops model, launchpad fee mechanics, execution state machine, verified bot monetisation and growth loops, charting licence decision, order-entry specification | app-store onboarding funnels and real user research remain untested |
 | 7 | Open-source goldmines | Good | 64 repositories across 8 technique areas with stars, license and last-commit dates; 2 engineering docs read; 8 leads queued | conference talks, Discord/Telegram archives, the remaining leads |
 
@@ -997,6 +997,88 @@ target is closed".
    APIs). That raises the urgency of Bark publishing its own explainable metrics, because the
    window where "we have bundle detection" is differentiating is closing.
 
+## Round 7 findings: detection, sentiment and entity resolution
+
+Scope 5 is where Bark can differentiate most, because - unlike charting, execution or data - there
+is no mature open implementation to borrow. This round turns the gap into implementable specs.
+
+### F37 - Wash trading and honeypot detection: graph queries plus simulation
+
+- **Category:** market integrity. **Sources:** DeFi Intel's on-chain wash-trading guide (fetched
+  2026-11-19), frdrckj/tokenassayer (Apache-2.0, Rust, simulates buy and sell against forked EVM
+  state with revm + alloy).
+- **What the evidence supports (VERIFIED from those sources):** wash trading is identified by
+  **self-trades, circular wallet flows, volume clustering, abnormal fee patterns, and volume spikes
+  without corresponding liquidity depth**. Honeypot detection is a **simulated sell** - buy and
+  sell against forked state and see whether the sell reverts.
+- **How Bark should build it (INFERRED specification):**
+  - **Wash-trade score per token**, computed from three cheap signals: (a) share of volume where
+    the buyer and seller funders are the same cluster (already available from the union-find in
+    @bark/market-intel), (b) round-trip volume within a rolling window where net position returns
+    to zero, (c) volume divided by liquidity depth - an outlier here is the classic "fake volume,
+    thin book" pattern.
+  - **Honeypot check via simulation**, not heuristics: on Solana, build a sell transaction for a
+    small balance and call **simulateTransaction** with sigReplace. A revert on the sell path is
+    decisive, and it is the only class of check that cannot be faked by a clever token.
+  - **Report both as factors with evidence**, consistent with the rule used everywhere else in
+    this repository: never a bare score.
+- **Licence / access:** techniques are public research; tokenassayer is Apache-2.0 (EVM only, 0
+  stars, June 2026 - a reference implementation, not a dependency).
+- **Risks:** wash-trade false positives on market-maker inventory cycling; simulation cost per
+  token (one RPC call per check) must be budgeted.
+- **Tags:** VERIFIED (guide, repo metadata), INFERRED (Solana specification).
+
+### F38 - Social sentiment: LunarCrush is the commodity, narrative detection is not
+
+- **Category:** social intelligence. **URL:** https://lunarcrush.com/api4
+- **How it works (VERIFIED):** LunarCrush API v4 is JSON-over-HTTPS rooted at
+  https://lunarcrush.com/api4, Bearer-authenticated, and covers **social sentiment, mention and
+  engagement volume, creators, topics, trending data and price/market metrics for both crypto and
+  stocks**. It also ships an MCP server and SDKs, which makes it usable by an LLM agent with little
+  glue.
+- **Why it matters for Bark:** sentiment as a *number per token* is a solved commodity. What is not
+  solved is **narrative detection** - "which story is rotating into which tokens right now" - which
+  requires clustering posts into topics and mapping them to tickers over time.
+- **How Bark should build it:** buy LunarCrush (or Santiment) for the commodity sentiment series to
+  avoid rebuilding data collection, and build the narrative layer ourselves: embed posts, cluster
+  by topic per rolling window, and join clusters to tokens by ticker and cashtag extraction. That
+  is a small ML job on top of a purchased feed, and it is the part users cannot get elsewhere.
+- **Risks:** social data licensing for redistribution is strict; a sentiment score shown as
+  fact is worse than no score.
+- **Tags:** VERIFIED (LunarCrush docs page), INFERRED (narrative approach).
+
+### F39 - Entity resolution: the funding graph plus four cheap amplifiers
+
+- **Category:** wallet intelligence. **Sources:** Scorechain's public explainer on wallet
+  clustering; the union-find implementation already in @bark/market-intel.
+- **How it works (INFERRED from the public literature and our own implementation):** the base
+  signal is **first-funding source** - two wallets funded by the same address are one candidate
+  entity. Four amplifiers make it useful rather than noisy:
+  1. **Temporal co-movement**: wallets that trade the same token within seconds of each other.
+  2. **Amount fingerprints**: identical or near-identical initial funding amounts (a launcher
+     funding ten wallets with the same 0.05 SOL).
+  3. **Co-signing / shared fee payer**: strongest possible signal, and rare.
+  4. **Closed loops**: A funds B, B funds C, C returns to A - a genuine cluster even if the amounts
+     differ.
+- **How Bark should build it:** extend the existing clusterer with 2 and 4, keep 3 as a hard edge,
+  and expose **why** two wallets are linked ("funded by 0x... 4 seconds apart"). A merchant-funded
+  exchange withdrawal should never appear as a cluster, which means known exchange wallets must be
+  an exclusion list, not a heuristic.
+- **Risks:** exchanges and payment processors create mass false positives; the exclusion list is
+  the difference between a useful product and defamation.
+- **Tags:** INFERRED (technique), OBSERVED (existing implementation in this repo).
+
+### What round 7 changes
+
+Scope 5 moves to **Good**: every detection category now has either an implemented baseline in this
+repository (clusters, bundles, concentration, risk factors) or a concrete specification
+(wash trades, honeypots, entity amplifiers, narratives). The remaining work is implementation, not
+research.
+
+The honest gap that stays open: **no public benchmark exists** for any of these detectors. Bark can
+build them, but it cannot claim accuracy until it labels a sample by hand and publishes the
+confusion matrix. That is the credibility move nobody in this market has made.
+
 ## Scope 7 (continued): engineering writeups, docs and leads
 
 Two sources were fetched and read this round; the rest are recorded as leads with their status, so
@@ -1167,53 +1249,6 @@ Bark should make it explicitly.
 *Round 1 of a living investigation. Sections marked Partial in the coverage tracker are the next
 pass: per-product feature teardowns for the gated tier, the remaining UX and growth research, and
 the papers and talks that this environment could not reach.*
-
----
-
-## Round 3 revision to the top 25
-
-Two rank changes after reading the Raydium and Meteora specifications:
-
-- **Configurable curve parameters move from 5th to 3rd.** The six knobs Raydium exposes (supply on
-  curve, target, curve shape, vesting, creator fee, LP policy) are the minimum viable launchpad
-  surface, and Meteora shows the design space above it. This is now the single largest product
-  decision Bark has to make, ahead of reserved supply.
-- **A decaying fee schedule enters at 6th and replaces "anti-snipe curve rules" as a separate
-  item.** It is the same goal (F08) achieved by a cheaper mechanism: price the first blocks
-  instead of gating them.
-
-Everything else in the ranked list stands. The capability matrix and build plan are unchanged
-this round; the "now" phase gains one line - define Bark's six launch parameters and the fee
-schedule as data, before writing the program.
-
----
-
-## Round 4 revision to the top 25
-
-- **"Referral graph + tiered cashback" enters at 12th**, displacing wallet labelling by one place.
-  The evidence is unambiguous: BONKbot runs 13 cashback tiers and a three-level referral at 30%
-  revenue share; Trojan runs five levels and ranks. This is why a worse product keeps its volume,
-  and it is cheaper to build than any intelligence feature.
-- **Wallet labelling moves to 13th.** Still important for the terminal, but it is a feature users
-  expect rather than a reason they switch.
-- The build plan gains one line under "Next": on-chain referral attribution with a single claim
-  transaction, designed as a fee rebate rather than a yield.
-
-
----
-
-## Round 5 revision to the top 25
-
-- **Charting moves from 14th to 11th.** The licence question is now settled: lightweight-charts is
-  Apache-2.0, active and widely used, and Advanced Charts ships no data anyway - so the "recognised
-  chart" advantage is smaller than it looks while the cost is licence terms on a product whose
-  value is control.
-- **Order-entry UX moves from 15th to 10th**, merged with the pre-computed-order pattern. It is the
-  cheapest differentiated surface Bark has, because it depends on owning the decoder and the
-  execution state rather than on any third party.
-- Scope 6 moves to Good in the coverage tracker: monetisation, growth loops, onboarding, charting
-  and order entry all now have evidence or an explicit specification.
-
 
 ---
 
