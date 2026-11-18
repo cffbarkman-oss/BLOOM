@@ -1483,10 +1483,10 @@ supersedes every earlier ranking in this document.
 | --- | --- | --- | --- |
 | 1 | Own the decoder layer - curve, AMM, launch, graduation | F01, F02, F04 (competitors publish no or few events) | done |
 | 2 | Managed slice: Helius + Jupiter V2 + GoPlus | F09, F03, F18, F42 (113 ms quote, 340 ms risk) | 1-2 weeks |
-| 3 | Configurable launch parameters | F25 (six Raydium knobs), F26 (Meteora design space) | 3-4 weeks |
+| 3 | Configurable launch parameters | F25 (six Raydium knobs), F26 (Meteora design space) | **BUILT** in @bark/launch: config, schedule, split |
 | 4 | Execution state machine + settlement reconciliation | F03, F27 (fees are the product) | done |
 | 5 | Concentration, clustering, bundle detection | F16, F17, F39 | done |
-| 6 | Decaying fee schedule as anti-snipe | F26 (cliff + linear/exponential), F27 | 2 weeks |
+| 6 | Decaying fee schedule as anti-snipe | F26 (cliff + linear/exponential), F27 | **BUILT** in @bark/launch |
 | 7 | Reserved supply with staged release | F05 (Aka), F25 (vesting) | 3-4 weeks |
 | 8 | Milestone-based creator fees | F25 (two-phase creator fees) | 2-3 weeks |
 | 9 | Creator + holder fee routes | F25, F27, F28 | 3-4 weeks |
