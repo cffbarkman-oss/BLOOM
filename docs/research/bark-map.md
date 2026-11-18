@@ -44,10 +44,12 @@
 - [Round 16 findings: who may claim what](#round-16-findings-who-may-claim-what)
 - [Coverage audit: every named target](#coverage-audit-every-named-target)
 - [Round 17 findings: what the data layer actually costs](#round-17-findings-what-the-data-layer-actually-costs)
+- [Round 18 findings: what the literature actually establishes](#round-18-findings-what-the-literature-actually-establishes)
 - [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -129,6 +131,8 @@ finding; the chapter shows which scope area the finding serves.
 | F43 | Migration mechanics: surplus, leftover and the fee-key trick | Round 14 findings: what happens at the moment of graduation |
 | F44 | The claim model: permissionless collection, fixed destinations | Round 16 findings: who may claim what |
 | F45 | The unit economics of Solana infrastructure | Round 17 findings: what the data layer actually costs |
+| F46 | Coordinated wallet groups are real, descriptive and not profitable to follow | Round 18 findings: what the literature actually establishes |
+| F47 | Protected order flow does not stop sandwiching, and Solana has the most of it | Round 18 findings: what the literature actually establishes |
 
 ## Boundaries: what this investigation does and does not do
 
@@ -1735,6 +1739,84 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
   page alone lists five tiers and a dozen add-ons. Budget on measured usage, not on this table,
   because this table has a shelf life.
 - **Tags:** VERIFIED (four pricing pages fetched 2026-11-19).
+
+## Round 18 findings: what the literature actually establishes
+
+Two peer-review-track papers were read in full abstract on 2026-11-19. Both concern features every
+terminal sells, and both reach conclusions the market does not advertise.
+
+### F46 - Coordinated wallet groups are real, descriptive and not profitable to follow
+
+- **Category:** research. **URL:** https://arxiv.org/abs/2610.39458
+- **What it measures (VERIFIED):** a prospective study of **200,443 pump.fun launches, 15,854,121
+  curve trades and 51,025,958 SOL transfers over 88.3 hours**. It builds **23,710 wallet groups**
+  from five channels - co-buying, shared funding, joint signing, transfers and consolidation - and
+  validates them out of sample.
+- **The results that matter for Bark:**
+  1. **Raw clustering collapses into one giant component**, yet it ranks tokens about as well as the
+     carefully built groups do. The authors therefore call the structure **descriptive**. This is a
+     direct warning to anyone shipping a "cluster" badge: the graph is easy, the meaning is not.
+  2. Group activity splits into **serial creators** and **long-lived rings of early buyers**.
+  3. Members buy earlier and extract more cash than an activity-matched placebo, and **late buyers'
+     net cash flow is negative** - which is the empirical definition of an unfair launch.
+  4. **A follower entering at the earliest group signal loses money out of sample in all 32
+     configurations, and does no better than random entry.**
+  5. Pools of fast wallets are associated with 2-4x higher odds of reaching 20 SOL (within
+     creators), a smaller excess at 60 SOL, and **no advantage at graduation**; on hold-out the
+     rules keep precision of roughly 0.5-0.75, but many signals arrive after the curve already
+     holds 20 SOL, one team supplies most of them, and **they add no information beyond early curve
+     state**.
+  6. The authors document **evaluation errors that turn the same data into apparent profit** -
+     the mechanism by which most "smart money" backtests become marketing.
+- **Why it matters for Bark:** two of the most-sold features in this market - smart-money tracking
+  and copy trading - are, in the only rigorous public measurement, **not profitable to follow**. The
+  signal is real (the groups exist, members do extract value); the *trade* is not.
+- **How Bark should build it:** ship the analysis, not the advice. Show clusters, funding trees and
+  early-buyer rings with provenance, show **late-buyer net cash flow** as a fairness metric, and
+  never present "follow this wallet" as alpha. Bark's differentiator should be **honest
+  intelligence** - including the finding that following does not work - which is a stronger
+  position than a PnL leaderboard everyone else already has.
+- **Risks:** publishing that copy trading does not work will read as a negative toward a feature
+  competitors sell; it is also the only defensible claim.
+- **Tags:** VERIFIED (abstract read in full), INFERRED (product stance).
+
+### F47 - "Protected order flow" does not stop sandwiching, and Solana has the most of it
+
+- **Category:** research. **URL:** https://arxiv.org/abs/2609.28115
+- **What it measures (VERIFIED):** the first longitudinal three-year measurement of sandwich attacks
+  against **protected** order flow across Ethereum, Solana, Tron, Base, Arbitrum and Monad. It
+  identifies **28.0 million sandwich attacks on Solana**, 38,567 on Tron, 30,607 on Ethereum and
+  1,889 on Base - all against transactions that were intended to be protected from front-running.
+- **The results that matter for Bark:**
+  1. **Solana accounts for essentially all of the measured attacks** - three orders of magnitude
+     more than the next chain. A Solana-first product cannot treat MEV protection as a checkbox.
+  2. Unlike public-mempool sandwiches, these **rarely occur tightly around their victims**, which
+     defeats the simple detection heuristics most dashboards use.
+  3. Exposures exist **at every layer**: validator- and application-level on Solana, order-flow
+     auctions and reorged blocks on Ethereum, first-come-first-served ordering on Tron, and an RPC
+     bug that exposes pending transactions plus predictable victim behaviour on Base.
+  4. Reorged blocks exposed a further 2,875 Ethereum victims.
+- **Why it matters for Bark:** every terminal advertises MEV protection. The measured reality is
+  that protection is layered and partial, and that the exposure on Solana is at the validator and
+  application level - precisely the layers a wallet cannot fix alone.
+- **How Bark should build it:** claim only what can be verified. Route through a sender with a
+  documented ordering policy, show the user the tip and the priority fee, and **never display an
+  "MEV protected" badge without stating which layer is protected**. The honest product line is
+  "we show you the attack surface and the cost of your protection", not "we made you safe".
+- **Risks:** a security claim that fails once destroys more trust than never making it.
+- **Tags:** VERIFIED (abstract read in full), INFERRED (product stance).
+
+### What round 18 changes in the ranked list
+
+- **#13 (wallet labels with provenance) stays, but its framing changes.** Labels are a transparency
+  feature, not an alpha feature. The evidence says following them is unprofitable; the value is in
+  showing *who is in the trade and how they got in*, plus the late-buyer cash-flow fairness metric.
+- **A new item enters at #24: publish a labelled benchmark for Bark's detectors.** Round 7 said no
+  public benchmark exists. These papers show how to build one - prospective sampling, out-of-sample
+  validation, placebo sets and honest reporting of evaluation errors. Bark publishing a confusion
+  matrix would be the first in the market.
+- **MEV claims move from implicit to explicit.** Every "protection" statement must name its layer
+  and its limits, because the literature says the guarantee is weaker than users assume.
 
 ## Appendix A: consolidated fee and take-rate table
 
