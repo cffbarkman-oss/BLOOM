@@ -9,13 +9,13 @@ the CI step fails otherwise. This is the difference between a status report and 
 | --- | --- | --- | --- | --- |
 | 1 | Own the decoder layer | built | 74 | curve, AMM and bags decoders with fixture tests |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial | 28 | adapters exist; no key, so live calls are unverified end to end |
-| 3 | Configurable launch parameters | built | 36 | LaunchConfig with named validation errors |
+| 3 | Configurable launch parameters | built | 45 | LaunchConfig with named validation errors |
 | 4 | Execution state machine + settlement reconciliation | built | 15 | lifecycle and reconcileSwap |
 | 5 | Concentration, clustering, bundle detection | built | 32 | HHI, top-N, union-find clusters, bundle heuristics |
-| 6 | Decaying fee schedule | built | 36 | fixed, linear and exponential with floor convergence |
-| 7 | Reserved supply with staged release | built | 36 | rounds summing to 10000 bps, floored once |
+| 6 | Decaying fee schedule | built | 45 | fixed, linear and exponential with floor convergence |
+| 7 | Reserved supply with staged release | built | 45 | rounds summing to 10000 bps, floored once |
 | 8 | Milestone-based creator fees | built | 10 | monotonic rates capped at 10% |
-| 9 | Creator + holder fee routes | prose | - | account model not decided |
+| 9 | Creator + holder fee routes | partial | 45 | route plan, exact payout split and claim policies built; on-chain layout undecided |
 | 10 | Order entry: pre-computed orders, total cost | prose | - | specified in F34; no surface built |
 | 11 | Charting on lightweight-charts | partial | 9 | data contract built; no renderer yet |
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
@@ -33,4 +33,4 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 24 | Own indexer + ClickHouse | partial | 11 | event contract built; no indexer or store |
 | 25 | Publish a labelled benchmark | partial | 12 | harness built; labels and a pre-registered rule missing |
 
-**Totals:** 11 built, 9 partial, 5 prose, 0 deferred of 25 ranked items.
+**Totals:** 11 built, 10 partial, 4 prose, 0 deferred of 25 ranked items.

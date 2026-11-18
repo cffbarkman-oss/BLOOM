@@ -15,7 +15,15 @@
  * destinations is what makes claims safe to automate.
  */
 
-export type FeeBucket = "creator" | "protocol" | "referral" | "surplusCreator" | "surplusProtocol" | "leftover";
+export type FeeBucket =
+  | "creator"
+  | "protocol"
+  | "referral"
+  | "holders"
+  | "liquidity"
+  | "surplusCreator"
+  | "surplusProtocol"
+  | "leftover";
 
 export interface ClaimPolicy {
   /** Address that owns this bucket. */

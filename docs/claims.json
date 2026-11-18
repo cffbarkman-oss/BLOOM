@@ -79,9 +79,11 @@
     {
       "rank": 9,
       "title": "Creator + holder fee routes",
-      "status": "prose",
-      "packages": [],
-      "evidence": "account model not decided"
+      "status": "partial",
+      "packages": [
+        "launch"
+      ],
+      "evidence": "route plan, exact payout split and claim policies built; on-chain layout undecided"
     },
     {
       "rank": 10,
