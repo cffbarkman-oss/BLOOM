@@ -1484,31 +1484,81 @@ Bark should make it explicitly.
    signing - rent, priority and platform fee together. Jupiter's own payload contains it and the
    UIs still hide it.
 
-## 4. Build plan
+## 4. Build plan, rewritten against the ledger
 
-**Now (weeks 0-4): the managed slice plus our own edge**
+The original plan was written in round 1, before any code existed. Thirty-five rounds later the
+repository is **ahead of the deployment**: nineteen tested packages and nothing running. A plan that
+does not say that is a plan that misleads.
 
-- Helius key, Jupiter V2 order and execute behind @bark/execution, GoPlus risk inline.
-- Wire @bark/execution into the CLI and a minimal web flow: quote, cost breakdown, expiry, sign,
-  state machine.
-- Ship the discovery feed (already built) into a UI surface.
-- Publish Bark's own event schema for launches, so indexers do not have to parse instructions.
+### Phase 0 - already built, and claimed as such
 
-**Next (weeks 4-12): the launchpad and the terminal core**
+| Layer | Packages | What exists |
+| --- | --- | --- |
+| chain | solana, pumpfun, pumpswap, bags | curve, AMM and launch decoders reproducing captured trades |
+| launch | launch | config, decaying fees, reserve schedule, migration, claims, fee routes |
+| money | rewards | cashback tiers, three-level referral, milestone creator fees |
+| execution | execution | order lifecycle and settlement reconciliation |
+| intelligence | market-intel, eval, simulate | clustering, bundles, risk factors, evaluation harness, honeypot classifier |
+| data | stream, chart | event envelope and candle/marker contract |
+| surface | tokenpage, api, embed, wallet, telemetry | view-model, HTTP contract, embed contract, capability checks, timing |
 
-- Reserved supply with staged release, milestone creator fees, anti-snipe rules on our own curve.
-- Graduated-token pages backed by PumpSwap decoding.
-- Holder graph and clustering UI on top of @bark/market-intel.
-- Charts via TradingView datafeed fed by our own indexer; ClickHouse behind it.
-- Wallet labels with provenance.
+Claim ledger: **11 built, 11 partial, 3 prose** of 25 ranked items, checked in CI.
 
-**Later (weeks 12-24): scale and moat**
+### Now (weeks 0-4) - make it run
 
-- Own indexer (Carbon or Substreams) replacing managed calls for hot paths.
-- Streaming tier only if p95 data latency is measured as the constraint.
-- Copy trading, limit and DCA orders on top of the execution state machine.
-- Telegram surface without custody.
-- Embedded wallets for onboarding.
+The work here is integration, not invention, because the interfaces exist.
+
+1. **Deploy the HTTP contract.** @bark/api defines ten routes; no server implements them. One
+   service, one database, the routes as data.
+2. **Stand up the indexer.** Emit @bark/stream envelopes from the existing decoders, persist to
+   Postgres for state and ClickHouse for history. This is the only piece with no code at all and it
+   blocks everything downstream.
+3. **Render one token page.** stream → chart → tokenpage → the page. One token, live, end to end.
+4. **Instrument the four intervals.** @bark/telemetry has the schema; wire it at the quote, submit
+   and confirm boundaries so the first real p50/p99 exists within a week of traffic.
+5. **Buy the minimum infrastructure.** A $49 RPC tier, the free GoPlus and Pyth endpoints, and
+   nothing else until the measurements justify it (F45).
+
+**Exit criteria, stated as facts rather than intentions:** a live token page; a measured p50 and p95
+for quote, submit and confirm; an indexer whose lag is a number rather than a guess; and a claim
+ledger where items 10 and 13 are buildable because their dependencies exist.
+
+### Next (weeks 4-12) - the launchpad, on chain
+
+Every parameter is specified and tested; none of it is deployed.
+
+1. **The launch program**: config, fee schedule, reserve rounds, migration, claims, routes. The
+   specification is the packages, and the tests are the acceptance criteria.
+2. **Creator and referrer flows**: a claim UI backed by @bark/launch claims, referral attribution
+   backed by @bark/rewards.
+3. **Charts and the widget**: lightweight-charts behind @bark/chart, then the signed embed from
+   @bark/embed onto partner token pages.
+4. **Wallet connection**: @bark/wallet capability checks plus Sign-In With Solana, with an embedded
+   wallet as the secondary path and no custody anywhere.
+5. **A labelled detector sample**: hand-label 200 launches, freeze the sampling rule, publish the
+   confusion matrix from @bark/eval. This is the credibility move no competitor has made.
+
+### Later (weeks 12-24) - scale, and only where measured
+
+1. **Own indexer** replacing managed calls for hot paths, when provider cost per active trader
+   justifies it (F45 puts that crossover around the second historical dataset).
+2. **Streaming tier** only if the measured p99 says indexer lag is the bottleneck - not before
+   $400/month is a rounding error (F42).
+3. **Honeypot simulation at signing**, once a funded account exists to run it (round 30).
+4. **Mobile-first web**, then a native app: the bots' real advantage is "no laptop", which a
+   responsive app captures without an app-store cycle (F40).
+5. **Second chain**, chosen for mechanism similarity - an EVM launchpad with a bonding curve maps
+   onto the decoder model; a UTXO chain does not (F41).
+
+### What Bark deliberately will not do
+
+- **Custody.** No hosted wallets, no seed phrases, no "import your key". The claim ledger's whole
+  premise is that Bark cannot redirect a lamport (F44).
+- **Copy-trading alpha claims.** The literature says followers lose in all 32 configurations
+  (F46). Show the backtest; never promise the edge.
+- **A protection badge.** MEV protection is layered and partial (F47); name the layer or say
+  nothing.
+- **Token revenue share.** A security-shaped promise in most jurisdictions (F28).
 
 ## 5. Open questions, and what the research answered
 
