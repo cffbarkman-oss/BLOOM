@@ -33,6 +33,8 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/solana](packages/solana) | base58, addresses, PDAs, exact amount math, resilient JSON-RPC | none |
 | [@bark/pumpfun](packages/pumpfun) | curve math, account + event decoders, transaction parser | @bark/solana |
 | [@bark/market-intel](packages/market-intel) | concentration, wallet clustering, bundle detection, dev history, explainable risk | @bark/solana |
+Full generated index, including which ranked item each package backs: [docs/package-index.md](docs/package-index.md).
+
 | [@bark/venues](packages/venues) | one adapter interface over Jupiter, DexScreener, pump.fun, fomo, Axiom | @bark/solana |
 | [@bark/pumpswap](packages/pumpswap) | the AMM graduated tokens trade on: pool + swap + graduation decoding, exact pricing | @bark/solana |
 | [@bark/bags](packages/bags) | bags.fm swap instruction shapes, the part they make decodable | @bark/solana |

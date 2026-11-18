@@ -1,0 +1,47 @@
+# Package index
+
+Generated from the package manifests and docs/claims.json by scripts/index.mjs. Do not edit by
+hand; run the script. CI fails if this file is stale or a package has no description.
+
+## Where to start
+
+| If you are building... | Use |
+| --- | --- |
+| a decoder for a Solana program | @bark/solana, then a venue package (pumpfun, pumpswap, bags) |
+| a launchpad | @bark/launch (config, fees, reserve, migration, claims, routes) |
+| payouts, cashback or referrals | @bark/rewards |
+| order state and settlement | @bark/execution |
+| a chart | @bark/chart for the data contract, lightweight-charts for rendering |
+| an indexer | @bark/stream for the envelope, @bark/solana for decoding |
+| a token page | @bark/tokenpage for the view-model |
+| an HTTP client or server | @bark/api for the route table and pagination |
+| honeypot checks | @bark/simulate |
+| latency measurement | @bark/telemetry |
+| wallet or market intelligence | @bark/market-intel, @bark/venues |
+| detector evaluation | @bark/eval |
+| an embeddable widget | @bark/embed |
+
+## Packages
+
+| Package | Purpose | Tests | Depends on | Backs ranked items |
+| --- | --- | --- | --- | --- |
+| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 12 | - | #18 |
+| @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 6 | @bark/solana | #1 |
+| @bark/chart | Candles and event markers: the data contract behind every chart surface. | 9 | @bark/launch | #11 |
+| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 9 | @bark/market-intel, @bark/pumpfun, @bark/pumpswap, @bark/solana | - |
+| @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 11 | - | - |
+| @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 12 | - | #25 |
+| @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 15 | @bark/solana | #4, #17 |
+| @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 45 | - | #3, #6, #7, #9 |
+| @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 32 | @bark/solana | #5, #16 |
+| @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 44 | @bark/solana | #1, #14 |
+| @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 24 | @bark/solana | #1, #15 |
+| @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 10 | - | #8, #12 |
+| @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
+| @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 25 | - | - |
+| @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 11 | @bark/chart | #24 |
+| @bark/telemetry | Order timing spans and percentile summaries: measuring the latency users feel. | 7 | - | #20 |
+| @bark/tokenpage | The token page view-model: one typed object every surface renders. | 8 | @bark/chart | - |
+| @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 28 | @bark/solana | #2, #23 |
+
+**Totals:** 18 packages, 318 tests.

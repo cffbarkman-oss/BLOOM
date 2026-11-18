@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+/**
+ * Generates docs/package-index.md from the packages themselves.
+ *
+ * The repository is only useful if an engineer can find the right module without reading 2,000
+ * lines of research. The index is generated rather than written so it cannot describe a package
+ * that no longer exists, and CI fails if it is stale.
+ *
+ * Usage: node scripts/index.mjs [--check]
+ */
+
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = process.cwd();
+const packagesDir = join(ROOT, "packages");
+
+function countTests(dir) {
+  const testDir = join(dir, "test");
+  if (!existsSync(testDir)) return 0;
+  let count = 0;
+  for (const file of readdirSync(testDir)) {
+    if (!file.endsWith(".test.ts")) continue;
+    count += (readFileSync(join(testDir, file), "utf8").match(/^test\(/gm) ?? []).length;
+  }
+  return count;
+}
+
+const ledger = JSON.parse(readFileSync(join(ROOT, "docs/claims.json"), "utf8"));
+const usedBy = new Map();
+for (const item of ledger.items) {
+  for (const pkg of item.packages) {
+    const list = usedBy.get(pkg) ?? [];
+    list.push("#" + item.rank);
+    usedBy.set(pkg, list);
+  }
+}
+
+const rows = [];
+for (const dir of readdirSync(packagesDir).sort()) {
+  const manifestPath = join(packagesDir, dir, "package.json");
+  if (!existsSync(manifestPath)) continue;
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const deps = Object.keys(manifest.dependencies ?? {}).filter((d) => d.startsWith("@bark/"));
+  rows.push({
+    name: manifest.name,
+    dir,
+    description: manifest.description ?? "",
+    license: manifest.license ?? "UNKNOWN",
+    tests: countTests(join(packagesDir, dir)),
+    deps,
+    usedBy: usedBy.get(dir) ?? [],
+  });
+}
+
+const missingDescription = rows.filter((r) => r.description.length === 0).map((r) => r.name);
+
+const lines = [
+  "# Package index",
+  "",
+  "Generated from the package manifests and docs/claims.json by scripts/index.mjs. Do not edit by",
+  "hand; run the script. CI fails if this file is stale or a package has no description.",
+  "",
+  "## Where to start",
+  "",
+  "| If you are building... | Use |",
+  "| --- | --- |",
+  "| a decoder for a Solana program | @bark/solana, then a venue package (pumpfun, pumpswap, bags) |",
+  "| a launchpad | @bark/launch (config, fees, reserve, migration, claims, routes) |",
+  "| payouts, cashback or referrals | @bark/rewards |",
+  "| order state and settlement | @bark/execution |",
+  "| a chart | @bark/chart for the data contract, lightweight-charts for rendering |",
+  "| an indexer | @bark/stream for the envelope, @bark/solana for decoding |",
+  "| a token page | @bark/tokenpage for the view-model |",
+  "| an HTTP client or server | @bark/api for the route table and pagination |",
+  "| honeypot checks | @bark/simulate |",
+  "| latency measurement | @bark/telemetry |",
+  "| wallet or market intelligence | @bark/market-intel, @bark/venues |",
+  "| detector evaluation | @bark/eval |",
+  "| an embeddable widget | @bark/embed |",
+  "",
+  "## Packages",
+  "",
+  "| Package | Purpose | Tests | Depends on | Backs ranked items |",
+  "| --- | --- | --- | --- | --- |"
+];
+
+for (const row of rows) {
+  lines.push(
+    "| " +
+      row.name +
+      " | " +
+      row.description +
+      " | " +
+      row.tests +
+      " | " +
+      (row.deps.length > 0 ? row.deps.join(", ") : "-") +
+      " | " +
+      (row.usedBy.length > 0 ? row.usedBy.join(", ") : "-") +
+      " |"
+  );
+}
+
+lines.push("");
+lines.push("**Totals:** " + rows.length + " packages, " + rows.reduce((s, r) => s + r.tests, 0) + " tests.");
+lines.push("");
+
+const target = join(ROOT, "docs/package-index.md");
+const rendered = lines.join("\n");
+
+if (process.argv.includes("--check")) {
+  const problems = [];
+  if (missingDescription.length > 0) {
+    problems.push("packages without a description: " + missingDescription.join(", "));
+  }
+  if (!existsSync(target) || readFileSync(target, "utf8") !== rendered) {
+    problems.push("docs/package-index.md is stale; run node scripts/index.mjs");
+  }
+  if (problems.length > 0) {
+    console.error("package index failed:");
+    for (const problem of problems) console.error("  - " + problem);
+    process.exit(1);
+  }
+  console.log("package index ok: " + rows.length + " packages");
+} else {
+  writeFileSync(target, rendered);
+  console.log("wrote docs/package-index.md: " + rows.length + " packages");
+}
