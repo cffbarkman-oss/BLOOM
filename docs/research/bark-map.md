@@ -1529,11 +1529,11 @@ supersedes every earlier ranking in this document.
 | 5 | Concentration, clustering, bundle detection | F16, F17, F39 | done |
 | 6 | Decaying fee schedule as anti-snipe | F26 (cliff + linear/exponential), F27 | **BUILT** in @bark/launch |
 | 7 | Reserved supply with staged release | F05 (Aka), F25 (vesting) | **BUILT** in @bark/launch (reserve + schedule) |
-| 8 | Milestone-based creator fees | F25 (two-phase creator fees) | 2-3 weeks |
+| 8 | Milestone-based creator fees | F25 (two-phase creator fees) | **BUILT** in @bark/rewards |
 | 9 | Creator + holder fee routes | F25, F27, F28 | 3-4 weeks |
 | 10 | Order entry: pre-computed orders, total cost shown | F34, F42 (routing is not the bottleneck) | 3 weeks |
 | 11 | Charting on lightweight-charts behind our abstraction | F33 (Advanced Charts ships no data) | 2-3 weeks |
-| 12 | Referral graph + tiered cashback, as a fee rebate | F28, F29, F30, F35 (Axiom's exact tiers) | 3 weeks |
+| 12 | Referral graph + tiered cashback, as a fee rebate | F28, F29, F30, F35 (Axiom's exact tiers) | **BUILT** in @bark/rewards |
 | 13 | Wallet labels with provenance and trader-scan parity | F16, F35 (Axiom Trader Scan), F39 | 4-6 weeks |
 | 14 | Live launch discovery over websocket | F01, F14 | done |
 | 15 | Graduated-token coverage via PumpSwap decoding | F02 | 2-3 weeks |
