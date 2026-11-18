@@ -1,0 +1,33 @@
+First V2 engineering cycle: isolated existing-token discovery contract fixture
+Revision: proposed engineering v1. This narrows the existing DISCOVERY-SPEC.json; it does not approve UI or a trading implementation.
+
+Deliver exactly:
+- qualification/marketplace-discovery/contract-cases.json
+- qualification/marketplace-discovery/validate-cases.test.mjs
+
+Use existing Node built-ins only (node:test, node:assert/strict, node:fs for the assigned fixture). No package/dependency/configuration edits. No imports from Launchpad or recovered code. No server, network, credential, wallet, provider, database, process spawning, signing or live data. Tests use fixed timestamps and synthetic identities, never wall clock or random data. The test command must work from an arbitrary current directory by resolving the fixture relative to import.meta.url.
+
+Purpose: machine-check the already proposed discovery evidence contract before runtime adoption. This is a useful declarative contract artifact, not proof the discovery application implements it. Do not build a parallel discovery engine.
+
+Fixture format (proposed test representation, not a production API): top-level schema_version=1, synthetic=true, coverage='existing-token-contract-only', cases array. Each case has unique case_id, requirement_id, source_reference, input and expected. Each asset uses exact network and asset_id separately from ticker/display name. Amounts use decimal integer strings with explicit decimals; absent price is null. Evidence has source_reference, observed_at, retrieved_at, freshness (fresh/stale/unknown) and availability (available/unavailable/unknown). Times are fixed UTC values or null when unknown; never invent a time. Freshness is an explicit supplied fixture status, not a newly selected expiry policy. Capabilities are independent booleans for discovery visibility, quote availability and execution authority. Every fixture has execution_authority=false, even when visible or a price exists. All asset and source identities are conspicuously synthetic.
+
+Cases to implement:
+DISC-IDENTITY: same ticker on two exact identities and two networks; expected evidence/selection retains the requested full identity. Negative control mismatches evidence identity while keeping ticker equal.
+DISC-MISSING: null price and unavailable history stay null/unavailable; expected must not contain zero-price substitution, a safety verdict or execution authority. Negative controls set numeric zero or safe=true.
+DISC-COVERAGE: outside-catalogue synthetic asset yields unsupported_current_coverage, never claimed live/indexed support. Negative control labels the fixture as live.
+DISC-STALE: stale/unknown source is explicit; quote unavailable and execution authority false in these fixtures. No invented freshness threshold. Negative controls erase provenance or set authority true.
+DISC-FILTER: declarative before/after snapshots retain identical pending-intent, balance and permission data across optional filter changes. Existing ALL active groups/ANY values semantics recorded; clear restores fixture IDs. Negative control changes one protected snapshot field. This checks the contract, not the runtime reducer.
+DISC-ROUTE: visible asset with price but no route has quote_available=false and execution_authority=false. Negative control enables execution based solely on visibility/price.
+DISC-FAILURE: loading, empty, unavailable and failure are distinct data states; read retry produces no submit effect. No rendering/layout requirement. Negative control conflates failed lookup with an empty successful response or adds a trade effect.
+DISC-REFRESH: requested identity changes before a delayed result; expected current evidence must match current full identity, not the previous result. Negative control accepts the old asset evidence.
+
+Validator/tests: implement a fixture validator in the test module, using explicit assertions of input-to-expected invariants above. All eight positive cases pass. Each named negative mutation is independently applied to a deep copy and must be rejected; reject duplicate/missing case IDs, missing source references and incorrect schema/synthetic flags too. Do not merely assert that expected.pass is true, compare the fixture with itself or generate expected values using the validator under test. Assert the validator does not mutate its input. Do not weaken existing examples or policy to make a test pass.
+
+Acceptance: all eight IDs exactly represented; policy/source traceability; no implied safety or live execution; all required negative controls fail as expected; deterministic offline command passes; exactly two allowed uncommitted files and complete durable handoff. A passing fixture does not validate product UI, actual filtering, provider freshness, execution, performance, security or production readiness.
+
+Verification after admission:
+node --test qualification/marketplace-discovery/validate-cases.test.mjs
+git diff --check
+CONTROL additionally checks full modified/untracked/deleted/mode inventory against the exact two-file scope and validates/reconstructs the handoff with the existing tools. Worker self-review covers every acceptance criterion and records exceptions. No worker commit/push/PR/merge.
+
+Dependencies: canonical Issue and allocator number, approved specification hash at a CONTROL-admitted clean base, exclusive reservation/worktree, exact qualified task launcher and CONTROL capacity. Figma and missing WORKING deliveries are NOT dependencies of this isolated fixture. Held source and existing reservations remain unchanged. No general V2 activation is inferred from finite admission.
