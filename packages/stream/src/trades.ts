@@ -1,0 +1,44 @@
+/**
+ * The bridge from indexer events to the chart contract.
+ *
+ * A trade event carries base and quote amounts in different shapes depending on the venue: pump.fun
+ * reports lamports and raw token units, a pool swap reports its own accounting. This module is the
+ * single place that normalises them, so a chart cannot show a price computed two different ways.
+ */
+
+import type { Trade } from "@bark/chart";
+import type { EventEnvelope } from "./events.js";
+
+/** The payload a trade event must carry for a chart to consume it. */
+export interface TradePayload {
+  /** Quote per base unit, already normalised by the venue decoder. */
+  price: number;
+  /** Base units traded, as a bigint to avoid float drift. */
+  baseSize: bigint;
+  /** Quote lamports traded. */
+  quoteSize: bigint;
+}
+
+/** Converts a trade event into the chart contract, refusing anything else. */
+export function tradeFromEvent(event: EventEnvelope<TradePayload>): Trade {
+  if (event.kind !== "trade") {
+    throw new Error("event " + event.id + " is a " + event.kind + ", not a trade");
+  }
+  if (!Number.isFinite(event.payload.price) || event.payload.price <= 0) {
+    throw new Error("trade " + event.id + " has a non-positive price");
+  }
+  if (event.payload.baseSize <= 0n) {
+    throw new Error("trade " + event.id + " has a non-positive base size");
+  }
+  return {
+    timestamp: event.blockTime,
+    price: event.payload.price,
+    baseSize: event.payload.baseSize,
+    quoteSize: event.payload.quoteSize,
+  };
+}
+
+/** Converts a batch, dropping non-trade events rather than failing the whole batch. */
+export function tradesFromEvents(events: EventEnvelope<TradePayload>[]): Trade[] {
+  return events.filter((e) => e.kind === "trade").map(tradeFromEvent);
+}

@@ -42,6 +42,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/eval](packages/eval) | temporal splits, activity-matched placebos, confusion matrices for detectors | none |
 | [@bark/embed](packages/embed) | signed, allowlisted embed parameters for the chart widget | none |
 | [@bark/chart](packages/chart) | candles from trades plus event markers derived from launch config | @bark/launch |
+| [@bark/stream](packages/stream) | indexer event envelope: identity, ordering, dedupe, validation | @bark/chart |
 | [@bark/cli](packages/cli) | `bark-recon capture` / `curve` / `holders` for live debugging | all of the above |
 
 Also in the repo: a [competitive landscape](docs/competitors.md) built from the same observation
@@ -81,7 +82,7 @@ npm run build
 npm test
 ~~~
 
-All 261 tests run offline. No API keys, no RPC endpoint, no network.
+All 272 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 
