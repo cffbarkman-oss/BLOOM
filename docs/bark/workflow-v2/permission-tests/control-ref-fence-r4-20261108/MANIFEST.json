@@ -35,7 +35,7 @@
     },
     "source/MANIFEST.json": {
       "bytes": 6273,
-      "sha256": "20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f"
+      "sha256": "350071cdf4300ed67ae9f239d9c23fd3f79b5eaf9e2d5fd7aef389bf8d4ba8c2"
     },
     "source/README.md": {
       "bytes": 2067,
@@ -103,7 +103,7 @@
     },
     "source/owner_entry.py": {
       "bytes": 8823,
-      "sha256": "425cb0cc03f6ef2bb269af84d23e73caa540f1d2775b9560e8938ac1283f5548"
+      "sha256": "34b7b1305effa9749ded16ab2d801dffaf9d97292b8f7a9a38c20dda462ccc39"
     },
     "source/recovery-before/merge-attempts/24/pr24-reviewed-source-merge-20261108.ADMITTED.json": {
       "bytes": 1090,
@@ -154,8 +154,8 @@
       "sha256": "c1e5676bd517d1da9d0baa94a32b446984115761cbf38ce650a13a6837b4c15a"
     },
     "source/ref_fence_adapter.py": {
-      "bytes": 16326,
-      "sha256": "aad4590d27a8399f752f2438b58ffee2bcc94e4348a6d1fee50a1d4384ed2698"
+      "bytes": 16354,
+      "sha256": "aa0c57e83771fc235aa385982f90faa62c1dc2bceaccf71eb1b298f5c41b400f"
     },
     "source/test_owner_entry.py": {
       "bytes": 8210,

@@ -290,7 +290,7 @@ def run_ref_fence_r4(packet, expected_manifest_sha256):
     frozen, verify, manifest, _ = _read_packet(packet, expected_manifest_sha256)
     root=WORK/'v2-local/control-capture/control-ref-fence-merge-r4-20261108'
     raw=frozen['source/MANIFEST.json']
-    require(hashlib.sha256(raw).hexdigest()=='20e1d3cfd02ee5eda14e5d21e2211efc11ac2dc69e1c30d7a4355145ea55395f','Original R4 manifest changed')
+    require(hashlib.sha256(raw).hexdigest()=='350071cdf4300ed67ae9f239d9c23fd3f79b5eaf9e2d5fd7aef389bf8d4ba8c2','Original R4 manifest changed')
     source_manifest=json.loads(raw)
     dependencies={'scripts/bark_handoff.py','scripts/bark_control_app.py','scripts/bark_control_publish.py','scripts/bark_control_merge.py','tests/test_bark_control_merge.py'}
     require(set(frozen)=={'source/'+n for n in source_manifest['files']}|{'source/MANIFEST.json','test_r4_combined.py'}|{'dependencies/'+n for n in dependencies},'R4 inventory changed')
@@ -357,7 +357,9 @@ def run_scope_upgrade(packet,expected_manifest_sha256):
         path=Path(path)
         require(path in aliases or path in ancestors,'Unmapped public path resolution forbidden')
         return path
-    with mock.patch.object(Path,'lstat',public_lstat),mock.patch.object(Path,'resolve',public_resolve):
+    with (mock.patch.object(Path,'lstat',public_lstat),
+          mock.patch.object(Path,'is_symlink',lambda path: stat.S_ISLNK(public_lstat(path).st_mode)),
+          mock.patch.object(Path,'resolve',public_resolve)):
         result=_execute(aliases,[('scope_upgrade',updater/'test_upgrade.py',29)])
     verify();modes_unchanged()
     return {'successful':all(r['successful'] for r in result),'suites':result,'public_source_files_verified':len(frozen),
