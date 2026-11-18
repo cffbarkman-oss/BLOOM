@@ -62,8 +62,8 @@ started".
 
 | # | Scope area | Status | What exists | What is missing |
 | --- | --- | --- | --- | --- |
-| 1 | Competitor terminals and tools | Good | 51 domains triaged, 31 stack fingerprints, 10 bundles mined, 8 platforms specified from docs or on-chain | feature teardowns for the ~20 Cloudflare-gated terminals |
-| 2 | Their features | Partial+ | category taxonomy; launch-parameter and fee-schedule matrices now evidence-backed by Raydium LaunchLab and Meteora DBC docs | per-product feature matrix for executions and alerts; gated tier still evidence-thin |
+| 1 | Competitor terminals and tools | Good+ | 51 domains triaged, 31 stack fingerprints, 10 bundles mined, 10 platforms specified from docs or on-chain, plus the two most-cited gated terminals documented from their own public docs | BullX, Photon, Bloom and Padre publish no equivalent documentation |
+| 2 | Their features | Good | category taxonomy; launch parameter and fee matrices from Raydium and Meteora; Axiom and GMGN feature inventories and exact fee tables from their own docs | execution and alert feature matrix remains partly inferred |
 | 3 | How they are built | Partial+ | Jupiter V2 order flow, pump.fun program map, PumpSwap pool model, bags instruction shapes, Kolscan/pump.fun link, LetsBonk/Raydium stack, wallet-provider distribution | GMGN/Photon/Axiom internals (blocked at the edge); websocket payload shapes; BullX data plane |
 | 4 | Infrastructure | Good | Helius, Jito, Yellowstone, Triton, QuickNode, Shyft, Bitquery, Substreams, Pyth verified from docs/pages; Jupiter and PumpSwap on-chain | comparative latency/price data; bloXroute and NextBlock (unreachable this pass) |
 | 5 | Intelligence and ML | Partial | holder concentration, wallet clustering, bundle detection, lookalike detection, GoPlus risk factors implemented in this repo | entity resolution, wash-trading detection, narrative detection, LLM research agents |
@@ -913,6 +913,90 @@ nine products, only pump.fun and Raydium publish decodable on-chain events. Bark
 is a structural advantage for anyone building on top of us.
 
 
+## Round 6 findings: the gated tier was never really gated
+
+The applications answer 403 to a browser that has not solved a challenge. Their **documentation**
+does not. docs.axiom.trade publishes an llms.txt index of 40+ pages; docs.gmgn.ai publishes a
+tutorial index covering the web app, the mobile app, the Telegram bots and two public APIs. Both
+were fetched on 2026-11-19. This turns the least-observable part of scope 1 into its best-documented
+part, and it is the strongest argument in this report for "search several ways before concluding a
+target is closed".
+
+### F35 - Axiom: a full terminal with in-house migration sniping
+
+- **Category:** trading terminal. **URL:** https://docs.axiom.trade
+- **How it works (VERIFIED from docs):**
+  - **Finding tokens:** Explore, **Pulse** (a live activity feed), and **Similar Tokens**.
+  - **Swap surfaces:** Market, **Limit Orders**, Convert, **Instant Trade**, and **Migration
+    Actions** - an in-house sniper for the pump.fun to Raydium migration, marketed with the line
+    "eliminate the need of third party sniper bots", running on **custom nodes**.
+  - **Trader Scan:** wallet-level activity for any token inside the orderbook - how much each
+    wallet bought or sold, current balance, **realized PnL**, and **holding duration**. This is the
+    single most copyable intelligence feature in the market, and it is a direct competitor to the
+    clustering work in @bark/market-intel.
+  - **Wallet tracking:** add wallets, monitor them, **Tweet Monitor** and a Twitter preview popup.
+  - **Portfolio, Staking, Multi-wallet**, and **perpetuals on Hyperliquid** (deposit, trade,
+    withdraw) - a terminal that already spans spot and perps.
+  - **Fees (VERIFIED, exact table):** a **1% gross fee** with volume-tiered cashback - Wood 0.95%
+    net / 0.05% back (1x), Bronze 0.90/0.10 (2x), Silver 0.875/0.125 (2.5x), Gold 0.85/0.15 (3x),
+    Platinum 0.825/0.175 (3.5x), Diamond 0.80/0.20 (4x), Champion 0.75/0.25 (5x). Cashback is paid
+    in SOL and the multiplier is driven by total volume.
+  - **Priority fee** is user-configurable with a **0.001 SOL default**, described in their own docs
+    as tuning for "an unfair advantage".
+  - **Referral:** revenue share across **Solana, BSC and Ethereum**; **points** for trading and
+    referrals with a multi-level chain and a leaderboard.
+- **Why it matters for Bark:** Axiom is the closest thing to Bark's stated terminal vision that
+  actually ships: discovery feed, orderbook-level wallet intelligence, limit orders, cross-venue
+  perps and a rewards engine. The fee table is also the clearest example in this research of
+  **cashback as a take-rate strategy** - the gross fee never changes, only the rebate does.
+- **How Bark should build it:** the fee architecture is directly reusable: publish one gross rate,
+  rebate by tier, pay in the quote token. The Trader Scan feature is the intelligence bar to beat -
+  and Bark can beat it by attaching evidence (funding source, cluster, bundle) to each wallet row
+  rather than showing a PnL number with no provenance.
+- **Risks:** cross-chain referral and perps pull Axiom into several regulatory regimes at once;
+  Bark should sequence perps after the legal position is clear.
+- **Tags:** VERIFIED (docs.axiom.trade pages fetched), OBSERVED (app 403 to unauthenticated).
+
+### F36 - GMGN: the API-first competitor, and what its agent API reveals
+
+- **Category:** terminal, bots and API. **URL:** https://docs.gmgn.ai
+- **How it works (VERIFIED from docs):**
+  - **Web and mobile apps** with MEME / NEW PAIR / TRENDING / DISCOVER / HOLDING views, follow,
+    watchlist, and alerts for sniper-new, following and limit orders.
+  - **Automation:** auto-buy, auto-buy-limit, auto-sell with take-profit and stop-loss, and
+    auto-trading presets for **dev sell**, **migrated sell** and **migrated snipe**.
+  - **Telegram suite:** a sniper bot, an alert bot, a **zero-latency wallet tracking bot**, and a
+    signal channel.
+  - **CA Security Checks** (VERIFIED): LP burned, honeypot, renounced, mintable, blacklist, and
+    "Top10 hold" defined as **top-10 wallets under 30% of supply** - a concrete threshold Bark can
+    adopt or deliberately beat.
+  - **Fees (VERIFIED):** a flat **1% handling fee per transaction**, "no additional charges", with
+    priority fee and slippage user-configurable.
+  - **GMGN Agent API** (VERIFIED): marketed on multi-chain quotes, "instantly identifying Snipers,
+    Insiders, Bundled wallets", a **hosted wallet architecture** (keys not stored locally), and an
+    **IP whitelist** for developers. Also ships an OpenAPI and a data-crawling cooperation API.
+- **Why it matters for Bark:** GMGN is the clearest example of the endgame: it is becoming an
+  **infrastructure provider**, not just a terminal. If Bark's own API is closed, GMGN sells the
+  intelligence layer to everyone else - including to products that compete with Bark.
+- **How Bark should build it:** ship a public, documented Bark API with the explainable metrics
+  that GMGN sells as a black box (bundle, insider, sniper, holder concentration), and allowlist by
+  key rather than IP. The openness is the differentiator; the data is the same chain everyone sees.
+- **Risks:** hosted wallets are custody by another name; Bark should never copy that. GMGN's
+  "insider/bundled" labels are unexplained, which is exactly the weakness to attack.
+- **Tags:** VERIFIED (docs.gmgn.ai pages fetched, including the fee and security pages).
+
+### What this changes in the report
+
+1. **Scope 1 and 2 move to Good.** The two most-cited terminals now have documented feature
+   inventories and exact fee tables. The remaining blind spots are BullX, Photon, Bloom and Padre,
+   which publish no equivalent docs.
+2. **The "100% fee" pattern is now confirmed across the market.** BONKbot 1%, GMGN 1%, Axiom 1%
+   gross (0.75-0.95% net after cashback). A 1% take rate with a volume rebate is the industry
+   standard, and Bark should assume it cannot charge more for execution alone.
+3. **Two competitors now sell the intelligence layer as an API** (GMGN Agent API, Raydium data
+   APIs). That raises the urgency of Bark publishing its own explainable metrics, because the
+   window where "we have bundle detection" is differentiating is closing.
+
 ## Scope 7 (continued): engineering writeups, docs and leads
 
 Two sources were fetched and read this round; the rest are recorded as leads with their status, so
@@ -1129,4 +1213,49 @@ schedule as data, before writing the program.
   execution state rather than on any third party.
 - Scope 6 moves to Good in the coverage tracker: monetisation, growth loops, onboarding, charting
   and order entry all now have evidence or an explicit specification.
+
+
+---
+
+## Consolidated top 25 (supersedes the round 3-5 revisions)
+
+Rounds 3, 4 and 5 appended deltas to the original ranking. This is the merged list after round 6,
+and it replaces them. Positions without a note are unchanged from the original.
+
+| # | Item | Change | Effort |
+| --- | --- | --- | --- |
+| 1 | BUILT - own the decoder layer | - | done |
+| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | - | 1-2 weeks |
+| 3 | Configurable launch parameters (the six Raydium knobs) | up from 5 | 3-4 weeks |
+| 4 | BUILT - execution state machine + settlement reconciliation | - | done |
+| 5 | BUILT - concentration, clustering, bundle detection | - | done |
+| 6 | Decaying fee schedule as anti-snipe | new (replaces F08) | 2 weeks |
+| 7 | Reserved supply with staged release | down from 5 | 3-4 weeks |
+| 8 | Milestone-based creator fees | - | 2-3 weeks |
+| 9 | Creator + holder fee routes | - | 3-4 weeks |
+| 10 | Order-entry UX: pre-computed orders, total-cost display | up from 15 | 3 weeks |
+| 11 | Charting on lightweight-charts behind our abstraction | up from 14 | 2-3 weeks |
+| 12 | Referral graph + tiered cashback (fee rebate, not yield) | new | 3 weeks |
+| 13 | Wallet labels with provenance, including trader-scan parity | down from 12 | 4-6 weeks |
+| 14 | BUILT - live launch discovery over websocket | - | done |
+| 15 | Graduated-token coverage via PumpSwap decoding | - | 2-3 weeks |
+| 16 | Authenticity: lookalike detection + signed creator claims | - | 1-2 weeks |
+| 17 | PnL from balance deltas, not provider fields | - | 2 weeks |
+| 18 | Public explainable metrics API | new (GMGN/Raydium are selling this) | 4 weeks |
+| 19 | Wallet Standard integration | - | 1 week |
+| 20 | Embedded wallets for onboarding (no custody) | - | 3-4 weeks |
+| 21 | Risk factors inline in the token page | - | 1 week |
+| 22 | Own indexer (Carbon/Substreams) + ClickHouse | - | 4-6 weeks |
+| 23 | Streaming tier (Yellowstone) - only when measured | - | 6-8 weeks |
+| 24 | Telegram surface without custody | - | 4-6 weeks |
+| 25 | Jito delivery path | - | 2 weeks |
+
+Two additions are load-bearing. **#18 (public explainable API)** exists because GMGN now sells
+"snipers, insiders, bundled wallets" as an agent API and Raydium sells launch data services: if
+Bark does not publish its own metrics, the intelligence layer becomes a commodity that competitors
+resell into Bark's market. **#12 (referral + cashback)** exists because BONKbot and Axiom have
+proven that the payout graph, not the chart, is what retains a trader.
+
+Item 3 moving up is the consequence of reading both launch specifications: the parameter surface is
+the product, and Bark cannot decide it late.
 
