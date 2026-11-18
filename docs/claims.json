@@ -172,9 +172,11 @@
     {
       "rank": 20,
       "title": "Instrument the four latency gaps",
-      "status": "prose",
-      "packages": [],
-      "evidence": "specified in F42"
+      "status": "partial",
+      "packages": [
+        "telemetry"
+      ],
+      "evidence": "span schema, percentiles and budgets built; no production data yet"
     },
     {
       "rank": 21,

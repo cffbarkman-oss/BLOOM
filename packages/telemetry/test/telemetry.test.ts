@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { measureOrder, phasesInOrder, type Moment } from "../src/spans.js";
+import { breaches, percentile, summarize } from "../src/percentiles.js";
+
+function moments(): Moment[] {
+  return [
+    { phase: "requested", at: 1_000 },
+    { phase: "quoted", at: 1_120 },
+    { phase: "signed", at: 3_000 },
+    { phase: "submitted", at: 3_050 },
+    { phase: "confirmed", at: 3_900 },
+  ];
+}
+
+test("each interval is measured between the right pair of moments", () => {
+  const timing = measureOrder(moments());
+  assert.equal(timing.quoteMs, 120);
+  assert.equal(timing.signMs, 1_880);
+  assert.equal(timing.submitMs, 50);
+  assert.equal(timing.confirmMs, 850);
+  assert.equal(timing.totalMs, 2_900);
+  assert.equal(timing.settled, true);
+});
+
+test("an unsigned order reports null for the phases it never reached", () => {
+  const timing = measureOrder([
+    { phase: "requested", at: 1_000 },
+    { phase: "quoted", at: 1_100 },
+  ]);
+  assert.equal(timing.quoteMs, 100);
+  assert.equal(timing.signMs, null);
+  assert.equal(timing.confirmMs, null);
+  assert.equal(timing.settled, false);
+});
+
+test("out-of-order moments are refused rather than averaged over", () => {
+  assert.throws(
+    () =>
+      measureOrder([
+        { phase: "requested", at: 2_000 },
+        { phase: "quoted", at: 1_000 },
+      ]),
+    /out of order/,
+  );
+  assert.throws(() => measureOrder([]), /at least one moment/);
+});
+
+test("phases must be a legal prefix of the lifecycle", () => {
+  assert.equal(phasesInOrder(moments()), true);
+  assert.equal(
+    phasesInOrder([
+      { phase: "requested", at: 1 },
+      { phase: "submitted", at: 2 },
+      { phase: "quoted", at: 3 },
+    ]),
+    false,
+  );
+});
+
+test("percentiles are observed values, not interpolations", () => {
+  const values = [10, 20, 30, 40, 50];
+  assert.equal(percentile(values, 50), 30);
+  assert.equal(percentile(values, 90), 50);
+  assert.equal(percentile(values, 100), 50);
+  assert.throws(() => percentile([], 50), /no values/);
+  assert.throws(() => percentile(values, 0), /0\.\.100/);
+});
+
+test("a summary reports the tail, which is the number that matters", () => {
+  const summary = summarize([100, 110, 120, 130, 4000]);
+  assert.equal(summary.count, 5);
+  assert.equal(summary.min, 100);
+  assert.equal(summary.p50, 120);
+  assert.equal(summary.p99, 4000);
+  assert.equal(summary.max, 4000);
+});
+
+test("a budget is checked against percentiles, and a breach names the metric", () => {
+  const summary = summarize([100, 110, 120, 130, 4000]);
+  assert.deepEqual(breaches(summary, { p50Ms: 200 }), []);
+  const found = breaches(summary, { p50Ms: 100, p99Ms: 1000 });
+  assert.equal(found.length, 2);
+  assert.equal(found[0]?.metric, "p50");
+  assert.equal(found[1]?.metric, "p99");
+  assert.equal(found[1]?.actualMs, 4000);
+});

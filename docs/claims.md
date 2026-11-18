@@ -26,11 +26,11 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 17 | PnL from balance deltas | partial | 15 | reconcileSwap compares deltas; no portfolio PnL |
 | 18 | Public explainable metrics API | partial | 12 | HTTP contract as data; no server |
 | 19 | Honeypot detection via sell simulation | partial | 10 | request builder and classifier built; live run needs a funded account |
-| 20 | Instrument the four latency gaps | prose | - | specified in F42 |
+| 20 | Instrument the four latency gaps | partial | 7 | span schema, percentiles and budgets built; no production data yet |
 | 21 | Wallet Standard integration | prose | - | not started |
 | 22 | Embedded wallets for onboarding | prose | - | provider decision pending |
 | 23 | Risk factors inline | built | 28 | GoPlus factors, one per authority |
 | 24 | Own indexer + ClickHouse | partial | 11 | event contract built; no indexer or store |
 | 25 | Publish a labelled benchmark | partial | 12 | harness built; labels and a pre-registered rule missing |
 
-**Totals:** 11 built, 8 partial, 6 prose, 0 deferred of 25 ranked items.
+**Totals:** 11 built, 9 partial, 5 prose, 0 deferred of 25 ranked items.
