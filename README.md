@@ -45,6 +45,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/stream](packages/stream) | indexer event envelope: identity, ordering, dedupe, validation | @bark/chart |
 | [@bark/tokenpage](packages/tokenpage) | the token page view-model: chart, cost, risk, flow, authenticity | @bark/chart |
 | [@bark/api](packages/api) | the HTTP contract: routes, auth, pagination, rate-limit headers | none |
+| [@bark/simulate](packages/simulate) | sell-path simulation and honest honeypot classification | none |
 | [@bark/cli](packages/cli) | `bark-recon capture` / `curve` / `holders` for live debugging | all of the above |
 
 Also in the repo: a [competitive landscape](docs/competitors.md) built from the same observation
@@ -84,7 +85,7 @@ npm run build
 npm test
 ~~~
 
-All 292 tests run offline. No API keys, no RPC endpoint, no network.
+All 302 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

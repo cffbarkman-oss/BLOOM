@@ -163,9 +163,11 @@
     {
       "rank": 19,
       "title": "Honeypot detection via sell simulation",
-      "status": "prose",
-      "packages": [],
-      "evidence": "specified in F37; needs simulateTransaction"
+      "status": "partial",
+      "packages": [
+        "simulate"
+      ],
+      "evidence": "request builder and classifier built; live run needs a funded account"
     },
     {
       "rank": 20,

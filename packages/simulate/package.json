@@ -1,0 +1,17 @@
+{
+  "name": "@bark/simulate",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Sell-path simulation: build the request, classify the result, decide honeypot.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {}
+}
