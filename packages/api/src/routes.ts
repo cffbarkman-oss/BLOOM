@@ -1,0 +1,135 @@
+/**
+ * The HTTP contract.
+ *
+ * Routes are data, not code: a single table describes every endpoint, who may call it, how often,
+ * and what it returns. The widget, the CLI and any future mobile client read the same table, which
+ * is the difference between three clients that agree and three clients that drift.
+ *
+ * Nothing here performs IO. Matching, validation and header construction are pure so the contract
+ * can be tested without a server - and so the server cannot quietly diverge from the contract.
+ */
+
+export type Method = "GET" | "POST";
+
+export type AuthMode = "none" | "key";
+
+export interface RateLimit {
+  windowSeconds: number;
+  max: number;
+}
+
+export interface RouteDef {
+  method: Method;
+  /** Path pattern with :params. */
+  path: string;
+  auth: AuthMode;
+  rateLimit: RateLimit;
+  /** What the endpoint returns, in one sentence, for documentation. */
+  description: string;
+}
+
+export const ROUTES: RouteDef[] = [
+  {
+    method: "GET",
+    path: "/health",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 600 },
+    description: "liveness plus the indexer's last processed slot",
+  },
+  {
+    method: "GET",
+    path: "/tokens/:mint",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 120 },
+    description: "the token page view-model",
+  },
+  {
+    method: "GET",
+    path: "/tokens/:mint/candles",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 120 },
+    description: "candles built from trades for one interval",
+  },
+  {
+    method: "GET",
+    path: "/tokens/:mint/markers",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 120 },
+    description: "launch, fee-change, reserve-release and graduation markers",
+  },
+  {
+    method: "GET",
+    path: "/tokens/search",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 60 },
+    description: "search by mint, symbol or name",
+  },
+  {
+    method: "GET",
+    path: "/trades",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 120 },
+    description: "paginated trades, newest first",
+  },
+  {
+    method: "GET",
+    path: "/launches",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 60 },
+    description: "launches by status, paginated",
+  },
+  {
+    method: "GET",
+    path: "/wallets/:address",
+    auth: "key",
+    rateLimit: { windowSeconds: 60, max: 30 },
+    description: "wallet labels, clusters and realised PnL from deltas",
+  },
+  {
+    method: "POST",
+    path: "/orders",
+    auth: "key",
+    rateLimit: { windowSeconds: 60, max: 20 },
+    description: "request a quote and an unsigned transaction",
+  },
+  {
+    method: "GET",
+    path: "/orders/:requestId",
+    auth: "key",
+    rateLimit: { windowSeconds: 60, max: 120 },
+    description: "the order lifecycle state, never a guess",
+  },
+];
+
+export interface RouteMatch {
+  route: RouteDef;
+  params: Record<string, string>;
+}
+
+function segments(path: string): string[] {
+  return path.split("/").filter((s) => s.length > 0);
+}
+
+/** Matches a method and path against the table, extracting params. */
+export function matchRoute(method: Method, path: string): RouteMatch | null {
+  const request = segments(path);
+  for (const route of ROUTES) {
+    if (route.method !== method) continue;
+    const pattern = segments(route.path);
+    if (pattern.length !== request.length) continue;
+    const params: Record<string, string> = {};
+    let matched = true;
+    for (let i = 0; i < pattern.length; i += 1) {
+      const patternPart = pattern[i]!;
+      const requestPart = request[i]!;
+      if (patternPart.startsWith(":")) {
+        params[patternPart.slice(1)] = decodeURIComponent(requestPart);
+      } else if (patternPart !== requestPart) {
+        matched = false;
+        break;
+      }
+    }
+    if (matched) return { route, params };
+  }
+  return null;
+}

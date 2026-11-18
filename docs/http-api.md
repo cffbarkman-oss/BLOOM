@@ -1,0 +1,86 @@
+# The HTTP contract
+
+The widget, the CLI and any future mobile client need the same routes. Written as three
+interpretations of a README, they drift. Written as one table, they cannot.
+
+packages/api holds the table: method, path, auth, rate limit and a one-sentence description per
+endpoint. Nothing in it performs IO, so the contract is tested without a server and the server
+cannot quietly diverge from it.
+
+---
+
+## Routes
+
+| Method | Path | Auth | Limit | Returns |
+| --- | --- | --- | --- | --- |
+| GET | /health | none | 600/min | liveness plus the indexer's last slot |
+| GET | /tokens/:mint | none | 120/min | the token page view-model |
+| GET | /tokens/:mint/candles | none | 120/min | candles for one interval |
+| GET | /tokens/:mint/markers | none | 120/min | launch, fee, reserve and graduation markers |
+| GET | /tokens/search | none | 60/min | search by mint, symbol or name |
+| GET | /trades | none | 120/min | paginated trades, newest first |
+| GET | /launches | none | 60/min | launches by status, paginated |
+| GET | /wallets/:address | key | 30/min | labels, clusters, realised PnL from deltas |
+| POST | /orders | key | 20/min | a quote and an unsigned transaction |
+| GET | /orders/:requestId | key | 120/min | the order lifecycle state |
+
+Two auth modes only. Public reads carry no key, because a public chart that requires credentials is
+not public. Anything touching a wallet identity or producing a transaction requires a key, because
+those are the endpoints where abuse costs someone money.
+
+---
+
+## Pagination is a cursor, not an offset
+
+An offset over an append-only stream is wrong the moment a new event arrives: page two repeats or
+skips an item. A cursor names the last id returned, so the next page is stable regardless of what
+landed in between.
+
+Cursors are base64url so they survive being pasted into a URL, and a malformed or unknown cursor
+yields the first page rather than an error - a stale bookmark should not look like a failure.
+
+Limits are clamped to 1..200 with a default of 50. Clamping rather than rejecting means a client
+that asks for 10,000 gets a page, not a validation error it will retry.
+
+---
+
+## Rate limits are headers, not surprises
+
+Every response carries RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset. A client that
+exceeds its window gets a 429 with the same code it would see anywhere else: rate_limited.
+
+The window logic is pure and testable: consuming decrements, an exhausted window returns -1
+remaining (so the caller knows it is over, not merely at zero), and a request after the reset opens
+a fresh window.
+
+---
+
+## Errors carry a code and a request id
+
+~~~json
+{ "error": { "code": "not_found", "message": "no token with that mint", "requestId": "req-1" } }
+~~~
+
+An API that answers 200 with prose leaves clients parsing sentences to decide whether they
+succeeded. The code is stable; the message is for humans; the request id ties the response to a
+server log without asking the user to reproduce anything.
+
+---
+
+## What is not defined here
+
+- **Implementation.** No server, no framework, no middleware. This is the contract; the runtime is
+  a separate decision.
+- **Versioning.** Path versioning is the plan when the first external consumer exists; adding it
+  now would freeze a shape before anyone has used it.
+- **OpenAPI generation.** The table is structured enough to emit an OpenAPI document, and that is
+  worth doing when there is a consumer that wants one - not before.
+
+---
+
+## Tests
+
+Twelve tests cover param extraction, method and path mismatches, the invariant that every route
+declares auth and a limit, cursor round-trips, limit clamping, pagination with and without a next
+page, unknown cursors, the error envelope, rate-limit headers including a negative remaining, window
+consumption and reset.

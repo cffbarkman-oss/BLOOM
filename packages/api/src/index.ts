@@ -1,0 +1,11 @@
+/**
+ * @bark/api - the HTTP contract as data.
+ *
+ * Routes, auth, rate limits, pagination and error shapes in one place, so the widget, the CLI and
+ * any future client build against the same table rather than against three interpretations of a
+ * README.
+ */
+
+export * from "./routes.js";
+export * from "./pagination.js";
+export * from "./http.js";
