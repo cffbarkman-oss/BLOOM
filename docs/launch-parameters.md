@@ -105,3 +105,49 @@ so a UI can show it, and assertSplitBalances() fails loudly in tests if the inva
 Eleven tests in packages/launch/test/launch.test.ts cover the bounds, both decay modes, period
 clamping, exact splitting of awkward amounts, dust assignment and the documented constants. They run
 offline, like every other test in this repository.
+
+---
+
+## Reserved supply with staged release
+
+Modelled on Aka (F05), whose API exposes reservePercent, reserveAmount, dropBalanceNative and
+dropNextRoundMinTimestamp — the schedule as **data**, not as a promise. Implemented in
+packages/launch/src/reserved.ts.
+
+~~~ts
+interface ReservedSupply {
+  reservedBps: number;              // share of total supply held back
+  rounds: { opensAt: number; shareBps: number }[];  // must sum to 10000 bps
+}
+~~~
+
+Design rules, each of which exists because its absence would be exploitable:
+
+1. **The schedule is a pure function of public config and time.** No clock is read inside the
+   module; every call takes nowSeconds. That makes the release reproducible by anyone, including a
+   sceptical buyer auditing the token page.
+2. **Rounds must sum to exactly 10,000 bps.** A schedule that does not add up is a schedule with a
+   hidden remainder.
+3. **Rounds must open in strictly increasing time order.** Simultaneous rounds are indistinguishable
+   from a single larger unlock, which is how "staged" drops turn out to be one dump.
+4. **Release is floored once at the end**, not per round, so the final round releases exactly the
+   reserved amount and no dust is stranded in the reserve account.
+5. **On-curve share plus reserved share may not exceed the supply.** A launch cannot promise 80% to
+   the curve and 65% to a reserve; validation rejects it with reserved-overflows-supply.
+
+reserveTable() returns the whole schedule with cumulative basis points and released amounts, for
+rendering beside the trade panel. The same rule as the fee schedule applies: **a release schedule a
+buyer cannot see is indistinguishable from a hidden unlock.**
+
+Eight additional tests cover zero release before the first round, accumulation, exact final release,
+the next-round pointer, the table, and the rejection paths.
+
+---
+
+## Still not modelled
+
+- **Who receives the reserve** and how claims are authorised. That is an account-model decision.
+- **Multi-segment curves.** Unchanged from above: a governance surface before a feature.
+- **Liquidity locks.** Meteora exposes them as configuration; Bark should add them with the
+  migration module, not before.
+

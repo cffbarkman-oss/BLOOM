@@ -25,6 +25,8 @@ export interface FeeSchedule {
   periods: number;
 }
 
+import { validateReserved, type ReservedSupply } from "./reserved.js";
+
 export interface LaunchConfig {
   /** Total token supply in base units. */
   totalSupply: bigint;
@@ -40,6 +42,8 @@ export interface LaunchConfig {
   referralFeeBps: number;
   feeSchedule: FeeSchedule;
   migration: MigrationVenue;
+  /** Optional reserved supply released in stages after launch. */
+  reserved?: ReservedSupply;
 }
 
 export type ConfigErrorCode =
@@ -51,7 +55,9 @@ export type ConfigErrorCode =
   | "schedule-cliff-out-of-range"
   | "schedule-floor-above-cliff"
   | "schedule-periods-invalid"
-  | "schedule-exponential-needs-floor";
+  | "schedule-exponential-needs-floor"
+  | "reserved-overflows-supply"
+  | "reserved-invalid";
 
 export interface ConfigError {
   code: ConfigErrorCode;
@@ -132,6 +138,25 @@ export function validateLaunchConfig(config: LaunchConfig): ConfigError[] {
       code: "schedule-exponential-needs-floor",
       message: "an exponential decay needs a non-zero floor to converge on; use linear for a zero floor",
     });
+  }
+
+  if (config.reserved !== undefined) {
+    if (config.onCurveBps + config.reserved.reservedBps > BPS) {
+      errors.push({
+        code: "reserved-overflows-supply",
+        message:
+          "on-curve share and reserved share total " +
+          (config.onCurveBps + config.reserved.reservedBps) +
+          " bps, above the whole supply",
+      });
+    }
+    const reservedErrors = validateReserved(config.reserved);
+    if (reservedErrors.length > 0) {
+      errors.push({
+        code: "reserved-invalid",
+        message: reservedErrors.map((e) => e.code).join(", "),
+      });
+    }
   }
 
   return errors;
