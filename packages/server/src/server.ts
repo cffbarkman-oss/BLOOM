@@ -14,6 +14,7 @@ import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders 
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
+import type { OrderRecord } from "@bark/execution";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
@@ -52,9 +53,15 @@ export interface ServerOptions {
    * writer), and health says null rather than reporting a healthy pipeline it cannot see.
    */
   indexer?: { status(): SchedulerStatus };
+  /**
+   * Persisted orders, when this process has a store. Absent means the order route answers 501 with
+   * that reason rather than 404 - "no store here" and "no such order" are different facts.
+   */
+  orders?: { get(requestId: string): OrderRecord | null };
 }
 
 interface RouteContext {
+  orders: { get(requestId: string): OrderRecord | null } | null;
   req: IncomingMessage;
   res: ServerResponse;
   url: URL;
@@ -208,6 +215,7 @@ export function createServer(options: ServerOptions): Server {
       now: at,
       metrics,
       indexer: options.indexer ?? null,
+      orders: options.orders ?? null,
     };
     try {
       dispatch(match.route.path, ctx, requestId, headers);
@@ -284,6 +292,25 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/metrics") {
     // counts and percentiles, from the same collector the request sink writes to
     json(res, 200, ctx.metrics.snapshot(), headers);
+    return;
+  }
+
+  if (path === "/orders/:requestId") {
+    if (ctx.orders === null) {
+      json(
+        res,
+        501,
+        apiError("not_implemented", "no order store is configured on this server, so no order can be retrieved", requestId),
+        headers,
+      );
+      return;
+    }
+    const record = ctx.orders.get(params.requestId ?? "");
+    if (record === null) {
+      json(res, 404, apiError("not_found", "no order with that request id is stored here", requestId), headers);
+      return;
+    }
+    json(res, 200, record, headers);
     return;
   }
 

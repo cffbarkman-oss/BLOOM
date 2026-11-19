@@ -93,7 +93,7 @@
         "orderentry",
         "orders"
       ],
-      "evidence": "order state machine, expiry guard, cost preview, conditional triggers and a pure keeper tick"
+      "evidence": "order state machine, expiry guard, cost preview, four triggers, keeper, and a file-backed order store served over HTTP"
     },
     {
       "rank": 11,

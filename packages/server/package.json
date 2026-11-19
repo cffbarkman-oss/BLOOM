@@ -22,6 +22,7 @@
     "@bark/telemetry": "0.1.0",
     "@bark/auth": "0.1.0",
     "@bark/market-intel": "0.1.0",
-    "@bark/pnl": "0.1.0"
+    "@bark/pnl": "0.1.0",
+    "@bark/execution": "0.1.0"
   }
 }

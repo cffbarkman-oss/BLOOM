@@ -133,6 +133,47 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
+test("the order route says whether a store exists, then whether the order does", async () => {
+  const auth = { authorization: "Bearer " + readKey.key };
+
+  // this server has no order store, and says so instead of answering 404
+  const missingStore = await fetch(base + "/orders/r-1", { headers: auth });
+  assert.equal(missingStore.status, 501);
+  const reason = (await missingStore.json()) as { error: { message: string } };
+  assert.match(reason.error.message, /no order store is configured/);
+
+  const { FileOrderStore } = await import("@bark/execution");
+  const store = new FileOrderStore(join(mkdtempSync(join(tmpdir(), "bark-order-store-")), "orders.json"));
+  store.save({
+    requestId: "r-1",
+    state: "quoted",
+    signature: null,
+    slot: null,
+    error: null,
+    lastValidBlockHeight: 900719925474099n,
+    createdAt: 1_700_000_000_000,
+    updatedAt: 1_700_000_000_000,
+    history: [{ state: "quoted", at: 1_700_000_000_000 }],
+  });
+
+  const own = createServer({ store: new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-orders-")), "e.jsonl")), keys: new KeyStore([readKey.record]), orders: store });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const found = await fetch("http://127.0.0.1:" + address.port + "/orders/r-1", { headers: auth });
+    assert.equal(found.status, 200);
+    const record = (await found.json()) as { requestId: string; state: string; lastValidBlockHeight: string };
+    assert.equal(record.state, "quoted");
+    assert.equal(record.lastValidBlockHeight, "900719925474099", "bigints survive as exact strings");
+
+    const unknown = await fetch("http://127.0.0.1:" + address.port + "/orders/nope", { headers: auth });
+    assert.equal(unknown.status, 404);
+  } finally {
+    own.close();
+  }
+});
+
 test("a wallet route reports PnL it can prove and names labels it cannot supply", async () => {
   const wallet = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
 

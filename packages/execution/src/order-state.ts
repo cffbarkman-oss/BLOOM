@@ -81,6 +81,12 @@ export function isTerminal(state: OrderState): boolean {
  */
 export class OrderReconciler {
   private readonly orders = new Map<string, OrderRecord>();
+  private readonly persister: { save(record: OrderRecord): void } | null;
+
+  /** A persister is called on every state change, so a restart does not lose an order. */
+  constructor(options: { persister?: { save(record: OrderRecord): void } } = {}) {
+    this.persister = options.persister ?? null;
+  }
 
   /** Records a freshly quoted order. */
   register(input: QuoteInput): OrderRecord {
@@ -100,6 +106,7 @@ export class OrderReconciler {
       history: [{ state: "quoted", at: now }],
     };
     this.orders.set(input.requestId, record);
+    this.persister?.save(record);
     return record;
   }
 
@@ -135,6 +142,7 @@ export class OrderReconciler {
       history: [...record.history, { state: next, at, ...(note === undefined ? {} : { note }) }],
     };
     this.orders.set(requestId, updated);
+    this.persister?.save(updated);
     return updated;
   }
 
