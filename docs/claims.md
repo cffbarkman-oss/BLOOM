@@ -22,12 +22,12 @@ needs a credential or a running system, partial-human needs a person to label or
 | 10 | Order entry: pre-computed orders, total cost | partial-code | 29 | order state machine, expiry guard, cost preview, four triggers, keeper, and a file-backed order store served over HTTP |
 | 11 | Charting on lightweight-charts | partial-code | 17 | data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed |
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
-| 13 | Wallet labels with provenance | partial-code | 17 | provenance, conflicts and staleness, a file-backed store, and a launch-derived label source |
+| 13 | Wallet labels with provenance | partial-code | 17 | provenance, conflicts, staleness, a file-backed store, a launch-derived source and a wallet route that serves it |
 | 14 | Live launch discovery | built | 54 | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 35 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 44 | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 41 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
-| 18 | Public explainable metrics API | partial-code | 47 | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
+| 18 | Public explainable metrics API | partial-code | 48 | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
 | 19 | Honeypot detection via sell simulation | partial-deploy | 10 | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial-deploy | 7 | span schema, percentiles and budgets built; key-gated /metrics and /health report request and indexer liveness, still no production data |
 | 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |

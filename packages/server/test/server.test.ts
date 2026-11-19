@@ -133,6 +133,49 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
+test("a configured label store is served and the missing entry disappears", async () => {
+  const { FileLabelStore } = await import("@bark/labels");
+  const wallet = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
+  const labelStore = new FileLabelStore(join(mkdtempSync(join(tmpdir(), "bark-labels-srv-")), "labels.jsonl"));
+  labelStore.add([
+    {
+      address: wallet,
+      label: "creator of DezXAZ",
+      kind: "creator",
+      source: "launch-index",
+      confidence: 1,
+      observedAt: 1_700_000_000,
+      evidence: "mint:" + MINT,
+    },
+  ]);
+
+  const own = createServer({
+    store: new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-labels-store-")), "e.jsonl")),
+    keys: new KeyStore([readKey.record]),
+    labels: labelStore,
+    now: () => 1_700_000_100,
+  });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const response = await fetch("http://127.0.0.1:" + address.port + "/wallets/" + wallet, {
+      headers: { authorization: "Bearer " + readKey.key },
+    });
+    const body = (await response.json()) as {
+      labels: { best: { label: string; evidence: string } | null; stale: boolean } | null;
+      missing: string[];
+    };
+    assert.ok(body.labels !== null, "a store means labels are served");
+    assert.equal(body.labels!.best?.label, "creator of DezXAZ");
+    assert.equal(body.labels!.best?.evidence, "mint:" + MINT);
+    assert.equal(body.missing.some((entry) => entry.startsWith("labels")), false);
+    assert.ok(body.missing.some((entry) => entry.startsWith("unrealised")));
+  } finally {
+    own.close();
+  }
+});
+
 test("the order route says whether a store exists, then whether the order does", async () => {
   const auth = { authorization: "Bearer " + readKey.key };
 
@@ -191,7 +234,7 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
   assert.equal(empty.fills, 0);
   assert.equal(empty.unattributedTrades, 4, "the four trades without a trader are counted");
   assert.deepEqual(empty.positions, []);
-  assert.equal(empty.labels, null);
+  assert.equal(empty.labels, null, "no store means null, not an empty label list");
   assert.ok(empty.missing.some((entry) => entry.startsWith("labels")));
 
   const own = createServer({

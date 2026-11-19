@@ -15,6 +15,7 @@ import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
+import type { Resolution as LabelResolution } from "@bark/labels";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
@@ -58,10 +59,16 @@ export interface ServerOptions {
    * that reason rather than 404 - "no store here" and "no such order" are different facts.
    */
   orders?: { get(requestId: string): OrderRecord | null };
+  /**
+   * A label store, when this process has one. Absent means the wallet route reports
+   * "no label store" rather than an empty label list, which would read as "this wallet is unlabelled".
+   */
+  labels?: { resolveFor(address: string, now: number, ttlSeconds?: number): LabelResolution };
 }
 
 interface RouteContext {
   orders: { get(requestId: string): OrderRecord | null } | null;
+  labels: { resolveFor(address: string, now: number, ttlSeconds?: number): LabelResolution } | null;
   req: IncomingMessage;
   res: ServerResponse;
   url: URL;
@@ -216,6 +223,7 @@ export function createServer(options: ServerOptions): Server {
       metrics,
       indexer: options.indexer ?? null,
       orders: options.orders ?? null,
+      labels: options.labels ?? null,
     };
     try {
       dispatch(match.route.path, ctx, requestId, headers);
@@ -323,6 +331,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const positions = mints.map((mint) => computePosition(extraction.fills, address, mint));
     const realizedPnl = positions.reduce((sum, position) => sum + position.realizedPnl, 0n);
 
+    // labels are served only when a store exists; null means "no store", never "unlabelled"
+    const labels = ctx.labels === null ? null : ctx.labels.resolveFor(address, ctx.now);
+    const missing: string[] = [];
+    if (labels === null) missing.push("labels (no label store on this server)");
+    missing.push("unrealised PnL (no price source)");
+
     json(
       res,
       200,
@@ -332,10 +346,10 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         unattributedTrades: extraction.missingTrader + extraction.missingSide,
         positions,
         realizedPnl,
-        // both are named rather than omitted: null labels would read as "unlabelled", and a zero
-        // unrealised figure would read as a valuation nobody computed
-        labels: null,
-        missing: ["labels (no label store on this server)", "unrealised PnL (no price source)"],
+        // labels are null only when no store exists; a zero unrealised figure would read as a
+        // valuation nobody computed, so that field is absent and named instead
+        labels,
+        missing,
       },
       headers,
     );

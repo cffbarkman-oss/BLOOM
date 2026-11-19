@@ -107,3 +107,23 @@ With this, **every read route answers**. The only 501s left are the two write ro
 That is the boundary the server has aimed at since its first version: no route pretends to have data
 it does not have, and the two that remain unimplemented are the two that would move money.
 
+
+---
+
+## Labels, when there is a store
+
+`GET /wallets/:address` used to return `labels: null` unconditionally. It now serves labels when the
+server is configured with a store, and keeps null when it is not:
+
+| Server | Response |
+| --- | --- |
+| no label store | `labels: null` + `missing: ["labels (no label store on this server)", ...]` |
+| a label store | `labels: { best, conflicts, stale, considered }` and the entry leaves `missing` |
+
+The distinction is the same one used everywhere else: **null means "no store", never "unlabelled".** An
+empty array would read as "this wallet has no labels", which is a claim about the wallet rather than
+about the deployment.
+
+The resolution carries its **evidence** with the label, so a UI can show why a wallet is called what
+it is called - which is the whole point of the provenance rules in the labels package.
+
