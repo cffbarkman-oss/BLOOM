@@ -50,6 +50,7 @@
 - [Scope 5: intelligence and ML](#scope-5-intelligence-and-ml)
 - [Scope 5: detection, sentiment and entity resolution](#scope-5-detection-sentiment-and-entity-resolution)
 - [Scope 5: where attribution data actually lives](#scope-5-where-attribution-data-actually-lives)
+- [Scope 5: holder graphs, and what a graph is allowed to claim](#scope-5-holder-graphs-and-what-a-graph-is-allowed-to-claim)
 - [Scope 5: proving which token is the original](#scope-5-proving-which-token-is-the-original)
 - [Scope 6: monetisation, growth loops and onboarding](#scope-6-monetisation-growth-loops-and-onboarding)
 - [Scope 6: charting and order-entry UX](#scope-6-charting-and-order-entry-ux)
@@ -69,6 +70,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -132,6 +134,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F56 | Alerts are filters over transactions, not conditions over prices | Scope 6: automation, limit orders and migration sniping |
 | F57 | MEV protection is specified by the senders, and it is a latency trade-off with a price | Scope 4: what the data layer actually costs |
 | F58 | Two launch programs publish audit trails; their own pages say audits miss the risks that matter here | Scope 2: what the audits do and do not cover |
+| F59 | Bubblemaps sells clusters, labels and scores through an API; none of it is a provenance method | Scope 5: holder graphs, and what a graph is allowed to claim |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1419,6 +1422,34 @@ confusion matrix. That is the credibility move nobody in this market has made.
   the caller - guessing it would make every chart on a 6-decimal token silently wrong.
 - **Tags:** VERIFIED (decoder source and captured evidence), OBSERVED (tests).
 
+## Scope 5: holder graphs, and what a graph is allowed to claim
+
+### F59 - Bubblemaps sells clusters, labels and scores through an API; none of it is a provenance method
+
+- **Category:** intelligence UX. **URLs:** docs.bubblemaps.io (Data API, iFrame), bubblemaps.io
+- **What it is (VERIFIED, fetched 2026-11-19):** a B2B product with two delivery models:
+  - **iFrame integration** gated by a **partnerId** with domain whitelisting, and an optional
+    per-partner colour theme. The demo partner id works only on localhost.
+  - **Data API** exposing "bubble maps, map screenshots, top holders, wallet labels, **clusters**,
+    **scores**", published as an **OpenAPI** schema at docs.bubblemaps.io/openapi.json.
+- **What a holder graph contains, then:** nodes (wallets), edges (transfers), a cluster assignment,
+  labels on some nodes, derived scores, and a rendered picture. The API sells all six, and the
+  interesting one is the pair it does **not** sell as data: the cluster method and its confidence.
+- **Why this matters for Bark:** the graph is the most persuasive thing on a token page and the least
+  falsifiable. F46 measured what happens when clustering is treated as truth: raw clustering collapses
+  into one giant component, and carefully built groups rank tokens no better than that component. The
+  structure is **descriptive**; the confidence is the product.
+- **The rule Bark should adopt:** a graph must carry its method. Every edge is a transfer that
+  happened (a fact); every cluster is an inference with a stated basis (shared funder, co-movement,
+  amount fingerprint); every score is a formula with a published definition. If the picture cannot
+  say which of those three it is showing, it is decoration.
+- **What Bark already has:** concentration metrics, holder clustering by funding source and bundle
+  detection in @bark/market-intel, plus the label provenance rules in @bark/labels. What it lacks is
+  the rendering contract, which is the same gap as charting (#11).
+- **Risks:** a rendered cluster implies common ownership; a false cluster is a public accusation of
+  coordination. The mitigation is not a better layout, it is a stated method and a visible confidence.
+- **Tags:** VERIFIED (documentation and OpenAPI reference), OBSERVED (product surface).
+
 ## Scope 5: proving which token is the original
 
 ### F55 - Creator-signed claims close the lookalike gap, using signing that already existed
@@ -1965,7 +1996,7 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | Alerts | V | ? | ? | ? | ? | - | - | ? | not built |
 | Wallet labels | ? | V | V | V | - | - | - | - | BUILT (provenance) |
 | PnL | ? | V | ? | V | ? | - | - | ? | partial |
-| Holder graph / clusters | ? | ? | ? | ? | - | - | - | - | BUILT |
+| Holder graph / clusters | ? | V (trader scan) | V (profiles) | V | - | - | - | - | BUILT (provenance) |
 | Token risk factors | V | ? | ? | V | ? | - | - | ? | BUILT |
 | Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT |
 | Public API | V | ? | ? | V | ? | - | V | V | partial |
