@@ -13,6 +13,7 @@
  */
 
 import { execFileSync } from "node:child_process";
+import { appendFileSync } from "node:fs";
 
 function has(command) {
   try {
@@ -45,6 +46,26 @@ if (missing.length > 0) {
   console.log("  message, sign with the payer key, send via RPC, then assert the mint exists and");
   console.log("  its mint authority is None. That assertion is what turns 'spec-derived' into");
   console.log("  'observed'.");
+
+  // A skip that only exists in scrollback is a skip nobody reads. In CI it becomes an annotation
+  // on the run and a line in the run summary, so a green pipeline visibly carries the caveat.
+  const reason = "write path not verified on chain: missing " + missing.join(", ");
+  console.log("");
+  console.log("::warning title=Write path unverified::" + reason);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    try {
+      const NL = String.fromCharCode(10);
+      const summary = [
+        "## Unverified in this run",
+        "",
+        "- **" + reason + "**",
+        "- The write path is encoded, signed and unit-tested, but no validator has executed those bytes.",
+      ].join(NL);
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + NL, "utf8");
+    } catch {
+      // a summary that cannot be written must not fail the preflight
+    }
+  }
   process.exitCode = 0;
 } else {
   console.log("  toolchain present: " + tools.join(", "));

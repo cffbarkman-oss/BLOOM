@@ -146,3 +146,26 @@ stored** - are now steps in `scripts/e2e.mjs`:
 The demo script is deleted. **A demonstration that cannot fail belongs in a document, not in the
 repository's scripts** - and two harnesses mean two places to keep honest.
 
+
+---
+
+## The skip is in the summary, not just the scrollback
+
+`scripts/validator.mjs` reports that the write path has never run on a validator. That is the
+repository's largest unverified claim, and a skip buried in a log is a skip nobody reads.
+
+In CI it now emits a **warning annotation** and writes a line into the run summary:
+
+```text
+::warning title=Write path unverified::write path not verified on chain: missing solana, ...
+## Unverified in this run
+- **write path not verified on chain: missing solana, solana-test-validator, solana-keygen**
+```
+
+So a **green pipeline visibly carries the caveat**. The step still exits 0 - a missing toolchain is
+not a code failure - but it can no longer be mistaken for a pass.
+
+The distinction this protects is the same one the health endpoint makes with `indexer: null`:
+**"not verified" and "verified fine" must never look alike**, and the pipeline is the easiest place
+for them to collapse.
+
