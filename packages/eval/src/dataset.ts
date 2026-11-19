@@ -1,0 +1,112 @@
+import type { LabelRecord } from "./labelling.js";
+
+/**
+ * Join stored launches to human labels.
+ *
+ * The evaluation harness needs pairs of (observation, label). Both halves already exist in
+ * different files, and the join is where a benchmark quietly goes wrong: a token with no trades
+ * is not a survivor, and a label naming a token the store never saw is not a data point.
+ * So the join refuses to emit a row unless both halves are present, and counts what it dropped.
+ */
+
+export interface StoredMint {
+  mint: string;
+  trades: number;
+  lastTradeAt: number | null;
+}
+
+export interface DatasetRow {
+  mint: string;
+  /** Only the two decidable verdicts reach a dataset; "unclear" is not a label. */
+  label: "rug" | "survivor";
+  trades: number;
+  lastTradeAt: number | null;
+}
+
+export interface DatasetJoin {
+  rows: DatasetRow[];
+  /** Labels whose mint never appears in the store: a verdict about something unobserved. */
+  labelsWithoutTrades: string[];
+  /** Store mints with no label: the labelling backlog, in mint order. */
+  unlabelledMints: string[];
+  /** Labels marked unclear, excluded because a benchmark cannot score a shrug. */
+  unclear: number;
+  /** Store lines that could not yield a mint. */
+  malformedStoreLines: number;
+}
+
+/** Group a store's JSONL into per-mint trade counts. */
+export function readStoredMints(text: string): { mints: StoredMint[]; malformed: number } {
+  const byMint = new Map<string, StoredMint>();
+  let malformed = 0;
+  for (const line of text.split(String.fromCharCode(10))) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) continue;
+    try {
+      const record = JSON.parse(trimmed) as { mint?: unknown; payload?: { timestamp?: unknown } | null };
+      const mint = typeof record.mint === "string" ? record.mint : null;
+      if (mint === null) {
+        malformed += 1;
+        continue;
+      }
+      const timestamp = record.payload?.timestamp;
+      const at = typeof timestamp === "number" && Number.isFinite(timestamp) ? timestamp : null;
+      const existing = byMint.get(mint);
+      if (existing === undefined) {
+        byMint.set(mint, { mint, trades: 1, lastTradeAt: at });
+      } else {
+        existing.trades += 1;
+        if (at !== null && (existing.lastTradeAt === null || at > existing.lastTradeAt)) existing.lastTradeAt = at;
+      }
+    } catch {
+      malformed += 1;
+    }
+  }
+  return { mints: [...byMint.values()], malformed };
+}
+
+export function joinDataset(stored: { mints: StoredMint[]; malformed: number }, labels: LabelRecord[]): DatasetJoin {
+  const byMint = new Map(stored.mints.map((entry) => [entry.mint, entry]));
+  const rows: DatasetRow[] = [];
+  const labelsWithoutTrades: string[] = [];
+  const labelledMints = new Set<string>();
+  let unclear = 0;
+
+  for (const label of labels) {
+    if (label.verdict === "unclear") {
+      unclear += 1;
+      continue;
+    }
+    const observed = byMint.get(label.mint);
+    if (observed === undefined || observed.trades === 0) {
+      labelsWithoutTrades.push(label.mint);
+      continue;
+    }
+    labelledMints.add(label.mint);
+    rows.push({ mint: label.mint, label: label.verdict, trades: observed.trades, lastTradeAt: observed.lastTradeAt });
+  }
+
+  const unlabelledMints = stored.mints.map((entry) => entry.mint).filter((mint) => !labelledMints.has(mint)).sort();
+  rows.sort((a, b) => a.mint.localeCompare(b.mint));
+  return { rows, labelsWithoutTrades, unlabelledMints, unclear, malformedStoreLines: stored.malformed };
+}
+
+export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: string): string {
+  const NL = String.fromCharCode(10);
+  const lines = [
+    "dataset " + storePath + " + " + labelsPath,
+    "",
+    "  rows            " + join.rows.length + " (rug " + join.rows.filter((row) => row.label === "rug").length +
+      ", survivor " + join.rows.filter((row) => row.label === "survivor").length + ")",
+    "  labels w/o data " + join.labelsWithoutTrades.length,
+    "  unlabelled      " + join.unlabelledMints.length,
+    "  unclear         " + join.unclear,
+    "  malformed store " + join.malformedStoreLines + " line(s)",
+  ];
+  if (join.labelsWithoutTrades.length > 0) {
+    lines.push("", "  a label naming a mint the store never saw is not a data point:");
+    for (const mint of join.labelsWithoutTrades.slice(0, 5)) lines.push("    " + mint);
+    if (join.labelsWithoutTrades.length > 5) lines.push("    ... and " + (join.labelsWithoutTrades.length - 5) + " more");
+  }
+  return lines.join(NL);
+}

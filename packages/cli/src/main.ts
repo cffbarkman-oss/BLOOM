@@ -17,9 +17,9 @@ import {
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
-import { parseLabels, labellingProgress, renderProgress } from "@bark/eval";
+import { joinDataset, parseLabels, labellingProgress, readStoredMints, renderJoin, renderProgress } from "@bark/eval";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -42,6 +42,7 @@ const USAGE = [
   "  bark-recon lag --summary <file.jsonl>",
   "  bark-recon label add <mint> --verdict rug|survivor|unclear --notes <text> [--file labels.jsonl]",
   "  bark-recon label status [--file labels.jsonl] [--target 200]",
+  "  bark-recon label export --store events.jsonl --labels labels.jsonl [--out dataset.jsonl]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -147,6 +148,27 @@ async function runLabel(args: string[]): Promise<void> {
     process.stdout.write("labelled " + mint.slice(0, 8) + "... as " + verdict + " in " + file + String.fromCharCode(10));
     return;
   }
+  if (sub === "export") {
+    const store = valueOf("--store");
+    const labelsFile = valueOf("--labels");
+    if (store.length === 0 || labelsFile.length === 0) fail("label export needs --store and --labels", 2);
+    const parsed = parseLabels(existsSync(labelsFile) ? readFileSync(labelsFile, "utf8") : "");
+    for (const problem of parsed.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
+    const stored = readStoredMints(existsSync(store) ? readFileSync(store, "utf8") : "");
+    const join = joinDataset(stored, parsed.records);
+    const out = valueOf("--out");
+    const lines = join.rows.map((row) => JSON.stringify(row)).join(String.fromCharCode(10));
+    if (out.length > 0) {
+      writeFileSync(out, lines + (lines.length > 0 ? String.fromCharCode(10) : ""));
+      process.stdout.write(renderJoin(join, store, labelsFile) + String.fromCharCode(10));
+    } else {
+      if (lines.length > 0) process.stdout.write(lines + String.fromCharCode(10));
+      process.stderr.write(renderJoin(join, store, labelsFile) + String.fromCharCode(10));
+    }
+    if (parsed.problems.length > 0 || join.labelsWithoutTrades.length > 0) process.exitCode = 1;
+    return;
+  }
+
   if (sub === "status") {
     const text = existsSync(file) ? readFileSync(file, "utf8") : "";
     const parsed = parseLabels(text);

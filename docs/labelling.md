@@ -47,3 +47,24 @@ record of which is newer is worse than one label.
 No auto-labelling, no suggested verdicts, no import from a token list. A model that guesses rugs and
 then scores itself on its own guesses is the failure mode this whole benchmark exists to avoid. The
 `--notes` field is where a person's reasoning goes; nothing generates it.
+
+---
+
+## Joining labels to observations
+
+    bark-recon label export --store events.jsonl --labels labels.jsonl --out dataset.jsonl
+
+    dataset /tmp/bark-live4/events.jsonl + /tmp/demo-labels.jsonl
+
+      rows            1 (rug 0, survivor 1)
+      labels w/o data 1
+      unlabelled      5
+      unclear         0
+      malformed store 0 line(s)
+
+      a label naming a mint the store never saw is not a data point:
+        So1111...1112
+
+A row needs both halves. Everything dropped is named: labels with no stored trades, store mints
+without a label (the backlog), unclear verdicts, and malformed lines. Exit 1 when a label has no
+observation, so a file that looks fine but is half-empty cannot pass as a dataset.
