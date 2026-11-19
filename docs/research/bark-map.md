@@ -44,6 +44,7 @@
 - [Scope 2: graduation, surplus and the fee key](#scope-2-graduation-surplus-and-the-fee-key)
 - [Scope 2: who may claim what](#scope-2-who-may-claim-what)
 - [Scope 2: what the audits do and do not cover](#scope-2-what-the-audits-do-and-do-not-cover)
+- [Scope 3: what hiring pages reveal about the stack](#scope-3-what-hiring-pages-reveal-about-the-stack)
 - [Scope 4: infrastructure](#scope-4-infrastructure)
 - [Scope 4: measured latency, not vendor claims](#scope-4-measured-latency-not-vendor-claims)
 - [Scope 4: what the data layer actually costs](#scope-4-what-the-data-layer-actually-costs)
@@ -70,6 +71,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -136,6 +138,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F57 | MEV protection is specified by the senders, and it is a latency trade-off with a price | Scope 4: what the data layer actually costs |
 | F58 | Two launch programs publish audit trails; their own pages say audits miss the risks that matter here | Scope 2: what the audits do and do not cover |
 | F59 | Bubblemaps sells clusters, labels and scores through an API; none of it is a provenance method | Scope 5: holder graphs, and what a graph is allowed to claim |
+| F60 | Three public job boards, and where each company actually invests | Scope 3: what hiring pages reveal about the stack |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1030,6 +1033,39 @@ All fetched 2026-11-19.
   honest about the boundary; most products' marketing is not.
 - **Tags:** VERIFIED (three documentation pages fetched), OBSERVED (absence of a pump.fun audit in
   public search).
+
+## Scope 3: what hiring pages reveal about the stack
+
+### F60 - Three public job boards, and where each company actually invests
+
+- **Category:** engineering signals. **URLs:** api.ashbyhq.com/posting-api/job-board/phantom,
+  .../helius, boards-api.greenhouse.io/v1/boards/axiom/jobs
+- **Method (OBSERVED):** the ATS APIs behind three competitors' careers pages are public and return
+  job titles plus full descriptions. Sixteen Phantom roles, nine at Helius, fourteen at Axiom were
+  fetched on 2026-11-19 and scanned for stack keywords. No product was touched.
+
+| Company | Roles | What dominates the postings |
+| --- | --- | --- |
+| **Phantom** | 16 | aws 27, kubernetes 14, rust 11, terraform, dbt/ETL; plus AI Engineer, Staff Data Scientist, Trust & Safety, and a PM for **Prediction Markets** |
+| **Helius** | 9 | solana 33, **streaming 14**, rust 10, **clickhouse 3**, grpc 2, websocket 2, kafka 1; one posting names "Rust and backend engineers for streaming and enriched data, platform and **bare-metal** infrastructure engineers" |
+| **Axiom** | 14 | eleven of fourteen are go-to-market, HR or recruiting; one Data Science manager; no data-infrastructure roles posted |
+
+- **What this confirms:** Helius's own hiring describes a streaming and enrichment platform on
+  ClickHouse, gRPC and Kafka with bare-metal infrastructure - the same tier this report says to
+  defer buying, described from the inside by the vendor that sells it. Phantom's postings describe a
+  "streaming blockchain data platform" handling "millions of requests per day", which is a
+  data-platform company's language, not a wallet's.
+- **What this suggests, carefully:** Axiom's public mix is weighted to selling rather than building
+  infrastructure. That is consistent with a terminal that buys data and execution instead of running
+  them - but postings are a sample, an unposted role is invisible, and the inference should not be
+  stated more strongly than that.
+- **Why it matters for Bark:** two of the three are investing where the map says the durable moat is
+  (data plumbing), and one is investing where the map says the margin is (distribution). Both are
+  defensible strategies; only one of them is copyable by a team of Bark's size, and it is not the
+  bare-metal one.
+- **Licence / access:** the ATS endpoints are public; the data is job listings, not proprietary
+  material.
+- **Tags:** OBSERVED (fetched 2026-11-19), INFERRED (the Axiom reading, explicitly bounded).
 
 ## Scope 4: infrastructure
 
