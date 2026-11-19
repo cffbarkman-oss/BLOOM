@@ -19,8 +19,10 @@ import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
+import { parseLabels, labellingProgress, renderProgress } from "@bark/eval";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
+import { appendFileSync as appendLabel } from "node:fs";
 import { fetchHealth, lagMetricMismatch, parseLagSeries, renderLagReport } from "./lag.js";
 
 const USAGE = [
@@ -38,6 +40,8 @@ const USAGE = [
   "  bark-recon basis --summary <file.jsonl>        summarise a recorded series",
   "  bark-recon lag [--server http://127.0.0.1:8080] [--watch 60] [--out lag.jsonl]",
   "  bark-recon lag --summary <file.jsonl>",
+  "  bark-recon label add <mint> --verdict rug|survivor|unclear --notes <text> [--file labels.jsonl]",
+  "  bark-recon label status [--file labels.jsonl] [--target 200]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -124,6 +128,36 @@ function fail(message: string, code: number): never {
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
+
+async function runLabel(args: string[]): Promise<void> {
+  const valueOf = (flag: string): string => {
+    const index = args.indexOf(flag);
+    return index >= 0 ? (args[index + 1] ?? "") : "";
+  };
+  const file = valueOf("--file").length > 0 ? valueOf("--file") : "labels.jsonl";
+  const sub = args[1] ?? "";
+  if (sub === "add") {
+    const mint = args[2] ?? "";
+    const verdict = valueOf("--verdict");
+    const notes = valueOf("--notes");
+    if (!["rug", "survivor", "unclear"].includes(verdict)) fail("--verdict must be rug, survivor or unclear", 2);
+    if (notes.trim().length < 5) fail("--notes must say what you looked at", 2);
+    const record = { mint, verdict, verifier: process.env.USER ?? "unknown", labelledAt: new Date().toISOString(), notes, evidence: [] };
+    appendLabel(file, JSON.stringify(record) + String.fromCharCode(10));
+    process.stdout.write("labelled " + mint.slice(0, 8) + "... as " + verdict + " in " + file + String.fromCharCode(10));
+    return;
+  }
+  if (sub === "status") {
+    const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+    const parsed = parseLabels(text);
+    const target = Number(valueOf("--target"));
+    for (const problem of parsed.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
+    process.stdout.write(renderProgress(labellingProgress(parsed.records, Number.isFinite(target) && target > 0 ? target : 200), file) + String.fromCharCode(10));
+    if (parsed.problems.length > 0) process.exitCode = 1;
+    return;
+  }
+  fail("label: use add or status", 2);
+}
 
 async function runLag(server: string, watchSeconds: number, outPath: string, summaryPath: string): Promise<void> {
   const NL = String.fromCharCode(10);
@@ -468,7 +502,7 @@ async function runWatch(seconds: number, json: boolean): Promise<void> {
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
-  const needsTarget = !["watch", "help", "lag"].includes(args.command);
+  const needsTarget = !["watch", "help", "lag", "label"].includes(args.command);
   if (args.command === "help" || (needsTarget && args.target.length === 0)) {
     process.stdout.write(USAGE + String.fromCharCode(10));
     if (args.command !== "help") {
@@ -478,6 +512,11 @@ async function main(): Promise<void> {
   }
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
+  if (args.command === "label") {
+    await runLabel(process.argv.slice(2));
+    return;
+  }
+
   if (args.command === "lag") {
     const flags = readSeriesFlags(process.argv.slice(2), { watchSeconds: 30, server: "http://127.0.0.1:8080" });
     await runLag(flags.server, flags.watchSeconds, flags.outPath, flags.summaryPath);

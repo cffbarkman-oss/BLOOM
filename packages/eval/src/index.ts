@@ -13,3 +13,4 @@
 export * from "./metrics.js";
 export * from "./split.js";
 export * from "./placebo.js";
+export * from "./labelling.js";
