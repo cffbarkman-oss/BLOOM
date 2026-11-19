@@ -88,6 +88,7 @@ test("health reports degraded and a lag when the indexer is failing", async () =
       lastSuccessAt: 1_700_000_000_000 - 5_000,
       nextDelayMs: 4_000,
       lastError: "provider down",
+      lastBatch: { seen: 12, indexed: 11, failed: 1, unclassified: 0, deduped: 0, stored: 11, duplicates: 0, unverifiedMint: 9, versions: { "0": 10, "1": 2 } },
     }),
   };
   const own = createServer({
@@ -102,12 +103,19 @@ test("health reports degraded and a lag when the indexer is failing", async () =
     const response = await fetch("http://127.0.0.1:" + address.port + "/health");
     const body = (await response.json()) as {
       status: string;
-      indexer: { consecutiveFailures: number; lagSeconds: number; lastError: string };
+      indexer: {
+        consecutiveFailures: number;
+        lagSeconds: number;
+        lastError: string;
+        lastBatch: { unverifiedMint: number; versions: Record<string, number> } | null;
+      };
     };
     assert.equal(body.status, "degraded");
     assert.equal(body.indexer.consecutiveFailures, 2);
     assert.equal(body.indexer.lagSeconds, 5);
     assert.equal(body.indexer.lastError, "provider down");
+    assert.equal(body.indexer.lastBatch?.unverifiedMint, 9);
+    assert.deepEqual(body.indexer.lastBatch?.versions, { "0": 10, "1": 2 });
   } finally {
     own.close();
   }

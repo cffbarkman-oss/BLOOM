@@ -270,6 +270,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
                 lastSuccessAt: indexerStatus.lastSuccessAt,
                 lagSeconds,
                 lastError: indexerStatus.lastError,
+                // the pipeline's own diagnostics, where an operator looks first
+                lastBatch: indexerStatus.lastBatch,
               },
       },
       headers,

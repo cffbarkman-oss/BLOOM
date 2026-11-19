@@ -45,3 +45,27 @@ minutes is down in every way that matters, and `running: true` would hide it.
 
 Two server tests: no indexer reports `null` rather than a healthy-looking object, and a failing
 indexer reports `degraded` with its failure count, error and a five-second lag.
+
+---
+
+## The last batch
+
+`/health` now carries the pipeline's own counters where an operator looks first:
+
+~~~json
+"indexer": { "running": true, "lagSeconds": 4,
+  "lastBatch": { "seen": 12, "indexed": 11, "failed": 1, "unverifiedMint": 9,
+                 "versions": { "0": 10, "1": 2 } } }
+~~~
+
+The loop computed these every batch and **discarded them**, which made the diagnostics invisible
+exactly where someone would check first. Two counters matter most:
+
+| Counter | High means |
+| --- | --- |
+| `unverifiedMint` | a decoder is producing mints from nowhere |
+| `versions` (v1 share) | the account-parsing path, if added, needs a v1 reader |
+
+Neither is an error. Both are **facts about the stream** that a liveness probe cannot express and a
+latency percentile cannot imply.
+

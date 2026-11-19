@@ -46,6 +46,23 @@ export interface SchedulerStatus {
   /** Current delay before the next attempt. */
   nextDelayMs: number;
   lastError: string | null;
+  /**
+   * Counts from the most recent successful batch.
+   *
+   * The pipeline already computes these and the loop used to discard them, which made the
+   * diagnostics invisible exactly where an operator looks first.
+   */
+  lastBatch: {
+    seen: number;
+    indexed: number;
+    failed: number;
+    unclassified: number;
+    deduped: number;
+    stored: number;
+    duplicates: number;
+    unverifiedMint: number;
+    versions: Record<string, number>;
+  } | null;
 }
 
 export interface SchedulerHandle {
@@ -68,6 +85,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   let lastSuccessAt: number | null = null;
   let nextDelayMs = options.intervalMs;
   let lastError: string | null = null;
+  let lastBatch: SchedulerStatus["lastBatch"] = null;
   let currentBatch: Promise<void> | null = null;
 
   const status = (): SchedulerStatus => ({
@@ -79,6 +97,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     lastSuccessAt,
     nextDelayMs,
     lastError,
+    lastBatch,
   });
 
   const loop = async (): Promise<void> => {
@@ -88,7 +107,18 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
         const batch = await options.fetchBatch();
         // runOnce is synchronous and appends atomically, so a stop during fetch leaves the store clean
         if (batch.length > 0) {
-          runOnce(options.store, batch, options.source, options.decode);
+          const result = runOnce(options.store, batch, options.source, options.decode);
+          lastBatch = {
+            seen: result.stats.seen,
+            indexed: result.stats.indexed,
+            failed: result.stats.failed,
+            unclassified: result.stats.unclassified,
+            deduped: result.stats.deduped,
+            stored: result.stats.stored,
+            duplicates: result.stats.duplicates,
+            unverifiedMint: result.stats.unverifiedMint,
+            versions: result.stats.versions,
+          };
         }
         runs += 1;
         consecutiveFailures = 0;

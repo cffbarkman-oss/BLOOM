@@ -186,7 +186,7 @@
       "packages": [
         "telemetry"
       ],
-      "evidence": "span schema, percentiles and budgets built; key-gated /metrics and /health report request and indexer liveness, still no production data"
+      "evidence": "span schema, percentiles, budgets, a key-gated /metrics, and /health reporting indexer lag and last-batch counters"
     },
     {
       "rank": 21,

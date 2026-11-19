@@ -56,6 +56,9 @@ test("the scheduler indexes batches until stopped", async () => {
   assert.equal(events.size(), fetches, "every fetched batch was stored");
   assert.equal(handle.status().running, false);
   assert.ok(handle.status().lastSuccessAt !== null);
+  // the loop used to discard the pipeline's diagnostics; now the last batch is observable
+  assert.ok(handle.status().lastBatch !== null);
+  assert.ok((handle.status().lastBatch?.indexed ?? 0) >= 1);
 });
 
 test("a failing fetch backs off exponentially up to the ceiling", async () => {
