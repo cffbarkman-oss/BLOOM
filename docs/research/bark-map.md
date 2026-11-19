@@ -2030,13 +2030,20 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 
 ## 3. Gaps no competitor solves well (Bark's opportunities)
 
-1. **The graduation cliff.** Terminals specialise in either curves or AMMs. A token's life changes
-   venue and most tools lose it at exactly that moment. Bark already decodes both.
-2. **Explainable intelligence.** Every competitor ships a "smart money" or "risk" badge with no
-   provenance. The market has been trained to distrust unexplained scores, which is an opening for
-   a product that always shows the evidence.
-3. **Authenticity as a first-class object.** Aka has isOg/isFake; nobody else does. Nobody has
-   signed creator claims that survive a copycat launch.
+1. **The graduation cliff, stated precisely.** The terminals that cover migration treat it as an
+   **action** - Axiom's Migration Actions (F35), GMGN's migrated snipe (F52) - rather than as
+   continuous coverage of the same asset across two programs. That is the opening: the curve and the
+   pool are two contracts with one history, and the decoders here already treat them that way
+   (F01, F02).
+2. **Explainable intelligence.** Products sell labels, clusters and scores; the ones that document
+   their data at all (Bubblemaps' API, Nansen's labels) still do not publish the cluster method or
+   its confidence (F59). Risk factors are the exception - GoPlus returns named authorities and GMGN
+   surfaces them - which suggests the honest version is achievable and simply not applied to
+   identity.
+3. **Authenticity as a first-class object.** Aka exposes isOg/isFake as data (F05); no other product
+   in this research documents an authenticity flag. GMGN's CA security checks are safety signals
+   (mint, freeze, top-10 share), not provenance - they cannot tell two identical tokens apart. Nobody
+   has signed creator claims that survive a copycat launch, which is what F55 implements.
 4. **Settlement truth.** Among the terminals whose documentation could be read, none distinguishes
    expired from reverted from landed in the UI - and the four targets that are gated (Photon, BullX,
    Bloom, Arkham) cannot be checked, so this is a claim about documented products, not all products.
@@ -2044,9 +2051,11 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 5. **Auditable launch mechanics.** Reserved supply exists (Aka) but is not computable by users from
    public state in any product I could observe. Making the release schedule verifiable end to end
    would be genuinely new.
-6. **Fee transparency.** Everyone charges; almost nobody shows the full cost of a trade before
-   signing - rent, priority and platform fee together. Jupiter's own payload contains it and the
-   UIs still hide it.
+6. **Fee transparency.** No venue whose documentation could be read shows signature fee, priority
+   fee, rent and platform fee together before signing - including the five whose rates are published
+   (Appendix A). Jupiter's response already carries total lamport cost and its own UI does not
+   surface it, which is the clearest evidence that this is a presentation choice rather than a data
+   problem.
 
 ## 4. Build plan, rewritten against the ledger
 
