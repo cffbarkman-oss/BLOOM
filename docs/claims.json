@@ -157,7 +157,7 @@
         "execution",
         "pnl"
       ],
-      "evidence": "FIFO cost basis, portfolio aggregation and fills extracted from indexed trade events"
+      "evidence": "FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side"
     },
     {
       "rank": 18,

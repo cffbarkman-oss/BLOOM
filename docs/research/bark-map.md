@@ -48,6 +48,7 @@
 - [Scope 4: what the data layer actually costs](#scope-4-what-the-data-layer-actually-costs)
 - [Scope 5: intelligence and ML](#scope-5-intelligence-and-ml)
 - [Scope 5: detection, sentiment and entity resolution](#scope-5-detection-sentiment-and-entity-resolution)
+- [Scope 5: where attribution data actually lives](#scope-5-where-attribution-data-actually-lives)
 - [Scope 6: monetisation, growth loops and onboarding](#scope-6-monetisation-growth-loops-and-onboarding)
 - [Scope 6: charting and order-entry UX](#scope-6-charting-and-order-entry-ux)
 - [Scope 6: automation, limit orders and migration sniping](#scope-6-automation-limit-orders-and-migration-sniping)
@@ -66,6 +67,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -119,6 +121,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F51 | Arkham ships an exchange SDK; DexTools ships embeddable widgets; BullX's GitHub org is a stranger | Scope 1: what the blocked tier ships anyway |
 | F52 | GMGN's automation is the product, and it defines a second order type | Scope 6: automation, limit orders and migration sniping |
 | F53 | Axiom's three order surfaces, and what the two competitors together specify | Scope 6: automation, limit orders and migration sniping |
+| F54 | pump.fun trades already carry trader and side; the PnL gap was wiring, not research | Scope 5: where attribution data actually lives |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1318,6 +1321,30 @@ research.
 The honest gap that stays open: **no public benchmark exists** for any of these detectors. Bark can
 build them, but it cannot claim accuracy until it labels a sample by hand and publishes the
 confusion matrix. That is the credibility move nobody in this market has made.
+
+## Scope 5: where attribution data actually lives
+
+### F54 - pump.fun trades already carry trader and side; the PnL gap was wiring, not research
+
+- **Category:** data attribution. **Evidence:** packages/pumpfun/src/events.ts (decoder) and
+  docs/evidence/mainnet-2026-11-08.json (a captured sell).
+- **What was assumed:** that attributing a trade to a wallet would need account-ordering research -
+  finding the trader among the instruction accounts of a versioned transaction.
+- **What is true (VERIFIED):** the decoded trade event already exposes **user** (the wallet) and
+  **isBuy** (the side), alongside solAmount, tokenAmount and the reserve fields. The captured
+  evidence shows the same: the event payload carries the trader, and the log line names the
+  instruction ("PumpBondingCurveSell").
+- **Why the distinction matters:** round 57 closed PnL's arithmetic and left a gap described as
+  "fills not yet derived from events". That gap was **one adapter function**, not a research
+  project. It is worth recording because a map that says "unresolved" without checking why is as
+  misleading as one that guesses.
+- **How Bark should build it (implemented):** toIndexableTrade(event) converts a decoded trade into
+  the indexer's shape, with trader = user and side = isBuy. It refuses a trade that moved no tokens
+  or no quote rather than pricing it at infinity.
+- **The one judgement it makes:** price is **quote lamports per base unit**, because that is the
+  unit the reserves use. Converting to "per whole token" needs the mint's decimals, which belongs to
+  the caller - guessing it would make every chart on a 6-decimal token silently wrong.
+- **Tags:** VERIFIED (decoder source and captured evidence), OBSERVED (tests).
 
 ## Scope 6: monetisation, growth loops and onboarding
 
