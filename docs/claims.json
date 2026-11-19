@@ -186,7 +186,7 @@
       "packages": [
         "telemetry"
       ],
-      "evidence": "span schema, percentiles and budgets built; no production data yet"
+      "evidence": "span schema, percentiles and budgets built; a key-gated /metrics route now serves per-route counts and p50/p99, still no production data"
     },
     {
       "rank": 21,

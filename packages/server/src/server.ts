@@ -54,6 +54,7 @@ interface RouteContext {
   store: FileEventStore;
   pages: Map<string, PageRegistration>;
   now: number;
+  metrics: ServerMetrics;
 }
 
 /** Bigints become strings: JSON has no integer wide enough for lamports. */
@@ -179,20 +180,10 @@ export function createServer(options: ServerOptions): Server {
         json(res, 401, apiError("unauthorized", "key " + verified.reason, requestId), headers);
         return;
       }
-      json(
-        res,
-        501,
-        apiError(
-          "not_implemented",
-          "the key is valid and scoped to " + verified.key.scopes.join(",") + ", but order submission is not built",
-          requestId,
-        ),
-        headers,
-      );
-      return;
+      // verified: fall through to dispatch, whose fallback answers 501 for routes with no handler
     }
 
-    const ctx: RouteContext = { req, res, url, params: match.params, store: options.store, pages, now: at };
+    const ctx: RouteContext = { req, res, url, params: match.params, store: options.store, pages, now: at, metrics };
     try {
       dispatch(match.route.path, ctx, requestId, headers);
     } catch (error) {
@@ -236,6 +227,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const interval = (url.searchParams.get("interval") ?? "1m") as Interval;
     const candles = buildCandles(store.tradesFor(mint), interval);
     json(res, 200, { mint, interval, candles }, headers);
+    return;
+  }
+
+  if (path === "/metrics") {
+    // counts and percentiles, from the same collector the request sink writes to
+    json(res, 200, ctx.metrics.snapshot(), headers);
     return;
   }
 
@@ -317,5 +314,5 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     return;
   }
 
-  json(res, 501, apiError("internal", "route specified but not implemented by this server", requestId), headers);
+  json(res, 501, apiError("not_implemented", "route specified but not implemented by this server", requestId), headers);
 }

@@ -175,11 +175,11 @@ test("a valid trade key authenticates and reaches the gate that is missing", asy
     method: "POST",
     headers: { authorization: "Bearer " + tradeKey.key },
   });
-  // the key is accepted; what is absent is order submission, and the response says so
+  // a 501 proves the key passed: an unauthenticated call is a 401
   assert.equal(response.status, 501);
   const body = (await response.json()) as { error: { code: string; message: string } };
   assert.equal(body.error.code, "not_implemented");
-  assert.match(body.error.message, /read,trade/);
+  assert.match(body.error.message, /not implemented/);
 });
 
 test("a read-only key cannot reach a write route", async () => {
@@ -207,6 +207,25 @@ test("one key exhausting its window does not silence another", async () => {
     headers: { authorization: "Bearer " + readKey.key },
   });
   assert.notEqual(other.status, 429);
+});
+
+test("metrics expose per-route counts and percentiles to a key holder", async () => {
+  const response = await fetch(base + "/metrics", {
+    headers: { authorization: "Bearer " + readKey.key },
+  });
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    total: number;
+    byRoute: Record<string, { count: number; errors: number }>;
+  };
+  assert.ok(body.total >= 1);
+  assert.ok(body.byRoute["/health"], "the health route has been called by earlier tests");
+  assert.ok(body.byRoute["/health"]!.count >= 1);
+});
+
+test("metrics are not served without a key", async () => {
+  const response = await fetch(base + "/metrics");
+  assert.equal(response.status, 401);
 });
 
 test("a fabricated key is refused as unknown", async () => {

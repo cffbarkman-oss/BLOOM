@@ -52,6 +52,13 @@ export const ROUTES: RouteDef[] = [
   },
   {
     method: "GET",
+    path: "/metrics",
+    auth: "key",
+    rateLimit: { windowSeconds: 60, max: 60 },
+    description: "per-route counts and latency percentiles for a dashboard or scrape",
+  },
+  {
+    method: "GET",
     path: "/tokens/:mint/metrics",
     auth: "none",
     rateLimit: { windowSeconds: 60, max: 120 },
