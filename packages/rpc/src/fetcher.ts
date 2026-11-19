@@ -1,0 +1,194 @@
+/**
+ * A minimal Solana JSON-RPC client.
+ *
+ * Only two calls, only the fields the indexer reads. That is deliberate: the more of the RPC surface
+ * this package claims, the more of it must be tested, and the indexer needs exactly
+ * getSignaturesForAddress and getTransaction.
+ *
+ * No global fetch dependency: the fetch implementation is injected, so every test runs offline
+ * against a recorded body and the network is the only thing left unverified.
+ */
+
+/** The subset of a getTransaction result the indexer consumes. */
+export interface RpcTransactionLike {
+  signature: string;
+  slot: number;
+  blockTime: number | null;
+  transaction: { message: { accountKeys: string[] } };
+  meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown } | null;
+}
+
+export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{
+  ok: boolean;
+  status: number;
+  text(): Promise<string>;
+}>;
+
+export class RpcError extends Error {
+  public override readonly name = "RpcError";
+  public readonly code: number;
+  constructor(message: string, code: number) {
+    super(message);
+    this.code = code;
+  }
+}
+
+interface JsonRpcResponse<T> {
+  jsonrpc?: string;
+  id?: number | string;
+  result?: T;
+  error?: { code: number; message: string };
+}
+
+async function call<T>(url: string, body: unknown, fetchImpl: FetchLike): Promise<T> {
+  const response = await fetchImpl(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new RpcError("rpc http " + response.status + ": " + text.slice(0, 200), response.status);
+  }
+  let parsed: JsonRpcResponse<T>;
+  try {
+    parsed = JSON.parse(text) as JsonRpcResponse<T>;
+  } catch {
+    throw new RpcError("rpc returned non-JSON: " + text.slice(0, 200), response.status);
+  }
+  if (parsed.error !== undefined) {
+    throw new RpcError("rpc error " + parsed.error.code + ": " + parsed.error.message, parsed.error.code);
+  }
+  if (parsed.result === undefined) {
+    throw new RpcError("rpc returned no result", 0);
+  }
+  return parsed.result;
+}
+
+export interface SignatureInfo {
+  signature: string;
+  slot: number;
+  blockTime: number | null;
+  err: unknown;
+}
+
+/** Recent signatures for an address, newest first. The request shape is part of the contract. */
+export async function getSignaturesForAddress(
+  options: { url: string; address: string; limit?: number; before?: string; fetchImpl: FetchLike },
+): Promise<SignatureInfo[]> {
+  const limit = Math.min(1000, Math.max(1, options.limit ?? 50));
+  const params: unknown[] = [options.address, { limit }];
+  if (options.before !== undefined) (params[1] as Record<string, unknown>).before = options.before;
+
+  const result = await call<Array<{ signature: string; slot: number; blockTime?: number | null; err?: unknown }>>(
+    options.url,
+    { jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params },
+    options.fetchImpl,
+  );
+
+  return result.map((entry) => ({
+    signature: entry.signature,
+    slot: entry.slot,
+    blockTime: entry.blockTime ?? null,
+    err: entry.err ?? null,
+  }));
+}
+
+/** One transaction, in the shape the indexer reads. Returns null when the node has no such record. */
+export async function getTransaction(
+  options: { url: string; signature: string; fetchImpl: FetchLike },
+): Promise<RpcTransactionLike | null> {
+  const result = await call<{
+    slot: number;
+    blockTime: number | null;
+    transaction: { message: { accountKeys: Array<string | { pubkey: string }> } };
+    meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown } | null;
+  } | null>(
+    options.url,
+    {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "getTransaction",
+      params: [
+        options.signature,
+        { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "confirmed" },
+      ],
+    },
+    options.fetchImpl,
+  );
+
+  if (result === null) return null;
+
+  // accountKeys may arrive as strings or as { pubkey } objects depending on encoding; normalise
+  const accountKeys = result.transaction.message.accountKeys.map((key) =>
+    typeof key === "string" ? key : key.pubkey,
+  );
+
+  return {
+    signature: options.signature,
+    slot: result.slot,
+    blockTime: result.blockTime,
+    transaction: { message: { accountKeys } },
+    meta: result.meta === null ? null : {
+      err: result.meta.err,
+      logMessages: result.meta.logMessages ?? null,
+      innerInstructions: result.meta.innerInstructions,
+    },
+  };
+}
+
+export interface RpcFetcherOptions {
+  url: string;
+  address: string;
+  fetchImpl: FetchLike;
+  /** How many recent signatures to scan per call. */
+  limit?: number;
+  /** How many signatures to remember, so a poll does not refetch them. */
+  remember?: number;
+}
+
+export interface RpcFetcher {
+  fetchBatch(): Promise<RpcTransactionLike[]>;
+  /** Signatures seen so far, for an operator to inspect. */
+  seen(): number;
+}
+
+/**
+ * A polling fetcher: look at recent signatures, fetch the ones not seen, return them.
+ *
+ * This is a recent-window poll, not a complete backfill: if the process is down longer than the
+ * window, those transactions are missed. Saying so is the whole reason this comment exists - a
+ * backfill needs `before` pagination and a cursor that survives restarts, which is deployment work
+ * and not something to imply by silence.
+ */
+export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
+  const seen = new Set<string>();
+  const order: string[] = [];
+  const remember = options.remember ?? 5_000;
+
+  return {
+    seen: () => seen.size,
+    async fetchBatch(): Promise<RpcTransactionLike[]> {
+      const signatures = await getSignaturesForAddress({
+        url: options.url,
+        address: options.address,
+        limit: options.limit ?? 25,
+        fetchImpl: options.fetchImpl,
+      });
+
+      const fresh = signatures.filter((entry) => !seen.has(entry.signature)).reverse();
+      const transactions: RpcTransactionLike[] = [];
+      for (const entry of fresh) {
+        const transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl });
+        if (transaction !== null) transactions.push(transaction);
+        seen.add(entry.signature);
+        order.push(entry.signature);
+      }
+      while (order.length > remember) {
+        const evicted = order.shift();
+        if (evicted !== undefined) seen.delete(evicted);
+      }
+      return transactions;
+    },
+  };
+}

@@ -50,6 +50,16 @@
       "items": [
         25
       ]
+    },
+    {
+      "id": "live-indexer",
+      "claim": "The RPC fetcher indexes real transactions from a live node.",
+      "blocker": "an RPC endpoint that serves getSignaturesForAddress and getTransaction at usable rate",
+      "settles": "Run serve.mjs with fetcher-rpc.mjs against that endpoint and watch /health lastBatch.",
+      "evidence": "packages/rpc",
+      "items": [
+        24
+      ]
     }
   ],
   "exemptItems": [

@@ -1,0 +1,50 @@
+# The RPC client
+
+The serve script deliberately shipped without a fetcher. This is it: two calls, the shapes the
+indexer reads, and an **injected fetch** so every test runs offline.
+
+~~~ts
+getSignaturesForAddress({ url, address, limit, before, fetchImpl })
+getTransaction({ url, signature, fetchImpl })
+createRpcFetcher({ url, address, fetchImpl, limit, remember })
+~~~
+
+---
+
+## What is tested, and what is not
+
+| Layer | Tested |
+| --- | --- |
+| request shape (method, params, `maxSupportedTransactionVersion: 1`) | fixture |
+| response mapping, `accountKeys` as strings **or** `{ pubkey }` | fixture |
+| `result: null` → transaction null, not a throw | fixture |
+| a JSON-RPC error → `RpcError` with its code | fixture |
+| non-JSON body → refused rather than parsed loosely | fixture |
+| the fetcher returns each signature once, oldest first | fixture |
+| **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
+
+That last row is the point of the split. The client is verified; the network is the remaining unknown,
+and it is named in `docs/unverified.json` rather than implied.
+
+---
+
+## The poll is a window, and it says so
+
+`createRpcFetcher` is a **recent-window poll**: recent signatures, fetch the unseen ones, remember
+what it has seen. If the process is down longer than the window, those transactions are missed.
+
+A complete backfill needs `before` pagination and a cursor that survives restarts. That is deployment
+work, and the mnemonic for this repository applies: **a limitation stated is a limitation, a limitation
+implied is a bug.**
+
+---
+
+## Wiring it
+
+~~~bash
+BARK_RPC_URL=https://... BARK_ADDRESS=... \
+  node scripts/serve.mjs --fetcher ./scripts/fetcher-rpc.mjs
+~~~
+
+`/health` then reports `lastBatch` from real transactions. Until someone runs that against a provider,
+the claim stays in the unverified list with its blocker named.
