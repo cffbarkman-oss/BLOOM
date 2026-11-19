@@ -6,4 +6,5 @@
  */
 
 export * from "./server.js";
+export * from "./shutdown.js";
 export * from "./metrics.js";

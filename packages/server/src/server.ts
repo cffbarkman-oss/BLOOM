@@ -102,7 +102,13 @@ export function createServer(options: ServerOptions): Server {
 
   const metrics = options.metrics ?? createMetrics();
 
-  return createHttpServer((req, res) => {
+  let inFlight = 0;
+
+  const server = createHttpServer((req, res) => {
+    inFlight += 1;
+    res.on("close", () => {
+      inFlight -= 1;
+    });
     const startedAt = performance.now();
     const requestId = "req-" + Math.random().toString(36).slice(2, 10);
     const method = req.method ?? "GET";
@@ -213,6 +219,11 @@ export function createServer(options: ServerOptions): Server {
       );
     }
   });
+
+  // graceful shutdown waits on this; see shutdown.ts
+  // configurable so a test can simulate a stuck request without a second server implementation
+  Object.defineProperty(server, "inFlight", { value: () => inFlight, enumerable: false, configurable: true });
+  return server;
 }
 
 function dispatch(path: string, ctx: RouteContext, requestId: string, headers: Record<string, string>): void {
