@@ -11,6 +11,8 @@ can predict a rug.
 - Threshold: 0.650
 - Test set: 60 launches
 
+## Rule A - precision first (pre-registered)
+
 | Metric | Value |
 | --- | --- |
 | true positives | 0 |
@@ -22,6 +24,30 @@ can predict a rug.
 | F1 | 0.000 |
 | false-positive rate | 0.022 |
 | support | 14 pos / 46 neg |
+
+## Rule B - F1 subject to a precision floor (pre-registered)
+
+Threshold: 0.630 (maximise F1 on train with precision at least 0.5)
+
+| Metric | Value |
+| --- | --- |
+| true positives | 1 |
+| false positives | 1 |
+| true negatives | 45 |
+| false negatives | 13 |
+| precision | 0.500 |
+| recall | 0.071 |
+| F1 | 0.125 |
+
+## The two rules compared
+
+| Rule | Threshold | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- |
+| A: precision first | 0.650 | 0.000 | 0.000 | 0.000 |
+| B: F1 with floor | 0.630 | 0.500 | 0.071 | 0.125 |
+
+Two rules, both fixed before the test half was scored, and they disagree - which is the point.
+Rule A answers 'what is the safest bar', rule B 'what is the most useful one'.
 
 ## Sensitivity, for context only (post-hoc, not a selection rule)
 

@@ -19,7 +19,7 @@
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { evaluate, temporalSplit, thresholdFromTraining } from "../packages/eval/dist/src/index.js";
+import { evaluate, temporalSplit, thresholdForF1, thresholdFromTraining } from "../packages/eval/dist/src/index.js";
 
 const ROOT = process.cwd();
 const SEED = 20261119;
@@ -58,8 +58,13 @@ for (let index = 0; index < LAUNCHES; index += 1) {
 
 // pre-registered rule: choose the threshold on the first 70%, report only on the rest
 const split = temporalSplit(samples, 1_700_000_000 + Math.floor(LAUNCHES * 0.7) * 3_600);
+// Rule A, declared before the test half is scored: highest threshold reaching 80% precision on train.
 const threshold = thresholdFromTraining(split.train, 0.8);
 const report = evaluate(split.test, threshold);
+
+// Rule B, also declared in advance: maximise F1 on train subject to precision >= 0.5.
+const thresholdB = thresholdForF1(split.train, 0.5);
+const reportB = evaluate(split.test, thresholdB);
 
 const lines = [];
 lines.push("# Synthetic calibration run");
@@ -75,6 +80,8 @@ lines.push("- Rule: threshold chosen on the first 70% for 80% precision, evaluat
 lines.push("- Threshold: " + threshold.toFixed(3));
 lines.push("- Test set: " + split.test.length + " launches");
 lines.push("");
+lines.push("## Rule A - precision first (pre-registered)");
+lines.push("");
 lines.push("| Metric | Value |");
 lines.push("| --- | --- |");
 lines.push("| true positives | " + report.matrix.truePositives + " |");
@@ -86,6 +93,30 @@ lines.push("| recall | " + report.matrix.recall.toFixed(3) + " |");
 lines.push("| F1 | " + report.matrix.f1.toFixed(3) + " |");
 lines.push("| false-positive rate | " + report.matrix.falsePositiveRate.toFixed(3) + " |");
 lines.push("| support | " + report.matrix.support.positives + " pos / " + report.matrix.support.negatives + " neg |");
+lines.push("");
+lines.push("## Rule B - F1 subject to a precision floor (pre-registered)");
+lines.push("");
+lines.push("Threshold: " + thresholdB.toFixed(3) + " (maximise F1 on train with precision at least 0.5)");
+lines.push("");
+lines.push("| Metric | Value |");
+lines.push("| --- | --- |");
+lines.push("| true positives | " + reportB.matrix.truePositives + " |");
+lines.push("| false positives | " + reportB.matrix.falsePositives + " |");
+lines.push("| true negatives | " + reportB.matrix.trueNegatives + " |");
+lines.push("| false negatives | " + reportB.matrix.falseNegatives + " |");
+lines.push("| precision | " + reportB.matrix.precision.toFixed(3) + " |");
+lines.push("| recall | " + reportB.matrix.recall.toFixed(3) + " |");
+lines.push("| F1 | " + reportB.matrix.f1.toFixed(3) + " |");
+lines.push("");
+lines.push("## The two rules compared");
+lines.push("");
+lines.push("| Rule | Threshold | Precision | Recall | F1 |");
+lines.push("| --- | --- | --- | --- | --- |");
+lines.push("| A: precision first | " + threshold.toFixed(3) + " | " + report.matrix.precision.toFixed(3) + " | " + report.matrix.recall.toFixed(3) + " | " + report.matrix.f1.toFixed(3) + " |");
+lines.push("| B: F1 with floor | " + thresholdB.toFixed(3) + " | " + reportB.matrix.precision.toFixed(3) + " | " + reportB.matrix.recall.toFixed(3) + " | " + reportB.matrix.f1.toFixed(3) + " |");
+lines.push("");
+lines.push("Two rules, both fixed before the test half was scored, and they disagree - which is the point.");
+lines.push("Rule A answers 'what is the safest bar', rule B 'what is the most useful one'.");
 lines.push("");
 lines.push("## Sensitivity, for context only (post-hoc, not a selection rule)");
 lines.push("");

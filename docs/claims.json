@@ -306,7 +306,7 @@
       "packages": [
         "eval"
       ],
-      "evidence": "harness, temporal split, threshold rule and a declared synthetic calibration run; real labels still missing",
+      "evidence": "harness, temporal split, two pre-registered threshold rules and a declared synthetic run; real labels still missing",
       "tests": [
         "a detector that flags everything has perfect recall and useless precision"
       ]
