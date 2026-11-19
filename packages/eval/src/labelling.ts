@@ -130,3 +130,68 @@ export function renderProgress(progress: LabelProgress, file: string): string {
   }
   return lines.join(NL);
 }
+
+export interface LabellingCost {
+  /** Decisions used, after breaks were excluded. */
+  intervals: number;
+  medianSeconds: number | null;
+  p90Seconds: number | null;
+  /** Gaps longer than the break threshold: a person leaving, not a label taking that long. */
+  excludedBreaks: number;
+}
+
+/**
+ * Estimate what labelling costs from what the file already records.
+ *
+ * Each decision carries a timestamp, so the gaps between consecutive decisions are a measurement
+ * of the work - as long as breaks are excluded. A single gap of nine hours between two labels is
+ * a night, not a slow decision, and including it would inflate every estimate afterwards.
+ *
+ * This is a proxy: it measures the pace of a person who is labelling, which includes reading,
+ * thinking and second-guessing. That is the thing being estimated.
+ */
+export function labellingCost(records: LabelRecord[], breakSeconds = 1800): LabellingCost {
+  const times = records
+    .map((record) => Date.parse(record.labelledAt))
+    .filter((time) => Number.isFinite(time))
+    .sort((a, b) => a - b);
+  const gaps: number[] = [];
+  let excludedBreaks = 0;
+  for (let index = 1; index < times.length; index += 1) {
+    const gap = ((times[index] as number) - (times[index - 1] as number)) / 1000;
+    if (gap <= 0) continue;
+    if (gap > breakSeconds) {
+      excludedBreaks += 1;
+      continue;
+    }
+    gaps.push(gap);
+  }
+  if (gaps.length === 0) {
+    return { intervals: 0, medianSeconds: null, p90Seconds: null, excludedBreaks };
+  }
+  gaps.sort((a, b) => a - b);
+  const mid = Math.floor(gaps.length / 2);
+  const median = gaps.length % 2 === 0 ? ((gaps[mid - 1] as number) + (gaps[mid] as number)) / 2 : (gaps[mid] as number);
+  const p90 = gaps[Math.min(gaps.length - 1, Math.floor(gaps.length * 0.9))] as number;
+  return { intervals: gaps.length, medianSeconds: Math.round(median), p90Seconds: Math.round(p90), excludedBreaks };
+}
+
+export function renderCost(cost: LabellingCost, decisions: number, target = 200): string {
+  const NL = String.fromCharCode(10);
+  if (cost.medianSeconds === null) {
+    return ["labelling cost", "", "  not measurable yet: need at least two decisions in the same session"].join(NL);
+  }
+  const remaining = Math.max(0, target - decisions);
+  const hoursRemaining = Math.round(((cost.medianSeconds * remaining) / 3600) * 10) / 10;
+  return [
+    "labelling cost",
+    "",
+    "  decisions   " + decisions + " (breaks excluded: " + cost.excludedBreaks + ")",
+    "  median      " + cost.medianSeconds + "s per label, from " + cost.intervals + " intervals",
+    "  p90         " + cost.p90Seconds + "s per label",
+    "  remaining   " + remaining + " labels, about " + hoursRemaining + "h at the median",
+    "",
+    "  this measures the pace of whoever labelled the file; with one session it describes one person",
+  ].join(NL);
+}
+

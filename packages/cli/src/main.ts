@@ -19,7 +19,7 @@ import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
-import { auditDataset, joinDataset, parseLabels, labellingProgress, readStoredMints, renderAudit, renderJoin, renderProgress } from "@bark/eval";
+import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -44,6 +44,7 @@ const USAGE = [
   "  bark-recon label status [--file labels.jsonl] [--target 200]",
   "  bark-recon label export --store events.jsonl --labels labels.jsonl [--out dataset.jsonl]",
   "  bark-recon label audit --dataset dataset.jsonl",
+  "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -167,6 +168,16 @@ async function runLabel(args: string[]): Promise<void> {
       process.stderr.write(renderJoin(join, store, labelsFile) + String.fromCharCode(10));
     }
     if (parsed.problems.length > 0 || join.labelsWithoutTrades.length > 0) process.exitCode = 1;
+    return;
+  }
+
+  if (sub === "cost") {
+    const path = valueOf("--file").length > 0 ? valueOf("--file") : "labels.jsonl";
+    const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+    const parsed = parseLabels(text);
+    const target = Number(valueOf("--target"));
+    const cost = labellingCost(parsed.records);
+    process.stdout.write(renderCost(cost, parsed.records.length, Number.isFinite(target) && target > 0 ? target : 200) + String.fromCharCode(10));
     return;
   }
 
