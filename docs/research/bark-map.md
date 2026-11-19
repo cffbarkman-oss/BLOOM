@@ -2476,6 +2476,11 @@ built, and one waits on a person - and all twenty-five now have code behind them
 benchmark's labelling intake. A ranking that still reads as a wish list would be describing a
 project that no longer exists.
 
+Measured at round 184: in the previous thirty commits not one of the twenty-five statuses changed,
+which is the span that added the RPC client, serve, the basis and lag commands, the labelling
+pipeline, the alerts stack and the CLI harness. A status records how close an item is to done; the
+commits record what moved inside it. docs/ledger-stability.md is the measurement.
+
 | # | Item | Ledger | Status | Next concrete step |
 | --- | --- | --- | --- | --- |
 | 1 | Indexer emitting @bark/stream envelopes | #24 | partial | production store and backfill; the RPC client and scheduler already run |
