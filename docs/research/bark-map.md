@@ -894,15 +894,9 @@ scope area where Bark can benchmark against a *specification* rather than a mark
 
 ### F27 - What launch economics actually look like across the market
 
-Synthesis of the verified fee data from this report. This is the table Bark should design against.
+What the verified fee data adds up to, and the three conclusions Bark should design against.
 
-| Venue | Protocol fee | Creator fee | Referral | Fee behaviour |
-| --- | --- | --- | --- | --- |
-| pump.fun (OBSERVED) | 95 bps | 30 bps charged, 5 bps in global config | none observed | flat, ceil, charged beside the curve |
-| PumpSwap (OBSERVED) | 5 bps + 20 bps LP | 75 bps | none observed | buy on net, sell on gross |
-| Raydium LaunchLab (VERIFIED) | platform-set | platform-set, two phases | 0.1% of LaunchLab trades, in SOL | flat on curve; CPMM policy after graduation |
-| Meteora DBC (VERIFIED) | protocol + partner split | creator share configurable | referral fees supported | base + dynamic, with fixed/linear/exponential schedule |
-| bags (OBSERVED) | unknown | creator revenue share | unknown | no events published |
+> **The numbers live in one place.** [Appendix A](#appendix-a-consolidated-fee-and-take-rate-table) is the canonical fee table for this report, covering every venue including the bots. It is not repeated here, because two tables of the same numbers is how one of them ends up stale.
 
 Three conclusions for Bark:
 
@@ -2093,9 +2087,9 @@ scope 7 section rather than as findings, because none has been verified.
 
 ## Appendix A: consolidated fee and take-rate table
 
-Every fee figure this report verified or observed, in one place. This supersedes the fee rows
-scattered through the findings; if a number here disagrees with an earlier chapter, this is the
-current one.
+Every fee figure this report verified or observed, in one place, and the **only** place it is
+stated as a table. Findings F27, F28, F35 and F49 feed this table and point here instead of
+repeating it; if a number below disagrees with an earlier chapter, this is the current one.
 
 | Venue | Gross fee | Net to trader | Rebate / referral | Paid in | Evidence |
 | --- | --- | --- | --- | --- | --- |
