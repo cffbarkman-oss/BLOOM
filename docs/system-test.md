@@ -72,6 +72,7 @@ The pipeline is ordered by **time to signal**, not by convention:
 | build | ~30s | a type error anywhere |
 | claims check | <1s | a "built" claim without tests |
 | index check | <1s | a stale generated package index |
+| **selftest** | **~1s** | **a guard that stopped guarding** |
 | **system test** | **~2s** | **a broken seam between packages** |
 | e2e dry run | ~1s | a broken import chain across all 30 packages |
 | full suite | ~90s | a broken function |

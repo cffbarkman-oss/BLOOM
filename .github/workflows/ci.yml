@@ -25,6 +25,7 @@ jobs:
       - run: npm run build
       - run: node scripts/claims.mjs --check
       - run: node scripts/index.mjs --check
+      - run: node scripts/selftest.mjs
       - run: npm run test:system
       - run: node scripts/e2e.mjs --dry-run
       - run: npm test

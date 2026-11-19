@@ -93,5 +93,6 @@ npm run test:system          # the seams, 5 tests
 node scripts/e2e.mjs         # 16 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
 node scripts/index.mjs       # package index is current
+node scripts/selftest.mjs    # the guards fail when they should
 node scripts/validator.mjs   # write path: SKIPPED, exit 0, by design
 ~~~

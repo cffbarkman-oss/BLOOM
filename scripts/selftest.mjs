@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+/**
+ * Do the guards actually guard?
+ *
+ * scripts/claims.mjs and scripts/index.mjs both compare a generated artifact to the repository. A
+ * checker that has never failed is a checker nobody knows works, so this deliberately corrupts each
+ * artifact, runs the real checker, and requires it to fail - then restores the file.
+ *
+ * Mutations are applied in place because the scripts read process.cwd(). Every mutation is inside a
+ * try/finally that restores the original bytes, so an interrupted run leaves the tree as it was.
+ *
+ * Usage: node scripts/selftest.mjs
+ */
+
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = process.cwd();
+const results = [];
+
+function read(relative) {
+  return readFileSync(join(ROOT, relative), "utf8");
+}
+
+function write(relative, content) {
+  writeFileSync(join(ROOT, relative), content, "utf8");
+}
+
+/** Runs a checker and returns its exit code. */
+function run(script) {
+  try {
+    execFileSync(process.execPath, [join(ROOT, "scripts", script), "--check"], { cwd: ROOT, stdio: "pipe" });
+    return 0;
+  } catch (error) {
+    return typeof error.status === "number" ? error.status : 1;
+  }
+}
+
+function mutation(name, mutate, restore, script, expect) {
+  const original = read(mutate.file);
+  let exitCode = 0;
+  try {
+    write(mutate.file, mutate.to(original));
+    exitCode = run(script);
+  } finally {
+    write(mutate.file, original);
+  }
+  const passed = exitCode !== 0;
+  results.push({ name, script, passed, expect });
+}
+
+// 1. the package index must notice a package that does not exist
+mutation(
+  "package index rejects an invented package",
+  {
+    file: "docs/package-index.md",
+    to: (original) => original + "\n| fake-package | 99 | item 99 |\n",
+  },
+  null,
+  "index.mjs",
+  "index check fails",
+);
+
+// 2. the claim ledger must notice a package that does not exist
+const ledgerPath = "docs/claims.json";
+mutation(
+  "claim ledger rejects a package that does not exist",
+  {
+    file: ledgerPath,
+    to: (original) => {
+      const ledger = JSON.parse(original);
+      ledger.items[0].packages = ["package-that-does-not-exist"];
+      return JSON.stringify(ledger, null, 2) + "\n";
+    },
+  },
+  null,
+  "claims.mjs",
+  "claims check fails",
+);
+
+// 3. the claim ledger must notice a cited path that does not exist
+mutation(
+  "claim ledger rejects a dangling evidence path",
+  {
+    file: ledgerPath,
+    to: (original) => {
+      const ledger = JSON.parse(original);
+      ledger.items[0].evidence = "documented in docs/this-file-was-renamed.md and nowhere else";
+      return JSON.stringify(ledger, null, 2) + "\n";
+    },
+  },
+  null,
+  "claims.mjs",
+  "claims check fails",
+);
+
+// 4. both checkers must pass on the real tree, or the mutations above prove nothing
+const cleanIndex = run("index.mjs");
+const cleanClaims = run("claims.mjs");
+
+let failed = 0;
+for (const result of results) {
+  const mark = result.passed ? "ok  " : "FAIL";
+  if (!result.passed) failed += 1;
+  console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
+}
+if (cleanIndex !== 0 || cleanClaims !== 0) {
+  console.log("  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims);
+  failed += 1;
+} else {
+  console.log("  ok   the real tree still passes both checks");
+}
+
+if (failed > 0) {
+  console.log("selftest failed: " + failed + " check(s)");
+  process.exit(1);
+}
+console.log("selftest ok: " + results.length + " mutations caught, real tree clean");
