@@ -302,6 +302,12 @@ async function runLabel(args: string[]): Promise<void> {
     const notes = valueOf("--notes");
     if (!["rug", "survivor", "unclear"].includes(verdict)) fail("--verdict must be rug, survivor or unclear", 2);
     if (notes.trim().length < 5) fail("--notes must say what you looked at", 2);
+    // refuse a duplicate at write time: appending one and failing later means the file was wrong
+    // between the two commands, and a labeller may not run the later one
+    const existing = existsSync(file) ? parseLabels(readFileSync(file, "utf8")) : { records: [], problems: [] };
+    if (existing.records.some((record) => record.mint === mint)) {
+      fail("label add: " + mint + " is already labelled in " + file, 1);
+    }
     const record = { mint, verdict, verifier: process.env.USER ?? "unknown", labelledAt: new Date().toISOString(), notes, evidence: [] };
     appendLabel(file, JSON.stringify(record) + String.fromCharCode(10));
     process.stdout.write("labelled " + mint.slice(0, 8) + "... as " + verdict + " in " + file + String.fromCharCode(10));

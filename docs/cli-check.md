@@ -1,0 +1,45 @@
+# The CLI harness
+
+Every command has unit tests for its parts and one golden file for the page, but nothing ran the
+built binary end to end and asserted exit codes. A CLI is a contract in two halves - what it prints
+and what it returns - and only the second is easy to leave untested.
+
+    node scripts/cli-check.mjs
+
+    ok   help prints usage
+    ok   an unknown command with no target is a usage error
+    ...
+    cli check ok: 15 cases
+
+---
+
+## What it covers, and how
+
+Fifteen cases over five commands. Fixtures are written to a temp directory in the exact shapes the
+commands read, and the check is fully offline: no RPC, no network, no keys.
+
+| Kind of case | Example |
+| --- | --- |
+| success + content | page with launch, risks and holders prints the supplied line |
+| **usage error** | a malformed pair exits 2 and names the expected shape |
+| **wrong file** | a lag file passed to basis --summary is refused by name |
+| **already exists** | a duplicate label is refused at write time |
+| **missing input** | a page against an absent store exits 2 |
+
+The assertion is always two-part: exit code **and** a substring. A command that exits 0 with the
+wrong output fails, and so does one that prints the right thing and returns the wrong code.
+
+---
+
+## The bug it found on its first run
+
+label add appended a duplicate mint without checking, so the file was wrong between the add and the
+next status call - and the export then exited 1 for a duplicate the labeller had not been told
+about. The command now refuses at write time: a labeller may never run the later command.
+
+---
+
+## Why a script and not a test
+
+It spawns the built binary, which is what a user runs. Unit tests exercise functions; this exercises
+the process - argv parsing, exit codes, stdout versus stderr - which is where a CLI actually fails.

@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+/**
+ * The CLI's own harness.
+ *
+ * Every command has unit tests for its parts and one golden file for the page, but nothing ran the
+ * built binary end to end and asserted exit codes. A CLI is a contract in two halves - what it
+ * prints and what it returns - and only the second is easy to leave untested.
+ *
+ * Offline: no RPC, no network, no keys. Fixtures are written to a temp directory in the same shapes
+ * the real commands read.
+ *
+ * Usage: node scripts/cli-check.mjs
+ */
+
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const ROOT = process.cwd();
+const CLI = join(ROOT, "packages/cli/dist/src/main.js");
+const DIR = mkdtempSync(join(tmpdir(), "bark-cli-check-"));
+const MINT = "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump";
+
+const write = (name, content) => {
+  const path = join(DIR, name);
+  writeFileSync(path, content.endsWith(String.fromCharCode(10)) ? content : content + String.fromCharCode(10));
+  return path;
+};
+
+const NL = String.fromCharCode(10);
+const store = write("events.jsonl", JSON.stringify({ id: "sig:0", kind: "trade", source: "pumpfun", slot: 1, index: 0, blockTime: 1795000000, signature: "sig", mint: MINT, payload: { price: 0.000031, baseSize: "10", quoteSize: "20", trader: "7PHhAMyEFyxRuS2jt8WwYNQufX93QjFNmiNyj5NdciMW", side: "buy" } }));
+const labels = write("labels.jsonl", JSON.stringify({ mint: MINT, verdict: "rug", verifier: "cli-check", labelledAt: "2026-11-19T15:00:00Z", notes: "fixture for the cli check", evidence: [] }));
+const basis = write("basis.jsonl", [JSON.stringify({ at: "2026-11-19T15:00:00Z", metric: "basis", bps: 1, venuePrice: 75, chainPrice: 75 }), JSON.stringify({ at: "2026-11-19T15:00:06Z", metric: "basis", bps: 2, venuePrice: 75, chainPrice: 75 })].join(NL));
+const lag = write("lag.jsonl", JSON.stringify({ at: "2026-11-19T15:00:00Z", metric: "lag", lagSeconds: 0, events: 1 }));
+const rules = write("rules.json", JSON.stringify([{ id: "watch-mint", source: { kind: "token", mint: MINT } }]));
+const risks = write("risks.json", JSON.stringify([{ id: "mint-authority", severity: "high", sentence: "the mint authority can still print tokens" }]));
+const badRisks = write("bad-risks.json", JSON.stringify([{ id: "x", severity: "critical", sentence: "short" }]));
+const launch = write("launch.json", JSON.stringify({ targetLamports: "85000000000", raisedLamports: "40000000000" }));
+const holders = write("holders.json", JSON.stringify({ supply: "1000", holders: [{ owner: "A".repeat(32), amount: "420" }, { owner: "B".repeat(32), amount: "180" }] }));
+
+const cases = [
+  { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
+  { name: "an unknown command with no target is a usage error", args: ["nonsense"], code: 2 },
+  { name: "a malformed pair is refused", args: ["basis", "SOLUSDC"], code: 2, contains: "a pair looks like" },
+  { name: "a lag file is not a basis series", args: ["basis", "--summary", lag], code: 2, contains: "not a basis series" },
+  { name: "a basis file summarises", args: ["basis", "--summary", basis], code: 0, contains: "series report" },
+  { name: "a basis file is not a lag series", args: ["lag", "--summary", basis], code: 2, contains: "not a lag series" },
+  { name: "label status counts", args: ["label", "status", "--file", labels], code: 0, contains: "labelled" },
+  { name: "a duplicate label is refused", args: ["label", "add", MINT, "--verdict", "survivor", "--notes", "a second opinion", "--file", labels], code: 1 },
+  { name: "label export joins both halves", args: ["label", "export", "--store", store, "--labels", labels, "--out", join(DIR, "dataset.jsonl")], code: 0, contains: "rows" },
+  { name: "a one-row dataset is not ready", args: ["label", "audit", "--dataset", join(DIR, "dataset.jsonl")], code: 1, contains: "not ready" },
+  { name: "the dry run delivers nothing", args: ["alerts", "--rules", rules, "--store", store], code: 0, contains: "no delivery was attempted" },
+  { name: "alerts from proposes rules", args: ["alerts", "from", MINT], code: 0, contains: "proposed rules for" },
+  { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },
+  { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
+  { name: "a missing store is a usage error", args: ["page", MINT, "--store", join(DIR, "absent.jsonl")], code: 2, contains: "no such store" },
+];
+
+const failures = [];
+for (const testCase of cases) {
+  const result = spawnSync(process.execPath, [CLI, ...testCase.args], { cwd: ROOT, encoding: "utf8", timeout: 60_000 });
+  const output = (result.stdout ?? "") + (result.stderr ?? "");
+  const problems = [];
+  if (result.status !== testCase.code) problems.push("exit " + result.status + ", expected " + testCase.code);
+  if (testCase.contains !== undefined && !output.includes(testCase.contains)) problems.push("missing text: " + testCase.contains);
+  if (problems.length > 0) failures.push(testCase.name + " - " + problems.join("; ") + NL + output.trim().slice(0, 300));
+  else console.log("  ok   " + testCase.name);
+}
+
+if (failures.length > 0) {
+  console.log("");
+  for (const failure of failures) console.log("  FAIL " + failure);
+  console.log("");
+  process.exit(1);
+}
+console.log("");
+console.log("cli check ok: " + cases.length + " cases");

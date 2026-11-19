@@ -32,5 +32,6 @@ jobs:
       - run: node scripts/e2e.mjs --dry-run --check
       - run: npm test
       - run: node scripts/serve.mjs --self-test
+      - run: node scripts/cli-check.mjs
       - run: node scripts/validator.mjs
       - run: node scripts/unverified.mjs --check

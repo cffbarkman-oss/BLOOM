@@ -25,7 +25,8 @@
     "calibrate": "node scripts/calibration.mjs",
     "calibrate:check": "node scripts/calibration.mjs --check",
     "pretest": "node scripts/index.mjs --check",
-    "verify:chain": "node scripts/verify-chain.mjs"
+    "verify:chain": "node scripts/verify-chain.mjs",
+    "check:cli": "node scripts/cli-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
