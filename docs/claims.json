@@ -204,7 +204,7 @@
       "packages": [
         "embedded"
       ],
-      "evidence": "requirements and deterministic selection built; provider not chosen, no SDK wired"
+      "evidence": "requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity"
     },
     {
       "rank": 23,

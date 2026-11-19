@@ -89,6 +89,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -147,6 +148,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F62 | Coverage re-audit: one target renamed itself, one footprint was the wrong company | Coverage audit |
 | F63 | Four venues, four different answers to how a frontend takes a fee | Scope 6: monetisation, growth loops and onboarding |
 | F64 | Two independent execution pipelines converged on the same three terminal states | Scope 6: automation, limit orders and migration sniping |
+| F65 | Embedded wallets are priced per signature or per user, and a trading product inverts the usual answer | Scope 6: monetisation, growth loops and onboarding |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2094,6 +2096,42 @@ next round starts from a queue rather than from a search box.
 - **What Bark has that it does not:** order triggers, a keeper, multi-venue routing and an order
   state that distinguishes submitted from pending. The crate is one transaction; Bark is a product.
 - **Tags:** VERIFIED (docs.rs), OBSERVED (implementation and tests).
+
+
+### F65 - Embedded wallets are priced per signature or per user, and a trading product inverts the usual answer
+
+- **Category:** onboarding infrastructure. **URLs:** privy.io/pricing, turnkey.com/pricing,
+  getpara.com/pricing, dynamic.xyz/pricing
+- **What was found (VERIFIED, fetched 2026-11-19):**
+
+| Vendor | Free tier | Entry plan | Unit | Overage |
+| --- | --- | --- | --- | --- |
+| **Privy** | 50K signatures + $1M volume/month | Core $299/mo up to 2,500 MAU; Scale $499/mo to 9,999 | **signatures** | "as low as $0.001/signature" |
+| **Turnkey** | 25 wallets, 25 signatures/month | Pro $99/mo | **signatures** | $0.10 PAYG, $0.05 Pro, "as low as $0.0015" at scale |
+| **Para** | up to 1,200 MAU, 30 req/min | Starter $200/mo for 2.5k MAU | **MAU** | $0.06/additional MAU |
+| **Dynamic** | not published on the pricing page | - | - | sales-led |
+
+- **The arithmetic that decides it.** A wallet user signs once when they create a wallet. A trader
+  signs **every order** - assume 20 transactions a day for 1,000 active traders: **600,000
+  signatures a month**.
+  - **Para** at 1,000 MAU: **free tier**, because its meter counts users, not actions.
+  - **Privy**: 50K free, then 550,000 x $0.001 = **~$550**, plus a $299 tier for the MAU.
+  - **Turnkey**: 600,000 x $0.10 = **$60,000** pay-as-you-go; ~$30,000 at Pro; **$900** only at the
+    enterprise signature rate of $0.0015.
+- **Why this is the finding:** the industry's default model (per signature) is designed for apps where
+  signing is rare. A trading terminal inverts the ratio - it has few users and enormous signature
+  volume - so the cheapest vendor at consumer scale is the most expensive one here, by two orders of
+  magnitude, unless enterprise rates are negotiated.
+- **Caveat, stated rather than buried:** the comparison assumes one transaction is one signature and
+  that Para does not meter signatures separately. Both are pricing-page readings, not contracts, and
+  a procurement decision should confirm them.
+- **How Bark should build it:** the wallet decision is a **cost function of trading intensity**, not a
+  feature checklist. Model it as `maus x signatures per user` against each vendor's published terms,
+  then re-run when the actual signing rate is measured. The requirements and deterministic selection
+  already exist (item 22); what was missing was the number.
+- **Risks:** switching costs are high once users have wallets; a per-signature contract signed before
+  the trading rate is known is a bet on your own users' inactivity.
+- **Tags:** VERIFIED (four pricing pages), INFERRED (the arithmetic, with assumptions named).
 
 
 ## 1. Top 25 highest-leverage items for Bark, ranked

@@ -31,7 +31,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 19 | Honeypot detection via sell simulation | partial-deploy | 10 | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial-deploy | 7 | span schema, percentiles and budgets built; no production data yet |
 | 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |
-| 22 | Embedded wallets for onboarding | partial-deploy | 11 | requirements and deterministic selection built; provider not chosen, no SDK wired |
+| 22 | Embedded wallets for onboarding | partial-deploy | 19 | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
 | 23 | Risk factors inline | built | 37 | GoPlus factors, one per authority |
 | 24 | Own indexer + ClickHouse | partial-code | 11 | event contract, reference indexer, file store and runner; no HTTP server or scheduler |
 | 25 | Publish a labelled benchmark | partial-human | 12 | harness built; labels and a pre-registered rule missing |

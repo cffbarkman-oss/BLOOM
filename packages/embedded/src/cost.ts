@@ -1,0 +1,96 @@
+/**
+ * Embedded wallet cost, as a function of trading intensity.
+ *
+ * F65 found the pricing unit decides the vendor: at consumer intensity a per-signature model is
+ * cheap, and at trading intensity it is two orders of magnitude more expensive than a per-user one.
+ * A wallet decision that ignores the signing rate is a bet on your own users' inactivity, so the
+ * arithmetic belongs in code that can be re-run when the real rate is measured.
+ *
+ * Published terms, fetched 2026-11-19. These are pricing-page readings, not contracts.
+ */
+
+export interface CostTerms {
+  /** Monthly fee floor in USD. */
+  baseUsd: number;
+  /** Free signatures per month. */
+  freeSignatures: number;
+  /** Free monthly active users. */
+  freeMau: number;
+  /** USD per signature after the free tier; null when the vendor does not meter signatures. */
+  perSignatureUsd: number | null;
+  /** USD per MAU after the free tier; null when the vendor does not meter users. */
+  perMauUsd: number | null;
+  /** MAUs included in the base fee, where the tier bundles them. */
+  includedMau: number;
+}
+
+export const COST_TERMS: Record<string, CostTerms> = {
+  // Core tier: $299/month up to 2,500 MAU; signature pricing "as low as $0.001" past 50K.
+  privy: { baseUsd: 299, freeSignatures: 50_000, freeMau: 2_500, perSignatureUsd: 0.001, perMauUsd: null, includedMau: 2_500 },
+  // Pay-as-you-go $0.10/signature; Pro $99/month minimum at $0.05/signature.
+  turnkeyPayg: { baseUsd: 0, freeSignatures: 25, freeMau: 0, perSignatureUsd: 0.1, perMauUsd: null, includedMau: Infinity },
+  turnkeyPro: { baseUsd: 99, freeSignatures: 25, freeMau: 0, perSignatureUsd: 0.05, perMauUsd: null, includedMau: Infinity },
+  // Free tier: up to 1,200 MAU, metered by users rather than signatures.
+  paraFree: { baseUsd: 0, freeSignatures: Infinity, freeMau: 1_200, perSignatureUsd: null, perMauUsd: 0.06, includedMau: 1_200 },
+  // Starter: $200/month for 2,500 MAU; metered by users, not signatures.
+  paraStarter: { baseUsd: 200, freeSignatures: Infinity, freeMau: 1_200, perSignatureUsd: null, perMauUsd: 0.06, includedMau: 2_500 },
+};
+
+export interface Usage {
+  maus: number;
+  /** Transactions per trader per day. */
+  signaturesPerUserPerDay: number;
+  days?: number;
+}
+
+export interface CostEstimate {
+  vendor: string;
+  usdPerMonth: number;
+  signatures: number;
+  /** True when the free tier covered the whole workload. */
+  withinFreeTier: boolean;
+}
+
+/**
+ * Estimates monthly cost.
+ *
+ * Returns a number of cents rounded up, because a price that quietly rounds down is a price that
+ * undershoots on every invoice.
+ */
+export function estimateMonthlyCost(vendor: string, usage: Usage): CostEstimate {
+  const terms = COST_TERMS[vendor];
+  if (terms === undefined) throw new Error("no published terms for " + vendor);
+  if (usage.maus < 0 || usage.signaturesPerUserPerDay < 0) throw new Error("usage cannot be negative");
+
+  const days = usage.days ?? 30;
+  const signatures = Math.ceil(usage.maus * usage.signaturesPerUserPerDay * days);
+
+  let usd = terms.baseUsd;
+  if (terms.perSignatureUsd !== null) {
+    const billable = Math.max(0, signatures - terms.freeSignatures);
+    usd += billable * terms.perSignatureUsd;
+  }
+  const billableMau = Math.max(0, usage.maus - terms.includedMau);
+  if (terms.perMauUsd !== null) {
+    usd += billableMau * terms.perMauUsd;
+  }
+
+  // only the meters a vendor actually uses count: Turnkey has no MAU allowance to test against
+  const mauWithin = terms.perMauUsd === null || usage.maus <= terms.freeMau;
+  const signaturesWithin = terms.perSignatureUsd === null || signatures <= terms.freeSignatures;
+  const withinFreeTier = mauWithin && signaturesWithin && terms.baseUsd === 0;
+
+  return {
+    vendor,
+    usdPerMonth: Math.ceil(usd * 100) / 100,
+    signatures,
+    withinFreeTier,
+  };
+}
+
+/** Ranks vendors by monthly cost for one usage profile. */
+export function rankByCost(usage: Usage, vendors: string[] = Object.keys(COST_TERMS)): CostEstimate[] {
+  return vendors
+    .map((vendor) => estimateMonthlyCost(vendor, usage))
+    .sort((a, b) => a.usdPerMonth - b.usdPerMonth);
+}
