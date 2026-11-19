@@ -8,6 +8,7 @@
 
 export * from "./attribution.js";
 export * from "./axiom.js";
+export * from "./backpack.js";
 export * from "./birdeye.js";
 export * from "./dexscreener.js";
 export * from "./goplus.js";
