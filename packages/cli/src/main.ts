@@ -17,8 +17,10 @@ import {
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { chainBasis, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
+import { summarize, detectGaps as seriesGaps } from "@bark/series";
+import { parseHealth, lagLine, parseLagSeries, renderLagReport } from "./lag.js";
 
 const USAGE = [
   "bark-recon - inspect pump.fun activity on Solana",
@@ -33,6 +35,8 @@ const USAGE = [
   "  bark-recon watch [--seconds 30] [--json]",
   "  bark-recon basis <pair> [--chain] [--watch 60] [--out <path>]  e.g. SOL/USDC",
   "  bark-recon basis --summary <file.jsonl>        summarise a recorded series",
+  "  bark-recon lag [--server http://127.0.0.1:8080] [--watch 60] [--out lag.jsonl]",
+  "  bark-recon lag --summary <file.jsonl>",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -119,6 +123,45 @@ function fail(message: string, code: number): never {
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
+
+async function runLag(server: string, watchSeconds: number, outPath: string, summaryPath: string): Promise<void> {
+  const NL = String.fromCharCode(10);
+  if (summaryPath.length > 0) {
+    const text = readFileSync(summaryPath, "utf8");
+    const parsed = parseLagSeries(text);
+    const samples = parsed.samples.map((sample) => ({ at: sample.at, values: { lagSeconds: sample.lagSeconds } }));
+    process.stdout.write(renderLagReport({
+      summary: summarize(samples, "lagSeconds"),
+      gaps: seriesGaps(samples, 5000),
+      malformed: parsed.malformed,
+      path: summaryPath,
+      expectedIntervalMs: 5000,
+    }) + NL);
+    return;
+  }
+  const out = outPath.length > 0 ? outPath : ".bark-lag.jsonl";
+  let failures = 0;
+  const started = Date.now();
+  while (Date.now() - started < watchSeconds * 1000) {
+    try {
+      const response = await fetch(server + "/health");
+      const reading = parseHealth(await response.json());
+      const at = new Date().toISOString();
+      appendFileSync(out, lagLine(reading, at) + NL);
+      process.stdout.write(at + "  lag " + (reading.lagSeconds === null ? "n/a" : reading.lagSeconds + "s") + "  events " + (reading.events ?? "?") + "  indexer " + (reading.indexerRunning === null ? "none" : "running") + NL);
+    } catch (error) {
+      failures += 1;
+      process.stderr.write("sample failed: " + (error instanceof Error ? error.message : String(error)) + NL);
+    }
+    if (Date.now() - started + 5000 > watchSeconds * 1000) break;
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+  const text = existsSync(out) ? readFileSync(out, "utf8") : "";
+  const parsed = parseLagSeries(text);
+  const samples = parsed.samples.map((sample) => ({ at: sample.at, values: { lagSeconds: sample.lagSeconds } }));
+  process.stdout.write(renderLagReport({ summary: summarize(samples, "lagSeconds"), gaps: seriesGaps(samples, 5000), malformed: parsed.malformed, path: out, expectedIntervalMs: 5000 }) + NL);
+  if (failures > 0) process.stdout.write("  fetch failures " + failures + " (not written as samples)" + NL);
+}
 
 async function runBasis(pair: string, json: boolean, chain: boolean, watchSeconds: number, outPathArg: string, summaryPath = ""): Promise<void> {
   if (summaryPath.length > 0) {
@@ -410,7 +453,7 @@ async function runWatch(seconds: number, json: boolean): Promise<void> {
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
-  const needsTarget = args.command !== "watch" && args.command !== "help";
+  const needsTarget = !["watch", "help", "lag"].includes(args.command);
   if (args.command === "help" || (needsTarget && args.target.length === 0)) {
     process.stdout.write(USAGE + String.fromCharCode(10));
     if (args.command !== "help") {
@@ -420,6 +463,17 @@ async function main(): Promise<void> {
   }
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
+  if (args.command === "lag") {
+    const at = process.argv.indexOf("--summary");
+    const summaryPath = at >= 0 ? (process.argv[at + 1] ?? "") : "";
+    const serverAt = process.argv.indexOf("--server");
+    const server = serverAt >= 0 ? (process.argv[serverAt + 1] ?? "http://127.0.0.1:8080") : "http://127.0.0.1:8080";
+    const watchAt = process.argv.indexOf("--watch");
+    const watchSeconds = watchAt >= 0 ? Number(process.argv[watchAt + 1] ?? "30") : 30;
+    await runLag(server, Number.isFinite(watchSeconds) && watchSeconds > 0 ? watchSeconds : 30, args.outPath, summaryPath);
+    return;
+  }
+
   if (args.command === "basis") {
     const summaryAt = process.argv.indexOf("--summary");
     const summaryPath = summaryAt >= 0 ? (process.argv[summaryAt + 1] ?? "") : "";

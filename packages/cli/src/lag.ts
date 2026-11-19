@@ -1,0 +1,93 @@
+import { detectGaps, parseSeries, summarize, type Gap, type Summary } from "@bark/series";
+
+const NL = String.fromCharCode(10);
+
+export interface HealthReading {
+  status: string;
+  events: number | null;
+  indexerRunning: boolean | null;
+  /** null means the server has no indexer, or has not completed a batch yet - not "zero lag". */
+  lagSeconds: number | null;
+  batches: number | null;
+}
+
+/**
+ * Read /health without inventing values.
+ *
+ * "No indexer" and "indexer with zero lag" are different states, and the endpoint already
+ * distinguishes them with null. Parsing keeps that distinction instead of coercing null to 0.
+ */
+export function parseHealth(payload: unknown): HealthReading {
+  if (typeof payload !== "object" || payload === null) {
+    throw new Error("health: expected an object");
+  }
+  const record = payload as Record<string, unknown>;
+  if (typeof record.status !== "string") {
+    throw new Error("health: no status field");
+  }
+  const indexer = record.indexer as Record<string, unknown> | null | undefined;
+  const lag = indexer?.lagSeconds;
+  const runs = indexer?.runs;
+  return {
+    status: record.status,
+    events: typeof record.events === "number" ? record.events : null,
+    indexerRunning: typeof indexer?.running === "boolean" ? (indexer.running as boolean) : null,
+    lagSeconds: typeof lag === "number" && Number.isFinite(lag) ? lag : null,
+    batches: typeof runs === "number" ? runs : null,
+  };
+}
+
+export interface LagSample {
+  at: string;
+  lagSeconds: number;
+  events: number;
+}
+
+/** One JSONL line, flat like every other series Bark records. */
+export function lagLine(reading: HealthReading, at: string): string {
+  return JSON.stringify({ at, lagSeconds: reading.lagSeconds ?? -1, events: reading.events ?? -1 });
+}
+
+export function parseLagSeries(text: string): { samples: LagSample[]; malformed: number } {
+  const parsed = parseSeries(text, ["lagSeconds"]);
+  return {
+    malformed: parsed.malformed,
+    samples: parsed.samples
+      .filter((sample) => sample.values.lagSeconds >= 0)
+      .map((sample) => ({
+        at: sample.at,
+        lagSeconds: sample.values.lagSeconds as number,
+        events: (sample.values.events as number | undefined) ?? -1,
+      })),
+  };
+}
+
+export function renderLagReport(input: {
+  summary: Summary | null;
+  gaps: Gap[];
+  malformed: number;
+  path: string;
+  expectedIntervalMs: number;
+}): string {
+  const lines: string[] = ["lag report " + input.path, ""];
+  if (input.summary === null) {
+    lines.push("  no usable samples (" + input.malformed + " malformed or null-lag line(s))");
+    return lines.join(NL);
+  }
+  lines.push(
+    "  samples   " + input.summary.samples + " over " + input.summary.spanSeconds + "s (expected every " + input.expectedIntervalMs / 1000 + "s)",
+    "  median    " + input.summary.median.toFixed(2) + "s",
+    "  mean      " + input.summary.mean.toFixed(2) + "s",
+    "  range     " + input.summary.min.toFixed(2) + " .. " + input.summary.max.toFixed(2) + "s",
+    "  malformed " + input.malformed + " line(s)",
+  );
+  if (input.gaps.length === 0) {
+    lines.push("  gaps      none: no interval exceeded twice the expected sampling period");
+  } else {
+    lines.push("  gaps      " + input.gaps.length + " (nobody was watching):");
+    for (const gap of input.gaps) {
+      lines.push("              " + gap.afterAt + " -> " + gap.beforeAt + "  " + gap.gapSeconds + "s");
+    }
+  }
+  return lines.join(NL);
+}
