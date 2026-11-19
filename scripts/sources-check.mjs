@@ -105,10 +105,11 @@ if (process.argv.includes("--update")) {
     " by scripts/sources-check.mjs: " + ok.length + " resolve, " + gated.length +
     (gated.length === 1 ? " is bot-gated" : " are bot-gated") +
     " (dead sources fail --check and must be removed). This appendix is regenerated, not hand-maintained.";
-  rewritten = rewritten.replace(/Every URL cited in this report\.[^
-]*
-/, sentence + "
-");
+  const NL = String.fromCharCode(10);
+  const outLines = rewritten.split(NL);
+  const at = outLines.findIndex((line) => line.startsWith("Every URL cited in this report."));
+  if (at >= 0) outLines[at] = sentence;
+  rewritten = outLines.join(NL);
   writeFileSync(join(ROOT, MAP), text.slice(0, text.indexOf("## Appendix B")) + rewritten, "utf8");
   console.log("appendix B rewritten with " + results.length + " rows");
 }

@@ -2664,7 +2664,7 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 27 unique sources, re-checked 2026-11-19 by scripts/sources-check.mjs: 26 resolve, 1 is bot-gated (documented in the findings as gated, not broken). Two sources recorded as gated earlier now resolve, which is what a re-check is for. This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 27 unique sources, re-checked 2026-11-19 by scripts/sources-check.mjs: 26 resolve, 1 is bot-gated (dead sources fail --check and must be removed). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
