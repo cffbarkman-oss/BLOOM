@@ -1,0 +1,417 @@
+{
+  "id": "live-2026-11-19",
+  "capturedAt": "2026-11-19T13:11:10.336Z",
+  "endpoint": "https://solana-rpc.publicnode.com",
+  "address": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+  "note": "A public RPC endpoint serving getSignaturesForAddress and getTransaction, decoded by the repository's own client and decoder. No API key.",
+  "fetch": {
+    "transactions": 25,
+    "ms": 2072,
+    "msPerTransaction": 83
+  },
+  "summary": {
+    "reverted": 9,
+    "successful": 16,
+    "withProgramData": 12,
+    "tradesDecoded": 8
+  },
+  "records": [
+    {
+      "signature": "5mU4oeLtqXi6LHVsu4pWMTSn1cojhPfN4Vm7D151BiKNeaABkgKdedH47yxs1ynE9bbJ7sFBoeyRF3ZiakaUd4Qx",
+      "slot": 471347752,
+      "blockTime": 1795093869,
+      "reverted": true,
+      "logLines": 3,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "42UbndLiuhHeQN1y7LHJE8E7Vscwy52H49k8GQeE87Q3QucrFHmReHq7d63gsE6zvEDMBeywR5dwLAxAgS3mEsUL",
+      "slot": 471347752,
+      "blockTime": 1795093869,
+      "reverted": false,
+      "logLines": 41,
+      "programDataLines": 1,
+      "trades": [
+        {
+          "mint": "DnxrFm5s6phaic1WWrHYgyMZoA72Q5qV97p9x8RpUGTA",
+          "side": "sell",
+          "trader": "C4uLBRwfqY9QwBDNBuYu8EeW3k4UqBKD4gjZ36zFAcFH",
+          "price": 0.00012141489448251067,
+          "baseSize": "766421619",
+          "quoteSize": "93055"
+        }
+      ],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "3iCCz1KwhCNJTEpEZMyknNprssLZ38xr5gQbCDsMBGgPzaZ1dRFg1od81SaoTdiNcrrsEQCRz1pUWHe8ED5uSVT5",
+      "slot": 471347752,
+      "blockTime": 1795093869,
+      "reverted": false,
+      "logLines": 13,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "4Es3YGaJZ3cANVAahTyCVDkucax9PsHYv1N3drHJtYnQaoqTMedaDoopkRtME5HHoNy34HQjiQ6BPVXyynjFqiQg",
+      "slot": 471347752,
+      "blockTime": 1795093869,
+      "reverted": false,
+      "logLines": 13,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "5bC5uM5hwks4Q1Ma1KpDXWffSGeyL5CkvAkXx9zA2cYjBrhFT5g8m3qDXwGTQb2E53vbGAXHttjafAaUaRiDm4uM",
+      "slot": 471347752,
+      "blockTime": 1795093869,
+      "reverted": false,
+      "logLines": 76,
+      "programDataLines": 1,
+      "trades": [
+        {
+          "mint": "3wb9NJdUe7jTD7yAhi9bq9cjELhvbGfXnPnXB4GWpump",
+          "side": "buy",
+          "trader": "CBBZz9oAfMUDWsEc4XRVgiU4MPRm3PJtzrPWnsLhJpAv",
+          "price": 0.0000023516090081308447,
+          "baseSize": "83578183414181",
+          "quoteSize": "196543209"
+        }
+      ],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "4RYPJTnAQryQxnqDaRYW7M5Bv25iSHHXqTxQUwM6KdbDqoZb4CdisEYFLXQcgsS4Hq1zxHjqGssNWFxQvLbBn9HY",
+      "slot": 471347752,
+      "blockTime": 1795093869,
+      "reverted": false,
+      "logLines": 29,
+      "programDataLines": 2,
+      "trades": [
+        {
+          "mint": "CrkjP7nvzHrpZPS7JMvy8JducEYuCpVgtkWow3pzpump",
+          "side": "sell",
+          "trader": "BwWK17cbHxwWBKZkUYvzxLcNQ1YVyaFezduWbtm2de6s",
+          "price": 0.000013498567947092142,
+          "baseSize": "862764409206",
+          "quoteSize": "11646084"
+        }
+      ],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "27jjDvHpDuCBPdjXLWrRJ5kGENkUbuJiwSByPFTyDnDo2Ut1vEEFkdb1FiDJS4GZPuvk8NVUSqZb5oUHzfAjN6yc",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": true,
+      "logLines": 3,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "ziqjMUwMjL15N6Pxey9rMvVa8pu7FSYZAwtWovPvDsobrkn2SRXs2F42fHKGZr54xVXHHU8EMgdpv5QZE4EdzeC",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": true,
+      "logLines": 3,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "McJz9M582TQLHV9pzfiTw9bWXyh3vT7AHaHx46hLyCqmZweGLCMWpKpPU8npGXPb2ayBVYMxmKVMGVNGk5embFZ",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 29,
+      "programDataLines": 2,
+      "trades": [
+        {
+          "mint": "3wb9NJdUe7jTD7yAhi9bq9cjELhvbGfXnPnXB4GWpump",
+          "side": "sell",
+          "trader": "BwWK17cbHxwWBKZkUYvzxLcNQ1YVyaFezduWbtm2de6s",
+          "price": 0.000002557625866850307,
+          "baseSize": "7883603016899",
+          "quoteSize": "20163307"
+        }
+      ],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "2r8gSqvCbUGfzmb2oayHkwxYT2k4T5FAGLte3abh4J7Yfy5GQ3V17ekjFYZuy724ftEhh5fHb7NvBRVe4pKifGXc",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 71,
+      "programDataLines": 3,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 1,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "2LDdSVk9zNwLthgfANgstznUjzv5NvqAmJV9hS2L2fasX7B14oSmiyBUpWuYvh6S3hLLGDyoXYUKwhhCTsGAtEyP",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": true,
+      "logLines": 3,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "2SWD17D2WLogQ3YciRVYxwxYxwj9GDfHrXRbUSS1K2ytWiYh7BCcPHErgz5s8n8FxzFS6voaP1G7phHJh9pxqwmh",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": true,
+      "logLines": 32,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "5BeYEuG9sDijUeQZtZdYqhnwqWBFbht5jJXkPRYBy1djdHWPcimrQvYzqRiTEgidumXWQm9gXGVJ2EMZjcUWNM7a",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": true,
+      "logLines": 32,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "4qWnBfidTqJtH3aTKZzFcvXjdwzdfiJzybfAyDP4PCjgRNnznT7KBRpod7aDFGqsm4ANDJTEdu4v5Be2jNkzrS1d",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": true,
+      "logLines": 32,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "38rqpNVzJ2dEMoa9ZeXSApu1UeVnAjiEhSozSKtdwmxBZTFaoUg1ZiDA3SZfvFqWWL1HqqMqrQuMtZdGYzdYAqHL",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 69,
+      "programDataLines": 3,
+      "trades": [
+        {
+          "mint": "C3fSpJxcLTYZ7JDkmsE9ei4UnnFBsWZptCWjz2PZpump",
+          "side": "buy",
+          "trader": "G2oZrd1kAUrWE1E4YPZoMi9euBeGgvtKVj5CHSdwazx",
+          "price": 0.00007554517291646597,
+          "baseSize": "1741724850448",
+          "quoteSize": "131578905"
+        }
+      ],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "4bhBVmSMNvN8qsse9VQ35rpncnqzCcik6i5GScTpMtRVU1GQS9QYMLePGzu4kbAkBUgcND15mbXm2N2fEdP44cF5",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 27,
+      "programDataLines": 1,
+      "trades": [
+        {
+          "mint": "Aa7X3V6ovKe8q2BKC45sMrMagGq4KTjD36QeMV4Mpump",
+          "side": "sell",
+          "trader": "AxTyWTZp2UsinUkiXJGvuRxwmBNj5wL2BCwWSxLSUbgq",
+          "price": 3.9868324301294375e-7,
+          "baseSize": "190875842749",
+          "quoteSize": "76099"
+        }
+      ],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "6Y91m6bzV1odgnzNUbsf7hvXrU57zrccdLzG963WurGGQLivPCeRKuDoWY1NC7fvvBVQamfuazKUF1iiQgyY3Wv",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 124,
+      "programDataLines": 3,
+      "trades": [
+        {
+          "mint": "3LxAanRx5DLwLTNuAsquANu3wp4Ck2tjbdqGjdgTpump",
+          "side": "buy",
+          "trader": "9j5N7EUG3uBznxwJdEG32LFuGikRmoxoai5V6ALoTDLq",
+          "price": 0.00010285679869425759,
+          "baseSize": "391973933778",
+          "quoteSize": "40317184"
+        }
+      ],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "63csT4YyZbu9p4MzEqn7KMHStJwbMqwuyCBtuAVWn3CMLZinuE5aQMeBMViKnfGCxvyw2XtGQ9YdFnRoNKSQvex2",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": true,
+      "logLines": 3,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "445CMuJ2m3EG3ENNuFVtnm9k49PFqEcwPdBmYraw2LXGrYfqo28XkMu4S9nvcL9sumfQG73i4AEypKrxFZVWVHr4",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 34,
+      "programDataLines": 4,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "2CCsihgrB7bgURsiVvDoYpuFp6vkQjeMsreGS6hnaaUDPnZ8uBdDQ5pDb7dMHeAhV1JdPk8d6zDPdfCAifrMsmPf",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 58,
+      "programDataLines": 7,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "5GayvKpFG5nrLM91jbHJTKzPDE8tKBxadHT1sPfZ1M9XTqjqbrvcQHiELsaXz1iUspaLFyC4tRwZ1bA9dgoXit1J",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 13,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "2jui1oVSA7mtVHCX4v1bZdbz2Zav7aPg33Vvami9vdRhpjMvhKoQTcVBLHkwXQuwGqb1Pj3T5tYiQELqtZ6rgGhD",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 77,
+      "programDataLines": 3,
+      "trades": [
+        {
+          "mint": "DnxrFm5s6phaic1WWrHYgyMZoA72Q5qV97p9x8RpUGTA",
+          "side": "buy",
+          "trader": "AxGHgijbrEJzBhwR6k4GMf4Au6neVB17EYhQGp4x38nM",
+          "price": 0.00012154230534205879,
+          "baseSize": "536916301006",
+          "quoteSize": "65258045"
+        }
+      ],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "cHhAD7WT4dKdnG7Wh7sDy1YTcJokmgGE7snz8DYeuMgxPGKhoCTGxa4HF8EHUPVLRXkvgzyGq9gTDJwqtmmsk6B",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": true,
+      "logLines": 3,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "2nbauCFNxtLUvvj5TvFLJK38uqJ47hFy5jZzmg4bXbrkMMVLhRGcNkwger4ydTbFqTQ3MD3SaAedDzLDk72zT1bK",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 81,
+      "programDataLines": 3,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    },
+    {
+      "signature": "2MsmmGv49yVYGjL5wtpzMgczw1txn5DqhNFKGCuNsFYXAFMNACBptr19cgS5inVHZ6vx1GAMvbjkVjfPhuBkNPD2",
+      "slot": 471347753,
+      "blockTime": 1795093870,
+      "reverted": false,
+      "logLines": 34,
+      "programDataLines": 0,
+      "trades": [],
+      "unreadable": 0,
+      "unpriceable": 0,
+      "version": null,
+      "versionChecked": false
+    }
+  ]
+}

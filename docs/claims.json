@@ -294,7 +294,7 @@
         "runner",
         "server"
       ],
-      "evidence": "event contract, indexer with version and mint-coverage diagnostics, mint-indexed store, scheduler",
+      "evidence": "event contract, indexer, mint-indexed store, scheduler, decoders, and a live decode of 8 trades from 25 mainnet transactions",
       "tests": [
         "a failed transaction is skipped, not indexed as a trade"
       ]

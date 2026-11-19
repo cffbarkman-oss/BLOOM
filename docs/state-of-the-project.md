@@ -31,6 +31,7 @@ coverage audit of all 32 targets. The code is **33 packages and 589 tests**, all
 | Authentication is real | hashed keys, scopes, per-key windows, strict bearer parsing |
 | Fee, reserve and migration arithmetic is exact | splits sum to the whole; dust assigned explicitly |
 | One live hop works | a real getAccountInfo returned owner=Tokenkeg at 172 ms (2026-11-19) |
+| Live indexing works | 25 mainnet transactions from a public RPC, 8 trades decoded at 83 ms each, no API key (docs/live-indexing.md) |
 
 ## What is assumed, not verified
 
