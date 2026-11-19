@@ -49,7 +49,7 @@ export function renderCandleSummary(summary: CandleSummary, mint: string, store:
       (summary.change === null ? " (change needs two candles)" : " (" + (summary.change * 100).toFixed(1) + "% over this window)"),
     "  range      " + (summary.low as number).toPrecision(6) + " .. " + (summary.high as number).toPrecision(6),
     "",
-    "  chart only: identity, risks and concentration need config, so they are not shown",
+    "  chart only: identity and concentration come from config, not from here",
     "  the percentage describes the stored window, not the token's life",
   );
   return lines.join(NL);
@@ -70,6 +70,8 @@ export interface PageFacts {
   lastPrice: number | null;
   /** The launch phase, when a launch config was supplied; null means not configured, not "curve". */
   phase: string | null;
+  /** Supplied risk factors; null means not configured, never an empty list pretending to be clean. */
+  risks: RiskFactor[] | null;
   /** Facts the page would show that this command cannot know without config. */
   missing: string[];
 }
@@ -86,13 +88,15 @@ export function summarisePage(
   trades: Array<{ timestamp: number; price: number }>,
   candles: Array<{ time: number }>,
   launch: LaunchFacts | null = null,
+  risks: RiskFactor[] | null = null,
 ): PageFacts {
   const times = trades.map((trade) => trade.timestamp).filter((time) => Number.isFinite(time));
   const firstAt = times.length === 0 ? null : Math.min(...times);
   const lastAt = times.length === 0 ? null : Math.max(...times);
   const lastPrice = trades.length === 0 ? null : (trades[trades.length - 1] as { price: number }).price;
-  const missing = ["identity", "risk factors", "holder concentration", "authenticity"];
+  const missing = ["identity", "holder concentration", "authenticity"];
   if (launch === null) missing.unshift("launch phase");
+  if (risks === null) missing.splice(missing.indexOf("identity") + 1, 0, "risk factors");
   return {
     trades: trades.length,
     candles: candles.length,
@@ -101,6 +105,7 @@ export function summarisePage(
     spanSeconds: firstAt === null || lastAt === null ? null : lastAt - firstAt,
     lastPrice,
     phase: launch === null ? null : launchPhase(launch),
+    risks,
     missing,
   };
 }
@@ -121,7 +126,75 @@ export function renderPageFacts(facts: PageFacts, mint: string, store: string): 
   if (facts.phase !== null) {
     lines.push("  phase      " + facts.phase + " (from the supplied launch config)");
   }
+  if (facts.risks !== null && facts.risks.length > 0) {
+    lines.push(renderRisks(facts.risks));
+  }
   lines.push("", "  not shown  " + facts.missing.join(", ") + " (need config, not inferred)");
   return lines.join(NL);
+}
+
+
+import type { RiskFactor, Severity } from "@bark/tokenpage";
+
+export interface RiskParse {
+  risks: RiskFactor[];
+  problems: string[];
+}
+
+const SEVERITIES: Severity[] = ["low", "medium", "high"];
+
+/**
+ * Read risk factors from a supplied file.
+ *
+ * Risks are fetched from a key-gated provider in production, so the page can only show them when
+ * someone supplies them. This parser refuses anything it cannot print honestly: an unknown severity,
+ * a sentence that is really a score, a duplicate id. A risk list is a claim about a token, and a
+ * malformed claim is worse than an absent one.
+ */
+export function parseRiskConfig(payload: unknown): RiskParse {
+  const problems: string[] = [];
+  if (!Array.isArray(payload)) {
+    return { risks: [], problems: ["risks: expected an array"] };
+  }
+  const risks: RiskFactor[] = [];
+  const seen = new Set<string>();
+  payload.forEach((entry, index) => {
+    if (typeof entry !== "object" || entry === null) {
+      problems.push("risk " + (index + 1) + ": not an object");
+      return;
+    }
+    const record = entry as Record<string, unknown>;
+    const id = record["id"];
+    const severity = record["severity"];
+    const sentence = record["sentence"];
+    if (typeof id !== "string" || id.trim().length < 2) {
+      problems.push("risk " + (index + 1) + ": id is missing or too short");
+      return;
+    }
+    if (typeof severity !== "string" || !SEVERITIES.includes(severity as Severity)) {
+      problems.push("risk " + id + ": severity must be low, medium or high");
+      return;
+    }
+    if (typeof sentence !== "string" || sentence.trim().length < 10) {
+      problems.push("risk " + id + ": sentence must be a sentence a user can act on");
+      return;
+    }
+    if (seen.has(id)) {
+      problems.push("risk " + id + ": duplicate id");
+      return;
+    }
+    seen.add(id);
+    const evidence = typeof record["evidence"] === "string" ? record["evidence"] : undefined;
+    risks.push({ id, severity: severity as Severity, sentence, ...(evidence !== undefined ? { evidence } : {}) });
+  });
+  const order: Record<Severity, number> = { high: 0, medium: 1, low: 2 };
+  risks.sort((a, b) => order[a.severity] - order[b.severity] || a.id.localeCompare(b.id));
+  return { risks, problems };
+}
+
+export function renderRisks(risks: RiskFactor[]): string {
+  const lines = ["  risks      " + risks.length + " supplied by file (not fetched):"];
+  for (const risk of risks) lines.push("             [" + risk.severity + "] " + risk.id + ": " + risk.sentence);
+  return lines.join(String.fromCharCode(10));
 }
 

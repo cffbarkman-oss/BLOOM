@@ -81,3 +81,28 @@ showing two phases for one token has no phase at all.
 
 No config means no phase line and "launch phase" stays in the not-shown list. Supplying config
 removes a fact from the unknown list; it never fills one in.
+
+---
+
+## Supplying risk factors
+
+    bark-recon page <mint> --store events.jsonl --risks risks.json
+
+    risks      2 supplied by file (not fetched):
+               [high] mint-authority: the mint authority can still print tokens
+               [medium] thin-liquidity: liquidity is thin enough to move the price sharply
+
+    not shown  identity, holder concentration, authenticity
+
+Risks are a key-gated fetch in production, so the page can only show them when someone supplies
+them. The parser refuses anything it cannot print honestly:
+
+| Refused | Why |
+| --- | --- |
+| severity outside low/medium/high | a "critical" nobody defined sorts nowhere |
+| a sentence under ten characters | that is a label, not something a user can act on |
+| a duplicate id | the same risk shown twice reads as two risks |
+
+A malformed file exits 2 and names the problem; the page never renders a partial risk list as if it
+were complete. And the render says "supplied by file (not fetched)" because where a fact came from is
+part of the fact.

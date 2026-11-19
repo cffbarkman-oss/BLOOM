@@ -17,7 +17,7 @@ import {
 } from "@bark/pumpfun";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
-import { renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
+import { parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
@@ -52,7 +52,7 @@ const USAGE = [
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
-  "  bark-recon page <mint> [--store events.jsonl] [--launch launch.json] [--out chart.svg] [--json]",
+  "  bark-recon page <mint> [--store events.jsonl] [--launch launch.json] [--risks risks.json] [--out chart.svg]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -185,7 +185,22 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
       fail("page: could not read launch config: " + (error instanceof Error ? error.message : String(error)), 2);
     }
   }
-  const facts = summarisePage(trades, candles, launch);
+  let risks = null;
+  const risksPath = process.argv.includes("--risks") ? (process.argv[process.argv.indexOf("--risks") + 1] ?? "") : "";
+  if (risksPath.length > 0) {
+    if (!existsSync(risksPath)) fail("page: no such risks file: " + risksPath, 2);
+    try {
+      const parsedRisks = parseRiskConfig(JSON.parse(readFileSync(risksPath, "utf8")));
+      if (parsedRisks.problems.length > 0) {
+        for (const problem of parsedRisks.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
+        fail("page: the risks file has " + parsedRisks.problems.length + " problem(s)", 2);
+      }
+      risks = parsedRisks.risks;
+    } catch (error) {
+      fail("page: could not read risks: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  }
+  const facts = summarisePage(trades, candles, launch, risks);
   const summary = summariseCandles(candles);
   if (json) {
     process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary }, null, 2) + String.fromCharCode(10));
