@@ -70,6 +70,49 @@ test("health reports the store size", async () => {
   assert.ok(response.headers.get("ratelimit-limit"));
 });
 
+test("health says null when this server does not fill the store", async () => {
+  const response = await fetch(base + "/health");
+  const body = (await response.json()) as { indexer: unknown };
+  assert.equal(body.indexer, null, "no indexer here is not the same as a healthy one");
+});
+
+test("health reports degraded and a lag when the indexer is failing", async () => {
+  const stub = {
+    status: () => ({
+      running: true,
+      runs: 3,
+      failures: 2,
+      consecutiveFailures: 2,
+      lastRunAt: 1_700_000_000_000,
+      // last success was five seconds before the server's clock
+      lastSuccessAt: 1_700_000_000_000 - 5_000,
+      nextDelayMs: 4_000,
+      lastError: "provider down",
+    }),
+  };
+  const own = createServer({
+    store: new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-health-")), "e.jsonl")),
+    indexer: stub,
+    now: () => 1_700_000_000,
+  });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const response = await fetch("http://127.0.0.1:" + address.port + "/health");
+    const body = (await response.json()) as {
+      status: string;
+      indexer: { consecutiveFailures: number; lagSeconds: number; lastError: string };
+    };
+    assert.equal(body.status, "degraded");
+    assert.equal(body.indexer.consecutiveFailures, 2);
+    assert.equal(body.indexer.lagSeconds, 5);
+    assert.equal(body.indexer.lastError, "provider down");
+  } finally {
+    own.close();
+  }
+});
+
 test("trades paginate with a cursor", async () => {
   const first = await fetch(base + "/trades?limit=2");
   const page = (await first.json()) as { items: Array<{ id: string }>; nextCursor?: string };

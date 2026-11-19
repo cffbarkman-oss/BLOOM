@@ -1,0 +1,47 @@
+# Health
+
+`GET /health` answers one question in two parts: **is the store there** and **is anything filling it**.
+
+~~~json
+{ "status": "ok", "events": 8123, "lastEventAt": 1763200042,
+  "indexer": { "running": true, "runs": 940, "consecutiveFailures": 0,
+               "lastSuccessAt": 1763200042000, "lagSeconds": 4, "lastError": null } }
+~~~
+
+---
+
+## Three states, deliberately distinguishable
+
+| Response | Meaning |
+| --- | --- |
+| `indexer: null` | this server reads a store it does not fill - a separate writer, or no writer |
+| `status: "ok"` with `consecutiveFailures: 0` | the loop is running and recently succeeded |
+| `status: "degraded"` | the loop is running and failing, with the error and the lag attached |
+
+The first is the one worth arguing for. A health endpoint that reports "ok" because it can read a
+file is worse than one that reports nothing: it turns a dead pipeline into a green check, which is
+the same failure as an unrun risk check reported as "no risks found".
+
+---
+
+## Lag, not just liveness
+
+`lagSeconds` is how long since the last successful run. A running loop that has not succeeded in ten
+minutes is down in every way that matters, and `running: true` would hide it.
+
+---
+
+## What it does not do
+
+- **No readiness versus liveness split.** One endpoint, one verdict; a Kubernetes probe would want
+  two.
+- **No dependency checks.** The store is a file here; a database check belongs to the deployment that
+  has one.
+- **No history.** Current status only - the per-route request history lives at `/metrics`.
+
+---
+
+## Tests
+
+Two server tests: no indexer reports `null` rather than a healthy-looking object, and a failing
+indexer reports `degraded` with its failure count, error and a five-second lag.

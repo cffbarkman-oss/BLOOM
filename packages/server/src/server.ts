@@ -14,7 +14,7 @@ import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders 
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
-import { pageFromStore, type FileEventStore, type PageInputs } from "@bark/runner";
+import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
 
 /**
@@ -44,6 +44,13 @@ export interface ServerOptions {
    * the credential was wrong - a deployment with no keys cannot be logged into by guessing.
    */
   keys?: KeyStore;
+  /**
+   * The indexing loop, when one is running in this process.
+   *
+   * Absent means this server reads a store it does not fill - a real deployment shape (a separate
+   * writer), and health says null rather than reporting a healthy pipeline it cannot see.
+   */
+  indexer?: { status(): SchedulerStatus };
 }
 
 interface RouteContext {
@@ -55,6 +62,7 @@ interface RouteContext {
   pages: Map<string, PageRegistration>;
   now: number;
   metrics: ServerMetrics;
+  indexer: { status(): SchedulerStatus } | null;
 }
 
 /** Bigints become strings: JSON has no integer wide enough for lamports. */
@@ -183,7 +191,17 @@ export function createServer(options: ServerOptions): Server {
       // verified: fall through to dispatch, whose fallback answers 501 for routes with no handler
     }
 
-    const ctx: RouteContext = { req, res, url, params: match.params, store: options.store, pages, now: at, metrics };
+    const ctx: RouteContext = {
+      req,
+      res,
+      url,
+      params: match.params,
+      store: options.store,
+      pages,
+      now: at,
+      metrics,
+      indexer: options.indexer ?? null,
+    };
     try {
       dispatch(match.route.path, ctx, requestId, headers);
     } catch (error) {
@@ -201,10 +219,31 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   const { res, url, params, store } = ctx;
 
   if (path === "/health") {
+    const indexerStatus = ctx.indexer?.status() ?? null;
+    const lagSeconds =
+      indexerStatus?.lastSuccessAt == null
+        ? null
+        : Math.max(0, Math.floor(ctx.now - indexerStatus.lastSuccessAt / 1000));
     json(
       res,
       200,
-      { status: "ok", events: store.size(), lastEventAt: store.all().slice(-1)[0]?.blockTime ?? null },
+      {
+        status: indexerStatus !== null && indexerStatus.consecutiveFailures > 0 ? "degraded" : "ok",
+        events: store.size(),
+        lastEventAt: store.all().slice(-1)[0]?.blockTime ?? null,
+        // null means "no indexer here", not "indexer healthy": the two must not look alike
+        indexer:
+          indexerStatus === null
+            ? null
+            : {
+                running: indexerStatus.running,
+                runs: indexerStatus.runs,
+                consecutiveFailures: indexerStatus.consecutiveFailures,
+                lastSuccessAt: indexerStatus.lastSuccessAt,
+                lagSeconds,
+                lastError: indexerStatus.lastError,
+              },
+      },
       headers,
     );
     return;

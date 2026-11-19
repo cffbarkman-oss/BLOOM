@@ -27,9 +27,9 @@ needs a credential or a running system, partial-human needs a person to label or
 | 15 | Graduated-token coverage via PumpSwap | built | 24 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 44 | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 37 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
-| 18 | Public explainable metrics API | partial-code | 35 | route table, server answering health, trades, candles, derived metrics, pages and SVG charts, hashed keys and per-key rate windows |
+| 18 | Public explainable metrics API | partial-code | 37 | route table, server answering health, trades, candles, derived metrics, pages and SVG charts, hashed keys and per-key rate windows |
 | 19 | Honeypot detection via sell simulation | partial-deploy | 10 | request builder and classifier built; live run needs a funded account |
-| 20 | Instrument the four latency gaps | partial-deploy | 7 | span schema, percentiles and budgets built; a key-gated /metrics route now serves per-route counts and p50/p99, still no production data |
+| 20 | Instrument the four latency gaps | partial-deploy | 7 | span schema, percentiles and budgets built; key-gated /metrics and /health report request and indexer liveness, still no production data |
 | 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
 | 23 | Risk factors inline | built | 37 | GoPlus factors, one per authority |
