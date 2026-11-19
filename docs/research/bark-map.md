@@ -158,7 +158,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F39 | Entity resolution: the funding graph plus four cheap amplifiers | Scope 5: detection, sentiment and entity resolution |
 | F28 | Bot economics: a 1% take rate wrapped around a rewards flywheel | Scope 6: monetisation, growth loops and onboarding |
 | F29 | Cashback tiers are a retention engine, not a discount | Scope 6: monetisation, growth loops and onboarding |
-| F30 | Multi-level referral is the actual moat | Scope 6: monetisation, growth loops and onboarding |
+| F30 | Multi-level referral is the most consistently copied growth mechanic | Scope 6: monetisation, growth loops and onboarding |
 | F31 | Onboarding is Telegram for bots, embedded wallets for web terminals | Scope 6: monetisation, growth loops and onboarding |
 | F32 | Detection research is thin in the open, which is the opportunity | Scope 6: monetisation, growth loops and onboarding |
 | F33 | Charting: lightweight-charts is the only realistic default, Advanced Charts is a licence decision | Scope 6: charting and order-entry UX |
@@ -1515,7 +1515,7 @@ public documentation fetched 2026-11-18.
 - **Risks:** cashback + referrals can stack into negative unit economics; model it before launch.
 - **Tags:** VERIFIED (docs page with the full tier table).
 
-### F30 - Multi-level referral is the actual moat
+### F30 - Multi-level referral is the most consistently copied growth mechanic
 
 - **Category:** distribution. **URLs:** docs.bonkbot.io/rewards/referrals, docs.trojan.com/trojan-arena/referral-system
 - **How it works (VERIFIED):**
@@ -1525,8 +1525,18 @@ public documentation fetched 2026-11-18.
     "Referral Honors" levels starting at **27.5% total revenue share** and rising with rank and
     referral quests; cashback up to **45%** is promoted through the Arena.
   - Both tie referral earnings to a **rank** progression, which converts a payout into a game.
-- **Why it matters for Bark:** these referral graphs are the reason a bot with a worse UI keeps its
-  volume. A user who earns from three levels does not switch for a better chart.
+  - **Axiom** documents a **three-tier** revenue share - **30% / 3% / 2%** of its net fee - with
+    worked examples and a cross-chain payout in SOL, BSC and Ethereum (F35). That makes it a third
+    product and the first *terminal* rather than bot, which is what upgrades this from a pattern to
+    a convention.
+- **Why it matters for Bark:** these graphs are why a bot with a worse UI can keep its volume - a
+  user who earns from three levels has a reason not to switch for a better chart.
+- **What the evidence does not show:** that referral *causes* retention. Three products document the
+  mechanic; none publishes a churn comparison against a no-referral cohort. The connection is
+  plausible and consistent with how the products market themselves, but by this document's own
+  standard (F46: association is not causation) the retention claim is **INFERRED**, not verified.
+  What is verified is narrower and still actionable: every product that documents growth at all has
+  a multi-tier referral, and the tier counts differ (3, 3 and 5).
 - **How Bark should build it:** on-chain referral attribution, one claim transaction, and a public
   page per referrer showing earnings and the wallets they brought in. Three tiers is enough;
   five is a recruitment pyramid and invites the wrong users.
@@ -2027,8 +2037,10 @@ traffic or on-chain data, and **?** means not observable from public sources - n
    a product that always shows the evidence.
 3. **Authenticity as a first-class object.** Aka has isOg/isFake; nobody else does. Nobody has
    signed creator claims that survive a copycat launch.
-4. **Settlement truth.** No public terminal distinguishes expired from reverted from landed in the
-   UI. This is a small implementation and a large trust win.
+4. **Settlement truth.** Among the terminals whose documentation could be read, none distinguishes
+   expired from reverted from landed in the UI - and the four targets that are gated (Photon, BullX,
+   Bloom, Arkham) cannot be checked, so this is a claim about documented products, not all products.
+   If it holds, it is a small implementation and a large trust win.
 5. **Auditable launch mechanics.** Reserved supply exists (Aka) but is not computable by users from
    public state in any product I could observe. Making the release schedule verifiable end to end
    would be genuinely new.
