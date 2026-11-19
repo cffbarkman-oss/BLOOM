@@ -2567,7 +2567,7 @@ Three readings of this table:
 - **Phantom and Hyperliquid move from shallow to medium (OBSERVED):** Phantom's docs and a 21KB
   llms.txt are public; Hyperliquid publishes an llms.txt of 21KB covering HyperCore and HyperEVM, and
   its /info endpoint answers 405 to GET, which is the correct method rejection for a POST-only API.
-- **Coverage after 76 rounds: 7 deep, 18 medium, 5 shallow, 2 blocked of 32.** The five remaining
+- **Coverage on 2026-11-19: 7 deep, 18 medium, 4 shallow, 3 blocked of 32.** The five remaining
   shallow targets (BullX, Padre, Maestro, Backpack, Binance Web3 Wallet) are access problems, not
   method problems, and the two blocked ones have now failed the same five approaches twice.
 ---

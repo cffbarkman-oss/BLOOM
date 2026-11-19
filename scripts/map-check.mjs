@@ -192,6 +192,32 @@ if (auditRows.length < 25) {
   errors.push("the coverage audit has " + auditRows.length + " rows; the brief names 29 targets");
 }
 
+
+// the coverage summary counts must equal the table it summarises
+const auditAll = [...((text.split("## Coverage audit")[1] ?? "").split("## Appendix A")[0]).matchAll(/^\| ([^|]+?) \| (Deep|Medium|Shallow|Blocked)[^|]*\| ([^|]*?) \|$/gm)].map((m) => m[2]);
+const summary = text.match(/Coverage (?:after \d+ rounds|on \d{4}-\d{2}-\d{2}): (\d+) deep, (\d+) medium, (\d+) shallow, (\d+) blocked of (\d+)\./i);
+if (summary === null) {
+  errors.push("the coverage summary line is missing or unparseable");
+} else {
+  const actual = {
+    deep: auditAll.filter((d) => d === "Deep").length,
+    medium: auditAll.filter((d) => d === "Medium").length,
+    shallow: auditAll.filter((d) => d === "Shallow").length,
+    blocked: auditAll.filter((d) => d === "Blocked").length,
+  };
+  const claimed = {
+    deep: Number(summary[1]), medium: Number(summary[2]), shallow: Number(summary[3]), blocked: Number(summary[4]), total: Number(summary[5]),
+  };
+  for (const key of ["deep", "medium", "shallow", "blocked"]) {
+    if (claimed[key] !== actual[key]) {
+      errors.push("coverage summary says " + claimed[key] + " " + key + " but the table has " + actual[key]);
+    }
+  }
+  if (claimed.total !== auditAll.length) {
+    errors.push("coverage summary says " + claimed.total + " targets but the table has " + auditAll.length);
+  }
+}
+
 const checkOnly = process.argv.includes("--check");
 if (errors.length > 0) {
   console.log("map references failed:");
