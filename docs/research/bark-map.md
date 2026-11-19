@@ -77,6 +77,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -127,6 +128,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F54 | pump.fun trades already carry trader and side; the PnL gap was wiring, not research | Scope 5: where attribution data actually lives |
 | F55 | Creator-signed claims close the lookalike gap, using signing that already existed | Scope 5: proving which token is the original |
 | F56 | Alerts are filters over transactions, not conditions over prices | Scope 6: automation, limit orders and migration sniping |
+| F57 | MEV protection is specified by the senders, and it is a latency trade-off with a price | Scope 4: what the data layer actually costs |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1191,6 +1193,38 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
   because this table has a shelf life.
 - **Tags:** VERIFIED (four pricing pages fetched 2026-11-19).
 
+### F57 - MEV protection is specified by the senders, and it is a latency trade-off with a price
+
+- **Category:** infrastructure. **URLs:** docs.nextblock.io/api/submit-transaction,
+  docs.nextblock.io/api/quic-transaction-submission, docs.jito.wtf/lowlatencytxnsend
+- **What the terminals say:** GMGN exposes an **"anti-MEV" toggle** in its buy and sell settings,
+  documented as a setting next to slippage. No terminal in this research states which sender it
+  routes through, which tip it pays, or what the toggle actually changes.
+- **What the senders say (VERIFIED, fetched 2026-11-19):**
+  - **NextBlock's submit endpoint names the protections as request flags**:
+    frontRunningProtection, revertOnFail, disableRetries, snipeTransaction. They exist on the HTTP
+    and gRPC paths.
+  - **The fastest path does not have them.** NextBlock's QUIC submission is documented as the
+    lowest-latency route and explicitly **not** carrying those flags: "use HTTP or gRPC instead if
+    you need front-running protection".
+  - **It has a price and a rate**: free tier at 1 TX per 10 seconds, then 249 / 749 / 1,749 USD per
+    month at 5 / 20 / 50 TPS, all with dedicated SWQoS.
+  - **Jito's route** is a tip-bearing submission with BAM/FullSend as the current surface (F45),
+    which is a different protection model: pay for inclusion ordering rather than route around
+    searchers.
+- **Why this matters for Bark:** the terminal toggle is the visible third of a decision with three
+  parts - **sender, flag, tip** - and a cost measured in dollars per TPS. A product that shows a
+  switch and hides the other three is selling a feeling.
+- **The trade-off worth stating plainly:** latency and protection pull in opposite directions on the
+  same infrastructure. NextBlock's own docs say the fastest path lacks the protection flags, so "the
+  fastest" and "the safest" cannot both be true for a given configuration.
+- **How Bark should build it:** make the policy **per order** (it belongs with slippage and priority,
+  per F53), name the sender and the flag in the confirmation, and show the cost. Do not show a
+  toggle whose meaning changes between providers.
+- **Risks:** a protection claim that fails once destroys more trust than never making it. F47 measured
+  28 million sandwich attacks against flow that was intended to be protected.
+- **Tags:** VERIFIED (two senders' documentation), OBSERVED (terminal toggle in GMGN docs).
+
 ## Scope 5: intelligence and ML
 
 ### F16 - Wallet intelligence: Nansen, Arkham, Bubblemaps, Cielo, Kolscan
@@ -1903,6 +1937,7 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | Public API | V | ? | ? | V | ? | - | V | V | partial |
 | Mobile app | V | ? | ? | ? | ? | ? | V | V | not built |
 | Telegram surface | V | ? | V | ? | V | - | - | - | deferred |
+| MEV protection, documented | ? | ? | ? | - | ? | - | - | - | policy per order |
 | On-chain events published | - | - | - | - | - | V | n/a | - | BUILT (own) |
 
 ### What the table says that three separate ones did not
