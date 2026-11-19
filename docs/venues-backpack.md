@@ -114,3 +114,38 @@ a pair looks like SOL/USDC, got: SOLUSDC
 basis without the word "funding" invites someone to read it as free money. The renderer prints both
 every time, including the timestamp, so a stale screenshot cannot pass for a live quote.
 
+
+---
+
+## The chain leg: `basis SOL/USDC --chain`
+
+A venue ticker and an on-chain quote are **different objects**, so comparing them is a spread at one
+size, not a price:
+
+~~~text
+venue vs chain SOL_USDC
+
+  venue      75.19  (Backpack ticker)
+  chain      75.08  (Jupiter route, 1 SOL in, slippage 50 bps)
+  basis      +15.0 bps  (venue-premium)
+
+  source     Backpack public ticker and Jupiter lite-api, 2026-11-19T13:57:57.518Z
+  reading    a quote is size and route dependent: this is a spread at one size, not a price
+~~~
+
+The renderer prints the **size and slippage** because they are part of the claim: a 1 SOL quote and
+a 100 SOL quote are different observations of the same market. `--chain` currently supports
+SOL/USDC and says so for anything else rather than guessing a route.
+
+---
+
+## What this round found about Pyth
+
+While building the chain leg, the Pyth adapter was tried first and Hermes returned **401** - the
+public endpoint is now gated. Getting to that answer exposed a real bug: the adapter appended
+`?parsed=true` to a path that already had `?ids[]=...`, producing a malformed URL. Fixed, so a
+future key holder gets a working request.
+
+That is why the chain leg is Jupiter rather than Pyth: a 401 is a fact about access, not about
+priority, and the quote endpoint answers without one.
+

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { SolanaRpc, decodeAccountData, decodeTokenAccount } from "@bark/solana";
 import { decodePool } from "@bark/pumpswap";
-import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, securityFactors } from "@bark/venues";
+import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, JupiterSwapVenue, securityFactors } from "@bark/venues";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import {
@@ -17,7 +17,7 @@ import {
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
-import { parsePair, renderBasis } from "./basis.js";
+import { chainBasis, parsePair, renderBasis, renderChainBasis } from "./basis.js";
 
 const USAGE = [
   "bark-recon - inspect pump.fun activity on Solana",
@@ -30,7 +30,7 @@ const USAGE = [
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
   "  bark-recon watch [--seconds 30] [--json]",
-  "  bark-recon basis <pair>          e.g. SOL/USDC [--json]",
+  "  bark-recon basis <pair> [--chain] e.g. SOL/USDC [--json]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -99,7 +99,10 @@ function fail(message: string, code: number): never {
   process.exit(code);
 }
 
-async function runBasis(pair: string, json: boolean): Promise<void> {
+const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const SOL_MINT = "So11111111111111111111111111111111111111112";
+
+async function runBasis(pair: string, json: boolean, chain: boolean): Promise<void> {
   let parsed;
   try {
     parsed = parsePair(pair);
@@ -108,6 +111,24 @@ async function runBasis(pair: string, json: boolean): Promise<void> {
   }
   try {
     const venue = new BackpackVenue();
+    if (chain) {
+      if (parsed.base !== "SOL" || parsed.quote !== "USDC") {
+        fail("--chain currently supports SOL/USDC only", 2);
+      }
+      const [ticker, quote] = await Promise.all([
+        venue.ticker("SOL_USDC"),
+        new JupiterSwapVenue().quote({ inputMint: SOL_MINT, outputMint: USDC_MINT, amount: 1_000_000_000n, slippageBps: 50 }),
+      ]);
+      const venuePrice = Number(ticker.lastPrice);
+      const chainPrice = (Number(quote.outAmount) / 1e6) / (Number(quote.inAmount) / 1e9);
+      const compared = chainBasis("SOL_USDC", venuePrice, chainPrice);
+      if (json) {
+        process.stdout.write(JSON.stringify({ ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 }, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
+        return;
+      }
+      process.stdout.write(renderChainBasis(compared, { solIn: 1, slippageBps: 50 }, new Date().toISOString()) + String.fromCharCode(10));
+      return;
+    }
     const basis = await venue.basis(parsed.base, parsed.quote);
     if (json) {
       process.stdout.write(JSON.stringify({ ...basis, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
@@ -348,7 +369,7 @@ async function main(): Promise<void> {
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
   if (args.command === "basis") {
-    await runBasis(args.target, args.json);
+    await runBasis(args.target, args.json, process.argv.includes("--chain"));
     return;
   }
 

@@ -80,13 +80,11 @@ export class PythVenue {
     if (ids.length === 0) {
       return [];
     }
-    const query: Record<string, string | number | boolean | undefined> = { parsed: true };
-    // Hermes accepts repeated ids[] params; JsonHttpClient flattens objects, so
-    // build the query through a single joined value and let the server split it.
+    // Hermes accepts repeated ids[] params, and the client only builds a query when it is given
+    // one - passing both produced "?ids[]=...?parsed=true", which the server rejected.
     const params = ids.map((id) => "ids[]=" + encodeURIComponent(id.replace(/^0x/, ""))).join("&");
     const raw = await this.client.get<{ parsed?: RawParsedPrice[] }>(
-      "/v2/updates/price/latest?" + params,
-      query,
+      "/v2/updates/price/latest?" + params + "&parsed=true",
     );
     return (raw.parsed ?? []).map((entry) => {
       const expo = entry.price?.expo ?? 0;
