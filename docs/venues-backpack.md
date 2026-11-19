@@ -54,3 +54,35 @@ a non-array payload is refused, and the venue calls the documented path without 
   same spirit as the Pyth reference check (#24).
 - **Not trading.** The trading surface would need authentication, signing and a separate
   settlement model; nothing here pretends otherwise.
+
+---
+
+## The basis: a comparison that needs no chain price
+
+Spot and perpetual are the same venue's own marks, so comparing them is **a funding signal, not an
+arbitrage**. That is why the field is called `direction: premium | discount` and not "opportunity".
+
+~~~text
+$ node -e "new BackpackVenue().basis('SOL','USDC').then(console.log)"
+spot 75.12  perp 75.13  basis +1.3 bps  premium   (170 ms, two public GETs)
+~~~
+
+Evidence: `docs/evidence/backpack-basis-2026-11-19.json`.
+
+| Export | Behaviour |
+| --- | --- |
+| `parseBackpackTicker(payload)` | keeps `lastPrice` as a **string**; refuses a missing or zero price |
+| `BackpackVenue.ticker(symbol)` | one GET, same parse |
+| `perpBasis(spotSymbol, spot, perpSymbol, perp)` | `(perp - spot) / spot` in bps, sign as direction |
+| `BackpackVenue.basis(base, quote)` | both tickers in parallel, then the calculation |
+
+Five more offline tests. The one that matters: **a zero leg yields `reason: "one leg has no usable
+price"` and a zero basis — not a fabricated number.** A ratio against zero is not infinity, it is a
+bug, and the type says so.
+
+### What it is not
+
+It is not a chain price and it is not a cross-venue spread. Comparing a Backpack perp to a pump.fun
+curve would need a mint-to-symbol map that does not exist, and inventing one is how a comparison
+becomes a coincidence.
+

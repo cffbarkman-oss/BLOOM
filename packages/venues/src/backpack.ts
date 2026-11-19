@@ -93,6 +93,19 @@ export class BackpackVenue {
     return parseBackpackMarkets(await this.client.get("/api/v1/markets"));
   }
 
+  /** One symbol's last trade ticker. Public, no credential. */
+  async ticker(symbol: string): Promise<BackpackTicker> {
+    return parseBackpackTicker(await this.client.get("/api/v1/ticker?symbol=" + encodeURIComponent(symbol)));
+  }
+
+  /** Spot and perpetual tickers for the same base, plus the basis between them. */
+  async basis(base = "SOL", quote = "USDC"): Promise<BackpackBasis> {
+    const spotSymbol = base + "_" + quote;
+    const perpSymbol = spotSymbol + "_PERP";
+    const [spot, perp] = await Promise.all([this.ticker(spotSymbol), this.ticker(perpSymbol)]);
+    return perpBasis(spotSymbol, spot, perpSymbol, perp);
+  }
+
   /** Not implemented on purpose: a symbol-level price is not a chain price. */
   async snapshot(): Promise<never> {
     throw new VenueUnavailableError(
@@ -101,3 +114,77 @@ export class BackpackVenue {
     );
   }
 }
+export interface BackpackTicker {
+  symbol: string;
+  lastPrice: string;
+  firstPrice: string | null;
+  high: string | null;
+  low: string | null;
+  quoteVolume: string | null;
+  trades: number | null;
+}
+
+export interface BackpackBasis {
+  spotSymbol: string;
+  perpSymbol: string;
+  spotPrice: number;
+  perpPrice: number;
+  /** (perp - spot) / spot in basis points, rounded to one decimal. */
+  basisBps: number;
+  direction: "premium" | "discount" | "flat";
+  /** Why a comparison could not be made, when it could not. */
+  reason: string | null;
+}
+
+const finitePrice = (value: unknown): number | null => {
+  const parsed = typeof value === "string" ? Number(value) : typeof value === "number" ? value : Number.NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+};
+
+/** Parses a ticker payload, refusing anything without a usable last price. */
+export function parseBackpackTicker(payload: unknown): BackpackTicker {
+  if (typeof payload !== "object" || payload === null) {
+    throw new VenueUnavailableError("backpack", "ticker: expected an object");
+  }
+  const record = payload as Record<string, unknown>;
+  const symbol = typeof record.symbol === "string" ? record.symbol : null;
+  const lastPrice = finitePrice(record.lastPrice);
+  if (symbol === null || lastPrice === null) {
+    throw new VenueUnavailableError("backpack", "ticker: no symbol or usable lastPrice");
+  }
+  return {
+    symbol,
+    lastPrice: String(record.lastPrice),
+    firstPrice: typeof record.firstPrice === "string" ? record.firstPrice : null,
+    high: typeof record.high === "string" ? record.high : null,
+    low: typeof record.low === "string" ? record.low : null,
+    quoteVolume: typeof record.quoteVolume === "string" ? record.quoteVolume : null,
+    trades: typeof record.trades === "number" ? record.trades : null,
+  };
+}
+
+/**
+ * Spot-to-perpetual basis, in basis points.
+ *
+ * This is the comparison that needs no chain price: both legs are the same venue's own marks, so
+ * the number is a funding signal rather than a cross-venue arbitrage - which is exactly why it is
+ * labelled 'premium'/'discount' and not 'opportunity'. A zero spot price is refused, because a
+ * ratio against zero is not infinity, it is a bug.
+ */
+export function perpBasis(spotSymbol: string, spot: BackpackTicker, perpSymbol: string, perp: BackpackTicker): BackpackBasis {
+  const spotPrice = finitePrice(spot.lastPrice);
+  const perpPrice = finitePrice(perp.lastPrice);
+  if (spotPrice === null || perpPrice === null) {
+    return {
+      spotSymbol, perpSymbol, spotPrice: spotPrice ?? 0, perpPrice: perpPrice ?? 0, basisBps: 0,
+      direction: "flat", reason: "one leg has no usable price",
+    };
+  }
+  const bps = Math.round(((perpPrice - spotPrice) / spotPrice) * 10_000 * 10) / 10;
+  return {
+    spotSymbol, perpSymbol, spotPrice, perpPrice, basisBps: bps,
+    direction: bps > 0 ? "premium" : bps < 0 ? "discount" : "flat",
+    reason: null,
+  };
+}
+
