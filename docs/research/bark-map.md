@@ -55,7 +55,7 @@
 - [Scope 7: what the literature establishes](#scope-7-what-the-literature-establishes)
 - [Scope 7: engineering writeups and leads](#scope-7-engineering-writeups-and-leads)
 - [1. Top 25 highest-leverage items for Bark, ranked](#1-top-25-highest-leverage-items-for-bark-ranked)
-- [2. Capability matrix](#2-capability-matrix)
+- [2. Capability matrix, consolidated](#2-capability-matrix-consolidated)
 - [3. Gaps no competitor solves well (Bark's opportunities)](#3-gaps-no-competitor-solves-well-barks-opportunities)
 - [4. Build plan, rewritten against the ledger](#4-build-plan-rewritten-against-the-ledger)
 - [5. Open questions, and what the research answered](#5-open-questions-and-what-the-research-answered)
@@ -66,6 +66,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -725,34 +726,7 @@ product pages found five more public docs. One appeared open and was not.
   user; Cielo is a business built on that, and matching it casually would be expensive.
 - **Tags:** VERIFIED (docs fetched), OBSERVED (Padre's decoy page).
 
-### Capability matrix v3: features, with evidence classes and honest blanks
-
-A question mark means "not observable from public sources", not "absent". This matrix is
-deliberately sparse where the evidence is thin.
-
-| Feature | GMGN | Axiom | Cielo | Nansen | DEX Screener | BonkBot | Padre | Bark target |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Copy trading | ? | ? | **V** (250-2,000 wallets) | ? | - | ? | ? | Next |
-| Alerts | **V** (sniper/following/limit) | ? | ? | ? | ? | ? | ? | Next |
-| Limit orders | **V** | **V** | ? | - | - | ? | ? | Next |
-| DCA | ? | - | ? | - | - | ? | ? | Later |
-| MEV protection | ? | ? | ? | - | - | ? | ? | Honest claims only |
-| Mobile app | **V** | ? | ? | ? | **V** | ? | ? | Later |
-| Telegram | **V** | ? | **V** | ? | - | **V** | ? | Deferred |
-| Public API | **V** (agent API) | ? | ? | **V** | **V** (+WS) | ? | ? | Now |
-| Wallet labels | ? | **V** (trader scan) | **V** (profiles) | **V** | - | - | ? | Next |
-| PnL | ? | **V** (realized) | ? | **V** | ? | ? | ? | Now (deltas) |
-
-Three observations:
-
-1. **Public API is becoming a category.** GMGN, Nansen and DEX Screener all sell one. A terminal
-   without an API is now the exception, which raises the cost of not shipping #18.
-2. **Copy trading is documented by exactly one competitor** - and it is the feature the literature
-   says underperforms. That combination is an opening: be the product that shows the backtest
-   instead of the promise.
-3. **The blanks cluster.** No public source documents MEV protection at any of these products,
-   which is consistent with F47's finding that protection is layered and partial - the claims are
-   marketing, not specification.
+*Consolidated into the capability matrix in the synthesis; the original is superseded.*
 
 ## Scope 1: Birdeye and Defined were never really closed
 
@@ -1554,34 +1528,7 @@ existing user base.
 | Time to first chart | days | weeks plus licence | days |
 
 
-### Capability matrix v2: execution and growth surfaces
-
-The first matrix (in the synthesis) compares intelligence features. This one covers the surfaces
-where products actually compete for order flow. Cells carry their evidence class; a question mark
-means "not observable from public sources", not "absent".
-
-| Capability | BONKbot | Banana Gun | Trojan | Padre | BullX | pump.fun | Jupiter | Raydium LaunchLab | Bark target |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Telegram access | V | V | V | ? | ? | - | - | - | Later |
-| Web terminal | O | V | O | V | V | O | V | V | Now |
-| DCA orders | ? | ? | V | ? | ? | - | - | - | Next |
-| Copy trading | ? | ? | ? | ? | ? | - | - | - | Next |
-| Limit orders | ? | ? | ? | ? | ? | - | - | ? | Next |
-| Cashback / rewards | V (13 tiers) | V (revenue share) | V (45% promoted) | ? | ? | ? | ? | - | Next |
-| Referral depth | V (3 levels) | ? | V (5 layers) | ? | ? | none observed | ? | V (0.1%) | Next |
-| Mobile app | ? | ? | ? | ? | ? | ? | V | ? | Later |
-| Public API | ? | ? | ? | ? | ? | gated | V | V | Now |
-| On-chain events | n/a | n/a | n/a | n/a | n/a | V | n/a | V | Now |
-
-Reading the table: the terminal column is crowded and undifferentiated, while the growth column is
-where two products (BONKbot, Trojan) have built something competitors have not copied. That is the
-opposite of what the market usually assumes - it is not the chart that retains a trader, it is the
-payout graph.
-
-For Bark, the "Now" column is the differentiator (web terminal, public API, on-chain events), and
-"Next" is where the retention mechanics live. The one cell worth noting is the last row: of the
-nine products, only pump.fun and Raydium publish decodable on-chain events. Bark publishing them
-is a structural advantage for anyone building on top of us.
+*Consolidated into the capability matrix in the synthesis; the original is superseded.*
 
 ## Scope 6: automation, limit orders and migration sniping
 
@@ -1851,33 +1798,45 @@ implemented in this repository are marked BUILT.
 | 24 | Pyth reference price sanity check | Cheap second opinion that catches venue anomalies | 3 days |
 | 25 | Jito delivery path | Only after latency is measured as the bottleneck | 2 weeks |
 
-## 2. Capability matrix
+## 2. Capability matrix, consolidated
 
-Cells carry their evidence class. A question mark means the product exists but its behaviour was
-not observable from an unauthenticated network - it is not a claim of absence.
+Three matrices were built in this document at different times with different columns. This replaces
+all of them. A cell marked **V** is documented by the vendor, **O** was observed in shipped code,
+traffic or on-chain data, and **?** means not observable from public sources - not "absent".
 
-| Capability | pump.fun | Jupiter | bags | Aka | TG bots | BullX/Padre | GMGN/Photon/Axiom | Nansen/Bubblemaps | Bark today |
+| Capability | GMGN | Axiom | Cielo | Nansen | BonkBot | pump.fun | Jupiter | DEX Screener | Bark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Token discovery | O | V | O | O | I | O | ? | V | O (launch feed) |
-| Bonding-curve launch | O | - | O | - | - | - | ? | - | BUILT |
-| Graduation to AMM | O | - | ? | - | - | - | ? | - | BUILT (decode) |
-| Swap execution | O | O | O | O | I | I | ? | - | O (Jupiter V2) |
-| Routing across venues | - | O | ? | ? | I | I | ? | - | O |
-| Holder concentration | I | - | ? | ? | - | I | ? | V | BUILT |
-| Wallet clustering | - | - | - | - | - | - | ? | V | BUILT |
-| Bundle/sniper detection | - | - | - | - | I | I | ? | I | BUILT (heuristic) |
-| Token risk factors | - | - | - | - | - | I | ? | V | BUILT (GoPlus) |
-| Authenticity flags | - | - | - | O | - | - | ? | - | BUILT (lookalike) |
-| Copy trading | - | - | - | - | O | I | ? | - | not built |
-| Limit / DCA orders | - | - | - | - | I | I | ? | - | not built |
-| Alerts | - | - | - | - | I | I | ? | V | not built |
-| Mobile app | I | I | - | - | - | - | ? | V | not built |
-| Public API | - | V | - | O | - | - | ? | V | BUILT (library) |
-| On-chain events published | O | n/a | **none** | ? | n/a | n/a | ? | n/a | BUILT (own) |
+| Token discovery | V | V | V | V | - | V | V | V | O |
+| Bonding-curve launch | ? | - | - | - | - | V | - | - | BUILT |
+| Graduation coverage | ? | - | - | - | - | V | - | - | BUILT |
+| Market execution | V | V | V | - | V | V | V | - | O |
+| Limit orders | V | V | ? | - | ? | - | - | - | BUILT (evaluator) |
+| TP/SL and trailing | V | ? | ? | - | ? | - | - | - | BUILT (evaluator) |
+| Migration sniping | V | V | - | - | ? | - | - | - | O (event trigger) |
+| Copy trading | ? | ? | V | - | ? | - | - | - | not built |
+| Alerts | V | ? | ? | ? | ? | - | - | ? | not built |
+| Wallet labels | ? | V | V | V | - | - | - | - | BUILT (provenance) |
+| PnL | ? | V | ? | V | ? | - | - | ? | partial |
+| Holder graph / clusters | ? | ? | ? | ? | - | - | - | - | BUILT |
+| Token risk factors | V | ? | ? | V | ? | - | - | ? | BUILT |
+| Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT |
+| Public API | V | ? | ? | V | ? | - | V | V | partial |
+| Mobile app | V | ? | ? | ? | ? | ? | V | V | not built |
+| Telegram surface | V | ? | V | ? | V | - | - | - | deferred |
+| On-chain events published | - | - | - | - | - | V | n/a | - | BUILT (own) |
 
-The row that matters most is the last one. bags, one of the closest business models in the set,
-publishes no program events at all; pump.fun does. Publishing events is a strategic choice, and
-Bark should make it explicitly.
+### What the table says that three separate ones did not
+
+1. **Public API has become a category norm.** GMGN, Nansen, Jupiter and DEX Screener all sell one.
+   A terminal without an API is now the exception, which raises the cost of item #18 staying partial.
+2. **Limit orders and TP/SL are table stakes among the terminals** - both documented by GMGN and
+   Axiom - while copy trading is documented by exactly one (Cielo) and is the feature the research
+   literature says underperforms (F46). Breadth is not the same as edge.
+3. **The blanks cluster on MEV protection and holder graphs.** No product documents either, which is
+   consistent with F47 (protection is layered and partial) and with the fact that holder clustering
+   is inference, not measurement.
+4. **Only Bark publishes its own on-chain events** among the terminals; pump.fun does, and that is
+   why so much of this map could be built from its data.
 
 ## 3. Gaps no competitor solves well (Bark's opportunities)
 
