@@ -10,7 +10,7 @@ test("an empty store reports no activity and lists what is missing", () => {
   assert.equal(facts.lastPrice, null);
   const text = renderPageFacts(facts, "MINT", "s.jsonl");
   assert.match(text, /no trades for this mint/);
-  assert.match(text, /identity, launch phase, risk factors/);
+  assert.match(text, /launch phase, identity, risk factors/);
 });
 
 test("the window is between the first and last trade, not the process clock", () => {
@@ -27,3 +27,17 @@ test("phase is never inferred from the presence of trades", () => {
   assert.match(text, /launch phase/);
 });
 
+
+test("no launch config means no phase, not a guessed one", () => {
+  const facts = summarisePage([trade(1, 1)], []);
+  assert.equal(facts.phase, null);
+  assert.equal(facts.missing.includes("launch phase"), true);
+});
+
+test("with a launch config the phase comes from the canonical rule", () => {
+  const below = summarisePage([trade(1, 1)], [], { targetLamports: 85_000_000_000n, raisedLamports: 40_000_000_000n, reservedReleasedBps: 0 });
+  const at = summarisePage([trade(1, 1)], [], { targetLamports: 85_000_000_000n, raisedLamports: 85_000_000_000n, reservedReleasedBps: 0 });
+  assert.equal(below.phase, "curve");
+  assert.equal(at.phase, "graduated");
+  assert.equal(below.missing.includes("launch phase"), false);
+});

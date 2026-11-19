@@ -1,3 +1,4 @@
+import { launchPhase } from "@bark/tokenpage";
 import type { Candle } from "@bark/chart";
 
 const NL = String.fromCharCode(10);
@@ -48,10 +49,16 @@ export function renderCandleSummary(summary: CandleSummary, mint: string, store:
       (summary.change === null ? " (change needs two candles)" : " (" + (summary.change * 100).toFixed(1) + "% over this window)"),
     "  range      " + (summary.low as number).toPrecision(6) + " .. " + (summary.high as number).toPrecision(6),
     "",
-    "  chart only: identity, risks, concentration and launch state need config, so they are not shown",
+    "  chart only: identity, risks and concentration need config, so they are not shown",
     "  the percentage describes the stored window, not the token's life",
   );
   return lines.join(NL);
+}
+
+export interface LaunchFacts {
+  targetLamports: bigint;
+  raisedLamports: bigint;
+  reservedReleasedBps: number;
 }
 
 export interface PageFacts {
@@ -61,6 +68,8 @@ export interface PageFacts {
   lastAt: number | null;
   spanSeconds: number | null;
   lastPrice: number | null;
+  /** The launch phase, when a launch config was supplied; null means not configured, not "curve". */
+  phase: string | null;
   /** Facts the page would show that this command cannot know without config. */
   missing: string[];
 }
@@ -73,11 +82,17 @@ export interface PageFacts {
  * missing rather than defaulted - "phase: unknown" printed is honest, "phase: curve" printed because
  * most tokens are on the curve is a fabrication with a friendly face.
  */
-export function summarisePage(trades: Array<{ timestamp: number; price: number }>, candles: Array<{ time: number }>): PageFacts {
+export function summarisePage(
+  trades: Array<{ timestamp: number; price: number }>,
+  candles: Array<{ time: number }>,
+  launch: LaunchFacts | null = null,
+): PageFacts {
   const times = trades.map((trade) => trade.timestamp).filter((time) => Number.isFinite(time));
   const firstAt = times.length === 0 ? null : Math.min(...times);
   const lastAt = times.length === 0 ? null : Math.max(...times);
   const lastPrice = trades.length === 0 ? null : (trades[trades.length - 1] as { price: number }).price;
+  const missing = ["identity", "risk factors", "holder concentration", "authenticity"];
+  if (launch === null) missing.unshift("launch phase");
   return {
     trades: trades.length,
     candles: candles.length,
@@ -85,7 +100,8 @@ export function summarisePage(trades: Array<{ timestamp: number; price: number }
     lastAt,
     spanSeconds: firstAt === null || lastAt === null ? null : lastAt - firstAt,
     lastPrice,
-    missing: ["identity", "launch phase", "risk factors", "holder concentration", "authenticity"],
+    phase: launch === null ? null : launchPhase(launch),
+    missing,
   };
 }
 
@@ -101,6 +117,9 @@ export function renderPageFacts(facts: PageFacts, mint: string, store: string): 
       "  window     " + span,
       "  last price " + (facts.lastPrice as number).toPrecision(6),
     );
+  }
+  if (facts.phase !== null) {
+    lines.push("  phase      " + facts.phase + " (from the supplied launch config)");
   }
   lines.push("", "  not shown  " + facts.missing.join(", ") + " (need config, not inferred)");
   return lines.join(NL);

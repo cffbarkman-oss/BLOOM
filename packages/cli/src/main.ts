@@ -17,7 +17,7 @@ import {
 } from "@bark/pumpfun";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
-import { renderCandleSummary, renderPageFacts, summariseCandles, summarisePage } from "./chart-page.js";
+import { renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
@@ -52,7 +52,7 @@ const USAGE = [
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
-  "  bark-recon page <mint> [--store events.jsonl] [--out chart.svg] [--json]",
+  "  bark-recon page <mint> [--store events.jsonl] [--launch launch.json] [--out chart.svg] [--json]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -171,7 +171,21 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   const store = new FileEventStore(storePath);
   const trades = store.tradesFor(mint);
   const candles = buildCandles(trades, "1m");
-  const facts = summarisePage(trades, candles);
+  let launch: LaunchFacts | null = null;
+  const launchPath = process.argv.includes("--launch") ? (process.argv[process.argv.indexOf("--launch") + 1] ?? "") : "";
+  if (launchPath.length > 0) {
+    if (!existsSync(launchPath)) fail("page: no such launch config: " + launchPath, 2);
+    try {
+      const raw = JSON.parse(readFileSync(launchPath, "utf8")) as { targetLamports?: string; raisedLamports?: string; reservedReleasedBps?: number };
+      const target = BigInt(raw.targetLamports ?? "0");
+      const raised = BigInt(raw.raisedLamports ?? "0");
+      if (target <= 0n) fail("page: launch config needs a positive targetLamports", 2);
+      launch = { targetLamports: target, raisedLamports: raised, reservedReleasedBps: raw.reservedReleasedBps ?? 0 };
+    } catch (error) {
+      fail("page: could not read launch config: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  }
+  const facts = summarisePage(trades, candles, launch);
   const summary = summariseCandles(candles);
   if (json) {
     process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary }, null, 2) + String.fromCharCode(10));

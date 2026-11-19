@@ -63,3 +63,21 @@ are on the curve is a fabrication with a friendly face; "launch phase: not shown
 
 Three tests: an empty store reports no activity and lists what is missing, the window comes from the
 first and last trade rather than the clock, and no phase word ever appears in the output.
+
+---
+
+## Supplying a launch config
+
+    bark-recon page <mint> --store events.jsonl --launch launch.json
+
+    launch.json: { "targetLamports": "85000000000", "raisedLamports": "40000000000" }
+
+    phase      curve (from the supplied launch config)
+    not shown  identity, risk factors, holder concentration, authenticity
+
+The phase is computed by launchPhase, exported from @bark/tokenpage and used here rather than copied.
+A second implementation of raised >= target would eventually disagree with the page, and a product
+showing two phases for one token has no phase at all.
+
+No config means no phase line and "launch phase" stays in the not-shown list. Supplying config
+removes a fact from the unknown list; it never fills one in.

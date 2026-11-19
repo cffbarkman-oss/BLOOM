@@ -16,6 +16,7 @@
     "@bark/pumpfun": "0.1.0",
     "@bark/pumpswap": "0.1.0",
     "@bark/solana": "0.1.0",
-    "@bark/series": "0.1.0"
+    "@bark/series": "0.1.0",
+    "@bark/tokenpage": "0.1.0"
   }
 }

@@ -80,6 +80,16 @@ export interface TokenPage {
   generatedAt: number;
 }
 
+/**
+ * The single rule for a token's phase: graduated once the raise meets the target.
+ *
+ * Exported because a second copy of this comparison in the CLI would eventually disagree with this
+ * one, and a product that shows two phases for one token has no phase at all.
+ */
+export function launchPhase(launch: { raisedLamports: bigint; targetLamports: bigint }): Phase {
+  return launch.raisedLamports >= launch.targetLamports ? "graduated" : "curve";
+}
+
 export interface TokenPageInput {
   identity: TokenIdentity;
   candles: Candle[];
@@ -115,7 +125,7 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
 
   return {
     identity: input.identity,
-    phase: input.launch.raisedLamports >= input.launch.targetLamports ? "graduated" : "curve",
+    phase: launchPhase(input.launch),
     candles: input.candles,
     markers: markersInWindow(input.markers, from, to),
     cost: input.cost,
