@@ -19,7 +19,8 @@
     "recon": "node packages/cli/dist/src/main.js",
     "verify": "npm run build && npm test",
     "test:system": "node --test packages/integration/dist/test/*.test.js",
-    "selftest": "node scripts/selftest.mjs"
+    "selftest": "node scripts/selftest.mjs",
+    "check:map": "node scripts/map-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

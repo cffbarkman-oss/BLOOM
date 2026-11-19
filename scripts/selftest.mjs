@@ -95,9 +95,22 @@ mutation(
   "claims check fails",
 );
 
+// 3. the map must notice a path that does not exist
+mutation(
+  "map references reject a missing document",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original + "\nSee docs/this-document-does-not-exist.md for details.\n",
+  },
+  null,
+  "map-check.mjs",
+  "map check fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
+const cleanMap = run("map-check.mjs");
 
 let failed = 0;
 for (const result of results) {
@@ -105,11 +118,13 @@ for (const result of results) {
   if (!result.passed) failed += 1;
   console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
 }
-if (cleanIndex !== 0 || cleanClaims !== 0) {
-  console.log("  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims);
+if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0) {
+  console.log(
+    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap,
+  );
   failed += 1;
 } else {
-  console.log("  ok   the real tree still passes both checks");
+  console.log("  ok   the real tree still passes all three checks");
 }
 
 if (failed > 0) {
