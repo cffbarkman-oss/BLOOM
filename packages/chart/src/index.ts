@@ -7,4 +7,5 @@
  */
 
 export * from "./candles.js";
+export * from "./svg.js";
 export * from "./markers.js";

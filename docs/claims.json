@@ -102,7 +102,7 @@
       "packages": [
         "chart"
       ],
-      "evidence": "data contract built; no renderer yet"
+      "evidence": "data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed"
     },
     {
       "rank": 12,

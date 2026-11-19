@@ -20,7 +20,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 8 | Milestone-based creator fees | built | 10 | monotonic rates capped at 10% |
 | 9 | Creator + holder fee routes | partial-code | 52 | route plan, exact payout split and claim policies built; on-chain layout undecided |
 | 10 | Order entry: pre-computed orders, total cost | partial-code | 29 | order state machine, expiry guard, cost preview, conditional triggers and a pure keeper tick |
-| 11 | Charting on lightweight-charts | partial-code | 9 | data contract built; no renderer yet |
+| 11 | Charting on lightweight-charts | partial-code | 17 | data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed |
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
 | 13 | Wallet labels with provenance | partial-code | 17 | provenance, conflicts and staleness, a file-backed store, and a launch-derived label source |
 | 14 | Live launch discovery | built | 47 | watch command over websocket |
