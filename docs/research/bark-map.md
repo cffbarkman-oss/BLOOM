@@ -2301,7 +2301,7 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | Public API | V | ? | ? | V | ? | - | V | V | partial |
 | Mobile app | V | ? | ? | ? | ? | ? | V | V | not built |
 | Telegram surface | V | ? | V | ? | V | - | - | - | deferred |
-| MEV protection, documented | ? | ? | ? | - | ? | - | - | - | policy per order |
+| MEV protection, documented | ? | ? | ? | - | ? | - | - | - | O (policy per order) |
 | On-chain events published | - | - | - | - | - | V | n/a | - | BUILT (own) |
 
 ### What the table says that three separate ones did not

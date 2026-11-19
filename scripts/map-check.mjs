@@ -134,6 +134,40 @@ if (statedSystem !== null) {
   }
 }
 
+
+// the capability matrix: every column is an audited target, every cell a known symbol
+const matrixSection = text.indexOf("## 2. Capability matrix");
+const matrixStart = matrixSection < 0 ? -1 : text.indexOf("| Capability |", matrixSection);
+if (matrixStart < 0) {
+  errors.push("the capability matrix header is missing");
+} else {
+  const matrixBlock = [];
+  for (const line of text.slice(matrixStart).split("\n")) {
+    if (!line.startsWith("|")) break;
+    matrixBlock.push(line);
+  }
+  if (matrixBlock.length < 20) errors.push("the capability matrix has " + matrixBlock.length + " rows; expected at least 20");
+  const header = matrixBlock[0].split("|").slice(1, -1).map((cell) => cell.trim());
+  const columns = header.slice(1, -1); // last column is Bark
+  const auditSection = text.split("## Coverage audit")[1]?.split("## Appendix A")[0] ?? "";
+  for (const column of columns) {
+    if (!auditSection.includes(column)) {
+      errors.push("matrix column '" + column + "' does not appear in the coverage audit");
+    }
+  }
+  const allowed = /^(V|O|\?|-|—|n\/a|deferred)$|^(V|O|-) \(.*\)$|^(BUILT( \(.*\))?|partial|not built)$/;
+  for (const line of matrixBlock.slice(2)) {
+    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    if (cells.length !== header.length) {
+      errors.push("matrix row '" + (cells[0] ?? "?") + "' has " + cells.length + " cells, header has " + header.length);
+      continue;
+    }
+    for (const cell of cells.slice(1)) {
+      if (!allowed.test(cell)) errors.push("matrix cell '" + cell + "' in row '" + cells[0] + "' is not a known symbol");
+    }
+  }
+}
+
 const checkOnly = process.argv.includes("--check");
 if (errors.length > 0) {
   console.log("map references failed:");

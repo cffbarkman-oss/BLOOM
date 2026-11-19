@@ -134,6 +134,18 @@ mutation(
   "stale test count fails",
 );
 
+// 7. a matrix cell outside the vocabulary must fail map-check
+mutation(
+  "matrix cell vocabulary drift",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("| Token discovery | V |", "| Token discovery | XYZ |"),
+  },
+  null,
+  "map-check.mjs",
+  "unknown matrix symbol fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
