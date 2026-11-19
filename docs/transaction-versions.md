@@ -130,3 +130,47 @@ fail verification. **Refusing before signing is the difference between an error 
 An empty message is refused too, because "no message" and "a message with no instructions" are both
 bugs that would otherwise surface as a cluster rejection.
 
+
+---
+
+## Measured: v1 is already the majority
+
+On 2026-11-19, thirty pump.fun-linked transactions were fetched from a public RPC with
+`encoding: "base64"` and passed through `detectTransactionVersion`:
+
+| Format | Count | Share |
+| --- | --- | --- |
+| legacy | 6 | 20% |
+| v0 | 5 | 17% |
+| **v1** | **19** | **63%** |
+| unknown | 0 | 0% |
+
+Evidence: `docs/evidence/tx-versions-2026-11-19.json`.
+
+---
+
+## The measurement found a bug in the detector
+
+The first run reported **11 unknown** and split the rest legacy/v0. Every "unknown" was a v1
+transaction, and the reason is the layout: **v1 begins with the version byte 0x81, not a signature
+count**, because signatures move to the end. The detector read 0x81 as a compact-u16 length, computed
+a message offset of 8258 bytes into a 1,545-byte transaction, and refused it.
+
+The bug was invisible for a round because it looked like a clean refusal. Fixing it was two lines;
+finding it required measuring the thing the map said was measurable and nobody had measured.
+
+| Before the fix | After |
+| --- | --- |
+| 6 legacy, 13 v0, 11 unknown | 6 legacy, 5 v0, **19 v1**, 0 unknown |
+
+---
+
+## What this changes
+
+- **The map's v1 section is no longer speculative.** v1 is not a future format; it is most of the
+  traffic for this program today.
+- **The "version is an operational fact" argument is settled in one direction**: the account-parsing
+  path, if added, needs a v1 reader first, not eventually.
+- **Log decoding is confirmed version-agnostic on real data**: the live run decoded v1 transactions
+  through their `Program data` lines exactly as it decoded v0.
+

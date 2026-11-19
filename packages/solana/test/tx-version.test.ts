@@ -26,11 +26,13 @@ test("a v0 transaction starts its message with 0x80", () => {
   assert.equal((result as { messageOffset?: number }).messageOffset, 129);
 });
 
-test("a v1 transaction starts its message with 0x81", () => {
-  const result = detectTransactionVersion(tx(1, 0x81));
+test("a v1 transaction begins with 0x81, not a signature count", () => {
+  // v1 moves signatures to the end, so the first byte is the version byte itself
+  const bytes = Uint8Array.from([0x81, 0x01, 0x00, 0x10, 0x0f, 0x00, 0x00, 0x00]);
+  const result = detectTransactionVersion(bytes);
   assert.equal(result.version, 1);
-  // v1 is detectable but not decodable by this repository's builders
-  assert.equal(isSupportedVersion(tx(1, 0x81)), false);
+  assert.equal((result as { messageOffset?: number }).messageOffset, 0);
+  assert.equal(isSupportedVersion(bytes), false);
 });
 
 test("an unsupported version is unknown, not guessed", () => {

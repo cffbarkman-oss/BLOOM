@@ -39,6 +39,12 @@ function readCompactU16(bytes: Uint8Array, offset: number): { value: number; nex
  * never guesses: the caller decides whether an unknown version is a skip or a hard failure.
  */
 export function detectTransactionVersion(transaction: Uint8Array): VersionDetection {
+  // v1 is the odd one out: it begins with the version byte itself, not a signature count, because
+  // signatures move to the end. Reading it as a compact-u16 count yields 129 and a bogus offset -
+  // which is exactly what the first live measurement showed.
+  if (transaction.length > 0 && transaction[0] === 0x81) {
+    return { version: 1, messageOffset: 0 };
+  }
   const count = readCompactU16(transaction, 0);
   if (count === null) return { version: "unknown", reason: "signature count is not a compact-u16" };
 

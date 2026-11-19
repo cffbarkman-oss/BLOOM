@@ -2230,6 +2230,11 @@ next round starts from a queue rather than from a search box.
   version only matters to the **message** layer (accounts, instructions, configuration). So the
   decoder reports the version when serialized bytes are supplied instead of refusing a v1
   transaction it can read perfectly well.
+- **Measured on 2026-11-19, and the measurement corrected this repository's own detector:** 30
+  pump.fun-linked transactions were 6 legacy, 5 v0 and **19 v1** (63%). The first run reported 11
+  unknown; every one was v1, because v1 begins with 0x81 rather than a signature count and the
+  detector read it as a length. Two lines to fix, one round to notice - the bug was invisible
+  because a misparse looked like a clean refusal. Evidence: docs/evidence/tx-versions-2026-11-19.json.
 - **The structural lesson, with F67:** historical decoding has **two** independent failure modes -
   truncated log lines, and lookup tables that no longer exist. Both argue for instruction data and
   account state as the durable source, and for counting what could not be read.
