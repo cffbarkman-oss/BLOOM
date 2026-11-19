@@ -69,3 +69,25 @@ exactly where someone would check first. Two counters matter most:
 Neither is an error. Both are **facts about the stream** that a liveness probe cannot express and a
 latency percentile cannot imply.
 
+
+---
+
+## The payload is a contract
+
+A field disappearing from `/health` does not fail any behaviour test: the server keeps answering, the
+pipeline keeps running, and **the dashboard that read `unverifiedMint` silently shows nothing.**
+
+So the shape is asserted exactly, in `packages/server/test/health-contract.test.ts`:
+
+| Assertion | Protects |
+| --- | --- |
+| top-level keys are exactly `events, indexer, lastEventAt, status` | the envelope |
+| indexer keys are exactly seven, including `lastBatch` | the operational detail |
+| lastBatch keys are exactly nine, including `unverifiedMint` | **the counter this contract exists for** |
+| no indexer means `null`, never an object of zeros | the absent-versus-unhealthy distinction |
+| a failing indexer keeps the shape and flips only `status` | dashboards do not break when the pipeline does |
+| no successful batch means `lastBatch: null` and `lagSeconds: null` | **no fabricated lag** |
+
+The last row is the one worth arguing for. A lag of `0` would read as "healthy and current" when the
+truth is "never succeeded", which is the worst possible inversion for a liveness signal.
+
