@@ -20,7 +20,7 @@ import { renderHolders } from "./holders.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
-import { createEngine, countingChannel, renderDryRun, summarizeDryRun, type AlertRule } from "@bark/alerts";
+import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, type AlertRule } from "@bark/alerts";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -47,6 +47,7 @@ const USAGE = [
   "  bark-recon label audit --dataset dataset.jsonl",
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
+  "  bark-recon alerts from <mint> [--holders h.json] [--labels l.json] [--out rules.json]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -133,6 +134,25 @@ function fail(message: string, code: number): never {
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
+
+async function runPropose(mint: string, holdersPath: string, labelsPath: string, outPath: string, json: boolean): Promise<void> {
+  const holders = holdersPath.length > 0 && existsSync(holdersPath)
+    ? (JSON.parse(readFileSync(holdersPath, "utf8")) as Array<{ address: string; shareBps: number }>)
+    : [];
+  const labels = labelsPath.length > 0 && existsSync(labelsPath)
+    ? (JSON.parse(readFileSync(labelsPath, "utf8")) as Array<{ address: string; kind: string; source?: string }>).map((entry) => ({ address: entry.address, kind: entry.kind, source: entry.source ?? labelsPath }))
+    : [];
+  const set = proposeRules({ mint, holders, labels });
+  if (json) {
+    process.stdout.write(JSON.stringify({ proposals: set.proposals, skipped: set.skipped }, null, 2) + String.fromCharCode(10));
+  } else {
+    process.stdout.write(renderProposals(set, mint) + String.fromCharCode(10));
+  }
+  if (outPath.length > 0) {
+    writeFileSync(outPath, JSON.stringify(set.proposals.map((proposal) => proposal.rule), null, 1) + String.fromCharCode(10));
+    process.stdout.write("wrote " + outPath + " (" + set.proposals.length + " rule(s))" + String.fromCharCode(10));
+  }
+}
 
 async function runAlerts(rulesPath: string, storePath: string, json: boolean): Promise<void> {
   if (!existsSync(rulesPath)) fail("alerts: no such rules file: " + rulesPath, 2);
@@ -631,6 +651,12 @@ async function main(): Promise<void> {
       const index = process.argv.indexOf(flag);
       return index >= 0 ? (process.argv[index + 1] ?? "") : "";
     };
+    if (args.target === "from") {
+      const mint = process.argv[process.argv.indexOf("from") + 1] ?? "";
+      if (mint.length < 32) fail("alerts from needs a mint", 2);
+      await runPropose(mint, valueOf("--holders"), valueOf("--labels"), valueOf("--out"), args.json);
+      return;
+    }
     await runAlerts(valueOf("--rules"), valueOf("--store"), args.json);
     return;
   }
