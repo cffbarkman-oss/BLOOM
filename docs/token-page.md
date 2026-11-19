@@ -75,3 +75,28 @@ Those three are the failures that produce a page which looks fine and is wrong.
 Eight tests cover composition and derived phase, curve state below target, marker windowing and
 ordering, risk ordering and the highest-risk pointer, the empty-risk case, refusal of invalid
 candles and impossible costs, and the fairness verdict in negative and flat cases.
+
+---
+
+## The page is a contract
+
+The token page is the product's largest and most-used response. A renamed field breaks a consumer
+without breaking a behaviour test: the page still composes, the numbers are still right, and **the
+component that read `highestRisk` renders nothing.**
+
+Eight contract tests pin:
+
+| Assertion | Protects |
+| --- | --- |
+| exactly twelve top-level keys | any consumer reading a stable shape |
+| `phase` is `curve` or `graduated`, decided by **the launch** | a chart-driven phase would flip when candles arrive |
+| cost parts are bigints and sum | lamport precision |
+| `highestRisk` is the **worst** factor, not the first | a sorted-versus-unsorted regression |
+| no risks gives `highestRisk: null` | not a fabricated placeholder |
+| authenticity is `{ verified, warnings }` | a bare boolean cannot carry caveats |
+| `generatedAt` is the caller's clock | reproducibility in tests |
+
+The phase test earned its place immediately: the first version assumed a graduated token with one
+candle would read `curve`. It does not - phase comes from `raisedLamports >= targetLamports`, which
+is the right source, and the test now asserts that a one-candle graduated token is still graduated.
+
