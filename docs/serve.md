@@ -1,0 +1,62 @@
+# Serving
+
+The pieces existed and were tested separately - `FileEventStore`, `startScheduler`, `createServer` -
+but nothing wired them together, so "deploy the read path" meant assembling them yourself.
+
+~~~text
+node scripts/serve.mjs --data .bark-data --port 8080
+~~~
+
+---
+
+## Three parts, one process
+
+| Part | Role |
+| --- | --- |
+| store | the only durable state, a JSONL file under `--data` |
+| scheduler | only when `--fetcher` is supplied; otherwise absent |
+| server | health, metrics, trades, search, launches, token routes |
+
+**No fetcher is bundled.** Indexing needs a data source, and Bark has no RPC client for
+`getSignaturesForAddress` yet; inventing one here would ship untested code on the money path. So the
+fetcher is supplied (`--fetcher ./f.mjs` exporting `fetchBatch()` and `decode(tx)`), and without it
+**`/health` honestly reports `indexer: null`** rather than pretending the pipeline is idle-and-fine.
+
+---
+
+## The demo fetcher, and what it proves
+
+`scripts/fetcher-demo.mjs` emits three synthetic transactions once, then nothing. Run against it:
+
+~~~json
+{ "status": "ok", "events": 3,
+  "indexer": { "running": true, "lastBatch": { "seen": 3, "indexed": 3,
+               "unverifiedMint": 3, "versions": {} } } }
+~~~
+
+`unverifiedMint: 3` is the honest part: the demo's account keys are `["A","B"]`, so the decoder's
+mint is not among them. The counter says so instead of the pipeline pretending otherwise.
+
+---
+
+## Shutdown
+
+`SIGINT` and `SIGTERM` drain: stop the indexer, stop accepting, wait for in-flight requests up to a
+deadline. The demo run reports `drained: true in 6ms`.
+
+---
+
+## What it does not do
+
+- **No persistence of the dev key.** A restart issues a new one; the output says so and warns against
+  using it outside localhost.
+- **No TLS, no auth on public routes.** Local development only.
+- **No fetcher.** By design, until an RPC client is written and tested.
+
+---
+
+## Self-test
+
+`node scripts/serve.mjs --self-test` starts on an ephemeral port, calls `/health`, asserts `ok` with
+`indexer: null`, and exits. CI runs it, so the wiring is exercised on every push without a provider,
+a port, or a fixture.
