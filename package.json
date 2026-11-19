@@ -21,7 +21,8 @@
     "test:system": "node --test packages/integration/dist/test/*.test.js",
     "selftest": "node scripts/selftest.mjs",
     "check:map": "node scripts/map-check.mjs",
-    "check:sources": "node scripts/sources-check.mjs --check"
+    "check:sources": "node scripts/sources-check.mjs --check",
+    "calibrate": "node scripts/calibration.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
