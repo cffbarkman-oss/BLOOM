@@ -76,6 +76,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -125,6 +126,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F53 | Axiom's three order surfaces, and what the two competitors together specify | Scope 6: automation, limit orders and migration sniping |
 | F54 | pump.fun trades already carry trader and side; the PnL gap was wiring, not research | Scope 5: where attribution data actually lives |
 | F55 | Creator-signed claims close the lookalike gap, using signing that already existed | Scope 5: proving which token is the original |
+| F56 | Alerts are filters over transactions, not conditions over prices | Scope 6: automation, limit orders and migration sniping |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1657,6 +1659,38 @@ Two conclusions:
 time), an optional position binding, and a keeper that evaluates all four with the same code. The
 settings - slippage, priority fee, and what GMGN calls "anti-MEV" - belong to the order, not to the
 trigger, because they describe how to execute once the trigger fires.
+
+
+### F56 - Alerts are filters over transactions, not conditions over prices
+
+- **Category:** execution UX. **URLs:** docs.cielo.finance/wallet-tracking (alert settings, new trade
+  alerts, custom alerts), docs.axiom.trade/wallet-tracking/monitor-wallets
+- **What was assumed:** that an alert is a price condition, like a limit order with a notification
+  instead of a trade.
+- **What the documentation shows (VERIFIED, fetched 2026-11-19):**
+  - **Cielo separates feed from push.** The feed always shows everything a tracked wallet does;
+    alert settings decide which of those transactions *also* reach Telegram or Discord. Settings are
+    per wallet, editable in bulk across a selection.
+  - **First-touch alerts** fire when a followed wallet trades a token **for the first time**, not on
+    every trade - a stateful predicate, not a price.
+  - **Custom alerts** are expressions: trades of a particular token, new token trades by a specified
+    number of wallets, or tokens matching trending filters (mindshare, market cap, sniper share).
+  - **Axiom skips push entirely**: its wallet tracker shows buys in real time inside Pulse, with the
+    explicit pitch of replacing Telegram wallet bots.
+- **Why it matters for Bark:** alerts are a **promotion rule over the event stream**, which means
+  they reuse the indexer and need no market-data feed. The three axes are source (wallet, token,
+  trending), predicate (first touch, value, N wallets) and channel (feed, Telegram, Discord).
+- **The design conclusion:** a feed/push split is not a UI preference, it is the load-bearing
+  decision. Without it a busy wallet becomes a denial of service aimed at its own follower - forty
+  trades a minute, forty notifications.
+- **How Bark should build it (implemented):** packages/alerts evaluates one rule against one event
+  with three checks in cost order - source, value threshold, throttle - then first-touch. State is
+  only mutated when a fire happens, so a throttled event does not consume the first-touch marker for
+  a token nobody was told about. Trending filters are **refused with a reason** rather than silently
+  ignored, because they need a criteria index that does not exist yet.
+- **Risks:** alert state is per-user and grows with wallets × tokens; a naive seen-set is unbounded.
+  The honest deployment bounds it by window or by rule.
+- **Tags:** VERIFIED (documentation fetched), OBSERVED (implementation and tests).
 
 ## Scope 7: open-source goldmines
 

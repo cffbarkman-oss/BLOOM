@@ -1,0 +1,9 @@
+/**
+ * @bark/alerts - rules that promote an event from the feed to a channel.
+ *
+ * The feed shows everything; a rule decides what also reaches a phone. Throttling is not a nicety:
+ * a wallet that trades forty times a minute would otherwise be a denial of service aimed at its own
+ * follower.
+ */
+
+export * from "./alerts.js";
