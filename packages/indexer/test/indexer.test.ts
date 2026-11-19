@@ -96,6 +96,23 @@ test("a decoder can attribute a trade to a wallet and a side", () => {
   assert.equal(payload.side, "buy");
 });
 
+test("a mint present in the account keys is verified, absent is counted, never skipped", () => {
+  const present = indexTransactions([tx({ transaction: { message: { accountKeys: [MINT, "B"] } } })], {
+    source: "pumpfun",
+    decode: () => [{ mint: MINT, price: 1, baseSize: 10n, quoteSize: 10n }],
+  });
+  assert.equal(present.stats.unverifiedMint, 0);
+  assert.equal(present.stats.indexed, 1);
+
+  // a PumpSwap-style trade names a pool, not a mint: it must still be indexed
+  const absent = indexTransactions([tx({ transaction: { message: { accountKeys: ["POOL", "B"] } } })], {
+    source: "pumpswap",
+    decode: () => [{ mint: MINT, price: 1, baseSize: 10n, quoteSize: 10n }],
+  });
+  assert.equal(absent.stats.unverifiedMint, 1, "counted as a diagnostic");
+  assert.equal(absent.stats.indexed, 1, "not discarded: the check is not precise enough to gate on");
+});
+
 test("a decoder that reports the wire format has it counted", () => {
   const txs = [1, 2, 3].map((n) => ({
     signature: "sig-" + n,
@@ -135,5 +152,14 @@ test("stats count everything the batch contained", () => {
     ],
     { source: "pumpfun", decode },
   );
-  assert.deepEqual(stats, { seen: 3, indexed: 1, failed: 1, unclassified: 1, deduped: 0, versions: {} });
+  // the fixture's account keys are ["A","B"], so the decoded mint is correctly counted as unverified
+  assert.deepEqual(stats, {
+    seen: 3,
+    indexed: 1,
+    failed: 1,
+    unclassified: 1,
+    deduped: 0,
+    versions: {},
+    unverifiedMint: 1,
+  });
 });

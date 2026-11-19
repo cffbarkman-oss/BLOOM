@@ -64,6 +64,14 @@ export interface IndexStats {
   deduped: number;
   /** Wire formats reported by decoders, keyed by version; empty when none reported. */
   versions: Record<string, number>;
+  /**
+   * Trades whose mint was not among the transaction's account keys.
+   *
+   * A diagnostic, not a gate: a PumpSwap swap names a pool, not a mint, so a correctly decoded trade
+   * can legitimately have no mint in its account list. Skipping on that signal would discard valid
+   * trades; counting it surfaces a decoder bug without pretending the check is precise.
+   */
+  unverifiedMint: number;
 }
 
 export interface IndexResult {
@@ -86,6 +94,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     unclassified: 0,
     deduped: 0,
     versions: {},
+    unverifiedMint: 0,
   };
 
   for (const tx of transactions) {
@@ -105,6 +114,14 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     const version = decoded !== null && !Array.isArray(decoded) && decoded.version !== undefined ? decoded.version : null;
     if (version !== null) {
       stats.versions[version] = (stats.versions[version] ?? 0) + 1;
+    }
+    if (trades !== null) {
+      const keys = tx.transaction?.message?.accountKeys ?? [];
+      if (keys.length > 0) {
+        for (const trade of trades) {
+          if (!keys.includes(trade.mint)) stats.unverifiedMint += 1;
+        }
+      }
     }
     if (trades === null || trades.length === 0) {
       stats.unclassified += 1;
