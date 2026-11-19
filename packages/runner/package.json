@@ -1,0 +1,22 @@
+{
+  "name": "@bark/runner",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Single-process runner: index to a file store, compose a token page from it.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@bark/chart": "0.1.0",
+    "@bark/indexer": "0.1.0",
+    "@bark/stream": "0.1.0",
+    "@bark/tokenpage": "0.1.0"
+  }
+}
