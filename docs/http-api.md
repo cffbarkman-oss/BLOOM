@@ -84,3 +84,29 @@ Twelve tests cover param extraction, method and path mismatches, the invariant t
 declares auth and a limit, cursor round-trips, limit clamping, pagination with and without a next
 page, unknown cursors, the error envelope, rate-limit headers including a negative remaining, window
 consumption and reset.
+
+---
+
+## The trades envelope is a contract
+
+`GET /trades` is the route a bot consumes most, and its envelope is deliberately small:
+
+~~~json
+{ "items": [ ... ], "nextCursor": "..." }   // when more remain
+{ "items": [ ... ] }                         // when finished
+~~~
+
+Six contract tests pin it, and every assertion corresponds to a real consumer bug:
+
+| Assertion | Bug it prevents |
+| --- | --- |
+| cursor present **only** when more remain | a cursor on the last page causes an **infinite poll** |
+| cursor is **exclusive** | an inclusive cursor returns the same item twice |
+| unreadable cursor starts from the beginning | a malformed cursor crashes a client |
+| cursor for an evicted item starts from the beginning | retention deletes a row and paging dies |
+| limit clamped to 1..10000 | `?limit=0` silently returns nothing |
+| paging visits each item exactly once | the property the tests exist for |
+
+That last test is the one that would catch a regression the others could miss: it walks the whole
+set with a page size of three and asserts the concatenation equals the original list.
+

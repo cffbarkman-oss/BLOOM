@@ -26,7 +26,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
 | @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 8 | - | - |
-| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 12 | - | #18 |
+| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 18 | - | #18 |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 9 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 6 | @bark/solana | #1 |
@@ -59,4 +59,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 37 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 33 packages, 624 tests.
+**Totals:** 33 packages, 630 tests.
