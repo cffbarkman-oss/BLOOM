@@ -2660,7 +2660,7 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report, fetched 2026-11-19. 27 unique sources: 24 resolve, 3 are bot-gated (documented in the findings as gated, not broken). Counts drift as findings are added; this appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 27 unique sources, re-checked 2026-11-19 by scripts/sources-check.mjs: 26 resolve, 1 is bot-gated (documented in the findings as gated, not broken). Two sources recorded as gated earlier now resolve, which is what a re-check is for. This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
@@ -2677,6 +2677,7 @@ Every URL cited in this report, fetched 2026-11-19. 27 unique sources: 24 resolv
 | 200 | <https://docs.jito.wtf/lowlatencytxnsend/> |
 | 200 | <https://docs.meteora.ag/core-products/dbc/what-is-dbc> |
 | 200 | <https://docs.raydium.io/user-flows/launchlab-overview> |
+| 200 | <https://dynamic.xyz> |
 | 200 | <https://github.com/rpcpool/yellowstone-grpc> |
 | 200 | <https://github.com/tradingview/lightweight-charts> |
 | 200 | <https://helius.dev> |
@@ -2686,11 +2687,10 @@ Every URL cited in this report, fetched 2026-11-19. 27 unique sources: 24 resolv
 | 200 | <https://letsbonk.fun> |
 | 200 | <https://lunarcrush.com/api4> |
 | 200 | <https://privy.io> |
+| 403 | <https://pump.fun> |
 | 200 | <https://tierzero.dev/blog/real-time-solana-data-pipeline-kafka-clickhouse> |
 | 200 | <https://turnkey.com> |
-| 403 | <https://dynamic.xyz> |
-| 403 | <https://pump.fun> |
-| 403 | <https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/> |
+| 200 | <https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/> |
 
 **Proposed addition, not yet ranked:** the **chart widget** (F51, built as @bark/embed). It is a
 distribution lever rather than a feature - a chart embedded on other people's token pages spreads

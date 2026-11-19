@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+/**
+ * The source index, checked against the network.
+ *
+ * Appendix B lists every URL the report cites, with the status it returned when fetched. Nothing
+ * verified those rows since, so a link could rot and the appendix would keep claiming 200 - the
+ * bibliography's version of a dangling citation.
+ *
+ * Three outcomes, deliberately distinct:
+ *   ok     2xx or 3xx
+ *   gated  401, 403 or 429 - reachable, but not to a bot (documented as gated, not broken)
+ *   dead   404, 410, 5xx, a network error or a timeout
+ *
+ * This is the only check that needs the network, so it does not run in CI. It runs when someone asks
+ * it to, and --update regenerates the table rather than leaving a human to retype statuses.
+ *
+ * Usage:
+ *   node scripts/sources-check.mjs            report drift, exit 0
+ *   node scripts/sources-check.mjs --check    exit 1 if any source is dead
+ *   node scripts/sources-check.mjs --update   rewrite the Appendix B table with fresh statuses
+ */
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = process.cwd();
+const MAP = "docs/research/bark-map.md";
+const text = readFileSync(join(ROOT, MAP), "utf8");
+
+const section = text.slice(text.indexOf("## Appendix B"));
+const rows = [...section.matchAll(/^\| (\d{3}) \| <([^>]+)> \|$/gm)].map((m) => ({
+  recorded: Number(m[1]),
+  url: m[2],
+  line: m[0],
+}));
+
+if (rows.length === 0) {
+  console.log("sources check failed: no Appendix B rows found");
+  process.exit(1);
+}
+
+async function probe(url) {
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      redirect: "follow",
+      signal: AbortSignal.timeout(8_000),
+      headers: { "user-agent": "bark-recon source check (one request per source)" },
+    });
+    const status = response.status;
+    await response.arrayBuffer().catch(() => undefined);
+    if (status >= 200 && status < 400) return { outcome: "ok", status };
+    if (status === 401 || status === 403 || status === 429) return { outcome: "gated", status };
+    return { outcome: "dead", status };
+  } catch (error) {
+    return { outcome: "dead", status: 0, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+const results = [];
+// bounded concurrency: 6 at a time, so 27 sources finish in seconds without hammering anyone
+const queue = [...rows];
+async function worker() {
+  for (;;) {
+    const row = queue.shift();
+    if (row === undefined) return;
+    results.push({ ...row, ...(await probe(row.url)) });
+  }
+}
+await Promise.all(Array.from({ length: 6 }, worker));
+results.sort((a, b) => a.url.localeCompare(b.url));
+
+const ok = results.filter((r) => r.outcome === "ok");
+const gated = results.filter((r) => r.outcome === "gated");
+const dead = results.filter((r) => r.outcome === "dead");
+
+for (const result of dead) {
+  console.log("  DEAD  " + result.url + " (" + (result.error ?? result.status) + ")");
+}
+for (const result of gated) {
+  const drift = result.recorded === 200 ? "  (recorded 200)" : "";
+  console.log("  gated " + result.url + " (" + result.status + ")" + drift);
+}
+const drifted = ok.filter((r) => r.recorded !== 200);
+for (const result of drifted) {
+  console.log("  ok    " + result.url + " (" + result.status + ", recorded " + result.recorded + ")");
+}
+
+console.log(
+  "sources: " + rows.length + " checked, " + ok.length + " ok, " + gated.length + " gated, " + dead.length + " dead",
+);
+
+if (process.argv.includes("--update")) {
+  const table = results
+    .map((r) => "| " + (r.outcome === "ok" ? 200 : r.status) + " | <" + r.url + "> |")
+    .join("\n");
+  const block = "| Status | Source |\n| --- | --- |\n" + table;
+  const start = section.indexOf("| Status | Source |");
+  const end = section.indexOf("\n\n", start);
+  const rewritten = section.slice(0, start) + block + section.slice(end);
+  writeFileSync(join(ROOT, MAP), text.slice(0, text.indexOf("## Appendix B")) + rewritten, "utf8");
+  console.log("appendix B rewritten with " + results.length + " rows");
+}
+
+if (process.argv.includes("--check") && dead.length > 0) {
+  console.log("sources check failed: " + dead.length + " dead source(s)");
+  process.exit(1);
+}
