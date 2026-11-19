@@ -23,7 +23,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm test
       - run: node scripts/claims.mjs --check
       - run: node scripts/index.mjs --check
+      - run: npm run test:system
       - run: node scripts/e2e.mjs --dry-run
+      - run: npm test

@@ -60,3 +60,27 @@ runs is not testable, and in a trading product it is not trustworthy either.
 ## Tests
 
 Two tests: the full chain's eight assertions, and a determinism check that runs it twice.
+
+---
+
+## Where it runs in CI, and why there
+
+The pipeline is ordered by **time to signal**, not by convention:
+
+| Step | Typical time | What it catches |
+| --- | --- | --- |
+| build | ~30s | a type error anywhere |
+| claims check | <1s | a "built" claim without tests |
+| index check | <1s | a stale generated package index |
+| **system test** | **~2s** | **a broken seam between packages** |
+| e2e dry run | ~1s | a broken import chain across all 30 packages |
+| full suite | ~90s | a broken function |
+
+A seam break is the most expensive class of failure to debug, and the system test finds it in two
+seconds. Running it before the 461-test suite means the failure that matters most arrives first,
+while the developer still remembers what they changed.
+
+The two generated-artifact checks run before either test step because they are the cheapest of all:
+under a second each, and they catch the two things that make a green build a lie - a claim without
+code, and a document that no longer matches the repository.
+
