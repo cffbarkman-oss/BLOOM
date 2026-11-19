@@ -90,6 +90,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -149,6 +150,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F63 | Four venues, four different answers to how a frontend takes a fee | Scope 6: monetisation, growth loops and onboarding |
 | F64 | Two independent execution pipelines converged on the same three terminal states | Scope 6: automation, limit orders and migration sniping |
 | F65 | Embedded wallets are priced per signature or per user, and a trading product inverts the usual answer | Scope 6: monetisation, growth loops and onboarding |
+| F66 | What Bark costs to run: five published tables and one estimate | Scope 4: what the data layer actually costs |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2133,6 +2135,35 @@ next round starts from a queue rather than from a search box.
   the trading rate is known is a bet on your own users' inactivity.
 - **Tags:** VERIFIED (four pricing pages), INFERRED (the arithmetic, with assumptions named).
 
+
+### F66 - What Bark costs to run: five published tables and one estimate
+
+- **Category:** operating economics. **Evidence:** the published terms cited in F45, F57, F65 and F49,
+  composed by @bark/costs.
+- **What was missing:** the map had a price for RPC, streaming, senders and wallets in four separate
+  findings, and no sum. A founder choosing a stack needs the sum.
+- **The model (OBSERVED):** `monthlyCost(profile)` takes traders, signatures per trader per day, RPC
+  calls, peak TPS, whether streaming is used, and a wallet vendor; returns line items, a total, and
+  **the share of the total that rests on estimates**.
+- **Three profiles, using only published terms except where noted:**
+
+| Profile | RPC | Streaming | Sender | Wallets | Hosting (est.) | Total |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1k traders, 5M calls, Para | 49 | - | - | **0** | 150 | **199** |
+| 10k traders, 30M calls, Privy, 20 TPS | 147 | 400 | 749 | **6,249** | 150 | **7,695** |
+| 50k traders, 300M calls, Turnkey PAYG, 50 TPS | 1,470 | 400 | 1,749 | **3,000,000** | 150 | **~3.0M** |
+
+- **The finding is the shape of those rows.** Infrastructure scales sublinearly: a hundredfold
+  increase in RPC calls costs thirtyfold. **Wallet pricing scales with signatures, which scale with
+  trading**, so at the first serious trading volume the wallet vendor is the entire bill. F65's
+  arithmetic was not a curiosity; it is the largest line in the model.
+- **What is an estimate:** hosting only - Postgres, ClickHouse and an app tier, at 150 USD. The
+  report returns `estimatedShare` so a total cannot masquerade as fully published, and above the
+  published 50 TPS sender tier the sender line is explicitly marked "negotiated" rather than guessed.
+- **How Bark should use it:** re-run the model whenever a provider changes a price, and before signing
+  any wallet contract - which is exactly the decision F65 says should wait until the signing rate is
+  measured.
+- **Tags:** OBSERVED (implementation), VERIFIED (each published term), INFERRED (hosting line).
 
 ## 1. Top 25 highest-leverage items for Bark, ranked
 
