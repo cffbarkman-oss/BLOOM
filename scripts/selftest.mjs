@@ -197,11 +197,24 @@ mutation(
   "cli check reports a failure",
 );
 
+// 9. the verification index must notice a gate it no longer describes
+mutation(
+  "verification index drift",
+  {
+    file: "docs/verification.json",
+    to: (original) => original.replace('"command": "npm ci"', '"command": "npm ci --frozen"'),
+  },
+  null,
+  "verify-index.mjs",
+  "undescribed or stale gate fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
 const cleanMap = run("map-check.mjs");
 const cleanCli = run("cli-check.mjs");
+const cleanVerify = run("verify-index.mjs");
 
 let failed = 0;
 for (const result of results) {
@@ -209,13 +222,13 @@ for (const result of results) {
   if (!result.passed) failed += 1;
   console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
 }
-if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0) {
+if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0) {
   console.log(
-    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli,
+    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify,
   );
   failed += 1;
 } else {
-  console.log("  ok   the real tree still passes all four checks");
+  console.log("  ok   the real tree still passes all five checks");
 }
 
 if (failed > 0) {
