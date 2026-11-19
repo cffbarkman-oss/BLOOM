@@ -222,7 +222,7 @@
       "packages": [
         "stream"
       ],
-      "evidence": "event contract, reference indexer, file store, runner and a scheduler with backoff and status; no HTTP store or database"
+      "evidence": "event contract, reference indexer, mint-indexed file store, scheduler with backoff, runner; no HTTP store or database"
     },
     {
       "rank": 25,

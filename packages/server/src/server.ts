@@ -241,7 +241,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       {
         status: indexerStatus !== null && indexerStatus.consecutiveFailures > 0 ? "degraded" : "ok",
         events: store.size(),
-        lastEventAt: store.all().slice(-1)[0]?.blockTime ?? null,
+        lastEventAt: store.lastEvent()?.blockTime ?? null,
         // null means "no indexer here", not "indexer healthy": the two must not look alike
         indexer:
           indexerStatus === null
@@ -265,7 +265,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const limitParam = Number(url.searchParams.get("limit") ?? "50");
     const cursor = url.searchParams.get("cursor") ?? undefined;
     const events = store
-      .all()
+      .snapshot()
       .filter((event) => event.kind === "trade" && (mint === undefined || event.mint === mint))
       .sort((a, b) => (b.slot === a.slot ? b.index - a.index : b.slot - a.slot));
     json(res, 200, paginate(events, limitParam, cursor), headers);
@@ -288,7 +288,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
-    json(res, 200, deriveTokenMetrics(store.all(), params.mint ?? ""), headers);
+    json(res, 200, deriveTokenMetrics([...store.snapshot()], params.mint ?? ""), headers);
     return;
   }
 

@@ -60,13 +60,32 @@ export class FileEventStore {
   private readonly path: string;
   private events: EventEnvelope[];
   private ids: Set<string>;
+  /**
+   * Trades by mint, kept in append order.
+   *
+   * tradesFor used to scan every event and sort on each call. With a week of indexing that is the
+   * difference between a page and a timeout, and the fix costs one map because appends are already
+   * ordered by slot.
+   */
+  private readonly tradesByMint: Map<string, EventEnvelope[]>;
 
   constructor(path: string) {
     this.path = path;
     this.events = [];
     this.ids = new Set();
+    this.tradesByMint = new Map();
     if (existsSync(path)) {
       this.load();
+    }
+  }
+
+  private index(event: EventEnvelope): void {
+    if (event.kind !== "trade" || event.mint === undefined) return;
+    const bucket = this.tradesByMint.get(event.mint);
+    if (bucket === undefined) {
+      this.tradesByMint.set(event.mint, [event]);
+    } else {
+      bucket.push(event);
     }
   }
 
@@ -84,6 +103,7 @@ export class FileEventStore {
       }
       this.events.push(event);
       this.ids.add(event.id);
+      this.index(event);
     }
   }
 
@@ -103,6 +123,7 @@ export class FileEventStore {
       mkdirSync(dirname(this.path), { recursive: true });
       appendFileSync(this.path, fresh.map((event) => encode(event) + "\n").join(""), "utf8");
       this.events.push(...fresh);
+      for (const event of fresh) this.index(event);
     }
     return { added: fresh.length, duplicates };
   }
@@ -111,10 +132,31 @@ export class FileEventStore {
     return [...this.events];
   }
 
+  /**
+   * The internal array, for read-only callers.
+   *
+   * all() copies, which is correct and O(n) per call; the server calls it on every request. This
+   * exists so a read path can avoid the copy, and it is documented as read-only because an array
+   * handed out by a store that does not copy is an invitation.
+   */
+  snapshot(): readonly EventEnvelope[] {
+    return this.events;
+  }
+
+  /** The most recent event, or undefined, without copying the array. */
+  lastEvent(): EventEnvelope | undefined {
+    return this.events[this.events.length - 1];
+  }
+
+  /** Number of indexed trades for a mint, without building the Trade objects. */
+  tradeCountFor(mint: string): number {
+    return this.tradesByMint.get(mint)?.length ?? 0;
+  }
+
   /** Trades for one mint, oldest first, in the shape the chart contract expects. */
   tradesFor(mint: string): Trade[] {
-    return this.events
-      .filter((event) => event.kind === "trade" && event.mint === mint)
+    const bucket = this.tradesByMint.get(mint) ?? [];
+    return [...bucket]
       .sort((a, b) => (a.slot === b.slot ? a.index - b.index : a.slot - b.slot))
       .map((event) => {
         const payload = event.payload as { price: number; baseSize: bigint; quoteSize: bigint };

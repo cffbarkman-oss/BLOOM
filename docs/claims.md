@@ -33,7 +33,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
 | 23 | Risk factors inline | built | 37 | GoPlus factors, one per authority |
-| 24 | Own indexer + ClickHouse | partial-code | 11 | event contract, reference indexer, file store, runner and a scheduler with backoff and status; no HTTP store or database |
+| 24 | Own indexer + ClickHouse | partial-code | 11 | event contract, reference indexer, mint-indexed file store, scheduler with backoff, runner; no HTTP store or database |
 | 25 | Publish a labelled benchmark | partial-human | 12 | harness built; labels and a pre-registered rule missing |
 
 **Totals:** 11 built, 8 partial-code, 5 partial-deploy, 1 partial-human of 25 ranked items.
