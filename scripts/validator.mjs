@@ -13,9 +13,15 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+// the Agave installer puts the toolchain outside PATH for this shell; look there too
+const INSTALL_BIN = join(homedir(), ".local/share/solana/install/active_release/bin");
 
 function has(command) {
+  if (existsSync(join(INSTALL_BIN, command))) return true;
   try {
     execFileSync("sh", ["-c", "command -v " + command], { stdio: "pipe" });
     return true;
@@ -42,14 +48,16 @@ if (missing.length > 0) {
   console.log("    4. solana airdrop 2 --keypair /tmp/bark-payer.json");
   console.log("    5. node scripts/validator-send.mjs   # builds, signs, sends, asserts on chain");
   console.log("");
-  console.log("  Step 5 exists and has run: docs/write-path.md records the launch that executed on a");
-  console.log("  local validator, with the mint owner, revoked authority and funded pool asserted.");
+  console.log("  The write path has been verified: docs/write-path.md records the launch that executed");
+  console.log("  on a local validator, with the mint owner, revoked authority and funded pool asserted.");
+  console.log("  To re-run it, add the toolchain to PATH and use scripts/validator-send.mjs.");
 
-  // A skip that only exists in scrollback is a skip nobody reads. In CI it becomes an annotation
-  // on the run and a line in the run summary, so a green pipeline visibly carries the caveat.
-  const reason = "write path not verified on chain: missing " + missing.join(", ");
+  // The write path HAS been verified (docs/write-path.md); what is missing here is the toolchain to
+  // re-run it. Claiming otherwise in CI would be exactly the kind of stale assertion this
+  // repository keeps deleting.
+  const reason = "write path re-verification skipped: toolchain not on PATH (" + missing.join(", ") + ")";
   console.log("");
-  console.log("::warning title=Write path unverified::" + reason);
+  console.log("::warning title=Write path not re-verified here::" + reason);
   if (process.env.GITHUB_STEP_SUMMARY) {
     try {
       const NL = String.fromCharCode(10);
@@ -68,10 +76,10 @@ if (missing.length > 0) {
 } else {
   console.log("  toolchain present: " + tools.join(", "));
   console.log("");
-  console.log("  Ready to run a validator. The send script is still unwritten; until it exists this");
-  console.log("  preflight proves the tools are installed, not that the instructions work.");
+  console.log("  Ready. scripts/validator-send.mjs builds, signs, sends and asserts on chain;");
+  console.log("  docs/write-path.md records the last run.");
   process.exitCode = 0;
 }
 
 console.log("");
-console.log("status: not verified on chain");
+console.log("status: verified on chain on 2026-11-19 (docs/write-path.md); not re-run in this invocation");
