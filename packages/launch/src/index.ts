@@ -12,5 +12,6 @@ export * from "./reserved.js";
 export * from "./migration.js";
 export * from "./claims.js";
 export * from "./routes.js";
+export * from "./risk.js";
 export * from "./fee-schedule.js";
 export * from "./fees.js";
