@@ -14,6 +14,18 @@ export function lagMetricMismatch(text: string): string | null {
   return null;
 }
 
+/** One HTTP read of /health. Injected fetch so the read is testable without a server. */
+export async function fetchHealth(options: {
+  server: string;
+  fetchImpl: (url: string) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
+}): Promise<HealthReading> {
+  const response = await options.fetchImpl(options.server + "/health");
+  if (!response.ok) {
+    throw new Error("health: HTTP " + response.status);
+  }
+  return parseHealth(await response.json());
+}
+
 export interface HealthReading {
   status: string;
   events: number | null;

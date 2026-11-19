@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseHealth, lagLine, parseLagSeries, renderLagReport } from "../src/lag.js";
+import { fetchHealth, parseHealth, lagLine, parseLagSeries, renderLagReport } from "../src/lag.js";
 import { summarize, detectGaps } from "@bark/series";
 
 test("a server without an indexer keeps null, not zero", () => {
@@ -44,4 +44,20 @@ test("the report uses the shared summary and gap detector", () => {
   assert.match(text, /samples\s+2 over 30s/);
   assert.match(text, /median\s+2\.00s/);
   assert.match(text, /gaps      1 \(nobody was watching\)/);
+});
+
+test("a health read uses the injected fetch and keeps null lag", async () => {
+  const reading = await fetchHealth({
+    server: "http://127.0.0.1:9",
+    fetchImpl: async (url) => ({ ok: true, status: 200, json: async () => ({ status: "ok", events: 0, indexer: null }) }),
+  });
+  assert.equal(reading.lagSeconds, null);
+  assert.equal(reading.indexerRunning, null);
+});
+
+test("a non-200 health response throws rather than being parsed", async () => {
+  await assert.rejects(
+    fetchHealth({ server: "http://x", fetchImpl: async () => ({ ok: false, status: 503, json: async () => ({}) }) }),
+    /HTTP 503/,
+  );
 });

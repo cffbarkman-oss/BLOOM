@@ -20,7 +20,7 @@ import { renderHolders } from "./holders.js";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
-import { lagMetricMismatch, parseHealth, lagLine, parseLagSeries, renderLagReport } from "./lag.js";
+import { fetchHealth, lagMetricMismatch, parseLagSeries, renderLagReport } from "./lag.js";
 
 const USAGE = [
   "bark-recon - inspect pump.fun activity on Solana",
@@ -142,26 +142,26 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
     return;
   }
   const out = outPath.length > 0 ? outPath : ".bark-lag.jsonl";
-  let failures = 0;
-  const started = Date.now();
-  while (Date.now() - started < watchSeconds * 1000) {
-    try {
-      const response = await fetch(server + "/health");
-      const reading = parseHealth(await response.json());
-      const at = new Date().toISOString();
-      appendFileSync(out, lagLine(reading, at) + NL);
-      process.stdout.write(at + "  lag " + (reading.lagSeconds === null ? "n/a" : reading.lagSeconds + "s") + "  events " + (reading.events ?? "?") + "  indexer " + (reading.indexerRunning === null ? "none" : "running") + NL);
-    } catch (error) {
-      failures += 1;
-      process.stderr.write("sample failed: " + (error instanceof Error ? error.message : String(error)) + NL);
-    }
-    if (Date.now() - started + 5000 > watchSeconds * 1000) break;
-    await new Promise((resolve) => setTimeout(resolve, 5000));
-  }
-  const text = existsSync(out) ? readFileSync(out, "utf8") : "";
-  const parsed = parseLagSeries(text);
-  const samples = parsed.samples.map((sample) => ({ at: sample.at, values: { lagSeconds: sample.lagSeconds } }));
-  process.stdout.write(renderLagReport({ summary: summarize(samples, "lagSeconds"), gaps: seriesGaps(samples, 5000), malformed: parsed.malformed, path: out, expectedIntervalMs: 5000 }) + NL);
+  const points: Array<{ at: string; lagSeconds: number; events: number }> = [];
+  let lastEvents = -1;
+  const run = await sampleFor({
+    intervalMs: 5000,
+    durationMs: watchSeconds * 1000,
+    read: async () => {
+      const reading = await fetchHealth({ server, fetchImpl: (url) => fetch(url) });
+      if (reading.events !== null) lastEvents = reading.events;
+      return reading.lagSeconds;
+    },
+    onPoint: (point) => {
+      points.push({ at: point.at, lagSeconds: point.value, events: lastEvents });
+      appendFileSync(out, JSON.stringify({ at: point.at, metric: "lag", lagSeconds: point.value, events: lastEvents }) + NL);
+      process.stdout.write(point.at + "  lag " + point.value + "s  events " + lastEvents + NL);
+    },
+  });
+  if (run.unmeasured > 0) process.stdout.write("  unmeasured " + run.unmeasured + " read(s): no indexer or no batch yet (not written as zeros)" + NL);
+  const samples = points.map((point) => ({ at: point.at, values: { lagSeconds: point.lagSeconds } }));
+  process.stdout.write(renderLagReport({ summary: summarize(samples, "lagSeconds"), gaps: seriesGaps(samples, 5000), malformed: 0, path: out, expectedIntervalMs: 5000 }) + NL);
+  const failures = run.failures;
   if (failures > 0) process.stdout.write("  fetch failures " + failures + " (not written as samples)" + NL);
 }
 
