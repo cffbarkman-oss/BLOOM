@@ -17,6 +17,10 @@ export interface TradePayload {
   baseSize: bigint;
   /** Quote lamports traded. */
   quoteSize: bigint;
+  /** The wallet that traded, when the venue exposes it. Absent means unknown, not zero. */
+  trader?: string;
+  /** Which side the trader took. Absent means the decoder could not determine it. */
+  side?: "buy" | "sell";
 }
 
 /** Converts a trade event into the chart contract, refusing anything else. */

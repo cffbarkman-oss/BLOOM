@@ -23,7 +23,7 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 14 | Live launch discovery | built | 44 | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 24 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial | 32 | lookalike detector built; signed claims not |
-| 17 | PnL from balance deltas | partial | 25 | FIFO cost basis, portfolio aggregation and unvalued-mint reporting; fills not yet derived from events |
+| 17 | PnL from balance deltas | partial | 30 | FIFO cost basis, portfolio aggregation and fills extracted from indexed trade events |
 | 18 | Public explainable metrics API | partial | 24 | route table plus a server answering health, trades, candles and registered token pages; auth unimplemented |
 | 19 | Honeypot detection via sell simulation | partial | 10 | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial | 7 | span schema, percentiles and budgets built; no production data yet |

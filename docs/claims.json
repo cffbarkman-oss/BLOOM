@@ -157,7 +157,7 @@
         "execution",
         "pnl"
       ],
-      "evidence": "FIFO cost basis, portfolio aggregation and unvalued-mint reporting; fills not yet derived from events"
+      "evidence": "FIFO cost basis, portfolio aggregation and fills extracted from indexed trade events"
     },
     {
       "rank": 18,

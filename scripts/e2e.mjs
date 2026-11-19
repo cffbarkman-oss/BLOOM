@@ -29,6 +29,8 @@ import { indexTransactions } from "../packages/indexer/dist/src/indexer.js";
 import { FileEventStore } from "../packages/runner/dist/src/store.js";
 import { marketFromStore } from "../packages/runner/dist/src/market.js";
 import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
+import { fillsFromEvents } from "../packages/pnl/dist/src/fills.js";
+import { computePosition } from "../packages/pnl/dist/src/pnl.js";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -210,6 +212,20 @@ record("runner+orders: snapshot to keeper fire", () => {
   const result = tick([order], market, emptyState());
   if (result.fired.length !== 1) throw new Error("keeper did not fire on a stored price");
   return "price " + market.price + " fired " + result.fired[0].order.id;
+});
+
+record("pnl: events to fills to position", () => {
+  const wallet = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
+  const mint = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  const events = [
+    { id: "b:0", kind: "trade", blockTime: 1_700_000_000, mint, payload: { price: 10, baseSize: 100n, quoteSize: 1_000n, trader: wallet, side: "buy" } },
+    { id: "s:0", kind: "trade", blockTime: 1_700_000_100, mint, payload: { price: 15, baseSize: 100n, quoteSize: 1_500n, trader: wallet, side: "sell" } },
+  ];
+  const { fills, missingTrader } = fillsFromEvents(events);
+  if (missingTrader !== 0 || fills.length !== 2) throw new Error("extraction lost a fill");
+  const position = computePosition(fills, wallet, mint);
+  if (position.realizedPnl !== 500n) throw new Error("wrong pnl: " + position.realizedPnl);
+  return "realized " + position.realizedPnl + " on " + fills.length + " fills";
 });
 
 // ---- 2. live steps, only with --live ----

@@ -52,3 +52,22 @@ is exact when the remainder takes the leftover rather than a floored share.
 Ten tests cover a single buy, a full sell, a losing sell, a partial sell across two lots, oversell
 flagging, ordering by time rather than array position, wallet and mint filtering, refusal of
 impossible fills, rational valuation, and portfolio aggregation with an unvalued mint.
+
+---
+
+## Where the fills come from
+
+fillsFromEvents() bridges the event contract into this module. It reads trades, requires a trader
+and a side, and **counts what it cannot use** rather than dropping it:
+
+~~~ts
+{ fills, missingTrader, missingSide, malformed }
+~~~
+
+That counter is the coverage metric. A decoder that cannot say who traded is a real gap, and every
+skipped trade is a position that will look complete and be wrong - which is the one failure mode in
+PnL that costs money rather than trust.
+
+The tests cover the whole path: index a trade event, extract the fill, compute the position, and
+assert the realized profit.
+

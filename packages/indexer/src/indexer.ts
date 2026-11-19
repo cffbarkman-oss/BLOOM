@@ -33,6 +33,9 @@ export interface DecodedTrade {
   price: number;
   baseSize: bigint;
   quoteSize: bigint;
+  /** The wallet that traded, when the program exposes it. */
+  trader?: string;
+  side?: "buy" | "sell";
 }
 
 /** Turns one transaction into trades, or null when it carries none this indexer understands. */
@@ -97,7 +100,13 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
         signature: tx.signature,
         mint: trade.mint,
         pool: trade.pool,
-        payload: { price: trade.price, baseSize: trade.baseSize, quoteSize: trade.quoteSize },
+        payload: {
+          price: trade.price,
+          baseSize: trade.baseSize,
+          quoteSize: trade.quoteSize,
+          ...(trade.trader === undefined ? {} : { trader: trade.trader }),
+          ...(trade.side === undefined ? {} : { side: trade.side }),
+        },
       });
     });
     stats.indexed += 1;

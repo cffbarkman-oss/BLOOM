@@ -77,6 +77,25 @@ test("a null block time is not indexed", () => {
   assert.equal(stats.unclassified, 1);
 });
 
+test("a decoder can attribute a trade to a wallet and a side", () => {
+  const { events } = indexTransactions([tx()], {
+    source: "pumpfun",
+    decode: () => [
+      {
+        mint: MINT,
+        price: 1.5,
+        baseSize: 10n,
+        quoteSize: 15n,
+        trader: "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK",
+        side: "buy",
+      },
+    ],
+  });
+  const payload = events[0]?.payload as { trader?: string; side?: string };
+  assert.equal(payload.trader, "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK");
+  assert.equal(payload.side, "buy");
+});
+
 test("stats count everything the batch contained", () => {
   const { stats } = indexTransactions(
     [
