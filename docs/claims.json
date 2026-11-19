@@ -194,9 +194,11 @@
     {
       "rank": 22,
       "title": "Embedded wallets for onboarding",
-      "status": "prose",
-      "packages": [],
-      "evidence": "provider decision pending"
+      "status": "partial",
+      "packages": [
+        "embedded"
+      ],
+      "evidence": "requirements and deterministic selection built; provider not chosen, no SDK wired"
     },
     {
       "rank": 23,

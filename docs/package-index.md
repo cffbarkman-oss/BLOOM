@@ -30,6 +30,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 9 | @bark/launch | #11 |
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 9 | @bark/market-intel, @bark/pumpfun, @bark/pumpswap, @bark/solana | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 11 | - | - |
+| @bark/embedded | Requirements and selection for embedded wallet providers. | 11 | - | #22 |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 12 | - | #25 |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 15 | @bark/solana | #4, #17 |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 10 | - | #13 |
@@ -46,4 +47,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 28 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 20 packages, 336 tests.
+**Totals:** 21 packages, 347 tests.
