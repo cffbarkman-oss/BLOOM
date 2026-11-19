@@ -122,3 +122,8 @@ test("a bucket that runs dry is reported, not silently re-matched", () => {
   assert.equal(result.pairs.length, 1);
   assert.equal(result.unmatched.length, 1);
 });
+
+test("a boolean label is refused instead of silently scoring as a negative", () => {
+  const samples = [{ id: "x", at: 1, score: 0.9, label: true }] as unknown as never;
+  assert.throws(() => confusionMatrix(samples, 0.5), /label must be 0 or 1/);
+});

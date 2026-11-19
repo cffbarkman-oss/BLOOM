@@ -45,6 +45,11 @@ export function confusionMatrix(samples: Labeled[], threshold: number): Confusio
   let fn = 0;
 
   for (const sample of samples) {
+    // a boolean label is the same shape and a different value: true !== 1, and a silent zero here
+    // makes every metric look like a model that never fires
+    if (sample.label !== 0 && sample.label !== 1) {
+      throw new Error("label must be 0 or 1, got " + String(sample.label));
+    }
     const flagged = sample.score >= threshold;
     if (sample.label === 1) {
       if (flagged) tp += 1;
