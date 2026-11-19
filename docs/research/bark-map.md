@@ -91,6 +91,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -151,6 +152,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F64 | Two independent execution pipelines converged on the same three terminal states | Scope 6: automation, limit orders and migration sniping |
 | F65 | Embedded wallets are priced per signature or per user, and a trading product inverts the usual answer | Scope 6: monetisation, growth loops and onboarding |
 | F66 | What Bark costs to run: five published tables and one estimate | Scope 4: what the data layer actually costs |
+| F67 | RPC log lines can be truncated, and a decoder that trusts them throws | Scope 3: what hiring pages reveal about the stack |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2164,6 +2166,32 @@ next round starts from a queue rather than from a search box.
   any wallet contract - which is exactly the decision F65 says should wait until the signing rate is
   measured.
 - **Tags:** OBSERVED (implementation), VERIFIED (each published term), INFERRED (hosting line).
+
+### F67 - RPC log lines can be truncated, and a decoder that trusts them throws
+
+- **Category:** data integrity. **Evidence:** docs/evidence/mainnet-2026-11-08.json, the captured
+  mainnet sell of 2026-11-08.
+- **What the capture contains (OBSERVED):** a real `Program data:` line that is **108 base64
+  characters - 81 bytes**. A pump.fun trade event needs more than 150 bytes, so the line is
+  **incomplete**. Decoding it throws `Buffer underflow: need 32 bytes at offset 57, have 15`.
+- **Why it happens:** RPC nodes truncate long log lines. This is ordinary behaviour, not a corrupted
+  capture, which makes it worse: the failure is in the shape of the data, not in an outage.
+- **What a naive decoder does:** throws on the first truncated line and loses the **whole batch** -
+  every genuine trade in that transaction, and any surrounding ones if the caller does not isolate
+  the error.
+- **What Bark does now (OBSERVED):** decoding is **per line**. A line that cannot be decoded is
+  counted as `unreadable` and skipped; a complete line in the same transaction still decodes. The
+  detailed result reports `{ trades, unreadable, unpriceable, reverted }`, because "no trades" has
+  four different causes and a caller that cannot tell them apart will blame the wrong one.
+- **The consequence for the map's own evidence:** every log-derived event in this repository should be
+  treated as **possibly truncated**. Where completeness matters - reconstructing a trade exactly -
+  the instruction data or the account state is the better source than the log line. The captured
+  trade's amounts were already cross-checked against instruction logs ("amount=30428421475159"), which
+  is why the earlier lamport-exact result stands; only the event payload itself was cut.
+- **How Bark should build it:** never let one malformed record discard a batch; count what was
+  skipped; prefer instruction parsing where the log line may be truncated; and treat "decoded zero
+  events" as a question rather than an answer.
+- **Tags:** OBSERVED (capture and decoder), VERIFIED (byte counts).
 
 ## 1. Top 25 highest-leverage items for Bark, ranked
 

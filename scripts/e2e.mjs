@@ -31,6 +31,7 @@ import { marketFromStore } from "../packages/runner/dist/src/market.js";
 import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
 import { fillsFromEvents } from "../packages/pnl/dist/src/fills.js";
 import { checkFee } from "../packages/venues/dist/src/attribution.js";
+import { decodePumpfunTransactionDetailed } from "../packages/pumpfun/dist/src/decode-transaction.js";
 import { evaluateGates } from "../packages/execution/dist/src/gates.js";
 import { issueKey, KeyStore, parseAuthorization } from "../packages/auth/dist/src/keys.js";
 import { computePosition } from "../packages/pnl/dist/src/pnl.js";
@@ -263,6 +264,16 @@ record("auth: a key is issued once and verified, not stored", () => {
   const tampered = issued.key.slice(0, -1) + (issued.key.endsWith("A") ? "B" : "A");
   if (store.verify(tampered, { now: 1 }).ok) throw new Error("tampered key accepted");
   return "issued, verified, tamper refused";
+});
+
+record("pumpfun: a truncated log line is counted, not thrown", () => {
+  const truncated = "vdt/007mYe6kxWaOK9KCXiiAE+rXzByi7LsWPGH1xYCOq2XRkj9QL8XS9lwAAAAAV8tAq6wbAAAA8wp+CxjzShKAKoHZtiVr";
+  const result = decodePumpfunTransactionDetailed({ meta: { logMessages: ["Program data: " + truncated], err: null } });
+  if (result.trades.length !== 0) throw new Error("truncated payload produced a trade");
+  if (result.unreadable !== 1) throw new Error("truncation not counted");
+  const reverted = decodePumpfunTransactionDetailed({ meta: { logMessages: [], err: { x: 1 } } });
+  if (!reverted.reverted) throw new Error("revert not reported");
+  return "unreadable 1, revert flagged";
 });
 
 // ---- 2. live steps, only with --live ----

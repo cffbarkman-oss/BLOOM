@@ -11,6 +11,7 @@ export * from "./curve.js";
 export * from "./derive.js";
 export * from "./events.js";
 export * from "./index-trades.js";
+export * from "./decode-transaction.js";
 export * from "./launch.js";
 export * from "./parse.js";
 export * from "./programs.js";
