@@ -93,7 +93,7 @@
         "orderentry",
         "orders"
       ],
-      "evidence": "state machine, expiry guard and cost preview; conditional triggers for price, event, time and trailing stops"
+      "evidence": "order state machine, expiry guard, cost preview, conditional triggers and a pure keeper tick"
     },
     {
       "rank": 11,

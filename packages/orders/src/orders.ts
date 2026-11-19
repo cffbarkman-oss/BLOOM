@@ -38,6 +38,8 @@ export interface Order {
   createdAt: number;
   expiresAt?: number;
   status: OrderStatus;
+  /** When set, the keeper maintains a high-water mark and fires on the drawdown. */
+  trailing?: { distanceBps: number };
 }
 
 export interface Market {
