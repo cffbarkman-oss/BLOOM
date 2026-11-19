@@ -113,6 +113,15 @@ test("a mint present in the account keys is verified, absent is counted, never s
   assert.equal(absent.stats.indexed, 1, "not discarded: the check is not precise enough to gate on");
 });
 
+test("a decoder that explains an empty result has the reason counted", () => {
+  const { stats } = indexTransactions([tx(), tx({ signature: "b" })], {
+    source: "pumpfun",
+    decode: () => ({ trades: [], reason: "no-program-data" }),
+  });
+  assert.equal(stats.unclassified, 2);
+  assert.deepEqual(stats.unclassifiedReasons, { "no-program-data": 2 });
+});
+
 test("a decoder that reports the wire format has it counted", () => {
   const txs = [1, 2, 3].map((n) => ({
     signature: "sig-" + n,
@@ -158,6 +167,7 @@ test("stats count everything the batch contained", () => {
     indexed: 1,
     failed: 1,
     unclassified: 1,
+    unclassifiedReasons: { unreported: 1 },
     deduped: 0,
     versions: {},
     unverifiedMint: 1,

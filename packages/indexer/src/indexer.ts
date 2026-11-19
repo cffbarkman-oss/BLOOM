@@ -46,7 +46,12 @@ export interface DecodedTrade {
  * that can see the serialized transaction should report it, so a mixed stream is countable rather
  * than assumed uniform (F68).
  */
-export type DecodeOutcome = { trades: DecodedTrade[]; version?: string };
+export type DecodeOutcome = {
+  trades: DecodedTrade[];
+  version?: string;
+  /** Why this transaction produced no trade, when the decoder can say. */
+  reason?: string;
+};
 export type TradeDecoder = (tx: RpcTransaction) => DecodedTrade[] | DecodeOutcome | null;
 
 export interface IndexerOptions {
@@ -61,6 +66,8 @@ export interface IndexStats {
   indexed: number;
   failed: number;
   unclassified: number;
+  /** Why transactions produced no trade, keyed by reason; "unreported" when the decoder said nothing. */
+  unclassifiedReasons: Record<string, number>;
   deduped: number;
   /** Wire formats reported by decoders, keyed by version; empty when none reported. */
   versions: Record<string, number>;
@@ -92,6 +99,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     indexed: 0,
     failed: 0,
     unclassified: 0,
+    unclassifiedReasons: {},
     deduped: 0,
     versions: {},
     unverifiedMint: 0,
@@ -125,6 +133,8 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     }
     if (trades === null || trades.length === 0) {
       stats.unclassified += 1;
+      const reason = decoded !== null && !Array.isArray(decoded) && decoded.reason !== undefined ? decoded.reason : "unreported";
+      stats.unclassifiedReasons[reason] = (stats.unclassifiedReasons[reason] ?? 0) + 1;
       options.onUnclassified?.(tx);
       continue;
     }

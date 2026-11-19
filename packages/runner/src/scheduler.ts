@@ -57,6 +57,7 @@ export interface SchedulerStatus {
     indexed: number;
     failed: number;
     unclassified: number;
+    unclassifiedReasons: Record<string, number>;
     deduped: number;
     stored: number;
     duplicates: number;
@@ -113,6 +114,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
             indexed: result.stats.indexed,
             failed: result.stats.failed,
             unclassified: result.stats.unclassified,
+            unclassifiedReasons: result.stats.unclassifiedReasons,
             deduped: result.stats.deduped,
             stored: result.stats.stored,
             duplicates: result.stats.duplicates,

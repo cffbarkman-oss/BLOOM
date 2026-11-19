@@ -88,7 +88,7 @@ test("health reports degraded and a lag when the indexer is failing", async () =
       lastSuccessAt: 1_700_000_000_000 - 5_000,
       nextDelayMs: 4_000,
       lastError: "provider down",
-      lastBatch: { seen: 12, indexed: 11, failed: 1, unclassified: 0, deduped: 0, stored: 11, duplicates: 0, unverifiedMint: 9, versions: { "0": 10, "1": 2 } },
+      lastBatch: { seen: 12, indexed: 11, failed: 1, unclassified: 1, unclassifiedReasons: { "no-program-data": 1 }, deduped: 0, stored: 11, duplicates: 0, unverifiedMint: 9, versions: { "0": 10, "1": 2 } },
     }),
   };
   const own = createServer({

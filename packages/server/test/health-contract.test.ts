@@ -57,6 +57,7 @@ test("health with an indexer has exactly the documented shape, including lastBat
         indexed: 5,
         failed: 0,
         unclassified: 0,
+        unclassifiedReasons: {},
         deduped: 0,
         stored: 5,
         duplicates: 0,
@@ -89,6 +90,7 @@ test("health with an indexer has exactly the documented shape, including lastBat
     "seen",
     "stored",
     "unclassified",
+    "unclassifiedReasons",
     "unverifiedMint",
     "versions",
   ]);

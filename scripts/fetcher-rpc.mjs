@@ -9,7 +9,7 @@
  */
 
 import { createRpcFetcher } from "../packages/rpc/dist/src/fetcher.js";
-import { decodePumpfunTransaction } from "../packages/pumpfun/dist/src/decode-transaction.js";
+import { decodePumpfunTransaction, decodePumpfunTransactionDetailed } from "../packages/pumpfun/dist/src/decode-transaction.js";
 
 const url = process.env.BARK_RPC_URL;
 const address = process.env.BARK_ADDRESS;
@@ -32,8 +32,9 @@ export async function fetchBatch() {
 
 export function decode(transaction) {
   const trades = decodePumpfunTransaction(transaction);
-  // report the sampled format when the fetcher checked it; absent means unchecked, never legacy
-  return transaction.version === undefined
-    ? trades
-    : { trades, version: String(transaction.version) };
+  // report the sampled format when checked, and why when there is no trade to report
+  const outcome = { trades };
+  if (transaction.version !== undefined) outcome.version = String(transaction.version);
+  if (trades.length === 0) outcome.reason = decodePumpfunTransactionDetailed(transaction).reason;
+  return outcome;
 }

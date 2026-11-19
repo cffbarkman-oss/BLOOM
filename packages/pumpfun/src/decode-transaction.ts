@@ -34,6 +34,13 @@ export interface DecodeResult {
   /** True when the transaction reverted; logs are not evidence of anything. */
   reverted: boolean;
   /**
+   * Why no trade was produced, when the transaction produced none.
+   *
+   * A count without a reason is a number an operator cannot act on: "two unclassified" could mean a
+   * node problem, a decoder gap, or two ordinary failed swaps.
+   */
+  reason: "none" | "reverted" | "no-logs" | "no-program-data" | "no-trade-event" | "unpriceable";
+  /**
    * The wire format, when the caller supplied serialized bytes. Log parsing itself is
    * version-agnostic - the events read the same in v0 and v1 - but instruction and account parsing
    * are not, so a mixed stream should be visible rather than assumed.
@@ -60,6 +67,7 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
     unreadable: 0,
     unpriceable: 0,
     reverted: false,
+    reason: "none",
     version: null,
     versionChecked: false,
   };
@@ -72,10 +80,18 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
   if (meta === undefined || meta === null) return result;
   if (meta.err !== undefined && meta.err !== null) {
     result.reverted = true;
+    result.reason = "reverted";
     return result;
   }
   const logs = meta.logMessages;
-  if (logs === undefined || logs === null) return result;
+  if (logs === undefined || logs === null || logs.length === 0) {
+    result.reason = "no-logs";
+    return result;
+  }
+  if (!logs.some((line) => line.startsWith(PROGRAM_DATA_PREFIX))) {
+    result.reason = "no-program-data";
+    return result;
+  }
 
   for (const line of logs) {
     if (!line.startsWith(PROGRAM_DATA_PREFIX)) continue;

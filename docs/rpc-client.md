@@ -73,3 +73,24 @@ The measured mix for pump.fun traffic on 2026-11-19 was **6 legacy, 5 v0, 19 v1*
 census; the sampler is how a running indexer keeps that number current without doubling its request
 volume.
 
+
+---
+
+## `unclassified` has reasons now
+
+"Two unclassified" could mean a node problem, a decoder gap, or two ordinary failed swaps. The batch
+report now says which:
+
+| Reason | Meaning |
+| --- | --- |
+| `reverted` | the transaction failed; logs are not evidence |
+| `no-logs` | the node returned no log lines |
+| `no-program-data` | logs exist, none are pump.fun events |
+| `no-trade-event` | a recognised event that is not a trade |
+| `unpriceable` | a trade that moved nothing |
+| `unreported` | the decoder could not say - the honest fallback |
+
+`IndexStats.unclassifiedReasons` counts them, `SchedulerStatus.lastBatch` carries them, and
+`/health` shows them. The decoder computes the reason at the point where it knows, rather than the
+indexer guessing from an empty array.
+
