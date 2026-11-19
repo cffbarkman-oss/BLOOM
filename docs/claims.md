@@ -10,7 +10,7 @@ needs a credential or a running system, partial-human needs a person to label or
 
 | # | Item | Status | Tests | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | Own the decoder layer | built | 84 | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
+| 1 | Own the decoder layer | built | 90 | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 37 | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 22 | eight-state machine with slot, settlement reconciliation, and seven pre-submission gates |
@@ -24,7 +24,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
 | 13 | Wallet labels with provenance | partial-code | 17 | provenance, conflicts and staleness, a file-backed store, and a launch-derived label source |
 | 14 | Live launch discovery | built | 54 | watch command over websocket |
-| 15 | Graduated-token coverage via PumpSwap | built | 24 | pool model reproduces captured trades to one lamport |
+| 15 | Graduated-token coverage via PumpSwap | built | 30 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 44 | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 37 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 41 | route table, server answering health, trades, candles, derived metrics, pages and SVG charts, hashed keys and per-key rate windows |
@@ -33,7 +33,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
 | 23 | Risk factors inline | built | 37 | GoPlus factors, one per authority |
-| 24 | Own indexer + ClickHouse | partial-code | 11 | event contract, reference indexer, mint-indexed file store, scheduler, and a per-line transaction decoder that survives truncated logs |
+| 24 | Own indexer + ClickHouse | partial-code | 11 | event contract, indexer, mint-indexed store, scheduler, pump.fun and PumpSwap transaction decoders, and a tested continuous series across graduation |
 | 25 | Publish a labelled benchmark | partial-human | 12 | harness built; labels and a pre-registered rule missing |
 
 **Totals:** 11 built, 8 partial-code, 5 partial-deploy, 1 partial-human of 25 ranked items.

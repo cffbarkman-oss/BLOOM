@@ -6,6 +6,7 @@
  */
 
 export * from "./events.js";
+export * from "./decode-transaction.js";
 export * from "./math.js";
 export * from "./parse.js";
 export * from "./pool.js";

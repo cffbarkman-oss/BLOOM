@@ -32,6 +32,7 @@ import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
 import { fillsFromEvents } from "../packages/pnl/dist/src/fills.js";
 import { checkFee } from "../packages/venues/dist/src/attribution.js";
 import { decodePumpfunTransactionDetailed } from "../packages/pumpfun/dist/src/decode-transaction.js";
+import { runMigrationScenario } from "../packages/integration/dist/src/scenario.js";
 import { evaluateGates } from "../packages/execution/dist/src/gates.js";
 import { issueKey, KeyStore, parseAuthorization } from "../packages/auth/dist/src/keys.js";
 import { computePosition } from "../packages/pnl/dist/src/pnl.js";
@@ -274,6 +275,12 @@ record("pumpfun: a truncated log line is counted, not thrown", () => {
   const reverted = decodePumpfunTransactionDetailed({ meta: { logMessages: [], err: { x: 1 } } });
   if (!reverted.reverted) throw new Error("revert not reported");
   return "unreadable 1, revert flagged";
+});
+
+record("migration: one history across two programs", () => {
+  const report = runMigrationScenario();
+  if (!report.continuous || report.candles !== 2) throw new Error("series restarted at graduation");
+  return report.sources.join(" + ") + ", " + report.candles + " candles";
 });
 
 // ---- 2. live steps, only with --live ----

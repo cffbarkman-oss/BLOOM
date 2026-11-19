@@ -264,3 +264,72 @@ export function runFailureScenario(): FailureReport {
   };
 }
 
+
+export interface MigrationReport {
+  events: number;
+  sources: string[];
+  candles: number;
+  firstPrice: number;
+  lastPrice: number;
+  /** True when the two venues' trades sit in one continuous series. */
+  continuous: boolean;
+}
+
+/**
+ * One history across two programs.
+ *
+ * The map's stated differentiator is that a token's life changes venue at graduation and most tools
+ * lose it there. This indexes a curve trade and an AMM trade for the same mint into the same store
+ * and reads the series back: if the candles are continuous, the seam is real rather than claimed.
+ */
+export function runMigrationScenario(): MigrationReport {
+  const wallet = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
+  const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-migration-")), "events.jsonl"));
+
+  const curve = indexTransactions(
+    [
+      {
+        signature: "curve-buy",
+        slot: 10,
+        blockTime: 1_700_000_000,
+        transaction: { message: { accountKeys: [wallet, MINT] } },
+        meta: { err: null },
+      },
+    ],
+    {
+      source: "pumpfun",
+      decode: () => [{ mint: MINT, price: 2, baseSize: 100n, quoteSize: 200n, trader: wallet, side: "buy" }],
+    },
+  );
+  const amm = indexTransactions(
+    [
+      {
+        signature: "amm-buy",
+        slot: 20,
+        blockTime: 1_700_000_060,
+        transaction: { message: { accountKeys: [wallet, MINT] } },
+        meta: { err: null },
+      },
+    ],
+    {
+      source: "pumpswap",
+      decode: () => [{ mint: MINT, price: 3, baseSize: 100n, quoteSize: 300n, trader: wallet, side: "buy" }],
+    },
+  );
+
+  store.append(curve.events);
+  store.append(amm.events);
+
+  const candles = buildCandles(store.tradesFor(MINT), "1m");
+  const sources = [...new Set(store.snapshot().map((event) => event.source))].sort();
+
+  return {
+    events: store.size(),
+    sources,
+    candles: candles.length,
+    firstPrice: candles[0]?.open ?? 0,
+    lastPrice: candles[candles.length - 1]?.close ?? 0,
+    continuous: candles.length === 2 && (candles[0]?.time ?? 0) < (candles[1]?.time ?? 0),
+  };
+}
+

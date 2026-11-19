@@ -38,7 +38,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 12 | - | #25 |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 22 | @bark/solana | #4, #17 |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 8 | @bark/stream | - |
-| @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 4 | @bark/authenticity, @bark/chart, @bark/indexer, @bark/labels, @bark/orders, @bark/pnl, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder | - |
+| @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 5 | @bark/authenticity, @bark/chart, @bark/indexer, @bark/labels, @bark/orders, @bark/pnl, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 17 | - | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
 | @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 37 | @bark/solana | #5, #16 |
@@ -46,7 +46,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 15 | - | #17 |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 54 | @bark/solana | #1, #14 |
-| @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 24 | @bark/solana | #1, #15 |
+| @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 30 | @bark/solana | #1, #15 |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 10 | - | #8, #12 |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 22 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | - |
 | @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 29 | @bark/api, @bark/chart, @bark/runner, @bark/telemetry, @bark/auth, @bark/market-intel | #18 |
@@ -59,4 +59,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 37 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 33 packages, 567 tests.
+**Totals:** 33 packages, 574 tests.
