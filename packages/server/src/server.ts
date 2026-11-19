@@ -12,10 +12,24 @@
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
 import { buildCandles, type Interval } from "@bark/chart";
-import type { FileEventStore } from "@bark/runner";
+import { pageFromStore, type FileEventStore, type PageInputs } from "@bark/runner";
+
+/**
+ * What a caller must supply for a token page, plus whether risk was actually checked.
+ *
+ * riskChecked exists because an empty risk list means two different things: "checked, nothing
+ * found" and "never checked". Conflating them turns an unrun check into an implicit all-clear,
+ * which is the single most dangerous default a trading product can have.
+ */
+export interface PageRegistration extends Omit<PageInputs, "risks"> {
+  risks?: PageInputs["risks"];
+  riskChecked?: boolean;
+}
 
 export interface ServerOptions {
   store: FileEventStore;
+  /** Page inputs keyed by mint; a mint without one cannot be rendered. */
+  pages?: Map<string, PageRegistration>;
   /** Override for tests; defaults to Date.now. */
   now?: () => number;
 }
@@ -26,6 +40,7 @@ interface RouteContext {
   url: URL;
   params: Record<string, string>;
   store: FileEventStore;
+  pages: Map<string, PageRegistration>;
   now: number;
 }
 
@@ -49,6 +64,7 @@ function tooManyRequests(res: ServerResponse, requestId: string, headers: Record
 }
 
 export function createServer(options: ServerOptions): Server {
+  const pages = options.pages ?? new Map<string, PageRegistration>();
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
   let limit = 120;
   let remaining = 120;
@@ -79,7 +95,7 @@ export function createServer(options: ServerOptions): Server {
       return;
     }
 
-    const ctx: RouteContext = { req, res, url, params: match.params, store: options.store, now: at };
+    const ctx: RouteContext = { req, res, url, params: match.params, store: options.store, pages, now: at };
     try {
       dispatch(match.route.path, ctx, requestId, headers);
     } catch (error) {
@@ -127,16 +143,47 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   }
 
   if (path === "/tokens/:mint") {
-    json(
-      res,
-      501,
-      apiError(
-        "internal",
-        "the token page needs cost, risk and launch inputs that this store does not hold",
-        requestId,
-      ),
-      headers,
+    const mint = params.mint ?? "";
+    const registration = ctx.pages.get(mint);
+    if (registration === undefined) {
+      json(
+        res,
+        404,
+        apiError(
+          "not_found",
+          "no page inputs are registered for this mint; cost, launch and risk come from callers, not from stored events",
+          requestId,
+        ),
+        headers,
+      );
+      return;
+    }
+
+    const riskChecked = registration.riskChecked === true;
+    const missing: string[] = [];
+    if (!riskChecked) missing.push("risk");
+    if (registration.authenticity.warnings.length === 0 && registration.authenticity.verified !== true) {
+      missing.push("authenticity");
+    }
+
+    const page = pageFromStore(
+      store,
+      mint,
+      {
+        identity: registration.identity,
+        cost: registration.cost,
+        risks: registration.risks ?? [],
+        concentration: registration.concentration,
+        flow: registration.flow,
+        launch: registration.launch,
+        authenticity: registration.authenticity,
+        markers: registration.markers,
+        interval: registration.interval,
+      },
+      ctx.now,
     );
+
+    json(res, 200, { page, missing }, headers);
     return;
   }
 

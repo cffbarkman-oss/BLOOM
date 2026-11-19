@@ -165,7 +165,7 @@
         "api",
         "server"
       ],
-      "evidence": "route table plus a server answering health, trades and candles; token page and auth unimplemented"
+      "evidence": "route table plus a server answering health, trades, candles and registered token pages; auth unimplemented"
     },
     {
       "rank": 19,

@@ -8,6 +8,7 @@ import { FileEventStore, runOnce } from "@bark/runner";
 import { createServer } from "../src/server.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+const UNREGISTERED = "So11111111111111111111111111111111111111112";
 let server: Server;
 let base = "";
 
@@ -24,7 +25,20 @@ before(async () => {
     { mint: MINT, price: 1.5, baseSize: 10n, quoteSize: 15n },
   ]);
 
-  server = createServer({ store, now: () => 1_700_000_000 });
+  const pages = new Map([
+    [
+      MINT,
+      {
+        identity: { mint: MINT, symbol: "BONK", name: "Bonk", decimals: 5 },
+        cost: { platformFeeBps: 95, priorityLamports: 1_000n, rentLamports: 2_000n, totalLamports: 3_000n },
+        concentration: { holders: 1, top10Bps: 0, hhi: 0 },
+        flow: { lateBuyerNetLamports: 0n, earlyBuyerNetLamports: 0n, topClusterVolumeBps: 0 },
+        launch: { targetLamports: 85_000_000_000n, raisedLamports: 1n, reservedReleasedBps: 0 },
+        authenticity: { verified: false, warnings: [] },
+      },
+    ],
+  ]);
+  server = createServer({ store, pages, now: () => 1_700_000_000 });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("no port");
@@ -64,11 +78,23 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
-test("the token page route says it cannot answer yet, with a reason", async () => {
+test("a registered mint returns a page and names what is missing", async () => {
   const response = await fetch(base + "/tokens/" + MINT);
-  assert.equal(response.status, 501);
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    page: { phase: string; candles: unknown[] };
+    missing: string[];
+  };
+  assert.ok(body.page.candles.length >= 1);
+  // risk was never checked, so the response says so instead of implying an all-clear
+  assert.deepEqual(body.missing, ["risk", "authenticity"]);
+});
+
+test("an unregistered mint is a 404 with a reason, not an empty page", async () => {
+  const response = await fetch(base + "/tokens/" + UNREGISTERED);
+  assert.equal(response.status, 404);
   const body = (await response.json()) as { error: { message: string } };
-  assert.match(body.error.message, /cost, risk and launch inputs/);
+  assert.match(body.error.message, /no page inputs are registered/);
 });
 
 test("an auth route answers 401, not 501", async () => {

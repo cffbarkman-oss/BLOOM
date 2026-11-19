@@ -53,3 +53,26 @@ Six tests run against a real socket on an ephemeral port: health with a rate-lim
 pagination across two pages with no overlap, candles from stored trades, the token page route
 returning 501 with its reason, an auth route returning 401 for POST, and an unknown path returning
 404 with an error envelope carrying a request id.
+
+---
+
+## The token page route, now answered
+
+The route returns a composed page **only for a mint whose inputs a caller registered**, and it
+returns a second field that is the point of the whole design:
+
+~~~json
+{ "page": { "phase": "curve", "candles": [...] }, "missing": ["risk", "authenticity"] }
+~~~
+
+**missing exists because an empty risk list means two different things** - "checked, nothing found"
+and "never checked" - and conflating them turns an unrun check into an implicit all-clear. That is
+the most dangerous default a trading product can have, so the route declares it instead of implying
+it.
+
+An unregistered mint is a **404 with a reason**, not an empty page: cost, launch and risk come from
+callers, not from stored events, and a page made of zeroes would look like a token with no activity.
+
+Registrations are passed to createServer rather than held in module state, so two servers in one
+process cannot see each other's pages.
+
