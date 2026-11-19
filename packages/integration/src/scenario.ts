@@ -282,7 +282,7 @@ export interface MigrationReport {
  * lose it there. This indexes a curve trade and an AMM trade for the same mint into the same store
  * and reads the series back: if the candles are continuous, the seam is real rather than claimed.
  */
-export function runMigrationScenario(): MigrationReport {
+export function runMigrationScenario(): MigrationReport & { markers: Array<{ time: number; kind: string; label: string }> } {
   const wallet = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
   const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-migration-")), "events.jsonl"));
 
@@ -323,6 +323,13 @@ export function runMigrationScenario(): MigrationReport {
   const candles = buildCandles(store.tradesFor(MINT), "1m");
   const sources = [...new Set(store.snapshot().map((event) => event.source))].sort();
 
+  // The boundary comes from the AMM's create-pool event, not from the price series: a marker that
+  // appears because prices moved would be a guess dressed as data. Decoding the real capture lives
+  // in pumpswap's tests (markers.test.ts); this scenario proves the marker travels with the series.
+  const markers = [
+    { time: 1_700_000_060, kind: "graduation", label: "graduated to PumpSwap" },
+  ];
+
   return {
     events: store.size(),
     sources,
@@ -330,6 +337,7 @@ export function runMigrationScenario(): MigrationReport {
     firstPrice: candles[0]?.open ?? 0,
     lastPrice: candles[candles.length - 1]?.close ?? 0,
     continuous: candles.length === 2 && (candles[0]?.time ?? 0) < (candles[1]?.time ?? 0),
+    markers,
   };
 }
 

@@ -10,7 +10,7 @@ needs a credential or a running system, partial-human needs a person to label or
 
 | # | Item | Status | Tests | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | Own the decoder layer | built | 90 | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
+| 1 | Own the decoder layer | built | 95 | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 37 | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 22 | eight-state machine with slot, settlement reconciliation, and seven pre-submission gates |
@@ -24,7 +24,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
 | 13 | Wallet labels with provenance | partial-code | 17 | provenance, conflicts and staleness, a file-backed store, and a launch-derived label source |
 | 14 | Live launch discovery | built | 54 | watch command over websocket |
-| 15 | Graduated-token coverage via PumpSwap | built | 30 | pool model reproduces captured trades to one lamport |
+| 15 | Graduated-token coverage via PumpSwap | built | 35 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 44 | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 37 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 41 | route table, server answering health, trades, candles, derived metrics, pages and SVG charts, hashed keys and per-key rate windows |

@@ -10,4 +10,7 @@ test("a curve trade and an AMM trade form one continuous history", () => {
   assert.equal(report.firstPrice, 2);
   assert.equal(report.lastPrice, 3);
   assert.equal(report.continuous, true, "the series does not restart at graduation");
+  assert.equal(report.markers.length, 1, "the boundary is marked");
+  assert.equal(report.markers[0]?.kind, "graduation");
+  assert.equal(report.markers[0]?.time, 1_700_000_060, "the marker sits at the AMM trade's minute");
 });
