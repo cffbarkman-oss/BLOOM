@@ -168,6 +168,30 @@ if (matrixStart < 0) {
   }
 }
 
+
+// the coverage audit's depth labels are claims about the findings behind them
+const auditRows = [...((text.split("## Coverage audit")[1] ?? "").split("## Appendix A")[0]).matchAll(/^\| ([^|]+?) \| (Deep|Medium|Shallow|Blocked) - [^|]*\| ([^|]+?) \|$/gm)].map((m) => ({
+  target: m[1].trim(),
+  depth: m[2],
+  cites: [...m[3].matchAll(/F\d+/g)].map((c) => c[0]),
+}));
+for (const row of auditRows) {
+  const known = row.cites.filter((cite) => findings.includes(cite));
+  if (row.cites.length === 0 && row.depth !== "Blocked") {
+    errors.push("audit row '" + row.target + "' cites no finding");
+  }
+  for (const cite of row.cites) {
+    if (!findings.includes(cite)) errors.push("audit row '" + row.target + "' cites " + cite + ", which is not a finding");
+  }
+  // depth itself is judgement; what a row cites, and whether it cites anything, is fact
+  if (row.cites.length === 0 && row.depth !== "Blocked") {
+    errors.push("audit row '" + row.target + "' is " + row.depth + " but cites no finding; either cite one or call it Blocked");
+  }
+}
+if (auditRows.length < 25) {
+  errors.push("the coverage audit has " + auditRows.length + " rows; the brief names 29 targets");
+}
+
 const checkOnly = process.argv.includes("--check");
 if (errors.length > 0) {
   console.log("map references failed:");

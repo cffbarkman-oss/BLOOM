@@ -146,6 +146,18 @@ mutation(
   "unknown matrix symbol fails",
 );
 
+// 8. an audit row citing a finding that does not exist must fail map-check
+mutation(
+  "audit citation drift",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("| BonkBot | Deep - 1% fee, 13 cashback tiers, 3-level referral | F28, F29, F30 |", "| BonkBot | Deep - 1% fee, 13 cashback tiers, 3-level referral | F28, F29, F99 |"),
+  },
+  null,
+  "map-check.mjs",
+  "unknown finding citation fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

@@ -2575,8 +2575,8 @@ Three readings of this table:
 ## Coverage audit: every named target
 
 The brief names 29 competitors explicitly; this table also tracks Raydium, Meteora and Aka, because
-they turned out to be the relevant comparison set. It is the state after **76 rounds**,
-with honest depth rather than a claim of completeness.
+they turned out to be the relevant comparison set. It is the state on **2026-11-19**, with honest depth rather than a claim of
+completeness.
 
 | Target | Depth | Where |
 | --- | --- | --- |
@@ -2607,7 +2607,7 @@ with honest depth rather than a claim of completeness.
 | Drift | Medium - now Velocity Protocol; docs live, builder codes | F23, F62 |
 | Phantom | Medium - docs and llms.txt live, plus 16 public roles | F40, F62 |
 | Backpack | Shallow - app listing | F40 |
-| Binance Web3 Wallet | Shallow - JS challenge, no content | Triage table |
+| Binance Web3 Wallet | Blocked - JS challenge, no content, no finding of its own | F62 |
 | Photon | Blocked - Cloudflare, no docs, no app listing | F08, F40, F62 |
 | Bloom | Blocked - shell, no docs; the Lever bloom board is an unrelated company | F07, F62 |
 | Defined.fi | Medium - docs live: launchpad panel, composable layout | F50 |
