@@ -78,3 +78,39 @@ labelsFromLaunches([{ mint, symbol?, creator, observedAt }]) -> LabelRecord[]
 That is one real source wired end to end: a launch goes in, a sourced label comes out, and the
 resolver treats it like any other claim.
 
+
+---
+
+## A second source, and the conflict bug it exposed
+
+**labelsFromTrades** labels the earliest distinct buyers of each mint: first appearance per trader,
+ordered by time then trade id, with confidence decaying from 0.9 at rank 1 to 0.5 at the limit. The
+evidence is the trade id, so the claim is checkable.
+
+Adding it exposed a bug in the resolver. Conflicts were computed across **all** labels, so a creator
+label and an early-buyer label for the same wallet were reported as a disagreement. They are not:
+"creator of X" and "early buyer of X" are different facts about one address, and surfacing them as a
+conflict **invents a controversy**.
+
+Conflicts are now scoped to the same **kind**, and a behavioural kind was added so the distinction is
+structural rather than editorial:
+
+| Same kind, different text | Different kinds |
+| --- | --- |
+| two creator claims about different mints | creator + early buyer - both true |
+| **reported as a conflict** | **both listed, no conflict** |
+
+Two tests pin the pair: creator + behaviour produces zero conflicts, and two creator labels more than
+0.2 apart in confidence - or with different text - produce one.
+
+---
+
+## What it does not do
+
+- **No clustering.** One label per trader per mint; a wallet trading twenty tokens gets twenty
+  behavioural labels, which is correct and noisy.
+- **No insider inference.** Rank is participation order, not funding source; the label says "early",
+  never "insider".
+- **No decay over time.** A rank-1 label from a year ago still says rank 1; staleness is the
+  resolver's job, not the source's.
+

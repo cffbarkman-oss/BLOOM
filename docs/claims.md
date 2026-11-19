@@ -22,7 +22,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 10 | Order entry: pre-computed orders, total cost | partial-code | 29 | order state machine, expiry guard, cost preview, four triggers, keeper, and a file-backed order store served over HTTP |
 | 11 | Charting on lightweight-charts | partial-code | 17 | data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed |
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
-| 13 | Wallet labels with provenance | partial-code | 17 | provenance, conflicts, staleness, a file-backed store, a launch-derived source and a wallet route that serves it |
+| 13 | Wallet labels with provenance | partial-code | 23 | provenance, kind-scoped conflicts, staleness, a store, launch and trade-derived sources, and a wallet route that serves them |
 | 14 | Live launch discovery | built | 54 | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 35 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 44 | lookalike detector plus creator-signed claims verified against the deployer key |

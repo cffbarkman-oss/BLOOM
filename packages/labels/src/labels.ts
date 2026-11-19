@@ -10,7 +10,16 @@
  * threshold - the evidence that supports it.
  */
 
-export type LabelKind = "exchange" | "creator" | "fund" | "bot" | "team" | "personal" | "contract";
+export type LabelKind =
+  | "exchange"
+  | "creator"
+  | "fund"
+  | "bot"
+  | "team"
+  | "personal"
+  | "contract"
+  /** A behavioural claim (early buyer, heavy seller), as opposed to an identity claim. */
+  | "behavior";
 
 export interface LabelRecord {
   address: string;
@@ -108,8 +117,14 @@ export function resolve(
   }
 
   const best = considered[0]!;
+  // only same-kind claims can conflict: "creator of X" and "early buyer of X" are different facts
+  // about one wallet, and reporting them as a disagreement would invent a controversy
   const conflicts = considered.filter(
-    (record) => record !== best && record.label !== best.label && best.confidence - record.confidence <= CONFLICT_BAND,
+    (record) =>
+      record !== best &&
+      record.kind === best.kind &&
+      record.label !== best.label &&
+      best.confidence - record.confidence <= CONFLICT_BAND,
   );
 
   return {

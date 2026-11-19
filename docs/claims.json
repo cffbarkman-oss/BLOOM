@@ -120,7 +120,7 @@
       "packages": [
         "labels"
       ],
-      "evidence": "provenance, conflicts, staleness, a file-backed store, a launch-derived source and a wallet route that serves it"
+      "evidence": "provenance, kind-scoped conflicts, staleness, a store, launch and trade-derived sources, and a wallet route that serves them"
     },
     {
       "rank": 14,
