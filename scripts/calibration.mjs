@@ -17,7 +17,7 @@
  * Usage: node scripts/calibration.mjs [--write]
  */
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evaluate, temporalSplit, thresholdForF1, thresholdFromTraining } from "../packages/eval/dist/src/index.js";
 
@@ -140,6 +140,13 @@ lines.push("");
 if (report.warnings.length === 0) lines.push("- none");
 for (const warning of report.warnings) lines.push("- " + warning);
 lines.push("");
+lines.push("## How this run is guarded");
+lines.push("");
+lines.push("The numbers above are written to docs/calibration-golden.json, and CI runs");
+lines.push("node scripts/calibration.mjs --check on every push. A change in the generator, the split,");
+lines.push("the rules or the harness fails the build with the expected and actual threshold, because the");
+lines.push("data is seeded and only code can move these figures.");
+lines.push("");
 lines.push("## What would change this number");
 lines.push("");
 lines.push("The pre-registered rule lost every positive on the test half. That is the harness working:");
@@ -152,6 +159,65 @@ lines.push("and a human labelling 200 real launches would replace it with the di
 lines.push("matters. Until then this file is a harness report and says so in its first line.");
 lines.push("");
 
+
+// The numbers, canonical and rounded: this is what --check compares. A change here is a change in
+// the generator, the split, the rules or the harness - never in the data, which is seeded.
+const round = (value) => Math.round(value * 1000) / 1000;
+const sweepRows = [0.4, 0.5, 0.6, 0.7].map((candidate) => {
+  const swept = evaluate(split.test, candidate);
+  return {
+    threshold: candidate,
+    tp: swept.matrix.truePositives,
+    fp: swept.matrix.falsePositives,
+    fn: swept.matrix.falseNegatives,
+    precision: round(swept.matrix.precision),
+    recall: round(swept.matrix.recall),
+    f1: round(swept.matrix.f1),
+  };
+});
+const golden = {
+  seed: SEED,
+  launches: LAUNCHES,
+  testSet: split.test.length,
+  ruleA: {
+    threshold: round(threshold),
+    tp: report.matrix.truePositives,
+    fp: report.matrix.falsePositives,
+    fn: report.matrix.falseNegatives,
+    precision: round(report.matrix.precision),
+    recall: round(report.matrix.recall),
+    f1: round(report.matrix.f1),
+  },
+  ruleB: {
+    threshold: round(thresholdB),
+    tp: reportB.matrix.truePositives,
+    fp: reportB.matrix.falsePositives,
+    fn: reportB.matrix.falseNegatives,
+    precision: round(reportB.matrix.precision),
+    recall: round(reportB.matrix.recall),
+    f1: round(reportB.matrix.f1),
+  },
+  sweep: sweepRows,
+};
+
+const goldenPath = join(ROOT, "docs/calibration-golden.json");
+if (process.argv.includes("--golden")) {
+  writeFileSync(goldenPath, JSON.stringify(golden, null, 2) + "\n", "utf8");
+  console.log("wrote docs/calibration-golden.json");
+  process.exit(0);
+}
+if (process.argv.includes("--check")) {
+  const actual = JSON.stringify(golden, null, 2) + "\n";
+  const expected = readFileSync(goldenPath, "utf8");
+  if (actual !== expected) {
+    console.log("calibration numbers changed.");
+    console.log("  if this is intentional, run: node scripts/calibration.mjs --golden --write");
+    console.log("  expected ruleA threshold " + JSON.parse(expected).ruleA.threshold + ", got " + golden.ruleA.threshold);
+    process.exit(1);
+  }
+  console.log("calibration golden ok: rules A and B reproduce");
+  process.exit(0);
+}
 const output = lines.join("\n");
 if (process.argv.includes("--write")) {
   writeFileSync(join(ROOT, "docs/calibration-synthetic.md"), output, "utf8");

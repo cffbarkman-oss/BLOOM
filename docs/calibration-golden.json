@@ -1,0 +1,61 @@
+{
+  "seed": 20261119,
+  "launches": 200,
+  "testSet": 60,
+  "ruleA": {
+    "threshold": 0.65,
+    "tp": 0,
+    "fp": 1,
+    "fn": 14,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0
+  },
+  "ruleB": {
+    "threshold": 0.63,
+    "tp": 1,
+    "fp": 1,
+    "fn": 13,
+    "precision": 0.5,
+    "recall": 0.071,
+    "f1": 0.125
+  },
+  "sweep": [
+    {
+      "threshold": 0.4,
+      "tp": 14,
+      "fp": 34,
+      "fn": 0,
+      "precision": 0.292,
+      "recall": 1,
+      "f1": 0.452
+    },
+    {
+      "threshold": 0.5,
+      "tp": 12,
+      "fp": 14,
+      "fn": 2,
+      "precision": 0.462,
+      "recall": 0.857,
+      "f1": 0.6
+    },
+    {
+      "threshold": 0.6,
+      "tp": 1,
+      "fp": 1,
+      "fn": 13,
+      "precision": 0.5,
+      "recall": 0.071,
+      "f1": 0.125
+    },
+    {
+      "threshold": 0.7,
+      "tp": 0,
+      "fp": 1,
+      "fn": 14,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    }
+  ]
+}

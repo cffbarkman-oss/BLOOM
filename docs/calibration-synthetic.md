@@ -66,6 +66,13 @@ into - it is not a search for a better number.
 
 - only 14 positives: any precision figure is noise at this size
 
+## How this run is guarded
+
+The numbers above are written to docs/calibration-golden.json, and CI runs
+node scripts/calibration.mjs --check on every push. A change in the generator, the split,
+the rules or the harness fails the build with the expected and actual threshold, because the
+data is seeded and only code can move these figures.
+
 ## What would change this number
 
 The pre-registered rule lost every positive on the test half. That is the harness working:

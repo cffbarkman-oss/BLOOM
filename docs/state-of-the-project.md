@@ -95,5 +95,6 @@ node scripts/claims.mjs      # the ledger: built/partial/prose
 node scripts/index.mjs       # package index is current
 node scripts/selftest.mjs    # the guards fail when they should
 node scripts/sources-check.mjs --check   # Appendix B still resolves (network)
+node scripts/calibration.mjs --check     # the synthetic harness numbers reproduce
 node scripts/validator.mjs   # write path: SKIPPED, exit 0, by design
 ~~~
