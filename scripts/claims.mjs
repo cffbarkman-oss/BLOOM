@@ -91,10 +91,10 @@ for (const item of ledger.items) {
     errors.push("item " + item.rank + " (" + item.title + "): marked built but names no package");
   }
 
-  // a built item must name the test that justifies it, and that test must exist verbatim
-  if (item.status === "built") {
+  // every status except prose and deferred claims code exists, so every one cites its test
+  if (item.status !== "prose" && item.status !== "deferred") {
     if (!Array.isArray(item.tests) || item.tests.length === 0) {
-      errors.push("item " + item.rank + " (" + item.title + "): marked built but cites no test name");
+      errors.push("item " + item.rank + " (" + item.title + "): " + item.status + " but cites no test name");
     } else {
       for (const cited of item.tests) {
         if (!available.includes(cited)) {
@@ -139,8 +139,10 @@ const lines = [
   "",
   "Generated from docs/claims.json by scripts/claims.mjs. Do not edit by hand.",
   "",
-  "Every item marked **built** must name a package that exists, contain at least one test, and cite",
-  "by name the test that justifies the claim - the citation is checked against the test files;",
+  "**Every item cites by name the test that justifies it**, and the citation is checked against the",
+  "test files: a built item needs its test to pass the claim, a partial item needs one to prove the",
+  "code it says exists; every item marked **built** must also name a package that exists and contains",
+  "at least one test;",
   "every partial item must name a real package and evidence long enough to check; and any",
   "**packages/...** or **docs/...** path cited in evidence must exist. Ranks must run 1-25 with no",
   "gaps or duplicates.",
