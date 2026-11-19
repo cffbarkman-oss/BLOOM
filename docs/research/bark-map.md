@@ -58,13 +58,14 @@
 - [3. Gaps no competitor solves well (Bark's opportunities)](#3-gaps-no-competitor-solves-well-barks-opportunities)
 - [4. Build plan, rewritten against the ledger](#4-build-plan-rewritten-against-the-ledger)
 - [5. Open questions, and what the research answered](#5-open-questions-and-what-the-research-answered)
-- [Final synthesis: top 25 re-derived from every finding](#final-synthesis-top-25-re-derived-from-every-finding)
+- [Final synthesis: top 25, re-derived against the ledger](#final-synthesis-top-25-re-derived-against-the-ledger)
 - [Launch mechanics: the matrix Bark's engineers should design against](#launch-mechanics-the-matrix-barks-engineers-should-design-against)
 - [Coverage audit: every named target](#coverage-audit-every-named-target)
 - [Appendix A: consolidated fee and take-rate table](#appendix-a-consolidated-fee-and-take-rate-table)
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 ## How this document is organised
@@ -1916,64 +1917,51 @@ unfinished long after it has stopped being unfinished.
 5. **BullX, Photon, Bloom and Arkham internals.** Closed after five approaches each; the honest
    answer is that they are not reachable without access Bark does not have.
 
-## Final synthesis: top 25 re-derived from every finding
+## Final synthesis: top 25, re-derived against the ledger
 
-An earlier list was assembled incrementally across rounds. This one is derived in a single pass
-from the full evidence set, now 47 findings, with each item tied to the findings that justify it, and it
-supersedes every earlier ranking in this document.
+This is the third derivation of the ranking. The first was written before any code existed; the
+second was derived from findings. This one is derived from **the ledger**, and it is ordered by a
+different question: not "what is most valuable" but **"what unblocks the most work next"**.
 
-| # | Item | Justified by | Effort |
-| --- | --- | --- | --- |
-| 1 | Own the decoder layer - curve, AMM, launch, graduation | F01, F02, F04 (competitors publish no or few events) | done |
-| 2 | Managed slice: Helius + Jupiter V2 + GoPlus | F09, F03, F18, F42 (113 ms quote, 340 ms risk) | 1-2 weeks |
-| 3 | Configurable launch parameters | F25 (six Raydium knobs), F26 (Meteora design space) | **BUILT** in @bark/launch: config, schedule, split |
-| 4 | Execution state machine + settlement reconciliation | F03, F27 (fees are the product) | done |
-| 5 | Concentration, clustering, bundle detection | F16, F17, F39 | done |
-| 6 | Decaying fee schedule as anti-snipe | F26 (cliff + linear/exponential), F27 | **BUILT** in @bark/launch |
-| 7 | Reserved supply with staged release | F05 (Aka), F25 (vesting) | **BUILT** in @bark/launch (reserve + schedule) |
-| 8 | Milestone-based creator fees | F25 (two-phase creator fees) | **BUILT** in @bark/rewards |
-| 9 | Creator + holder fee routes | F25, F27, F28 | 3-4 weeks |
-| 10 | Order entry: pre-computed orders, total cost shown | F34, F42 (routing is not the bottleneck) | 3 weeks |
-| 11 | Charting on lightweight-charts behind our abstraction | F33 (Advanced Charts ships no data) | 2-3 weeks |
-| 12 | Referral graph + tiered cashback, as a fee rebate | F28, F29, F30, F35 (Axiom's exact tiers) | **BUILT** in @bark/rewards |
-| 13 | Wallet labels with provenance and trader-scan parity | F16, F35 (Axiom Trader Scan), F39 | 4-6 weeks |
-| 14 | Live launch discovery over websocket | F01, F14 | done |
-| 15 | Graduated-token coverage via PumpSwap decoding | F02 | 2-3 weeks |
-| 16 | Authenticity: lookalike detection + signed creator claims | F19, F05 (isOg/isFake), F25 (permissionless risk) | 1-2 weeks |
-| 17 | PnL from balance deltas, not provider fields | F03, F42, @bark/execution | 2 weeks |
-| 18 | Public explainable metrics API | F36 (GMGN Agent API), F24 (Raydium services) | 4 weeks |
-| 19 | Honeypot detection via sell-path simulation | F37 (simulate, do not guess) | 2 weeks |
-| 20 | Instrument the four unmeasured latency gaps | F42 (three of six questions unanswerable) | 1 week |
-| 21 | Wallet Standard integration | F22 (wallet provider concentration) | 1 week |
-| 22 | Embedded wallets for onboarding, never custody | F22, F31 | 3-4 weeks |
-| 23 | Risk factors inline on the token page | F18, F36 (GMGN's 30% top-10 rule) | 1 week |
-| 24 | Own indexer + ClickHouse for history and research | F13, F15, F42 | 4-6 weeks |
-| 25 | Publish a labelled benchmark for Bark's detectors | F37, F46, F47 (prospective sampling, placebo sets, honest error reporting) | **HARNESS BUILT** in @bark/eval; labels still required |
+The distinction matters because fourteen of the twenty-five items now have code behind them. A
+ranking that still reads as a wish list would be describing a project that no longer exists.
 
-**Deferred deliberately:** the streaming tier (F11), a Jito delivery path (F10) and the Telegram
-surface (F06, F30) stay out of the top 25 until #20 produces numbers showing data latency or
-inclusion latency is the constraint. Telegram is deferred for a different reason: it is a
-distribution and support organisation as much as a product surface, and shipping it before the
-custody-free infrastructure exists would mean shipping the one thing Bark has ruled out. Buying infrastructure before measuring the bottleneck is how teams end
-up with an expensive streaming tier and an unchanged user experience.
+| # | Item | Ledger | Status | Next concrete step |
+| --- | --- | --- | --- | --- |
+| 1 | Indexer emitting @bark/stream envelopes | #24 | partial | build it - it blocks every surface |
+| 2 | HTTP server behind @bark/api | #18 | partial | ten routes, one service, one store |
+| 3 | Chart renderer on lightweight-charts | #11 | partial | wire @bark/chart to one live token |
+| 4 | Launch program on chain | #3 | built (spec) | deploy config, fees, reserve, migration |
+| 5 | Order entry surface | #10 | partial | UI against @bark/orderentry |
+| 6 | Managed slice, live | #2 | partial | one API key, then measure |
+| 7 | Label store and sources | #13 | partial | persist @bark/labels, wire the clusterer |
+| 8 | Honeypot at signing | #19 | partial | a funded account to run the simulation |
+| 9 | Latency in production | #20 | partial | instrument the four intervals |
+| 10 | Detector benchmark | #25 | partial | hand-label 200 launches, freeze the rule |
+| 11 | Decoder layer | #1 | built | - |
+| 12 | Execution state machine | #4 | built | - |
+| 13 | Decaying fee schedule | #6 | built | - |
+| 14 | Reserved supply | #7 | built | - |
+| 15 | Referral and cashback | #12 | built | - |
+| 16 | Milestone creator fees | #8 | built | - |
+| 17 | Fee routes on chain | #9 | partial | account layout and seeds |
+| 18 | Clustering and bundles | #5 | built | - |
+| 19 | Risk factors | #23 | built | - |
+| 20 | Signed authenticity claims | #16 | partial | creator claim format and verification |
+| 21 | Portfolio PnL | #17 | partial | aggregate deltas per wallet |
+| 22 | Wallet Standard wiring | #21 | partial | host integration and SIWS |
+| 23 | Embedded wallet choice | #22 | partial | express one real policy per provider |
+| 24 | Graduated-token coverage | #15 | built | - |
+| 25 | Launch discovery feed | #14 | built | - |
 
-### What changed from the previous list, and why
+**The widget is built and unranked.** @bark/embed ships the signed contract, the allowlist and the
+kill switch, but it cannot go live before #3 (the renderer) exists. It belongs immediately after
+charting in any sequencing, and it is the cheapest distribution lever the research found (F51).
 
-- **Honeypot simulation enters at 19.** Round 7 established that a simulated sell is the only
-  unfakeable check, and no competitor documents one. That is a differentiator, not a nice-to-have.
-- **Latency instrumentation enters at 20.** Round 10 showed three of six performance questions
-  cannot be answered today. An unmeasured product cannot improve, and the instrumentation is
-  nearly free because the execution layer already timestamps transitions.
-- **Streaming and Jito leave the top 25** to the deferred list above. Both are correct
-  technologies applied at the wrong time.
-- **Everything else keeps its position**, because the evidence behind it did not change.
-
----
-
-**Machine-checked status.** The table above is a plan; [docs/claims.md](claims.md) is the
-measured version of it, generated from docs/claims.json by scripts/claims.mjs. Every item marked
-built must name a package that exists and contain at least one test, and CI fails otherwise. Current
-state: **11 built, 7 partial, 7 prose** of 25.
+**What this ordering says that the previous two did not:** the top ten are almost entirely
+integration and measurement, not invention. Six of the ten are "wire the thing that already exists".
+That is the real state of the project, and it is a better position than a list of unbuilt features -
+but only if it is stated plainly.
 
 ## Launch mechanics: the matrix Bark's engineers should design against
 
