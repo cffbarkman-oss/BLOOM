@@ -68,3 +68,42 @@ Two details worth stating:
    single pass would drop it - a bug the test caught immediately, because the fixture puts the launch
    event first.
 
+
+---
+
+## `GET /wallets/:address` (key-gated)
+
+Realised PnL from the fills the server already indexes, plus the labels it cannot supply:
+
+~~~json
+{ "wallet": "...", "fills": 2, "unattributedTrades": 0,
+  "positions": [{ "mint": "...", "baseHeld": "0", "realizedPnl": "500", "oversold": false }],
+  "realizedPnl": "500",
+  "labels": null,
+  "missing": ["labels (no label store on this server)", "unrealised PnL (no price source)"] }
+~~~
+
+Two fields exist only to prevent a misreading:
+
+- **`labels: null`** rather than an empty array, because an empty array reads as "this wallet has no
+  labels" while null reads as "this server has no label store". The `missing` entry says which.
+- **No `unrealisedPnl` field at all.** A zero would read as a valuation nobody computed; the
+  `missing` entry states that no price source is connected.
+
+`unattributedTrades` counts trades that carried no wallet. A PnL built by ignoring them is a PnL over
+a subset - accurate as far as it goes, and the number says how far.
+
+---
+
+## The last read route
+
+With this, **every read route answers**. The only 501s left are the two write routes:
+
+| Route | Status |
+| --- | --- |
+| `POST /orders` | authenticated, 501 - submission is unbuilt |
+| `GET /orders/:requestId` | authenticated, 501 - needs an order store |
+
+That is the boundary the server has aimed at since its first version: no route pretends to have data
+it does not have, and the two that remain unimplemented are the two that would move money.
+

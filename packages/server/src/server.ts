@@ -13,6 +13,7 @@ import { createServer as createHttpServer, type IncomingMessage, type Server, ty
 import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
+import { computePosition, fillsFromEvents } from "@bark/pnl";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
@@ -283,6 +284,34 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/metrics") {
     // counts and percentiles, from the same collector the request sink writes to
     json(res, 200, ctx.metrics.snapshot(), headers);
+    return;
+  }
+
+  if (path === "/wallets/:address") {
+    const address = params.address ?? "";
+    // fills come from the same events the rest of the server reads; a trade without a trader is
+    // counted as unattributed rather than silently dropped
+    const extraction = fillsFromEvents([...store.snapshot()], address);
+    const mints = [...new Set(extraction.fills.map((fill) => fill.mint))].sort();
+    const positions = mints.map((mint) => computePosition(extraction.fills, address, mint));
+    const realizedPnl = positions.reduce((sum, position) => sum + position.realizedPnl, 0n);
+
+    json(
+      res,
+      200,
+      {
+        wallet: address,
+        fills: extraction.fills.length,
+        unattributedTrades: extraction.missingTrader + extraction.missingSide,
+        positions,
+        realizedPnl,
+        // both are named rather than omitted: null labels would read as "unlabelled", and a zero
+        // unrealised figure would read as a valuation nobody computed
+        labels: null,
+        missing: ["labels (no label store on this server)", "unrealised PnL (no price source)"],
+      },
+      headers,
+    );
     return;
   }
 

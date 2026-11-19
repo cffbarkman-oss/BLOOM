@@ -133,6 +133,60 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
+test("a wallet route reports PnL it can prove and names labels it cannot supply", async () => {
+  const wallet = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
+
+  // the main test store's trades carry no trader, so there is nothing to attribute
+  const auth = { authorization: "Bearer " + readKey.key };
+  const none = await fetch(base + "/wallets/" + wallet, { headers: auth });
+  assert.equal(none.status, 200);
+  const empty = (await none.json()) as {
+    fills: number;
+    unattributedTrades: number;
+    positions: unknown[];
+    labels: null;
+    missing: string[];
+  };
+  assert.equal(empty.fills, 0);
+  assert.equal(empty.unattributedTrades, 4, "the four trades without a trader are counted");
+  assert.deepEqual(empty.positions, []);
+  assert.equal(empty.labels, null);
+  assert.ok(empty.missing.some((entry) => entry.startsWith("labels")));
+
+  const own = createServer({
+    // a gated route on a server with no keys answers "no API keys configured", which is correct
+    // and would hide the thing under test
+    keys: new KeyStore([readKey.record]),
+    store: (() => {
+      const s = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-wallet-")), "e.jsonl"));
+      s.append([
+        { id: "b", kind: "trade", source: "pumpfun", mint: MINT, slot: 1, index: 0, blockTime: 1_700_000_000,
+          payload: { price: 10, baseSize: 100n, quoteSize: 1_000n, trader: wallet, side: "buy" } } as never,
+        { id: "s", kind: "trade", source: "pumpfun", mint: MINT, slot: 2, index: 0, blockTime: 1_700_000_060,
+          payload: { price: 15, baseSize: 100n, quoteSize: 1_500n, trader: wallet, side: "sell" } } as never,
+      ]);
+      return s;
+    })(),
+  });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const response = await fetch("http://127.0.0.1:" + address.port + "/wallets/" + wallet, { headers: auth });
+    const body = (await response.json()) as {
+      fills: number;
+      realizedPnl: string;
+      positions: Array<{ mint: string; baseHeld: string }>;
+    };
+    assert.equal(body.fills, 2);
+    assert.equal(body.realizedPnl, "500", "bigints survive as strings");
+    assert.equal(body.positions[0]?.mint, MINT);
+    assert.equal(body.positions[0]?.baseHeld, "0");
+  } finally {
+    own.close();
+  }
+});
+
 test("launches are derived from first trades, with a creator only when an event has one", async () => {
   const response = await fetch(base + "/launches");
   assert.equal(response.status, 200);
