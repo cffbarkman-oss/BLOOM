@@ -38,7 +38,7 @@
       "packages": [
         "execution"
       ],
-      "evidence": "lifecycle and reconcileSwap"
+      "evidence": "eight-state machine with slot, settlement reconciliation, and seven pre-submission gates"
     },
     {
       "rank": 5,

@@ -88,6 +88,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -145,6 +146,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F61 | The ecosystem already has an indexer, an execution guard and 1,869 indicators | Scope 7: the package ecosystem, swept again |
 | F62 | Coverage re-audit: one target renamed itself, one footprint was the wrong company | Coverage audit |
 | F63 | Four venues, four different answers to how a frontend takes a fee | Scope 6: monetisation, growth loops and onboarding |
+| F64 | Two independent execution pipelines converged on the same three terminal states | Scope 6: automation, limit orders and migration sniping |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2064,6 +2066,35 @@ next round starts from a queue rather than from a search box.
   own page carries that warning. Any Bark referral surface inherits the same duty of care, and the
   signed creator claim (F55) is a partial answer to it.
 - **Tags:** VERIFIED (four documentation pages), OBSERVED (exact parameters and cuts).
+
+### F64 - Two independent execution pipelines converged on the same three terminal states
+
+- **Category:** execution. **URL:** docs.rs/landed/0.1.0 (repo github.com/ampactor-labs/landed)
+- **What it is (VERIFIED, fetched 2026-11-19):** a small Rust crate - version 0.1.0, **19 downloads**,
+  MIT OR Apache-2.0 - whose one-line description is "fail-closed Solana transaction execution: plan,
+  gate, submit via RPC or Jito bundle, and **know what happened**". It runs one transaction at a time
+  through four stages: **assemble -> gate -> submit -> track**.
+- **The terminal states are the finding.** `Outcome` has exactly three variants:
+  - **Landed { slot }**: confirmed on chain, with the slot.
+  - **Expired**: "the blockhash expired before confirmation; the transaction can no longer land and is
+    **safe to rebuild and retry**".
+  - **Failed { reason }**: the cluster or block engine reported a terminal failure.
+  Bark's state machine - written without knowledge of this crate - has quoted, signed, submitted,
+  pending, **landed, failed, expired**, rejected, and carries the slot. The overlap is the three
+  states that a user actually needs, which is evidence that the set is not arbitrary.
+- **The framing worth stealing:** `Error::Rejected` is documented as "the fail-closed path working as
+  designed, **not an infrastructure fault**". A rejection is a success of the guard. Most products
+  render it as an error, which teaches users to bypass guards.
+- **The warning that matters:** "a pipeline without gates submits everything it can sign; add gates
+  before trusting it." That is the failure mode of a trading product that treats checks as advice.
+- **What Bark gained (OBSERVED):** an explicit gate stage - quote age, blockhash expiry, slippage
+  floor, fee ceiling, size ceiling, balance covering size **plus fee**, and a non-positive amount -
+  returning **every** failure rather than the first, because a user told about one problem who fixes
+  it and is then told about another learns to distrust the check.
+- **What Bark has that it does not:** order triggers, a keeper, multi-venue routing and an order
+  state that distinguishes submitted from pending. The crate is one transaction; Bark is a product.
+- **Tags:** VERIFIED (docs.rs), OBSERVED (implementation and tests).
+
 
 ## 1. Top 25 highest-leverage items for Bark, ranked
 

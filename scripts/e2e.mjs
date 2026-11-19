@@ -31,6 +31,7 @@ import { marketFromStore } from "../packages/runner/dist/src/market.js";
 import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
 import { fillsFromEvents } from "../packages/pnl/dist/src/fills.js";
 import { checkFee } from "../packages/venues/dist/src/attribution.js";
+import { evaluateGates } from "../packages/execution/dist/src/gates.js";
 import { computePosition } from "../packages/pnl/dist/src/pnl.js";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -235,6 +236,21 @@ record("attribution: refuse a fee the venue cannot honour", () => {
   if (!good.ok || good.netBps !== 80) throw new Error("jupiter check wrong");
   if (bad.ok) throw new Error("pumpfun should refuse a fee");
   return "jupiter nets " + good.netBps + " bps; pumpfun refuses";
+});
+
+record("gates: refuse a stale quote before signing", () => {
+  const base = {
+    now: 1_700_000_000, quoteReceivedAt: 1_700_000_000, maxQuoteAgeSeconds: 10,
+    currentBlockHeight: 100, lastValidBlockHeight: 150,
+    expectedOutLamports: 1_000n, minOutLamports: 950n,
+    feeLamports: 5_000n, maxFeeLamports: 10_000n,
+    sizeLamports: 1_000_000n, maxSizeLamports: 2_000_000n,
+    balanceLamports: 1_100_000n, requiredLamports: 1_005_000n,
+  };
+  if (evaluateGates(base).length !== 0) throw new Error("healthy order rejected");
+  const stale = evaluateGates({ ...base, now: base.now + 20 });
+  if (stale.length !== 1 || stale[0].gate !== "quote-stale") throw new Error("stale quote not caught");
+  return "healthy passes; stale refused by " + stale[0].gate;
 });
 
 // ---- 2. live steps, only with --live ----

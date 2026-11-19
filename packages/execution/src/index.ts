@@ -7,5 +7,6 @@
  * real money.
  */
 
+export * from "./gates.js";
 export * from "./order-state.js";
 export * from "./settlement.js";
