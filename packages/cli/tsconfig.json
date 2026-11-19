@@ -6,7 +6,7 @@
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
   "include": ["src/**/*.ts", "test/**/*.ts"],
-  "references": [
+  "references": [{ "path": "../series" }, 
     { "path": "../solana" },
     { "path": "../pumpfun" },
     { "path": "../market-intel" },

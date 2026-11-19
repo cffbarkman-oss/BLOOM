@@ -1,4 +1,5 @@
 import type { BackpackBasis } from "@bark/venues";
+import { detectGaps as seriesGaps, parseSeries as seriesParse, summarize as seriesSummarize, type Sample } from "@bark/series";
 
 const NL = String.fromCharCode(10);
 
@@ -114,20 +115,15 @@ export interface BasisSummary {
  * evidence, and the span is printed so nobody reads twenty seconds as a day.
  */
 export function summarizeBasis(samples: BasisSample[]): BasisSummary | null {
-  if (samples.length === 0) return null;
-  const values = samples.map((sample) => sample.bps).sort((a, b) => a - b);
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const mid = Math.floor(values.length / 2);
-  const p50 = values.length % 2 === 0 ? ((values[mid - 1] as number) + (values[mid] as number)) / 2 : (values[mid] as number);
-  const first = Date.parse(samples[0]?.at ?? "");
-  const last = Date.parse(samples[samples.length - 1]?.at ?? "");
+  const summary = seriesSummarize(asSamples(samples), "bps");
+  if (summary === null) return null;
   return {
-    samples: samples.length,
-    meanBps: Math.round(mean * 10) / 10,
-    minBps: values[0] as number,
-    maxBps: values[values.length - 1] as number,
-    p50Bps: Math.round(p50 * 10) / 10,
-    spanSeconds: Number.isFinite(first) && Number.isFinite(last) ? Math.round((last - first) / 1000) : 0,
+    samples: summary.samples,
+    meanBps: summary.mean,
+    minBps: summary.min,
+    maxBps: summary.max,
+    p50Bps: summary.median,
+    spanSeconds: summary.spanSeconds,
   };
 }
 
@@ -152,32 +148,20 @@ export interface ParsedSeries {
 
 /** Parses a JSONL series, keeping usable samples and counting the rest. */
 export function parseSeries(text: string): ParsedSeries {
-  const samples: BasisSample[] = [];
-  let malformed = 0;
-  for (const line of text.split(String.fromCharCode(10))) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) continue;
-    try {
-      const record = JSON.parse(trimmed) as Partial<BasisSample>;
-      const at = typeof record.at === "string" ? Date.parse(record.at) : Number.NaN;
-      const usable =
-        typeof record.at === "string" &&
-        Number.isFinite(at) &&
-        typeof record.venuePrice === "number" && Number.isFinite(record.venuePrice) &&
-        typeof record.chainPrice === "number" && Number.isFinite(record.chainPrice) &&
-        typeof record.bps === "number" && Number.isFinite(record.bps);
-      if (!usable) {
-        malformed += 1;
-        continue;
-      }
-      samples.push({ at: record.at as string, venuePrice: record.venuePrice as number, chainPrice: record.chainPrice as number, bps: record.bps as number });
-    } catch {
-      malformed += 1;
-    }
-  }
-  samples.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-  return { samples, malformed };
+  const parsed = seriesParse(text, ["venuePrice", "chainPrice", "bps"]);
+  return {
+    malformed: parsed.malformed,
+    samples: parsed.samples.map((sample) => ({
+      at: sample.at,
+      venuePrice: sample.values.venuePrice as number,
+      chainPrice: sample.values.chainPrice as number,
+      bps: sample.values.bps as number,
+    })),
+  };
 }
+
+const asSamples = (samples: BasisSample[]): Sample[] =>
+  samples.map((sample) => ({ at: sample.at, values: { bps: sample.bps, venuePrice: sample.venuePrice, chainPrice: sample.chainPrice } }));
 
 export interface SeriesGap {
   afterAt: string;
@@ -192,16 +176,7 @@ export interface SeriesGap {
  * hides those periods is worse than one that admits them.
  */
 export function detectGaps(samples: BasisSample[], expectedIntervalMs = 5000): SeriesGap[] {
-  const gaps: SeriesGap[] = [];
-  for (let index = 1; index < samples.length; index += 1) {
-    const previous = samples[index - 1] as BasisSample;
-    const current = samples[index] as BasisSample;
-    const deltaMs = Date.parse(current.at) - Date.parse(previous.at);
-    if (deltaMs > expectedIntervalMs * 2) {
-      gaps.push({ afterAt: previous.at, beforeAt: current.at, gapSeconds: Math.round(deltaMs / 1000) });
-    }
-  }
-  return gaps;
+  return seriesGaps(asSamples(samples), expectedIntervalMs);
 }
 
 export function renderSeriesReport(input: {

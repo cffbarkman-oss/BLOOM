@@ -1,0 +1,125 @@
+/**
+ * @bark/series - sampled metrics, and the honesty rules that go with them.
+ *
+ * The first consumer was the venue-vs-chain spread, but nothing here knows what a basis point is.
+ * It parses lines that carry a timestamp and numbers, summarises the numbers, and reports the gaps
+ * between timestamps. A spread, a latency measurement and an indexer lag series all fit.
+ */
+
+export interface Sample {
+  at: string;
+  values: Record<string, number>;
+}
+
+export interface ParsedSeries {
+  samples: Sample[];
+  /** Lines that could not be read as a sample. Counted, because skipping them silently is a lie. */
+  malformed: number;
+}
+
+const parseTime = (value: unknown): number => (typeof value === "string" ? Date.parse(value) : Number.NaN);
+
+/**
+ * Parse JSONL into samples.
+ *
+ * Each line must carry an ISO timestamp under `at` and every key in `fields` must be a finite
+ * number. Order is not trusted: the result is sorted by time, because a concatenated file is not
+ * necessarily an ordered one.
+ */
+export function parseSeries(text: string, fields: string[]): ParsedSeries {
+  const samples: Sample[] = [];
+  let malformed = 0;
+  for (const line of text.split(String.fromCharCode(10))) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) continue;
+    try {
+      const record = JSON.parse(trimmed) as Record<string, unknown>;
+      const at = record["at"];
+      if (!Number.isFinite(parseTime(at))) {
+        malformed += 1;
+        continue;
+      }
+      const values: Record<string, number> = {};
+      let usable = true;
+      for (const field of fields) {
+        const value = record[field];
+        if (typeof value !== "number" || !Number.isFinite(value)) {
+          usable = false;
+          break;
+        }
+        values[field] = value;
+      }
+      if (!usable) {
+        malformed += 1;
+        continue;
+      }
+      samples.push({ at: at as string, values });
+    } catch {
+      malformed += 1;
+    }
+  }
+  samples.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return { samples, malformed };
+}
+
+export interface Summary {
+  samples: number;
+  mean: number;
+  min: number;
+  max: number;
+  median: number;
+  spanSeconds: number;
+}
+
+const round = (value: number, digits = 1): number => {
+  const scale = 10 ** digits;
+  return Math.round(value * scale) / scale;
+};
+
+/** Median and range, because a mean cannot show whether anything moved. */
+export function summarize(samples: Sample[], field: string): Summary | null {
+  if (samples.length === 0) return null;
+  const values = samples.map((sample) => sample.values[field] ?? Number.NaN).filter((value) => Number.isFinite(value));
+  if (values.length === 0) return null;
+  values.sort((a, b) => a - b);
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const mid = Math.floor(values.length / 2);
+  const median = values.length % 2 === 0
+    ? ((values[mid - 1] as number) + (values[mid] as number)) / 2
+    : (values[mid] as number);
+  const first = Date.parse(samples[0]?.at ?? "");
+  const last = Date.parse(samples[samples.length - 1]?.at ?? "");
+  return {
+    samples: values.length,
+    mean: round(mean),
+    min: round(values[0] as number),
+    max: round(values[values.length - 1] as number),
+    median: round(median),
+    spanSeconds: Number.isFinite(first) && Number.isFinite(last) ? Math.round((last - first) / 1000) : 0,
+  };
+}
+
+export interface Gap {
+  afterAt: string;
+  beforeAt: string;
+  gapSeconds: number;
+}
+
+/**
+ * Samples further apart than twice the expected interval.
+ *
+ * A gap is not missing data - it is a period when nobody was watching - and a history that hides
+ * those periods is worse than one that lists them.
+ */
+export function detectGaps(samples: Sample[], expectedIntervalMs: number): Gap[] {
+  const gaps: Gap[] = [];
+  for (let index = 1; index < samples.length; index += 1) {
+    const previous = samples[index - 1] as Sample;
+    const current = samples[index] as Sample;
+    const deltaMs = Date.parse(current.at) - Date.parse(previous.at);
+    if (deltaMs > expectedIntervalMs * 2) {
+      gaps.push({ afterAt: previous.at, beforeAt: current.at, gapSeconds: Math.round(deltaMs / 1000) });
+    }
+  }
+  return gaps;
+}
