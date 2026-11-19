@@ -77,3 +77,29 @@ What remains version-sensitive is the message layer: the builders emit legacy an
 `isSupportedVersion` returns false for v1. That is the honest boundary - the same one this document
 claimed before the nuance was checked, now stated at the right level.
 
+
+---
+
+## Counting a mixed stream
+
+A decoder may now return either trades or **trades plus the format it observed**:
+
+~~~ts
+decode: (tx) => ({ trades, version: "0" })
+~~~
+
+`IndexStats.versions` aggregates those into a count per format. An indexer mixing v0 and v1 streams
+can finally say something the docs could only promise: *"two v0s and one v1 in this batch"*.
+
+The field is empty when no decoder reported a version - and **empty is not legacy**. A bare array
+means the decoder did not look, which is a different fact from "it looked and found legacy", and the
+stats keep that distinction the same way the token page keeps `missing` separate from an empty list.
+
+---
+
+## Why it is optional rather than required
+
+Most decoders parse logs, which are version-agnostic. Requiring a version would force them to lie
+("legacy" when they never asked) or to fail. Optional reporting lets a decoder that *can* see the
+serialized transaction contribute the fact, and leaves the rest silent instead of guessing.
+

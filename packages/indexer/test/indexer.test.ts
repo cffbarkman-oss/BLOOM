@@ -96,6 +96,36 @@ test("a decoder can attribute a trade to a wallet and a side", () => {
   assert.equal(payload.side, "buy");
 });
 
+test("a decoder that reports the wire format has it counted", () => {
+  const txs = [1, 2, 3].map((n) => ({
+    signature: "sig-" + n,
+    slot: n,
+    blockTime: 1_700_000_000 + n,
+    transaction: { message: { accountKeys: ["A", "B"] } },
+    meta: { err: null },
+  }));
+
+  const { stats } = indexTransactions(txs, {
+    source: "pumpfun",
+    decode: (tx) => ({
+      trades: [{ mint: MINT, price: 1, baseSize: 10n, quoteSize: 10n }],
+      // two v0s and one v1, the shape a mixed stream would have
+      version: tx.signature === "sig-3" ? "1" : "0",
+    }),
+  });
+
+  assert.deepEqual(stats.versions, { "0": 2, "1": 1 });
+  assert.equal(stats.indexed, 3);
+});
+
+test("a decoder that returns a bare array records no version rather than assuming one", () => {
+  const { stats } = indexTransactions([tx()], {
+    source: "pumpfun",
+    decode: () => [{ mint: MINT, price: 1, baseSize: 10n, quoteSize: 10n }],
+  });
+  assert.deepEqual(stats.versions, {}, "no version reported is not 'legacy'");
+});
+
 test("stats count everything the batch contained", () => {
   const { stats } = indexTransactions(
     [
@@ -105,5 +135,5 @@ test("stats count everything the batch contained", () => {
     ],
     { source: "pumpfun", decode },
   );
-  assert.deepEqual(stats, { seen: 3, indexed: 1, failed: 1, unclassified: 1, deduped: 0 });
+  assert.deepEqual(stats, { seen: 3, indexed: 1, failed: 1, unclassified: 1, deduped: 0, versions: {} });
 });

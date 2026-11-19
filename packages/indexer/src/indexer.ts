@@ -39,7 +39,15 @@ export interface DecodedTrade {
 }
 
 /** Turns one transaction into trades, or null when it carries none this indexer understands. */
-export type TradeDecoder = (tx: RpcTransaction) => DecodedTrade[] | null;
+/**
+ * A decoder returns trades, or trades plus the wire format it observed.
+ *
+ * The version is optional because most decoders parse logs, which are version-agnostic. A decoder
+ * that can see the serialized transaction should report it, so a mixed stream is countable rather
+ * than assumed uniform (F68).
+ */
+export type DecodeOutcome = { trades: DecodedTrade[]; version?: string };
+export type TradeDecoder = (tx: RpcTransaction) => DecodedTrade[] | DecodeOutcome | null;
 
 export interface IndexerOptions {
   source: EventSource;
@@ -54,6 +62,8 @@ export interface IndexStats {
   failed: number;
   unclassified: number;
   deduped: number;
+  /** Wire formats reported by decoders, keyed by version; empty when none reported. */
+  versions: Record<string, number>;
 }
 
 export interface IndexResult {
@@ -69,7 +79,14 @@ export interface IndexResult {
  */
 export function indexTransactions(transactions: RpcTransaction[], options: IndexerOptions): IndexResult {
   const events: EventEnvelope[] = [];
-  const stats: IndexStats = { seen: transactions.length, indexed: 0, failed: 0, unclassified: 0, deduped: 0 };
+  const stats: IndexStats = {
+    seen: transactions.length,
+    indexed: 0,
+    failed: 0,
+    unclassified: 0,
+    deduped: 0,
+    versions: {},
+  };
 
   for (const tx of transactions) {
     if (tx.meta === null || tx.meta.err !== null) {
@@ -82,7 +99,13 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
       continue;
     }
 
-    const trades = options.decode(tx);
+    const decoded = options.decode(tx);
+    // a decoder may report the wire format it observed; an array means it did not look
+    const trades = decoded === null ? null : Array.isArray(decoded) ? decoded : decoded.trades;
+    const version = decoded !== null && !Array.isArray(decoded) && decoded.version !== undefined ? decoded.version : null;
+    if (version !== null) {
+      stats.versions[version] = (stats.versions[version] ?? 0) + 1;
+    }
     if (trades === null || trades.length === 0) {
       stats.unclassified += 1;
       options.onUnclassified?.(tx);

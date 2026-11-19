@@ -222,7 +222,7 @@
       "packages": [
         "stream"
       ],
-      "evidence": "event contract, indexer, mint-indexed store, scheduler, transaction decoders with explicit version support"
+      "evidence": "event contract, indexer with version counts, mint-indexed store, scheduler and version-aware decoders"
     },
     {
       "rank": 25,
