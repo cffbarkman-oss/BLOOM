@@ -8,3 +8,5 @@
 
 export * from "./instructions.js";
 export * from "./launch-plan.js";
+export * from "./message.js";
+export * from "./signer.js";

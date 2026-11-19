@@ -56,3 +56,32 @@ otherwise spec-derived file. The program lands first; the plan gains a sixth ste
 
 Eleven tests cover the encoders, their refusals, the five-step plan, its ordering invariant, and the
 parameter validation. They run offline, like everything else in this repository.
+
+---
+
+## Wire format and signing
+
+Message compilation and ed25519 signing live in the same package, with no SDK dependency:
+
+- **compileMessage** groups keys the way Solana requires - writable signers, read-only signers,
+  writable non-signers, read-only non-signers - with the fee payer first, merges duplicate keys by
+  OR-ing their flags, and derives the header counts from those groups.
+- **shortVec** refuses counts above 127 rather than encoding them wrongly; the multi-byte form is
+  deliberately not implemented until something needs it.
+- **keypairFromSeed** wraps a 32-byte ed25519 seed in a PKCS8 envelope and signs the raw message.
+  The tests verify the signature with the public key, offline.
+
+Nineteen tests now cover the encoders, the plan, the message layout and the signature round trip.
+
+## The verification attempt that failed
+
+A stronger check was available in principle: take a transaction already captured in
+docs/evidence, fetch the same transaction as base64, and compare our parse of its header and key
+counts against the JSON we captured at the time. That would test the ordering rules against real
+data rather than against constructed cases.
+
+It could not run. Both captured signatures return **result: null** from the community RPC - nodes
+that serve free RPC do not keep transaction history long enough. Recorded here rather than silently
+dropped, because "we tried and the data was not available" is a different statement from "we did not
+try".
+
