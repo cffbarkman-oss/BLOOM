@@ -160,3 +160,63 @@ export function detectMetric(text: string): MetricScan {
   return { metric: seen.length === 1 ? (seen[0] as string) : null, seen, unlabelled };
 }
 
+
+export interface SampledPoint {
+  at: string;
+  value: number;
+}
+
+export interface SampleRun {
+  points: SampledPoint[];
+  /** Reads that threw. Not samples: a failed read is a gap in coverage, not a zero. */
+  failures: number;
+  /** Reads that returned null, meaning the metric was not available (no indexer, no batch yet). */
+  unmeasured: number;
+}
+
+export interface SampleOptions {
+  intervalMs: number;
+  durationMs: number;
+  /** Returns the metric, or null when it cannot be measured. Throwing counts as a failure. */
+  read: (at: Date) => Promise<number | null>;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  onPoint?: (point: SampledPoint) => void;
+}
+
+/**
+ * Sample a metric for a bounded duration.
+ *
+ * The loop is shared because the interesting behaviour is not the timing - it is what happens when
+ * a read fails or a metric is unavailable. Both must be counted separately and neither may become
+ * a zero, or a series quietly reports health it never observed.
+ */
+export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
+  const now = options.now ?? (() => Date.now());
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const points: SampledPoint[] = [];
+  let failures = 0;
+  let unmeasured = 0;
+  const started = now();
+
+  for (;;) {
+    const at = new Date(now());
+    try {
+      const value = await options.read(at);
+      if (value === null) {
+        unmeasured += 1;
+      } else {
+        const point = { at: at.toISOString(), value };
+        points.push(point);
+        options.onPoint?.(point);
+      }
+    } catch {
+      failures += 1;
+    }
+    const elapsed = now() - started;
+    if (elapsed + options.intervalMs > options.durationMs) break;
+    await sleep(options.intervalMs);
+  }
+  return { points, failures, unmeasured };
+}
+

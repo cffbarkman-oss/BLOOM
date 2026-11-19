@@ -104,6 +104,11 @@ export function metricMismatch(text: string, expected: string): string | null {
   return null;
 }
 
+/** The one place a basis line is written, so a reader and a writer cannot drift apart. */
+export function basisSeriesLine(at: string, sample: { bps: number; venuePrice: number; chainPrice: number }): string {
+  return JSON.stringify({ at, metric: "basis", bps: sample.bps, venuePrice: sample.venuePrice, chainPrice: sample.chainPrice, symbol: "SOL_USDC", solIn: 1, slippageBps: 50 });
+}
+
 export interface BasisSample {
   at: string;
   venuePrice: number;

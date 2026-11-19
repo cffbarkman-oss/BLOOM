@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { summarizeBasis, renderSeriesSummary } from "../src/basis.js";
+import { summarizeBasis, renderSeriesSummary, basisSeriesLine, parseSeries } from "../src/basis.js";
 
 const sample = (at: string, bps: number) => ({ at, venuePrice: 75, chainPrice: 75.1, bps });
 
@@ -40,3 +40,13 @@ test("the summary prints its span and its caveat", () => {
   assert.match(text, /four samples are arithmetic, not evidence/);
 });
 
+
+test("a written line reads back with both legs intact", () => {
+  const line = basisSeriesLine("2026-11-19T15:00:00Z", { bps: 1.3, venuePrice: 75.12, chainPrice: 75.11 });
+  const parsed = parseSeries(line);
+  assert.equal(parsed.malformed, 0);
+  assert.equal(parsed.samples.length, 1);
+  assert.equal(parsed.samples[0]?.venuePrice, 75.12);
+  assert.equal(parsed.samples[0]?.chainPrice, 75.11);
+  assert.equal(parsed.samples[0]?.bps, 1.3);
+});
