@@ -1,6 +1,6 @@
 # State of the project
 
-A three-minute read for someone who has not followed the research. Everything below is checked by
+A three-minute read for someone who has not followed a hundred rounds. Everything below is checked by
 scripts in this repository; the commands are at the end so the claims can be verified rather than
 trusted.
 
@@ -8,13 +8,13 @@ trusted.
 
 ## What this is
 
-A research map for a Solana-first trading and intelligence platform, plus the code that implements
-the parts of the map that can be implemented without a deployment: decoders, launch economics, an
-event pipeline, an HTTP surface, and an evaluation harness.
+A research map for a Solana-first trading and intelligence platform, plus the code implementing the
+parts of the map that run without a deployment: decoders, launch economics, an event pipeline, an HTTP
+surface with authentication, and an evaluation harness.
 
-The map is docs/research/bark-map.md - **51 findings**, 2,100 lines, 27 verified sources, three
-academic papers read, and a coverage audit of all 29 competitors named in the brief. The code is
-**26 packages and 400 tests**, all offline.
+The map is `docs/research/bark-map.md` - **67 findings, 2,658 lines, 7 classes of evidence** (on-chain
+data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
+coverage audit of all 32 targets. The code is **33 packages and 589 tests**, all offline.
 
 ---
 
@@ -22,73 +22,76 @@ academic papers read, and a coverage audit of all 29 competitors named in the br
 
 | Claim | Evidence |
 | --- | --- |
-| The decoders reproduce captured trades | fixture tests; the PumpSwap model matches to one lamport |
-| The event contract is implementable | a reference indexer produces envelopes from RPC shapes |
-| The read path composes end to end | scripts/e2e.mjs, 9 steps, offline |
-| One live hop works | a real getAccountInfo returned owner=Tokenkeg at 172ms (2026-11-19) |
-| Fee, reserve and migration arithmetic is exact | splits sum to the whole; dust is assigned explicitly |
-| Detector evaluation is methodologically sound | temporal splits, placebos, confusion matrix |
+| Decoders reproduce captured mainnet trades | fixture tests; PumpSwap matches to one lamport |
+| A real RPC transaction decodes end to end | pump.fun and PumpSwap log parsing, truncation-tolerant |
+| One mint's history survives graduation | a curve trade and an AMM trade form one continuous candle series |
+| The graduation boundary is derived, not guessed | create-pool event to marker, tested on a real capture |
+| The read path composes | 12 of 13 routes answer; `scripts/e2e.mjs`, 16 steps, offline |
+| The pipeline is operable | scheduler with backoff, health with lag, key-gated metrics, graceful shutdown |
+| Authentication is real | hashed keys, scopes, per-key windows, strict bearer parsing |
+| Fee, reserve and migration arithmetic is exact | splits sum to the whole; dust assigned explicitly |
+| One live hop works | a real getAccountInfo returned owner=Tokenkeg at 172 ms (2026-11-19) |
 
 ## What is assumed, not verified
 
-1. **The write path has never run on a validator.** Instruction layouts follow the published specs
-   and the plan order is asserted, but "matches the spec" and "works on chain" are different claims.
-   scripts/validator.mjs reports SKIPPED rather than passing.
+1. **The write path has never run on a validator.** Instruction layouts follow published specs and
+   the plan order is asserted, but "matches the spec" and "works on chain" are different claims.
+   `scripts/validator.mjs` reports SKIPPED rather than passing.
 2. **No provider key has been used.** Helius, Birdeye and Jupiter's execution path are implemented
-   against documentation and fixtures, not against live accounts. Managed latency is measured at the
-   edge only.
-3. **No detector has been scored.** The harness exists; a labelled sample and a pre-registered
-   sampling rule do not. Until then no accuracy claim is defensible.
-4. **Nothing is deployed.** The server serves a file store; there is no database, no scheduler and no
-   indexer process.
+   against documentation and fixtures. Managed latency is measured at the edge only.
+3. **No detector has been scored.** The harness exists; a labelled sample and a pre-registered rule do
+   not. Until then no accuracy claim is defensible.
+4. **Nothing is deployed.** The server serves a file store. The scheduler, health and shutdown logic
+   are built and tested, but no SQL store, no managed stream and no live indexer process exist.
+
+---
 
 ## What exists, by layer
 
 - **chain** - solana, pumpfun, pumpswap, bags
-- **launch** - launch (config, fees, reserve, migration, claims, routes), rewards, txbuilder
-- **execution** - execution, orderentry, simulate, telemetry
-- **intelligence** - market-intel, eval, labels, embedded
-- **data** - stream, chart, indexer, runner, server, api
+- **launch** - launch (config, fees, reserve, migration, claims, routes, **economic risk**), rewards,
+  txbuilder
+- **execution** - execution (**gates**, **order store**), orderentry, orders (keeper), simulate,
+  telemetry
+- **intelligence** - market-intel (**derived metrics**), eval, labels (**store**), authenticity
+  (**signed claims**), alerts, embedded (**cost model**), costs (**operating cost**), venues
+  (**attribution**)
+- **data** - stream, chart (**SVG renderer**), indexer, runner (**scheduler**, **indexed store**),
+  server (**keys, limits, health, metrics, shutdown**), api
 - **surface** - tokenpage, embed, wallet, cli
+- **money** - pnl (FIFO cost basis from fills)
+- **test** - integration (the seams, tested together)
 
-The generated package index at docs/package-index.md has one line per package, its test count, and
-which ranked item it backs.
-
----
-
-## What to do next, in order
-
-1. **Deploy the read path.** A Postgres or ClickHouse store behind the runner, a scheduler in front
-   of the indexer, and the server pointed at both. This is the only step that produces numbers Bark
-   has never had: real p50/p99 and indexer lag.
-2. **Run the write path on a local validator.** The script and the plan exist; a machine with the
-   Solana CLI converts four pages of "spec-derived" into "observed".
-3. **Label 200 launches and publish a confusion matrix.** The harness is built; this is the
-   credibility move no competitor has made.
-
-Everything else - labels at scale, portfolio PnL, signed authenticity claims, the fee-route
-program - is ordinary work with a known shape.
+`docs/package-index.md` has one line per package, its test count and which ranked item it backs.
 
 ---
 
-## Three facts that would change the plan
+## Where the remaining work is, routed
 
-1. **If indexer lag is under ~200ms with a managed RPC**, the streaming tier stays deferred and the
-   budget goes to product. If it is seconds, the tier moves into the top three.
-2. **If a labelled sample shows bundle detection below ~0.5 precision**, the feature should ship as
-   transparency (show the cluster, not a verdict) rather than as a signal.
-3. **If embedded-wallet recovery fails usability**, the onboarding path changes and the whole
-   "no custody" position needs a cheaper alternative - possibly wallet-native sign-in only.
+The claim ledger splits the 25 ranked items into **11 built, 8 partial-code, 5 partial-deploy and
+1 partial-human** - by who can unblock them, not by difficulty.
+
+| Blocker | Items | Time once supplied |
+| --- | --- | --- |
+| one API key | managed data slice | hours |
+| a funded wallet | honeypot check at signing | hours |
+| a deployment | live fills, real latency, production indexer | days |
+| a legal decision | tokenised assets | - |
+| **engineering** | chart renderer UI, order-entry UI, wallet wiring, fee-route program | weeks |
+| **a person** | 200 labelled launches and a published confusion matrix | weeks |
+
+The single highest-value action remains **deploying the read path**: it is the only step that
+produces numbers Bark has never had - its own p50/p99 and indexer lag.
 
 ---
 
-## Check the claims yourself
+## Verify it yourself
 
-~~~bash
-npm ci && npm run build && npm test        # 400 tests, no network
-node scripts/claims.mjs --check            # what is built, enforced
-node scripts/index.mjs --check             # package index is current
-node scripts/e2e.mjs --dry-run             # the read path composes
-node scripts/e2e.mjs --live                # two real calls, if the network allows
-node scripts/validator.mjs                 # SKIPPED without the Solana CLI, by design
+~~~text
+npm test                     # 589 tests, no network
+npm run test:system          # the seams, 5 tests
+node scripts/e2e.mjs         # 16 steps across all packages
+node scripts/claims.mjs      # the ledger: built/partial/prose
+node scripts/index.mjs       # package index is current
+node scripts/validator.mjs   # write path: SKIPPED, exit 0, by design
 ~~~
