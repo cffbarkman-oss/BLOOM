@@ -2,9 +2,9 @@
   "claims": [
     {
       "id": "provider-keys",
-      "claim": "The managed provider adapters work against live accounts.",
-      "blocker": "one API key (Helius, Birdeye or Triton)",
-      "settles": "Call each adapter with a real key and compare one response to a known value.",
+      "claim": "Managed provider adapters and chain reads that free endpoints refuse work against live accounts.",
+      "blocker": "one API key or paid endpoint (Helius, Birdeye or Triton) that serves getTokenLargestAccounts",
+      "settles": "Run the adapter and the holder path with a real key and compare one response to a known value.",
       "evidence": "packages/venues",
       "items": [
         2

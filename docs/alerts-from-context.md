@@ -40,3 +40,31 @@ over the cap is listed with its reason rather than dropped.
 
 The loop it closes: a mint Bark indexes can produce a rules file, that file can be dry-run against
 the stored stream, and the dry run reports which rules would fire and which watched nothing.
+
+---
+
+## Holder shares from the chain, and where it stops
+
+    bark-recon alerts from <mint> --rpc <url>
+
+Two RPC calls - supply and largest accounts - and the same arithmetic as the holders command: a
+share is a holder's amount over the supply, in basis points, rounded down so a rounded share never
+overstates a holder's weight.
+
+Five fixture tests cover the arithmetic without a node: basis points, floor rounding, zero balances
+excluded, a missing supply throwing, a zero supply refused, and sorting by share.
+
+### The endpoint is the blocker
+
+Both free endpoints refused the call on 2026-11-19:
+
+    https://solana-rpc.publicnode.com   HTTP 403
+    https://api.mainnet-beta.solana.com HTTP 429
+
+So the live path is implemented and its failure is explicit - exit 1 with the HTTP status, never an
+empty holder list - but it has not been demonstrated against a live node. That belongs to the
+declared provider-keys claim rather than to a new one: the blocker is an endpoint that serves
+getTokenLargestAccounts, not the arithmetic.
+
+"No holders" and "the request failed" must not look alike, which is why the failure is a thrown
+error with the status in it.

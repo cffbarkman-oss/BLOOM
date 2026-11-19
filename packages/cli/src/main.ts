@@ -17,6 +17,7 @@ import {
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
+import { holderShares } from "./holders-data.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
@@ -47,7 +48,7 @@ const USAGE = [
   "  bark-recon label audit --dataset dataset.jsonl",
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
-  "  bark-recon alerts from <mint> [--holders h.json] [--labels l.json] [--out rules.json]",
+  "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -135,10 +136,17 @@ function fail(message: string, code: number): never {
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 
-async function runPropose(mint: string, holdersPath: string, labelsPath: string, outPath: string, json: boolean): Promise<void> {
-  const holders = holdersPath.length > 0 && existsSync(holdersPath)
-    ? (JSON.parse(readFileSync(holdersPath, "utf8")) as Array<{ address: string; shareBps: number }>)
-    : [];
+async function runPropose(mint: string, holdersPath: string, labelsPath: string, outPath: string, json: boolean, rpcUrl: string): Promise<void> {
+  let holders: Array<{ address: string; shareBps: number }> = [];
+  if (rpcUrl.length > 0) {
+    const rpc = new SolanaRpc({ endpoint: rpcUrl, maxRetries: 2, requestsPerSecond: 4 });
+    try {
+      holders = await holderShares(rpc, mint);
+    } catch (error) {
+      fail("could not read holders for " + mint + ": " + (error instanceof Error ? error.message : String(error)), 1);
+    }
+  } else if (holdersPath.length > 0 && existsSync(holdersPath))
+    holders = JSON.parse(readFileSync(holdersPath, "utf8")) as Array<{ address: string; shareBps: number }>;
   const labels = labelsPath.length > 0 && existsSync(labelsPath)
     ? (JSON.parse(readFileSync(labelsPath, "utf8")) as Array<{ address: string; kind: string; source?: string }>).map((entry) => ({ address: entry.address, kind: entry.kind, source: entry.source ?? labelsPath }))
     : [];
@@ -654,7 +662,7 @@ async function main(): Promise<void> {
     if (args.target === "from") {
       const mint = process.argv[process.argv.indexOf("from") + 1] ?? "";
       if (mint.length < 32) fail("alerts from needs a mint", 2);
-      await runPropose(mint, valueOf("--holders"), valueOf("--labels"), valueOf("--out"), args.json);
+      await runPropose(mint, valueOf("--holders"), valueOf("--labels"), valueOf("--out"), args.json, valueOf("--rpc"));
       return;
     }
     await runAlerts(valueOf("--rules"), valueOf("--store"), args.json);
