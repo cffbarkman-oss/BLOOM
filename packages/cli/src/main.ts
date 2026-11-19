@@ -19,7 +19,7 @@ import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
-import { joinDataset, parseLabels, labellingProgress, readStoredMints, renderJoin, renderProgress } from "@bark/eval";
+import { auditDataset, joinDataset, parseLabels, labellingProgress, readStoredMints, renderAudit, renderJoin, renderProgress } from "@bark/eval";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -43,6 +43,7 @@ const USAGE = [
   "  bark-recon label add <mint> --verdict rug|survivor|unclear --notes <text> [--file labels.jsonl]",
   "  bark-recon label status [--file labels.jsonl] [--target 200]",
   "  bark-recon label export --store events.jsonl --labels labels.jsonl [--out dataset.jsonl]",
+  "  bark-recon label audit --dataset dataset.jsonl",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -166,6 +167,24 @@ async function runLabel(args: string[]): Promise<void> {
       process.stderr.write(renderJoin(join, store, labelsFile) + String.fromCharCode(10));
     }
     if (parsed.problems.length > 0 || join.labelsWithoutTrades.length > 0) process.exitCode = 1;
+    return;
+  }
+
+  if (sub === "audit") {
+    const path = valueOf("--dataset").length > 0 ? valueOf("--dataset") : "dataset.jsonl";
+    if (!existsSync(path)) fail("label audit: no such file: " + path, 2);
+    const rows = readFileSync(path, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => {
+      try {
+        return JSON.parse(line) as { mint: string; label: "rug" | "survivor"; trades: number; lastTradeAt: number | null };
+      } catch {
+        return null;
+      }
+    });
+    const malformed = rows.filter((row) => row === null).length;
+    const audit = auditDataset(rows.filter((row): row is NonNullable<typeof row> => row !== null));
+    process.stdout.write(renderAudit(audit, path) + String.fromCharCode(10));
+    if (malformed > 0) process.stdout.write("  malformed rows " + malformed + " (ignored, not scored)" + String.fromCharCode(10));
+    if (audit.blockers.length > 0) process.exitCode = 1;
     return;
   }
 

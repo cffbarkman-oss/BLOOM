@@ -110,3 +110,55 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
   }
   return lines.join(NL);
 }
+
+export interface DatasetAudit {
+  rows: number;
+  rug: number;
+  survivor: number;
+  /** Rows without a lastTradeAt: a feature that cannot be computed is not a feature. */
+  missingTimestamps: number;
+  /** What stops this file from being scored, in the order a labeller should fix them. */
+  blockers: string[];
+}
+
+/**
+ * Is this dataset usable for scoring yet?
+ *
+ * The thresholds are deliberately conservative and stated: a 70/30 temporal split over 40 rows
+ * leaves 12 in the test half, which is the smallest size at which a pre-registered F1 rule can
+ * fail honestly rather than by luck. Smaller files are not errors - they are earlier.
+ */
+export function auditDataset(rows: DatasetRow[], minimum = 40): DatasetAudit {
+  const rug = rows.filter((row) => row.label === "rug").length;
+  const survivor = rows.length - rug;
+  const missingTimestamps = rows.filter((row) => row.lastTradeAt === null).length;
+  const blockers: string[] = [];
+  if (rows.length < minimum) {
+    blockers.push("only " + rows.length + " of " + minimum + " rows: label " + (minimum - rows.length) + " more");
+  }
+  if (rug < 10) blockers.push("only " + rug + " rug rows: a precision estimate needs at least 10");
+  if (survivor < 10) blockers.push("only " + survivor + " survivor rows: a recall estimate needs at least 10");
+  if (missingTimestamps > 0) {
+    blockers.push(missingTimestamps + " row(s) have no lastTradeAt: record timestamps in the store before scoring");
+  }
+  return { rows: rows.length, rug, survivor, missingTimestamps, blockers };
+}
+
+export function renderAudit(audit: DatasetAudit, path: string): string {
+  const NL = String.fromCharCode(10);
+  const lines = [
+    "dataset audit " + path,
+    "",
+    "  rows       " + audit.rows,
+    "  classes    rug " + audit.rug + ", survivor " + audit.survivor,
+    "  timestamps " + (audit.rows - audit.missingTimestamps) + " of " + audit.rows + " present",
+  ];
+  if (audit.blockers.length === 0) {
+    lines.push("", "  ready: nothing blocks scoring this file");
+  } else {
+    lines.push("", "  not ready:");
+    for (const blocker of audit.blockers) lines.push("    - " + blocker);
+  }
+  return lines.join(NL);
+}
+

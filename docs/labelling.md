@@ -68,3 +68,25 @@ then scores itself on its own guesses is the failure mode this whole benchmark e
 A row needs both halves. Everything dropped is named: labels with no stored trades, store mints
 without a label (the backlog), unclear verdicts, and malformed lines. Exit 1 when a label has no
 observation, so a file that looks fine but is half-empty cannot pass as a dataset.
+
+---
+
+## Is the dataset usable yet?
+
+    $ bark-recon label audit --dataset /tmp/dataset.jsonl
+    dataset audit /tmp/dataset.jsonl
+
+      rows       1
+      classes    rug 0, survivor 1
+      timestamps 0 of 1 present
+
+      not ready:
+        - only 1 of 40 rows: label 39 more
+        - only 0 rug rows: a precision estimate needs at least 10
+        - only 1 survivor rows: a recall estimate needs at least 10
+        - 1 row(s) have no lastTradeAt: record timestamps in the store before scoring
+    (exit 1)
+
+The thresholds are conservative and stated: 40 rows, 10 per class, and every row timed. Smaller
+files are not errors - they are earlier - but they are not scoreable, and the tool says which gap to
+close next. Exit 1 when anything blocks, so a dataset cannot look finished by being small.
