@@ -88,3 +88,25 @@ Suppression reasons are reported, not discarded: "throttled", "below the value t
 
 Still absent, deliberately: live channels, persistence of the seen-key set (it is in memory), and a
 retry queue for failed deliveries.
+
+---
+
+## Dedupe memory is bounded, and the bound is counted
+
+The engine remembers event keys so a retried batch does not notify twice. Remembering them forever
+is a memory leak with a friendly name; dropping them silently is a correctness bug with the same
+name. BoundedSeenSet does neither:
+
+    const seen = new BoundedSeenSet(100_000);   // the default
+    engine.seen() → { size, capacity, evictions }
+
+| Behaviour | Why |
+| --- | --- |
+| LRU, oldest evicted first | keys that are still arriving are the ones still worth deduping |
+| has() refreshes a key | a re-seen key is a recent key |
+| every eviction counted | the caller finds out when the window was too small |
+| capacity of zero refused | an empty dedupe set is a silent double-notify |
+
+The consequence is stated: once a key is evicted, a very late duplicate can fire again. That is the
+honest trade - the alternative is unbounded memory - and the eviction counter is how you learn it
+happened.

@@ -1,5 +1,6 @@
 import { emptyAlertState, evaluateAlert, type AlertDecision, type AlertEvent, type AlertRule, type AlertState } from "./alerts.js";
 import { deliver, type AlertChannel, type DeliveryResult } from "./delivery.js";
+import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
 
 /**
  * Many rules, one event.
@@ -36,6 +37,8 @@ export interface EngineOutcome {
 export interface Engine {
   handle(event: AlertEvent, eventKey: string): Promise<EngineOutcome>;
   state(): Readonly<Record<string, AlertState>>;
+  /** How much dedupe memory is in use, and how much has fallen out of it. */
+  seen(): SeenStats;
 }
 
 /**
@@ -47,7 +50,7 @@ export interface Engine {
  * Duplicate events are dropped by key before any rule sees them. A retried batch is the most common
  * way an alerting system double-notifies, and the cheapest fix is to remember the keys it has seen.
  */
-export function createEngine(options: EngineOptions, seenEvents: Set<string> = new Set()): Engine {
+export function createEngine(options: EngineOptions, seenEvents: BoundedSeenSet = new BoundedSeenSet()): Engine {
   const states: Record<string, AlertState> = {};
   for (const rule of options.rules) {
     states[rule.id] = emptyAlertState();
@@ -55,6 +58,7 @@ export function createEngine(options: EngineOptions, seenEvents: Set<string> = n
 
   return {
     state: () => states,
+    seen: () => seenEvents.stats(),
     async handle(event: AlertEvent, eventKey: string): Promise<EngineOutcome> {
       if (seenEvents.has(eventKey)) {
         return { eventKey, fired: [], suppressed: [], duplicate: true, sent: 0, failed: 0, outcomes: [] };
