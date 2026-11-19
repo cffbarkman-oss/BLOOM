@@ -26,3 +26,4 @@ jobs:
       - run: npm test
       - run: node scripts/claims.mjs --check
       - run: node scripts/index.mjs --check
+      - run: node scripts/e2e.mjs --dry-run

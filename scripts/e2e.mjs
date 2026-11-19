@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+/**
+ * End-to-end harness.
+ *
+ * Everything in this repository is tested against fixtures. That is strong evidence for the
+ * decoders and weak evidence for the wiring: nothing has ever run from a real RPC response to a
+ * rendered token page view-model.
+ *
+ * This script closes half the gap. The default dry run proves the wiring offline - every package
+ * imports, the contracts compose, and a page is produced from fixture trades. With --live it also
+ * calls a real RPC and GoPlus, reports each step's latency, and fails loudly rather than hiding a
+ * broken step.
+ *
+ * Usage:
+ *   node scripts/e2e.mjs --dry-run
+ *   E2E_RPC_URL=https://... node scripts/e2e.mjs --live
+ */
+
+import { buildCandles } from "../packages/chart/dist/src/candles.js";
+import { feeChangeMarkers, launchMarker, reserveMarkers } from "../packages/chart/dist/src/markers.js";
+import { composeTokenPage, fairnessVerdict } from "../packages/tokenpage/dist/src/page.js";
+import { buildSellSimulation, classifySimulation } from "../packages/simulate/dist/src/honeypot.js";
+import { confusionMatrix } from "../packages/eval/dist/src/metrics.js";
+import { tierForVolume } from "../packages/rewards/dist/src/cashback.js";
+import { feeAtPeriod } from "../packages/launch/dist/src/fee-schedule.js";
+import { validateLaunchConfig } from "../packages/launch/dist/src/config.js";
+
+const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+const DRY = process.argv.includes("--dry-run") || !process.argv.includes("--live");
+
+const steps = [];
+function record(name, fn) {
+  const started = process.hrtime.bigint();
+  try {
+    const detail = fn();
+    const ms = Number((process.hrtime.bigint() - started) / 1000n) / 1000;
+    steps.push({ name, ok: true, ms, detail: detail ?? "" });
+    return true;
+  } catch (error) {
+    const ms = Number((process.hrtime.bigint() - started) / 1000n) / 1000;
+    steps.push({ name, ok: false, ms, detail: error instanceof Error ? error.message : String(error) });
+    return false;
+  }
+}
+
+// ---- 1. contract composition, offline ----
+let page = null;
+record("chart: candles from trades", () => {
+  const trades = Array.from({ length: 30 }, (_, i) => ({
+    timestamp: 1_700_000_000 + i * 20,
+    price: 1 + i / 100,
+    baseSize: 10n,
+    quoteSize: 10n,
+  }));
+  const candles = buildCandles(trades, "1m");
+  if (candles.length === 0) throw new Error("no candles built");
+  return candles.length + " candles";
+});
+
+record("chart: markers from launch config", () => {
+  const markers = [
+    launchMarker(1_700_000_000),
+    ...feeChangeMarkers(1_700_000_000, { mode: "linear", cliffBps: 500, floorBps: 100, periods: 3 }, 60),
+    ...reserveMarkers({ reservedBps: 3_500, rounds: [{ opensAt: 1_700_003_600, shareBps: 10_000 }] }),
+  ];
+  if (markers.length !== 5) throw new Error("expected 5 markers, got " + markers.length);
+  return markers.length + " markers";
+});
+
+record("tokenpage: compose a page", () => {
+  const candles = buildCandles(
+    [{ timestamp: 1_700_000_000, price: 1, baseSize: 10n, quoteSize: 10n }],
+    "1m",
+  );
+  page = composeTokenPage({
+    identity: { mint: MINT, symbol: "BONK", name: "Bonk", decimals: 5 },
+    candles,
+    markers: [launchMarker(1_700_000_000)],
+    cost: { platformFeeBps: 95, priorityLamports: 1_000n, rentLamports: 2_000n, totalLamports: 3_000n },
+    risks: [],
+    concentration: { holders: 1, top10Bps: 0, hhi: 0 },
+    flow: { lateBuyerNetLamports: -1n, earlyBuyerNetLamports: 1n, topClusterVolumeBps: 0 },
+    launch: { targetLamports: 85_000_000_000n, raisedLamports: 0n, reservedReleasedBps: 0 },
+    authenticity: { verified: false, warnings: [] },
+    now: 1_700_000_000,
+  });
+  return "phase=" + page.phase + ", " + fairnessVerdict(page).slice(0, 32);
+});
+
+record("simulate: build and classify", () => {
+  const request = buildSellSimulation("AQID");
+  if (request.method !== "simulateTransaction") throw new Error("wrong method");
+  const detail = classifySimulation({ value: { err: { InstructionError: [0, { Custom: 1 }] } } });
+  if (!detail.honeypot) throw new Error("expected honeypot classification");
+  return detail.verdict;
+});
+
+record("eval: confusion matrix", () => {
+  const matrix = confusionMatrix(
+    [
+      { id: "a", label: 1, score: 0.9 },
+      { id: "b", label: 0, score: 0.1 },
+    ],
+    0.5,
+  );
+  if (matrix.truePositives !== 1 || matrix.falsePositives !== 0) throw new Error("wrong matrix");
+  return "precision=" + matrix.precision;
+});
+
+record("rewards: cashback tier", () => {
+  const tier = tierForVolume(10_000n, {
+    maxCashbackBps: 2_500,
+    tiers: [
+      { name: "Iron", minVolumeLamports: 0n, cashbackBps: 500 },
+      { name: "Platinum", minVolumeLamports: 10_000n, cashbackBps: 2_500 },
+    ],
+  });
+  if (tier.name !== "Platinum") throw new Error("wrong tier");
+  return tier.name;
+});
+
+record("launch: fee schedule and config", () => {
+  if (feeAtPeriod({ mode: "linear", cliffBps: 500, floorBps: 100, periods: 4 }, 4) !== 100) {
+    throw new Error("schedule did not reach its floor");
+  }
+  const errors = validateLaunchConfig({
+    totalSupply: 1n,
+    onCurveBps: 6_500,
+    targetLamports: 85_000_000_000n,
+    protocolFeeBps: 95,
+    creatorFeeBps: 30,
+    referralFeeBps: 10,
+    feeSchedule: { mode: "linear", cliffBps: 500, floorBps: 100, periods: 3 },
+    migration: "cpmm",
+  });
+  if (errors.length > 0) throw new Error("valid config rejected: " + errors.map((e) => e.code).join(","));
+  return "valid";
+});
+
+// ---- 2. live steps, only with --live ----
+if (!DRY) {
+  const rpc = process.env.E2E_RPC_URL ?? "https://solana-rpc.publicnode.com";
+  await recordAsync("live: RPC getAccountInfo", async () => {
+    const body = JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "getAccountInfo",
+      params: [MINT, { encoding: "base64" }],
+    });
+    const response = await fetch(rpc, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error("RPC returned " + response.status);
+    const json = await response.json();
+    const value = json?.result?.value;
+    if (value === null || value === undefined) throw new Error("mint account not found");
+    return "owner=" + value.owner.slice(0, 8) + "...";
+  });
+
+  await recordAsync("live: GoPlus risk factors", async () => {
+    const response = await fetch(
+      "https://api.gopluslabs.io/api/v1/solana/token_security?contract_addresses=" + MINT,
+      { signal: AbortSignal.timeout(10_000) },
+    );
+    if (!response.ok) throw new Error("GoPlus returned " + response.status);
+    const json = await response.json();
+    if (json.code !== 1) throw new Error("GoPlus code " + json.code);
+    return "code=1";
+  });
+}
+
+async function recordAsync(name, fn) {
+  const started = process.hrtime.bigint();
+  try {
+    const detail = await fn();
+    const ms = Number((process.hrtime.bigint() - started) / 1000n) / 1000;
+    steps.push({ name, ok: true, ms, detail });
+  } catch (error) {
+    const ms = Number((process.hrtime.bigint() - started) / 1000n) / 1000;
+    steps.push({ name, ok: false, ms, detail: error instanceof Error ? error.message : String(error) });
+  }
+}
+
+// ---- report ----
+const mode = DRY ? "dry run (offline)" : "live";
+console.log("end-to-end harness - " + mode);
+console.log("");
+for (const step of steps) {
+  const status = step.ok ? "ok  " : "FAIL";
+  console.log("  " + status + "  " + step.name.padEnd(34) + String(Math.round(step.ms)).padStart(4) + "ms  " + step.detail);
+}
+const failed = steps.filter((s) => !s.ok);
+console.log("");
+console.log(steps.length - failed.length + "/" + steps.length + " steps passed");
+if (failed.length > 0) {
+  process.exit(1);
+}

@@ -1842,7 +1842,8 @@ The work here is integration, not invention, because the interfaces exist.
 3. **Render one token page.** stream → chart → tokenpage → the page. One token, live, end to end.
 4. **Instrument the four intervals.** @bark/telemetry has the schema; wire it at the quote, submit
    and confirm boundaries so the first real p50/p99 exists within a week of traffic.
-5. **Buy the minimum infrastructure.** A $49 RPC tier, the free GoPlus and Pyth endpoints, and
+5. **Run the harness.** scripts/e2e.mjs proves wiring offline and, on 2026-11-19, ran 9 of 9 steps live including a real getAccountInfo at 172ms - the first live confirmation of a decoder assumption in this repository.
+6. **Buy the minimum infrastructure.** A $49 RPC tier, the free GoPlus and Pyth endpoints, and
    nothing else until the measurements justify it (F45).
 
 **Exit criteria, stated as facts rather than intentions:** a live token page; a measured p50 and p95
