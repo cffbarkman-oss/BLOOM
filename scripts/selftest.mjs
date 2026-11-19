@@ -122,6 +122,18 @@ mutation(
   "map-check.mjs",
   "ranked status mismatch fails",
 );
+// 6. a stale test count in the map's prose must fail map-check
+mutation(
+  "map prose test count drift",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("**649 unit tests**", "**478 unit tests**"),
+  },
+  null,
+  "map-check.mjs",
+  "stale test count fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

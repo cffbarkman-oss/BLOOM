@@ -2364,9 +2364,8 @@ way the ledger does: by **who can unblock it**.
 | data | stream, chart, indexer, runner, server, api | event contract, candles, reference indexer, file store, HTTP read routes, route table |
 | surface | tokenpage, embed, wallet, cli | view-model, signed embed, capability checks, commands |
 
-Verified by: **478 unit tests**, a **4-test system suite** (happy path, determinism, failure
-injection, determinism), an **11-step e2e**, one live RPC call, and three CI-enforced generated
-artifacts.
+Verified by: **649 unit tests**, a **5-test system suite**, an **18-step e2e**, live decoding of
+mainnet transactions, and a launch executed on a local validator with four on-chain assertions.
 
 ### Now, part 1 - the five things a credential or a machine unblocks
 

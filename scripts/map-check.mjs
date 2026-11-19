@@ -14,7 +14,7 @@
  * Usage: node scripts/map-check.mjs [--check]
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = process.cwd();
@@ -88,6 +88,50 @@ for (const row of rankRows) {
 }
 for (let position = 1; position <= 25; position += 1) {
   if (!positions.has(position)) errors.push("rank position " + position + " is missing from the table");
+}
+
+
+// numbers in prose are claims too: count them against the generated artifacts
+const indexText = readFileSync(join(ROOT, "docs/package-index.md"), "utf8");
+const totals = indexText.match(/\*\*Totals:\*\* (\d+) packages, (\d+) tests/);
+const statedTests = text.match(/(\d+) unit tests/);
+if (totals === null) {
+  errors.push("docs/package-index.md has no totals line to compare against");
+} else if (statedTests !== null && Number(statedTests[1]) !== Number(totals[2])) {
+  errors.push("the map claims " + statedTests[1] + " unit tests but the index counts " + totals[2]);
+}
+
+const e2eGolden = JSON.parse(readFileSync(join(ROOT, "docs/e2e-golden.json"), "utf8"));
+const statedSteps = text.match(/(\d+)-step e2e/);
+if (statedSteps !== null && Number(statedSteps[1]) !== e2eGolden.steps.length) {
+  errors.push("the map claims a " + statedSteps[1] + "-step e2e but the golden file has " + e2eGolden.steps.length);
+}
+
+// every rank the build plan routes must exist, and nothing in the blocked list may be built
+const planSection = text.split("## 4. Build plan")[1]?.split("## 5.")[0] ?? "";
+const planRanks = new Set([...planSection.matchAll(/#(\d+)/g)].map((m) => Number(m[1])));
+for (const rank of planRanks) {
+  if (!byRank.has(rank)) errors.push("the build plan routes #" + rank + ", which is not a ledger item");
+}
+const blockedRows = [...planSection.matchAll(/^\| ([^|]*#\d+[^|]*) \|/gm)].map((m) => m[1]);
+for (const row of blockedRows) {
+  for (const match of row.matchAll(/#(\d+)/g)) {
+    const item = byRank.get(Number(match[1]));
+    if (item !== undefined && item.status === "built") {
+      errors.push("the build plan lists #" + item.rank + " (" + item.title + ") as blocked, but the ledger says built");
+    }
+  }
+}
+
+
+const statedSystem = text.match(/(\d+)-test system suite/);
+if (statedSystem !== null) {
+  const integrationTests = readdirSync(join(ROOT, "packages/integration/test"))
+    .filter((name) => name.endsWith(".test.ts"))
+    .reduce((sum, name) => sum + [...readFileSync(join(ROOT, "packages/integration/test", name), "utf8").matchAll(/^test\(/gm)].length, 0);
+  if (Number(statedSystem[1]) !== integrationTests) {
+    errors.push("the map claims a " + statedSystem[1] + "-test system suite but found " + integrationTests);
+  }
 }
 
 const checkOnly = process.argv.includes("--check");
