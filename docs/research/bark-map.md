@@ -87,6 +87,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -142,6 +143,8 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F59 | Bubblemaps sells clusters, labels and scores through an API; none of it is a provenance method | Scope 5: holder graphs, and what a graph is allowed to claim |
 | F60 | Three public job boards, and where each company actually invests | Scope 3: what hiring pages reveal about the stack |
 | F61 | The ecosystem already has an indexer, an execution guard and 1,869 indicators | Scope 7: the package ecosystem, swept again |
+| F62 | Coverage re-audit: one target renamed itself, one footprint was the wrong company | Coverage audit |
+| F63 | Four venues, four different answers to how a frontend takes a fee | Scope 6: monetisation, growth loops and onboarding |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2028,6 +2031,39 @@ next round starts from a queue rather than from a search box.
   packages that construct transactions. A dependency that can sign is a dependency that can steal;
   anything on the exec path needs licence review **and** code review, not just a version pin.
 - **Tags:** OBSERVED (registry metadata), INFERRED (the build-vs-buy judgements).
+
+### F63 - Four venues, four different answers to "how does a frontend take a fee"
+
+- **Category:** monetisation mechanics. **URLs:** developers.jup.ag/docs/swap, docs.raydium.io/user-flows/earn-referral-fees-launchlab, docs.meteora.ag/helper-products/dynamic-fee-sharing, docs.velocity.exchange/developers/builder-codes
+- **The question (raised by F62):** a frontend that routes order flow to a program it does not own
+  has no way to charge for it. Every venue solves this differently, and the differences are material.
+
+| Venue | Mechanism | Rate and limits | Who takes a cut |
+| --- | --- | --- | --- |
+| **Jupiter** Swap V2 | referralAccount + referralFee passed on /order | **50-255 bps** | **Jupiter keeps 20% of the referral fee** |
+| **Raydium** LaunchLab | referrer wallet embedded in the token-page link, paid in SOL | **10 bps** (0.1%) | Raydium; separate from the 1% general swap referral |
+| **Meteora** DBC | Dynamic Fee Sharing: per-mint vault, 2-5 fixed recipients with shares, claim on-chain | share-defined | on-chain program dfsdo2UqvwfN8DuUVrMRNfQe11VaiNoKcMqLHVvDPzh |
+| **pump.fun** | none | - | creator fee only; no attribution field exists |
+| **Velocity** | builder code: app identifier + pre-approved rate carried by the order | tenths of a basis point | builder, collected later |
+
+- **Evidence:** Jupiter's own comparison table (docs, fetched 2026-11-19) states the /order referral
+  parameters and the 50-255 bps range, and an FAQ line says it keeps 20% of the fee. Raydium's
+  LaunchLab referral page states 0.1% and warns that referral links "do not verify token quality or
+  safety". Meteora documents the vault, the recipient range and the program id. Velocity's page
+  describes the in-program builder fee. pump.fun is the negative: the 5 bps in its global config is
+  protocol revenue, not an attributable referral.
+- **Why it matters for Bark:** "one published take rate" (the ledger's item 1) is not one thing. On
+  Jupiter the rate is bounded at 50 bps minimum and taxed 20%; on Raydium LaunchLab it is 10 bps and
+  automatic; on Meteora it is a configured share of a vault; on pump.fun it does not exist. A product
+  that shows the same number in all four places is lying about at least three of them.
+- **How Bark should build it:** a per-venue **capability descriptor** - mechanism, minimum,
+  maximum, who else takes a cut, when it is paid - and a UI that names the mechanism in play. Where
+  no mechanism exists (pump.fun), the honest options are an explicit separate fee instruction with
+  the user's approval recorded, or no fee at all.
+- **Risks:** a referral link is also a distribution vector for scam tokens, which is why Raydium's
+  own page carries that warning. Any Bark referral surface inherits the same duty of care, and the
+  signed creator claim (F55) is a partial answer to it.
+- **Tags:** VERIFIED (four documentation pages), OBSERVED (exact parameters and cuts).
 
 ## 1. Top 25 highest-leverage items for Bark, ranked
 
