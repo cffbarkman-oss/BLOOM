@@ -222,7 +222,7 @@
       "packages": [
         "stream"
       ],
-      "evidence": "event contract, indexer, mint-indexed store, scheduler, pump.fun and PumpSwap transaction decoders, and a tested continuous series across graduation"
+      "evidence": "event contract, indexer, mint-indexed store, scheduler, transaction decoders with explicit version support"
     },
     {
       "rank": 25,

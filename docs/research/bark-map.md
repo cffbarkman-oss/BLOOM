@@ -92,6 +92,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -153,6 +154,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F65 | Embedded wallets are priced per signature or per user, and a trading product inverts the usual answer | Scope 6: monetisation, growth loops and onboarding |
 | F66 | What Bark costs to run: five published tables and one estimate | Scope 4: what the data layer actually costs |
 | F67 | RPC log lines can be truncated, and a decoder that trusts them throws | Scope 3: what hiring pages reveal about the stack |
+| F68 | There are three transaction formats now, and v1 breaks the assumptions of a v0 decoder | Scope 3: how transactions are actually encoded |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2192,6 +2194,41 @@ next round starts from a queue rather than from a search box.
   skipped; prefer instruction parsing where the log line may be truncated; and treat "decoded zero
   events" as a question rather than an answer.
 - **Tags:** OBSERVED (capture and decoder), VERIFIED (byte counts).
+
+### F68 - There are three transaction formats now, and v1 breaks the assumptions of a v0 decoder
+
+- **Category:** wire format. **URL:** helius.dev/blog/solana-transaction-versions (fetched 2026-11-19)
+- **What the article establishes (VERIFIED, with the line numbers that matter):**
+  - **Legacy**: compact-u16 signature count, then 64-byte Ed25519 signatures, then a message with no
+    version byte.
+  - **v0** (mainnet since October 2022): the message begins **0x80** and appends an Address Lookup
+    Table section. ALTs are an **external onchain dependency**: "RPC services and indexers need the
+    resolved addresses to reconstruct the complete transaction", and "historical decoding also becomes
+    much more difficult if the lookup table referenced by a raw transaction has since been closed".
+    Research before v1 found **around 62% of v0 transactions reference at least one ALT**.
+  - **v1**: the message begins **0x81**. Signatures move to the **end**; a **4-byte
+    TransactionConfigMask** replaces Compute Budget instructions; addresses are **inline** (no ALTs);
+    the size limit rises to **4,096 bytes** (SIMD-0296); fixed-width instruction headers are separated
+    from variable-length payloads; trailing bytes are forbidden (SIMD-0385). An unset compute-unit
+    limit **resolves to zero** rather than an implicit default, and Compute Budget instructions are
+    ignored inside a v1 transaction.
+  - SIMD-0596 proposes raising the v1 account-lock limit from 64 to 96; it remains under review.
+- **Why it matters for Bark:** two of this repository's assumptions were v0-shaped. The decoders read
+  log events and the builders emit legacy/v0 messages, and **nothing distinguished a v1 transaction
+  from a syntactically odd v0 one**. A decoder that assumes v0 does not fail on a v1 transaction - it
+  mis-parses it, which is worse than refusing.
+- **What Bark does now (OBSERVED):** `detectTransactionVersion` walks the compact-u16 count, skips
+  the signatures, and reads the message's first byte: below 0x80 is legacy, 0x80 is v0, 0x81 is v1,
+  anything else is *unknown with a reason*. `isSupportedVersion` returns false for v1, so the gap is
+  explicit rather than silent.
+- **The second post, same vendor:** Parsed Events decodes **each instruction via an IDL catalog with a
+  raw fallback instead of UNKNOWN**, and warns that guessing instruction names is "the most common way
+  a filter silently matches nothing". That is the same honesty pattern as this repository's
+  `unreadable` and `unknownPools` counters, arrived at independently.
+- **The structural lesson, with F67:** historical decoding has **two** independent failure modes -
+  truncated log lines, and lookup tables that no longer exist. Both argue for instruction data and
+  account state as the durable source, and for counting what could not be read.
+- **Tags:** VERIFIED (article), OBSERVED (implementation and tests), INFERRED (the decoder-gap reading).
 
 ## 1. Top 25 highest-leverage items for Bark, ranked
 

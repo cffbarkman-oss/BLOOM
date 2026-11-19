@@ -11,6 +11,7 @@ export * from "./bytes.js";
 export * from "./ed25519.js";
 export * from "./pda.js";
 export * from "./public-key.js";
+export * from "./tx-version.js";
 export * from "./rpc.js";
 export * from "./token-account.js";
 export * from "./types.js";
