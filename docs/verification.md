@@ -24,5 +24,7 @@ A passing build does not mean everything works. It means these 15 things hold, a
 
 ## Order matters
 
-Early steps are cheap and general; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.
+Early steps fail fast and generally; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.
+
+The nine fast gates are timed by node scripts/gate-timings.mjs - the slowest is usually the CLI harness. Durations are not committed, because they describe one machine.
 
