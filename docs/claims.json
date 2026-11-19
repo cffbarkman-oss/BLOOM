@@ -11,7 +11,10 @@
         "pumpswap",
         "bags"
       ],
-      "evidence": "one published rate shown before signing; per-venue attribution capability enforced by checkFee"
+      "evidence": "one published rate shown before signing; per-venue attribution capability enforced by checkFee",
+      "tests": [
+        "reproduces the captured buy including its output"
+      ]
     },
     {
       "rank": 2,
@@ -29,7 +32,10 @@
       "packages": [
         "launch"
       ],
-      "evidence": "launch config with named validation errors, plus an economic-risk assessment of extractive choices"
+      "evidence": "launch config with named validation errors, plus an economic-risk assessment of extractive choices",
+      "tests": [
+        "bounds reject the configurations that make a launch unfair"
+      ]
     },
     {
       "rank": 4,
@@ -38,7 +44,10 @@
       "packages": [
         "execution"
       ],
-      "evidence": "eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1"
+      "evidence": "eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1",
+      "tests": [
+        "an expired blockhash is refused before submission"
+      ]
     },
     {
       "rank": 5,
@@ -47,7 +56,10 @@
       "packages": [
         "market-intel"
       ],
-      "evidence": "HHI, top-N, union-find clusters, bundle heuristics"
+      "evidence": "HHI, top-N, union-find clusters, bundle heuristics",
+      "tests": [
+        "measures bundled share of total tokens"
+      ]
     },
     {
       "rank": 6,
@@ -56,7 +68,10 @@
       "packages": [
         "launch"
       ],
-      "evidence": "fixed, linear and exponential with floor convergence"
+      "evidence": "fixed, linear and exponential with floor convergence",
+      "tests": [
+        "a linear schedule starts at the cliff and lands exactly on the floor"
+      ]
     },
     {
       "rank": 7,
@@ -65,7 +80,10 @@
       "packages": [
         "launch"
       ],
-      "evidence": "rounds summing to 10000 bps, floored once"
+      "evidence": "rounds summing to 10000 bps, floored once",
+      "tests": [
+        "the final round releases exactly the reserved amount"
+      ]
     },
     {
       "rank": 8,
@@ -74,7 +92,10 @@
       "packages": [
         "rewards"
       ],
-      "evidence": "monotonic rates capped at 10%"
+      "evidence": "monotonic rates capped at 10%",
+      "tests": [
+        "creator fee rises as volume crosses milestones"
+      ]
     },
     {
       "rank": 9,
@@ -111,7 +132,10 @@
       "packages": [
         "rewards"
       ],
-      "evidence": "tiers, three-level split with ceiling, dust to platform"
+      "evidence": "tiers, three-level split with ceiling, dust to platform",
+      "tests": [
+        "referral splits a fee across three levels, exactly"
+      ]
     },
     {
       "rank": 13,
@@ -129,7 +153,10 @@
       "packages": [
         "pumpfun"
       ],
-      "evidence": "watch command over websocket"
+      "evidence": "watch command over websocket",
+      "tests": [
+        "derives the curve address seen in the launch event"
+      ]
     },
     {
       "rank": 15,
@@ -138,7 +165,10 @@
       "packages": [
         "pumpswap"
       ],
-      "evidence": "pool model reproduces captured trades to one lamport"
+      "evidence": "pool model reproduces captured trades to one lamport",
+      "tests": [
+        "decodes a live buy event"
+      ]
     },
     {
       "rank": 16,
@@ -213,7 +243,10 @@
       "packages": [
         "venues"
       ],
-      "evidence": "GoPlus factors, one per authority"
+      "evidence": "GoPlus factors, one per authority",
+      "tests": [
+        "security factors name each authority separately"
+      ]
     },
     {
       "rank": 24,

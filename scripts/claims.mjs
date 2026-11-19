@@ -33,6 +33,18 @@ const MEANING = {
   deferred: "deliberately not started",
 };
 
+function testNames(pkg) {
+  const dir = join(ROOT, "packages", pkg, "test");
+  if (!existsSync(dir)) return [];
+  const names = [];
+  for (const file of readdirSync(dir)) {
+    if (!file.endsWith(".test.ts")) continue;
+    const source = readFileSync(join(dir, file), "utf8");
+    for (const match of source.matchAll(/^test\("([^"]+)"/gm)) names.push(match[1]);
+  }
+  return names;
+}
+
 function countTests(pkg) {
   const dir = join(ROOT, "packages", pkg, "test");
   if (!existsSync(dir)) return 0;
@@ -63,18 +75,33 @@ for (const item of ledger.items) {
     continue;
   }
   let tests = 0;
+  const available = [];
   for (const pkg of item.packages) {
     if (!existsSync(join(ROOT, "packages", pkg))) {
       errors.push("item " + item.rank + ": package " + pkg + " does not exist");
       continue;
     }
     tests += countTests(pkg);
+    available.push(...testNames(pkg));
   }
   if (item.status === "built" && item.packages.length > 0 && tests === 0) {
     errors.push("item " + item.rank + " (" + item.title + "): marked built but its packages have no tests");
   }
   if (item.status === "built" && item.packages.length === 0) {
     errors.push("item " + item.rank + " (" + item.title + "): marked built but names no package");
+  }
+
+  // a built item must name the test that justifies it, and that test must exist verbatim
+  if (item.status === "built") {
+    if (!Array.isArray(item.tests) || item.tests.length === 0) {
+      errors.push("item " + item.rank + " (" + item.title + "): marked built but cites no test name");
+    } else {
+      for (const cited of item.tests) {
+        if (!available.includes(cited)) {
+          errors.push("item " + item.rank + ": cited test not found in its packages: " + cited);
+        }
+      }
+    }
   }
 
   // a partial item still claims code exists, so it must name at least one real package
@@ -91,7 +118,7 @@ for (const item of ledger.items) {
       errors.push("item " + item.rank + ": evidence cites " + match[1] + ", which does not exist");
     }
   }
-  rows.push({ ...item, tests });
+  rows.push({ ...item, testCount: tests, tests: item.tests });
 }
 
 // ranks are the document's ordering; a gap or a duplicate makes "item 17" ambiguous
@@ -112,7 +139,8 @@ const lines = [
   "",
   "Generated from docs/claims.json by scripts/claims.mjs. Do not edit by hand.",
   "",
-  "Every item marked **built** must name a package that exists and contain at least one test;",
+  "Every item marked **built** must name a package that exists, contain at least one test, and cite",
+  "by name the test that justifies the claim - the citation is checked against the test files;",
   "every partial item must name a real package and evidence long enough to check; and any",
   "**packages/...** or **docs/...** path cited in evidence must exist. Ranks must run 1-25 with no",
   "gaps or duplicates.",
@@ -120,11 +148,14 @@ const lines = [
   "Partial statuses name **who unblocks them**: partial-code needs engineering, partial-deploy",
   "needs a credential or a running system, partial-human needs a person to label or decide.",
   "",
-  "| # | Item | Status | Tests | Evidence |",
-  "| --- | --- | --- | --- | --- |"
+  "| # | Item | Status | Tests | Cited test | Evidence |",
+  "| --- | --- | --- | --- | --- | --- |"
 ];
 for (const row of rows) {
-  lines.push("| " + row.rank + " | " + row.title + " | " + row.status + " | " + (row.tests || "-") + " | " + row.evidence + " |");
+  const cited = Array.isArray(row.tests) && row.tests.length > 0 ? row.tests[0] : "-";
+  lines.push(
+    "| " + row.rank + " | " + row.title + " | " + row.status + " | " + (row.testCount || "-") + " | " + cited + " | " + row.evidence + " |",
+  );
 }
 lines.push("");
 const summary = Object.entries(counts)
@@ -151,6 +182,6 @@ if (process.argv.includes("--check")) {
   }
   console.log("claim ledger ok: " + summary + " of " + rows.length);
 } else {
-  console.log("wrote docs/claims.md: " + counts.built + " built, " + counts.partial + " partial, " + counts.prose + " prose");
+  console.log("wrote docs/claims.md: " + summary + " of " + rows.length);
   for (const error of errors) console.log("  warning:", error);
 }
