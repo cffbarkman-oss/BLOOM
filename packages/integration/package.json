@@ -1,0 +1,29 @@
+{
+  "name": "@bark/integration",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@bark/authenticity": "0.1.0",
+    "@bark/chart": "0.1.0",
+    "@bark/indexer": "0.1.0",
+    "@bark/labels": "0.1.0",
+    "@bark/orders": "0.1.0",
+    "@bark/pnl": "0.1.0",
+    "@bark/runner": "0.1.0",
+    "@bark/solana": "0.1.0",
+    "@bark/stream": "0.1.0",
+    "@bark/tokenpage": "0.1.0",
+    "@bark/txbuilder": "0.1.0"
+  }
+}
