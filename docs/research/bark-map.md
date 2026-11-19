@@ -2291,9 +2291,18 @@ repeating it; if a number below disagrees with an earlier chapter, this is the c
 | bags | unknown | - | unknown | SOL | OBSERVED (no events) |
 | Bark (proposed) | one published rate | shown before signing | rebate by tier, referral as fee rebate | quote mint | design |
 
-The row that matters is the last one. Every product above charges about 1% and hides the
-composition; Bark can charge the same and show it. That is the cheapest trust differentiation
-available, and it costs nothing to implement once the execution layer reports total cost.
+The row that matters is the last one. **Five of the ten venues publish a fixed total, and it sits
+between 100 and 125 bps**: pump.fun 125 (95 protocol + 30 creator), PumpSwap 100 (5 protocol + 20 LP
++ 75 creator), BONKbot 100, GMGN 100, Axiom 100 gross (75-95 net after cashback). Two are configured
+per launch rather than fixed (Raydium LaunchLab, Meteora DBC), two do not publish a number (Trojan,
+Banana Gun) and one could not be observed at all (bags).
+
+So the convergence is real but it is **not universal**, and an earlier version of this paragraph
+overstated it. The defensible claim is narrower and more useful: where the market states a number it
+settles near 1%, and **no venue at all shows the composition** - signature fee, priority fee, rent
+and platform fee together - before signing. Bark can charge the same and show the whole cost, which
+is the cheapest trust differentiation available and costs nothing once the execution layer reports
+total lamport cost.
 ---
 
 ## Appendix B: source index
