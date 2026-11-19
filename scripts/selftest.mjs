@@ -185,10 +185,23 @@ mutation(
   "uncited gap fails",
 );
 
+// 8. the CLI harness must fail when one of its expectations is wrong
+mutation(
+  "cli check catches a wrong expectation",
+  {
+    file: "scripts/cli-check.mjs",
+    to: (original) => original.replace('contains: "no delivery was attempted"', 'contains: "a string that never appears"'),
+  },
+  null,
+  "cli-check.mjs",
+  "cli check reports a failure",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
 const cleanMap = run("map-check.mjs");
+const cleanCli = run("cli-check.mjs");
 
 let failed = 0;
 for (const result of results) {
@@ -196,13 +209,13 @@ for (const result of results) {
   if (!result.passed) failed += 1;
   console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
 }
-if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0) {
+if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0) {
   console.log(
-    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap,
+    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli,
   );
   failed += 1;
 } else {
-  console.log("  ok   the real tree still passes all three checks");
+  console.log("  ok   the real tree still passes all four checks");
 }
 
 if (failed > 0) {

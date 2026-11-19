@@ -43,3 +43,18 @@ about. The command now refuses at write time: a labeller may never run the later
 
 It spawns the built binary, which is what a user runs. Unit tests exercise functions; this exercises
 the process - argv parsing, exit codes, stdout versus stderr - which is where a CLI actually fails.
+
+---
+
+## It is proved like the others
+
+scripts/selftest.mjs now corrupts one expectation in the harness - a substring that never appears -
+requires a failure, and restores the file. A checker nobody has seen fail is a checker nobody knows
+works, and the CLI check was the only one without that proof.
+
+The "real tree" pass at the end of the selftest runs four checks now: index, claims, map and cli.
+That matters because the mutation restores the file by writing original bytes, and if the restore
+were wrong the CLI check would be the one to notice.
+
+The mutation is deliberately blunt. The harness has no internal seams worth corrupting, and a blunt
+mutation is exactly what a real typo looks like.
