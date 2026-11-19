@@ -58,3 +58,19 @@ looking at the output - which is the argument for rasterising the renderer in CI
 Eight tests: the empty placeholder, body and wick counts for a series, volume bars omitted at zero
 volume, determinism, a flat series staying visible, price formatting by magnitude, UTC timestamp
 formatting, and label escaping.
+
+---
+
+## The route
+
+`GET /tokens/:mint/chart.svg?interval=1m&limit=90` returns the chart as `image/svg+xml` with a
+30-second cache. It exists because the consumers that need a chart most - link previews, OG images,
+embeds - have no browser and no JSON parser.
+
+- an **unknown interval** is a 400 that names the valid ones, rather than silently defaulting
+- a mint with **no trades** renders the explicit "no trades yet" placeholder, not an empty box
+- `limit` is clamped to 1-500 so a caller cannot ask for a million candles
+
+It is registered in @bark/api's route table alongside the JSON routes, so the table and the server
+cannot disagree about what exists.
+

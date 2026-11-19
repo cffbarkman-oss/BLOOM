@@ -84,6 +84,30 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
+test("the chart route returns SVG a browser or preview can render", async () => {
+  const response = await fetch(base + "/tokens/" + MINT + "/chart.svg?interval=1m");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /image\/svg\+xml/);
+  assert.match(response.headers.get("cache-control") ?? "", /max-age=30/);
+  const svg = await response.text();
+  assert.match(svg, /^<svg /);
+  assert.match(svg, /<rect /, "candles were drawn");
+  assert.doesNotMatch(svg, /no trades yet/);
+});
+
+test("an unknown interval is a 400 that names the valid ones", async () => {
+  const response = await fetch(base + "/tokens/" + MINT + "/chart.svg?interval=7m");
+  assert.equal(response.status, 400);
+  const body = (await response.json()) as { error: { message: string } };
+  assert.match(body.error.message, /1m, 5m, 15m, 1h, 4h, 1d/);
+});
+
+test("a mint with no trades renders an explicit empty chart, not a broken one", async () => {
+  const response = await fetch(base + "/tokens/" + UNREGISTERED + "/chart.svg");
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /no trades yet/);
+});
+
 test("a registered mint returns a page and names what is missing", async () => {
   const response = await fetch(base + "/tokens/" + MINT);
   assert.equal(response.status, 200);

@@ -168,7 +168,7 @@
         "api",
         "server"
       ],
-      "evidence": "route table plus a server answering health, trades, candles and registered token pages; auth unimplemented"
+      "evidence": "route table plus a server answering health, trades, candles, registered pages and SVG charts; auth still gated"
     },
     {
       "rank": 19,

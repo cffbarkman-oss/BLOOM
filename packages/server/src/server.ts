@@ -11,7 +11,7 @@
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
-import { buildCandles, type Interval } from "@bark/chart";
+import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs } from "@bark/runner";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
 
@@ -175,6 +175,33 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const interval = (url.searchParams.get("interval") ?? "1m") as Interval;
     const candles = buildCandles(store.tradesFor(mint), interval);
     json(res, 200, { mint, interval, candles }, headers);
+    return;
+  }
+
+  if (path === "/tokens/:mint/chart.svg") {
+    const mint = params.mint ?? "";
+    const rawInterval = url.searchParams.get("interval") ?? "1m";
+    if (!(rawInterval in INTERVAL_SECONDS)) {
+      json(
+        res,
+        400,
+        apiError("bad_request", "interval must be one of " + Object.keys(INTERVAL_SECONDS).join(", "), requestId),
+        headers,
+      );
+      return;
+    }
+    const limitParam = Number(url.searchParams.get("limit") ?? "90");
+    const limit = Number.isFinite(limitParam) ? Math.min(500, Math.max(1, Math.trunc(limitParam))) : 90;
+    const candles = buildCandles(store.tradesFor(mint), rawInterval as Interval).slice(-limit);
+    const svg = renderCandlesSvg(candles, { width: 960, height: 360 });
+    // previews are cached by every client in the path; a short max-age keeps a trade visible quickly
+    res.writeHead(200, {
+      "content-type": "image/svg+xml; charset=utf-8",
+      "content-length": Buffer.byteLength(svg),
+      "cache-control": "public, max-age=30",
+      ...headers,
+    });
+    res.end(svg);
     return;
   }
 

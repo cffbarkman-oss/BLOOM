@@ -52,6 +52,13 @@ export const ROUTES: RouteDef[] = [
   },
   {
     method: "GET",
+    path: "/tokens/:mint/chart.svg",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 120 },
+    description: "the candle chart as SVG, for link previews, OG images and embeds",
+  },
+  {
+    method: "GET",
     path: "/tokens/:mint/markers",
     auth: "none",
     rateLimit: { windowSeconds: 60, max: 120 },
