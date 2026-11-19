@@ -145,9 +145,10 @@
       "title": "Authenticity: lookalike + signed claims",
       "status": "partial",
       "packages": [
-        "market-intel"
+        "market-intel",
+        "authenticity"
       ],
-      "evidence": "lookalike detector built; signed claims not"
+      "evidence": "lookalike detector plus creator-signed claims verified against the deployer key"
     },
     {
       "rank": 17,

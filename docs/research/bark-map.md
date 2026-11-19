@@ -49,6 +49,7 @@
 - [Scope 5: intelligence and ML](#scope-5-intelligence-and-ml)
 - [Scope 5: detection, sentiment and entity resolution](#scope-5-detection-sentiment-and-entity-resolution)
 - [Scope 5: where attribution data actually lives](#scope-5-where-attribution-data-actually-lives)
+- [Scope 5: proving which token is the original](#scope-5-proving-which-token-is-the-original)
 - [Scope 6: monetisation, growth loops and onboarding](#scope-6-monetisation-growth-loops-and-onboarding)
 - [Scope 6: charting and order-entry UX](#scope-6-charting-and-order-entry-ux)
 - [Scope 6: automation, limit orders and migration sniping](#scope-6-automation-limit-orders-and-migration-sniping)
@@ -67,6 +68,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -122,6 +124,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F52 | GMGN's automation is the product, and it defines a second order type | Scope 6: automation, limit orders and migration sniping |
 | F53 | Axiom's three order surfaces, and what the two competitors together specify | Scope 6: automation, limit orders and migration sniping |
 | F54 | pump.fun trades already carry trader and side; the PnL gap was wiring, not research | Scope 5: where attribution data actually lives |
+| F55 | Creator-signed claims close the lookalike gap, using signing that already existed | Scope 5: proving which token is the original |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1345,6 +1348,28 @@ confusion matrix. That is the credibility move nobody in this market has made.
   unit the reserves use. Converting to "per whole token" needs the mint's decimals, which belongs to
   the caller - guessing it would make every chart on a 6-decimal token silently wrong.
 - **Tags:** VERIFIED (decoder source and captured evidence), OBSERVED (tests).
+
+## Scope 5: proving which token is the original
+
+### F55 - Creator-signed claims close the lookalike gap, using signing that already existed
+
+- **Category:** trust and authenticity. **Evidence:** packages/authenticity, reusing ed25519 from
+  @bark/txbuilder.
+- **What the gap was:** the lookalike detector (F19) flags a copy by symbol similarity, but a flag is
+  an accusation, not a proof. Nothing in this market lets a buyer check which of two identical
+  tokens the creator actually launched.
+- **What was implemented (OBSERVED):** a creator signs a canonical statement - domain prefix,
+  version, mint, creator, name, symbol, optional website, timestamp - and anyone verifies it against
+  the creator's public key. The message is a JSON array because a separator inside a field makes two
+  different claims sign identically; that bug was caught by a test in the embed contract and the
+  same choice has now been made twice.
+- **Why it matters:** authenticity is the one feature where a competitor cannot copy the *evidence*
+  by shipping a better UI. A signature either verifies or it does not, and the check is available to
+  anyone with the claim and the mint.
+- **The honest limitation:** no key rotation and no revocation. A lost key cannot re-sign, and
+  without anchoring a claim hash on chain a claim can expire but never be withdrawn. Both are
+  stated rather than papered over.
+- **Tags:** OBSERVED (implementation and tests), INFERRED (product stance).
 
 ## Scope 6: monetisation, growth loops and onboarding
 

@@ -22,7 +22,7 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 13 | Wallet labels with provenance | partial | 10 | labels with provenance, conflicts and staleness built; no label store or sources wired |
 | 14 | Live launch discovery | built | 47 | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 24 | pool model reproduces captured trades to one lamport |
-| 16 | Authenticity: lookalike + signed claims | partial | 32 | lookalike detector built; signed claims not |
+| 16 | Authenticity: lookalike + signed claims | partial | 39 | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial | 30 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial | 24 | route table plus a server answering health, trades, candles and registered token pages; auth unimplemented |
 | 19 | Honeypot detection via sell simulation | partial | 10 | request builder and classifier built; live run needs a funded account |
