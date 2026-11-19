@@ -70,6 +70,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -116,6 +117,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F50 | Defined.fi documents a composable panel model | Scope 1: Birdeye and Defined were never really closed |
 | F51 | Arkham ships an exchange SDK; DexTools ships embeddable widgets; BullX's GitHub org is a stranger | Scope 1: what the blocked tier ships anyway |
 | F52 | GMGN's automation is the product, and it defines a second order type | Scope 6: automation, limit orders and migration sniping |
+| F53 | Axiom's three order surfaces, and what the two competitors together specify | Scope 6: automation, limit orders and migration sniping |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1616,6 +1618,52 @@ is a structural advantage for anyone building on top of us.
   leaves users believing an exit was armed. The honest design stores the trigger on chain or
   re-verifies liveness loudly.
 - **Tags:** VERIFIED (four documentation pages fetched), INFERRED (order-type analysis).
+
+### F53 - Axiom's three order surfaces, and what the two competitors together specify
+
+- **Category:** execution UX. **URL:** docs.axiom.trade (Market, Limit Orders, Instant Trade)
+- **How it works (VERIFIED from docs, fetched 2026-11-19):**
+  - **Market** is a search-and-size flow: paste a contract or ticker, see market cap, volume and
+    liquidity, type a SOL amount, buy.
+  - **Limit Orders** are placed either with a **slider in the trading menu** or by **dragging a price
+    line directly on the chart** - two entry points for the same order, one numeric and one spatial.
+  - **Instant Trade** is a popup beside the chart for one-click buy/sell, with **hotkeys behind a
+    Space modifier**: hold Space and press the action key ("Buy x SOL", "Sell x%").
+- **The Space modifier is the detail worth stealing.** It is a deliberate two-key gesture, and it
+  solves the problem every one-click trading product has: a single stray keystroke that spends money.
+  Bark's order-entry guard rails (expiry, cost preview) protect against a *stale* order; a modifier
+  protects against an *accidental* one. Both are needed.
+- **Chart-to-order is a contract, not a feature.** Dragging a price line means the chart emits an
+  intent the order layer must validate - price within bounds, size against balance, token actually
+  tradeable. @bark/chart already owns the price axis, so this is a one-way dependency worth designing
+  explicitly rather than letting the renderer call the order API directly.
+
+### The order model, reconciled
+
+Putting the two competitors side by side gives Bark a specification rather than two feature lists:
+
+| Trigger | GMGN | Axiom | Bark's model |
+| --- | --- | --- | --- |
+| immediate | Auto Buy, market | Market, Instant Trade | market order, pre-computed quote |
+| price | limit sell by amount or percentage | limit order by slider or chart drag | limit order, position-scoped or entry |
+| position protection | laddered TP/SL, trailing | not documented in these pages | attached orders: TP, SL, trailing |
+| chain event | Migrated Snipe | Migration Actions (F35) | event order: migration, graduation |
+| time | not documented | not documented | DCA, scheduled entry |
+
+Two conclusions:
+
+1. **Every competitor has at least three of the five, and nobody has all five.** DCA by time is the
+   least documented and the most useful for the "ladder in, ladder out" behaviour that bot users
+   describe. It is also the cheapest to implement, because a scheduler that already evaluates price
+   triggers can evaluate time triggers.
+2. **Protective orders are not a separate feature; they are limit orders with a position binding.**
+   Modelling TP/SL as its own subsystem is how products end up with two engines that disagree about
+   when a position closed.
+
+**What Bark should build:** one order entity with a trigger discriminant (immediate, price, event,
+time), an optional position binding, and a keeper that evaluates all four with the same code. The
+settings - slippage, priority fee, and what GMGN calls "anti-MEV" - belong to the order, not to the
+trigger, because they describe how to execute once the trigger fires.
 
 ## Scope 7: open-source goldmines
 
