@@ -58,6 +58,24 @@ test("a truncated payload is counted, not thrown", () => {
   assert.ok(result.unreadable >= 1);
 });
 
+test("the wire format is reported for parity with the pump.fun decoder", () => {
+  const v1 = new Uint8Array(1 + 64 + 4);
+  v1[0] = 1;
+  v1[65] = 0x81;
+  const result = decodePumpswapTransaction(
+    { meta: { logMessages: [logFor(AMM_CAPTURE.sellEventHex)], err: null }, transactionBase64: Buffer.from(v1).toString("base64") },
+    options,
+  );
+  assert.equal(result.versionChecked, true);
+  assert.equal(result.version, 1);
+  // the event still decodes: what v1 changes is account resolution, not the event payload
+  assert.equal(result.trades.length, 1);
+
+  const noBytes = decodePumpswapTransaction({ meta: { logMessages: [], err: null } }, options);
+  assert.equal(noBytes.versionChecked, false);
+  assert.equal(noBytes.version, null);
+});
+
 test("missing meta or logs is empty", () => {
   assert.deepEqual(decodePumpswapTransaction({}, options).trades, []);
   assert.deepEqual(decodePumpswapTransaction({ meta: null }, options).trades, []);

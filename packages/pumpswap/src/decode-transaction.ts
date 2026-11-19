@@ -10,10 +10,13 @@
  * and a log line can be truncated, so decoding is per line and failures are counted.
  */
 
+import { detectTransactionVersion, type TransactionVersion } from "@bark/solana";
 import { decodeSwapEvent } from "./events.js";
 
 export interface RpcTransactionLike {
   meta?: { logMessages?: string[] | null; err?: unknown } | null;
+  /** The serialized transaction, when the RPC returned base64 rather than jsonParsed. */
+  transactionBase64?: string;
 }
 
 export interface PumpswapTrade {
@@ -38,6 +41,13 @@ export interface PumpswapDecodeResult {
   unpriceable: number;
   /** Swaps whose pool has no known mint in the caller's registry. */
   unknownPools: number;
+  /**
+   * The wire format when serialized bytes were supplied. Log parsing is version-agnostic; account
+   * resolution is not, which is why a pool registry keyed on addresses survives v1 and an
+   * instruction parser does not.
+   */
+  version: TransactionVersion | "unknown" | null;
+  versionChecked: boolean;
 }
 
 const PROGRAM_DATA_PREFIX = "Program data: ";
@@ -52,7 +62,14 @@ export function decodePumpswapTransaction(
     unreadable: 0,
     unpriceable: 0,
     unknownPools: 0,
+    version: null,
+    versionChecked: false,
   };
+  if (transaction.transactionBase64 !== undefined) {
+    const bytes = Buffer.from(transaction.transactionBase64, "base64");
+    result.version = detectTransactionVersion(Uint8Array.from(bytes)).version;
+    result.versionChecked = true;
+  }
 
   const meta = transaction.meta;
   if (meta === undefined || meta === null) return result;

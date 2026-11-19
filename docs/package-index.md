@@ -46,7 +46,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 15 | - | #17 |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 55 | @bark/solana | #1, #14 |
-| @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 35 | @bark/solana | #1, #15 |
+| @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 36 | @bark/solana | #1, #15 |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 10 | - | #8, #12 |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 22 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | - |
 | @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 36 | @bark/api, @bark/chart, @bark/runner, @bark/telemetry, @bark/auth, @bark/market-intel, @bark/pnl, @bark/execution, @bark/labels | #18 |
@@ -59,4 +59,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 37 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 33 packages, 604 tests.
+**Totals:** 33 packages, 605 tests.

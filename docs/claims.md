@@ -12,7 +12,7 @@ needs a credential or a running system, partial-human needs a person to label or
 
 | # | Item | Status | Tests | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | Own the decoder layer | built | 96 | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
+| 1 | Own the decoder layer | built | 97 | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 37 | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 26 | eight-state machine with slot, settlement reconciliation, and seven pre-submission gates |
@@ -26,7 +26,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
 | 13 | Wallet labels with provenance | partial-code | 23 | provenance, kind-scoped conflicts, staleness, a store, launch and trade-derived sources, and a wallet route that serves them |
 | 14 | Live launch discovery | built | 55 | watch command over websocket |
-| 15 | Graduated-token coverage via PumpSwap | built | 35 | pool model reproduces captured trades to one lamport |
+| 15 | Graduated-token coverage via PumpSwap | built | 36 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 44 | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 41 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 48 | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |

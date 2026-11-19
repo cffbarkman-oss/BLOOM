@@ -55,3 +55,26 @@ never resets.
 
 Six decoder tests (sell, buy, unknown pool, revert, truncation, missing meta) plus one integration
 test for continuity.
+
+---
+
+## Why the pool registry survives v1, and an instruction parser would not
+
+The PumpSwap swap event names a **pool address**, never a mint. Bark resolves it through a caller
+registry keyed on that address, which has a property worth stating: **an address is an address in every
+transaction format.**
+
+| Approach | legacy | v0 | v1 |
+| --- | --- | --- | --- |
+| event pool address + registry | works | works | works |
+| account keys from the message | works | **needs lookup tables resolved** | works (inline) |
+| instruction parser over account indices | works | **needs the table state** | works (inline) |
+
+v0 is the awkward one, not v1: its account list is compressed through tables that may no longer
+exist (F68). A registry keyed on resolved addresses sidesteps that entirely - which is why this
+decoder reports the version and **keeps decoding regardless of it**.
+
+The same is true of the pump.fun decoder: log events read the same in every envelope. What the
+version field buys is not a behaviour change but an **operational fact** - a stream that turns out to
+be mostly v1 tells an operator that the account-parsing path, if one is ever added, needs a v1 reader.
+
