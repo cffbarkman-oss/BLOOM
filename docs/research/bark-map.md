@@ -2315,11 +2315,44 @@ Three readings of this table:
    Bark publishing its own event schema is a structural advantage for every integration built on
    top of it.
 
+### F62 - Coverage re-audit: one target renamed itself, one footprint was the wrong company
+
+- **Category:** coverage. **Evidence:** re-probe of the four blocked and four shallow targets on
+  2026-11-19, plus their ATS boards.
+- **Drift is now Velocity Protocol (VERIFIED).** docs.drift.trade serves the documentation of
+  **Velocity**, a "cross-margined perpetuals and spot trading protocol on Solana", canonical at
+  docs.velocity.exchange. A target whose docs were once a bundle marker now has a public llms.txt.
+- **The interesting page is Velocity Builder Codes (VERIFIED).** A frontend that routes order flow to
+  another venue normally cannot charge for it: the fee goes to the protocol and its makers, and the
+  workarounds are custody or a wrapper. VBC closes that **inside the program** - an order carries an
+  identifier for the app that built it plus a fee rate the user approved in advance; the fill charges
+  it on top of the taker fee and credits the builder, who collects later. Denominations are in
+  **tenths of a basis point**.
+- **Why that matters for Bark:** it is the cleanest published model of the thing Bark wants to do -
+  charge for routing, transparently, with the user's approval recorded before execution, and without
+  custody. It is worth reading before designing Bark's own fee path, even though Bark's venues are
+  programs it does not control.
+- **Bloom remains blocked, and the footprint was a false positive (OBSERVED).** A Lever board at the
+  slug "bloom" exists, with six roles - Director of Ecommerce, VP of Marketing, and brands called
+  Poppy & Peonies and SØTT. It is a fashion company. This is the second slug collision after the
+  GitHub org named bullx (F07), and it is recorded because a sloppy report would have called it a
+  footprint.
+- **Photon, BullX and Arkham are unchanged (OBSERVED):** Photon returns 403 with dead documentation
+  and API hosts; BullX serves a 21KB site but its docs and API hosts do not resolve; Arkham returns
+  403.
+- **Phantom and Hyperliquid move from shallow to medium (OBSERVED):** Phantom's docs and a 21KB
+  llms.txt are public; Hyperliquid publishes an llms.txt of 21KB covering HyperCore and HyperEVM, and
+  its /info endpoint answers 405 to GET, which is the correct method rejection for a POST-only API.
+- **Coverage after 76 rounds: 7 deep, 18 medium, 5 shallow, 2 blocked of 32.** The five remaining
+  shallow targets (BullX, Padre, Maestro, Backpack, Binance Web3 Wallet) are access problems, not
+  method problems, and the two blocked ones have now failed the same five approaches twice.
+---
+
 ## Coverage audit: every named target
 
 The brief names 29 competitors explicitly; this table also tracks Raydium, Meteora and Aka, because
-they turned out to be the relevant comparison set. It is the state after 22 rounds, with honest
-depth rather than a claim of completeness.
+they turned out to be the relevant comparison set. It is the state after **76 rounds**,
+with honest depth rather than a claim of completeness.
 
 | Target | Depth | Where |
 | --- | --- | --- |
@@ -2338,7 +2371,7 @@ depth rather than a claim of completeness.
 | Trojan | Medium - five-layer referral, Arena ranks; headline fee not published | F30 |
 | Banana Gun | Medium - revenue share to holders; headline fee not published | F28 |
 | Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
-| BullX | Shallow - bundle hosts only, data plane opaque | F07, F23 |
+| BullX | Shallow - bundle hosts only, data plane opaque | F07, F23, F62 |
 | Padre | Shallow - Turnkey marker in bundle, docs empty | F23 |
 | Maestro | Shallow - homepage only | F06 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
@@ -2346,21 +2379,26 @@ depth rather than a claim of completeness.
 | DexTools | Medium - official widget docs repos (chart 69 stars, aggregator 58), no licence | F51 |
 | Nansen | Medium - full API docs, AI agent access | F48 |
 | Cielo | Medium - copy-trading spec, agents, Telegram | F48 |
-| Hyperliquid | Shallow - site, plus Axiom's perps integration | F35 |
-| Drift | Shallow - bundle markers | F23 |
-| Phantom | Shallow - app listing, 20M+ users claim | F40 |
+| Hyperliquid | Medium - docs and llms.txt live; HyperCore/HyperEVM split | F35, F62 |
+| Drift | Medium - now Velocity Protocol; docs live, builder codes | F23, F62 |
+| Phantom | Medium - docs and llms.txt live, plus 16 public roles | F40, F62 |
 | Backpack | Shallow - app listing | F40 |
 | Binance Web3 Wallet | Shallow - JS challenge, no content | Triage table |
-| Photon | Blocked - Cloudflare, no docs, no app listing | F08, F40 |
-| Bloom | Blocked - sub-2KB shell, no docs | F07 |
+| Photon | Blocked - Cloudflare, no docs, no app listing | F08, F40, F62 |
+| Bloom | Blocked - shell, no docs; the Lever bloom board is an unrelated company | F07, F62 |
 | Defined.fi | Medium - docs live: launchpad panel, composable layout | F50 |
 | Arkham | Medium - MIT exchange SDK on npm (0.0.1); intelligence platform still gated | F51 |
 
-**Reading the table honestly:** of 32 tracked targets, **7 are deep**, **15 medium**, **8 shallow** and **2 blocked**. Round 23 moved two more out of the blocked tier and found that one apparent footprint - a GitHub org named bullx - belongs to an unrelated project, which is the kind of collision that turns a sloppy report into a false claim. "Blocked" now means documentation subdomain, API host, app listing, open-source footprint and job board have all been tried.
-shallow tier is not a failure of effort - BullX, Padre, Photon, Bloom, Defined.fi and Arkham were
-attempted through bundles, documentation subdomains and app-store listings, and none yielded
-observable internals. What is *not* covered is therefore an access problem, not a method problem,
-and the report says which is which instead of implying uniform depth.
+**Reading the table honestly:** of 32 tracked targets, **7 are deep**, **18 medium**, **5 are shallow**
+and **2 blocked**. The shallow tier is not a failure of effort - BullX, Padre, Maestro, Backpack and
+Binance Web3 Wallet were attempted through bundles, documentation subdomains, ATS boards and
+app-store listings, and none yielded observable internals. What is *not* covered is therefore an
+access problem, not a method problem, and the report says which is which instead of implying uniform
+depth.
+
+Two slug collisions have now been caught and both are recorded: a GitHub org named bullx (round 23)
+and a Lever board named bloom (round 76), each belonging to an unrelated company. Checking a
+footprint is not the same as trusting it.
 
 **The newer competitors found while searching:** Orca Wavebreak (a launch product, docs path
 unresolved), Uniswap Pools on Robinhood Chain, and Pons Launchpad V2 - all recorded as leads in the
