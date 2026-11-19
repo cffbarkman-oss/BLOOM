@@ -40,3 +40,26 @@ to put the result.
 
 An empty mint prints *nothing to draw* and exits 0: asking about a token the store has never seen
 is a question with an answer, not an error.
+
+---
+
+## What the page is, not just its chart
+
+    token 8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump
+
+      store      /tmp/bark-live4/events.jsonl
+      trades     1
+      window     0s between first and last trade
+      last price 0.0000381632
+
+      not shown  identity, launch phase, risk factors, holder concentration, authenticity (need config, not inferred)
+
+A page has identity, a phase, risks, concentration and a chart. From stored trades this can know two
+of those - how much activity and over what window - and the rest is listed as missing rather than
+defaulted.
+
+**Phase is never inferred from the presence of trades.** "phase: curve" printed because most tokens
+are on the curve is a fabrication with a friendly face; "launch phase: not shown" is a fact.
+
+Three tests: an empty store reports no activity and lists what is missing, the window comes from the
+first and last trade rather than the clock, and no phase word ever appears in the output.

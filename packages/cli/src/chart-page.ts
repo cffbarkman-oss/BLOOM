@@ -53,3 +53,56 @@ export function renderCandleSummary(summary: CandleSummary, mint: string, store:
   );
   return lines.join(NL);
 }
+
+export interface PageFacts {
+  trades: number;
+  candles: number;
+  firstAt: number | null;
+  lastAt: number | null;
+  spanSeconds: number | null;
+  lastPrice: number | null;
+  /** Facts the page would show that this command cannot know without config. */
+  missing: string[];
+}
+
+/**
+ * What a token page is, from a store alone.
+ *
+ * A page has identity, a phase, risks, concentration and a chart. From stored trades this can know
+ * exactly two of those: how much activity there is, and over what window. The rest is listed as
+ * missing rather than defaulted - "phase: unknown" printed is honest, "phase: curve" printed because
+ * most tokens are on the curve is a fabrication with a friendly face.
+ */
+export function summarisePage(trades: Array<{ timestamp: number; price: number }>, candles: Array<{ time: number }>): PageFacts {
+  const times = trades.map((trade) => trade.timestamp).filter((time) => Number.isFinite(time));
+  const firstAt = times.length === 0 ? null : Math.min(...times);
+  const lastAt = times.length === 0 ? null : Math.max(...times);
+  const lastPrice = trades.length === 0 ? null : (trades[trades.length - 1] as { price: number }).price;
+  return {
+    trades: trades.length,
+    candles: candles.length,
+    firstAt,
+    lastAt,
+    spanSeconds: firstAt === null || lastAt === null ? null : lastAt - firstAt,
+    lastPrice,
+    missing: ["identity", "launch phase", "risk factors", "holder concentration", "authenticity"],
+  };
+}
+
+export function renderPageFacts(facts: PageFacts, mint: string, store: string): string {
+  const NL = String.fromCharCode(10);
+  const lines = ["token " + mint, "", "  store      " + store];
+  if (facts.trades === 0) {
+    lines.push("  activity   no trades for this mint in this store");
+  } else {
+    const span = facts.spanSeconds === null ? "unknown" : facts.spanSeconds + "s between first and last trade";
+    lines.push(
+      "  trades     " + facts.trades,
+      "  window     " + span,
+      "  last price " + (facts.lastPrice as number).toPrecision(6),
+    );
+  }
+  lines.push("", "  not shown  " + facts.missing.join(", ") + " (need config, not inferred)");
+  return lines.join(NL);
+}
+

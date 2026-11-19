@@ -17,7 +17,7 @@ import {
 } from "@bark/pumpfun";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
-import { renderCandleSummary, summariseCandles } from "./chart-page.js";
+import { renderCandleSummary, renderPageFacts, summariseCandles, summarisePage } from "./chart-page.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
@@ -171,11 +171,13 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   const store = new FileEventStore(storePath);
   const trades = store.tradesFor(mint);
   const candles = buildCandles(trades, "1m");
+  const facts = summarisePage(trades, candles);
   const summary = summariseCandles(candles);
   if (json) {
-    process.stdout.write(JSON.stringify({ mint, ...summary }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary }, null, 2) + String.fromCharCode(10));
   } else {
-    process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));
+    process.stdout.write(renderPageFacts(facts, mint, storePath) + String.fromCharCode(10) + String.fromCharCode(10));
+    if (candles.length > 0) process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));
   }
   if (outPath.length > 0 && candles.length > 0) {
     writeFileSync(outPath, renderCandlesSvg(candles));
