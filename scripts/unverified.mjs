@@ -60,13 +60,42 @@ for (const claim of claims) {
   }
 }
 
-// the other direction: a deploy-blocked item must be blocked by something named
-const exempt = new Map((data.exemptItems ?? []).map((entry) => [entry.rank, entry.reason]));
-for (const [rank, reason] of exempt) {
+// the other direction: a deploy-blocked item must be blocked by something named, and an exemption
+// is a human decision - so it carries the date it was made and the status it was made about, and it
+// expires. An exemption nobody has to revisit is a permanent exception with extra steps.
+const MAX_EXEMPTION_DAYS = 180;
+const daysSince = (iso) => {
+  const then = Date.parse(iso + "T00:00:00Z");
+  if (Number.isNaN(then)) return Number.NaN;
+  return Math.floor((Date.now() - then) / 86_400_000);
+};
+
+const exempt = new Map((data.exemptItems ?? []).map((entry) => [entry.rank, entry]));
+for (const [rank, entry] of exempt) {
   const item = itemsByRank.get(rank);
-  if (item === undefined) errors.push("exemption names ledger item " + rank + ", which does not exist");
-  else if (item.status !== "partial-deploy") {
+  if (item === undefined) {
+    errors.push("exemption names ledger item " + rank + ", which does not exist");
+    continue;
+  }
+  if (item.status !== "partial-deploy") {
     errors.push("item " + rank + " is exempt but is " + item.status + ", not partial-deploy");
+  }
+  if (typeof entry.reason !== "string" || entry.reason.trim().length < 20) {
+    errors.push("exemption for item " + rank + " has no reason long enough to be a reason");
+  }
+  if (entry.itemStatusAtReview !== item.status) {
+    errors.push(
+      "exemption for item " + rank + " was made when it was " + entry.itemStatusAtReview +
+        " but it is now " + item.status + "; re-justify or remove it",
+    );
+  }
+  const age = daysSince(entry.reviewedAt ?? "");
+  if (Number.isNaN(age)) {
+    errors.push("exemption for item " + rank + " has no valid reviewedAt date");
+  } else if (age < 0) {
+    errors.push("exemption for item " + rank + " is dated in the future");
+  } else if (age > MAX_EXEMPTION_DAYS) {
+    errors.push("exemption for item " + rank + " is " + age + " days old; review it (max " + MAX_EXEMPTION_DAYS + ")");
   }
 }
 for (const item of ledger.items) {

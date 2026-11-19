@@ -73,3 +73,27 @@ One item is exempt, and the reason is a category difference rather than an overs
 Mutation-tested: emptying a claim's item list now fails twice - once for the claim, once for the
 orphaned ledger item.
 
+
+---
+
+## An exemption is a decision with a date
+
+The exemption is the one place a human can silence the check, which makes it the most important
+thing to audit. It now carries two fields beyond the reason:
+
+| Field | Rule |
+| --- | --- |
+| `reviewedAt` | must parse, must not be in the future, and must be **within 180 days** |
+| `itemStatusAtReview` | must still match the item's status, because the world moved if it did not |
+
+Two failures, both mutation-tested:
+
+```text
+exemption for item 22 is 1053 days old; review it (max 180)
+exemption for item 22 was made when it was partial-code but it is now partial-deploy; re-justify or remove it
+```
+
+**An exemption nobody has to revisit is a permanent exception with extra steps.** The date and the
+status snapshot make it expire and make it re-justify itself, without adding a person's name as
+theatre.
+

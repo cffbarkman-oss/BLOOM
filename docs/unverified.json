@@ -55,7 +55,9 @@
   "exemptItems": [
     {
       "rank": 22,
-      "reason": "a procurement decision, not a verification claim: choosing a vendor cannot be verified, only made"
+      "reason": "a procurement decision, not a verification claim: choosing a vendor cannot be verified, only made",
+      "reviewedAt": "2026-11-19",
+      "itemStatusAtReview": "partial-deploy"
     }
   ]
 }
