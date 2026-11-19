@@ -88,9 +88,11 @@
     {
       "rank": 10,
       "title": "Order entry: pre-computed orders, total cost",
-      "status": "prose",
-      "packages": [],
-      "evidence": "specified in F34; no surface built"
+      "status": "partial",
+      "packages": [
+        "orderentry"
+      ],
+      "evidence": "state machine, expiry guard and cost preview built; no rendering or hotkeys"
     },
     {
       "rank": 11,
