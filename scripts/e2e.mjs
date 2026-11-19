@@ -24,6 +24,7 @@ import { confusionMatrix } from "../packages/eval/dist/src/metrics.js";
 import { tierForVolume } from "../packages/rewards/dist/src/cashback.js";
 import { feeAtPeriod } from "../packages/launch/dist/src/fee-schedule.js";
 import { validateLaunchConfig } from "../packages/launch/dist/src/config.js";
+import { buildLaunchPlan, assertPlanOrder } from "../packages/txbuilder/dist/src/launch-plan.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const DRY = process.argv.includes("--dry-run") || !process.argv.includes("--live");
@@ -135,6 +136,20 @@ record("launch: fee schedule and config", () => {
   });
   if (errors.length > 0) throw new Error("valid config rejected: " + errors.map((e) => e.code).join(","));
   return "valid";
+});
+
+record("txbuilder: launch plan", () => {
+  const plan = buildLaunchPlan({
+    payer: "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK",
+    mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    poolOwner: "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK",
+    poolAta: "So11111111111111111111111111111111111111112",
+    totalSupply: 1_000_000_000n,
+    decimals: 6,
+    mintRentLamports: 1_461_600n,
+  });
+  assertPlanOrder(plan);
+  return plan.length + " instructions, revoke last";
 });
 
 // ---- 2. live steps, only with --live ----
