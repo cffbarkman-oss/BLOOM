@@ -34,6 +34,9 @@ coverage audit of all 32 targets. The code is **33 packages and 589 tests**, all
 
 ## What is assumed, not verified
 
+The authoritative list, with the blocker for each and the action that would settle it, is
+docs/unverified.json rendered by scripts/unverified.mjs and written into the CI run summary.
+
 1. **The write path has never run on a validator.** Instruction layouts follow published specs and
    the plan order is asserted, but "matches the spec" and "works on chain" are different claims.
    `scripts/validator.mjs` reports SKIPPED rather than passing.

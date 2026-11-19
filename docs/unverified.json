@@ -1,0 +1,32 @@
+{
+  "claims": [
+    {
+      "id": "write-path",
+      "claim": "The instructions Bark builds and signs work on a Solana validator.",
+      "blocker": "solana-test-validator (Solana CLI) on a machine with a funded local payer",
+      "settles": "Run the launch plan against a local validator and assert the mint exists with no authority.",
+      "evidence": "scripts/validator.mjs"
+    },
+    {
+      "id": "provider-keys",
+      "claim": "The managed provider adapters work against live accounts.",
+      "blocker": "one API key (Helius, Birdeye or Triton)",
+      "settles": "Call each adapter with a real key and compare one response to a known value.",
+      "evidence": "packages/venues"
+    },
+    {
+      "id": "latency",
+      "claim": "Bark's own p50/p99 latency and indexer lag.",
+      "blocker": "a deployment: store, scheduler and server running together",
+      "settles": "Read /metrics and /health after a day of indexing.",
+      "evidence": "docs/health.md"
+    },
+    {
+      "id": "detector-accuracy",
+      "claim": "Any detector's real-world precision and recall.",
+      "blocker": "200 hand-labelled launches and a pre-registered sampling rule",
+      "settles": "Publish a confusion matrix on real labels; docs/calibration-synthetic.md is explicitly not that.",
+      "evidence": "scripts/calibration.mjs"
+    }
+  ]
+}
