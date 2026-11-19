@@ -13,6 +13,7 @@ export type ErrorCode =
   | "rate_limited"
   | "invalid_cursor"
   | "upstream_unavailable"
+  | "not_implemented"
   | "internal";
 
 export interface ApiError {

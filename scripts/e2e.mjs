@@ -32,6 +32,7 @@ import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
 import { fillsFromEvents } from "../packages/pnl/dist/src/fills.js";
 import { checkFee } from "../packages/venues/dist/src/attribution.js";
 import { evaluateGates } from "../packages/execution/dist/src/gates.js";
+import { issueKey, KeyStore, parseAuthorization } from "../packages/auth/dist/src/keys.js";
 import { computePosition } from "../packages/pnl/dist/src/pnl.js";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -251,6 +252,17 @@ record("gates: refuse a stale quote before signing", () => {
   const stale = evaluateGates({ ...base, now: base.now + 20 });
   if (stale.length !== 1 || stale[0].gate !== "quote-stale") throw new Error("stale quote not caught");
   return "healthy passes; stale refused by " + stale[0].gate;
+});
+
+record("auth: a key is issued once and verified, not stored", () => {
+  const issued = issueKey({ scopes: ["read", "trade"], label: "e2e", now: 1 });
+  const store = new KeyStore([issued.record]);
+  const parsed = parseAuthorization("Bearer " + issued.key);
+  if (!parsed.ok) throw new Error("header did not parse");
+  if (!store.verify(parsed.key, { now: 1, requiredScope: "trade" }).ok) throw new Error("valid key refused");
+  const tampered = issued.key.slice(0, -1) + (issued.key.endsWith("A") ? "B" : "A");
+  if (store.verify(tampered, { now: 1 }).ok) throw new Error("tampered key accepted");
+  return "issued, verified, tamper refused";
 });
 
 // ---- 2. live steps, only with --live ----

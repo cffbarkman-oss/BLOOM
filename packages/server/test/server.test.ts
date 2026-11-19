@@ -5,12 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Server } from "node:http";
 import { FileEventStore, runOnce } from "@bark/runner";
+import { issueKey, KeyStore } from "@bark/auth";
 import { createServer } from "../src/server.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const UNREGISTERED = "So11111111111111111111111111111111111111112";
 let server: Server;
 let base = "";
+// a trade-scoped key and a read-only one, issued once for the suite
+const tradeKey = issueKey({ scopes: ["read", "trade"], label: "suite", now: 1 });
+const readKey = issueKey({ scopes: ["read"], label: "suite-read", now: 1 });
 const records: Array<{ route: string; status: number }> = [];
 
 before(async () => {
@@ -26,6 +30,7 @@ before(async () => {
     { mint: MINT, price: 1.5, baseSize: 10n, quoteSize: 15n },
   ]);
 
+  const keys = new KeyStore([tradeKey.record, readKey.record]);
   const pages = new Map([
     [
       MINT,
@@ -42,6 +47,7 @@ before(async () => {
   server = createServer({
     store,
     pages,
+    keys,
     now: () => 1_700_000_000,
     sink: (record) => records.push({ route: record.route, status: record.status }),
   });
@@ -127,11 +133,44 @@ test("an unregistered mint is a 404 with a reason, not an empty page", async () 
   assert.match(body.error.message, /no page inputs are registered/);
 });
 
-test("an auth route answers 401, not 501", async () => {
+test("an auth route without a header answers 401, not 501", async () => {
   const response = await fetch(base + "/orders", { method: "POST" });
   assert.equal(response.status, 401);
-  const body = (await response.json()) as { error: { code: string } };
+  const body = (await response.json()) as { error: { code: string; message: string } };
   assert.equal(body.error.code, "unauthorized");
+  assert.match(body.error.message, /missing/);
+});
+
+test("a valid trade key authenticates and reaches the gate that is missing", async () => {
+  const response = await fetch(base + "/orders", {
+    method: "POST",
+    headers: { authorization: "Bearer " + tradeKey.key },
+  });
+  // the key is accepted; what is absent is order submission, and the response says so
+  assert.equal(response.status, 501);
+  const body = (await response.json()) as { error: { code: string; message: string } };
+  assert.equal(body.error.code, "not_implemented");
+  assert.match(body.error.message, /read,trade/);
+});
+
+test("a read-only key cannot reach a write route", async () => {
+  const response = await fetch(base + "/orders", {
+    method: "POST",
+    headers: { authorization: "Bearer " + readKey.key },
+  });
+  assert.equal(response.status, 401);
+  const body = (await response.json()) as { error: { message: string } };
+  assert.match(body.error.message, /insufficient-scope/);
+});
+
+test("a fabricated key is refused as unknown", async () => {
+  const response = await fetch(base + "/orders", {
+    method: "POST",
+    headers: { authorization: "Bearer bk_" + "z".repeat(32) },
+  });
+  assert.equal(response.status, 401);
+  const body = (await response.json()) as { error: { message: string } };
+  assert.match(body.error.message, /unknown/);
 });
 
 test("every request produces a record with the route template, not the raw path", async () => {

@@ -11,6 +11,7 @@
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
+import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs } from "@bark/runner";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
@@ -37,6 +38,11 @@ export interface ServerOptions {
   sink?: (record: RequestRecord) => void;
   /** Route counters and percentile summaries; defaults to a fresh in-memory collector. */
   metrics?: ServerMetrics;
+  /**
+   * Issued keys. Absent means no gated route can succeed, and the 401 says so rather than pretending
+   * the credential was wrong - a deployment with no keys cannot be logged into by guessing.
+   */
+  keys?: KeyStore;
 }
 
 interface RouteContext {
@@ -127,7 +133,37 @@ export function createServer(options: ServerOptions): Server {
     }
 
     if (match.route.auth === "key") {
-      json(res, 401, apiError("unauthorized", "this route requires an API key", requestId), headers);
+      if (options.keys === undefined) {
+        json(
+          res,
+          401,
+          apiError("unauthorized", "no API keys are configured on this server, so no key can be accepted", requestId),
+          headers,
+        );
+        return;
+      }
+      const parsed = parseAuthorization(req.headers.authorization);
+      if (!parsed.ok) {
+        json(res, 401, apiError("unauthorized", "authorization header is " + parsed.reason, requestId), headers);
+        return;
+      }
+      // writes need trade scope; reads need only read, so a leaked read key cannot place an order
+      const requiredScope: Scope = method === "POST" ? "trade" : "read";
+      const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
+      if (!verified.ok) {
+        json(res, 401, apiError("unauthorized", "key " + verified.reason, requestId), headers);
+        return;
+      }
+      json(
+        res,
+        501,
+        apiError(
+          "not_implemented",
+          "the key is valid and scoped to " + verified.key.scopes.join(",") + ", but order submission is not built",
+          requestId,
+        ),
+        headers,
+      );
       return;
     }
 

@@ -12,11 +12,14 @@
       "default": "./dist/src/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "dependencies": {
     "@bark/api": "0.1.0",
     "@bark/chart": "0.1.0",
     "@bark/runner": "0.1.0",
-    "@bark/telemetry": "0.1.0"
+    "@bark/telemetry": "0.1.0",
+    "@bark/auth": "0.1.0"
   }
 }

@@ -7,6 +7,7 @@
   },
   "include": ["src/**/*.ts", "test/**/*.ts"],
   "references": [
+    { "path": "../auth" },
     { "path": "../api" },
     { "path": "../chart" },
     { "path": "../stream" },
