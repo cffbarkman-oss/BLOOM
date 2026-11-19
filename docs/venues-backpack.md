@@ -86,3 +86,31 @@ It is not a chain price and it is not a cross-venue spread. Comparing a Backpack
 curve would need a mint-to-symbol map that does not exist, and inventing one is how a comparison
 becomes a coincidence.
 
+
+---
+
+## Seeing it: `bark-recon basis SOL/USDC`
+
+~~~text
+backpack SOL_USDC / SOL_USDC_PERP
+
+  spot       75.09
+  perpetual  75.07
+  basis      -2.7 bps  (discount)
+
+  source     Backpack Exchange public ticker, 2026-11-19T13:55:59.620Z
+  reading    both legs are one venue's marks: a funding signal, not an arbitrage
+~~~
+
+The command accepts `SOL/USDC`, `sol-usdc` or `SOL_USDC`, needs no RPC, and runs before any
+endpoint is chosen. A malformed pair exits 2 with the shape it expected:
+
+~~~text
+$ bark-recon basis SOLUSDC
+a pair looks like SOL/USDC, got: SOLUSDC
+~~~
+
+**Why the two trailing lines exist.** A number without its source is a rumour with more digits, and a
+basis without the word "funding" invites someone to read it as free money. The renderer prints both
+every time, including the timestamp, so a stale screenshot cannot pass for a live quote.
+

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { SolanaRpc, decodeAccountData, decodeTokenAccount } from "@bark/solana";
 import { decodePool } from "@bark/pumpswap";
-import { GoPlusVenue, JupiterSwapV2Venue, securityFactors } from "@bark/venues";
+import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, securityFactors } from "@bark/venues";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import {
@@ -17,6 +17,7 @@ import {
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
+import { parsePair, renderBasis } from "./basis.js";
 
 const USAGE = [
   "bark-recon - inspect pump.fun activity on Solana",
@@ -29,6 +30,7 @@ const USAGE = [
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
   "  bark-recon watch [--seconds 30] [--json]",
+  "  bark-recon basis <pair>          e.g. SOL/USDC [--json]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -95,6 +97,26 @@ function parseArgs(argv: string[]): Args {
 function fail(message: string, code: number): never {
   process.stderr.write(message + String.fromCharCode(10));
   process.exit(code);
+}
+
+async function runBasis(pair: string, json: boolean): Promise<void> {
+  let parsed;
+  try {
+    parsed = parsePair(pair);
+  } catch (error) {
+    fail(error instanceof Error ? error.message : String(error), 2);
+  }
+  try {
+    const venue = new BackpackVenue();
+    const basis = await venue.basis(parsed.base, parsed.quote);
+    if (json) {
+      process.stdout.write(JSON.stringify({ ...basis, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
+      return;
+    }
+    process.stdout.write(renderBasis(basis, new Date().toISOString()) + String.fromCharCode(10));
+  } catch (error) {
+    fail("basis failed: " + (error instanceof Error ? error.message : String(error)), 1);
+  }
 }
 
 async function runCapture(rpc: SolanaRpc, signature: string, json: boolean): Promise<void> {
@@ -321,6 +343,12 @@ async function main(): Promise<void> {
     if (args.command !== "help") {
       process.exit(2);
     }
+    return;
+  }
+
+  // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
+  if (args.command === "basis") {
+    await runBasis(args.target, args.json);
     return;
   }
 
