@@ -30,6 +30,7 @@ import { FileEventStore } from "../packages/runner/dist/src/store.js";
 import { marketFromStore } from "../packages/runner/dist/src/market.js";
 import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
 import { fillsFromEvents } from "../packages/pnl/dist/src/fills.js";
+import { checkFee } from "../packages/venues/dist/src/attribution.js";
 import { computePosition } from "../packages/pnl/dist/src/pnl.js";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -226,6 +227,14 @@ record("pnl: events to fills to position", () => {
   const position = computePosition(fills, wallet, mint);
   if (position.realizedPnl !== 500n) throw new Error("wrong pnl: " + position.realizedPnl);
   return "realized " + position.realizedPnl + " on " + fills.length + " fills";
+});
+
+record("attribution: refuse a fee the venue cannot honour", () => {
+  const good = checkFee("jupiter", 100);
+  const bad = checkFee("pumpfun", 100);
+  if (!good.ok || good.netBps !== 80) throw new Error("jupiter check wrong");
+  if (bad.ok) throw new Error("pumpfun should refuse a fee");
+  return "jupiter nets " + good.netBps + " bps; pumpfun refuses";
 });
 
 // ---- 2. live steps, only with --live ----

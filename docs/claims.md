@@ -10,8 +10,8 @@ needs a credential or a running system, partial-human needs a person to label or
 
 | # | Item | Status | Tests | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | Own the decoder layer | built | 77 | curve, AMM and bags decoders with fixture tests |
-| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 28 | adapters exist; no key, so live calls are unverified end to end |
+| 1 | Own the decoder layer | built | 77 | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
+| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 37 | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 15 | lifecycle and reconcileSwap |
 | 5 | Concentration, clustering, bundle detection | built | 32 | HHI, top-N, union-find clusters, bundle heuristics |
@@ -32,7 +32,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 20 | Instrument the four latency gaps | partial-deploy | 7 | span schema, percentiles and budgets built; no production data yet |
 | 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 11 | requirements and deterministic selection built; provider not chosen, no SDK wired |
-| 23 | Risk factors inline | built | 28 | GoPlus factors, one per authority |
+| 23 | Risk factors inline | built | 37 | GoPlus factors, one per authority |
 | 24 | Own indexer + ClickHouse | partial-code | 11 | event contract, reference indexer, file store and runner; no HTTP server or scheduler |
 | 25 | Publish a labelled benchmark | partial-human | 12 | harness built; labels and a pre-registered rule missing |
 

@@ -11,7 +11,7 @@
         "pumpswap",
         "bags"
       ],
-      "evidence": "curve, AMM and bags decoders with fixture tests"
+      "evidence": "one published rate shown before signing; per-venue attribution capability enforced by checkFee"
     },
     {
       "rank": 2,
