@@ -90,9 +90,10 @@
       "title": "Order entry: pre-computed orders, total cost",
       "status": "partial",
       "packages": [
-        "orderentry"
+        "orderentry",
+        "orders"
       ],
-      "evidence": "state machine, expiry guard and cost preview built; no rendering or hotkeys"
+      "evidence": "state machine, expiry guard and cost preview; conditional triggers for price, event, time and trailing stops"
     },
     {
       "rank": 11,

@@ -16,7 +16,7 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 7 | Reserved supply with staged release | built | 45 | rounds summing to 10000 bps, floored once |
 | 8 | Milestone-based creator fees | built | 10 | monotonic rates capped at 10% |
 | 9 | Creator + holder fee routes | partial | 45 | route plan, exact payout split and claim policies built; on-chain layout undecided |
-| 10 | Order entry: pre-computed orders, total cost | partial | 10 | state machine, expiry guard and cost preview built; no rendering or hotkeys |
+| 10 | Order entry: pre-computed orders, total cost | partial | 20 | state machine, expiry guard and cost preview; conditional triggers for price, event, time and trailing stops |
 | 11 | Charting on lightweight-charts | partial | 9 | data contract built; no renderer yet |
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
 | 13 | Wallet labels with provenance | partial | 10 | labels with provenance, conflicts and staleness built; no label store or sources wired |
