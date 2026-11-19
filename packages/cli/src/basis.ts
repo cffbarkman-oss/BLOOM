@@ -143,3 +143,95 @@ export function renderSeriesSummary(summary: BasisSummary, outPath: string): str
   ].join(String.fromCharCode(10));
 }
 
+
+export interface ParsedSeries {
+  samples: BasisSample[];
+  /** Lines that were not usable samples. Counted, because a silently skipped line is a lie by omission. */
+  malformed: number;
+}
+
+/** Parses a JSONL series, keeping usable samples and counting the rest. */
+export function parseSeries(text: string): ParsedSeries {
+  const samples: BasisSample[] = [];
+  let malformed = 0;
+  for (const line of text.split(String.fromCharCode(10))) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) continue;
+    try {
+      const record = JSON.parse(trimmed) as Partial<BasisSample>;
+      const at = typeof record.at === "string" ? Date.parse(record.at) : Number.NaN;
+      const usable =
+        typeof record.at === "string" &&
+        Number.isFinite(at) &&
+        typeof record.venuePrice === "number" && Number.isFinite(record.venuePrice) &&
+        typeof record.chainPrice === "number" && Number.isFinite(record.chainPrice) &&
+        typeof record.bps === "number" && Number.isFinite(record.bps);
+      if (!usable) {
+        malformed += 1;
+        continue;
+      }
+      samples.push({ at: record.at as string, venuePrice: record.venuePrice as number, chainPrice: record.chainPrice as number, bps: record.bps as number });
+    } catch {
+      malformed += 1;
+    }
+  }
+  samples.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return { samples, malformed };
+}
+
+export interface SeriesGap {
+  afterAt: string;
+  beforeAt: string;
+  gapSeconds: number;
+}
+
+/**
+ * Samples further apart than twice the expected interval.
+ *
+ * A gap is not missing data - it is a period when nobody was watching, and a spread history that
+ * hides those periods is worse than one that admits them.
+ */
+export function detectGaps(samples: BasisSample[], expectedIntervalMs = 5000): SeriesGap[] {
+  const gaps: SeriesGap[] = [];
+  for (let index = 1; index < samples.length; index += 1) {
+    const previous = samples[index - 1] as BasisSample;
+    const current = samples[index] as BasisSample;
+    const deltaMs = Date.parse(current.at) - Date.parse(previous.at);
+    if (deltaMs > expectedIntervalMs * 2) {
+      gaps.push({ afterAt: previous.at, beforeAt: current.at, gapSeconds: Math.round(deltaMs / 1000) });
+    }
+  }
+  return gaps;
+}
+
+export function renderSeriesReport(input: {
+  summary: BasisSummary | null;
+  gaps: SeriesGap[];
+  malformed: number;
+  path: string;
+  expectedIntervalMs: number;
+}): string {
+  const lines: string[] = ["series report " + input.path, ""];
+  if (input.summary === null) {
+    lines.push("  no usable samples (" + input.malformed + " malformed line(s))");
+    return lines.join(String.fromCharCode(10));
+  }
+  const summary = input.summary;
+  lines.push(
+    "  samples   " + summary.samples + " over " + summary.spanSeconds + "s (expected every " + input.expectedIntervalMs / 1000 + "s)",
+    "  median    " + (summary.p50Bps > 0 ? "+" : "") + summary.p50Bps.toFixed(1) + " bps",
+    "  mean      " + (summary.meanBps > 0 ? "+" : "") + summary.meanBps.toFixed(1) + " bps",
+    "  range     " + summary.minBps.toFixed(1) + " .. " + summary.maxBps.toFixed(1) + " bps",
+    "  malformed " + input.malformed + " line(s)",
+  );
+  if (input.gaps.length === 0) {
+    lines.push("  gaps      none: no interval exceeded twice the expected sampling period");
+  } else {
+    lines.push("  gaps      " + input.gaps.length + " (nobody was watching):");
+    for (const gap of input.gaps) {
+      lines.push("              " + gap.afterAt + " -> " + gap.beforeAt + "  " + gap.gapSeconds + "s");
+    }
+  }
+  return lines.join(String.fromCharCode(10));
+}
+

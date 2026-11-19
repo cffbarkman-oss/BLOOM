@@ -17,8 +17,8 @@ import {
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
-import { appendFileSync } from "node:fs";
-import { chainBasis, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, type BasisSample } from "./basis.js";
+import { appendFileSync, readFileSync } from "node:fs";
+import { chainBasis, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 
 const USAGE = [
   "bark-recon - inspect pump.fun activity on Solana",
@@ -32,6 +32,7 @@ const USAGE = [
   "  bark-recon risk <mint> [--json]",
   "  bark-recon watch [--seconds 30] [--json]",
   "  bark-recon basis <pair> [--chain] [--watch 60] [--out <path>]  e.g. SOL/USDC",
+  "  bark-recon basis --summary <file.jsonl>        summarise a recorded series",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -119,7 +120,24 @@ function fail(message: string, code: number): never {
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 
-async function runBasis(pair: string, json: boolean, chain: boolean, watchSeconds: number, outPathArg: string): Promise<void> {
+async function runBasis(pair: string, json: boolean, chain: boolean, watchSeconds: number, outPathArg: string, summaryPath = ""): Promise<void> {
+  if (summaryPath.length > 0) {
+    const text = readFileSync(summaryPath, "utf8");
+    const parsed = parseSeries(text);
+    const report = renderSeriesReport({
+      summary: summarizeBasis(parsed.samples),
+      gaps: detectGaps(parsed.samples),
+      malformed: parsed.malformed,
+      path: summaryPath,
+      expectedIntervalMs: 5000,
+    });
+    if (json) {
+      process.stdout.write(JSON.stringify({ summary: summarizeBasis(parsed.samples), gaps: detectGaps(parsed.samples), malformed: parsed.malformed }, null, 2) + String.fromCharCode(10));
+      return;
+    }
+    process.stdout.write(report + String.fromCharCode(10));
+    return;
+  }
   let parsed;
   try {
     parsed = parsePair(pair);
@@ -403,7 +421,13 @@ async function main(): Promise<void> {
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
   if (args.command === "basis") {
-    await runBasis(args.target, args.json, process.argv.includes("--chain"), args.watchSeconds, args.outPath);
+    const summaryAt = process.argv.indexOf("--summary");
+    const summaryPath = summaryAt >= 0 ? (process.argv[summaryAt + 1] ?? "") : "";
+    if (summaryPath.length > 0 && args.target === "summary") {
+      await runBasis("", args.json, false, 0, "", summaryPath);
+      return;
+    }
+    await runBasis(args.target, args.json, process.argv.includes("--chain"), args.watchSeconds, args.outPath, summaryPath);
     return;
   }
 

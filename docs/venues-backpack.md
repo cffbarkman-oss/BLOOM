@@ -184,3 +184,45 @@ and the render prints span, median, range and the caveat.
 **Limits, stated:** 5-second sampling, no persistence beyond the file, no backfill, and one size
 (1 SOL). A spread series is only as meaningful as its sampling rate, and this one is a demonstration.
 
+
+---
+
+## Reading the series back: `basis --summary <file>`
+
+~~~text
+$ bark-recon basis --summary /tmp/basis.jsonl
+series report /tmp/basis.jsonl
+
+  samples   4 over 15s (expected every 5s)
+  median    +0.4 bps
+  mean      +0.4 bps
+  range     0.4 .. 0.4 bps
+  malformed 0 line(s)
+  gaps      none: no interval exceeded twice the expected sampling period
+~~~
+
+With a deliberate 325-second hole in the file:
+
+~~~text
+  gaps      1 (nobody was watching):
+              2026-11-19T13:59:35.377Z -> 2026-11-19T14:05:00.000Z  325s
+~~~
+
+| Rule | Why |
+| --- | --- |
+| samples sorted by time, not file order | a concatenated file is not necessarily ordered |
+| malformed lines **counted** | a silently skipped line is a lie by omission |
+| gap = interval **> 2x expected** | the threshold is stated and printed |
+| gaps called "nobody was watching" | a gap is not missing data; it is unwatched time |
+
+The report runs **offline** - no fetch, no network - so a recorded file can be re-summarised,
+audited or plotted later without touching either venue.
+
+Five offline tests: parsing with malformed lines, time sorting, the 2x gap boundary (11s is a gap at
+5s sampling, 5s is not), the rendered report, and an empty file reporting "no usable samples" rather
+than a zero summary.
+
+**Still not done, and deliberately:** no percentile beyond the median, no persistence beyond files, no
+timezone normalisation beyond UTC, and no protection against a file edited by hand. It reads what is
+there and says what it found.
+
