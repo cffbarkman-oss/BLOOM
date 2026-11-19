@@ -43,6 +43,7 @@
 - [Scope 2: launch economics and the curve design space](#scope-2-launch-economics-and-the-curve-design-space)
 - [Scope 2: graduation, surplus and the fee key](#scope-2-graduation-surplus-and-the-fee-key)
 - [Scope 2: who may claim what](#scope-2-who-may-claim-what)
+- [Scope 2: what the audits do and do not cover](#scope-2-what-the-audits-do-and-do-not-cover)
 - [Scope 4: infrastructure](#scope-4-infrastructure)
 - [Scope 4: measured latency, not vendor claims](#scope-4-measured-latency-not-vendor-claims)
 - [Scope 4: what the data layer actually costs](#scope-4-what-the-data-layer-actually-costs)
@@ -68,6 +69,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -129,6 +131,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F55 | Creator-signed claims close the lookalike gap, using signing that already existed | Scope 5: proving which token is the original |
 | F56 | Alerts are filters over transactions, not conditions over prices | Scope 6: automation, limit orders and migration sniping |
 | F57 | MEV protection is specified by the senders, and it is a latency trade-off with a price | Scope 4: what the data layer actually costs |
+| F58 | Two launch programs publish audit trails; their own pages say audits miss the risks that matter here | Scope 2: what the audits do and do not cover |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -992,6 +995,37 @@ All fetched 2026-11-19.
 - **Tags:** VERIFIED (two documentation pages fetched), OBSERVED (implementation).
 
 ---
+
+## Scope 2: what the audits do and do not cover
+
+### F58 - Two launch programs publish audit trails; and their own pages say audits miss the risks that matter here
+
+- **Category:** security provenance. **URLs:** docs.meteora.ag/resources/audits, docs.raydium.io/security/audits
+- **What was found (VERIFIED, fetched 2026-11-19):**
+  - **Meteora publishes audit reports for the Dynamic Bonding Curve** - the launch program Bark
+    benchmarks against - by **Offside Labs**, across at least five versions (0.1.10 through 0.2.2),
+    as PDFs in a public repository (MeteoraAg/audits). The overview indexes audits for DLMM, DAMM v1
+    and v2, DBC, vaults, Stake2Earn, dynamic fee sharing, referral staking and zap.
+  - **Raydium publishes a per-program audit table** - program, auditor, date, report link - with
+    **fix-status tracking** and a page of commentary on what each audit verified.
+  - **pump.fun: no public audit report was located.** Searches returned unrelated repositories. That
+    is a negative result, not proof of absence - an audit may exist privately - but for the largest
+    launch venue in the market, an unpublished audit is worth recording.
+- **The finding that matters is on Raydium's own page:** audits catch "known attack patterns,
+  access-control mistakes, integer overflow" and **miss** "economic design flaws, game-theoretic
+  manipulation, integration bugs with other programs".
+- **Why that sentence is the headline:** every risk this report identified as *the* risk sits in the
+  miss column. Coordinated early-buyer groups (F46) are game-theoretic. Sandwiching against
+  "protected" flow (F47) is integration and ordering. The migration fee-key reassignment (F25) was a
+  governance decision inside every audit's scope assumptions.
+- **How Bark should build it:** publish **both**. A code audit is table stakes and Meteora has shown
+  the cheap version - reports in a public repo, indexed by version. The differentiator is a published
+  **economic-risk analysis**: what the launch parameters do to price, who can extract what, and which
+  assumptions the audits took as given. That document does not exist anywhere in this research.
+- **Risks:** an audit badge invites the inference that everything was checked. Raydium's page is
+  honest about the boundary; most products' marketing is not.
+- **Tags:** VERIFIED (three documentation pages fetched), OBSERVED (absence of a pump.fun audit in
+  public search).
 
 ## Scope 4: infrastructure
 
