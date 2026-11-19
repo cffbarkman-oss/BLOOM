@@ -55,3 +55,26 @@ than silently trusted.
 Ten tests cover validation of all six failure modes including the evidence threshold, confidence
 then recency ordering, the unlabelled case, conflict detection within the band, the clear-winner
 case, staleness flagging, and the description carrying source and confidence.
+
+---
+
+## Persistence, and the first real source
+
+Two additions turned item 13 from a validator into something that can hold data:
+
+**FileLabelStore** appends labels to JSONL following the same pattern as the event store - append
+only, torn lines tolerated - because a second storage idiom in one repository is a second thing to
+get wrong. Validation happens **on write**, so a label without a source never reaches the file.
+
+**labelsFromLaunches** is the cheapest honest source Bark has: the wallet that created a mint is the
+creator, the evidence is the mint address, and confidence is 1 because it is not an inference. The
+label names the token so a creator with thirty launches is distinguishable from one with thirty
+clones of the same name.
+
+~~~ts
+labelsFromLaunches([{ mint, symbol?, creator, observedAt }]) -> LabelRecord[]
+~~~
+
+That is one real source wired end to end: a launch goes in, a sourced label comes out, and the
+resolver treats it like any other claim.
+
