@@ -13,6 +13,7 @@ import { createServer as createHttpServer, type IncomingMessage, type Server, ty
 import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
 import { buildCandles, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs } from "@bark/runner";
+import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
 
 /**
  * What a caller must supply for a token page, plus whether risk was actually checked.
@@ -32,6 +33,10 @@ export interface ServerOptions {
   pages?: Map<string, PageRegistration>;
   /** Override for tests; defaults to Date.now. */
   now?: () => number;
+  /** Called once per request, after the response finishes. */
+  sink?: (record: RequestRecord) => void;
+  /** Route counters and percentile summaries; defaults to a fresh in-memory collector. */
+  metrics?: ServerMetrics;
 }
 
 interface RouteContext {
@@ -47,6 +52,12 @@ interface RouteContext {
 /** Bigints become strings: JSON has no integer wide enough for lamports. */
 function replacer(_key: string, value: unknown): unknown {
   return typeof value === "bigint" ? value.toString() : value;
+}
+
+/** The route template for a request, or the raw path when nothing matched. */
+function routeTemplateFor(method: string, path: string): string {
+  const match = matchRoute(method as "GET" | "POST", path);
+  return match === null ? path : match.route.path;
 }
 
 function json(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
@@ -70,8 +81,33 @@ export function createServer(options: ServerOptions): Server {
   let remaining = 120;
   let resetAt = now() + 60;
 
+  const metrics = options.metrics ?? createMetrics();
+
   return createHttpServer((req, res) => {
+    const startedAt = performance.now();
     const requestId = "req-" + Math.random().toString(36).slice(2, 10);
+    const method = req.method ?? "GET";
+    const rawPath = new URL(req.url ?? "/", "http://localhost").pathname;
+    let status = 200;
+
+    const originalWriteHead = res.writeHead.bind(res);
+    res.writeHead = ((code: number, ...rest: unknown[]) => {
+      status = code;
+      return (originalWriteHead as unknown as (...args: unknown[]) => ServerResponse)(code, ...rest);
+    }) as typeof res.writeHead;
+
+    res.on("finish", () => {
+      const record: RequestRecord = {
+        requestId,
+        method,
+        route: routeTemplateFor(method, rawPath),
+        status,
+        durationMs: performance.now() - startedAt,
+        at: now() * 1000,
+      };
+      metrics.record(record);
+      options.sink?.(record);
+    });
     const at = now();
     const state = consume(limit, remaining, resetAt, at);
     remaining = state.remaining;
@@ -84,7 +120,7 @@ export function createServer(options: ServerOptions): Server {
     }
 
     const url = new URL(req.url ?? "/", "http://localhost");
-    const match = matchRoute((req.method ?? "GET") as "GET" | "POST", url.pathname);
+    const match = matchRoute(method as "GET" | "POST", url.pathname);
     if (match === null) {
       json(res, 404, apiError("not_found", "no route for " + url.pathname, requestId), headers);
       return;

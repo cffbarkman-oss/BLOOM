@@ -11,6 +11,7 @@ const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const UNREGISTERED = "So11111111111111111111111111111111111111112";
 let server: Server;
 let base = "";
+const records: Array<{ route: string; status: number }> = [];
 
 before(async () => {
   const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-server-")), "events.jsonl"));
@@ -38,7 +39,12 @@ before(async () => {
       },
     ],
   ]);
-  server = createServer({ store, pages, now: () => 1_700_000_000 });
+  server = createServer({
+    store,
+    pages,
+    now: () => 1_700_000_000,
+    sink: (record) => records.push({ route: record.route, status: record.status }),
+  });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("no port");
@@ -102,6 +108,17 @@ test("an auth route answers 401, not 501", async () => {
   assert.equal(response.status, 401);
   const body = (await response.json()) as { error: { code: string } };
   assert.equal(body.error.code, "unauthorized");
+});
+
+test("every request produces a record with the route template, not the raw path", async () => {
+  records.length = 0;
+  await fetch(base + "/tokens/" + MINT + "/candles");
+  await fetch(base + "/tokens/" + UNREGISTERED);
+  assert.equal(records.length, 2);
+  assert.equal(records[0]?.route, "/tokens/:mint/candles");
+  assert.equal(records[0]?.status, 200);
+  assert.equal(records[1]?.route, "/tokens/:mint");
+  assert.equal(records[1]?.status, 404);
 });
 
 test("an unknown path answers 404 with an error envelope", async () => {

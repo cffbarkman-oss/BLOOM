@@ -76,3 +76,31 @@ callers, not from stored events, and a page made of zeroes would look like a tok
 Registrations are passed to createServer rather than held in module state, so two servers in one
 process cannot see each other's pages.
 
+
+---
+
+## Observability
+
+A server that works and a server that can be measured are different things. Without a record per
+request, the latency instrumentation has nothing to instrument: it can describe an order lifecycle
+but not the product's own responsiveness.
+
+Every response now produces one immutable record:
+
+~~~text
+req=req-1 method=GET route=/tokens/:mint status=200 ms=5 at=1700000000000
+~~~
+
+Three details that matter:
+
+1. **The route is the template, not the raw path.** Grouping by /tokens/:mint makes a dashboard
+   readable; grouping by /tokens/DezXAZ... makes a thousand one-request routes.
+2. **The record is emitted on finish, not on dispatch.** A handler that throws mid-write still gets
+   counted, and the duration covers the response rather than the decision.
+3. **Metrics are bounded.** Each route keeps the last 2,000 durations and summarizes them with
+   @bark/telemetry, so p50 and p99 come from the same code as the order timing rather than from a
+   second, subtly different implementation.
+
+The record is the durable artifact; the in-memory metrics are a convenience that a deployment would
+replace with a real metrics backend.
+

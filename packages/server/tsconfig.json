@@ -12,6 +12,7 @@
     { "path": "../stream" },
     { "path": "../tokenpage" },
     { "path": "../indexer" },
-    { "path": "../runner" }
+    { "path": "../runner" },
+    { "path": "../telemetry" }
   ]
 }
