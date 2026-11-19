@@ -5,28 +5,57 @@
       "claim": "The instructions Bark builds and signs work on a Solana validator.",
       "blocker": "solana-test-validator (Solana CLI) on a machine with a funded local payer",
       "settles": "Run the launch plan against a local validator and assert the mint exists with no authority.",
-      "evidence": "scripts/validator.mjs"
+      "evidence": "scripts/validator.mjs",
+      "items": [
+        9
+      ]
     },
     {
       "id": "provider-keys",
       "claim": "The managed provider adapters work against live accounts.",
       "blocker": "one API key (Helius, Birdeye or Triton)",
       "settles": "Call each adapter with a real key and compare one response to a known value.",
-      "evidence": "packages/venues"
+      "evidence": "packages/venues",
+      "items": [
+        2
+      ]
     },
     {
       "id": "latency",
       "claim": "Bark's own p50/p99 latency and indexer lag.",
       "blocker": "a deployment: store, scheduler and server running together",
       "settles": "Read /metrics and /health after a day of indexing.",
-      "evidence": "docs/health.md"
+      "evidence": "docs/health.md",
+      "items": [
+        17,
+        20
+      ]
+    },
+    {
+      "id": "funded-wallet",
+      "claim": "The honeypot classifier has been run against a real sell simulation.",
+      "blocker": "a funded wallet with rent on a live cluster",
+      "settles": "Simulate a sell for a known-good and a known-bad token and compare the classification.",
+      "evidence": "packages/simulate",
+      "items": [
+        19
+      ]
     },
     {
       "id": "detector-accuracy",
       "claim": "Any detector's real-world precision and recall.",
       "blocker": "200 hand-labelled launches and a pre-registered sampling rule",
       "settles": "Publish a confusion matrix on real labels; docs/calibration-synthetic.md is explicitly not that.",
-      "evidence": "scripts/calibration.mjs"
+      "evidence": "scripts/calibration.mjs",
+      "items": [
+        25
+      ]
+    }
+  ],
+  "exemptItems": [
+    {
+      "rank": 22,
+      "reason": "a procurement decision, not a verification claim: choosing a vendor cannot be verified, only made"
     }
   ]
 }

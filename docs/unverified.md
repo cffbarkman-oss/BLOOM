@@ -49,3 +49,27 @@ exist. Four claims that drift individually are four claims nobody can trust coll
   shrink because a claim was settled, never because it aged.
 - **It does not fail the build.** An unverified claim is a fact about the project, not an error in it.
   The warning and the summary are the enforcement.
+
+---
+
+## The two documents check each other
+
+Each claim now names the **ledger items it blocks**, and the check runs in both directions:
+
+| Direction | Rule | Failure |
+| --- | --- | --- |
+| claim → ledger | every `items` entry exists and is **not** marked built | a claim about something that is supposedly shipped |
+| ledger → claims | every `partial-deploy` item is claimed **or explicitly exempted** | an item blocked by nothing named |
+
+That second direction is the one worth having. Before it, an item could sit at `partial-deploy`
+forever with no stated blocker - the ledger said "blocked" and nothing said "on what".
+
+One item is exempt, and the reason is a category difference rather than an oversight:
+
+| Item | Exemption |
+| --- | --- |
+| #22 embedded wallets | **a procurement decision, not a verification claim**: choosing a vendor cannot be verified, only made |
+
+Mutation-tested: emptying a claim's item list now fails twice - once for the claim, once for the
+orphaned ledger item.
+
