@@ -55,6 +55,10 @@ const cases = [
   { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },
   { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
   { name: "a missing store is a usage error", args: ["page", MINT, "--store", join(DIR, "absent.jsonl")], code: 2, contains: "no such store" },
+  // machine-readable outputs: a consumer parses these, so a renamed key is a breaking change
+  { name: "page --json has the documented keys", args: ["page", MINT, "--store", store, "--json"], code: 0, jsonKeys: ["mint", "trades", "candles", "phase", "risks", "concentration", "missing", "chart"] },
+  { name: "basis --summary --json has summary, gaps and malformed", args: ["basis", "--summary", basis, "--json"], code: 0, jsonKeys: ["summary", "gaps", "malformed"] },
+  { name: "alerts --json has per-rule results", args: ["alerts", "--rules", rules, "--store", store, "--json"], code: 0, jsonKeys: ["events", "duplicates", "wouldDeliver", "failures", "perRule", "malformedStoreLines"] },
 ];
 
 const failures = [];
@@ -64,6 +68,18 @@ for (const testCase of cases) {
   const problems = [];
   if (result.status !== testCase.code) problems.push("exit " + result.status + ", expected " + testCase.code);
   if (testCase.contains !== undefined && !output.includes(testCase.contains)) problems.push("missing text: " + testCase.contains);
+  if (testCase.jsonKeys !== undefined) {
+    let parsed;
+    try {
+      parsed = JSON.parse(result.stdout ?? "");
+    } catch {
+      problems.push("stdout is not JSON");
+    }
+    if (parsed !== undefined) {
+      const missing = testCase.jsonKeys.filter((key) => !(key in parsed));
+      if (missing.length > 0) problems.push("missing keys: " + missing.join(", "));
+    }
+  }
   if (problems.length > 0) failures.push(testCase.name + " - " + problems.join("; ") + NL + output.trim().slice(0, 300));
   else console.log("  ok   " + testCase.name);
 }

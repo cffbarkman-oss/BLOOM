@@ -58,3 +58,20 @@ were wrong the CLI check would be the one to notice.
 
 The mutation is deliberately blunt. The harness has no internal seams worth corrupting, and a blunt
 mutation is exactly what a real typo looks like.
+
+---
+
+## The machine-readable outputs have a shape too
+
+Three commands print JSON for a consumer to parse: page, basis --summary and alerts. A renamed key
+is a breaking change that no human-readable test would catch, so the harness asserts the keys:
+
+| Command | Required keys |
+| --- | --- |
+| page --json | mint, trades, candles, phase, risks, concentration, missing, chart |
+| basis --summary --json | summary, gaps, malformed |
+| alerts --json | events, duplicates, wouldDeliver, failures, perRule, malformedStoreLines |
+
+The check parses stdout itself. If the command printed a log line before the JSON it would fail with
+"stdout is not JSON", which is the correct outcome: a JSON mode that emits human text is not
+machine-readable, whatever shape the object has.
