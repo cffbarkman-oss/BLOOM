@@ -10,3 +10,4 @@ export * from "./alerts.js";
 export * from "./delivery.js";
 export * from "./engine.js";
 export * from "./seen-set.js";
+export * from "./dry-run.js";

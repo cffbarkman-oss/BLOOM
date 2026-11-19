@@ -20,6 +20,7 @@ import { renderHolders } from "./holders.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
+import { createEngine, countingChannel, renderDryRun, summarizeDryRun, type AlertRule } from "@bark/alerts";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -45,6 +46,7 @@ const USAGE = [
   "  bark-recon label export --store events.jsonl --labels labels.jsonl [--out dataset.jsonl]",
   "  bark-recon label audit --dataset dataset.jsonl",
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
+  "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -131,6 +133,66 @@ function fail(message: string, code: number): never {
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
+
+async function runAlerts(rulesPath: string, storePath: string, json: boolean): Promise<void> {
+  if (!existsSync(rulesPath)) fail("alerts: no such rules file: " + rulesPath, 2);
+  if (!existsSync(storePath)) fail("alerts: no such store: " + storePath, 2);
+  let rules: AlertRule[];
+  try {
+    const parsed = JSON.parse(readFileSync(rulesPath, "utf8")) as Array<Record<string, unknown>>;
+    if (!Array.isArray(parsed)) fail("alerts: the rules file must be an array", 2);
+    rules = parsed.map((entry) => {
+      const id = entry["id"];
+      const source = entry["source"] as { kind?: string; mint?: string; address?: string } | undefined;
+      if (typeof id !== "string" || source === undefined) fail("alerts: every rule needs an id and a source", 2);
+      const kind = source?.kind;
+      if (kind !== "token" && kind !== "wallet") fail("alerts: source.kind must be token or wallet (trending is not implemented)", 2);
+      const minQuote = typeof entry["minQuote"] === "string" ? BigInt(entry["minQuote"] as string) : undefined;
+      return {
+        id: id as string,
+        source: kind === "token" ? { kind: "token", mint: String(source?.mint) } : { kind: "wallet", address: String(source?.address) },
+        ...(minQuote !== undefined ? { minQuote } : {}),
+        ...(entry["firstTouchOnly"] === true ? { firstTouchOnly: true } : {}),
+        ...(typeof entry["throttleSeconds"] === "number" ? { throttleSeconds: entry["throttleSeconds"] as number } : {}),
+        channels: ["app" as const],
+      };
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("alerts:")) throw error;
+    fail("alerts: could not read rules: " + (error instanceof Error ? error.message : String(error)), 2);
+  }
+
+  const channel = countingChannel();
+  const engine = createEngine({ rules, channels: [channel] });
+  const outcomes = [];
+  let malformed = 0;
+  for (const line of readFileSync(storePath, "utf8").split(String.fromCharCode(10))) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) continue;
+    try {
+      const record = JSON.parse(trimmed) as { id?: unknown; mint?: unknown; blockTime?: unknown; payload?: { quoteSize?: unknown; trader?: unknown } | null };
+      if (typeof record.mint !== "string") {
+        malformed += 1;
+        continue;
+      }
+      const quoteSize = typeof record.payload?.quoteSize === "string" ? BigInt(record.payload.quoteSize) : 0n;
+      const at = typeof record.blockTime === "number" ? record.blockTime : 0;
+      const wallet = typeof record.payload?.trader === "string" ? record.payload.trader : undefined;
+      const eventKey = typeof record.id === "string" ? record.id : String(at) + ":" + record.mint;
+      outcomes.push(await engine.handle({ mint: record.mint, quoteSize, at, ...(wallet !== undefined ? { wallet } : {}) }, eventKey));
+    } catch {
+      malformed += 1;
+    }
+  }
+
+  const summary = summarizeDryRun(outcomes);
+  if (json) {
+    process.stdout.write(JSON.stringify({ ...summary, malformedStoreLines: malformed }, null, 2) + String.fromCharCode(10));
+    return;
+  }
+  process.stdout.write(renderDryRun(summary, rulesPath, storePath) + String.fromCharCode(10));
+  if (malformed > 0) process.stdout.write("  malformed store lines " + malformed + " (ignored, not evaluated)" + String.fromCharCode(10));
+}
 
 async function runLabel(args: string[]): Promise<void> {
   const valueOf = (flag: string): string => {
@@ -554,7 +616,7 @@ async function runWatch(seconds: number, json: boolean): Promise<void> {
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
-  const needsTarget = !["watch", "help", "lag", "label"].includes(args.command);
+  const needsTarget = !["watch", "help", "lag", "label", "alerts"].includes(args.command);
   if (args.command === "help" || (needsTarget && args.target.length === 0)) {
     process.stdout.write(USAGE + String.fromCharCode(10));
     if (args.command !== "help") {
@@ -564,6 +626,15 @@ async function main(): Promise<void> {
   }
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
+  if (args.command === "alerts") {
+    const valueOf = (flag: string): string => {
+      const index = process.argv.indexOf(flag);
+      return index >= 0 ? (process.argv[index + 1] ?? "") : "";
+    };
+    await runAlerts(valueOf("--rules"), valueOf("--store"), args.json);
+    return;
+  }
+
   if (args.command === "label") {
     await runLabel(process.argv.slice(2));
     return;
