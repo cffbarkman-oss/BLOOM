@@ -18,9 +18,9 @@ import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
-import { chainBasis, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
+import { chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { summarize, detectGaps as seriesGaps } from "@bark/series";
-import { parseHealth, lagLine, parseLagSeries, renderLagReport } from "./lag.js";
+import { lagMetricMismatch, parseHealth, lagLine, parseLagSeries, renderLagReport } from "./lag.js";
 
 const USAGE = [
   "bark-recon - inspect pump.fun activity on Solana",
@@ -128,6 +128,8 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
   const NL = String.fromCharCode(10);
   if (summaryPath.length > 0) {
     const text = readFileSync(summaryPath, "utf8");
+    const mismatch = lagMetricMismatch(text);
+    if (mismatch !== null) fail(mismatch, 2);
     const parsed = parseLagSeries(text);
     const samples = parsed.samples.map((sample) => ({ at: sample.at, values: { lagSeconds: sample.lagSeconds } }));
     process.stdout.write(renderLagReport({
@@ -166,6 +168,8 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
 async function runBasis(pair: string, json: boolean, chain: boolean, watchSeconds: number, outPathArg: string, summaryPath = ""): Promise<void> {
   if (summaryPath.length > 0) {
     const text = readFileSync(summaryPath, "utf8");
+    const mismatch = metricMismatch(text, "basis");
+    if (mismatch !== null) fail(mismatch, 2);
     const parsed = parseSeries(text);
     const report = renderSeriesReport({
       summary: summarizeBasis(parsed.samples),
@@ -208,7 +212,7 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
         while (Date.now() - started < watch * 1000) {
           const sample: BasisSample = { at: new Date().toISOString(), venuePrice: compared.venuePrice, chainPrice: compared.chainPrice, bps: compared.bps };
           samples.push(sample);
-          appendFileSync(outPath, JSON.stringify({ ...sample, symbol: "SOL_USDC", solIn: 1, slippageBps: 50 }) + String.fromCharCode(10));
+          appendFileSync(outPath, JSON.stringify({ ...sample, metric: "basis", symbol: "SOL_USDC", solIn: 1, slippageBps: 50 }) + String.fromCharCode(10));
           process.stdout.write(sample.at + "  " + sample.venuePrice.toFixed(2) + " vs " + sample.chainPrice.toFixed(2) + "  " + (sample.bps > 0 ? "+" : "") + sample.bps.toFixed(1) + " bps" + String.fromCharCode(10));
           if (Date.now() - started + 5000 > watch * 1000) break;
           await new Promise((resolve) => setTimeout(resolve, 5000));

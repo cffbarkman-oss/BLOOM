@@ -43,3 +43,18 @@ because a gap in coverage and a measured zero are opposite facts.
 - Five-second sampling, no backfill, no percentile beyond median.
 - The report's gaps mean **nobody was watching**, not that the indexer stopped.
 - It reads whatever file it is given: hand-edited JSONL is indistinguishable from recorded JSONL.
+
+---
+
+## The metric label
+
+Every line carries `"metric": "lag"` (or `"basis"`), and a summary refuses a file that names a
+different metric:
+
+~~~text
+$ bark-recon basis --summary /tmp/lag2.jsonl
+this file is a lag series, not a basis series        (exit 2)
+~~~
+
+Same shape, different meaning, so **shape is not identity**. Unlabelled lines are counted rather than
+treated as agreement, and a file that mixes two metrics is refused rather than averaged.

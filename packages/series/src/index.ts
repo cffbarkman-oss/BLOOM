@@ -123,3 +123,40 @@ export function detectGaps(samples: Sample[], expectedIntervalMs: number): Gap[]
   }
   return gaps;
 }
+
+export interface MetricScan {
+  /** The metric every line agrees on, or null when the file has none or several. */
+  metric: string | null;
+  /** Metrics seen, in encounter order, so a note can say what was found. */
+  seen: string[];
+  /** Lines that carried no metric field at all (older files, hand edits). */
+  unlabelled: number;
+}
+
+/**
+ * Which metric a series file claims to be.
+ *
+ * A lag file and a spread file have the same shape, so shape is not identity. Reading the label
+ * before summarising is what stops the confidently-rendered wrong report.
+ */
+export function detectMetric(text: string): MetricScan {
+  const seen: string[] = [];
+  let unlabelled = 0;
+  for (const line of text.split(String.fromCharCode(10))) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) continue;
+    try {
+      const record = JSON.parse(trimmed) as Record<string, unknown>;
+      const metric = record["metric"];
+      if (typeof metric !== "string" || metric.length === 0) {
+        unlabelled += 1;
+        continue;
+      }
+      if (!seen.includes(metric)) seen.push(metric);
+    } catch {
+      // malformed lines are counted elsewhere; this pass only reads labels
+    }
+  }
+  return { metric: seen.length === 1 ? (seen[0] as string) : null, seen, unlabelled };
+}
+

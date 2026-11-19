@@ -1,5 +1,5 @@
 import type { BackpackBasis } from "@bark/venues";
-import { detectGaps as seriesGaps, parseSeries as seriesParse, summarize as seriesSummarize, type Sample } from "@bark/series";
+import { detectGaps as seriesGaps, detectMetric, parseSeries as seriesParse, summarize as seriesSummarize, type Sample } from "@bark/series";
 
 const NL = String.fromCharCode(10);
 
@@ -91,6 +91,18 @@ export function renderChainBasis(basis: ChainBasis, order: { solIn: number; slip
   return lines.join(String.fromCharCode(10));
 }
 
+
+/** Refuses to summarise a file that says it holds a different metric. */
+export function metricMismatch(text: string, expected: string): string | null {
+  const scan = detectMetric(text);
+  if (scan.metric !== null && scan.metric !== expected) {
+    return "this file is a " + scan.metric + " series, not a " + expected + " series";
+  }
+  if (scan.seen.length > 1) {
+    return "this file mixes metrics (" + scan.seen.join(", ") + "); refusing to summarise it as " + expected;
+  }
+  return null;
+}
 
 export interface BasisSample {
   at: string;

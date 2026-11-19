@@ -1,6 +1,18 @@
-import { detectGaps, parseSeries, summarize, type Gap, type Summary } from "@bark/series";
+import { detectGaps, detectMetric, parseSeries, summarize, type Gap, type Summary } from "@bark/series";
 
 const NL = String.fromCharCode(10);
+
+/** Refuses to summarise a file that says it holds a different metric. */
+export function lagMetricMismatch(text: string): string | null {
+  const scan = detectMetric(text);
+  if (scan.metric !== null && scan.metric !== "lag") {
+    return "this file is a " + scan.metric + " series, not a lag series";
+  }
+  if (scan.seen.length > 1) {
+    return "this file mixes metrics (" + scan.seen.join(", ") + ")";
+  }
+  return null;
+}
 
 export interface HealthReading {
   status: string;
@@ -45,7 +57,7 @@ export interface LagSample {
 
 /** One JSONL line, flat like every other series Bark records. */
 export function lagLine(reading: HealthReading, at: string): string {
-  return JSON.stringify({ at, lagSeconds: reading.lagSeconds ?? -1, events: reading.events ?? -1 });
+  return JSON.stringify({ at, metric: "lag", lagSeconds: reading.lagSeconds ?? -1, events: reading.events ?? -1 });
 }
 
 export function parseLagSeries(text: string): { samples: LagSample[]; malformed: number } {
