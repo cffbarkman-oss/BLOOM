@@ -107,6 +107,21 @@ mutation(
   "map check fails",
 );
 
+// 5. a stale status in the map's ranked table must fail map-check
+mutation(
+  "map ranked status drift",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) =>
+      original.replace(
+        "| 1 | Indexer emitting @bark/stream envelopes | #24 | partial |",
+        "| 1 | Indexer emitting @bark/stream envelopes | #24 | built |",
+      ),
+  },
+  null,
+  "map-check.mjs",
+  "ranked status mismatch fails",
+);
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

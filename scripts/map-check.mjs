@@ -47,6 +47,49 @@ for (const row of indexRows) {
   if (!findings.includes(row)) errors.push("index row " + row + " has no finding");
 }
 
+
+// the ranked table is a claim about the ledger, so it is checked against it
+const ledger = JSON.parse(readFileSync(join(ROOT, "docs/claims.json"), "utf8"));
+const byRank = new Map(ledger.items.map((item) => [item.rank, item]));
+const rankRows = [...text.matchAll(/^\| (\d+) \| ([^|]+?) \| #(\d+) \| ([^|]+?) \|/gm)].map((m) => ({
+  position: Number(m[1]),
+  name: m[2].trim(),
+  rank: Number(m[3]),
+  claimed: m[4].trim(),
+}));
+
+const compatible = (claimed, actual) => {
+  if (claimed.startsWith("built")) return actual === "built";
+  if (claimed === "partial-deploy") return actual === "partial-deploy";
+  if (claimed === "partial-code") return actual === "partial-code";
+  if (claimed === "partial-human") return actual === "partial-human";
+  if (claimed === "partial") return actual.startsWith("partial-");
+  return false;
+};
+
+if (rankRows.length !== 25) {
+  errors.push("the ranked table has " + rankRows.length + " rows, not 25");
+}
+const positions = new Set();
+for (const row of rankRows) {
+  if (positions.has(row.position)) errors.push("rank position " + row.position + " appears twice");
+  positions.add(row.position);
+  const item = byRank.get(row.rank);
+  if (item === undefined) {
+    errors.push("ranked row " + row.position + " names ledger item #" + row.rank + ", which does not exist");
+    continue;
+  }
+  if (!compatible(row.claimed, item.status)) {
+    errors.push(
+      "ranked row " + row.position + " (" + row.name + ") says " + row.claimed +
+        " but the ledger says " + item.status,
+    );
+  }
+}
+for (let position = 1; position <= 25; position += 1) {
+  if (!positions.has(position)) errors.push("rank position " + position + " is missing from the table");
+}
+
 const checkOnly = process.argv.includes("--check");
 if (errors.length > 0) {
   console.log("map references failed:");
