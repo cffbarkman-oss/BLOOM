@@ -21,7 +21,7 @@ const fetcher = createRpcFetcher({
   url,
   address,
   fetchImpl: (target, init) => fetch(target, init),
-  limit: 25,
+  limit: 10,
 });
 
 export async function fetchBatch() {

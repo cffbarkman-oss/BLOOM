@@ -22,10 +22,10 @@
     },
     {
       "id": "latency",
-      "claim": "Bark's own p50/p99 latency and indexer lag.",
-      "blocker": "a deployment: store, scheduler and server running together",
-      "settles": "Read /metrics and /health after a day of indexing.",
-      "evidence": "docs/health.md",
+      "claim": "Performance under load and over days: sustained p50/p99 with a large store.",
+      "blocker": "a deployment that runs for days and receives real traffic",
+      "settles": "Read /metrics after sustained traffic and compare p99 against the budget in @bark/telemetry.",
+      "evidence": "docs/live-serve.md",
       "items": [
         17,
         20

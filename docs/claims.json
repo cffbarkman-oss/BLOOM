@@ -243,7 +243,7 @@
       "packages": [
         "telemetry"
       ],
-      "evidence": "span schema, percentiles, budgets, a key-gated /metrics, and /health reporting indexer lag and last-batch counters",
+      "evidence": "span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies",
       "tests": [
         "each interval is measured between the right pair of moments"
       ]
@@ -294,7 +294,7 @@
         "runner",
         "server"
       ],
-      "evidence": "event contract, indexer, mint-indexed store, scheduler, decoders, and a live decode of 8 trades from 25 mainnet transactions",
+      "evidence": "indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades",
       "tests": [
         "a failed transaction is skipped, not indexed as a trade"
       ]
