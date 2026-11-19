@@ -72,6 +72,29 @@ test("a truncated line does not discard a complete one in the same transaction",
   assert.equal(result.unreadable, 1);
 });
 
+test("the wire format is reported when bytes are supplied, and null when they are not", () => {
+  const encoded = Buffer.from(fromHex(TRADE_CAPTURE.tradeEventHex)).toString("base64");
+  const logs = ["Program data: " + encoded];
+
+  // a v1 transaction: one signature, then a message beginning 0x81
+  const v1 = new Uint8Array(1 + 64 + 4);
+  v1[0] = 1;
+  v1[65] = 0x81;
+  const withBytes = decodePumpfunTransactionDetailed({
+    meta: { logMessages: logs, err: null },
+    transactionBase64: Buffer.from(v1).toString("base64"),
+  });
+  assert.equal(withBytes.versionChecked, true);
+  assert.equal(withBytes.version, 1);
+  // log parsing is version-agnostic, so the trade still decodes - only account parsing would differ
+  assert.equal(withBytes.trades.length, 1);
+
+  const withoutBytes = decodePumpfunTransactionDetailed({ meta: { logMessages: logs, err: null } });
+  assert.equal(withoutBytes.versionChecked, false);
+  assert.equal(withoutBytes.version, null, "no bytes means unknown, not legacy");
+  assert.equal(withoutBytes.trades.length, 1);
+});
+
 test("several trade events in one transaction all decode, in log order", () => {
   const encoded = Buffer.from(fromHex(TRADE_CAPTURE.tradeEventHex)).toString("base64");
   const trades = decodePumpfunTransaction({

@@ -55,3 +55,25 @@ honest intermediate position.
 
 Seven: legacy, v0, v1 detection, unsupported version, truncated and empty buffers, a multi-byte
 compact-u16 count, and `isSupportedVersion` disagreeing with v1.
+
+---
+
+## Where the gate actually applies - a correction
+
+The first version of this page implied that a v1 transaction breaks the pump.fun decoder. It does not,
+and checking rather than assuming was worthwhile:
+
+| Parsing target | Version-sensitive? | Why |
+| --- | --- | --- |
+| **log events** (`Program data:`) | **no** | the program emits the same bytes whatever envelope carried it |
+| **account state** (curve, pool) | **no** | accounts are not versioned; their layout is the program's |
+| **transaction message** (accounts, instructions) | **yes** | v1 moves signatures, inlines addresses and replaces the config instructions |
+
+So the decoder now **reports** the version when serialized bytes are supplied and leaves it `null`
+when they are not - `versionChecked: false` means "unknown", never "legacy". It does not refuse a v1
+transaction, because refusing would discard trades it can read perfectly well.
+
+What remains version-sensitive is the message layer: the builders emit legacy and v0, and
+`isSupportedVersion` returns false for v1. That is the honest boundary - the same one this document
+claimed before the nuance was checked, now stated at the right level.
+

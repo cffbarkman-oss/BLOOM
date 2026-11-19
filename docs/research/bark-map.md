@@ -2225,6 +2225,11 @@ next round starts from a queue rather than from a search box.
   raw fallback instead of UNKNOWN**, and warns that guessing instruction names is "the most common way
   a filter silently matches nothing". That is the same honesty pattern as this repository's
   `unreadable` and `unknownPools` counters, arrived at independently.
+- **A correction worth keeping:** log events and account state are **not** version-sensitive - the
+  program emits the same bytes whatever envelope carried it, and accounts are not versioned. The
+  version only matters to the **message** layer (accounts, instructions, configuration). So the
+  decoder reports the version when serialized bytes are supplied instead of refusing a v1
+  transaction it can read perfectly well.
 - **The structural lesson, with F67:** historical decoding has **two** independent failure modes -
   truncated log lines, and lookup tables that no longer exist. Both argue for instruction data and
   account state as the durable source, and for counting what could not be read.

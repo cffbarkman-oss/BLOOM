@@ -14,12 +14,15 @@
  *    line, and a line that throws is counted and skipped rather than failing the batch.
  */
 
+import { detectTransactionVersion, type TransactionVersion } from "@bark/solana";
 import { decodePumpEvent } from "./events.js";
 import { toIndexableTrade, type IndexableTrade } from "./index-trades.js";
 
 /** The subset of an RPC transaction this decoder reads. */
 export interface RpcTransactionLike {
   meta?: { logMessages?: string[] | null; err?: unknown } | null;
+  /** The serialized transaction, when the RPC returned base64 rather than jsonParsed. */
+  transactionBase64?: string;
 }
 
 export interface DecodeResult {
@@ -30,6 +33,14 @@ export interface DecodeResult {
   unpriceable: number;
   /** True when the transaction reverted; logs are not evidence of anything. */
   reverted: boolean;
+  /**
+   * The wire format, when the caller supplied serialized bytes. Log parsing itself is
+   * version-agnostic - the events read the same in v0 and v1 - but instruction and account parsing
+   * are not, so a mixed stream should be visible rather than assumed.
+   */
+  version: TransactionVersion | "unknown" | null;
+  /** False when no serialized bytes were supplied, so the version is unknown rather than checked. */
+  versionChecked: boolean;
 }
 
 const PROGRAM_DATA_PREFIX = "Program data: ";
@@ -44,7 +55,19 @@ export function decodePumpfunTransaction(transaction: RpcTransactionLike): Index
  * cannot tell them apart will blame the wrong one.
  */
 export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike): DecodeResult {
-  const result: DecodeResult = { trades: [], unreadable: 0, unpriceable: 0, reverted: false };
+  const result: DecodeResult = {
+    trades: [],
+    unreadable: 0,
+    unpriceable: 0,
+    reverted: false,
+    version: null,
+    versionChecked: false,
+  };
+  if (transaction.transactionBase64 !== undefined) {
+    const bytes = Buffer.from(transaction.transactionBase64, "base64");
+    result.version = detectTransactionVersion(Uint8Array.from(bytes)).version;
+    result.versionChecked = true;
+  }
   const meta = transaction.meta;
   if (meta === undefined || meta === null) return result;
   if (meta.err !== undefined && meta.err !== null) {
