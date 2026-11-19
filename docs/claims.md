@@ -27,7 +27,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 15 | Graduated-token coverage via PumpSwap | built | 35 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 44 | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 37 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
-| 18 | Public explainable metrics API | partial-code | 43 | nine served read routes including markers, search, derived metrics and SVG charts, plus hashed keys and per-key windows |
+| 18 | Public explainable metrics API | partial-code | 45 | ten served read routes including launches derived from first trades, markers, search, metrics and SVG charts, plus keys |
 | 19 | Honeypot detection via sell simulation | partial-deploy | 10 | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial-deploy | 7 | span schema, percentiles and budgets built; key-gated /metrics and /health report request and indexer liveness, still no production data |
 | 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |

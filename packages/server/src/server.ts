@@ -286,6 +286,78 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     return;
   }
 
+  if (path === "/launches") {
+    const limitParam = Number(url.searchParams.get("limit") ?? "50");
+    const limit = Number.isFinite(limitParam) ? Math.min(200, Math.max(1, Math.trunc(limitParam))) : 50;
+
+    interface Draft {
+      mint: string;
+      firstTradeAt: number;
+      lastTradeAt: number;
+      trades: number;
+      creator: string | null;
+      sources: Set<string>;
+    }
+    const byMint = new Map<string, Draft>();
+    // creators first: a launch event can arrive before the first trade, and a single pass would
+    // drop it because the draft did not exist yet
+    const creators = new Map<string, string>();
+
+    for (const event of store.snapshot()) {
+      if (event.mint === undefined) continue;
+      if (event.kind === "trade") {
+        const draft = byMint.get(event.mint) ?? {
+          mint: event.mint,
+          firstTradeAt: event.blockTime,
+          lastTradeAt: event.blockTime,
+          trades: 0,
+          creator: null,
+          sources: new Set<string>(),
+        };
+        draft.trades += 1;
+        draft.sources.add(event.source);
+        if (event.blockTime < draft.firstTradeAt) draft.firstTradeAt = event.blockTime;
+        if (event.blockTime > draft.lastTradeAt) draft.lastTradeAt = event.blockTime;
+        byMint.set(event.mint, draft);
+        continue;
+      }
+      if (event.kind === "launch") {
+        // a launch event is the only place a creator can come from; the trade stream has none
+        const payload = event.payload as { creator?: string } | undefined;
+        if (payload?.creator !== undefined) creators.set(event.mint, payload.creator);
+      }
+    }
+    for (const [mint, creator] of creators) {
+      const draft = byMint.get(mint);
+      if (draft !== undefined) draft.creator = creator;
+    }
+
+    const launches = [...byMint.values()]
+      .sort((a, b) => b.firstTradeAt - a.firstTradeAt)
+      .slice(0, limit)
+      .map((draft) => ({
+        mint: draft.mint,
+        firstTradeAt: draft.firstTradeAt,
+        lastTradeAt: draft.lastTradeAt,
+        trades: draft.trades,
+        creator: draft.creator,
+        sources: [...draft.sources].sort(),
+      }));
+
+    json(
+      res,
+      200,
+      {
+        launches,
+        total: byMint.size,
+        // named rather than omitted: a null creator means no launch event is indexed, not "no creator"
+        missing: launches.some((launch) => launch.creator === null) ? ["creator (no launch event indexed)"] : [],
+      },
+      headers,
+    );
+    return;
+  }
+
   if (path === "/tokens/search") {
     const query = (url.searchParams.get("q") ?? "").trim();
     const limitParam = Number(url.searchParams.get("limit") ?? "20");

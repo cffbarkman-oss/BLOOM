@@ -133,6 +133,68 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
+test("launches are derived from first trades, with a creator only when an event has one", async () => {
+  const response = await fetch(base + "/launches");
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    launches: Array<{ mint: string; trades: number; creator: string | null; sources: string[]; firstTradeAt: number }>;
+    total: number;
+    missing: string[];
+  };
+  assert.equal(body.total, 1);
+  assert.equal(body.launches[0]?.mint, MINT);
+  assert.equal(body.launches[0]?.trades, 4);
+  assert.equal(body.launches[0]?.creator, null, "no launch event is indexed, so no creator is invented");
+  assert.deepEqual(body.launches[0]?.sources, ["pumpfun"]);
+  assert.deepEqual(body.missing, ["creator (no launch event indexed)"]);
+});
+
+test("a launch event supplies the creator", async () => {
+  const own = createServer({
+    store: (() => {
+      const s = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-launches-")), "e.jsonl"));
+      s.append([
+        {
+          id: "l-1",
+          kind: "launch",
+          source: "pumpfun",
+          mint: MINT,
+          slot: 1,
+          index: 0,
+          blockTime: 1_700_000_000,
+          payload: { creator: "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK" },
+        } as never,
+        {
+          id: "t-1",
+          kind: "trade",
+          source: "pumpfun",
+          mint: MINT,
+          slot: 2,
+          index: 0,
+          blockTime: 1_700_000_010,
+          payload: { price: 1, baseSize: 10n, quoteSize: 10n },
+        } as never,
+      ]);
+      return s;
+    })(),
+  });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const response = await fetch("http://127.0.0.1:" + address.port + "/launches");
+    const body = (await response.json()) as {
+      launches: Array<{ creator: string | null; firstTradeAt: number }>;
+      missing: string[];
+    };
+    assert.equal(body.launches[0]?.creator, "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK");
+    assert.deepEqual(body.missing, [], "the creator is known, so nothing is missing");
+    assert.equal(body.launches[0]?.firstTradeAt, 1_700_000_010);
+  } finally {
+    own.close();
+  }
+});
+
 test("search returns indexed mints by activity, not invented symbols", async () => {
   const all = await fetch(base + "/tokens/search");
   assert.equal(all.status, 200);

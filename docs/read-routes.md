@@ -43,3 +43,28 @@ work); the route does not infer a boundary from prices.
 `GET /tokens/search?q=&limit=` searches **what is indexed**: a mint with trades. Identity (symbol,
 name) is not in the event stream, so results name the mint and its activity rather than inventing a
 symbol nobody stored.
+
+---
+
+## `GET /launches`
+
+Derived from the store, no launch ledger required:
+
+~~~json
+{ "launches": [{ "mint": "...", "firstTradeAt": 1700000010, "lastTradeAt": 1700000200,
+                 "trades": 42, "creator": null, "sources": ["pumpfun"] }],
+  "total": 1, "missing": ["creator (no launch event indexed)"] }
+~~~
+
+**A launch is a mint with a first trade.** That is all the trade stream proves, and the route says so
+rather than inventing a launch time from a create event it never indexed.
+
+Two details worth stating:
+
+1. **The creator is null unless a launch event carries one**, and the response names that in
+   `missing`. Omitting the field would read as "this token has no creator", which is a different
+   and much worse claim.
+2. **Creators are collected in a first pass.** A launch event can arrive before the first trade, so a
+   single pass would drop it - a bug the test caught immediately, because the fixture puts the launch
+   event first.
+
