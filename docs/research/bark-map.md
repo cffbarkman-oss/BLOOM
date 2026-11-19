@@ -82,6 +82,7 @@
 
 
 
+
 ## How this document is organised
 
 Chapters are grouped by scope, in the order the brief states them: competitors, launch mechanics,
@@ -2059,79 +2060,74 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 
 ## 4. Build plan, rewritten against the ledger
 
-The original plan was written in round 1, before any code existed. Thirty-five rounds later the
-repository is **ahead of the deployment**: nineteen tested packages and nothing running. A plan that
-does not say that is a plan that misleads.
+The plan was last rewritten in round 35, before the system test, the failure scenario, alerts, the
+economic-risk checklist, PnL, labels, authenticity and the keeper. This version routes the work the
+way the ledger does: by **who can unblock it**.
 
-### Phase 0 - already built, and claimed as such
+### Phase 0 - built, and nothing here needs an external anything
 
-| Layer | Packages | What exists |
+| Layer | Packages | State |
 | --- | --- | --- |
-| chain | solana, pumpfun, pumpswap, bags | curve, AMM and launch decoders reproducing captured trades |
-| launch | launch | config, decaying fees, reserve schedule, migration, claims, fee routes |
-| money | rewards | cashback tiers, three-level referral, milestone creator fees |
-| execution | execution | order lifecycle and settlement reconciliation |
-| intelligence | market-intel, eval, simulate | clustering, bundles, risk factors, evaluation harness, honeypot classifier |
-| data | stream, chart | event envelope and candle/marker contract |
-| surface | tokenpage, api, embed, wallet, telemetry | view-model, HTTP contract, embed contract, capability checks, timing |
+| chain | solana, pumpfun, pumpswap, bags | decoders reproduce captured trades; attribution comes from the event payload |
+| launch | launch | config, fees, reserve, migration, claims, routes, **economic-risk assessment** |
+| money | rewards, pnl | cashback, referral, milestones; FIFO cost basis from fills |
+| execution | execution, orderentry, orders, simulate, telemetry | lifecycle, entry guards, four trigger types, **keeper tick**, honeypot classifier, timing |
+| intelligence | market-intel, labels, authenticity, eval, alerts | clusters, provenance labels + store, signed claims, evaluation harness, alert rules |
+| data | stream, chart, indexer, runner, server, api | event contract, candles, reference indexer, file store, HTTP read routes, route table |
+| surface | tokenpage, embed, wallet, cli | view-model, signed embed, capability checks, commands |
 
-Claim ledger: **11 built, 11 partial, 3 prose** of 25 ranked items, checked in CI.
+Verified by: **478 unit tests**, a **4-test system suite** (happy path, determinism, failure
+injection, determinism), an **11-step e2e**, one live RPC call, and three CI-enforced generated
+artifacts.
 
-### Now (weeks 0-4) - make it run
+### Now, part 1 - the five things a credential or a machine unblocks
 
-The work here is integration, not invention, because the interfaces exist.
+| Item | Needs | Time once supplied |
+| --- | --- | --- |
+| #2 managed data slice | one API key (Helius or Birdeye) | hours |
+| #19 honeypot at signing | a funded wallet with rent | hours |
+| #17 live fills, #20 real latency, #24 production indexer | a deployment | days |
+| #22 embedded wallet | a procurement decision | days |
+| #9 fee routes on chain | a validator and the program | weeks (the program) |
 
-1. **Deploy the HTTP contract.** @bark/api defines ten routes; no server implements them. One
-   service, one database, the routes as data.
-2. **Stand up the indexer.** Emit @bark/stream envelopes from the existing decoders, persist to
-   Postgres for state and ClickHouse for history. This is the only piece with no code at all and it
-   blocks everything downstream.
-3. **Render one token page.** stream → chart → tokenpage → the page. One token, live, end to end.
-4. **Instrument the four intervals.** @bark/telemetry has the schema; wire it at the quote, submit
-   and confirm boundaries so the first real p50/p99 exists within a week of traffic.
-5. **Run the harness.** scripts/e2e.mjs proves wiring offline and, on 2026-11-19, ran 9 of 9 steps live including a real getAccountInfo at 172ms - the first live confirmation of a decoder assumption in this repository.
-6. **Buy the minimum infrastructure.** A $49 RPC tier, the free GoPlus and Pyth endpoints, and
-   nothing else until the measurements justify it (F45).
+Four of those five are **hours-to-days**, not sprints. This is the highest-leverage list in the
+document and it is blocked on access, not capability.
 
-**Exit criteria, stated as facts rather than intentions:** a live token page; a measured p50 and p95
-for quote, submit and confirm; an indexer whose lag is a number rather than a guess; and a claim
-ledger where items 10 and 13 are buildable because their dependencies exist.
+### Now, part 2 - engineering, in dependency order
 
-### Next (weeks 4-12) - the launchpad, on chain
+1. **Indexer store and scheduler** (#24). Everything downstream wants a stream that does not stop
+   when the process does. Postgres for state, ClickHouse for history, a runner loop in front of the
+   existing reference indexer.
+2. **Chart renderer** (#11). lightweight-charts over @bark/chart. It unblocks three other items at
+   once: the token page's chart, the label and authenticity display (#13, #16), and the widget.
+3. **API auth and the token route** (#18). The route table exists and four routes answer; keys and
+   the page route are ordinary work.
+4. **Wallet wiring** (#21). Capability checks are done; the host integration and SIWS are the rest.
+5. **Fee-route program** (#9). Account layout, then the program, then migration. The largest single
+   piece in the backlog and the only one that is genuinely on-chain.
 
-Every parameter is specified and tested; none of it is deployed.
+### Next - the one item that needs a person
 
-1. **The launch program**: config, fee schedule, reserve rounds, migration, claims, routes. The
-   specification is the packages, and the tests are the acceptance criteria.
-2. **Creator and referrer flows**: a claim UI backed by @bark/launch claims, referral attribution
-   backed by @bark/rewards.
-3. **Charts and the widget**: lightweight-charts behind @bark/chart, then the signed embed from
-   @bark/embed onto partner token pages.
-4. **Wallet connection**: @bark/wallet capability checks plus Sign-In With Solana, with an embedded
-   wallet as the secondary path and no custody anywhere.
-5. **A labelled detector sample**: hand-label 200 launches, freeze the sampling rule, publish the
-   confusion matrix from @bark/eval. This is the credibility move no competitor has made.
+**#25, the labelled benchmark.** 200 launches, a frozen sampling rule, a published confusion matrix.
+The harness exists (round 19); the labels do not. Nothing else in this document needs human
+judgement rather than engineering, which is why it sits alone.
 
-### Later (weeks 12-24) - scale, and only where measured
+### Later - scale, only where measured
 
-1. **Own indexer** replacing managed calls for hot paths, when provider cost per active trader
-   justifies it (F45 puts that crossover around the second historical dataset).
-2. **Streaming tier** only if the measured p99 says indexer lag is the bottleneck - not before
-   $400/month is a rounding error (F42).
-3. **Honeypot simulation at signing**, once a funded account exists to run it (round 30).
-4. **Mobile-first web**, then a native app: the bots' real advantage is "no laptop", which a
-   responsive app captures without an app-store cycle (F40).
-5. **Second chain**, chosen for mechanism similarity - an EVM launchpad with a bonding curve maps
-   onto the decoder model; a UTXO chain does not (F41).
+1. Own indexer replacing managed calls for hot paths, when provider cost per active trader justifies
+   it (F45 puts the crossover near the second historical dataset).
+2. Streaming tier only if the measured p99 says indexer lag is the bottleneck.
+3. Mobile-first web, then a native app.
+4. Second chain, chosen for mechanism similarity.
 
 ### What Bark deliberately will not do
 
-- **Custody.** No hosted wallets, no seed phrases, no "import your key". The claim ledger's whole
-  premise is that Bark cannot redirect a lamport (F44).
-- **Copy-trading alpha claims.** The literature says followers lose in all 32 configurations
-  (F46). Show the backtest; never promise the edge.
-- **A protection badge.** MEV protection is layered and partial (F47); name the layer or say
-  nothing.
+- **Custody.** No hosted wallets, no seed phrases. The claim ledger's premise is that Bark cannot
+  redirect a lamport (F44).
+- **Copy-trading alpha claims.** Followers lose in all 32 configurations measured (F46). Show the
+  backtest; never promise the edge.
+- **A protection badge.** MEV protection is a sender, a flag and a tip with a price (F57). Name them
+  or say nothing.
 - **Token revenue share.** A security-shaped promise in most jurisdictions (F28).
 
 ## 5. Open questions, and what the research answered
