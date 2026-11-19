@@ -90,3 +90,56 @@ export function renderChainBasis(basis: ChainBasis, order: { solIn: number; slip
   return lines.join(String.fromCharCode(10));
 }
 
+
+export interface BasisSample {
+  at: string;
+  venuePrice: number;
+  chainPrice: number;
+  bps: number;
+}
+
+export interface BasisSummary {
+  samples: number;
+  meanBps: number;
+  minBps: number;
+  maxBps: number;
+  p50Bps: number;
+  spanSeconds: number;
+}
+
+/**
+ * Summarise a series of spread samples.
+ *
+ * A median and a range, not a favourite number: a mean over four samples is arithmetic, not
+ * evidence, and the span is printed so nobody reads twenty seconds as a day.
+ */
+export function summarizeBasis(samples: BasisSample[]): BasisSummary | null {
+  if (samples.length === 0) return null;
+  const values = samples.map((sample) => sample.bps).sort((a, b) => a - b);
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const mid = Math.floor(values.length / 2);
+  const p50 = values.length % 2 === 0 ? ((values[mid - 1] as number) + (values[mid] as number)) / 2 : (values[mid] as number);
+  const first = Date.parse(samples[0]?.at ?? "");
+  const last = Date.parse(samples[samples.length - 1]?.at ?? "");
+  return {
+    samples: samples.length,
+    meanBps: Math.round(mean * 10) / 10,
+    minBps: values[0] as number,
+    maxBps: values[values.length - 1] as number,
+    p50Bps: Math.round(p50 * 10) / 10,
+    spanSeconds: Number.isFinite(first) && Number.isFinite(last) ? Math.round((last - first) / 1000) : 0,
+  };
+}
+
+export function renderSeriesSummary(summary: BasisSummary, outPath: string): string {
+  return [
+    "",
+    "series " + summary.samples + " samples over " + summary.spanSeconds + "s",
+    "  median  " + (summary.p50Bps > 0 ? "+" : "") + summary.p50Bps.toFixed(1) + " bps",
+    "  mean    " + (summary.meanBps > 0 ? "+" : "") + summary.meanBps.toFixed(1) + " bps",
+    "  range   " + summary.minBps.toFixed(1) + " .. " + summary.maxBps.toFixed(1) + " bps",
+    "  raw     " + outPath + " (one JSON object per line)",
+    "  reading four samples are arithmetic, not evidence; the span is printed so nobody reads it as a day",
+  ].join(String.fromCharCode(10));
+}
+

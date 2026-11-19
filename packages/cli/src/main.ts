@@ -17,7 +17,8 @@ import {
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { renderHolders } from "./holders.js";
-import { chainBasis, parsePair, renderBasis, renderChainBasis } from "./basis.js";
+import { appendFileSync } from "node:fs";
+import { chainBasis, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, type BasisSample } from "./basis.js";
 
 const USAGE = [
   "bark-recon - inspect pump.fun activity on Solana",
@@ -30,7 +31,7 @@ const USAGE = [
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
   "  bark-recon watch [--seconds 30] [--json]",
-  "  bark-recon basis <pair> [--chain] e.g. SOL/USDC [--json]",
+  "  bark-recon basis <pair> [--chain] [--watch 60] [--out <path>]  e.g. SOL/USDC",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -46,6 +47,8 @@ interface Args {
   json: boolean;
   seconds: number;
   taker: string;
+  watchSeconds: number;
+  outPath: string;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -54,6 +57,8 @@ function parseArgs(argv: string[]): Args {
   let json = false;
   let seconds = 30;
   let taker = "11111111111111111111111111111111";
+  let watchSeconds = 0;
+  let outPath = "";
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i] as string;
@@ -68,6 +73,16 @@ function parseArgs(argv: string[]): Args {
     }
     if (arg === "--seconds") {
       seconds = Number(argv[i + 1] ?? "30");
+      i += 1;
+      continue;
+    }
+    if (arg === "--watch") {
+      watchSeconds = Number(argv[i + 1] ?? "60");
+      i += 1;
+      continue;
+    }
+    if (arg === "--out") {
+      outPath = argv[i + 1] ?? "";
       i += 1;
       continue;
     }
@@ -91,6 +106,8 @@ function parseArgs(argv: string[]): Args {
     json,
     seconds: Number.isFinite(seconds) && seconds > 0 ? seconds : 30,
     taker,
+    watchSeconds: Number.isFinite(watchSeconds) && watchSeconds > 0 ? watchSeconds : 0,
+    outPath,
   };
 }
 
@@ -102,7 +119,7 @@ function fail(message: string, code: number): never {
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 
-async function runBasis(pair: string, json: boolean, chain: boolean): Promise<void> {
+async function runBasis(pair: string, json: boolean, chain: boolean, watchSeconds: number, outPathArg: string): Promise<void> {
   let parsed;
   try {
     parsed = parsePair(pair);
@@ -122,6 +139,23 @@ async function runBasis(pair: string, json: boolean, chain: boolean): Promise<vo
       const venuePrice = Number(ticker.lastPrice);
       const chainPrice = (Number(quote.outAmount) / 1e6) / (Number(quote.inAmount) / 1e9);
       const compared = chainBasis("SOL_USDC", venuePrice, chainPrice);
+      const watch = watchSeconds;
+      if (watch > 0) {
+        const outPath = outPathArg.length > 0 ? outPathArg : ".bark-basis.jsonl";
+        const samples: BasisSample[] = [];
+        const started = Date.now();
+        while (Date.now() - started < watch * 1000) {
+          const sample: BasisSample = { at: new Date().toISOString(), venuePrice: compared.venuePrice, chainPrice: compared.chainPrice, bps: compared.bps };
+          samples.push(sample);
+          appendFileSync(outPath, JSON.stringify({ ...sample, symbol: "SOL_USDC", solIn: 1, slippageBps: 50 }) + String.fromCharCode(10));
+          process.stdout.write(sample.at + "  " + sample.venuePrice.toFixed(2) + " vs " + sample.chainPrice.toFixed(2) + "  " + (sample.bps > 0 ? "+" : "") + sample.bps.toFixed(1) + " bps" + String.fromCharCode(10));
+          if (Date.now() - started + 5000 > watch * 1000) break;
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+        }
+        const summary = summarizeBasis(samples);
+        if (summary !== null) process.stdout.write(renderSeriesSummary(summary, outPath) + String.fromCharCode(10));
+        return;
+      }
       if (json) {
         process.stdout.write(JSON.stringify({ ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 }, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
         return;
@@ -369,7 +403,7 @@ async function main(): Promise<void> {
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
   if (args.command === "basis") {
-    await runBasis(args.target, args.json, process.argv.includes("--chain"));
+    await runBasis(args.target, args.json, process.argv.includes("--chain"), args.watchSeconds, args.outPath);
     return;
   }
 

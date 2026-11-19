@@ -149,3 +149,38 @@ future key holder gets a working request.
 That is why the chain leg is Jupiter rather than Pyth: a 401 is a fact about access, not about
 priority, and the quote endpoint answers without one.
 
+
+---
+
+## A series instead of a snapshot: `--watch`
+
+~~~text
+$ bark-recon basis SOL/USDC --chain --watch 20 --out /tmp/basis.jsonl
+2026-11-19T13:59:30.374Z  75.09 vs 75.09  +0.4 bps
+2026-11-19T13:59:35.377Z  75.09 vs 75.09  +0.4 bps
+2026-11-19T13:59:40.382Z  75.09 vs 75.09  +0.4 bps
+2026-11-19T13:59:45.394Z  75.09 vs 75.09  +0.4 bps
+
+series 4 samples over 15s
+  median  +0.4 bps
+  mean    +0.4 bps
+  range   0.4 .. 0.4 bps
+  raw     /tmp/basis.jsonl (one JSON object per line)
+  reading four samples are arithmetic, not evidence; the span is printed so nobody reads it as a day
+~~~
+
+Each line is one JSON object with the timestamp, both legs, the basis, the size and the slippage -
+so the file can be plotted, re-summarised or audited later without re-parsing console output.
+
+| Decision | Why |
+| --- | --- |
+| median **and** range | a mean alone hides whether the spread moved or never moved |
+| span printed | 15 seconds is not a day, and the output says so |
+| raw JSONL | a summary is a claim; the samples are the evidence |
+
+Four offline tests: median over odd and even counts, empty series returns `null` rather than zeros,
+and the render prints span, median, range and the caveat.
+
+**Limits, stated:** 5-second sampling, no persistence beyond the file, no backfill, and one size
+(1 SOL). A spread series is only as meaningful as its sampling rate, and this one is a demonstration.
+
