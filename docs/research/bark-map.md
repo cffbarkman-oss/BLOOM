@@ -2293,18 +2293,32 @@ unfinished long after it has stopped being unfinished.
 | Token-2022 coverage? | **Partly answered** | Meteora documents transfer-hook handling and revocation before migration (F43); GoPlus reports hooks. How many live tokens use them is unmeasured. |
 | Regulatory exposure of tokenised assets? | **Still open** | Two projects in the landscape sell stock-quoted launches; Bark's position is a legal decision, not a research one. |
 | Conference talks and community archives? | **Partly answered** | Two engineering writeups and two papers read (F46, F47, scope 7). Talks and Discord archives were not reachable from this environment. |
+| How does a frontend charge when it does not own the program? | **Answered** | Four mechanisms with different rules and cuts (F63), enforced by checkFee: Jupiter 50-255 bps less 20%, LaunchLab 10 bps, Meteora a vault, pump.fun nothing. |
+| What is an alert, mechanically? | **Answered** | A filter promoting feed events to a channel, with first-touch and throttling (F56). Cielo and Axiom document the two halves of the split. |
+| Does anything distinguish expired, reverted and landed? | **Answered as a design** | landed's three terminal states match Bark's own, and its framing of a rejection as the guard working is the part worth copying (F64). No documented product surfaces it in the UI. |
+| Do audits cover the risks that matter? | **Answered** | No, and the auditors' own pages say so: economic design, game theory and integration are out of scope (F58). |
+| Are there indexer frameworks instead of a build? | **Answered** | Carbon and Vixen, both with gRPC sources (F61), to be evaluated before writing one. |
+| Can a trade be attributed to a wallet? | **Answered** | Yes - the event payload carries the trader and the side (F54); the gap was wiring, not research. |
+| How is MEV protection actually implemented? | **Answered at the sender** | Named request flags on HTTP/gRPC, absent from the fastest QUIC path, priced from 249 USD/month (F57). |
+| What is the competition's engineering stack? | **Partly answered** | Three public ATS boards: Helius advertises ClickHouse, gRPC and bare metal; Phantom a streaming data platform; Axiom is hiring go-to-market (F60). |
 
-**What is genuinely open now**, in priority order:
+**What is genuinely open now**, in priority order, with what would close it:
 
-1. **Bark's own latency numbers.** Everything measured is a provider edge from one machine. The
-   telemetry harness exists; the deployment that would produce p50/p99 does not.
-2. **Detector accuracy.** The evaluation harness exists (round 19); a labelled sample and a
-   pre-registered sampling rule do not. Until then no detector claim is defensible.
-3. **Label quality for "insider" and "bundled".** The judgement rule must be published with any
-   number, and it has not been written.
-4. **Regulatory position on tokenised assets.** A legal decision that gates a whole product line.
-5. **BullX, Photon, Bloom and Arkham internals.** Closed after five approaches each; the honest
-   answer is that they are not reachable without access Bark does not have.
+1. **Bark's own latency numbers.** Everything measured is a provider edge from one machine. Closed by
+   a deployment; the telemetry harness already exists.
+2. **Detector accuracy.** Closed by 200 labelled launches and a pre-registered sampling rule. The
+   harness exists (round 19); the labels need a person, which is why the ledger marks this one
+   partial-human rather than partial-code.
+3. **Whether protection claims survive measurement.** F47 counted 28 million sandwich attacks against
+   flow that was meant to be protected, but nobody has published per-sender protection rates. Closed
+   by measuring one sender's frontrun share against another's, which needs a funded account.
+4. **Regulatory position on tokenised assets.** A legal decision that gates a whole product line, and
+   not something research can settle.
+5. **The four gated targets.** BullX, Photon, Bloom and Arkham have now failed the same five
+   approaches twice. Closed by access Bark does not have, and recorded as such rather than retried a
+   third time without new information.
+6. **Whether pump.fun has an audit.** Unpublished is not the same as absent; a private report may
+   exist. Nothing about Bark's plan depends on the answer, which is why it is recorded and not chased.
 
 ## Final synthesis: top 25, re-derived against the ledger
 
