@@ -22,6 +22,8 @@ const fetcher = createRpcFetcher({
   address,
   fetchImpl: (target, init) => fetch(target, init),
   limit: 10,
+  // one extra request in ten buys a measured version mix; the counts are a sample, not a census
+  versionSampleEvery: 10,
 });
 
 export async function fetchBatch() {
@@ -29,5 +31,9 @@ export async function fetchBatch() {
 }
 
 export function decode(transaction) {
-  return decodePumpfunTransaction(transaction);
+  const trades = decodePumpfunTransaction(transaction);
+  // report the sampled format when the fetcher checked it; absent means unchecked, never legacy
+  return transaction.version === undefined
+    ? trades
+    : { trades, version: String(transaction.version) };
 }

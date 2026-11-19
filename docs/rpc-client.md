@@ -48,3 +48,28 @@ BARK_RPC_URL=https://... BARK_ADDRESS=... \
 
 `/health` then reports `lastBatch` from real transactions. Until someone runs that against a provider,
 the claim stays in the unverified list with its blocker named.
+
+---
+
+## Sampling the version mix on a live stream
+
+A version check costs a second request, so the fetcher **samples**: one transaction in N (default off,
+ten in `scripts/fetcher-rpc.mjs`) is re-fetched as base64 and labelled with its format.
+
+~~~ts
+createRpcFetcher({ ..., versionSampleEvery: 10 })
+~~~
+
+| Value | Meaning |
+| --- | --- |
+| `version: "1"` | this transaction was sampled and is v1 |
+| `version` absent | **unchecked, not legacy** |
+
+The indexer adds whatever is reported to `stats.versions`, so `/health.lastBatch.versions` on a live
+serve is a **sample of the stream**, not a census. That distinction is in the field name and in this
+paragraph, because a count that looks total but is sampled is worse than no count.
+
+The measured mix for pump.fun traffic on 2026-11-19 was **6 legacy, 5 v0, 19 v1** from a 30-transaction
+census; the sampler is how a running indexer keeps that number current without doubling its request
+volume.
+

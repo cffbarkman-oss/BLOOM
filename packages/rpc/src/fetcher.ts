@@ -12,11 +12,19 @@
 /** The subset of a getTransaction result the indexer consumes. */
 export interface RpcTransactionLike {
   signature: string;
+  /**
+   * The wire format, when this transaction was sampled for it. Absent means unchecked - not legacy.
+   * The fetcher samples rather than checking every transaction, because a version check costs a
+   * second request and the distribution does not change per transaction.
+   */
+  version?: "legacy" | 0 | 1 | "unknown";
   slot: number;
   blockTime: number | null;
   transaction: { message: { accountKeys: string[] } };
   meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown } | null;
 }
+
+import { detectTransactionVersion } from "@bark/solana";
 
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{
   ok: boolean;
@@ -145,6 +153,11 @@ export interface RpcFetcherOptions {
   limit?: number;
   /** How many signatures to remember, so a poll does not refetch them. */
   remember?: number;
+  /**
+   * Check the wire format of one transaction in N by fetching it a second time as base64.
+   * Zero disables sampling. A sample is a measurement of the stream, not a property of each trade.
+   */
+  versionSampleEvery?: number;
 }
 
 export interface RpcFetcher {
@@ -165,6 +178,8 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   const seen = new Set<string>();
   const order: string[] = [];
   const remember = options.remember ?? 5_000;
+  const sampleEvery = Math.max(0, Math.trunc(options.versionSampleEvery ?? 0));
+  let sampled = 0;
 
   return {
     seen: () => seen.size,
@@ -180,7 +195,33 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       const transactions: RpcTransactionLike[] = [];
       for (const entry of fresh) {
         const transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl });
-        if (transaction !== null) transactions.push(transaction);
+        if (transaction !== null) {
+          // one extra request in N, and the value is labelled as a sample rather than a census
+          if (sampleEvery > 0 && sampled % sampleEvery === 0) {
+            sampled += 1;
+            try {
+              const raw = await call<{ transaction: [string, string] } | null>(
+                options.url,
+                {
+                  jsonrpc: "2.0",
+                  id: 1,
+                  method: "getTransaction",
+                  params: [entry.signature, { encoding: "base64", maxSupportedTransactionVersion: 1 }],
+                },
+                options.fetchImpl,
+              );
+              if (raw !== null && typeof raw.transaction?.[0] === "string") {
+                const bytes = Uint8Array.from(Buffer.from(raw.transaction[0], "base64"));
+                transaction.version = detectTransactionVersion(bytes).version;
+              }
+            } catch {
+              // a failed sample leaves the version unchecked, which is the honest outcome
+            }
+          } else if (sampleEvery > 0) {
+            sampled += 1;
+          }
+          transactions.push(transaction);
+        }
         seen.add(entry.signature);
         order.push(entry.signature);
       }
