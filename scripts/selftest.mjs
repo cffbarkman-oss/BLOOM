@@ -170,6 +170,18 @@ mutation(
   "unknown question citation fails",
 );
 
+// 10. a gap with no finding behind it must fail map-check
+mutation(
+  "gap without evidence",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("and a large trust win (F64).", "and a large trust win."),
+  },
+  null,
+  "map-check.mjs",
+  "uncited gap fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

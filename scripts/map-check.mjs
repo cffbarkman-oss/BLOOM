@@ -276,6 +276,26 @@ if (questionRows.length < 10) {
   errors.push("the open-questions table has only " + questionRows.length + " rows");
 }
 
+
+// every gap is an argument, and an argument without evidence is an opinion
+const gapsSection = text.split("## 3. Gaps no competitor")[1]?.split("## 4. Build plan")[0] ?? "";
+const gapBlocks = gapsSection.split(/^\d+\. /m).slice(1);
+if (gapBlocks.length < 4) {
+  errors.push("the gaps section has " + gapBlocks.length + " numbered gaps; expected at least four");
+}
+gapBlocks.forEach((block, index) => {
+  const cites = [...block.matchAll(/F\d+/g)].map((c) => c[0]);
+  const title = block.split("**")[1] ?? block.slice(0, 40);
+  if (cites.length === 0) {
+    errors.push("gap " + (index + 1) + " ('" + title.trim() + "') cites no finding");
+  }
+  for (const cite of cites) {
+    if (!findings.includes(cite)) {
+      errors.push("gap " + (index + 1) + " cites " + cite + ", which is not a finding");
+    }
+  }
+});
+
 const checkOnly = process.argv.includes("--check");
 if (errors.length > 0) {
   console.log("map references failed:");
