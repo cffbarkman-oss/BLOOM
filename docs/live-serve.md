@@ -61,3 +61,29 @@ and a 0.1 ms p50 on seven events says nothing about a hundred thousand.
 The difference between "the pieces are tested" and "the pieces run together against the network" is the
 difference this repository has been closing one seam at a time. This time the seam was the whole
 process.
+
+---
+
+## What the reasons said, on a live run
+
+One short serve run (about 34 seconds, ten transactions per poll) with the new counter:
+
+| Reason | Count | Reading |
+| --- | --- | --- |
+| reverted (counted as `failed`) | 5 | the node returns failed transactions too |
+| `no-trade-event` | 3 | successful transactions carrying a pump.fun event that is not a trade |
+| `unpriceable` | 2 | a trade event refused rather than divided by zero |
+| sampled version | 1 | v1, consistent with the 63% census |
+
+Evidence: `docs/evidence/live-reasons-2026-11-19.json`.
+
+Two things this changes:
+
+1. **`no-program-data` never appeared**, which means the address/window choice is right - the fetcher
+   is looking at a program whose logs do carry events.
+2. **`unpriceable: 2` is a real signal, not noise.** Two of ten transactions contained a trade event
+   the decoder refused because it moved nothing. A counter that had been folded into "unclassified"
+   now points at a specific decoder decision worth reviewing.
+
+Before this round the same run would have said `unclassified: 5` and left an operator to guess.
+

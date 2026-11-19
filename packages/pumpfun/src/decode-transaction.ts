@@ -39,7 +39,7 @@ export interface DecodeResult {
    * A count without a reason is a number an operator cannot act on: "two unclassified" could mean a
    * node problem, a decoder gap, or two ordinary failed swaps.
    */
-  reason: "none" | "reverted" | "no-logs" | "no-program-data" | "no-trade-event" | "unpriceable";
+  reason: "none" | "reverted" | "no-logs" | "no-program-data" | "no-trade-event" | "unpriceable" | "unreadable";
   /**
    * The wire format, when the caller supplied serialized bytes. Log parsing itself is
    * version-agnostic - the events read the same in v0 and v1 - but instruction and account parsing
@@ -125,6 +125,11 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
       // a truncated payload reaches here; one bad line must not discard the batch
       result.unreadable += 1;
     }
+  }
+
+  // an empty result must say why; "none" is reserved for a batch that produced trades
+  if (result.trades.length === 0 && result.reason === "none") {
+    result.reason = result.unreadable > 0 ? "unreadable" : result.unpriceable > 0 ? "unpriceable" : "no-trade-event";
   }
   return result;
 }

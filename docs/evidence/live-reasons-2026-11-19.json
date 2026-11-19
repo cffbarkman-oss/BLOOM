@@ -1,0 +1,22 @@
+{
+  "id": "live-reasons-2026-11-19",
+  "capturedAt": "2026-11-19T14:26:00Z",
+  "endpoint": "https://solana-rpc.publicnode.com",
+  "address": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+  "note": "serve.mjs with the RPC fetcher, ~34 seconds, reading /health lastBatch after the scheduler settled.",
+  "eventsStored": 6,
+  "lastBatch": {
+    "seen": 10,
+    "indexed": 0,
+    "failed": 5,
+    "unclassified": 5,
+    "unclassifiedReasons": { "no-trade-event": 3, "unpriceable": 2 },
+    "versions": { "1": 1 }
+  },
+  "reading": [
+    "5 of 10 were reverted before decoding; the node returns failed transactions too",
+    "3 were successful transactions that carried a pump.fun event which was not a trade",
+    "2 carried a trade event that could not be priced - refused rather than divided by zero",
+    "1 sampled transaction was v1, consistent with the 63% census"
+  ]
+}
