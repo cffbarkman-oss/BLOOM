@@ -2471,21 +2471,23 @@ This is the third derivation of the ranking. The first was written before any co
 second was derived from findings. This one is derived from **the ledger**, and it is ordered by a
 different question: not "what is most valuable" but **"what unblocks the most work next"**.
 
-The distinction matters because fourteen of the twenty-five items now have code behind them. A
-ranking that still reads as a wish list would be describing a project that no longer exists.
+The distinction matters because eleven of the twenty-five items are built, thirteen are partially
+built, and one waits on a person - and all twenty-five now have code behind them, including the
+benchmark's labelling intake. A ranking that still reads as a wish list would be describing a
+project that no longer exists.
 
 | # | Item | Ledger | Status | Next concrete step |
 | --- | --- | --- | --- | --- |
-| 1 | Indexer emitting @bark/stream envelopes | #24 | partial | build it - it blocks every surface |
-| 2 | HTTP server behind @bark/api | #18 | partial-code | ten routes, one service, one store |
+| 1 | Indexer emitting @bark/stream envelopes | #24 | partial | production store and backfill; the RPC client and scheduler already run |
+| 2 | HTTP server behind @bark/api | #18 | partial-code | twelve routes answer; put them behind keys and limits |
 | 3 | Chart renderer on lightweight-charts | #11 | partial | wire @bark/chart to one live token |
 | 4 | Launch program on chain | #3 | built (spec) | deploy config, fees, reserve, migration |
 | 5 | Order entry surface | #10 | partial | UI against @bark/orderentry |
 | 6 | Managed slice, live | #2 | partial | one API key, then measure |
 | 7 | Label store and sources | #13 | partial | persist @bark/labels, wire the clusterer |
 | 8 | Honeypot at signing | #19 | partial | a funded account to run the simulation |
-| 9 | Latency in production | #20 | partial-deploy | instrument the four intervals |
-| 10 | Detector benchmark | #25 | partial-human | hand-label 200 launches, freeze the rule |
+| 9 | Latency in production | #20 | partial-deploy | measured on one live run; measure under load |
+| 10 | Detector benchmark | #25 | partial-human | hand-label 200 launches; intake, export, audit and cost are built |
 | 11 | Decoder layer | #1 | built | - |
 | 12 | Execution state machine | #4 | built | - |
 | 13 | Decaying fee schedule | #6 | built | - |
