@@ -50,6 +50,7 @@
 - [Scope 5: detection, sentiment and entity resolution](#scope-5-detection-sentiment-and-entity-resolution)
 - [Scope 6: monetisation, growth loops and onboarding](#scope-6-monetisation-growth-loops-and-onboarding)
 - [Scope 6: charting and order-entry UX](#scope-6-charting-and-order-entry-ux)
+- [Scope 6: automation, limit orders and migration sniping](#scope-6-automation-limit-orders-and-migration-sniping)
 - [Scope 7: open-source goldmines](#scope-7-open-source-goldmines)
 - [Scope 7: what the literature establishes](#scope-7-what-the-literature-establishes)
 - [Scope 7: engineering writeups and leads](#scope-7-engineering-writeups-and-leads)
@@ -65,6 +66,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -113,6 +115,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F49 | Birdeye prices in compute units and rate-limits per account | Scope 1: Birdeye and Defined were never really closed |
 | F50 | Defined.fi documents a composable panel model | Scope 1: Birdeye and Defined were never really closed |
 | F51 | Arkham ships an exchange SDK; DexTools ships embeddable widgets; BullX's GitHub org is a stranger | Scope 1: what the blocked tier ships anyway |
+| F52 | GMGN's automation is the product, and it defines a second order type | Scope 6: automation, limit orders and migration sniping |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1577,6 +1580,42 @@ For Bark, the "Now" column is the differentiator (web terminal, public API, on-c
 "Next" is where the retention mechanics live. The one cell worth noting is the last row: of the
 nine products, only pump.fun and Raydium publish decodable on-chain events. Bark publishing them
 is a structural advantage for anyone building on top of us.
+
+## Scope 6: automation, limit orders and migration sniping
+
+### F52 - GMGN's automation is the product, and it defines a second order type
+
+- **Category:** execution UX. **URL:** docs.gmgn.ai (Auto Buy, Auto Sell, Alerts, Migrated Snipe)
+- **Why it matters for Bark:** the map has treated execution as "quote, sign, submit". GMGN's
+  documentation shows that the products traders actually pay for are **conditional**: orders that
+  fire when something else happens.
+- **How it works (VERIFIED from docs, fetched 2026-11-19):**
+  - **Auto Buy** is a preset amount bound to a Telegram bot: send a contract address or a pump.fun
+    link and the bot buys immediately. The docs claim "private nodes" deliver seconds-level
+    execution; that is marketing, not a specification.
+  - **Auto Sell** supports **multiple take-profit and stop-loss orders preset at buy time**, plus
+    limit sells by **fixed amount** or by **holdings percentage**, on web and in the bot.
+  - **Alerts** are a signal feed with named categories: Dex Paid (ad, boost, bar), Price Alert
+    (price up, ATH, key market cap), and Other (pump live, CTO), filterable by age, market cap and
+    total fees.
+  - **Migrated Snipe** is the revealing one. All SOL-chain ungraduated tokens can have a task; it
+    fires **when the token migrates to a DEX**, must be created **before the DEX adds official
+    liquidity**, allows **one task per token**, and takes buy amount, **trailing take-profit**,
+    **trailing stop-loss**, slippage, priority fee and an "anti-MEV" toggle as settings.
+- **The design conclusion Bark should draw:** these are not limit orders. A limit order triggers on
+  price; a migration snipe triggers on **an event that does not exist yet**. Bark's order model
+  therefore needs three trigger types - price, time, and chain event - each with a keeper that can
+  evaluate it without the user present.
+- **What Bark should copy:** laddered TP/SL set at buy time (it is the single most requested
+  execution feature and it is cheap to model as a list), trailing stops, and one-task-per-token as
+  a default guard rather than an option.
+- **What Bark should not copy:** the "anti-MEV" toggle. F47 measured 28 million sandwich attacks
+  against flow that was *intended* to be protected; a settings checkbox is not a defence, and
+  presenting one as such is the kind of claim this report has spent forty rounds arguing against.
+- **Risks:** conditional orders require a keeper with funds and monitoring; a keeper that dies
+  leaves users believing an exit was armed. The honest design stores the trigger on chain or
+  re-verifies liveness loudly.
+- **Tags:** VERIFIED (four documentation pages fetched), INFERRED (order-type analysis).
 
 ## Scope 7: open-source goldmines
 
