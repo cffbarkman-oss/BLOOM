@@ -26,6 +26,12 @@ import { feeAtPeriod } from "../packages/launch/dist/src/fee-schedule.js";
 import { validateLaunchConfig } from "../packages/launch/dist/src/config.js";
 import { buildLaunchPlan, assertPlanOrder } from "../packages/txbuilder/dist/src/launch-plan.js";
 import { indexTransactions } from "../packages/indexer/dist/src/indexer.js";
+import { FileEventStore } from "../packages/runner/dist/src/store.js";
+import { marketFromStore } from "../packages/runner/dist/src/market.js";
+import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { tradesFromEvents } from "../packages/stream/dist/src/trades.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -173,6 +179,37 @@ record("indexer: transactions to candles", () => {
   const candles = buildCandles(tradesFromEvents(events), "1m");
   if (events.length !== 1 || candles.length !== 1) throw new Error("pipeline broken");
   return stats.indexed + " indexed, " + candles.length + " candle";
+});
+
+record("runner+orders: snapshot to keeper fire", () => {
+  const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-e2e-")), "events.jsonl"));
+  store.append([
+    {
+      id: "sig:0",
+      kind: "trade",
+      source: "pumpfun",
+      slot: 1,
+      index: 0,
+      blockTime: 1_700_000_000,
+      signature: "sig",
+      mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      payload: { price: 2.5, baseSize: 1n, quoteSize: 2n },
+    },
+  ]);
+  const market = marketFromStore(store, "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", 1_700_000_100);
+  const order = {
+    id: "o-1",
+    mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    side: "buy",
+    sizeLamports: 1_000_000n,
+    trigger: { kind: "price", op: "below", price: 3 },
+    settings: { slippageBps: 300, priorityLamports: 1_000n },
+    createdAt: 1_700_000_000,
+    status: "open",
+  };
+  const result = tick([order], market, emptyState());
+  if (result.fired.length !== 1) throw new Error("keeper did not fire on a stored price");
+  return "price " + market.price + " fired " + result.fired[0].order.id;
 });
 
 // ---- 2. live steps, only with --live ----
