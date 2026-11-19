@@ -12,6 +12,7 @@
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
+import { deriveTokenMetrics } from "@bark/market-intel";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs } from "@bark/runner";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
@@ -211,6 +212,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const interval = (url.searchParams.get("interval") ?? "1m") as Interval;
     const candles = buildCandles(store.tradesFor(mint), interval);
     json(res, 200, { mint, interval, candles }, headers);
+    return;
+  }
+
+  if (path === "/tokens/:mint/metrics") {
+    // derived entirely from stored events, so a mint with trades has metrics without registration
+    json(res, 200, deriveTokenMetrics(store.all(), params.mint ?? ""), headers);
     return;
   }
 

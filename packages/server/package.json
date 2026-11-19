@@ -20,6 +20,7 @@
     "@bark/chart": "0.1.0",
     "@bark/runner": "0.1.0",
     "@bark/telemetry": "0.1.0",
-    "@bark/auth": "0.1.0"
+    "@bark/auth": "0.1.0",
+    "@bark/market-intel": "0.1.0"
   }
 }

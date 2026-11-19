@@ -14,7 +14,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 37 | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 22 | eight-state machine with slot, settlement reconciliation, and seven pre-submission gates |
-| 5 | Concentration, clustering, bundle detection | built | 32 | HHI, top-N, union-find clusters, bundle heuristics |
+| 5 | Concentration, clustering, bundle detection | built | 37 | HHI, top-N, union-find clusters, bundle heuristics |
 | 6 | Decaying fee schedule | built | 52 | fixed, linear and exponential with floor convergence |
 | 7 | Reserved supply with staged release | built | 52 | rounds summing to 10000 bps, floored once |
 | 8 | Milestone-based creator fees | built | 10 | monotonic rates capped at 10% |
@@ -25,9 +25,9 @@ needs a credential or a running system, partial-human needs a person to label or
 | 13 | Wallet labels with provenance | partial-code | 17 | provenance, conflicts and staleness, a file-backed store, and a launch-derived label source |
 | 14 | Live launch discovery | built | 47 | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 24 | pool model reproduces captured trades to one lamport |
-| 16 | Authenticity: lookalike + signed claims | partial-code | 39 | lookalike detector plus creator-signed claims verified against the deployer key |
+| 16 | Authenticity: lookalike + signed claims | partial-code | 44 | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 37 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
-| 18 | Public explainable metrics API | partial-code | 30 | route table, server answering health, trades, candles, pages and SVG charts, plus hashed API keys with scopes |
+| 18 | Public explainable metrics API | partial-code | 32 | route table, server answering health, trades, candles, derived metrics, pages and SVG charts, plus hashed keys |
 | 19 | Honeypot detection via sell simulation | partial-deploy | 10 | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial-deploy | 7 | span schema, percentiles and budgets built; no production data yet |
 | 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |

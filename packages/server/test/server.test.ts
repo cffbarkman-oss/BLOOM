@@ -90,6 +90,35 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
+test("metrics are derived from stored events without registration", async () => {
+  const response = await fetch(base + "/tokens/" + MINT + "/metrics");
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    trades: number;
+    attributed: number;
+    unattributed: number;
+    uniqueTraders: number;
+    volumeQuote: string;
+    price: { open: number; last: number } | null;
+  };
+  assert.equal(body.trades, 4);
+  // the fixture's trades have no trader field, so coverage says so rather than inventing holders
+  assert.equal(body.attributed, 0);
+  assert.equal(body.unattributed, 4);
+  assert.equal(body.uniqueTraders, 0);
+  assert.equal(typeof body.volumeQuote, "string", "bigints survive as strings");
+  assert.equal(body.price?.open, 1.5);
+});
+
+test("metrics for an unknown mint are empty, not invented", async () => {
+  const response = await fetch(base + "/tokens/" + UNREGISTERED + "/metrics");
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as { trades: number; price: unknown; concentration: unknown };
+  assert.equal(body.trades, 0);
+  assert.equal(body.price, null);
+  assert.equal(body.concentration, null);
+});
+
 test("the chart route returns SVG a browser or preview can render", async () => {
   const response = await fetch(base + "/tokens/" + MINT + "/chart.svg?interval=1m");
   assert.equal(response.status, 200);

@@ -52,6 +52,13 @@ export const ROUTES: RouteDef[] = [
   },
   {
     method: "GET",
+    path: "/tokens/:mint/metrics",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 120 },
+    description: "derived trade metrics: volume, sides, attribution and concentration",
+  },
+  {
+    method: "GET",
     path: "/tokens/:mint/chart.svg",
     auth: "none",
     rateLimit: { windowSeconds: 60, max: 120 },
