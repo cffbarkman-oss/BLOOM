@@ -1,16 +1,6 @@
 {
   "claims": [
     {
-      "id": "write-path",
-      "claim": "The instructions Bark builds and signs work on a Solana validator.",
-      "blocker": "solana-test-validator (Solana CLI) on a machine with a funded local payer",
-      "settles": "Run the launch plan against a local validator and assert the mint exists with no authority.",
-      "evidence": "scripts/validator.mjs",
-      "items": [
-        9
-      ]
-    },
-    {
       "id": "provider-keys",
       "claim": "The managed provider adapters work against live accounts.",
       "blocker": "one API key (Helius, Birdeye or Triton)",

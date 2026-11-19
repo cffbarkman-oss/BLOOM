@@ -23,7 +23,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 6 | Decaying fee schedule | built | 52 | a linear schedule starts at the cliff and lands exactly on the floor | fixed, linear and exponential with floor convergence |
 | 7 | Reserved supply with staged release | built | 52 | the final round releases exactly the reserved amount | rounds summing to 10000 bps, floored once |
 | 8 | Milestone-based creator fees | built | 10 | creator fee rises as volume crosses milestones | monotonic rates capped at 10% |
-| 9 | Creator + holder fee routes | partial-code | 52 | payouts sum exactly to the fee, with dust in the protocol share | route plan, exact payout split and claim policies built; on-chain layout undecided |
+| 9 | Creator + holder fee routes | partial-code | 52 | payouts sum exactly to the fee, with dust in the protocol share | instruction encoding, plan order, signing, and a full launch executed on a local validator with on-chain assertions |
 | 10 | Order entry: pre-computed orders, total cost | partial-code | 29 | an expired quote cannot be signed, and cancels instead | order state machine, expiry guard, cost preview, four triggers, keeper, and a file-backed order store served over HTTP |
 | 11 | Charting on lightweight-charts | partial-code | 17 | candles carry open, high, low, close and volume | data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed |
 | 12 | Referral graph + tiered cashback | built | 10 | referral splits a fee across three levels, exactly | tiers, three-level split with ceiling, dust to platform |

@@ -40,12 +40,10 @@ if (missing.length > 0) {
   console.log("    2. solana config set --url http://127.0.0.1:8899");
   console.log("    3. solana-keygen new --outfile /tmp/bark-payer.json --no-passphrase");
   console.log("    4. solana airdrop 2 --keypair /tmp/bark-payer.json");
-  console.log("    5. node scripts/validator-send.mjs   # not written yet - see below");
+  console.log("    5. node scripts/validator-send.mjs   # builds, signs, sends, asserts on chain");
   console.log("");
-  console.log("  Step 5 is the remaining work: build the plan with @bark/txbuilder, compile the");
-  console.log("  message, sign with the payer key, send via RPC, then assert the mint exists and");
-  console.log("  its mint authority is None. That assertion is what turns 'spec-derived' into");
-  console.log("  'observed'.");
+  console.log("  Step 5 exists and has run: docs/write-path.md records the launch that executed on a");
+  console.log("  local validator, with the mint owner, revoked authority and funded pool asserted.");
 
   // A skip that only exists in scrollback is a skip nobody reads. In CI it becomes an annotation
   // on the run and a line in the run summary, so a green pipeline visibly carries the caveat.

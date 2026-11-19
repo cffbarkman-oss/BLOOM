@@ -107,7 +107,7 @@
       "packages": [
         "launch"
       ],
-      "evidence": "route plan, exact payout split and claim policies built; on-chain layout undecided",
+      "evidence": "instruction encoding, plan order, signing, and a full launch executed on a local validator with on-chain assertions",
       "tests": [
         "payouts sum exactly to the fee, with dust in the protocol share"
       ]
