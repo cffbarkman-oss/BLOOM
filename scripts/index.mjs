@@ -108,6 +108,12 @@ lines.push("");
 const target = join(ROOT, "docs/package-index.md");
 const rendered = lines.join("\n");
 
+const mapTarget = join(ROOT, "docs/research/bark-map.md");
+const totalTests = rows.reduce((sum, row) => sum + row.tests, 0);
+const mapText = existsSync(mapTarget) ? readFileSync(mapTarget, "utf8") : "";
+const statedTests = mapText.match(/\*\*(\d+) unit tests\*\*/);
+const mapInSync = statedTests !== null && Number(statedTests[1]) === totalTests;
+
 if (process.argv.includes("--check")) {
   const problems = [];
   if (missingDescription.length > 0) {
@@ -115,6 +121,9 @@ if (process.argv.includes("--check")) {
   }
   if (!existsSync(target) || readFileSync(target, "utf8") !== rendered) {
     problems.push("docs/package-index.md is stale; run node scripts/index.mjs");
+  }
+  if (!mapInSync) {
+    problems.push("docs/research/bark-map.md states " + (statedTests?.[1] ?? "no") + " unit tests, index counts " + totalTests + "; run node scripts/index.mjs");
   }
   if (problems.length > 0) {
     console.error("package index failed:");
@@ -125,4 +134,8 @@ if (process.argv.includes("--check")) {
 } else {
   writeFileSync(target, rendered);
   console.log("wrote docs/package-index.md: " + rows.length + " packages");
+  if (statedTests !== null && !mapInSync) {
+    writeFileSync(mapTarget, mapText.replace(statedTests[0], "**" + totalTests + " unit tests**"), "utf8");
+    console.log("updated the map's test count: " + statedTests[1] + " -> " + totalTests);
+  }
 }

@@ -127,7 +127,10 @@ mutation(
   "map prose test count drift",
   {
     file: "docs/research/bark-map.md",
-    to: (original) => original.replace("**649 unit tests**", "**478 unit tests**"),
+    to: (original) => {
+      const match = original.match(/\*\*(\d+) unit tests\*\*/);
+      return match === null ? original : original.replace(match[0], "**" + (Number(match[1]) + 7) + " unit tests**");
+    },
   },
   null,
   "map-check.mjs",
