@@ -155,6 +155,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F66 | What Bark costs to run: five published tables and one estimate | Scope 4: what the data layer actually costs |
 | F67 | RPC log lines can be truncated, and a decoder that trusts them throws | Scope 3: what hiring pages reveal about the stack |
 | F68 | There are three transaction formats now, and v1 breaks the assumptions of a v0 decoder | Scope 3: how transactions are actually encoded |
+| F69 | Certificate transparency recovers infrastructure that a gated site hides | Scope 3: what a public log reveals when the site will not |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2509,6 +2510,38 @@ integration and measurement, not invention. Six of the ten are "wire the thing t
 That is the real state of the project, and it is a better position than a list of unbuilt features -
 but only if it is stated plainly.
 
+### F69 - Certificate transparency recovers infrastructure that a gated site hides
+
+- **Category:** recon technique. **URL:** crt.sh (fetched 2026-11-19)
+- **What it does:** certificate transparency logs every TLS certificate ever issued. A query for a
+  domain's subdomains returns hostnames the operator never published - API edges, backup clusters,
+  data services, region shards - even when the website itself is gated, JS-obfuscated or empty. It
+  needs no account, no key and no interaction with the target beyond a public log.
+- **What it found for two of the shallow targets (OBSERVED):**
+  - **BullX**, 27 names: `api-edge`, `api-neo-edge`, `api`, `data`, `image`, `hyper-router`,
+    `neo`, `neo-backup`, `backup`, `backup2`, `legacy`, `beta`. Every API host now returns
+    **NXDOMAIN**, so the certificate history is a record of an edge API that has been **retired or
+    renamed** - the product's data plane is not merely opaque, it has moved.
+  - **Padre**, 31 names: `backend`, `backend1`, `backend2`, `backend3`, `backend2137`, `candles`,
+    `candles2`, `cards`, `auth`, `txn-service`, `alpha-v2`, `dd`. These resolve to Cloudflare
+    (172.64.x, 104.18.x) and fingerprint as **distinct services**: `backend` returns an Express-style
+    404 error page, `candles` an nginx 404, `txn-service` a 9-byte `not found`, and `auth` a
+    Firebase Hosting "Site Not Found" page. That is a service decomposition - chart data, transaction
+    construction, auth and a numbered backend pool - recovered without touching the application.
+- **Why it matters for Bark:** two of the seven least-documented competitors now have their service
+  topology on record, and the technique generalises to every target in scope. It also carries a
+  warning worth writing down: **a hostname in a certificate is not a service that exists.** BullX
+  would look like a nine-service platform to anyone reading only the CT log.
+- **How Bark should use it:** as a first-pass recon step for any gated target - `crt.sh/?q=%25.domain&output=json`,
+  then resolve each name and fingerprint the HTTP status and body shape. Three observations per host,
+  one request each. Record names that do not resolve as *retired*, not as *unknown*.
+- **Risks and limits:** certificate history includes retired and staging hosts; DNS and TLS probing
+  must stay at one polite request per name; nothing here reads traffic, bypasses authentication or
+  exposes private endpoints. The technique reveals *names*, and names are not architecture - the
+  service split above is inferred from four 404 bodies.
+- **Tags:** OBSERVED (crt.sh query, DNS lookups, four HTTP responses).
+
+
 ## Launch mechanics: the matrix Bark's engineers should design against
 
 Five venues, side by side, from on-chain observation and vendor documentation. This is the table
@@ -2595,8 +2628,8 @@ completeness.
 | Trojan | Medium - five-layer referral, Arena ranks; headline fee not published | F30 |
 | Banana Gun | Medium - revenue share to holders; headline fee not published | F28 |
 | Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
-| BullX | Shallow - bundle hosts only, data plane opaque | F07, F23, F62 |
-| Padre | Shallow - Turnkey marker in bundle, docs empty | F23 |
+| BullX | Shallow - bundle hosts only; CT shows a retired edge API | F07, F23, F62, F69 |
+| Padre | Shallow - Turnkey marker in bundle, docs empty; CT maps five services | F23, F69 |
 | Maestro | Shallow - homepage only | F06 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
 | DEX Screener | Medium - API reference and WebSockets docs | F48 |
@@ -2664,7 +2697,7 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 27 unique sources, re-checked 2026-11-19 by scripts/sources-check.mjs: 26 resolve, 1 is bot-gated (dead sources fail --check and must be removed). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 30 unique sources, re-checked 2026-11-19 by scripts/sources-check.mjs: 29 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
@@ -2674,6 +2707,8 @@ Every URL cited in this report. 27 unique sources, re-checked 2026-11-19 by scri
 | 200 | <https://arxiv.org/abs/2610.39458> |
 | 200 | <https://bags.fm> |
 | 200 | <https://bubblemaps.io> |
+| 200 | <https://bullx.io> |
+| 200 | <https://crt.sh/> |
 | 200 | <https://docs.axiom.trade> |
 | 200 | <https://docs.bonkbot.io/rewards/cashback> |
 | 200 | <https://docs.gmgn.ai> |
@@ -2690,6 +2725,7 @@ Every URL cited in this report. 27 unique sources, re-checked 2026-11-19 by scri
 | 200 | <https://kolscan.io> |
 | 200 | <https://letsbonk.fun> |
 | 200 | <https://lunarcrush.com/api4> |
+| 200 | <https://padre.gg> |
 | 200 | <https://privy.io> |
 | 403 | <https://pump.fun> |
 | 200 | <https://tierzero.dev/blog/real-time-solana-data-pipeline-kafka-clickhouse> |

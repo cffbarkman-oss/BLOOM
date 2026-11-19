@@ -221,8 +221,8 @@ if (summary === null) {
 
 // Appendix B states counts that its own table contains
 const appendix = text.split("## Appendix B")[1] ?? "";
-const sourceRows = [...appendix.matchAll(/^\| (\d{3}|gated|dead) \| <([^>]+)> \|$/gm)].map((m) => ({ status: m[1], url: m[2] }));
-const sourceClaim = text.match(/Every URL cited in this report\. (\d+) unique sources, re-checked (\d{4}-\d{2}-\d{2})[^:]*: (\d+) resolve, (\d+) is bot-gated/);
+const sourceRows = [...appendix.matchAll(/^\| (\d{3}|0|gated|dead) \| <([^>]+)> \|$/gm)].map((m) => ({ status: m[1], url: m[2] }));
+const sourceClaim = text.match(/Every URL cited in this report\. (\d+) unique sources, re-checked (\d{4}-\d{2}-\d{2})[^:]*: (\d+) resolve, (\d+) bot-gated, (\d+) dead/);
 if (sourceClaim === null) {
   errors.push("the Appendix B summary line is missing or unparseable");
 } else {
@@ -231,9 +231,11 @@ if (sourceClaim === null) {
     date: sourceClaim[2],
     resolve: Number(sourceClaim[3]),
     gated: Number(sourceClaim[4]),
+    dead: Number(sourceClaim[5]),
   };
   const resolved = sourceRows.filter((row) => row.status === "200").length;
-  const gated = sourceRows.filter((row) => row.status !== "200").length;
+  const gated = sourceRows.filter((row) => row.status === "403" || row.status === "gated").length;
+  const dead = sourceRows.filter((row) => row.status === "0" || row.status === "dead").length;
   if (claimed.total !== sourceRows.length) {
     errors.push("Appendix B claims " + claimed.total + " sources but lists " + sourceRows.length);
   }
@@ -242,6 +244,9 @@ if (sourceClaim === null) {
   }
   if (claimed.gated !== gated) {
     errors.push("Appendix B claims " + claimed.gated + " gated but the table has " + gated);
+  }
+  if (claimed.dead !== dead) {
+    errors.push("Appendix B claims " + claimed.dead + " dead but the table has " + dead);
   }
   for (const row of sourceRows) {
     if (!/^https?:\/\//.test(row.url)) errors.push("Appendix B row is not a URL: " + row.url);

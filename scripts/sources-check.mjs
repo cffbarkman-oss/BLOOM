@@ -39,12 +39,13 @@ if (rows.length === 0) {
   process.exit(1);
 }
 
-async function probe(url) {
+async function probe(url, attempt = 1) {
   try {
     const response = await fetch(url, {
       method: "GET",
       redirect: "follow",
-      signal: AbortSignal.timeout(8_000),
+      // some sources (crt.sh among them) are simply slow; 8s called them dead when they were not
+      signal: AbortSignal.timeout(15_000),
       headers: { "user-agent": "bark-recon source check (one request per source)" },
     });
     const status = response.status;
@@ -53,6 +54,11 @@ async function probe(url) {
     if (status === 401 || status === 403 || status === 429) return { outcome: "gated", status };
     return { outcome: "dead", status };
   } catch (error) {
+    // one retry, because a network blip should not become a permanent "dead" in a generated table
+    if (attempt === 1) {
+      await new Promise((resolve) => setTimeout(resolve, 750));
+      return probe(url, 2);
+    }
     return { outcome: "dead", status: 0, error: error instanceof Error ? error.message : String(error) };
   }
 }
@@ -102,9 +108,9 @@ if (process.argv.includes("--update")) {
   const today = new Date().toISOString().slice(0, 10);
   const sentence =
     "Every URL cited in this report. " + results.length + " unique sources, re-checked " + today +
-    " by scripts/sources-check.mjs: " + ok.length + " resolve, " + gated.length +
-    (gated.length === 1 ? " is bot-gated" : " are bot-gated") +
-    " (dead sources fail --check and must be removed). This appendix is regenerated, not hand-maintained.";
+    " by scripts/sources-check.mjs: " + ok.length + " resolve, " + gated.length + " bot-gated, " +
+    dead.length + " dead (dead sources fail --check and must be removed or explained). " +
+    "This appendix is regenerated, not hand-maintained.";
   const NL = String.fromCharCode(10);
   const outLines = rewritten.split(NL);
   const at = outLines.findIndex((line) => line.startsWith("Every URL cited in this report."));
