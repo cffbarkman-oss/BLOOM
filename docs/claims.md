@@ -24,7 +24,7 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 15 | Graduated-token coverage via PumpSwap | built | 24 | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial | 32 | lookalike detector built; signed claims not |
 | 17 | PnL from balance deltas | partial | 15 | reconcileSwap compares deltas; no portfolio PnL |
-| 18 | Public explainable metrics API | partial | 12 | HTTP contract as data; no server |
+| 18 | Public explainable metrics API | partial | 18 | route table plus a server answering health, trades and candles; token page and auth unimplemented |
 | 19 | Honeypot detection via sell simulation | partial | 10 | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial | 7 | span schema, percentiles and budgets built; no production data yet |
 | 21 | Wallet Standard integration | partial | 8 | capability checks and deterministic selection built; host integration not wired |

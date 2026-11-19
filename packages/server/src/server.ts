@@ -1,0 +1,144 @@
+/**
+ * The HTTP surface.
+ *
+ * @bark/api defined ten routes as a table. This serves the ones the file store can actually answer,
+ * and returns 501 with a reason for the ones it cannot. That distinction is the entire point: a
+ * route that returns an empty object looks implemented, and an empty object is indistinguishable
+ * from "no data" to every client.
+ *
+ * Auth routes answer 401 rather than 501, because they are specified and gated, not missing.
+ */
+
+import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
+import { buildCandles, type Interval } from "@bark/chart";
+import type { FileEventStore } from "@bark/runner";
+
+export interface ServerOptions {
+  store: FileEventStore;
+  /** Override for tests; defaults to Date.now. */
+  now?: () => number;
+}
+
+interface RouteContext {
+  req: IncomingMessage;
+  res: ServerResponse;
+  url: URL;
+  params: Record<string, string>;
+  store: FileEventStore;
+  now: number;
+}
+
+/** Bigints become strings: JSON has no integer wide enough for lamports. */
+function replacer(_key: string, value: unknown): unknown {
+  return typeof value === "bigint" ? value.toString() : value;
+}
+
+function json(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
+  const payload = JSON.stringify(body, replacer);
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": Buffer.byteLength(payload),
+    ...headers,
+  });
+  res.end(payload);
+}
+
+function tooManyRequests(res: ServerResponse, requestId: string, headers: Record<string, string>): void {
+  json(res, 429, apiError("rate_limited", "rate limit exceeded for this window", requestId), headers);
+}
+
+export function createServer(options: ServerOptions): Server {
+  const now = options.now ?? (() => Math.floor(Date.now() / 1000));
+  let limit = 120;
+  let remaining = 120;
+  let resetAt = now() + 60;
+
+  return createHttpServer((req, res) => {
+    const requestId = "req-" + Math.random().toString(36).slice(2, 10);
+    const at = now();
+    const state = consume(limit, remaining, resetAt, at);
+    remaining = state.remaining;
+    resetAt = state.resetAt;
+    const headers = rateLimitHeaders(state);
+
+    if (isExhausted(state)) {
+      tooManyRequests(res, requestId, headers);
+      return;
+    }
+
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const match = matchRoute((req.method ?? "GET") as "GET" | "POST", url.pathname);
+    if (match === null) {
+      json(res, 404, apiError("not_found", "no route for " + url.pathname, requestId), headers);
+      return;
+    }
+
+    if (match.route.auth === "key") {
+      json(res, 401, apiError("unauthorized", "this route requires an API key", requestId), headers);
+      return;
+    }
+
+    const ctx: RouteContext = { req, res, url, params: match.params, store: options.store, now: at };
+    try {
+      dispatch(match.route.path, ctx, requestId, headers);
+    } catch (error) {
+      json(
+        res,
+        500,
+        apiError("internal", error instanceof Error ? error.message : "unexpected failure", requestId),
+        headers,
+      );
+    }
+  });
+}
+
+function dispatch(path: string, ctx: RouteContext, requestId: string, headers: Record<string, string>): void {
+  const { res, url, params, store } = ctx;
+
+  if (path === "/health") {
+    json(
+      res,
+      200,
+      { status: "ok", events: store.size(), lastEventAt: store.all().slice(-1)[0]?.blockTime ?? null },
+      headers,
+    );
+    return;
+  }
+
+  if (path === "/trades") {
+    const mint = url.searchParams.get("mint") ?? undefined;
+    const limitParam = Number(url.searchParams.get("limit") ?? "50");
+    const cursor = url.searchParams.get("cursor") ?? undefined;
+    const events = store
+      .all()
+      .filter((event) => event.kind === "trade" && (mint === undefined || event.mint === mint))
+      .sort((a, b) => (b.slot === a.slot ? b.index - a.index : b.slot - a.slot));
+    json(res, 200, paginate(events, limitParam, cursor), headers);
+    return;
+  }
+
+  if (path === "/tokens/:mint/candles") {
+    const mint = params.mint ?? "";
+    const interval = (url.searchParams.get("interval") ?? "1m") as Interval;
+    const candles = buildCandles(store.tradesFor(mint), interval);
+    json(res, 200, { mint, interval, candles }, headers);
+    return;
+  }
+
+  if (path === "/tokens/:mint") {
+    json(
+      res,
+      501,
+      apiError(
+        "internal",
+        "the token page needs cost, risk and launch inputs that this store does not hold",
+        requestId,
+      ),
+      headers,
+    );
+    return;
+  }
+
+  json(res, 501, apiError("internal", "route specified but not implemented by this server", requestId), headers);
+}

@@ -162,9 +162,10 @@
       "title": "Public explainable metrics API",
       "status": "partial",
       "packages": [
-        "api"
+        "api",
+        "server"
       ],
-      "evidence": "HTTP contract as data; no server"
+      "evidence": "route table plus a server answering health, trades and candles; token page and auth unimplemented"
     },
     {
       "rank": 19,

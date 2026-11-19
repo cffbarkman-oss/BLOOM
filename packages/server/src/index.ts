@@ -1,0 +1,8 @@
+/**
+ * @bark/server - the read routes, over a file store.
+ *
+ * Implements what the store can answer; says 501 with a reason for what it cannot. An empty object
+ * would be indistinguishable from "no data" to every client.
+ */
+
+export * from "./server.js";

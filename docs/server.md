@@ -1,0 +1,55 @@
+# The server
+
+@bark/api defined ten routes as a table. packages/server answers the ones the file store can
+actually answer, and returns **501 with a reason** for the ones it cannot.
+
+That distinction is the whole point. A route that returns an empty object looks implemented, and to
+every client an empty object is indistinguishable from "no data".
+
+---
+
+## What is served
+
+| Route | Answer |
+| --- | --- |
+| GET /health | ok, event count, last event time |
+| GET /trades?mint&limit&cursor | paginated trade events, newest first |
+| GET /tokens/:mint/candles?interval | candles built from stored trades |
+| GET /tokens/:mint | **501** - needs cost, risk and launch inputs the store does not hold |
+| POST /orders, GET /wallets/:address | **401** - specified and gated, not missing |
+| anything else defined in the table | **501** - specified, not implemented |
+
+The 401 versus 501 split matters: an auth route that returns "not implemented" teaches a client the
+wrong thing about the product.
+
+---
+
+## Two implementation details worth stating
+
+**Bigints serialize as strings.** JSON has no integer wide enough for lamports, and a candle volume
+rounded by the serializer would be a silent data corruption. The replacer is one line and the reason
+is in a comment.
+
+**Rate limits are real, not decorative.** Every response carries RateLimit-Limit, Remaining and
+Reset; an exhausted window returns 429 with the standard error envelope. The counters are per
+process here, which is honest for a single-process server and wrong for a fleet - that is a
+deployment note, not a bug.
+
+---
+
+## What it deliberately is not
+
+- **Not authenticated.** There is no key check yet; auth routes refuse rather than pretend.
+- **Not the token page.** That route needs cost, risk, launch and flow inputs, which come from
+  providers and intelligence, not from stored events.
+- **Not clustered.** In-memory counters and a file store mean one process. That is the correct scope
+  for proving the interface.
+
+---
+
+## Tests
+
+Six tests run against a real socket on an ephemeral port: health with a rate-limit header, cursor
+pagination across two pages with no overlap, candles from stored trades, the token page route
+returning 501 with its reason, an auth route returning 401 for POST, and an unknown path returning
+404 with an error envelope carrying a request id.
