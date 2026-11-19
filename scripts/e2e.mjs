@@ -36,7 +36,7 @@ import { runMigrationScenario } from "../packages/integration/dist/src/scenario.
 import { evaluateGates } from "../packages/execution/dist/src/gates.js";
 import { issueKey, KeyStore, parseAuthorization } from "../packages/auth/dist/src/keys.js";
 import { computePosition } from "../packages/pnl/dist/src/pnl.js";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { tradesFromEvents } from "../packages/stream/dist/src/trades.js";
@@ -341,6 +341,29 @@ for (const step of steps) {
 const failed = steps.filter((s) => !s.ok);
 console.log("");
 console.log(steps.length - failed.length + "/" + steps.length + " steps passed");
+
+// The step list is part of the contract: a renamed, removed or replaced step changes what the
+// harness proves, even when every remaining step passes. Same guard as the calibration figures.
+const goldenPath = "docs/e2e-golden.json";
+const golden = { mode: "dry run", steps: steps.map((step) => step.name) };
+if (process.argv.includes("--golden")) {
+  writeFileSync(goldenPath, JSON.stringify(golden, null, 2) + "\n", "utf8");
+  console.log("wrote " + goldenPath);
+} else if (process.argv.includes("--check")) {
+  const expected = JSON.parse(readFileSync(goldenPath, "utf8"));
+  if (JSON.stringify(expected) !== JSON.stringify(golden)) {
+    console.log("");
+    console.log("e2e step list changed:");
+    const before = new Set(expected.steps);
+    const after = new Set(golden.steps);
+    for (const name of golden.steps) if (!before.has(name)) console.log("  + " + name);
+    for (const name of expected.steps) if (!after.has(name)) console.log("  - " + name);
+    console.log("  if this is intentional, run: node scripts/e2e.mjs --dry-run --golden");
+    process.exit(1);
+  }
+  console.log("e2e step list matches the golden file");
+}
+
 if (failed.length > 0) {
   process.exit(1);
 }

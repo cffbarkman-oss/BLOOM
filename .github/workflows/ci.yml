@@ -29,5 +29,5 @@ jobs:
       - run: node scripts/map-check.mjs
       - run: node scripts/calibration.mjs --check
       - run: npm run test:system
-      - run: node scripts/e2e.mjs --dry-run
+      - run: node scripts/e2e.mjs --dry-run --check
       - run: npm test

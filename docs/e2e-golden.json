@@ -1,0 +1,21 @@
+{
+  "mode": "dry run",
+  "steps": [
+    "chart: candles from trades",
+    "chart: markers from launch config",
+    "tokenpage: compose a page",
+    "simulate: build and classify",
+    "eval: confusion matrix",
+    "rewards: cashback tier",
+    "launch: fee schedule and config",
+    "txbuilder: launch plan",
+    "indexer: transactions to candles",
+    "runner+orders: snapshot to keeper fire",
+    "pnl: events to fills to position",
+    "attribution: refuse a fee the venue cannot honour",
+    "gates: refuse a stale quote before signing",
+    "auth: a key is issued once and verified, not stored",
+    "pumpfun: a truncated log line is counted, not thrown",
+    "migration: one history across two programs"
+  ]
+}

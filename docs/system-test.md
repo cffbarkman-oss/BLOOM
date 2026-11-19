@@ -107,3 +107,25 @@ regression where expiry swallows the whole batch fails here rather than in produ
 A pipeline that throws on the first bad transaction is as broken as one that stores it, and only a
 combined scenario can tell the difference.
 
+
+---
+
+## The step list is a contract
+
+The harness reports sixteen steps and each one can fail loudly. What it could not catch is a step
+being **renamed, removed or replaced by one that trivially passes** - the run would stay green while
+proving less.
+
+`--check` compares the step names to `docs/e2e-golden.json` and prints the difference:
+
+```text
+e2e step list changed:
+  + chart: candles from trades
+  - a step that no longer exists
+  if this is intentional, run: node scripts/e2e.mjs --dry-run --golden
+```
+
+CI runs `node scripts/e2e.mjs --dry-run --check`, so the suite fails if the coverage of the harness
+shrinks. **A step that disappears is a guarantee that disappears**, and a green run is exactly when
+nobody looks.
+
