@@ -17,7 +17,7 @@ import {
 } from "@bark/pumpfun";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
-import { parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
+import { parseHolderConfig, parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
@@ -52,7 +52,7 @@ const USAGE = [
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
-  "  bark-recon page <mint> [--store events.jsonl] [--launch launch.json] [--risks risks.json] [--out chart.svg]",
+  "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--out chart.svg]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -200,7 +200,22 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
       fail("page: could not read risks: " + (error instanceof Error ? error.message : String(error)), 2);
     }
   }
-  const facts = summarisePage(trades, candles, launch, risks);
+  let holders = null;
+  const holdersPath = process.argv.includes("--holders") ? (process.argv[process.argv.indexOf("--holders") + 1] ?? "") : "";
+  if (holdersPath.length > 0) {
+    if (!existsSync(holdersPath)) fail("page: no such holders file: " + holdersPath, 2);
+    try {
+      const parsedHolders = parseHolderConfig(JSON.parse(readFileSync(holdersPath, "utf8")));
+      if (parsedHolders.problems.length > 0) {
+        for (const problem of parsedHolders.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
+        fail("page: the holders file has " + parsedHolders.problems.length + " problem(s)", 2);
+      }
+      holders = parsedHolders.config;
+    } catch (error) {
+      fail("page: could not read holders: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  }
+  const facts = summarisePage(trades, candles, launch, risks, holders);
   const summary = summariseCandles(candles);
   if (json) {
     process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary }, null, 2) + String.fromCharCode(10));

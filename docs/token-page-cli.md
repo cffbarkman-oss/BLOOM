@@ -106,3 +106,22 @@ them. The parser refuses anything it cannot print honestly:
 A malformed file exits 2 and names the problem; the page never renders a partial risk list as if it
 were complete. And the render says "supplied by file (not fetched)" because where a fact came from is
 part of the fact.
+
+---
+
+## Supplying holder concentration
+
+    bark-recon page <mint> --holders holders.json
+
+    holders    top 10 hold 66.0% of supply, HHI 0.212 (from the supplied file)
+
+The file is { "supply": "...", "holders": [{ "owner": "...", "amount": "..." }] }, and the arithmetic
+is the same analyseConcentration already tested in @bark/market-intel: no second implementation of
+HHI.
+
+The parser refuses a duplicate owner, a zero amount, a zero supply, and a holder list that yields no
+usable entries. A duplicated owner double-counts their share, which is the one mistake concentration
+math cannot detect afterwards.
+
+With launch, risks and holders all supplied, the not-shown list is exactly identity and authenticity -
+the two facts that need a provider and cannot be configured from public chain state alone.

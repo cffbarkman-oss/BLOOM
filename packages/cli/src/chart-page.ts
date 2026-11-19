@@ -49,7 +49,7 @@ export function renderCandleSummary(summary: CandleSummary, mint: string, store:
       (summary.change === null ? " (change needs two candles)" : " (" + (summary.change * 100).toFixed(1) + "% over this window)"),
     "  range      " + (summary.low as number).toPrecision(6) + " .. " + (summary.high as number).toPrecision(6),
     "",
-    "  chart only: identity and concentration come from config, not from here",
+    "  chart only: identity comes from config, not from here",
     "  the percentage describes the stored window, not the token's life",
   );
   return lines.join(NL);
@@ -72,6 +72,8 @@ export interface PageFacts {
   phase: string | null;
   /** Supplied risk factors; null means not configured, never an empty list pretending to be clean. */
   risks: RiskFactor[] | null;
+  /** Concentration from a supplied snapshot; null means not configured. */
+  concentration: { top10Share: number; hhi: number } | null;
   /** Facts the page would show that this command cannot know without config. */
   missing: string[];
 }
@@ -89,14 +91,16 @@ export function summarisePage(
   candles: Array<{ time: number }>,
   launch: LaunchFacts | null = null,
   risks: RiskFactor[] | null = null,
+  holders: HolderConfig | null = null,
 ): PageFacts {
   const times = trades.map((trade) => trade.timestamp).filter((time) => Number.isFinite(time));
   const firstAt = times.length === 0 ? null : Math.min(...times);
   const lastAt = times.length === 0 ? null : Math.max(...times);
   const lastPrice = trades.length === 0 ? null : (trades[trades.length - 1] as { price: number }).price;
-  const missing = ["identity", "holder concentration", "authenticity"];
+  const missing = ["identity", "authenticity"];
   if (launch === null) missing.unshift("launch phase");
   if (risks === null) missing.splice(missing.indexOf("identity") + 1, 0, "risk factors");
+  if (holders === null) missing.push("holder concentration");
   return {
     trades: trades.length,
     candles: candles.length,
@@ -106,6 +110,10 @@ export function summarisePage(
     lastPrice,
     phase: launch === null ? null : launchPhase(launch),
     risks,
+    concentration: holders === null ? null : (() => {
+      const report = concentrationOf(holders);
+      return { top10Share: report.topShares["10"] ?? 0, hhi: report.hhi };
+    })(),
     missing,
   };
 }
@@ -128,6 +136,9 @@ export function renderPageFacts(facts: PageFacts, mint: string, store: string): 
   }
   if (facts.risks !== null && facts.risks.length > 0) {
     lines.push(renderRisks(facts.risks));
+  }
+  if (facts.concentration !== null) {
+    lines.push("  holders    top 10 hold " + (facts.concentration.top10Share * 100).toFixed(1) + "% of supply, HHI " + facts.concentration.hhi.toFixed(3) + " (from the supplied file)");
   }
   lines.push("", "  not shown  " + facts.missing.join(", ") + " (need config, not inferred)");
   return lines.join(NL);
@@ -196,5 +207,85 @@ export function renderRisks(risks: RiskFactor[]): string {
   const lines = ["  risks      " + risks.length + " supplied by file (not fetched):"];
   for (const risk of risks) lines.push("             [" + risk.severity + "] " + risk.id + ": " + risk.sentence);
   return lines.join(String.fromCharCode(10));
+}
+
+
+import { analyseConcentration, type ConcentrationReport, type HolderBalance } from "@bark/market-intel";
+
+export interface HolderConfig {
+  supply: bigint;
+  holders: HolderBalance[];
+}
+
+export interface HolderParse {
+  config: HolderConfig | null;
+  problems: string[];
+}
+
+/**
+ * Read a holder snapshot from a supplied file.
+ *
+ * Concentration is arithmetic over amounts and supply, so it needs both and invents neither. The
+ * parser refuses a missing supply, a non-numeric amount, and a duplicate owner - a duplicated holder
+ * double-counts their share, which is the one arithmetic mistake this analysis cannot detect later.
+ */
+export function parseHolderConfig(payload: unknown): HolderParse {
+  if (typeof payload !== "object" || payload === null) {
+    return { config: null, problems: ["holders: expected an object with supply and holders"] };
+  }
+  const record = payload as Record<string, unknown>;
+  const problems: string[] = [];
+  let supply: bigint;
+  try {
+    supply = BigInt(String(record["supply"] ?? ""));
+  } catch {
+    return { config: null, problems: ["holders: supply must be an integer string"] };
+  }
+  if (supply <= 0n) problems.push("holders: supply must be positive");
+  if (!Array.isArray(record["holders"])) {
+    return { config: null, problems: [...problems, "holders: holders must be an array"] };
+  }
+  const seen = new Set<string>();
+  const holders: HolderBalance[] = [];
+  for (const entry of record["holders"] as unknown[]) {
+    if (typeof entry !== "object" || entry === null) {
+      problems.push("holder entry: not an object");
+      continue;
+    }
+    const item = entry as Record<string, unknown>;
+    const owner = item["owner"] ?? item["address"];
+    if (typeof owner !== "string" || owner.length < 32) {
+      problems.push("holder entry: owner is missing or too short");
+      continue;
+    }
+    if (seen.has(owner)) {
+      problems.push("holder " + owner.slice(0, 8) + ": duplicate owner");
+      continue;
+    }
+    let amount: bigint;
+    try {
+      amount = BigInt(String(item["amount"] ?? ""));
+    } catch {
+      problems.push("holder " + owner.slice(0, 8) + ": amount must be an integer string");
+      continue;
+    }
+    if (amount <= 0n) {
+      problems.push("holder " + owner.slice(0, 8) + ": amount must be positive");
+      continue;
+    }
+    seen.add(owner);
+    holders.push({ owner, amount });
+  }
+  if (holders.length === 0) problems.push("holders: no usable holder entries");
+  return { config: problems.length === 0 ? { supply, holders } : null, problems };
+}
+
+export function concentrationOf(config: HolderConfig): ConcentrationReport {
+  return analyseConcentration(config.holders, config.supply, { topCuts: [10] });
+}
+
+export function renderConcentration(report: ConcentrationReport): string {
+  const top10 = report.topShares["10"] ?? 0;
+  return "  holders    top 10 hold " + (top10 * 100).toFixed(1) + "% of supply, HHI " + report.hhi.toFixed(3) + " (from the supplied file)";
 }
 
