@@ -286,9 +286,54 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     return;
   }
 
+  if (path === "/tokens/search") {
+    const query = (url.searchParams.get("q") ?? "").trim();
+    const limitParam = Number(url.searchParams.get("limit") ?? "20");
+    const limit = Number.isFinite(limitParam) ? Math.min(100, Math.max(1, Math.trunc(limitParam))) : 20;
+
+    // search over what is indexed: a mint with trades. Identity is not in the event stream, so a
+    // result names the mint and its activity rather than inventing a symbol nobody stored.
+    const counts = new Map<string, { trades: number; lastTradeAt: number }>();
+    for (const event of store.snapshot()) {
+      if (event.kind !== "trade" || event.mint === undefined) continue;
+      const entry = counts.get(event.mint) ?? { trades: 0, lastTradeAt: 0 };
+      entry.trades += 1;
+      if (event.blockTime > entry.lastTradeAt) entry.lastTradeAt = event.blockTime;
+      counts.set(event.mint, entry);
+    }
+    const results = [...counts.entries()]
+      .filter(([mint]) => query.length === 0 || mint.includes(query))
+      .map(([mint, entry]) => ({ mint, ...entry }))
+      .sort((a, b) => b.trades - a.trades || a.mint.localeCompare(b.mint))
+      .slice(0, limit);
+    json(res, 200, { query, results, total: counts.size }, headers);
+    return;
+  }
+
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
     json(res, 200, deriveTokenMetrics([...store.snapshot()], params.mint ?? ""), headers);
+    return;
+  }
+
+  if (path === "/tokens/:mint/markers") {
+    const mint = params.mint ?? "";
+    // markers come from events that carry them, never from price heuristics: an empty array means
+    // "no launch, graduation or fee-change event is stored", which is different from "no markers"
+    const events = store.snapshot().filter((event) => event.mint === mint && event.kind !== "trade");
+    const markers = events
+      .sort((a, b) => (a.slot === b.slot ? a.index - b.index : a.slot - b.slot))
+      .map((event) => {
+        const payload = event.payload as { label?: string; amount?: string } | undefined;
+        return {
+          time: event.blockTime,
+          kind: event.kind,
+          label: payload?.label ?? event.kind,
+          ...(payload?.amount === undefined ? {} : { amount: payload.amount }),
+          source: event.source,
+        };
+      });
+    json(res, 200, { mint, markers, events: events.length }, headers);
     return;
   }
 

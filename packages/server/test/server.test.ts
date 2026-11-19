@@ -133,6 +133,67 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
+test("search returns indexed mints by activity, not invented symbols", async () => {
+  const all = await fetch(base + "/tokens/search");
+  assert.equal(all.status, 200);
+  const body = (await all.json()) as { results: Array<{ mint: string; trades: number }>; total: number };
+  assert.equal(body.total, 1);
+  assert.equal(body.results[0]?.mint, MINT);
+  assert.equal(body.results[0]?.trades, 4);
+
+  const miss = await fetch(base + "/tokens/search?q=zzz");
+  const empty = (await miss.json()) as { results: unknown[] };
+  assert.deepEqual(empty.results, []);
+
+  const hit = await fetch(base + "/tokens/search?q=" + MINT.slice(0, 6));
+  const found = (await hit.json()) as { results: unknown[] };
+  assert.equal(found.results.length, 1);
+});
+
+test("markers come from non-trade events, not from price heuristics", async () => {
+  const empty = await fetch(base + "/tokens/" + MINT + "/markers");
+  assert.equal(empty.status, 200);
+  const none = (await empty.json()) as { markers: unknown[]; events: number };
+  assert.deepEqual(none.markers, [], "a store of trades has no markers");
+  assert.equal(none.events, 0);
+
+  // a graduation event is what makes a marker exist
+  const own = createServer({
+    store: (() => {
+      const s = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-markers-")), "e.jsonl"));
+      s.append([
+        {
+          id: "g-1",
+          kind: "graduation",
+          source: "pumpswap",
+          mint: MINT,
+          slot: 20,
+          index: 0,
+          blockTime: 1_700_000_060,
+          payload: { label: "graduated to PumpSwap", amount: "1000" },
+        } as never,
+      ]);
+      return s;
+    })(),
+  });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const response = await fetch("http://127.0.0.1:" + address.port + "/tokens/" + MINT + "/markers");
+    const body = (await response.json()) as {
+      markers: Array<{ time: number; kind: string; label: string; source: string }>;
+    };
+    assert.equal(body.markers.length, 1);
+    assert.equal(body.markers[0]?.kind, "graduation");
+    assert.equal(body.markers[0]?.label, "graduated to PumpSwap");
+    assert.equal(body.markers[0]?.source, "pumpswap");
+    assert.equal(body.markers[0]?.time, 1_700_000_060);
+  } finally {
+    own.close();
+  }
+});
+
 test("metrics are derived from stored events without registration", async () => {
   const response = await fetch(base + "/tokens/" + MINT + "/metrics");
   assert.equal(response.status, 200);

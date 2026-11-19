@@ -131,11 +131,19 @@ function segments(path: string): string[] {
   return path.split("/").filter((s) => s.length > 0);
 }
 
+/** Number of literal segments in a pattern; higher wins. */
+function staticSegments(path: string): number {
+  return segments(path).filter((part) => !part.startsWith(":")).length;
+}
+
 /** Matches a method and path against the table, extracting params. */
 export function matchRoute(method: Method, path: string): RouteMatch | null {
   const request = segments(path);
-  for (const route of ROUTES) {
-    if (route.method !== method) continue;
+  // static segments beat params: /tokens/search must not be captured by /tokens/:mint
+  const candidates = ROUTES.filter((route) => route.method === method).sort(
+    (a, b) => staticSegments(b.path) - staticSegments(a.path),
+  );
+  for (const route of candidates) {
     const pattern = segments(route.path);
     if (pattern.length !== request.length) continue;
     const params: Record<string, string> = {};
