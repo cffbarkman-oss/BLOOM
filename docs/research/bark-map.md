@@ -2294,7 +2294,7 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | TP/SL and trailing | V | ? | ? | - | ? | - | - | - | BUILT (evaluator) |
 | Migration sniping | V | V | - | - | ? | - | - | - | O (event trigger) |
 | Copy trading | ? | ? | V | - | ? | - | - | - | not built |
-| Alerts | V | ? | ? | ? | ? | - | - | ? | not built |
+| Alerts | V | ? | ? | ? | ? | - | - | ? | partial (rules, no delivery) |
 | Wallet labels | ? | V | V | V | - | - | - | - | BUILT (provenance) |
 | PnL | ? | V | ? | V | ? | - | - | ? | partial |
 | Holder graph / clusters | ? | V (trader scan) | V (profiles) | V | - | - | - | - | BUILT (provenance) |

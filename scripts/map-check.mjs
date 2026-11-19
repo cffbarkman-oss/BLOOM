@@ -155,7 +155,11 @@ if (matrixStart < 0) {
       errors.push("matrix column '" + column + "' does not appear in the coverage audit");
     }
   }
-  const allowed = /^(V|O|\?|-|—|n\/a|deferred)$|^(V|O|-) \(.*\)$|^(BUILT( \(.*\))?|partial|not built)$/;
+  // a cell is a state, or a state with a parenthetical qualifier; anything else is a typo
+  const allowed = (cell) =>
+    /^(V|O|\?|-|—|n\/a|deferred)$/.test(cell) ||
+    /^(V|O|-) \(.*\)$/.test(cell) ||
+    /^(BUILT( \(.*\))?|partial( \(.*\))?|not built)$/.test(cell);
   for (const line of matrixBlock.slice(2)) {
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
     if (cells.length !== header.length) {
@@ -163,7 +167,7 @@ if (matrixStart < 0) {
       continue;
     }
     for (const cell of cells.slice(1)) {
-      if (!allowed.test(cell)) errors.push("matrix cell '" + cell + "' in row '" + cells[0] + "' is not a known symbol");
+      if (!allowed(cell)) errors.push("matrix cell '" + cell + "' in row '" + cells[0] + "' is not a known symbol");
     }
   }
 }
