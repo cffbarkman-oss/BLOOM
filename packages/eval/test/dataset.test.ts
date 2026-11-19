@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { readStoredMints, joinDataset, renderJoin } from "../src/dataset.js";
 import type { LabelRecord } from "../src/labelling.js";
 
-const event = (mint: string, ts = 1) => JSON.stringify({ mint, kind: "trade", payload: { timestamp: ts } });
+const event = (mint: string, ts = 1) => JSON.stringify({ mint, kind: "trade", blockTime: ts, payload: {} });
 const label = (mint: string, verdict: LabelRecord["verdict"]): LabelRecord => ({ mint, verdict, verifier: "cb", labelledAt: "2026-11-19T15:00:00Z", notes: "checked", evidence: [] });
 
 test("store lines group into per-mint counts and skip lines without a mint", () => {
@@ -40,3 +40,8 @@ test("the report names what was dropped", () => {
   assert.match(text, /a label naming a mint the store never saw is not a data point/);
 });
 
+
+test("the envelope blockTime is the timestamp, not the payload", () => {
+  const stored = readStoredMints(JSON.stringify({ mint: "A", kind: "trade", blockTime: 1795094520, payload: { price: 1 } }));
+  assert.equal(stored.mints[0]?.lastTradeAt, 1795094520);
+});

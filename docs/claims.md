@@ -39,7 +39,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | the per-user vendor is free where the per-signature vendor is not | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
 | 23 | Risk factors inline | built | 47 | security factors name each authority separately | GoPlus factors, one per authority |
 | 24 | Own indexer + ClickHouse | partial-code | 84 | a failed transaction is skipped, not indexed as a trade | indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades |
-| 25 | Publish a labelled benchmark | partial-human | 32 | a detector that flags everything has perfect recall and useless precision | harness, temporal split, two pre-registered threshold rules and a declared synthetic run; real labels still missing |
+| 25 | Publish a labelled benchmark | partial-human | 33 | a detector that flags everything has perfect recall and useless precision | harness, temporal split, two pre-registered threshold rules and a declared synthetic run; real labels still missing |
 
 **Totals:** 11 built, 8 partial-code, 5 partial-deploy, 1 partial-human of 25 ranked items.
 

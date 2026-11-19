@@ -90,3 +90,17 @@ observation, so a file that looks fine but is half-empty cannot pass as a datase
 The thresholds are conservative and stated: 40 rows, 10 per class, and every row timed. Smaller
 files are not errors - they are earlier - but they are not scoreable, and the tool says which gap to
 close next. Exit 1 when anything blocks, so a dataset cannot look finished by being small.
+
+---
+
+## Where the timestamp actually lives
+
+The first export reported "timestamps 0 of 1 present" against a real store, and the fault was the
+reader, not the store: events carry blockTime on the envelope, and the reader was looking for a
+payload.timestamp that the decoder never writes.
+
+Fixed to read blockTime first with payload.timestamp as a fallback. The same dataset now reports
+"timestamps 1 of 1 present", and the only remaining blockers are the honest ones: one row, one class.
+
+This is worth recording because the audit did its job twice: it flagged a real defect, and the defect
+turned out to be in the newest code rather than the oldest.

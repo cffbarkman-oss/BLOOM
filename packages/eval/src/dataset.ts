@@ -43,13 +43,14 @@ export function readStoredMints(text: string): { mints: StoredMint[]; malformed:
     const trimmed = line.trim();
     if (trimmed.length === 0) continue;
     try {
-      const record = JSON.parse(trimmed) as { mint?: unknown; payload?: { timestamp?: unknown } | null };
+      const record = JSON.parse(trimmed) as { mint?: unknown; blockTime?: unknown; payload?: { timestamp?: unknown } | null };
       const mint = typeof record.mint === "string" ? record.mint : null;
       if (mint === null) {
         malformed += 1;
         continue;
       }
-      const timestamp = record.payload?.timestamp;
+      // the envelope carries the block time; payload.timestamp is only a fallback for other writers
+      const timestamp = typeof record.blockTime === "number" ? record.blockTime : record.payload?.timestamp;
       const at = typeof timestamp === "number" && Number.isFinite(timestamp) ? timestamp : null;
       const existing = byMint.get(mint);
       if (existing === undefined) {
