@@ -1,5 +1,7 @@
 # bark-recon
 
+> **New here?** Read [docs/state-of-the-project.md](docs/state-of-the-project.md) first: a three-minute summary of what is verified, what is assumed, and what to do next.
+
 Reverse-engineered building blocks for **Bark**.
 
 This repository is a working lab, not a product. Every package here is written to be lifted
