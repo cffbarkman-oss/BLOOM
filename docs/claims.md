@@ -15,7 +15,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 1 | Own the decoder layer | built | 97 | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 37 | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
-| 4 | Execution state machine + settlement reconciliation | built | 26 | eight-state machine with slot, settlement reconciliation, and seven pre-submission gates |
+| 4 | Execution state machine + settlement reconciliation | built | 26 | eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |
 | 5 | Concentration, clustering, bundle detection | built | 37 | HHI, top-N, union-find clusters, bundle heuristics |
 | 6 | Decaying fee schedule | built | 52 | fixed, linear and exponential with floor convergence |
 | 7 | Reserved supply with staged release | built | 52 | rounds summing to 10000 bps, floored once |

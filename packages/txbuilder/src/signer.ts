@@ -44,13 +44,37 @@ export function verifySignature(message: Uint8Array, signature: Uint8Array, publ
   return cryptoVerify(null, message, key, Buffer.from(signature));
 }
 
+export class UnsupportedVersionError extends Error {
+  public override readonly name = "UnsupportedVersionError";
+  public readonly version: number;
+  constructor(version: number) {
+    super(
+      "cannot assemble a v" + version + " transaction: signatures belong at the end of a v1 message, " +
+        "and this builder emits the signature-first layout",
+    );
+    this.version = version;
+  }
+}
+
 /**
  * Assembles the wire transaction: a signature count, the signatures, then the message.
+ *
+ * Refuses a v1 message (0x81). The layout differs fundamentally - signatures move to the end and
+ * addresses are inline - so concatenating would produce bytes that look like a transaction and fail
+ * verification. Refusing before signing is the difference between an error and a lost fee.
  *
  * Signatures are ordered to match the message's required signers; this helper takes them in that
  * order and refuses a mismatch rather than producing a transaction that fails on chain.
  */
 export function assembleTransaction(message: Uint8Array, signatures: Uint8Array[], required: number): Uint8Array {
+  if (message.length === 0) {
+    throw new Error("cannot assemble an empty message");
+  }
+  const first = message[0]!;
+  if ((first & 0x80) !== 0) {
+    const version = first & 0x7f;
+    if (version === 1) throw new UnsupportedVersionError(1);
+  }
   if (signatures.length !== required) {
     throw new Error("expected " + required + " signatures, got " + signatures.length);
   }

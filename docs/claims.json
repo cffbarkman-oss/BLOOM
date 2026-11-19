@@ -38,7 +38,7 @@
       "packages": [
         "execution"
       ],
-      "evidence": "eight-state machine with slot, settlement reconciliation, and seven pre-submission gates"
+      "evidence": "eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1"
     },
     {
       "rank": 5,

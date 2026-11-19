@@ -103,3 +103,30 @@ Most decoders parse logs, which are version-agnostic. Requiring a version would 
 ("legacy" when they never asked) or to fail. Optional reporting lets a decoder that *can* see the
 serialized transaction contribute the fact, and leaves the rest silent instead of guessing.
 
+
+---
+
+## The builder side: refused before signing
+
+The decoder round trip has a mirror image. `assembleTransaction` **refuses a v1 message** with a typed
+error:
+
+~~~ts
+assembleTransaction(message, signatures, required)
+  -> Uint8Array                       // legacy and v0
+  -> throws UnsupportedVersionError   // v1
+~~~
+
+The reason is not caution, it is layout: v1 puts signatures **at the end** and addresses inline, so
+concatenating signature-count + signatures + message produces bytes that look like a transaction and
+fail verification. **Refusing before signing is the difference between an error and a lost fee.**
+
+| Message first byte | Meaning | Builder |
+| --- | --- | --- |
+| below 0x80 | legacy | assembles |
+| 0x80 | v0 | assembles |
+| 0x81 | v1 | **refused** |
+
+An empty message is refused too, because "no message" and "a message with no instructions" are both
+bugs that would otherwise surface as a cluster rejection.
+
