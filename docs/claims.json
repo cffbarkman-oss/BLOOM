@@ -154,9 +154,10 @@
       "title": "PnL from balance deltas",
       "status": "partial",
       "packages": [
-        "execution"
+        "execution",
+        "pnl"
       ],
-      "evidence": "reconcileSwap compares deltas; no portfolio PnL"
+      "evidence": "FIFO cost basis, portfolio aggregation and unvalued-mint reporting; fills not yet derived from events"
     },
     {
       "rank": 18,
