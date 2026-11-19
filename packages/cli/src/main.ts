@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { SolanaRpc, decodeAccountData, decodeTokenAccount } from "@bark/solana";
+import { FileEventStore } from "@bark/runner";
 import { decodePool } from "@bark/pumpswap";
 import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, JupiterSwapVenue, securityFactors } from "@bark/venues";
 import { renderPool } from "./pool.js";
@@ -16,6 +17,8 @@ import {
 } from "@bark/pumpfun";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
+import { renderCandleSummary, summariseCandles } from "./chart-page.js";
+import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -49,6 +52,7 @@ const USAGE = [
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
+  "  bark-recon page <mint> [--store events.jsonl] [--out chart.svg] [--json]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -159,6 +163,23 @@ async function runPropose(mint: string, holdersPath: string, labelsPath: string,
   if (outPath.length > 0) {
     writeFileSync(outPath, JSON.stringify(set.proposals.map((proposal) => proposal.rule), null, 1) + String.fromCharCode(10));
     process.stdout.write("wrote " + outPath + " (" + set.proposals.length + " rule(s))" + String.fromCharCode(10));
+  }
+}
+
+async function runPage(mint: string, storePath: string, outPath: string, json: boolean): Promise<void> {
+  if (!existsSync(storePath)) fail("page: no such store: " + storePath, 2);
+  const store = new FileEventStore(storePath);
+  const trades = store.tradesFor(mint);
+  const candles = buildCandles(trades, "1m");
+  const summary = summariseCandles(candles);
+  if (json) {
+    process.stdout.write(JSON.stringify({ mint, ...summary }, null, 2) + String.fromCharCode(10));
+  } else {
+    process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));
+  }
+  if (outPath.length > 0 && candles.length > 0) {
+    writeFileSync(outPath, renderCandlesSvg(candles));
+    process.stdout.write("wrote " + outPath + " (" + candles.length + " candle(s))" + String.fromCharCode(10));
   }
 }
 
@@ -654,6 +675,15 @@ async function main(): Promise<void> {
   }
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
+  if (args.command === "page") {
+    const valueOf = (flag: string): string => {
+      const index = process.argv.indexOf(flag);
+      return index >= 0 ? (process.argv[index + 1] ?? "") : "";
+    };
+    await runPage(args.target, valueOf("--store").length > 0 ? valueOf("--store") : ".bark-data/events.jsonl", valueOf("--out"), args.json);
+    return;
+  }
+
   if (args.command === "alerts") {
     const valueOf = (flag: string): string => {
       const index = process.argv.indexOf(flag);
