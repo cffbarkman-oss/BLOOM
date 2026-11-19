@@ -129,3 +129,20 @@ CI runs `node scripts/e2e.mjs --dry-run --check`, so the suite fails if the cove
 shrinks. **A step that disappears is a guarantee that disappears**, and a green run is exactly when
 nobody looks.
 
+
+---
+
+## One harness, not two
+
+`scripts/runner-demo.mjs` printed a demonstration and asserted nothing. Its two genuinely unique
+properties - **replaying a batch stores nothing twice**, and **a page composed from what the runner
+stored** - are now steps in `scripts/e2e.mjs`:
+
+| Step | Asserts |
+| --- | --- |
+| runner: replaying a batch stores nothing twice | second pass stores 0, counts 2 duplicates, store stays at 2 |
+| runner: a page composed from the store | phase is curve, one candle, highest risk surfaced |
+
+The demo script is deleted. **A demonstration that cannot fail belongs in a document, not in the
+repository's scripts** - and two harnesses mean two places to keep honest.
+

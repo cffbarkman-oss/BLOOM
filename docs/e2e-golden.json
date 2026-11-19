@@ -9,6 +9,8 @@
     "rewards: cashback tier",
     "launch: fee schedule and config",
     "txbuilder: launch plan",
+    "runner: replaying a batch stores nothing twice",
+    "runner: a page composed from the store",
     "indexer: transactions to candles",
     "runner+orders: snapshot to keeper fire",
     "pnl: events to fills to position",

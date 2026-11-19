@@ -28,6 +28,7 @@ import { buildLaunchPlan, assertPlanOrder } from "../packages/txbuilder/dist/src
 import { indexTransactions } from "../packages/indexer/dist/src/indexer.js";
 import { FileEventStore } from "../packages/runner/dist/src/store.js";
 import { marketFromStore } from "../packages/runner/dist/src/market.js";
+import { pageFromStore, runOnce } from "../packages/runner/dist/src/runner.js";
 import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
 import { fillsFromEvents } from "../packages/pnl/dist/src/fills.js";
 import { checkFee } from "../packages/venues/dist/src/attribution.js";
@@ -165,6 +166,55 @@ record("txbuilder: launch plan", () => {
   });
   assertPlanOrder(plan);
   return plan.length + " instructions, revoke last";
+});
+
+
+record("runner: replaying a batch stores nothing twice", () => {
+  const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-e2e-runner-")), "events.jsonl"));
+  const transactions = [1, 2].map((n) => ({
+    signature: "replay-" + n,
+    slot: n,
+    blockTime: 1_700_000_000 + n,
+    transaction: { message: { accountKeys: ["A", "B"] } },
+    meta: { err: null },
+  }));
+  const decode = () => [{ mint: MINT, price: 1, baseSize: 10n, quoteSize: 10n }];
+  const first = runOnce(store, transactions, "pumpfun", decode);
+  const second = runOnce(store, transactions, "pumpfun", decode);
+  if (first.stats.stored !== 2) throw new Error("first pass stored " + first.stats.stored);
+  if (second.stats.stored !== 0 || second.stats.duplicates !== 2) {
+    throw new Error("replay was not idempotent: stored " + second.stats.stored + ", duplicates " + second.stats.duplicates);
+  }
+  if (store.size() !== 2) throw new Error("store grew on replay");
+  return "2 stored once, replay counted " + second.stats.duplicates + " duplicates";
+});
+
+record("runner: a page composed from the store", () => {
+  const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-e2e-page-")), "events.jsonl"));
+  runOnce(
+    store,
+    [{ signature: "page-1", slot: 1, blockTime: 1_700_000_000, transaction: { message: { accountKeys: ["A", "B"] } }, meta: { err: null } }],
+    "pumpfun",
+    () => [{ mint: MINT, price: 1.5, baseSize: 10n, quoteSize: 15n }],
+  );
+  const page = pageFromStore(
+    store,
+    MINT,
+    {
+      identity: { mint: MINT, symbol: "BONK", name: "Bonk", decimals: 5 },
+      cost: { platformFeeBps: 95, priorityLamports: 1_000n, rentLamports: 2_000n, totalLamports: 3_000n },
+      risks: [{ id: "mint-authority", severity: "medium", sentence: "mint authority is live" }],
+      concentration: { holders: 10, top10Bps: 4_100, hhi: 0.08 },
+      flow: { lateBuyerNetLamports: -5_000n, earlyBuyerNetLamports: 12_000n, topClusterVolumeBps: 1_800 },
+      launch: { targetLamports: 85_000_000_000n, raisedLamports: 40_000_000_000n, reservedReleasedBps: 0 },
+      authenticity: { verified: false, warnings: ["creator claim not signed"] },
+    },
+    1_700_001_000,
+  );
+  if (page.phase !== "curve") throw new Error("wrong phase: " + page.phase);
+  if (page.candles.length !== 1) throw new Error("expected one candle, got " + page.candles.length);
+  if (page.highestRisk?.id !== "mint-authority") throw new Error("highest risk not surfaced");
+  return "phase " + page.phase + ", 1 candle, risk " + page.highestRisk.id;
 });
 
 record("indexer: transactions to candles", () => {
