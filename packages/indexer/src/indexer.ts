@@ -1,0 +1,109 @@
+/**
+ * Reference indexer.
+ *
+ * The event contract (packages/stream) was defined before anything produced it, which is the wrong
+ * order for a contract: an interface nobody implements is a guess. This is a deliberately small
+ * implementation that turns RPC transaction responses into envelopes, so the contract is proven
+ * against something real before a database, a queue or a streaming tier is chosen.
+ *
+ * It has no persistence, no network and no scheduler. Those are deployment decisions; the shape of
+ * the data is not.
+ */
+
+import { dedupe, eventId, orderEvents, type EventEnvelope, type EventSource } from "@bark/stream";
+
+/** The subset of an RPC getTransaction result this indexer needs. */
+export interface RpcTransaction {
+  signature: string;
+  slot: number;
+  blockTime: number | null;
+  transaction: {
+    message: { accountKeys: string[] };
+  };
+  meta: {
+    err: unknown;
+    logMessages?: string[] | null;
+    innerInstructions?: unknown;
+  } | null;
+}
+
+export interface DecodedTrade {
+  mint: string;
+  pool?: string;
+  price: number;
+  baseSize: bigint;
+  quoteSize: bigint;
+}
+
+/** Turns one transaction into trades, or null when it carries none this indexer understands. */
+export type TradeDecoder = (tx: RpcTransaction) => DecodedTrade[] | null;
+
+export interface IndexerOptions {
+  source: EventSource;
+  decode: TradeDecoder;
+  /** Called for every transaction the decoder could not classify, for observability. */
+  onUnclassified?: (tx: RpcTransaction) => void;
+}
+
+export interface IndexStats {
+  seen: number;
+  indexed: number;
+  failed: number;
+  unclassified: number;
+  deduped: number;
+}
+
+export interface IndexResult {
+  events: EventEnvelope[];
+  stats: IndexStats;
+}
+
+/**
+ * Indexes a batch of transactions.
+ *
+ * Failed transactions are skipped rather than indexed with an error payload: a reverted swap moved
+ * no funds, so a "trade" event for it would put volume on a chart that never happened.
+ */
+export function indexTransactions(transactions: RpcTransaction[], options: IndexerOptions): IndexResult {
+  const events: EventEnvelope[] = [];
+  const stats: IndexStats = { seen: transactions.length, indexed: 0, failed: 0, unclassified: 0, deduped: 0 };
+
+  for (const tx of transactions) {
+    if (tx.meta === null || tx.meta.err !== null) {
+      stats.failed += 1;
+      continue;
+    }
+    if (tx.blockTime === null) {
+      stats.unclassified += 1;
+      options.onUnclassified?.(tx);
+      continue;
+    }
+
+    const trades = options.decode(tx);
+    if (trades === null || trades.length === 0) {
+      stats.unclassified += 1;
+      options.onUnclassified?.(tx);
+      continue;
+    }
+
+    trades.forEach((trade, index) => {
+      events.push({
+        id: eventId(tx.signature, index),
+        kind: "trade",
+        source: options.source,
+        slot: tx.slot,
+        index,
+        blockTime: tx.blockTime as number,
+        signature: tx.signature,
+        mint: trade.mint,
+        pool: trade.pool,
+        payload: { price: trade.price, baseSize: trade.baseSize, quoteSize: trade.quoteSize },
+      });
+    });
+    stats.indexed += 1;
+  }
+
+  const unique = dedupe(orderEvents(events));
+  stats.deduped = events.length - unique.length;
+  return { events: unique, stats };
+}

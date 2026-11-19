@@ -25,6 +25,8 @@ import { tierForVolume } from "../packages/rewards/dist/src/cashback.js";
 import { feeAtPeriod } from "../packages/launch/dist/src/fee-schedule.js";
 import { validateLaunchConfig } from "../packages/launch/dist/src/config.js";
 import { buildLaunchPlan, assertPlanOrder } from "../packages/txbuilder/dist/src/launch-plan.js";
+import { indexTransactions } from "../packages/indexer/dist/src/indexer.js";
+import { tradesFromEvents } from "../packages/stream/dist/src/trades.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const DRY = process.argv.includes("--dry-run") || !process.argv.includes("--live");
@@ -150,6 +152,27 @@ record("txbuilder: launch plan", () => {
   });
   assertPlanOrder(plan);
   return plan.length + " instructions, revoke last";
+});
+
+record("indexer: transactions to candles", () => {
+  const { events, stats } = indexTransactions(
+    [
+      {
+        signature: "sig-e2e",
+        slot: 100,
+        blockTime: 1_700_000_000,
+        transaction: { message: { accountKeys: ["A", "B"] } },
+        meta: { err: null },
+      },
+    ],
+    {
+      source: "pumpfun",
+      decode: () => [{ mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", price: 1.5, baseSize: 10n, quoteSize: 15n }],
+    },
+  );
+  const candles = buildCandles(tradesFromEvents(events), "1m");
+  if (events.length !== 1 || candles.length !== 1) throw new Error("pipeline broken");
+  return stats.indexed + " indexed, " + candles.length + " candle";
 });
 
 // ---- 2. live steps, only with --live ----

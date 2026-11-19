@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { indexTransactions, type RpcTransaction } from "../src/indexer.js";
+
+const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+
+function tx(overrides: Partial<RpcTransaction> = {}): RpcTransaction {
+  return {
+    signature: "sig-1",
+    slot: 100,
+    blockTime: 1_700_000_000,
+    transaction: { message: { accountKeys: ["A", "B", "C"] } },
+    meta: { err: null, logMessages: [] },
+    ...overrides,
+  };
+}
+
+const decode = (t: RpcTransaction) =>
+  t.transaction.message.accountKeys.includes("B")
+    ? [{ mint: MINT, price: 1.5, baseSize: 10n, quoteSize: 15n }]
+    : null;
+
+test("a transaction becomes one envelope per trade", () => {
+  const { events, stats } = indexTransactions([tx()], { source: "pumpfun", decode });
+  assert.equal(events.length, 1);
+  assert.equal(events[0]?.id, "sig-1:0");
+  assert.equal(events[0]?.kind, "trade");
+  assert.equal(events[0]?.slot, 100);
+  assert.equal(events[0]?.blockTime, 1_700_000_000);
+  assert.equal(events[0]?.mint, MINT);
+  assert.equal(stats.indexed, 1);
+});
+
+test("a failed transaction is skipped, not indexed as a trade", () => {
+  const { events, stats } = indexTransactions([tx({ meta: { err: { InstructionError: [0, "x"] } } })], {
+    source: "pumpfun",
+    decode,
+  });
+  assert.equal(events.length, 0);
+  assert.equal(stats.failed, 1);
+});
+
+test("a transaction with no decode result is counted as unclassified", () => {
+  let notified = 0;
+  const { events, stats } = indexTransactions([tx({ transaction: { message: { accountKeys: ["A", "C"] } } })], {
+    source: "pumpfun",
+    decode,
+    onUnclassified: () => {
+      notified += 1;
+    },
+  });
+  assert.equal(events.length, 0);
+  assert.equal(stats.unclassified, 1);
+  assert.equal(notified, 1);
+});
+
+test("a replay of the same batch is deduplicated", () => {
+  const batch = [tx({ signature: "sig-a" }), tx({ signature: "sig-b", slot: 101 })];
+  const first = indexTransactions(batch, { source: "pumpfun", decode });
+  const replay = indexTransactions([...batch, ...batch], { source: "pumpfun", decode });
+  assert.equal(first.events.length, 2);
+  assert.equal(replay.events.length, 2);
+  assert.equal(replay.stats.deduped, 2);
+});
+
+test("events are ordered by slot regardless of arrival order", () => {
+  const { events } = indexTransactions(
+    [tx({ signature: "late", slot: 200 }), tx({ signature: "early", slot: 100 })],
+    { source: "pumpfun", decode },
+  );
+  assert.deepEqual(events.map((e) => e.signature), ["early", "late"]);
+});
+
+test("a null block time is not indexed", () => {
+  const { events, stats } = indexTransactions([tx({ blockTime: null })], { source: "pumpfun", decode });
+  assert.equal(events.length, 0);
+  assert.equal(stats.unclassified, 1);
+});
+
+test("stats count everything the batch contained", () => {
+  const { stats } = indexTransactions(
+    [
+      tx({ signature: "ok" }),
+      tx({ signature: "bad", meta: { err: "boom" } }),
+      tx({ signature: "unknown", transaction: { message: { accountKeys: ["Z"] } } }),
+    ],
+    { source: "pumpfun", decode },
+  );
+  assert.deepEqual(stats, { seen: 3, indexed: 1, failed: 1, unclassified: 1, deduped: 0 });
+});

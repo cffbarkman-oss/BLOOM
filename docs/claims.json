@@ -218,7 +218,7 @@
       "packages": [
         "stream"
       ],
-      "evidence": "event contract built; no indexer or store"
+      "evidence": "event contract plus a reference indexer over RPC fixtures; no store or runner"
     },
     {
       "rank": 25,

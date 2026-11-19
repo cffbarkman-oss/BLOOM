@@ -30,7 +30,7 @@ the CI step fails otherwise. This is the difference between a status report and 
 | 21 | Wallet Standard integration | partial | 8 | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial | 11 | requirements and deterministic selection built; provider not chosen, no SDK wired |
 | 23 | Risk factors inline | built | 28 | GoPlus factors, one per authority |
-| 24 | Own indexer + ClickHouse | partial | 11 | event contract built; no indexer or store |
+| 24 | Own indexer + ClickHouse | partial | 11 | event contract plus a reference indexer over RPC fixtures; no store or runner |
 | 25 | Publish a labelled benchmark | partial | 12 | harness built; labels and a pre-registered rule missing |
 
 **Totals:** 11 built, 14 partial, 0 prose, 0 deferred of 25 ranked items.
