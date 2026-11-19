@@ -84,3 +84,25 @@ The two generated-artifact checks run before either test step because they are t
 under a second each, and they catch the two things that make a green build a lie - a claim without
 code, and a document that no longer matches the repository.
 
+
+---
+
+## Failure injection
+
+The happy-path scenario proves the stages connect. The failure scenario proves the pipeline **keeps
+going** when they don't - which is a different claim, and the one that matters at 3am.
+
+| Injected failure | Required behaviour | Asserted |
+| --- | --- | --- |
+| a reverted transaction | skipped, never indexed as a trade | 1 skipped, 1 stored |
+| a trade with a zero price | counted as malformed, extraction survives | 1 malformed |
+| an order past its expiry | reported expired while a live order still fires | expired: [expired], fired: [live] |
+| a claim tampered after signing | fails with a *specific* reason | bad-signature |
+| a label with no source | rejected before storage | >0 rejected, 0 stored |
+
+The interesting assertion is the third: an expired order and a live one are ticked **together**, so a
+regression where expiry swallows the whole batch fails here rather than in production.
+
+A pipeline that throws on the first bad transaction is as broken as one that stores it, and only a
+combined scenario can tell the difference.
+

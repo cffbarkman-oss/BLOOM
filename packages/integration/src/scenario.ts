@@ -157,3 +157,110 @@ export function runScenario(): ScenarioReport {
     pagePhase: page.phase,
   };
 }
+
+export interface FailureReport {
+  /** A reverted transaction must not become an event. */
+  failedTransactionsSkipped: number;
+  eventsStored: number;
+  /** Trades with an unusable payload must be counted, not crash the extraction. */
+  malformedTrades: number;
+  /** Orders past their expiry must be reported as expired, not fired. */
+  expiredOrders: string[];
+  firedOrders: string[];
+  /** A claim tampered with after signing must fail with a named reason. */
+  tamperedClaimReason: string;
+  /** Labels without a source must be rejected before storage. */
+  rejectedLabels: number;
+  labelsStored: number;
+}
+
+/**
+ * Runs the same pipeline with every failure the map says must be survivable.
+ *
+ * Each stage already has a unit test for its own error path. This runs them together, because the
+ * interesting question is not "does validation work" but "does the system keep going" - a pipeline
+ * that throws on the first bad transaction is as broken as one that stores it.
+ */
+export function runFailureScenario(): FailureReport {
+  const trader = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
+
+  // 1. one good transaction and one that reverted
+  const good: RpcTransaction = {
+    signature: "sig-good",
+    slot: 1,
+    blockTime: NOW,
+    transaction: { message: { accountKeys: [trader, MINT] } },
+    meta: { err: null },
+  };
+  const reverted: RpcTransaction = {
+    signature: "sig-reverted",
+    slot: 2,
+    blockTime: NOW + 1,
+    transaction: { message: { accountKeys: [trader, MINT] } },
+    meta: { err: { InstructionError: [3, "slippage"] } },
+  };
+  const indexed = indexTransactions([good, reverted], {
+    source: "pumpfun",
+    decode: (tx) => [
+      {
+        mint: MINT,
+        price: 10,
+        baseSize: 100n,
+        quoteSize: 1_000n,
+        trader,
+        side: tx.signature === "sig-good" ? "buy" : "sell",
+      },
+    ],
+  });
+  const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-fail-")), "events.jsonl"));
+  store.append(indexed.events);
+
+  // 2. a malformed trade alongside the good ones
+  const extraction = fillsFromEvents([
+    ...store.all(),
+    { id: "bad:0", kind: "trade", blockTime: NOW, mint: MINT, payload: { price: 0, baseSize: 1n, quoteSize: 1n, trader, side: "buy" } },
+  ]);
+
+  // 3. an expired order must be reported, not fired
+  const expired: Order = {
+    id: "expired",
+    mint: MINT,
+    side: "buy",
+    sizeLamports: 1_000_000n,
+    trigger: { kind: "immediate" },
+    settings: { slippageBps: 100, priorityLamports: 1n },
+    createdAt: NOW - 1_000,
+    expiresAt: NOW - 1,
+    status: "open",
+  };
+  const live: Order = { ...expired, id: "live", expiresAt: undefined };
+  const ticked = tick([expired, live], { now: NOW }, emptyState());
+
+  // 4. a claim tampered with after signing
+  const seed = new Uint8Array(32).fill(13);
+  const keypair = keypairFromSeed(seed);
+  const creator = new PublicKey(keypair.publicKey).toBase58();
+  const signed = signClaim(
+    { version: 1, mint: MINT, creator, name: "Original", symbol: SYMBOL, signedAt: NOW - 5 },
+    seed,
+  );
+  const tampered = verifyClaim({ ...signed, name: "Copycat" }, { now: NOW });
+
+  // 5. a label with no source must not be stored
+  const labelStore = new FileLabelStore(join(mkdtempSync(join(tmpdir(), "bark-fail-labels-")), "labels.jsonl"));
+  const added = labelStore.add([
+    { address: trader, label: "someone", kind: "personal", source: " ", confidence: 0.5, observedAt: NOW },
+  ]);
+
+  return {
+    failedTransactionsSkipped: indexed.stats.failed,
+    eventsStored: store.size(),
+    malformedTrades: extraction.malformed,
+    expiredOrders: ticked.expired.map((e) => e.order.id),
+    firedOrders: ticked.fired.map((f) => f.order.id),
+    tamperedClaimReason: tampered.valid ? "none" : tampered.reason,
+    rejectedLabels: added.rejected.length,
+    labelsStored: labelStore.size(),
+  };
+}
+
