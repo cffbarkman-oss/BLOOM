@@ -20,6 +20,7 @@ import { renderHolders } from "./holders.js";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
+import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { fetchHealth, lagMetricMismatch, parseLagSeries, renderLagReport } from "./lag.js";
 
 const USAGE = [
@@ -158,11 +159,10 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
       process.stdout.write(point.at + "  lag " + point.value + "s  events " + lastEvents + NL);
     },
   });
-  if (run.unmeasured > 0) process.stdout.write("  unmeasured " + run.unmeasured + " read(s): no indexer or no batch yet (not written as zeros)" + NL);
+
   const samples = points.map((point) => ({ at: point.at, values: { lagSeconds: point.lagSeconds } }));
   process.stdout.write(renderLagReport({ summary: summarize(samples, "lagSeconds"), gaps: seriesGaps(samples, 5000), malformed: 0, path: out, expectedIntervalMs: 5000 }) + NL);
-  const failures = run.failures;
-  if (failures > 0) process.stdout.write("  fetch failures " + failures + " (not written as samples)" + NL);
+  process.stdout.write(runNotes(run));
 }
 
 async function runBasis(pair: string, json: boolean, chain: boolean, watchSeconds: number, outPathArg: string, summaryPath = ""): Promise<void> {
@@ -479,24 +479,14 @@ async function main(): Promise<void> {
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
   if (args.command === "lag") {
-    const at = process.argv.indexOf("--summary");
-    const summaryPath = at >= 0 ? (process.argv[at + 1] ?? "") : "";
-    const serverAt = process.argv.indexOf("--server");
-    const server = serverAt >= 0 ? (process.argv[serverAt + 1] ?? "http://127.0.0.1:8080") : "http://127.0.0.1:8080";
-    const watchAt = process.argv.indexOf("--watch");
-    const watchSeconds = watchAt >= 0 ? Number(process.argv[watchAt + 1] ?? "30") : 30;
-    await runLag(server, Number.isFinite(watchSeconds) && watchSeconds > 0 ? watchSeconds : 30, args.outPath, summaryPath);
+    const flags = readSeriesFlags(process.argv.slice(2), { watchSeconds: 30, server: "http://127.0.0.1:8080" });
+    await runLag(flags.server, flags.watchSeconds, flags.outPath, flags.summaryPath);
     return;
   }
 
   if (args.command === "basis") {
-    const summaryAt = process.argv.indexOf("--summary");
-    const summaryPath = summaryAt >= 0 ? (process.argv[summaryAt + 1] ?? "") : "";
-    if (summaryPath.length > 0 && args.target === "summary") {
-      await runBasis("", args.json, false, 0, "", summaryPath);
-      return;
-    }
-    await runBasis(args.target, args.json, process.argv.includes("--chain"), args.watchSeconds, args.outPath, summaryPath);
+    const flags = readSeriesFlags(process.argv.slice(2), { watchSeconds: 0, server: "" });
+    await runBasis(args.target, args.json, process.argv.includes("--chain"), flags.watchSeconds, flags.outPath, flags.summaryPath);
     return;
   }
 

@@ -1,0 +1,48 @@
+import type { SampleRun } from "@bark/series";
+
+const NL = String.fromCharCode(10);
+
+export interface SeriesFlags {
+  summaryPath: string;
+  outPath: string;
+  watchSeconds: number;
+  server: string;
+}
+
+/**
+ * Flags shared by every metric command.
+ *
+ * The behaviour was unified first; this unifies the surface. A flag that exists on one metric
+ * command and not another is a small inconsistency that becomes a support question, so the parse
+ * lives here and each command decides only what to do with the values.
+ */
+export function readSeriesFlags(argv: string[], defaults: { watchSeconds: number; server: string }): SeriesFlags {
+  const valueOf = (flag: string): string => {
+    const index = argv.indexOf(flag);
+    return index >= 0 ? (argv[index + 1] ?? "") : "";
+  };
+  const watch = Number(valueOf("--watch"));
+  return {
+    summaryPath: valueOf("--summary"),
+    outPath: valueOf("--out"),
+    watchSeconds: Number.isFinite(watch) && watch > 0 ? watch : defaults.watchSeconds,
+    server: valueOf("--server").length > 0 ? valueOf("--server") : defaults.server,
+  };
+}
+
+/**
+ * The two counts a sampling run can produce that are NOT samples.
+ *
+ * Printed only when non-zero: a quiet run should stay quiet, and a reader should never have to
+ * scan past "0 failures" to find the one line that matters.
+ */
+export function runNotes(run: Pick<SampleRun, "failures" | "unmeasured">): string {
+  const lines: string[] = [];
+  if (run.unmeasured > 0) {
+    lines.push("  unmeasured " + run.unmeasured + " read(s): nothing to measure yet (not written as zeros)");
+  }
+  if (run.failures > 0) {
+    lines.push("  fetch failures " + run.failures + " (not written as samples)");
+  }
+  return lines.length === 0 ? "" : lines.join(NL) + NL;
+}
