@@ -2336,15 +2336,14 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 4. **Settlement truth.** Among the terminals whose documentation could be read, none distinguishes
    expired from reverted from landed in the UI - and the four targets that are gated (Photon, BullX,
    Bloom, Arkham) cannot be checked, so this is a claim about documented products, not all products.
-   If it holds, it is a small implementation and a large trust win.
+   If it holds, it is a small implementation and a large trust win (F64).
 5. **Auditable launch mechanics.** Reserved supply exists (Aka) but is not computable by users from
    public state in any product I could observe. Making the release schedule verifiable end to end
-   would be genuinely new.
+   would be genuinely new (F05).
 6. **Fee transparency.** No venue whose documentation could be read shows signature fee, priority
    fee, rent and platform fee together before signing - including the five whose rates are published
    (Appendix A). Jupiter's response already carries total lamport cost and its own UI does not
-   surface it, which is the clearest evidence that this is a presentation choice rather than a data
-   problem.
+   surface it, which is the clearest evidence that this is a presentation choice rather than a data problem (F03, F42).
 
 ## 4. Build plan, rewritten against the ledger
 
