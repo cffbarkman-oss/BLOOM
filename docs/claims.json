@@ -168,7 +168,7 @@
         "api",
         "server"
       ],
-      "evidence": "route table, server answering health, trades, candles, derived metrics, pages and SVG charts, plus hashed keys"
+      "evidence": "route table, server answering health, trades, candles, derived metrics, pages and SVG charts, hashed keys and per-key rate windows"
     },
     {
       "rank": 19,

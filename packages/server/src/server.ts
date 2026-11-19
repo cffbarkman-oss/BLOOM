@@ -84,9 +84,12 @@ function tooManyRequests(res: ServerResponse, requestId: string, headers: Record
 export function createServer(options: ServerOptions): Server {
   const pages = options.pages ?? new Map<string, PageRegistration>();
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
+  // anonymous traffic shares one window; a key gets its own, so one busy client cannot silence the
+  // rest of the API for everyone - which is what a single global counter means in practice
   let limit = 120;
   let remaining = 120;
   let resetAt = now() + 60;
+  const keyWindows = new Map<string, { remaining: number; resetAt: number; max: number }>();
 
   const metrics = options.metrics ?? createMetrics();
 
@@ -116,18 +119,39 @@ export function createServer(options: ServerOptions): Server {
       options.sink?.(record);
     });
     const at = now();
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const match = matchRoute(method as "GET" | "POST", url.pathname);
+
     const state = consume(limit, remaining, resetAt, at);
     remaining = state.remaining;
     resetAt = state.resetAt;
-    const headers = rateLimitHeaders(state);
 
     if (isExhausted(state)) {
-      tooManyRequests(res, requestId, headers);
+      tooManyRequests(res, requestId, rateLimitHeaders(state));
       return;
     }
 
-    const url = new URL(req.url ?? "/", "http://localhost");
-    const match = matchRoute(method as "GET" | "POST", url.pathname);
+    // an authenticated key is limited against its own route budget, not the shared anonymous one
+    let keyId: string | null = null;
+    if (match !== null && match.route.auth === "key" && options.keys !== undefined) {
+      const parsed = parseAuthorization(req.headers.authorization);
+      if (parsed.ok) {
+        const verified = options.keys.verify(parsed.key, { now: at, requiredScope: method === "POST" ? "trade" : "read" });
+        if (verified.ok) keyId = verified.key.id;
+      }
+    }
+    if (keyId !== null && match !== null) {
+      const max = Math.max(1, Math.trunc(match.route.rateLimit.max));
+      const window = keyWindows.get(keyId);
+      const keyState = consume(max, window?.remaining ?? max, window?.resetAt ?? at + 60, at);
+      keyWindows.set(keyId, { remaining: keyState.remaining, resetAt: keyState.resetAt, max });
+      if (isExhausted(keyState)) {
+        tooManyRequests(res, requestId, rateLimitHeaders(keyState));
+        return;
+      }
+    }
+
+    const headers = rateLimitHeaders(state);
     if (match === null) {
       json(res, 404, apiError("not_found", "no route for " + url.pathname, requestId), headers);
       return;

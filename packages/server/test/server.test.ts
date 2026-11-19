@@ -192,6 +192,23 @@ test("a read-only key cannot reach a write route", async () => {
   assert.match(body.error.message, /insufficient-scope/);
 });
 
+test("one key exhausting its window does not silence another", async () => {
+  const headers = { authorization: "Bearer " + tradeKey.key };
+  // the /orders route allows 20 per window; spend them
+  let last = 0;
+  for (let i = 0; i < 21; i += 1) {
+    const response = await fetch(base + "/orders", { method: "POST", headers });
+    last = response.status;
+  }
+  assert.equal(last, 429, "the 21st request is refused");
+
+  // a different key still gets an answer on a route it is scoped for
+  const other = await fetch(base + "/orders/abc", {
+    headers: { authorization: "Bearer " + readKey.key },
+  });
+  assert.notEqual(other.status, 429);
+});
+
 test("a fabricated key is refused as unknown", async () => {
   const response = await fetch(base + "/orders", {
     method: "POST",
