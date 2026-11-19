@@ -97,7 +97,18 @@ if (process.argv.includes("--update")) {
   const block = "| Status | Source |\n| --- | --- |\n" + table;
   const start = section.indexOf("| Status | Source |");
   const end = section.indexOf("\n\n", start);
-  const rewritten = section.slice(0, start) + block + section.slice(end);
+  let rewritten = section.slice(0, start) + block + section.slice(end);
+  // the sentence above the table is generated too, or it describes the previous world
+  const today = new Date().toISOString().slice(0, 10);
+  const sentence =
+    "Every URL cited in this report. " + results.length + " unique sources, re-checked " + today +
+    " by scripts/sources-check.mjs: " + ok.length + " resolve, " + gated.length +
+    (gated.length === 1 ? " is bot-gated" : " are bot-gated") +
+    " (dead sources fail --check and must be removed). This appendix is regenerated, not hand-maintained.";
+  rewritten = rewritten.replace(/Every URL cited in this report\.[^
+]*
+/, sentence + "
+");
   writeFileSync(join(ROOT, MAP), text.slice(0, text.indexOf("## Appendix B")) + rewritten, "utf8");
   console.log("appendix B rewritten with " + results.length + " rows");
 }

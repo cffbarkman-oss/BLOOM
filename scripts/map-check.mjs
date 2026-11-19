@@ -218,6 +218,36 @@ if (summary === null) {
   }
 }
 
+
+// Appendix B states counts that its own table contains
+const appendix = text.split("## Appendix B")[1] ?? "";
+const sourceRows = [...appendix.matchAll(/^\| (\d{3}|gated|dead) \| <([^>]+)> \|$/gm)].map((m) => ({ status: m[1], url: m[2] }));
+const sourceClaim = text.match(/Every URL cited in this report\. (\d+) unique sources, re-checked (\d{4}-\d{2}-\d{2})[^:]*: (\d+) resolve, (\d+) is bot-gated/);
+if (sourceClaim === null) {
+  errors.push("the Appendix B summary line is missing or unparseable");
+} else {
+  const claimed = {
+    total: Number(sourceClaim[1]),
+    date: sourceClaim[2],
+    resolve: Number(sourceClaim[3]),
+    gated: Number(sourceClaim[4]),
+  };
+  const resolved = sourceRows.filter((row) => row.status === "200").length;
+  const gated = sourceRows.filter((row) => row.status !== "200").length;
+  if (claimed.total !== sourceRows.length) {
+    errors.push("Appendix B claims " + claimed.total + " sources but lists " + sourceRows.length);
+  }
+  if (claimed.resolve !== resolved) {
+    errors.push("Appendix B claims " + claimed.resolve + " resolve but the table has " + resolved);
+  }
+  if (claimed.gated !== gated) {
+    errors.push("Appendix B claims " + claimed.gated + " gated but the table has " + gated);
+  }
+  for (const row of sourceRows) {
+    if (!/^https?:\/\//.test(row.url)) errors.push("Appendix B row is not a URL: " + row.url);
+  }
+}
+
 const checkOnly = process.argv.includes("--check");
 if (errors.length > 0) {
   console.log("map references failed:");
