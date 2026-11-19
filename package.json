@@ -23,7 +23,8 @@
     "check:map": "node scripts/map-check.mjs",
     "check:sources": "node scripts/sources-check.mjs --check",
     "calibrate": "node scripts/calibration.mjs",
-    "calibrate:check": "node scripts/calibration.mjs --check"
+    "calibrate:check": "node scripts/calibration.mjs --check",
+    "pretest": "node scripts/index.mjs --check"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
