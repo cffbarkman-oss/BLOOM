@@ -58,3 +58,33 @@ two-phase commit between decision and delivery or a retry queue — both real de
 Five, all offline: a non-firing decision sends nothing, a firing one writes one line per channel,
 only named channels are used, a throwing channel is counted, and the file channel appends valid
 JSON.
+
+---
+
+## The engine: many rules, one event
+
+    createEngine({ rules, channels }).handle(event, eventKey) → EngineOutcome
+
+The single-rule API answers a narrow question well. An alerting service has two problems it cannot
+express, and both fail quietly:
+
+| Failure | Silent cost | What the engine does |
+| --- | --- | --- |
+| one rule's first-touch marker silencing another's | a token nobody was told about | state keyed by rule id, advanced only for the rule that fired |
+| a retried event firing twice | two notifications for one trade | duplicate keys dropped before any rule sees them |
+
+    { fired: ["a","b"], suppressed: [{ ruleId: "c", reason: "throttled" }], duplicate: false, sent: 2, failed: 0 }
+
+Suppression reasons are reported, not discarded: "throttled", "below the value threshold",
+"already alerted on this token" are the difference between a quiet system and a broken one.
+
+| Test | What it pins |
+| --- | --- |
+| two rules both fire | fan-out delivers once per rule |
+| duplicate key | retried event notifies zero times |
+| per-rule first touch | rule A cannot silence rule B |
+| throttled reason | suppression is named |
+| failing channel | per-rule failure counted, engine continues |
+
+Still absent, deliberately: live channels, persistence of the seen-key set (it is in memory), and a
+retry queue for failed deliveries.
