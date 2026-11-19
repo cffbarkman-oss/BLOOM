@@ -59,6 +59,7 @@
 - [Scope 7: open-source goldmines](#scope-7-open-source-goldmines)
 - [Scope 7: what the literature establishes](#scope-7-what-the-literature-establishes)
 - [Scope 7: engineering writeups and leads](#scope-7-engineering-writeups-and-leads)
+- [Scope 7: the package ecosystem, swept again](#scope-7-the-package-ecosystem-swept-again)
 - [1. Top 25 highest-leverage items for Bark, ranked](#1-top-25-highest-leverage-items-for-bark-ranked)
 - [2. Capability matrix, consolidated](#2-capability-matrix-consolidated)
 - [3. Gaps no competitor solves well (Bark's opportunities)](#3-gaps-no-competitor-solves-well-barks-opportunities)
@@ -71,6 +72,7 @@
 - [Appendix B: source index](#appendix-b-source-index)
 
 ---
+
 
 
 
@@ -139,6 +141,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F58 | Two launch programs publish audit trails; their own pages say audits miss the risks that matter here | Scope 2: what the audits do and do not cover |
 | F59 | Bubblemaps sells clusters, labels and scores through an API; none of it is a provenance method | Scope 5: holder graphs, and what a graph is allowed to claim |
 | F60 | Three public job boards, and where each company actually invests | Scope 3: what hiring pages reveal about the stack |
+| F61 | The ecosystem already has an indexer, an execution guard and 1,869 indicators | Scope 7: the package ecosystem, swept again |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -1988,6 +1991,44 @@ next round starts from a queue rather than from a search box.
 
 # Synthesis
 
+## Scope 7: the package ecosystem, swept again
+
+### F61 - The ecosystem already has an indexer, an execution guard and 1,869 indicators
+
+- **Category:** open source. **URLs:** registry.npmjs.org, crates.io (searched 2026-11-19)
+- **Method (OBSERVED):** both registries searched by keyword; versions, dates and licenses read from
+  the package metadata. No package was installed or executed.
+
+| Package | Version | Licence | What it would replace |
+| --- | --- | --- | --- |
+| **landed** (crate) | 0.1.0, 2026-07-30 | see crate | "fail-closed Solana transaction execution: plan, gate, submit" - the settlement-truth gap (#4) as a library |
+| **carbon-yellowstone-grpc-datasource** | 2.0.0, 2026-09-05 | see crate | a datasource for **Carbon**, an indexing framework - the build-vs-buy question for #24 |
+| **yellowstone-vixen** | 0.7.0, 2026-07-26 | see crate | a second indexing framework with a gRPC source |
+| **yellowstone-grpc-client** (crate) | 17.0.0, 2026-10-30 | see crate | the Rust streaming client Bark would otherwise write |
+| **@triton-one/yellowstone-grpc** (npm) | 10.0.0, 2026-10-31 | Apache-2.0 | the Node streaming client |
+| **pump-swap-sdk** (crate) | 0.8.0, 2026-11-02 | see crate | PumpSwap account handling - an independent read of the layout Bark decoded from observation |
+| **pumpfun** (crate) | 4.6.0, 2025-10-01 | see crate | the pump.fun program client |
+| **sol-trade-sdk** (crate) | 11.0.1, 2026-11-03 | see crate | routing and swap construction |
+| **lightweight-charts-indicators** (npm) | 0.25.0, 2026-11-18 | **MIT** | **1,869 technical indicators** for lightweight-charts, which is Apache-2.0 - the chart gap (#11) |
+| **@meteora-ag/dynamic-bonding-curve-sdk** | 2.0.0, 2026-10-15 | **MIT** | Meteora's own DBC client - a second source for the layout in F43 |
+| **@nirholas/pump-sdk** | 3.0.0, 2026-10-10 | Apache-2.0 | a third-party pump client (not official) |
+| **cabalspy** (crate) | 0.4.0, 2026-11-15 | see crate | KOL and smart-money tracking across Solana, Base and others |
+| **solwatch** (crate) | 0.1.18, 2026-07-20 | see crate | rug, freeze and bundle scanning |
+
+- **What this changes:** two of Bark's open items have an off-the-shelf answer that did not exist
+  when this map was started. The chart renderer is a licensed component plus an MIT indicator
+  library, not a project. The indexer has at least two frameworks - Carbon and Vixen - that should be
+  evaluated **before** writing one, because "we own it" and "we own the bugs in it" are the same
+  sentence.
+- **What it does not change:** the zero-dependency stance in the core packages. A decoder that
+  consumes an input exactly and returns a typed result is small, auditable and slow to break. Pulling
+  a framework into the parsing path would trade that for convenience, and the parsing path is where
+  the evidence lives.
+- **The ecosystem risk worth naming:** most of the trading SDKs above are unaudited third-party
+  packages that construct transactions. A dependency that can sign is a dependency that can steal;
+  anything on the exec path needs licence review **and** code review, not just a version pin.
+- **Tags:** OBSERVED (registry metadata), INFERRED (the build-vs-buy judgements).
+
 ## 1. Top 25 highest-leverage items for Bark, ranked
 
 > **Superseded.** This is the ranking as it stood at round 1, kept because the changes are
@@ -2133,7 +2174,8 @@ document and it is blocked on access, not capability.
 
 1. **Indexer store and scheduler** (#24). Everything downstream wants a stream that does not stop
    when the process does. Postgres for state, ClickHouse for history, a runner loop in front of the
-   existing reference indexer.
+   existing reference indexer - after evaluating **Carbon** and **Vixen** (F61), because a framework
+   that already indexes is cheaper than one Bark writes and then maintains.
 2. **Chart renderer** (#11). lightweight-charts over @bark/chart. It unblocks three other items at
    once: the token page's chart, the label and authenticity display (#13, #16), and the widget.
 3. **API auth and the token route** (#18). The route table exists and four routes answer; keys and
