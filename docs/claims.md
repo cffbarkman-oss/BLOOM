@@ -3,7 +3,9 @@
 Generated from docs/claims.json by scripts/claims.mjs. Do not edit by hand.
 
 Every item marked **built** must name a package that exists and contain at least one test;
-the CI step fails otherwise. This is the difference between a status report and a claim.
+every partial item must name a real package and evidence long enough to check; and any
+**packages/...** or **docs/...** path cited in evidence must exist. Ranks must run 1-25 with no
+gaps or duplicates.
 
 Partial statuses name **who unblocks them**: partial-code needs engineering, partial-deploy
 needs a credential or a running system, partial-human needs a person to label or decide.

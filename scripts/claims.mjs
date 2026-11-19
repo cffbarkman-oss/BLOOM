@@ -48,6 +48,15 @@ function countTests(pkg) {
 const errors = [];
 const rows = [];
 
+/**
+ * Every status makes a claim about a package, so every status is checked.
+ *
+ * "built but untested" was the only rule for twenty rounds, which left the fourteen partial items
+ * free to cite a module that had been renamed or a package that had moved. A stale evidence line is
+ * a claim that was true once.
+ */
+const MIN_EVIDENCE_LENGTH = 20;
+
 for (const item of ledger.items) {
   if (!STATUSES.has(item.status)) {
     errors.push("item " + item.rank + ": unknown status " + item.status);
@@ -67,7 +76,32 @@ for (const item of ledger.items) {
   if (item.status === "built" && item.packages.length === 0) {
     errors.push("item " + item.rank + " (" + item.title + "): marked built but names no package");
   }
+
+  // a partial item still claims code exists, so it must name at least one real package
+  if (item.status !== "prose" && item.status !== "deferred" && item.packages.length === 0) {
+    errors.push("item " + item.rank + " (" + item.title + "): " + item.status + " but names no package");
+  }
+  if ((item.evidence ?? "").trim().length < MIN_EVIDENCE_LENGTH) {
+    errors.push("item " + item.rank + " (" + item.title + "): evidence is too short to be checkable");
+  }
+
+  // every path the evidence cites must exist: a renamed module leaves a dangling claim behind
+  for (const match of (item.evidence ?? "").matchAll(/\b(packages\/[a-z-]+|docs\/[a-z-]+\.md)\b/g)) {
+    if (!existsSync(join(ROOT, match[1]))) {
+      errors.push("item " + item.rank + ": evidence cites " + match[1] + ", which does not exist");
+    }
+  }
   rows.push({ ...item, tests });
+}
+
+// ranks are the document's ordering; a gap or a duplicate makes "item 17" ambiguous
+const ranks = new Set();
+for (const item of ledger.items) {
+  if (ranks.has(item.rank)) errors.push("duplicate rank " + item.rank);
+  ranks.add(item.rank);
+}
+for (let rank = 1; rank <= 25; rank += 1) {
+  if (!ranks.has(rank)) errors.push("missing rank " + rank);
 }
 
 const counts = {};
@@ -79,7 +113,9 @@ const lines = [
   "Generated from docs/claims.json by scripts/claims.mjs. Do not edit by hand.",
   "",
   "Every item marked **built** must name a package that exists and contain at least one test;",
-  "the CI step fails otherwise. This is the difference between a status report and a claim.",
+  "every partial item must name a real package and evidence long enough to check; and any",
+  "**packages/...** or **docs/...** path cited in evidence must exist. Ranks must run 1-25 with no",
+  "gaps or duplicates.",
   "",
   "Partial statuses name **who unblocks them**: partial-code needs engineering, partial-deploy",
   "needs a credential or a running system, partial-human needs a person to label or decide.",
