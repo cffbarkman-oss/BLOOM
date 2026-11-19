@@ -5,32 +5,42 @@ Generated from docs/claims.json by scripts/claims.mjs. Do not edit by hand.
 Every item marked **built** must name a package that exists and contain at least one test;
 the CI step fails otherwise. This is the difference between a status report and a claim.
 
+Partial statuses name **who unblocks them**: partial-code needs engineering, partial-deploy
+needs a credential or a running system, partial-human needs a person to label or decide.
+
 | # | Item | Status | Tests | Evidence |
 | --- | --- | --- | --- | --- |
 | 1 | Own the decoder layer | built | 77 | curve, AMM and bags decoders with fixture tests |
-| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial | 28 | adapters exist; no key, so live calls are unverified end to end |
+| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 28 | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 45 | LaunchConfig with named validation errors |
 | 4 | Execution state machine + settlement reconciliation | built | 15 | lifecycle and reconcileSwap |
 | 5 | Concentration, clustering, bundle detection | built | 32 | HHI, top-N, union-find clusters, bundle heuristics |
 | 6 | Decaying fee schedule | built | 45 | fixed, linear and exponential with floor convergence |
 | 7 | Reserved supply with staged release | built | 45 | rounds summing to 10000 bps, floored once |
 | 8 | Milestone-based creator fees | built | 10 | monotonic rates capped at 10% |
-| 9 | Creator + holder fee routes | partial | 45 | route plan, exact payout split and claim policies built; on-chain layout undecided |
-| 10 | Order entry: pre-computed orders, total cost | partial | 29 | order state machine, expiry guard, cost preview, conditional triggers and a pure keeper tick |
-| 11 | Charting on lightweight-charts | partial | 9 | data contract built; no renderer yet |
+| 9 | Creator + holder fee routes | partial-code | 45 | route plan, exact payout split and claim policies built; on-chain layout undecided |
+| 10 | Order entry: pre-computed orders, total cost | partial-code | 29 | order state machine, expiry guard, cost preview, conditional triggers and a pure keeper tick |
+| 11 | Charting on lightweight-charts | partial-code | 9 | data contract built; no renderer yet |
 | 12 | Referral graph + tiered cashback | built | 10 | tiers, three-level split with ceiling, dust to platform |
-| 13 | Wallet labels with provenance | partial | 17 | provenance, conflicts and staleness, a file-backed store, and a launch-derived label source |
+| 13 | Wallet labels with provenance | partial-code | 17 | provenance, conflicts and staleness, a file-backed store, and a launch-derived label source |
 | 14 | Live launch discovery | built | 47 | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 24 | pool model reproduces captured trades to one lamport |
-| 16 | Authenticity: lookalike + signed claims | partial | 39 | lookalike detector plus creator-signed claims verified against the deployer key |
-| 17 | PnL from balance deltas | partial | 30 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
-| 18 | Public explainable metrics API | partial | 24 | route table plus a server answering health, trades, candles and registered token pages; auth unimplemented |
-| 19 | Honeypot detection via sell simulation | partial | 10 | request builder and classifier built; live run needs a funded account |
-| 20 | Instrument the four latency gaps | partial | 7 | span schema, percentiles and budgets built; no production data yet |
-| 21 | Wallet Standard integration | partial | 8 | capability checks and deterministic selection built; host integration not wired |
-| 22 | Embedded wallets for onboarding | partial | 11 | requirements and deterministic selection built; provider not chosen, no SDK wired |
+| 16 | Authenticity: lookalike + signed claims | partial-code | 39 | lookalike detector plus creator-signed claims verified against the deployer key |
+| 17 | PnL from balance deltas | partial-deploy | 30 | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
+| 18 | Public explainable metrics API | partial-code | 24 | route table plus a server answering health, trades, candles and registered token pages; auth unimplemented |
+| 19 | Honeypot detection via sell simulation | partial-deploy | 10 | request builder and classifier built; live run needs a funded account |
+| 20 | Instrument the four latency gaps | partial-deploy | 7 | span schema, percentiles and budgets built; no production data yet |
+| 21 | Wallet Standard integration | partial-code | 8 | capability checks and deterministic selection built; host integration not wired |
+| 22 | Embedded wallets for onboarding | partial-deploy | 11 | requirements and deterministic selection built; provider not chosen, no SDK wired |
 | 23 | Risk factors inline | built | 28 | GoPlus factors, one per authority |
-| 24 | Own indexer + ClickHouse | partial | 11 | event contract, reference indexer, file store and runner; no HTTP server or scheduler |
-| 25 | Publish a labelled benchmark | partial | 12 | harness built; labels and a pre-registered rule missing |
+| 24 | Own indexer + ClickHouse | partial-code | 11 | event contract, reference indexer, file store and runner; no HTTP server or scheduler |
+| 25 | Publish a labelled benchmark | partial-human | 12 | harness built; labels and a pre-registered rule missing |
 
-**Totals:** 11 built, 14 partial, 0 prose, 0 deferred of 25 ranked items.
+**Totals:** 11 built, 8 partial-code, 5 partial-deploy, 1 partial-human of 25 ranked items.
+
+| Status | Meaning | Count |
+| --- | --- | --- |
+| built | code exists, tested, and needs nothing external | 11 |
+| partial-code | needs more engineering | 8 |
+| partial-deploy | needs a credential, validator or deployment | 5 |
+| partial-human | needs human labelling or judgement | 1 |
