@@ -125,3 +125,22 @@ math cannot detect afterwards.
 
 With launch, risks and holders all supplied, the not-shown list is exactly identity and authenticity -
 the two facts that need a provider and cannot be configured from public chain state alone.
+
+---
+
+## The whole surface is pinned
+
+    packages/cli/test/page-contract.test.ts  ↔  docs/page-golden.txt
+
+A full invocation - three trades, a launch config, two risks, a holder snapshot - is assembled and
+compared byte for byte against the golden file. The parsers have their own unit tests; this pins what
+the command prints, in order, so a reordering or a dropped line fails the build.
+
+The store path in the golden is fixture://store rather than a real path, because a golden that
+depends on where the repository lives is a golden nobody else can run.
+
+To regenerate after an intended change:
+
+    UPDATE_GOLDEN=1 node --test packages/cli/dist/test/page-contract.test.js
+
+The file is unchanged by that command today, which is the point: the surface is stable.
