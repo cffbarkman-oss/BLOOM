@@ -1,0 +1,145 @@
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import type { RpcTransaction } from "@bark/indexer";
+import { FileEventStore } from "../src/store.js";
+import { startScheduler } from "../src/scheduler.js";
+
+const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+
+function store(): FileEventStore {
+  return new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-sched-")), "events.jsonl"));
+}
+
+function tx(signature: string): RpcTransaction {
+  return {
+    signature,
+    slot: 1,
+    blockTime: 1_700_000_000,
+    transaction: { message: { accountKeys: ["A", "B"] } },
+    meta: { err: null },
+  };
+}
+
+const decode = () => [{ mint: MINT, price: 1, baseSize: 10n, quoteSize: 10n }];
+
+/** Yields to the event loop until the predicate holds, or fails after a bounded wait. */
+async function waitFor(predicate: () => boolean, label: string): Promise<void> {
+  for (let i = 0; i < 500; i += 1) {
+    if (predicate()) return;
+    await new Promise((resolve) => setTimeout(resolve, 1));
+  }
+  throw new Error("timed out waiting for " + label);
+}
+
+test("the scheduler indexes batches until stopped", async () => {
+  const events = store();
+  let fetches = 0;
+  const handle = startScheduler({
+    store: events,
+    fetchBatch: async () => {
+      fetches += 1;
+      return [tx("sig-" + fetches)];
+    },
+    decode,
+    source: "pumpfun",
+    intervalMs: 1,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, Math.min(ms, 1))),
+  });
+
+  await waitFor(() => fetches >= 3, "three fetches");
+  await handle.stop();
+
+  assert.ok(fetches >= 3);
+  assert.equal(events.size(), fetches, "every fetched batch was stored");
+  assert.equal(handle.status().running, false);
+  assert.ok(handle.status().lastSuccessAt !== null);
+});
+
+test("a failing fetch backs off exponentially up to the ceiling", async () => {
+  const delays: number[] = [];
+  let attempts = 0;
+  const handle = startScheduler({
+    store: store(),
+    fetchBatch: async () => {
+      attempts += 1;
+      throw new Error("provider down");
+    },
+    decode,
+    source: "pumpfun",
+    intervalMs: 10,
+    maxBackoffMs: 40,
+    sleep: (ms) => {
+      delays.push(ms);
+      // must yield a macrotask: a microtask-resolved sleep starves the timers waitFor needs
+      return new Promise((resolve) => setTimeout(resolve, Math.min(ms, 1)));
+    },
+  });
+
+  await waitFor(() => attempts >= 5, "five attempts");
+  await handle.stop();
+
+  assert.equal(delays[0], 20, "first failure doubles the interval");
+  assert.equal(delays[1], 40, "second failure doubles again");
+  assert.ok(delays.every((delay) => delay <= 40), "backoff is capped");
+  const status = handle.status();
+  assert.ok(status.failures >= 5);
+  assert.equal(status.lastError, "provider down");
+  assert.equal(status.lastSuccessAt, null);
+});
+
+test("status separates running from healthy", async () => {
+  let calls = 0;
+  const handle = startScheduler({
+    store: store(),
+    fetchBatch: async () => {
+      calls += 1;
+      if (calls === 1) throw new Error("first failure");
+      return [];
+    },
+    decode,
+    source: "pumpfun",
+    intervalMs: 1,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, Math.min(ms, 1))),
+  });
+
+  await waitFor(() => calls >= 3, "a recovery");
+  await handle.stop();
+
+  const status = handle.status();
+  assert.equal(status.consecutiveFailures, 0, "recovered after the failure");
+  assert.ok(status.lastSuccessAt !== null);
+  assert.equal(status.running, false);
+});
+
+test("stopping waits for an in-flight batch and stores it", async () => {
+  const events = store();
+  let release: (() => void) | null = null;
+  let fetchStarted = false;
+
+  const handle = startScheduler({
+    store: events,
+    fetchBatch: async () => {
+      fetchStarted = true;
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return [tx("late")];
+    },
+    decode,
+    source: "pumpfun",
+    intervalMs: 1,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, Math.min(ms, 1))),
+  });
+
+  await waitFor(() => fetchStarted, "the fetch to start");
+  const stopping = handle.stop();
+  release!();
+  await stopping;
+
+  // the batch that was in flight when stop was called is still written, not dropped
+  assert.equal(events.size(), 1);
+  assert.equal(handle.status().running, false);
+});

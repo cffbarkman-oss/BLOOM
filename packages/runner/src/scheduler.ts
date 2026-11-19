@@ -1,0 +1,126 @@
+/**
+ * A scheduler for the reference indexer.
+ *
+ * runOnce indexes one batch when someone calls it. That is enough for a test and useless for a
+ * deployment: the store only grows when a human or a cron job pokes it. This is the loop.
+ *
+ * Three properties worth stating, because a loop that lacks any of them is a loop that will page
+ * someone at 3am:
+ *
+ * 1. **Backoff on failure, with a ceiling.** A provider outage should not turn into a request every
+ *    200ms, and it should not silently stop either.
+ * 2. **Status that distinguishes running from healthy.** A scheduler that is looping and failing and
+ *    a scheduler that is idle look identical from the outside unless the status says so.
+ * 3. **Stop that waits.** Stopping while a batch is in flight must not write a half batch, and must
+ *    not return before the write finished.
+ */
+
+import { runOnce } from "./runner.js";
+import type { FileEventStore } from "./store.js";
+import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
+import type { EventSource } from "@bark/stream";
+
+export interface SchedulerOptions {
+  store: FileEventStore;
+  /** Fetches one batch. The caller owns pagination; this loop owns retries. */
+  fetchBatch: () => Promise<RpcTransaction[]>;
+  decode: (transaction: RpcTransaction) => DecodedTrade[];
+  source: EventSource;
+  /** Delay between successful runs. */
+  intervalMs: number;
+  /** Ceiling for exponential backoff after failures. Defaults to 30s. */
+  maxBackoffMs?: number;
+  /** Injected for tests so the loop does not need real time. */
+  sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
+  onError?: (error: unknown) => void;
+}
+
+export interface SchedulerStatus {
+  running: boolean;
+  runs: number;
+  failures: number;
+  consecutiveFailures: number;
+  lastRunAt: number | null;
+  lastSuccessAt: number | null;
+  /** Current delay before the next attempt. */
+  nextDelayMs: number;
+  lastError: string | null;
+}
+
+export interface SchedulerHandle {
+  stop(): Promise<void>;
+  status(): SchedulerStatus;
+}
+
+const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function startScheduler(options: SchedulerOptions): SchedulerHandle {
+  const sleep = options.sleep ?? defaultSleep;
+  const now = options.now ?? (() => Date.now());
+  const maxBackoffMs = options.maxBackoffMs ?? 30_000;
+
+  let running = true;
+  let runs = 0;
+  let failures = 0;
+  let consecutiveFailures = 0;
+  let lastRunAt: number | null = null;
+  let lastSuccessAt: number | null = null;
+  let nextDelayMs = options.intervalMs;
+  let lastError: string | null = null;
+  let currentBatch: Promise<void> | null = null;
+
+  const status = (): SchedulerStatus => ({
+    running,
+    runs,
+    failures,
+    consecutiveFailures,
+    lastRunAt,
+    lastSuccessAt,
+    nextDelayMs,
+    lastError,
+  });
+
+  const loop = async (): Promise<void> => {
+    while (running) {
+      const startedAt = now();
+      try {
+        const batch = await options.fetchBatch();
+        // runOnce is synchronous and appends atomically, so a stop during fetch leaves the store clean
+        if (batch.length > 0) {
+          runOnce(options.store, batch, options.source, options.decode);
+        }
+        runs += 1;
+        consecutiveFailures = 0;
+        nextDelayMs = options.intervalMs;
+        lastRunAt = startedAt;
+        lastSuccessAt = now();
+        lastError = null;
+      } catch (error) {
+        failures += 1;
+        consecutiveFailures += 1;
+        lastRunAt = startedAt;
+        lastError = error instanceof Error ? error.message : String(error);
+        nextDelayMs = Math.min(options.intervalMs * 2 ** consecutiveFailures, maxBackoffMs);
+        options.onError?.(error);
+      }
+      if (!running) break;
+      await sleep(nextDelayMs);
+    }
+  };
+
+  currentBatch = loop().catch((error: unknown) => {
+    // an unexpected throw outside the try is a bug in this loop, not a provider outage
+    lastError = error instanceof Error ? error.message : String(error);
+    running = false;
+  });
+
+  return {
+    status,
+    async stop(): Promise<void> {
+      running = false;
+      // awaiting the loop lets an in-flight batch finish writing before stop resolves
+      await currentBatch;
+    },
+  };
+}
