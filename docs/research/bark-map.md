@@ -156,6 +156,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F67 | RPC log lines can be truncated, and a decoder that trusts them throws | Scope 3: what hiring pages reveal about the stack |
 | F68 | There are three transaction formats now, and v1 breaks the assumptions of a v0 decoder | Scope 3: how transactions are actually encoded |
 | F69 | Certificate transparency recovers infrastructure that a gated site hides | Scope 3: what a public log reveals when the site will not |
+| F70 | What a certificate sweep found in the five targets that would not open | Scope 1-3: names as evidence when the product will not answer |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2542,6 +2543,43 @@ but only if it is stated plainly.
 - **Tags:** OBSERVED (crt.sh query, DNS lookups, four HTTP responses).
 
 
+### F70 - What a certificate sweep found in the five targets that would not open
+
+- **Category:** recon sweep. **URL:** crt.sh; api.backpack.exchange (fetched 2026-11-19)
+- **What it did:** the technique from F69, run across the targets still shallow or blocked, plus
+  DNS resolution and one polite HTTP request per surviving host.
+- **Results (OBSERVED):**
+
+  | Target | Names in CT | What answers | Reading |
+  | --- | --- | --- | --- |
+  | Photon (tinyastro.io) | 13 | **none** - `ws-token-sol`, `ws-token-staging-sol`, `ws-token` are NXDOMAIN | per-chain **WebSocket token feeds**, with a **staging** hostname published in a certificate, all retired or renamed |
+  | Maestro (maestro.pro) | 135 | `api.maestro.pro` resolves (104.247.81.99), connections refused | a large surface behind a firewall; `www.api` suggests a portal over the API |
+  | Maestro (maestrobots.com) | 12 | **none** - `api`, `partner-api`, `scraper-api` are NXDOMAIN | three deliberately separate APIs: **partner**, **scraper**, public surface |
+  | Backpack (backpack.app) | 20 | `rpc.backpack.app` answers **401**; `sec-api.workers.backpack.app` is a Cloudflare Worker | a **private RPC** and a Workers-hosted security service |
+  | Backpack (backpack.exchange) | 76 | `api.backpack.exchange` answers **200** | internal naming leaked: `api.admin.internal`, `api.bolt.internal`, `api.cdn1-4` |
+  | Bloom (bloom.trade) | 10, none service-like | homepage is a script that redirects to `/lander` | a **parked domain**, which closes the "is Bloom a product" question with evidence |
+
+- **The one that matters for Bark:** `https://api.backpack.exchange/api/v1/markets` is a **public,
+  unauthenticated REST endpoint** returning **192 markets** with fields a trading system wants:
+  `baseSymbol`, `marketType`, `fundingInterval`, `fundingRateLowerBound`/`UpperBound`, `imfFunction`,
+  `filters.price`. Documentation resolves at docs.backpack.exchange. This is a multi-venue data source
+  Bark can integrate without a key, and the first concrete capability found behind one of the shallow
+  targets.
+- **What the sweep says about the market's architecture:** Photon runs **per-chain WebSocket feeds**
+  (a `sol` variant, and a staging one); Maestro separates a **partner API** from a **scraper API**;
+  Backpack separates **public REST**, **private RPC**, **CDN shards** and **internal admin/bolt**
+  hosts. Three different answers to the same problem Bark is solving, read entirely from names.
+- **How Bark should use it:** add Backpack to the venue list (public market data now, trading later);
+  treat "partner API + scraper API" as evidence that **whitelabel distribution** is how Maestro grows;
+  and adopt per-chain feed naming (`ws-<topic>-<chain>`) so staging hosts are obvious rather than
+  dangerous.
+- **Risks and limits:** internal hostnames reveal convention, not implementation; `api.admin.internal`
+  and `api.bolt.internal` must never be probed - they are named internal for a reason, and this sweep
+  did not touch them. NXDOMAIN means *retired or renamed*, not *absent*.
+- **Tags:** OBSERVED (CT queries, DNS lookups, four HTTP responses, one 196 KB JSON body).
+- **License/access:** crt.sh public; Backpack Exchange REST public and documented.
+
+
 ## Launch mechanics: the matrix Bark's engineers should design against
 
 Five venues, side by side, from on-chain observation and vendor documentation. This is the table
@@ -2630,7 +2668,7 @@ completeness.
 | Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
 | BullX | Shallow - bundle hosts only; CT shows a retired edge API | F07, F23, F62, F69 |
 | Padre | Shallow - Turnkey marker in bundle, docs empty; CT maps five services | F23, F69 |
-| Maestro | Shallow - homepage only | F06 |
+| Maestro | Shallow - homepage only; CT shows partner and scraper APIs | F06, F70 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
 | DEX Screener | Medium - API reference and WebSockets docs | F48 |
 | DexTools | Medium - official widget docs repos (chart 69 stars, aggregator 58), no licence | F51 |
@@ -2639,10 +2677,10 @@ completeness.
 | Hyperliquid | Medium - docs and llms.txt live; HyperCore/HyperEVM split | F35, F62 |
 | Drift | Medium - now Velocity Protocol; docs live, builder codes | F23, F62 |
 | Phantom | Medium - docs and llms.txt live, plus 16 public roles | F40, F62 |
-| Backpack | Shallow - app listing | F40 |
+| Backpack | Shallow - app listing; public exchange REST (192 markets) and private RPC | F40, F70 |
 | Binance Web3 Wallet | Blocked - JS challenge, no content, no finding of its own | F62 |
-| Photon | Blocked - Cloudflare, no docs, no app listing | F08, F40, F62 |
-| Bloom | Blocked - shell, no docs; the Lever bloom board is an unrelated company | F07, F62 |
+| Photon | Blocked - Cloudflare, no docs; CT shows per-chain WebSocket feeds, all retired | F08, F40, F62, F70 |
+| Bloom | Blocked - parked lander, no product | F07, F62, F70 |
 | Defined.fi | Medium - docs live: launchpad panel, composable layout | F50 |
 | Arkham | Medium - MIT exchange SDK on npm (0.0.1); intelligence platform still gated | F51 |
 
@@ -2697,19 +2735,22 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 30 unique sources, re-checked 2026-11-19 by scripts/sources-check.mjs: 29 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 33 unique sources, re-checked 2026-11-19 by scripts/sources-check.mjs: 32 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
 | 200 | <https://aka.fun> |
 | 200 | <https://api-v3.raydium.io> |
+| 200 | <https://api.backpack.exchange/api/v1/markets> |
 | 200 | <https://arxiv.org/abs/2609.28115> |
 | 200 | <https://arxiv.org/abs/2610.39458> |
 | 200 | <https://bags.fm> |
+| 200 | <https://bloom.trade> |
 | 200 | <https://bubblemaps.io> |
 | 200 | <https://bullx.io> |
 | 200 | <https://crt.sh/> |
 | 200 | <https://docs.axiom.trade> |
+| 200 | <https://docs.backpack.exchange/> |
 | 200 | <https://docs.bonkbot.io/rewards/cashback> |
 | 200 | <https://docs.gmgn.ai> |
 | 200 | <https://docs.gopluslabs.io> |
