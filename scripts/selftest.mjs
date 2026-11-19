@@ -158,6 +158,18 @@ mutation(
   "unknown finding citation fails",
 );
 
+// 9. an open-question row citing a finding that does not exist must fail map-check
+mutation(
+  "open question citation drift",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("with effective rates per million calls (F45, F49)", "with effective rates per million calls (F45, F99)"),
+  },
+  null,
+  "map-check.mjs",
+  "unknown question citation fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

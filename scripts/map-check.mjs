@@ -248,6 +248,34 @@ if (sourceClaim === null) {
   }
 }
 
+
+// the open-questions table: answered rows must point at a finding that exists
+const questionsSection = text.split("## 5. Open questions")[1]?.split("## Final synthesis")[0] ?? "";
+const questionRows = [...questionsSection.matchAll(/^\| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|$/gm)].map((m) => ({
+  question: m[1].trim(),
+  status: m[2].trim().replace(/\*\*/g, ""),
+  answer: m[3].trim(),
+}));
+const statusVocabulary = /^(Answered.*|Partly answered|Framed, not decided|Still open)$/;
+for (const row of questionRows) {
+  if (row.question === "Question from round 1" || row.question === "---" || row.status === "---") continue;
+  if (!statusVocabulary.test(row.status)) {
+    errors.push("open question '" + row.question + "' has an unknown status: " + row.status);
+  }
+  const cites = [...row.answer.matchAll(/F\d+/g)].map((c) => c[0]);
+  for (const cite of cites) {
+    if (!findings.includes(cite)) {
+      errors.push("open question '" + row.question + "' cites " + cite + ", which is not a finding");
+    }
+  }
+  if (row.status.startsWith("Answered") && cites.length === 0) {
+    errors.push("open question '" + row.question + "' is answered but cites no finding");
+  }
+}
+if (questionRows.length < 10) {
+  errors.push("the open-questions table has only " + questionRows.length + " rows");
+}
+
 const checkOnly = process.argv.includes("--check");
 if (errors.length > 0) {
   console.log("map references failed:");

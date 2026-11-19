@@ -2428,7 +2428,7 @@ unfinished long after it has stopped being unfinished.
 | --- | --- | --- |
 | What is inside the gated tier? | **Answered for four of eight** | Axiom and GMGN publish full docs (F35, F36); Nansen, Cielo, DEX Screener, Birdeye and Defined followed (F48, F49, F50). BullX, Photon, Bloom and Arkham remain closed after five different approaches. |
 | What do providers cost? | **Answered** | Published pricing for Helius, QuickNode, Triton, Bitquery and Birdeye, with effective rates per million calls (F45, F49). |
-| How fast is anything, really? | **Partly answered** | Five endpoints measured from one vantage point (F42), plus a telemetry harness for the three numbers that cannot be measured from outside (round 31). Bark's own p50/p99 remain unmeasured because nothing is deployed. |
+| How fast is anything, really? | **Partly answered** | Five endpoints measured from one vantage point (F42), plus a telemetry harness for the three numbers that cannot be measured from outside (round 31). Bark's own p50/p99 were measured on a live one-process run (docs/live-serve.md); performance under load is still unmeasured. |
 | Does smart-money tracking work? | **Answered** | A prospective study of 200,443 launches found followers lose money in all 32 configurations (F46). |
 | How bad is MEV on Solana? | **Answered** | 28 million sandwich attacks against protected flow over three years (F47). |
 | How do launches actually work? | **Answered** | Raydium and Meteora specifications, pump.fun and PumpSwap on-chain behaviour, surplus and leftover mechanics (F01, F02, F25, F26, F43). |
@@ -2447,8 +2447,9 @@ unfinished long after it has stopped being unfinished.
 
 **What is genuinely open now**, in priority order, with what would close it:
 
-1. **Bark's own latency numbers.** Everything measured is a provider edge from one machine. Closed by
-   a deployment; the telemetry harness already exists.
+1. **Bark's own latency numbers under load.** A live run recorded p50/p99 for three routes
+   (docs/live-serve.md), from localhost with a small store. Closed by sustained traffic; the telemetry
+   harness already exists.
 2. **Detector accuracy.** Closed by 200 labelled launches and a pre-registered sampling rule. The
    harness exists (round 19); the labels need a person, which is why the ledger marks this one
    partial-human rather than partial-code.
