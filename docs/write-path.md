@@ -62,3 +62,32 @@ node scripts/validator-send.mjs --url http://127.0.0.1:8899
 
 The toolchain installs with the official Agave script and lives outside the repository; the script
 finds it on `PATH`.
+
+---
+
+## Re-running it
+
+The one-shot proof in `docs/evidence/write-path-2026-11-19.json` is a fact from a day. The repeatable
+version:
+
+~~~bash
+npm run verify:chain            # starts nothing; needs a validator at 127.0.0.1:8899
+node scripts/verify-chain.mjs --url http://127.0.0.1:8899
+~~~
+
+It checks the validator is up, creates and funds a payer if needed, runs the launch, and writes
+`docs/evidence/write-path-latest.json` with the mint, pool account, signature, four assertions and
+the full output.
+
+Exit codes are the point:
+
+| Code | Meaning |
+| --- | --- |
+| 0 | confirmed and all four assertions read back from chain |
+| 1 | the transaction failed an assertion - evidence still written |
+| 2 | no validator, no payer, or no airdrop: nothing was attempted |
+
+**When to re-run:** after any change to `packages/txbuilder`, `packages/solana` instruction encoding,
+or the message compiler. The run takes about 1.6 seconds plus the validator's start-up, so there is
+no reason to guess.
+
