@@ -105,3 +105,16 @@ gimmick - which is why its numbers match the decoder assertions exactly.
 
 pool needs three accounts (the pool and both token accounts), which is a multi-account fixture and
 a different shape of work; that is the remaining gap rather than a missing flag.
+
+---
+
+## A misspelled flag fails
+
+    $ bark-recon resolve BONK --asstes assets.json
+    unknown flag(s): --asstes
+    known flags: --account --assets --cache ...
+    exit 2
+
+Unrecognized flags used to be ignored, so a typo quietly used a default - the same failure serve had
+with --store. The guard is deliberately part of the CLI rather than the harness: the harness cannot
+see stderr, and a rule enforced only in tests is a rule users do not have.

@@ -825,6 +825,23 @@ async function runWatch(seconds: number, json: boolean): Promise<void> {
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
+  // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
+  // plausible run; the guard lists what it does know so the mistake is one line away from fixed
+  if (args.command !== "help") {
+    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const unknown: string[] = [];
+    for (let index = 2; index < process.argv.length; index += 1) {
+      const argument = process.argv[index] ?? "";
+      if (!argument.startsWith("--") || argument === "--") continue;
+      if (!known.has(argument)) unknown.push(argument);
+    }
+    if (unknown.length > 0) {
+      process.stderr.write("unknown flag(s): " + unknown.join(", ") + String.fromCharCode(10));
+      process.stderr.write("known flags: " + [...known].join(" ") + String.fromCharCode(10));
+      process.exit(2);
+    }
+  }
+
   const needsTarget = !["watch", "help", "lag", "label", "alerts"].includes(args.command);
   if (args.command === "help" || (needsTarget && args.target.length === 0)) {
     process.stdout.write(USAGE + String.fromCharCode(10));
