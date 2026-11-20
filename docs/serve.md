@@ -81,3 +81,16 @@ Three headers are part of the contract, not decoration:
 
 The contract test asserts the status, all three headers, the doctype, the absence of script tags,
 and that the JSON route for the same mint is unchanged.
+
+---
+
+## The drawing is a document too
+
+    GET /tokens/:mint/chart.svg    image/svg+xml, same CSP and nosniff
+
+The route table now declares the chart's response type as svg, and the table-driven contract test
+covers both declared types: html gets doctype and no-script checks, svg gets an image content type
+and an svg root element, and both must carry the policy and nosniff.
+
+The header for a drawing is not decoration either: an svg can carry scripts, and a page that
+presents a token should not be able to run one. Same policy, one helper, two content types.

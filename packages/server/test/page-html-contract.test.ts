@@ -54,20 +54,25 @@ test("the page route returns a document with a content-security-policy", async (
  * header, whatever handler adds it. Today that is one route; the check exists so the second one
  * cannot be added with the headers forgotten.
  */
-test("every html route answers with the document headers", async () => {
-  const htmlRoutes = ROUTES.filter((route) => route.responseType === "html");
-  assert.equal(htmlRoutes.length >= 1, true);
+test("every document-ish route answers with its declared type and the security headers", async () => {
+  const htmlRoutes = ROUTES.filter((route) => route.responseType === "html" || route.responseType === "svg");
+  assert.equal(htmlRoutes.length >= 2, true);
   const { server, base } = await startServer();
   try {
     for (const route of htmlRoutes) {
       const path = route.path.replace(":mint", MINT);
       const response = await fetch(base + path);
       assert.equal(response.status, 200, route.path);
-      assert.match(response.headers.get("content-type") ?? "", /text\/html/, route.path);
+      const expectedType = route.responseType === "svg" ? /image\/svg\+xml/ : /text\/html/;
+      assert.match(response.headers.get("content-type") ?? "", expectedType, route.path);
       assert.match(response.headers.get("content-security-policy") ?? "", /default-src 'none'/, route.path);
       assert.equal(response.headers.get("x-content-type-options"), "nosniff", route.path);
       const body = await response.text();
-      assert.match(body, /^<!doctype html>/, route.path);
+      if (route.responseType === "html") {
+        assert.match(body, /^<!doctype html>/, route.path);
+      } else {
+        assert.match(body, /<svg/, route.path);
+      }
       assert.equal(/<script/i.test(body), false, route.path);
     }
   } finally {

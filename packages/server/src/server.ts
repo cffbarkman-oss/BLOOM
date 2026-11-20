@@ -103,6 +103,18 @@ function html(res: ServerResponse, body: string, headers: Record<string, string>
   res.end(body);
 }
 
+/** A drawing response, with the same policy as a document: no scripts, no external loads. */
+function svgResponse(res: ServerResponse, body: string, headers: Record<string, string> = {}): void {
+  res.writeHead(200, {
+    ...headers,
+    "content-type": "image/svg+xml; charset=utf-8",
+    "content-length": Buffer.byteLength(body),
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+    "x-content-type-options": "nosniff",
+  });
+  res.end(body);
+}
+
 /** The route template for a request, or the raw path when nothing matched. */
 function routeTemplateFor(method: string, path: string): string {
   const match = matchRoute(method as "GET" | "POST", path);
@@ -516,13 +528,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const candles = buildCandles(store.tradesFor(mint), rawInterval as Interval).slice(-limit);
     const svg = renderCandlesSvg(candles, { width: 960, height: 360 });
     // previews are cached by every client in the path; a short max-age keeps a trade visible quickly
-    res.writeHead(200, {
-      "content-type": "image/svg+xml; charset=utf-8",
-      "content-length": Buffer.byteLength(svg),
-      "cache-control": "public, max-age=30",
-      ...headers,
-    });
-    res.end(svg);
+    svgResponse(res, svg, { "cache-control": "public, max-age=30" });
     return;
   }
 
