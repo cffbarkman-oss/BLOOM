@@ -46,6 +46,22 @@ This is deliberately **not** the 24-72 hour look the previous section recommends
 only catch launches that collapsed or ran immediately; the ten that remain need hours, not minutes. Recording
 the interval in every note is what keeps the dataset honest about which look produced which label.
 
+## The third look: ten records, zero movement
+
+A third capture about forty minutes after the second promoted **none** of the ten. They stayed in the same
+band: a pair, some liquidity, no decisive growth or collapse. The split is unchanged at **13 rug, 4 survivor,
+10 unclear**.
+
+That null result is informative for the rule, not just for the tokens. A binary snapshot rule - dead below
+500 USD, proven above 25,000 USD - cannot classify a launch that simply persists at a few thousand dollars.
+Those launches are the long tail of this market, and repeated snapshots at short intervals will keep
+returning `unclear` for them no matter how many times they are fetched.
+
+What would fix it is a **decay rule**, not another look: store the liquidity at first capture, then label rug
+when liquidity falls below a fraction of that initial value after a fixed interval. The current records keep
+the measured liquidity in their notes, so the first capture is recoverable for these ten; the threshold is a
+decision, not a measurement, and is left for a round that can state its cost.
+
 ## What these labels are not
 
 - **Not intent.** "rug" here means liquidity was gone or negligible when observed, not that the deployer
