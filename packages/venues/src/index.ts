@@ -33,3 +33,4 @@ export * from "./raydium-launchlab.js";
 export * from "./launch-graduation.js";
 export * from "./boop.js";
 export * from "./moonshot.js";
+export * from "./spread-alert.js";
