@@ -39,7 +39,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 43 | @bark/solana | #4, #17 |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 12 | @bark/stream | #24 |
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 5 | @bark/authenticity, @bark/chart, @bark/indexer, @bark/labels, @bark/orders, @bark/pnl, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder | - |
-| @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 23 | - | #13 |
+| @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 26 | - | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
 | @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 40 | @bark/solana | #5, #16 |
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
@@ -61,4 +61,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 71 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 35 packages, 860 tests.
+**Totals:** 35 packages, 863 tests.
