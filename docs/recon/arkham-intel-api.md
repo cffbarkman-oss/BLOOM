@@ -31,9 +31,11 @@ knows: entity, label, tag, address. Matching it costs nothing and makes migratio
 
 ## Bark's implementation
 
-No new code this round; `@bark/labels` and `@bark/market-intel` already produce provenance labels and
-clusters. The gap is a mapping from Bark's label records to Arkham's (entity, tag) shape, which is a
-small adapter and a candidate for the next round.
+packages/labels/src/arkham.ts is that adapter: it groups Bark label records by address and emits
+{address, labels:[{label, tag, confidence, sources}]}. The kind-to-tag table is explicit and INFERRED
+(the guide names the fields but not their enum), duplicate label/tag pairs merge by keeping the
+highest confidence and every source, and an unknown kind is refused rather than guessed. Three tests
+cover full kind coverage, merge behaviour and the refusal.
 
 ## What is not known
 
