@@ -9,7 +9,7 @@ script cannot trust.
 | --- | --- |
 | capture | Decode one pump.fun transaction by signature |
 | curve | Read a bonding curve by mint or curve address |
-| holders | Holder concentration from the chain |
+| holders | Holder concentration from the chain, optionally over every holder |
 | pool | Decode a PumpSwap pool account |
 | quote | Jupiter route quote with lamport cost |
 | risk | Token risk factors from a supplied provider |
@@ -43,7 +43,7 @@ script cannot trust.
 
     bark-recon holders <mint>
 
-**Flags:** --rpc <url> · --fixture <file> · --json
+**Flags:** --rpc <url> · --full · --fixture <file> · --json
 
 **Exit codes:** 0 computed · 1 no supply
 **JSON shape:** checked in the CLI harness

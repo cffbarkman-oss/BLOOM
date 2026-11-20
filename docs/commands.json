@@ -36,9 +36,10 @@
     },
     {
       "name": "holders",
-      "summary": "Holder concentration from the chain",
+      "summary": "Holder concentration from the chain, optionally over every holder",
       "flags": [
         "--rpc <url>",
+        "--full",
         "--fixture <file>",
         "--json"
       ],

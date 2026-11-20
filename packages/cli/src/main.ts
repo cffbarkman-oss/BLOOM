@@ -5,6 +5,7 @@ import { decodePool } from "@bark/pumpswap";
 import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, JupiterSwapVenue, parseBackpackAssets, resolveToken, resolveWithOverrides, securityFactors } from "@bark/venues";
 import { parseDexScreenerPairs, summariseDexVenues } from "@bark/venues";
 import { baseSymbolOf, looksLikeMint, renderVenueSpread } from "./venues-cmd.js";
+import { fetchFullHolders } from "@bark/market-intel";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import {
@@ -41,7 +42,7 @@ const USAGE = [
   "Usage:",
   "  bark-recon capture <signature> [--rpc <url>] [--json]",
   "  bark-recon curve <mint-or-curve-address> [--rpc <url>] [--account <file>] [--json]",
-  "  bark-recon holders <mint> [--rpc <url>] [--fixture <file>] [--json]",
+  "  bark-recon holders <mint> [--rpc <url>] [--full] [--fixture <file>] [--json]",
   "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
@@ -653,9 +654,10 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPa
   process.stdout.write(renderCurve(curve) + String.fromCharCode(10));
 }
 
-async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePath = ""): Promise<void> {
+async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePath = "", full = false): Promise<void> {
   let supply;
   let largest;
+  let accountsScanned = 0;
   if (fixturePath.length > 0) {
     // recorded responses, so the command can be exercised without a node
     if (!existsSync(fixturePath)) fail("holders: no such fixture: " + fixturePath, 2);
@@ -674,10 +676,17 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
     const live = await rpc.getTokenSupply(mint);
     if (live === null) fail("no token supply for " + mint, 1);
     supply = live;
-    largest = await rpc.getTokenLargestAccounts(mint);
+    if (full) {
+      const fullSet = await fetchFullHolders(rpc, mint);
+      largest = fullSet.holders.map((holder) => ({ address: holder.owner, amount: holder.amount.toString() }));
+      accountsScanned = fullSet.accountsScanned;
+    } else {
+      largest = await rpc.getTokenLargestAccounts(mint);
+    }
   }
   const snapshot = buildHolderSnapshot(
     largest.map((account) => ({ address: account.address, amount: BigInt(account.amount) })),
+    { truncated: full === true ? false : undefined },
   );
   const report = analyseConcentration(snapshot.balances, BigInt(supply.amount));
 
@@ -693,6 +702,8 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
           hhi: report.hhi,
           gini: report.gini,
           effectiveHolders: report.effectiveHolders,
+          full: full === true,
+          accountsScanned,
         },
         null,
         2,
@@ -828,7 +839,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -977,7 +988,7 @@ async function main(): Promise<void> {
     }
     if (args.command === "holders") {
       const fixtureAt = process.argv.indexOf("--fixture");
-    await runHolders(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "");
+    await runHolders(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "", process.argv.includes("--full"));
       return;
     }
     if (args.command === "quote") {

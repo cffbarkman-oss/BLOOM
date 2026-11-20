@@ -274,6 +274,14 @@ export class SolanaRpc {
    * enough for top-N concentration (which is the metric that matters) but not
    * for a full holder distribution - that needs an indexer.
    */
+  /**
+   * Accounts owned by a program, with a filter config. Used for full holder scans; expensive by
+   * nature, and a public endpoint may refuse it.
+   */
+  async getProgramAccounts(programId: string, config: unknown): Promise<Array<{ pubkey: string; account: { data: [string, string] } }>> {
+    return this.call("getProgramAccounts", [programId, config]);
+  }
+
   async getTokenLargestAccounts(mint: string): Promise<RpcTokenLargestAccount[]> {
     const response = await this.call<RpcValueResponse<RpcTokenLargestAccount[]>>(
       "getTokenLargestAccounts",
