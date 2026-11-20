@@ -59,6 +59,11 @@
       "host": "solana-rpc.publicnode.com",
       "reason": "public RPC named in a failure note (F66)",
       "namedIn": "docs/alerts-from-context.md"
+    },
+    {
+      "host": "light-docs.nova.trade",
+      "reason": "Nova Light's public documentation, cited in docs/recon/nova-sniper-multibuy.md",
+      "namedIn": "docs/recon/nova-sniper-multibuy.md"
     }
   ]
 }

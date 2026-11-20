@@ -2426,7 +2426,7 @@ way the ledger does: by **who can unblock it**.
 | data | stream, chart, indexer, runner, server, api | event contract, candles, reference indexer, file store, HTTP read routes, route table |
 | surface | tokenpage, embed, wallet, cli | view-model, signed embed, capability checks, commands |
 
-Verified by: **851 unit tests**, a **5-test system suite**, an **18-step e2e**, live decoding of
+Verified by: **856 unit tests**, a **5-test system suite**, an **18-step e2e**, live decoding of
 mainnet transactions, and a launch executed on a local validator with four on-chain assertions.
 
 ### Now, part 1 - the five things a credential or a machine unblocks
@@ -2949,7 +2949,7 @@ Three readings of this table:
 - **Phantom and Hyperliquid move from shallow to medium (OBSERVED):** Phantom's docs and a 21KB
   llms.txt are public; Hyperliquid publishes an llms.txt of 21KB covering HyperCore and HyperEVM, and
   its /info endpoint answers 405 to GET, which is the correct method rejection for a POST-only API.
-- **Coverage on 2026-11-20: 7 deep, 22 medium, 1 shallow, 3 blocked of 33.** The five remaining
+- **Coverage on 2026-11-20: 7 deep, 23 medium, 0 shallow, 3 blocked of 33.** The five remaining
   shallow targets (BullX, Padre, Maestro, Backpack, Binance Web3 Wallet) are access problems, not
   method problems, and the two blocked ones have now failed the same five approaches twice.
 ---
@@ -2979,7 +2979,7 @@ completeness.
 | Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
 | BullX | Medium - live shell; Pusher, Firebase, Raydium in code; api-edge host dead | F07, F23, F62, F69, F71, F73 |
 | Padre | Medium - Turnkey, Jupiter, Cloud Run proxy, Mixpanel; docs and trade subdomains live | F23, F69, F73 |
-| Nova | Shallow - named in the terminal class (F07); no domain or bundle confirmed | F07 |
+| Nova | Medium - Nova Light docs cover sniper, multi-buy and wallets | F07 |
 | Maestro | Medium - five products, docs index, 13 chains; API hosts NXDOMAIN, no fee table | F06, F70, F72 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
 | DEX Screener | Medium - three public endpoints, 30 pairs per token, five windows; no fee model | F48, F75 |
