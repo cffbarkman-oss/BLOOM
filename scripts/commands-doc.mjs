@@ -9,7 +9,7 @@
  * Usage: node scripts/commands-doc.mjs [--check]
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = process.cwd();
@@ -70,6 +70,25 @@ for (const command of meta.commands) {
       problems.push(command.name + " is marked unchecked but the harness checks its shape");
     }
   }
+}
+
+// the CLI's own flag guard is a hand-written list, so it is checked against the flags the sources use
+const mainSource = readFileSync(join(ROOT, "packages/cli/src/main.ts"), "utf8");
+const guardMatch = /const known = new Set\(\[([^\]]+)\]\)/.exec(mainSource);
+if (guardMatch === null) {
+  problems.push("main.ts has no known-flag guard to check");
+} else {
+  const guarded = new Set([...guardMatch[1].matchAll(/"(--[a-z-]+)"/g)].map((match) => match[1]));
+  const used = new Set();
+  for (const name of readdirSync(join(ROOT, "packages/cli/src"))) {
+    if (!name.endsWith(".ts")) continue;
+    const source = readFileSync(join(ROOT, "packages/cli/src", name), "utf8");
+    for (const match of source.matchAll(/"(--[a-z-]+)"/g)) {
+      if (match[1] !== "--" && match[1] !== "--help") used.add(match[1]);
+    }
+  }
+  for (const flag of used) if (!guarded.has(flag)) problems.push("the CLI guard does not know " + flag);
+  for (const flag of guarded) if (!used.has(flag)) problems.push("the CLI guard knows " + flag + " but no source uses it");
 }
 
 const out = [

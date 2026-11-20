@@ -461,6 +461,18 @@ mutation(
   "undescribed serve flag fails",
 );
 
+// 29. a flag a CLI source uses but the guard does not know must fail
+mutation(
+  "cli guard drift",
+  {
+    file: "packages/cli/src/basis.ts",
+    to: (original) => original + String.fromCharCode(10) + 'const unusedFlag = "--bogus";' + String.fromCharCode(10),
+  },
+  null,
+  "commands-doc.mjs --check",
+  "guard list drift fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
