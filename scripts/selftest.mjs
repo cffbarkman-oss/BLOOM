@@ -425,6 +425,18 @@ mutation(
   "duplicate command fails",
 );
 
+// 26. a CI step pasted twice must fail, not run twice quietly
+mutation(
+  "duplicate ci step",
+  {
+    file: ".github/workflows/ci.yml",
+    to: (original) => original + "      - run: npm test" + String.fromCharCode(10),
+  },
+  null,
+  "verify-index.mjs --check",
+  "duplicate CI step fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

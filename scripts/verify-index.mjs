@@ -34,6 +34,10 @@ const meta = JSON.parse(readFileSync(META, "utf8"));
 const described = new Map(meta.entries.map((entry) => [entry.command, entry]));
 
 const problems = [];
+// a step pasted twice runs twice and hides nothing; it just makes the gate count a lie
+for (const command of [...new Set(commands.filter((value, index, all) => all.indexOf(value) !== index))]) {
+  problems.push("CI runs a command twice: " + command);
+}
 for (const command of commands) {
   if (!described.has(command)) problems.push("CI runs a command with no description: " + command);
 }
