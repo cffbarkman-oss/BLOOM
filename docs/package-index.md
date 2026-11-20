@@ -29,7 +29,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 18 | - | #18 |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 9 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
-| @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 6 | @bark/solana | #1 |
+| @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 5 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 17 | @bark/launch | #11 |
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 78 | @bark/market-intel, @bark/pumpfun, @bark/pumpswap, @bark/solana, @bark/series, @bark/tokenpage | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 9 | @bark/embedded | - |
@@ -61,4 +61,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 71 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 35 packages, 819 tests.
+**Totals:** 35 packages, 818 tests.

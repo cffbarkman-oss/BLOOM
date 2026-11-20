@@ -40,7 +40,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/market-intel](packages/market-intel) | concentration, wallet clustering, bundle detection, dev history, explainable risk | @bark/solana |
 | [@bark/venues](packages/venues) | one adapter interface over Jupiter, DexScreener, pump.fun, fomo, Axiom | @bark/solana |
 | [@bark/pumpswap](packages/pumpswap) | the AMM graduated tokens trade on: pool + swap + graduation decoding, exact pricing | @bark/solana |
-| [@bark/bags](packages/bags) | bags.fm swap instruction shapes, the part they make decodable | @bark/solana |
+| [@bark/bags](packages/bags) | Meteora DAMM v2 Pool and Dynamic Bonding Curve VirtualPool decoders, from Meteora IDLs | @bark/solana |
 | [@bark/execution](packages/execution) | order lifecycle (quoted to landed) and settlement reconciliation | @bark/solana |
 | [@bark/launch](packages/launch) | launch parameters, decaying fee schedule, exact fee splitting, reserved supply, migration | none |
 | [@bark/rewards](packages/rewards) | cashback tiers, three-level referral splits, milestone creator fees | none |
@@ -93,7 +93,7 @@ npm run build
 npm test
 ~~~
 
-All 819 tests run offline. No API keys, no RPC endpoint, no network.
+All 818 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

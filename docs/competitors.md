@@ -59,39 +59,47 @@ RPCs. This is a multi-chain product, not a Solana one.
 
 ### On-chain
 
-Four program-like addresses were extracted from the bundle; only two are executable:
+Four program-like addresses were extracted from the bundle; two are executable, and both are
+**Meteora** programs, not bags-owned ones:
 
-| Address | Executable | Instruction (from logs) | Discriminator | Data | Accounts |
-| --- | --- | --- | --- | --- | --- |
-| dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN | yes | Swap2 | 414b3f4ceb5b5b88 | 25 bytes | 15 |
-| cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG | yes | Swap | f8c69e91e17587c8 | 24 bytes | 14 |
-| FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM | no (system-owned, 68.8 SOL) | fee/vault account | - | - | - |
-| HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC | no (system-owned, 179.8 SOL) | fee/vault account | - | - | - |
+| Address | Program | IDL | Instruction seen | Discriminator |
+| --- | --- | --- | --- | --- |
+| cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG | Meteora DAMM v2 (cp_amm 0.2.5) | idls/damm_v2.json | swap | f8c69e91e17587c8 |
+| dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN | Meteora Dynamic Bonding Curve (0.1.6) | scripts/idl/release_0.1.6.json | swap2 | 414b3f4ceb5b5b88 |
+| FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM | system-owned, 68.8 SOL | - | fee/vault account | - |
+| HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC | system-owned, 179.8 SOL | - | fee/vault account | - |
 
-Two generations of the same swap program ("Swap" and "Swap2") is a strong signal: they have
-already shipped one AMM design and replaced it. The second one adds an account and a byte of
-data - most likely a flags or routing field.
+**Correction.** An earlier version of this page called these "bags Swap" and "bags Swap2" and
+concluded they were two generations of a bags-owned AMM whose layouts were unknown. That was wrong
+twice: the programs are Meteora's, and both publish IDLs, so the layouts are public. bags.fm is a
+front end plus launchpad on top of Meteora DAMM v2 and Dynamic Bonding Curve.
 
-**They emit no program events.** The transactions carry no "Program data:" lines, only
-instruction logs. An indexer for this venue has to parse instruction data or reconcile token
-balances. That is a materially harder integration than pump.fun, which tells you something about
-where their priorities are.
+The two programs share the swap discriminator (f8c69e91e17587c8), which is Anchor's global:swap. A
+swap instruction therefore cannot be attributed to a program from its data alone - the program id in
+the message decides. swap2 (414b3f4ceb5b5b88) exists only in the DBC IDL.
 
-### Instruction shapes, decoded
+### Instruction shapes
 
-Four live swaps per program were decoded and correlated against token balance changes:
+| Program | Args after the 8-byte discriminator | Notes |
+| --- | --- | --- |
+| DAMM v2 swap | (amountIn, minOut) as two u64 LE, then optional trailing byte | 24 or 25 bytes observed |
+| DBC swap2 | (amountIn, minOut) as two u64 LE, then one byte | 25 bytes observed |
 
-| Program | Data | Args | Tail |
-| --- | --- | --- | --- |
-| Swap | 24 or 25 bytes | (amountIn, minOut) as u64 LE | absent, or one flag byte (0x02 seen) |
-| Swap2 | 25 bytes | (amountIn, minOut) as u64 LE | 0x00 in every sample |
+Verified against live swaps: the first u64 equals the amount that left the user's account, and the
+second is a bound the output satisfied. Account counts differ (14 vs 15), and DBC's IDL defines
+Anchor events (Evt*) although the sampled transactions carried only instruction logs.
 
-Verified: the first u64 always equals the amount that left the user's account, exactly, and the
-second is always a bound the actual output satisfied. Both programs take account 0 as a program
-fee/vault account and repeat the program id inside the account list - an unusual pattern.
+### Account layouts, from the IDLs
 
-What remains unknown: the pool/state layout, the fee parameters, and the rule that picks Swap
-versus Swap2. @bark/bags ships the decodable part and says so in its own documentation.
+`@bark/bags` now decodes both state accounts at offsets computed by walking the IDL's field order:
+
+| Account | Size | Fields decoded |
+| --- | --- | --- |
+| DAMM v2 Pool | 1,112 bytes | tokenA/B mints and vaults, liquidity (u128), sqrt price, creator, token amounts, layout version |
+| DBC VirtualPool | 424 bytes | config, creator, base mint and both vaults, reserves, sqrt price, is_migrated, migration progress, creator fees |
+
+Discriminators: Pool f19a6d0411b16dbc, VirtualPool d5e005d16245775c. A wrong discriminator is
+refused rather than decoded as another account type.
 
 ---
 
