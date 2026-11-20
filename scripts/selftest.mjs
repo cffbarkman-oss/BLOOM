@@ -209,6 +209,18 @@ mutation(
   "undescribed or stale gate fails",
 );
 
+// 10. a command reference that disagrees with the CLI must fail
+mutation(
+  "command reference drift",
+  {
+    file: "docs/commands.json",
+    to: (original) => original.replace('"name": "resolve"', '"name": "resolve-old"'),
+  },
+  null,
+  "commands-doc.mjs",
+  "undescribed or stale command fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

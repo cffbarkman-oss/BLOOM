@@ -14,6 +14,8 @@ the main thing this repo tries to preserve: every constant says how confident we
 
 ---
 
+Commands: [docs/commands.md](docs/commands.md) - generated from the CLI, with flags and exit codes.
+
 ## Why this exists
 
 Bark's first two products need two very different kinds of knowledge:

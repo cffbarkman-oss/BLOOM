@@ -1,0 +1,194 @@
+{
+  "commands": [
+    {
+      "name": "capture",
+      "summary": "Decode one pump.fun transaction by signature",
+      "flags": [
+        "--rpc <url>",
+        "--json"
+      ],
+      "exits": {
+        "0": "decoded",
+        "1": "transaction not found"
+      },
+      "example": "bark-recon capture <signature>"
+    },
+    {
+      "name": "curve",
+      "summary": "Read a bonding curve by mint or curve address",
+      "flags": [
+        "--rpc <url>",
+        "--json"
+      ],
+      "exits": {
+        "0": "decoded",
+        "1": "no curve found"
+      },
+      "example": "bark-recon curve <mint>"
+    },
+    {
+      "name": "holders",
+      "summary": "Holder concentration from the chain",
+      "flags": [
+        "--rpc <url>",
+        "--json"
+      ],
+      "exits": {
+        "0": "computed",
+        "1": "no supply"
+      },
+      "example": "bark-recon holders <mint>"
+    },
+    {
+      "name": "pool",
+      "summary": "Decode a PumpSwap pool account",
+      "flags": [
+        "--rpc <url>",
+        "--json"
+      ],
+      "exits": {
+        "0": "decoded",
+        "1": "no pool"
+      },
+      "example": "bark-recon pool <pool-address>"
+    },
+    {
+      "name": "quote",
+      "summary": "Jupiter route quote with lamport cost",
+      "flags": [
+        "--taker <pubkey>",
+        "--json"
+      ],
+      "exits": {
+        "0": "quoted",
+        "1": "quote failed"
+      },
+      "example": "bark-recon quote <inMint> <outMint> <amount>"
+    },
+    {
+      "name": "risk",
+      "summary": "Token risk factors from a supplied provider",
+      "flags": [
+        "--json"
+      ],
+      "exits": {
+        "0": "answered",
+        "1": "provider failed"
+      },
+      "example": "bark-recon risk <mint>"
+    },
+    {
+      "name": "watch",
+      "summary": "Watch pump.fun launches for N seconds",
+      "flags": [
+        "--seconds 30",
+        "--json"
+      ],
+      "exits": {
+        "0": "observed"
+      },
+      "example": "bark-recon watch --seconds 30"
+    },
+    {
+      "name": "basis",
+      "summary": "Venue spot against perp, or venue against a Jupiter route",
+      "flags": [
+        "--chain",
+        "--watch <s>",
+        "--out <file>",
+        "--summary <file>",
+        "--json"
+      ],
+      "exits": {
+        "0": "measured",
+        "1": "fetch failed",
+        "2": "usage error"
+      },
+      "example": "bark-recon basis SOL/USDC --chain --watch 20"
+    },
+    {
+      "name": "lag",
+      "summary": "Sample a server's indexer lag over time",
+      "flags": [
+        "--server <url>",
+        "--watch <s>",
+        "--out <file>",
+        "--summary <file>"
+      ],
+      "exits": {
+        "0": "measured",
+        "1": "gate failed",
+        "2": "usage error"
+      },
+      "example": "bark-recon lag --server http://127.0.0.1:8080 --watch 30"
+    },
+    {
+      "name": "label",
+      "summary": "The human benchmark pipeline: add, status, export, audit, cost",
+      "flags": [
+        "--file <labels.jsonl>",
+        "--store <events.jsonl>",
+        "--dataset <file>",
+        "--target 200"
+      ],
+      "exits": {
+        "0": "ok",
+        "1": "not ready / duplicate",
+        "2": "usage error"
+      },
+      "example": "bark-recon label add <mint> --verdict rug --notes 'price hit zero in four hours'"
+    },
+    {
+      "name": "alerts",
+      "summary": "Dry-run alert rules against a stored stream, or propose rules from a mint",
+      "flags": [
+        "--rules <file>",
+        "--store <file>",
+        "--holders <file>",
+        "--labels <file>",
+        "--rpc <url>",
+        "--out <file>",
+        "--json"
+      ],
+      "exits": {
+        "0": "ok",
+        "2": "usage error"
+      },
+      "example": "bark-recon alerts --rules rules.json --store events.jsonl"
+    },
+    {
+      "name": "page",
+      "summary": "Token facts from a store, plus an optional chart",
+      "flags": [
+        "--store <file>",
+        "--launch <file>",
+        "--risks <file>",
+        "--holders <file>",
+        "--out <svg>",
+        "--json"
+      ],
+      "exits": {
+        "0": "ok",
+        "2": "usage error"
+      },
+      "example": "bark-recon page <mint> --store events.jsonl --launch launch.json --out chart.svg"
+    },
+    {
+      "name": "resolve",
+      "summary": "Symbol to chain and contract, with the policy and its reasons",
+      "flags": [
+        "--chain <name>",
+        "--assets <file>",
+        "--cache <file>",
+        "--max-age 3600",
+        "--json"
+      ],
+      "exits": {
+        "0": "found",
+        "1": "missing",
+        "2": "ambiguous"
+      },
+      "example": "bark-recon resolve ETH --cache assets.json"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+# Commands
+
+Generated from the CLI usage block and docs/commands.json. Regenerate with node scripts/commands-doc.mjs.
+
+Exit codes are part of each contract. A command that exits 0 on a wrong answer is a command a
+script cannot trust.
+
+| Command | What it does |
+| --- | --- |
+| capture | Decode one pump.fun transaction by signature |
+| curve | Read a bonding curve by mint or curve address |
+| holders | Holder concentration from the chain |
+| pool | Decode a PumpSwap pool account |
+| quote | Jupiter route quote with lamport cost |
+| risk | Token risk factors from a supplied provider |
+| watch | Watch pump.fun launches for N seconds |
+| basis | Venue spot against perp, or venue against a Jupiter route |
+| lag | Sample a server's indexer lag over time |
+| label | The human benchmark pipeline: add, status, export, audit, cost |
+| alerts | Dry-run alert rules against a stored stream, or propose rules from a mint |
+| page | Token facts from a store, plus an optional chart |
+| resolve | Symbol to chain and contract, with the policy and its reasons |
+
+## capture
+
+    bark-recon capture <signature>
+
+**Flags:** --rpc <url> · --json
+
+**Exit codes:** 0 decoded · 1 transaction not found
+
+## curve
+
+    bark-recon curve <mint>
+
+**Flags:** --rpc <url> · --json
+
+**Exit codes:** 0 decoded · 1 no curve found
+
+## holders
+
+    bark-recon holders <mint>
+
+**Flags:** --rpc <url> · --json
+
+**Exit codes:** 0 computed · 1 no supply
+
+## pool
+
+    bark-recon pool <pool-address>
+
+**Flags:** --rpc <url> · --json
+
+**Exit codes:** 0 decoded · 1 no pool
+
+## quote
+
+    bark-recon quote <inMint> <outMint> <amount>
+
+**Flags:** --taker <pubkey> · --json
+
+**Exit codes:** 0 quoted · 1 quote failed
+
+## risk
+
+    bark-recon risk <mint>
+
+**Flags:** --json
+
+**Exit codes:** 0 answered · 1 provider failed
+
+## watch
+
+    bark-recon watch --seconds 30
+
+**Flags:** --seconds 30 · --json
+
+**Exit codes:** 0 observed
+
+## basis
+
+    bark-recon basis SOL/USDC --chain --watch 20
+
+**Flags:** --chain · --watch <s> · --out <file> · --summary <file> · --json
+
+**Exit codes:** 0 measured · 1 fetch failed · 2 usage error
+
+## lag
+
+    bark-recon lag --server http://127.0.0.1:8080 --watch 30
+
+**Flags:** --server <url> · --watch <s> · --out <file> · --summary <file>
+
+**Exit codes:** 0 measured · 1 gate failed · 2 usage error
+
+## label
+
+    bark-recon label add <mint> --verdict rug --notes 'price hit zero in four hours'
+
+**Flags:** --file <labels.jsonl> · --store <events.jsonl> · --dataset <file> · --target 200
+
+**Exit codes:** 0 ok · 1 not ready / duplicate · 2 usage error
+
+## alerts
+
+    bark-recon alerts --rules rules.json --store events.jsonl
+
+**Flags:** --rules <file> · --store <file> · --holders <file> · --labels <file> · --rpc <url> · --out <file> · --json
+
+**Exit codes:** 0 ok · 2 usage error
+
+## page
+
+    bark-recon page <mint> --store events.jsonl --launch launch.json --out chart.svg
+
+**Flags:** --store <file> · --launch <file> · --risks <file> · --holders <file> · --out <svg> · --json
+
+**Exit codes:** 0 ok · 2 usage error
+
+## resolve
+
+    bark-recon resolve ETH --cache assets.json
+
+**Flags:** --chain <name> · --assets <file> · --cache <file> · --max-age 3600 · --json
+
+**Exit codes:** 0 found · 1 missing · 2 ambiguous
