@@ -161,6 +161,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F72 | Maestro was never opaque; we were reading a parked domain | Scope 1: verify the domain before labelling the product |
 | F73 | The domain sweep: live bundles answered where archived ones could not | Scope 1-3: the stack three competitors actually run |
 | F74 | Backpack: a public exchange API, a 30-chain registry, and a dead GitHub link | Scope 1-4: the venue and the multi-chain join key |
+| F75 | DEX Screener answers without a key: 30 pairs, five windows, every venue at once | Scope 4: the cheapest cross-venue snapshot |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2779,6 +2780,47 @@ but only if it is stated plainly.
 - **Tags:** OBSERVED (seven endpoints, two registries, GitHub API redirects, DNS lookups).
 
 
+### F75 - DEX Screener answers without a key: 30 pairs, five windows, every venue at once
+
+- **Category:** data source. **URL:** api.dexscreener.com (fetched 2026-11-20)
+- **What was already known:** DEX Screener is the default chart tab in most Telegram bots, and its
+  documentation was read earlier. What was not known, because it was never called, is how much a
+  single unauthenticated request returns.
+- **Endpoints verified (OBSERVED):**
+
+  | Endpoint | Status | Returns |
+  | --- | --- | --- |
+  | `/latest/dex/tokens/{mint}` | 200 | **30 pairs** for BONK across Orca, Raydium, Meteora and others |
+  | `/latest/dex/search?q=SOL/USDC` | 200 | cross-chain results, not just Solana |
+  | `/token-pairs/v1/solana/{mint}` | 200 | the same pair set on the newer path |
+
+- **Per-pair fields:** chainId, dexId, pairAddress, baseToken, quoteToken, priceUsd and priceNative,
+  **liquidity as base, quote and usd**, fdv, marketCap, **volume at h24/h6/h1/m5**, **priceChange at the
+  same five windows**, txns (buys and sells per window), pairCreatedAt in milliseconds, labels, and an
+  info block with image and social URLs.
+- **One request, one token, every venue:** the top BONK pair alone carries 212,623 USD of liquidity and
+  303,030 USD of 24h volume. That is a multi-venue snapshot for a token Bark would otherwise have to
+  assemble from four separate venue APIs - and it is the natural input to the venue comparison the
+  basis work started.
+- **Why it matters for Bark:** this is the cheapest **cross-venue liquidity and activity** source found
+  in the whole project. It cannot price a trade and it cannot say what a fee was, but it answers "where
+  is this token actually trading, how deep, and how busy" in one call, with no credential.
+- **What it does not give:** no fee model, no per-trade records, no order book. **A fee table cannot be
+  learned here**, which is why the "no fee table for six competitors" gap in the open questions stands
+  after this probe rather than closing.
+- **How Bark should build it:** an adapter that maps pairs to the existing venue shape (chain, venue,
+  liquidityUsd, volume24h, priceUsd) and stores the raw pair list beside a derived summary, with the
+  captured time attached. Then a test that a token with no pairs is "unlisted", not "zero liquidity" -
+  the dataset rule, applied to a venue.
+- **Risks and limits:** an aggregator's numbers are its own view; priceUsd is a string; timestamps are
+  milliseconds; results are paginated and capped; the free tier is rate-limited (the limits were not
+  measured this round and are therefore not claimed). Two pairs for one token can disagree on price,
+  and that disagreement is data, not an error to average away.
+- **Depth:** DEX Screener stays **Medium**: the API surface is now mapped, but there is no fee model to
+  be deep about - it is an aggregator, and its depth is breadth.
+- **Tags:** OBSERVED (three endpoints, one full response, field inventory).
+
+
 ## Launch mechanics: the matrix Bark's engineers should design against
 
 Five venues, side by side, from on-chain observation and vendor documentation. This is the table
@@ -2869,7 +2911,7 @@ completeness.
 | Padre | Medium - Turnkey, Jupiter, Cloud Run proxy, Mixpanel; docs and trade subdomains live | F23, F69, F73 |
 | Maestro | Medium - five products, docs index, 13 chains; API hosts NXDOMAIN, no fee table | F06, F70, F72 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
-| DEX Screener | Medium - API reference and WebSockets docs | F48 |
+| DEX Screener | Medium - three public endpoints, 30 pairs per token, five windows; no fee model | F48, F75 |
 | DexTools | Medium - official widget docs repos (chart 69 stars, aggregator 58), no licence | F51 |
 | Nansen | Medium - full API docs, AI agent access | F48 |
 | Cielo | Medium - copy-trading spec, agents, Telegram | F48 |
@@ -2934,7 +2976,7 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 41 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 39 resolve, 1 bot-gated, 1 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 42 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 40 resolve, 1 bot-gated, 1 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
@@ -2942,6 +2984,7 @@ Every URL cited in this report. 41 unique sources, re-checked 2026-11-20 by scri
 | 200 | <https://api-v3.raydium.io> |
 | 200 | <https://api.backpack.exchange/api/v1/assets> |
 | 200 | <https://api.backpack.exchange/api/v1/markets> |
+| 200 | <https://api.dexscreener.com/latest/dex/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263> |
 | 200 | <https://arxiv.org/abs/2609.28115> |
 | 200 | <https://arxiv.org/abs/2610.39458> |
 | 200 | <https://bags.fm> |
