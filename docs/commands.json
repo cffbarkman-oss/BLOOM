@@ -87,6 +87,23 @@
       }
     },
     {
+      "name": "moonshot",
+      "summary": "Moonshot curve supply and sold share, in bps and ppm",
+      "flags": [
+        "--fixture <file>",
+        "--json"
+      ],
+      "exits": {
+        "0": "decoded",
+        "1": "no account",
+        "2": "usage error"
+      },
+      "example": "bark-recon moonshot <curve>",
+      "json": {
+        "covered": true
+      }
+    },
+    {
       "name": "pool",
       "summary": "Decode a PumpSwap pool account",
       "flags": [

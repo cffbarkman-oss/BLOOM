@@ -28,7 +28,7 @@ import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
+import { decodeMoonshotCurve, decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, moonshotSold, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
 import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, type AlertRule } from "@bark/alerts";
@@ -46,6 +46,7 @@ const USAGE = [
   "  bark-recon holders <mint> [--rpc <url>] [--full] [--fixture <file>] [--json]",
   "  bark-recon prices SOL/USDC   four on-chain venue prices with the spread",
   "  bark-recon launchlab <pool> [--fixture <file>] [--json]   graduation progress",
+  "  bark-recon moonshot <curve> [--fixture <file>] [--json]   curve supply and sold share",
   "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
@@ -658,6 +659,50 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPa
 }
 
 
+
+async function runMoonshot(rpc: SolanaRpc, address: string, json: boolean, fixturePath = ""): Promise<void> {
+  if (address.length === 0) fail("usage: bark-recon moonshot <curve> [--fixture <file>] [--json]", 2);
+  let bytes: Uint8Array;
+  if (fixturePath.length > 0) {
+    if (!existsSync(fixturePath)) fail("moonshot: no such fixture: " + fixturePath, 2);
+    try {
+      const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { dataBase64?: string };
+      if (typeof fixture.dataBase64 !== "string") fail("moonshot: fixture needs dataBase64", 2);
+      bytes = new Uint8Array(Buffer.from(fixture.dataBase64, "base64"));
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("moonshot:")) throw error;
+      fail("moonshot: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  } else {
+    const account = await rpc.getAccountInfo(address);
+    if (account === null) fail("no account at " + address, 1);
+    bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+  }
+  const curve = decodeMoonshotCurve(bytes);
+  const sold = moonshotSold(curve);
+  if (json) {
+    process.stdout.write(JSON.stringify({
+      curve: address,
+      mint: curve.mint,
+      decimals: curve.decimals,
+      totalSupply: curve.totalSupply.toString(),
+      curveAmount: curve.curveAmount.toString(),
+      soldBps: sold.soldBps,
+      soldPpm: sold.soldPpm,
+      marketcapThreshold: curve.marketcapThreshold.toString(),
+      coefB: curve.coefB,
+      migrationTarget: curve.migrationTarget,
+    }, null, 2) + String.fromCharCode(10));
+    return;
+  }
+  process.stdout.write("curve      " + address + String.fromCharCode(10));
+  process.stdout.write("mint       " + curve.mint + " (" + curve.decimals + " decimals)" + String.fromCharCode(10));
+  process.stdout.write("supply     " + curve.totalSupply + String.fromCharCode(10));
+  process.stdout.write("on curve   " + curve.curveAmount + String.fromCharCode(10));
+  process.stdout.write("sold       " + (sold.soldPpm / 10_000).toFixed(3) + "% (" + sold.soldPpm + " ppm, " + sold.soldBps + " bps)" + String.fromCharCode(10));
+  process.stdout.write("threshold  " + curve.marketcapThreshold + " (coefB " + curve.coefB + ", migration target " + curve.migrationTarget + ")" + String.fromCharCode(10));
+}
+
 async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixturePath = ""): Promise<void> {
   if (address.length === 0) fail("usage: bark-recon launchlab <pool> [--fixture <file>] [--json]", 2);
   let bytes: Uint8Array;
@@ -1052,6 +1097,11 @@ async function main(): Promise<void> {
     if (args.command === "launchlab") {
       const fixtureAt = process.argv.indexOf("--fixture");
       await runLaunchlab(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "");
+      return;
+    }
+    if (args.command === "moonshot") {
+      const fixtureAt = process.argv.indexOf("--fixture");
+      await runMoonshot(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "");
       return;
     }
     if (args.command === "holders") {

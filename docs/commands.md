@@ -12,6 +12,7 @@ script cannot trust.
 | holders | Holder concentration from the chain, optionally over every holder |
 | prices | Four on-chain SOL/USDC venue prices and the spread between them |
 | launchlab | Graduation progress for a LaunchLab pool, in bps and ppm, with the state and signal |
+| moonshot | Moonshot curve supply and sold share, in bps and ppm |
 | pool | Decode a PumpSwap pool account |
 | quote | Jupiter route quote with lamport cost |
 | risk | Token risk factors from a supplied provider |
@@ -62,6 +63,15 @@ script cannot trust.
 ## launchlab
 
     bark-recon launchlab <pool>
+
+**Flags:** --fixture <file> · --json
+
+**Exit codes:** 0 decoded · 1 no account · 2 usage error
+**JSON shape:** checked in the CLI harness
+
+## moonshot
+
+    bark-recon moonshot <curve>
 
 **Flags:** --fixture <file> · --json
 

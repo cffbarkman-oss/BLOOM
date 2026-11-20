@@ -45,6 +45,7 @@ const assets = write("assets.json", JSON.stringify([
   { symbol: "BONK", tokens: [{ blockchain: "Solana", contractAddress: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" }] },
 ]));
 const launchlabFixture = join(ROOT, "packages/venues/test/fixtures/raydium-launchlab-pool.json");
+const moonshotFixture = join(ROOT, "packages/venues/test/fixtures/moonshot-curve.json");
 const holdersFixture = write("holders-fixture.json", JSON.stringify({
   supply: { amount: "1000000", decimals: 6 },
   largest: [{ address: "A".repeat(32), amount: "420000" }, { address: "B".repeat(32), amount: "180000" }],
@@ -80,6 +81,7 @@ const cases = [
   { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },
   { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
   { name: "curve --json decodes a recorded account", args: ["curve", "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB", "--account", curveFixture, "--json"], code: 0, jsonKeys: ["address", "layout", "complete", "virtualTokenReserves", "virtualQuoteReserves", "creator"] },
+  { name: "moonshot --json reports sold share", args: ["moonshot", "11D2yp7vtZvoPHdkwy3jKT1yAJRw12Sokg2FAQLnreF", "--fixture", moonshotFixture, "--json"], code: 0, jsonKeys: ["curve", "mint", "decimals", "totalSupply", "soldBps", "soldPpm"] },
   { name: "launchlab --json reports progress and state", args: ["launchlab", "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E", "--fixture", launchlabFixture, "--json"], code: 0, jsonKeys: ["pool", "progressPpm", "state", "eligible", "signal"] },
   { name: "holders --json works from a recorded fixture", args: ["holders", MINT, "--fixture", holdersFixture, "--json"], code: 0, jsonKeys: ["mint", "decimals", "covered", "topShares", "hhi", "gini"] },
   { name: "page writes the html artifact", args: ["page", MINT, "--store", store, "--html", join(DIR, "page.html")], code: 0, contains: "wrote" },
