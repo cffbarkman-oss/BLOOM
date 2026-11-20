@@ -2361,6 +2361,25 @@ Across 8 competitors and 19 capabilities: 152 cells, 45 documented (V), 42 unobs
 4. **Only Bark publishes its own on-chain events** among the terminals; pump.fun does, and that is
    why so much of this map could be built from its data.
 
+The matrix columns are the eight targets with a public feature surface. Fourteen of the named
+targets do not have one, and are listed here rather than given a column of question marks - a row of
+"?" is a measurement of the researcher, not of the product.
+
+| Target | Audit depth | Why it has no column | Findings |
+| --- | --- | --- | --- |
+| Photon | Blocked - Cloudflare challenge on every fetch | no page, bundle or docs observed | F23, F69 |
+| BullX | Medium - live shell, bundle hosts | shell only; features not observable without a session | F23, F69, F71, F73 |
+| Trojan | Medium - shared wallet/telemetry components | no public feature surface confirmed | F23, F70 |
+| Bloom | Blocked - 114-byte response | nothing to observe | F23, F73 |
+| Maestro | Medium - docs index and 13 chains | docs describe commands; matrix cells would rest on prose only | F72 |
+| Padre | Medium - Turnkey, Jupiter, Cloud Run proxy | execution stack visible, feature UX not | F23, F69, F73 |
+| Moonshot | Medium - launch mechanics documented | launchpad, not a terminal with a feature grid | F01, F02 |
+| LetsBonk | Medium - Raydium API, own API | launchpad, not a terminal | F21, F73 |
+| bags.fm | Medium - Meteora DAMM v2 + DBC | launchpad, not a terminal | F73 |
+| Birdeye | Medium - docs and pricing | data product; features are endpoints, not UX | F48, F49 |
+| Arkham | Blocked - 403 on fetch | nothing observable | F23 |
+| Bubblemaps | Medium - docs | visualisation product; capability is the graph, already a row | F48 |
+| Kolscan | Medium - docs | analytics product; no execution surface | F48 |
 ## 3. Gaps no competitor solves well (Bark's opportunities)
 
 1. **The graduation cliff, stated precisely.** The terminals that cover migration treat it as an
@@ -2930,7 +2949,7 @@ Three readings of this table:
 - **Phantom and Hyperliquid move from shallow to medium (OBSERVED):** Phantom's docs and a 21KB
   llms.txt are public; Hyperliquid publishes an llms.txt of 21KB covering HyperCore and HyperEVM, and
   its /info endpoint answers 405 to GET, which is the correct method rejection for a POST-only API.
-- **Coverage on 2026-11-20: 7 deep, 22 medium, 0 shallow, 3 blocked of 32.** The five remaining
+- **Coverage on 2026-11-20: 7 deep, 22 medium, 1 shallow, 3 blocked of 33.** The five remaining
   shallow targets (BullX, Padre, Maestro, Backpack, Binance Web3 Wallet) are access problems, not
   method problems, and the two blocked ones have now failed the same five approaches twice.
 ---
@@ -2960,6 +2979,7 @@ completeness.
 | Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
 | BullX | Medium - live shell; Pusher, Firebase, Raydium in code; api-edge host dead | F07, F23, F62, F69, F71, F73 |
 | Padre | Medium - Turnkey, Jupiter, Cloud Run proxy, Mixpanel; docs and trade subdomains live | F23, F69, F73 |
+| Nova | Shallow - named in the terminal class (F07); no domain or bundle confirmed | F07 |
 | Maestro | Medium - five products, docs index, 13 chains; API hosts NXDOMAIN, no fee table | F06, F70, F72 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
 | DEX Screener | Medium - three public endpoints, 30 pairs per token, five windows; no fee model | F48, F75 |
