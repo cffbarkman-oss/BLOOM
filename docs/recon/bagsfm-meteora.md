@@ -39,8 +39,22 @@ Five unit tests: Pool decode at the IDL offsets, VirtualPool decode including th
 wrong-discriminator refusal in both directions, truncation refusal with the byte count, and the
 shared-swap/`swap2` distinction.
 
+## Live chain confirmation
+
+Two real mainnet accounts are pinned as golden fixtures, fetched with getAccountInfo (base64) through
+api.mainnet-beta.solana.com on 2026-11-21:
+
+| Account | Address | Size | Decoded |
+| --- | --- | --- | --- |
+| DAMM v2 Pool | 116cRswGYgRiGHUhQRHttYkUYrKZTMSqDYKfFCwSGjA | 1,112 bytes | tokenA ...pump mint, sqrt price 35445034558068838, layout version 1 |
+| DBC VirtualPool | 11Vg7fgd5LCmEkfcssTdigicnRu36VKET2wjCpxaes | 424 bytes | migrated true, progress 3, reserves 918274400732672 / 10964639857 |
+
+Fixtures live in packages/bags/test/fixtures/ and the assertions pin every decoded field, so an offset
+error fails a test rather than a consumer. The Pool's liquidity is zero and its token amounts are 707 and
+959: it is a near-empty pool, which is why it proves the layout rather than the economics.
+
 ## Limitations
 
-No real mainnet account has been decoded yet - the tests build buffers from the IDL layout. Fetching
-one live Pool and one live VirtualPool through a public RPC and pinning them as golden fixtures is
-the next step, and it is what would move the layout claims from IDL-derived to chain-confirmed.
+The two fixtures are one sample each. A pool with real liquidity and a non-migrated VirtualPool should
+be added before these decoders are used for pricing; the layout claims no longer rest on the IDL alone,
+but the economic claims still would.
