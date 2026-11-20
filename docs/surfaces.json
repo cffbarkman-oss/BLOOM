@@ -1,0 +1,60 @@
+{
+  "routes": {
+    "/health": {
+      "cli": null,
+      "why": "liveness is a deployment concern; the CLI has no server to ask"
+    },
+    "/tokens/:mint": {
+      "cli": "page",
+      "why": "same page, terminal rendering"
+    },
+    "/tokens/:mint/page": {
+      "cli": "page",
+      "why": "same page, document rendering; --html writes a file"
+    },
+    "/tokens/:mint/candles": {
+      "cli": null,
+      "why": "page builds candles from a store file rather than over HTTP"
+    },
+    "/metrics": {
+      "cli": null,
+      "why": "a running server's counters"
+    },
+    "/tokens/:mint/metrics": {
+      "cli": null,
+      "why": "derived from stored trades the page command reads directly"
+    },
+    "/tokens/:mint/chart.svg": {
+      "cli": "page",
+      "why": "--out writes the same svg"
+    },
+    "/tokens/:mint/markers": {
+      "cli": null,
+      "why": "markers are computed from a store the page command reads directly"
+    },
+    "/tokens/search": {
+      "cli": null,
+      "why": "search is a server-side index; resolve answers symbol-to-contract instead"
+    },
+    "/trades": {
+      "cli": null,
+      "why": "trades are read from a store path, not a query"
+    },
+    "/launches": {
+      "cli": null,
+      "why": "watch observes live launches; this route lists stored ones"
+    },
+    "/wallets/:address": {
+      "cli": null,
+      "why": "wallet labels are pipeline output, not a CLI surface yet"
+    },
+    "/orders": {
+      "cli": null,
+      "why": "placing an order needs an authenticated client"
+    },
+    "/orders/:requestId": {
+      "cli": null,
+      "why": "order status needs an authenticated client"
+    }
+  }
+}

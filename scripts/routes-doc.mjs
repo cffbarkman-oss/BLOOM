@@ -3,8 +3,9 @@
  * The HTTP route reference, generated from the route table.
  *
  * docs/serve.md hand-listed endpoints, and nothing checked the list against @bark/api's ROUTES. This
- * generates docs/routes.md from the table and fails two ways: the generated file is stale, or
- * docs/serve.md mentions a path the table does not have.
+ * generates docs/routes.md from the table and fails when: the generated file is stale; docs/serve.md
+ * mentions a path the table does not have; a route has no declared CLI counterpart or reason; or a
+ * declared CLI command does not exist in docs/commands.json.
  *
  * Usage: node scripts/routes-doc.mjs [--check]
  */
@@ -16,35 +17,53 @@ import { pathToFileURL } from "node:url";
 const ROOT = process.cwd();
 const NL = String.fromCharCode(10);
 const { ROUTES } = await import(pathToFileURL(join(ROOT, "packages/api/dist/src/routes.js")).href);
+const surfaces = JSON.parse(readFileSync(join(ROOT, "docs/surfaces.json"), "utf8")).routes;
+const commands = new Set(JSON.parse(readFileSync(join(ROOT, "docs/commands.json"), "utf8")).commands.map((command) => command.name));
+const paths = new Set(ROUTES.map((route) => route.path));
 
 const problems = [];
+
 for (const route of ROUTES) {
   if (typeof route.description !== "string" || route.description.length < 8) problems.push(route.method + " " + route.path + " has no description");
 }
 
-// every path serve.md mentions must exist in the table
-const serve = readFileSync(join(ROOT, "docs/serve.md"), "utf8");
-const known = new Set(ROUTES.map((route) => route.path));
-for (const match of serve.matchAll(/\b(GET|POST) (\/[A-Za-z0-9:._/-]+)/g)) {
-  const path = match[2].replace(/[.,)]+$/, "");
-  if (!known.has(path)) problems.push("docs/serve.md mentions " + match[1] + " " + path + " but the route table does not have it");
+// every route has a documented CLI counterpart or a stated reason, and nothing extra is declared
+for (const path of paths) {
+  if (surfaces[path] === undefined) problems.push("route " + path + " has no entry in docs/surfaces.json");
+}
+for (const path of Object.keys(surfaces)) {
+  if (!paths.has(path)) problems.push("docs/surfaces.json describes " + path + ", which is not a route");
+  const entry = surfaces[path];
+  if (entry.cli !== null && !commands.has(entry.cli)) problems.push(path + " names CLI command " + entry.cli + ", which docs/commands.json does not have");
+  if (entry.cli === null && (typeof entry.why !== "string" || entry.why.length < 10)) problems.push(path + " has no CLI counterpart and no reason");
 }
 
-const lines = [
+// every path serve.md mentions must exist in the table
+const serve = readFileSync(join(ROOT, "docs/serve.md"), "utf8");
+for (const match of serve.matchAll(/\b(GET|POST) (\/[A-Za-z0-9:._/-]+)/g)) {
+  const path = match[2].replace(/[.,)]+$/, "");
+  if (!paths.has(path)) problems.push("docs/serve.md mentions " + match[1] + " " + path + " but the route table does not have it");
+}
+
+const out = [
   "# Routes",
   "",
   "Generated from the route table in @bark/api. Regenerate with node scripts/routes-doc.mjs.",
   "",
-  "| Method | Path | Auth | Rate limit | Type | What it does |",
-  "| --- | --- | --- | --- | --- | --- |",
+  "The CLI column is the counterpart a local operator has, or none with a reason in docs/surfaces.json.",
+  "",
+  "| Method | Path | Auth | Rate limit | Type | CLI | What it does |",
+  "| --- | --- | --- | --- | --- | --- | --- |",
 ];
 for (const route of ROUTES) {
   const limit = route.rateLimit.max + " / " + route.rateLimit.windowSeconds + "s";
-  lines.push("| " + route.method + " | " + route.path + " | " + route.auth + " | " + limit + " | " + (route.responseType ?? "json") + " | " + route.description + " |");
+  const entry = surfaces[route.path];
+  const cliCell = entry !== undefined && entry.cli !== null ? entry.cli : "none";
+  out.push("| " + route.method + " | " + route.path + " | " + route.auth + " | " + limit + " | " + (route.responseType ?? "json") + " | " + cliCell + " | " + route.description + " |");
 }
-lines.push("");
+out.push("");
 
-const rendered = lines.join(NL);
+const rendered = out.join(NL);
 
 if (process.argv.includes("--check")) {
   if (problems.length > 0) {
