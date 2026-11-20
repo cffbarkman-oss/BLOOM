@@ -10,6 +10,7 @@ script cannot trust.
 | capture | Decode one pump.fun transaction by signature |
 | curve | Read a bonding curve by mint or curve address |
 | holders | Holder concentration from the chain, optionally over every holder |
+| prices | Four on-chain SOL/USDC venue prices and the spread between them |
 | pool | Decode a PumpSwap pool account |
 | quote | Jupiter route quote with lamport cost |
 | risk | Token risk factors from a supplied provider |
@@ -47,6 +48,15 @@ script cannot trust.
 
 **Exit codes:** 0 computed · 1 no supply
 **JSON shape:** checked in the CLI harness
+
+## prices
+
+    bark-recon prices SOL/USDC
+
+**Flags:** --json
+
+**Exit codes:** 0 measured · 1 read or decode failed · 2 usage error
+**JSON shape:** not checked: needs four live RPC reads; the venues package tests pin the quote and summary fields instead
 
 ## pool
 
