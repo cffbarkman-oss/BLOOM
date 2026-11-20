@@ -103,3 +103,17 @@ export async function orcaWhirlpoolSpotPrice(rpc: SolanaRpc, poolAddress: string
     feeHundredthsBps: pool.feeRateHundredthsBps,
   };
 }
+
+/**
+ * A DLMM price from its active bin.
+ *
+ * Bins are geometric: bin i sits at (1 + binStep/10,000)^i in raw units, so the human price needs the
+ * mint decimals applied. Reserves alone cannot price a bin market; the active bin can.
+ */
+export function dlmmPriceFromActiveId(activeId: number, binStep: number, baseDecimals: number, quoteDecimals: number): number {
+  if (!Number.isInteger(activeId) || !Number.isInteger(binStep) || binStep <= 0) throw new Error("activeId and binStep must be integers with binStep > 0");
+  const raw = Math.pow(1 + binStep / 10_000, activeId);
+  const price = raw * 10 ** (baseDecimals - quoteDecimals);
+  if (!Number.isFinite(price) || price <= 0) throw new Error("active bin produced no price");
+  return price;
+}

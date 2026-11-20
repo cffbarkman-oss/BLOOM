@@ -26,3 +26,4 @@ export * from "./raydium-amm.js";
 export * from "./orca-whirlpool.js";
 export * from "./onchain-price.js";
 export * from "./raydium-cpmm.js";
+export * from "./meteora-dlmm.js";
