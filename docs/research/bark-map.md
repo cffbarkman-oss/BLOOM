@@ -2329,24 +2329,28 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | Token discovery | V | V | V | V | - | V | V | V | O |
 | Bonding-curve launch | ? | - | - | - | - | V | - | - | BUILT |
 | Graduation coverage | ? | - | - | - | - | V | - | - | BUILT |
-| Market execution | V | V | V | - | V | V | V | - | O |
+| Market execution | V | V | V | - | V | V | V | - | BUILT (planning, no sender) |
 | Limit orders | V | V | ? | - | ? | - | - | - | BUILT (evaluator) |
 | TP/SL and trailing | V | ? | ? | - | ? | - | - | - | BUILT (evaluator) |
 | Migration sniping | V | V | - | - | ? | - | - | - | O (event trigger) |
-| Copy trading | ? | ? | V | - | ? | - | - | - | not built |
-| Alerts | V | ? | ? | ? | ? | - | - | ? | partial (rules + engine, no live channel) |
+| Copy trading | ? | ? | V | - | ? | - | - | - | BUILT (planning) |
+| Alerts | V | ? | ? | ? | ? | - | - | ? | BUILT (rules, channels, adapters) |
 | Wallet labels | ? | V | V | V | - | - | - | - | BUILT (provenance) |
 | PnL | ? | V | ? | V | ? | - | - | ? | partial |
 | Holder graph / clusters | ? | V (trader scan) | V (profiles) | V | - | - | - | - | BUILT (provenance) |
 | Token risk factors | V | ? | ? | V | ? | - | - | ? | BUILT |
-| Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT |
-| Public API | V | ? | ? | V | ? | - | V | V | partial |
+| Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT (milli-bps) |
+| Public API | V | ? | ? | V | ? | - | V | V | partial (HTTP server) |
 | Mobile app | V | ? | ? | ? | ? | ? | V | V | not built |
-| Telegram surface | V | ? | V | ? | V | - | - | - | deferred |
+| Telegram surface | V | ? | V | ? | V | - | - | - | partial (payloads) |
 | MEV protection, documented | ? | ? | ? | - | ? | - | - | - | O (policy per order) |
 | On-chain events published | - | - | - | - | - | V | n/a | - | BUILT (own) |
+| Chain-native venue pricing | ? | ? | ? | ? | ? | ? | ? | ? | BUILT |
+| Stream health (lag, throughput) | ? | ? | ? | ? | ? | ? | ? | ? | BUILT (harness) |
 
-Across 8 competitors and 19 capabilities: 152 cells, 45 documented (V), 42 unobservable (?), 64 absent (-), 1 n/a. The unobservable count is the honest part: 42 cells that public sources do not answer, each left as a question rather than a dash.
+Across 8 competitors and 21 capabilities: 168 cells, 45 documented (V), 58 unobservable (?), 64 absent (-), 1 n/a. The unobservable count is the honest part: 58 cells that public sources do not answer, each left as a question rather than a dash.
+
+**Bark's column, refreshed in round 47.** Market execution, copy trading and alerts moved from observations to built planning/alert layers; public API and the Telegram surface are partial and say which part; referral now records milli-bps precision. Two rows were added - chain-native venue pricing and stream health - because Bark built them and no competitor's public sources answer the question, which is why their cells are questions rather than dashes. The evidence sits in docs/recon/onchain-venue-price.md, docs/recon/chain-price-comparison.md, docs/recon/venue-spread-alert.md, docs/recon/maestro-copytrade.md, docs/recon/alert-delivery-channels.md and docs/recon/stream-benchmark.md.
 
 ### What the table says that three separate ones did not
 
