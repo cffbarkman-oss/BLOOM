@@ -15,3 +15,4 @@ export * from "./risk.js";
 export * from "./snapshot.js";
 export * from "./full-holders.js";
 export * from "./origin.js";
+export * from "./sentiment.js";
