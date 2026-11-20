@@ -38,8 +38,6 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/solana](packages/solana) | base58, addresses, PDAs, exact amount math, resilient JSON-RPC | none |
 | [@bark/pumpfun](packages/pumpfun) | curve math, account + event decoders, transaction parser | @bark/solana |
 | [@bark/market-intel](packages/market-intel) | concentration, wallet clustering, bundle detection, dev history, explainable risk | @bark/solana |
-Full generated index, including which ranked item each package backs: [docs/package-index.md](docs/package-index.md).
-
 | [@bark/venues](packages/venues) | one adapter interface over Jupiter, DexScreener, pump.fun, fomo, Axiom | @bark/solana |
 | [@bark/pumpswap](packages/pumpswap) | the AMM graduated tokens trade on: pool + swap + graduation decoding, exact pricing | @bark/solana |
 | [@bark/bags](packages/bags) | bags.fm swap instruction shapes, the part they make decodable | @bark/solana |
@@ -54,12 +52,14 @@ Full generated index, including which ranked item each package backs: [docs/pack
 | [@bark/api](packages/api) | the HTTP contract: routes, auth, pagination, rate-limit headers | none |
 | [@bark/simulate](packages/simulate) | sell-path simulation and honest honeypot classification | none |
 | [@bark/telemetry](packages/telemetry) | order timing spans and percentile summaries with budgets | none |
-| [@bark/cli](packages/cli) | `bark-recon capture` / `curve` / `holders` for live debugging | all of the above |
+| [@bark/cli](packages/cli) | thirteen commands over every package: capture, curve, holders, pool, quote, risk, watch, basis, lag, label, alerts, page, resolve | all of the above |
+
+Full generated index, including which ranked item each package backs: [docs/package-index.md](docs/package-index.md).
 
 Also in the repo: a [competitive landscape](docs/competitors.md) built from the same observation
 rules - what bags.fm, Moonshot, Axiom and fomo actually run on, and what that implies for Bark -
 and a [launchpad landscape](docs/launchpad-landscape.md) covering 28 launchpad projects, of which
-four have a reachable product and the rest leave no trace.
+two have a product a user can actually reach and the rest leave no trace.
 
 Provider adoption is tracked in [docs/providers.md](docs/providers.md): which of the recommended
 managed providers answer without a key, which need one, and where the execution boundary sits.
