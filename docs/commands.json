@@ -125,6 +125,8 @@
         "--watch <s>",
         "--out <file>",
         "--summary <file>",
+        "--venues <mint>",
+        "--venues-file <file>",
         "--json"
       ],
       "exits": {
@@ -132,7 +134,7 @@
         "1": "fetch failed",
         "2": "usage error"
       },
-      "example": "bark-recon basis SOL/USDC --chain --watch 20",
+      "example": "bark-recon basis --venues <mint>",
       "json": {
         "covered": true
       }

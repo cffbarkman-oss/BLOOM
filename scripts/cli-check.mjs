@@ -56,7 +56,11 @@ const curveFixture = write("curve-fixture.json", JSON.stringify({
 }));
 const freshCache = write("cache.json", JSON.stringify({ fetchedAt: new Date().toISOString(), assets: [
   { symbol: "USDC", coingeckoId: "usd-coin", tokens: [{ blockchain: "Solana", contractAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }] },
-] }));
+] }))
+const dexFixture = write("dex-pairs.json", JSON.stringify({ pairs: [
+  { dexId: "orca", pairAddress: "p1", priceUsd: "0.000002056", liquidity: { usd: 392847 }, volume: { h24: 311355 } },
+  { dexId: "raydium", pairAddress: "p2", priceUsd: "0.000002719", liquidity: { usd: 63848 }, volume: { h24: 18477 } },
+] }));;
 
 const cases = [
   { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
@@ -76,6 +80,7 @@ const cases = [
   { name: "curve --json decodes a recorded account", args: ["curve", "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB", "--account", curveFixture, "--json"], code: 0, jsonKeys: ["address", "layout", "complete", "virtualTokenReserves", "virtualQuoteReserves", "creator"] },
   { name: "holders --json works from a recorded fixture", args: ["holders", MINT, "--fixture", holdersFixture, "--json"], code: 0, jsonKeys: ["mint", "decimals", "covered", "topShares", "hhi", "gini"] },
   { name: "page writes the html artifact", args: ["page", MINT, "--store", store, "--html", join(DIR, "page.html")], code: 0, contains: "wrote" },
+  { name: "basis --venues reports the spread from a fixture", args: ["basis", "BONK", "--venues-file", dexFixture], code: 0, contains: "the spread is reported, not averaged" },
   { name: "resolve --json has the documented keys", args: ["resolve", "USDC", "--assets", assets, "--json"], code: 0, jsonKeys: ["symbol", "mode", "resolution", "capturedAt", "source"] },
   { name: "resolve serves a fresh cache and says so", args: ["resolve", "USDC", "--cache", freshCache], code: 0, contains: "assets    cache (" },
   { name: "resolve picks the policy chain", args: ["resolve", "USDC", "--assets", assets], code: 0, contains: "chain     solana" },

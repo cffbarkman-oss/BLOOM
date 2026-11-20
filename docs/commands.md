@@ -86,9 +86,9 @@ script cannot trust.
 
 ## basis
 
-    bark-recon basis SOL/USDC --chain --watch 20
+    bark-recon basis --venues <mint>
 
-**Flags:** --chain · --watch <s> · --out <file> · --summary <file> · --json
+**Flags:** --chain · --watch <s> · --out <file> · --summary <file> · --venues <mint> · --venues-file <file> · --json
 
 **Exit codes:** 0 measured · 1 fetch failed · 2 usage error
 **JSON shape:** checked in the CLI harness

@@ -1,0 +1,45 @@
+import type { DexSpread, DexVenueSummary } from "@bark/venues";
+
+const NL = String.fromCharCode(10);
+
+/**
+ * The cross-venue view, as text.
+ *
+ * The spread is printed with both venues so a reader can check it; the totals are printed with the
+ * note that they cover only priced pairs, because a floor and a total are different claims.
+ */
+export function renderVenueSpread(input: {
+  mint: string;
+  venues: DexVenueSummary[];
+  spread: DexSpread | null;
+  pairs: number;
+  unpriced: number;
+  capturedAt: string;
+}): string {
+  const lines: string[] = [];
+  lines.push("venues " + input.mint);
+  lines.push("");
+  lines.push("  " + "venue".padEnd(12) + "pairs".padStart(6) + "liquidity usd".padStart(18) + "volume 24h".padStart(16));
+  for (const venue of input.venues) {
+    lines.push(
+      "  " + venue.venue.padEnd(12) +
+      String(venue.pairs).padStart(6) +
+      Math.round(venue.liquidityUsd).toLocaleString("en-US").padStart(18) +
+      Math.round(venue.volume24hUsd).toLocaleString("en-US").padStart(16),
+    );
+  }
+  lines.push("");
+  if (input.spread !== null) {
+    const pct = (input.spread.ratio - 1) * 100;
+    lines.push(
+      "  spread    " + pct.toFixed(2) + "% between " + input.spread.lowVenue + " (low " + input.spread.low + ") and " +
+      input.spread.highVenue + " (high " + input.spread.high + ")",
+    );
+    lines.push("  note      the spread is reported, not averaged: one price would hide both ends");
+  } else {
+    lines.push("  spread    not measurable: fewer than two venues quoted a price");
+  }
+  lines.push("  coverage  " + input.pairs + " pair(s), " + input.unpriced + " without a price");
+  lines.push("", "  captured  " + input.capturedAt);
+  return lines.join(NL);
+}

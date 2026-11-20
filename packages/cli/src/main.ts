@@ -3,6 +3,8 @@ import { SolanaRpc, decodeAccountData, decodeTokenAccount } from "@bark/solana";
 import { FileEventStore } from "@bark/runner";
 import { decodePool } from "@bark/pumpswap";
 import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, JupiterSwapVenue, parseBackpackAssets, resolveToken, resolveWithOverrides, securityFactors } from "@bark/venues";
+import { parseDexScreenerPairs, summariseDexVenues } from "@bark/venues";
+import { renderVenueSpread } from "./venues-cmd.js";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import {
@@ -864,6 +866,39 @@ async function main(): Promise<void> {
   }
 
   if (args.command === "basis") {
+    const venuesAt = process.argv.indexOf("--venues");
+    const venuesFileAt = process.argv.indexOf("--venues-file");
+    if (venuesAt >= 0 || venuesFileAt >= 0) {
+      const mint = venuesAt >= 0 ? (process.argv[venuesAt + 1] ?? "") : args.target;
+      const filePath = venuesFileAt >= 0 ? (process.argv[venuesFileAt + 1] ?? "") : "";
+      let payload;
+      try {
+        if (filePath.length > 0) {
+          payload = JSON.parse(readFileSync(filePath, "utf8"));
+        } else {
+          const response = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" } });
+          if (!response.ok) fail("venues: dexscreener answered " + response.status, 1);
+          payload = await response.json();
+        }
+      } catch (error) {
+        fail("venues: could not load pairs: " + (error instanceof Error ? error.message : String(error)), 1);
+      }
+      const parsed = parseDexScreenerPairs(payload);
+      const summary = summariseDexVenues(parsed.pairs);
+      if (summary.venues.length === 0) fail("venues: no pairs for " + mint, 1);
+      process.stdout.write(
+        renderVenueSpread({
+          mint,
+          venues: summary.venues,
+          spread: summary.spread,
+          pairs: parsed.pairs.length,
+          unpriced: parsed.pairs.filter((pair) => pair.priceUsd === null).length,
+          capturedAt: new Date().toISOString(),
+        }) + String.fromCharCode(10),
+      );
+      return;
+    }
+
     const flags = readSeriesFlags(process.argv.slice(2), { watchSeconds: 0, server: "" });
     await runBasis(args.target, args.json, process.argv.includes("--chain"), flags.watchSeconds, flags.outPath, flags.summaryPath);
     return;
