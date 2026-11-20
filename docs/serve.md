@@ -123,3 +123,17 @@ and a startup failure is louder than a line of grey text.
 The rule matches the CLI cache: staleness is a named state, never a silent one. The difference is
 what happens next - the cache refetches, while a venue snapshot has no fetcher and so the operator
 must produce a new file.
+
+---
+
+## Unknown flags are refused
+
+    $ node scripts/serve.mjs --store events.jsonl --self-test
+    serve: unknown flag(s): --store
+    serve: known flags: --port --data --interval --fetcher --self-test --venues --venues-max-age
+    exit 2
+
+A flag that does not exist used to be ignored, which is why an example with --store looked like it
+worked: the process accepted it, used the default data directory, and said nothing. The parser now
+refuses any unknown --flag and prints the known set, so a typo fails at startup instead of producing
+a plausible run with the wrong settings.

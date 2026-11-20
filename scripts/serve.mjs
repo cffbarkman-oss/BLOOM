@@ -36,6 +36,21 @@ function arg(name, fallback) {
   return value === undefined || value.startsWith("--") ? fallback : value;
 }
 
+// an unknown flag used to be accepted silently, which is how a documented --store looked like it worked
+const KNOWN_FLAGS = new Set(["port", "data", "interval", "fetcher", "self-test", "venues", "venues-max-age"]);
+const unknownFlags = [];
+for (let index = 2; index < process.argv.length; index += 1) {
+  const argument = process.argv[index];
+  if (argument === "--" || !argument.startsWith("--")) continue;
+  const name = argument.slice(2);
+  if (!KNOWN_FLAGS.has(name)) unknownFlags.push(argument);
+}
+if (unknownFlags.length > 0) {
+  console.error("serve: unknown flag(s): " + unknownFlags.join(", "));
+  console.error("serve: known flags: " + [...KNOWN_FLAGS].map((name) => "--" + name).join(" "));
+  process.exit(2);
+}
+
 const selfTest = process.argv.includes("--self-test");
 const port = Number(arg("port", "8080"));
 const dataDir = arg("data", ".bark-data");
