@@ -114,6 +114,16 @@ const mapText = existsSync(mapTarget) ? readFileSync(mapTarget, "utf8") : "";
 const statedTests = mapText.match(/\*\*(\d+) unit tests\*\*/);
 const mapInSync = statedTests !== null && Number(statedTests[1]) === totalTests;
 
+// the same number appears in two more documents; a count that lives in three places drifts in two of
+// them unless all three are written from the same total
+const proseDocs = ["README.md", "docs/architecture.md"];
+const proseState = proseDocs.map((path) => {
+  const full = join(ROOT, path);
+  const text = existsSync(full) ? readFileSync(full, "utf8") : "";
+  const match = text.match(/All (\d+) tests run offline|\*\*(\d+) tests, no network\*\*/);
+  return { path, full, text, stated: match === null ? null : Number(match[1] ?? match[2]) };
+});
+
 if (process.argv.includes("--check")) {
   const problems = [];
   if (missingDescription.length > 0) {
@@ -121,6 +131,11 @@ if (process.argv.includes("--check")) {
   }
   if (!existsSync(target) || readFileSync(target, "utf8") !== rendered) {
     problems.push("docs/package-index.md is stale; run node scripts/index.mjs");
+  }
+  for (const doc of proseState) {
+    if (doc.stated !== totalTests) {
+      problems.push(doc.path + " states " + (doc.stated ?? "no") + " tests, index counts " + totalTests + "; run node scripts/index.mjs");
+    }
   }
   if (!mapInSync) {
     problems.push("docs/research/bark-map.md states " + (statedTests?.[1] ?? "no") + " unit tests, index counts " + totalTests + "; run node scripts/index.mjs");
@@ -133,6 +148,13 @@ if (process.argv.includes("--check")) {
   console.log("package index ok: " + rows.length + " packages");
 } else {
   writeFileSync(target, rendered);
+  for (const doc of proseState) {
+    if (doc.stated === null) continue;
+    const updated = doc.text
+      .replace(/All \d+ tests run offline/, "All " + totalTests + " tests run offline")
+      .replace(/\*\*\d+ tests, no network\*\*/, "**" + totalTests + " tests, no network**");
+    if (updated !== doc.text) writeFileSync(doc.full, updated);
+  }
   console.log("wrote docs/package-index.md: " + rows.length + " packages");
   if (statedTests !== null && !mapInSync) {
     writeFileSync(mapTarget, mapText.replace(statedTests[0], "**" + totalTests + " unit tests**"), "utf8");

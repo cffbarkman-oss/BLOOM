@@ -497,6 +497,18 @@ mutation(
   "stale findings count fails",
 );
 
+// 31. a stale test count in the README must fail the same check as the map
+mutation(
+  "readme test count drift",
+  {
+    file: "README.md",
+    to: (original) => original.replace(/All \d+ tests run offline/, "All 800 tests run offline"),
+  },
+  null,
+  "index.mjs --check",
+  "stale README count fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
