@@ -485,6 +485,18 @@ mutation(
   "guard list drift fails",
 );
 
+// 30. a stale findings count in the index sentence must fail
+mutation(
+  "findings index count drift",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("All 75 findings with the chapter", "All 51 findings with the chapter"),
+  },
+  null,
+  "map-check.mjs",
+  "stale findings count fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

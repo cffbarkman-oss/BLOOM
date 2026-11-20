@@ -57,6 +57,14 @@ for (const row of indexRows) {
 }
 
 
+// the findings index sentence states a count; it said 51 when there were 75
+const indexCount = /All (\d+) findings with the chapter/.exec(text);
+if (indexCount === null) {
+  errors.push("the findings index has no count sentence");
+} else if (Number(indexCount[1]) !== findings.length) {
+  errors.push("the findings index says " + indexCount[1] + " but there are " + findings.length);
+}
+
 // the ranked table is a claim about the ledger, so it is checked against it
 const ledger = JSON.parse(readFileSync(join(ROOT, "docs/claims.json"), "utf8"));
 const byRank = new Map(ledger.items.map((item) => [item.rank, item]));

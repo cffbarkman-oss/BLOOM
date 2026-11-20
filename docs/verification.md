@@ -10,7 +10,7 @@ A passing build does not mean everything works. It means these 26 things hold, a
 | 2 | npm run build | TypeScript compiles across all workspaces | a type error or a missing project reference |
 | 3 | node scripts/claims.mjs --check | every ledger status cites a test that exists, with the quoted name | a status outrunning its test, or a renamed test |
 | 4 | node scripts/index.mjs --check | the package index and the map's test count match the repository | a package or test added without regenerating docs |
-| 5 | node scripts/selftest.mjs | thirty-three checkers fail when deliberately corrupted, and the tree is clean afterwards | a guard that stopped guarding, or a restore that did not restore |
+| 5 | node scripts/selftest.mjs | thirty-four checkers fail when deliberately corrupted, and the tree is clean afterwards | a guard that stopped guarding, or a restore that did not restore |
 | 6 | node scripts/map-check.mjs | map paths, findings, rankings, matrix cells, prose numbers, audit counts, gaps and open questions all hold | the report disagreeing with its own evidence |
 | 7 | node scripts/calibration.mjs --check | the synthetic calibration reproduces its published figures | the harness, split or rules changing silently |
 | 8 | npm run test:system | the failure scenario and cross-package flows behave | a component contract breaking in composition |

@@ -112,7 +112,7 @@ INFERRED, without exception.
 
 ## Findings index
 
-All 51 findings with the chapter that contains them, in numerical order. Each
+All 75 findings with the chapter that contains them, in numerical order. Each
 finding carries its own evidence class; the chapter shows which scope area it serves.
 
 | # | Finding | Chapter |
