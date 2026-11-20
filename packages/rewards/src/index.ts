@@ -15,3 +15,4 @@
 export * from "./cashback.js";
 export * from "./referral.js";
 export * from "./milestones.js";
+export * from "./cashback-precise.js";
