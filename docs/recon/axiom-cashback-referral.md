@@ -35,10 +35,11 @@ Feeding Axiom's data into them surfaced two things:
 
 1. **Their referral program fits Bark's model with no changes.** 30/3/2 sums to 350 bps, under the
    400 bps ceiling, and the splitter floors correctly with dust retained.
-2. **Their cashback table does not fit Bark's integer basis points.** Silver is 0.125% (12.5 bps) and
-   Platinum 0.175% (17.5 bps). `BigInt(12.5)` throws, so five of seven tiers are exact and two are
-   inexpressible. That is a real precision gap in Bark's model, not a bug in Axiom's table: the fix is
-   milli-basis points (1/1000 of a bp), and it should land before Bark prices fractional rebates.
+2. **Their cashback table did not fit Bark's integer basis points.** Silver is 0.125% (12.5 bps) and
+   Platinum 0.175% (17.5 bps). BigInt(12.5) throws, so five of seven tiers were exact and two were
+   inexpressible. Closed in round 9: packages/rewards/src/cashback-precise.ts works in milli-basis
+   points (1 bp = 100 mbps, a whole fee = 1,000,000 mbps), where every Axiom rate is an integer
+   and the exact rebate is computable. The integer API stays for callers with whole bps.
 
 ## What is still unknown
 
@@ -49,10 +50,12 @@ Feeding Axiom's data into them surfaced two things:
 
 ## Bark's implementation and tests
 
-No new production API was needed: `packages/rewards` already models both. The work is a test file
-(`packages/rewards/test/axiom-programs.test.ts`, 6 tests) that encodes Axiom's published numbers and
-asserts: referral validation, the 1 SOL split, the 100-bps invariant per tier, exact rebates at integer
-bps, fractional bps rejected, and invented thresholds rejected.
+The referral half needed no new API: packages/rewards already models it. The cashback half now has
+a precise model, cashback-precise.ts (milli-bps), plus two test files: axiom-programs.test.ts
+(6 tests: referral validation, the 1 SOL split, the 100-bps invariant, integer rebates, fractional
+bps refused by the old API, invented thresholds rejected) and cashback-precise.test.ts (5 tests:
+every Axiom tier an exact integer in mbps, Silver and Platinum exact at 1,250 and 1,750 mbps,
+agreement with the integer API where rates are whole, ascending-threshold validation, ceiling).
 
 ## Next steps
 
