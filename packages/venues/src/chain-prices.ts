@@ -1,0 +1,66 @@
+import type { SolanaRpc } from "@bark/solana";
+import { clmmPriceFromSqrtPrice, dlmmPriceFromActiveId, raydiumAmmSpotPrice, type VenueSpotPrice } from "./onchain-price.js";
+import { decodeMeteoraLbPair } from "./meteora-dlmm.js";
+import { decodeRaydiumClmmPool } from "./raydium-clmm.js";
+
+/**
+ * The same pair, priced on several venues from chain state.
+ *
+ * Each venue is read with the rule its curve requires: reserves for constant product, sqrt price for
+ * concentrated liquidity, the active bin for DLMM. The point is not that the numbers are equal - fees,
+ * range position and staleness make them differ - but that a difference can be traced to a curve rule
+ * instead of to an index guess.
+ */
+
+export interface ChainQuote {
+  venue: "raydium-amm-v4" | "raydium-clmm" | "orca-whirlpool" | "meteora-dlmm";
+  pool: string;
+  price: number;
+}
+
+export const SOL_USDC_VENUES = [
+  { venue: "raydium-amm-v4" as const, pool: "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2" },
+  { venue: "raydium-clmm" as const, pool: "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv" },
+  { venue: "orca-whirlpool" as const, pool: "3PRT79bw3hoMd9S4uC8mPTKvJVgqGa2NuS7ZLX92RFNn" },
+  { venue: "meteora-dlmm" as const, pool: "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6" },
+];
+
+export function spreadBps(prices: number[]): number {
+  if (prices.length < 2) throw new Error("a spread needs at least two prices");
+  if (prices.some((price) => !Number.isFinite(price) || price <= 0)) throw new Error("every price must be positive and finite");
+  const low = Math.min(...prices);
+  const high = Math.max(...prices);
+  return ((high - low) / low) * 10_000;
+}
+
+/** Reads the SOL/USDC venues in parallel, keeping the decoders' own price rules. */
+export async function readSolUsdcChainQuotes(rpc: SolanaRpc): Promise<ChainQuote[]> {
+  const read = async (venue: ChainQuote["venue"], pool: string): Promise<ChainQuote> => {
+    if (venue === "raydium-amm-v4") {
+      const spot = await raydiumAmmSpotPrice(rpc, pool);
+      return { venue, pool, price: spot.price };
+    }
+    const account = await rpc.getAccountInfo(pool);
+    if (account === null) throw new Error("no account at " + pool);
+    const bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+    if (venue === "raydium-clmm") {
+      const state = decodeRaydiumClmmPool(bytes);
+      return { venue, pool, price: clmmPriceFromSqrtPrice(state.sqrtPriceX64, state.mintDecimals0, state.mintDecimals1) };
+    }
+    if (venue === "orca-whirlpool") {
+      const { orcaWhirlpoolSpotPrice } = await import("./onchain-price.js");
+      const spot = await orcaWhirlpoolSpotPrice(rpc, pool);
+      return { venue, pool, price: spot.price };
+    }
+    const pair = decodeMeteoraLbPair(bytes);
+    return { venue, pool, price: dlmmPriceFromActiveId(pair.activeId, pair.binStep, 9, 6) };
+  };
+  return Promise.all(SOL_USDC_VENUES.map((entry) => read(entry.venue, entry.pool)));
+}
+
+export function summarizeQuotes(quotes: ChainQuote[]): { low: number; high: number; spreadBps: number } {
+  const prices = quotes.map((quote) => quote.price);
+  return { low: Math.min(...prices), high: Math.max(...prices), spreadBps: spreadBps(prices) };
+}
+
+export type { VenueSpotPrice };
