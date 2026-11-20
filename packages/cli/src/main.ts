@@ -19,6 +19,7 @@ import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { parseHolderConfig, parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
 import { renderResolution, exitCodeFor } from "./resolve-cmd.js";
+import { renderPageHtml } from "./page-html.js";
 import { describeSource, readAssetCache, writeAssetCache } from "./asset-cache.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
@@ -54,7 +55,7 @@ const USAGE = [
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
-  "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--out chart.svg]",
+  "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--out chart.svg] [--html page.html]",
   "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
@@ -261,6 +262,20 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   } else {
     process.stdout.write(renderPageFacts(facts, mint, storePath) + String.fromCharCode(10) + String.fromCharCode(10));
     if (candles.length > 0) process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));
+  }
+  const htmlAt = process.argv.indexOf("--html");
+  const htmlPath = htmlAt >= 0 ? (process.argv[htmlAt + 1] ?? "") : "";
+  if (htmlPath.length > 0) {
+    const html = renderPageHtml({
+      facts,
+      candles: summary,
+      svg: candles.length > 0 ? renderCandlesSvg(candles) : null,
+      mint,
+      store: storePath,
+      generatedAt: new Date().toISOString(),
+    });
+    writeFileSync(htmlPath, html);
+    process.stdout.write("wrote " + htmlPath + " (" + html.length + " bytes)" + String.fromCharCode(10));
   }
   if (outPath.length > 0 && candles.length > 0) {
     writeFileSync(outPath, renderCandlesSvg(candles));

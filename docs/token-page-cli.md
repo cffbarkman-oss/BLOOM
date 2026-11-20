@@ -144,3 +144,24 @@ To regenerate after an intended change:
     UPDATE_GOLDEN=1 node --test packages/cli/dist/test/page-contract.test.js
 
 The file is unchanged by that command today, which is the point: the surface is stable.
+
+---
+
+## The page as one file
+
+    $ bark-recon page <mint> --store events.jsonl --risks risks.json --html token.html
+    wrote token.html (3327 bytes)
+
+The terminal rendering is for reading; this is for keeping. The document keeps the same order as
+the command - facts, then what is missing, then the chart - because a page that leads with the
+drawing teaches a reader to trust the drawing.
+
+| Decision | Reason |
+| --- | --- |
+| every user-supplied string is escaped | a token symbol is not trusted markup |
+| no script tags, at all | a static document cannot phone home, and a report about a token should not |
+| risks say supplied, not fetched | where a fact came from is part of the fact |
+| no trades means no drawing | an empty chart is a claim that there was nothing to draw |
+
+Five tests pin escaping (including a mint containing a script tag), the section order, the risk
+severity classes, the no-trades case, and the absence of script tags.
