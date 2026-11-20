@@ -46,3 +46,11 @@ internal consistency, not that the field walk matches chain.
 1. Find the 409-byte layout: a current SDK, a settlement transaction decoded field by field, or an
    official repo at this program id.
 2. Then restart from a live account, as with every decoder that did ship.
+
+## Resolution (round 36)
+
+The 409-byte layout is the same CurveAccount plus a tail: migration_target (1 byte) and 327 reserved bytes. carbon-moonshot-decoder 0.6.2 shows those fields, and the arithmetic closes exactly: 8 + 73 + 1 + 327 = 409. The discriminator is sha256("account:CurveAccount") = 085b531c84d8f816, which the live accounts carry.
+
+packages/venues/src/moonshot.ts decodes it. Discovery found 186,911 accounts of that size; the first, 11D2yp7vtZvoPHdkwy3jKT1yAJRw12Sokg2FAQLnreF, decodes as total supply 1e18, curve amount 999,999,997,709,759,394 (nearly unsold), 9 decimals, market-cap threshold 345e9, coefB 25, migration target 1. Golden fixture pins every field.
+
+Lesson kept: the stale IDL was not wrong about the field order, only incomplete - which is why the 73-byte decoder looked right in tests and failed on chain.

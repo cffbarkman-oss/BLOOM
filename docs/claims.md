@@ -16,7 +16,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | # | Item | Status | Tests | Cited test | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Own the decoder layer | built | 109 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
-| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 106 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
+| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 109 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | bounds reject the configurations that make a launch unfair | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 43 | an expired blockhash is refused before submission | eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |
 | 5 | Concentration, clustering, bundle detection | built | 40 | measures bundled share of total tokens | HHI, top-N, union-find clusters, bundle heuristics |
@@ -37,7 +37,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 20 | Instrument the four latency gaps | partial-deploy | 7 | each interval is measured between the right pair of moments | span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies |
 | 21 | Wallet Standard integration | partial-code | 8 | a wallet missing a required feature is incompatible and says which | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | the per-user vendor is free where the per-signature vendor is not | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
-| 23 | Risk factors inline | built | 106 | security factors name each authority separately | GoPlus factors, one per authority |
+| 23 | Risk factors inline | built | 109 | security factors name each authority separately | GoPlus factors, one per authority |
 | 24 | Own indexer + ClickHouse | partial-code | 89 | a failed transaction is skipped, not indexed as a trade | indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades |
 | 25 | Publish a labelled benchmark | partial-human | 38 | a detector that flags everything has perfect recall and useless precision | harness, temporal split, two pre-registered threshold rules and a declared synthetic run; real labels still missing |
 
