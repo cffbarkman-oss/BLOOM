@@ -21,3 +21,4 @@ export * from "./jupiter-swap-v2.js";
 export * from "./pyth.js";
 export * from "./pumpfun.js";
 export * from "./types.js";
+export * from "./dexscreener-pairs.js";

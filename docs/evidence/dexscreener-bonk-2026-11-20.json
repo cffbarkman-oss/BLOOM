@@ -1,0 +1,35 @@
+{
+  "id": "dexscreener-bonk-2026-11-20",
+  "capturedAt": "2026-11-20T15:32:15.113Z",
+  "latencyMs": 116,
+  "status": 200,
+  "pairs": 30,
+  "skipped": 0,
+  "venues": [
+    {
+      "venue": "orca",
+      "pairs": 10,
+      "liquidityUsd": 392846.85,
+      "volume24hUsd": 311355.39
+    },
+    {
+      "venue": "meteora",
+      "pairs": 11,
+      "liquidityUsd": 279535.86,
+      "volume24hUsd": 144280.83999999997
+    },
+    {
+      "venue": "raydium",
+      "pairs": 9,
+      "liquidityUsd": 63848.490000000005,
+      "volume24hUsd": 18476.649999999998
+    }
+  ],
+  "spread": {
+    "low": 0.000002056,
+    "high": 0.000002719,
+    "lowVenue": "orca",
+    "highVenue": "raydium",
+    "ratio": 1.3224708171206228
+  }
+}

@@ -2370,7 +2370,7 @@ way the ledger does: by **who can unblock it**.
 | data | stream, chart, indexer, runner, server, api | event contract, candles, reference indexer, file store, HTTP read routes, route table |
 | surface | tokenpage, embed, wallet, cli | view-model, signed embed, capability checks, commands |
 
-Verified by: **807 unit tests**, a **5-test system suite**, an **18-step e2e**, live decoding of
+Verified by: **812 unit tests**, a **5-test system suite**, an **18-step e2e**, live decoding of
 mainnet transactions, and a launch executed on a local validator with four on-chain assertions.
 
 ### Now, part 1 - the five things a credential or a machine unblocks
@@ -2818,6 +2818,13 @@ but only if it is stated plainly.
   and that disagreement is data, not an error to average away.
 - **Depth:** DEX Screener stays **Medium**: the API surface is now mapped, but there is no fee model to
   be deep about - it is an aggregator, and its depth is breadth.
+
+- **Live follow-up (2026-11-20):** parsing the same BONK response through the new adapter gave
+  **30 pairs across 3 venues** - Orca 392,847 USD liquidity and 311,355 USD 24h volume, Meteora
+  279,536 and 144,281, Raydium 63,848 and 18,477 - with a **price spread of 32.2%** between the
+  lowest (Orca, 0.000002056) and highest (Raydium, 0.000002719). That is not noise to average away:
+  it is the strongest argument yet that a venue column is mandatory and a single "the price" is a
+  fiction. Evidence: docs/evidence/dexscreener-bonk-2026-11-20.json.
 - **Tags:** OBSERVED (three endpoints, one full response, field inventory).
 
 
