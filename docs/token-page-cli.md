@@ -165,3 +165,15 @@ drawing teaches a reader to trust the drawing.
 
 Five tests pin escaping (including a mint containing a script tag), the section order, the risk
 severity classes, the no-trades case, and the absence of script tags.
+
+---
+
+## The layout is pinned
+
+    packages/cli/test/page-html-golden.test.ts  <->  docs/page-golden.html
+
+The escaping and section tests pin behaviour; the golden pins the whole document, so a reordered
+section or a dropped footer fails the build. The timestamp is fixed, because a golden that changes
+every run is not a golden. Regenerate after an intended change with:
+
+    UPDATE_GOLDEN=1 node --test packages/cli/dist/test/page-html-golden.test.js
