@@ -251,6 +251,18 @@ mutation(
   "stale route reference fails",
 );
 
+// 13. a done item citing a missing path must fail
+mutation(
+  "plan done-item citation",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original + String.fromCharCode(10) + "- [done] invented item (docs/does-not-exist.md)" + String.fromCharCode(10),
+  },
+  null,
+  "plan-check.mjs",
+  "done item with a missing path fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
