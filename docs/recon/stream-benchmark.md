@@ -1,0 +1,51 @@
+# Stream lag and throughput: two numbers a provider will not publish
+
+**Confidence:** VERIFIED (arithmetic pinned by tests) / NOT MEASURED on a live feed.
+
+## What was missing
+
+The BUILD list asks for Yellowstone/Helius ingestion with backfill plus lag and throughput benchmarks.
+The stream package could parse events and trades; it had no notion of how late an event arrived or how
+many arrived per second. Those are the two numbers that decide whether a feed is usable for sniping,
+and they are the two a provider never states in its marketing.
+
+## The definitions, written down
+
+- **lag** = `receivedAt - eventTime`. Negative lag means the two clocks disagree or the event was
+  stamped ahead of the wall clock. Those samples are **counted separately** (`clockSkewCount`) instead of
+  being folded into a percentile, because a stream of clock-skewed events is a different problem from a
+  slow one.
+- **throughput** = `(count - 1) / duration`, measured between first and last receipt. The first sample
+  starts the clock rather than being counted as zero elapsed time.
+- **maxGap** = the largest silence between consecutive receipts. A feed can have a healthy average and
+  still stall for two seconds; the gap is what a sniping bot feels.
+
+## A worked example (from the tests)
+
+Four samples received at 10, 120, 230 and 340 ms after their event times of 1,000, 1,100, 1,200 and 1,300:
+
+| Metric | Value |
+| --- | --- |
+| count | 4 |
+| duration | 330 ms |
+| throughput | 9.09 events/s |
+| lag p50 | 20 ms |
+| lag max | 40 ms |
+| max gap | 110 ms |
+
+`summarizeStream` and `ThroughputMeter` (record, size, summary) provide this; non-finite timestamps are
+refused and an empty benchmark throws rather than reporting zeroes that look healthy.
+
+## What is not measured
+
+**No live feed was benchmarked.** The repository has no Yellowstone or Helius transport, by design: it
+does not hold endpoints or keys, and the hard limits forbid leaning on anyone's systems. The harness is
+the part that can be built and tested offline; the live numbers need an operator with a subscription,
+and this doc says so instead of printing a number that was never observed.
+
+## Next steps
+
+1. A `--feed` adapter that wraps a real subscription and records arrivals into the meter, behind an
+   operator-supplied endpoint.
+2. Backfill gap detection: compare the event-time sequence against the receipt order and report
+   reordering, not only lateness.
