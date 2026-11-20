@@ -29,6 +29,7 @@ import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { decodeMoonshotCurve, decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, moonshotSold, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
+import { findOriginPrograms } from "@bark/market-intel";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
 import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, type AlertRule } from "@bark/alerts";
@@ -47,6 +48,7 @@ const USAGE = [
   "  bark-recon prices SOL/USDC   four on-chain venue prices with the spread",
   "  bark-recon launchlab <pool> [--fixture <file>] [--json]   graduation progress",
   "  bark-recon moonshot <curve> [--fixture <file>] [--json]   curve supply and sold share",
+  "  bark-recon origin <address> [--pages 3] [--json]   oldest reachable programs",
   "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
@@ -935,7 +937,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1102,6 +1104,22 @@ async function main(): Promise<void> {
     if (args.command === "moonshot") {
       const fixtureAt = process.argv.indexOf("--fixture");
       await runMoonshot(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "");
+      return;
+    }
+    if (args.command === "origin") {
+      const pagesAt = process.argv.indexOf("--pages");
+      const pages = pagesAt >= 0 ? Number(process.argv[pagesAt + 1] ?? "3") : 3;
+      if (!Number.isInteger(pages) || pages <= 0) fail("usage: bark-recon origin <address> [--pages 3] [--json]", 2);
+      const result = await findOriginPrograms(rpc, args.target, pages);
+      if (args.json) {
+        process.stdout.write(JSON.stringify(result, null, 2) + String.fromCharCode(10));
+      } else {
+        process.stdout.write("address    " + result.address + String.fromCharCode(10));
+        process.stdout.write("walked     " + result.signaturesWalked + " signatures over " + result.pages + " page(s), reached end: " + result.reachedEnd + String.fromCharCode(10));
+        process.stdout.write("earliest   " + (result.earliestSignature ?? "none") + String.fromCharCode(10));
+        process.stdout.write("programs   " + (result.programs.length === 0 ? "none decoded" : result.programs.join(", ")) + String.fromCharCode(10));
+        if (!result.reachedEnd) process.stdout.write("note       creation not reached; raise --pages or pick a younger address" + String.fromCharCode(10));
+      }
       return;
     }
     if (args.command === "holders") {

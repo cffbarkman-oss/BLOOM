@@ -13,6 +13,7 @@ script cannot trust.
 | prices | Four on-chain SOL/USDC venue prices and the spread between them |
 | launchlab | Graduation progress for a LaunchLab pool, in bps and ppm, with the state and signal |
 | moonshot | Moonshot curve supply and sold share, in bps and ppm |
+| origin | Oldest reachable transaction programs for an address, with an explicit not-reached result |
 | pool | Decode a PumpSwap pool account |
 | quote | Jupiter route quote with lamport cost |
 | risk | Token risk factors from a supplied provider |
@@ -77,6 +78,15 @@ script cannot trust.
 
 **Exit codes:** 0 decoded · 1 no account · 2 usage error
 **JSON shape:** checked in the CLI harness
+
+## origin
+
+    bark-recon origin <address>
+
+**Flags:** --pages <n> · --json
+
+**Exit codes:** 0 walked · 1 rpc failure · 2 usage error
+**JSON shape:** not checked: needs a live multi-page RPC walk; the market-intel tests pin pagination, the cap and program extraction
 
 ## pool
 

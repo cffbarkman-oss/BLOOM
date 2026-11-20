@@ -104,6 +104,24 @@
       }
     },
     {
+      "name": "origin",
+      "summary": "Oldest reachable transaction programs for an address, with an explicit not-reached result",
+      "flags": [
+        "--pages <n>",
+        "--json"
+      ],
+      "exits": {
+        "0": "walked",
+        "1": "rpc failure",
+        "2": "usage error"
+      },
+      "example": "bark-recon origin <address>",
+      "json": {
+        "covered": false,
+        "why": "needs a live multi-page RPC walk; the market-intel tests pin pagination, the cap and program extraction"
+      }
+    },
+    {
       "name": "pool",
       "summary": "Decode a PumpSwap pool account",
       "flags": [
