@@ -1,0 +1,14 @@
+{
+  "tiered": {
+    "address": "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "capturedAt": "2026-11-20T20:26:19.847832Z",
+    "source": "api.mainnet-beta.solana.com getAccountInfo (base64)"
+  },
+  "flat": {
+    "address": "8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt",
+    "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "capturedAt": "2026-11-20T20:26:19.847832Z",
+    "source": "api.mainnet-beta.solana.com getAccountInfo (base64)"
+  }
+}

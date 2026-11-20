@@ -46,6 +46,31 @@ Six tests: every v3 discriminator identified, buy/sell args, multi-hop hop_fees,
 FeeConfig decoding with two tiers plus tier selection at three market caps, and wrong-discriminator
 refusal.
 
+## Live confirmation (2026-11-21)
+
+Two real FeeConfig accounts were fetched from the fee program pfeeUxB6... with getAccountInfo:
+
+| Account | Shape | Decoded |
+| --- | --- | --- |
+| 5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx | tiered | flat 25/5/0; 25 tiers from 0 to 98,240 SOL |
+| 8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt | flat | 0/95/30, one tier at 0 |
+
+The tiered schedule, read from the account rather than a document:
+
+| Market cap (SOL) | lp | protocol | creator | total bps |
+| --- | --- | --- | --- | --- |
+| 0 | 2 | 93 | 30 | 125 |
+| 420 | 20 | 5 | 95 | 120 |
+| 4,420 | 20 | 5 | 75 | 100 |
+| 49,120 | 20 | 5 | 30 | 55 |
+| 98,240 | 20 | 5 | 5 | 30 |
+
+Two things this settles: the tier vector is u32-length prefixed as assumed, and the classic 125 bps total
+is the 0-threshold tier, not a constant. Both fixtures are committed and the golden test pins every value.
+
+The accounts are 4,097 bytes while the decoded structure ends well before that; the extra bytes are
+allocation, not fields, and the decoder reads the prefix rather than treating the tail as data.
+
 ## Limitations
 
 - OptionBool is carried as a raw byte: the IDL does not state its encoding, and mapping it to true/
