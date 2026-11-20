@@ -263,6 +263,22 @@ mutation(
   "done item with a missing path fails",
 );
 
+// 14. an unverified claim without a blocker entry must fail
+mutation(
+  "blocker register gap",
+  {
+    file: "docs/blockers.json",
+    to: (original) => {
+      const parsed = JSON.parse(original);
+      parsed.claims = parsed.claims.filter((entry) => entry.id !== "latency");
+      return JSON.stringify(parsed, null, 2) + String.fromCharCode(10);
+    },
+  },
+  null,
+  "blockers-check.mjs",
+  "claim without a blocker fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
