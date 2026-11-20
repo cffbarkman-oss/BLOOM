@@ -521,6 +521,18 @@ mutation(
   "stale newcomer count fails",
 );
 
+// 33. a hand-edited README package row must fail the same check
+mutation(
+  "readme package table drift",
+  {
+    file: "README.md",
+    to: (original) => original.replace("| [@bark/solana](packages/solana) |", "| [@bark/solana](packages/solana) | hand-edited | "),
+  },
+  null,
+  "index.mjs --check",
+  "stale README table fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

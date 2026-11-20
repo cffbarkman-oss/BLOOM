@@ -53,6 +53,18 @@ for (const dir of readdirSync(packagesDir).sort()) {
   });
 }
 
+const readmePath = join(ROOT, "README.md");
+const readmeText = existsSync(readmePath) ? readFileSync(readmePath, "utf8") : "";
+const tableStart = "<!-- packages:start -->";
+const tableEnd = "<!-- packages:end -->";
+const renderedTable = [
+  tableStart,
+  "| Package | What it gives Bark | Runtime deps |",
+  "| --- | --- | --- |",
+  ...rows.map((row) => "| [" + row.name + "](packages/" + row.dir + ") | " + row.description + " | " + (row.deps.length > 0 ? row.deps.join(", ") : "none") + " |"),
+  tableEnd,
+].join(String.fromCharCode(10));
+
 const missingDescription = rows.filter((r) => r.description.length === 0).map((r) => r.name);
 
 const lines = [
@@ -157,6 +169,13 @@ if (process.argv.includes("--check")) {
       problems.push(doc.path + " states " + (doc.stated ?? "no") + " tests, index counts " + totalTests + "; run node scripts/index.mjs");
     }
   }
+  const startIndex = readmeText.indexOf(tableStart);
+  const endIndex = readmeText.indexOf(tableEnd);
+  if (startIndex < 0 || endIndex < startIndex) {
+    problems.push("README.md has no packages block; add the markers");
+  } else if (readmeText.slice(startIndex, endIndex + tableEnd.length) !== renderedTable) {
+    problems.push("README.md package table is stale; run node scripts/index.mjs");
+  }
   if (!mapInSync) {
     problems.push("docs/research/bark-map.md states " + (statedTests?.[1] ?? "no") + " unit tests, index counts " + totalTests + "; run node scripts/index.mjs");
   }
@@ -168,6 +187,13 @@ if (process.argv.includes("--check")) {
   console.log("package index ok: " + rows.length + " packages");
 } else {
   writeFileSync(target, rendered);
+  const readmeStart = readmeText.indexOf(tableStart);
+  const readmeEnd = readmeText.indexOf(tableEnd);
+  if (readmeStart >= 0 && readmeEnd > readmeStart) {
+    const updatedReadme = readmeText.slice(0, readmeStart) + renderedTable + readmeText.slice(readmeEnd + tableEnd.length);
+    if (updatedReadme !== readmeText) writeFileSync(readmePath, updatedReadme);
+    console.log("updated README package table: " + rows.length + " packages");
+  }
   for (const doc of proseState) {
     if (doc.stated === null) continue;
     const updated = doc.text
