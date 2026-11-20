@@ -89,6 +89,11 @@
       "command": "node scripts/plan-check.mjs",
       "proves": "every build-plan item marked done cites a path that exists",
       "fails": "a done item with no path, or a path that has been renamed or removed"
+    },
+    {
+      "command": "node scripts/blockers-check.mjs",
+      "proves": "every unverified claim has one blocker entry naming what would settle it, with existing evidence",
+      "fails": "a claim without a blocker, a blocker for a claim that is not unverified, or evidence that does not exist"
     }
   ]
 }

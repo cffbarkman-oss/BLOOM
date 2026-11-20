@@ -2,7 +2,7 @@
 
 Generated from .github/workflows/ci.yml and docs/verification.json. Regenerate with node scripts/verify-index.mjs; the check fails if either list changes without the other.
 
-A passing build does not mean everything works. It means these 18 things hold, and docs/unverified.json names the five that do not.
+A passing build does not mean everything works. It means these 19 things hold, and docs/unverified.json names the five that do not.
 
 | # | Command | Proves | Fails when |
 | --- | --- | --- | --- |
@@ -21,9 +21,10 @@ A passing build does not mean everything works. It means these 18 things hold, a
 | 13 | node scripts/commands-doc.mjs --check | every CLI command is described, and every --json command is shape-checked or says why not | a command added or removed without updating docs/commands.json |
 | 14 | node scripts/routes-doc.mjs --check | the route reference matches the route table, and no path in docs/serve.md is unknown | a route added or removed without regenerating, or a documented path that does not exist |
 | 15 | node scripts/plan-check.mjs | every build-plan item marked done cites a path that exists | a done item with no path, or a path that has been renamed or removed |
-| 16 | node scripts/verify-index.mjs --check | this document lists every CI gate, and every described command still runs | a gate added or removed without updating docs/verification.json |
-| 17 | node scripts/validator.mjs | the validator toolchain is present; a skip is reported with its reason | nothing - it exits 0, and says so in the run summary |
-| 18 | node scripts/unverified.mjs --check | the five unverified claims are well formed, linked to ledger items and still blocked | a claim without a blocker, or an expired exemption |
+| 16 | node scripts/blockers-check.mjs | every unverified claim has one blocker entry naming what would settle it, with existing evidence | a claim without a blocker, a blocker for a claim that is not unverified, or evidence that does not exist |
+| 17 | node scripts/verify-index.mjs --check | this document lists every CI gate, and every described command still runs | a gate added or removed without updating docs/verification.json |
+| 18 | node scripts/validator.mjs | the validator toolchain is present; a skip is reported with its reason | nothing - it exits 0, and says so in the run summary |
+| 19 | node scripts/unverified.mjs --check | the five unverified claims are well formed, linked to ledger items and still blocked | a claim without a blocker, or an expired exemption |
 
 ## Order matters
 

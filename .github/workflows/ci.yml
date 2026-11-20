@@ -36,6 +36,7 @@ jobs:
       - run: node scripts/commands-doc.mjs --check
       - run: node scripts/routes-doc.mjs --check
       - run: node scripts/plan-check.mjs
+      - run: node scripts/blockers-check.mjs
       - run: node scripts/verify-index.mjs --check
       - run: node scripts/validator.mjs
       - run: node scripts/unverified.mjs --check
