@@ -226,3 +226,30 @@ than a zero summary.
 timezone normalisation beyond UTC, and no protection against a file edited by hand. It reads what is
 there and says what it found.
 
+
+---
+
+## The cross-chain registry, resolved
+
+    const { assets, skipped } = await venue.assets();          // 7,403 assets, 0 skipped, 30 chains
+    resolveToken(assets, "USDC", "base")                       // found   0x833589fC...
+    resolveToken(assets, "SOL", "ethereum")                    // missing symbol exists, but not on that chain
+    resolveToken(assets, "TWO", "solana")                      // ambiguous ["aaa","bbb"]
+
+The registry is the first multi-chain capability in this repository, and it exists because a
+competitor published it.
+
+| Export | Behaviour |
+| --- | --- |
+| parseBackpackAssets | keeps symbol, displayName, coingeckoId and per-chain contracts; counts unusable entries |
+| chainSlug | normalises "Bsc", "Solana", "0G" through a table; unknown labels become their own slug |
+| resolveToken | returns found, ambiguous or missing - **never the first match** |
+
+Ambiguity is a result rather than a failure: two contracts for one symbol on one chain exist in real
+registries, and picking the first would be a coin flip presented as a lookup.
+
+Live check on 2026-11-20: 7,403 assets in 1.2s, 30 chains, zero unusable entries, zero duplicate
+symbols. The duplicate case is covered by fixtures because a registry without duplicates today is not
+a registry without them tomorrow.
+
+Evidence: docs/evidence/backpack-assets-2026-11-20.json.

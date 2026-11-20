@@ -93,6 +93,11 @@ export class BackpackVenue {
     return parseBackpackMarkets(await this.client.get("/api/v1/markets"));
   }
 
+  /** The cross-chain asset registry: 7,403 assets across 30 chains, each with per-chain contracts. */
+  async assets(): Promise<AssetParse> {
+    return parseBackpackAssets(await this.client.get("/api/v1/assets"));
+  }
+
   /** One symbol's last trade ticker. Public, no credential. */
   async ticker(symbol: string): Promise<BackpackTicker> {
     return parseBackpackTicker(await this.client.get("/api/v1/ticker?symbol=" + encodeURIComponent(symbol)));
@@ -186,5 +191,146 @@ export function perpBasis(spotSymbol: string, spot: BackpackTicker, perpSymbol: 
     direction: bps > 0 ? "premium" : bps < 0 ? "discount" : "flat",
     reason: null,
   };
+}
+
+
+export interface BackpackAssetToken {
+  blockchain: string;
+  contractAddress: string;
+}
+
+export interface BackpackAsset {
+  symbol: string;
+  displayName: string;
+  coingeckoId: string | null;
+  tokens: BackpackAssetToken[];
+}
+
+export interface AssetParse {
+  assets: BackpackAsset[];
+  skipped: number;
+}
+
+/** Chain labels as Backpack writes them, mapped to the slugs Bark compares on. */
+const CHAIN_ALIASES: Record<string, string> = {
+  solana: "solana",
+  ethereum: "ethereum",
+  bsc: "bsc",
+  binance: "bsc",
+  base: "base",
+  arbitrum: "arbitrum",
+  optimism: "optimism",
+  polygon: "polygon",
+  bitcoin: "bitcoin",
+  tron: "tron",
+  avalanche: "avalanche",
+  sui: "sui",
+  aptos: "aptos",
+  near: "near",
+  cardano: "cardano",
+  xrp: "xrp",
+  zcash: "zcash",
+  dogecoin: "dogecoin",
+  litecoin: "litecoin",
+  hyperevm: "hyperevm",
+  monad: "monad",
+  berachain: "berachain",
+  sei: "sei",
+  eclipse: "eclipse",
+  plasma: "plasma",
+  story: "story",
+  tempo: "tempo",
+  stable: "stable",
+  fogo: "fogo",
+  arc: "arc",
+  robinhood: "robinhood",
+  "0g": "0g",
+};
+
+/**
+ * Normalise a chain label to a comparable slug.
+ *
+ * Backpack writes "Bsc", "Ethereum" and "0G" in the same column, so case folding is not enough and a
+ * lookup table is the honest version: anything unknown becomes its own lowercased slug rather than
+ * being merged into a neighbour.
+ */
+export function chainSlug(label: string): string {
+  const key = label.trim().toLowerCase();
+  return CHAIN_ALIASES[key] ?? key;
+}
+
+/** Parse the asset registry, counting entries that cannot be used rather than dropping them silently. */
+export function parseBackpackAssets(payload: unknown): AssetParse {
+  if (!Array.isArray(payload)) {
+    throw new VenueUnavailableError("backpack", "assets: expected an array");
+  }
+  const assets: BackpackAsset[] = [];
+  let skipped = 0;
+  for (const entry of payload) {
+    if (typeof entry !== "object" || entry === null) {
+      skipped += 1;
+      continue;
+    }
+    const record = entry as Record<string, unknown>;
+    const symbol = typeof record["symbol"] === "string" ? record["symbol"] : null;
+    if (symbol === null || symbol.length === 0) {
+      skipped += 1;
+      continue;
+    }
+    const rawTokens = Array.isArray(record["tokens"]) ? (record["tokens"] as unknown[]) : [];
+    const tokens: BackpackAssetToken[] = [];
+    for (const token of rawTokens) {
+      if (typeof token !== "object" || token === null) continue;
+      const item = token as Record<string, unknown>;
+      const blockchain = typeof item["blockchain"] === "string" ? item["blockchain"] : null;
+      const contractAddress = typeof item["contractAddress"] === "string" ? item["contractAddress"] : null;
+      if (blockchain === null || contractAddress === null) continue;
+      tokens.push({ blockchain, contractAddress });
+    }
+    assets.push({
+      symbol,
+      displayName: typeof record["displayName"] === "string" ? record["displayName"] : symbol,
+      coingeckoId: typeof record["coingeckoId"] === "string" ? record["coingeckoId"] : null,
+      tokens,
+    });
+  }
+  return { assets, skipped };
+}
+
+export type TokenResolution =
+  | { status: "found"; symbol: string; chain: string; contractAddress: string; coingeckoId: string | null }
+  | { status: "ambiguous"; symbol: string; chain: string; candidates: string[] }
+  | { status: "missing"; symbol: string; chain: string; reason: string };
+
+/**
+ * Resolve a symbol and chain to one contract address.
+ *
+ * Ambiguity is a result, not a failure: two assets with the same symbol on the same chain exist in
+ * real registries, and picking the first would be a coin flip presented as a lookup.
+ */
+export function resolveToken(assets: BackpackAsset[], symbol: string, chain: string): TokenResolution {
+  const wanted = symbol.trim().toUpperCase();
+  const slug = chainSlug(chain);
+  const matches = assets.filter((asset) => asset.symbol.toUpperCase() === wanted);
+  if (matches.length === 0) {
+    return { status: "missing", symbol: wanted, chain: slug, reason: "no asset with that symbol" };
+  }
+  const candidates: string[] = [];
+  let coingeckoId: string | null = null;
+  for (const asset of matches) {
+    for (const token of asset.tokens) {
+      if (chainSlug(token.blockchain) === slug) {
+        candidates.push(token.contractAddress);
+        if (coingeckoId === null) coingeckoId = asset.coingeckoId;
+      }
+    }
+  }
+  if (candidates.length === 0) {
+    return { status: "missing", symbol: wanted, chain: slug, reason: "symbol exists, but not on that chain" };
+  }
+  if (candidates.length > 1) {
+    return { status: "ambiguous", symbol: wanted, chain: slug, candidates };
+  }
+  return { status: "found", symbol: wanted, chain: slug, contractAddress: candidates[0] as string, coingeckoId };
 }
 
