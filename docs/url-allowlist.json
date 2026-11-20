@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "host": "127.0.0.1:8080",
+      "reason": "local server examples in docs/commands.md and docs/cli-lag.md"
+    },
+    {
+      "host": "127.0.0.1:8899",
+      "reason": "local validator in docs/write-path.md"
+    },
+    {
+      "host": "bark.example",
+      "reason": "placeholder host in docs/embed-widget.md, never a real source"
+    },
+    {
+      "host": "akadotfun.com",
+      "reason": "launchpad discussed in docs/launchpad-landscape.md (F50)"
+    },
+    {
+      "host": "axiom.trade",
+      "reason": "Axiom frontend, covered by finding F07"
+    },
+    {
+      "host": "api.axiom.trade",
+      "reason": "Axiom API host, covered by finding F07"
+    },
+    {
+      "host": "evm-data.prod-edge.fomo.family",
+      "reason": "fomo data edge, covered by finding F09"
+    },
+    {
+      "host": "frontend-api.pump.fun",
+      "reason": "pump.fun frontend API, covered by finding F21"
+    },
+    {
+      "host": "frontend-api-v3.pump.fun",
+      "reason": "pump.fun v3 frontend API, covered by finding F21"
+    },
+    {
+      "host": "lite-api.jup.ag",
+      "reason": "Jupiter lite API used by the chain leg, covered by F29"
+    },
+    {
+      "host": "api.mainnet-beta.solana.com",
+      "reason": "public mainnet RPC named in a failure note (F66)"
+    },
+    {
+      "host": "solana-rpc.publicnode.com",
+      "reason": "public RPC named in a failure note (F66)"
+    }
+  ]
+}

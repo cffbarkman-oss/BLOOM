@@ -291,6 +291,18 @@ mutation(
   "uncited appendix row fails",
 );
 
+// 16. a docs URL with no bibliography host and no exception must fail
+mutation(
+  "unlisted docs host",
+  {
+    file: "docs/serve.md",
+    to: (original) => original + String.fromCharCode(10) + "See https://unlisted.invalid/x for details." + String.fromCharCode(10),
+  },
+  null,
+  "urls-check.mjs",
+  "unlisted host fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
