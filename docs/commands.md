@@ -60,7 +60,7 @@ script cannot trust.
 **Flags:** --alert-bps <n> · --fixture <file> · --watch <s> · --iterations <n> · --json
 
 **Exit codes:** 0 measured · 1 read or decode failed · 2 usage error
-**JSON shape:** not checked: needs four live RPC reads; the venues package tests pin the quote and summary fields instead
+**JSON shape:** checked in the CLI harness
 
 ## launchlab
 

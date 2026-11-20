@@ -60,3 +60,9 @@ poll 2: spread 100.0 bps (no new signal: still above threshold)
 
 A cli-check case asserts exactly that pair of lines, so the quiet second poll is covered by the same harness
 as the command itself.
+
+## The JSON shape, now under test
+
+The same fixture closes the last unchecked --json shape in the CLI: a second case asserts pair, quotes, low,
+high, spreadBps and alert from a recorded read. That is 39 cases, and every command that declares --json
+now either has a shape assertion or a stated reason it cannot have one.

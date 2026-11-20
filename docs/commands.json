@@ -69,8 +69,7 @@
       },
       "example": "bark-recon prices SOL/USDC",
       "json": {
-        "covered": false,
-        "why": "needs four live RPC reads; the venues package tests pin the quote and summary fields instead"
+        "covered": true
       }
     },
     {
