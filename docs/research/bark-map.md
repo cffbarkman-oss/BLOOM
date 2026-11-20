@@ -2311,6 +2311,8 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | MEV protection, documented | ? | ? | ? | - | ? | - | - | - | O (policy per order) |
 | On-chain events published | - | - | - | - | - | V | n/a | - | BUILT (own) |
 
+Across 8 competitors and 19 capabilities: 152 cells, 45 documented (V), 42 unobservable (?), 64 absent (-), 1 n/a. The unobservable count is the honest part: 42 cells that public sources do not answer, each left as a question rather than a dash.
+
 ### What the table says that three separate ones did not
 
 1. **Public API has become a category norm.** GMGN, Nansen, Jupiter and DEX Screener all sell one.

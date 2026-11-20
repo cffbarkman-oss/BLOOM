@@ -42,6 +42,7 @@ jobs:
       - run: node scripts/findings-refs-check.mjs
       - run: node scripts/ranks-check.mjs
       - run: node scripts/ledger-refs-check.mjs
+      - run: node scripts/matrix-check.mjs
       - run: node scripts/verify-index.mjs --check
       - run: node scripts/validator.mjs
       - run: node scripts/unverified.mjs --check

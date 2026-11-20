@@ -369,6 +369,18 @@ mutation(
   "status drift from the ledger fails",
 );
 
+// 22. a matrix cell edited without its distribution must fail
+mutation(
+  "matrix distribution drift",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("| Token discovery | V | V | V | V | - | V | V | V | O |", "| Token discovery | ? | V | V | V | - | V | V | V | O |"),
+  },
+  null,
+  "matrix-check.mjs",
+  "edited cell without the sentence fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
