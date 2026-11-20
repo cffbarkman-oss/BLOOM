@@ -28,8 +28,26 @@ if (existsSync(file)) {
   }
 }
 
-const profiles = await (await fetch("https://api.dexscreener.com/token-profiles/latest/v1", { headers: { "user-agent": "bark-recon/0.1" } })).json();
-const solana = profiles.filter((row) => row.chainId === "solana").map((row) => row.tokenAddress).filter((mint) => !known.has(mint));
+const SOURCES = [
+  "https://api.dexscreener.com/token-profiles/latest/v1",
+  "https://api.dexscreener.com/token-boosts/latest/v1",
+  "https://api.dexscreener.com/token-boosts/top/v1",
+];
+const seen = new Set();
+const candidates = [];
+for (const source of SOURCES) {
+  try {
+    const rows = await (await fetch(source, { headers: { "user-agent": "bark-recon/0.1" } })).json();
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (row.chainId !== "solana") continue;
+      const mint = row.tokenAddress;
+      if (typeof mint !== "string" || seen.has(mint) || known.has(mint)) continue;
+      seen.add(mint);
+      candidates.push(mint);
+    }
+  } catch { /* a source being unavailable is reported by the counts below */ }
+}
+const solana = candidates;
 const batch = solana.slice(0, max);
 process.stdout.write("new solana mints: " + solana.length + ", capturing " + batch.length + String.fromCharCode(10));
 

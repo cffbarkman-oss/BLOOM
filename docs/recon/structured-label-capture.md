@@ -42,6 +42,24 @@ A second capture of the same mints now produces two LiquidityObservation values,
 decayLabel takes. The ten prose-only records cannot be used that way without transcription, and are left
 alone.
 
+## Second batch: three feeds, twenty-five more records
+
+The single profiles endpoint repeated itself, so the script now merges three public DexScreener feeds -
+latest profiles, latest boosts and top boosts - deduplicating by mint and skipping anything already labelled.
+That found 29 new mints; 25 were captured with the rate-limit pause.
+
+| | Batch 1 | After batch 2 |
+| --- | --- | --- |
+| labelled | 36 | **61 of 200** |
+| rug | 16 | 24 |
+| survivor | 8 | 16 |
+| unclear | 12 | 21 |
+| unclear share | 33% | **34%** |
+
+The survivor share rising to 26% is expected from a boosted feed: paying to promote a token selects for
+tokens that have money behind them. **This is still not a random sample** - every source is a paid or
+promoted listing - and a benchmark built only on them will overstate how often launches survive.
+
 ## The decay evaluation, run for real
 
 `scripts/label-decay.mjs` reads the structured records, fetches current liquidity, and runs decayLabel
