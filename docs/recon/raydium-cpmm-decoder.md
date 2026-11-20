@@ -1,6 +1,6 @@
 # Raydium CPMM: a 637-byte pool decoded from the program source
 
-**Confidence:** VERIFIED (source layout) / NOT YET OBSERVED on a live account.
+**Confidence:** VERIFIED (source layout) / OBSERVED (one live pool).
 
 ## What it is
 
@@ -31,13 +31,13 @@ exported. Wrong discriminator or wrong length is refused.
 
 Two synthetic tests: the offsets with known values, and both refusals.
 
-## What was not obtained
+## Live confirmation
 
-- **A live CPMM pool account.** Two routes failed and both are recorded rather than retried around:
-  getProgramAccounts on the CPMM program with dataSize 637 and the discriminator filter **timed out at
-  20 seconds**, and Raydium's public API returned 500 'query poolType/sortType type error' for every
-  enum I tried (all, Standard, Concentrated).
+The dead end was the API contract, not the decoder: Raydium's public list endpoint accepts only
+poolType=all and requires sortType. With those it returned 50 pools, four of them under the CPMM
+program id. One of those accounts, Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp (WSOL/USELESS), decodes as
+637 bytes with status 0, decimals 9/6, lp supply 3,645,103,615,939 and no creator fees. The golden
+fixture pins every field.
 
-The layout claim rests on the source's LEN formula, which is strong, but it is not chain-confirmed.
-The next step is one known CPMM pool address (from a transaction or the correct API parameters) and the
-same golden fixture pattern used for AMM v4 and Orca.
+The earlier getProgramAccounts timeout is still recorded: on this program the ordered route is the API
+first, then getAccountInfo by id.
