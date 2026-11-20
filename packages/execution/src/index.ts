@@ -11,3 +11,4 @@ export * from "./gates.js";
 export * from "./order-state.js";
 export * from "./order-store.js";
 export * from "./settlement.js";
+export * from "./jito.js";
