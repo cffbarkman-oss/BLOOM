@@ -1,5 +1,6 @@
 import type { SolanaRpc } from "@bark/solana";
 import { decodeRaydiumAmmV4 } from "./raydium-amm.js";
+import { decodeOrcaWhirlpool } from "./orca-whirlpool.js";
 
 /**
  * A venue price read from chain reserves, not from an aggregator.
@@ -10,7 +11,7 @@ import { decodeRaydiumAmmV4 } from "./raydium-amm.js";
  * in, because a price and an execution price are different claims.
  */
 
-export interface VenueSpotPrice {
+export interface RaydiumSpotPrice {
   venue: "raydium-amm-v4";
   baseMint: string;
   quoteMint: string;
@@ -22,6 +23,19 @@ export interface VenueSpotPrice {
   feeDenominator: bigint;
 }
 
+export interface OrcaSpotPrice {
+  venue: "orca-whirlpool";
+  baseMint: string;
+  quoteMint: string;
+  price: number;
+  /** Q64.64 sqrt price from the pool; CLMM price must come from this, not vault balances. */
+  sqrtPrice: bigint;
+  /** Hundredths of a basis point, as the pool stores it. */
+  feeHundredthsBps: number;
+}
+
+export type VenueSpotPrice = RaydiumSpotPrice | OrcaSpotPrice;
+
 export function priceFromReserves(baseReserve: bigint, quoteReserve: bigint, baseDecimals: number, quoteDecimals: number): number {
   if (baseReserve <= 0n) throw new Error("base reserve is zero: a price cannot be computed");
   const baseUi = Number(baseReserve) / 10 ** baseDecimals;
@@ -32,7 +46,7 @@ export function priceFromReserves(baseReserve: bigint, quoteReserve: bigint, bas
 }
 
 /** Reads one Raydium AMM v4 pool and prices it from its two vault balances. */
-export async function raydiumAmmSpotPrice(rpc: SolanaRpc, poolAddress: string): Promise<VenueSpotPrice> {
+export async function raydiumAmmSpotPrice(rpc: SolanaRpc, poolAddress: string): Promise<RaydiumSpotPrice> {
   const account = await rpc.getAccountInfo(poolAddress);
   if (account === null) throw new Error("no account at " + poolAddress);
   const bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
@@ -50,5 +64,42 @@ export async function raydiumAmmSpotPrice(rpc: SolanaRpc, poolAddress: string): 
     quoteReserve: BigInt(quoteBalance.amount),
     feeNumerator: pool.tradeFeeNumerator,
     feeDenominator: pool.tradeFeeDenominator,
+  };
+}
+
+/**
+ * A concentrated-liquidity price from sqrtPrice.
+ *
+ * Reserves are NOT the price for a CLMM: positions live in ranges, and when the price leaves them the
+ * vault balances skew toward one side. The pool's sqrtPrice (Q64.64) is the only correct source, so the
+ * vault reads are used for decimals alone.
+ */
+export function clmmPriceFromSqrtPrice(sqrtPriceX64: bigint, baseDecimals: number, quoteDecimals: number): number {
+  if (sqrtPriceX64 <= 0n) throw new Error("sqrt price is zero: a price cannot be computed");
+  const two64 = 2 ** 64;
+  const sqrt = Number(sqrtPriceX64) / two64;
+  const raw = sqrt * sqrt;
+  const price = raw * 10 ** (baseDecimals - quoteDecimals);
+  if (!Number.isFinite(price) || price <= 0) throw new Error("sqrt price produced no price");
+  return price;
+}
+
+/** Reads one Orca Whirlpool and prices it from its sqrt price. */
+export async function orcaWhirlpoolSpotPrice(rpc: SolanaRpc, poolAddress: string): Promise<OrcaSpotPrice> {
+  const account = await rpc.getAccountInfo(poolAddress);
+  if (account === null) throw new Error("no account at " + poolAddress);
+  const bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+  const pool = decodeOrcaWhirlpool(bytes);
+  const [baseBalance, quoteBalance] = await Promise.all([
+    rpc.getTokenAccountBalance(pool.tokenVaultA),
+    rpc.getTokenAccountBalance(pool.tokenVaultB),
+  ]);
+  return {
+    venue: "orca-whirlpool",
+    baseMint: pool.tokenMintA,
+    quoteMint: pool.tokenMintB,
+    price: clmmPriceFromSqrtPrice(pool.sqrtPrice, baseBalance.decimals, quoteBalance.decimals),
+    sqrtPrice: pool.sqrtPrice,
+    feeHundredthsBps: pool.feeRateHundredthsBps,
   };
 }

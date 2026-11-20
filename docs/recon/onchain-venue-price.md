@@ -45,3 +45,11 @@ Two unit tests on the pure ratio (one exact price, one zero-reserve refusal), pl
    three on-chain prices and DEX Screener's aggregate side by side.
 2. Carry a slot/timestamp with the price so a stale quote can be refused, the same rule the venue
    snapshot loader already enforces.
+
+## Orca, and a correction worth keeping
+
+The first Orca implementation priced a pool from its vault reserves, the same way Raydium AMM v4 works. It produced 7.51, 1.12 and 71.09 USDC per SOL for three live SOL/USDC whirlpools - numbers too far apart to be a market. The cause is structural: a concentrated-liquidity pool keeps positions in ranges, so when price leaves the ranges the vault balances skew toward one asset and the ratio stops being the price.
+
+Pricing the same pools from sqrtPrice instead gave 67.21, 67.69 and 68.90 USDC per SOL - consistent with Raydium AMM v4 at 67.26 on the same day. packages/venues/src/onchain-price.ts now uses clmmPriceFromSqrtPrice for Orca; the reserve ratio stays for constant-product pools only.
+
+Two lessons: a decoder proving fields does not prove a price, and the reserve ratio is only valid for pools whose curve is constant-product over the whole balance.
