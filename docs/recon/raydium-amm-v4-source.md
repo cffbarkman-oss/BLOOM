@@ -35,3 +35,7 @@ source is the next step.
 Raydium AMM v4 is the deepest Solana liquidity for many tokens; a price from it is needed for the venue
 comparison that currently uses DEX Screener's aggregate. A decoder also gives the pool fee denominator
 directly, instead of assuming the published 25 bps.
+
+## Shipped in round 17
+
+packages/venues/src/raydium-amm.ts decodes AmmInfo at the offsets computed from the Apache-2.0 program source (Raydium SDK v2 is GPL-3.0 and was deliberately not used). A live SOL/USDC pool (58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2, 752 bytes) decoded with status 6, decimals 9/6, trade and swap fees 25/10000, coin mint wSOL, pc mint USDC. Two synthetic tests plus a golden fixture pin every returned field; evidence in docs/evidence/raydium-amm-v4-2026-11-21.json.
