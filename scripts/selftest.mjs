@@ -437,6 +437,18 @@ mutation(
   "duplicate CI step fails",
 );
 
+// 27. a timed gate that is not a described command must fail
+mutation(
+  "undescribed timed gate",
+  {
+    file: "scripts/gate-timings.mjs",
+    to: (original) => original.replace("const gates = [", "const gates = [" + String.fromCharCode(10) + '  ["bogus", ["scripts/bogus.mjs"]],'),
+  },
+  null,
+  "verify-index.mjs --check",
+  "undescribed timed gate fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

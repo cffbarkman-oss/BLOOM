@@ -11,7 +11,7 @@
  * Usage: node scripts/verify-index.mjs [--check]
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = process.cwd();
@@ -34,6 +34,19 @@ const meta = JSON.parse(readFileSync(META, "utf8"));
 const described = new Map(meta.entries.map((entry) => [entry.command, entry]));
 
 const problems = [];
+
+// the verification document claims which gates are timed; derive that from the timing script itself
+const timingsSource = readFileSync(join(ROOT, "scripts/gate-timings.mjs"), "utf8");
+const gatesBlock = timingsSource.split("const gates = [")[1]?.split("];")[0] ?? "";
+const timed = [...gatesBlock.matchAll(/\["([a-z0-9-]+)", \[([^\]]+)\]\]/g)].map((match) => ({
+  name: match[1],
+  command: "node " + match[2].split(",").map((part) => part.trim().replace(/^"|"$/g, "")).join(" "),
+}));
+if (timed.length === 0) problems.push("gate-timings.mjs declares no gates");
+for (const gate of timed) {
+  if (!described.has(gate.command)) problems.push("gate-timings times an undescribed command: " + gate.command);
+  if (!existsSync(join(ROOT, gate.command.split(" ")[1]))) problems.push("gate-timings times a script that does not exist: " + gate.command);
+}
 // a step pasted twice runs twice and hides nothing; it just makes the gate count a lie
 for (const command of [...new Set(commands.filter((value, index, all) => all.indexOf(value) !== index))]) {
   problems.push("CI runs a command twice: " + command);
@@ -57,7 +70,7 @@ const out = ["# What a green build proves", "",
 rows.forEach((row, index) => {
   out.push("| " + (index + 1) + " | " + row.command + " | " + row.proves + " | " + row.fails + " |");
 });
-out.push("", "## Order matters", "", "Early steps fail fast and generally; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.", "", "The nine fast gates are timed by node scripts/gate-timings.mjs - the slowest is usually the CLI harness. Durations are not committed, because they describe one machine.", "");
+out.push("", "## Order matters", "", "Early steps fail fast and generally; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.", "", "The " + timed.length + " fast gates are timed by node scripts/gate-timings.mjs - the slowest is usually the CLI harness. Durations are not committed, because they describe one machine.", "");
 
 const rendered = out.join(NL) + NL;
 
