@@ -28,6 +28,7 @@ import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
 import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, type AlertRule } from "@bark/alerts";
@@ -43,6 +44,7 @@ const USAGE = [
   "  bark-recon capture <signature> [--rpc <url>] [--json]",
   "  bark-recon curve <mint-or-curve-address> [--rpc <url>] [--account <file>] [--json]",
   "  bark-recon holders <mint> [--rpc <url>] [--full] [--fixture <file>] [--json]",
+  "  bark-recon prices SOL/USDC   four on-chain venue prices with the spread",
   "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
@@ -984,6 +986,18 @@ async function main(): Promise<void> {
     if (args.command === "curve") {
       const accountAt = process.argv.indexOf("--account");
     await runCurve(rpc, args.target, args.json, accountAt >= 0 ? (process.argv[accountAt + 1] ?? "") : "");
+      return;
+    }
+    if (args.command === "prices") {
+      if (args.target !== "SOL/USDC" && args.target !== "sol/usdc") fail("prices supports SOL/USDC only for now", 2);
+      const quotes = await readSolUsdcChainQuotes(rpc);
+      const summary = summarizeQuotes(quotes);
+      if (args.json) {
+        process.stdout.write(JSON.stringify({ pair: "SOL/USDC", quotes, ...summary, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
+      } else {
+        for (const quote of quotes) process.stdout.write(quote.venue.padEnd(20) + quote.price.toFixed(4) + "  " + quote.pool + String.fromCharCode(10));
+        process.stdout.write("spread " + summary.spreadBps.toFixed(1) + " bps  (low " + summary.low.toFixed(4) + ", high " + summary.high.toFixed(4) + ")" + String.fromCharCode(10));
+      }
       return;
     }
     if (args.command === "holders") {
