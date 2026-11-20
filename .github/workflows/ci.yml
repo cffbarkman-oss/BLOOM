@@ -34,6 +34,7 @@ jobs:
       - run: node scripts/serve.mjs --self-test
       - run: node scripts/cli-check.mjs
       - run: node scripts/commands-doc.mjs --check
+      - run: node scripts/routes-doc.mjs --check
       - run: node scripts/verify-index.mjs --check
       - run: node scripts/validator.mjs
       - run: node scripts/unverified.mjs --check

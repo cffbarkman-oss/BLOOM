@@ -15,6 +15,7 @@ the main thing this repo tries to preserve: every constant says how confident we
 ---
 
 Commands: [docs/commands.md](docs/commands.md) - generated from the CLI, with flags and exit codes.
+Routes: [docs/routes.md](docs/routes.md) - generated from the route table.
 
 ## Why this exists
 

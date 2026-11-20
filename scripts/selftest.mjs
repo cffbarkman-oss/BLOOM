@@ -239,6 +239,18 @@ mutation(
   "check json coverage rule fails",
 );
 
+// 12. a route reference that drifts from the table must fail
+mutation(
+  "route reference drift",
+  {
+    file: "docs/routes.md",
+    to: (original) => original.replace("| GET | /health |", "| GET | /healthz |"),
+  },
+  null,
+  "routes-doc.mjs",
+  "stale route reference fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
