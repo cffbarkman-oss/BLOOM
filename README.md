@@ -112,7 +112,7 @@ npm run build
 npm test
 ~~~
 
-All 931 tests run offline. No API keys, no RPC endpoint, no network.
+All 934 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 
