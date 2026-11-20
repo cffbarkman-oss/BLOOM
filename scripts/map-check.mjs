@@ -39,7 +39,16 @@ for (const match of text.matchAll(/(?:^|[\s`'"([])((?:docs|packages|scripts)\/[A
 
 // findings and their index rows
 const findings = [...text.matchAll(/^### (F\d+) — |^### (F\d+) - /gm)].map((m) => m[1] ?? m[2]);
-const indexRows = new Set([...text.matchAll(/^\| (F\d+) \|/gm)].map((m) => m[1]));
+const indexRowList = [...text.matchAll(/^\| (F\d+) \|/gm)].map((m) => m[1]);
+const indexRows = new Set(indexRowList);
+// a Set hides duplicates, which is exactly the failure a hand-maintained index has: an entry added
+// twice reads as one, and a finding deleted twice reads as none
+if (new Set(findings).size !== findings.length) {
+  const repeated = findings.filter((id, index) => findings.indexOf(id) !== index);
+  errors.push("a finding heading is repeated: " + repeated[0]);
+}
+const repeatedRows = indexRowList.filter((id, index) => indexRowList.indexOf(id) !== index);
+if (repeatedRows.length > 0) errors.push("the findings index repeats " + repeatedRows[0]);
 for (const finding of new Set(findings)) {
   if (!indexRows.has(finding)) errors.push("finding " + finding + " has no row in the Findings index");
 }

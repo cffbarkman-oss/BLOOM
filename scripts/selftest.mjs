@@ -381,6 +381,18 @@ mutation(
   "edited cell without the sentence fails",
 );
 
+// 23. a duplicated index row must fail, not be collapsed by a Set
+mutation(
+  "duplicate findings index row",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original + String.fromCharCode(10) + "| F01 | duplicate row for the guard |" + String.fromCharCode(10),
+  },
+  null,
+  "map-check.mjs",
+  "duplicate index row fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
