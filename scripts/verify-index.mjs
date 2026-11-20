@@ -70,7 +70,7 @@ const out = ["# What a green build proves", "",
 rows.forEach((row, index) => {
   out.push("| " + (index + 1) + " | " + row.command + " | " + row.proves + " | " + row.fails + " |");
 });
-out.push("", "## Order matters", "", "Early steps fail fast and generally; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.", "", "The " + timed.length + " fast gates are timed by node scripts/gate-timings.mjs - the slowest is usually the CLI harness. Durations are not committed, because they describe one machine.", "");
+out.push("", "## Order matters", "", "Early steps fail fast and generally; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.", "", "The " + timed.length + " fast gates are timed by node scripts/gate-timings.mjs, and the other " + (commands.length - timed.length) + " CI commands are not - the slowest timed gate is usually the CLI harness. Durations are not committed, because they describe one machine.", "");
 
 const rendered = out.join(NL) + NL;
 

@@ -36,5 +36,5 @@ A passing build does not mean everything works. It means these 25 things hold, a
 
 Early steps fail fast and generally; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.
 
-The 9 fast gates are timed by node scripts/gate-timings.mjs - the slowest is usually the CLI harness. Durations are not committed, because they describe one machine.
+The 9 fast gates are timed by node scripts/gate-timings.mjs, and the other 16 CI commands are not - the slowest timed gate is usually the CLI harness. Durations are not committed, because they describe one machine.
 
