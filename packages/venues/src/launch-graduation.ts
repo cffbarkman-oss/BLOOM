@@ -39,3 +39,30 @@ export function graduationState(progress: LaunchProgress, imminentBps = 9_900): 
   if (progress.eligible) return "eligible";
   return progress.progressBps >= imminentBps ? "imminent" : "open";
 }
+
+export type GraduationState = "open" | "imminent" | "eligible";
+
+export interface GraduationSignal {
+  fire: boolean;
+  state: GraduationState;
+  /** Present only when fire is true. */
+  text: string | null;
+  reason: string;
+}
+
+/**
+ * The alert decision for one observation of a pool.
+ *
+ * Alerts fire on transitions, not on levels: a pool that is already imminent when first seen fires once
+ * (the caller stores the state), and an escalation from imminent to eligible fires again. Staying put
+ * fires nothing. Repeating a level every poll is how a bot teaches its user to mute it.
+ */
+export function graduationSignal(previous: GraduationState | null, current: GraduationState, progress: LaunchProgress): GraduationSignal {
+  const percent = progress.progressPpm / 10_000;
+  const text = "funding " + percent.toFixed(3) + "% (" + progress.progressPpm + " ppm) - " + progress.realQuote + " of " + progress.targetQuote + " lamports";
+  if (current === "open") return { fire: false, state: current, text: null, reason: "below the imminent band" };
+  if (previous === current) return { fire: false, state: current, text: null, reason: "state unchanged" };
+  if (previous === "eligible" && current === "imminent") return { fire: false, state: current, text: null, reason: "regressed after eligibility; not re-alerted" };
+  if (current === "eligible") return { fire: true, state: current, text, reason: "fund-raising target met; eligible for migration, not migrated" };
+  return { fire: true, state: current, text, reason: "entered the imminent band" };
+}
