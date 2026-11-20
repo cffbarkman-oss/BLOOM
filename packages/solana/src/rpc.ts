@@ -290,6 +290,15 @@ export class SolanaRpc {
     return response.value ?? [];
   }
 
+  async getTokenAccountBalance(address: string): Promise<{ amount: string; decimals: number }> {
+    const response = await this.call<RpcValueResponse<{ amount: string; decimals: number }>>("getTokenAccountBalance", [
+      address,
+      { commitment: "confirmed" },
+    ]);
+    if (response.value === null || response.value === undefined) throw new Error("no token account at " + address);
+    return response.value;
+  }
+
   async getTokenSupply(mint: string): Promise<RpcTokenSupply | null> {
     const response = await this.call<RpcValueResponse<RpcTokenSupply>>("getTokenSupply", [
       mint,
