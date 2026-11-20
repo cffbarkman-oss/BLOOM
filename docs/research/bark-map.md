@@ -2457,6 +2457,8 @@ unfinished long after it has stopped being unfinished.
 | Can a trade be attributed to a wallet? | **Answered** | Yes - the event payload carries the trader and the side (F54); the gap was wiring, not research. |
 | How is MEV protection actually implemented? | **Answered at the sender** | Named request flags on HTTP/gRPC, absent from the fastest QUIC path, priced from 249 USD/month (F57). |
 | What is the competition's engineering stack? | **Partly answered** | Three public ATS boards: Helius advertises ClickHouse, gRPC and bare metal; Phantom a streaming data platform; Axiom is hiring go-to-market (F60). |
+| Are the gated targets really closed? | **Partly answered** | BullX answers with a live shell and a bundle naming Pusher, Firebase and a dead api-edge host (F73); Bloom's 114-byte reply keeps it closed; Maestro was a parked domain rather than a closed product (F72). |
+| Can a public aggregator supply fee data? | **Answered, no** | DEX Screener returns 30 pairs and five windows without a key, and no fee model to learn (F75). The gap this section listed stays a gap, and now we know why. |
 
 **What is genuinely open now**, in priority order, with what would close it:
 
@@ -2471,7 +2473,7 @@ unfinished long after it has stopped being unfinished.
    by measuring one sender's frontrun share against another's, which needs a funded account.
 4. **Regulatory position on tokenised assets.** A legal decision that gates a whole product line, and
    not something research can settle.
-5. **The four gated targets.** BullX, Photon, Bloom and Arkham have now failed the same five
+5. **The gated targets.** BullX, Photon, Bloom and Arkham have failed the same five
    approaches twice. Closed by access Bark does not have, and recorded as such rather than retried a
    third time without new information.
 6. **Whether pump.fun has an audit.** Unpublished is not the same as absent; a private report may
