@@ -2,51 +2,63 @@
   "entries": [
     {
       "host": "127.0.0.1:8080",
-      "reason": "local server examples in docs/commands.md and docs/cli-lag.md"
+      "reason": "local server examples in docs/commands.md and docs/cli-lag.md",
+      "namedIn": "docs/cli-lag.md"
     },
     {
       "host": "127.0.0.1:8899",
-      "reason": "local validator in docs/write-path.md"
+      "reason": "local validator in docs/write-path.md",
+      "namedIn": "docs/write-path.md"
     },
     {
       "host": "bark.example",
-      "reason": "placeholder host in docs/embed-widget.md, never a real source"
+      "reason": "placeholder host in docs/embed-widget.md, never a real source",
+      "namedIn": "docs/embed-widget.md"
     },
     {
       "host": "akadotfun.com",
-      "reason": "launchpad discussed in docs/launchpad-landscape.md (F50)"
+      "reason": "launchpad discussed in docs/launchpad-landscape.md (F50)",
+      "namedIn": "docs/launchpad-landscape.md"
     },
     {
       "host": "axiom.trade",
-      "reason": "Axiom frontend, covered by finding F07"
+      "reason": "Axiom frontend, covered by finding F07",
+      "namedIn": "docs/research/bark-map.md"
     },
     {
       "host": "api.axiom.trade",
-      "reason": "Axiom API host, covered by finding F07"
+      "reason": "Axiom API host, covered by finding F07",
+      "namedIn": "docs/venues.md"
     },
     {
       "host": "evm-data.prod-edge.fomo.family",
-      "reason": "fomo data edge, covered by finding F09"
+      "reason": "fomo data edge, covered by finding F09",
+      "namedIn": "docs/competitors.md"
     },
     {
       "host": "frontend-api.pump.fun",
-      "reason": "pump.fun frontend API, covered by finding F21"
+      "reason": "pump.fun frontend API, covered by finding F21",
+      "namedIn": "docs/venues.md"
     },
     {
       "host": "frontend-api-v3.pump.fun",
-      "reason": "pump.fun v3 frontend API, covered by finding F21"
+      "reason": "pump.fun v3 frontend API, covered by finding F21",
+      "namedIn": "docs/venues.md"
     },
     {
       "host": "lite-api.jup.ag",
-      "reason": "Jupiter lite API used by the chain leg, covered by F29"
+      "reason": "Jupiter lite API used by the chain leg, covered by F29",
+      "namedIn": "docs/venues.md"
     },
     {
       "host": "api.mainnet-beta.solana.com",
-      "reason": "public mainnet RPC named in a failure note (F66)"
+      "reason": "public mainnet RPC named in a failure note (F66)",
+      "namedIn": "docs/alerts-from-context.md"
     },
     {
       "host": "solana-rpc.publicnode.com",
-      "reason": "public RPC named in a failure note (F66)"
+      "reason": "public RPC named in a failure note (F66)",
+      "namedIn": "docs/alerts-from-context.md"
     }
   ]
 }

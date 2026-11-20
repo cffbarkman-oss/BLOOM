@@ -52,6 +52,14 @@ for (const [host, files] of seen) {
   }
   used.add(host);
   if (typeof entry.reason !== "string" || entry.reason.length < 10) problems.push(host + " is allowlisted without a reason");
+  // the exception must name the document that justifies it, and that document must actually contain it
+  if (typeof entry.namedIn !== "string" || entry.namedIn.length === 0) {
+    problems.push(host + " is allowlisted without naming the document it appears in");
+  } else if (!existsSync(join(ROOT, entry.namedIn))) {
+    problems.push(host + " names a document that does not exist: " + entry.namedIn);
+  } else if (!readFileSync(join(ROOT, entry.namedIn), "utf8").includes(host)) {
+    problems.push(host + " names " + entry.namedIn + " but that document does not contain it");
+  }
 }
 for (const entry of allow) {
   if (!used.has(entry.host)) problems.push("allowlist entry matches nothing: " + entry.host);

@@ -303,6 +303,24 @@ mutation(
   "unlisted host fails",
 );
 
+// 17. an exception whose namedIn document does not contain the host must fail
+mutation(
+  "allowlist namedIn mismatch",
+  {
+    file: "docs/url-allowlist.json",
+    to: (original) => {
+      const parsed = JSON.parse(original);
+      for (const entry of parsed.entries) {
+        if (entry.host === "bark.example") entry.namedIn = "docs/serve.md";
+      }
+      return JSON.stringify(parsed, null, 2) + String.fromCharCode(10);
+    },
+  },
+  null,
+  "urls-check.mjs",
+  "namedIn document without the host fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
