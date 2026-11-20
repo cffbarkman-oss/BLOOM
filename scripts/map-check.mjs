@@ -237,9 +237,22 @@ if (sourceClaim === null) {
     gated: Number(sourceClaim[4]),
     dead: Number(sourceClaim[5]),
   };
-  const resolved = sourceRows.filter((row) => row.status === "200").length;
-  const gated = sourceRows.filter((row) => row.status === "403" || row.status === "gated").length;
-  const dead = sourceRows.filter((row) => row.status === "0" || row.status === "dead").length;
+  // classify by range, not by the three codes seen so far: a 502 and a 404 are both dead, and
+  // counting them as neither made this check fail on its own bookkeeping twice
+  const classify = (status) => {
+    if (status === "gated") return "gated";
+    if (status === "dead") return "dead";
+    const code = Number(status);
+    if (!Number.isFinite(code) || code === 0) return "dead";
+    if (code >= 200 && code < 400) return "resolve";
+    if (code === 401 || code === 403 || code === 429) return "gated";
+    return "dead";
+  };
+  const counts = { resolve: 0, gated: 0, dead: 0 };
+  for (const row of sourceRows) counts[classify(row.status)] += 1;
+  const resolved = counts.resolve;
+  const gated = counts.gated;
+  const dead = counts.dead;
   if (claimed.total !== sourceRows.length) {
     errors.push("Appendix B claims " + claimed.total + " sources but lists " + sourceRows.length);
   }

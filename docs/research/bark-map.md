@@ -2550,6 +2550,9 @@ but only if it is stated plainly.
   must stay at one polite request per name; nothing here reads traffic, bypasses authentication or
   exposes private endpoints. The technique reveals *names*, and names are not architecture - the
   service split above is inferred from four 404 bodies.
+- **A source that rate-limits:** on 2026-11-20 crt.sh answered 502 and then 404 to scripted probes
+  while serving normal queries to a browser-shaped request. The appendix row will oscillate between
+  ok and dead; that is the site's rate limiter, not the technique failing.
 - **Tags:** OBSERVED (crt.sh query, DNS lookups, four HTTP responses).
 
 
