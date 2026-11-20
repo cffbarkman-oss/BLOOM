@@ -94,3 +94,17 @@ and an svg root element, and both must carry the policy and nosniff.
 
 The header for a drawing is not decoration either: an svg can carry scripts, and a page that
 presents a token should not be able to run one. Same policy, one helper, two content types.
+
+---
+
+## Venue snapshots at startup
+
+    $ node scripts/serve.mjs --store events.jsonl --venues <mint>=pairs.json
+    venues 8KWea9MNs6rz: 2 venue(s) from pairs.json
+
+The page route draws a Venues section from a snapshot loaded at startup. The capture time is the
+file's mtime, so the page prints when the numbers were true rather than when the process started.
+
+Nothing is fetched per request: a page must not depend on someone else's uptime, and a slow third
+party cannot turn a document request into a timeout. Refreshing the snapshot is a restart with a new
+file, which is a deliberate act rather than a side effect.

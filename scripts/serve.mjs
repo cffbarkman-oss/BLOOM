@@ -25,6 +25,8 @@ import { pathToFileURL } from "node:url";
 import { FileEventStore, startScheduler } from "../packages/runner/dist/src/index.js";
 import { issueKey, KeyStore } from "../packages/auth/dist/src/keys.js";
 import { createServer } from "../packages/server/dist/src/server.js";
+import { parseDexScreenerPairs, summariseDexVenues } from "../packages/venues/dist/src/dexscreener-pairs.js";
+import { readFileSync, statSync } from "node:fs";
 import { closeGracefully } from "../packages/server/dist/src/shutdown.js";
 
 function arg(name, fallback) {
@@ -71,7 +73,24 @@ if (fetcherPath !== null) {
   });
 }
 
-const server = createServer({ store, keys, indexer: indexer ?? undefined });
+// venue snapshots are loaded from files at startup, so a page request never calls a third party
+const venueSnapshots = new Map();
+for (let index = 0; index < process.argv.length; index += 1) {
+  if (process.argv[index] !== "--venues") continue;
+  const spec = process.argv[index + 1] ?? "";
+  const split = spec.indexOf("=");
+  if (split <= 0) {
+    console.error("serve: --venues expects mint=path, got " + spec);
+    process.exit(2);
+  }
+  const mint = spec.slice(0, split);
+  const path = spec.slice(split + 1);
+  const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(path, "utf8")));
+  const summary = summariseDexVenues(parsed.pairs);
+  venueSnapshots.set(mint, { venues: summary.venues, spread: summary.spread, capturedAt: statSync(path).mtime.toISOString() });
+  console.log("venues " + mint + ": " + summary.venues.length + " venue(s) from " + path);
+}
+const server = createServer({ store, keys, indexer: indexer ?? undefined, venueSnapshots });
 
 if (selfTest) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
