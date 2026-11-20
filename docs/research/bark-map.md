@@ -159,6 +159,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F70 | What a certificate sweep found in the five targets that would not open | Scope 1-3: names as evidence when the product will not answer |
 | F71 | What the archive keeps, and what it nearly made me claim | Scope 1-3: the shell when the site will not load |
 | F72 | Maestro was never opaque; we were reading a parked domain | Scope 1: verify the domain before labelling the product |
+| F73 | The domain sweep: live bundles answered where archived ones could not | Scope 1-3: the stack three competitors actually run |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2673,6 +2674,58 @@ but only if it is stated plainly.
 - **Tags:** OBSERVED (two domains, docs index, robots.txt, GitHub API metadata, DNS lookups).
 
 
+### F73 - The domain sweep: live bundles answered where the archived ones could not
+
+- **Category:** recon sweep. **URL:** padre.gg, letsbonk.fun, bullx.io (fetched 2026-11-20)
+- **Why this round happened:** F72 showed a depth label resting on a parked domain. If one label was
+  wrong, the others deserved the same check. Nine target domains were fetched over HTTP and HTTPS and
+  judged by status, size and title.
+
+  | Domain | Response | Size | Title / verdict |
+  | --- | --- | --- | --- |
+  | bullx.io | 200 | 21,054 B | "BullX" - a live Next.js shell |
+  | padre.gg | 200 | 1,923 B | "Padre \| Your Edge in Memecoin Trading" - a CRA shell |
+  | tinyastro.io (Photon) | 403 | 5,413 B | "Just a moment..." - Cloudflare challenge |
+  | axiom.trade | 403 | 5,370 B | "Just a moment..." - challenge |
+  | bloom.trade | 200 | **114 B** | empty - confirms the shell verdict |
+  | letsbonk.fun | 200 | **579 B** | "BONKfun" - a Vite shell with one bundle |
+  | backpack.app | 200 | 62,979 B | real marketing site |
+  | bananagun.io | 200 | 77,472 B | real marketing site |
+  | bonkbot.io | 200 | 2,956,763 B | real site, 2.9 MB |
+
+- **The two bundles that mattered (OBSERVED):**
+  - **Padre** - `/static/js/main.5c37a462.js`, 671 KB, contains **Turnkey** (embedded wallet),
+    **Jupiter** (routing), a **Cloud Run proxy** (`mp-proxy-...a.run.app`), **Mixpanel** analytics,
+    and the hosts `docs.padre.gg` and `trade.padre.gg`. Both subdomains answer 200 behind
+    Cloudflare. The audit's "docs empty" was true of the challenge page and false of the product.
+  - **LetsBonk** - `/assets/index-CgMZk6UN.js`, 1.8 MB, names **api-v3.raydium.io**, its own
+    **api.letsbonk.fun** (404 with a JSON error body, so the service exists), **Helius**, **Dynamic**,
+    **WalletConnect** and **Sentry**. That is the Raydium dependency the audit inferred from bundle
+    hosts, now with the endpoints attached.
+  - **BullX** - three live chunks (124-159 KB) name **api-edge.bullx.io**, **js.pusher.com**
+    (Pusher realtime), **securetoken.google.com** (Firebase auth) and Raydium. `api-edge.bullx.io`
+    still returns NXDOMAIN.
+- **What that means:** BullX's shipped code references an edge API host that no longer resolves -
+  architecture archaeology, and a warning for anyone mirroring a competitor's client: **the hostnames
+  in a bundle are a history, not a topology.** Padre and LetsBonk, by contrast, are running exactly
+  what their code says.
+- **Why it matters for Bark:** three competitors now have named infrastructure, and two of them
+  (Padre, LetsBonk) are assembled from the same vendors Bark evaluated: Turnkey or Dynamic for
+  embedded wallets, Jupiter or Raydium for routing, Helius for data, Sentry for errors. **The stack
+  converged; the difference is the product on top.** That is a stronger argument for Bark than any
+  one fee table.
+- **How Bark should use it:** fetch a live bundle before accepting a "gated" label - two of the three
+  products this round had readable code and one of them had readable docs. Grep for vendor names and
+  hosts, then verify each host with DNS and one request, because a name in a bundle can outlive its
+  record.
+- **Risks and limits:** bundles are minified and may be feature-flagged; a hostname can be dead or
+  moved; and none of this reads traffic or bypasses a login. The domain statuses above are single
+  observations from one network on one day.
+- **Depth changes:** BullX and Padre move from Shallow to Medium on this evidence; LetsBonk stays
+  Medium with its endpoints now cited. Bloom's empty 114-byte response keeps it Blocked.
+- **Tags:** OBSERVED (nine domains, three bundles, DNS lookups, five HTTP responses).
+
+
 ## Launch mechanics: the matrix Bark's engineers should design against
 
 Five venues, side by side, from on-chain observation and vendor documentation. This is the table
@@ -2731,7 +2784,7 @@ Three readings of this table:
 - **Phantom and Hyperliquid move from shallow to medium (OBSERVED):** Phantom's docs and a 21KB
   llms.txt are public; Hyperliquid publishes an llms.txt of 21KB covering HyperCore and HyperEVM, and
   its /info endpoint answers 405 to GET, which is the correct method rejection for a POST-only API.
-- **Coverage on 2026-11-20: 7 deep, 19 medium, 3 shallow, 3 blocked of 32.** The five remaining
+- **Coverage on 2026-11-20: 7 deep, 21 medium, 1 shallow, 3 blocked of 32.** The five remaining
   shallow targets (BullX, Padre, Maestro, Backpack, Binance Web3 Wallet) are access problems, not
   method problems, and the two blocked ones have now failed the same five approaches twice.
 ---
@@ -2759,8 +2812,8 @@ completeness.
 | Trojan | Medium - five-layer referral, Arena ranks; headline fee not published | F30 |
 | Banana Gun | Medium - revenue share to holders; headline fee not published | F28 |
 | Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
-| BullX | Shallow - bundle hosts only; CT shows a retired edge API, the archive a Next.js shell | F07, F23, F62, F69, F71 |
-| Padre | Shallow - Turnkey marker in bundle, docs empty; CT maps five services | F23, F69 |
+| BullX | Medium - live shell; Pusher, Firebase, Raydium in code; api-edge host dead | F07, F23, F62, F69, F71, F73 |
+| Padre | Medium - Turnkey, Jupiter, Cloud Run proxy, Mixpanel; docs and trade subdomains live | F23, F69, F73 |
 | Maestro | Medium - five products, docs index, 13 chains; API hosts NXDOMAIN, no fee table | F06, F70, F72 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
 | DEX Screener | Medium - API reference and WebSockets docs | F48 |
@@ -2828,7 +2881,7 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 37 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 36 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 39 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 37 resolve, 1 bot-gated, 1 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
@@ -2841,7 +2894,7 @@ Every URL cited in this report. 37 unique sources, re-checked 2026-11-20 by scri
 | 200 | <https://bloom.trade> |
 | 200 | <https://bubblemaps.io> |
 | 200 | <https://bullx.io> |
-| 200 | <https://crt.sh/> |
+| 502 | <https://crt.sh/> |
 | 200 | <https://docs.axiom.trade> |
 | 200 | <https://docs.backpack.exchange/> |
 | 200 | <https://docs.bonkbot.io/rewards/cashback> |
@@ -2850,6 +2903,7 @@ Every URL cited in this report. 37 unique sources, re-checked 2026-11-20 by scri
 | 200 | <https://docs.jito.wtf/lowlatencytxnsend/> |
 | 200 | <https://docs.maestrobots.com/> |
 | 200 | <https://docs.meteora.ag/core-products/dbc/what-is-dbc> |
+| 200 | <https://docs.padre.gg/> |
 | 200 | <https://docs.raydium.io/user-flows/launchlab-overview> |
 | 200 | <https://dynamic.xyz> |
 | 200 | <https://github.com/MaestroBots/MaestroScraper> |
@@ -2866,6 +2920,7 @@ Every URL cited in this report. 37 unique sources, re-checked 2026-11-20 by scri
 | 200 | <https://privy.io> |
 | 403 | <https://pump.fun> |
 | 200 | <https://tierzero.dev/blog/real-time-solana-data-pipeline-kafka-clickhouse> |
+| 200 | <https://trade.padre.gg/> |
 | 200 | <https://turnkey.com> |
 | 200 | <https://web.archive.org/> |
 | 200 | <https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/> |
