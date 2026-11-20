@@ -70,6 +70,23 @@
       }
     },
     {
+      "name": "launchlab",
+      "summary": "Graduation progress for a LaunchLab pool, in bps and ppm, with the state and signal",
+      "flags": [
+        "--fixture <file>",
+        "--json"
+      ],
+      "exits": {
+        "0": "decoded",
+        "1": "no account",
+        "2": "usage error"
+      },
+      "example": "bark-recon launchlab <pool>",
+      "json": {
+        "covered": true
+      }
+    },
+    {
       "name": "pool",
       "summary": "Decode a PumpSwap pool account",
       "flags": [

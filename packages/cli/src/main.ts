@@ -28,7 +28,7 @@ import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
+import { decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
 import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, type AlertRule } from "@bark/alerts";
@@ -45,6 +45,7 @@ const USAGE = [
   "  bark-recon curve <mint-or-curve-address> [--rpc <url>] [--account <file>] [--json]",
   "  bark-recon holders <mint> [--rpc <url>] [--full] [--fixture <file>] [--json]",
   "  bark-recon prices SOL/USDC   four on-chain venue prices with the spread",
+  "  bark-recon launchlab <pool> [--fixture <file>] [--json]   graduation progress",
   "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
@@ -656,6 +657,54 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPa
   process.stdout.write(renderCurve(curve) + String.fromCharCode(10));
 }
 
+
+async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixturePath = ""): Promise<void> {
+  if (address.length === 0) fail("usage: bark-recon launchlab <pool> [--fixture <file>] [--json]", 2);
+  let bytes: Uint8Array;
+  if (fixturePath.length > 0) {
+    if (!existsSync(fixturePath)) fail("launchlab: no such fixture: " + fixturePath, 2);
+    try {
+      const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { dataBase64?: string };
+      if (typeof fixture.dataBase64 !== "string") fail("launchlab: fixture needs dataBase64", 2);
+      bytes = new Uint8Array(Buffer.from(fixture.dataBase64, "base64"));
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("launchlab:")) throw error;
+      fail("launchlab: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  } else {
+    const account = await rpc.getAccountInfo(address);
+    if (account === null) fail("no account at " + address, 1);
+    bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+  }
+  const pool = decodeRaydiumLaunchPool(bytes);
+  const progress = launchProgress(pool);
+  const state = graduationState(progress);
+  const signal = graduationSignal(null, state, progress);
+  if (json) {
+    process.stdout.write(JSON.stringify({
+      pool: address,
+      status: pool.status,
+      baseDecimals: pool.baseDecimals,
+      quoteDecimals: pool.quoteDecimals,
+      virtualBase: pool.virtualBase.toString(),
+      virtualQuote: pool.virtualQuote.toString(),
+      realQuote: progress.realQuote.toString(),
+      targetQuote: progress.targetQuote.toString(),
+      progressBps: progress.progressBps,
+      progressPpm: progress.progressPpm,
+      state,
+      eligible: progress.eligible,
+      signal: { fire: signal.fire, text: signal.text, reason: signal.reason },
+    }, null, 2) + String.fromCharCode(10));
+    return;
+  }
+  process.stdout.write("pool       " + address + String.fromCharCode(10));
+  process.stdout.write("progress   " + (progress.progressPpm / 10_000).toFixed(3) + "% (" + progress.progressPpm + " ppm, " + progress.progressBps + " bps)" + String.fromCharCode(10));
+  process.stdout.write("real       " + progress.realQuote + " of " + progress.targetQuote + " lamports" + String.fromCharCode(10));
+  process.stdout.write("state      " + state + (progress.eligible ? " (eligible for migration, not migrated)" : "") + String.fromCharCode(10));
+  process.stdout.write("signal     " + (signal.fire ? signal.text : "none: " + signal.reason) + String.fromCharCode(10));
+}
+
 async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePath = "", full = false): Promise<void> {
   let supply;
   let largest;
@@ -998,6 +1047,11 @@ async function main(): Promise<void> {
         for (const quote of quotes) process.stdout.write(quote.venue.padEnd(20) + quote.price.toFixed(4) + "  " + quote.pool + String.fromCharCode(10));
         process.stdout.write("spread " + summary.spreadBps.toFixed(1) + " bps  (low " + summary.low.toFixed(4) + ", high " + summary.high.toFixed(4) + ")" + String.fromCharCode(10));
       }
+      return;
+    }
+    if (args.command === "launchlab") {
+      const fixtureAt = process.argv.indexOf("--fixture");
+      await runLaunchlab(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "");
       return;
     }
     if (args.command === "holders") {
