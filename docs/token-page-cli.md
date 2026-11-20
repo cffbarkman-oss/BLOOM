@@ -177,3 +177,19 @@ section or a dropped footer fails the build. The timestamp is fixed, because a g
 every run is not a golden. Regenerate after an intended change with:
 
     UPDATE_GOLDEN=1 node --test packages/cli/dist/test/page-html-golden.test.js
+
+---
+
+## The renderer moved, and the output did not
+
+The HTML renderer now lives in @bark/tokenpage behind a small view model (facts as label/value pairs,
+risks, missing list, optional svg). The CLI keeps a thin adapter, which exists for one reason: its
+golden document must not change when the code moves, and it did not - the golden test passed untouched
+through the refactor.
+
+Why the move: a view model rather than a TokenPage, because a caller may know fewer facts than the
+page type requires. The CLI has no identity or authenticity, and a renderer that demanded them would
+force the caller to invent them. Missing facts arrive as a list, not as defaults.
+
+Four renderer tests live with the renderer now: escaping in title, header and footer; no script tags
+whatever the inputs; a null svg saying so; and the section order.
