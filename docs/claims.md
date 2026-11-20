@@ -32,13 +32,13 @@ needs a credential or a running system, partial-human needs a person to label or
 | 15 | Graduated-token coverage via PumpSwap | built | 36 | decodes a live buy event | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 44 | tampering with any signed field breaks verification | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 41 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
-| 18 | Public explainable metrics API | partial-code | 59 | the envelope has items and a cursor only when more remain | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
+| 18 | Public explainable metrics API | partial-code | 60 | the envelope has items and a cursor only when more remain | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
 | 19 | Honeypot detection via sell simulation | partial-deploy | 10 | a token-program rejection is a honeypot | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial-deploy | 7 | each interval is measured between the right pair of moments | span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies |
 | 21 | Wallet Standard integration | partial-code | 8 | a wallet missing a required feature is incompatible and says which | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | the per-user vendor is free where the per-signature vendor is not | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
 | 23 | Risk factors inline | built | 65 | security factors name each authority separately | GoPlus factors, one per authority |
-| 24 | Own indexer + ClickHouse | partial-code | 86 | a failed transaction is skipped, not indexed as a trade | indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades |
+| 24 | Own indexer + ClickHouse | partial-code | 87 | a failed transaction is skipped, not indexed as a trade | indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades |
 | 25 | Publish a labelled benchmark | partial-human | 38 | a detector that flags everything has perfect recall and useless precision | harness, temporal split, two pre-registered threshold rules and a declared synthetic run; real labels still missing |
 
 **Totals:** 11 built, 8 partial-code, 5 partial-deploy, 1 partial-human of 25 ranked items.

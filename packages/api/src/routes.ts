@@ -24,6 +24,11 @@ export interface RouteDef {
   path: string;
   auth: AuthMode;
   rateLimit: RateLimit;
+  /**
+   * The body type a client should expect. Declared here so a document route is visible in the route
+   * table rather than only in the handler that happens to write the header.
+   */
+  responseType?: "json" | "html" | "svg";
   /** What the endpoint returns, in one sentence, for documentation. */
   description: string;
 }
@@ -46,6 +51,7 @@ export const ROUTES: RouteDef[] = [
   {
     method: "GET",
     path: "/tokens/:mint/page",
+    responseType: "html",
     auth: "none",
     rateLimit: { windowSeconds: 60, max: 60 },
     description: "the token page as one static html document",

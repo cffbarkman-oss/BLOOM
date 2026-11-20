@@ -86,6 +86,23 @@ function replacer(_key: string, value: unknown): unknown {
   return typeof value === "bigint" ? value.toString() : value;
 }
 
+/**
+ * A document response, with the security headers attached in one place.
+ *
+ * Nothing executes and nothing loads from elsewhere; a page that only ever needs inline styles and
+ * inline svg can say so in its policy. Keeping this in one function is what lets the route table
+ * declare a response type instead of the handler remembering a header.
+ */
+function html(res: ServerResponse, body: string, headers: Record<string, string> = {}): void {
+  res.writeHead(200, {
+    ...headers,
+    "content-type": "text/html; charset=utf-8",
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+    "x-content-type-options": "nosniff",
+  });
+  res.end(body);
+}
+
 /** The route template for a request, or the raw path when nothing matched. */
 function routeTemplateFor(method: string, path: string): string {
   const match = matchRoute(method as "GET" | "POST", path);
@@ -559,7 +576,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         { label: "holders", value: "top 10 hold " + (page.concentration.top10Bps / 100).toFixed(1) + "% of supply, HHI " + page.concentration.hhi.toFixed(3) },
         { label: "cost to trade", value: page.cost.totalLamports.toString() + " lamports" },
       ];
-      const html = renderHtmlPage({
+      const renderedHtml = renderHtmlPage({
         mint,
         facts: rows,
         risks: page.risks,
@@ -569,13 +586,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         generatedAt: new Date(ctx.now * 1000).toISOString(),
       });
       // a document, not a script: nothing may execute and nothing may load from elsewhere
-      res.writeHead(200, {
-        ...headers,
-        "content-type": "text/html; charset=utf-8",
-        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
-        "x-content-type-options": "nosniff",
-      });
-      res.end(html);
+      html(res, renderedHtml);
       return;
     }
 

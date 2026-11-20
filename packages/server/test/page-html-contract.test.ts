@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { createServer, type PageRegistration } from "../src/server.js";
 import { FileEventStore } from "@bark/runner";
+import { ROUTES } from "@bark/api";
 
 const MINT = "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump";
 
@@ -43,6 +44,32 @@ test("the page route returns a document with a content-security-policy", async (
     // only facts the caller did not supply are listed as missing; with warnings present,
     // authenticity is neither claimed nor listed (the pre-existing page semantics)
     assert.match(body, /Not shown/);
+  } finally {
+    server.close();
+  }
+});
+
+/**
+ * Every route the table declares as html must serve a document with the policy and the nosniff
+ * header, whatever handler adds it. Today that is one route; the check exists so the second one
+ * cannot be added with the headers forgotten.
+ */
+test("every html route answers with the document headers", async () => {
+  const htmlRoutes = ROUTES.filter((route) => route.responseType === "html");
+  assert.equal(htmlRoutes.length >= 1, true);
+  const { server, base } = await startServer();
+  try {
+    for (const route of htmlRoutes) {
+      const path = route.path.replace(":mint", MINT);
+      const response = await fetch(base + path);
+      assert.equal(response.status, 200, route.path);
+      assert.match(response.headers.get("content-type") ?? "", /text\/html/, route.path);
+      assert.match(response.headers.get("content-security-policy") ?? "", /default-src 'none'/, route.path);
+      assert.equal(response.headers.get("x-content-type-options"), "nosniff", route.path);
+      const body = await response.text();
+      assert.match(body, /^<!doctype html>/, route.path);
+      assert.equal(/<script/i.test(body), false, route.path);
+    }
   } finally {
     server.close();
   }
