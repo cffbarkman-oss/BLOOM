@@ -14,3 +14,4 @@ export * from "./settlement.js";
 export * from "./jito.js";
 export * from "./policy.js";
 export * from "./sniper.js";
+export * from "./copy-trade.js";

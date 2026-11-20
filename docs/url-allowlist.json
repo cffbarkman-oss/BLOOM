@@ -64,6 +64,11 @@
       "host": "light-docs.nova.trade",
       "reason": "Nova Light's public documentation, cited in docs/recon/nova-sniper-multibuy.md",
       "namedIn": "docs/recon/nova-sniper-multibuy.md"
+    },
+    {
+      "host": "docs.maestrobots.com",
+      "reason": "Maestro's public documentation, cited in docs/recon/maestro-copytrade.md",
+      "namedIn": "docs/recon/maestro-copytrade.md"
     }
   ]
 }
