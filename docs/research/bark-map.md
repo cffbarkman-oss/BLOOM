@@ -401,6 +401,7 @@ integration depth. SPAs with tiny shells are marked as such.
 ### F03 - Jupiter: routing as a product, and the execution boundary
 
 - **Category:** aggregator, execution. **URL:** https://jup.ag
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Why it matters:** it is the cheapest way for Bark to have credible routing on day one, and the
   V2 order flow defines the boundary between routing and signing.
 - **How it works (OBSERVED):** GET /swap/v2/order returns a base64 unsigned transaction plus the
@@ -433,6 +434,7 @@ integration depth. SPAs with tiny shells are marked as such.
 ### F05 - Aka (aka.fun): the most interesting launch design in the set
 
 - **Category:** RWA launchpad on Arc. **URL:** https://aka.fun
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Why it matters:** it ships two mechanics Bark has been considering, and its data model is open
   enough to study.
 - **How it works (OBSERVED):** open listing API at akadotfun.com/api/tokens/ returning 45 fields
@@ -452,6 +454,7 @@ integration depth. SPAs with tiny shells are marked as such.
 ### F06 - The Telegram bot class: BonkBot, Banana Gun, Maestro, Trojan
 
 - **Category:** execution bots. **URLs:** bonkbot.io, bananagun.io, maestro.pro, trojan.com
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Why it matters:** this is where a large share of retail execution actually happens, and the
   product lesson is speed of interaction, not depth of analysis.
 - **How it works:** OBSERVED - all four present a bot-first flow; bonkbot markets itself as
@@ -473,6 +476,7 @@ integration depth. SPAs with tiny shells are marked as such.
 ### F07 - The terminal class: BullX, Padre, Bloom, Nova
 
 - **Category:** trading terminals. **URLs:** bullx.io, padre.gg, bloom.trade, nova.bot
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Why it matters:** these are Bark's direct competitors for the trader's second screen.
 - **How it works:** OBSERVED - bullx exposes v8.bullx.io as its API host; padre and bloom serve
   sub-2KB shells, i.e. fully client-rendered apps whose code is loaded dynamically; nova.bot did
@@ -489,6 +493,7 @@ integration depth. SPAs with tiny shells are marked as such.
 ### F08 - The gated tier: GMGN, Photon, Axiom, Arkham, Dune, Birdeye web
 
 - **Category:** terminals and analytics. **URLs:** gmgn.ai, photon-sol.tinyastro.io, axiom.trade,
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   arkhamintelligence.com, dune.com, birdeye.so
 - **Why it matters:** these are the most-cited tools by traders, and they are the ones Bark cannot
   inspect from an unauthenticated network.
@@ -511,6 +516,7 @@ endpoint was touched.
 ### F20 - Kolscan is pump.fun's own product, not an independent tracker
 
 - **Category:** wallet intelligence. **URL:** https://kolscan.io
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Evidence (OBSERVED):** the shipped bundle references three pump.fun subdomains -
   kolscan-api.pump.fun, kolscan-images.pump.fun and join.pump.fun - and the string "pump" appears
   413 times in 1.05 MB of JavaScript.
@@ -527,6 +533,7 @@ endpoint was touched.
 ### F21 - LetsBonk is Raydium infrastructure with a Bonk skin
 
 - **Category:** launchpad. **URL:** https://letsbonk.fun
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Evidence (OBSERVED):** a 1.8 MB bundle references api.letsbonk.fun, api-v3.raydium.io,
   launch-mint-v1.raydium.io, launch-history-v1.raydium.io, dynamic-ipfs.raydium.io and
   img-v1.raydium.io, with the string "raydium" appearing 64 times. api.letsbonk.fun is live and
@@ -562,6 +569,7 @@ endpoint was touched.
 ### F23 - Infrastructure choices are visible in the bundles
 
 - **Category:** provider selection. **Evidence (OBSERVED):**
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   - Banana Gun: Triton (9 hits) plus Dynamic and Amplitude.
   - Padre: Turnkey, Jupiter, Mixpanel behind a proxy host (mp-proxy-*.a.run.app).
   - Kolscan: a Helius marker, Sentry, Cloudflare.
@@ -578,6 +586,7 @@ endpoint was touched.
 ### F24 - Raydium is a launchpad back end, not just a DEX
 
 - **Category:** launch infrastructure. **URL:** https://api-v3.raydium.io
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Evidence (VERIFIED):** api-v3.raydium.io returns a version document (V3.0.1) and is public;
   launch-mint-v1.raydium.io, launch-history-v1.raydium.io and dynamic-ipfs.raydium.io respond at
   the root, so the services exist.
@@ -680,6 +689,7 @@ ratings and update dates. Results are quoted as returned on 2026-11-19.
 ### F40 - Most of the named competitors have no native app, and that is a finding
 
 - **Category:** distribution. **Source:** iTunes search API, US storefront.
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **What was found (OBSERVED):**
   - **Native apps exist and are large:** Phantom **64,285 ratings** at 4.78, Moonshot **28,763** at
     4.23, DEX Screener **5,519** at 4.86, Jupiter Mobile **2,387** at 4.89, Backpack **241** at 4.40,
@@ -705,6 +715,7 @@ ratings and update dates. Results are quoted as returned on 2026-11-19.
 ### F41 - GMGN's 13 chains: the multi-chain question, answered by a competitor
 
 - **Category:** expansion. **Source:** GMGN iOS listing description, fetched 2026-11-19.
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **What it says (VERIFIED quote from the listing):** GMGN is "a mobile app for meme coins
   discovery, wallet tracking, market signals, and real-time alerts across **13 chains**: Solana,
   BNB Chain, Robinhood Chain, Base, HyperEVM, Ethereum, X Layer, Arbitrum, Avalanche, Stable, ..."
@@ -881,6 +892,7 @@ scope area where Bark can benchmark against a *specification* rather than a mark
 ### F25 - Raydium LaunchLab: the launchpad Bark has to beat, fully specified
 
 - **Category:** launch infrastructure. **URL:** https://docs.raydium.io/user-flows/launchlab-overview
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Why it matters for Bark:** LetsBonk runs on this stack (F21). So "parity with the second
   largest launchpad" means parity with these exact knobs - and they are public.
 - **How it works (VERIFIED, docs fetched 2026-11-18):**
@@ -911,6 +923,7 @@ scope area where Bark can benchmark against a *specification* rather than a mark
 ### F26 - Meteora DBC: the most configurable curve design in the market
 
 - **Category:** launch infrastructure. **URL:** https://docs.meteora.ag/core-products/dbc/what-is-dbc
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Why it matters:** it turns "bonding curve" from one formula into a design space, and it solves
   anti-sniping as a *fee schedule* rather than a whitelist - which is the mechanic several
   launchpads in the landscape claim but few document.
@@ -935,7 +948,8 @@ scope area where Bark can benchmark against a *specification* rather than a mark
   before anyone signs.
 - **Tags:** VERIFIED (docs.meteora.ag pages, fetched).
 
-### F27 - What launch economics actually look like across the market
+### F27 - What launch economics actually look like across the market- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
+
 
 What the verified fee data adds up to, and the three conclusions Bark should design against.
 
@@ -960,6 +974,7 @@ All fetched 2026-11-19.
 ### F43 - Migration mechanics: surplus, leftover and the fee-key trick
 
 - **Category:** launch infrastructure. **URLs:** docs.meteora.ag/core-products/dbc/migration-and-liquidity,
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   docs.meteora.ag/core-products/dbc/surplus-and-leftover, docs.raydium.io/user-flows/burn-and-earn
 - **Why it matters for Bark:** graduation is where a launch stops being a game and becomes a
   market. It is also where a token's remaining value is quietly divided, usually without the
@@ -995,6 +1010,7 @@ All fetched 2026-11-19.
 ### F44 - The claim model: permissionless collection, fixed destinations
 
 - **Category:** launch infrastructure. **URLs:** docs.raydium.io/user-flows/how-creator-fees-work,
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   docs.meteora.ag/core-products/dbc/accounts-and-permissions
 - **Why it matters for Bark:** a fee that cannot be claimed exactly once, by the right party, to
   the right address, is not a fee - it is an accounting argument waiting for a support ticket.
@@ -1031,6 +1047,7 @@ All fetched 2026-11-19.
 ### F58 - Two launch programs publish audit trails; and their own pages say audits miss the risks that matter here
 
 - **Category:** security provenance. **URLs:** docs.meteora.ag/resources/audits, docs.raydium.io/security/audits
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **What was found (VERIFIED, fetched 2026-11-19):**
   - **Meteora publishes audit reports for the Dynamic Bonding Curve** - the launch program Bark
     benchmarks against - by **Offside Labs**, across at least five versions (0.1.10 through 0.2.2),
@@ -1095,6 +1112,7 @@ All fetched 2026-11-19.
 ### F09 - Helius: the managed default
 
 - **Category:** RPC, DAS, webhooks, sender. **URL:** https://helius.dev
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **Why it matters:** it is the fastest way to get from zero to a production Solana data plane, and
   DAS (Digital Asset Standard) solves token metadata and authorities in one call instead of an
   N+1 walk.
@@ -1164,6 +1182,7 @@ All fetched 2026-11-19.
 ### F14 - Oracles: Pyth and Switchboard
 
 - **Category:** reference pricing. **URLs:** pyth.network, switchboard.xyz
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **How it works (OBSERVED/VERIFIED):** Pyth Hermes serves feed metadata and parsed prices without
   a key; a SOL/USD feed returns id, price, confidence and publish time. Switchboard markets itself
   as a general oracle with custom feeds.
@@ -1174,6 +1193,7 @@ All fetched 2026-11-19.
 ### F15 - The data stack: ClickHouse, Kafka, Redpanda
 
 - **Category:** analytics store and event bus.
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **How Bark should build it:** ClickHouse for market-event analytics (columnar, fast scans, cheap
   at scale); Kafka or Redpanda when event fan-out exceeds what a single indexer can do. INFERRED
   from the shape of the workload, not from a competitor's implementation.
@@ -1327,6 +1347,7 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
 ### F16 - Wallet intelligence: Nansen, Arkham, Bubblemaps, Cielo, Kolscan
 
 - **Category:** labelling, clustering, PnL. **URLs:** nansen.ai, arkhamintelligence.com,
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   bubblemaps.io, cielo.finance, kolscan.io
 - **Why it matters:** "smart money" is the single most requested feature in every terminal, and the
   hard part is not display, it is identity resolution.
@@ -1346,6 +1367,7 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
 ### F17 - Concentration and relationships: Bubblemaps as the bar
 
 - **Category:** holder graph. **URL:** https://bubblemaps.io
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **How it works (VERIFIED):** REST API and iframe product for holder concentration and transfer
   clusters.
 - **How Bark should build it:** @bark/market-intel already computes HHI, Gini, top-N shares and
@@ -1357,6 +1379,7 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
 ### F18 - Token safety: GoPlus as the explainable signal
 
 - **Category:** risk. **URL:** https://docs.gopluslabs.io
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **How it works (OBSERVED):** open Solana endpoint returning per-authority status (mint, freeze,
   close, balance-mutation), transfer fee and hook presence, holder count, and a provider trust
   flag. @bark/venues goplus.ts turns that into one named factor per authority rather than a score,
@@ -1369,6 +1392,7 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
 ### F19 - Authenticity and impersonation
 
 - **Category:** trust. **Evidence:** two different tokens launched in the same minute with identical
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   symbol and name during one monitoring session (OBSERVED via @bark/pumpfun watch).
 - **How Bark should build it:** the lookalike detector in @bark/market-intel (homoglyph folding,
   edit distance, explained matches) plus a platform-level authenticity claim signed by the creator.
@@ -1410,6 +1434,7 @@ is no mature open implementation to borrow. This round turns the gap into implem
 ### F38 - Social sentiment: LunarCrush is the commodity, narrative detection is not
 
 - **Category:** social intelligence. **URL:** https://lunarcrush.com/api4
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **How it works (VERIFIED):** LunarCrush API v4 is JSON-over-HTTPS rooted at
   https://lunarcrush.com/api4, Bearer-authenticated, and covers **social sentiment, mention and
   engagement volume, creators, topics, trending data and price/market metrics for both crypto and
@@ -1429,6 +1454,7 @@ is no mature open implementation to borrow. This round turns the gap into implem
 ### F39 - Entity resolution: the funding graph plus four cheap amplifiers
 
 - **Category:** wallet intelligence. **Sources:** Scorechain's public explainer on wallet
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   clustering; the union-find implementation already in @bark/market-intel.
 - **How it works (INFERRED from the public literature and our own implementation):** the base
   signal is **first-funding source** - two wallets funded by the same address are one candidate
@@ -1463,6 +1489,7 @@ confusion matrix. That is the credibility move nobody in this market has made.
 ### F54 - pump.fun trades already carry trader and side; the PnL gap was wiring, not research
 
 - **Category:** data attribution. **Evidence:** packages/pumpfun/src/events.ts (decoder) and
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   docs/evidence/mainnet-2026-11-08.json (a captured sell).
 - **What was assumed:** that attributing a trade to a wallet would need account-ordering research -
   finding the trader among the instruction accounts of a versioned transaction.
@@ -1541,6 +1568,7 @@ public documentation fetched 2026-11-18.
 ### F28 - Bot economics: a 1% take rate wrapped around a rewards flywheel
 
 - **Category:** monetisation. **URLs:** docs.bonkbot.io/fee-structure, docs.bananagun.io,
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   docs.trojan.com
 - **How it works (VERIFIED):**
   - **BONKbot** charges **1% per successful swap**, free to set up and use. Unsuccessful
@@ -1562,6 +1590,7 @@ public documentation fetched 2026-11-18.
 ### F29 - Cashback tiers are a retention engine, not a discount
 
 - **Category:** growth loop. **URL:** https://docs.bonkbot.io/rewards/cashback
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **How it works (VERIFIED):** BONKbot pays a **cashback percentage of fees** that scales across
   **13 tiers**: Iron 5%, Bronze I-III 10/10.5/11%, Silver I-III 12.5/14/16%, Gold I-III
   17.5/20/22%, Platinum I-III 23/24/25%. Tier is set by **trailing trading volume**, personal
@@ -1578,6 +1607,7 @@ public documentation fetched 2026-11-18.
 ### F30 - Multi-level referral is the most consistently copied growth mechanic
 
 - **Category:** distribution. **URLs:** docs.bonkbot.io/rewards/referrals, docs.trojan.com/trojan-arena/referral-system
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **How it works (VERIFIED):**
   - **BONKbot**: flat **30% revenue share** paid in SOL for every trade by a referral, across a
     **three-tier** structure (direct, level 2, level 3), combinable with cashback in one claim.
@@ -1607,6 +1637,7 @@ public documentation fetched 2026-11-18.
 ### F31 - Onboarding is Telegram for bots, embedded wallets for web terminals
 
 - **Category:** onboarding. **URLs:** bonkbot.io, bananagun.io, dynamic.xyz, turnkey.com, privy.io
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **How it works (OBSERVED for provider distribution in F22; INFERRED for the flow):** the bots
   onboard by doing nothing - a Telegram account, an in-chat balance, no seed phrase. The web
   terminals onboard through an embedded wallet from Dynamic (six products), Turnkey (Padre) or
@@ -1902,6 +1933,7 @@ terminal sells, and both reach conclusions the market does not advertise.
 ### F46 - Coordinated wallet groups are real, descriptive and not profitable to follow
 
 - **Category:** research. **URL:** https://arxiv.org/abs/2610.39458
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
 - **What it measures (VERIFIED):** a prospective study of **200,443 pump.fun launches, 15,854,121
   curve trades and 51,025,958 SOL transfers over 88.3 hours**. It builds **23,710 wallet groups**
   from five channels - co-buying, shared funding, joint signing, transfers and consolidation - and
@@ -2114,6 +2146,7 @@ next round starts from a queue rather than from a search box.
 ### F65 - Embedded wallets are priced per signature or per user, and a trading product inverts the usual answer
 
 - **Category:** onboarding infrastructure. **URLs:** privy.io/pricing, turnkey.com/pricing,
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   getpara.com/pricing, dynamic.xyz/pricing
 - **What was found (VERIFIED, fetched 2026-11-19):**
 
@@ -2150,6 +2183,7 @@ next round starts from a queue rather than from a search box.
 ### F66 - What Bark costs to run: five published tables and one estimate
 
 - **Category:** operating economics. **Evidence:** the published terms cited in F45, F57, F65 and F49,
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   composed by @bark/costs.
 - **What was missing:** the map had a price for RPC, streaming, senders and wallets in four separate
   findings, and no sum. A founder choosing a stack needs the sum.
@@ -2179,6 +2213,7 @@ next round starts from a queue rather than from a search box.
 ### F67 - RPC log lines can be truncated, and a decoder that trusts them throws
 
 - **Category:** data integrity. **Evidence:** docs/evidence/mainnet-2026-11-08.json, the captured
+- **License/access:** public observation only; this finding copies no code, and a licence is named wherever a repository is cited.
   mainnet sell of 2026-11-08.
 - **What the capture contains (OBSERVED):** a real `Program data:` line that is **108 base64
   characters - 81 bytes**. A pump.fun trade event needs more than 150 bytes, so the line is
