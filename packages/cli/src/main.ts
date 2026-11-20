@@ -4,7 +4,7 @@ import { FileEventStore } from "@bark/runner";
 import { decodePool } from "@bark/pumpswap";
 import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, JupiterSwapVenue, parseBackpackAssets, resolveToken, resolveWithOverrides, securityFactors } from "@bark/venues";
 import { parseDexScreenerPairs, summariseDexVenues } from "@bark/venues";
-import { renderVenueSpread } from "./venues-cmd.js";
+import { baseSymbolOf, looksLikeMint, renderVenueSpread } from "./venues-cmd.js";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import {
@@ -869,8 +869,27 @@ async function main(): Promise<void> {
     const venuesAt = process.argv.indexOf("--venues");
     const venuesFileAt = process.argv.indexOf("--venues-file");
     if (venuesAt >= 0 || venuesFileAt >= 0) {
-      const mint = venuesAt >= 0 ? (process.argv[venuesAt + 1] ?? "") : args.target;
+      const venuesValue = venuesAt >= 0 ? (process.argv[venuesAt + 1] ?? "") : "";
+      // a bare --venues means "the pair I already gave"
+      let mint = venuesValue.length > 0 && !venuesValue.startsWith("--") ? venuesValue : args.target;
       const filePath = venuesFileAt >= 0 ? (process.argv[venuesFileAt + 1] ?? "") : "";
+      // a pair is what a user types; the venue source wants a mint
+      let resolvedFrom: string | null = null;
+      if (filePath.length === 0 && !looksLikeMint(mint)) {
+        const symbol = baseSymbolOf(mint);
+        try {
+          const { assets } = await new BackpackVenue().assets();
+          const resolution = resolveToken(assets, symbol, "solana");
+          if (resolution.status !== "found") {
+            fail("venues: could not resolve " + symbol + " to a solana mint (" + (resolution.status === "missing" ? resolution.reason : "ambiguous") + ")", 1);
+          }
+          resolvedFrom = symbol;
+          mint = resolution.contractAddress;
+          process.stdout.write("resolved " + symbol + " -> " + mint + String.fromCharCode(10));
+        } catch (error) {
+          fail("venues: could not resolve " + symbol + ": " + (error instanceof Error ? error.message : String(error)), 1);
+        }
+      }
       let payload;
       try {
         if (filePath.length > 0) {

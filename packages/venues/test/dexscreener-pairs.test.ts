@@ -34,6 +34,10 @@ test("one priced pair means no spread, not a spread of one", () => {
   assert.equal(spread, null);
 });
 
+test("pairs: null is an empty list, not a bad payload", () => {
+  assert.equal(parseDexScreenerPairs({ schemaVersion: "1.0.0", pairs: null }).pairs.length, 0);
+});
+
 test("a payload with neither shape is refused", () => {
   assert.throws(() => parseDexScreenerPairs({ nope: true }), /expected an array/);
 });

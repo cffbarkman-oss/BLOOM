@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { renderVenueSpread } from "../src/venues-cmd.js";
+import { baseSymbolOf, looksLikeMint, renderVenueSpread } from "../src/venues-cmd.js";
 
 const venues = [
   { venue: "orca", pairs: 10, liquidityUsd: 392_847, volume24hUsd: 311_355 },
@@ -21,4 +21,11 @@ test("the spread names both venues and is not averaged", () => {
 test("a single venue says the spread is not measurable rather than zero", () => {
   const text = renderVenueSpread({ mint: "X", venues: [venues[0]], pairs: 1, unpriced: 0, spread: null, capturedAt: "2026-11-20T16:00:00Z" });
   assert.match(text, /not measurable: fewer than two venues quoted a price/);
+});
+
+test("a pair is split to its base symbol and a mint is recognised as one", () => {
+  assert.equal(baseSymbolOf("SOL/USDC"), "SOL");
+  assert.equal(baseSymbolOf("BONK"), "BONK");
+  assert.equal(looksLikeMint("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"), true);
+  assert.equal(looksLikeMint("SOL"), false);
 });

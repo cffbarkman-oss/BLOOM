@@ -45,10 +45,15 @@ function numberOrNull(value: unknown): number | null {
 
 /** Parse either shape: an object with a pairs array, or the bare array from token-pairs. */
 export function parseDexScreenerPairs(payload: unknown): DexPairParse {
+  // the API answers pairs: null for a token it does not index; that is an empty list, not a bad shape
   const list = Array.isArray(payload)
     ? payload
-    : typeof payload === "object" && payload !== null && Array.isArray((payload as { pairs?: unknown }).pairs)
-      ? ((payload as { pairs: unknown[] }).pairs)
+    : typeof payload === "object" && payload !== null && "pairs" in (payload as Record<string, unknown>)
+      ? Array.isArray((payload as { pairs?: unknown }).pairs)
+        ? ((payload as { pairs: unknown[] }).pairs)
+        : (payload as { pairs?: unknown }).pairs === null
+          ? []
+          : null
       : null;
   if (list === null) throw new Error("dex screener: expected an array or an object with a pairs array");
   const pairs: DexPairRow[] = [];

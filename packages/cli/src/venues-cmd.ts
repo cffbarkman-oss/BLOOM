@@ -43,3 +43,15 @@ export function renderVenueSpread(input: {
   lines.push("", "  captured  " + input.capturedAt);
   return lines.join(NL);
 }
+
+/** A Solana address is base58 and 32-44 characters; a symbol is short and usually alphanumeric. */
+export function looksLikeMint(value: string): boolean {
+  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value.trim());
+}
+
+/** "SOL/USDC" -> "SOL"; a bare symbol stays itself. */
+export function baseSymbolOf(pair: string): string {
+  const [base] = pair.split("/");
+  return (base ?? pair).trim();
+}
+

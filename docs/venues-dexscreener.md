@@ -39,3 +39,32 @@ Evidence: docs/evidence/dexscreener-bonk-2026-11-20.json.
 
 The fixture flag is the same pattern as holders and curve: a recorded response makes the live path
 testable offline, and the harness runs it so the rendering cannot drift.
+
+---
+
+## A pair, not a mint
+
+    $ bark-recon basis BONK --venues
+    resolved BONK -> DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+    venues DezXAZ8...
+      orca      10   392,584   312,924
+      meteora   11   278,630   141,639
+      raydium    9    63,789    18,493
+    spread    32.25% between orca and raydium
+
+The symbol is resolved to a Solana mint through the Backpack registry before the venue query, which
+is the first time the multi-chain resolver does work for a command other than resolve.
+
+### The limitation this exposed
+
+    $ bark-recon basis SOL/USDC --venues
+    resolved SOL -> So11111111111111111111111111111111111111112
+    venues: no pairs for So11111111111111111111111111111111111111112
+
+DEX Screener does not index the wrapped-SOL mint, so a pair whose base is native SOL has no venue
+rows. The command says exactly that and exits 1 rather than printing an empty table as if the token
+had no liquidity. Query the token being traded, not the chain's native asset - and if Bark ever
+needs SOL itself, it will need a second source rather than a different query.
+
+The API's pairs: null response is parsed as an empty list for the same reason: a token that is not
+indexed is a fact about the source, not a malformed payload.
