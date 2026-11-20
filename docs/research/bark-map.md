@@ -2617,10 +2617,15 @@ but only if it is stated plainly.
 - **How Bark should use it:** CDX to find a snapshot, `id_` to get the bytes, then grep for scripts
   and hosts *with their context*, because a hostname in a meta tag is branding and a hostname in a
   fetch call is infrastructure. Fetch a few chunks, not forty-seven.
+- **The avenue is now closed by test, not by assumption.** Ten bundles were fetched from the archive
+  - the two framework files plus eight others, 118 KB in total - and between them they contain **no
+  hostname, no `wss://` and no `/api/` path**. The app-router chunks are 228 bytes: the archive kept
+  the streamed document and the build manifest, not the application code. For BullX the archive is a
+  source for *what stack it runs*, and for nothing about its data plane.
 - **Risks and limits:** archives are partial and stale; a shell proves what the frontend declared,
   never what the backend does; and every chunk fetch is a request to the archive, which is not
-  Bark's to load.
-- **Tags:** OBSERVED (three snapshots, two chunk batches, DNS lookup, one TLS attempt).
+  Bark's to load - ten bundles was already more than the question required.
+- **Tags:** OBSERVED (three snapshots, ten bundles, DNS lookup, one TLS attempt).
 
 
 ## Launch mechanics: the matrix Bark's engineers should design against
