@@ -34,6 +34,25 @@ bonkswapReserveRatio. Wrong length or discriminator is refused; a zero reserve c
 
 Two synthetic tests (offsets at the 8-byte shift, refusals) and one golden test pinning the live account.
 
+## Storage semantics, and a field that is not a price
+
+The first pool a filtered query returned was dust: its vaults held 1 BONK and 14 SNS, and its reserves
+matched. That is why the fixture was replaced with the deepest of the 82 pools, 3siFX23u...: reserves
+127,150,538,200,881 X and 257,048,955,874,074 Y.
+
+Two facts about that pair are worth more than the numbers:
+
+1. **Reserves lag the vault balances.** The same pool's vaults held 153,657,989,824,807 X and
+   293,148,285,170,280 Y - about 20% and 14% more than the stored reserves. The reserves are a snapshot, not
+   a live balance; a quote built on them is stale by however much has traded since the last sync.
+2. **The stored price is not a market price.** Both the dust pool and the deep pool store exactly
+   2,500,000,000. Two pools with different reserves, different mints and different decimals cannot share a
+   market price; the field is a constant in this deployment, and reporting it as a price would be a 1000x-
+   class error waiting to happen.
+
+So bonkswapReserveRatio is a ratio of stored reserves, useful for a sanity check, and the vault balances are
+the only defensible source for a price. A future round should read them rather than the stored fields.
+
 ## Not reconstructed
 
 The price is read from the pool's stored FixedPoint price field rather than derived. The program's fee and

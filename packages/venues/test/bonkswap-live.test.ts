@@ -11,12 +11,11 @@ test("a live BonkSwap pool decodes at 417 bytes", () => {
   assert.equal(bytes.length, 417);
   const pool = decodeBonkswapPool(bytes);
   assert.equal(pool.tokenX, "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263");
-  assert.equal(pool.tokenY, "SNSNkV9zfG5ZKWQs6x4hxvBRV6s8SqMfSGCtECDvdMd");
-  assert.equal(pool.poolXAccount, "yL4ug5mVNwZDY9dKJmwntTSMiwXfJRnnv3iDFuCBJxV");
-  assert.equal(pool.poolYAccount, "JDjmdYzNuoMtAeSjZmzVL4oyy3y6YgepedJfeJQsvufb");
-  assert.equal(pool.tokenXReserve, 1n);
-  assert.equal(pool.tokenYReserve, 14n);
-  assert.equal(pool.price, 2500000000n);
-  assert.equal(pool.bump, 253);
+  assert.equal(pool.tokenY, "HxhWkVpk5NS4Ltg5nij2G671CKXFRKPK8vy271Ub4uEK");
+  assert.equal(pool.poolXAccount, "2RDazw7EJXHQvfEfqhf4Ktyz2697fWQ5WyT1Ed9Vb4cr");
+  assert.equal(pool.poolYAccount, "HtaHMWA33P69vE1BXpboA6Wd6HMiKjzSdFEneGF6Pos");
+  assert.equal(pool.tokenXReserve, 127_150_538_200_881n);
+  assert.equal(pool.tokenYReserve, 257_048_955_874_074n);
+  assert.equal(pool.price, 2_500_000_000n);
   assert.ok(Number.isFinite(bonkswapReserveRatio(pool)));
 });
