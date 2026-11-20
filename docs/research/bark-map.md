@@ -2391,11 +2391,16 @@ document and it is blocked on access, not capability.
 1. **Indexer store and scheduler** (#24). Everything downstream wants a stream that does not stop
    when the process does. Postgres for state, ClickHouse for history, a runner loop in front of the
    existing reference indexer - after evaluating **Carbon** and **Vixen** (F61), because a framework
-   that already indexes is cheaper than one Bark writes and then maintains.
-2. **Chart renderer** (#11). lightweight-charts over @bark/chart. It unblocks three other items at
-   once: the token page's chart, the label and authenticity display (#13, #16), and the widget.
-3. **API auth and the token route** (#18). The route table exists and four routes answer; keys and
-   the page route are ordinary work.
+   that already indexes is cheaper than one Bark writes and then maintains. Today a file store, a
+   runner loop and a scheduler status exist (packages/runner, packages/indexer); the durable store is
+   the remaining piece.
+2. **[done] Chart renderer** (#11). Shipped as packages/chart with candles from trades, and served at
+   /tokens/:mint/chart.svg and drawn into the html page (docs/routes.md). An interactive
+   lightweight-charts layer over it is still the next step, but the data path exists and is tested.
+3. **[done] API auth and the route table** (#18, partially). Fourteen routes answer (docs/routes.md),
+   keys are gated with a 401 that says the key is unknown, and the page route shipped at
+   /tokens/:mint/page with a content-security policy (packages/server). What remains is issuing keys
+   to real users, which is an operator action rather than code.
 4. **Wallet wiring** (#21). Capability checks are done; the host integration and SIWS are the rest.
 5. **Fee-route program** (#9). Account layout, then the program, then migration. The largest single
    piece in the backlog and the only one that is genuinely on-chain.
