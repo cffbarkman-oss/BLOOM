@@ -85,6 +85,7 @@ const cases = [
   { name: "launchlab --watch repeats a fixture without inventing signals", args: ["launchlab", "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E", "--fixture", launchlabFixture, "--watch", "1", "--iterations", "2"], code: 0, contains: "no new signal" },
   { name: "launchlab --json reports progress and state", args: ["launchlab", "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E", "--fixture", launchlabFixture, "--json"], code: 0, jsonKeys: ["pool", "progressPpm", "state", "eligible", "signal"] },
   { name: "holders --json works from a recorded fixture", args: ["holders", MINT, "--fixture", holdersFixture, "--json"], code: 0, jsonKeys: ["mint", "decimals", "covered", "topShares", "hhi", "gini"] },
+  { name: "demo writes the html artifact", args: ["demo", "--mint", MINT, "--out", join(DIR, "demo.html"), "--server", "http://127.0.0.1:8080"], code: 0, contains: "wrote" },
   { name: "page writes the html artifact", args: ["page", MINT, "--store", store, "--html", join(DIR, "page.html")], code: 0, contains: "wrote" },
   { name: "basis --venues resolves a symbol from an asset fixture", args: ["basis", "BONK", "--venues", "--assets", assets, "--venues-file", dexFixture], code: 0, contains: "resolved BONK ->" },
   { name: "basis --venues reports the spread from a fixture", args: ["basis", "BONK", "--venues-file", dexFixture], code: 0, contains: "the spread is reported, not averaged" },

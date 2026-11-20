@@ -7,3 +7,4 @@
 
 export * from "./page.js";
 export * from "./html.js";
+export * from "./demo.js";

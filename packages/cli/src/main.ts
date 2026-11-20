@@ -30,6 +30,7 @@ import { holderShares } from "./holders-data.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { decodeMoonshotCurve, decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, moonshotSold, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
 import { findOriginPrograms } from "@bark/market-intel";
+import { renderDemoPage } from "@bark/tokenpage";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
 import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, type AlertRule } from "@bark/alerts";
@@ -49,6 +50,7 @@ const USAGE = [
   "  bark-recon launchlab <pool> [--fixture <file>] [--json]   graduation progress",
   "  bark-recon moonshot <curve> [--fixture <file>] [--json]   curve supply and sold share",
   "  bark-recon origin <address> [--pages 3] [--json]   oldest reachable programs",
+  "  bark-recon demo [--mint <mint>] [--wallet <address>] [--server URL] [--out file]   thin demo page",
   "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
@@ -957,7 +959,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1144,6 +1146,23 @@ async function main(): Promise<void> {
         process.stdout.write("programs   " + (result.programs.length === 0 ? "none decoded" : result.programs.join(", ")) + String.fromCharCode(10));
         if (!result.reachedEnd) process.stdout.write("note       creation not reached; raise --pages or pick a younger address" + String.fromCharCode(10));
       }
+      return;
+    }
+    if (args.command === "demo") {
+      const walletAt = process.argv.indexOf("--wallet");
+      const outAt = process.argv.indexOf("--out");
+      const serverAt = process.argv.indexOf("--server");
+      const apiBase = serverAt >= 0 ? (process.argv[serverAt + 1] ?? "http://127.0.0.1:8080") : "http://127.0.0.1:8080";
+      const out = outAt >= 0 ? (process.argv[outAt + 1] ?? ".bark-demo.html") : ".bark-demo.html";
+      const wallet = walletAt >= 0 ? (process.argv[walletAt + 1] ?? "") : "";
+      const mintAt = process.argv.indexOf("--mint");
+      const mint = mintAt >= 0 ? (process.argv[mintAt + 1] ?? "") : args.target;
+      try {
+        writeFileSync(out, renderDemoPage({ apiBase, mint, wallet }));
+      } catch (error) {
+        fail("demo failed: " + (error instanceof Error ? error.message : String(error)), 2);
+      }
+      process.stdout.write("wrote " + out + String.fromCharCode(10));
       return;
     }
     if (args.command === "holders") {

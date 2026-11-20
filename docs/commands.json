@@ -124,6 +124,25 @@
       }
     },
     {
+      "name": "demo",
+      "summary": "Write a static demo page linking the discovery feed, token page, wallet tracker and health",
+      "flags": [
+        "--mint <mint>",
+        "--wallet <address>",
+        "--server <url>",
+        "--out <file>"
+      ],
+      "exits": {
+        "0": "written",
+        "2": "bad base or write failure"
+      },
+      "example": "bark-recon demo --mint <mint>",
+      "json": {
+        "covered": false,
+        "why": "generates HTML; the tokenpage tests assert the links and the base validation"
+      }
+    },
+    {
       "name": "pool",
       "summary": "Decode a PumpSwap pool account",
       "flags": [
