@@ -74,6 +74,16 @@
       "host": "coinmarketcap.com",
       "reason": "the reported Bloom security incident, cited in docs/recon/bloom-telegram-bot.md",
       "namedIn": "docs/recon/bloom-telegram-bot.md"
+    },
+    {
+      "host": "photonguides.com",
+      "reason": "independent Photon guide cited in docs/recon/photon-features-independent-guide.md",
+      "namedIn": "docs/recon/photon-features-independent-guide.md"
+    },
+    {
+      "host": "arkm.com",
+      "reason": "Arkham's public API guide cited in docs/recon/arkham-intel-api.md",
+      "namedIn": "docs/recon/arkham-intel-api.md"
     }
   ]
 }
