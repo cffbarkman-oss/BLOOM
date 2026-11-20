@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/**
+ * Every gate CI runs, in the same order, from one command.
+ *
+ * Twice in two rounds a push went red because the local checklist named nine gates while CI ran
+ * twenty-eight. The list below is the CI list; when the workflow grows, this grows with it. The
+ * workflow is the specification, not a convenience copy.
+ *
+ * Usage: node scripts/check-all.mjs [--from <gate>]
+ */
+
+import { spawnSync } from "node:child_process";
+
+const GATES = [
+  ["claims", ["node", "scripts/claims.mjs", "--check"]],
+  ["index", ["node", "scripts/index.mjs", "--check"]],
+  ["selftest", ["node", "scripts/selftest.mjs"]],
+  ["map", ["node", "scripts/map-check.mjs"]],
+  ["calibration", ["node", "scripts/calibration.mjs", "--check"]],
+  ["system tests", ["npm", "run", "test:system"]],
+  ["e2e dry run", ["node", "scripts/e2e.mjs", "--dry-run", "--check"]],
+  ["unit tests", ["npm", "test"]],
+  ["serve doc", ["node", "scripts/serve-doc.mjs", "--check"]],
+  ["serve self test", ["node", "scripts/serve.mjs", "--self-test"]],
+  ["cli", ["node", "scripts/cli-check.mjs"]],
+  ["commands doc", ["node", "scripts/commands-doc.mjs", "--check"]],
+  ["routes doc", ["node", "scripts/routes-doc.mjs", "--check"]],
+  ["plan", ["node", "scripts/plan-check.mjs"]],
+  ["blockers", ["node", "scripts/blockers-check.mjs"]],
+  ["sources", ["node", "scripts/sources-check.mjs", "--offline"]],
+  ["urls", ["node", "scripts/urls-check.mjs"]],
+  ["findings refs", ["node", "scripts/findings-refs-check.mjs"]],
+  ["ranks", ["node", "scripts/ranks-check.mjs"]],
+  ["ledger refs", ["node", "scripts/ledger-refs-check.mjs"]],
+  ["matrix", ["node", "scripts/matrix-check.mjs"]],
+  ["verification index", ["node", "scripts/verify-index.mjs", "--check"]],
+  ["validator", ["node", "scripts/validator.mjs"]],
+  ["unverified", ["node", "scripts/unverified.mjs", "--check"]],
+];
+
+const fromIndex = process.argv.indexOf("--from");
+const start = fromIndex >= 0 ? process.argv[fromIndex + 1] : undefined;
+let begin = 0;
+if (start !== undefined) {
+  begin = GATES.findIndex(([name]) => name === start);
+  if (begin < 0) {
+    process.stderr.write("unknown gate: " + start + String.fromCharCode(10));
+    process.exit(2);
+  }
+}
+
+const results = [];
+for (const [name, command] of GATES.slice(begin)) {
+  const started = Date.now();
+  const run = spawnSync(command[0], command.slice(1), { stdio: "pipe", encoding: "utf8" });
+  const ms = Date.now() - started;
+  if (run.status === 0) {
+    results.push({ name, ok: true, ms });
+    process.stdout.write("ok   " + name + " (" + ms + "ms)" + String.fromCharCode(10));
+    continue;
+  }
+  results.push({ name, ok: false, ms });
+  process.stdout.write("FAIL " + name + " (" + ms + "ms)" + String.fromCharCode(10));
+  const output = (run.stdout ?? "") + (run.stderr ?? "");
+  process.stdout.write(output.split(String.fromCharCode(10)).slice(-25).join(String.fromCharCode(10)) + String.fromCharCode(10));
+  const failed = results.filter((result) => !result.ok).map((result) => result.name);
+  process.stderr.write("failed: " + failed.join(", ") + String.fromCharCode(10));
+  process.exit(1);
+}
+
+process.stdout.write("all " + results.length + " gates ok" + String.fromCharCode(10));

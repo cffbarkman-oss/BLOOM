@@ -27,7 +27,8 @@
     "pretest": "node scripts/index.mjs --check",
     "verify:chain": "node scripts/verify-chain.mjs",
     "check:cli": "node scripts/cli-check.mjs",
-    "timings": "node scripts/gate-timings.mjs"
+    "timings": "node scripts/gate-timings.mjs",
+    "check": "node scripts/check-all.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
