@@ -45,6 +45,7 @@ const assets = write("assets.json", JSON.stringify([
   { symbol: "BONK", tokens: [{ blockchain: "Solana", contractAddress: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" }] },
 ]));
 const launchlabFixture = join(ROOT, "packages/venues/test/fixtures/raydium-launchlab-pool.json");
+const quotesFixture = write("quotes.json", JSON.stringify({ quotes: [{ venue: "raydium-amm-v4", pool: "p1", price: 100 }, { venue: "orca-whirlpool", pool: "p2", price: 101 }] }));
 const moonshotFixture = join(ROOT, "packages/venues/test/fixtures/moonshot-curve.json");
 const holdersFixture = write("holders-fixture.json", JSON.stringify({
   supply: { amount: "1000000", decimals: 6 },
@@ -85,6 +86,7 @@ const cases = [
   { name: "launchlab --watch repeats a fixture without inventing signals", args: ["launchlab", "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E", "--fixture", launchlabFixture, "--watch", "1", "--iterations", "2"], code: 0, contains: "no new signal" },
   { name: "launchlab --json reports progress and state", args: ["launchlab", "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E", "--fixture", launchlabFixture, "--json"], code: 0, jsonKeys: ["pool", "progressPpm", "state", "eligible", "signal"] },
   { name: "holders --json works from a recorded fixture", args: ["holders", MINT, "--fixture", holdersFixture, "--json"], code: 0, jsonKeys: ["mint", "decimals", "covered", "topShares", "hhi", "gini"] },
+  { name: "prices --watch fires once and then stays quiet", args: ["prices", "SOL/USDC", "--fixture", quotesFixture, "--alert-bps", "50", "--watch", "1", "--iterations", "2"], code: 0, contains: "still above threshold" },
   { name: "demo writes the html artifact", args: ["demo", "--mint", MINT, "--out", join(DIR, "demo.html"), "--server", "http://127.0.0.1:8080"], code: 0, contains: "wrote" },
   { name: "page writes the html artifact", args: ["page", MINT, "--store", store, "--html", join(DIR, "page.html")], code: 0, contains: "wrote" },
   { name: "basis --venues resolves a symbol from an asset fixture", args: ["basis", "BONK", "--venues", "--assets", assets, "--venues-file", dexFixture], code: 0, contains: "resolved BONK ->" },

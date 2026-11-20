@@ -48,6 +48,15 @@ Three on the rule: below-threshold silence, a crossing that names both venues an
 next read, and the refusals. Four on delivery: quiet is null, a firing signal names the pair and bps, a
 firing signal without text throws, an unmatched channel throws, and an exception is counted as a failure.
 
-## Next step
+## The scheduler
 
-A `prices --alert-bps <n>` that keeps `previousAbove` between polls, mirroring `launchlab --watch`.
+`prices --alert-bps <n>` keeps previousAbove between polls, mirroring launchlab --watch, and
+`--fixture` plus `--iterations` make it testable without a node:
+
+```
+poll 1: spread 100.0 bps SIGNAL venue spread 100.0 bps (threshold 50): raydium-amm-v4 100.0000 vs orca-whirlpool 101.0000
+poll 2: spread 100.0 bps (no new signal: still above threshold)
+```
+
+A cli-check case asserts exactly that pair of lines, so the quiet second poll is covered by the same harness
+as the command itself.

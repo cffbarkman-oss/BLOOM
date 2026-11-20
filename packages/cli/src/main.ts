@@ -28,7 +28,7 @@ import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { decodeMoonshotCurve, decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, moonshotSold, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
+import { decodeMoonshotCurve, spreadAlert, decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, moonshotSold, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
 import { findOriginPrograms } from "@bark/market-intel";
 import { renderDemoPage } from "@bark/tokenpage";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
@@ -959,7 +959,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1108,13 +1108,50 @@ async function main(): Promise<void> {
     }
     if (args.command === "prices") {
       if (args.target !== "SOL/USDC" && args.target !== "sol/usdc") fail("prices supports SOL/USDC only for now", 2);
-      const quotes = await readSolUsdcChainQuotes(rpc);
+      const fixtureAt = process.argv.indexOf("--fixture");
+      const alertAt = process.argv.indexOf("--alert-bps");
+      const watchAt = process.argv.indexOf("--watch");
+      const iterationsAt = process.argv.indexOf("--iterations");
+      const alertBps = alertAt >= 0 ? Number(process.argv[alertAt + 1] ?? "0") : 0;
+      const watchSeconds = watchAt >= 0 ? Number(process.argv[watchAt + 1] ?? "0") : 0;
+      const iterations = iterationsAt >= 0 ? Number(process.argv[iterationsAt + 1] ?? "0") : 0;
+      const fixturePath = fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "";
+      const readQuotes = async () => {
+        if (fixturePath.length === 0) return readSolUsdcChainQuotes(rpc);
+        if (!existsSync(fixturePath)) fail("prices: no such fixture: " + fixturePath, 2);
+        try {
+          const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { quotes?: Array<{ venue?: string; pool?: string; price?: number }> };
+          if (!Array.isArray(fixture.quotes) || fixture.quotes.length < 2) fail("prices: fixture needs at least two quotes", 2);
+          return fixture.quotes.map((quote) => ({ venue: String(quote.venue) as never, pool: String(quote.pool), price: Number(quote.price) }));
+        } catch (error) {
+          if (error instanceof Error && error.message.startsWith("prices:")) throw error;
+          fail("prices: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
+        }
+      };
+      if (watchSeconds > 0) {
+        if (watchSeconds > 3600) fail("prices: --watch needs 1..3600 seconds", 2);
+        let previousAbove = false;
+        const polls = iterations > 0 ? iterations : 12;
+        for (let poll = 0; poll < polls; poll += 1) {
+          await new Promise((resolve) => setTimeout(resolve, watchSeconds * 1_000));
+          const quotes = await readQuotes();
+          const summary = summarizeQuotes(quotes);
+          const alert: ReturnType<typeof spreadAlert> | null = alertBps > 0 ? spreadAlert(quotes, alertBps, previousAbove) : null;
+          if (alert !== null) previousAbove = alert.above;
+          process.stdout.write("poll " + (poll + 1) + ": spread " + summary.spreadBps.toFixed(1) + " bps" + (alert === null ? "" : alert.fire ? " SIGNAL " + alert.text : " (no new signal: " + alert.reason + ")") + String.fromCharCode(10));
+          if (iterations > 0 && poll + 1 >= iterations) break;
+        }
+        return;
+      }
+      const quotes = await readQuotes();
       const summary = summarizeQuotes(quotes);
+      const alert: ReturnType<typeof spreadAlert> | null = alertBps > 0 ? spreadAlert(quotes, alertBps, false) : null;
       if (args.json) {
-        process.stdout.write(JSON.stringify({ pair: "SOL/USDC", quotes, ...summary, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
+        process.stdout.write(JSON.stringify({ pair: "SOL/USDC", quotes, ...summary, capturedAt: new Date().toISOString(), alert }, null, 2) + String.fromCharCode(10));
       } else {
         for (const quote of quotes) process.stdout.write(quote.venue.padEnd(20) + quote.price.toFixed(4) + "  " + quote.pool + String.fromCharCode(10));
         process.stdout.write("spread " + summary.spreadBps.toFixed(1) + " bps  (low " + summary.low.toFixed(4) + ", high " + summary.high.toFixed(4) + ")" + String.fromCharCode(10));
+        if (alert !== null) process.stdout.write((alert.fire ? "SIGNAL " + alert.text : "no signal: " + alert.reason) + String.fromCharCode(10));
       }
       return;
     }

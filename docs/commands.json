@@ -56,6 +56,10 @@
       "name": "prices",
       "summary": "Four on-chain SOL/USDC venue prices and the spread between them",
       "flags": [
+        "--alert-bps <n>",
+        "--fixture <file>",
+        "--watch <s>",
+        "--iterations <n>",
         "--json"
       ],
       "exits": {
