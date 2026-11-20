@@ -56,9 +56,9 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 32 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 11 | @bark/chart | #24 |
 | @bark/telemetry | Order timing spans and percentile summaries: measuring the latency users feel. | 7 | - | #20 |
-| @bark/tokenpage | The token page view-model: one typed object every surface renders. | 20 | @bark/chart | - |
+| @bark/tokenpage | The token page view-model: one typed object every surface renders. | 21 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 71 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 35 packages, 816 tests.
+**Totals:** 35 packages, 817 tests.

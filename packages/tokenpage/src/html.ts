@@ -11,8 +11,19 @@ export function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
+export interface VenueRow {
+  venue: string;
+  pairs: number;
+  liquidityUsd: number;
+  volume24hUsd: number;
+}
+
 export interface PageHtmlView {
   mint: string;
+  /** Where the token trades, when the caller supplied a venue snapshot. */
+  venues?: VenueRow[];
+  /** The price spread the venues disagree by, printed rather than averaged. */
+  spread?: { low: number; high: number; lowVenue: string; highVenue: string; ratio: number } | null;
   /** Rendered label/value pairs, in the order a reader should meet them. */
   facts: Array<{ label: string; value: string }>;
   risks: RiskFactor[];
@@ -37,6 +48,16 @@ export function renderHtmlPage(view: PageHtmlView): string {
     '      <li class="risk ' + escapeHtml(risk.severity) + '"><strong>' + escapeHtml(risk.severity) + "</strong> " + escapeHtml(risk.id) + ": " + escapeHtml(risk.sentence) + "</li>",
   );
   const missing = view.missing.map((item) => "      <li>" + escapeHtml(item) + "</li>");
+  const venueRows = (view.venues ?? []).map((venue) =>
+    "    <tr><th>" + escapeHtml(venue.venue) + "</th><td>" + venue.pairs + " pair(s), " +
+    Math.round(venue.liquidityUsd).toLocaleString("en-US") + " USD liquidity, " +
+    Math.round(venue.volume24hUsd).toLocaleString("en-US") + " USD 24h</td></tr>",
+  );
+  const spreadLine = view.spread === null || view.spread === undefined
+    ? '    <p class="muted">No spread measured: fewer than two venues quoted a price.</p>'
+    : "    <p>Spread " + ((view.spread.ratio - 1) * 100).toFixed(2) + "% between " +
+      escapeHtml(view.spread.lowVenue) + " (low " + view.spread.low + ") and " +
+      escapeHtml(view.spread.highVenue) + " (high " + view.spread.high + "). Reported, not averaged.</p>";
   const chart = view.svg !== null
     ? "  <section>" + NL + "    <h2>Chart</h2>" + NL + '    <div class="chart">' + view.svg + "</div>" + NL + "  </section>"
     : '  <section><h2>Chart</h2><p class="muted">No trades for this mint in this store.</p></section>';
@@ -74,6 +95,7 @@ export function renderHtmlPage(view: PageHtmlView): string {
     "    </table>",
     "  </section>",
   ]
+    .concat(venueRows.length > 0 ? ["  <section>", "    <h2>Venues</h2>", "    <table>", ...venueRows, "    </table>", spreadLine, "  </section>"] : [])
     .concat(riskItems.length > 0 ? ['  <section>', "    <h2>Risks (supplied, not fetched)</h2>", "    <ul>", ...riskItems, "    </ul>", "  </section>"] : [])
     .concat([
       "  <section>",

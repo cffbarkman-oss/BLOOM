@@ -201,6 +201,7 @@
         "--launch <file>",
         "--risks <file>",
         "--holders <file>",
+        "--venues-file <file>",
         "--out <svg>",
         "--html <file>",
         "--json"

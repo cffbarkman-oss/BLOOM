@@ -36,3 +36,12 @@ test("facts, risks, missing and chart appear in that order", () => {
   assert.equal(order.every((at) => at > 0), true);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
 });
+
+test("venues are printed with the spread, or the absence of one", () => {
+  const withVenues = renderHtmlPage({ ...view, venues: [{ venue: "orca", pairs: 10, liquidityUsd: 392847, volume24hUsd: 311355 }], spread: { low: 0.000002056, high: 0.000002719, lowVenue: "orca", highVenue: "raydium", ratio: 1.3225 } });
+  assert.match(withVenues, /<h2>Venues<\/h2>/);
+  assert.match(withVenues, /Spread 32\.25% between orca/);
+  const withoutSpread = renderHtmlPage({ ...view, venues: [{ venue: "orca", pairs: 1, liquidityUsd: 1, volume24hUsd: 1 }], spread: null });
+  assert.match(withoutSpread, /No spread measured/);
+  assert.equal(renderHtmlPage(view).includes("<h2>Venues</h2>"), false);
+});

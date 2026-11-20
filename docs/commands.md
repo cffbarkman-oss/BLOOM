@@ -122,7 +122,7 @@ script cannot trust.
 
     bark-recon page <mint> --store events.jsonl --launch launch.json --out chart.svg
 
-**Flags:** --store <file> · --launch <file> · --risks <file> · --holders <file> · --out <svg> · --html <file> · --json
+**Flags:** --store <file> · --launch <file> · --risks <file> · --holders <file> · --venues-file <file> · --out <svg> · --html <file> · --json
 
 **Exit codes:** 0 ok · 2 usage error
 **JSON shape:** checked in the CLI harness

@@ -4,6 +4,8 @@ import type { CandleSummary, PageFacts } from "./chart-page.js";
 export { escapeHtml };
 
 export interface PageHtmlInput {
+  venues?: import("@bark/tokenpage").VenueRow[];
+  spread?: { low: number; high: number; lowVenue: string; highVenue: string; ratio: number } | null;
   facts: PageFacts;
   candles: CandleSummary;
   svg: string | null;
@@ -29,6 +31,8 @@ export function renderPageHtml(input: PageHtmlInput): string {
   }
   return renderHtmlPage({
     mint: input.mint,
+    venues: input.venues,
+    spread: input.spread,
     facts: rows,
     risks: facts.risks ?? [],
     missing: facts.missing,

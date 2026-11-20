@@ -57,7 +57,7 @@ const USAGE = [
   "  bark-recon label cost [--file labels.jsonl] [--target 200]",
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
-  "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--out chart.svg] [--html page.html]",
+  "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--venues-file pairs.json] [--out chart.svg] [--html page.html]",
   "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
@@ -265,6 +265,19 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
     process.stdout.write(renderPageFacts(facts, mint, storePath) + String.fromCharCode(10) + String.fromCharCode(10));
     if (candles.length > 0) process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));
   }
+  // the venue snapshot is optional: without it the page is the same document it was before
+  const venuesAt = process.argv.indexOf("--venues-file");
+  let venueView: { venues: import("@bark/venues").DexVenueSummary[]; spread: import("@bark/venues").DexSpread | null } | null = null;
+  if (venuesAt >= 0) {
+    const venuePath = process.argv[venuesAt + 1] ?? "";
+    try {
+      const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(venuePath, "utf8")));
+      const summary = summariseDexVenues(parsed.pairs);
+      venueView = { venues: summary.venues, spread: summary.spread };
+    } catch (error) {
+      fail("page: could not read venues: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  }
   const htmlAt = process.argv.indexOf("--html");
   const htmlPath = htmlAt >= 0 ? (process.argv[htmlAt + 1] ?? "") : "";
   if (htmlPath.length > 0) {
@@ -274,6 +287,8 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
       svg: candles.length > 0 ? renderCandlesSvg(candles) : null,
       mint,
       store: storePath,
+      venues: venueView === null ? undefined : venueView.venues,
+      spread: venueView === null ? undefined : venueView.spread,
       generatedAt: new Date().toISOString(),
     });
     writeFileSync(htmlPath, html);
