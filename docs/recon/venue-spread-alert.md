@@ -30,18 +30,23 @@ a level is a watcher users mute.
 - **Not profit.** Fees on these pools run 4 to 65 bps, the same order as the spread, and every quote is a
   mid. The gap is information about disagreement, not a risk-free trade.
 - **Not atomic.** Four parallel reads are not one slot; part of any measured spread is clock, not market.
-- **Not wired to a channel yet.** The graduation adapter shows the pattern; the same `Delivery` mapping
-  applies here and is a small next step.
+- **Wired to channels, not to a scheduler.** packages/alerts/src/spread-delivery.ts turns a firing signal
+  into a Delivery addressed to the pair (SOL/USDC) rather than a mint, and counts sends and failures the same
+  way the graduation adapter does. Something still has to call it on a poll; the adapter does not own time.
 
 ## Bark implementation
 
-packages/venues/src/spread-alert.ts: `spreadAlert` reuses `spreadBps` from the chain-price module, refuses
+packages/venues/src/spread-alert.ts: spreadAlert reuses spreadBps from the chain-price module, refuses
 fewer than two venues and a non-positive threshold, and reports the spread whether or not it fires.
+packages/alerts/src/spread-delivery.ts maps a firing signal to the existing channel adapter: quiet signals
+are null, a firing signal without text throws, an unmatched channel throws, and a channel exception is
+counted as a failure rather than swallowed.
 
 ## Tests
 
-Three: below-threshold silence, a crossing that names both venues and then stays quiet on the next read,
-and the refusals.
+Three on the rule: below-threshold silence, a crossing that names both venues and then stays quiet on the
+next read, and the refusals. Four on delivery: quiet is null, a firing signal names the pair and bps, a
+firing signal without text throws, an unmatched channel throws, and an exception is counted as a failure.
 
 ## Next step
 
