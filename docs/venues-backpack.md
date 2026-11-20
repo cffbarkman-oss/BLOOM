@@ -282,3 +282,24 @@ reason, so the resolution is auditable - but a per-symbol override (ETH -> ether
 else the product decides) is the honest next step rather than a longer global list.
 
 Evidence: docs/evidence/backpack-policy-2026-11-20.json.
+
+---
+
+## Overrides: when the policy is right about trading and wrong about identity
+
+    overrides: ETH > ethereum
+
+    ETH (default override)       -> ethereum | chain ethereum chosen by override (policy would have said base)
+    ETH (overrides disabled)     -> base     | chain base is preferred at position 2 of the policy
+    USDC (no override)           -> solana   | position 1
+    SOL with a forced override   -> solana   | ...; override SOL > ethereum not present, so the policy chose solana
+
+The override table is one line per symbol, sits beside the policy, and **every reason string says when
+it fired**. The third line matters as much as the first: an override that cannot be honoured does not
+disappear - it reports that the chain was absent and that the policy choice was used instead. A rule
+that fires invisibly is an assumption wearing a policy's clothes.
+
+Five tests: the policy's ETH-on-Base result, the override winning with both chains in the reason, an
+unhonourable override reported, overrides disabled, and an unoverridden symbol untouched.
+
+Evidence: docs/evidence/backpack-overrides-2026-11-20.json.

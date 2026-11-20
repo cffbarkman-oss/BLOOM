@@ -416,3 +416,68 @@ export function resolvePreferred(
   return { status: "missing", symbol: wanted, reason: "no chain produced a contract" };
 }
 
+
+/**
+ * Symbols whose canonical chain is not what the preference order would pick.
+ *
+ * The live policy resolves ETH to Base, because Base is second in the order and the registry lists
+ * ETH there. That is right for "where does it trade" and wrong for "where is it canonical". An
+ * override is one line per symbol, visible in the same place as the policy, and the reason string
+ * says when it fired.
+ */
+export const DEFAULT_CHAIN_OVERRIDES: Readonly<Record<string, string>> = {
+  ETH: "ethereum",
+};
+
+export type OverrideDoc = Readonly<Record<string, string>>;
+
+export function describeOverrides(overrides: OverrideDoc = DEFAULT_CHAIN_OVERRIDES): string {
+  const entries = Object.entries(overrides).map(([symbol, chain]) => symbol + " > " + chain);
+  return entries.length === 0 ? "overrides: none" : "overrides: " + entries.join(", ");
+}
+
+/**
+ * Resolve with overrides in front of the policy.
+ *
+ * An override that cannot be honoured is not silently ignored: the reason string says the override
+ * chain was absent and that the policy choice was used instead. A rule that fires invisibly is an
+ * assumption.
+ */
+export function resolveWithOverrides(
+  assets: BackpackAsset[],
+  symbol: string,
+  policy: readonly string[] = DEFAULT_CHAIN_POLICY,
+  overrides: OverrideDoc = DEFAULT_CHAIN_OVERRIDES,
+): PreferredResolution {
+  const wanted = symbol.trim().toUpperCase();
+  const overrideChain = overrides[wanted];
+  const preferred = resolvePreferred(assets, symbol, policy);
+  if (overrideChain === undefined) {
+    return preferred;
+  }
+
+  const matches = assets.filter((asset) => asset.symbol.toUpperCase() === wanted);
+  const addresses = matches.flatMap((asset) => asset.tokens).filter((token) => chainSlug(token.blockchain) === chainSlug(overrideChain)).map((token) => token.contractAddress);
+  if (addresses.length === 0) {
+    return preferred.status === "found"
+      ? { ...preferred, reason: preferred.reason + "; override " + wanted + " > " + chainSlug(overrideChain) + " not present, so the policy chose " + preferred.chain }
+      : preferred;
+  }
+  if (addresses.length > 1) {
+    return { status: "ambiguous", symbol: wanted, chain: chainSlug(overrideChain), candidates: addresses };
+  }
+
+  const coingeckoId = matches.find((asset) => asset.coingeckoId !== null)?.coingeckoId ?? null;
+  const policyChoice = preferred.status === "found" ? preferred.chain : null;
+  const reason = "chain " + chainSlug(overrideChain) + " chosen by override" + (policyChoice !== null && policyChoice !== chainSlug(overrideChain) ? " (policy would have said " + policyChoice + ")" : "");
+  return {
+    status: "found",
+    symbol: wanted,
+    chain: chainSlug(overrideChain),
+    contractAddress: addresses[0] as string,
+    coingeckoId,
+    reason,
+    alternatives: policyChoice === null ? [] : [policyChoice, ...(preferred.status === "found" ? preferred.alternatives : [])],
+  };
+}
+
