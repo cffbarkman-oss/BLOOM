@@ -2,7 +2,7 @@
 /**
  * Every F<n> reference must name a finding that exists.
  *
- * Findings are cited by number across the JSON registers and the docs. A renumber or a deleted
+ * Findings are cited by number across the map itself, the JSON registers and the docs. A renumber or a deleted
  * finding leaves those references pointing at nothing, and nothing else notices. This collects the
  * headings from the map and checks every reference in docs/ against them.
  *
@@ -29,7 +29,6 @@ function walk(dir) {
 const problems = [];
 let references = 0;
 for (const path of walk(join(ROOT, "docs"))) {
-  if (path.endsWith("bark-map.md")) continue;
   const text = readFileSync(path, "utf8");
   for (const match of text.matchAll(/\bF(\d{1,3})\b/g)) {
     references += 1;

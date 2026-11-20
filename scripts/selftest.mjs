@@ -333,6 +333,18 @@ mutation(
   "reference to a missing finding fails",
 );
 
+// 19. a finding citing a finding that does not exist must fail
+mutation(
+  "unknown finding reference in the map",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original + String.fromCharCode(10) + "See F999 for the missing case." + String.fromCharCode(10),
+  },
+  null,
+  "findings-refs-check.mjs",
+  "self-reference to a missing finding fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
