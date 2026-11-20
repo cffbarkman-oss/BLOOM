@@ -59,11 +59,6 @@
       "host": "solana-rpc.publicnode.com",
       "reason": "public RPC named in a failure note (F66)",
       "namedIn": "docs/alerts-from-context.md"
-    },
-    {
-      "host": "docs.axiom.trade",
-      "reason": "Axiom's public documentation, cited in docs/recon/axiom-execution-settings.md",
-      "namedIn": "docs/recon/axiom-execution-settings.md"
     }
   ]
 }
