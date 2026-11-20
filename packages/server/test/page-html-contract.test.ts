@@ -9,7 +9,7 @@ import { ROUTES } from "@bark/api";
 
 const MINT = "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump";
 
-function startServer() {
+function startServer(snapshots?: Map<string, { venues: Array<{ venue: string; pairs: number; liquidityUsd: number; volume24hUsd: number }>; spread: { low: number; high: number; lowVenue: string; highVenue: string; ratio: number } | null; capturedAt: string }>) {
   const dir = mkdtempSync(join(tmpdir(), "bark-html-"));
   const store = new FileEventStore(join(dir, "events.jsonl"));
   const registration: PageRegistration = {
@@ -20,7 +20,7 @@ function startServer() {
     launch: { targetLamports: 85_000_000_000n, raisedLamports: 40_000_000_000n, reservedReleasedBps: 0 },
     authenticity: { verified: false, warnings: ["creator claim not signed"] },
   };
-  const server = createServer({ store, pages: new Map([[MINT, registration]]) });
+  const server = createServer({ store, pages: new Map([[MINT, registration]]), venueSnapshots: snapshots });
   return new Promise<{ server: ReturnType<typeof createServer>; base: string }>((resolve) => {
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
@@ -54,6 +54,33 @@ test("the page route returns a document with a content-security-policy", async (
  * header, whatever handler adds it. Today that is one route; the check exists so the second one
  * cannot be added with the headers forgotten.
  */
+test("a stored venue snapshot appears on the page with its capture time", async () => {
+  const snapshots = new Map([[MINT, {
+    venues: [{ venue: "orca", pairs: 10, liquidityUsd: 392847, volume24hUsd: 311355 }],
+    spread: { low: 0.000002056, high: 0.000002719, lowVenue: "orca", highVenue: "raydium", ratio: 1.3225 },
+    capturedAt: "2026-11-20T15:00:00.000Z",
+  }]]);
+  const { server, base } = await startServer(snapshots);
+  try {
+    const body = await (await fetch(base + "/tokens/" + MINT + "/page")).text();
+    assert.match(body, /<h2>Venues<\/h2>/);
+    assert.match(body, /Spread 32\.25% between orca/);
+    assert.match(body, /Snapshot captured 2026-11-20T15:00:00\.000Z/);
+  } finally {
+    server.close();
+  }
+});
+
+test("a mint without a snapshot renders no venue section", async () => {
+  const { server, base } = await startServer();
+  try {
+    const body = await (await fetch(base + "/tokens/" + MINT + "/page")).text();
+    assert.equal(body.includes("<h2>Venues</h2>"), false);
+  } finally {
+    server.close();
+  }
+});
+
 test("every document-ish route answers with its declared type and the security headers", async () => {
   const htmlRoutes = ROUTES.filter((route) => route.responseType === "html" || route.responseType === "svg");
   assert.equal(htmlRoutes.length >= 2, true);

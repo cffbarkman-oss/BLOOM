@@ -35,6 +35,11 @@ export interface PageRegistration extends Omit<PageInputs, "risks"> {
 
 export interface ServerOptions {
   store: FileEventStore;
+  /**
+   * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
+   * request must not depend on someone else's uptime.
+   */
+  venueSnapshots?: Map<string, { venues: import("@bark/tokenpage").VenueRow[]; spread: import("@bark/tokenpage").PageHtmlView["spread"]; capturedAt: string }>;
   /** Page inputs keyed by mint; a mint without one cannot be rendered. */
   pages?: Map<string, PageRegistration>;
   /** Override for tests; defaults to Date.now. */
@@ -76,6 +81,7 @@ interface RouteContext {
   params: Record<string, string>;
   store: FileEventStore;
   pages: Map<string, PageRegistration>;
+  venueSnapshots: Map<string, { venues: import("@bark/tokenpage").VenueRow[]; spread: import("@bark/tokenpage").PageHtmlView["spread"]; capturedAt: string }>;
   now: number;
   metrics: ServerMetrics;
   indexer: { status(): SchedulerStatus } | null;
@@ -137,6 +143,7 @@ function tooManyRequests(res: ServerResponse, requestId: string, headers: Record
 
 export function createServer(options: ServerOptions): Server {
   const pages = options.pages ?? new Map<string, PageRegistration>();
+  const venueSnapshots = options.venueSnapshots ?? new Map();
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
   // anonymous traffic shares one window; a key gets its own, so one busy client cannot silence the
   // rest of the API for everyone - which is what a single global counter means in practice
@@ -249,6 +256,7 @@ export function createServer(options: ServerOptions): Server {
       params: match.params,
       store: options.store,
       pages,
+      venueSnapshots,
       now: at,
       metrics,
       indexer: options.indexer ?? null,
@@ -582,8 +590,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         { label: "holders", value: "top 10 hold " + (page.concentration.top10Bps / 100).toFixed(1) + "% of supply, HHI " + page.concentration.hhi.toFixed(3) },
         { label: "cost to trade", value: page.cost.totalLamports.toString() + " lamports" },
       ];
+      const snapshot = ctx.venueSnapshots.get(mint);
       const renderedHtml = renderHtmlPage({
         mint,
+        venues: snapshot?.venues,
+        spread: snapshot?.spread,
+        venuesCapturedAt: snapshot?.capturedAt,
         facts: rows,
         risks: page.risks,
         missing,

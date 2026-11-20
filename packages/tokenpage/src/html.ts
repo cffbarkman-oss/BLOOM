@@ -24,6 +24,8 @@ export interface PageHtmlView {
   venues?: VenueRow[];
   /** The price spread the venues disagree by, printed rather than averaged. */
   spread?: { low: number; high: number; lowVenue: string; highVenue: string; ratio: number } | null;
+  /** When the venue snapshot was taken; a page that prints prices must print their age. */
+  venuesCapturedAt?: string;
   /** Rendered label/value pairs, in the order a reader should meet them. */
   facts: Array<{ label: string; value: string }>;
   risks: RiskFactor[];
@@ -95,7 +97,7 @@ export function renderHtmlPage(view: PageHtmlView): string {
     "    </table>",
     "  </section>",
   ]
-    .concat(venueRows.length > 0 ? ["  <section>", "    <h2>Venues</h2>", "    <table>", ...venueRows, "    </table>", spreadLine, "  </section>"] : [])
+    .concat(venueRows.length > 0 ? ["  <section>", "    <h2>Venues</h2>", "    <table>", ...venueRows, "    </table>", spreadLine, ...(view.venuesCapturedAt !== undefined ? ['    <p class="muted">Snapshot captured ' + escapeHtml(view.venuesCapturedAt) + ".</p>"] : []), "  </section>"] : [])
     .concat(riskItems.length > 0 ? ['  <section>', "    <h2>Risks (supplied, not fetched)</h2>", "    <ul>", ...riskItems, "    </ul>", "  </section>"] : [])
     .concat([
       "  <section>",
