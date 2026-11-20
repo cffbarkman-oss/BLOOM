@@ -74,6 +74,13 @@ if (fetcherPath !== null) {
 }
 
 // venue snapshots are loaded from files at startup, so a page request never calls a third party
+const maxAgeAt = process.argv.indexOf("--venues-max-age");
+const maxAgeRaw = maxAgeAt >= 0 ? (process.argv[maxAgeAt + 1] ?? "") : null;
+const maxAgeSeconds = maxAgeRaw === null ? null : Number(maxAgeRaw);
+if (maxAgeRaw !== null && (!Number.isFinite(maxAgeSeconds) || maxAgeSeconds <= 0)) {
+  console.error("serve: --venues-max-age expects a positive number of seconds");
+  process.exit(2);
+}
 const venueSnapshots = new Map();
 for (let index = 0; index < process.argv.length; index += 1) {
   if (process.argv[index] !== "--venues") continue;
@@ -87,7 +94,15 @@ for (let index = 0; index < process.argv.length; index += 1) {
   const path = spec.slice(split + 1);
   const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(path, "utf8")));
   const summary = summariseDexVenues(parsed.pairs);
-  venueSnapshots.set(mint, { venues: summary.venues, spread: summary.spread, capturedAt: statSync(path).mtime.toISOString() });
+  const capturedAt = statSync(path).mtime;
+  const ageSeconds = Math.max(0, Math.round((Date.now() - capturedAt.getTime()) / 1000));
+  // an old snapshot is refused rather than served with a footnote: a page must not print a price it
+  // cannot stand behind, and a startup failure is louder than a line of grey text
+  if (maxAgeSeconds !== null && ageSeconds > maxAgeSeconds) {
+    console.error("serve: venue snapshot for " + mint + " is " + ageSeconds + "s old, limit " + maxAgeSeconds + "s (" + path + ")");
+    process.exit(2);
+  }
+  venueSnapshots.set(mint, { venues: summary.venues, spread: summary.spread, capturedAt: capturedAt.toISOString() });
   console.log("venues " + mint + ": " + summary.venues.length + " venue(s) from " + path);
 }
 const server = createServer({ store, keys, indexer: indexer ?? undefined, venueSnapshots });

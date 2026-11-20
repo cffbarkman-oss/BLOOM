@@ -108,3 +108,18 @@ file's mtime, so the page prints when the numbers were true rather than when the
 Nothing is fetched per request: a page must not depend on someone else's uptime, and a slow third
 party cannot turn a document request into a timeout. Refreshing the snapshot is a restart with a new
 file, which is a deliberate act rather than a side effect.
+
+---
+
+## A stale snapshot is a startup failure
+
+    $ node scripts/serve.mjs --venues <mint>=pairs.json --venues-max-age 3600
+    serve: venue snapshot for 8KWea9MNs6rz is 27969517s old, limit 3600s (pairs.json)
+
+Without the flag the page prints the snapshot's age. With it, a snapshot older than the limit is
+refused at startup and the process exits 2: a page must not print a price it cannot stand behind,
+and a startup failure is louder than a line of grey text.
+
+The rule matches the CLI cache: staleness is a named state, never a silent one. The difference is
+what happens next - the cache refetches, while a venue snapshot has no fetcher and so the operator
+must produce a new file.
