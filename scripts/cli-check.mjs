@@ -42,6 +42,7 @@ const holders = write("holders.json", JSON.stringify({ supply: "1000", holders: 
 const assets = write("assets.json", JSON.stringify([
   { symbol: "USDC", coingeckoId: "usd-coin", tokens: [{ blockchain: "Solana", contractAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }, { blockchain: "Base", contractAddress: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }] },
   { symbol: "TWO", tokens: [{ blockchain: "Solana", contractAddress: "aaa" }, { blockchain: "Solana", contractAddress: "bbb" }] },
+  { symbol: "BONK", tokens: [{ blockchain: "Solana", contractAddress: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" }] },
 ]));
 const holdersFixture = write("holders-fixture.json", JSON.stringify({
   supply: { amount: "1000000", decimals: 6 },
@@ -80,6 +81,7 @@ const cases = [
   { name: "curve --json decodes a recorded account", args: ["curve", "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB", "--account", curveFixture, "--json"], code: 0, jsonKeys: ["address", "layout", "complete", "virtualTokenReserves", "virtualQuoteReserves", "creator"] },
   { name: "holders --json works from a recorded fixture", args: ["holders", MINT, "--fixture", holdersFixture, "--json"], code: 0, jsonKeys: ["mint", "decimals", "covered", "topShares", "hhi", "gini"] },
   { name: "page writes the html artifact", args: ["page", MINT, "--store", store, "--html", join(DIR, "page.html")], code: 0, contains: "wrote" },
+  { name: "basis --venues resolves a symbol from an asset fixture", args: ["basis", "BONK", "--venues", "--assets", assets, "--venues-file", dexFixture], code: 0, contains: "resolved BONK ->" },
   { name: "basis --venues reports the spread from a fixture", args: ["basis", "BONK", "--venues-file", dexFixture], code: 0, contains: "the spread is reported, not averaged" },
   { name: "resolve --json has the documented keys", args: ["resolve", "USDC", "--assets", assets, "--json"], code: 0, jsonKeys: ["symbol", "mode", "resolution", "capturedAt", "source"] },
   { name: "resolve serves a fresh cache and says so", args: ["resolve", "USDC", "--cache", freshCache], code: 0, contains: "assets    cache (" },

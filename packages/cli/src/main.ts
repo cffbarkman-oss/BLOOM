@@ -875,10 +875,13 @@ async function main(): Promise<void> {
       const filePath = venuesFileAt >= 0 ? (process.argv[venuesFileAt + 1] ?? "") : "";
       // a pair is what a user types; the venue source wants a mint
       let resolvedFrom: string | null = null;
-      if (filePath.length === 0 && !looksLikeMint(mint)) {
+      if (!looksLikeMint(mint)) {
         const symbol = baseSymbolOf(mint);
+        const assetsPath = process.argv.indexOf("--assets") >= 0 ? (process.argv[process.argv.indexOf("--assets") + 1] ?? "") : "";
         try {
-          const { assets } = await new BackpackVenue().assets();
+          const assets = assetsPath.length > 0
+            ? parseBackpackAssets(JSON.parse(readFileSync(assetsPath, "utf8"))).assets
+            : (await new BackpackVenue().assets()).assets;
           const resolution = resolveToken(assets, symbol, "solana");
           if (resolution.status !== "found") {
             fail("venues: could not resolve " + symbol + " to a solana mint (" + (resolution.status === "missing" ? resolution.reason : "ambiguous") + ")", 1);

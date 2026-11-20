@@ -88,7 +88,7 @@ script cannot trust.
 
     bark-recon basis --venues <mint>
 
-**Flags:** --chain · --watch <s> · --out <file> · --summary <file> · --venues <mint> · --venues-file <file> · --json
+**Flags:** --chain · --watch <s> · --out <file> · --summary <file> · --venues <mint> · --venues-file <file> · --assets <file> · --json
 
 **Exit codes:** 0 measured · 1 fetch failed · 2 usage error
 **JSON shape:** checked in the CLI harness

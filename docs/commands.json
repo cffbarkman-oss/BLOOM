@@ -127,6 +127,7 @@
         "--summary <file>",
         "--venues <mint>",
         "--venues-file <file>",
+        "--assets <file>",
         "--json"
       ],
       "exits": {
