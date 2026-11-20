@@ -32,9 +32,7 @@ fires with an unreadable message, without issuing credentials to find out.
 
 ## Tests
 
-A cli-check case asserts that the JSON contains the Telegram chat id built from the flag; 35 cases pass.
-
-## Next step
-
-A `--channel discord` case needs a webhook URL in the harness; the builder already refuses a non-Discord
-URL, so the test would assert the refusal as well as the body.
+Four cli-check cases, 38 in total: the Telegram chat id built from the flag, the Discord body with
+allowed_mentions present, the webhook body carrying ruleId, and a **non-Discord URL exiting 2 with the
+builder's sentence**. That last one found a real gap - the builder throws, and the command was letting the
+exception escape as a crash; the preview block now catches it and fails as a usage error.

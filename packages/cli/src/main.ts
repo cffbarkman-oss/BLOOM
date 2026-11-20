@@ -363,6 +363,7 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
   const summary = summarizeDryRun(outcomes);
   let previews: Array<{ kind: string; url: string; body: unknown }> = [];
   if (preview.kind.length > 0) {
+    try {
     previews = channel.deliveries.map((delivery) => {
       if (preview.kind === "telegram") {
         const request = telegramRequest(preview.chat, delivery);
@@ -375,6 +376,9 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
       const request = webhookRequest(preview.webhook, delivery);
       return { kind: "webhook", url: request.url, body: request.body };
     });
+    } catch (error) {
+      fail("alerts: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
   }
   if (json) {
     process.stdout.write(JSON.stringify({ ...summary, malformedStoreLines: malformed, previews }, null, 2) + String.fromCharCode(10));
