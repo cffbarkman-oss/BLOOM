@@ -1,0 +1,23 @@
+name: Bark bug
+description: Record reproducible behavior for PROMPTS triage.
+title: '[BARK BUG] '
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction and observed behavior
+      description: Include revision, environment, expected behavior and sanitized evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and priority
+      description: Explain frequency, severity, affected invariant and related Issues or handoff.
+    validations:
+      required: true
+  - type: textarea
+    id: admission
+    attributes:
+      label: Triage and assignment
+      description: Start in BACKLOG. Before READY use the development task fields in REGISTRY.md on this Issue.
