@@ -345,6 +345,18 @@ mutation(
   "self-reference to a missing finding fails",
 );
 
+// 20. a duplicated rank in a top-25 list must fail
+mutation(
+  "duplicate rank",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("| 5 | Order entry surface", "| 4 | Order entry surface"),
+  },
+  null,
+  "ranks-check.mjs",
+  "duplicate rank fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

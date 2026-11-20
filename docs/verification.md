@@ -2,7 +2,7 @@
 
 Generated from .github/workflows/ci.yml and docs/verification.json. Regenerate with node scripts/verify-index.mjs; the check fails if either list changes without the other.
 
-A passing build does not mean everything works. It means these 22 things hold, and docs/unverified.json names the five that do not.
+A passing build does not mean everything works. It means these 23 things hold, and docs/unverified.json names the five that do not.
 
 | # | Command | Proves | Fails when |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ A passing build does not mean everything works. It means these 22 things hold, a
 | 2 | npm run build | TypeScript compiles across all workspaces | a type error or a missing project reference |
 | 3 | node scripts/claims.mjs --check | every ledger status cites a test that exists, with the quoted name | a status outrunning its test, or a renamed test |
 | 4 | node scripts/index.mjs --check | the package index and the map's test count match the repository | a package or test added without regenerating docs |
-| 5 | node scripts/selftest.mjs | twenty-two checkers fail when deliberately corrupted, and the tree is clean afterwards | a guard that stopped guarding, or a restore that did not restore |
+| 5 | node scripts/selftest.mjs | twenty-three checkers fail when deliberately corrupted, and the tree is clean afterwards | a guard that stopped guarding, or a restore that did not restore |
 | 6 | node scripts/map-check.mjs | map paths, findings, rankings, matrix cells, prose numbers, audit counts, gaps and open questions all hold | the report disagreeing with its own evidence |
 | 7 | node scripts/calibration.mjs --check | the synthetic calibration reproduces its published figures | the harness, split or rules changing silently |
 | 8 | npm run test:system | the failure scenario and cross-package flows behave | a component contract breaking in composition |
@@ -25,9 +25,10 @@ A passing build does not mean everything works. It means these 22 things hold, a
 | 17 | node scripts/sources-check.mjs --offline | every appendix source is cited in the body, no URL repeats, and the count sentence matches the table | an appendix row no finding cites, a duplicated URL, or a stale count |
 | 18 | node scripts/urls-check.mjs | every docs host is a bibliography host or an exception with a reason and a namedIn document that contains it | an unnamed host, an exception without a reason, or a stale exception |
 | 19 | node scripts/findings-refs-check.mjs | every F-number cited anywhere in docs/, including the map itself, names a finding the map has | a reference to a deleted or renumbered finding |
-| 20 | node scripts/verify-index.mjs --check | this document lists every CI gate, and every described command still runs | a gate added or removed without updating docs/verification.json |
-| 21 | node scripts/validator.mjs | the validator toolchain is present; a skip is reported with its reason | nothing - it exits 0, and says so in the run summary |
-| 22 | node scripts/unverified.mjs --check | the five unverified claims are well formed, linked to ledger items and still blocked | a claim without a blocker, or an expired exemption |
+| 20 | node scripts/ranks-check.mjs | both top-25 rankings have 25 rows with ranks 1..25, no gaps and no duplicates | a duplicated rank, a missing rank, or a row lost in an edit |
+| 21 | node scripts/verify-index.mjs --check | this document lists every CI gate, and every described command still runs | a gate added or removed without updating docs/verification.json |
+| 22 | node scripts/validator.mjs | the validator toolchain is present; a skip is reported with its reason | nothing - it exits 0, and says so in the run summary |
+| 23 | node scripts/unverified.mjs --check | the five unverified claims are well formed, linked to ledger items and still blocked | a claim without a blocker, or an expired exemption |
 
 ## Order matters
 
