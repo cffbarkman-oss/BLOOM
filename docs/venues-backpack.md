@@ -303,3 +303,27 @@ Five tests: the policy's ETH-on-Base result, the override winning with both chai
 unhonourable override reported, overrides disabled, and an unoverridden symbol untouched.
 
 Evidence: docs/evidence/backpack-overrides-2026-11-20.json.
+
+---
+
+## The command
+
+    $ bark-recon resolve ETH
+    token ETH
+
+      mode      policy
+      preference: solana > base > ethereum > bsc > arbitrum > optimism > polygon > any other chain
+      overrides: ETH > ethereum
+
+      chain     ethereum
+      contract  0x...
+      reason    chain ethereum chosen by override (policy would have said base)
+      also on   base, arbitrum, optimism, robinhood
+
+    $ bark-recon resolve USDC --chain base     # exact chain, no policy
+    $ bark-recon resolve NOPE                  # exit 1: missing
+    $ bark-recon resolve TWO                   # exit 2: ambiguous
+
+Exit codes are part of the contract: 0 found, 1 missing, 2 ambiguous. An ambiguity that returned 0
+would let a script act on a coin flip. --assets file runs against a fixture, which is how the command
+is tested offline in the CLI harness.

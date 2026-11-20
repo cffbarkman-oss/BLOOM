@@ -2,7 +2,7 @@
 import { SolanaRpc, decodeAccountData, decodeTokenAccount } from "@bark/solana";
 import { FileEventStore } from "@bark/runner";
 import { decodePool } from "@bark/pumpswap";
-import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, JupiterSwapVenue, securityFactors } from "@bark/venues";
+import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, JupiterSwapVenue, parseBackpackAssets, resolveToken, resolveWithOverrides, securityFactors } from "@bark/venues";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import {
@@ -18,6 +18,7 @@ import {
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { parseHolderConfig, parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
+import { renderResolution, exitCodeFor } from "./resolve-cmd.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
@@ -53,6 +54,7 @@ const USAGE = [
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
   "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--out chart.svg]",
+  "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--json]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -164,6 +166,30 @@ async function runPropose(mint: string, holdersPath: string, labelsPath: string,
     writeFileSync(outPath, JSON.stringify(set.proposals.map((proposal) => proposal.rule), null, 1) + String.fromCharCode(10));
     process.stdout.write("wrote " + outPath + " (" + set.proposals.length + " rule(s))" + String.fromCharCode(10));
   }
+}
+
+async function runResolve(symbol: string, chain: string, assetsPath: string, json: boolean): Promise<void> {
+  let assets;
+  try {
+    assets = assetsPath.length > 0
+      ? parseBackpackAssets(JSON.parse(readFileSync(assetsPath, "utf8"))).assets
+      : (await new BackpackVenue().assets()).assets;
+  } catch (error) {
+    fail("resolve: could not load assets: " + (error instanceof Error ? error.message : String(error)), 1);
+  }
+  const resolution = chain.length > 0 ? resolveToken(assets, symbol, chain) : resolveWithOverrides(assets, symbol);
+  const view = {
+    symbol: symbol.toUpperCase(),
+    mode: (chain.length > 0 ? "exact-chain" : "policy") as "exact-chain" | "policy",
+    resolution,
+    capturedAt: new Date().toISOString(),
+  };
+  if (json) {
+    process.stdout.write(JSON.stringify(view, null, 2) + String.fromCharCode(10));
+  } else {
+    process.stdout.write(renderResolution(view) + String.fromCharCode(10));
+  }
+  process.exitCode = exitCodeFor(resolution);
 }
 
 async function runPage(mint: string, storePath: string, outPath: string, json: boolean): Promise<void> {
@@ -727,6 +753,15 @@ async function main(): Promise<void> {
   }
 
   // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
+  if (args.command === "resolve") {
+    const valueOf = (flag: string): string => {
+      const index = process.argv.indexOf(flag);
+      return index >= 0 ? (process.argv[index + 1] ?? "") : "";
+    };
+    await runResolve(args.target, valueOf("--chain"), valueOf("--assets"), args.json);
+    return;
+  }
+
   if (args.command === "page") {
     const valueOf = (flag: string): string => {
       const index = process.argv.indexOf(flag);
