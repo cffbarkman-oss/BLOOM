@@ -705,7 +705,7 @@ async function runMoonshot(rpc: SolanaRpc, address: string, json: boolean, fixtu
   process.stdout.write("threshold  " + curve.marketcapThreshold + " (coefB " + curve.coefB + ", migration target " + curve.migrationTarget + ")" + String.fromCharCode(10));
 }
 
-async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixturePath = ""): Promise<void> {
+async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixturePath = "", watchSeconds = 0, iterations = 0): Promise<void> {
   if (address.length === 0) fail("usage: bark-recon launchlab <pool> [--fixture <file>] [--json]", 2);
   let bytes: Uint8Array;
   if (fixturePath.length > 0) {
@@ -723,10 +723,30 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
     if (account === null) fail("no account at " + address, 1);
     bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
   }
-  const pool = decodeRaydiumLaunchPool(bytes);
-  const progress = launchProgress(pool);
-  const state = graduationState(progress);
-  const signal = graduationSignal(null, state, progress);
+  let pool = decodeRaydiumLaunchPool(bytes);
+  let progress = launchProgress(pool);
+  let state = graduationState(progress);
+  let previous: typeof state | null = null;
+  let signal = graduationSignal(previous, state, progress);
+  if (watchSeconds > 0) {
+    if (!(watchSeconds > 0) || watchSeconds > 3600) fail("launchlab: --watch needs 1..3600 seconds", 2);
+    const polls = iterations > 0 ? iterations : 60;
+    for (let poll = 0; poll < polls; poll += 1) {
+      await new Promise((resolve) => setTimeout(resolve, watchSeconds * 1_000));
+      if (fixturePath.length === 0) {
+        const fresh = await rpc.getAccountInfo(address);
+        if (fresh === null) fail("no account at " + address, 1);
+        pool = decodeRaydiumLaunchPool(new Uint8Array(Buffer.from(fresh.data[0], "base64")));
+      }
+      progress = launchProgress(pool);
+      state = graduationState(progress);
+      signal = graduationSignal(previous, state, progress);
+      previous = state;
+      process.stdout.write("poll " + (poll + 1) + ": " + state + ", " + (progress.progressPpm / 10_000).toFixed(3) + "%" + (signal.fire ? " SIGNAL " + signal.text : " (no new signal: " + signal.reason + ")") + String.fromCharCode(10));
+      if (iterations > 0 && poll + 1 >= iterations) break;
+    }
+    return;
+  }
   if (json) {
     process.stdout.write(JSON.stringify({
       pool: address,
@@ -937,7 +957,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1098,7 +1118,11 @@ async function main(): Promise<void> {
     }
     if (args.command === "launchlab") {
       const fixtureAt = process.argv.indexOf("--fixture");
-      await runLaunchlab(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "");
+      const watchAt = process.argv.indexOf("--watch");
+      const iterationsAt = process.argv.indexOf("--iterations");
+      const watchSeconds = watchAt >= 0 ? Number(process.argv[watchAt + 1] ?? "0") : 0;
+      const iterations = iterationsAt >= 0 ? Number(process.argv[iterationsAt + 1] ?? "0") : 0;
+      await runLaunchlab(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "", watchSeconds, iterations);
       return;
     }
     if (args.command === "moonshot") {

@@ -65,7 +65,7 @@ script cannot trust.
 
     bark-recon launchlab <pool>
 
-**Flags:** --fixture <file> · --json
+**Flags:** --fixture <file> · --json · --watch <s> · --iterations <n>
 
 **Exit codes:** 0 decoded · 1 no account · 2 usage error
 **JSON shape:** checked in the CLI harness

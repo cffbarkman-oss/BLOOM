@@ -82,6 +82,7 @@ const cases = [
   { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
   { name: "curve --json decodes a recorded account", args: ["curve", "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB", "--account", curveFixture, "--json"], code: 0, jsonKeys: ["address", "layout", "complete", "virtualTokenReserves", "virtualQuoteReserves", "creator"] },
   { name: "moonshot --json reports sold share", args: ["moonshot", "11D2yp7vtZvoPHdkwy3jKT1yAJRw12Sokg2FAQLnreF", "--fixture", moonshotFixture, "--json"], code: 0, jsonKeys: ["curve", "mint", "decimals", "totalSupply", "soldBps", "soldPpm"] },
+  { name: "launchlab --watch repeats a fixture without inventing signals", args: ["launchlab", "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E", "--fixture", launchlabFixture, "--watch", "1", "--iterations", "2"], code: 0, contains: "no new signal" },
   { name: "launchlab --json reports progress and state", args: ["launchlab", "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E", "--fixture", launchlabFixture, "--json"], code: 0, jsonKeys: ["pool", "progressPpm", "state", "eligible", "signal"] },
   { name: "holders --json works from a recorded fixture", args: ["holders", MINT, "--fixture", holdersFixture, "--json"], code: 0, jsonKeys: ["mint", "decimals", "covered", "topShares", "hhi", "gini"] },
   { name: "page writes the html artifact", args: ["page", MINT, "--store", store, "--html", join(DIR, "page.html")], code: 0, contains: "wrote" },

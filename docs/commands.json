@@ -74,7 +74,9 @@
       "summary": "Graduation progress for a LaunchLab pool, in bps and ppm, with the state and signal",
       "flags": [
         "--fixture <file>",
-        "--json"
+        "--json",
+        "--watch <s>",
+        "--iterations <n>"
       ],
       "exits": {
         "0": "decoded",

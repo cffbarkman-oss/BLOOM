@@ -28,9 +28,17 @@ by the CLI harness, so a field cannot disappear silently.
 runs in CI with no node and no network. That is the same rule the rest of the CLI follows: a command is
 not tested if it needs a live endpoint to test it.
 
+## Watch mode
+
+--watch <seconds> polls the account and carries the previous state between polls, so the transition rule
+from the alert round is demonstrated instead of only described. --iterations bounds the loop for tests;
+without it the loop runs 60 polls. On a fixture the state never changes and every poll prints
+"no new signal: below the imminent band" - which is the point: a watcher that re-fires on a level is a
+watcher users mute.
+
 ## What it does not do
 
-- **No watch loop.** The command reads once; polling belongs to the alert engine and its state.
+- **No sending.** Watch mode prints; delivery belongs to the graduation adapter and its channels.
 - **No sending.** The graduation adapter can deliver, but this command does not take credentials and
   does not call a channel.
 - **No migration claim.** `state eligible` says the target was met, not that the pool migrated.
