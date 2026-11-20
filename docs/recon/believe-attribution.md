@@ -26,6 +26,18 @@ trades, so reaching its creation means walking every page - and the walk stops b
 token is popular. This is the same lesson as the LaunchLab enumeration: public RPC plus a busy token
 makes the naive route expensive, not impossible.
 
+## Round 53: four more routes, same answer
+
+| Route | Result |
+| --- | --- |
+| believe.app and www.believe.app | **no response at all** (curl status 000) from this environment |
+| DexScreener latest token profiles | 30 profiles, **zero** Believe mentions or links |
+| DefiLlama Adapters repository | no adapter path for Believe, so no contract call to read |
+| LAUNCHCOIN, Believe's own token | mint Ey59PH7Z4BFU4HjyKnyMdWt5GGN76KazTAwQihoUXRnk found with Raydium and Meteora pools; a Metaplex metadata query returned **0 accounts** (it is a Token-2022 mint, not a Metaplex one), so there is no update authority to name |
+| origin on that mint, 3 pages | 3,000 signatures, **creation not reached**; the earliest reachable transaction invoked only the system program, the associated-token program, ComputeBudget and Token-2022 - no launch program |
+
+The pattern is consistent: every route that could name the program is either absent, unreachable, or starved by a busy token's history. Nothing here justifies a decoder, and writing one from a guess would repeat the Moonshot mistake in a worse form.
+
 ## What would settle it
 
 1. **A young token.** Pick a Believe token launched minutes ago; its creation transaction is within the
