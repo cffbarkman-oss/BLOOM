@@ -54,8 +54,12 @@ if (process.argv.includes("--offline")) {
   // weaker than a link, and stated here rather than hidden behind a full-URL match that fails on
   // every finding that says "api.backpack.exchange" without a scheme
   for (const row of rows) {
-    const host = row.url.replace(/^https?:\/\//, "").split("/")[0];
-    if (!body.includes(row.url) && !body.includes(host)) problems.push("appendix row is not cited in any finding: " + row.url);
+    const parts = row.url.replace(/^https?:\/\//, "").split("/");
+    const host = parts[0];
+    // a row with a path must be cited at least at host plus its first segment, so a passing mention of
+    // a parent domain cannot stand in for a specific subdomain page; a root row is satisfied by its host
+    const prefix = parts.length > 1 && parts[1] !== "" ? host + "/" + parts[1] : host;
+    if (!body.includes(row.url) && !body.includes(prefix)) problems.push("appendix row is not cited in any finding: " + row.url);
     seen.set(row.url, (seen.get(row.url) ?? 0) + 1);
   }
   for (const [url, count] of seen) if (count > 1) problems.push("appendix repeats a URL " + count + " times: " + url);

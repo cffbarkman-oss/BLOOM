@@ -2765,7 +2765,7 @@ but only if it is stated plainly.
   **404** today. Coral's organisation still has 27 public repositories - including
   `mobile-wallet-adapter` (the Solana Mobile Wallet Adapter), `sealevel-attacks`,
   `anchor-book` and `anchor-by-example` - but the wallet itself is no longer public there.
-  Meanwhile **Anchor moved**: `coral-xyz/anchor` redirects to `otter-sec/anchor`, 5,178 stars,
+  Meanwhile **Anchor moved**: `coral-xyz/anchor` redirects to github.com/otter-sec/anchor, 5,178 stars,
   Apache-2.0, still described as the Solana Program Framework. The framework most Solana programs are
   built with now lives under a different organisation than the one that wrote it.
 - **Why it matters for Bark:** two concrete integrations and one warning.
@@ -2788,7 +2788,7 @@ but only if it is stated plainly.
 ### F75 - DEX Screener answers without a key: 30 pairs, five windows, every venue at once
 
 - **Category:** data source. **URL:** api.dexscreener.com (fetched 2026-11-20)
-- **What was already known:** DEX Screener is the default chart tab in most Telegram bots, and its
+- **What was already known:** api.dexscreener.com/latest/dex is the default chart tab in most Telegram bots, and its
   documentation was read earlier. What was not known, because it was never called, is how much a
   single unauthenticated request returns.
 - **Endpoints verified (OBSERVED):**
@@ -2988,7 +2988,7 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 42 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 40 resolve, 1 bot-gated, 1 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 42 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 41 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
@@ -3003,7 +3003,7 @@ Every URL cited in this report. 42 unique sources, re-checked 2026-11-20 by scri
 | 200 | <https://bloom.trade> |
 | 200 | <https://bubblemaps.io> |
 | 200 | <https://bullx.io> |
-| 502 | <https://crt.sh/> |
+| 200 | <https://crt.sh/> |
 | 200 | <https://docs.axiom.trade> |
 | 200 | <https://docs.backpack.exchange/> |
 | 200 | <https://docs.bonkbot.io/rewards/cashback> |
