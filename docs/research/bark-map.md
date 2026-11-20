@@ -160,6 +160,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F71 | What the archive keeps, and what it nearly made me claim | Scope 1-3: the shell when the site will not load |
 | F72 | Maestro was never opaque; we were reading a parked domain | Scope 1: verify the domain before labelling the product |
 | F73 | The domain sweep: live bundles answered where archived ones could not | Scope 1-3: the stack three competitors actually run |
+| F74 | Backpack: a public exchange API, a 30-chain registry, and a dead GitHub link | Scope 1-4: the venue and the multi-chain join key |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2729,6 +2730,55 @@ but only if it is stated plainly.
 - **Tags:** OBSERVED (nine domains, three bundles, DNS lookups, five HTTP responses).
 
 
+### F74 - Backpack: a public exchange API, a 30-chain registry, and a dead GitHub link
+
+- **Category:** competitor and data source. **URL:** api.backpack.exchange (fetched 2026-11-20)
+- **What it is:** Backpack is Coral's exchange-plus-wallet product. The wallet site is marketing; the
+  interesting surface is the **public REST API**, which answers without a key.
+- **Endpoints verified (OBSERVED):**
+
+  | Endpoint | Status | Returns |
+  | --- | --- | --- |
+  | `/api/v1/markets` | 200 | 192 markets, each with `rwaMarketType`, `orderBookState`, `imfFunction`, `positionLimitWeight`, `openInterestLimit` |
+  | `/api/v1/ticker?symbol=SOL_USDC` | 200 | last, high, low, priceChange, quoteVolume |
+  | `/api/v1/depth?symbol=SOL_USDC` | 200 | asks/bids as `[price, size]` string pairs |
+  | `/api/v1/trades?symbol=SOL_USDC&limit=3` | 200 | id, isBuyerMaker, price, quantity, quoteQuantity, **timestamp in milliseconds** |
+  | `/api/v1/klines?symbol=SOL_USDC&interval=1m&startTime=...` | 200 | candles with `start`/`end` as `YYYY-MM-DD HH:MM:SS` strings, string decimals, trade count |
+  | `/api/v1/assets` | 200 | **7,403 assets across 30 blockchains** |
+
+- **The unit quirk worth writing down:** `klines` rejects millisecond timestamps with
+  `{"code":"INVALID_CLIENT_REQUEST","message":"Invalid start time"}` and accepts **seconds**, while
+  `trades` returns **milliseconds**. Two endpoints, two units, no version marker. A client that
+  reuses one clock for both reads zero candles and no error explains why.
+- **The registry is the useful part for Bark:** each asset carries `coingeckoId`, `displayName`,
+  `symbol` and a `tokens` array of `{blockchain, contractAddress}`. The 30 chains include Solana,
+  Ethereum, Base, Arbitrum, HyperEVM, Monad, Robinhood, Plasma, Sui, Aptos, Near, Cardano, XRP,
+  Zcash and Bitcoin. **A free cross-chain token map with contract addresses per chain** is exactly
+  the join key a multi-chain terminal needs, and it is more than Backpack's own site exposes.
+- **The ecosystem surprise:** backpack.app links to `github.com/coral-xyz/backpack`, which returns
+  **404** today. Coral's organisation still has 27 public repositories - including
+  `mobile-wallet-adapter` (the Solana Mobile Wallet Adapter), `sealevel-attacks`,
+  `anchor-book` and `anchor-by-example` - but the wallet itself is no longer public there.
+  Meanwhile **Anchor moved**: `coral-xyz/anchor` redirects to `otter-sec/anchor`, 5,178 stars,
+  Apache-2.0, still described as the Solana Program Framework. The framework most Solana programs are
+  built with now lives under a different organisation than the one that wrote it.
+- **Why it matters for Bark:** two concrete integrations and one warning.
+  - **Integrations:** the asset registry as a multi-chain metadata source, and `depth` as a real
+    order book for a venue comparison that is not just last price.
+  - **Warning:** a documented API with no API document still has a contract - and its two time units
+    are the kind of thing that only shows up when a chart is empty.
+- **How Bark should use it:** ingest `/api/v1/assets` behind the existing venue adapter and key the
+  multi-chain symbol map on it; use `depth` for spread comparisons; and encode the seconds-versus-
+  milliseconds difference in the adapter with a test, not a comment.
+- **Risks and limits:** the API is public but unversioned in practice (v1 in the path only); fees are
+  not published in these responses; depth is a snapshot with no sequence number, so it cannot be
+  reconciled against trades; and the registry's contract addresses are unverified by Backpack's docs
+  for every chain.
+- **Depth change:** Backpack moves from Shallow to **Medium**. It is one step from Deep: the only
+  missing piece is a published fee table.
+- **Tags:** OBSERVED (seven endpoints, two registries, GitHub API redirects, DNS lookups).
+
+
 ## Launch mechanics: the matrix Bark's engineers should design against
 
 Five venues, side by side, from on-chain observation and vendor documentation. This is the table
@@ -2787,7 +2837,7 @@ Three readings of this table:
 - **Phantom and Hyperliquid move from shallow to medium (OBSERVED):** Phantom's docs and a 21KB
   llms.txt are public; Hyperliquid publishes an llms.txt of 21KB covering HyperCore and HyperEVM, and
   its /info endpoint answers 405 to GET, which is the correct method rejection for a POST-only API.
-- **Coverage on 2026-11-20: 7 deep, 21 medium, 1 shallow, 3 blocked of 32.** The five remaining
+- **Coverage on 2026-11-20: 7 deep, 22 medium, 0 shallow, 3 blocked of 32.** The five remaining
   shallow targets (BullX, Padre, Maestro, Backpack, Binance Web3 Wallet) are access problems, not
   method problems, and the two blocked ones have now failed the same five approaches twice.
 ---
@@ -2826,7 +2876,7 @@ completeness.
 | Hyperliquid | Medium - docs and llms.txt live; HyperCore/HyperEVM split | F35, F62 |
 | Drift | Medium - now Velocity Protocol; docs live, builder codes | F23, F62 |
 | Phantom | Medium - docs and llms.txt live, plus 16 public roles | F40, F62 |
-| Backpack | Shallow - app listing; public exchange REST (192 markets) and private RPC | F40, F70 |
+| Backpack | Medium - public REST mapped (6 endpoints), 7,403-asset registry on 30 chains; fees unpublished | F40, F70, F74 |
 | Binance Web3 Wallet | Blocked - JS challenge, no content, no finding of its own | F62 |
 | Photon | Blocked - Cloudflare, no docs; CT shows per-chain WebSocket feeds, all retired | F08, F40, F62, F70 |
 | Bloom | Blocked - parked lander, no product | F07, F62, F70 |
@@ -2884,12 +2934,13 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 39 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 37 resolve, 1 bot-gated, 1 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 41 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 39 resolve, 1 bot-gated, 1 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
 | 200 | <https://aka.fun> |
 | 200 | <https://api-v3.raydium.io> |
+| 200 | <https://api.backpack.exchange/api/v1/assets> |
 | 200 | <https://api.backpack.exchange/api/v1/markets> |
 | 200 | <https://arxiv.org/abs/2609.28115> |
 | 200 | <https://arxiv.org/abs/2610.39458> |
@@ -2910,6 +2961,7 @@ Every URL cited in this report. 39 unique sources, re-checked 2026-11-20 by scri
 | 200 | <https://docs.raydium.io/user-flows/launchlab-overview> |
 | 200 | <https://dynamic.xyz> |
 | 200 | <https://github.com/MaestroBots/MaestroScraper> |
+| 200 | <https://github.com/otter-sec/anchor> |
 | 200 | <https://github.com/rpcpool/yellowstone-grpc> |
 | 200 | <https://github.com/tradingview/lightweight-charts> |
 | 200 | <https://helius.dev> |
