@@ -10,7 +10,7 @@ does, which makes this the clearest public description of an execution policy fo
 
 ## What the documentation says
 
-Evidence: docs.axiom.trade/getting-started/fees/solana-fees and .../fees/axiom-fees, both fetched as
+Evidence: https://docs.axiom.trade/getting-started/fees/solana-fees and https://docs.axiom.trade/getting-started/fees/axiom-fees, both fetched as
 Markdown on 2026-11-21.
 
 | Setting | Documented behaviour |
