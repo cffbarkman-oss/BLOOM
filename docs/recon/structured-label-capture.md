@@ -42,6 +42,28 @@ A second capture of the same mints now produces two LiquidityObservation values,
 decayLabel takes. The ten prose-only records cannot be used that way without transcription, and are left
 alone.
 
+## The decay evaluation, run for real
+
+`scripts/label-decay.mjs` reads the structured records, fetches current liquidity, and runs decayLabel
+against the stored first observation. It writes a relabel only when a record is past the horizon and below
+the floor.
+
+First run:
+
+```
+structured records: 7 of 36 (2 skipped: never had liquidity, already rug)
+... unclear (before the horizon: 0.1 of 24 hours) x7
+relabelled by decay: 0
+```
+
+Zero relabels is the correct answer minutes after capture: the horizon exists so that ordinary volatility is
+not relabelled as rug. Two records were skipped because their initial liquidity was zero - decayLabel refuses
+a zero initial by design, and the script counts them instead of crashing.
+
+That refusal was the first real bug this wiring found: the initial run crashed on a zero-liquidity rug because
+the script did not distinguish "never had liquidity" from "had liquidity and lost it". The script now does,
+and says how many it skipped.
+
 ## Next step
 
 Run the capture daily, not per round: the feed changes slowly and the value is in the second observation,
