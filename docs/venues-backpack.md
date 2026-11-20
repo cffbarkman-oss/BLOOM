@@ -253,3 +253,32 @@ symbols. The duplicate case is covered by fixtures because a registry without du
 a registry without them tomorrow.
 
 Evidence: docs/evidence/backpack-assets-2026-11-20.json.
+
+---
+
+## Which chain wins: a stated preference order
+
+    preference: solana > base > ethereum > bsc > arbitrum > optimism > polygon > any other chain
+
+    USDC  -> solana   chain solana is preferred at position 1 of the policy | alternatives: base,ethereum,arbitrum,...
+    USDT  -> solana   ... 13 alternatives
+    SOL   -> solana   only chain
+    ETH   -> base     chain base is preferred at position 2 of the policy | alternatives: ethereum,arbitrum,optimism,robinhood
+
+The policy is returned with every answer, and so is the reason and the list of alternatives. A caller
+that disagrees can pass its own order; the default exists so that "which chain" is a decision written
+down rather than an accident of iteration.
+
+Seven tests cover the policy: Solana winning, a Base-only token resolving at position 2, a chain
+outside the policy resolving with a different reason, same-chain ambiguity beating the policy, and an
+empty policy being refused.
+
+### The caveat the live run produced
+
+**ETH resolves to Base**, because Base is second in the policy and the registry lists ETH there.
+That is defensible for a Solana-first product looking at where a token trades, and it is wrong for
+anyone asking for "ETH" meaning the canonical Ethereum asset. The output prints the chain and the
+reason, so the resolution is auditable - but a per-symbol override (ETH -> ethereum, and whatever
+else the product decides) is the honest next step rather than a longer global list.
+
+Evidence: docs/evidence/backpack-policy-2026-11-20.json.

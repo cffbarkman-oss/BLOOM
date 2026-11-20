@@ -1,0 +1,135 @@
+{
+  "id": "backpack-policy-2026-11-20",
+  "capturedAt": "2026-11-20T15:00:57.449Z",
+  "latencyMs": 216,
+  "policy": [
+    "solana",
+    "base",
+    "ethereum",
+    "bsc",
+    "arbitrum",
+    "optimism",
+    "polygon"
+  ],
+  "policyText": "preference: solana > base > ethereum > bsc > arbitrum > optimism > polygon > any other chain",
+  "assets": 7403,
+  "resolutions": [
+    {
+      "symbol": "USDC",
+      "resolution": {
+        "status": "found",
+        "symbol": "USDC",
+        "chain": "solana",
+        "contractAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "coingeckoId": "usd-coin",
+        "reason": "chain solana is preferred at position 1 of the policy",
+        "alternatives": [
+          "base",
+          "ethereum",
+          "arbitrum",
+          "optimism",
+          "polygon",
+          "aptos",
+          "arc",
+          "hyperevm",
+          "monad",
+          "near",
+          "plasma",
+          "sei",
+          "sui"
+        ]
+      }
+    },
+    {
+      "symbol": "USDT",
+      "resolution": {
+        "status": "found",
+        "symbol": "USDT",
+        "chain": "solana",
+        "contractAddress": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "coingeckoId": "tether",
+        "reason": "chain solana is preferred at position 1 of the policy",
+        "alternatives": [
+          "ethereum",
+          "bsc",
+          "arbitrum",
+          "optimism",
+          "polygon",
+          "aptos",
+          "hyperevm",
+          "monad",
+          "plasma",
+          "sei",
+          "stable",
+          "tempo",
+          "tron"
+        ]
+      }
+    },
+    {
+      "symbol": "SOL",
+      "resolution": {
+        "status": "found",
+        "symbol": "SOL",
+        "chain": "solana",
+        "contractAddress": "So1",
+        "coingeckoId": "solana",
+        "reason": "chain solana is preferred at position 1 of the policy",
+        "alternatives": []
+      }
+    },
+    {
+      "symbol": "BONK",
+      "resolution": {
+        "status": "found",
+        "symbol": "BONK",
+        "chain": "solana",
+        "contractAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "coingeckoId": "bonk",
+        "reason": "chain solana is preferred at position 1 of the policy",
+        "alternatives": []
+      }
+    },
+    {
+      "symbol": "WIF",
+      "resolution": {
+        "status": "found",
+        "symbol": "WIF",
+        "chain": "solana",
+        "contractAddress": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+        "coingeckoId": "dogwifcoin",
+        "reason": "chain solana is preferred at position 1 of the policy",
+        "alternatives": []
+      }
+    },
+    {
+      "symbol": "JUP",
+      "resolution": {
+        "status": "found",
+        "symbol": "JUP",
+        "chain": "solana",
+        "contractAddress": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "coingeckoId": "jupiter-exchange-solana",
+        "reason": "chain solana is preferred at position 1 of the policy",
+        "alternatives": []
+      }
+    },
+    {
+      "symbol": "ETH",
+      "resolution": {
+        "status": "found",
+        "symbol": "ETH",
+        "chain": "base",
+        "contractAddress": "0x0",
+        "coingeckoId": "ethereum",
+        "reason": "chain base is preferred at position 2 of the policy",
+        "alternatives": [
+          "ethereum",
+          "arbitrum",
+          "optimism",
+          "robinhood"
+        ]
+      }
+    }
+  ]
+}

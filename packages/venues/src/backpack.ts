@@ -334,3 +334,85 @@ export function resolveToken(assets: BackpackAsset[], symbol: string, chain: str
   return { status: "found", symbol: wanted, chain: slug, contractAddress: candidates[0] as string, coingeckoId };
 }
 
+
+/**
+ * The order in which Bark prefers chains for a symbol.
+ *
+ * Solana first is a product decision, not a finding: Bark is Solana-first. The rest are ordered by
+ * what this research observed about where the same token actually trades - Base and Ethereum next,
+ * then the alternative EVM chains, then everything else. A symbol that only exists on an unlisted
+ * chain still resolves; it just does not get to win a tie.
+ */
+export const DEFAULT_CHAIN_POLICY: readonly string[] = ["solana", "base", "ethereum", "bsc", "arbitrum", "optimism", "polygon"];
+
+export type PreferredResolution =
+  | { status: "found"; symbol: string; chain: string; contractAddress: string; coingeckoId: string | null; reason: string; alternatives: string[] }
+  | { status: "ambiguous"; symbol: string; chain: string; candidates: string[] }
+  | { status: "missing"; symbol: string; reason: string };
+
+export function describePolicy(policy: readonly string[] = DEFAULT_CHAIN_POLICY): string {
+  return "preference: " + policy.join(" > ") + " > any other chain";
+}
+
+/**
+ * Resolve a symbol to one contract, choosing a chain by a stated policy.
+ *
+ * The reason string is returned with the answer because "USDC is 0x8335" without "because Base came
+ * second in the policy and Solana had none" is a fact a reader cannot audit. When a chain has two
+ * contracts the result is ambiguous even if the policy would otherwise choose that chain.
+ */
+export function resolvePreferred(
+  assets: BackpackAsset[],
+  symbol: string,
+  policy: readonly string[] = DEFAULT_CHAIN_POLICY,
+): PreferredResolution {
+  if (policy.length === 0) {
+    throw new Error("a chain policy needs at least one chain");
+  }
+  const wanted = symbol.trim().toUpperCase();
+  const matches = assets.filter((asset) => asset.symbol.toUpperCase() === wanted);
+  if (matches.length === 0) {
+    return { status: "missing", symbol: wanted, reason: "no asset with that symbol" };
+  }
+
+  const byChain = new Map<string, { addresses: string[]; coingeckoId: string | null }>();
+  for (const asset of matches) {
+    for (const token of asset.tokens) {
+      const slug = chainSlug(token.blockchain);
+      const entry = byChain.get(slug) ?? { addresses: [], coingeckoId: asset.coingeckoId };
+      entry.addresses.push(token.contractAddress);
+      byChain.set(slug, entry);
+    }
+  }
+  if (byChain.size === 0) {
+    return { status: "missing", symbol: wanted, reason: "asset has no contract addresses" };
+  }
+
+  const available = [...byChain.keys()];
+  const ordered = [
+    ...policy.filter((chain) => byChain.has(chain)),
+    ...available.filter((chain) => !policy.includes(chain)).sort(),
+  ];
+
+  for (const chain of ordered) {
+    const entry = byChain.get(chain) as { addresses: string[]; coingeckoId: string | null };
+    if (entry.addresses.length > 1) {
+      return { status: "ambiguous", symbol: wanted, chain, candidates: entry.addresses };
+    }
+    const policyIndex = policy.indexOf(chain);
+    const reason = policyIndex >= 0
+      ? "chain " + chain + " is preferred at position " + (policyIndex + 1) + " of the policy"
+      : "chain " + chain + " is the only chain outside the policy";
+    return {
+      status: "found",
+      symbol: wanted,
+      chain,
+      contractAddress: entry.addresses[0] as string,
+      coingeckoId: entry.coingeckoId,
+      reason,
+      alternatives: ordered.filter((candidate) => candidate !== chain),
+    };
+  }
+  return { status: "missing", symbol: wanted, reason: "no chain produced a contract" };
+}
+
