@@ -12,3 +12,4 @@ export * from "./engine.js";
 export * from "./seen-set.js";
 export * from "./dry-run.js";
 export * from "./from-context.js";
+export * from "./network-channels.js";
