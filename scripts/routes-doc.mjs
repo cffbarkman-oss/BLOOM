@@ -22,6 +22,11 @@ const commands = new Set(JSON.parse(readFileSync(join(ROOT, "docs/commands.json"
 const paths = new Set(ROUTES.map((route) => route.path));
 
 const problems = [];
+// a Set collapses duplicates; a route declared twice would answer once and hide the second handler
+const pathList = ROUTES.map((route) => route.path);
+for (const path of pathList.filter((value, index, all) => all.indexOf(value) !== index)) {
+  problems.push("the route table repeats " + path);
+}
 
 for (const route of ROUTES) {
   if (typeof route.description !== "string" || route.description.length < 8) problems.push(route.method + " " + route.path + " has no description");
