@@ -33,6 +33,19 @@ liquidity and volume in its notes, and a DexScreener link as evidence.
 of liquidity, which is precisely the state this rule refuses to decide. A single snapshot cannot say whether
 a launch will die or grow; only a second look later can.
 
+## The second look, and what ~35 minutes bought
+
+Eleven records were re-fetched about 35 minutes later with the same rules. **One moved decisively**:
+7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7e went from unclear to **survivor** (liquidity and 24h volume both
+above 25,000 USD). Ten stayed unclear, and they are now noted with the second-capture time rather than
+promoted to a verdict the data does not support.
+
+Current split: **13 rug, 4 survivor, 10 unclear**, so 37% unclear instead of 41%.
+
+This is deliberately **not** the 24-72 hour look the previous section recommends. Thirty-five minutes can
+only catch launches that collapsed or ran immediately; the ten that remain need hours, not minutes. Recording
+the interval in every note is what keeps the dataset honest about which look produced which label.
+
 ## What these labels are not
 
 - **Not intent.** "rug" here means liquidity was gone or negligible when observed, not that the deployer
