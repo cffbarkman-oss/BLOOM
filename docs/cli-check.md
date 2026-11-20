@@ -75,3 +75,21 @@ is a breaking change that no human-readable test would catch, so the harness ass
 The check parses stdout itself. If the command printed a log line before the JSON it would fail with
 "stdout is not JSON", which is the correct outcome: a JSON mode that emits human text is not
 machine-readable, whatever shape the object has.
+
+---
+
+## Recorded fixtures turn a network command into an offline case
+
+holders reads an RPC node, so its JSON shape was declared unchecked. A --fixture flag accepts the
+same two responses the command would fetch - supply and largest accounts - and the harness now runs
+the real command against them:
+
+    holders <mint> --fixture holders-fixture.json --json
+    keys checked: mint, decimals, covered, topShares, hhi, gini
+
+The flag is not a test hook bolted on from outside: it is how a user reproduces a bug without a
+node, and the JSON shape it produces is the same shape the live path produces. That is why the
+declared-unchecked list shrank from seven commands to six by evidence rather than argument.
+
+The remaining six (capture, curve, pool, quote, risk, watch) need a live node, a provider key or a
+subscription, and their reasons are printed in docs/commands.md next to each command.

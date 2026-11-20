@@ -38,7 +38,7 @@ const USAGE = [
   "Usage:",
   "  bark-recon capture <signature> [--rpc <url>] [--json]",
   "  bark-recon curve <mint-or-curve-address> [--rpc <url>] [--json]",
-  "  bark-recon holders <mint> [--rpc <url>] [--json]",
+  "  bark-recon holders <mint> [--rpc <url>] [--fixture <file>] [--json]",
   "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
@@ -601,12 +601,29 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean): Promise<
   process.stdout.write(renderCurve(curve) + String.fromCharCode(10));
 }
 
-async function runHolders(rpc: SolanaRpc, mint: string, json: boolean): Promise<void> {
-  const supply = await rpc.getTokenSupply(mint);
-  if (supply === null) {
-    fail("no token supply for " + mint, 1);
+async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePath = ""): Promise<void> {
+  let supply;
+  let largest;
+  if (fixturePath.length > 0) {
+    // recorded responses, so the command can be exercised without a node
+    if (!existsSync(fixturePath)) fail("holders: no such fixture: " + fixturePath, 2);
+    try {
+      const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { supply?: { amount?: string; decimals?: number }; largest?: Array<{ address?: string; amount?: string }> };
+      if (typeof fixture.supply?.amount !== "string" || typeof fixture.supply?.decimals !== "number" || !Array.isArray(fixture.largest)) {
+        fail("holders: fixture needs supply.amount, supply.decimals and a largest array", 2);
+      }
+      supply = { amount: fixture.supply.amount, decimals: fixture.supply.decimals };
+      largest = fixture.largest.map((account) => ({ address: String(account.address), amount: String(account.amount) }));
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("holders:")) throw error;
+      fail("holders: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  } else {
+    const live = await rpc.getTokenSupply(mint);
+    if (live === null) fail("no token supply for " + mint, 1);
+    supply = live;
+    largest = await rpc.getTokenLargestAccounts(mint);
   }
-  const largest = await rpc.getTokenLargestAccounts(mint);
   const snapshot = buildHolderSnapshot(
     largest.map((account) => ({ address: account.address, amount: BigInt(account.amount) })),
   );
@@ -834,7 +851,8 @@ async function main(): Promise<void> {
       return;
     }
     if (args.command === "holders") {
-      await runHolders(rpc, args.target, args.json);
+      const fixtureAt = process.argv.indexOf("--fixture");
+    await runHolders(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "");
       return;
     }
     if (args.command === "quote") {

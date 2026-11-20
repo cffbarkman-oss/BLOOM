@@ -39,6 +39,7 @@
       "summary": "Holder concentration from the chain",
       "flags": [
         "--rpc <url>",
+        "--fixture <file>",
         "--json"
       ],
       "exits": {
@@ -47,8 +48,7 @@
       },
       "example": "bark-recon holders <mint>",
       "json": {
-        "covered": false,
-        "why": "needs an RPC endpoint that serves token supply"
+        "covered": true
       }
     },
     {

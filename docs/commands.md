@@ -43,10 +43,10 @@ script cannot trust.
 
     bark-recon holders <mint>
 
-**Flags:** --rpc <url> · --json
+**Flags:** --rpc <url> · --fixture <file> · --json
 
 **Exit codes:** 0 computed · 1 no supply
-**JSON shape:** not checked: needs an RPC endpoint that serves token supply
+**JSON shape:** checked in the CLI harness
 
 ## pool
 
