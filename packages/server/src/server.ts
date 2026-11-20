@@ -18,6 +18,7 @@ import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
+import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
 
 /**
@@ -508,7 +509,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     return;
   }
 
-  if (path === "/tokens/:mint") {
+  if (path === "/tokens/:mint" || path === "/tokens/:mint/page") {
     const mint = params.mint ?? "";
     const registration = ctx.pages.get(mint);
     if (registration === undefined) {
@@ -548,6 +549,35 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       },
       ctx.now,
     );
+
+    if (path === "/tokens/:mint/page") {
+      const lastCandle = page.candles[page.candles.length - 1];
+      const rows: PageHtmlView["facts"] = [
+        { label: "candles", value: String(page.candles.length) },
+        ...(lastCandle !== undefined ? [{ label: "last close", value: String(lastCandle.close) }] : []),
+        { label: "phase", value: page.phase },
+        { label: "holders", value: "top 10 hold " + (page.concentration.top10Bps / 100).toFixed(1) + "% of supply, HHI " + page.concentration.hhi.toFixed(3) },
+        { label: "cost to trade", value: page.cost.totalLamports.toString() + " lamports" },
+      ];
+      const html = renderHtmlPage({
+        mint,
+        facts: rows,
+        risks: page.risks,
+        missing,
+        svg: page.candles.length > 0 ? renderCandlesSvg(page.candles) : null,
+        store: "registered page inputs",
+        generatedAt: new Date(ctx.now * 1000).toISOString(),
+      });
+      // a document, not a script: nothing may execute and nothing may load from elsewhere
+      res.writeHead(200, {
+        ...headers,
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+        "x-content-type-options": "nosniff",
+      });
+      res.end(html);
+      return;
+    }
 
     json(res, 200, { page, missing }, headers);
     return;

@@ -45,6 +45,13 @@ export const ROUTES: RouteDef[] = [
   },
   {
     method: "GET",
+    path: "/tokens/:mint/page",
+    auth: "none",
+    rateLimit: { windowSeconds: 60, max: 60 },
+    description: "the token page as one static html document",
+  },
+  {
+    method: "GET",
     path: "/tokens/:mint/candles",
     auth: "none",
     rateLimit: { windowSeconds: 60, max: 120 },

@@ -60,3 +60,24 @@ deadline. The demo run reports `drained: true in 6ms`.
 `node scripts/serve.mjs --self-test` starts on an ephemeral port, calls `/health`, asserts `ok` with
 `indexer: null`, and exits. CI runs it, so the wiring is exercised on every push without a provider,
 a port, or a fixture.
+
+---
+
+## The page as a route
+
+    GET /tokens/:mint/page    text/html, Content-Security-Policy: default-src 'none'
+
+The route composes the same view model as /tokens/:mint and renders it through the shared
+@bark/tokenpage renderer, so the JSON and the document can never tell different stories: same page,
+same missing list, same risks.
+
+Three headers are part of the contract, not decoration:
+
+| Header | Value | Why |
+| --- | --- | --- |
+| content-type | text/html; charset=utf-8 | a browser must render, not download |
+| content-security-policy | default-src 'none'; style-src 'unsafe-inline'; img-src data: | nothing executes, nothing loads from elsewhere |
+| x-content-type-options | nosniff | the type is declared, not guessed |
+
+The contract test asserts the status, all three headers, the doctype, the absence of script tags,
+and that the JSON route for the same mint is unchanged.
