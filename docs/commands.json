@@ -53,6 +53,23 @@
       }
     },
     {
+      "name": "prices",
+      "summary": "Four on-chain SOL/USDC venue prices and the spread between them",
+      "flags": [
+        "--json"
+      ],
+      "exits": {
+        "0": "measured",
+        "1": "read or decode failed",
+        "2": "usage error"
+      },
+      "example": "bark-recon prices SOL/USDC",
+      "json": {
+        "covered": false,
+        "reason": "needs four live RPC reads; the venues package tests pin the quote and summary fields instead"
+      }
+    },
+    {
       "name": "pool",
       "summary": "Decode a PumpSwap pool account",
       "flags": [
