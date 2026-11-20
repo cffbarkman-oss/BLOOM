@@ -15,3 +15,4 @@ export * from "./split.js";
 export * from "./placebo.js";
 export * from "./labelling.js";
 export * from "./dataset.js";
+export * from "./decay.js";
