@@ -221,6 +221,24 @@ mutation(
   "undescribed or stale command fails",
 );
 
+// 11. a command claiming a checked JSON shape without a case must fail
+mutation(
+  "json coverage claim without a case",
+  {
+    file: "docs/commands.json",
+    to: (original) => {
+      const parsed = JSON.parse(original);
+      for (const command of parsed.commands) {
+        if (command.name === "capture") command.json = { covered: true };
+      }
+      return JSON.stringify(parsed, null, 2) + String.fromCharCode(10);
+    },
+  },
+  null,
+  "commands-doc.mjs",
+  "check json coverage rule fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

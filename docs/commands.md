@@ -28,6 +28,7 @@ script cannot trust.
 **Flags:** --rpc <url> · --json
 
 **Exit codes:** 0 decoded · 1 transaction not found
+**JSON shape:** not checked: needs an RPC endpoint and a known signature
 
 ## curve
 
@@ -36,6 +37,7 @@ script cannot trust.
 **Flags:** --rpc <url> · --json
 
 **Exit codes:** 0 decoded · 1 no curve found
+**JSON shape:** not checked: needs an RPC endpoint and a live curve
 
 ## holders
 
@@ -44,6 +46,7 @@ script cannot trust.
 **Flags:** --rpc <url> · --json
 
 **Exit codes:** 0 computed · 1 no supply
+**JSON shape:** not checked: needs an RPC endpoint that serves token supply
 
 ## pool
 
@@ -52,6 +55,7 @@ script cannot trust.
 **Flags:** --rpc <url> · --json
 
 **Exit codes:** 0 decoded · 1 no pool
+**JSON shape:** not checked: needs an RPC endpoint and a pool address
 
 ## quote
 
@@ -60,6 +64,7 @@ script cannot trust.
 **Flags:** --taker <pubkey> · --json
 
 **Exit codes:** 0 quoted · 1 quote failed
+**JSON shape:** not checked: needs the Jupiter quote API
 
 ## risk
 
@@ -68,6 +73,7 @@ script cannot trust.
 **Flags:** --json
 
 **Exit codes:** 0 answered · 1 provider failed
+**JSON shape:** not checked: needs a provider key
 
 ## watch
 
@@ -76,6 +82,7 @@ script cannot trust.
 **Flags:** --seconds 30 · --json
 
 **Exit codes:** 0 observed
+**JSON shape:** not checked: needs a live websocket subscription
 
 ## basis
 
@@ -84,6 +91,7 @@ script cannot trust.
 **Flags:** --chain · --watch <s> · --out <file> · --summary <file> · --json
 
 **Exit codes:** 0 measured · 1 fetch failed · 2 usage error
+**JSON shape:** checked in the CLI harness
 
 ## lag
 
@@ -108,6 +116,7 @@ script cannot trust.
 **Flags:** --rules <file> · --store <file> · --holders <file> · --labels <file> · --rpc <url> · --out <file> · --json
 
 **Exit codes:** 0 ok · 2 usage error
+**JSON shape:** checked in the CLI harness
 
 ## page
 
@@ -116,6 +125,7 @@ script cannot trust.
 **Flags:** --store <file> · --launch <file> · --risks <file> · --holders <file> · --out <svg> · --json
 
 **Exit codes:** 0 ok · 2 usage error
+**JSON shape:** checked in the CLI harness
 
 ## resolve
 
@@ -124,3 +134,4 @@ script cannot trust.
 **Flags:** --chain <name> · --assets <file> · --cache <file> · --max-age 3600 · --json
 
 **Exit codes:** 0 found · 1 missing · 2 ambiguous
+**JSON shape:** checked in the CLI harness

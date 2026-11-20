@@ -41,6 +41,33 @@ for (const command of meta.commands) {
   if (!usage.includes(command.name)) problems.push("described but not in the usage block: " + command.name);
 }
 
+// JSON coverage is declared, not assumed: a --json command is either shape-checked in the CLI
+// harness or it says why it cannot be, and the two lists must agree
+const harness = readFileSync(join(ROOT, "scripts/cli-check.mjs"), "utf8");
+const shapedWithJson = new Set();
+for (const match of harness.matchAll(/args: \["([a-z]+)"[^\]]*\][^}]*jsonKeys/g)) shapedWithJson.add(match[1]);
+
+for (const command of meta.commands) {
+  const declaresJson = command.flags.some((flag) => flag.includes("--json"));
+  if (!declaresJson) continue;
+  const coverage = command.json;
+  if (coverage === undefined) {
+    problems.push(command.name + " declares --json but does not say whether its shape is checked");
+    continue;
+  }
+  if (coverage.covered === true && !shapedWithJson.has(command.name)) {
+    problems.push(command.name + " claims a checked JSON shape but the harness has no jsonKeys case for it");
+  }
+  if (coverage.covered === false) {
+    if (typeof coverage.why !== "string" || coverage.why.length < 10) {
+      problems.push(command.name + " declares unchecked JSON without a reason");
+    }
+    if (shapedWithJson.has(command.name)) {
+      problems.push(command.name + " is marked unchecked but the harness checks its shape");
+    }
+  }
+}
+
 const out = [
   "# Commands",
   "",
@@ -66,6 +93,7 @@ for (const command of meta.commands) {
     "**Flags:** " + command.flags.map((flag) => flag).join(" · "),
     "",
     "**Exit codes:** " + Object.entries(command.exits).map(([code, meaning]) => code + " " + meaning).join(" · "),
+    ...(command.json !== undefined ? ["**JSON shape:** " + (command.json.covered ? "checked in the CLI harness" : "not checked: " + command.json.why)] : []),
   );
 }
 

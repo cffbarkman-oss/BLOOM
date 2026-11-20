@@ -61,6 +61,7 @@ const cases = [
   { name: "alerts from proposes rules", args: ["alerts", "from", MINT], code: 0, contains: "proposed rules for" },
   { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },
   { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
+  { name: "resolve --json has the documented keys", args: ["resolve", "USDC", "--assets", assets, "--json"], code: 0, jsonKeys: ["symbol", "mode", "resolution", "capturedAt", "source"] },
   { name: "resolve serves a fresh cache and says so", args: ["resolve", "USDC", "--cache", freshCache], code: 0, contains: "assets    cache (" },
   { name: "resolve picks the policy chain", args: ["resolve", "USDC", "--assets", assets], code: 0, contains: "chain     solana" },
   { name: "resolve honours an exact chain", args: ["resolve", "USDC", "--chain", "base", "--assets", assets], code: 0, contains: "chain     base" },
