@@ -393,6 +393,38 @@ mutation(
   "duplicate index row fails",
 );
 
+// 24. two blocker entries for one claim must fail
+mutation(
+  "duplicate blocker entry",
+  {
+    file: "docs/blockers.json",
+    to: (original) => {
+      const parsed = JSON.parse(original);
+      parsed.claims.push({ ...parsed.claims[1] });
+      return JSON.stringify(parsed, null, 2) + String.fromCharCode(10);
+    },
+  },
+  null,
+  "blockers-check.mjs",
+  "duplicate claim entry fails",
+);
+
+// 25. a command described twice must fail
+mutation(
+  "duplicate command entry",
+  {
+    file: "docs/commands.json",
+    to: (original) => {
+      const parsed = JSON.parse(original);
+      parsed.commands.push({ ...parsed.commands[0] });
+      return JSON.stringify(parsed, null, 2) + String.fromCharCode(10);
+    },
+  },
+  null,
+  "commands-doc.mjs --check",
+  "duplicate command fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

@@ -31,9 +31,13 @@ function usageCommands(source) {
 
 const usage = usageCommands(readFileSync(mainPath, "utf8"));
 const meta = JSON.parse(readFileSync(metaPath, "utf8"));
-const described = new Map(meta.commands.map((command) => [command.name, command]));
-
 const problems = [];
+const described = new Map(meta.commands.map((command) => [command.name, command]));
+const commandNames = meta.commands.map((command) => command.name);
+for (const name of commandNames.filter((value, index, all) => all.indexOf(value) !== index)) {
+  problems.push("docs/commands.json repeats the command " + name);
+}
+
 for (const name of usage) {
   if (!described.has(name)) problems.push("the CLI has a command with no description: " + name);
 }

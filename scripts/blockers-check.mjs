@@ -17,8 +17,13 @@ const unverified = JSON.parse(readFileSync(join(ROOT, "docs/unverified.json"), "
 const register = JSON.parse(readFileSync(join(ROOT, "docs/blockers.json"), "utf8"));
 
 const problems = [];
+// a Set collapses duplicates: two entries for one claim read as one, and the extra is invisible
+const duplicates = (list) => list.map((entry) => entry.id).filter((id, index, all) => all.indexOf(id) !== index);
 const claimed = new Set(unverified.claims.map((claim) => claim.id));
 const registered = new Set(register.claims.map((entry) => entry.id));
+for (const id of duplicates(unverified.claims)) problems.push("unverified claims repeat the id " + id);
+for (const id of duplicates(register.claims)) problems.push("blocker entries repeat the id " + id);
+for (const id of duplicates(register.planOnly)) problems.push("plan-only entries repeat the id " + id);
 for (const id of claimed) if (!registered.has(id)) problems.push("unverified claim with no blocker entry: " + id);
 for (const id of registered) if (!claimed.has(id)) problems.push("blocker entry for a claim that is not unverified: " + id);
 
