@@ -2370,7 +2370,7 @@ targets do not have one, and are listed here rather than given a column of quest
 | Photon | Blocked - Cloudflare challenge on every fetch | no page, bundle or docs observed | F23, F69 |
 | BullX | Medium - live shell, bundle hosts | shell only; features not observable without a session | F23, F69, F71, F73 |
 | Trojan | Medium - shared wallet/telemetry components | no public feature surface confirmed | F23, F70 |
-| Bloom | Blocked - 114-byte response | nothing to observe | F23, F73 |
+| Bloom | Medium - parked domain; Telegram bot documented | F23, F73 |
 | Maestro | Medium - docs index and 13 chains | docs describe commands; matrix cells would rest on prose only | F72 |
 | Padre | Medium - Turnkey, Jupiter, Cloud Run proxy | execution stack visible, feature UX not | F23, F69, F73 |
 | Moonshot | Medium - launch mechanics documented | launchpad, not a terminal with a feature grid | F01, F02 |
@@ -2949,7 +2949,7 @@ Three readings of this table:
 - **Phantom and Hyperliquid move from shallow to medium (OBSERVED):** Phantom's docs and a 21KB
   llms.txt are public; Hyperliquid publishes an llms.txt of 21KB covering HyperCore and HyperEVM, and
   its /info endpoint answers 405 to GET, which is the correct method rejection for a POST-only API.
-- **Coverage on 2026-11-20: 7 deep, 23 medium, 0 shallow, 3 blocked of 33.** The five remaining
+- **Coverage on 2026-11-20: 7 deep, 24 medium, 0 shallow, 2 blocked of 33.** The five remaining
   shallow targets (BullX, Padre, Maestro, Backpack, Binance Web3 Wallet) are access problems, not
   method problems, and the two blocked ones have now failed the same five approaches twice.
 ---
@@ -2992,7 +2992,7 @@ completeness.
 | Backpack | Medium - public REST mapped (6 endpoints), 7,403-asset registry on 30 chains; fees unpublished | F40, F70, F74 |
 | Binance Web3 Wallet | Blocked - JS challenge, no content, no finding of its own | F62 |
 | Photon | Blocked - Cloudflare, no docs; CT shows per-chain WebSocket feeds, all retired | F08, F40, F62, F70 |
-| Bloom | Blocked - parked lander, no product | F07, F62, F70 |
+| Bloom | Medium - bloom.trade is parked; product docs at docs.bloombot.app | F07, F62, F70 |
 | Defined.fi | Medium - docs live: launchpad panel, composable layout | F50 |
 | Arkham | Medium - MIT exchange SDK on npm (0.0.1); intelligence platform still gated | F51 |
 
