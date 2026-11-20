@@ -39,6 +39,7 @@ jobs:
       - run: node scripts/blockers-check.mjs
       - run: node scripts/sources-check.mjs --offline
       - run: node scripts/urls-check.mjs
+      - run: node scripts/findings-refs-check.mjs
       - run: node scripts/verify-index.mjs --check
       - run: node scripts/validator.mjs
       - run: node scripts/unverified.mjs --check

@@ -321,6 +321,18 @@ mutation(
   "namedIn document without the host fails",
 );
 
+// 18. a reference to a finding that does not exist must fail
+mutation(
+  "unknown finding reference",
+  {
+    file: "docs/serve.md",
+    to: (original) => original + String.fromCharCode(10) + "See F999 for details." + String.fromCharCode(10),
+  },
+  null,
+  "findings-refs-check.mjs",
+  "reference to a missing finding fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
