@@ -99,7 +99,7 @@ presents a token should not be able to run one. Same policy, one helper, two con
 
 ## Venue snapshots at startup
 
-    $ node scripts/serve.mjs --store events.jsonl --venues <mint>=pairs.json
+    $ node scripts/serve.mjs --data .bark-data --venues <mint>=pairs.json
     venues 8KWea9MNs6rz: 2 venue(s) from pairs.json
 
 The page route draws a Venues section from a snapshot loaded at startup. The capture time is the

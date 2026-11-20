@@ -1,0 +1,46 @@
+{
+  "flags": [
+    {
+      "flag": "--port",
+      "takes": "number",
+      "default": "8080",
+      "why": "the port the HTTP server listens on"
+    },
+    {
+      "flag": "--data",
+      "takes": "directory",
+      "default": ".bark-data",
+      "why": "where events.jsonl lives; there is no --store"
+    },
+    {
+      "flag": "--interval",
+      "takes": "milliseconds",
+      "default": "3000",
+      "why": "how often the indexing loop runs, when a fetcher is supplied"
+    },
+    {
+      "flag": "--fetcher",
+      "takes": "module path",
+      "default": "none",
+      "why": "a module exporting fetchBatch(); without it /health reports indexer: null"
+    },
+    {
+      "flag": "--self-test",
+      "takes": "nothing",
+      "default": "off",
+      "why": "start, hit /health, exit 0 or 1; used by CI"
+    },
+    {
+      "flag": "--venues",
+      "takes": "mint=path",
+      "default": "none",
+      "why": "a stored DEX Screener response for the page route; repeatable"
+    },
+    {
+      "flag": "--venues-max-age",
+      "takes": "seconds",
+      "default": "no limit",
+      "why": "refuse a venue snapshot older than this at startup, exit 2"
+    }
+  ]
+}

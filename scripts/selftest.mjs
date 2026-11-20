@@ -449,6 +449,18 @@ mutation(
   "undescribed timed gate fails",
 );
 
+// 28. a serve flag that is parsed but undescribed must fail
+mutation(
+  "undescribed serve flag",
+  {
+    file: "scripts/serve.mjs",
+    to: (original) => original + String.fromCharCode(10) + 'const debugFlag = arg("debug", null);' + String.fromCharCode(10),
+  },
+  null,
+  "serve-doc.mjs --check",
+  "undescribed serve flag fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
