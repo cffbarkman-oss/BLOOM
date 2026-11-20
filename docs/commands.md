@@ -163,7 +163,7 @@ script cannot trust.
 
     bark-recon alerts --rules rules.json --store events.jsonl
 
-**Flags:** --rules <file> · --store <file> · --holders <file> · --labels <file> · --rpc <url> · --out <file> · --json
+**Flags:** --rules <file> · --store <file> · --holders <file> · --labels <file> · --rpc <url> · --out <file> · --json · --channel <kind> · --chat <id> · --webhook <url>
 
 **Exit codes:** 0 ok · 2 usage error
 **JSON shape:** checked in the CLI harness

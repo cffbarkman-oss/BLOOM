@@ -77,6 +77,7 @@ const cases = [
   { name: "a duplicate label is refused", args: ["label", "add", MINT, "--verdict", "survivor", "--notes", "a second opinion", "--file", labels], code: 1 },
   { name: "label export joins both halves", args: ["label", "export", "--store", store, "--labels", labels, "--out", join(DIR, "dataset.jsonl")], code: 0, contains: "rows" },
   { name: "a one-row dataset is not ready", args: ["label", "audit", "--dataset", join(DIR, "dataset.jsonl")], code: 1, contains: "not ready" },
+  { name: "alerts previews a telegram payload without sending", args: ["alerts", "--rules", rules, "--store", store, "--channel", "telegram", "--chat", "123", "--json"], code: 0, contains: "\"chat_id\": \"123\"" },
   { name: "the dry run delivers nothing", args: ["alerts", "--rules", rules, "--store", store], code: 0, contains: "no delivery was attempted" },
   { name: "alerts from proposes rules", args: ["alerts", "from", MINT], code: 0, contains: "proposed rules for" },
   { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },

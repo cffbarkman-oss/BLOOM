@@ -277,7 +277,10 @@
         "--labels <file>",
         "--rpc <url>",
         "--out <file>",
-        "--json"
+        "--json",
+        "--channel <kind>",
+        "--chat <id>",
+        "--webhook <url>"
       ],
       "exits": {
         "0": "ok",

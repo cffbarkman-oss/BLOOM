@@ -33,7 +33,7 @@ import { findOriginPrograms } from "@bark/market-intel";
 import { renderDemoPage } from "@bark/tokenpage";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
-import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, type AlertRule } from "@bark/alerts";
+import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, type AlertRule } from "@bark/alerts";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -309,7 +309,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   }
 }
 
-async function runAlerts(rulesPath: string, storePath: string, json: boolean): Promise<void> {
+async function runAlerts(rulesPath: string, storePath: string, json: boolean, preview: { kind: string; chat: string; webhook: string }): Promise<void> {
   if (!existsSync(rulesPath)) fail("alerts: no such rules file: " + rulesPath, 2);
   if (!existsSync(storePath)) fail("alerts: no such store: " + storePath, 2);
   let rules: AlertRule[];
@@ -361,11 +361,27 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean): P
   }
 
   const summary = summarizeDryRun(outcomes);
+  let previews: Array<{ kind: string; url: string; body: unknown }> = [];
+  if (preview.kind.length > 0) {
+    previews = channel.deliveries.map((delivery) => {
+      if (preview.kind === "telegram") {
+        const request = telegramRequest(preview.chat, delivery);
+        return { kind: "telegram", url: "https://api.telegram.org/bot<token>/" + request.method, body: request.body };
+      }
+      if (preview.kind === "discord") {
+        const request = discordRequest(preview.webhook, delivery);
+        return { kind: "discord", url: request.url, body: request.body };
+      }
+      const request = webhookRequest(preview.webhook, delivery);
+      return { kind: "webhook", url: request.url, body: request.body };
+    });
+  }
   if (json) {
-    process.stdout.write(JSON.stringify({ ...summary, malformedStoreLines: malformed }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ ...summary, malformedStoreLines: malformed, previews }, null, 2) + String.fromCharCode(10));
     return;
   }
   process.stdout.write(renderDryRun(summary, rulesPath, storePath) + String.fromCharCode(10));
+  for (const item of previews) process.stdout.write("preview " + item.kind + " " + item.url + String.fromCharCode(10) + JSON.stringify(item.body) + String.fromCharCode(10));
   if (malformed > 0) process.stdout.write("  malformed store lines " + malformed + " (ignored, not evaluated)" + String.fromCharCode(10));
 }
 
@@ -959,7 +975,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1013,7 +1029,7 @@ async function main(): Promise<void> {
       await runPropose(mint, valueOf("--holders"), valueOf("--labels"), valueOf("--out"), args.json, valueOf("--rpc"));
       return;
     }
-    await runAlerts(valueOf("--rules"), valueOf("--store"), args.json);
+    await runAlerts(valueOf("--rules"), valueOf("--store"), args.json, { kind: valueOf("--channel"), chat: valueOf("--chat"), webhook: valueOf("--webhook") });
     return;
   }
 
