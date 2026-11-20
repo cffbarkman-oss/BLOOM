@@ -37,7 +37,7 @@ const USAGE = [
   "",
   "Usage:",
   "  bark-recon capture <signature> [--rpc <url>] [--json]",
-  "  bark-recon curve <mint-or-curve-address> [--rpc <url>] [--json]",
+  "  bark-recon curve <mint-or-curve-address> [--rpc <url>] [--account <file>] [--json]",
   "  bark-recon holders <mint> [--rpc <url>] [--fixture <file>] [--json]",
   "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
@@ -577,8 +577,28 @@ async function loadCurve(
   return decodeBondingCurve(derived.address.toBase58(), decodeAccountData(account));
 }
 
-async function runCurve(rpc: SolanaRpc, target: string, json: boolean): Promise<void> {
-  const curve = await loadCurve(rpc, target);
+async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPath = ""): Promise<void> {
+  let curve;
+  if (accountPath.length > 0) {
+    // a recorded account, so the decode path can run without a node
+    if (!existsSync(accountPath)) fail("curve: no such account fixture: " + accountPath, 2);
+    let fixture: { address?: string; data?: string };
+    try {
+      fixture = JSON.parse(readFileSync(accountPath, "utf8")) as { address?: string; data?: string };
+    } catch (error) {
+      fail("curve: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+    if (typeof fixture.data !== "string" || fixture.data.length === 0) {
+      fail("curve: fixture needs a base64 data field", 2);
+    }
+    const bytes = new Uint8Array(Buffer.from(fixture.data, "base64"));
+    if (!matchesDiscriminator(bytes, DISCRIMINATORS.bondingCurveAccount)) {
+      fail("curve: fixture is not a bonding curve account", 1);
+    }
+    curve = decodeBondingCurve(fixture.address ?? target, bytes);
+  } else {
+    curve = await loadCurve(rpc, target);
+  }
   if (json) {
     process.stdout.write(
       JSON.stringify(
@@ -847,7 +867,8 @@ async function main(): Promise<void> {
       return;
     }
     if (args.command === "curve") {
-      await runCurve(rpc, args.target, args.json);
+      const accountAt = process.argv.indexOf("--account");
+    await runCurve(rpc, args.target, args.json, accountAt >= 0 ? (process.argv[accountAt + 1] ?? "") : "");
       return;
     }
     if (args.command === "holders") {

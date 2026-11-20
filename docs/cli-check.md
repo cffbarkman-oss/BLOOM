@@ -91,5 +91,17 @@ The flag is not a test hook bolted on from outside: it is how a user reproduces 
 node, and the JSON shape it produces is the same shape the live path produces. That is why the
 declared-unchecked list shrank from seven commands to six by evidence rather than argument.
 
-The remaining six (capture, curve, pool, quote, risk, watch) need a live node, a provider key or a
+The remaining five (capture, pool, quote, risk, watch) need a live node, a provider key or a
 subscription, and their reasons are printed in docs/commands.md next to each command.
+
+---
+
+## curve joined them
+
+curve decodes one account, so --account takes a recorded account as base64 and the harness checks
+the same JSON the live path produces: address, layout, complete, the four reserves, creator. The
+fixture is the real 166-byte bonding curve imported from the decoder tests, not an invented
+gimmick - which is why its numbers match the decoder assertions exactly.
+
+pool needs three accounts (the pool and both token accounts), which is a multi-account fixture and
+a different shape of work; that is the remaining gap rather than a missing flag.

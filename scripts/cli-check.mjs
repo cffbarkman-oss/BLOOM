@@ -16,6 +16,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const ROOT = process.cwd();
 const CLI = join(ROOT, "packages/cli/dist/src/main.js");
@@ -46,6 +47,13 @@ const holdersFixture = write("holders-fixture.json", JSON.stringify({
   supply: { amount: "1000000", decimals: 6 },
   largest: [{ address: "A".repeat(32), amount: "420000" }, { address: "B".repeat(32), amount: "180000" }],
 }));
+
+// a real 166-byte bonding curve, imported from the decoder fixtures rather than invented here
+const { TRADE_CAPTURE } = await import(pathToFileURL(join(ROOT, "packages/pumpfun/dist/test/fixtures.js")).href);
+const curveFixture = write("curve-fixture.json", JSON.stringify({
+  address: "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB",
+  data: Buffer.from(TRADE_CAPTURE.bondingCurveHex, "hex").toString("base64"),
+}));
 const freshCache = write("cache.json", JSON.stringify({ fetchedAt: new Date().toISOString(), assets: [
   { symbol: "USDC", coingeckoId: "usd-coin", tokens: [{ blockchain: "Solana", contractAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }] },
 ] }));
@@ -65,6 +73,7 @@ const cases = [
   { name: "alerts from proposes rules", args: ["alerts", "from", MINT], code: 0, contains: "proposed rules for" },
   { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },
   { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
+  { name: "curve --json decodes a recorded account", args: ["curve", "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB", "--account", curveFixture, "--json"], code: 0, jsonKeys: ["address", "layout", "complete", "virtualTokenReserves", "virtualQuoteReserves", "creator"] },
   { name: "holders --json works from a recorded fixture", args: ["holders", MINT, "--fixture", holdersFixture, "--json"], code: 0, jsonKeys: ["mint", "decimals", "covered", "topShares", "hhi", "gini"] },
   { name: "resolve --json has the documented keys", args: ["resolve", "USDC", "--assets", assets, "--json"], code: 0, jsonKeys: ["symbol", "mode", "resolution", "capturedAt", "source"] },
   { name: "resolve serves a fresh cache and says so", args: ["resolve", "USDC", "--cache", freshCache], code: 0, contains: "assets    cache (" },

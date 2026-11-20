@@ -22,6 +22,7 @@
       "summary": "Read a bonding curve by mint or curve address",
       "flags": [
         "--rpc <url>",
+        "--account <file>",
         "--json"
       ],
       "exits": {
@@ -30,8 +31,7 @@
       },
       "example": "bark-recon curve <mint>",
       "json": {
-        "covered": false,
-        "why": "needs an RPC endpoint and a live curve"
+        "covered": true
       }
     },
     {

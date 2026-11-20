@@ -34,10 +34,10 @@ script cannot trust.
 
     bark-recon curve <mint>
 
-**Flags:** --rpc <url> · --json
+**Flags:** --rpc <url> · --account <file> · --json
 
 **Exit codes:** 0 decoded · 1 no curve found
-**JSON shape:** not checked: needs an RPC endpoint and a live curve
+**JSON shape:** checked in the CLI harness
 
 ## holders
 
