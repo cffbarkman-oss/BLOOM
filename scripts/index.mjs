@@ -124,13 +124,33 @@ const proseState = proseDocs.map((path) => {
   return { path, full, text, stated: match === null ? null : Number(match[1] ?? match[2]) };
 });
 
+// state-of-the-project is the first file a newcomer reads, so its three numbers are checked too
+const stateTarget = join(ROOT, "docs/state-of-the-project.md");
+const stateText = existsSync(stateTarget) ? readFileSync(stateTarget, "utf8") : "";
+const stateFindings = stateText.match(/\*\*(\d+) findings/);
+const stateCode = stateText.match(/\*\*(\d+) packages and (\d+) tests\*\*/);
+const mapHeadings = (mapText.match(/^### F\d+/gm) ?? []).length;
+const stateProblems = [];
+if (stateFindings === null || Number(stateFindings[1]) !== mapHeadings) {
+  stateProblems.push("docs/state-of-the-project.md states " + (stateFindings?.[1] ?? "no") + " findings, the map has " + mapHeadings);
+}
+if (stateCode === null || Number(stateCode[1]) !== rows.length || Number(stateCode[2]) !== totalTests) {
+  stateProblems.push("docs/state-of-the-project.md states " + (stateCode?.[1] ?? "no") + " packages and " + (stateCode?.[2] ?? "no") + " tests, the tree has " + rows.length + " and " + totalTests);
+}
+
 if (process.argv.includes("--check")) {
-  const problems = [];
+  const problems = [...stateProblems];
   if (missingDescription.length > 0) {
     problems.push("packages without a description: " + missingDescription.join(", "));
   }
   if (!existsSync(target) || readFileSync(target, "utf8") !== rendered) {
     problems.push("docs/package-index.md is stale; run node scripts/index.mjs");
+  }
+  if (stateFindings !== null) {
+    const updated = stateText
+      .replace(/\*\*\d+ findings/, "**" + mapHeadings + " findings")
+      .replace(/\*\*\d+ packages and \d+ tests\*\*/, "**" + rows.length + " packages and " + totalTests + " tests**");
+    if (updated !== stateText) writeFileSync(stateTarget, updated);
   }
   for (const doc of proseState) {
     if (doc.stated !== totalTests) {

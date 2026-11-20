@@ -12,9 +12,9 @@ A research map for a Solana-first trading and intelligence platform, plus the co
 parts of the map that run without a deployment: decoders, launch economics, an event pipeline, an HTTP
 surface with authentication, and an evaluation harness.
 
-The map is `docs/research/bark-map.md` - **67 findings, 2,658 lines, 7 classes of evidence** (on-chain
+The map is `docs/research/bark-map.md` - **75 findings, 3,047 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 32 targets. The code is **33 packages and 589 tests**, all offline.
+coverage audit of all 32 targets. The code is **35 packages and 819 tests**, all offline.
 
 ---
 
@@ -26,7 +26,7 @@ coverage audit of all 32 targets. The code is **33 packages and 589 tests**, all
 | A real RPC transaction decodes end to end | pump.fun and PumpSwap log parsing, truncation-tolerant |
 | One mint's history survives graduation | a curve trade and an AMM trade form one continuous candle series |
 | The graduation boundary is derived, not guessed | create-pool event to marker, tested on a real capture |
-| The read path composes | 12 of 13 routes answer; `scripts/e2e.mjs`, 16 steps, offline |
+| The read path composes | 14 routes answer; `scripts/e2e.mjs`, 18 steps, offline |
 | The pipeline is operable | scheduler with backoff, health with lag, key-gated metrics, graceful shutdown |
 | Authentication is real | hashed keys, scopes, per-key windows, strict bearer parsing |
 | Fee, reserve and migration arithmetic is exact | splits sum to the whole; dust assigned explicitly |
@@ -40,15 +40,15 @@ coverage audit of all 32 targets. The code is **33 packages and 589 tests**, all
 The authoritative list, with the blocker for each and the action that would settle it, is
 docs/unverified.json rendered by scripts/unverified.mjs and written into the CI run summary.
 
-1. **The write path has never run on a validator.** Instruction layouts follow published specs and
-   the plan order is asserted, but "matches the spec" and "works on chain" are different claims.
-   `scripts/validator.mjs` reports SKIPPED rather than passing.
-2. **No provider key has been used.** Helius, Birdeye and Jupiter's execution path are implemented
-   against documentation and fixtures. Managed latency is measured at the edge only.
-3. **No detector has been scored.** The harness exists; a labelled sample and a pre-registered rule do
+1. **No provider key has been used.** Helius, Birdeye and Jupiter's execution path are implemented
+   against documentation and fixtures, so managed latency is measured at the edge only. Settled by one
+   key serving getTokenLargestAccounts.
+2. **Nothing has run under load or for days.** The server serves a file store, and its p50/p99 come from
+   one localhost run. Settled by a deployment receiving real traffic.
+3. **The honeypot classifier has not faced a funded wallet.** Settled by a sell simulation from a wallet
+   with rent, on a live cluster.
+4. **No detector has been scored.** The harness exists; a labelled sample and a pre-registered rule do
    not. Until then no accuracy claim is defensible.
-4. **Nothing is deployed.** The server serves a file store. The scheduler, health and shutdown logic
-   are built and tested, but no SQL store, no managed stream and no live indexer process exist.
 
 ---
 
@@ -94,9 +94,9 @@ produces numbers Bark has never had - its own p50/p99 and indexer lag.
 ## Verify it yourself
 
 ~~~text
-npm test                     # 589 tests, no network
+npm test                     # 819 tests, no network
 npm run test:system          # the seams, 5 tests
-node scripts/e2e.mjs         # 16 steps across all packages
+node scripts/e2e.mjs         # 18 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
 node scripts/index.mjs       # package index is current
 node scripts/selftest.mjs    # the guards fail when they should

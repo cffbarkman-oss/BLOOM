@@ -509,6 +509,18 @@ mutation(
   "stale README count fails",
 );
 
+// 32. a stale findings count in the newcomer file must fail
+mutation(
+  "state findings count drift",
+  {
+    file: "docs/state-of-the-project.md",
+    to: (original) => original.replace("**75 findings", "**67 findings"),
+  },
+  null,
+  "index.mjs --check",
+  "stale newcomer count fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
