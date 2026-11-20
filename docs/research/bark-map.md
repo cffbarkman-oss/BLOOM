@@ -2493,14 +2493,14 @@ commits record what moved inside it. docs/ledger-stability.md is the measurement
 
 | # | Item | Ledger | Status | Next concrete step |
 | --- | --- | --- | --- | --- |
-| 1 | Indexer emitting @bark/stream envelopes | #24 | partial | production store and backfill; the RPC client and scheduler already run |
+| 1 | Indexer emitting @bark/stream envelopes | #24 | partial-code | production store and backfill; the RPC client and scheduler already run |
 | 2 | HTTP server behind @bark/api | #18 | partial-code | twelve routes answer; put them behind keys and limits |
-| 3 | Chart renderer on lightweight-charts | #11 | partial | wire @bark/chart to one live token |
+| 3 | Chart renderer on lightweight-charts | #11 | partial-code | wire @bark/chart to one live token |
 | 4 | Launch program on chain | #3 | built (spec) | deploy config, fees, reserve, migration |
-| 5 | Order entry surface | #10 | partial | UI against @bark/orderentry |
-| 6 | Managed slice, live | #2 | partial | one API key, then measure |
-| 7 | Label store and sources | #13 | partial | persist @bark/labels, wire the clusterer |
-| 8 | Honeypot at signing | #19 | partial | a funded account to run the simulation |
+| 5 | Order entry surface | #10 | partial-code | UI against @bark/orderentry |
+| 6 | Managed slice, live | #2 | partial-deploy | one API key, then measure |
+| 7 | Label store and sources | #13 | partial-code | persist @bark/labels, wire the clusterer |
+| 8 | Honeypot at signing | #19 | partial-deploy | a funded account to run the simulation |
 | 9 | Latency in production | #20 | partial-deploy | measured on one live run; measure under load |
 | 10 | Detector benchmark | #25 | partial-human | hand-label 200 launches; intake, export, audit and cost are built |
 | 11 | Decoder layer | #1 | built | - |
@@ -2515,7 +2515,7 @@ commits record what moved inside it. docs/ledger-stability.md is the measurement
 | 20 | Signed authenticity claims | #16 | partial-code | creator claim format and verification |
 | 21 | Portfolio PnL | #17 | partial-deploy | aggregate deltas per wallet |
 | 22 | Wallet Standard wiring | #21 | partial-code | host integration and SIWS |
-| 23 | Embedded wallet choice | #22 | partial | express one real policy per provider |
+| 23 | Embedded wallet choice | #22 | partial-deploy | express one real policy per provider |
 | 24 | Graduated-token coverage | #15 | built | - |
 | 25 | Launch discovery feed | #14 | built | - |
 

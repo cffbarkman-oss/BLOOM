@@ -114,7 +114,7 @@ mutation(
     file: "docs/research/bark-map.md",
     to: (original) =>
       original.replace(
-        "| 1 | Indexer emitting @bark/stream envelopes | #24 | partial |",
+        "| 1 | Indexer emitting @bark/stream envelopes | #24 | partial-code |",
         "| 1 | Indexer emitting @bark/stream envelopes | #24 | built |",
       ),
   },
@@ -355,6 +355,18 @@ mutation(
   null,
   "ranks-check.mjs",
   "duplicate rank fails",
+);
+
+// 21. a ranking status that disagrees with the ledger must fail
+mutation(
+  "ranking status disagrees with the ledger",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original.replace("| 1 | Indexer emitting @bark/stream envelopes | #24 | partial-code |", "| 1 | Indexer emitting @bark/stream envelopes | #24 | partial-deploy |"),
+  },
+  null,
+  "ledger-refs-check.mjs",
+  "status drift from the ledger fails",
 );
 
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
