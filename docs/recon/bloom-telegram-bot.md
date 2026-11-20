@@ -7,7 +7,7 @@
 The audit called Bloom "Blocked - parked lander, no product" because bloom.trade returned 114 bytes.
 That is true of the domain and false of the product. bloom.trade publishes an llms.txt that says, in
 its own words, that the domain "is currently listed for sale on GoDaddy's aftermarket" and its
-sitemap contains only /lander. Bloom is docs.bloombot.app: a Telegram bot plus a web Manager.
+sitemap contains only /lander. Bloom is a Telegram bot plus a web Manager; the documentation index is https://docs.bloombot.app/llms.txt.
 
 This is the second time a competitor was judged by a domain it no longer uses - Maestro was the first
 (F72). The lesson repeats: fetch the product's documentation host before writing "blocked".
