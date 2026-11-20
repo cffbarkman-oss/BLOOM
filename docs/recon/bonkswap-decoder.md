@@ -50,10 +50,23 @@ Two facts about that pair are worth more than the numbers:
    market price; the field is a constant in this deployment, and reporting it as a price would be a 1000x-
    class error waiting to happen.
 
-So bonkswapReserveRatio is a ratio of stored reserves, useful for a sanity check, and the vault balances are
-the only defensible source for a price. A future round should read them rather than the stored fields.
+So bonkswapReserveRatio is a ratio of stored reserves, useful for a sanity check only.
+
+## The price, read from the vaults
+
+bonkswapSpotPrice reads the pool, then both vaults through getTokenAccountBalance (which returns decimals
+with the amount), and divides the UI values. On the deep pool:
+
+```
+price 0.001907797215781052 Y per X
+X 153,657,989,824,807 raw (5 decimals)  Y 293,148,285,170,280 raw (8 decimals)
+```
+
+That is the vault ratio, which is the only defensible market number here; the stored reserves and stored
+price are not used for it. Three tests cover the decode and the vault arithmetic, including an empty vault
+and non-integer decimals.
 
 ## Not reconstructed
 
-The price is read from the pool's stored FixedPoint price field rather than derived. The program's fee and
-curve arithmetic are not modelled, so there is no executable quote here - only the state.
+The program's fee and curve arithmetic are not modelled, so this is a spot ratio from balances, not an
+executable quote: a swap moves the vaults, and the fee is not applied.

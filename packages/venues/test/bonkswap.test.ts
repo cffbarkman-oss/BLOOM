@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BONKSWAP_POOL_DISCRIMINATOR, BONKSWAP_POOL_SIZE, bonkswapReserveRatio, decodeBonkswapPool } from "../src/bonkswap.js";
+import { BONKSWAP_POOL_DISCRIMINATOR, BONKSWAP_POOL_SIZE, bonkswapPriceFromBalances, bonkswapReserveRatio, decodeBonkswapPool } from "../src/bonkswap.js";
 
 test("a 417-byte BonkSwap pool decodes at the IDL offsets", () => {
   const bytes = new Uint8Array(BONKSWAP_POOL_SIZE);
@@ -26,4 +26,11 @@ test("a wrong length or discriminator is refused, and a zero reserve cannot prod
   assert.throws(() => decodeBonkswapPool(new Uint8Array(416)), /417 bytes, got 416/);
   assert.throws(() => decodeBonkswapPool(new Uint8Array(BONKSWAP_POOL_SIZE)), /Not a BonkSwap/);
   assert.throws(() => bonkswapReserveRatio({ tokenXReserve: 0n, tokenYReserve: 1n }), /zero/);
+});
+test("the vault price applies each token's own decimals and refuses an empty vault", () => {
+  // 1e11 raw X at 5 decimals is 1e6 X; 2e8 raw Y at 8 decimals is 2 Y -> 2e-6 Y per X
+  const price = bonkswapPriceFromBalances(100_000_000_000n, 5, 200_000_000n, 8);
+  assert.equal(price, 2e-6);
+  assert.throws(() => bonkswapPriceFromBalances(0n, 5, 1n, 8), /empty/);
+  assert.throws(() => bonkswapPriceFromBalances(1n, 5.5, 1n, 8), /integers/);
 });

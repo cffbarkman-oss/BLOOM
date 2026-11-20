@@ -1,4 +1,5 @@
 import { encodeBase58 } from "@bark/solana";
+import type { SolanaRpc } from "@bark/solana";
 
 /**
  * BonkSwap Pool, from the published bonkswap IDL and the program id named by its Carbon decoder.
@@ -74,4 +75,31 @@ export function decodeBonkswapPool(data: Uint8Array): BonkswapPool {
 export function bonkswapReserveRatio(pool: Pick<BonkswapPool, "tokenXReserve" | "tokenYReserve">): number {
   if (pool.tokenXReserve <= 0n) throw new Error("token X reserve is zero: no ratio");
   return Number(pool.tokenYReserve) / Number(pool.tokenXReserve);
+}
+/**
+ * A BonkSwap price from the vault balances, not the stored fields.
+ *
+ * The stored reserves lag the vaults (about 20% on the deep pool measured) and the stored price is a
+ * constant shared by every pool, so neither can price a market. The vaults are read through
+ * getTokenAccountBalance, which also returns the decimals, so no mint read is needed.
+ */
+export async function bonkswapSpotPrice(rpc: SolanaRpc, poolAddress: string): Promise<{ price: number; xReserve: bigint; yReserve: bigint }> {
+  const account = await rpc.getAccountInfo(poolAddress);
+  if (account === null) throw new Error("no account at " + poolAddress);
+  const pool = decodeBonkswapPool(new Uint8Array(Buffer.from(account.data[0], "base64")));
+  const [x, y] = await Promise.all([
+    rpc.getTokenAccountBalance(pool.poolXAccount),
+    rpc.getTokenAccountBalance(pool.poolYAccount),
+  ]);
+  return { price: bonkswapPriceFromBalances(BigInt(x.amount), x.decimals, BigInt(y.amount), y.decimals), xReserve: BigInt(x.amount), yReserve: BigInt(y.amount) };
+}
+
+export function bonkswapPriceFromBalances(xAmount: bigint, xDecimals: number, yAmount: bigint, yDecimals: number): number {
+  if (xAmount <= 0n) throw new Error("token X vault is empty: no price");
+  if (!Number.isInteger(xDecimals) || !Number.isInteger(yDecimals)) throw new Error("decimals must be integers");
+  const x = Number(xAmount) / 10 ** xDecimals;
+  const y = Number(yAmount) / 10 ** yDecimals;
+  const price = y / x;
+  if (!Number.isFinite(price) || price <= 0) throw new Error("vault ratio produced no price");
+  return price;
 }
