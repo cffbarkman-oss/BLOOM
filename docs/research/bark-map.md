@@ -158,6 +158,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F69 | Certificate transparency recovers infrastructure that a gated site hides | Scope 3: what a public log reveals when the site will not |
 | F70 | What a certificate sweep found in the five targets that would not open | Scope 1-3: names as evidence when the product will not answer |
 | F71 | What the archive keeps, and what it nearly made me claim | Scope 1-3: the shell when the site will not load |
+| F72 | Maestro was never opaque; we were reading a parked domain | Scope 1: verify the domain before labelling the product |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2628,6 +2629,50 @@ but only if it is stated plainly.
 - **Tags:** OBSERVED (three snapshots, ten bundles, DNS lookup, one TLS attempt).
 
 
+### F72 - Maestro was never opaque; we were reading a parked domain
+
+- **Category:** competitor correction. **URL:** maestrobots.com (fetched 2026-11-20)
+- **What happened:** for many rounds the audit recorded Maestro as "Shallow - homepage only", based on
+  `maestro.pro`. That domain answers HTTP 200 with a 43 KB page whose title is literally
+  `maestro.pro` and whose body is a loading spinner - a parked loader, not a product. The real
+  product is **maestrobots.com**, live over HTTPS, and it is thoroughly documented.
+- **What the real site shows (OBSERVED):**
+  - **Five products:** Maestro Bot, Maestro Scraper, Maestro Wallet Bot, Maestro Whale Bot, Maestro
+    Buy Bot.
+  - **Thirteen chains named:** Elysium, Arc, Robinhood Chain, Ethereum, BNB Chain, Solana, Tron,
+    Base, Avalanche, Arbitrum, Sonic, Monad, TON - with campaigns for Four.Meme, MemeScope and a
+    "BNB Showdown".
+  - **Documentation is live at docs.maestrobots.com** ("Introduction - Maestro") with sections for
+    **Auto Snipe, Bridge, Campaigns, Cashback, Competition, Copytrade, Funds Management, Global
+    Settings and Limit Orders**. The earlier note "docs empty" was a fact about the parked domain.
+  - **A public repository:** github.com/MaestroBots/MaestroScraper - 5 stars, **no licence declared**,
+    no language, releases present, last updated 2026-09-23.
+  - **robots.txt** disallows `/api/`, `/admin/`, `/private/`, `/login/`, `/register/`, and carries
+    explicit rules for **GPTBot, ChatGPT-User and OAI-SearchBot** - the site has an AI-crawler policy,
+    which is unusual enough to record.
+  - **No fee table was found.** `/premium` is a teaser: "Something new is coming."
+- **Where the infrastructure story fits:** certificate transparency showed `api.maestrobots.com`,
+  `partner-api.maestrobots.com` and `scraper-api.maestrobots.com`, all **NXDOMAIN**. So the product
+  names on the marketing site - Bot, Scraper, Partner API - are the same words that appear in
+  certificate history, and the API hosts are retired or hidden while the site stays up. That is a
+  cleaner reading than "API exists but is private": the names match, the records do not.
+- **Why it matters for Bark:** two lessons, one about method and one about the market.
+  - **Method:** a depth label is only as good as the domain it was checked against. "Homepage only"
+    was true of a parked page and false about the company, and nothing in the workflow caught it
+    until the CT sweep forced a second look.
+  - **Market:** Maestro is the Telegram-first competitor with the widest chain list in this research -
+    thirteen - and its feature set (auto-snipe, copytrade, limit orders, cashback, campaigns,
+    funds management) is the same envelope Bark is designing, executed inside a chat app.
+- **How Bark should use it:** treat `t.me` and `maestrobots.com` as the product surface, not
+  `maestro.pro`; copy the **docs structure** (one page per feature, indexed) because it is the
+  clearest feature inventory any competitor publishes; and note that a Telegram-first product still
+  needed a documentation site before it could sell.
+- **Risks and limits:** this is homepage and docs-level evidence. Fees are not published, the Scraper
+  repository has no licence (so nothing from it is reusable), and the API hosts do not resolve. The
+  depth label moves to Medium, not Deep.
+- **Tags:** OBSERVED (two domains, docs index, robots.txt, GitHub API metadata, DNS lookups).
+
+
 ## Launch mechanics: the matrix Bark's engineers should design against
 
 Five venues, side by side, from on-chain observation and vendor documentation. This is the table
@@ -2686,7 +2731,7 @@ Three readings of this table:
 - **Phantom and Hyperliquid move from shallow to medium (OBSERVED):** Phantom's docs and a 21KB
   llms.txt are public; Hyperliquid publishes an llms.txt of 21KB covering HyperCore and HyperEVM, and
   its /info endpoint answers 405 to GET, which is the correct method rejection for a POST-only API.
-- **Coverage on 2026-11-19: 7 deep, 18 medium, 4 shallow, 3 blocked of 32.** The five remaining
+- **Coverage on 2026-11-20: 7 deep, 19 medium, 3 shallow, 3 blocked of 32.** The five remaining
   shallow targets (BullX, Padre, Maestro, Backpack, Binance Web3 Wallet) are access problems, not
   method problems, and the two blocked ones have now failed the same five approaches twice.
 ---
@@ -2716,7 +2761,7 @@ completeness.
 | Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
 | BullX | Shallow - bundle hosts only; CT shows a retired edge API, the archive a Next.js shell | F07, F23, F62, F69, F71 |
 | Padre | Shallow - Turnkey marker in bundle, docs empty; CT maps five services | F23, F69 |
-| Maestro | Shallow - homepage only; CT shows partner and scraper APIs | F06, F70 |
+| Maestro | Medium - five products, docs index, 13 chains; API hosts NXDOMAIN, no fee table | F06, F70, F72 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
 | DEX Screener | Medium - API reference and WebSockets docs | F48 |
 | DexTools | Medium - official widget docs repos (chart 69 stars, aggregator 58), no licence | F51 |
@@ -2783,7 +2828,7 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 34 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 33 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 37 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 36 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
@@ -2803,9 +2848,11 @@ Every URL cited in this report. 34 unique sources, re-checked 2026-11-20 by scri
 | 200 | <https://docs.gmgn.ai> |
 | 200 | <https://docs.gopluslabs.io> |
 | 200 | <https://docs.jito.wtf/lowlatencytxnsend/> |
+| 200 | <https://docs.maestrobots.com/> |
 | 200 | <https://docs.meteora.ag/core-products/dbc/what-is-dbc> |
 | 200 | <https://docs.raydium.io/user-flows/launchlab-overview> |
 | 200 | <https://dynamic.xyz> |
+| 200 | <https://github.com/MaestroBots/MaestroScraper> |
 | 200 | <https://github.com/rpcpool/yellowstone-grpc> |
 | 200 | <https://github.com/tradingview/lightweight-charts> |
 | 200 | <https://helius.dev> |
@@ -2814,6 +2861,7 @@ Every URL cited in this report. 34 unique sources, re-checked 2026-11-20 by scri
 | 200 | <https://kolscan.io> |
 | 200 | <https://letsbonk.fun> |
 | 200 | <https://lunarcrush.com/api4> |
+| 200 | <https://maestrobots.com/> |
 | 200 | <https://padre.gg> |
 | 200 | <https://privy.io> |
 | 403 | <https://pump.fun> |
