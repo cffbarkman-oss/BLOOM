@@ -197,6 +197,18 @@ mutation(
   "cli check reports a failure",
 );
 
+// 8b. a renamed JSON key must fail, so the key assertions are not decoration
+mutation(
+  "cli json key renamed",
+  {
+    file: "scripts/cli-check.mjs",
+    to: (original) => original.replace('jsonKeys: ["symbol", "mode", "resolution", "capturedAt", "source"]', 'jsonKeys: ["symbol", "mode", "resolutionx", "capturedAt", "source"]'),
+  },
+  null,
+  "cli-check.mjs",
+  "json key assertion fails",
+);
+
 // 9. the verification index must notice a gate it no longer describes
 mutation(
   "verification index drift",
