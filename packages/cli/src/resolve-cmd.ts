@@ -8,6 +8,8 @@ export interface ResolutionView {
   mode: "policy" | "exact-chain";
   resolution: PreferredResolution | TokenResolution;
   capturedAt: string;
+  /** Where the registry came from: live, or a cache with its age. Printed, never assumed. */
+  source?: string;
 }
 
 /**
@@ -22,6 +24,7 @@ export function renderResolution(view: ResolutionView): string {
     "token " + view.symbol.toUpperCase(),
     "",
     "  mode      " + (view.mode === "policy" ? "policy" : "exact chain"),
+    ...(view.source !== undefined ? ["  assets    " + view.source] : []),
     "  " + describePolicy(),
     "  " + describeOverrides(),
     "",

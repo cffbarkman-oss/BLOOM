@@ -19,6 +19,7 @@ import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
 import { parseHolderConfig, parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
 import { renderResolution, exitCodeFor } from "./resolve-cmd.js";
+import { describeSource, readAssetCache, writeAssetCache } from "./asset-cache.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
@@ -54,7 +55,7 @@ const USAGE = [
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
   "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--out chart.svg]",
-  "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--json]",
+  "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
   "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
@@ -168,12 +169,23 @@ async function runPropose(mint: string, holdersPath: string, labelsPath: string,
   }
 }
 
-async function runResolve(symbol: string, chain: string, assetsPath: string, json: boolean): Promise<void> {
+async function runResolve(symbol: string, chain: string, assetsPath: string, json: boolean, cachePath: string, maxAgeSeconds: number): Promise<void> {
   let assets;
+  let source = "fixture file";
   try {
-    assets = assetsPath.length > 0
-      ? parseBackpackAssets(JSON.parse(readFileSync(assetsPath, "utf8"))).assets
-      : (await new BackpackVenue().assets()).assets;
+    if (assetsPath.length > 0) {
+      assets = parseBackpackAssets(JSON.parse(readFileSync(assetsPath, "utf8"))).assets;
+    } else {
+      const cached = cachePath.length > 0 ? readAssetCache(cachePath, maxAgeSeconds) : { status: "missing" as const };
+      if (cached.status === "fresh") {
+        assets = parseBackpackAssets(cached.assets).assets;
+        source = describeSource(cached, false);
+      } else {
+        assets = (await new BackpackVenue().assets()).assets;
+        source = cachePath.length > 0 ? describeSource(cached, true) : "live (no cache requested)";
+        if (cachePath.length > 0) writeAssetCache(cachePath, JSON.parse(JSON.stringify(assets)));
+      }
+    }
   } catch (error) {
     fail("resolve: could not load assets: " + (error instanceof Error ? error.message : String(error)), 1);
   }
@@ -183,6 +195,7 @@ async function runResolve(symbol: string, chain: string, assetsPath: string, jso
     mode: (chain.length > 0 ? "exact-chain" : "policy") as "exact-chain" | "policy",
     resolution,
     capturedAt: new Date().toISOString(),
+    source,
   };
   if (json) {
     process.stdout.write(JSON.stringify(view, null, 2) + String.fromCharCode(10));
@@ -758,7 +771,8 @@ async function main(): Promise<void> {
       const index = process.argv.indexOf(flag);
       return index >= 0 ? (process.argv[index + 1] ?? "") : "";
     };
-    await runResolve(args.target, valueOf("--chain"), valueOf("--assets"), args.json);
+    const maxAgeRaw = Number(valueOf("--max-age"));
+    await runResolve(args.target, valueOf("--chain"), valueOf("--assets"), args.json, valueOf("--cache"), Number.isFinite(maxAgeRaw) && maxAgeRaw > 0 ? maxAgeRaw : 3600);
     return;
   }
 

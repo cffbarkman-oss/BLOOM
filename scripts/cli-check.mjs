@@ -42,6 +42,9 @@ const assets = write("assets.json", JSON.stringify([
   { symbol: "USDC", coingeckoId: "usd-coin", tokens: [{ blockchain: "Solana", contractAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }, { blockchain: "Base", contractAddress: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }] },
   { symbol: "TWO", tokens: [{ blockchain: "Solana", contractAddress: "aaa" }, { blockchain: "Solana", contractAddress: "bbb" }] },
 ]));
+const freshCache = write("cache.json", JSON.stringify({ fetchedAt: new Date().toISOString(), assets: [
+  { symbol: "USDC", coingeckoId: "usd-coin", tokens: [{ blockchain: "Solana", contractAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }] },
+] }));
 
 const cases = [
   { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
@@ -58,6 +61,7 @@ const cases = [
   { name: "alerts from proposes rules", args: ["alerts", "from", MINT], code: 0, contains: "proposed rules for" },
   { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },
   { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
+  { name: "resolve serves a fresh cache and says so", args: ["resolve", "USDC", "--cache", freshCache], code: 0, contains: "assets    cache (" },
   { name: "resolve picks the policy chain", args: ["resolve", "USDC", "--assets", assets], code: 0, contains: "chain     solana" },
   { name: "resolve honours an exact chain", args: ["resolve", "USDC", "--chain", "base", "--assets", assets], code: 0, contains: "chain     base" },
   { name: "resolve exits 1 for an unknown symbol", args: ["resolve", "NOPE", "--assets", assets], code: 1, contains: "missing" },

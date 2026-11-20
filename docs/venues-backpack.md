@@ -327,3 +327,27 @@ Evidence: docs/evidence/backpack-overrides-2026-11-20.json.
 Exit codes are part of the contract: 0 found, 1 missing, 2 ambiguous. An ambiguity that returned 0
 would let a script act on a coin flip. --assets file runs against a fixture, which is how the command
 is tested offline in the CLI harness.
+
+---
+
+## Caching the registry, with the age attached
+
+    $ bark-recon resolve ETH --cache /tmp/assets.json            # first run
+      assets    live (no usable cache)
+    $ bark-recon resolve ETH --cache /tmp/assets.json --max-age 3600
+      assets    cache (0s old, limit stated by --max-age)
+
+7,403 assets take about a second to fetch; a loop that resolves ten symbols a minute does not need
+ten fetches. The cache stores the registry with its fetchedAt time and refuses to serve it past
+--max-age (default 3600 seconds).
+
+| State | Behaviour |
+| --- | --- |
+| fresh | served, with its age printed |
+| stale | refetched, rewritten, and the output says the old cache was N seconds old |
+| missing | fetched live, cache written |
+| corrupt | named as corrupt, then refetched |
+
+Stale is never served and a corrupt file is never silently replaced - a file the tool did not
+understand is information. Cached and current are different claims, and the output distinguishes
+them on every run.
