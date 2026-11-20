@@ -157,6 +157,7 @@ finding carries its own evidence class; the chapter shows which scope area it se
 | F68 | There are three transaction formats now, and v1 breaks the assumptions of a v0 decoder | Scope 3: how transactions are actually encoded |
 | F69 | Certificate transparency recovers infrastructure that a gated site hides | Scope 3: what a public log reveals when the site will not |
 | F70 | What a certificate sweep found in the five targets that would not open | Scope 1-3: names as evidence when the product will not answer |
+| F71 | What the archive keeps, and what it nearly made me claim | Scope 1-3: the shell when the site will not load |
 | F25 | Raydium LaunchLab: the launchpad Bark has to beat, fully specified | Scope 2: launch economics and the curve design space |
 | F26 | Meteora DBC: the most configurable curve design in the market | Scope 2: launch economics and the curve design space |
 | F27 | What launch economics actually look like across the market | Scope 2: launch economics and the curve design space |
@@ -2587,6 +2588,41 @@ but only if it is stated plainly.
 - **License/access:** crt.sh public; Backpack Exchange REST public and documented.
 
 
+### F71 - What the archive keeps, and what it nearly made me claim
+
+- **Category:** recon technique. **URL:** web.archive.org (fetched 2026-11-20)
+- **What it does:** the Wayback Machine serves the last HTML it crawled, unmodified, with an `id_`
+  prefix. For frontends that now return a challenge page, it is sometimes the only way to see what
+  the application was built from.
+- **What it returned (OBSERVED):**
+
+  | Target | Snapshot | Contents |
+  | --- | --- | --- |
+  | bullx.io | 200, 27,969 bytes | a real Next.js document: 47 `/_next/static/chunks/*.js` URLs, canonical origin `v8.bullx.io` |
+  | padre.gg | 200, 685 bytes | an empty shell - nothing to read |
+  | tinyastro.io (Photon) | 200, 17,106 bytes | a document with no script tags and no hosts: a challenge page, archived |
+
+- **A correction worth keeping:** the BullX snapshot's only host is `v8.bullx.io`, and it is tempting
+  to record it as newly discovered infrastructure. It is not: the string appears six times, every
+  one in an Open Graph tag - `og:url`, `og:site_name`, `og:image` - which makes it the app's
+  **canonical origin**, not an API. It resolves to Vercel addresses (66.33.60.60, 76.76.21.142) and
+  refuses TLS from here, which is consistent with a frontend origin behind a challenge.
+  Checking *where* a hostname appears is the difference between a fact and a coincidence.
+- **What the chunks did not contain:** eight of the 47 archived bundles were fetched (13-26 KB each);
+  none contained a host, a `wss://` URL or an `/api/` path. They are framework and vendor chunks;
+  the data plane is not in the shell that the archive kept.
+- **Why it matters for Bark:** it sets the expectation correctly. The archive is a source for
+  **shells** - build system, route list, canonical origin - and not for data planes. A target whose
+  snapshot is 685 bytes is still blocked, and saying "we have an archive" would overstate it.
+- **How Bark should use it:** CDX to find a snapshot, `id_` to get the bytes, then grep for scripts
+  and hosts *with their context*, because a hostname in a meta tag is branding and a hostname in a
+  fetch call is infrastructure. Fetch a few chunks, not forty-seven.
+- **Risks and limits:** archives are partial and stale; a shell proves what the frontend declared,
+  never what the backend does; and every chunk fetch is a request to the archive, which is not
+  Bark's to load.
+- **Tags:** OBSERVED (three snapshots, two chunk batches, DNS lookup, one TLS attempt).
+
+
 ## Launch mechanics: the matrix Bark's engineers should design against
 
 Five venues, side by side, from on-chain observation and vendor documentation. This is the table
@@ -2673,7 +2709,7 @@ completeness.
 | Trojan | Medium - five-layer referral, Arena ranks; headline fee not published | F30 |
 | Banana Gun | Medium - revenue share to holders; headline fee not published | F28 |
 | Birdeye | Medium - docs live: compute-unit pricing, per-account limits, websockets at $199 | F49 |
-| BullX | Shallow - bundle hosts only; CT shows a retired edge API | F07, F23, F62, F69 |
+| BullX | Shallow - bundle hosts only; CT shows a retired edge API, the archive a Next.js shell | F07, F23, F62, F69, F71 |
 | Padre | Shallow - Turnkey marker in bundle, docs empty; CT maps five services | F23, F69 |
 | Maestro | Shallow - homepage only; CT shows partner and scraper APIs | F06, F70 |
 | Moonshot | Medium - support docs plus app listing | F40, F48 |
@@ -2742,7 +2778,7 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 33 unique sources, re-checked 2026-11-19 by scripts/sources-check.mjs: 32 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 34 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 33 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
 
 | Status | Source |
 | --- | --- |
@@ -2778,6 +2814,7 @@ Every URL cited in this report. 33 unique sources, re-checked 2026-11-19 by scri
 | 403 | <https://pump.fun> |
 | 200 | <https://tierzero.dev/blog/real-time-solana-data-pipeline-kafka-clickhouse> |
 | 200 | <https://turnkey.com> |
+| 200 | <https://web.archive.org/> |
 | 200 | <https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/> |
 
 **Proposed addition, not yet ranked:** the **chart widget** (F51, built as @bark/embed). It is a
