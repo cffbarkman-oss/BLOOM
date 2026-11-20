@@ -279,6 +279,18 @@ mutation(
   "claim without a blocker fails",
 );
 
+// 15. an appendix row no finding cites must fail the offline source check
+mutation(
+  "uncited appendix row",
+  {
+    file: "docs/research/bark-map.md",
+    to: (original) => original + String.fromCharCode(10) + "| 200 | <https://not-cited.invalid/> |" + String.fromCharCode(10),
+  },
+  null,
+  "sources-check.mjs --offline",
+  "uncited appendix row fails",
+);
+
 // 4. both checkers must pass on the real tree, or the mutations above prove nothing
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");

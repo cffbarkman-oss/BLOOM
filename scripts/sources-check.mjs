@@ -39,6 +39,39 @@ if (rows.length === 0) {
   process.exit(1);
 }
 
+/**
+ * --offline checks the bookkeeping only: no probe, no network.
+ *
+ * CI cannot reach the internet, so this is the half of the source check it can run: every appendix
+ * URL must be cited somewhere in the body, none may repeat, and the row count must match. A link's
+ * liveness stays a --check job on a machine that has a network.
+ */
+if (process.argv.includes("--offline")) {
+  const body = text.slice(0, text.indexOf("## Appendix B"));
+  const problems = [];
+  const seen = new Map();
+  // findings usually name a host and a path, not a canonical URL, so the citation test is the host:
+  // weaker than a link, and stated here rather than hidden behind a full-URL match that fails on
+  // every finding that says "api.backpack.exchange" without a scheme
+  for (const row of rows) {
+    const host = row.url.replace(/^https?:\/\//, "").split("/")[0];
+    if (!body.includes(row.url) && !body.includes(host)) problems.push("appendix row is not cited in any finding: " + row.url);
+    seen.set(row.url, (seen.get(row.url) ?? 0) + 1);
+  }
+  for (const [url, count] of seen) if (count > 1) problems.push("appendix repeats a URL " + count + " times: " + url);
+  const sentence = /Appendix B lists (\d+) sources/.exec(text);
+  if (sentence !== null && Number(sentence[1]) !== rows.length) {
+    problems.push("the appendix sentence says " + sentence[1] + " sources but the table has " + rows.length);
+  }
+  if (problems.length > 0) {
+    console.log("sources offline check failed:");
+    for (const problem of problems) console.log("  - " + problem);
+    process.exit(1);
+  }
+  console.log("sources offline ok: " + rows.length + " appendix rows, all cited, none repeated");
+  process.exit(0);
+}
+
 async function probe(url, attempt = 1) {
   try {
     const response = await fetch(url, {

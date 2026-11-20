@@ -22,7 +22,7 @@
     },
     {
       "command": "node scripts/selftest.mjs",
-      "proves": "seventeen checkers fail when deliberately corrupted, and the tree is clean afterwards",
+      "proves": "eighteen checkers fail when deliberately corrupted, and the tree is clean afterwards",
       "fails": "a guard that stopped guarding, or a restore that did not restore"
     },
     {
@@ -94,6 +94,11 @@
       "command": "node scripts/blockers-check.mjs",
       "proves": "every unverified claim has one blocker entry naming what would settle it, with existing evidence",
       "fails": "a claim without a blocker, a blocker for a claim that is not unverified, or evidence that does not exist"
+    },
+    {
+      "command": "node scripts/sources-check.mjs --offline",
+      "proves": "every appendix source is cited in the body, no URL repeats, and the count sentence matches the table",
+      "fails": "an appendix row no finding cites, a duplicated URL, or a stale count"
     }
   ]
 }
