@@ -306,7 +306,7 @@
       "packages": [
         "eval"
       ],
-      "evidence": "harness, temporal split, two pre-registered threshold rules and a declared synthetic run; real labels still missing",
+      "evidence": "203 rule-based labels across four sources, a published confusion matrix on 174 decidable records, a blind 30-record audit protocol, and a declared synthetic run; the human audit of the rule has not happened",
       "tests": [
         "a detector that flags everything has perfect recall and useless precision"
       ]
