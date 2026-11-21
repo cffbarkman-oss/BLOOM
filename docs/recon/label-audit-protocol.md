@@ -28,6 +28,20 @@ run in a day.
 - **Every disagreement is printed.** A summary percentage with hidden disagreements is a claim nobody can
   check.
 
+## What the repository checks
+
+Because the sheet's blindness is the whole point, three tests in packages/eval guard it rather than a note in a
+doc:
+
+- the sheet has **no `rule` or `verdict` field** on any row, and humanVerdict is empty at rest;
+- sheet and key name the **same 30 mints in the same order with no duplicates**, and every key value is a
+  real verdict;
+- every measurement is a non-negative number or an explicit null.
+
+Those tests run with the rest of the suite, so a future edit that leaks the answer key into the sheet fails CI.
+If the sample size changes, the count assertion changes with it - deliberately, because a silent change to the
+sample is the kind of thing an audit must not do.
+
 ## The limitation that cannot be engineered away
 
 The sheet shows the same measurements the rule used, so the auditor can reconstruct the rule from the
