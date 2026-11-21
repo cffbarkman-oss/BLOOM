@@ -146,6 +146,26 @@ The sampler now draws prefixes from the correct range per pad (Boop 0..6, others
 back on. Prefix 1 matched 7,492 accounts and five labels were captured. The lesson is the same shape as the
 GoPlus one: when a public system looks broken, check the assumption before blaming the service.
 
+## Sixth batch: three pads, thirty-six more, all rug
+
+A longer run of the corrected sampler captured twelve mints from each launchpad. Every one was rug by the
+rule, which is now the third consecutive uniform batch to be unanimous:
+
+| Verifier | rug | survivor | unclear | total |
+| --- | --- | --- | --- | --- |
+| promoted feeds (all rounds) | 32 | 19 | 27 | 78 |
+| LaunchLab uniform (random + prefix) | 43 | 0 | 0 | 43 |
+| Moonshot uniform | 33 | 0 | 0 | 33 |
+| Boop uniform | 17 | 0 | 0 | 17 |
+| **total** | **125** | **19** | **27** | **171 of 200** |
+
+**Ninety-three of ninety-three uniform pad samples are rug**, against 24% survival in the promoted feeds. The
+unclear share is down to **16%**, again because uniform samples produce decisive rug labels, not because the
+market became easier to read.
+
+The promoted stratum is the only one where a detector can show skill, and it is also the one with the fewest
+decidable records relative to its importance. That is the imbalance to fix next, not the total count.
+
 ## The decay evaluation, run for real
 
 `scripts/label-decay.mjs` reads the structured records, fetches current liquidity, and runs decayLabel
