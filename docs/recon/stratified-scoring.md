@@ -41,7 +41,30 @@ detector scoring 50% vs 100% on two sources in one call, and alwaysRug's shape. 
 caught the adapter bug - the file stores `verdict`, the scorer reads `label`, so the first table was all
 n/a; the fix is a two-line adapter and the rerun is above.
 
+## A real detector, and why n=6
+
+Detector: flag rug when the top ten **owners** hold at least 30% of supply. Three findings came before the
+first sweep:
+
+1. **GoPlus is not a holder source for fresh launches.** It returned code 1 with `holders: []` for a labelled
+   pump mint and ten holders for BONK. That is not rate limiting; the index simply has no holder data for
+   these tokens yet.
+2. **These mints are Token-2022.** A scan of the SPL token program returned zero accounts for a labelled
+   mint; the mint's owner is Tokenz and the same scan there returned three. A dataSize filter of 165 would
+   also have silently dropped accounts carrying extensions, so the scorer scans with the mint filter only.
+3. **The public RPC throttles the scan.** Twelve mints at 500ms spacing produced six scored and six
+   "Too many requests for a specific RPC call" skips.
+
+The six that completed:
+
+| Source | n | precision | recall |
+| --- | --- | --- | --- |
+| promoted feeds | 6 | 100.0% | 100.0% |
+
+**That is a sliver, not a benchmark.** Six promoted launches, all labelled rug, all flagged: a detector that
+could be right by construction. It establishes that the pipeline works end to end and nothing else.
+
 ## Next step
 
-Plug a real detector in: holder concentration or trade features per labelled mint, scored with the same
-split. Until then this is wiring plus a calibration of the dataset's own base rates.
+Run the same script at a cadence the public endpoint tolerates - minutes between mints, resumed with --limit
+and --delay - or with a key. A precision figure below n=50 per stratum would not be worth publishing.
