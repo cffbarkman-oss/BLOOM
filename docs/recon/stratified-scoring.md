@@ -135,8 +135,27 @@ The trade is what the thresholds buy: a pool can be under-owned and dangerous (p
 dumped (the concentration detector catches those). A UI can show both signals without merging them, and a
 combined rule - rug if either fires - is the obvious next experiment, to be measured rather than assumed.
 
+## The combined rule, measured on held-out
+
+The question last round was whether the two signals' errors overlap. `score-combined.mjs` computes both from
+the same scan and applies three rules to the 23 decidable held-out records:
+
+| Rule | promoted n=11 precision / recall | uniform n=12 |
+| --- | --- | --- |
+| share >= 30% | 80.0% / 100% | 100% / 100% |
+| owners < 50 | 100.0% / 12.5% | 100% / 91.7% |
+| **union (either)** | **80.0% / 100%** | 100% / 100% |
+
+**On this batch the union is the share rule**: it adds no true positive that share missed, because share already
+caught every rug in the held-out set, and it costs no precision because owners' single flagged rug was also
+flagged by share. The complement hypothesis is **not supported here** - it may still hold on a larger or
+different-day batch, but the evidence to merge the signals does not exist yet.
+
+So the product decision is the conservative one: show both signals separately, do not merge, and do not keep
+the union as "the detector" until a batch exists where it differs from its parts.
+
 ## Next step
 
 No tuning until there are more held-out decidable records per stratum - at least 50, ideally collected on a
-different day so the market regime can differ too. Measure the combined rule on the existing held-out batch
-before writing it anywhere; the two detectors' errors do not obviously overlap, and that is a claim to test.
+different day so the market regime can differ too. The union is measured and waiting for the data that would
+justify it.
