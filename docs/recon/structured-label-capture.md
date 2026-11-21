@@ -108,6 +108,24 @@ The unclear share falling to 23% is an artefact of the mix, not a sharper market
 decisive rug labels, so adding them lowers the unclear rate while making the dataset *less* representative of
 new launches. A detector scored on the pooled file would look better than it is.
 
+## Fifth batch: the held-out set begins
+
+A further capture added **29 records** - 17 from the promoted feeds and 12 from uniform LaunchLab and
+Moonshot samples:
+
+| | After batch 2 | After this batch |
+| --- | --- | --- |
+| labelled | 91 | **120 of 200** |
+| rug | 54 | 74 |
+| survivor | 16 | 19 |
+| unclear | 21 | 27 |
+| unclear share | 23% | 23% |
+
+These records are deliberately **not** used to choose the detector's 30% threshold or to tune anything else.
+The first 91 were seen before the threshold was written; the new 29 give a small, still-too-small held-out
+check, and the session log says which batch came which round so a later reader can rebuild the split instead
+of trusting a sentence.
+
 ## The Boop anomaly, recorded and left off
 
 The third launchpad sampled was going to be Boop, and its limb matched **zero** accounts twice. That looked
