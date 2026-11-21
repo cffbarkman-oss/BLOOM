@@ -21,6 +21,7 @@ const file = valueOf("--file", "labels.jsonl");
 const threshold = Number(valueOf("--threshold", "0.3"));
 const delay = Number(valueOf("--delay", "500"));
 const limit = Number(valueOf("--limit", "0"));
+const since = Number(valueOf("--since", "0"));
 
 async function rpc(method, params) {
   const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
@@ -30,7 +31,7 @@ async function rpc(method, params) {
 }
 
 const rows = readFileSync(file, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => JSON.parse(line));
-const decidable = rows.filter((row) => row.verdict === "rug" || row.verdict === "survivor");
+const decidable = rows.filter((row) => (row.verdict === "rug" || row.verdict === "survivor") && (since === 0 || Number(row.capturedAt ?? 0) >= since));
 const sourceOf = (row) => /(uniform|random)-sample/.test(String(row.verifier)) ? "uniform launchpad sample" : "promoted feeds";
 
 const scored = [];

@@ -72,7 +72,27 @@ through, because 100% recall here means it also flags nine survivors.
 The only figure with a claim on skill is the 72.7% on promoted feeds at n=40 - one stratum, one threshold,
 no cross-validation.
 
+## The held-out check
+
+The 29 records captured after the threshold was written are a separate batch. `--since <unix>` restricts the
+same detector to them; 23 of the 29 are decidable, and the detector did not change:
+
+| Source | n | precision | recall |
+| --- | --- | --- | --- |
+| promoted feeds | 11 | **80.0%** | 100.0% |
+| uniform launchpad sample | 12 | 100.0% | 100.0% |
+| pooled | 23 | 90.9% | 100.0% |
+
+The promoted number moved from 72.7% to 80.0%, which is **not evidence of improvement**: eleven samples cannot
+separate those figures, and the detector still flags ten of eleven. What it does show is that the result is
+not an artefact of the exact batch the threshold was written on, which is all a first held-out check can
+deliver at this size.
+
+The threshold was **not changed** after seeing these numbers, and the doc says so because that is the rule
+that makes the next batch meaningful.
+
 ## Next step
 
-Tune nothing on this set: split it, or collect a second batch, before touching the 30% threshold. A
-detector that flags 82% of launches at 72.7% precision is a candidate feature, not a product.
+No tuning until there are more held-out decidable records per stratum - at least 50, ideally collected on a
+different day so the market regime can differ too. A detector that flags 82% of launches at 72.7-80% precision
+is a candidate feature, not a product.
