@@ -29,7 +29,7 @@ export const PROGRAM_LABELS: ProgramLabel[] = [
   { id: "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc", label: "Orca Whirlpools", source: "program source" },
   { id: "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo", label: "Meteora DLMM", source: "IDL + live pool" },
   { id: "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG", label: "Meteora DAMM v2", source: "IDL + live pool" },
-  { id: "dbcij3LWUppWqq96dhAcYVcquduJgx9vTBb1X8c4Q2", label: "Meteora DBC", source: "IDL + live pool" },
+  { id: "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN", label: "Meteora DBC", source: "IDL + live pool" },
   { id: "boop8hVGQGqehUK2iVEMEnMrL5RbjywRzHKBmBE7ry4", label: "Boop bonding curve", source: "IDL + live curve" },
   { id: "MoonCVVNZFSYkqNXP6bxHLPL6QQJiMagDL3qcqUQTrG", label: "Moonshot", source: "decoder sources + live curve" },
   { id: "BSwp6bEBihVLdqJRKGgzjcGLHkcTuzmSo1TQkHepzH8p", label: "BonkSwap", source: "Carbon decoder + live pool" },

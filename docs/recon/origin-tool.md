@@ -32,6 +32,13 @@ programs   system program (1111...), pump.fun (6EF8...), associated token accoun
            Token-2022 program (Tokenz...), pump fee program (pfee...)
 ```
 
+The registry is cross-checked by a CLI test: every program id a decoder exports must resolve through
+labelProgram, and no id may appear twice. That test earned its place immediately - it found that the
+registry's Meteora DBC entry was a **wrong id** (the chain rejects it as invalid, while the id in @bark/bags is
+an executable account) and that the CLI imported @bark/venues without declaring it. The first was a
+hallucinated address introduced in the same round as the registry; the second was a latent packaging bug the
+workspace hoisting had been hiding.
+
 The registry (packages/market-intel/src/programs.ts) carries a source for every id - a decoder, an official IDL
 or a recorded transaction creation walk. An id that is absent stays `unknown` rather than being guessed at;
 that is how 7JwTi9... was reported on the fresh-launch walk, and refusing to name it was the right answer.
