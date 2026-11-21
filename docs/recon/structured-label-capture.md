@@ -82,6 +82,33 @@ dataset now records the verifier per record so a scorer can split them.
 
 Totals: **71 of 200** - 34 rug, 16 survivor, 21 unclear (30%).
 
+## Fourth source: Moonshot joins LaunchLab, and the uniform samples agree
+
+A config-driven sampler now covers three launchpads by mint prefix: LaunchLab (429 bytes, mint at 205), Boop
+(125, mint at 40) and Moonshot (409, mint at 24). A run captured six LaunchLab and six Moonshot mints; the
+Boop probe matched **zero** accounts for its prefix, which is recorded rather than retried - the filter is the
+same shape that worked for the other two, so the honest reading is uncertainty about Boop's live account mix,
+not a claim that its pools do not exist.
+
+Every sample is stratified by verifier in the file. Current cross-section:
+
+| Verifier | rug | survivor | unclear | total |
+| --- | --- | --- | --- | --- |
+| promoted feeds, structured | 11 | 12 | 11 | 34 |
+| promoted feeds, first batch (prose) | 14 | 4 | 10 | 28 |
+| LaunchLab uniform (round 62) | 10 | 0 | 0 | 10 |
+| LaunchLab uniform (this round) | 6 | 0 | 0 | 6 |
+| Moonshot uniform | 6 | 0 | 0 | 6 |
+| **total** | **46** | **16** | **21** | **83** |
+
+**Twenty-two of twenty-two uniform launchpad samples are rug.** That is not the market; it is what an old pool
+sample with unknown age should look like when most launches are abandoned. The promoted feeds show 26%
+survival because paying for promotion selects for funded tokens.
+
+The unclear share falling to 25% is an artefact of the mix, not a sharper market: uniform samples produce
+decisive rug labels, so adding them lowers the unclear rate while making the dataset *less* representative of
+new launches. A detector scored on the pooled file would look better than it is.
+
 ## The decay evaluation, run for real
 
 `scripts/label-decay.mjs` reads the structured records, fetches current liquidity, and runs decayLabel
