@@ -63,3 +63,25 @@ whose mint does not match.
 
 A regression test builds a 200-byte Token-2022 account with 35 extension bytes and asserts it is scanned,
 decoded, and counted - so the filter cannot quietly come back.
+## End-to-end spot check after the fix
+
+The same Token-2022 mint that exposed the filter now scans cleanly:
+
+```
+bark-recon holders AbCYsiWBRxk4JpU1mveQ231pUjE2YgTrqGxaRE5cpump --full --json
+
+covered          78 holders
+accountsScanned  371
+top 1 holder     67.8%
+top 10           95.2%
+HHI              0.484
+gini             0.946
+```
+
+Before the change the SPL side of this scan returned **zero** accounts, measured while scoring the holder
+detector; any extended Token-2022 account would also have been invisible. Now 371 accounts aggregate into 78
+owners, and the concentration numbers are computed from all of them.
+
+The distribution is itself a sanity check: a single account holding 67.8% of supply would trigger the
+top-10 detector on its own, which matches the label this mint carries (rug). A holder scan that returned
+nothing here would have quietly agreed with the label for the wrong reason.
