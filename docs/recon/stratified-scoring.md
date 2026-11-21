@@ -112,8 +112,31 @@ That is a useful negative: a UI that shows "mint authority: revoked" as a risk s
 baseline, not a differentiator. The same flags matter for copycat tokens and older mints, which is why the
 GoPlus risk factors in the token page remain useful - but for fresh launches they carry no information.
 
+## Third detector: owner count, and the precision-recall trade
+
+Flag rug when fewer than 50 distinct owners hold the mint. Unlike authorities this has variance: across 93
+labelled mints the counts ran from **1 to 29,750 with a median of 58**.
+
+| Source | n | precision | recall |
+| --- | --- | --- | --- |
+| promoted feeds | 51 | **100.0%** | 18.8% |
+| uniform launchpad sample | 42 | **100.0%** | 95.2% |
+| pooled | 93 | **100.0%** | 62.2% |
+
+**No false positives in 93 labels**, and it still catches only one in five promoted rugs. The two detectors are
+complements, not rivals:
+
+| Detector | precision (promoted) | recall (promoted) | shape |
+| --- | --- | --- | --- |
+| top-10 share >= 30% | 72.7% | 100% | loose, flags 33 of 40 |
+| owners < 50 | 100% | 18.8% | narrow, flags 10 of 51 |
+
+The trade is what the thresholds buy: a pool can be under-owned and dangerous (precise) or widely held and
+dumped (the concentration detector catches those). A UI can show both signals without merging them, and a
+combined rule - rug if either fires - is the obvious next experiment, to be measured rather than assumed.
+
 ## Next step
 
 No tuning until there are more held-out decidable records per stratum - at least 50, ideally collected on a
-different day so the market regime can differ too. A detector that flags 82% of launches at 72.7-80% precision
-is a candidate feature, not a product; a constant like authorities is not a detector at all.
+different day so the market regime can differ too. Measure the combined rule on the existing held-out batch
+before writing it anywhere; the two detectors' errors do not obviously overlap, and that is a claim to test.
