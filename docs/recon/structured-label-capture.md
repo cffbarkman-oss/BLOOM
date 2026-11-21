@@ -110,41 +110,41 @@ new launches. A detector scored on the pooled file would look better than it is.
 
 ## Fifth batch: the held-out set begins
 
-A further capture added **29 records** - 17 from the promoted feeds and 12 from uniform LaunchLab and
-Moonshot samples:
+A further capture added **44 records** - 17 from the promoted feeds, 12 from uniform LaunchLab and Moonshot
+samples, and 15 from a later run that included Boop once its prefix range was fixed:
 
 | | After batch 2 | After this batch |
 | --- | --- | --- |
-| labelled | 91 | **120 of 200** |
-| rug | 54 | 74 |
+| labelled | 91 | **135 of 200** |
+| rug | 54 | 89 |
 | survivor | 16 | 19 |
 | unclear | 21 | 27 |
-| unclear share | 23% | 23% |
+| unclear share | 23% | **20%** |
 
 These records are deliberately **not** used to choose the detector's 30% threshold or to tune anything else.
 The first 91 were seen before the threshold was written; the new 29 give a small, still-too-small held-out
 check, and the session log says which batch came which round so a later reader can rebuild the split instead
 of trusting a sentence.
 
-## The Boop anomaly, recorded and left off
+## The Boop 'anomaly': a wrong assumption, corrected
 
-The third launchpad sampled was going to be Boop, and its limb matched **zero** accounts twice. That looked
-like a wrong offset, so the offset was verified directly: the bytes at 40 are a valid Tokenkeg mint
-(JsdAu...boop), and filtering on that account's own byte returns 7,513 accounts including the sample.
+Boop's limb matched zero accounts twice with random prefixes. I first recorded that as an RPC filtering
+anomaly, because one-character base58 patterns matched and two-character ones did not while LaunchLab and
+Moonshot accepted both. That explanation was wrong.
 
-But the pattern depends on the base58 length of the byte:
+Sampling the first byte at offset 40 across all **49,932** Boop accounts settled it:
 
-| byte | base58 | matches |
-| --- | --- | --- |
-| 4 | 5 | 7,513 |
-| 162 | 3o | **0** |
-| 183 | 4A | **0** |
-| 200 | 4T | **0** |
+| byte value | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| accounts | 7,506 | 7,492 | 7,615 | 7,535 | 7,513 | 7,699 | 4,572 |
 
-One-character patterns match; two-character patterns at this program and offset return nothing, while the
-same two-character shape works at LaunchLab's offset 205 and Moonshot's offset 24. That is an RPC filtering
-anomaly I cannot explain from outside, so Boop's limb is **disabled with the reason in the script** rather
-than silently adding nothing or sampling only mints whose first byte happens to encode to one character.
+**No account has a first mint byte outside 0..6.** Boop mint addresses are constrained by construction, so
+a random byte between 1 and 255 finds nothing almost every time, and bytes above 6 can never match. The
+filter was working; my sampler assumed a uniform distribution that this program does not produce.
+
+The sampler now draws prefixes from the correct range per pad (Boop 0..6, others 1..255) and the limb is
+back on. Prefix 1 matched 7,492 accounts and five labels were captured. The lesson is the same shape as the
+GoPlus one: when a public system looks broken, check the assumption before blaming the service.
 
 ## The decay evaluation, run for real
 

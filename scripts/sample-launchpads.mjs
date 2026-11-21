@@ -21,10 +21,9 @@ const each = Number(valueOf("--each", "5"));
 
 const PADS = [
   { name: "launchlab", program: "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj", size: 429, mintOffset: 205 },
-  // Boop is disabled: its mint offset verifies against a live curve, but a two-character base58 prefix at
-  // offset 40 returns zero accounts while the same shape works for LaunchLab and Moonshot. Until that RPC
-  // anomaly is understood, sampling it would silently add nothing.
-  // { name: "boop", program: "boop8hVGQGqehUK2iVEMEnMrL5RbjywRzHKBmBE7ry4", size: 125, mintOffset: 40 },
+  // Boop mints start with a byte in 0..6 by construction (49,932 accounts sampled: seven values, none above
+  // 6), so a random byte finds nothing and the sampler must draw from that range.
+  { name: "boop", program: "boop8hVGQGqehUK2iVEMEnMrL5RbjywRzHKBmBE7ry4", size: 125, mintOffset: 40, maxPrefix: 6 },
   { name: "moonshot", program: "MoonCVVNZFSYkqNXP6bxHLPL6QQJiMagDL3qcqUQTrG", size: 409, mintOffset: 24 },
 ];
 
@@ -47,7 +46,7 @@ if (existsSync(file)) {
 
 let written = 0;
 for (const pad of PADS) {
-  const prefix = [1 + Math.floor(Math.random() * 255)];
+  const prefix = [Math.floor(Math.random() * ((pad.maxPrefix ?? 255) + 1))];
   const body = { jsonrpc: "2.0", id: 1, method: "getProgramAccounts", params: [pad.program, { encoding: "base64", dataSlice: { offset: pad.mintOffset, length: 32 }, filters: [{ dataSize: pad.size }, { memcmp: { offset: pad.mintOffset, bytes: b58(Uint8Array.from(prefix)) } }] }] };
   let mints = [];
   try {
