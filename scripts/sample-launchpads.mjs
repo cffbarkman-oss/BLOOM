@@ -21,7 +21,10 @@ const each = Number(valueOf("--each", "5"));
 
 const PADS = [
   { name: "launchlab", program: "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj", size: 429, mintOffset: 205 },
-  { name: "boop", program: "boop8hVGQGqehUK2iVEMEnMrL5RbjywRzHKBmBE7ry4", size: 125, mintOffset: 40 },
+  // Boop is disabled: its mint offset verifies against a live curve, but a two-character base58 prefix at
+  // offset 40 returns zero accounts while the same shape works for LaunchLab and Moonshot. Until that RPC
+  // anomaly is understood, sampling it would silently add nothing.
+  // { name: "boop", program: "boop8hVGQGqehUK2iVEMEnMrL5RbjywRzHKBmBE7ry4", size: 125, mintOffset: 40 },
   { name: "moonshot", program: "MoonCVVNZFSYkqNXP6bxHLPL6QQJiMagDL3qcqUQTrG", size: 409, mintOffset: 24 },
 ];
 

@@ -96,18 +96,37 @@ Every sample is stratified by verifier in the file. Current cross-section:
 | --- | --- | --- | --- | --- |
 | promoted feeds, structured | 11 | 12 | 11 | 34 |
 | promoted feeds, first batch (prose) | 14 | 4 | 10 | 28 |
-| LaunchLab uniform (round 62) | 10 | 0 | 0 | 10 |
-| LaunchLab uniform (this round) | 6 | 0 | 0 | 6 |
-| Moonshot uniform | 6 | 0 | 0 | 6 |
-| **total** | **46** | **16** | **21** | **83** |
+| LaunchLab uniform | 20 | 0 | 0 | 20 |
+| Moonshot uniform | 10 | 0 | 0 | 10 |
+| **total** | **54** | **16** | **21** | **91** |
 
-**Twenty-two of twenty-two uniform launchpad samples are rug.** That is not the market; it is what an old pool
-sample with unknown age should look like when most launches are abandoned. The promoted feeds show 26%
-survival because paying for promotion selects for funded tokens.
+**Thirty of thirty uniform launchpad samples are rug.** That is not the market; it is what an old pool sample
+with unknown age should look like when most launches are abandoned. The promoted feeds show 26% survival
+because paying for promotion selects for funded tokens.
 
-The unclear share falling to 25% is an artefact of the mix, not a sharper market: uniform samples produce
+The unclear share falling to 23% is an artefact of the mix, not a sharper market: uniform samples produce
 decisive rug labels, so adding them lowers the unclear rate while making the dataset *less* representative of
 new launches. A detector scored on the pooled file would look better than it is.
+
+## The Boop anomaly, recorded and left off
+
+The third launchpad sampled was going to be Boop, and its limb matched **zero** accounts twice. That looked
+like a wrong offset, so the offset was verified directly: the bytes at 40 are a valid Tokenkeg mint
+(JsdAu...boop), and filtering on that account's own byte returns 7,513 accounts including the sample.
+
+But the pattern depends on the base58 length of the byte:
+
+| byte | base58 | matches |
+| --- | --- | --- |
+| 4 | 5 | 7,513 |
+| 162 | 3o | **0** |
+| 183 | 4A | **0** |
+| 200 | 4T | **0** |
+
+One-character patterns match; two-character patterns at this program and offset return nothing, while the
+same two-character shape works at LaunchLab's offset 205 and Moonshot's offset 24. That is an RPC filtering
+anomaly I cannot explain from outside, so Boop's limb is **disabled with the reason in the script** rather
+than silently adding nothing or sampling only mints whose first byte happens to encode to one character.
 
 ## The decay evaluation, run for real
 
