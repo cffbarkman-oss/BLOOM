@@ -1,0 +1,102 @@
+/**
+ * Blind audit sampling for rule-based labels.
+ *
+ * The 203 labels were decided by a rule, not a person. To check the rule, a human reviews a random sample
+ * without seeing the rule's verdict - the sheet carries the measurements and the capture time, the key stays
+ * separate. Agreement is then reported, including every disagreement rather than a rounded percentage.
+ */
+
+export interface AuditRecord {
+  mint: string;
+  verdict: "rug" | "survivor" | "unclear";
+  liquidityUsd?: number;
+  volume24hUsd?: number;
+  capturedAt?: number;
+  evidence?: string[];
+}
+
+export interface AuditSheetRow {
+  mint: string;
+  liquidityUsd: number | null;
+  volume24hUsd: number | null;
+  capturedAt: number | null;
+  evidence: string[];
+}
+
+export interface AuditSample {
+  sheet: AuditSheetRow[];
+  key: Array<{ mint: string; rule: "rug" | "survivor" | "unclear" }>;
+}
+
+function mulberry32(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
+
+export function sampleForAudit(records: AuditRecord[], size: number, seed: number): AuditSample {
+  if (!Number.isInteger(size) || size <= 0) throw new Error("audit size must be a positive integer");
+  if (records.length === 0) throw new Error("nothing to sample");
+  const pool = [...records];
+  const random = mulberry32(seed);
+  for (let index = pool.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1));
+    [pool[index], pool[swap]] = [pool[swap] as AuditRecord, pool[index] as AuditRecord];
+  }
+  const chosen = pool.slice(0, Math.min(size, pool.length));
+  return {
+    sheet: chosen.map((record) => ({
+      mint: record.mint,
+      liquidityUsd: record.liquidityUsd ?? null,
+      volume24hUsd: record.volume24hUsd ?? null,
+      capturedAt: record.capturedAt ?? null,
+      evidence: record.evidence ?? [],
+    })),
+    key: chosen.map((record) => ({ mint: record.mint, rule: record.verdict })),
+  };
+}
+
+export interface AuditAgreement {
+  total: number;
+  agree: number;
+  rate: number;
+  disagreements: Array<{ mint: string; rule: string; human: string }>;
+  /** Cohen's kappa on the decidable pairs only; null when one class is unused. */
+  kappa: number | null;
+}
+
+export function auditAgreement(
+  human: Array<{ mint: string; verdict: "rug" | "survivor" | "unclear" }>,
+  key: Array<{ mint: string; rule: "rug" | "survivor" | "unclear" }>,
+): AuditAgreement {
+  const byMint = new Map(key.map((entry) => [entry.mint, entry.rule]));
+  const disagreements: Array<{ mint: string; rule: string; human: string }> = [];
+  let total = 0;
+  let agree = 0;
+  let both = 0;
+  let agreeDecidable = 0;
+  let ruleRug = 0;
+  let humanRug = 0;
+  for (const entry of human) {
+    const rule = byMint.get(entry.mint);
+    if (rule === undefined) continue;
+    total += 1;
+    if (rule === entry.verdict) agree += 1;
+    else disagreements.push({ mint: entry.mint, rule, human: entry.verdict });
+    if (rule !== "unclear" && entry.verdict !== "unclear") {
+      both += 1;
+      if (rule === entry.verdict) agreeDecidable += 1;
+      if (rule === "rug") ruleRug += 1;
+      if (entry.verdict === "rug") humanRug += 1;
+    }
+  }
+  const observed = both === 0 ? 0 : agreeDecidable / both;
+  const expected = both === 0 ? 0 : (ruleRug / both) * (humanRug / both) + (1 - ruleRug / both) * (1 - humanRug / both);
+  const kappa = both === 0 || expected === 1 ? null : (observed - expected) / (1 - expected);
+  return { total, agree, rate: total === 0 ? 0 : agree / total, disagreements, kappa };
+}

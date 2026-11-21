@@ -14,7 +14,7 @@ surface with authentication, and an evaluation harness.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,047 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 32 targets. The code is **35 packages and 946 tests**, all offline.
+coverage audit of all 32 targets. The code is **35 packages and 949 tests**, all offline.
 
 ---
 
