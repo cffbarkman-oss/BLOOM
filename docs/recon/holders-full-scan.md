@@ -49,3 +49,17 @@ skipped, empty scan is empty not an error), plus the live scan above.
 - Token-2022 accounts with extensions still decode, because only the 165-byte prefix is read.
 - The default path remains the 20-account cap and says `truncated: true`; `--full` is opt-in because
   of the cost.
+## Token-2022 was being filtered out, silently
+
+The full scan filtered both token programs with `dataSize: 165`, the base token-account length. While
+scoring the holder detector, a labelled pump mint returned **zero** SPL accounts - the mint is owned by the
+Token-2022 program, and the same scan there returned three accounts. That exposed the flaw: **Token-2022
+accounts carrying extensions are longer than 165 bytes**, so a size filter drops them without an error.
+
+For any Token-2022 launch - which, per docs/recon/origin-fresh-launch.md, is what pump.fun creates - the
+holder set could omit exactly the accounts that had extensions. The scan now filters by **mint only**;
+decodeTokenAccount already accepts longer buffers and reads the base fields, and aggregation skips anything
+whose mint does not match.
+
+A regression test builds a 200-byte Token-2022 account with 35 extension bytes and asserts it is scanned,
+decoded, and counted - so the filter cannot quietly come back.

@@ -5,8 +5,9 @@ import { PublicKey, decodeTokenAccount } from "@bark/solana";
  * Full holder sets, not the top twenty.
  *
  * getTokenLargestAccounts caps at 20 accounts. The only public-RPC route to every holder is
- * getProgramAccounts on the token programs, filtered by mint and the 165-byte account size. That is
- * one scan per mint: expensive, rate-limited on public endpoints, and honest about both.
+ * getProgramAccounts on the token programs, filtered by mint alone. The size filter is deliberately absent:
+ * Token-2022 accounts carrying extensions are longer than 165 bytes, and a dataSize filter would drop them
+ * silently. That is one scan per mint: expensive, rate-limited on public endpoints, and honest about both.
  *
  * Token accounts are aggregated by owner, because a holder may own several accounts. Amounts are base
  * units; the caller divides by the mint supply.
@@ -62,7 +63,8 @@ export async function fetchFullHolders(rpc: SolanaRpc, mint: string): Promise<Fu
   for (const programId of [SPL_TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID]) {
     const rows = await rpc.getProgramAccounts(programId, {
       encoding: "base64",
-      filters: [{ dataSize: 165 }, { memcmp: { offset: 0, bytes: mint } }],
+      // no dataSize: Token-2022 extension accounts are longer than the 165-byte base layout
+      filters: [{ memcmp: { offset: 0, bytes: mint } }],
     });
     for (const row of rows as ProgramAccount[]) {
       try {

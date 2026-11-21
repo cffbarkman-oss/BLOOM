@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aggregateTokenAccounts } from "../src/full-holders.js";
+import { encodeBase58 } from "@bark/solana";
+import type { SolanaRpc } from "@bark/solana";
+import { fetchFullHolders, aggregateTokenAccounts, TOKEN_2022_PROGRAM_ID } from "../src/full-holders.js";
 
 const MINT = "MintA";
 
@@ -26,4 +28,24 @@ test("other mints and zero balances are skipped, not counted as holders", () => 
 
 test("an empty scan is an empty set, not an error", () => {
   assert.deepEqual(aggregateTokenAccounts([], MINT), { holders: [], skipped: 0 });
+});
+test("a Token-2022 account with extension bytes is scanned, not filtered out", async () => {
+  const mintBytes = Uint8Array.from({ length: 32 }, (_, index) => index + 1);
+  const ownerBytes = Uint8Array.from({ length: 32 }, (_, index) => 200 - index);
+  const base = Buffer.alloc(165);
+  Buffer.from(mintBytes).copy(base, 0);
+  Buffer.from(ownerBytes).copy(base, 32);
+  base.writeBigUInt64LE(123n, 64);
+  const extended = Buffer.concat([base, Buffer.alloc(35, 1)]);
+  const rpc = {
+    getProgramAccounts: async (programId: string) =>
+      programId === TOKEN_2022_PROGRAM_ID
+        ? [{ pubkey: "11111111111111111111111111111111", account: { data: [extended.toString("base64"), "base64"] } }]
+        : [],
+  } as unknown as SolanaRpc;
+  const result = await fetchFullHolders(rpc, encodeBase58(mintBytes));
+  assert.equal(result.accountsScanned, 1);
+  assert.equal(result.holders.length, 1);
+  assert.equal(result.holders[0]?.amount, 123n);
+  assert.equal(result.holders[0]?.owner, encodeBase58(ownerBytes));
 });
