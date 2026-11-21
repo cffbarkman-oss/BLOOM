@@ -23,7 +23,18 @@ page cap, and reports which. `programIdsFromParsedTransaction` collects program 
 inner instructions, deduplicated. `findOriginPrograms` ties them together and reads the earliest
 transaction reachable.
 
-## What the live run shows, and does not
+## Names, and unknowns
+
+Program ids are printed with the name this repository has verified, or with the word **unknown**:
+
+```
+programs   system program (1111...), pump.fun (6EF8...), associated token account (ATok...),
+           Token-2022 program (Tokenz...), pump fee program (pfee...)
+```
+
+The registry (packages/market-intel/src/programs.ts) carries a source for every id - a decoder, an official IDL
+or a recorded transaction creation walk. An id that is absent stays `unknown` rather than being guessed at;
+that is how 7JwTi9... was reported on the fresh-launch walk, and refusing to name it was the right answer.
 
 The oldest reachable transaction for this Believe token invokes **PumpSwap** (pAMMBay...) and a fee
 program pfeeUx..., not a Believe-specific launch program. That is consistent with the token having

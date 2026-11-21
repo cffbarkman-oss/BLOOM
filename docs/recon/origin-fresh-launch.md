@@ -32,7 +32,8 @@ The first two-page walk ended on a transaction invoking
 (owner BPFLoaderUpgradeab1e...). It is not the launcher - the creation transaction does not mention it - and
 it appears inside the trading history of a six-minute-old token. Most plausible reading: a bot or bundler
 active in the first trades. **It is not attributed here**, because an executable account proves only that
-someone deploys code.
+someone deploys code. The origin command now says so in the output: ids in the registry print with their
+verified name, and this one prints as `unknown 7JwTi9...`.
 
 ## What this validates, and what it does not
 
