@@ -41,30 +41,38 @@ detector scoring 50% vs 100% on two sources in one call, and alwaysRug's shape. 
 caught the adapter bug - the file stores `verdict`, the scorer reads `label`, so the first table was all
 n/a; the fix is a two-line adapter and the rerun is above.
 
-## A real detector, and why n=6
+## A real detector, all 70 labels
 
-Detector: flag rug when the top ten **owners** hold at least 30% of supply. Three findings came before the
-first sweep:
+Detector: flag rug when the top ten **owners** hold at least 30% of supply. Four findings shaped the run:
 
-1. **GoPlus is not a holder source for fresh launches.** It returned code 1 with `holders: []` for a labelled
-   pump mint and ten holders for BONK. That is not rate limiting; the index simply has no holder data for
-   these tokens yet.
-2. **These mints are Token-2022.** A scan of the SPL token program returned zero accounts for a labelled
-   mint; the mint's owner is Tokenz and the same scan there returned three. A dataSize filter of 165 would
-   also have silently dropped accounts carrying extensions, so the scorer scans with the mint filter only.
-3. **The public RPC throttles the scan.** Twelve mints at 500ms spacing produced six scored and six
-   "Too many requests for a specific RPC call" skips.
+1. **GoPlus is not a holder source for fresh launches.** Code 1 with `holders: []` for a labelled pump mint,
+   ten holders for BONK. Not rate limiting - the index has no holder data for these tokens yet.
+2. **These mints are Token-2022.** An SPL scan returned zero accounts; the mint owner is Tokenz and the same
+   scan there returned three. A dataSize filter of 165 would also have dropped accounts with extensions, so
+   the scorer scans with the mint filter only.
+3. **Cadence was the throttle.** 500ms spacing hit `Too many requests` after six mints; 1.7s spacing scored
+   70 of 70 with zero skips.
+4. **The mint's owner halves the work.** Reading the mint account names its token program, so each mint costs
+   one getAccountInfo and one getProgramAccounts instead of three calls across both programs.
 
-The six that completed:
+Final result:
 
 | Source | n | precision | recall |
 | --- | --- | --- | --- |
-| promoted feeds | 6 | 100.0% | 100.0% |
+| promoted feeds | 40 | **72.7%** | 100.0% |
+| uniform launchpad sample | 30 | 100.0% | 100.0% |
+| pooled | 70 | **85.7%** | 100.0% |
 
-**That is a sliver, not a benchmark.** Six promoted launches, all labelled rug, all flagged: a detector that
-could be right by construction. It establishes that the pipeline works end to end and nothing else.
+Against the always-rug baseline on the same promoted set (60.0%), the detector lifts precision by **12.7
+points** - and flags **33 of 40** promoted launches, so it is a loose filter, not a ranking. Recall of 100%
+on that population says it catches every rug in the sample; it says nothing about survivors it would wave
+through, because 100% recall here means it also flags nine survivors.
+
+**The uniform 100% is still a base-rate artefact**, and the pooled 85.7% is still a mix-weighted number.
+The only figure with a claim on skill is the 72.7% on promoted feeds at n=40 - one stratum, one threshold,
+no cross-validation.
 
 ## Next step
 
-Run the same script at a cadence the public endpoint tolerates - minutes between mints, resumed with --limit
-and --delay - or with a key. A precision figure below n=50 per stratum would not be worth publishing.
+Tune nothing on this set: split it, or collect a second batch, before touching the 30% threshold. A
+detector that flags 82% of launches at 72.7% precision is a candidate feature, not a product.

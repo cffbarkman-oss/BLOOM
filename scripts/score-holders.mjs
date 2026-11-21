@@ -42,16 +42,15 @@ for (const row of (limit > 0 ? decidable.slice(0, limit) : decidable)) {
     const mintData = Buffer.from(mintAccount.value.data[0], "base64");
     const supply = mintData.readBigUInt64LE(36);
     if (supply === 0n) { skipped.push([row.mint, "zero supply"]); continue; }
+    const program = mintAccount.value.owner;
+    if (!TOKEN_PROGRAMS.includes(program)) { skipped.push([row.mint, "mint owner is not a token program"]); continue; }
     const byOwner = new Map();
-    for (const program of TOKEN_PROGRAMS) {
-      const accounts = await rpc("getProgramAccounts", [program, { encoding: "base64", dataSlice: { offset: 0, length: 72 }, filters: [{ memcmp: { offset: 0, bytes: row.mint } }] }]);
-      for (const entry of accounts) {
-        const data = Buffer.from(entry.account.data[0], "base64");
-        const owner = data.subarray(32, 64).toString("hex");
-        const amount = data.readBigUInt64LE(64);
-        byOwner.set(owner, (byOwner.get(owner) ?? 0n) + amount);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 150));
+    const accounts = await rpc("getProgramAccounts", [program, { encoding: "base64", dataSlice: { offset: 0, length: 72 }, filters: [{ memcmp: { offset: 0, bytes: row.mint } }] }]);
+    for (const entry of accounts) {
+      const data = Buffer.from(entry.account.data[0], "base64");
+      const owner = data.subarray(32, 64).toString("hex");
+      const amount = data.readBigUInt64LE(64);
+      byOwner.set(owner, (byOwner.get(owner) ?? 0n) + amount);
     }
     const top = [...byOwner.values()].sort((a, b) => (a > b ? -1 : a < b ? 1 : 0)).slice(0, 10).reduce((sum, value) => sum + value, 0n);
     const share = Number((top * 10_000n) / supply) / 10_000;
