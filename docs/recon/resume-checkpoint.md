@@ -13,7 +13,7 @@ conversation; the next session can start from this file alone.
 | Tree | clean |
 | Labels | 203 of 200 (155 rug, 19 survivor, 29 unclear; 14% unclear) |
 | Recon docs | 41 files under docs/recon |
-| Goal | active, 84 rounds started of 200; **round 85 is next** |
+| Goal | **paused** at revision 3, 85 rounds started of 200; the next round follows the counter |
 
 ## What is done
 
@@ -33,7 +33,7 @@ conversation; the next session can start from this file alone.
 - **Evidence tooling**: `origin` walker validated end-to-end on a six-minute-old pump.fun launch (creation
   reached in six pages), program-label registry with provenance, cross-checked against decoders.
 
-## Round 85, planned work (not started)
+## Next round, planned work (not started)
 
 Move the program-id cross-check from the CLI test into `@bark/integration` so it can also cover the ids held
 by `@bark/bags` (Meteora DAMM v2, DBC) and `@bark/pumpswap`, not just venues and pump.fun.
@@ -69,4 +69,5 @@ node packages/cli/dist/src/main.js label status
 node scripts/index.mjs && npm run check
 ```
 
-If the goal is disarmed after the pause, a direct "Continue" is the human request that allows re-arming it.
+The goal was paused at revision 3 by the pause request. A direct "Continue" is the human request that
+allows re-arming it; check `get_goal` for the current revision before resuming.
