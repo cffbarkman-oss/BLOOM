@@ -26,6 +26,30 @@ to read.
 - **A published confusion matrix.** Top-10 holders >= 30%: 72.7% precision on promoted at n=40, 80.0% on the
   held-out 11. Owners < 50: 100% precision at 18.8% recall. Mint/freeze authority: a constant, no variance.
 
+## The confusion matrix, on every decidable label
+
+Three rules, one pass over the accounts, 174 decidable labels (51 promoted, 123 uniform; the 29 unclear are
+never scored).
+
+| Rule | Promoted precision | Promoted recall | Uniform precision | Uniform recall |
+| --- | --- | --- | --- | --- |
+| top-10 owners >= 30% | **74.4%** | 100% | 100% | 100% |
+| fewer than 50 owners | **100%** | **18.8%** | 100% | 96.7% |
+| union of both | **74.4%** | 100% | 100% | 100% |
+
+The always-rug baseline on the promoted stratum is **62.7%** (32 of 51), so the concentration rule lifts
+precision by 11.7 points while flagging 43 of 51. The owner-count rule lifts it by 37.3 points but finds only
+six of the 32 rugs.
+
+**The union equals the share rule again**, now at 174 labels rather than 23. The two earlier batches said the
+same; three independent views agree that the owner-count signal is a subset of what concentration already
+flags. The complement hypothesis is dead on the available data, and the doc that proposed it is corrected by
+this result rather than quietly dropped.
+
+One number worth noticing: the uniform stratum scores 100% precision for every rule, including one that flags
+96.7% of it. That is not evidence of skill. Uniform launchpad samples are a population where almost everything
+is negative, and a rule that says "rug" there is trivially right.
+
 ## What it does not mean
 
 **These are not hand labels.** A person was supposed to decide rug or survivor; instead a rule decided from
