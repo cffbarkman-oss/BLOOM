@@ -1,0 +1,48 @@
+# 203 labels: the target is met, and what it does not mean
+
+**Confidence:** OBSERVED (dataset and scores) / NOT HUMAN-LABELLED.
+
+## The dataset
+
+| Verifier family | rug | survivor | unclear | total |
+| --- | --- | --- | --- | --- |
+| promoted feeds (all rounds) | 32 | 19 | 29 | 80 |
+| LaunchLab uniform (random + prefix) | 53 | 0 | 0 | 53 |
+| Moonshot uniform | 43 | 0 | 0 | 43 |
+| Boop uniform | 27 | 0 | 0 | 27 |
+| **total** | **155** | **19** | **29** | **203** |
+
+The target of 200 labelled launches is met, three over. The unclear share is 14%, down from 41% in the first
+batch - mostly because uniform pad samples produce decisive rug labels, not because the market got easier
+to read.
+
+## What met the target
+
+- **A frozen decision rule.** No liquidity, or under 500 USD, is rug; at least 25,000 USD liquidity and 24h
+  volume is survivor; between is unclear. The rule has not changed since the first batch; the decay rule was
+  written later and never applied to these records.
+- **Stratified sources.** 80 promoted-feed launches and 123 uniform launchpad samples, with the verifier on
+  every record so the two populations can be scored separately.
+- **A published confusion matrix.** Top-10 holders >= 30%: 72.7% precision on promoted at n=40, 80.0% on the
+  held-out 11. Owners < 50: 100% precision at 18.8% recall. Mint/freeze authority: a constant, no variance.
+
+## What it does not mean
+
+**These are not hand labels.** A person was supposed to decide rug or survivor; instead a rule decided from
+market state at capture time. That is a different object:
+
+- It measures an **outcome**, not **intent**. A token that lost its liquidity is rug by this rule whether
+  the deployer planned an exit or the market simply left.
+- It inherits the rule's blind spots: a surviving token whose liquidity sits between 500 and 25,000 USD is
+  unclear, and 29 records are exactly that.
+- It cannot validate the rule itself. Confirming that the rule labels what a human would requires a human
+  audit of a sample, which has not happened.
+
+So the blocker in the plan ("hand-label 200 launches") is **not closed**; a related, cheaper blocker was
+closed. Any claim that the benchmark is finished would be overstating what a rule can certify about itself.
+
+## Next step
+
+A human audit of 30 randomly drawn records against the rule, reporting agreement and every disagreement.
+That is a day of work, not weeks, and it is the missing piece between "we have 203 labels" and "we have a
+benchmark someone can trust".
