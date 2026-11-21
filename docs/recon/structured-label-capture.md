@@ -60,6 +60,28 @@ The survivor share rising to 26% is expected from a boosted feed: paying to prom
 tokens that have money behind them. **This is still not a random sample** - every source is a paid or
 promoted listing - and a benchmark built only on them will overstate how often launches survive.
 
+## Third source: a uniform LaunchLab sample, and the base rate it exposes
+
+The two DexScreener feeds are paid listings, so a non-promoted source was needed. LaunchLab has no timestamp
+on its PoolState (the epoch field is a counter, 984 on the sampled pool, not a unix time), but a one-byte
+mint-prefix filter lets getProgramAccounts return a uniform slice of the 1.5M pools without paging. Prefix 18
+matched 6,626 pools; ten unlabelled mints were captured.
+
+**All ten were rug by the rule**: no pair or under 500 USD of liquidity. That is the opposite of the boosted
+feeds, where 26% survived.
+
+| Source | Labelled | Survivors |
+| --- | --- | --- |
+| promoted feeds (profiles, boosts) | 61 | 16 (26%) |
+| uniform LaunchLab sample | 10 | **0** |
+
+Both numbers are true and neither is the population rate. Promoted feeds select for funded launches; a pool
+sample with unknown age selects for the many pools that were abandoned after their sale window. **Pooling them
+into one precision figure without stratifying by source would average two different populations** - the
+dataset now records the verifier per record so a scorer can split them.
+
+Totals: **71 of 200** - 34 rug, 16 survivor, 21 unclear (30%).
+
 ## The decay evaluation, run for real
 
 `scripts/label-decay.mjs` reads the structured records, fetches current liquidity, and runs decayLabel
