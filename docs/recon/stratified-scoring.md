@@ -91,8 +91,29 @@ deliver at this size.
 The threshold was **not changed** after seeing these numbers, and the doc says so because that is the rule
 that makes the next batch meaningful.
 
+## Second detector: authorities, and a null result worth keeping
+
+The mint and freeze authorities are the classic token-safety signal: a live mint authority can print supply,
+and a live freeze authority can stop holders selling. The detector flags rug when either is still set. One
+mint read per label, no threshold, 93 of 93 decidable records scored.
+
+| Source | n | precision | recall |
+| --- | --- | --- | --- |
+| promoted feeds | 51 | n/a | **0.0%** |
+| uniform launchpad sample | 42 | n/a | **0.0%** |
+| pooled | 93 | n/a | **0.0%** |
+
+Precision is undefined because the detector never predicted rug; recall is zero because there were rugs. **No
+mint in the sample retains either authority.** On this population the classic safety check is a constant, and
+a constant cannot discriminate - not because the check is wrong, but because launchpads revoke both
+authorities at creation as a matter of course.
+
+That is a useful negative: a UI that shows "mint authority: revoked" as a risk signal is showing the
+baseline, not a differentiator. The same flags matter for copycat tokens and older mints, which is why the
+GoPlus risk factors in the token page remain useful - but for fresh launches they carry no information.
+
 ## Next step
 
 No tuning until there are more held-out decidable records per stratum - at least 50, ideally collected on a
 different day so the market regime can differ too. A detector that flags 82% of launches at 72.7-80% precision
-is a candidate feature, not a product.
+is a candidate feature, not a product; a constant like authorities is not a detector at all.
