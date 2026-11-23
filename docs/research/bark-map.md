@@ -2342,7 +2342,7 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT (milli-bps) |
 | Public API | V | ? | ? | V | ? | - | V | V | partial (HTTP server) |
 | Mobile app | V | ? | ? | ? | ? | ? | V | V | not built |
-| Telegram surface | V | ? | V | ? | V | - | - | - | partial (payloads) |
+| Telegram surface | V | ? | V | ? | V | - | - | - | partial (payloads, command parser) |
 | MEV protection, documented | ? | ? | ? | - | ? | - | - | - | O (policy per order) |
 | On-chain events published | - | - | - | - | - | V | n/a | - | BUILT (own) |
 | Chain-native venue pricing | ? | ? | ? | ? | ? | ? | ? | ? | BUILT |
@@ -2451,7 +2451,7 @@ way the ledger does: by **who can unblock it**.
 | data | stream, chart, indexer, runner, server, api | event contract, candles, reference indexer, file store, HTTP read routes, route table |
 | surface | tokenpage, embed, wallet, cli | view-model, signed embed, capability checks, commands |
 
-Verified by: **1041 unit tests**, a **20-test system suite**, an **18-step e2e**, live decoding of
+Verified by: **1044 unit tests**, a **20-test system suite**, an **18-step e2e**, live decoding of
 mainnet transactions, and a launch executed on a local validator with four on-chain assertions.
 
 ### Now, part 1 - the five things a credential or a machine unblocks

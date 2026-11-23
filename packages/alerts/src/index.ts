@@ -20,3 +20,4 @@ export * from "./liquidity-watch.js";
 export * from "./liquidity-delivery.js";
 export * from "./sentiment-alert.js";
 export * from "./sentiment-delivery.js";
+export * from "./telegram-commands.js";
