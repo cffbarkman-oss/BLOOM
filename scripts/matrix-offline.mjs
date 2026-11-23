@@ -12,6 +12,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { confusionCounts, countsBySource } from "../packages/eval/dist/src/scoring.js";
 
+// Piping into head closes stdout early; that is a normal way to read a table, not an error.
+process.stdout.on("error", (error) => {
+  if (error.code === "EPIPE") process.exit(0);
+  throw error;
+});
+
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] ?? fallback : fallback; };
 const file = valueOf("--file", "labels.jsonl");
