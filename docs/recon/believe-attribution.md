@@ -55,7 +55,15 @@ archive. What the 1.4 MB of JavaScript showed:
 
 **Inference, marked as such:** the browser never talks to a Solana RPC. Signing is delegated to Turnkey and
 chain access goes through Believe's own API, so a launch program id would live server-side or in the four
-chunks the archive did not keep. That is a finding about the frontend architecture, not an attribution, and
+chunks the archive did not keep.
+
+A follow-up recovered **seven of the missing chunks** from later captures (largest 262 KB), after the archive
+began resetting connections and the fetch had to be paced. The result was negative and now better evidenced:
+**no program id, no RPC host, no launch-related identifier** (`launchpad`, `bonding`, `meteora`, `programId`)
+in any of the 23 chunks retrieved. Four strings decode to 32 bytes, but they are hex constants (`ffff...`,
+`45c8...`) with no code context, not program addresses. Fifteen minutes of archive work produced architecture,
+not attribution, and the honest end state is the same as the start: **Believe's program is not public in its
+client.** That is a finding about the frontend architecture, not an attribution, and
 it does not justify a decoder.
 
 ## What would settle it
