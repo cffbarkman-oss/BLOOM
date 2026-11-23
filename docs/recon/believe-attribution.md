@@ -47,7 +47,7 @@ archive. What the 1.4 MB of JavaScript showed:
 
 | Finding | Evidence |
 | --- | --- |
-| Embedded-wallet signing via **Turnkey** | `https://auth.turnkey.com` appears in the bundle |
+| Embedded-wallet signing via **Turnkey** | the Turnkey auth host appears in the bundle |
 | A shipped mobile app | App Store link `id6737437664` |
 | Backend codegen endpoints | `/api/v1/noop-codegen-anchor`, `/api/v1/test_rate_limits` |
 | **No Solana RPC host** | zero occurrences of helius, yellowstone, birdeye, dexscreener, jupiter or an RPC URL |
