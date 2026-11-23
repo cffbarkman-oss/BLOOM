@@ -28,12 +28,20 @@ just-created pools should look like, since most die before anyone trades them.
 
 ## A launchpad the brief does not name: stonkfun
 
-The feed returned a venue id **stonkfun** and one of its pools. That is a new launchpad not in the twenty-one
-named targets, found by reading a public feed rather than by looking for it. Its sampled token was rug by the
-rule at capture. **Its program is not decoded:** the venue id is Gecko's label for the dex, and the pool's owner
-program can only be confirmed with an RPC call, which this environment cannot make. It is recorded as a lead,
-not as a decoded venue - and the map's build list asked for any new launchpad found, so the honest answer is
-that one was found and not yet decoded.
+The feed returned a venue id **stonkfun** and one of its pools. That is a launchpad not in the twenty-one named
+targets, found by reading a public feed rather than by looking for it. Its sampled token was rug by the rule at
+capture.
+
+A web search for the product found a documented answer without an RPC call: Bitquery's API page for StonkFun
+states that **new launches run on Raydium LaunchLab and graduate into Raydium CPMM**, with older launches opening
+CLMM pools directly, and that it indexes "all three programs" - the same LaunchLab program LetsBonk uses. It also
+describes the product's twist: a launch is **paired with a tokenized stock, pre-IPO token, crypto asset or SOL**,
+which is the xStocks side of its own API.
+
+So the venue question is answered: **StonkFun is a front end and a stock-pairing layer over Raydium LaunchLab,**
+whose decoder is already chain-confirmed in this repository. What remains undecoded is the pairing layer and any
+StonkFun-specific program - and that needs the pool's owner account, which needs an RPC. The honest status is:
+launch venue known from third-party documentation (OBSERVED, not chain-verified here), pairing layer unknown.
 
 ## Evidence
 
