@@ -2571,7 +2571,7 @@ commits record what moved inside it. docs/ledger-stability.md is the measurement
 | 7 | Label store and sources | #13 | partial-code | persist @bark/labels, wire the clusterer |
 | 8 | Honeypot at signing | #19 | partial-deploy | a funded account to run the simulation |
 | 9 | Latency in production | #20 | partial-deploy | measured on one live run; measure under load |
-| 10 | Detector benchmark | #25 | partial-human | hand-label 200 launches; intake, export, audit and cost are built |
+| 10 | Detector benchmark | #25 | partial-human | a person audits the blind 30-record sheet; 203 rule-based labels, a decay pass and a partial matrix exist |
 | 11 | Decoder layer | #1 | built | - |
 | 12 | Execution state machine | #4 | built | - |
 | 13 | Decaying fee schedule | #6 | built | - |
@@ -2587,6 +2587,16 @@ commits record what moved inside it. docs/ledger-stability.md is the measurement
 | 23 | Embedded wallet choice | #22 | partial-deploy | express one real policy per provider |
 | 24 | Graduated-token coverage | #15 | built | - |
 | 25 | Launch discovery feed | #14 | built | - |
+
+**Status note, round 115.** Item 10's evidence moved but its status did not: the dataset reached **203
+rule-based labels** across two market days, a decay pass at the 24-hour horizon relabelled seven, and the
+confusion matrix was recomputed on **72 of 191** decidable mints before the public RPC throttled the host
+(docs/recon/benchmark-200.md). A blind 30-record audit sheet and its agreement tool are built
+(docs/recon/label-audit-protocol.md). It stays **partial-human** because no person has audited the rule, which
+is the one thing that would move it. Item 25 gained a paced discovery and watchlist path
+(docs/recon/liquidity-drop-alert.md), and item 18 recorded that mint and freeze authorities are a constant on
+fresh launches rather than a discriminator. No other status changed, and the ledger is the authority rather
+than this paragraph.
 
 **The widget is built and unranked.** @bark/embed ships the signed contract, the allowlist and the
 kill switch, but it cannot go live before #3 (the renderer) exists. It belongs immediately after
