@@ -57,6 +57,14 @@ launch venue known from third-party documentation (OBSERVED, not chain-verified 
 - Over three pages the feed showed pump.fun and Meteora DBC frequently, stonkfun once, and no Raydium LaunchLab
   pools in that window - a window, not a claim about the venue.
 
+## The feed rate-limits too
+
+An eight-page sweep for non-SOL quote assets captured **21 stock-quoted pools**, but its sixth page returned
+**429 Too Many Requests**, and a follow-up sweep was refused on page 1. The sampler already paces one request
+per page and one per token; repeated runs in a day still trip the limit. The response was to stop, not to add a
+jittered retry loop: the feed is a public service, and the data it produced is already recorded in
+docs/evidence/gecko-quote-assets.json. Any future sweep starts after the limit window, not inside it.
+
 ## Limits
 
 GeckoTerminal is rate-limited (the script paces one request per page and one per token), the feed is paginated,

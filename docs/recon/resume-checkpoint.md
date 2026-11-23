@@ -10,7 +10,7 @@ the state.
 | HEAD | see `git log -1`; this commit is the tip |
 | CI | green on every pushed commit |
 | Tests | **1023 unit + 18 system**, 56 CLI cases, 24 gates |
-| Labels | **258** - 191 rug, 22 survivor, 45 unclear (213 decidable); **27 untimed early rows** documented |
+| Labels | **279** - 210 rug, 22 survivor, 47 unclear (232 decidable); **27 untimed early rows** documented |
 | Recon docs | **66** under docs/recon, 63 confidence-labelled plus 3 named navigation exceptions |
 | Competitors | **21 of 21 named** have a doc; coverage enforced by test |
 | Goal | active, round 150 of 200 |
@@ -38,27 +38,3 @@ the state.
 ## Open, and why
 
 - **RPC-throttled work:** the matrix on 213 decidable labels, new uniform samples, fresh decoder fixtures and live
-  holder scans. The scorer is paced and resumable; failures are cached for retry. No TLS or DNS workaround.
-- **Human audit** of the 30-record sheet: the only thing that moves claim 25 past partial-human.
-- **Live stream transport:** a Yellowstone/Helius client behind the tested provider interface.
-- **Live X ingestion:** needs a licensed key, a storage policy and a retention decision.
-- **Execution-path gaps for BullX, Padre, Trojan, Bloom:** no session, no docs; certificate and bundle evidence
-  only, and each profile says so.
-
-## Next steps, in order
-
-1. When the RPC path allows: `node scripts/score-signals.mjs --new-limit 60 --max-per-minute 20` until coverage
-   completes, then replace the dated matrix in docs/recon/benchmark-200.md.
-2. Re-run the uniform sampler to balance the promoted-heavy batch.
-3. A person fills docs/audit/labels-audit-sheet.jsonl, then `node scripts/audit-agree.mjs`.
-4. Wire a real stream provider and backfill scheduler behind the documented interface.
-
-## Verify before working
-
-```
-git log --oneline -1 && git status --porcelain
-node packages/cli/dist/src/main.js label status
-node scripts/index.mjs && npm run check
-curl -s -m 8 -o /dev/null -w '%{http_code}' -H 'content-type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' https://api.mainnet-beta.solana.com
-```

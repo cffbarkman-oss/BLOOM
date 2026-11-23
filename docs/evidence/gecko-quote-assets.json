@@ -1,0 +1,190 @@
+{
+  "source": "GeckoTerminal new_pools pages 1-8, 2026-11-23 (partly rate-limited)",
+  "pools": [
+    {
+      "name": "Gruk / SPCX",
+      "dex": "pump-fun",
+      "base": "ACEynQvuMGx29qRxXpGpsh3DnongvZZxjWu95xYzrBLv",
+      "quote": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+      "reserveUsd": null,
+      "createdAt": "2026-11-23T16:19:55Z"
+    },
+    {
+      "name": "BURST / NVDAx",
+      "dex": "pump-fun",
+      "base": "DKcZNB3859Q6ERdsp3YKhzgYBQGG3bP18tkV1Wshpump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": null,
+      "createdAt": "2026-11-23T16:19:51Z"
+    },
+    {
+      "name": "NGMI / NVDAx",
+      "dex": "pump-fun",
+      "base": "8ner7WsqVP3HYAvLG5tT7Kas35ePfbLju4zURLUkchip",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": null,
+      "createdAt": "2026-11-23T16:19:49Z"
+    },
+    {
+      "name": "Jensen / NVDAx",
+      "dex": "pump-fun",
+      "base": "EkLqjWt2a9DAV5AZAwnaXvGZBUF2NRuTiQ9tpaopump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2475.18838818947",
+      "createdAt": "2026-11-23T16:19:45Z"
+    },
+    {
+      "name": "Protected / sexcoin",
+      "dex": "pump-fun",
+      "base": "3scSCw2hReNhiSk5rCN5FgAVNLM1ErShJmGkNMFKpump",
+      "quote": "42uiGgChB5gn1817XmAytoo6hR96WsSXCA3MipCipump",
+      "reserveUsd": "1375.52397172687",
+      "createdAt": "2026-11-23T16:19:43Z"
+    },
+    {
+      "name": "BURSTCOIN / NVDAx",
+      "dex": "pump-fun",
+      "base": "4zBJxf1ZMQjAhyxtuDp7Q7yumeJZnMFEVMBo9tLpump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "3842.2161",
+      "createdAt": "2026-11-23T16:19:40Z"
+    },
+    {
+      "name": "Gruk / SPCX",
+      "dex": "pump-fun",
+      "base": "4iUBy4EhHRhtAjRquSht7LPkEygVGK4z9hsdUNpm356u",
+      "quote": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+      "reserveUsd": "3171.3402",
+      "createdAt": "2026-11-23T16:19:38Z"
+    },
+    {
+      "name": "JORDAN / NVDAx",
+      "dex": "pump-fun",
+      "base": "FfzdKbGY5ucBR8L16rJCLy6fMRu2RSUfr9cKHqBRpump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2466.9635",
+      "createdAt": "2026-11-23T16:18:00Z"
+    },
+    {
+      "name": "JENSEN / NVDAx",
+      "dex": "pump-fun",
+      "base": "vQkRaQDtrVYPcoNPyCAc5ChwUd9ED3dYWnknXBLpump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2453.1317",
+      "createdAt": "2026-11-23T16:18:00Z"
+    },
+    {
+      "name": "Geninus / FRONTIER",
+      "dex": "pump-fun",
+      "base": "3H8M6FZfNfrLnY7uQfHwrdpqjHEGBr23VAmZBV46jC7E",
+      "quote": "58QyXQ1UDgHh64EiTsCeevVM9cLPqBDNf3qZE6EdfUhZ",
+      "reserveUsd": "2385.3392",
+      "createdAt": "2026-11-23T16:17:57Z"
+    },
+    {
+      "name": "JENSEN / NVDAx",
+      "dex": "pump-fun",
+      "base": "6kj9bStEMvBERdkjme2TU4GPvppXhJ4a3gGE42suuRXv",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2516.5568",
+      "createdAt": "2026-11-23T16:17:47Z"
+    },
+    {
+      "name": "JORDAN / NVDAx",
+      "dex": "pump-fun",
+      "base": "HLzXw7JC9wNoPKz2FF4Zmz3JZHVEzG5QB76LKd6ypump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "4741.8924",
+      "createdAt": "2026-11-23T16:18:52Z"
+    },
+    {
+      "name": "NGMI / NVDAx",
+      "dex": "pump-fun",
+      "base": "5v9eLUAWDK4RdK56sTT1RsZWCQ1URJSMvttwZCWwzfzU",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2645.1565",
+      "createdAt": "2026-11-23T16:18:49Z"
+    },
+    {
+      "name": "NGMI / NVDA",
+      "dex": "pump-fun",
+      "base": "jE98gT6X69aTxN18CCLHbLtjwerkJ15NRgywfDtpump",
+      "quote": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+      "reserveUsd": "4189.8008",
+      "createdAt": "2026-11-23T16:18:28Z"
+    },
+    {
+      "name": "JORDAN / NVDAx",
+      "dex": "pump-fun",
+      "base": "FfzdKbGY5ucBR8L16rJCLy6fMRu2RSUfr9cKHqBRpump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2466.9635",
+      "createdAt": "2026-11-23T16:18:00Z"
+    },
+    {
+      "name": "JENSEN / NVDAx",
+      "dex": "pump-fun",
+      "base": "vQkRaQDtrVYPcoNPyCAc5ChwUd9ED3dYWnknXBLpump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2453.1317",
+      "createdAt": "2026-11-23T16:18:00Z"
+    },
+    {
+      "name": "Geninus / FRONTIER",
+      "dex": "pump-fun",
+      "base": "3H8M6FZfNfrLnY7uQfHwrdpqjHEGBr23VAmZBV46jC7E",
+      "quote": "58QyXQ1UDgHh64EiTsCeevVM9cLPqBDNf3qZE6EdfUhZ",
+      "reserveUsd": "2386.5802",
+      "createdAt": "2026-11-23T16:17:57Z"
+    },
+    {
+      "name": "JENSEN / NVDAx",
+      "dex": "pump-fun",
+      "base": "6kj9bStEMvBERdkjme2TU4GPvppXhJ4a3gGE42suuRXv",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2516.5568",
+      "createdAt": "2026-11-23T16:17:47Z"
+    },
+    {
+      "name": "TBTF / NVDAx",
+      "dex": "pump-fun",
+      "base": "GQxX5m1SQA6xprqitp5cBFcFzu4CW3xN8XQPoDq9pump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2516.63953962966",
+      "createdAt": "2026-11-23T16:17:31Z"
+    },
+    {
+      "name": "JENSEN / NVDAx",
+      "dex": "pump-fun",
+      "base": "BEUEZVVvFhnY5vkkFuwznECAajdiN1n2fSYWyFhhpump",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2626.13600169133",
+      "createdAt": "2026-11-23T16:17:28Z"
+    },
+    {
+      "name": "JENSEN / NVDAx",
+      "dex": "pump-fun",
+      "base": "HzEPUbRvKewTWVgkuPFv1m4LzDTuxRhXTrZHm6wnZk8k",
+      "quote": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "reserveUsd": "2429.5319",
+      "createdAt": "2026-11-23T16:17:23Z"
+    }
+  ],
+  "bySymbol": {
+    "SPCX": 2,
+    "NVDAx": 15,
+    "sexcoin": 1,
+    "FRONTIER": 2,
+    "NVDA": 1
+  },
+  "byDex": {
+    "pump-fun": 21
+  },
+  "byQuoteMint": {
+    "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb": 2,
+    "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh": 15,
+    "42uiGgChB5gn1817XmAytoo6hR96WsSXCA3MipCipump": 1,
+    "58QyXQ1UDgHh64EiTsCeevVM9cLPqBDNf3qZE6EdfUhZ": 2,
+    "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv": 1
+  }
+}

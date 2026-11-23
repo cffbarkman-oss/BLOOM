@@ -39,6 +39,23 @@ stock pairing is not exclusive to StonkFun: it is a **token-level quote-asset pa
 two venues. That is a stronger finding than the branding, and it changes where Bark would look for it - at the
 mint's quote side, not at a named launchpad.
 
+## The quote mints, observed
+
+An eight-page sweep of the new-pools feed found **21 pools quoted in non-SOL assets**, every one on **pump.fun**:
+
+| Quote symbol | Quote mint (truncated) | Pools |
+| --- | --- | --- |
+| NVDAx | `Xsc9qvGR...` | 15 |
+| SPCX | `SPCXxcqX...` | 2 |
+| FRONTIER | `58QyXQ1U...` | 2 |
+| NVDA | `NVDAVuiB...` | 1 |
+| sexcoin | `42uiGgCh...` | 1 |
+
+The mints come from pool relationships, not from the names, so the pairing is confirmed in the feed's own data
+rather than inferred from a label. Three of the five follow the xStock naming convention; FRONTIER and NVDA do
+not, and **sexcoin is a memecoin quote** - which is the useful negative: not every non-SOL quote is a stock, and a
+classifier that assumed so would misfile it. Evidence: docs/evidence/gecko-quote-assets.json.
+
 ## What is still unknown
 
 - Whether StonkFun deploys any program of its own, and its address. Confirming it needs the pool's owner account,
