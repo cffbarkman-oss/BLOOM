@@ -1,4 +1,4 @@
-# Believe: four public routes, no attributable launch program
+# Believe: public routes exhausted, no attributable launch program
 
 **Confidence:** OBSERVED (every attempt below ran) / NOT ATTRIBUTED.
 
@@ -18,6 +18,7 @@ on-chain program was found.
 | Mint authority on three Believe tokens | **all revoked** (mintAuthorityOption 0), so the authority cannot name the launch program |
 | Signature walk on one Believe token | 6 pages, **6,000 signatures, creation not reached** |
 | Earliest transaction in that window | touched PumpSwap (pAMMBay...) and FLASHX8DrLbgeR8FcfNV1F5krxYcYMUdBkrP1EPBtxB9, not a creation |
+| Archived frontend (round 100) | Turnkey auth and App Store app found; **no program id, no RPC host** in 16 of 20 chunks |
 
 ## Why the signature walk failed
 
@@ -37,6 +38,25 @@ makes the naive route expensive, not impossible.
 | origin on that mint, 3 pages | 3,000 signatures, **creation not reached**; the earliest reachable transaction invoked only the system program, the associated-token program, ComputeBudget and Token-2022 - no launch program |
 
 The pattern is consistent: every route that could name the program is either absent, unreachable, or starved by a busy token's history. Nothing here justifies a decoder, and writing one from a guess would repeat the Moonshot mistake in a worse form.
+
+## Round 100: the archived frontend
+
+believe.app itself does not answer from this environment, but the Wayback Machine has a snapshot from
+**2026-07-10**. Its 23 script tags yield **20 Next.js chunks**; 16 downloaded, four returned 404 from the
+archive. What the 1.4 MB of JavaScript showed:
+
+| Finding | Evidence |
+| --- | --- |
+| Embedded-wallet signing via **Turnkey** | `https://auth.turnkey.com` appears in the bundle |
+| A shipped mobile app | App Store link `id6737437664` |
+| Backend codegen endpoints | `/api/v1/noop-codegen-anchor`, `/api/v1/test_rate_limits` |
+| **No Solana RPC host** | zero occurrences of helius, yellowstone, birdeye, dexscreener, jupiter or an RPC URL |
+| **No program id** | the 24 base58-shaped strings are hex hashes and ASN.1 fragments, not Solana keys |
+
+**Inference, marked as such:** the browser never talks to a Solana RPC. Signing is delegated to Turnkey and
+chain access goes through Believe's own API, so a launch program id would live server-side or in the four
+chunks the archive did not keep. That is a finding about the frontend architecture, not an attribution, and
+it does not justify a decoder.
 
 ## What would settle it
 
