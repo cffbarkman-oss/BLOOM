@@ -44,6 +44,13 @@ which talks to Supabase, while Turnkey holds the signing keys.
 **refuses a record without a mint** and turns missing optional fields into null rather than invented values
 (`parseBelieveCoinRecord`). Three tests cover the observed record, the refusal, and the missing-field case.
 
+`believeBadges(record)` is the display counterpart: it turns the record into badges, and **every badge names
+the field it came from**, so a reader can tell a product label from a chain fact. Three tests cover the observed
+record, creator-fee blocking plus verification, and a sparse record that must produce no badges at all.
+
+No API subdomain was archived either: `api.believe.app`, `app.believe.app` and `launch.believe.app` returned no
+captures (one query got a 503), so the backend that owns the presale step was never publicly reachable.
+
 The features the record implies, and what Bark does with them:
 
 | Believe feature | Bark equivalent |
