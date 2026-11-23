@@ -2326,7 +2326,7 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 
 | Capability | GMGN | Axiom | Cielo | Nansen | BonkBot | pump.fun | Jupiter | DEX Screener | Bark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Token discovery | V | V | V | V | - | V | V | V | O |
+| Token discovery | V | V | V | V | - | V | V | V | BUILT (paced feed + watchlist) |
 | Bonding-curve launch | ? | - | - | - | - | V | - | - | BUILT |
 | Graduation coverage | ? | - | - | - | - | V | - | - | BUILT |
 | Market execution | V | V | V | - | V | V | V | - | BUILT (planning, no sender) |
@@ -2334,11 +2334,11 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | TP/SL and trailing | V | ? | ? | - | ? | - | - | - | BUILT (evaluator) |
 | Migration sniping | V | V | - | - | ? | - | - | - | O (event trigger) |
 | Copy trading | ? | ? | V | - | ? | - | - | - | BUILT (planning) |
-| Alerts | V | ? | ? | ? | ? | - | - | ? | BUILT (rules, channels, adapters) |
+| Alerts | V | ? | ? | ? | ? | - | - | ? | BUILT (rules, channels, liquidity watch) |
 | Wallet labels | ? | V | V | V | - | - | - | - | BUILT (provenance) |
 | PnL | ? | V | ? | V | ? | - | - | ? | partial |
-| Holder graph / clusters | ? | V (trader scan) | V (profiles) | V | - | - | - | - | BUILT (provenance) |
-| Token risk factors | V | ? | ? | V | ? | - | - | ? | BUILT |
+| Holder graph / clusters | ? | V (trader scan) | V (profiles) | V | - | - | - | - | BUILT (full sets, Token-2022) |
+| Token risk factors | V | ? | ? | V | ? | - | - | ? | BUILT (authority null result) |
 | Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT (milli-bps) |
 | Public API | V | ? | ? | V | ? | - | V | V | partial (HTTP server) |
 | Mobile app | V | ? | ? | ? | ? | ? | V | V | not built |
@@ -2350,7 +2350,14 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 
 Across 8 competitors and 21 capabilities: 168 cells, 45 documented (V), 58 unobservable (?), 64 absent (-), 1 n/a. The unobservable count is the honest part: 58 cells that public sources do not answer, each left as a question rather than a dash.
 
-**Bark's column, refreshed in round 47.** Market execution, copy trading and alerts moved from observations to built planning/alert layers; public API and the Telegram surface are partial and say which part; referral now records milli-bps precision. Two rows were added - chain-native venue pricing and stream health - because Bark built them and no competitor's public sources answer the question, which is why their cells are questions rather than dashes. The evidence sits in docs/recon/onchain-venue-price.md, docs/recon/chain-price-comparison.md, docs/recon/venue-spread-alert.md, docs/recon/maestro-copytrade.md, docs/recon/alert-delivery-channels.md and docs/recon/stream-benchmark.md.
+**Bark's column, refreshed in round 109.** Token discovery moved from an observation to a built path: a
+pace-limited DexScreener feed, a volatility selector, a watchlist with peak-aware alerts and a 60-second floor.
+Alerts gained the liquidity-drop rule, its watcher, cooldown and scheduler; holder graphs now scan full sets
+including Token-2022 extension accounts; token risk records that mint and freeze authorities are a constant on
+fresh launches rather than a discriminator. Evidence: docs/recon/liquidity-drop-alert.md,
+docs/recon/holders-full-scan.md, docs/recon/benchmark-200.md and docs/recon/scoring-pace.md.
+
+**Bark's column was first refreshed in round 47.** Market execution, copy trading and alerts moved from observations to built planning/alert layers; public API and the Telegram surface are partial and say which part; referral now records milli-bps precision. Two rows were added - chain-native venue pricing and stream health - because Bark built them and no competitor's public sources answer the question, which is why their cells are questions rather than dashes. The evidence sits in docs/recon/onchain-venue-price.md, docs/recon/chain-price-comparison.md, docs/recon/venue-spread-alert.md, docs/recon/maestro-copytrade.md, docs/recon/alert-delivery-channels.md and docs/recon/stream-benchmark.md.
 
 ### What the table says that three separate ones did not
 

@@ -122,6 +122,14 @@ which this repository already decodes - so the on-chain venue is not a mystery, 
 DexScreener coverage gap. What remains unattributed is the **mint creation and presale layer**, which the
 archived client shows is server-side. Details and numbers: docs/recon/believe-market-visibility.md.
 
+## Round 109: the launch flow is not in the archive
+
+The archive holds **300 launch-route captures**: 298 are `/launch/confirm/<uuid>` stubs, and the two `/launch`
+form pages are a **6.6 KB client shell** with no mention of presale, supply, fee, creator, tweet, deposit,
+wallet, price or curve. Only the word launch appears. So the presale mechanics are not recoverable from the
+archived frontend either - the record with `IN_PRESALE`, `dateCreated` and `dateMinted` remains the only
+observed evidence of that step, and the rest is server-side.
+
 ## What would settle it
 
 1. **The two archived mints.** `H1aoUqmp...` and `2twY88tG...` are documented Believe tokens; their

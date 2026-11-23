@@ -386,7 +386,7 @@ mutation(
   "matrix distribution drift",
   {
     file: "docs/research/bark-map.md",
-    to: (original) => original.replace("| Token discovery | V | V | V | V | - | V | V | V | O |", "| Token discovery | ? | V | V | V | - | V | V | V | O |"),
+    to: (original) => original.replace("| Token discovery | V |", "| Token discovery | ? |"),
   },
   null,
   "matrix-check.mjs",
