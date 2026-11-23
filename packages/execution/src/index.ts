@@ -18,3 +18,4 @@ export * from "./copy-trade.js";
 export * from "./confirmation.js";
 export * from "./rate-limit.js";
 export * from "./telegram-flow.js";
+export * from "./dca.js";

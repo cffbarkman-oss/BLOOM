@@ -18,7 +18,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 1 | Own the decoder layer | built | 109 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 120 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | bounds reject the configurations that make a launch unfair | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
-| 4 | Execution state machine + settlement reconciliation | built | 55 | an expired blockhash is refused before submission | eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |
+| 4 | Execution state machine + settlement reconciliation | built | 58 | an expired blockhash is refused before submission | eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |
 | 5 | Concentration, clustering, bundle detection | built | 60 | measures bundled share of total tokens | HHI, top-N, union-find clusters, bundle heuristics |
 | 6 | Decaying fee schedule | built | 52 | a linear schedule starts at the cliff and lands exactly on the floor | fixed, linear and exponential with floor convergence |
 | 7 | Reserved supply with staged release | built | 52 | the final round releases exactly the reserved amount | rounds summing to 10000 bps, floored once |
@@ -31,7 +31,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 14 | Live launch discovery | built | 66 | derives the curve address seen in the launch event | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 36 | decodes a live buy event | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 67 | tampering with any signed field breaks verification | lookalike detector plus creator-signed claims verified against the deployer key |
-| 17 | PnL from balance deltas | partial-deploy | 76 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
+| 17 | PnL from balance deltas | partial-deploy | 79 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 62 | the envelope has items and a cursor only when more remain | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
 | 19 | Honeypot detection via sell simulation | partial-deploy | 10 | a token-program rejection is a honeypot | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial-deploy | 7 | each interval is measured between the right pair of moments | span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies |
