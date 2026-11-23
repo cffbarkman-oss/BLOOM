@@ -2342,13 +2342,20 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT (milli-bps) |
 | Public API | V | ? | ? | V | ? | - | V | V | partial (HTTP server) |
 | Mobile app | V | ? | ? | ? | ? | ? | V | V | not built |
-| Telegram surface | V | ? | V | ? | V | - | - | - | partial (payloads, parser, confirmation) |
+| Telegram surface | V | ? | V | ? | V | - | - | - | partial (payloads, parser, binding, confirmation, limiter, flow) |
 | MEV protection, documented | ? | ? | ? | - | ? | - | - | - | O (policy per order) |
 | On-chain events published | - | - | - | - | - | V | n/a | - | BUILT (own) |
 | Chain-native venue pricing | ? | ? | ? | ? | ? | ? | ? | ? | BUILT |
 | Stream health (lag, throughput) | ? | ? | ? | ? | ? | ? | ? | ? | BUILT (harness) |
 
 Across 8 competitors and 21 capabilities: 168 cells, 45 documented (V), 58 unobservable (?), 64 absent (-), 1 n/a. The unobservable count is the honest part: 58 cells that public sources do not answer, each left as a question rather than a dash.
+
+**Bark's column, refreshed in round 189.** The Telegram row now names the whole library chain: command parser,
+signed-nonce wallet binding with a file-backed store, an order confirmation token, a per-chat sliding window and a
+flow that returns replies and proposals. It is still partial because **nothing receives a Telegram update or sends
+a reply** - the transport is absent, and the flow says so per command. Evidence:
+docs/recon/telegram-commands.md, telegram-wallet-binding.md, telegram-order-confirmation.md,
+telegram-rate-limit.md and telegram-order-flow.md.
 
 **Bark's column, refreshed in round 167.** PnL is no longer a bare partial: positions, portfolio, a
 deterministic wallet leaderboard with an incomplete-history flag, and a CLI over fills. Alerts gained a sentiment
