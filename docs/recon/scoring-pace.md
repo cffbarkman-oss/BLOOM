@@ -22,6 +22,13 @@ taking 0.24 s minutes earlier. The endpoint was throttling the host.
 endpoint is refusing rather than slow, the run stops and says so instead of grinding through the remaining
 batch and recording every failure.
 
+## Exit codes say what happened
+
+A run that finishes cleanly exits 0. A run that stops because the endpoint refused exits **3** and says so on
+stdout - the distinction matters when a wrapper script decides whether to retry later or to treat the cache as
+complete. Before this, a refused run exited 0 with a lower cached count, which is exactly the shape of a silent
+failure.
+
 ## The arithmetic, stated before running
 
 191 decidable mints x 2 calls each = **382 requests**. At 20 per minute that is at best **19 minutes**, and

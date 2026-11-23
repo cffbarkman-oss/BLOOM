@@ -78,7 +78,8 @@ for (const row of decidable) {
   }
   fetched += 1;
   if (consecutiveFailures >= stopAfterFailures) {
-    process.stdout.write("stopping after " + consecutiveFailures + " consecutive failures: the endpoint is refusing, not slow" + String.fromCharCode(10));
+    process.stdout.write("stopping after " + consecutiveFailures + " consecutive failures: the endpoint is refusing, not slow; exit 3" + String.fromCharCode(10));
+    process.exitCode = 3;
     break;
   }
   await new Promise((resolve) => setTimeout(resolve, pacingDelayMs({ baseMs: delay, jitterMs: jitter, maxPerMinute })));
