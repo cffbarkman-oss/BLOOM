@@ -2391,6 +2391,14 @@ targets do not have one, and are listed here rather than given a column of quest
 | Arkham | Medium - public API guide and MIT SDK | REST schema public, data gated | F23, F51 |
 | Bubblemaps | Medium - docs | visualisation product; capability is the graph, already a row | F48 |
 | Kolscan | Medium - docs | analytics product; no execution surface | F48 |
+**Added 2026-11-23: Believe.** The brief names Believe, and earlier audits did not mention it at all. It now has
+a stack entry in docs/competitors.md and five recon docs: believe-attribution.md, believe-architecture.md,
+believe-market-visibility.md, believe-platform-token.md and believe-mobile.md, with evidence under
+docs/evidence. What is known: its venue is Meteora DBC for the curve and DAMM v2 or DLMM after it, both decoded here;
+its iOS app is a sentiment market on people, read from store screenshots; its coin record exists in two schema
+versions and is modelled by a parser, badges and a page. What is not: the mint creation and presale layer, which
+is server-side. It gets no matrix column because most of the eight grid capabilities are observable only through
+a mobile app with no public API - a row of question marks would measure the researcher, not the product.
 ## 3. Gaps no competitor solves well (Bark's opportunities)
 
 1. **The graduation cliff, stated precisely.** The terminals that cover migration treat it as an
