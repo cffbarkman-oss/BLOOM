@@ -64,3 +64,13 @@ next run retries them rather than treating them as done.
 
 The honest status is therefore **intermittent, rate-limited public access**: usable for a bounded batch, not
 for a census. A census needs an endpoint an operator provides.
+## The paced retry, hours later: still refusing
+
+With the new pacing policy in place (20 requests per minute, jitter, stop after five consecutive failures),
+the scorer was run again. The first three requests failed with `TypeError: fetch failed`, the run stopped
+itself, and nothing else was attempted. The cache now holds **72 successful scans and 185 failures**, each
+marked so a later run retries them rather than treating them as scored.
+
+This is the policy working as intended: a refusing endpoint ends the run instead of turning it into hundreds
+of recorded failures. It is not evidence that pacing is insufficient - the host had not been unblocked yet -
+and the correct response is to wait, not to route around it.

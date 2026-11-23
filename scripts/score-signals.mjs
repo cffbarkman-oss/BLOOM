@@ -27,6 +27,7 @@ const cachePath = valueOf("--cache", "/tmp/bark-signals.jsonl");
 const file = "labels.jsonl";
 
 async function rpc(method, params) {
+  await acquire(budget);
   const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(15000) });
   const body = await response.json();
   if (body.error !== undefined) throw new Error(body.error.message);
@@ -51,7 +52,6 @@ const budget = new RateBudget(maxPerMinute);
 for (const row of decidable) {
   if (cache.has(row.mint)) continue;
   if (fetched >= newLimit) break;
-  await acquire(budget);
   try {
     const mintAccount = await rpc("getAccountInfo", [row.mint, { encoding: "base64" }]);
     if (mintAccount === null) { appendFileSync(cachePath, JSON.stringify({ mint: row.mint, missing: true }) + String.fromCharCode(10)); fetched += 1; continue; }
