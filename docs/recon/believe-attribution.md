@@ -113,6 +113,15 @@ August, 14 of 64 September, 10 of 60 October, and 0 in the 2026-04 pages. So BLV
 suffix used for a period in mid-2025**, not a universal marker - and one of the two API-confirmed mints ends in
 it, which makes the suffix corroborating evidence for a Believe launch and never proof on its own.
 
+## Round 105: the venue is Meteora DBC
+
+A second aggregator, queried because DexScreener returned zero pairs for 42 of 42 mints, names the venue: the
+API-confirmed mint `2twY88tG...` has a **Meteora Dynamic Bonding Curve** pool, and `H1aoUqmp...` trades on
+**Meteora DAMM v2** and Meteora's DLMM venue. Believe therefore launches on the same DBC program as bags.fm,
+which this repository already decodes - so the on-chain venue is not a mystery, and the earlier absence was a
+DexScreener coverage gap. What remains unattributed is the **mint creation and presale layer**, which the
+archived client shows is server-side. Details and numbers: docs/recon/believe-market-visibility.md.
+
 ## What would settle it
 
 1. **The two archived mints.** `H1aoUqmp...` and `2twY88tG...` are documented Believe tokens; their
