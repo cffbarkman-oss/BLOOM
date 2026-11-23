@@ -7,3 +7,4 @@
 export * from "./keys.js";
 export * from "./wallet-proof.js";
 export * from "./telegram-binding.js";
+export * from "./binding-store-file.js";

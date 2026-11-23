@@ -47,8 +47,10 @@ derived by base58-encoding the raw public key, so the verification path is the o
 
 ## What is still missing
 
-- **A durable backend.** `toJSON`/`fromJSON` make the store serializable and validate on restore, but nothing
-  writes it to disk and there is no schema version; a real bot would choose both.
+- **A durable backend exists at file level.** `FileTelegramBindingStore` loads a JSON file on construction and
+  writes atomically (temp file then rename) after every successful issue or confirm, repairing a corrupt file only
+  when it next writes. Two tests cover the round trip and the corrupt-file path. It is **single-process**: no
+  locking, no schema version, no concurrent writers; a deployment with more than one bot process needs a database.
 - **Rotation and revocation UX.** Unbind exists; telling a wallet it was unbound does not.
 - Per-chat rate limits and a confirmation step for every order, including which wallet a command would act for.
 - The transport itself. None of these are faked here.
