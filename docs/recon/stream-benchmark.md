@@ -49,3 +49,22 @@ and this doc says so instead of printing a number that was never observed.
    operator-supplied endpoint.
 2. Backfill gap detection: compare the event-time sequence against the receipt order and report
    reordering, not only lateness.
+## Backfill planning, offline
+
+The stream package already turned a live feed into ordered events and reported **slot gaps**. What was missing
+was the step between a gap and a request, and it is now pure logic in packages/stream/src/backfill.ts:
+
+- `planBackfill(gaps, { maxSlotsPerBatch })` splits each inclusive gap into bounded batches (500 slots by
+  default), sorts them, and refuses inverted, negative or non-integer ranges.
+- `missingSlotCount(gaps)` reports how many slots are actually missing, so a scheduler can decide whether a
+  backfill is worth starting.
+- `mergeBackfill(live, backfilled)` collapses replayed events by id and returns a slot-ordered set.
+
+Three tests pin the split arithmetic, the range refusals and the merge. Nothing here opens a network
+connection: a live integration still needs a provider query per batch and a rate budget - the same pacing
+policy that governs the scoring scripts (docs/recon/scoring-pace.md) - and a scheduler that records which
+batches completed so a restart does not replay them all.
+
+The honest status of "stream ingestion with backfill" is therefore: **planning, dedupe and ordering are built
+and tested; the transport is not.** No Yellowstone or Helius endpoint was available, and the harness measures
+a feed that is simulated rather than subscribed.

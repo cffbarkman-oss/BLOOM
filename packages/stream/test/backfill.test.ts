@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { mergeBackfill, missingSlotCount, planBackfill } from "../src/backfill.js";
+
+test("a gap is split into bounded batches, inclusive at both ends", () => {
+  const batches = planBackfill([{ from: 0, to: 9 }], { maxSlotsPerBatch: 4 });
+  assert.deepEqual(batches, [
+    { from: 0, to: 3, slots: 4 },
+    { from: 4, to: 7, slots: 4 },
+    { from: 8, to: 9, slots: 2 },
+  ]);
+  assert.equal(missingSlotCount([{ from: 0, to: 9 }]), 10);
+});
+
+test("gaps are sorted, and empty or inverted ranges are refused", () => {
+  assert.deepEqual(planBackfill([{ from: 20, to: 21 }, { from: 5, to: 6 }], { maxSlotsPerBatch: 10 }), [
+    { from: 5, to: 6, slots: 2 },
+    { from: 20, to: 21, slots: 2 },
+  ]);
+  assert.throws(() => planBackfill([{ from: 5, to: 4 }]), /lower to a higher/);
+  assert.throws(() => planBackfill([{ from: -1, to: 4 }]), /negative/);
+  assert.throws(() => planBackfill([], { maxSlotsPerBatch: 0 }), /positive integer/);
+});
+
+test("replayed events dedupe against live ones and the merge is slot-ordered", () => {
+  const live = [{ id: "b:1", slot: 5, payload: "live" }, { id: "a:0", slot: 3, payload: "live" }];
+  const backfilled = [{ id: "b:1", slot: 5, payload: "replay" }, { id: "c:2", slot: 4, payload: "replay" }];
+  const merged = mergeBackfill(live, backfilled);
+  assert.deepEqual(merged.map((event) => event.id), ["a:0", "c:2", "b:1"]);
+  assert.equal(merged.find((event) => event.id === "b:1")?.payload, "replay");
+});

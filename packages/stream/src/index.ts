@@ -9,3 +9,4 @@
 export * from "./events.js";
 export * from "./trades.js";
 export * from "./benchmark.js";
+export * from "./backfill.js";
