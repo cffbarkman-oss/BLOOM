@@ -19,3 +19,4 @@ export * from "./sentiment.js";
 export * from "./programs.js";
 export * from "./belief-sentiment.js";
 export * from "./sentiment-ingest.js";
+export * from "./quote-assets.js";

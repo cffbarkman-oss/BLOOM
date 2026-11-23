@@ -54,6 +54,13 @@ followed from curve to CPMM pool today. The missing piece is the **pairing layer
 from a feed would repeat the mistake this project keeps warning about. It is a lead with a documented venue, not
 a decoded product.
 
+What was built is smaller and honest: `parsePoolName(name)` in @bark/market-intel recognises the observed naming
+convention - a quote symbol of one to six capitals ending in a lowercase x - and returns base, quote and a
+`stockPaired` flag. Three tests cover the observed names, SOL/USDC as negatives, malformed names, and the ticker
+rule, which rejects `x` alone, all-caps and lowercase variants. **The flag is a naming convention, not a chain
+fact:** a token may be a real xStock or a copy, so a caller must verify the mint before treating it as the asset
+it claims.
+
 ## Evidence
 
 - GeckoTerminal new-pools feed: venue id `stonkfun`, one pool, base token labelled rug; evidence saved as
