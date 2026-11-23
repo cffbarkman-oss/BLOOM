@@ -39,6 +39,9 @@ LaunchLab front end with stock-paired launches, found in a pool feed). The build
 them: [pool-feed-sampling.md](pool-feed-sampling.md), [kol-sentiment-ingestion.md](kol-sentiment-ingestion.md),
 [stream-benchmark.md](stream-benchmark.md) and [public-data-limits.md](public-data-limits.md).
 
+The closing document is [final-report.md](final-report.md): the brief by section, the ranked twenty-five with
+ledger statuses, the gaps no competitor solves well, and every open item with what would finish it.
+
 ## What the index does not claim
 
 A doc is not a decoded product. Several of these profiles rest on documentation and certificate names rather
