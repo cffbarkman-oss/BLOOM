@@ -1,0 +1,62 @@
+# Believe's stack, from one archived coin page
+
+**Confidence:** OBSERVED (the record and its fields) / INFERRED (the stack).
+
+## Evidence
+
+The Wayback Machine kept a coin page for `12139vni...BLV`, snapshotted **2025-10-01**. The page is a Next.js
+React Server Component payload, and it embeds the coin record itself - the first time the product's data model
+has been readable rather than guessed at.
+
+## The record
+
+| Field | Observed value | What it means |
+| --- | --- | --- |
+| ticker / name | THEDEV / "The Dev's comeback" | launch metadata, tweet-derived |
+| status | **IN_PRESALE** | the product had a presale state, not just a bonding curve |
+| verificationStatus | UNVERIFIED | a badge, product-side |
+| tokenCategory | BELIEF | category tag, not a chain fact |
+| vanityId | VycY0cF4 | identifier behind the mint suffix convention (BLV) |
+| blockCreatorFees | false | **the creator can block their own fee share** |
+| flags.coinHealth | TBD | a product health label, not an on-chain signal |
+| flags.source | IOS | the launch came from the mobile app |
+| version | 4 | the record schema has changed at least four times |
+| totalSupply | 1,000,000,000 | fixed supply |
+| dateCreated -> dateMinted | 4 seconds | presale creation and mint are distinct steps |
+
+## The stack
+
+- **Next.js with React Server Components.** The payload is a series of `self.__next_f` pushes; the page is
+  rendered on the server and streamed.
+- **Supabase.** The image URL in the payload points at a Supabase storage bucket, which is how profile images
+  and media are served.
+- **Turnkey.** Earlier bundle work found the Turnkey auth host, including `sign_transaction` and OAuth
+  endpoints, so signing is delegated to Turnkey's enclave rather than a browser key.
+- **No Solana RPC in the client.** Across 23 retrieved chunks there is no RPC host, which fits a Supabase
+  backend that indexes chain state itself.
+
+That is a data-pipeline answer: **the frontend never talks to Solana**; it talks to Believe's own backend,
+which talks to Supabase, while Turnkey holds the signing keys.
+
+## Bark's version
+
+`packages/tokenpage/src/believe-record.ts` reconstructs the record as a clean-room type with a parser that
+**refuses a record without a mint** and turns missing optional fields into null rather than invented values
+(`parseBelieveCoinRecord`). Three tests cover the observed record, the refusal, and the missing-field case.
+
+The features the record implies, and what Bark does with them:
+
+| Believe feature | Bark equivalent |
+| --- | --- |
+| presale state before mint | a `status` field on the token model; Bark does not run a presale |
+| verification badge | a declared, inspectable flag, not a trust score |
+| block creator fees | a per-token boolean any UI can display |
+| coin health (TBD) | Bark's detector output instead of a product label |
+| vanity suffix / vanityId | recorded as metadata; never used as proof of a launchpad |
+
+## Limits
+
+One record, one snapshot, schema version 4. The field names are what the product emitted that day, and the
+record's semantics (for example what makes a coin GOOD) are not in the page. The parser therefore stores
+values and refuses to interpret them - which is the honest split between what was observed and what would be
+a guess.
