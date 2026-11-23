@@ -30,8 +30,14 @@ stock-pairing layer.
 
 ## What was observed directly
 
-One stonkfun pool appeared in the public feed and its base token was labelled **rug** by the same rule as every
-other capture (no pair or under 500 USD liquidity). That is one token, not a sample of the product.
+One stonkfun pool appeared in the public feed - named **SC / AAPLx**, quoted in an xStock - and its base token
+was labelled **rug** by the same rule as every other capture (no pair or under 500 USD liquidity). That is one
+token, not a sample of the product.
+
+The same first page carried two **pump.fun** pools quoted in **NVDAx** ("sex / NVDAx", "CINO / NVDAx"). So
+stock pairing is not exclusive to StonkFun: it is a **token-level quote-asset pattern** that appears on at least
+two venues. That is a stronger finding than the branding, and it changes where Bark would look for it - at the
+mint's quote side, not at a named launchpad.
 
 ## What is still unknown
 
