@@ -68,3 +68,17 @@ batches completed so a restart does not replay them all.
 The honest status of "stream ingestion with backfill" is therefore: **planning, dedupe and ordering are built
 and tested; the transport is not.** No Yellowstone or Helius endpoint was available, and the harness measures
 a feed that is simulated rather than subscribed.
+## Restart state, so a backfill is not replayed
+
+`BackfillProgress` keeps completed slot ranges merged and checks a batch against them. Three decisions are
+deliberate:
+
+- **A batch is remaining unless its whole range is covered.** Redoing part of a batch is cheaper than
+  pretending a gap closed.
+- **Adjacent and overlapping completions merge**, so the stored state stays small after many runs.
+- **Restore takes untrusted JSON and skips invalid ranges** instead of throwing or trusting them; a corrupt
+  state file degrades to redoing work, never to skipping it.
+
+Three tests cover the merge and coverage, the conservative remaining rule, and the JSON round-trip with
+corrupt entries. The scheduler that would call this still does not exist - but the state it needs to survive a
+restart does, and it is tested.
