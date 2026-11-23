@@ -2592,7 +2592,7 @@ commits record what moved inside it. docs/ledger-stability.md is the measurement
 | 7 | Label store and sources | #13 | partial-code | persist @bark/labels, wire the clusterer |
 | 8 | Honeypot at signing | #19 | partial-deploy | a funded account to run the simulation |
 | 9 | Latency in production | #20 | partial-deploy | measured on one live run; measure under load |
-| 10 | Detector benchmark | #25 | partial-human | a person audits the blind 30-record sheet; 203 rule-based labels, a decay pass and a partial matrix exist |
+| 10 | Detector benchmark | #25 | partial-human | a person audits the blind 30-record sheet; 282 rule-based labels (235 decidable), a decay pass and a reproducible 172-of-235 matrix exist |
 | 11 | Decoder layer | #1 | built | - |
 | 12 | Execution state machine | #4 | built | - |
 | 13 | Decaying fee schedule | #6 | built | - |
@@ -2609,9 +2609,9 @@ commits record what moved inside it. docs/ledger-stability.md is the measurement
 | 24 | Graduated-token coverage | #15 | built | - |
 | 25 | Launch discovery feed | #14 | built | - |
 
-**Status note, round 164.** Item 10's evidence has moved twice since round 115. The dataset is **279 rule-based
-labels (232 decidable)** across five sources and three market days, integrity-tested, with 27 untimed early rows
-documented and excluded from time filters; a tested decay selector run at the horizon; and a **172-of-232 re-score**
+**Status note, round 193.** Item 10's evidence has moved twice since round 115. The dataset is **282 rule-based
+labels (235 decidable)** across five sources and three market days, integrity-tested, with 27 untimed early rows
+documented and excluded from time filters; a tested decay selector run at the horizon; and a **172-of-235 re-score**
 from the evening RPC window (docs/evidence/matrix-172.json). The lesson in that matrix is cohort dependence:
 `owners < 50` catches 96.6% of uniform-sample rugs and 17.9% of promoted-feed rugs, so its pooled 77.2% recall
 describes neither population, while the share rule stays at 94.6% precision. Sixty-three decidable records remain
