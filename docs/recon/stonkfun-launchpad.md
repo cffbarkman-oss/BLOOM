@@ -56,6 +56,12 @@ rather than inferred from a label. Three of the five follow the xStock naming co
 not, and **sexcoin is a memecoin quote** - which is the useful negative: not every non-SOL quote is a stock, and a
 classifier that assumed so would misfile it. Evidence: docs/evidence/gecko-quote-assets.json.
 
+When the RPC came back for a moment, one account read confirmed the quote mint's shape: `NVDAx` is owned by the
+Token-2022 program, has eight decimals, and carries **metadata pointer, permanent delegate, default account state,
+scaled UI amount, pausable, confidential transfer, transfer hook and token metadata** extensions - the
+heavy-extension Token-2022 profile that tokenized-equity issuers use. That is evidence of what the mint *is*, not
+proof of who issued it; the issuer authority was not resolved. Evidence: docs/evidence/nvdax-quote-mint.json.
+
 ## What is still unknown
 
 - Whether StonkFun deploys any program of its own, and its address. Confirming it needs the pool's owner account,
