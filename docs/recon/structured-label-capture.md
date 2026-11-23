@@ -186,7 +186,7 @@ re-score of 72. More promoted labels do not fix that; a working RPC and a paced 
 
 ## Twenty-seven rows predate timestamping
 
-Of the 258 labels, **27 have no capturedAt** - all from the early DexScreener market-state captures, before the
+Of the 279 labels, **27 have no capturedAt** - all from the early DexScreener market-state captures, before the
 field was written. The capture times are not recoverable, so they are left absent rather than invented. The
 consequence is concrete: a `--since` filter (`Number(undefined) >= since` is false) **excludes them from every
 time-based evaluation**, including the held-out split, which is the conservative direction - an untimed row cannot

@@ -26,5 +26,6 @@ the state.
 - **Alerts:** rules, engine, Telegram/Discord/webhook payloads, graduation and spread delivery, liquidity drop
   rule with watcher, peak baseline, cooldown, scheduler and `liqalert` command.
 - **Market data:** four-venue SOL/USDC chain pricing, spread alert, DEX Screener adapter, volatility selector.
-- **Datasets:** 258 labels, an integrity test, a tested decay selector, a blind 30-record audit protocol with an
-  agreement tool, a dated 174-record matrix snapshot and a 72-of-191 partial re-score.
+- **Datasets:** 279 labels (232 decidable), an integrity test, a tested decay selector, a blind 30-record audit
+  protocol with an agreement tool, a 172-of-232 re-score whose 60 unscored records are listed by mint, and the
+  earlier 174-record snapshot.

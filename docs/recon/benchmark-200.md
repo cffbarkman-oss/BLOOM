@@ -54,8 +54,9 @@ is negative, and a rule that says "rug" there is trivially right.
 
 The matrix above was computed on **174 decidable records** from the first night. Since then, a decay pass at
 the 24-hour horizon turned seven records into rug, a second-day batch added 25 promoted labels, and a later
-capture added 30 more - the dataset is now **258 labels, 213 decidable**. The matrix is a dated snapshot of the
-first 174 and a partial re-score of 72 of the then-191; it is not a live number and must be recomputed on the
+capture added 30 more. The dataset has since reached **279 labels, 232 decidable**, and the 172-record re-score
+below supersedes these numbers. The matrix here is a dated snapshot of the first 174 and a partial re-score of 72
+of the then-191; it is not a live number and must be recomputed on the
 current set before anyone quotes it as current.
 
 ## Re-score on 172 of 279, 2026-11-23 evening

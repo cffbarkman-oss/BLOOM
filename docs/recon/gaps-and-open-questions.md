@@ -33,7 +33,7 @@ how a research repo starts flattering itself.
 | Question | Why it is open | What would settle it |
 | --- | --- | --- |
 | Believe's mint/presale layer | server-side; client has no RPC; no archived API | a launch API capture or a young token's creation transaction |
-| Confusion matrix on all 228 labels | the public RPC throttled this host after 72 of 191 mints | a paced run on an endpoint that tolerates the batch |
+| Confusion matrix on all 279 labels (232 decidable) | the endpoint refused after 172 were scored; the 60 unscored are listed by mint in docs/evidence/matrix-172.json | score the listed 60 in a window that tolerates the batch |
 | Human agreement with the label rule | no person has filled the blind 30-record sheet | one afternoon of human review |
 | X/KOL ingestion | reading X needs an API key or violates its terms | a licensed API key |
 | Live stream ingestion | no Yellowstone/Helius endpoint available | an operator-supplied endpoint |
