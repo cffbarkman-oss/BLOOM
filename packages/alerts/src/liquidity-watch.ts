@@ -22,10 +22,19 @@ export interface PollResult {
   failed: string[];
 }
 
+export interface LiquidityWatchOptions extends LiquidityDropOptions {
+  /** Minimum seconds between alerts for the same mint. Default 900 (15 minutes). */
+  minAlertIntervalSeconds?: number;
+}
+
 export class LiquidityWatch {
   private readonly entries = new Map<string, WatchEntry>();
+  private readonly lastAlertAt = new Map<string, number>();
+  private readonly minAlertIntervalSeconds: number;
 
-  constructor(private readonly options: LiquidityDropOptions = {}) {}
+  constructor(private readonly options: LiquidityWatchOptions = {}) {
+    this.minAlertIntervalSeconds = options.minAlertIntervalSeconds ?? 900;
+  }
 
   get size(): number {
     return this.entries.size;
@@ -37,6 +46,7 @@ export class LiquidityWatch {
 
   reset(mint: string): void {
     this.entries.delete(mint);
+    this.lastAlertAt.delete(mint);
   }
 
   /** Baselines for persistence. Plain data, so any store can hold it. */
@@ -83,10 +93,14 @@ export class LiquidityWatch {
     if (previous === undefined) return null;
     const fromPrevious = liquidityDropAlert(mint, { previousUsd: previous.usd, currentUsd: usd }, this.options);
     const fromPeak = liquidityDropAlert(mint, { previousUsd: peakUsd, currentUsd: usd }, this.options);
-    if (fromPrevious !== null && fromPeak !== null) {
-      return fromPeak.dropBps > fromPrevious.dropBps ? fromPeak : fromPrevious;
-    }
-    return fromPeak ?? fromPrevious;
+    const alert = fromPrevious !== null && fromPeak !== null
+      ? (fromPeak.dropBps > fromPrevious.dropBps ? fromPeak : fromPrevious)
+      : (fromPeak ?? fromPrevious);
+    if (alert === null) return null;
+    const last = this.lastAlertAt.get(mint);
+    if (last !== undefined && now - last < this.minAlertIntervalSeconds) return null;
+    this.lastAlertAt.set(mint, now);
+    return alert;
   }
 
   /** Reads each mint once, sequentially: a public endpoint is not a place for parallel scans. */

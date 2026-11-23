@@ -79,3 +79,22 @@ test("a legacy state entry without a peak is restored with the observed value as
   const restored = LiquidityWatch.fromJSON({ old: { usd: 50, observedAt: 1 } });
   assert.equal(restored.watch.entry("old")?.peakUsd, 50);
 });
+test("a sustained bleed alerts once per cooldown, not once per round", () => {
+  const watch = new LiquidityWatch({ minDropBps: 3000, minAlertIntervalSeconds: 900 });
+  watch.observe("Bleed", 10_000, 1);
+  assert.notEqual(watch.observe("Bleed", 5_000, 10), null);
+  assert.equal(watch.observe("Bleed", 4_000, 70), null);
+  assert.equal(watch.observe("Bleed", 3_000, 130), null);
+  assert.notEqual(watch.observe("Bleed", 2_000, 920), null);
+});
+
+test("the cooldown is per mint, and reset clears it", () => {
+  const watch = new LiquidityWatch({ minDropBps: 3000, minAlertIntervalSeconds: 900 });
+  watch.observe("A", 10_000, 1);
+  watch.observe("B", 10_000, 1);
+  assert.notEqual(watch.observe("A", 5_000, 10), null);
+  assert.notEqual(watch.observe("B", 5_000, 10), null);
+  watch.reset("A");
+  watch.observe("A", 10_000, 20);
+  assert.notEqual(watch.observe("A", 5_000, 30), null);
+});

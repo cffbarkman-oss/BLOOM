@@ -89,6 +89,17 @@ because that means another four minutes of a public service and the data may not
 reset when a mint's baseline is reset, because carrying a stale peak across days would turn ordinary growth
 and retreat into an alert.
 
+## Alert fatigue is a correctness problem
+
+Once the peak baseline made slow bleeds visible, a new failure appeared: a pool that keeps bleeding crosses
+the threshold **every round**, so a once-a-minute monitor would page fifteen times for one event. That trains
+the reader to ignore the channel, which is the same as not monitoring.
+
+`minAlertIntervalSeconds` (default **900**) suppresses repeated alerts for the same mint while the baseline and
+peak keep updating, so the suppression does not blind the rule after the window. Eleven watcher tests now
+include a sustained bleed that alerts at round one, stays quiet for two more rounds, and alerts again after
+the window - plus per-mint isolation and reset clearing the cooldown.
+
 ## Discovery: which mints are worth watching
 
 A watchlist spends one request per mint per round, so `selectVolatileTokens` ranks by **turnover** (24h volume
