@@ -49,6 +49,28 @@ supply can be fractional, and market numbers appear on records that carry them. 
 
 Evidence: docs/evidence/believe-record-v1.json (the record, with media and profile URLs removed).
 
+### Version tracks creation time, not capture time
+
+One coin page per snapshot month was fetched (paced, five payloads, one capture that served a shell):
+
+| Minted | Version | Category | Status | Flags |
+| --- | --- | --- | --- | --- |
+| 2025-05-13 | none | none | IN_PRESALE | null |
+| 2025-05-14 | **1** | PROJECT | LAUNCHED | null |
+| 2025-05-27 | **1** | none | LAUNCHED | null |
+| 2025-06-25 | **4** | OTHER | IN_PRESALE | present |
+| 2025-07-21 | **4** | OTHER | IN_PRESALE | present |
+| 2025-10-01 | **4** | BELIEF | IN_PRESALE | present |
+
+The May-created tokens carry v1 (or no version at all); June and July carry v4. A page captured in August
+still shows v1 for a token **minted in May**, so the version is a property of **when the token was created**,
+not of when it was viewed. The category vocabulary also widened over the same period - absent, then PROJECT
+and OTHER, then BELIEF - and the flags block appears on the later records only.
+
+That is an inference from six records, not a release history: it says the schema changed during mid-2025 and
+that a parser must treat version, category and flags as optional. Evidence:
+docs/evidence/believe-record-versions.json.
+
 ## The stack
 
 - **Next.js with React Server Components.** The payload is a series of `self.__next_f` pushes; the page is
