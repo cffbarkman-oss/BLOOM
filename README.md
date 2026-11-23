@@ -47,7 +47,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/embed](packages/embed) | Signed, allowlisted embed parameters for a Bark chart widget. | none |
 | [@bark/embedded](packages/embedded) | Requirements and selection for embedded wallet providers. | none |
 | [@bark/eval](packages/eval) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | none |
-| [@bark/execution](packages/execution) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | @bark/solana |
+| [@bark/execution](packages/execution) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | @bark/alerts, @bark/solana |
 | [@bark/indexer](packages/indexer) | Reference indexer: RPC transactions in, @bark/stream events out. | @bark/stream |
 | [@bark/integration](packages/integration) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues |
 | [@bark/labels](packages/labels) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | none |
@@ -112,7 +112,7 @@ npm run build
 npm test
 ~~~
 
-All 1063 tests run offline. No API keys, no RPC endpoint, no network.
+All 1066 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

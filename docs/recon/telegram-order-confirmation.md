@@ -28,7 +28,8 @@
 
 ## What is still missing
 
-- Wiring parse → binding → proposal in an actual bot.
+- The transport: parse → binding → proposal is wired in `TelegramOrderFlow` (see
+  [telegram-order-flow.md](telegram-order-flow.md)), but nothing receives a Telegram update or sends a reply.
 - A price and fee estimate in the summary, so the user confirms an amount rather than a blind order.
 - Persistence and the sender itself. Per-chat rate limiting exists separately
   ([telegram-rate-limit.md](telegram-rate-limit.md)) but is not wired into this store.

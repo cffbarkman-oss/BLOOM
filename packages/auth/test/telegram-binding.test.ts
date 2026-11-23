@@ -6,10 +6,12 @@ import { bindingMessage } from "../src/wallet-proof.js";
 
 function walletFromPublicKey(publicKey: Buffer): string {
   const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-  let n = BigInt("0x" + publicKey.toString("hex"));
+  let zeros = 0;
+  while (zeros < publicKey.length && publicKey[zeros] === 0) zeros += 1;
+  let n = BigInt("0x" + (publicKey.subarray(zeros).toString("hex") || "0"));
   let out = "";
   while (n > 0n) { const rem = Number(n % 58n); out = ALPHABET[rem] + out; n /= 58n; }
-  return out;
+  return "1".repeat(zeros) + out;
 }
 
 const pair = generateKeyPairSync("ed25519");
