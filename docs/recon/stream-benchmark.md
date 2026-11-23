@@ -95,3 +95,28 @@ an uncovered failing range and the error surfaced.
 
 The provider interface is the seam where a real Yellowstone or Helius client plugs in. What is missing is that
 client, not the logic around it - and the logic is the part that would otherwise be re-written under pressure.
+## What a real provider has to do
+
+`scripts/backfill-demo.mjs` runs the whole loop against a fake provider, twice. Its transcript is the contract:
+
+```
+saved [{"from":100,"to":103}]
+saved [{"from":100,"to":107}]
+saved [{"from":100,"to":109}]
+run 1: planned 3, completed 3, events 10
+run 2: planned 0, completed 0
+```
+
+A provider receives a batch `{ from, to }`, returns events with stable `id` and `slot` fields, and may throw.
+That is all. The loop handles batching, coverage, saving and failure; the provider handles the transport -
+a Yellowstone subscription for a slot range or a Helius historical query - and nothing else.
+
+Three things a provider must not do, because the loop already relies on them:
+
+- **invent ids** - `mergeBackfill` dedupes by id, so a provider that renumbers replayed events defeats it;
+- **silently return nothing on error** - an empty batch is marked done and the gap is closed forever;
+- **retry internally without a budget** - the pacing policy belongs to the caller, and a provider that hammers
+  an endpoint hides the rate limit from the loop that is saving state.
+
+The last one is not hypothetical: the public RPC throttled this host after about two hundred requests earlier in
+this work, which is why docs/recon/scoring-pace.md exists.
