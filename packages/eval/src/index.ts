@@ -19,3 +19,4 @@ export * from "./decay.js";
 export * from "./capture.js";
 export * from "./scoring.js";
 export * from "./audit.js";
+export * from "./pacing.js";

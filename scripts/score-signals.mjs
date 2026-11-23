@@ -11,6 +11,7 @@
  */
 
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { RateBudget, acquire, pacingDelayMs } from "../packages/eval/dist/src/pacing.js";
 import { confusionCounts, countsBySource } from "../packages/eval/dist/src/scoring.js";
 
 const RPC = "https://api.mainnet-beta.solana.com";
@@ -19,6 +20,9 @@ const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] ?? fallback : fallback; };
 const newLimit = Number(valueOf("--new-limit", "60"));
 const delay = Number(valueOf("--delay", "1200"));
+const jitter = Number(valueOf("--jitter", "400"));
+const maxPerMinute = Number(valueOf("--max-per-minute", "20"));
+const stopAfterFailures = Number(valueOf("--stop-after-failures", "5"));
 const cachePath = valueOf("--cache", "/tmp/bark-signals.jsonl");
 const file = "labels.jsonl";
 
@@ -42,9 +46,12 @@ if (existsSync(cachePath)) {
 }
 
 let fetched = 0;
+let consecutiveFailures = 0;
+const budget = new RateBudget(maxPerMinute);
 for (const row of decidable) {
   if (cache.has(row.mint)) continue;
   if (fetched >= newLimit) break;
+  await acquire(budget);
   try {
     const mintAccount = await rpc("getAccountInfo", [row.mint, { encoding: "base64" }]);
     if (mintAccount === null) { appendFileSync(cachePath, JSON.stringify({ mint: row.mint, missing: true }) + String.fromCharCode(10)); fetched += 1; continue; }
@@ -64,11 +71,17 @@ for (const row of decidable) {
     const record = { mint: row.mint, supply: supply.toString(), share, owners: byOwner.size };
     appendFileSync(cachePath, JSON.stringify(record) + String.fromCharCode(10));
     cache.set(row.mint, record);
+    consecutiveFailures = 0;
   } catch (error) {
     appendFileSync(cachePath, JSON.stringify({ mint: row.mint, missing: true, error: String(error).slice(0, 80) }) + String.fromCharCode(10));
+    consecutiveFailures += 1;
   }
   fetched += 1;
-  await new Promise((resolve) => setTimeout(resolve, delay));
+  if (consecutiveFailures >= stopAfterFailures) {
+    process.stdout.write("stopping after " + consecutiveFailures + " consecutive failures: the endpoint is refusing, not slow" + String.fromCharCode(10));
+    break;
+  }
+  await new Promise((resolve) => setTimeout(resolve, pacingDelayMs({ baseMs: delay, jitterMs: jitter, maxPerMinute })));
 }
 
 const usable = decidable.filter((row) => { const entry = cache.get(row.mint); return entry !== undefined && entry.missing !== true; });
