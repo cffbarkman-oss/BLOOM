@@ -1,0 +1,40 @@
+# Liquidity-drop alerts: the rug signal that needs no RPC
+
+**Confidence:** OBSERVED (rule and tests) / mock-only tests; not yet fed by a live scheduler.
+
+## Why this rule exists now
+
+Every holder-based detector needs `getProgramAccounts`, which the environment has been unable to reach since
+2026-11-23 (docs/recon/environment-rpc-block.md). Liquidity does not: DexScreener's token response carries it,
+and that host works. So a drop between two observations is a pure comparison, and the alert layer can ship it
+while the RPC path is down.
+
+## The rule
+
+`liquidityDrop({ previousUsd, currentUsd }, { minDropBps })` returns the drop in basis points and whether it
+crossed the threshold (default **3000 bps = 30%**).
+
+| Observation | Result |
+| --- | --- |
+| 100,000 -> 50,000 | 5000 bps, **fires** |
+| 100,000 -> 90,000 | 1000 bps, quiet |
+| 100,000 -> 140,000 | 0 bps, a rise is never a drop |
+| previous 0 | **throws** - a zero baseline is not a 100% drop |
+
+The refusal matters: DexScreener reports `liquidity: null` for tokens that never had a pair, and silently
+treating that as a complete loss would fire an alert on every freshly created mint.
+
+`liquidityDropAlert` adds the mint and a one-line message, and returns null when nothing happened.
+`deepestLiquidityUsd` picks the deepest pair from a token response and ignores malformed ones, because a mint
+can trade on several venues.
+
+## What it deliberately does not claim
+
+A drop is not a cause. A migration, a withdrawal, an LP burn that re-quotes, or a plain exit all look the
+same to this rule, and the message says only what was observed: liquidity fell from X to Y.
+
+## Wiring that is still missing
+
+The rule and its payload are built and tested; a scheduler that polls a watchlist and remembers the previous
+observation is not. That is the same shape as the graduation and spread alerts, which already have schedulers -
+so the missing piece is a watchlist source, not the delivery path.

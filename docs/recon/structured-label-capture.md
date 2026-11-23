@@ -224,6 +224,10 @@ The point of this batch is not the count - the target was already met - but that
 **different day**, which is the missing ingredient for a regime split. It is now possible to evaluate the
 detector on labels drawn from two separate market days instead of one night.
 
+A further decay pass on the same day relabelled **nothing**: the eleven records it evaluated were **0.2 hours**
+old and therefore before the horizon, and the six older unclear records had already kept 78.8-207.1% of their
+liquidity at the last pass. "Nothing to do" is the correct output, and the status stayed 175 / 16 / 37.
+
 ## Next step
 
 Run the capture daily, not per round: the feed changes slowly and the value is in the second observation,
