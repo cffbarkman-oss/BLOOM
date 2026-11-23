@@ -23,7 +23,7 @@ const cachePath = valueOf("--cache", "/tmp/bark-signals.jsonl");
 const file = "labels.jsonl";
 
 async function rpc(method, params) {
-  const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  const response = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "bark-recon/0.1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(15000) });
   const body = await response.json();
   if (body.error !== undefined) throw new Error(body.error.message);
   return body.result;
@@ -37,7 +37,7 @@ const cache = new Map();
 if (existsSync(cachePath)) {
   for (const line of readFileSync(cachePath, "utf8").split(String.fromCharCode(10))) {
     if (!line.trim()) continue;
-    try { const row = JSON.parse(line); cache.set(row.mint, row); } catch { /* ignore corrupt cache line */ }
+    try { const row = JSON.parse(line); if (row.missing === true) continue; cache.set(row.mint, row); } catch { /* ignore corrupt cache line */ }
   }
 }
 

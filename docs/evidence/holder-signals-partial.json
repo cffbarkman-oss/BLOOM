@@ -1,0 +1,439 @@
+{
+  "source": "public RPC holder scan, 2026-11-23",
+  "records": [
+    {
+      "mint": "AbCYsiWBRxk4JpU1mveQ231pUjE2YgTrqGxaRE5cpump",
+      "supply": "999838440494169",
+      "share": 0.9951,
+      "owners": 179
+    },
+    {
+      "mint": "2T3BQLZWQY1LqWYHDXCoTfbWGuQmbP75BAnHk9fwpump",
+      "supply": "999997943581888",
+      "share": 1,
+      "owners": 117
+    },
+    {
+      "mint": "EoV9JQYi57tqjyQbWLdXVarYpEu82FsP8SDnkbFmpump",
+      "supply": "941375980960142",
+      "share": 0.5122,
+      "owners": 2458
+    },
+    {
+      "mint": "C1obaxDFapS4QiLEdCvAjnhHACTj7NnS1ncDcLippump",
+      "supply": "999980576097003",
+      "share": 1,
+      "owners": 128
+    },
+    {
+      "mint": "FCm2mN7KispK7ELaHXS1qfReNGPutbKJm4PvCKPYpump",
+      "supply": "999999999507239",
+      "share": 0.9992,
+      "owners": 202
+    },
+    {
+      "mint": "2CAeH4Fy2MPQS8rAR7cLc6mLMAQ4ECqFFNZZEETupari",
+      "supply": "997892071783781",
+      "share": 0.8018,
+      "owners": 279
+    },
+    {
+      "mint": "oVLQ7i7N9XnGmaxqf2AcUaK1DsMDvE83g3F4kKRpump",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 52
+    },
+    {
+      "mint": "AG3RP4UznuH2SckyuJoc7WQUM1F8pWNgxNrXwwxypump",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 60
+    },
+    {
+      "mint": "F2ma2Po86RZPcbnFffDtdemC6bNKPHzpELdWGhepuNCH",
+      "supply": "999721889916138",
+      "share": 1,
+      "owners": 87
+    },
+    {
+      "mint": "CUfphqswgDK3VP3FX7CiShVCTdGQneFusYRFViABpump",
+      "supply": "996962957085224",
+      "share": 0.9982,
+      "owners": 261
+    },
+    {
+      "mint": "BYKQkHKMWHidNBLQXgt7NX4PLUtJZRYGLWQYkJzPGenX",
+      "supply": "999968838253724",
+      "share": 0.7925,
+      "owners": 8249
+    },
+    {
+      "mint": "B539oYhxr1Ln9nGfTATDFBYcycFGV13x4wTXtUjgpump",
+      "supply": "1000000000000000",
+      "share": 0.9999,
+      "owners": 73
+    },
+    {
+      "mint": "7yzC3yBHm49DdhQYMrhBebU7pCiL3QH8kq5Sxah4pump",
+      "supply": "999999999129045",
+      "share": 0.9513,
+      "owners": 420
+    },
+    {
+      "mint": "7DQQejSWt4bgNmGFFD6QPPUA1YLoMxWhz4roN5CQjE9k",
+      "supply": "999976248751464",
+      "share": 0.8111,
+      "owners": 2360
+    },
+    {
+      "mint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+      "supply": "950447956121326",
+      "share": 0.2047,
+      "owners": 14296
+    },
+    {
+      "mint": "HoNT7e1tjXrymGRzP4X4kar9p33cwYjACR7XeQWvpump",
+      "supply": "999977451823823",
+      "share": 0.9919,
+      "owners": 239
+    },
+    {
+      "mint": "BW4u3i6eVuKEjV1G4s7UtBkUCVf2YqTX6vFsPDA6pump",
+      "supply": "999971431972687",
+      "share": 0.9996,
+      "owners": 214
+    },
+    {
+      "mint": "HMs3u6rx8DSruPMhXL7N2N5hciXTXa49e9LCoj1Apump",
+      "supply": "997192962177209",
+      "share": 0.9998,
+      "owners": 88
+    },
+    {
+      "mint": "7m7CncqD9pKGVkBeoTcaWd1gA9q6jkiXwLLWTNKupump",
+      "supply": "938958316100529",
+      "share": 0.5063,
+      "owners": 698
+    },
+    {
+      "mint": "2KRbMf4itijwsTHb5dQtiBpfptyNmhpVzmpdj4qqN2yx",
+      "supply": "999993421838129",
+      "share": 0.2844,
+      "owners": 3179
+    },
+    {
+      "mint": "4dXAFK3eL6MSmNtxoSni1u9493bJ9wweJDqSRkijpump",
+      "supply": "991704498246770",
+      "share": 0.9999,
+      "owners": 94
+    },
+    {
+      "mint": "62sSLmq5EEfFo4iUHxuDwbmZoA3RjfoDzEfpbhjDpump",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 15
+    },
+    {
+      "mint": "8EDFakBAzf7Q9SNxbqrfaVfdh5R1R4PnhXXijk1S42ev",
+      "supply": "999886457263022",
+      "share": 0.9901,
+      "owners": 172
+    },
+    {
+      "mint": "5kLah7PHaD6A4RmU2tdF7Tv3zXHGrkvxgfFtKUfApump",
+      "supply": "978674987000599",
+      "share": 0.9998,
+      "owners": 160
+    },
+    {
+      "mint": "CTerwsBK7QFQBJWgTTSKV9LUYYJhRUouHPd8ijKXpump",
+      "supply": "978418680749692",
+      "share": 0.9999,
+      "owners": 123
+    },
+    {
+      "mint": "jaiLjbxbtodpEy189owgwnhhgeqZEi6CzJJaziqL2ah",
+      "supply": "1000000000000000",
+      "share": 0.9999,
+      "owners": 169
+    },
+    {
+      "mint": "3M5oAVgYEACK33irwebZohrmirNyac2nhvN1K6yd1hmz",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 156
+    },
+    {
+      "mint": "D7MyAD7k3AqJpg4uxjUcmL51EDHrEsJxkjUynsxcpump",
+      "supply": "955734615633988",
+      "share": 0.2538,
+      "owners": 4881
+    },
+    {
+      "mint": "DMdiFFgxVRsuwYhNBUTbE7rEnujQrFefVBZ81urCBnqs",
+      "supply": "989192470226838",
+      "share": 0.9999,
+      "owners": 14
+    },
+    {
+      "mint": "CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump",
+      "supply": "998391294456605",
+      "share": 0.3538,
+      "owners": 3137
+    },
+    {
+      "mint": "Fpzcd2R1y2MPdezgMRigQuBx7aCPPn5sZBXpvtP3pump",
+      "supply": "972898994775212",
+      "share": 0.3715,
+      "owners": 1702
+    },
+    {
+      "mint": "DEgAkPNxz3dtMsesD2FDkNA2S6sch5YWfGUDT7R2pump",
+      "supply": "996749287872099",
+      "share": 0.3444,
+      "owners": 7123
+    },
+    {
+      "mint": "8h9efkPdguVC3sRKahtihT5RZFd6tHNUEzPdrPEPpump",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 5
+    },
+    {
+      "mint": "JAB2R4mEK7uV4nKd3zL3qHh7ULUvzrpMvL6jv8AV6Rfc",
+      "supply": "999949910919815",
+      "share": 0.9748,
+      "owners": 446
+    },
+    {
+      "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "supply": "984595741143578",
+      "share": 0.2178,
+      "owners": 29898
+    },
+    {
+      "mint": "F1VTZkRneAFDkYgA2B9Z8G77jyeGa3KTMigjSEvWpump",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 4
+    },
+    {
+      "mint": "9HFUEab7sompLDPTAaTGkryMNGbtBaFMhHMVpJEBpump",
+      "supply": "951274694538558",
+      "share": 0.5118,
+      "owners": 15733
+    },
+    {
+      "mint": "FVzqGqRmr4UH1Fif6dewmwbJ1p4YUZCu8dcw4Efopump",
+      "supply": "955355687029825",
+      "share": 0.2412,
+      "owners": 13738
+    },
+    {
+      "mint": "H8BevoVvtuhUJzwQBrJzWvBxcpKaJw19HXzvUh9upump",
+      "supply": "1997534060244353",
+      "share": 0.9676,
+      "owners": 37
+    },
+    {
+      "mint": "AfE7Z2zQ5kma1ZWovtm3g1Rgx8ng1ZYvTA3VDtQ9pump",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 4
+    },
+    {
+      "mint": "HF2RBPrfNBk9TxggL2cYZFEKSgirzh5HKCngLENTpump",
+      "supply": "995906656224881",
+      "share": 0.9967,
+      "owners": 499
+    },
+    {
+      "mint": "2Ei4d1UnEtN6CcovjvvD7tXdk6187Ap4ojmoQ7qJbonk",
+      "supply": "1000000000000000000",
+      "share": 1,
+      "owners": 2
+    },
+    {
+      "mint": "2E8DXZSvh3aKMvydbuh4DNEHWXUjrvgtM8fNCgLmbonk",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "2GuikyT7PTcZC1CRFumLmvdD7nFVmMVdQqpucrAVbonk",
+      "supply": "999999999888285",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "2DTPuDJ94mocSATUmRSW6DYFsrQe5NN9zNaUfeYPbonk",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 2
+    },
+    {
+      "mint": "2DewsBNYX6U9Q3rXyUnAJ3kjqRj9TmFzLrSCkM5jcook",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 2
+    },
+    {
+      "mint": "2Gy7AiNMtHeYvFVxotsDyKzn7symHn8gmHauMq7w2rsG",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 2
+    },
+    {
+      "mint": "2DmypQC7tKUivyjY7M1AN46GSAM35KCm5ETvdEMPGTs2",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "2GR2ueHZefAeTF2CF7fN5ypGFTfRZQR1K7JgRJH6bonk",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 11
+    },
+    {
+      "mint": "2GMGL3sykHyuZ6NCntQLV3Zodq9iVYWrCn9PFHTvbonk",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "2ENEE2XZKixXgeVFRrEkR7gQiKEgmbf29fmSBw4Mbonk",
+      "supply": "999999999238198",
+      "share": 1,
+      "owners": 4
+    },
+    {
+      "mint": "9d9ssTwn8kePepoF4dx7uZLkdzPipLXai3hZz2sjbonk",
+      "supply": "1172245700000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "9gKvW3591CfLgbQon3uxPNYqLpBZ42vrXg7Ase5cSTNK",
+      "supply": "1000000000000000",
+      "share": 0.9999,
+      "owners": 2
+    },
+    {
+      "mint": "9gAhXF1REeCPM6JwZRZQddYrosA7LLwPRV8mWRYTbonk",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 5
+    },
+    {
+      "mint": "9fbg8LkqbE7iGk2pzc7c6ETrbSzDs7p8K2jUEgRTctBM",
+      "supply": "999996808346564",
+      "share": 1,
+      "owners": 2
+    },
+    {
+      "mint": "9epDxEssr19MpAf2J2Svh12jnnPzZsL2JNFjiGEvdray",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "9fSowgcqJ2dp1bML3HrsJAn18EkSgpp6DvD6DjFsmjCT",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "qshk81PNzt1fPBMg8weRtWZ9FyYak32ex2Pk9AKyUz1",
+      "supply": "999999999000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "ozSQwTjAJycvwpSuQdQdQeZWxDQ8LTryc8p8NYPmoon",
+      "supply": "997503454639754574",
+      "share": 0.9785,
+      "owners": 509
+    },
+    {
+      "mint": "s88va3uxqhJcUPqpwEyUU1QWwe398dezJsRc2S2J28F",
+      "supply": "1000000000000000000",
+      "share": 1,
+      "owners": 3
+    },
+    {
+      "mint": "sXiwb4AHRq6vUTVmYYwRe6fEp4K4kzbXFQSRkQqmoon",
+      "supply": "999999997097860099",
+      "share": 1,
+      "owners": 9
+    },
+    {
+      "mint": "q57iUXsYe2DBwyKVaKNjcBmynbA2xqBeRYKwUNAmoon",
+      "supply": "999999998808351463",
+      "share": 1,
+      "owners": 2
+    },
+    {
+      "mint": "qpT9U7LPzagvattxDmn5Q9XTnYbbdUGnKbR1myumoon",
+      "supply": "1000000000000000000",
+      "share": 1,
+      "owners": 3
+    },
+    {
+      "mint": "EQuY4LrJjLUEw9PheQqonFqgxkDZVVxT7X8ojdNcbonk",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "ERu1gYP9zFoV91m13KuqRPzWgvtdbEFbhd7dkESjCTVe",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "EQCHCsGvvwLwqAY1VDHVttDdd1tCYfpFSsmfZ34ibonk",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 3
+    },
+    {
+      "mint": "ESdqEURiF5PcR8WYESmz3jAQXm9CXBdcbHGacbitQH6k",
+      "supply": "1000000000000000",
+      "share": 1,
+      "owners": 1
+    },
+    {
+      "mint": "5MYuz1EZUfVpZuzzaiTmeREtTjfVc2tnZDqP2WsdB2Qd",
+      "supply": "1000000000000000000",
+      "share": 1,
+      "owners": 3
+    },
+    {
+      "mint": "5NWRXwwFeHWxmzSkZppy9nqNenustunFqqDcpKopmoon",
+      "supply": "999999774384327051",
+      "share": 1,
+      "owners": 4
+    },
+    {
+      "mint": "5K5AqQ9uWpTdArTmjGJpV6jfpdDuyn3bfYEJHTFuo9Tc",
+      "supply": "1000000000000000000",
+      "share": 1,
+      "owners": 2
+    },
+    {
+      "mint": "5MdtNUQtk5qiNgKFYEhs3XY2kRg5w7aWtoCVsPogmoon",
+      "supply": "1000000000000000000",
+      "share": 1,
+      "owners": 2
+    },
+    {
+      "mint": "6gfWBUx3bxGndsgHM5cUUiSzGNdpDLpQVBaA2oMppump",
+      "supply": "999995355523179",
+      "share": 0.9991,
+      "owners": 301
+    }
+  ],
+  "attempted": 252,
+  "failed": 180
+}

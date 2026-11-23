@@ -51,3 +51,22 @@ docs/evidence/believe-market-sample.json.
 
 The limits are the usual ones: 42 mints is a sample, and GeckoTerminal's answer covers only the tokens it
 indexes. It is enough to overturn a closed-venue inference and to name the venue; it is not a census.
+## A wider sample: reserves without trading
+
+Twelve more mints from the catalogue were queried against GeckoTerminal (six BLV, six random), two seconds
+apart. Six returned data:
+
+| Symbol | Reserve USD | 24h volume |
+| --- | --- | --- |
+| CLUELY | 24,002 | 0.0 |
+| CLUELY (second mint) | 55,301 | 0.0 |
+| NEWS | 20,139 | 0.0 |
+| FALLINGSTA | 38,188 | 0.0 |
+
+Three mints were **404** (no Gecko record), two had no reserve data, and the last four requests hit **429 rate
+limits** - recorded here rather than retried around, because the limit is the service's and the sample is
+already enough to show the pattern. Every pool that did return had **tens of thousands of dollars of reserve
+and zero 24h volume**: liquidity parked, not traded.
+
+Together with the four pools in the table above, the venue is clear and quiet: **Meteora DBC from launch,
+DAMM v2 or DLMM after migration, reserves intact, volume at or near zero.**

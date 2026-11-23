@@ -1,6 +1,6 @@
 # Resume checkpoint: current state
 
-**Last updated 2026-11-23, at round 90.** Nothing depends on a conversation; this file plus the repo is the
+**Last updated 2026-11-23, round 107.** Nothing depends on a conversation; this file plus the repo is the
 state.
 
 ## State
@@ -9,7 +9,7 @@ state.
 | --- | --- |
 | HEAD | see `git log -1`; the checkpoint commit is the tip |
 | CI | green on every pushed commit |
-| Tests | 956 unit + 6 system |
+| Tests | 982 |
 | Labels | **228** - 175 rug, 16 survivor, 37 unclear (16% unclear) |
 | Market days | **two** (the first batch and a second batch 55 hours later) |
 | Decay | run at the 42.9-hour horizon; **7 relabelled to rug**, 6 kept 78.8-207.1% and stayed unclear |
@@ -31,11 +31,12 @@ state.
 
 ## Open, and why
 
-- **RPC-dependent work is stopped**: matrix recompute on 228 labels, new uniform samples, fresh decoder
-  fixtures, live holder scans. Resumable scorer caches each mint (scripts/score-signals.mjs); no TLS or DNS
-  workarounds were used. The fix is an operator-supplied endpoint.
-- **Believe** is the one named launchpad without an attributed program; nine routes are recorded in
-  docs/recon/believe-attribution.md.
+- **RPC is intermittent**: the scorer completed 72 of 191 mints, then the public endpoint returned 000 to both
+  curl and node. No endpoint rotation, no TLS change, no retry loop; failures are cached for retry. A census
+  needs an operator-supplied endpoint or a slow schedule.
+- **Believe's venue is resolved**: Meteora DBC (curve), then DAMM v2/DLMM, proven by GeckoTerminal pools;
+  954 mint pages are catalogued. The remaining gap is the presale/mint layer, which the archived client shows
+  is server-side.
 - **Human audit** of the 30-record sheet is pending; the protocol is in docs/recon/label-audit-protocol.md.
 - **Uniform sampler** failed with fetch failed on the last batch (same RPC block); the new batch is
   promoted-only.

@@ -42,3 +42,25 @@ the RPC path returns it can be resumed where it stopped rather than restarted.
 
 The right fix is an operator-supplied RPC endpoint (or a key for a provider), not a workaround. Until then the
 matrix stays a dated snapshot and this file is the reason.
+## 2026-11-23, afternoon: it returned, and then throttled this host
+
+At 12:24 the endpoint answered a single `getHealth` with **HTTP 200**, so the matrix recompute resumed with
+the resumable scorer. It scored **72 decidable mints successfully**, then every subsequent request failed at
+the connection level - 178 recorded as `TypeError: fetch failed` - and a direct probe showed:
+
+| Probe | Result |
+| --- | --- |
+| curl `getHealth` | **000** in 0.25 s |
+| node fetch `getHealth` | `fetch failed` in 250 ms |
+
+Two single calls had taken 0.23 s and 0.25 s minutes earlier. The shape - fast success, then instant connection
+failure for both clients - is the public endpoint **throttling this host** after roughly two hundred requests,
+not a certificate problem again.
+
+**What was done about it: nothing on the network side.** No second endpoint was rotated in to dodge the
+limit, no TLS setting was touched, no retry loop was left running. The work stopped, the 72 successful scans
+were saved as docs/evidence/holder-signals-partial.json, and the cache keeps the 180 failures marked so the
+next run retries them rather than treating them as done.
+
+The honest status is therefore **intermittent, rate-limited public access**: usable for a bounded batch, not
+for a census. A census needs an endpoint an operator provides.

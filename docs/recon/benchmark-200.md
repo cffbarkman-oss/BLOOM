@@ -77,3 +77,25 @@ closed. Any claim that the benchmark is finished would be overstating what a rul
 A human audit of 30 randomly drawn records against the rule, reporting agreement and every disagreement.
 That is a day of work, not weeks, and it is the missing piece between "we have 203 labels" and "we have a
 benchmark someone can trust".
+## Partial re-score on the 228-label set: 72 of 191, then the endpoint throttled
+
+When the RPC returned on 2026-11-23, the resumable scorer ran on the current labels. It completed **72 of 191**
+decidable mints before the public endpoint throttled this host (docs/recon/environment-rpc-block.md):
+
+| Rule | Promoted n=42 | Uniform n=30 |
+| --- | --- | --- |
+| top-10 owners >= 30% | **81.1%** precision, 100% recall | 100% / 100% |
+| fewer than 50 owners | **100%** precision, 20.0% recall | 100% / 96.7% |
+| union | 81.1% / 100% | 100% / 100% |
+
+**This is not the published matrix.** The 72 were scored in label order, which is capture order, not a random
+sample of the 191 - so the numbers describe those mints and cannot be extrapolated. They are recorded because
+they are measured, and marked partial because they are partial.
+
+What the partial run does show is directional consistency with the earlier snapshot: concentration catches
+every rug at 74-81% precision, owner count is precise and low-recall on promoted launches, and the union
+still adds nothing to the share rule.
+
+The 180 failed attempts are cached as failures, so the next run retries them instead of treating them as
+scored. Completing the matrix needs a public endpoint that tolerates the batch, or a bounded retry schedule
+spread over time - not a burst.
