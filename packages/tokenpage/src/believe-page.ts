@@ -17,7 +17,7 @@ export function renderBelievePage(record: BelieveCoinRecord): string {
   const badges = believeBadges(record)
     .map((badge) => "<li class=badge data-tone=" + escapeHtml(badge.tone) + ">" + escapeHtml(badge.label) + "</li>")
     .join("");
-  const supply = record.totalSupply === null ? "unknown" : record.totalSupply.toString();
+  const supply = record.totalSupply === null ? "unknown" : String(record.totalSupply);
   return [
     "<!doctype html>",
     "<html lang=en><head><meta charset=utf-8><title>" + escapeHtml(title) + "</title>",

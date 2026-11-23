@@ -12,6 +12,15 @@ export type BelieveCoinStatus =
   | "LIVE"
   | "UNKNOWN";
 
+export interface BelieveMarketSummary {
+  marketCapUsd: number | null;
+  volume24hUsd: number | null;
+  holders: number | null;
+  liquidityUsd: number | null;
+  priceUsd: number | null;
+  change24hPct: number | null;
+}
+
 export interface BelieveCoinRecord {
   mint: string;
   ticker: string;
@@ -28,7 +37,10 @@ export interface BelieveCoinRecord {
   coinHealth: string | null;
   /** Where the launch came from, e.g. IOS, ANDROID or WEB. */
   source: string | null;
-  totalSupply: bigint | null;
+  /** Raw supply as recorded; fractional on some records, so not a bigint. */
+  totalSupply: number | null;
+  /** Backend-computed market numbers when the record carries them. */
+  marketSummary: BelieveMarketSummary | null;
   mintedAt: string | null;
   /** Schema version of the record itself. */
   version: number | null;
@@ -38,10 +50,26 @@ function stringOrNull(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-function integerOrNull(value: unknown): bigint | null {
-  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) return BigInt(value);
-  if (typeof value === "string" && /^[0-9]+$/.test(value)) return BigInt(value);
+function finiteOrNull(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
   return null;
+}
+
+function parseMarketSummary(value: unknown): BelieveMarketSummary | null {
+  if (typeof value !== "object" || value === null) return null;
+  const row = value as Record<string, unknown>;
+  return {
+    marketCapUsd: finiteOrNull(row.marketCap),
+    volume24hUsd: finiteOrNull(row.volume),
+    holders: finiteOrNull(row.holder),
+    liquidityUsd: finiteOrNull(row.liquidity),
+    priceUsd: finiteOrNull(row.price),
+    change24hPct: finiteOrNull(row.percentageChange24h),
+  };
 }
 
 export function parseBelieveCoinRecord(value: unknown): BelieveCoinRecord {
@@ -61,7 +89,8 @@ export function parseBelieveCoinRecord(value: unknown): BelieveCoinRecord {
     blockCreatorFees: row.blockCreatorFees === true,
     coinHealth: stringOrNull(flags.coinHealth),
     source: stringOrNull(flags.source),
-    totalSupply: integerOrNull(row.totalSupply),
+    totalSupply: finiteOrNull(row.totalSupply),
+    marketSummary: parseMarketSummary(row.marketSummary),
     mintedAt: stringOrNull(row.dateMinted),
     version: typeof row.version === "number" && Number.isInteger(row.version) ? row.version : null,
   };

@@ -29,7 +29,8 @@ test("a Believe record adds a card with its product badges and a caveat", () => 
     blockCreatorFees: false,
     coinHealth: "TBD",
     source: "IOS",
-    totalSupply: 1n,
+    totalSupply: 1,
+    marketSummary: null,
     mintedAt: null,
     version: 4,
   };

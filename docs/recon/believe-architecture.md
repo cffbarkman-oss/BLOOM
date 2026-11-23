@@ -24,6 +24,31 @@ has been readable rather than guessed at.
 | totalSupply | 1,000,000,000 | fixed supply |
 | dateCreated -> dateMinted | 4 seconds | presale creation and mint are distinct steps |
 
+## A second record, and a schema that moved
+
+A later capture of the YAPPER coin page (snapshot 2025-10-12) carries a **version 1** record, and the
+differences matter:
+
+| Field | v4 record (2025-10-01) | v1 record (2025-05-14) |
+| --- | --- | --- |
+| status | IN_PRESALE | **LAUNCHED** |
+| tokenCategory | BELIEF | **PROJECT** |
+| version | 4 | **1** |
+| flags | {coinHealth: TBD, source: IOS} | **null** |
+| vanityId | VycY0cF4 | **yapper** (a word, not an id) |
+| totalSupply | 1,000,000,000 | **989,458,242.61** (fractional) |
+| marketSummary | null | **{marketCap 705,398, volume 33,592, holders 4,415, liquidity 98,157, price 0.000713, change -6.2%}** |
+
+So the record is not one shape: the category varies, flags are optional, the vanity id can be a chosen slug,
+supply can be fractional, and market numbers appear on records that carry them. Two consequences for Bark:
+
+- `parseBelieveCoinRecord` now models `marketSummary` and stores supply as a **number**, because a bigint field
+  silently turned the fractional supply into null. The v1 record is a test case.
+- The market numbers are **backend-computed**: the client has no RPC, and this record carries market cap,
+  volume, holders, liquidity, price and 24h change as plain fields.
+
+Evidence: docs/evidence/believe-record-v1.json (the record, with media and profile URLs removed).
+
 ## The stack
 
 - **Next.js with React Server Components.** The payload is a series of `self.__next_f` pushes; the page is

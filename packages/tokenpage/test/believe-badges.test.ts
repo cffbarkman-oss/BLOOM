@@ -14,7 +14,8 @@ const base: BelieveCoinRecord = {
   blockCreatorFees: false,
   coinHealth: "TBD",
   source: "IOS",
-  totalSupply: 1_000_000_000n,
+  totalSupply: 1_000_000_000,
+  marketSummary: null,
   mintedAt: null,
   version: 4,
 };
