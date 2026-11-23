@@ -32,6 +32,6 @@ sweep starts after the limit window, not inside it.
 ## What compliance cost
 
 It cost coverage, visibly: four competitors lack a feature grid, the matrix has 58 unobservable cells, the stream
-has no transport, X has no ingestion, and 60 decidable labels are unscored. Those are the shapes a shortcut would
+has no transport, X has no ingestion, and 63 decidable labels are unscored. Those are the shapes a shortcut would
 have filled in. They are reported as gaps rather than papered over, which is the only version of this work worth
 trusting.

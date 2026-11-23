@@ -2607,7 +2607,7 @@ labels (232 decidable)** across five sources and three market days, integrity-te
 documented and excluded from time filters; a tested decay selector run at the horizon; and a **172-of-232 re-score**
 from the evening RPC window (docs/evidence/matrix-172.json). The lesson in that matrix is cohort dependence:
 `owners < 50` catches 96.6% of uniform-sample rugs and 17.9% of promoted-feed rugs, so its pooled 77.2% recall
-describes neither population, while the share rule stays at 94.6% precision. Sixty decidable records remain
+describes neither population, while the share rule stays at 94.6% precision. Sixty-three decidable records remain
 unscored because the endpoint refused before the window closed - not missing at random. The blind 30-record audit
 sheet and its agreement tool are built (docs/recon/label-audit-protocol.md), and it stays **partial-human**
 because no person has audited the rule.
