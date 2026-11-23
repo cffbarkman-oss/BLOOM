@@ -2380,7 +2380,7 @@ targets do not have one, and are listed here rather than given a column of quest
 | --- | --- | --- | --- |
 | Photon | Medium - independent guide only | vendor site gated; guide is unaffiliated | F23, F69 |
 | BullX | Medium - live shell, bundle hosts | shell only; features not observable without a session | F23, F69, F71, F73 |
-| Trojan | Medium - shared wallet/telemetry components | no public feature surface confirmed | F23, F70 |
+| Trojan | Medium - Telegram bot, referral ladder documented | swap fee and execution path not public | F06, F28, F30 |
 | Bloom | Medium - parked domain; Telegram bot documented | F23, F73 |
 | Maestro | Medium - docs index and 13 chains | docs describe commands; matrix cells would rest on prose only | F72 |
 | Padre | Medium - Turnkey, Jupiter, Cloud Run proxy | execution stack visible, feature UX not | F23, F69, F73 |
