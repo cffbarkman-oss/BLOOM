@@ -16,6 +16,7 @@
     "@bark/chart": "0.1.0",
     "@bark/eval": "0.1.0",
     "@bark/market-intel": "0.1.0",
+    "@bark/pnl": "0.1.0",
     "@bark/pumpfun": "0.1.0",
     "@bark/pumpswap": "0.1.0",
     "@bark/runner": "0.1.0",

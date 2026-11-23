@@ -31,7 +31,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 7 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 17 | @bark/launch | #11 |
-| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 78 | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues | - |
+| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 78 | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 9 | @bark/embedded | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 11 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |

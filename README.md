@@ -42,7 +42,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |
 | [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |
 | [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |
-| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues |
+| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues |
 | [@bark/costs](packages/costs) | Monthly operating cost from published provider terms, parameterised by usage. | @bark/embedded |
 | [@bark/embed](packages/embed) | Signed, allowlisted embed parameters for a Bark chart widget. | none |
 | [@bark/embedded](packages/embedded) | Requirements and selection for embedded wallet providers. | none |

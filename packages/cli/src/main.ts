@@ -10,6 +10,7 @@ import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
 import { LiquidityWatch, deepestLiquidityUsd } from "@bark/alerts";
+import { walletLeaderboard, type Fill } from "@bark/pnl";
 import {
   decodeBondingCurve,
   deriveBondingCurveAddress,
@@ -71,6 +72,7 @@ const USAGE = [
   "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--venues-file pairs.json] [--out chart.svg] [--html page.html]",
   "  bark-recon believe <record.json> [--out page.html] [--json]   coin page from an observed record",
   "  bark-recon liqalert <mint> [--state f] [--fixture pairs.json] [--min-drop-bps 3000] [--json]",
+  "  bark-recon leaderboard <fills.jsonl> [--top 10] [--json]   wallets ranked by realized PnL",
   "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
@@ -983,7 +985,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--believe", "--state", "--min-drop-bps", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--believe", "--state", "--min-drop-bps", "--top", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1023,6 +1025,33 @@ async function main(): Promise<void> {
       return index >= 0 ? (process.argv[index + 1] ?? "") : "";
     };
     await runPage(args.target, valueOf("--store").length > 0 ? valueOf("--store") : ".bark-data/events.jsonl", valueOf("--out"), args.json);
+    return;
+  }
+
+  if (args.command === "leaderboard") {
+    const topAt = process.argv.indexOf("--top");
+    const top = topAt >= 0 ? Number(process.argv[topAt + 1] ?? "10") : 10;
+    if (!Number.isInteger(top) || top < 0) fail("leaderboard: --top must be a non-negative integer", 2);
+    if (!existsSync(args.target)) fail("leaderboard: no such fills file: " + args.target, 2);
+    const fills: Fill[] = [];
+    try {
+      for (const line of readFileSync(args.target, "utf8").split(String.fromCharCode(10))) {
+        if (line.trim().length === 0) continue;
+        const row = JSON.parse(line) as { id: string; wallet: string; mint: string; side: "buy" | "sell"; baseSize: string; quoteSize: string; at: number };
+        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at });
+      }
+    } catch (error) {
+      fail("leaderboard: could not read fills: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+    const ranks = walletLeaderboard(fills, { limit: top });
+    if (args.json) {
+      process.stdout.write(JSON.stringify({ count: ranks.length, rows: ranks.map((rank) => ({ ...rank, realizedPnl: rank.realizedPnl.toString(), volume: rank.volume.toString() })) }, null, 2) + String.fromCharCode(10));
+      return;
+    }
+    for (const rank of ranks) {
+      process.stdout.write(rank.wallet + "  pnl " + rank.realizedPnl.toString() + "  volume " + rank.volume.toString() + "  trades " + rank.trades + (rank.incomplete ? "  INCOMPLETE" : "") + String.fromCharCode(10));
+    }
+    process.stdout.write("ranked " + ranks.length + " wallets" + String.fromCharCode(10));
     return;
   }
 

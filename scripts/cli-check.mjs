@@ -52,6 +52,12 @@ const liqHigh = write("liq-high.json", JSON.stringify({ pairs: [{ liquidity: { u
 const liqLow = write("liq-low.json", JSON.stringify({ pairs: [{ liquidity: { usd: 10_000 } }] }));
 const liqEmpty = write("liq-empty.json", JSON.stringify({ pairs: [] }));
 const liqState = join(DIR, "liq-state.json");
+const fillsFixture = write("fills.jsonl", [
+  JSON.stringify({ id: "a1", wallet: "alice", mint: "MintA", side: "buy", baseSize: "10", quoteSize: "100", at: 1 }),
+  JSON.stringify({ id: "a2", wallet: "alice", mint: "MintA", side: "sell", baseSize: "10", quoteSize: "150", at: 2 }),
+  JSON.stringify({ id: "b1", wallet: "bob", mint: "MintA", side: "buy", baseSize: "10", quoteSize: "100", at: 1 }),
+  JSON.stringify({ id: "b2", wallet: "bob", mint: "MintA", side: "sell", baseSize: "10", quoteSize: "90", at: 2 }),
+].join(String.fromCharCode(10)) + String.fromCharCode(10));
 const holdersFixture = write("holders-fixture.json", JSON.stringify({
   supply: { amount: "1000000", decimals: 6 },
   largest: [{ address: "A".repeat(32), amount: "420000" }, { address: "B".repeat(32), amount: "180000" }],
@@ -97,6 +103,9 @@ const cases = [
   { name: "liqalert alerts when the next reading collapses", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqLow], code: 0, contains: "liquidity fell" },
   { name: "liqalert --json has liquidity and alert", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqLow, "--json"], code: 0, jsonKeys: ["mint", "liquidityUsd", "alert"] },
   { name: "liqalert with no pair exits 1", args: ["liqalert", MINT, "--state", join(DIR, "liq-empty-state.json"), "--fixture", liqEmpty], code: 1 },
+  { name: "leaderboard ranks wallets by realized PnL", args: ["leaderboard", fillsFixture, "--top", "2"], code: 0, contains: "alice" },
+  { name: "leaderboard --json has count and rows", args: ["leaderboard", fillsFixture, "--json"], code: 0, jsonKeys: ["count", "rows"] },
+  { name: "a missing fills file is a usage error", args: ["leaderboard", join(DIR, "no-fills.jsonl")], code: 2 },
   { name: "believe renders a coin page with the product-label caveat", args: ["believe", believeFixture], code: 0, contains: "product labels" },
   { name: "believe --json has the record keys", args: ["believe", believeFixture, "--json"], code: 0, jsonKeys: ["mint", "ticker", "status", "verificationStatus", "coinHealth", "source", "vanityId", "version"] },
   { name: "a missing believe record is a usage error", args: ["believe", join(DIR, "no-record.json")], code: 2 },

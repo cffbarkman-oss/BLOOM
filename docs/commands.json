@@ -349,6 +349,22 @@
       }
     },
     {
+      "name": "leaderboard",
+      "summary": "Rank wallets by realized PnL from a fills file",
+      "flags": [
+        "--top <n>",
+        "--json"
+      ],
+      "exits": {
+        "0": "ranked",
+        "2": "missing or malformed fills"
+      },
+      "example": "bark-recon leaderboard fills.jsonl --top 10",
+      "json": {
+        "covered": true
+      }
+    },
+    {
       "name": "resolve",
       "summary": "Symbol to chain and contract, with the policy and its reasons",
       "flags": [

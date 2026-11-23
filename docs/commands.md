@@ -26,6 +26,7 @@ script cannot trust.
 | page | Token facts from a store, plus an optional chart |
 | believe | Render a Believe-style coin page from a recorded coin record |
 | liqalert | Observe a mint's liquidity and alert when it falls past a threshold since the stored baseline |
+| leaderboard | Rank wallets by realized PnL from a fills file |
 | resolve | Symbol to chain and contract, with the policy and its reasons |
 
 ## capture
@@ -195,6 +196,15 @@ script cannot trust.
 **Flags:** --state <file> · --fixture <pairs.json> · --min-drop-bps <n> · --json
 
 **Exit codes:** 0 alert or no alert · 1 no pair · 2 usage error
+**JSON shape:** checked in the CLI harness
+
+## leaderboard
+
+    bark-recon leaderboard fills.jsonl --top 10
+
+**Flags:** --top <n> · --json
+
+**Exit codes:** 0 ranked · 2 missing or malformed fills
 **JSON shape:** checked in the CLI harness
 
 ## resolve

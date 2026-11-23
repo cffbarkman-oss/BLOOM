@@ -45,6 +45,11 @@ is understated. Three tests cover the ranking, the incomplete flag and the limit
 The differentiator remains **evidence on each rank** - cluster, bundle, funding source - instead of a bare PnL
 number.
 
+It is reachable from the CLI too: `bark-recon leaderboard fills.jsonl [--top 10] [--json]` reads a JSONL fills
+file, ranks the wallets and prints PnL, volume and trade count, appending INCOMPLETE where the history is
+short. Three CLI cases cover the ranking, the JSON shape and a missing file, and the command reference is
+generated like the rest.
+
 ## Evidence
 
 - Bundle host references and the 413 pump occurrences (F20).
