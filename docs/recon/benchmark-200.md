@@ -53,9 +53,10 @@ is negative, and a rule that says "rug" there is trivially right.
 ## Snapshot warning
 
 The matrix above was computed on **174 decidable records** from the first night. Since then, a decay pass at
-the 24-hour horizon turned seven records into rug, and a second, different-day batch added 25 promoted labels -
-the dataset is now **228**. The matrix is a dated snapshot of the first 174, not a live number, and it should be
-recomputed on the current set before anyone quotes it as current.
+the 24-hour horizon turned seven records into rug, a second-day batch added 25 promoted labels, and a later
+capture added 30 more - the dataset is now **258 labels, 213 decidable**. The matrix is a dated snapshot of the
+first 174 and a partial re-score of 72 of the then-191; it is not a live number and must be recomputed on the
+current set before anyone quotes it as current.
 
 ## What it does not mean
 

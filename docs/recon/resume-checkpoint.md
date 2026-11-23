@@ -10,7 +10,7 @@ state.
 | HEAD | see `git log -1`; the checkpoint commit is the tip |
 | CI | green on every pushed commit |
 | Tests | 982 |
-| Labels | **228** - 175 rug, 16 survivor, 37 unclear (16% unclear) |
+| Labels | **258** - 191 rug, 22 survivor, 45 unclear (17% unclear; 213 decidable) |
 | Market days | **two** (the first batch and a second batch 55 hours later) |
 | Decay | run at the 42.9-hour horizon; **7 relabelled to rug**, 6 kept 78.8-207.1% and stayed unclear |
 | Recon docs | 44 files under docs/recon |

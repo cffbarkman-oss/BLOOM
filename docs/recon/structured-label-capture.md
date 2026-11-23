@@ -166,6 +166,24 @@ market became easier to read.
 The promoted stratum is the only one where a detector can show skill, and it is also the one with the fewest
 decidable records relative to its importance. That is the imbalance to fix next, not the total count.
 
+## Eighth batch: thirty more promoted labels while the RPC is blocked
+
+A capture on 2026-11-23 found 34 new promoted mints and recorded 30. The uniform-pad samplers were not run:
+that limb needs getProgramAccounts, and the public RPC was still refusing this host, so the batch is
+**promoted-only by necessity** rather than by design.
+
+| | Before | After |
+| --- | --- | --- |
+| labelled | 228 | **258** |
+| rug | 175 | 191 |
+| survivor | 16 | 22 |
+| unclear | 37 | 45 |
+| decidable | 191 | **213** |
+| unclear share | 16% | **17%** |
+
+The detector matrix stays where it was - a dated snapshot of the first 174 decidable records plus a partial
+re-score of 72. More promoted labels do not fix that; a working RPC and a paced run do.
+
 ## The decay evaluation, run for real
 
 `scripts/label-decay.mjs` reads the structured records, fetches current liquidity, and runs decayLabel
