@@ -27,6 +27,10 @@ rather than with a verdict. Three tests cover the firing case, the three quiet c
 The rule lives in @bark/alerts, next to the liquidity rule, so both can feed the same delivery layer without
 crossing package dependencies: the summary is passed structurally.
 
+`sentimentDelivery(alert, { channels, at })` completes the path: it maps a firing alert to the same Delivery
+shape graduation and liquidity use, with rule id `kol-sentiment`, the alert's own message unchanged, and null
+for null. Two tests cover both branches.
+
 ## From the command line
 
 `bark-recon sentiment posts.jsonl [--min-followers N] [--since T] [--json]` parses the export, applies the
