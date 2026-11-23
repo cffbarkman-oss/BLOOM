@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { generateKeyPairSync, sign } from "node:crypto";
+import { test } from "node:test";
+import { bindingMessage, createBindingChallenge, isWalletAddress, verifyBindingProof } from "../src/wallet-proof.js";
+
+function walletFromPublicKey(publicKey: Buffer): string {
+  const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  let n = BigInt("0x" + publicKey.toString("hex"));
+  let out = "";
+  while (n > 0n) { const rem = Number(n % 58n); out = ALPHABET[rem] + out; n /= 58n; }
+  return out;
+}
+
+const pair = generateKeyPairSync("ed25519");
+const rawPublic = Buffer.from(pair.publicKey.export({ format: "der", type: "spki" })).subarray(12);
+const wallet = walletFromPublicKey(rawPublic);
+const challenge = createBindingChallenge(wallet, { nonce: "abcdefghijklmnop", now: 1_700_000_000 });
+const signature = sign(null, Buffer.from(bindingMessage(challenge), "utf8"), pair.privateKey).toString("base64");
+
+test("a signature over the canonical message verifies for the wallet that made it", () => {
+  assert.equal(isWalletAddress(wallet), true);
+  assert.deepEqual(verifyBindingProof(challenge, signature, 1_700_000_001), { ok: true });
+});
+
+test("a tampered challenge, a foreign signature and an expired window are all refused", () => {
+  const tampered = { ...challenge, nonce: "ponmlkjihgfedcba" };
+  assert.deepEqual(verifyBindingProof(tampered, signature, 1_700_000_001), { ok: false, reason: "bad-signature" });
+  const other = generateKeyPairSync("ed25519");
+  const otherSignature = sign(null, Buffer.from(bindingMessage(challenge), "utf8"), other.privateKey).toString("base64");
+  assert.deepEqual(verifyBindingProof(challenge, otherSignature, 1_700_000_001), { ok: false, reason: "bad-signature" });
+  assert.deepEqual(verifyBindingProof(challenge, signature, challenge.expiresAt + 1), { ok: false, reason: "expired" });
+});
+
+test("a malformed signature is refused, and challenge creation validates its inputs", () => {
+  assert.deepEqual(verifyBindingProof(challenge, "not-base64", 1_700_000_001), { ok: false, reason: "bad-signature" });
+  assert.throws(() => createBindingChallenge("Mint111", { nonce: "abcdefghijklmnop", now: 1 }), /wallet/);
+  assert.throws(() => createBindingChallenge(wallet, { nonce: "short", now: 1 }), /nonce/);
+  assert.throws(() => createBindingChallenge(wallet, { nonce: "abcdefghijklmnop", now: 1, ttlSeconds: 9999 }), /ttl/);
+});

@@ -5,3 +5,4 @@
  */
 
 export * from "./keys.js";
+export * from "./wallet-proof.js";
