@@ -63,4 +63,44 @@ export class TelegramBindingStore {
   unbind(chatId: string): boolean {
     return this.bound.delete(chatId);
   }
+
+  /** The whole store as plain data, so an operator can persist it without a schema. */
+  toJSON(): { pending: Array<{ chatId: string; challenge: BindingChallenge }>; bound: Array<{ chatId: string; wallet: string }> } {
+    return {
+      pending: [...this.pending.entries()].map(([chatId, challenge]) => ({ chatId, challenge })),
+      bound: [...this.bound.entries()].map(([chatId, wallet]) => ({ chatId, wallet })),
+    };
+  }
+
+  /** Restores from untrusted stored data, skipping entries that do not validate. */
+  static fromJSON(value: unknown, options: TelegramBindingOptions = {}): TelegramBindingStore {
+    const store = new TelegramBindingStore(options);
+    if (typeof value !== "object" || value === null) return store;
+    const row = value as { pending?: unknown; bound?: unknown };
+    if (Array.isArray(row.bound)) {
+      for (const entry of row.bound) {
+        if (typeof entry !== "object" || entry === null) continue;
+        const binding = entry as { chatId?: unknown; wallet?: unknown };
+        if (typeof binding.chatId !== "string" || binding.chatId.length === 0) continue;
+        if (typeof binding.wallet !== "string" || !isWalletAddress(binding.wallet)) continue;
+        store.bound.set(binding.chatId, binding.wallet);
+      }
+    }
+    if (Array.isArray(row.pending)) {
+      for (const entry of row.pending) {
+        if (typeof entry !== "object" || entry === null) continue;
+        const pending = entry as { chatId?: unknown; challenge?: unknown };
+        if (typeof pending.chatId !== "string" || pending.chatId.length === 0) continue;
+        const challenge = pending.challenge;
+        if (typeof challenge !== "object" || challenge === null) continue;
+        const fields = challenge as { wallet?: unknown; nonce?: unknown; issuedAt?: unknown; expiresAt?: unknown };
+        if (typeof fields.wallet !== "string" || !isWalletAddress(fields.wallet)) continue;
+        if (typeof fields.nonce !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(fields.nonce)) continue;
+        if (!Number.isInteger(fields.issuedAt) || !Number.isInteger(fields.expiresAt)) continue;
+        if ((fields.expiresAt as number) <= (fields.issuedAt as number)) continue;
+        store.pending.set(pending.chatId, { wallet: fields.wallet, nonce: fields.nonce, issuedAt: fields.issuedAt as number, expiresAt: fields.expiresAt as number });
+      }
+    }
+    return store;
+  }
 }

@@ -54,3 +54,36 @@ test("invalid chats and wallets are refused at issue time", () => {
   assert.match(store.issue("chat-1", "Mint111").error ?? "", /wallet address/);
   assert.deepEqual(store.confirm("chat-1", "x"), { ok: false, reason: "no-challenge" });
 });
+test("a binding and a pending challenge survive a JSON round trip", () => {
+  let clock = 1_700_000_000;
+  const store = new TelegramBindingStore({ now: () => clock, nonce: () => "abcdefghijklmnop" });
+  const issued = store.issue("chat-1", wallet);
+  const signature = signChallenge(issued.challenge!);
+  store.confirm("chat-1", signature);
+  store.issue("chat-2", wallet);
+  const restored = TelegramBindingStore.fromJSON(JSON.parse(JSON.stringify(store.toJSON())), { now: () => clock });
+  assert.equal(restored.walletFor("chat-1"), wallet);
+  assert.equal(restored.walletFor("chat-2"), null);
+  assert.equal(typeof restored.toJSON().pending[0]?.challenge.nonce, "string");
+});
+
+test("corrupt stored entries are skipped rather than trusted", () => {
+  const restored = TelegramBindingStore.fromJSON({
+    bound: [{ chatId: "ok", wallet }, { chatId: "", wallet }, { chatId: "x", wallet: "Mint111" }, null],
+    pending: [{ chatId: "p", challenge: { wallet, nonce: "short", issuedAt: 1, expiresAt: 2 } }],
+  });
+  assert.equal(restored.walletFor("ok"), wallet);
+  assert.equal(restored.walletFor("x"), null);
+  assert.equal(restored.toJSON().pending.length, 0);
+});
+
+test("a restored pending challenge still verifies and still expires", () => {
+  let clock = 1_700_000_000;
+  const store = new TelegramBindingStore({ now: () => clock, nonce: () => "abcdefghijklmnop", ttlSeconds: 60 });
+  const issued = store.issue("chat-1", wallet);
+  const signature = signChallenge(issued.challenge!);
+  const restored = TelegramBindingStore.fromJSON(JSON.parse(JSON.stringify(store.toJSON())), { now: () => clock });
+  assert.deepEqual(restored.confirm("chat-1", signature), { ok: true, wallet });
+  const late = TelegramBindingStore.fromJSON(JSON.parse(JSON.stringify(store.toJSON())), { now: () => clock + 61 });
+  assert.deepEqual(late.confirm("chat-1", signature), { ok: false, reason: "expired" });
+});
