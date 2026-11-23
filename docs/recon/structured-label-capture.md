@@ -188,6 +188,42 @@ That refusal was the first real bug this wiring found: the initial run crashed o
 the script did not distinguish "never had liquidity" from "had liquidity and lost it". The script now does,
 and says how many it skipped.
 
+Second run, **42.9 hours later** - past the 24-hour horizon:
+
+```
+EHL67tDD... rug (kept 0.0% of initial liquidity after 42.9 hours)
+44DZsPNJ... unclear (kept 78.8% after the horizon)
+HoqJaoes... unclear (kept 96.3%)
+7bCiddGL... unclear (kept 87.3%)
+DeXXt9Ho... unclear (kept 79.6%)
+2g3NFpeb... unclear (kept 207.1%)
+55A3VxMB... unclear (kept 106.8%)
+relabelled by decay: 7
+```
+
+Seven records became **rug** when their liquidity collapsed to zero after the horizon; six kept between 78.8%
+and 207.1% of their first-observed liquidity and stayed **unclear**, because keeping liquidity is not the same
+as surviving - the rule deliberately does not invent a survivor from it. The dataset moved from
+155 rug / 19 survivor / 29 unclear to **162 / 14 / 27** in that pass.
+
+## Seventh batch: a different day, and a sampler that failed
+
+A capture about **55 hours** after the first batch added 25 promoted-feed labels. The three uniform-pad probes
+all returned `fetch failed` from the public RPC in the same run and wrote nothing; that is recorded rather than
+retried within the round, and it leaves the new batch entirely promoted.
+
+| | Before | After |
+| --- | --- | --- |
+| labelled | 203 | **228 of 200** |
+| rug | 162 | 175 |
+| survivor | 14 | 16 |
+| unclear | 27 | 37 |
+| unclear share | 13% | **16%** |
+
+The point of this batch is not the count - the target was already met - but that it was collected on a
+**different day**, which is the missing ingredient for a regime split. It is now possible to evaluate the
+detector on labels drawn from two separate market days instead of one night.
+
 ## Next step
 
 Run the capture daily, not per round: the feed changes slowly and the value is in the second observation,

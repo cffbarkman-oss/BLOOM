@@ -50,6 +50,13 @@ One number worth noticing: the uniform stratum scores 100% precision for every r
 96.7% of it. That is not evidence of skill. Uniform launchpad samples are a population where almost everything
 is negative, and a rule that says "rug" there is trivially right.
 
+## Snapshot warning
+
+The matrix above was computed on **174 decidable records** from the first night. Since then, a decay pass at
+the 24-hour horizon turned seven records into rug, and a second, different-day batch added 25 promoted labels -
+the dataset is now **228**. The matrix is a dated snapshot of the first 174, not a live number, and it should be
+recomputed on the current set before anyone quotes it as current.
+
 ## What it does not mean
 
 **These are not hand labels.** A person was supposed to decide rug or survivor; instead a rule decided from
