@@ -9,6 +9,7 @@ import { fetchFullHolders } from "@bark/market-intel";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
+import { LiquidityWatch, deepestLiquidityUsd } from "@bark/alerts";
 import {
   decodeBondingCurve,
   deriveBondingCurveAddress,
@@ -69,6 +70,7 @@ const USAGE = [
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
   "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--venues-file pairs.json] [--out chart.svg] [--html page.html]",
   "  bark-recon believe <record.json> [--out page.html] [--json]   coin page from an observed record",
+  "  bark-recon liqalert <mint> [--state f] [--fixture pairs.json] [--min-drop-bps 3000] [--json]",
   "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
@@ -981,7 +983,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--believe", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--believe", "--state", "--min-drop-bps", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1021,6 +1023,49 @@ async function main(): Promise<void> {
       return index >= 0 ? (process.argv[index + 1] ?? "") : "";
     };
     await runPage(args.target, valueOf("--store").length > 0 ? valueOf("--store") : ".bark-data/events.jsonl", valueOf("--out"), args.json);
+    return;
+  }
+
+  if (args.command === "liqalert") {
+    const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
+    const mint = args.target;
+    if (mint.length < 32) fail("liqalert: needs a mint", 2);
+    const statePath = valueOf("--state").length > 0 ? valueOf("--state") : ".bark-watch.json";
+    const minDrop = Number(valueOf("--min-drop-bps"));
+    const options = Number.isFinite(minDrop) && minDrop > 0 ? { minDropBps: minDrop } : {};
+    let watch: LiquidityWatch;
+    if (existsSync(statePath)) {
+      try {
+        watch = LiquidityWatch.fromJSON(JSON.parse(readFileSync(statePath, "utf8")), options).watch;
+      } catch {
+        watch = new LiquidityWatch(options);
+      }
+    } else {
+      watch = new LiquidityWatch(options);
+    }
+    let usd: number | null;
+    try {
+      const fixture = valueOf("--fixture");
+      const payload = fixture.length > 0
+        ? JSON.parse(readFileSync(fixture, "utf8"))
+        : await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) })).json();
+      const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
+      usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
+    } catch (error) {
+      fail("liqalert: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+    const alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
+    writeFileSync(statePath, JSON.stringify(watch.toJSON(), null, 2) + String.fromCharCode(10));
+    if (args.json) {
+      process.stdout.write(JSON.stringify({ mint, liquidityUsd: usd, alert }, null, 2) + String.fromCharCode(10));
+      return;
+    }
+    if (usd === null) {
+      process.stdout.write("no pair for " + mint + String.fromCharCode(10));
+      process.exitCode = 1;
+      return;
+    }
+    process.stdout.write(alert === null ? "no alert: " + mint + " at $" + Math.round(usd) + String.fromCharCode(10) : "alert: " + alert.message + String.fromCharCode(10));
     return;
   }
 

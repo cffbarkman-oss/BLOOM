@@ -48,6 +48,10 @@ const launchlabFixture = join(ROOT, "packages/venues/test/fixtures/raydium-launc
 const quotesFixture = write("quotes.json", JSON.stringify({ quotes: [{ venue: "raydium-amm-v4", pool: "p1", price: 100 }, { venue: "orca-whirlpool", pool: "p2", price: 101 }] }));
 const moonshotFixture = join(ROOT, "packages/venues/test/fixtures/moonshot-curve.json");
 const believeFixture = join(ROOT, "packages/cli/test/fixtures/believe-record.json");
+const liqHigh = write("liq-high.json", JSON.stringify({ pairs: [{ liquidity: { usd: 100_000 } }] }));
+const liqLow = write("liq-low.json", JSON.stringify({ pairs: [{ liquidity: { usd: 10_000 } }] }));
+const liqEmpty = write("liq-empty.json", JSON.stringify({ pairs: [] }));
+const liqState = join(DIR, "liq-state.json");
 const holdersFixture = write("holders-fixture.json", JSON.stringify({
   supply: { amount: "1000000", decimals: 6 },
   largest: [{ address: "A".repeat(32), amount: "420000" }, { address: "B".repeat(32), amount: "180000" }],
@@ -89,6 +93,10 @@ const cases = [
   { name: "believe renders a coin page with the product-label caveat", args: ["believe", believeFixture], code: 0, contains: "product labels" },
   { name: "believe --json has the record keys", args: ["believe", believeFixture, "--json"], code: 0, jsonKeys: ["mint", "ticker", "status", "verificationStatus", "coinHealth", "source", "vanityId", "version"] },
   { name: "a missing believe record is a usage error", args: ["believe", join(DIR, "no-record.json")], code: 2 },
+  { name: "liqalert seeds a baseline without alerting", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqHigh], code: 0, contains: "no alert" },
+  { name: "liqalert alerts when the next reading collapses", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqLow], code: 0, contains: "liquidity fell" },
+  { name: "liqalert --json has liquidity and alert", args: ["liqalert", MINT, "--state", liqState, "--fixture", liqLow, "--json"], code: 0, jsonKeys: ["mint", "liquidityUsd", "alert"] },
+  { name: "liqalert with no pair exits 1", args: ["liqalert", MINT, "--state", join(DIR, "liq-empty-state.json"), "--fixture", liqEmpty], code: 1 },
   { name: "believe renders a coin page with the product-label caveat", args: ["believe", believeFixture], code: 0, contains: "product labels" },
   { name: "believe --json has the record keys", args: ["believe", believeFixture, "--json"], code: 0, jsonKeys: ["mint", "ticker", "status", "verificationStatus", "coinHealth", "source", "vanityId", "version"] },
   { name: "a missing believe record is a usage error", args: ["believe", join(DIR, "no-record.json")], code: 2 },

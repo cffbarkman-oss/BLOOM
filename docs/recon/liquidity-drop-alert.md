@@ -168,6 +168,16 @@ state file unreadable; starting from cold baselines
 Seven tests cover the watcher, including the round-trip and a state object with two bad entries and one good
 one.
 
+## From the CLI
+
+The rule is reachable without writing code: `bark-recon liqalert <mint> [--state f] [--fixture pairs.json]
+[--min-drop-bps 3000] [--json]`. The first run seeds a baseline and says `no alert`; a later run whose reading
+has fallen past the threshold prints the alert. `--fixture` makes it offline and deterministic, which is how the
+four CLI cases run; without it the command reads DexScreener with a 15-second timeout. No pair exits 1 rather
+than pretending the liquidity is zero.
+
+The state file is the same JSON the watcher round-trips, so a scheduled script and a manual check share baselines.
+
 ## Delivery
 
 `liquidityDelivery(alert, { channels, at })` maps an alert into the same `Delivery` shape graduation uses:

@@ -330,6 +330,25 @@
       }
     },
     {
+      "name": "liqalert",
+      "summary": "Observe a mint's liquidity and alert when it falls past a threshold since the stored baseline",
+      "flags": [
+        "--state <file>",
+        "--fixture <pairs.json>",
+        "--min-drop-bps <n>",
+        "--json"
+      ],
+      "exits": {
+        "0": "alert or no alert",
+        "1": "no pair",
+        "2": "usage error"
+      },
+      "example": "bark-recon liqalert <mint> --state watch.json",
+      "json": {
+        "covered": true
+      }
+    },
+    {
       "name": "resolve",
       "summary": "Symbol to chain and contract, with the policy and its reasons",
       "flags": [

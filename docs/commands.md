@@ -25,6 +25,7 @@ script cannot trust.
 | alerts | Dry-run alert rules against a stored stream, or propose rules from a mint |
 | page | Token facts from a store, plus an optional chart |
 | believe | Render a Believe-style coin page from a recorded coin record |
+| liqalert | Observe a mint's liquidity and alert when it falls past a threshold since the stored baseline |
 | resolve | Symbol to chain and contract, with the policy and its reasons |
 
 ## capture
@@ -185,6 +186,15 @@ script cannot trust.
 **Flags:** --out <file> · --json
 
 **Exit codes:** 0 rendered · 2 missing or malformed record
+**JSON shape:** checked in the CLI harness
+
+## liqalert
+
+    bark-recon liqalert <mint> --state watch.json
+
+**Flags:** --state <file> · --fixture <pairs.json> · --min-drop-bps <n> · --json
+
+**Exit codes:** 0 alert or no alert · 1 no pair · 2 usage error
 **JSON shape:** checked in the CLI harness
 
 ## resolve
