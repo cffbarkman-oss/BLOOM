@@ -65,6 +65,35 @@ round 2: observed 1 of 1, failed 0, alerts 0
 not a reason to hammer it, and a token's liquidity does not change meaningfully faster than a once-a-minute
 look. The guard was verified by trying an interval of five seconds and getting the refusal.
 
+## First live watch run: five mints, three rounds, no alert
+
+The watchlist was seeded from the latest token profiles, keeping the five mints with liquidity above 5,000 USD
+that had the highest volume-to-liquidity ratio - the population most likely to move:
+
+| mint | liquidity | 24h volume | volume / liquidity |
+| --- | --- | --- | --- |
+| Cz1bmoA8... | 6,260 | 462,640 | **73.9** |
+| 93uamrbD... | 86,439 | 958,953 | 11.1 |
+| 3umHFkiM... | 25,015 | 210,512 | 8.4 |
+| 2DQbV7hs... | 19,084 | 121,372 | 6.4 |
+| FQMPPXWq... | 7,561 | 3,869 | 0.5 |
+
+Three one-minute rounds:
+
+```
+round 1: observed 5 of 5, failed 0, alerts 0
+round 2: observed 5 of 5, failed 0, alerts 0
+round 3: observed 5 of 5, failed 0, alerts 0
+```
+
+**No alert is the correct outcome.** A 30% liquidity collapse in two minutes is a rug in progress, not a
+routine move; the point of the run was the pipeline, and it observed every mint every round with no provider
+failures and persisted baselines. The alert path itself is covered by tests, not by manufacturing a drop in
+production data.
+
+This is the difference between "the feature works" and "the feature fired": the first is demonstrated here,
+the second needs a mint that actually dies while being watched.
+
 ## Persistence, and a state file that cannot lie
 
 `LiquidityWatch.toJSON()` returns plain baselines; `LiquidityWatch.fromJSON(saved)` restores them from
