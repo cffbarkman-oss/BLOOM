@@ -19,6 +19,13 @@ The first run wrote **7 labels: 6 rug and 1 unclear**, from four pump.fun pools,
 stonkfun pool. Labels use the same classification rule as every other capture (no pair or under 500 USD is rug;
 25,000 USD plus volume is survivor; between is unclear).
 
+## Second batch: nine more, all rug
+
+A wider run (five pages, up to six tokens per venue) wrote **9 labels, all rug**: six pump.fun, one Meteora DBC
+and **two Raydium LaunchLab** pools. LaunchLab had shown none in the earlier window, which is why a window is not
+a claim about a venue. The method has now produced **16 labels**, and 15 of them are rug - what a feed of
+just-created pools should look like, since most die before anyone trades them.
+
 ## A launchpad the brief does not name: stonkfun
 
 The feed returned a venue id **stonkfun** and one of its pools. That is a new launchpad not in the twenty-one
