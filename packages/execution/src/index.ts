@@ -15,3 +15,4 @@ export * from "./jito.js";
 export * from "./policy.js";
 export * from "./sniper.js";
 export * from "./copy-trade.js";
+export * from "./confirmation.js";
