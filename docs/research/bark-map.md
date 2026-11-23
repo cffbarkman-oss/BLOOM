@@ -2596,15 +2596,23 @@ commits record what moved inside it. docs/ledger-stability.md is the measurement
 | 24 | Graduated-token coverage | #15 | built | - |
 | 25 | Launch discovery feed | #14 | built | - |
 
-**Status note, round 115.** Item 10's evidence moved but its status did not: the dataset reached **203
-rule-based labels** across two market days, a decay pass at the 24-hour horizon relabelled seven, and the
-confusion matrix was recomputed on **72 of 191** decidable mints before the public RPC throttled the host
-(docs/recon/benchmark-200.md). A blind 30-record audit sheet and its agreement tool are built
-(docs/recon/label-audit-protocol.md). It stays **partial-human** because no person has audited the rule, which
-is the one thing that would move it. Item 25 gained a paced discovery and watchlist path
-(docs/recon/liquidity-drop-alert.md), and item 18 recorded that mint and freeze authorities are a constant on
-fresh launches rather than a discriminator. No other status changed, and the ledger is the authority rather
-than this paragraph.
+**Status note, round 164.** Item 10's evidence has moved twice since round 115. The dataset is **279 rule-based
+labels (232 decidable)** across five sources and three market days, integrity-tested, with 27 untimed early rows
+documented and excluded from time filters; a tested decay selector run at the horizon; and a **172-of-232 re-score**
+from the evening RPC window (docs/evidence/matrix-172.json). The lesson in that matrix is cohort dependence:
+`owners < 50` catches 96.6% of uniform-sample rugs and 17.9% of promoted-feed rugs, so its pooled 77.2% recall
+describes neither population, while the share rule stays at 94.6% precision. Sixty decidable records remain
+unscored because the endpoint refused before the window closed - not missing at random. The blind 30-record audit
+sheet and its agreement tool are built (docs/recon/label-audit-protocol.md), and it stays **partial-human**
+because no person has audited the rule.
+
+Item 25 also gained a sentiment rule and delivery adapter, a deterministic wallet leaderboard and its CLI, and a
+stream backfill path that is planned, merged, restart-safe and provider-injected but has no transport. Two new
+targets were added outside the twenty-one: Believe (venue Meteora DBC/DAMM v2) and **StonkFun**, found in a pool
+feed and documented as a LaunchLab front end with stock-paired launches; the feed also showed xStock quoting on
+pump.fun, so pairing is a quote-asset pattern rather than one venue's branding. No other status changed, and the
+ledger is the authority rather than this paragraph.
+
 
 **The widget is built and unranked.** @bark/embed ships the signed contract, the allowlist and the
 kill switch, but it cannot go live before #3 (the renderer) exists. It belongs immediately after
