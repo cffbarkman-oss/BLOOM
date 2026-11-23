@@ -2334,9 +2334,9 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | TP/SL and trailing | V | ? | ? | - | ? | - | - | - | BUILT (evaluator) |
 | Migration sniping | V | V | - | - | ? | - | - | - | O (event trigger) |
 | Copy trading | ? | ? | V | - | ? | - | - | - | BUILT (planning) |
-| Alerts | V | ? | ? | ? | ? | - | - | ? | BUILT (rules, channels, liquidity watch) |
+| Alerts | V | ? | ? | ? | ? | - | - | ? | BUILT (rules, channels, liquidity watch, sentiment) |
 | Wallet labels | ? | V | V | V | - | - | - | - | BUILT (provenance) |
-| PnL | ? | V | ? | V | ? | - | - | ? | partial |
+| PnL | ? | V | ? | V | ? | - | - | ? | partial (fills, portfolio, ranked leaderboard, incomplete flag) |
 | Holder graph / clusters | ? | V (trader scan) | V (profiles) | V | - | - | - | - | BUILT (full sets, Token-2022) |
 | Token risk factors | V | ? | ? | V | ? | - | - | ? | BUILT (authority null result) |
 | Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT (milli-bps) |
@@ -2349,6 +2349,12 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | Stream health (lag, throughput) | ? | ? | ? | ? | ? | ? | ? | ? | BUILT (harness) |
 
 Across 8 competitors and 21 capabilities: 168 cells, 45 documented (V), 58 unobservable (?), 64 absent (-), 1 n/a. The unobservable count is the honest part: 58 cells that public sources do not answer, each left as a question rather than a dash.
+
+**Bark's column, refreshed in round 167.** PnL is no longer a bare partial: positions, portfolio, a
+deterministic wallet leaderboard with an incomplete-history flag, and a CLI over fills. Alerts gained a sentiment
+rule with visible thresholds and a delivery adapter. Both remain narrower than the vendors' numbers - no fee-aware
+history, no live social ingestion - which is why the cells still say partial. Evidence:
+docs/recon/kolscan-wallet-intel.md and docs/recon/kol-sentiment-ingestion.md.
 
 **Bark's column, refreshed in round 109.** Token discovery moved from an observation to a built path: a
 pace-limited DexScreener feed, a volatility selector, a watchlist with peak-aware alerts and a 60-second floor.
