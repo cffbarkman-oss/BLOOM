@@ -59,10 +59,11 @@ The alerts section is generated from a real `sentimentDelivery` payload and esca
 ## 6. The queue for a live window
 
 ```
+node scripts/score-queue.mjs                      # writes /tmp/unscored-mints.json from the evidence
 node scripts/score-signals.mjs --mints /tmp/unscored-mints.json --new-limit 60
 ```
 
-`/tmp/unscored-mints.json` is the `unscored` array from the matrix evidence. A dry run with `--new-limit 0`
+`score-queue.mjs` derives the queue from the `unscored` array in the matrix evidence, collapsing duplicates and printing how many it wrote. A dry run with `--new-limit 0`
 prints requested/matched/missing and fetches nothing. The scorer is paced at 20 requests per minute, stops after
 five consecutive failures, and exits **3** when the endpoint refuses.
 

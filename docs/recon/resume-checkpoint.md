@@ -53,7 +53,7 @@ the state.
 
 ## Next steps, in order
 
-1. When the RPC allows: `node scripts/score-signals.mjs --mints /tmp/unscored-mints.json --new-limit 63`, then
+1. When the RPC allows: `node scripts/score-queue.mjs && node scripts/score-signals.mjs --mints /tmp/unscored-mints.json --new-limit 63`, then
    `node scripts/matrix-offline.mjs --json docs/evidence/matrix-172.json` to refresh the matrix.
 2. A person fills docs/audit/labels-audit-sheet.jsonl, then `node scripts/audit-agree.mjs`.
 3. Wire a stream provider and the backfill scheduler behind the documented interface.
