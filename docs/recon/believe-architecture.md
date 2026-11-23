@@ -71,6 +71,13 @@ That is an inference from six records, not a release history: it says the schema
 that a parser must treat version, category and flags as optional. Evidence:
 docs/evidence/believe-record-versions.json.
 
+### The evidence is tested, not just committed
+
+Four tests under packages/integration/test/evidence.test.ts guard the files these docs cite: every evidence
+file parses; the 954-mint catalogue holds **unique, 32-byte base58 addresses** with 14-digit snapshots; the v1
+record keeps the version, status and fractional supply the doc quotes; and the platform-token evidence still
+holds thirty six-field candles. A doc that cites a file the test does not read is a claim with no check.
+
 ## The stack
 
 - **Next.js with React Server Components.** The payload is a series of `self.__next_f` pushes; the page is
