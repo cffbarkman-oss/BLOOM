@@ -40,3 +40,10 @@ test("a Believe record adds a card with its product badges and a caveat", () => 
   assert.equal(html.includes("product labels"), true);
   assert.equal(renderDemoPage({ apiBase: "https://example.com" }).includes("Believe coin"), false);
 });
+test("alert samples add an alerts section, escaped, and say the page sends nothing", () => {
+  const html = renderDemoPage({ apiBase: "https://example.com", alerts: [{ title: "Sentiment <fires>", delivery: { ruleId: "kol-sentiment", mint: "Mint111", message: "a < b" } }] });
+  assert.equal(html.includes("<h2>Alerts</h2>"), true);
+  assert.equal(html.includes("Sentiment &lt;fires&gt;"), true);
+  assert.equal(html.includes("a &lt; b"), true);
+  assert.equal(html.includes("sends nothing"), true);
+});

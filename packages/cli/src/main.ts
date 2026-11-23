@@ -36,7 +36,7 @@ import { findOriginPrograms, labelPrograms } from "@bark/market-intel";
 import { renderDemoPage } from "@bark/tokenpage";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
-import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, type AlertRule } from "@bark/alerts";
+import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, sentimentAlert, sentimentDelivery, type AlertRule } from "@bark/alerts";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -1348,8 +1348,10 @@ async function main(): Promise<void> {
           fail("demo: " + (error instanceof Error ? error.message : String(error)), 2);
         }
       }
+      const sampleAlert = sentimentAlert("AbCYsiWBRxk4JpU1mveQ231pUjE2YgTrqGxaRE5cpump", { score: -0.82, posts: 9, authors: 6, confidence: 0.9, bullish: 0, bearish: 9 });
+      const alerts = sampleAlert === null ? [] : [{ title: "Sentiment rule fires (preview)", delivery: sentimentDelivery(sampleAlert, { channels: ["telegram"], at: 1_700_000_000 }) }];
       try {
-        writeFileSync(out, renderDemoPage({ apiBase, mint, wallet, ...(believe === undefined ? {} : { believe }) }));
+        writeFileSync(out, renderDemoPage({ apiBase, mint, wallet, alerts, ...(believe === undefined ? {} : { believe }) }));
       } catch (error) {
         fail("demo failed: " + (error instanceof Error ? error.message : String(error)), 2);
       }
