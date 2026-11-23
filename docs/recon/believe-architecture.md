@@ -48,6 +48,11 @@ which talks to Supabase, while Turnkey holds the signing keys.
 the field it came from**, so a reader can tell a product label from a chain fact. Three tests cover the observed
 record, creator-fee blocking plus verification, and a sparse record that must produce no badges at all.
 
+`renderBelievePage(record)` is the page itself: plain HTML, no external assets or scripts, the record's
+fields and badges, and a caveat in the body that status, verification, health and fee flags are **product
+labels, not chain facts**. Record text is escaped, an empty name falls back to the ticker and then the mint, and
+three tests cover the page, the escaping and the fallback.
+
 No API subdomain was archived either: `api.believe.app`, `app.believe.app` and `launch.believe.app` returned no
 captures (one query got a 503), so the backend that owns the presale step was never publicly reachable.
 

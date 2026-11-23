@@ -10,3 +10,4 @@ export * from "./html.js";
 export * from "./demo.js";
 export * from "./believe-record.js";
 export * from "./believe-badges.js";
+export * from "./believe-page.js";
