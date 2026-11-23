@@ -146,6 +146,21 @@ in this round.
 
 ## Status in the repo
 
-Believe remains the one named launchpad without a decoded program. The coverage audit keeps it at Medium
-because the product is documented by third parties and its tokens are visible, while its execution stack
-is not - the distinction this repository exists to keep.
+Believe is no longer "the launchpad with no decoded program". Its venue is **Meteora DBC for the curve and
+DAMM v2 or DLMM after it**, all decoded here, and its coin record, badges, page, CLI command and demo card are
+built from observed data. What was never attributable is narrower than it used to be: the **mint creation and
+presale layer**, which every route points at being server-side.
+
+What remains unknowable from public sources, stated as such:
+
+| Question | Why it is unanswered |
+| --- | --- |
+| Who signs mint creation | the client never talks to a chain; no archived backend or API |
+| Presale mechanics | `/launch` is a client shell; no launch API captured |
+| Fee wallet and revenue split | not published, and fee flows need on-chain attribution |
+| Mobile app internals | App Store listing exists (`id6737437664`); no binary analysis attempted |
+| Backend data model | only the coin record in a rendered page, schema version 4 |
+
+The old note that coverage stays at Medium is still right for the product's feature surface - it is documented
+by third parties, not by itself - but the execution-stack claim it used to carry is out of date and this
+section replaces it rather than standing beside it.
