@@ -66,13 +66,41 @@ not attribution, and the honest end state is the same as the start: **Believe's 
 client.** That is a finding about the frontend architecture, not an attribution, and
 it does not justify a decoder.
 
+## Round 102: the archived API, and two real Believe mints
+
+A CDX query for `believe.app/api/*` returned **11 captures**: one `/api/auth/status` and ten chart calls for
+**two mints**:
+
+| Mint | Evidence |
+| --- | --- |
+| `H1aoUqmp2vJu5o8w3o8LjrN6jKyWErS69PtYxGhfoXxf` | chart captured 10 times, 2025-08-18 |
+| `2twY88tGFchfPXpEMwJh7iLzYtUWx53EJLvQ2XanrBLV` | chart captured once, 2025-08-18 |
+
+These are the first tokens positively tied to the product rather than to its name, which makes them the
+attribution targets to use when an RPC is reachable.
+
+The chart response shape is minimal:
+
+```json
+{ "timeFrom": 1755451798925,
+  "points": [ { "price": 0.0007159577552056285, "unixTime": 1755243900 }, ... ] }
+```
+
+Buckets were roughly one to three hours apart across two days, and the response carries **no addresses, no
+program id, no liquidity or volume fields**. So the endpoint confirms the product served price history from
+its own backend, and tells us nothing about which program created the token. That is a data-pipeline finding,
+not an attribution.
+
 ## What would settle it
 
-1. **A young token.** Pick a Believe token launched minutes ago; its creation transaction is within the
+1. **The two archived mints.** `H1aoUqmp...` and `2twY88tG...` are documented Believe tokens; their
+   creation transactions name the launch stack. They are old and busy, so the walk may need many pages - but
+   they are better targets than a symbol search.
+2. **A young token.** Pick a Believe token launched minutes ago; its creation transaction is within the
    first page, and the programs it invokes name the launch stack.
-2. **The product's own API or docs.** Believe's site may expose a launches endpoint whose response
-   includes the curve address; that address's owner is the program.
-3. **A settlement transaction decoded field by field**, as was done for bags.fm's Meteora programs.
+3. **The product's own API or docs.** The archived API exposes chart data only; a launches endpoint whose
+   response includes a curve address would settle it, and none was captured.
+4. **A settlement transaction decoded field by field**, as was done for bags.fm's Meteora programs.
 
 None of these is a guess dressed as evidence, which is why no decoder and no attribution claim shipped
 in this round.
