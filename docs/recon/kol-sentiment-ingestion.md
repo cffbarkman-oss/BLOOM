@@ -17,6 +17,16 @@ The parsed posts feed the existing scorer: `scorePost` gives a lexicon score wit
 `aggregateSentiment` filters by followers and time, dedupes by author and returns a summary with an
 author-diversity confidence.
 
+## From score to alert
+
+A score that never reaches anyone is a table, not a feed. `sentimentAlert(mint, summary)` fires only when the
+score is negative past a threshold (default 0.5), the author-diversity confidence is at least 0.5 and there are
+at least five posts - and it says all three numbers in the message, so a reader can disagree with the threshold
+rather than with a verdict. Three tests cover the firing case, the three quiet cases and the options.
+
+The rule lives in @bark/alerts, next to the liquidity rule, so both can feed the same delivery layer without
+crossing package dependencies: the summary is passed structurally.
+
 ## From the command line
 
 `bark-recon sentiment posts.jsonl [--min-followers N] [--since T] [--json]` parses the export, applies the

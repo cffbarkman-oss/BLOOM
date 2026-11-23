@@ -18,3 +18,4 @@ export * from "./spread-delivery.js";
 export * from "./liquidity-drop.js";
 export * from "./liquidity-watch.js";
 export * from "./liquidity-delivery.js";
+export * from "./sentiment-alert.js";
