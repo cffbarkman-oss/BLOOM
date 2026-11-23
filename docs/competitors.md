@@ -19,6 +19,7 @@ Useful for Bark for one reason: it separates "what a competitor's marketing page
 | Moonshot | yes | ? | SPA shell inspected; app chunks lazy-loaded |
 | Jupiter | yes | no key | routing + token data |
 | DexScreener | yes | no key | per-pair market data |
+| Believe | web dead (000); archive + App Store | yes | Next.js + Supabase + Turnkey client; tokens on Meteora DBC/DAMM v2; mobile sentiment market (added 2026-11-23) |
 
 ---
 
@@ -172,3 +173,22 @@ Three observations worth acting on:
   flag, owner, and the instruction name the program logs when invoked.
 - Fee/vault accounts are identified by "system-owned with a large balance", which is evidence, not
   proof of role.
+---
+
+## Believe (added 2026-11-23)
+
+**What it is:** a **sentiment market on people**, not only a launchpad. The iOS app (B24, Inc., released
+2024-12-12, Finance + Social Networking) shows person pages with Believers/Doubters counts and a BELIEF gauge,
+a Buy Belief sheet priced in USD per share, and a position view with a belief-history chart. The on-chain token
+is the leg that carries the position.
+
+**Stack, observed:** the client never talks to a Solana RPC; signing is delegated to Turnkey; records are served
+by a Supabase-backed API; the venue is **Meteora DBC** for the curve and **DAMM v2 or DLMM** after it, both
+already decoded in this repo. The coin record exposes status IN_PRESALE, verificationStatus, coinHealth,
+blockCreatorFees, vanityId and schema version 4.
+
+**What is still unknown:** who signs mint creation, the presale mechanics, the fee wallet and revenue split,
+and the backend data model. Every route to those is server-side; no API was ever archived.
+
+**Evidence:** docs/recon/believe-attribution.md, believe-architecture.md, believe-market-visibility.md,
+believe-platform-token.md and believe-mobile.md, with evidence JSON under docs/evidence.
