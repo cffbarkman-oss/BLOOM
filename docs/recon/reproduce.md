@@ -30,12 +30,14 @@ holds, every structured row has a capture time, and the untimed backlog stays un
 ## 3. The matrix, offline
 
 ```
-node scripts/matrix-offline.mjs
-node scripts/matrix-offline.mjs --json /tmp/matrix.json
+node scripts/matrix-offline.mjs --cache docs/evidence/signals-cache.jsonl
+node scripts/matrix-offline.mjs --cache docs/evidence/signals-cache.jsonl --json /tmp/matrix.json
 ```
 
-It reads labels and the signal cache, prints per-cohort precision and recall for share, owners and union, and
-never touches the network. `docs/evidence/matrix-172.json` is the snapshot the integration test validates.
+It reads labels and the committed signal cache, prints per-cohort precision and recall for share, owners and
+union, and never touches the network. `docs/evidence/matrix-172.json` is the snapshot the integration test
+validates, and the committed cache reproduces it exactly; without `--cache` the script reads the live cache in
+/tmp, which is what an operational run uses after new scores.
 
 ## 4. The evaluator, on a fixture
 

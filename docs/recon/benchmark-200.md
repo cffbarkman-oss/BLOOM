@@ -83,9 +83,11 @@ the same rule at 18.8-20% recall; that was not a worse detector, it was a differ
 The share rule is stable across cohorts (81.2% and 100% precision). The union equals share on this set because
 share already covers every rug the owner rule finds here - on promoted feeds the owner rule adds nothing.
 
-The matrix is reproducible offline: `node scripts/matrix-offline.mjs --json /tmp/matrix.json` reads the labels
-and the signal cache, applies the same three rules and cohorts, and prints the table above; its JSON matches the
-numbers in docs/evidence/matrix-172.json. It never touches the network.
+The matrix is reproducible offline from the repository: `node scripts/matrix-offline.mjs --cache
+docs/evidence/signals-cache.jsonl --json /tmp/matrix.json` reads the labels and the committed signal cache, applies
+the same three rules and cohorts, and prints the table above; its JSON matches the numbers in
+docs/evidence/matrix-172.json. It never touches the network. Operational runs default to the live cache in /tmp;
+the committed cache is the snapshot that reproduces this table.
 
 Two caveats belong on the table: only **14 survivors** are in the scored set, so recall and precision are
 unstable, and the unscored 63 decidable records are not missing at random - they are the ones the endpoint refused
