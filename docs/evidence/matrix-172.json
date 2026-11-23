@@ -60,5 +60,307 @@
         "recall": 1.0
       }
     }
-  }
+  },
+  "unscored": [
+    {
+      "mint": "8z3v2YLVeELXpyKaeXx9A1aNd6uqvhuEuGb3WaoFB4qR",
+      "verdict": "rug",
+      "source": "uniform sample"
+    },
+    {
+      "mint": "8wqQ2kV68W6U1BwVfrArWPsFyBNxJXCdoSELFPLhJo1U",
+      "verdict": "rug",
+      "source": "uniform sample"
+    },
+    {
+      "mint": "8yXjpt9i6GekNNiiHxJYZoxN2NUNEVgF3GU4XEsemoon",
+      "verdict": "rug",
+      "source": "uniform sample"
+    },
+    {
+      "mint": "8xoCGcyYcg41DKq4ohw4XYTnmeV2umBwGZ77svUkhM6q",
+      "verdict": "rug",
+      "source": "uniform sample"
+    },
+    {
+      "mint": "DAsTfxWswYnYj2e4qDxoXATZ6yhK1AnwdR9RVKwJpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "97bpSxm7bG1ykabUAWEpk5pVkPKbQKCF7JQcJjDFpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "A9HEXT7dAaky5TUKErNKK4f1TLauhWg3JFNXkZWTpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "BJeEE9WCP1HZqT1D3heD9Do96D4dnEcNoDHspvQapump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "G3jsz81KedLJcfEZnPnUNUqAo7n6V8VEgUBRUZwypump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "3umHFkiMHyphCkLxtbf8Aabie8r5hxn86QeBAovTpump",
+      "verdict": "survivor",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "EYdPEx2JqZMjW7UQszGDwyh7kTD25pSEzikNdNKkpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "3ggEYfkWC8Yzii8imDKJw2rB1FyMWgGhTr6ZDs8Tpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "GsmBPpmc1C42uu22iKqUPqdUTmHzPbsWzNU93thwpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "93uamrbDerKbUh8MSjNF1wDtxYvEUD1CS9BcHn1apump",
+      "verdict": "survivor",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "GewQGgkUfGzgzG6jX7Z6EtQuowZrdUvM5BbxrHX9pump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "7ySUYRvQK8pc2V2vrS7Nkqv9qwrGs88iBbjUyirPzoHA",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "F9vgq6YB9sKJHPNS9BLnA4yJ4hFe1zrf8jf9Y4Dapump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "ConJgJsxKRE2XgW6jDQzdUTKvVymygoAJtK69AYFpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "3Gxj7bBie8re6fGwCWycdttEFMgCJTW8MBeqmbgCpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "4XyfCyCbff4WSa31vM9NWnb7tCe6KakoRWMbjjWWpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "82nLRA4RxeaMKs53iypH8pGxMJEZsKhPZ4yNtfepump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "2YVAMEteGo2a78TnywsvzMyAGhVpZWynCHJPVYZnZQFj",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "9M18K9TuGSsVRfT7h7zDGeuuT59KmxBCvpBUpZAppump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "AKLpM48UMAqzNqptD4reNFTGDt7m1P5b4bwuV45qpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "147h49djSBEMEYmDq7QB25YYoMeKV1pFgCi8T3qupump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "7SWcw72NgqXKj7R9cFut6GG7AyjP1Q7SWUJvmXb5pump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "Bj5Q3WQ7rfegHgs5NSbCd9G5dDkgaftnSXnwY1Popump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "4iXcJHzSd9Gm1FQ4yQPSEeqrLYPvEH9HW86e2ASmVcnz",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "HvW8c77wWdiaRt921yhsZKnoaEMF33kcbe3rGdN415Jj",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "BpxZQQTcTvX5YPvmBdp5AKCVhHju9BZw6hJhheQopump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "3ed2mfy668wn2R6NumGaUgx26Hb4KYeDi5rzTB2ypump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "B3Y1jRP6w7SpXbLLckYJ2mTKjeS38GnawupnaMi9pump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "E2TNJ6QLxZkH4AnSYAc2WWPESq44Ue2GxQ79tB61pump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "GKg5RfhuCVprXSyESwpNznuzrWD5mCmjeg1eb1LejyZP",
+      "verdict": "survivor",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "9H8iVVQycrmhMRQTFie6ZrdUgid8iye7Z78pJrn8pump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "2hwErXcDcarGZbBVkNUtdFrMbqjS34Lr6s29RjSUisNS",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+      "verdict": "survivor",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "Jd3NCawdFiDNWpLiTtsMqoeoBMjC1ZQMrMScRVzpump",
+      "verdict": "survivor",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "7cFiqdT46zs7ooHWLFiLSaSQKLMibtokh9dBinsspump",
+      "verdict": "survivor",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "6C9r2gzu8Pr54hTevHo3x5gSj9JqtpApj7obJnrtpump",
+      "verdict": "survivor",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "BAKsQrynzwadyACDMsg3J5R8a4CTvj1u7kEYyjq7pump",
+      "verdict": "survivor",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "GPANyT8WGamWh6jX6JK4mhM1oK78F2H9vQwC113Xpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "7mz7Av8uHySkBX7WeWCzayS4sa9XxCHNRSmVjB6Rpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "DjRBTys3PfWxsSKkN8eektE56qqsNQbBwwa7KzaYpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "GgrRbfvuWALHLNt69KYK4PEZpqMa9iDqf1wbR1tgpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "67W2Fxong8tDoBShrs9Ta96XJAhMAQ8R3ydZJev8a1Nf",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "4LHnMx3ZDpvaJSBd5P4rggNtUJFWkUen5B92MtZaVFgU",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "CfebehcFoSSyUD3whNYb6Eo3712ZmupNXheELcZ5pump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "CByCy3CSriagVgDiXrxnC3HoW4fmWdaYt1Dr9dkmpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "GAT98dkjtD3gevRaPwp997fDtp3JvNtv6p2A4o1wpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "Gcpg56F4a7DkGn23XyovRkuxjBfrwoFM5h3gERoa7CiH",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "Gd6dKsdiVzRL78YxVGtavjCKRQiHKrmAmBhMj1HQpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "EpCkcDcseJW3evPixjXcK7S3L7WXWKexRDJ98YHWpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "AagdJV9XYh1nq8wfWZYyjaWqeenWvdRMW37jj2m3LPWo",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "EjQmLyhkyroCYKcB2pF3oddPYLj3kvhuV5mWTyRXoddW",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "BgcMZbAgZjukDv9SHNm4WUDrubqWsd1brhyabCNdcsP1",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "7XVZiHzd5pf5cKMyUEH7qnPYKyCdk2KRsXCeF1fUpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "EMnVHDyUDF2jgD4G951yvmq7Mf4YCcfiJcDjLxWFpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "42gtRZwmpHm6NRVztUv6uV5Mw6KFKMUf28KjEWdtpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "97zHpsZa33XiSq3Z2nRczhE7pv32wNjtaQErffFJpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    }
+  ]
 }

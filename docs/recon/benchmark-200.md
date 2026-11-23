@@ -84,4 +84,6 @@ share already covers every rug the owner rule finds here - on promoted feeds the
 
 Two caveats belong on the table: only **14 survivors** are in the scored set, so recall and precision are
 unstable, and the unscored 60 decidable records are not missing at random - they are the ones the endpoint refused
-before the window closed.
+before the window closed. They are listed by mint, verdict and cohort in docs/evidence/matrix-172.json, so the next
+window has an exact target list rather than a count, and a test asserts the evidence accounts for every decidable
+label exactly once with cohort sizes that add up.
