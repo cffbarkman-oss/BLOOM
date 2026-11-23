@@ -18,6 +18,13 @@ it could accept a buy or sell.
 3. The bot verifies the ed25519 signature against the wallet's public key with `verifyBindingProof(challenge,
    signature, now)`, which returns `ok` or a reason: bad wallet, bad nonce, expired, bad signature, bad public key.
 
+## The store
+
+`TelegramBindingStore` keeps **one pending challenge per chat**, confirms it **once** and stores the resulting
+binding. Issuing again replaces the pending challenge, so a signature over the old one stops working; unbinding
+removes the binding without touching the pending challenge. Four tests cover a full issue-confirm-read cycle, the
+single-use rule, replacement and expiry, and invalid inputs at issue time.
+
 ## What it proves, and what it does not
 
 - It proves **control of the wallet key at that moment** over that exact message.
@@ -39,6 +46,8 @@ derived by base58-encoding the raw public key, so the verification path is the o
 
 ## What is still missing
 
-- A store for chat-to-wallet bindings, with single-use nonces and unbind/rotation.
-- Per-chat rate limits and a confirmation step for every order.
+- **Persistence.** The store is in memory; a restart forgets every binding. A real bot would need a durable map
+  with the same single-use rules.
+- **Rotation and revocation UX.** Unbind exists; telling a wallet it was unbound does not.
+- Per-chat rate limits and a confirmation step for every order, including which wallet a command would act for.
 - The transport itself. None of these are faked here.
