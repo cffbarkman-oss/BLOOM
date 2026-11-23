@@ -17,3 +17,4 @@ export * from "./full-holders.js";
 export * from "./origin.js";
 export * from "./sentiment.js";
 export * from "./programs.js";
+export * from "./belief-sentiment.js";
