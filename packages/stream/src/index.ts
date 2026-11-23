@@ -11,3 +11,4 @@ export * from "./trades.js";
 export * from "./benchmark.js";
 export * from "./backfill.js";
 export * from "./backfill-progress.js";
+export * from "./backfill-run.js";

@@ -82,3 +82,16 @@ deliberate:
 Three tests cover the merge and coverage, the conservative remaining rule, and the JSON round-trip with
 corrupt entries. The scheduler that would call this still does not exist - but the state it needs to survive a
 restart does, and it is tested.
+## The loop, with the transport still injected
+
+`runBackfill(gaps, progress, provider, save, options)` is the whole cycle: plan the batches, drop the ones
+already covered, fetch each through the injected provider, mark it done and **save after every success**. A
+provider failure stops the loop, leaves the failing batch undone and returns which batch failed, so a retry
+resumes rather than restarts.
+
+Two tests drive it with a fake provider: one asserts three batches fetched in order, three saves, full coverage,
+and a second run that plans nothing; the other makes the provider fail on the second batch and asserts one save,
+an uncovered failing range and the error surfaced.
+
+The provider interface is the seam where a real Yellowstone or Helius client plugs in. What is missing is that
+client, not the logic around it - and the logic is the part that would otherwise be re-written under pressure.

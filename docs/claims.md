@@ -38,7 +38,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 21 | Wallet Standard integration | partial-code | 8 | a wallet missing a required feature is incompatible and says which | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | the per-user vendor is free where the per-signature vendor is not | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
 | 23 | Risk factors inline | built | 120 | security factors name each authority separately | GoPlus factors, one per authority |
-| 24 | Own indexer + ClickHouse | partial-code | 98 | a failed transaction is skipped, not indexed as a trade | indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades |
+| 24 | Own indexer + ClickHouse | partial-code | 100 | a failed transaction is skipped, not indexed as a trade | indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades |
 | 25 | Publish a labelled benchmark | partial-human | 59 | a detector that flags everything has perfect recall and useless precision | 228 rule-based labels across four sources collected on two market days, a decay pass that relabelled seven at the 24-hour horizon, a dated confusion-matrix snapshot on 174 decidable records, and a blind 30-record audit protocol; the human audit has not happened and the matrix needs recomputing on the current set |
 
 **Totals:** 11 built, 8 partial-code, 5 partial-deploy, 1 partial-human of 25 ranked items.
