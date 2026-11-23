@@ -54,6 +54,14 @@ An alert needs a real drop between two runs. The watchlist is the scheduler the 
 missing: persistence, sequential polling, failure isolation per mint, and a provider injected so the package
 keeps no HTTP client.
 
+## Delivery
+
+`liquidityDelivery(alert, { channels, at })` maps an alert into the same `Delivery` shape graduation uses:
+rule id `liquidity-drop`, the mint, the channels, the alert's **own message unchanged**, and the timestamp. A
+null alert yields **null delivery**, which is the package's way of separating "nothing to send" from "sent
+nothing successfully". Two tests cover both branches; a wrong `Channel` shape was caught by the compiler before
+the test could run, because channels are a string union rather than objects.
+
 ## Wiring that is still missing
 
 The rule and its payload are built and tested; a scheduler that polls a watchlist and remembers the previous
