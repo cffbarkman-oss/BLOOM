@@ -37,6 +37,31 @@ export class LiquidityWatch {
     this.entries.delete(mint);
   }
 
+  /** Baselines for persistence. Plain data, so any store can hold it. */
+  toJSON(): Record<string, WatchEntry> {
+    return Object.fromEntries(this.entries);
+  }
+
+  /**
+   * Restores baselines from untrusted stored data.
+   *
+   * A corrupt or hand-edited state file must not take the scheduler down, and it must not fabricate a baseline
+   * that turns the next real reading into a false alert. Invalid entries are skipped and counted.
+   */
+  static fromJSON(saved: unknown, options: LiquidityDropOptions = {}): { watch: LiquidityWatch; skipped: number } {
+    const watch = new LiquidityWatch(options);
+    let skipped = 0;
+    if (typeof saved !== "object" || saved === null) return { watch, skipped };
+    for (const [mint, value] of Object.entries(saved as Record<string, unknown>)) {
+      if (typeof value !== "object" || value === null) { skipped += 1; continue; }
+      const entry = value as { usd?: unknown; observedAt?: unknown };
+      if (typeof entry.usd !== "number" || !Number.isFinite(entry.usd) || entry.usd < 0) { skipped += 1; continue; }
+      if (typeof entry.observedAt !== "number" || !Number.isFinite(entry.observedAt)) { skipped += 1; continue; }
+      watch.entries.set(mint, { usd: entry.usd, observedAt: entry.observedAt });
+    }
+    return { watch, skipped };
+  }
+
   /** Seeds or updates one observation. Null means "no pair", which is not a zero and never alerts. */
   observe(mint: string, usd: number | null, now: number): LiquidityDropAlert | null {
     if (usd === null) return null;

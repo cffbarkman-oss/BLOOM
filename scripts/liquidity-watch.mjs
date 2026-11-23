@@ -30,10 +30,15 @@ if (mints.length === 0) {
   process.exit(2);
 }
 
-const watch = new LiquidityWatch({ minDropBps });
+let watch = new LiquidityWatch({ minDropBps });
 if (existsSync(statePath)) {
-  const saved = JSON.parse(readFileSync(statePath, "utf8"));
-  for (const [mint, entry] of Object.entries(saved)) watch.observe(mint, entry.usd, entry.observedAt);
+  try {
+    const restored = LiquidityWatch.fromJSON(JSON.parse(readFileSync(statePath, "utf8")), { minDropBps });
+    watch = restored.watch;
+    if (restored.skipped > 0) process.stdout.write("skipped " + restored.skipped + " invalid state entries" + String.fromCharCode(10));
+  } catch {
+    process.stdout.write("state file unreadable; starting from cold baselines" + String.fromCharCode(10));
+  }
 }
 
 async function liquidityOf(mint) {
@@ -51,7 +56,7 @@ async function tick(round) {
   for (const alert of result.alerts) process.stdout.write("  ALERT " + alert.message + String.fromCharCode(10));
   const state = {};
   for (const mint of mints) { const entry = watch.entry(mint); if (entry !== undefined) state[mint] = entry; }
-  writeFileSync(statePath, JSON.stringify(state, null, 2));
+  writeFileSync(statePath, JSON.stringify(watch.toJSON(), null, 2));
 }
 
 for (let round = 1; round <= iterations; round += 1) {

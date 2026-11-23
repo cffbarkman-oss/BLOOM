@@ -48,3 +48,19 @@ test("reset forgets a baseline so the next reading only seeds", () => {
   watch.reset("MintA");
   assert.equal(watch.observe("MintA", 1_000, 2), null);
 });
+test("toJSON and fromJSON round-trip the baselines", () => {
+  const watch = new LiquidityWatch({ minDropBps: 2500 });
+  watch.observe("MintA", 100_000, 10);
+  watch.observe("MintB", 5, 11);
+  const restored = LiquidityWatch.fromJSON(watch.toJSON(), { minDropBps: 2500 });
+  assert.equal(restored.skipped, 0);
+  assert.deepEqual(restored.watch.entry("MintA"), { usd: 100_000, observedAt: 10 });
+  assert.equal(restored.watch.toJSON().MintB?.usd, 5);
+});
+
+test("a corrupt state file loses entries rather than crashing or inventing baselines", () => {
+  const restored = LiquidityWatch.fromJSON({ good: { usd: 10, observedAt: 1 }, bad: { usd: "x" }, worse: null });
+  assert.equal(restored.skipped, 2);
+  assert.equal(restored.watch.size, 1);
+  assert.equal(LiquidityWatch.fromJSON("nonsense").skipped, 0);
+});

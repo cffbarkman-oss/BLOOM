@@ -65,6 +65,23 @@ round 2: observed 1 of 1, failed 0, alerts 0
 not a reason to hammer it, and a token's liquidity does not change meaningfully faster than a once-a-minute
 look. The guard was verified by trying an interval of five seconds and getting the refusal.
 
+## Persistence, and a state file that cannot lie
+
+`LiquidityWatch.toJSON()` returns plain baselines; `LiquidityWatch.fromJSON(saved)` restores them from
+untrusted data, **skipping and counting** anything malformed instead of throwing or inventing a baseline. A
+fabricated baseline would turn the next honest reading into a false alert, which is worse than a cold start.
+
+The script demonstrates all three paths:
+
+```
+state written to /tmp/watch2.json
+skipped 1 invalid state entries
+state file unreadable; starting from cold baselines
+```
+
+Seven tests cover the watcher, including the round-trip and a state object with two bad entries and one good
+one.
+
 ## Delivery
 
 `liquidityDelivery(alert, { channels, at })` maps an alert into the same `Delivery` shape graduation uses:
