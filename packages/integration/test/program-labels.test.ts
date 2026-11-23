@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PROGRAM_LABELS, labelProgram } from "@bark/market-intel";
+import { METEORA_DAMM_V2_PROGRAM_ID, METEORA_DBC_PROGRAM_ID } from "@bark/bags";
 import { PUMP_FEE_PROGRAM_ID, PUMP_PROGRAM_ID } from "@bark/pumpfun";
+import { PUMPSWAP_PROGRAM_ID } from "@bark/pumpswap";
 import {
   BONKSWAP_PROGRAM_ID,
   BOOP_PROGRAM_ID,
@@ -14,10 +16,13 @@ import {
   RAYDIUM_LAUNCHLAB_PROGRAM_ID,
 } from "@bark/venues";
 
-test("every decoder program id is in the label registry, and nothing is double-labelled", () => {
+test("every decoder program id resolves through the label registry", () => {
   const decoderIds = [
     PUMP_PROGRAM_ID.toBase58(),
     PUMP_FEE_PROGRAM_ID.toBase58(),
+    PUMPSWAP_PROGRAM_ID.toBase58(),
+    METEORA_DAMM_V2_PROGRAM_ID,
+    METEORA_DBC_PROGRAM_ID,
     BONKSWAP_PROGRAM_ID,
     BOOP_PROGRAM_ID,
     METEORA_DLMM_PROGRAM_ID,

@@ -5,18 +5,58 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildInfo"
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts"
+  ],
   "references": [
-    { "path": "../solana" },
-    { "path": "../stream" },
-    { "path": "../chart" },
-    { "path": "../tokenpage" },
-    { "path": "../indexer" },
-    { "path": "../runner" },
-    { "path": "../orders" },
-    { "path": "../pnl" },
-    { "path": "../labels" },
-    { "path": "../authenticity" },
-    { "path": "../txbuilder" }
+    {
+      "path": "../solana"
+    },
+    {
+      "path": "../stream"
+    },
+    {
+      "path": "../chart"
+    },
+    {
+      "path": "../tokenpage"
+    },
+    {
+      "path": "../indexer"
+    },
+    {
+      "path": "../runner"
+    },
+    {
+      "path": "../orders"
+    },
+    {
+      "path": "../pnl"
+    },
+    {
+      "path": "../labels"
+    },
+    {
+      "path": "../authenticity"
+    },
+    {
+      "path": "../txbuilder"
+    },
+    {
+      "path": "../venues"
+    },
+    {
+      "path": "../bags"
+    },
+    {
+      "path": "../market-intel"
+    },
+    {
+      "path": "../pumpfun"
+    },
+    {
+      "path": "../pumpswap"
+    }
   ]
 }
