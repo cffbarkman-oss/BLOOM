@@ -87,3 +87,51 @@ export function planMultiBuy(request: MultiBuyRequest): MultiBuyPlan {
   const totalSol = buys.reduce((sum, buy) => sum + buy.amountSol, 0);
   return { buys, totalSol, warnings };
 }
+export interface MigrationEvent {
+  mint: string;
+  /** Venue the token graduated to, as the indexer named it. */
+  venue: string;
+  /** Unix seconds. */
+  at: number;
+  liquidityUsd: number;
+  holders: number;
+  /** True when the launch creator is recorded as having sold before or at migration. */
+  devSold: boolean;
+}
+
+export interface MigrationSnipeConfig {
+  enabled: boolean;
+  /** Largest quote amount this planner will propose, in quote units. */
+  maxQuote: bigint;
+  /** Below this liquidity the event is ignored. */
+  minLiquidityUsd: number;
+  /** Optional crowd filter: skip above this holder count. */
+  maxHolders?: number;
+  /** Skip when the creator is recorded as sold. */
+  skipIfDevSold: boolean;
+}
+
+export interface MigrationSnipePlan {
+  action: "buy" | "skip";
+  reasons: string[];
+  order?: { mint: string; venue: string; quote: bigint };
+}
+
+/**
+ * Decides whether a graduation event becomes a buy intent.
+ *
+ * The thresholds are policy, not measured edge: this project has not backtested migration sniping, and the
+ * function says which rule fired so a reader can disagree with the rule rather than with a verdict.
+ */
+export function planMigrationSnipe(event: MigrationEvent, config: MigrationSnipeConfig): MigrationSnipePlan {
+  const reasons: string[] = [];
+  if (!config.enabled) return { action: "skip", reasons: ["planner disabled"] };
+  if (config.maxQuote <= 0n) throw new Error("maxQuote must be positive");
+  if (!Number.isFinite(event.liquidityUsd) || event.liquidityUsd < 0) throw new Error("liquidity must be non-negative");
+  if (!Number.isInteger(event.holders) || event.holders < 0) throw new Error("holders must be a non-negative integer");
+  if (event.liquidityUsd < config.minLiquidityUsd) reasons.push("liquidity " + event.liquidityUsd + " below floor " + config.minLiquidityUsd);
+  if (config.maxHolders !== undefined && event.holders > config.maxHolders) reasons.push("holders " + event.holders + " above cap " + config.maxHolders);
+  if (config.skipIfDevSold && event.devSold) reasons.push("creator recorded as sold");
+  if (reasons.length > 0) return { action: "skip", reasons };
+  return { action: "buy", reasons: ["liquidity and holder filters passed"], order: { mint: event.mint, venue: event.venue, quote: config.maxQuote } };
+}

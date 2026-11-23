@@ -34,3 +34,23 @@ test("custom needs one amount per wallet, and duplicates are refused", () => {
   const plan = planMultiBuy({ distribution: "custom", wallets: ["a", "b"], customSol: [0.2, 0.3] });
   assert.equal(plan.totalSol, 0.5);
 });
+test("a migration that clears the policy becomes a buy intent, with the evidence named", async () => {
+  const { planMigrationSnipe } = await import("../src/sniper.js");
+  const plan = planMigrationSnipe(
+    { mint: "Mint111", venue: "pumpswap", at: 100, liquidityUsd: 42_000, holders: 120, devSold: false },
+    { enabled: true, maxQuote: 1_000_000n, minLiquidityUsd: 20_000, maxHolders: 500, skipIfDevSold: true },
+  );
+  assert.equal(plan.action, "buy");
+  assert.equal(plan.order?.quote, 1_000_000n);
+  assert.equal(plan.reasons.length > 0, true);
+});
+
+test("each policy rule can skip a migration, and the reason names it", async () => {
+  const { planMigrationSnipe } = await import("../src/sniper.js");
+  const base = { mint: "Mint111", venue: "raydium-cpmm", at: 100, liquidityUsd: 42_000, holders: 120, devSold: false };
+  const config = { enabled: true, maxQuote: 100n, minLiquidityUsd: 20_000, maxHolders: 500, skipIfDevSold: true };
+  assert.match(planMigrationSnipe({ ...base, liquidityUsd: 1 }, config).reasons[0] ?? "", /below floor/);
+  assert.match(planMigrationSnipe({ ...base, holders: 9_000 }, config).reasons[0] ?? "", /above cap/);
+  assert.match(planMigrationSnipe({ ...base, devSold: true }, config).reasons[0] ?? "", /creator recorded as sold/);
+  assert.equal(planMigrationSnipe(base, { ...config, enabled: false }).action, "skip");
+});
