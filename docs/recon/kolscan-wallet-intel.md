@@ -33,12 +33,17 @@ pump.fun's launch fee, not a Kolscan subscription.
 | --- | --- | --- |
 | Trade decoding for pump.fun and PumpSwap | **built** | @bark/pumpfun, @bark/pumpswap |
 | Wallet PnL from fills | **partial** - aggregation exists, no full history | @bark/pnl |
-| Ranked leaderboard | **not built** | the gap |
+| Ranked leaderboard | **built (library)** | @bark/pnl walletLeaderboard |
 | Wallet labels | **partial** - provenance records | @bark/labels |
 
 The lesson is speed to ship, not technique: the data is the same chain everyone sees, and the leaderboard is a
-view over decoders Bark already has. The differentiator would be attaching **evidence** to each rank - cluster,
-bundle, funding source - instead of a bare PnL number.
+view over decoders Bark already has. `walletLeaderboard(fills)` sums per-mint realized PnL per wallet, ranks by
+PnL then volume then address - so two exports of the same fills cannot disagree - and marks a wallet
+**incomplete** when any mint shows a sell larger than recorded holdings, rather than ranking a number it knows
+is understated. Three tests cover the ranking, the incomplete flag and the limit.
+
+The differentiator remains **evidence on each rank** - cluster, bundle, funding source - instead of a bare PnL
+number.
 
 ## Evidence
 
