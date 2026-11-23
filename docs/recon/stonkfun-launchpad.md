@@ -1,0 +1,56 @@
+# StonkFun: stock-paired launches on Raydium LaunchLab
+
+**Confidence:** OBSERVED (third-party documentation and one sampled pool) / NOT chain-verified in this
+environment.
+
+## Why it is here
+
+It is not one of the twenty-one named targets. It appeared in GeckoTerminal's new-pools feed with the venue id
+`stonkfun`, and the brief asked for any new launchpad found. This page records what was established about it and
+what was not.
+
+## What it is
+
+A Solana launchpad that **pairs a new token with a tokenized stock, a pre-IPO token, a crypto asset or SOL**.
+The pairing is the product's twist: the quote side is an xStock-style asset rather than only SOL, which is what
+its "stock-paired" branding means.
+
+## Mechanics, as documented
+
+| Element | Documented behaviour |
+| --- | --- |
+| Launch venue | **Raydium LaunchLab** - the program this repository already decodes |
+| Graduation | **Raydium CPMM**; older launches opened **CLMM** pools directly |
+| Pairing | tokenized stock, pre-IPO token, crypto asset or SOL |
+| Indexing | Bitquery documents a StonkFun API alongside its Raydium LaunchLab and xStocks pages, and says it indexes all three programs |
+
+The important consequence: **StonkFun is a front end and a pairing layer over LaunchLab**, not an unknown
+bonding-curve program. A launch can be read with the decoder that already exists; what cannot be read yet is the
+stock-pairing layer.
+
+## What was observed directly
+
+One stonkfun pool appeared in the public feed and its base token was labelled **rug** by the same rule as every
+other capture (no pair or under 500 USD liquidity). That is one token, not a sample of the product.
+
+## What is still unknown
+
+- Whether StonkFun deploys any program of its own, and its address. Confirming it needs the pool's owner account,
+  which needs an RPC call this environment cannot make.
+- How the stock leg is represented on chain (which xStocks program and mint), and whether it is a plain token
+  pair or a more structured position.
+- Fees, and whether the platform or the stock issuer takes them.
+
+## Bark's version
+
+The launch venue is covered: @bark/venues decodes LaunchLab and its graduation, so a StonkFun token can be
+followed from curve to CPMM pool today. The missing piece is the **pairing layer**, and building it on a name
+from a feed would repeat the mistake this project keeps warning about. It is a lead with a documented venue, not
+a decoded product.
+
+## Evidence
+
+- GeckoTerminal new-pools feed: venue id `stonkfun`, one pool, base token labelled rug; evidence saved as
+  docs/evidence/gecko-new-pools.json.
+- Bitquery's StonkFun API documentation: LaunchLab launches, CPMM graduation, older CLMM pools, stock pairing.
+- Gate Learn and BTSE explainers describe the same launch-and-pair flow for a general audience.

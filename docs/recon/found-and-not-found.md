@@ -30,6 +30,7 @@ one thing that public sources do not answer.
 | Bubblemaps | REST API and iframe product; holder and transfer clusters | Cluster method, edge semantics, pricing | VERIFIED docs |
 | Cielo | Copy-trading specification: wallet caps, filters, six exit rules, 7-day pre-flight | Execution latency, pricing, infrastructure cost | VERIFIED docs |
 | Kolscan | Owned by pump.fun: bundle hosts, 413 pump strings, 403 API | Ranking method, eligibility, PnL accounting | OBSERVED |
+| StonkFun (extra) | Venue Raydium LaunchLab, CPMM graduation, stock-paired launches (third-party docs); one sampled pool | Its own program, the stock leg's on-chain form, fees | OBSERVED docs |
 | Believe (extra) | Venue Meteora DBC/DAMM v2, 954 mint pages, two record schemas, mobile sentiment market, platform token history | Mint/presale layer, fee wallet, backend model | OBSERVED / INFERRED |
 
 ## How to read the table
