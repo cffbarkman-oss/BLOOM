@@ -47,3 +47,11 @@ test("every named competitor has a recon doc, and at least one states its confid
 test("the recon directory holds more docs than competitors", () => {
   assert.ok(docs.length >= 21, "expected the recon corpus, found " + docs.length);
 });
+test("every finding doc states a confidence, with navigation docs named as exceptions", () => {
+  const navigation = new Set(["coverage-index.md", "gaps-and-open-questions.md", "resume-checkpoint.md"]);
+  const missing = docs
+    .filter((doc) => !navigation.has(doc.file))
+    .filter((doc) => !/confidence:/i.test(doc.text))
+    .map((doc) => doc.file);
+  assert.deepEqual(missing, [], "docs without a confidence line: " + missing.join(", "));
+});

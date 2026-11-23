@@ -28,6 +28,9 @@ and at least one of its docs states an explicit **Confidence** line. A missing d
 | Cielo | cielo-copytrading.md | copy-trading specification (F48) |
 | Kolscan | kolscan-wallet-intel.md | bundle hosts and 413 pump strings (F20) |
 
+A companion page, [found-and-not-found.md](found-and-not-found.md), maps each competitor to the evidence it
+yielded and the questions it did not answer.
+
 ## What the index does not claim
 
 A doc is not a decoded product. Several of these profiles rest on documentation and certificate names rather
