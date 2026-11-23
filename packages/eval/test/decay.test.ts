@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decayLabel } from "../src/decay.js";
+import { decayLabel, selectDecayCandidates } from "../src/decay.js";
 
 const DAY = 86_400;
 
@@ -30,4 +30,15 @@ test("the thresholds and inputs are validated", () => {
   assert.throws(() => decayLabel({ liquidityUsd: 10, at: 0 }, { liquidityUsd: 1, at: DAY }, { horizonHours: 0 }), /horizonHours/);
   assert.throws(() => decayLabel({ liquidityUsd: 0, at: 0 }, { liquidityUsd: 1, at: DAY }), /initial liquidity/);
   assert.throws(() => decayLabel({ liquidityUsd: 10, at: 0 }, { liquidityUsd: -1, at: DAY }), /negative/);
+});
+test("untimed and zero-liquidity records are excluded from decay, and counted", () => {
+  const selection = selectDecayCandidates([
+    { mint: "a", capturedAt: 100, liquidityUsd: 50 },
+    { mint: "b", liquidityUsd: 50 },
+    { mint: "c", capturedAt: 100, liquidityUsd: 0 },
+    { mint: "d", capturedAt: 100 },
+  ]);
+  assert.deepEqual(selection.candidates.map((record) => record.mint), ["a"]);
+  assert.equal(selection.skippedUntimed, 1);
+  assert.equal(selection.skippedZeroLiquidity, 2);
 });

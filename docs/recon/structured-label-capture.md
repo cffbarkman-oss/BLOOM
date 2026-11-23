@@ -196,6 +196,11 @@ A test now enforces three things: a capture time is either a positive integer or
 launchpad-sample row must have one; and the untimed backlog may not exceed 30, so new labels cannot quietly add
 to it.
 
+The decay script used to carry that filter itself; it now calls `selectDecayCandidates`, which is tested and
+returns the candidates plus both skip counts. Its latest run reports **70 structured records of 258 - 27 untimed
+and 161 that never had liquidity** - and made no verdict changes. The distinction the selector encodes is the
+point: an untimed record is not old, and a record that never had liquidity is not decayed.
+
 ## The decay evaluation, run for real
 
 `scripts/label-decay.mjs` reads the structured records, fetches current liquidity, and runs decayLabel

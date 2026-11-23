@@ -46,3 +46,29 @@ export function decayLabel(initial: LiquidityObservation, current: LiquidityObse
   if (ratio < floorRatio) return { verdict: "rug", decayed: true, ratio, elapsedHours, reason: "kept " + (ratio * 100).toFixed(1) + "% of initial liquidity after " + elapsedHours.toFixed(1) + " hours" };
   return { verdict: "unclear", decayed: false, ratio, elapsedHours, reason: "kept " + (ratio * 100).toFixed(1) + "% after the horizon; survival needs volume evidence" };
 }
+export interface DecayCandidateRecord {
+  mint: string;
+  capturedAt?: number;
+  liquidityUsd?: number;
+}
+
+export interface DecaySelection<T extends DecayCandidateRecord> {
+  /** Records that can be evaluated: a numeric capture time and a positive first-observed liquidity. */
+  candidates: T[];
+  /** Records with no capture time; their age is unknown, so they are never aged by assumption. */
+  skippedUntimed: number;
+  /** Records whose first observation had no liquidity; decayLabel refuses a zero baseline by design. */
+  skippedZeroLiquidity: number;
+}
+
+export function selectDecayCandidates<T extends DecayCandidateRecord>(records: T[]): DecaySelection<T> {
+  const candidates: T[] = [];
+  let skippedUntimed = 0;
+  let skippedZeroLiquidity = 0;
+  for (const record of records) {
+    if (typeof record.capturedAt !== "number") { skippedUntimed += 1; continue; }
+    if (typeof record.liquidityUsd !== "number" || record.liquidityUsd <= 0) { skippedZeroLiquidity += 1; continue; }
+    candidates.push(record);
+  }
+  return { candidates, skippedUntimed, skippedZeroLiquidity };
+}
