@@ -91,6 +91,28 @@ program id, no liquidity or volume fields**. So the endpoint confirms the produc
 its own backend, and tells us nothing about which program created the token. That is a data-pipeline finding,
 not an attribution.
 
+## Round 103: 954 catalogued mints, and a suffix that dates them
+
+The archive also keeps the product's coin pages. A CDX query for the coin route returned **954 unique mint
+pages** across snapshots from 2025-05 to 2026-04; they are saved as
+docs/evidence/believe-coin-pages.json (mints and snapshot dates only, no URLs). One page was fetched and
+parsed: it is client-rendered, mentions a creator and a launch, links out to Photon, and contains **no program
+id** - the single 32-byte candidate on the page was the mint itself.
+
+A suffix pattern appeared while counting:
+
+| Suffix | Mints |
+| --- | --- |
+| BLV | **64** |
+| AGS | 16 |
+| oon | 12 |
+| everything else | 862, mostly unique |
+
+The BLV mints are not spread evenly. By snapshot month: **0 of 781** May pages, **34 of 35** July, 6 of 8
+August, 14 of 64 September, 10 of 60 October, and 0 in the 2026-04 pages. So BLV is a **deliberate mint
+suffix used for a period in mid-2025**, not a universal marker - and one of the two API-confirmed mints ends in
+it, which makes the suffix corroborating evidence for a Believe launch and never proof on its own.
+
 ## What would settle it
 
 1. **The two archived mints.** `H1aoUqmp...` and `2twY88tG...` are documented Believe tokens; their
