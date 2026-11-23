@@ -2336,7 +2336,7 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | Copy trading | ? | ? | V | - | ? | - | - | - | BUILT (planning) |
 | Alerts | V | ? | ? | ? | ? | - | - | ? | BUILT (rules, channels, liquidity watch, sentiment) |
 | Wallet labels | ? | V | V | V | - | - | - | - | BUILT (provenance) |
-| PnL | ? | V | ? | V | ? | - | - | ? | partial (fills, portfolio, ranked leaderboard, incomplete flag) |
+| PnL | ? | V | ? | V | ? | - | - | ? | partial (fills, portfolio, ranked leaderboard, card, incomplete flag) |
 | Holder graph / clusters | ? | V (trader scan) | V (profiles) | V | - | - | - | - | BUILT (full sets, Token-2022) |
 | Token risk factors | V | ? | ? | V | ? | - | - | ? | BUILT (authority null result) |
 | Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT (milli-bps) |
@@ -2451,7 +2451,7 @@ way the ledger does: by **who can unblock it**.
 | data | stream, chart, indexer, runner, server, api | event contract, candles, reference indexer, file store, HTTP read routes, route table |
 | surface | tokenpage, embed, wallet, cli | view-model, signed embed, capability checks, commands |
 
-Verified by: **1038 unit tests**, a **20-test system suite**, an **18-step e2e**, live decoding of
+Verified by: **1041 unit tests**, a **20-test system suite**, an **18-step e2e**, live decoding of
 mainnet transactions, and a launch executed on a local validator with four on-chain assertions.
 
 ### Now, part 1 - the five things a credential or a machine unblocks
