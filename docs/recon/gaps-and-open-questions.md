@@ -40,6 +40,7 @@ how a research repo starts flattering itself.
 | Fee-wallet revenue for any competitor | fee flows need on-chain attribution plus a known wallet | verified fee wallets and a working RPC |
 | GoonFi's two program roles | Bitquery names a DEX program and Orb labels a second id GoonFi; no layout or transaction was readable without an RPC | one transaction from the Bitquery program id, which shows what it calls |
 | StonkFun's stock-pairing layer | the venue is documented as Raydium LaunchLab, but how the stock leg is represented and who takes fees is not | a pool owner account and one xStock mint read from an RPC |
+| Quote-asset identity in new launches | launches are quoted in xStocks on at least two venues (AAPLx, NVDAx), no product observed treats the quote mint as a first-class verified field, and a copied name is indistinguishable from the real mint in a pool name | verify the observed quote mints against their issuer and expose the quote side as a field |
 
 ## What is deliberately not claimed
 

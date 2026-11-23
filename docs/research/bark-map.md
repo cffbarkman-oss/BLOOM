@@ -2439,6 +2439,10 @@ a mobile app with no public API - a row of question marks would measure the rese
    fee, rent and platform fee together before signing - including the five whose rates are published
    (Appendix A). Jupiter's response already carries total lamport cost and its own UI does not
    surface it, which is the clearest evidence that this is a presentation choice rather than a data problem (F03, F42).
+6. **Fee transparency.** No venue whose documentation could be read shows signature fee, priority
+   fee, rent and platform fee together before signing - including the five whose rates are published
+   (Appendix A). Jupiter's response already carries total lamport cost and its own UI does not
+   surface it, which is the clearest evidence that this is a presentation choice rather than a data problem (F03, F42).
 
 ## 4. Build plan, rewritten against the ledger
 
