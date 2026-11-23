@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+/**
+ * Poll a watchlist for liquidity drops between runs.
+ *
+ * Reads DexScreener token responses (no Solana RPC needed), keeps baselines in a JSON state file, and prints
+ * one alert per mint whose liquidity fell past the threshold since the previous run. First run only seeds.
+ *
+ * Usage: node scripts/liquidity-watch.mjs <mint...> [--state /tmp/bark-watch.json] [--min-drop-bps 3000]
+ */
+
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { LiquidityWatch, deepestLiquidityUsd } from "../packages/alerts/dist/src/index.js";
+
+const args = process.argv.slice(2);
+const valueOf = (flag, fallback) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] ?? fallback : fallback; };
+const statePath = valueOf("--state", "/tmp/bark-watch.json");
+const minDropBps = Number(valueOf("--min-drop-bps", "3000"));
+const mints = args.filter((arg, index) => !arg.startsWith("--") && !String(args[index - 1] ?? "").startsWith("--"));
+if (mints.length === 0) {
+  process.stderr.write("usage: node scripts/liquidity-watch.mjs <mint...> [--state file] [--min-drop-bps n]" + String.fromCharCode(10));
+  process.exit(2);
+}
+
+const watch = new LiquidityWatch({ minDropBps });
+if (existsSync(statePath)) {
+  const saved = JSON.parse(readFileSync(statePath, "utf8"));
+  for (const [mint, entry] of Object.entries(saved)) watch.observe(mint, entry.usd, entry.observedAt);
+}
+
+async function liquidityOf(mint) {
+  const response = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" } });
+  if (!response.ok) throw new Error("http " + response.status);
+  const body = await response.json();
+  return deepestLiquidityUsd(body.pairs ?? []);
+}
+
+const now = Math.floor(Date.now() / 1000);
+const result = await watch.poll(mints, liquidityOf, now);
+process.stdout.write("observed " + result.observed + " of " + mints.length + ", failed " + result.failed.length + ", alerts " + result.alerts.length + String.fromCharCode(10));
+for (const mint of result.failed) process.stdout.write("  failed " + mint + String.fromCharCode(10));
+for (const alert of result.alerts) process.stdout.write("  ALERT " + alert.message + String.fromCharCode(10));
+const state = {};
+for (const mint of mints) { const entry = watch.entry(mint); if (entry !== undefined) state[mint] = entry; }
+writeFileSync(statePath, JSON.stringify(state, null, 2));
+process.stdout.write("state written to " + statePath + String.fromCharCode(10));

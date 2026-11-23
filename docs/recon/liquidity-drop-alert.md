@@ -33,6 +33,27 @@ can trade on several venues.
 A drop is not a cause. A migration, a withdrawal, an LP burn that re-quotes, or a plain exit all look the
 same to this rule, and the message says only what was observed: liquidity fell from X to Y.
 
+## The watchlist, and a live run
+
+`scripts/liquidity-watch.mjs` keeps baselines in a JSON state file and polls DexScreener for each mint. Two
+consecutive runs:
+
+```
+observed 1 of 2, failed 0, alerts 0
+state written to /tmp/bark-watch.json
+
+observed 1 of 2, failed 0, alerts 0
+state written to /tmp/bark-watch.json
+```
+
+Only SOL had a DexScreener pair; the second mint returned `null`, was not counted as observed, and did **not**
+get a baseline - so a later pair appearing will seed rather than alert. That is the same distinction the rule
+tests, now demonstrated end to end.
+
+An alert needs a real drop between two runs. The watchlist is the scheduler the earlier section said was
+missing: persistence, sequential polling, failure isolation per mint, and a provider injected so the package
+keeps no HTTP client.
+
 ## Wiring that is still missing
 
 The rule and its payload are built and tested; a scheduler that polls a watchlist and remembers the previous

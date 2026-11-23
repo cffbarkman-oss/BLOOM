@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { LiquidityWatch } from "../src/liquidity-watch.js";
+
+test("the first observation seeds the baseline and never alerts", () => {
+  const watch = new LiquidityWatch();
+  assert.equal(watch.observe("MintA", 100_000, 1), null);
+  assert.equal(watch.entry("MintA")?.usd, 100_000);
+  assert.equal(watch.size, 1);
+});
+
+test("a drop against the seeded baseline alerts with the right basis points", () => {
+  const watch = new LiquidityWatch();
+  watch.observe("MintA", 100_000, 1);
+  const alert = watch.observe("MintA", 40_000, 2);
+  assert.equal(alert?.dropBps, 6000);
+  assert.equal(watch.entry("MintA")?.usd, 40_000);
+});
+
+test("a null reading is not a zero and does not reset the baseline", () => {
+  const watch = new LiquidityWatch();
+  watch.observe("MintA", 100_000, 1);
+  assert.equal(watch.observe("MintA", null, 2), null);
+  assert.equal(watch.entry("MintA")?.usd, 100_000);
+});
+
+test("poll is sequential, counts observations, and preserves baselines on failure", async () => {
+  const watch = new LiquidityWatch();
+  watch.observe("MintA", 100_000, 1);
+  const calls: string[] = [];
+  const provider = async (mint: string): Promise<number | null> => {
+    calls.push(mint);
+    if (mint === "MintB") throw new Error("boom");
+    if (mint === "MintC") return null;
+    return 30_000;
+  };
+  const result = await watch.poll(["MintA", "MintB", "MintC"], provider, 2);
+  assert.deepEqual(calls, ["MintA", "MintB", "MintC"]);
+  assert.equal(result.observed, 1);
+  assert.deepEqual(result.failed, ["MintB"]);
+  assert.equal(result.alerts.length, 1);
+  assert.equal(watch.entry("MintB"), undefined);
+});
+
+test("reset forgets a baseline so the next reading only seeds", () => {
+  const watch = new LiquidityWatch();
+  watch.observe("MintA", 100_000, 1);
+  watch.reset("MintA");
+  assert.equal(watch.observe("MintA", 1_000, 2), null);
+});

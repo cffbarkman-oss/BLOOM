@@ -16,3 +16,4 @@ export * from "./network-channels.js";
 export * from "./graduation-delivery.js";
 export * from "./spread-delivery.js";
 export * from "./liquidity-drop.js";
+export * from "./liquidity-watch.js";
