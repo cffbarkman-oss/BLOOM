@@ -26,8 +26,14 @@ All four are now declared. Together with the two found by hand earlier (`venues`
 undeclared workspace imports** in a repository whose tests were green throughout, which is exactly what a
 hoisting workspace hides.
 
+## Version agreement, added next
+
+A second test closes the gap the first one named: every declared `@bark/*` dependency must name the version
+the workspace actually holds, and an unknown dependency fails. It passes today because every package is at
+`0.1.0` - which is exactly when such a check is cheap to add and easy to trust, rather than retrofitted after a
+release where one package moved.
+
 ## Limits
 
-The test checks declared-name coverage, not version agreement or import cycles. A package can declare `0.1.0`
-for a sibling whose version has moved, and the test will pass; that is a separate check this repository does
-not have.
+The tests check declared-name coverage and exact version equality against the workspace. They do not check
+import cycles, and they say nothing about npm tags or published versions.

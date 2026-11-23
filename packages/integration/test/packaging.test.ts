@@ -42,3 +42,29 @@ test("no package imports a workspace package it does not declare", () => {
   assert.ok(scanned > 50, "expected to scan the workspace imports, scanned " + scanned);
   assert.deepEqual(missing, [], "undeclared workspace imports: " + missing.join("; "));
 });
+test("a declared workspace dependency names the version the workspace actually holds", () => {
+  const root = process.cwd();
+  const packagesDir = join(root, "packages");
+  const versions = new Map<string, string>();
+  const manifests: Array<{ name: string; dependencies?: Record<string, string> }> = [];
+  for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const manifest = JSON.parse(readFileSync(join(packagesDir, entry.name, "package.json"), "utf8")) as {
+      name: string;
+      version: string;
+      dependencies?: Record<string, string>;
+    };
+    versions.set(manifest.name, manifest.version);
+    manifests.push(manifest);
+  }
+  const mismatched: string[] = [];
+  for (const manifest of manifests) {
+    for (const [dependency, declared] of Object.entries(manifest.dependencies ?? {})) {
+      if (!dependency.startsWith("@bark/")) continue;
+      const actual = versions.get(dependency);
+      if (actual === undefined) mismatched.push(manifest.name + " depends on unknown " + dependency);
+      else if (actual !== declared) mismatched.push(manifest.name + " declares " + dependency + "@" + declared + ", workspace has " + actual);
+    }
+  }
+  assert.deepEqual(mismatched, [], mismatched.join("; "));
+});
