@@ -16,3 +16,4 @@ export * from "./policy.js";
 export * from "./sniper.js";
 export * from "./copy-trade.js";
 export * from "./confirmation.js";
+export * from "./rate-limit.js";

@@ -30,4 +30,5 @@
 
 - Wiring parse → binding → proposal in an actual bot.
 - A price and fee estimate in the summary, so the user confirms an amount rather than a blind order.
-- Persistence, rate limiting and the sender itself.
+- Persistence and the sender itself. Per-chat rate limiting exists separately
+  ([telegram-rate-limit.md](telegram-rate-limit.md)) but is not wired into this store.
