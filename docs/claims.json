@@ -306,7 +306,7 @@
       "packages": [
         "eval"
       ],
-      "evidence": "279 rule-based labels (232 decidable) across five sources on three market days, integrity-tested with 27 untimed early rows documented, a tested decay selector run at the 24-hour horizon, a dated 174-record matrix snapshot plus a 72-of-191 partial re-score, and a blind 30-record audit protocol; the human audit has not happened and the matrix needs recomputing on the current set",
+      "evidence": "279 rule-based labels (232 decidable) across five sources on three market days, integrity-tested with 27 untimed early rows documented, a tested decay selector run at the horizon, a 174-record matrix snapshot superseded by a 172-of-232 re-score in the evening RPC window (share 94.6% precision, owners cohort-dependent), and a blind 30-record audit protocol; the human audit has not happened and 60 decidable records remain unscored",
       "tests": [
         "a detector that flags everything has perfect recall and useless precision"
       ]

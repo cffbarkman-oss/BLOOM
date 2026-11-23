@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-11-23 evening",
+  "sourceCache": "/tmp/bark-signals.jsonl",
+  "labels": 279,
+  "decidable": 232,
+  "scored": 172,
+  "verdicts": {
+    "rug": 158,
+    "survivor": 14
+  },
+  "results": {
+    "share": {
+      "promoted feeds": {
+        "n": 53,
+        "precision": 0.8125,
+        "recall": 1.0
+      },
+      "uniform sample": {
+        "n": 119,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pooled": {
+        "n": 172,
+        "precision": 0.9461,
+        "recall": 1.0
+      }
+    },
+    "owners": {
+      "promoted feeds": {
+        "n": 53,
+        "precision": 1.0,
+        "recall": 0.1795
+      },
+      "uniform sample": {
+        "n": 119,
+        "precision": 1.0,
+        "recall": 0.9664
+      },
+      "pooled": {
+        "n": 172,
+        "precision": 1.0,
+        "recall": 0.7722
+      }
+    },
+    "union": {
+      "promoted feeds": {
+        "n": 53,
+        "precision": 0.8125,
+        "recall": 1.0
+      },
+      "uniform sample": {
+        "n": 119,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pooled": {
+        "n": 172,
+        "precision": 0.9461,
+        "recall": 1.0
+      }
+    }
+  }
+}
