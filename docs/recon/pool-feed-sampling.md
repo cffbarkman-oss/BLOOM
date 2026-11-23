@@ -26,6 +26,14 @@ and **two Raydium LaunchLab** pools. LaunchLab had shown none in the earlier win
 a claim about a venue. The method has now produced **16 labels**, and 15 of them are rug - what a feed of
 just-created pools should look like, since most die before anyone trades them.
 
+## Third batch: quote tagging
+
+The sampler now parses each pool's name with `parsePoolName` and records the quote side in the label notes, e.g.
+`(dex pump-fun, quote SOL)`, adding `stock-paired` when the quote follows the observed xStock convention. A run
+of four pages wrote **5 labels** - four rug and one unclear, all quoted in SOL in this window - taking the
+dataset to **279**. The tag is a naming convention, not a chain fact, and the doc says so where the classifier
+lives.
+
 ## A launchpad the brief does not name: stonkfun
 
 The feed returned a venue id **stonkfun** and one of its pools. That is a launchpad not in the twenty-one named

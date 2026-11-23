@@ -11,6 +11,7 @@
 
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { structuredLabel } from "../packages/eval/dist/src/capture.js";
+import { parsePoolName } from "../packages/market-intel/dist/src/quote-assets.js";
 
 const LAUNCHPAD_DEXES = ["pump-fun", "meteora-dbc", "raydium-launchlab", "raydium-launchpad", "stonkfun"];
 const args = process.argv.slice(2);
@@ -44,7 +45,7 @@ for (let page = 1; page <= pages; page += 1) {
       const mint = baseId.startsWith("solana_") ? baseId.slice(7) : "";
       if (mint.length < 32 || known.has(mint)) continue;
       const list = byDex.get(dex) ?? [];
-      if (!list.includes(mint)) list.push(mint);
+      if (!list.some((entry) => entry.mint === mint)) list.push({ mint, name: pool?.attributes?.name ?? "" });
       byDex.set(dex, list);
     }
   } catch (error) {
@@ -57,7 +58,7 @@ const batch = [];
 for (const dex of LAUNCHPAD_DEXES) {
   const list = byDex.get(dex) ?? [];
   process.stdout.write(dex + ": " + list.length + " new pools" + String.fromCharCode(10));
-  batch.push(...list.slice(0, perDex).map((mint) => ({ mint, dex })));
+  batch.push(...list.slice(0, perDex).map((entry) => ({ mint: entry.mint, poolName: entry.name, dex })));
 }
 process.stdout.write("labelling " + batch.length + " tokens" + String.fromCharCode(10));
 
@@ -72,7 +73,8 @@ for (const entry of batch) {
   const volume24hUsd = Math.max(0, ...pairs.map((pair) => pair?.volume?.h24 ?? 0));
   const observation = { mint: entry.mint, liquidityUsd, volume24hUsd, capturedAt: Math.floor(Date.now() / 1000), hasPair: pairs.length > 0 };
   const label = structuredLabel(observation, "gecko-new-pool-sample");
-  label.notes = label.notes + " (dex " + entry.dex + ")"
+  const parts = parsePoolName(entry.poolName ?? "");
+  label.notes = label.notes + " (dex " + entry.dex + (parts === null ? "" : ", quote " + parts.quote + (parts.stockPaired ? " stock-paired" : "")) + ")"
   if (write) appendFileSync(file, JSON.stringify(label) + String.fromCharCode(10));
   written += 1;
   process.stdout.write(entry.mint.slice(0, 8) + "... " + entry.dex + " " + label.verdict + String.fromCharCode(10));
