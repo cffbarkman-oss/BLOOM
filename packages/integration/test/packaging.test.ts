@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+/** Every workspace import must be a declared dependency of the package that imports it. */
+test("no package imports a workspace package it does not declare", () => {
+  const root = process.cwd();
+  const packagesDir = join(root, "packages");
+  const missing: string[] = [];
+  let scanned = 0;
+  for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const dir = join(packagesDir, entry.name);
+    const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+      name?: string;
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const declared = new Set([
+      ...Object.keys(manifest.dependencies ?? {}),
+      ...Object.keys(manifest.devDependencies ?? {}),
+    ]);
+    const srcDir = join(dir, "src");
+    let files: string[];
+    try {
+      files = readdirSync(srcDir, { recursive: true }) as string[];
+    } catch {
+      continue;
+    }
+    for (const file of files) {
+      if (!String(file).endsWith(".ts")) continue;
+      const text = readFileSync(join(srcDir, String(file)), "utf8");
+      for (const match of text.matchAll(/from\s+"(@bark\/[a-z0-9-]+)"/g)) {
+        const dependency = match[1]!;
+        if (dependency === manifest.name) continue;
+        if (!declared.has(dependency)) missing.push(entry.name + " imports " + dependency + " (" + file + ")");
+        scanned += 1;
+      }
+    }
+  }
+  assert.ok(scanned > 50, "expected to scan the workspace imports, scanned " + scanned);
+  assert.deepEqual(missing, [], "undeclared workspace imports: " + missing.join("; "));
+});
