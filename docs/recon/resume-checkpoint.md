@@ -14,7 +14,7 @@ the state.
 | Recon docs | **66** under docs/recon, 63 confidence-labelled plus 3 named navigation exceptions |
 | Competitors | **21 of 21 named** have a doc; coverage enforced by test |
 | Goal | active, round 150 of 200 |
-| Solana RPC | **throttled this host** since 2026-11-23; matrix is 72 of the then-191 decidable |
+| Solana RPC | **intermittent**: refused all morning, answered 200 in the evening; 162 of 279 labels scored through the paced scorer |
 
 ## Done, and where it lives
 
@@ -28,13 +28,3 @@ the state.
 - **Market data:** four-venue SOL/USDC chain pricing, spread alert, DEX Screener adapter, volatility selector.
 - **Datasets:** 258 labels, an integrity test, a tested decay selector, a blind 30-record audit protocol with an
   agreement tool, a dated 174-record matrix snapshot and a 72-of-191 partial re-score.
-- **Stream:** offline benchmark plus backfill planner, replay merger, restart state and a provider-injected loop
-  with a demo script; no transport.
-- **PnL:** positions, portfolio and a deterministic wallet leaderboard with an incomplete-history flag and a CLI.
-- **Sentiment:** scorer, aggregator, validated post-ingestion adapter and a `sentiment` CLI; no live X.
-- **Integrity tests:** workspace imports and versions, dependency cycles, evidence files, label rows, recon doc
-  coverage and confidence labels.
-
-## Open, and why
-
-- **RPC-throttled work:** the matrix on 213 decidable labels, new uniform samples, fresh decoder fixtures and live

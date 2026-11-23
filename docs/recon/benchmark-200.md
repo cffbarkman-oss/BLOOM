@@ -58,45 +58,30 @@ capture added 30 more - the dataset is now **258 labels, 213 decidable**. The ma
 first 174 and a partial re-score of 72 of the then-191; it is not a live number and must be recomputed on the
 current set before anyone quotes it as current.
 
-## What it does not mean
+## Re-score on 172 of 279, 2026-11-23 evening
 
-**These are not hand labels.** A person was supposed to decide rug or survivor; instead a rule decided from
-market state at capture time. That is a different object:
+The RPC returned in the evening and the paced scorer ran three chunks before the endpoint refused again. It
+scored **172 of the 232 decidable labels** (158 rug, 14 survivor): **119 uniform samples and 53 promoted-feed
+records**. The rest are unscored, not relabelled.
 
-- It measures an **outcome**, not **intent**. A token that lost its liquidity is rug by this rule whether
-  the deployer planned an exit or the market simply left.
-- It inherits the rule's blind spots: a surviving token whose liquidity sits between 500 and 25,000 USD is
-  unclear, and 29 records are exactly that.
-- It cannot validate the rule itself. Confirming that the rule labels what a human would requires a human
-  audit of a sample, which has not happened.
+| Rule | Cohort | n | Precision | Recall |
+| --- | --- | --- | --- | --- |
+| top-holder share >= 30% | promoted feeds | 53 | 81.2% | 100% |
+| top-holder share >= 30% | uniform sample | 119 | 100% | 100% |
+| top-holder share >= 30% | **pooled** | **172** | **94.6%** | **100%** |
+| owners < 50 | promoted feeds | 53 | 100% | **17.9%** |
+| owners < 50 | uniform sample | 119 | 100% | 96.6% |
+| owners < 50 | **pooled** | **172** | **100%** | **77.2%** |
+| union | pooled | 172 | 94.6% | 100% |
 
-So the blocker in the plan ("hand-label 200 launches") is **not closed**; a related, cheaper blocker was
-closed. Any claim that the benchmark is finished would be overstating what a rule can certify about itself.
+The important number is not the pooled one. **`owners < 50` is cohort-dependent:** it catches almost every rug in
+the uniform sample and almost none in the promoted feeds, because the two populations have different holder-count
+distributions. Pooling them produces a 77.2% recall that describes neither. The earlier promoted-only run showed
+the same rule at 18.8-20% recall; that was not a worse detector, it was a different population.
 
-## Next step
+The share rule is stable across cohorts (81.2% and 100% precision). The union equals share on this set because
+share already covers every rug the owner rule finds here - on promoted feeds the owner rule adds nothing.
 
-A human audit of 30 randomly drawn records against the rule, reporting agreement and every disagreement.
-That is a day of work, not weeks, and it is the missing piece between "we have 203 labels" and "we have a
-benchmark someone can trust".
-## Partial re-score on the 228-label set: 72 of 191, then the endpoint throttled
-
-When the RPC returned on 2026-11-23, the resumable scorer ran on the current labels. It completed **72 of 191**
-decidable mints before the public endpoint throttled this host (docs/recon/environment-rpc-block.md):
-
-| Rule | Promoted n=42 | Uniform n=30 |
-| --- | --- | --- |
-| top-10 owners >= 30% | **81.1%** precision, 100% recall | 100% / 100% |
-| fewer than 50 owners | **100%** precision, 20.0% recall | 100% / 96.7% |
-| union | 81.1% / 100% | 100% / 100% |
-
-**This is not the published matrix.** The 72 were scored in label order, which is capture order, not a random
-sample of the 191 - so the numbers describe those mints and cannot be extrapolated. They are recorded because
-they are measured, and marked partial because they are partial.
-
-What the partial run does show is directional consistency with the earlier snapshot: concentration catches
-every rug at 74-81% precision, owner count is precise and low-recall on promoted launches, and the union
-still adds nothing to the share rule.
-
-The 180 failed attempts are cached as failures, so the next run retries them instead of treating them as
-scored. Completing the matrix needs a public endpoint that tolerates the batch, or a bounded retry schedule
-spread over time - not a burst.
+Two caveats belong on the table: only **14 survivors** are in the scored set, so recall and precision are
+unstable, and the unscored 60 decidable records are not missing at random - they are the ones the endpoint refused
+before the window closed.

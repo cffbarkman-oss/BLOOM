@@ -74,3 +74,21 @@ marked so a later run retries them rather than treating them as scored.
 This is the policy working as intended: a refusing endpoint ends the run instead of turning it into hundreds
 of recorded failures. It is not evidence that pacing is insufficient - the host had not been unblocked yet -
 and the correct response is to wait, not to route around it.
+## The window, 2026-11-23 evening
+
+Hours later the same host answered **200**. The block was never worked around: no endpoint rotation, no TLS
+bypass, no DNS change. The window was used for exactly two things and then left alone:
+
+1. **A single account read** to verify the captured NVDAx quote mint (Token-2022, eight extensions) - saved as
+   docs/evidence/nvdax-quote-mint.json.
+2. **The paced signal scorer**, at 20 requests per minute with jitter and stop-after-five-failures, in chunks of
+   40 and 50 mints. The first chunk moved cached signals from 72 to 112 and reported 91.6% precision and 100%
+   recall for the pooled detector on that set.
+
+The window is **intermittent**, not fixed. The pacing stays conservative because a throttle earned by a burst
+would cost more than the minutes it saves, and because the script already resumes from its cache.
+
+## Why this page exists
+
+A block that is documented is a fact; one that is silently retried is a policy failure waiting to happen. The
+governing rule is written in the map: public data only, and when a host refuses, stop and say so.
