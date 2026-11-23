@@ -365,6 +365,23 @@
       }
     },
     {
+      "name": "sentiment",
+      "summary": "Summarise KOL sentiment from an exported posts file",
+      "flags": [
+        "--min-followers <n>",
+        "--since <unix>",
+        "--json"
+      ],
+      "exits": {
+        "0": "summarised",
+        "2": "missing or unreadable posts"
+      },
+      "example": "bark-recon sentiment posts.jsonl --min-followers 100",
+      "json": {
+        "covered": true
+      }
+    },
+    {
       "name": "resolve",
       "summary": "Symbol to chain and contract, with the policy and its reasons",
       "flags": [

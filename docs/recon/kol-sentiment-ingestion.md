@@ -17,6 +17,14 @@ The parsed posts feed the existing scorer: `scorePost` gives a lexicon score wit
 `aggregateSentiment` filters by followers and time, dedupes by author and returns a summary with an
 author-diversity confidence.
 
+## From the command line
+
+`bark-recon sentiment posts.jsonl [--min-followers N] [--since T] [--json]` parses the export, applies the
+followers and time filters, and prints the summary plus the skipped and duplicate counts. On a three-post fixture
+with one malformed line it reports two posts from two authors, because aggregation keeps one post per author.
+Three CLI cases cover the summary, the JSON shape and a missing file, and the command reference is generated like
+the rest.
+
 ## Why there is no live X ingestion here
 
 Reading X requires an API key with terms that govern how the data may be stored and used; scraping a logged-out

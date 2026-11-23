@@ -5,7 +5,7 @@ import { decodePool } from "@bark/pumpswap";
 import { BackpackVenue, GoPlusVenue, JupiterSwapV2Venue, JupiterSwapVenue, parseBackpackAssets, resolveToken, resolveWithOverrides, securityFactors } from "@bark/venues";
 import { parseDexScreenerPairs, summariseDexVenues } from "@bark/venues";
 import { baseSymbolOf, looksLikeMint, renderVenueSpread } from "./venues-cmd.js";
-import { fetchFullHolders } from "@bark/market-intel";
+import { aggregateSentiment, fetchFullHolders, parseSentimentPosts } from "@bark/market-intel";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
@@ -73,6 +73,7 @@ const USAGE = [
   "  bark-recon believe <record.json> [--out page.html] [--json]   coin page from an observed record",
   "  bark-recon liqalert <mint> [--state f] [--fixture pairs.json] [--min-drop-bps 3000] [--json]",
   "  bark-recon leaderboard <fills.jsonl> [--top 10] [--json]   wallets ranked by realized PnL",
+  "  bark-recon sentiment <posts.jsonl> [--min-followers 0] [--since 0] [--json]",
   "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
@@ -985,7 +986,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--believe", "--state", "--min-drop-bps", "--top", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--believe", "--state", "--min-drop-bps", "--top", "--min-followers", "--since", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1025,6 +1026,25 @@ async function main(): Promise<void> {
       return index >= 0 ? (process.argv[index + 1] ?? "") : "";
     };
     await runPage(args.target, valueOf("--store").length > 0 ? valueOf("--store") : ".bark-data/events.jsonl", valueOf("--out"), args.json);
+    return;
+  }
+
+  if (args.command === "sentiment") {
+    const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
+    if (!existsSync(args.target)) fail("sentiment: no such posts file: " + args.target, 2);
+    const minFollowersRaw = Number(valueOf("--min-followers"));
+    const sinceRaw = Number(valueOf("--since"));
+    const options = {
+      ...(Number.isFinite(minFollowersRaw) && minFollowersRaw > 0 ? { minFollowers: minFollowersRaw } : {}),
+      ...(Number.isFinite(sinceRaw) && sinceRaw > 0 ? { since: sinceRaw } : {}),
+    };
+    const ingested = parseSentimentPosts(readFileSync(args.target, "utf8"));
+    const summary = aggregateSentiment(ingested.posts, options);
+    if (args.json) {
+      process.stdout.write(JSON.stringify({ summary, skipped: ingested.skipped, duplicates: ingested.duplicates }, null, 2) + String.fromCharCode(10));
+      return;
+    }
+    process.stdout.write("posts " + summary.posts + " from " + summary.authors + " authors; score " + summary.score.toFixed(2) + "; confidence " + summary.confidence.toFixed(2) + "; skipped " + ingested.skipped + ", duplicates " + ingested.duplicates + String.fromCharCode(10));
     return;
   }
 

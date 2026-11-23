@@ -27,6 +27,7 @@ script cannot trust.
 | believe | Render a Believe-style coin page from a recorded coin record |
 | liqalert | Observe a mint's liquidity and alert when it falls past a threshold since the stored baseline |
 | leaderboard | Rank wallets by realized PnL from a fills file |
+| sentiment | Summarise KOL sentiment from an exported posts file |
 | resolve | Symbol to chain and contract, with the policy and its reasons |
 
 ## capture
@@ -205,6 +206,15 @@ script cannot trust.
 **Flags:** --top <n> · --json
 
 **Exit codes:** 0 ranked · 2 missing or malformed fills
+**JSON shape:** checked in the CLI harness
+
+## sentiment
+
+    bark-recon sentiment posts.jsonl --min-followers 100
+
+**Flags:** --min-followers <n> · --since <unix> · --json
+
+**Exit codes:** 0 summarised · 2 missing or unreadable posts
 **JSON shape:** checked in the CLI harness
 
 ## resolve

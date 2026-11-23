@@ -52,6 +52,12 @@ const liqHigh = write("liq-high.json", JSON.stringify({ pairs: [{ liquidity: { u
 const liqLow = write("liq-low.json", JSON.stringify({ pairs: [{ liquidity: { usd: 10_000 } }] }));
 const liqEmpty = write("liq-empty.json", JSON.stringify({ pairs: [] }));
 const liqState = join(DIR, "liq-state.json");
+const postsFixture = write("posts.jsonl", [
+  JSON.stringify({ id: "1", author: "a", followers: 100, at: 100, text: "this will moon" }),
+  JSON.stringify({ id: "2", author: "b", followers: 50, at: 200, text: "looks like a rug" }),
+  JSON.stringify({ id: "3", author: "a", followers: 100, at: 300, text: "still bullish" }),
+  "bad line",
+].join(String.fromCharCode(10)) + String.fromCharCode(10));
 const fillsFixture = write("fills.jsonl", [
   JSON.stringify({ id: "a1", wallet: "alice", mint: "MintA", side: "buy", baseSize: "10", quoteSize: "100", at: 1 }),
   JSON.stringify({ id: "a2", wallet: "alice", mint: "MintA", side: "sell", baseSize: "10", quoteSize: "150", at: 2 }),
@@ -106,6 +112,9 @@ const cases = [
   { name: "leaderboard ranks wallets by realized PnL", args: ["leaderboard", fillsFixture, "--top", "2"], code: 0, contains: "alice" },
   { name: "leaderboard --json has count and rows", args: ["leaderboard", fillsFixture, "--json"], code: 0, jsonKeys: ["count", "rows"] },
   { name: "a missing fills file is a usage error", args: ["leaderboard", join(DIR, "no-fills.jsonl")], code: 2 },
+  { name: "sentiment summarises an exported posts file", args: ["sentiment", postsFixture], code: 0, contains: "from 2 authors" },
+  { name: "sentiment --json has summary and skip counts", args: ["sentiment", postsFixture, "--json"], code: 0, jsonKeys: ["summary", "skipped", "duplicates"] },
+  { name: "a missing posts file is a usage error", args: ["sentiment", join(DIR, "no-posts.jsonl")], code: 2 },
   { name: "believe renders a coin page with the product-label caveat", args: ["believe", believeFixture], code: 0, contains: "product labels" },
   { name: "believe --json has the record keys", args: ["believe", believeFixture, "--json"], code: 0, jsonKeys: ["mint", "ticker", "status", "verificationStatus", "coinHealth", "source", "vanityId", "version"] },
   { name: "a missing believe record is a usage error", args: ["believe", join(DIR, "no-record.json")], code: 2 },
