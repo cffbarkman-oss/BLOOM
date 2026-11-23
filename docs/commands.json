@@ -313,6 +313,22 @@
       }
     },
     {
+      "name": "believe",
+      "summary": "Render a Believe-style coin page from a recorded coin record",
+      "flags": [
+        "--out <file>",
+        "--json"
+      ],
+      "exits": {
+        "0": "rendered",
+        "2": "missing or malformed record"
+      },
+      "example": "bark-recon believe record.json --out page.html",
+      "json": {
+        "covered": true
+      }
+    },
+    {
       "name": "resolve",
       "summary": "Symbol to chain and contract, with the policy and its reasons",
       "flags": [

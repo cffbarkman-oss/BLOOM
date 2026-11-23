@@ -48,6 +48,10 @@ which talks to Supabase, while Turnkey holds the signing keys.
 the field it came from**, so a reader can tell a product label from a chain fact. Three tests cover the observed
 record, creator-fee blocking plus verification, and a sparse record that must produce no badges at all.
 
+The renderer is wired into the CLI: `bark-recon believe record.json [--out page.html] [--json]` renders
+the page, writes it, or prints the parsed record. Three CLI cases cover the page content, the JSON keys and a
+missing record exiting 2, and the command reference is generated from the usage block like every other command.
+
 `renderBelievePage(record)` is the page itself: plain HTML, no external assets or scripts, the record's
 fields and badges, and a caveat in the body that status, verification, health and fee flags are **product
 labels, not chain facts**. Record text is escaped, an empty name falls back to the ticker and then the mint, and

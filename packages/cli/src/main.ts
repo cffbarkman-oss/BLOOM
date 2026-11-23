@@ -8,6 +8,7 @@ import { baseSymbolOf, looksLikeMint, renderVenueSpread } from "./venues-cmd.js"
 import { fetchFullHolders } from "@bark/market-intel";
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
+import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
 import {
   decodeBondingCurve,
   deriveBondingCurveAddress,
@@ -67,6 +68,7 @@ const USAGE = [
   "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
   "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
   "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--venues-file pairs.json] [--out chart.svg] [--html page.html]",
+  "  bark-recon believe <record.json> [--out page.html] [--json]   coin page from an observed record",
   "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
@@ -1019,6 +1021,32 @@ async function main(): Promise<void> {
       return index >= 0 ? (process.argv[index + 1] ?? "") : "";
     };
     await runPage(args.target, valueOf("--store").length > 0 ? valueOf("--store") : ".bark-data/events.jsonl", valueOf("--out"), args.json);
+    return;
+  }
+
+  if (args.command === "believe") {
+    const outIndex = process.argv.indexOf("--out");
+    const out = outIndex >= 0 ? (process.argv[outIndex + 1] ?? "") : "";
+    if (args.target.length === 0) fail("believe: needs a record file", 2);
+    if (!existsSync(args.target)) fail("believe: no such record: " + args.target, 2);
+    let record;
+    try {
+      record = parseBelieveCoinRecord(JSON.parse(readFileSync(args.target, "utf8")));
+    } catch (error) {
+      fail("believe: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+    if (args.json) {
+      const printable = { ...record, totalSupply: record.totalSupply === null ? null : record.totalSupply.toString() };
+      process.stdout.write(JSON.stringify(printable, null, 2) + String.fromCharCode(10));
+      return;
+    }
+    const html = renderBelievePage(record);
+    if (out.length > 0) {
+      writeFileSync(out, html);
+      process.stdout.write("wrote " + out + String.fromCharCode(10));
+    } else {
+      process.stdout.write(html + String.fromCharCode(10));
+    }
     return;
   }
 

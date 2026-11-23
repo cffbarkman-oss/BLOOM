@@ -47,6 +47,7 @@ const assets = write("assets.json", JSON.stringify([
 const launchlabFixture = join(ROOT, "packages/venues/test/fixtures/raydium-launchlab-pool.json");
 const quotesFixture = write("quotes.json", JSON.stringify({ quotes: [{ venue: "raydium-amm-v4", pool: "p1", price: 100 }, { venue: "orca-whirlpool", pool: "p2", price: 101 }] }));
 const moonshotFixture = join(ROOT, "packages/venues/test/fixtures/moonshot-curve.json");
+const believeFixture = join(ROOT, "packages/cli/test/fixtures/believe-record.json");
 const holdersFixture = write("holders-fixture.json", JSON.stringify({
   supply: { amount: "1000000", decimals: 6 },
   largest: [{ address: "A".repeat(32), amount: "420000" }, { address: "B".repeat(32), amount: "180000" }],
@@ -85,6 +86,12 @@ const cases = [
   { name: "alerts from proposes rules", args: ["alerts", "from", MINT], code: 0, contains: "proposed rules for" },
   { name: "a page renders with configured facts", args: ["page", MINT, "--store", store, "--launch", launch, "--risks", risks, "--holders", holders], code: 0, contains: "supplied by file (not fetched)" },
   { name: "a malformed risks file refuses the page", args: ["page", MINT, "--store", store, "--risks", badRisks], code: 2 },
+  { name: "believe renders a coin page with the product-label caveat", args: ["believe", believeFixture], code: 0, contains: "product labels" },
+  { name: "believe --json has the record keys", args: ["believe", believeFixture, "--json"], code: 0, jsonKeys: ["mint", "ticker", "status", "verificationStatus", "coinHealth", "source", "vanityId", "version"] },
+  { name: "a missing believe record is a usage error", args: ["believe", join(DIR, "no-record.json")], code: 2 },
+  { name: "believe renders a coin page with the product-label caveat", args: ["believe", believeFixture], code: 0, contains: "product labels" },
+  { name: "believe --json has the record keys", args: ["believe", believeFixture, "--json"], code: 0, jsonKeys: ["mint", "ticker", "status", "verificationStatus", "coinHealth", "source", "vanityId", "version"] },
+  { name: "a missing believe record is a usage error", args: ["believe", join(DIR, "no-record.json")], code: 2 },
   { name: "curve --json decodes a recorded account", args: ["curve", "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB", "--account", curveFixture, "--json"], code: 0, jsonKeys: ["address", "layout", "complete", "virtualTokenReserves", "virtualQuoteReserves", "creator"] },
   { name: "moonshot --json reports sold share", args: ["moonshot", "11D2yp7vtZvoPHdkwy3jKT1yAJRw12Sokg2FAQLnreF", "--fixture", moonshotFixture, "--json"], code: 0, jsonKeys: ["curve", "mint", "decimals", "totalSupply", "soldBps", "soldPpm"] },
   { name: "launchlab --watch repeats a fixture without inventing signals", args: ["launchlab", "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E", "--fixture", launchlabFixture, "--watch", "1", "--iterations", "2"], code: 0, contains: "no new signal" },

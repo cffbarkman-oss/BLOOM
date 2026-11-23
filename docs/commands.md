@@ -24,6 +24,7 @@ script cannot trust.
 | label | The human benchmark pipeline: add, status, export, audit, cost |
 | alerts | Dry-run alert rules against a stored stream, or propose rules from a mint |
 | page | Token facts from a store, plus an optional chart |
+| believe | Render a Believe-style coin page from a recorded coin record |
 | resolve | Symbol to chain and contract, with the policy and its reasons |
 
 ## capture
@@ -175,6 +176,15 @@ script cannot trust.
 **Flags:** --store <file> · --launch <file> · --risks <file> · --holders <file> · --venues-file <file> · --out <svg> · --html <file> · --json
 
 **Exit codes:** 0 ok · 2 usage error
+**JSON shape:** checked in the CLI harness
+
+## believe
+
+    bark-recon believe record.json --out page.html
+
+**Flags:** --out <file> · --json
+
+**Exit codes:** 0 rendered · 2 missing or malformed record
 **JSON shape:** checked in the CLI harness
 
 ## resolve
