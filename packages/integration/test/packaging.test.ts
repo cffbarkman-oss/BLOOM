@@ -68,3 +68,37 @@ test("a declared workspace dependency names the version the workspace actually h
   }
   assert.deepEqual(mismatched, [], mismatched.join("; "));
 });
+test("the workspace runtime dependency graph has no cycle", () => {
+  const root = process.cwd();
+  const packagesDir = join(root, "packages");
+  const graph = new Map<string, string[]>();
+  for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const manifest = JSON.parse(readFileSync(join(packagesDir, entry.name, "package.json"), "utf8")) as {
+      name: string;
+      dependencies?: Record<string, string>;
+    };
+    const edges = Object.keys(manifest.dependencies ?? {}).filter((dependency) => dependency.startsWith("@bark/"));
+    graph.set(manifest.name, edges);
+  }
+  const state = new Map<string, "visiting" | "done">();
+  const stack: string[] = [];
+  const cycles: string[] = [];
+  const visit = (node: string): void => {
+    const mark = state.get(node);
+    if (mark === "done") return;
+    if (mark === "visiting") {
+      const at = stack.indexOf(node);
+      cycles.push([...stack.slice(at), node].join(" -> "));
+      return;
+    }
+    state.set(node, "visiting");
+    stack.push(node);
+    for (const next of graph.get(node) ?? []) visit(next);
+    stack.pop();
+    state.set(node, "done");
+  };
+  for (const node of graph.keys()) visit(node);
+  assert.deepEqual(cycles, [], cycles.join("; "));
+  assert.ok(graph.size >= 30, "expected the workspace graph, found " + graph.size + " packages");
+});

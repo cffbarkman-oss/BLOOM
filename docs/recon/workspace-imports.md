@@ -33,7 +33,14 @@ the workspace actually holds, and an unknown dependency fails. It passes today b
 `0.1.0` - which is exactly when such a check is cheap to add and easy to trust, rather than retrofitted after a
 release where one package moved.
 
+## Cycle detection, added next
+
+A third test walks the runtime dependency graph with a depth-first search and fails on any cycle, printing
+the path it found. The workspace currently has none, and the check asserts it saw at least thirty packages so
+a broken scan cannot pass by finding nothing.
+
 ## Limits
 
-The tests check declared-name coverage and exact version equality against the workspace. They do not check
-import cycles, and they say nothing about npm tags or published versions.
+The tests check declared-name coverage, exact version equality against the workspace, and cycles among runtime
+dependencies. They say nothing about npm tags, published versions, or cycles introduced only through
+devDependencies - which are real cycles for some toolchains and are deliberately out of scope here.
