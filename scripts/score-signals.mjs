@@ -13,6 +13,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { RateBudget, acquire, pacingDelayMs } from "../packages/eval/dist/src/pacing.js";
 import { confusionCounts, countsBySource } from "../packages/eval/dist/src/scoring.js";
+import { selectTargets } from "../packages/eval/dist/src/targets.js";
 
 const RPC = "https://api.mainnet-beta.solana.com";
 const TOKEN_PROGRAMS = ["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"];
@@ -24,6 +25,7 @@ const jitter = Number(valueOf("--jitter", "400"));
 const maxPerMinute = Number(valueOf("--max-per-minute", "20"));
 const stopAfterFailures = Number(valueOf("--stop-after-failures", "5"));
 const cachePath = valueOf("--cache", "/tmp/bark-signals.jsonl");
+const mintsPath = valueOf("--mints", "");
 const file = "labels.jsonl";
 
 async function rpc(method, params) {
@@ -35,7 +37,20 @@ async function rpc(method, params) {
 }
 
 const labels = readFileSync(file, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => JSON.parse(line));
-const decidable = labels.filter((row) => row.verdict === "rug" || row.verdict === "survivor");
+let decidable = labels.filter((row) => row.verdict === "rug" || row.verdict === "survivor");
+if (mintsPath.length > 0) {
+  const text = readFileSync(mintsPath, "utf8");
+  let wanted = [];
+  try {
+    const parsed = JSON.parse(text);
+    wanted = Array.isArray(parsed) ? parsed.map((entry) => typeof entry === "string" ? entry : entry.mint).filter((mint) => typeof mint === "string") : [];
+  } catch {
+    wanted = text.split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => JSON.parse(line).mint);
+  }
+  const selection = selectTargets(decidable, wanted);
+  decidable = selection.selected;
+  process.stdout.write("targets: requested " + selection.requested + ", matched " + selection.selected.length + ", missing " + selection.missing.length + String.fromCharCode(10));
+}
 const sourceOf = (row) => /(uniform|random)-sample/.test(String(row.verifier)) ? "uniform launchpad sample" : "promoted feeds";
 
 const cache = new Map();

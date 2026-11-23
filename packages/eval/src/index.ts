@@ -20,3 +20,4 @@ export * from "./capture.js";
 export * from "./scoring.js";
 export * from "./audit.js";
 export * from "./pacing.js";
+export * from "./targets.js";

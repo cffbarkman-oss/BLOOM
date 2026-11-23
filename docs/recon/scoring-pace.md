@@ -22,6 +22,20 @@ taking 0.24 s minutes earlier. The endpoint was throttling the host.
 endpoint is refusing rather than slow, the run stops and says so instead of grinding through the remaining
 batch and recording every failure.
 
+## Pointing a run at an explicit list
+
+The matrix evidence lists every unscored decidable mint. `--mints <file>` takes that list - a JSON array of mints
+or the JSONL rows themselves - and restricts the run to it, printing `targets: requested N, matched N, missing N`
+before doing any work. `selectTargets` is tested, including the case where a requested mint matches no row: a typo
+is reported rather than silently shrinking the run.
+
+```
+node scripts/score-signals.mjs --mints /tmp/unscored-mints.json --new-limit 60
+```
+
+A dry run with `--new-limit 0` against the current list reports 60 requested, 60 matched, 0 missing - the queue is
+consistent with the labels before a single request is made.
+
 ## Exit codes say what happened
 
 A run that finishes cleanly exits 0. A run that stops because the endpoint refused exits **3** and says so on
