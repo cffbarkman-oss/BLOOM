@@ -54,6 +54,17 @@ An alert needs a real drop between two runs. The watchlist is the scheduler the 
 missing: persistence, sequential polling, failure isolation per mint, and a provider injected so the package
 keeps no HTTP client.
 
+`--iterations` and `--interval` turn the script into a loop that prints only what each round saw:
+
+```
+round 1: observed 1 of 1, failed 0, alerts 0
+round 2: observed 1 of 1, failed 0, alerts 0
+```
+
+**Intervals under 60 seconds are refused** with exit 2. DexScreener is public infrastructure; a watchlist is
+not a reason to hammer it, and a token's liquidity does not change meaningfully faster than a once-a-minute
+look. The guard was verified by trying an interval of five seconds and getting the refusal.
+
 ## Delivery
 
 `liquidityDelivery(alert, { channels, at })` maps an alert into the same `Delivery` shape graduation uses:
