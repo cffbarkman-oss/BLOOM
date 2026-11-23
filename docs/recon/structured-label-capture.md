@@ -184,6 +184,18 @@ that limb needs getProgramAccounts, and the public RPC was still refusing this h
 The detector matrix stays where it was - a dated snapshot of the first 174 decidable records plus a partial
 re-score of 72. More promoted labels do not fix that; a working RPC and a paced run do.
 
+## Twenty-seven rows predate timestamping
+
+Of the 258 labels, **27 have no capturedAt** - all from the early DexScreener market-state captures, before the
+field was written. The capture times are not recoverable, so they are left absent rather than invented. The
+consequence is concrete: a `--since` filter (`Number(undefined) >= since` is false) **excludes them from every
+time-based evaluation**, including the held-out split, which is the conservative direction - an untimed row cannot
+masquerade as fresh.
+
+A test now enforces three things: a capture time is either a positive integer or absent; every structured or
+launchpad-sample row must have one; and the untimed backlog may not exceed 30, so new labels cannot quietly add
+to it.
+
 ## The decay evaluation, run for real
 
 `scripts/label-decay.mjs` reads the structured records, fetches current liquidity, and runs decayLabel
