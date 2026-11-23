@@ -65,6 +65,28 @@ round 2: observed 1 of 1, failed 0, alerts 0
 not a reason to hammer it, and a token's liquidity does not change meaningfully faster than a once-a-minute
 look. The guard was verified by trying an interval of five seconds and getting the refusal.
 
+## Discovery: which mints are worth watching
+
+A watchlist spends one request per mint per round, so `selectVolatileTokens` ranks by **turnover** (24h volume
+/ liquidity) rather than raw size, excludes mints under a liquidity floor, keeps the deepest row when a mint
+appears twice, and drops malformed rows instead of ranking them as zero.
+
+```
+mints scanned 8, selected 5
+  Cz1bmoA8... liq 6324 vol24 464202 turnover 73.41
+  3umHFkiM... liq 24486 vol24 210746 turnover 8.61
+  8wn4Ly4P... liq 10626 vol24 79548 turnover 7.49
+  2DQbV7hs... liq 19375 vol24 125178 turnover 6.46
+  FQMPPXW... liq 7246 vol24 3901 turnover 0.54
+```
+
+`scripts/watchlist.mjs` produces that list from the latest profiles, and the watcher consumes it directly:
+`round 1: observed 5 of 5, failed 0, alerts 0`. Four tests pin the ranking, the liquidity floor, the
+duplicate rule and the malformed-row rule.
+
+The floor is a judgement worth naming: below roughly 5,000 USD a pair can move 30% on a single small trade,
+which is noise rather than a rug, and a monitor that fires on noise trains its reader to ignore it.
+
 ## First live watch run: five mints, three rounds, no alert
 
 The watchlist was seeded from the latest token profiles, keeping the five mints with liquidity above 5,000 USD

@@ -35,3 +35,4 @@ export * from "./boop.js";
 export * from "./moonshot.js";
 export * from "./spread-alert.js";
 export * from "./bonkswap.js";
+export * from "./volatile-tokens.js";
