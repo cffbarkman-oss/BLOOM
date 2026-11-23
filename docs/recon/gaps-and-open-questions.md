@@ -38,6 +38,8 @@ how a research repo starts flattering itself.
 | X/KOL ingestion | reading X needs an API key or violates its terms | a licensed API key |
 | Live stream ingestion | no Yellowstone/Helius endpoint available | an operator-supplied endpoint |
 | Fee-wallet revenue for any competitor | fee flows need on-chain attribution plus a known wallet | verified fee wallets and a working RPC |
+| GoonFi's two program roles | Bitquery names a DEX program and Orb labels a second id GoonFi; no layout or transaction was readable without an RPC | one transaction from the Bitquery program id, which shows what it calls |
+| StonkFun's stock-pairing layer | the venue is documented as Raydium LaunchLab, but how the stock leg is represented and who takes fees is not | a pool owner account and one xStock mint read from an RPC |
 
 ## What is deliberately not claimed
 
