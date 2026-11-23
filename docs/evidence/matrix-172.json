@@ -2,7 +2,7 @@
   "generatedAt": "2026-11-23 evening",
   "sourceCache": "/tmp/bark-signals.jsonl",
   "labels": 279,
-  "decidable": 232,
+  "decidable": 235,
   "scored": 172,
   "verdicts": {
     "rug": 158,
@@ -359,6 +359,21 @@
     },
     {
       "mint": "97zHpsZa33XiSq3Z2nRczhE7pv32wNjtaQErffFJpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "8EQB4s3UtcWa6CH6hB9dGKfAHR3DXzo6SnhrBysVpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "C75sDtBzE4FSXEaKFVTuNgrDGvAZaYmckSsD919qpump",
+      "verdict": "rug",
+      "source": "promoted feeds"
+    },
+    {
+      "mint": "42c96KHxHiZcxmVq3NRQifJ2mrHFkmVtA4WK5suRxo2Q",
       "verdict": "rug",
       "source": "promoted feeds"
     }

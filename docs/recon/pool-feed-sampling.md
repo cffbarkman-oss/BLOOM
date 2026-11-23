@@ -34,6 +34,13 @@ of four pages wrote **5 labels** - four rug and one unclear, all quoted in SOL i
 dataset to **279**. The tag is a naming convention, not a chain fact, and the doc says so where the classifier
 lives.
 
+## Fourth batch, after the limit window
+
+Once the 429 window had passed, a small run - two pages, two tokens per venue - wrote **3 more labels**: two
+pump.fun rugs and one **Raydium LaunchLab** rug, taking the dataset to 282. The method has produced 19 labels, 18
+of them rug. The run stayed small on purpose: a public feed that just refused is not a place to find out how much
+it will tolerate.
+
 ## A launchpad the brief does not name: stonkfun
 
 The feed returned a venue id **stonkfun** and one of its pools. That is a launchpad not in the twenty-one named

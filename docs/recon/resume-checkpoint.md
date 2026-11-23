@@ -10,7 +10,7 @@ the state.
 | HEAD | see `git log -1`; this commit is the tip |
 | CI | green on every pushed commit |
 | Tests | **1023 unit + 18 system**, 56 CLI cases, 24 gates |
-| Labels | **279** - 210 rug, 22 survivor, 47 unclear (232 decidable); **27 untimed early rows** documented |
+| Labels | **282** - 213 rug, 22 survivor, 47 unclear (235 decidable); **27 untimed early rows** documented |
 | Recon docs | **66** under docs/recon, 63 confidence-labelled plus 3 named navigation exceptions |
 | Competitors | **21 of 21 named** have a doc; coverage enforced by test |
 | Goal | active, round 150 of 200 |
@@ -26,6 +26,6 @@ the state.
 - **Alerts:** rules, engine, Telegram/Discord/webhook payloads, graduation and spread delivery, liquidity drop
   rule with watcher, peak baseline, cooldown, scheduler and `liqalert` command.
 - **Market data:** four-venue SOL/USDC chain pricing, spread alert, DEX Screener adapter, volatility selector.
-- **Datasets:** 279 labels (232 decidable), an integrity test, a tested decay selector, a blind 30-record audit
-  protocol with an agreement tool, a 172-of-232 re-score whose 60 unscored records are listed by mint, and the
+- **Datasets:** 282 labels (235 decidable), an integrity test, a tested decay selector, a blind 30-record audit
+  protocol with an agreement tool, a 172-of-235 re-score whose 63 unscored records are listed by mint, and the
   earlier 174-record snapshot.

@@ -54,7 +54,7 @@ is negative, and a rule that says "rug" there is trivially right.
 
 The matrix above was computed on **174 decidable records** from the first night. Since then, a decay pass at
 the 24-hour horizon turned seven records into rug, a second-day batch added 25 promoted labels, and a later
-capture added 30 more. The dataset has since reached **279 labels, 232 decidable**, and the 172-record re-score
+capture added 30 more. The dataset has since reached **282 labels, 235 decidable**, and the 172-record re-score
 below supersedes these numbers. The matrix here is a dated snapshot of the first 174 and a partial re-score of 72
 of the then-191; it is not a live number and must be recomputed on the
 current set before anyone quotes it as current.
@@ -62,7 +62,7 @@ current set before anyone quotes it as current.
 ## Re-score on 172 of 279, 2026-11-23 evening
 
 The RPC returned in the evening and the paced scorer ran three chunks before the endpoint refused again. It
-scored **172 of the 232 decidable labels** (158 rug, 14 survivor): **119 uniform samples and 53 promoted-feed
+scored **172 of the 235 decidable labels** (158 rug, 14 survivor): **119 uniform samples and 53 promoted-feed
 records**. The rest are unscored, not relabelled.
 
 | Rule | Cohort | n | Precision | Recall |
@@ -84,7 +84,7 @@ The share rule is stable across cohorts (81.2% and 100% precision). The union eq
 share already covers every rug the owner rule finds here - on promoted feeds the owner rule adds nothing.
 
 Two caveats belong on the table: only **14 survivors** are in the scored set, so recall and precision are
-unstable, and the unscored 60 decidable records are not missing at random - they are the ones the endpoint refused
+unstable, and the unscored 63 decidable records are not missing at random - they are the ones the endpoint refused
 before the window closed. They are listed by mint, verdict and cohort in docs/evidence/matrix-172.json, so the next
 window has an exact target list rather than a count, and a test asserts the evidence accounts for every decidable
 label exactly once with cohort sizes that add up.
