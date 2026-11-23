@@ -65,6 +65,30 @@ round 2: observed 1 of 1, failed 0, alerts 0
 not a reason to hammer it, and a token's liquidity does not change meaningfully faster than a once-a-minute
 look. The guard was verified by trying an interval of five seconds and getting the refusal.
 
+## The live run found a flaw in the baseline
+
+A four-round watch over five volatile mints printed round-over-round moves above 5%:
+
+```
+round 2 | moves 8wn4Ly4P -21.2%, HSCin3B2 +6.8%
+round 3 | moves Cz1bmoA8 +6.3%, 8wn4Ly4P -6.3%
+round 4 | moves Cz1bmoA8 -5.3%, 8wn4Ly4P -21.3%, HSCin3B2 +6.7%
+```
+
+`8wn4Ly4P` lost **21.2%, then 6.3%, then 21.3%** - about **42% in total** - and the watcher stayed silent
+for the whole run. The rule compared each reading with the **previous** one, so a slow bleed that never
+crosses 30% in a single minute is invisible. That is exactly the shape of a gradual liquidity exit, and the
+monitor was blind to it.
+
+The watcher now keeps a **peak** per mint as well as the previous reading, and checks both. On the same
+sequence the peak baseline fires on the fourth round: **4,193 bps from a peak of 6,091 USD**. Nine watcher
+tests cover this, including the exact three-step bleed and a legacy state file whose entries have no peak.
+
+Two things this section is careful to say: the live run was **not** repeated to watch the fixed version fire,
+because that means another four minutes of a public service and the data may not cooperate; and the peak is
+reset when a mint's baseline is reset, because carrying a stale peak across days would turn ordinary growth
+and retreat into an alert.
+
 ## Discovery: which mints are worth watching
 
 A watchlist spends one request per mint per round, so `selectVolatileTokens` ranks by **turnover** (24h volume

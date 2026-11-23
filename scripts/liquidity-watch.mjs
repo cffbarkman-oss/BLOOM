@@ -48,10 +48,25 @@ async function liquidityOf(mint) {
   return deepestLiquidityUsd(body.pairs ?? []);
 }
 
+const lastRound = new Map();
+
 async function tick(round) {
   const now = Math.floor(Date.now() / 1000);
   const result = await watch.poll(mints, liquidityOf, now);
-  process.stdout.write("round " + round + ": observed " + result.observed + " of " + mints.length + ", failed " + result.failed.length + ", alerts " + result.alerts.length + String.fromCharCode(10));
+  let totalUsd = 0;
+  const moves = [];
+  for (const mint of mints) {
+    const entry = watch.entry(mint);
+    if (entry === undefined) continue;
+    totalUsd += entry.usd;
+    const previous = lastRound.get(mint);
+    if (previous !== undefined && previous > 0 && entry.usd !== previous) {
+      const changeBps = Math.round(((entry.usd - previous) / previous) * 10000);
+      if (Math.abs(changeBps) >= 500) moves.push(mint.slice(0, 8) + " " + (changeBps >= 0 ? "+" : "") + (changeBps / 100).toFixed(1) + "%");
+    }
+    lastRound.set(mint, entry.usd);
+  }
+  process.stdout.write("round " + round + ": observed " + result.observed + " of " + mints.length + ", failed " + result.failed.length + ", alerts " + result.alerts.length + ", total $" + Math.round(totalUsd) + (moves.length > 0 ? " | moves " + moves.join(", ") : "") + String.fromCharCode(10));
   for (const mint of result.failed) process.stdout.write("  failed " + mint + String.fromCharCode(10));
   for (const alert of result.alerts) process.stdout.write("  ALERT " + alert.message + String.fromCharCode(10));
   const state = {};

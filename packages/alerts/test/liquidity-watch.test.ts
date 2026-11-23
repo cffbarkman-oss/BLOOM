@@ -54,7 +54,7 @@ test("toJSON and fromJSON round-trip the baselines", () => {
   watch.observe("MintB", 5, 11);
   const restored = LiquidityWatch.fromJSON(watch.toJSON(), { minDropBps: 2500 });
   assert.equal(restored.skipped, 0);
-  assert.deepEqual(restored.watch.entry("MintA"), { usd: 100_000, observedAt: 10 });
+  assert.deepEqual(restored.watch.entry("MintA"), { usd: 100_000, observedAt: 10, peakUsd: 100_000 });
   assert.equal(restored.watch.toJSON().MintB?.usd, 5);
 });
 
@@ -63,4 +63,19 @@ test("a corrupt state file loses entries rather than crashing or inventing basel
   assert.equal(restored.skipped, 2);
   assert.equal(restored.watch.size, 1);
   assert.equal(LiquidityWatch.fromJSON("nonsense").skipped, 0);
+});
+test("a slow bleed alerts against the peak even when no single round crosses the threshold", () => {
+  const watch = new LiquidityWatch({ minDropBps: 3000 });
+  watch.observe("Bleed", 6_091, 1);
+  assert.equal(watch.observe("Bleed", 4_797, 2), null);
+  assert.equal(watch.observe("Bleed", 4_494, 3), null);
+  const alert = watch.observe("Bleed", 3_537, 4);
+  assert.notEqual(alert, null);
+  assert.equal(alert?.dropBps, 4193);
+  assert.equal(alert?.previousUsd, 6_091);
+});
+
+test("a legacy state entry without a peak is restored with the observed value as its peak", () => {
+  const restored = LiquidityWatch.fromJSON({ old: { usd: 50, observedAt: 1 } });
+  assert.equal(restored.watch.entry("old")?.peakUsd, 50);
 });

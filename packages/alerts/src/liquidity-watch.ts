@@ -11,6 +11,8 @@ import { liquidityDropAlert, type LiquidityDropAlert, type LiquidityDropOptions 
 export interface WatchEntry {
   usd: number;
   observedAt: number;
+  /** Highest liquidity seen since the baseline was seeded. */
+  peakUsd: number;
 }
 
 export interface PollResult {
@@ -57,18 +59,34 @@ export class LiquidityWatch {
       const entry = value as { usd?: unknown; observedAt?: unknown };
       if (typeof entry.usd !== "number" || !Number.isFinite(entry.usd) || entry.usd < 0) { skipped += 1; continue; }
       if (typeof entry.observedAt !== "number" || !Number.isFinite(entry.observedAt)) { skipped += 1; continue; }
-      watch.entries.set(mint, { usd: entry.usd, observedAt: entry.observedAt });
+      const peakUsd = typeof (entry as { peakUsd?: unknown }).peakUsd === "number" && Number.isFinite((entry as { peakUsd: number }).peakUsd)
+        ? Math.max((entry as { peakUsd: number }).peakUsd, entry.usd)
+        : entry.usd;
+      watch.entries.set(mint, { usd: entry.usd, observedAt: entry.observedAt, peakUsd });
     }
     return { watch, skipped };
   }
 
-  /** Seeds or updates one observation. Null means "no pair", which is not a zero and never alerts. */
+  /**
+   * Seeds or updates one observation. Null means "no pair", which is not a zero and never alerts.
+   *
+   * Two baselines are checked: the previous observation catches a sudden collapse, and the peak catches a
+   * slow bleed that loses the same amount across several rounds. Live monitoring found the second case - a
+   * mint fell 21%, 6% and 21% in consecutive rounds, about 42% in total, and a previous-only baseline stayed
+   * silent the whole time.
+   */
   observe(mint: string, usd: number | null, now: number): LiquidityDropAlert | null {
     if (usd === null) return null;
     const previous = this.entries.get(mint);
-    this.entries.set(mint, { usd, observedAt: now });
+    const peakUsd = Math.max(previous?.peakUsd ?? usd, usd);
+    this.entries.set(mint, { usd, observedAt: now, peakUsd });
     if (previous === undefined) return null;
-    return liquidityDropAlert(mint, { previousUsd: previous.usd, currentUsd: usd }, this.options);
+    const fromPrevious = liquidityDropAlert(mint, { previousUsd: previous.usd, currentUsd: usd }, this.options);
+    const fromPeak = liquidityDropAlert(mint, { previousUsd: peakUsd, currentUsd: usd }, this.options);
+    if (fromPrevious !== null && fromPeak !== null) {
+      return fromPeak.dropBps > fromPrevious.dropBps ? fromPeak : fromPrevious;
+    }
+    return fromPeak ?? fromPrevious;
   }
 
   /** Reads each mint once, sequentially: a public endpoint is not a place for parallel scans. */
