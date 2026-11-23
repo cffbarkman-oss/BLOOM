@@ -10,7 +10,7 @@ import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
 import { LiquidityWatch, deepestLiquidityUsd } from "@bark/alerts";
-import { walletLeaderboard, type Fill } from "@bark/pnl";
+import { portfolio, renderPnlCard, walletLeaderboard, type Fill } from "@bark/pnl";
 import {
   decodeBondingCurve,
   deriveBondingCurveAddress,
@@ -74,6 +74,7 @@ const USAGE = [
   "  bark-recon liqalert <mint> [--state f] [--fixture pairs.json] [--min-drop-bps 3000] [--json]",
   "  bark-recon leaderboard <fills.jsonl> [--top 10] [--json]   wallets ranked by realized PnL",
   "  bark-recon sentiment <posts.jsonl> [--min-followers 0] [--since 0] [--json]",
+  "  bark-recon pnlcard <fills.jsonl> --wallet <w> [--out card.svg]   PnL card from fills",
   "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
   "",
   "Environment:",
@@ -1045,6 +1046,34 @@ async function main(): Promise<void> {
       return;
     }
     process.stdout.write("posts " + summary.posts + " from " + summary.authors + " authors; score " + summary.score.toFixed(2) + "; confidence " + summary.confidence.toFixed(2) + "; skipped " + ingested.skipped + ", duplicates " + ingested.duplicates + String.fromCharCode(10));
+    return;
+  }
+
+  if (args.command === "pnlcard") {
+    const walletAt = process.argv.indexOf("--wallet");
+    const cardWallet = walletAt >= 0 ? (process.argv[walletAt + 1] ?? "") : "";
+    if (cardWallet.length === 0) fail("pnlcard: --wallet is required", 2);
+    if (!existsSync(args.target)) fail("pnlcard: no such fills file: " + args.target, 2);
+    const fills: Fill[] = [];
+    try {
+      for (const line of readFileSync(args.target, "utf8").split(String.fromCharCode(10))) {
+        if (line.trim().length === 0) continue;
+        const row = JSON.parse(line) as { id: string; wallet: string; mint: string; side: "buy" | "sell"; baseSize: string; quoteSize: string; at: number };
+        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at });
+      }
+    } catch (error) {
+      fail("pnlcard: could not read fills: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+    const card = renderPnlCard(portfolio(fills, cardWallet), { unit: "quote units" });
+    const outAt = process.argv.indexOf("--out");
+    if (outAt >= 0) {
+      const out = process.argv[outAt + 1] ?? "";
+      if (out.length === 0) fail("pnlcard: --out needs a path", 2);
+      writeFileSync(out, card + String.fromCharCode(10));
+      process.stdout.write("wrote " + out + String.fromCharCode(10));
+      return;
+    }
+    process.stdout.write(card + String.fromCharCode(10));
     return;
   }
 

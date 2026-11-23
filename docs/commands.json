@@ -382,6 +382,22 @@
       }
     },
     {
+      "name": "pnlcard",
+      "summary": "Render a PnL card from a fills file",
+      "flags": [
+        "--wallet <address>",
+        "--out <file>"
+      ],
+      "exits": {
+        "0": "rendered",
+        "2": "missing wallet or fills"
+      },
+      "example": "bark-recon pnlcard fills.jsonl --wallet <address> --out card.svg",
+      "json": {
+        "covered": false
+      }
+    },
+    {
       "name": "resolve",
       "summary": "Symbol to chain and contract, with the policy and its reasons",
       "flags": [

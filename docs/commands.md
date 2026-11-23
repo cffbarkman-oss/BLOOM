@@ -28,6 +28,7 @@ script cannot trust.
 | liqalert | Observe a mint's liquidity and alert when it falls past a threshold since the stored baseline |
 | leaderboard | Rank wallets by realized PnL from a fills file |
 | sentiment | Summarise KOL sentiment from an exported posts file |
+| pnlcard | Render a PnL card from a fills file |
 | resolve | Symbol to chain and contract, with the policy and its reasons |
 
 ## capture
@@ -216,6 +217,15 @@ script cannot trust.
 
 **Exit codes:** 0 summarised · 2 missing or unreadable posts
 **JSON shape:** checked in the CLI harness
+
+## pnlcard
+
+    bark-recon pnlcard fills.jsonl --wallet <address> --out card.svg
+
+**Flags:** --wallet <address> · --out <file>
+
+**Exit codes:** 0 rendered · 2 missing wallet or fills
+**JSON shape:** not checked: undefined
 
 ## resolve
 

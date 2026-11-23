@@ -20,8 +20,9 @@ the failure mode the module was written to avoid.
 
 ## What is still missing
 
-- No share button, no image encoder: it returns SVG text. A server route or CLI command would make it a product
-  surface; neither exists yet.
+- No share button and no image encoder: it returns SVG text. The CLI surface exists -
+  `bark-recon pnlcard fills.jsonl --wallet <address> [--out card.svg]` - with three cases covering the SVG output,
+  the file write and a missing wallet. A server route still does not exist.
 - A USD view is possible only when the caller supplies prices for every held mint; the renderer should then take
   the converted figures, not convert internally.
 - The competitor cards also show win rate and trade count. Bark's fills pipeline can compute both; the card does
