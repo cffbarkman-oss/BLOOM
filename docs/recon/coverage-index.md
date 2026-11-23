@@ -31,6 +31,14 @@ and at least one of its docs states an explicit **Confidence** line. A missing d
 A companion page, [found-and-not-found.md](found-and-not-found.md), maps each competitor to the evidence it
 yielded and the questions it did not answer.
 
+## Beyond the twenty-one
+
+Two targets were found outside the brief's list and have profiles of their own: **Believe** (venue Meteora
+DBC/DAMM v2; docs under believe-*.md) and **StonkFun** ([stonkfun-launchpad.md](stonkfun-launchpad.md), a Raydium
+LaunchLab front end with stock-paired launches, found in a pool feed). The build and method pages sit alongside
+them: [pool-feed-sampling.md](pool-feed-sampling.md), [kol-sentiment-ingestion.md](kol-sentiment-ingestion.md),
+[stream-benchmark.md](stream-benchmark.md) and [public-data-limits.md](public-data-limits.md).
+
 ## What the index does not claim
 
 A doc is not a decoded product. Several of these profiles rest on documentation and certificate names rather
