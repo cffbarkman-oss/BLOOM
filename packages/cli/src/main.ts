@@ -981,7 +981,7 @@ async function main(): Promise<void> {
   // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
   // plausible run; the guard lists what it does know so the mistake is one line away from fixed
   if (args.command !== "help") {
-    const known = new Set(["--account", "--assets", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const known = new Set(["--account", "--assets", "--believe", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
     const unknown: string[] = [];
     for (let index = 2; index < process.argv.length; index += 1) {
       const argument = process.argv[index] ?? "";
@@ -1243,8 +1243,19 @@ async function main(): Promise<void> {
       const wallet = walletAt >= 0 ? (process.argv[walletAt + 1] ?? "") : "";
       const mintAt = process.argv.indexOf("--mint");
       const mint = mintAt >= 0 ? (process.argv[mintAt + 1] ?? "") : args.target;
+      const believeAt = process.argv.indexOf("--believe");
+      let believe: ReturnType<typeof parseBelieveCoinRecord> | undefined;
+      if (believeAt >= 0) {
+        const believePath = process.argv[believeAt + 1] ?? "";
+        if (!existsSync(believePath)) fail("demo: no such believe record: " + believePath, 2);
+        try {
+          believe = parseBelieveCoinRecord(JSON.parse(readFileSync(believePath, "utf8")));
+        } catch (error) {
+          fail("demo: " + (error instanceof Error ? error.message : String(error)), 2);
+        }
+      }
       try {
-        writeFileSync(out, renderDemoPage({ apiBase, mint, wallet }));
+        writeFileSync(out, renderDemoPage({ apiBase, mint, wallet, ...(believe === undefined ? {} : { believe }) }));
       } catch (error) {
         fail("demo failed: " + (error instanceof Error ? error.message : String(error)), 2);
       }

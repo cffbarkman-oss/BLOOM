@@ -128,12 +128,13 @@
     },
     {
       "name": "demo",
-      "summary": "Write a static demo page linking the discovery feed, token page, wallet tracker and health",
+      "summary": "Write a static demo page linking the discovery feed, token page, wallet tracker and health, plus an optional Believe record card",
       "flags": [
         "--mint <mint>",
         "--wallet <address>",
         "--server <url>",
-        "--out <file>"
+        "--out <file>",
+        "--believe <record.json>"
       ],
       "exits": {
         "0": "written",

@@ -14,7 +14,7 @@ script cannot trust.
 | launchlab | Graduation progress for a LaunchLab pool, in bps and ppm, with the state and signal |
 | moonshot | Moonshot curve supply and sold share, in bps and ppm |
 | origin | Oldest reachable transaction programs for an address, with an explicit not-reached result |
-| demo | Write a static demo page linking the discovery feed, token page, wallet tracker and health |
+| demo | Write a static demo page linking the discovery feed, token page, wallet tracker and health, plus an optional Believe record card |
 | pool | Decode a PumpSwap pool account |
 | quote | Jupiter route quote with lamport cost |
 | risk | Token risk factors from a supplied provider |
@@ -94,7 +94,7 @@ script cannot trust.
 
     bark-recon demo --mint <mint>
 
-**Flags:** --mint <mint> · --wallet <address> · --server <url> · --out <file>
+**Flags:** --mint <mint> · --wallet <address> · --server <url> · --out <file> · --believe <record.json>
 
 **Exit codes:** 0 written · 2 bad base or write failure
 **JSON shape:** not checked: generates HTML; the tokenpage tests assert the links and the base validation

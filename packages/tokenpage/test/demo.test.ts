@@ -17,3 +17,25 @@ test("a non-http base is refused and a missing mint falls back to the bare route
   assert.equal(html.includes("https://example.com/tokens/"), true);
   assert.equal(html.includes("&lt;"), false);
 });
+test("a Believe record adds a card with its product badges and a caveat", () => {
+  const record = {
+    mint: "Mint111",
+    ticker: "THEDEV",
+    name: "The Dev comeback",
+    status: "IN_PRESALE",
+    verificationStatus: "UNVERIFIED",
+    tokenCategory: "BELIEF",
+    vanityId: null,
+    blockCreatorFees: false,
+    coinHealth: "TBD",
+    source: "IOS",
+    totalSupply: 1n,
+    mintedAt: null,
+    version: 4,
+  };
+  const html = renderDemoPage({ apiBase: "https://example.com", believe: record });
+  assert.equal(html.includes("Believe coin"), true);
+  assert.equal(html.includes("Pre-sale"), true);
+  assert.equal(html.includes("product labels"), true);
+  assert.equal(renderDemoPage({ apiBase: "https://example.com" }).includes("Believe coin"), false);
+});
