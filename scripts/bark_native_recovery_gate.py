@@ -87,29 +87,40 @@ def wait_at_checkpoint(root,task,stage,operation,nonce):
 def wait_for_interrupt(stage,ready):
     """Shared waiting path for the real fixture and explicit support test."""
     previous={}
-    def interrupted(signum,frame):raise GateInterrupted(signum)
-    for signum in [signal.SIGINT,signal.SIGTERM]:
+    received=None
+    writing_advisory=False
+    def interrupted(signum,frame):
+        nonlocal received
+        if received is None:received=signum
+        # A full stdout pipe must remain interruptible. Filesystem operations
+        # instead finish or propagate their own error before reporting a signal.
+        if writing_advisory:raise GateInterrupted(signum)
+    for signum in (signal.SIGINT,signal.SIGTERM):
         previous[signum]=signal.signal(signum,interrupted)
     try:
-        # The marker is the operator's signal to interrupt. Flush the pipe and
-        # publish a complete, create-only record before handling that interrupt.
         pending=stage/'.GATE-READY.pending'
+        marker=stage/'GATE-READY.json'
         common.private_json(pending,ready)
+        require(not os.path.lexists(marker),'Gate readiness already published')
+        writing_advisory=True
         try:
-            marker=stage/'GATE-READY.json'
-            require(not os.path.lexists(marker),'Gate readiness already published')
+            if received is not None:raise GateInterrupted(received)
             print(json.dumps(ready),flush=True)
-            mask=signal.pthread_sigmask(signal.SIG_BLOCK,previous)
-            try:
-                os.link(pending,marker)
-                directory=os.open(stage,os.O_RDONLY)
-                try:os.fsync(directory)
-                finally:os.close(directory)
-            finally:
-                signal.pthread_sigmask(signal.SIG_SETMASK,mask)
         finally:
+            writing_advisory=False
+        # Keep both signals pending from before marker visibility through the
+        # synchronous wait. Failure leaves existing publication evidence intact.
+        mask=signal.pthread_sigmask(signal.SIG_BLOCK,previous)
+        try:
+            os.link(pending,marker)
+            directory=os.open(stage,os.O_RDONLY)
+            try:os.fsync(directory)
+            finally:os.close(directory)
             pending.unlink()
-        while True:signal.pause()
+            signum=received if received is not None else signal.sigwait(previous)
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK,mask)
+        raise GateInterrupted(signum)
     except GateInterrupted as event:
         code=128+event.signum
         common.private_json(stage/'GATE-EXIT.json',{'operation_id':ready['operation_id'],'nonce':ready['nonce'],
