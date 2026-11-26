@@ -91,8 +91,24 @@ def wait_for_interrupt(stage,ready):
     for signum in [signal.SIGINT,signal.SIGTERM]:
         previous[signum]=signal.signal(signum,interrupted)
     try:
-        common.private_json(stage/'GATE-READY.json',ready)
-        print(json.dumps(ready),flush=True)
+        # The marker is the operator's signal to interrupt. Flush the pipe and
+        # publish a complete, create-only record before handling that interrupt.
+        pending=stage/'.GATE-READY.pending'
+        common.private_json(pending,ready)
+        try:
+            marker=stage/'GATE-READY.json'
+            require(not os.path.lexists(marker),'Gate readiness already published')
+            print(json.dumps(ready),flush=True)
+            mask=signal.pthread_sigmask(signal.SIG_BLOCK,previous)
+            try:
+                os.link(pending,marker)
+                directory=os.open(stage,os.O_RDONLY)
+                try:os.fsync(directory)
+                finally:os.close(directory)
+            finally:
+                signal.pthread_sigmask(signal.SIG_SETMASK,mask)
+        finally:
+            pending.unlink()
         while True:signal.pause()
     except GateInterrupted as event:
         code=128+event.signum

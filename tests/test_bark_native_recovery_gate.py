@@ -90,6 +90,56 @@ class GateTests(unittest.TestCase):
    with self.assertRaises(ValueError):g.wait_at_checkpoint(root,t,stage,g.OP,NONCE)
    self.assertEqual((stage/'GATE-READY.json').read_bytes(),b'preserved')
 
+ def test_interrupt_at_ready_publication_preserves_flushed_advisory(self):
+  # Deliver the signal in the child at the filesystem publication boundary.
+  # os._exit deliberately omits Python's normal shutdown flush.
+  source="""
+import json, os, select, signal, sys
+from pathlib import Path
+import bark_native_recovery_gate as g
+
+stage = Path(sys.argv[1])
+signum = int(sys.argv[2])
+ready = {'operation_id': g.OP, 'nonce': 'a'*32, 'authority': 'ADVISORY_ONLY'}
+write_json = g.common.private_json
+link = os.link
+
+def interrupt_if_ready(path):
+    if path == stage/'GATE-READY.json':
+        assert json.loads(path.read_bytes()) == ready
+        readable, _, _ = select.select([int(sys.argv[3])], [], [], 0)
+        os.write(2, b"visible" if readable else b"empty")
+        os.kill(os.getpid(), signum)
+
+def write_then_interrupt(path, value):
+    write_json(path, value)
+    interrupt_if_ready(path)
+
+def link_then_interrupt(src, dst):
+    link(src, dst)
+    interrupt_if_ready(dst)
+
+g.common.private_json = write_then_interrupt
+os.link = link_then_interrupt
+os._exit(g.wait_for_interrupt(stage, ready))
+"""
+  for signum in (signal.SIGINT,signal.SIGTERM):
+   with self.subTest(signal=signum),tempfile.TemporaryDirectory() as temp:
+    stage=Path(temp).resolve()
+    env={'PATH':'/usr/bin:/bin','PYTHONPATH':str(Path(g.__file__).parent)}
+    read_fd,write_fd=os.pipe()
+    with os.fdopen(read_fd,'rb') as output:
+     with os.fdopen(write_fd,'wb') as writer:
+      child=subprocess.run([sys.executable,'-B','-c',source,str(stage),str(signum.value),str(read_fd)],
+                           env=env,stdout=writer,stderr=subprocess.PIPE,pass_fds=(read_fd,),
+                           start_new_session=True,timeout=10)
+     stdout=output.read()
+    self.assertEqual(child.returncode,128+signum,child.stderr)
+    ready=json.loads((stage/'GATE-READY.json').read_bytes())
+    self.assertEqual(stdout,(json.dumps(ready)+'\n').encode())
+    self.assertEqual(child.stderr,b'visible')
+    self.assertEqual(json.loads((stage/'GATE-EXIT.json').read_bytes())['received_signal'],signum)
+
  def test_real_non_AI_gate_waits_then_reports_interrupt_without_fixture_change(self):
   with tempfile.TemporaryDirectory() as temp:
    base=Path(temp).resolve();root=base/'fixture';stage=base/'stage';stage.mkdir();t=task();before=prepare(root,t)
