@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import time
 
 import bark_manual_pilot as common
 import bark_recovery_fixture as fixture
@@ -117,7 +118,15 @@ def wait_for_interrupt(stage,ready):
             try:os.fsync(directory)
             finally:os.close(directory)
             pending.unlink()
-            signum=received if received is not None else signal.sigwait(previous)
+            signum=received
+            while signum is None:
+                # Darwin can report SIGINT if a blocking sigwait is resumed by
+                # SIGCONT. Consume only a signal already pending for this gate.
+                pending_signals=signal.sigpending().intersection(previous)
+                if pending_signals:
+                    signum=signal.sigwait({min(pending_signals)})
+                else:
+                    time.sleep(0.05)
         finally:
             signal.pthread_sigmask(signal.SIG_SETMASK,mask)
         raise GateInterrupted(signum)
