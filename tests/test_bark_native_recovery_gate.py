@@ -90,6 +90,147 @@ class GateTests(unittest.TestCase):
    with self.assertRaises(ValueError):g.wait_at_checkpoint(root,t,stage,g.OP,NONCE)
    self.assertEqual((stage/'GATE-READY.json').read_bytes(),b'preserved')
 
+ def test_interrupt_at_ready_publication_preserves_flushed_advisory(self):
+  # Deliver the signal in the child at the filesystem publication boundary.
+  # os._exit deliberately omits Python's normal shutdown flush.
+  source="""
+import json, os, select, signal, sys
+from pathlib import Path
+import bark_native_recovery_gate as g
+
+stage = Path(sys.argv[1])
+signum = int(sys.argv[2])
+ready = {'operation_id': g.OP, 'nonce': 'a'*32, 'authority': 'ADVISORY_ONLY'}
+write_json = g.common.private_json
+link = os.link
+
+def interrupt_if_ready(path):
+    if path == stage/'GATE-READY.json':
+        assert json.loads(path.read_bytes()) == ready
+        readable, _, _ = select.select([int(sys.argv[3])], [], [], 0)
+        os.write(2, b"visible" if readable else b"empty")
+        os.kill(os.getpid(), signum)
+
+def write_then_interrupt(path, value):
+    write_json(path, value)
+    interrupt_if_ready(path)
+
+def link_then_interrupt(src, dst):
+    link(src, dst)
+    interrupt_if_ready(dst)
+
+g.common.private_json = write_then_interrupt
+os.link = link_then_interrupt
+os._exit(g.wait_for_interrupt(stage, ready))
+"""
+  for signum in (signal.SIGINT,signal.SIGTERM):
+   with self.subTest(signal=signum),tempfile.TemporaryDirectory() as temp:
+    stage=Path(temp).resolve()
+    env={'PATH':'/usr/bin:/bin','PYTHONPATH':str(Path(g.__file__).parent)}
+    read_fd,write_fd=os.pipe()
+    with os.fdopen(read_fd,'rb') as output:
+     with os.fdopen(write_fd,'wb') as writer:
+      child=subprocess.run([sys.executable,'-B','-c',source,str(stage),str(signum.value),str(read_fd)],
+                           env=env,stdout=writer,stderr=subprocess.PIPE,pass_fds=(read_fd,),
+                           start_new_session=True,timeout=10)
+     stdout=output.read()
+    self.assertEqual(child.returncode,128+signum,child.stderr)
+    ready=json.loads((stage/'GATE-READY.json').read_bytes())
+    self.assertEqual(stdout,(json.dumps(ready)+'\n').encode())
+    self.assertEqual(child.stderr,b'visible')
+    self.assertEqual(json.loads((stage/'GATE-EXIT.json').read_bytes())['received_signal'],signum)
+
+ def test_external_interrupt_on_ready(self):
+  for sig in (signal.SIGINT,signal.SIGTERM):
+   with self.subTest(signal=sig):
+    self.external_interrupt_trial(sig,False)
+
+ def test_external_interrupt_cannot_hide_directory_sync_failure(self):
+  for sig in (signal.SIGINT,signal.SIGTERM):
+   with self.subTest(signal=sig):
+    self.external_interrupt_trial(sig,True)
+
+ def test_competing_marker_preserves_both_records(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   stage=Path(tmp).resolve()
+   marker=stage/'GATE-READY.json'
+   link=os.link
+   def competitor(pending,destination):
+    marker.write_bytes(b'competing record')
+    link(pending,destination)
+   ready={'operation_id':g.OP,'nonce':NONCE}
+   with patch.object(os,'link',competitor),patch.object(sys,'stdout',io.StringIO()):
+    with self.assertRaises(FileExistsError):g.wait_for_interrupt(stage,ready)
+   self.assertEqual(marker.read_bytes(),b'competing record')
+   self.assertEqual(json.loads((stage/'.GATE-READY.pending').read_bytes()),ready)
+   self.assertFalse((stage/'GATE-EXIT.json').exists())
+
+ def test_stop_resume_waits_for_genuine_interrupt(self):
+  for sig in (signal.SIGINT,signal.SIGTERM):
+   with self.subTest(signal=sig):
+    self.external_interrupt_trial(sig,False,pause_resume=True)
+
+ def external_interrupt_trial(self,sig,fail_sync,pause_resume=False):
+  source="""
+import errno, os, stat, sys
+from pathlib import Path
+import bark_native_recovery_gate as g
+stage=Path(sys.argv[1])
+if sys.argv[2]=='fail':
+    sync=os.fsync
+    def fail_publication(fd):
+        if stat.S_ISDIR(os.fstat(fd).st_mode) and (stage/'GATE-READY.json').exists():
+            os.fsync=sync
+            assert sys.stdin.buffer.read(1)==b'x'
+            raise OSError(errno.EIO,'injected directory sync failure')
+        sync(fd)
+    os.fsync=fail_publication
+ready={'operation_id':g.OP,'nonce':'a'*32,'authority':'ADVISORY_ONLY'}
+os._exit(g.wait_for_interrupt(stage,ready))
+"""
+  with tempfile.TemporaryDirectory() as tmp:
+   stage=Path(tmp).resolve()
+   process=subprocess.Popen([sys.executable,'-B','-c',source,str(stage),'fail' if fail_sync else 'normal'],
+                            stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                            env={'PATH':'/usr/bin:/bin','PYTHONPATH':str(Path(g.__file__).parent)})
+   try:
+    marker=stage/'GATE-READY.json'
+    deadline=time.monotonic()+10
+    while not marker.exists():
+     self.assertIsNone(process.poll())
+     self.assertLess(time.monotonic(),deadline)
+    if pause_resume:
+     # Let publication finish and establish an idle wait before job control.
+     with self.assertRaises(subprocess.TimeoutExpired):process.wait(timeout=.15)
+     os.kill(process.pid,signal.SIGSTOP)
+     _,status=os.waitpid(process.pid,os.WUNTRACED)
+     self.assertTrue(os.WIFSTOPPED(status))
+     os.kill(process.pid,signal.SIGCONT)
+     try:
+      code=process.wait(timeout=.2)
+     except subprocess.TimeoutExpired:
+      pass
+     else:
+      receipt=stage/'GATE-EXIT.json'
+      self.fail(f'Gate exited after SIGCONT alone: {code}, receipt={receipt.read_bytes() if receipt.exists() else None}')
+     self.assertFalse((stage/'GATE-EXIT.json').exists())
+    os.kill(process.pid,sig)
+    output,error=process.communicate(input=b'x' if fail_sync else None,timeout=3)
+    self.assertEqual(json.loads(output),json.loads(marker.read_bytes()))
+    exit_record=stage/'GATE-EXIT.json'
+    if fail_sync:
+     self.assertEqual(process.returncode,1,error)
+     self.assertIn(b'injected directory sync failure',error)
+     self.assertFalse(exit_record.exists())
+     self.assertTrue((stage/'.GATE-READY.pending').samefile(marker))
+    else:
+     self.assertEqual(process.returncode,128+sig,error)
+     self.assertEqual(json.loads(exit_record.read_bytes())['received_signal'],sig)
+     self.assertFalse((stage/'.GATE-READY.pending').exists())
+   finally:
+    if process.poll() is None:process.kill()
+    process.communicate()
+
  def test_real_non_AI_gate_waits_then_reports_interrupt_without_fixture_change(self):
   with tempfile.TemporaryDirectory() as temp:
    base=Path(temp).resolve();root=base/'fixture';stage=base/'stage';stage.mkdir();t=task();before=prepare(root,t)

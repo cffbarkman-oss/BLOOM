@@ -9,7 +9,7 @@ body:
     id: authority
     attributes:
       label: Approved objective and authority
-      description: 'Task ID, objective, priority, human owner, approval message or decision source, risk and release boundary.'
+      description: 'GitHub assigns the canonical Issue number on creation. Record the existing allocator alias when available, objective, priority, human owner, approval message or decision source, risk and release boundary.'
     validations:
       required: true
   - type: textarea
@@ -37,6 +37,6 @@ body:
     id: state
     attributes:
       label: Current status, handoff and integration evidence
-      description: 'Proposed/approved/reserved/implementing/submitted/control-review/needs-correction/accepted/pr-open/merged/verified/blocked/rejected/superseded; receipt hashes, snapshot path, PR/check/review links, limitations and rollback.'
+      description: 'Start at BACKLOG (Proposed). Use docs/bark/workflow-v2/REGISTRY.md for later states. Record PR, receipt hashes, tests, findings, merged commit and completion evidence as available.'
     validations:
       required: true

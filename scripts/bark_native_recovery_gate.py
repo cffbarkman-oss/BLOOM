@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import time
 
 import bark_manual_pilot as common
 import bark_recovery_fixture as fixture
@@ -87,13 +88,48 @@ def wait_at_checkpoint(root,task,stage,operation,nonce):
 def wait_for_interrupt(stage,ready):
     """Shared waiting path for the real fixture and explicit support test."""
     previous={}
-    def interrupted(signum,frame):raise GateInterrupted(signum)
-    for signum in [signal.SIGINT,signal.SIGTERM]:
+    received=None
+    writing_advisory=False
+    def interrupted(signum,frame):
+        nonlocal received
+        if received is None:received=signum
+        # A full stdout pipe must remain interruptible. Filesystem operations
+        # instead finish or propagate their own error before reporting a signal.
+        if writing_advisory:raise GateInterrupted(signum)
+    for signum in (signal.SIGINT,signal.SIGTERM):
         previous[signum]=signal.signal(signum,interrupted)
     try:
-        common.private_json(stage/'GATE-READY.json',ready)
-        print(json.dumps(ready),flush=True)
-        while True:signal.pause()
+        pending=stage/'.GATE-READY.pending'
+        marker=stage/'GATE-READY.json'
+        common.private_json(pending,ready)
+        require(not os.path.lexists(marker),'Gate readiness already published')
+        writing_advisory=True
+        try:
+            if received is not None:raise GateInterrupted(received)
+            print(json.dumps(ready),flush=True)
+        finally:
+            writing_advisory=False
+        # Keep both signals pending from before marker visibility through the
+        # synchronous wait. Failure leaves existing publication evidence intact.
+        mask=signal.pthread_sigmask(signal.SIG_BLOCK,previous)
+        try:
+            os.link(pending,marker)
+            directory=os.open(stage,os.O_RDONLY)
+            try:os.fsync(directory)
+            finally:os.close(directory)
+            pending.unlink()
+            signum=received
+            while signum is None:
+                # Darwin can report SIGINT if a blocking sigwait is resumed by
+                # SIGCONT. Consume only a signal already pending for this gate.
+                pending_signals=signal.sigpending().intersection(previous)
+                if pending_signals:
+                    signum=signal.sigwait({min(pending_signals)})
+                else:
+                    time.sleep(0.05)
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK,mask)
+        raise GateInterrupted(signum)
     except GateInterrupted as event:
         code=128+event.signum
         common.private_json(stage/'GATE-EXIT.json',{'operation_id':ready['operation_id'],'nonce':ready['nonce'],
