@@ -67,3 +67,14 @@ test("every factor carries an explanation", () => {
 test("handles an empty input", () => {
   assert.deepEqual(assessRisk({}), { score: 0, level: "low", factors: [] });
 });
+
+test("does not elevate bundled-entry risk for repeated buys from a single wallet", () => {
+  const bundles = detectBundles([
+    { wallet: "buyer", slot: 1, txIndex: 1, tokens: 100n, sol: 1n },
+    { wallet: "buyer", slot: 1, txIndex: 2, tokens: 200n, sol: 2n },
+  ]);
+  const assessment = assessRisk({ bundles });
+  assert.equal(assessment.score, 0);
+  assert.equal(assessment.level, "low");
+  assert.equal(assessment.factors.find((factor) => factor.id === "bundled-entry")?.severity, 0);
+});

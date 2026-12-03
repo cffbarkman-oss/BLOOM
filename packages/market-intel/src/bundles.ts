@@ -42,7 +42,7 @@ export interface Bundle {
 export interface BundleReport {
   bundles: Bundle[];
   bundledWallets: number;
-  /** Share of observed tokens bought by bundled wallets, in [0, 1]. */
+  /** Share of observed tokens attributed to reported bundle runs, in [0, 1]. */
   bundledTokenShare: number;
   largestBundle: number;
   /** 0..100 summary used by the risk model. */
@@ -53,8 +53,8 @@ function sortByEntry(a: WalletBuy, b: WalletBuy): number {
   return a.slot === b.slot ? a.txIndex - b.txIndex : a.slot - b.slot;
 }
 
-function confidenceOf(wallets: WalletBuy[], sharedFunder: boolean): BundleConfidence {
-  const slots = new Set(wallets.map((buy) => buy.slot));
+function confidenceOf(buys: WalletBuy[], sharedFunder: boolean): BundleConfidence {
+  const slots = new Set(buys.map((buy) => buy.slot));
   if (sharedFunder && slots.size === 1) {
     return "high";
   }
@@ -64,11 +64,11 @@ function confidenceOf(wallets: WalletBuy[], sharedFunder: boolean): BundleConfid
   return "low";
 }
 
-function toBundle(wallets: WalletBuy[], sharedFunder: boolean): Bundle {
-  const slots = wallets.map((buy) => buy.slot);
+function toBundle(buys: WalletBuy[], wallets: string[], sharedFunder: boolean): Bundle {
+  const slots = buys.map((buy) => buy.slot);
   let tokens = 0n;
   let sol = 0n;
-  for (const buy of wallets) {
+  for (const buy of buys) {
     tokens += buy.tokens;
     sol += buy.sol;
   }
@@ -86,12 +86,12 @@ function toBundle(wallets: WalletBuy[], sharedFunder: boolean): Bundle {
   }
 
   return {
-    wallets: wallets.map((buy) => buy.wallet),
+    wallets,
     firstSlot: Math.min(...slots),
     lastSlot: Math.max(...slots),
     tokens,
     sol,
-    confidence: confidenceOf(wallets, sharedFunder),
+    confidence: confidenceOf(buys, sharedFunder),
     reasons,
   };
 }
@@ -118,6 +118,16 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
   const grouped = [...buys].sort(sortByEntry);
   const claimed = new Set<string>();
   const bundles: Bundle[] = [];
+  const reportRun = (run: WalletBuy[], sharedFunder: boolean): void => {
+    const wallets = [...new Set(run.map((buy) => buy.wallet))];
+    if (wallets.length >= minWallets) {
+      bundles.push(toBundle(run, wallets, sharedFunder));
+      // Claim owners immediately so later runs cannot report them again.
+      for (const wallet of wallets) {
+        claimed.add(wallet);
+      }
+    }
+  };
 
   const byFunder = new Map<string, WalletBuy[]>();
   for (const buy of grouped) {
@@ -142,32 +152,23 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
       if (previous !== undefined && adjacent && !claimed.has(buy.wallet)) {
         run.push(buy);
       } else {
-        if (run.length >= minWallets) {
-          bundles.push(toBundle(run, true));
-        }
+        reportRun(run, true);
         run = claimed.has(buy.wallet) ? [] : [buy];
       }
     }
-    if (run.length >= minWallets) {
-      bundles.push(toBundle(run, true));
-    }
-    for (const bundle of bundles) {
-      for (const wallet of bundle.wallets) {
-        claimed.add(wallet);
-      }
-    }
+    reportRun(run, true);
   }
 
-  const unclaimed = grouped.filter((buy) => !claimed.has(buy.wallet));
   let run: WalletBuy[] = [];
   const flush = (): void => {
-    if (run.length >= minWallets) {
-      bundles.push(toBundle(run, false));
-    }
+    reportRun(run, false);
     run = [];
   };
 
-  for (const buy of unclaimed) {
+  for (const buy of grouped) {
+    if (claimed.has(buy.wallet)) {
+      continue;
+    }
     const previous = run[run.length - 1];
     const adjacent =
       previous !== undefined &&
@@ -177,7 +178,7 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
       run.push(buy);
     } else {
       flush();
-      run = [buy];
+      run = claimed.has(buy.wallet) ? [] : [buy];
     }
   }
   flush();

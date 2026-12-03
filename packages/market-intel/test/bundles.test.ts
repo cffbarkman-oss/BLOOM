@@ -47,3 +47,75 @@ test("measures bundled share of total tokens", () => {
   assert.equal(report.bundledTokenShare, 0.5);
   assert.ok(report.score > 0 && report.score <= 100);
 });
+
+test("does not treat repeated buys from one wallet as a bundle", () => {
+  for (const funder of [undefined, "f"]) {
+    const report = detectBundles([
+      buy("a", 100, 1, 100n, funder),
+      buy("a", 100, 2, 200n, funder),
+    ]);
+    assert.deepEqual(report, {
+      bundles: [],
+      bundledWallets: 0,
+      bundledTokenShare: 0,
+      largestBundle: 0,
+      score: 0,
+    });
+  }
+});
+
+test("counts distinct wallets while retaining every buy in a qualifying run", () => {
+  for (const funder of [undefined, "f"]) {
+    const report = detectBundles([
+      buy("a", 100, 1, 100n, funder),
+      buy("b", 100, 2, 200n, funder),
+      buy("a", 100, 3, 300n, funder),
+      buy("b", 100, 4, 400n, funder),
+      buy("c", 900, 1, 1_000n),
+    ]);
+    assert.equal(report.bundles.length, 1);
+    assert.deepEqual(report.bundles[0]?.wallets, ["a", "b"]);
+    assert.equal(report.bundles[0]?.tokens, 1_000n);
+    assert.equal(report.bundles[0]?.sol, 100n);
+    assert.deepEqual(
+      report.bundles[0]?.reasons,
+      funder === undefined ? ["same slot"] : ["shared funding source", "same slot"],
+    );
+    assert.equal(report.bundledWallets, 2);
+    assert.equal(report.bundledTokenShare, 0.5);
+    assert.equal(report.largestBundle, 2);
+    assert.equal(report.score, 41);
+  }
+});
+
+test("applies a custom minimum to distinct wallets, not buys", () => {
+  for (const funder of [undefined, "f"]) {
+    const buys = [
+      buy("a", 100, 1, 100n, funder),
+      buy("b", 100, 2, 100n, funder),
+      buy("a", 100, 3, 100n, funder),
+    ];
+    assert.equal(detectBundles(buys, { minWallets: 3 }).bundles.length, 0);
+    const report = detectBundles([...buys, buy("c", 100, 4, 100n, funder)], { minWallets: 3 });
+    assert.deepEqual(report.bundles[0]?.wallets, ["a", "b", "c"]);
+    assert.ok(report.bundles[0]?.reasons.includes("3 wallets"));
+    assert.equal(report.largestBundle, 3);
+  }
+});
+
+test("does not claim a wallet again in a later disjoint run", () => {
+  for (const funder of [undefined, "f"]) {
+    const report = detectBundles([
+      buy("a", 100, 1, 100n, funder),
+      buy("b", 100, 2, 100n, funder),
+      buy("a", 102, 1, 100n, funder),
+      buy("c", 102, 2, 100n, funder),
+      buy("d", 102, 3, 100n, funder),
+    ]);
+    assert.deepEqual(report.bundles.map((bundle) => bundle.wallets), [["a", "b"], ["c", "d"]]);
+    assert.deepEqual(report.bundles.map((bundle) => bundle.tokens), [200n, 200n]);
+    assert.equal(report.bundledWallets, 4);
+    assert.equal(report.bundledTokenShare, 0.8);
+    assert.equal(report.largestBundle, 2);
+  }
+});
