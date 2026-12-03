@@ -1,0 +1,50 @@
+{
+  "synthetic": true,
+  "id": "direct-pool-launch",
+  "name": "SYNTHETIC Direct-pool launch",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "project-validation",
+      "input": {
+        "path": "directPool"
+      },
+      "expected": {
+        "valid": true,
+        "missingDisclosureRejected": true,
+        "supplyMatchesConfig": true,
+        "path": "directPool"
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "mock-plan",
+      "input": {
+        "path": "direct-pool"
+      },
+      "expected": {
+        "synthetic": true,
+        "unsigned": true,
+        "broadcastable": false,
+        "kind": "metadata-only",
+        "execution": "TODO(frontier)",
+        "path": "direct-pool"
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "direct-projection",
+      "expected": {
+        "confirmedStage": "direct-pool-created",
+        "finalizedStage": "unknown",
+        "risk": "unknown"
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "direct-pool-execution",
+      "expected": "Create funded pool with correct ownership and reserves",
+      "reason": "TODO(frontier): funding and pool creation guards deny; no transaction building"
+    }
+  ]
+}

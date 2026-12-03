@@ -1,0 +1,53 @@
+{
+  "synthetic": true,
+  "id": "curve-launch",
+  "name": "SYNTHETIC Curve path launch to graduation",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "project-validation",
+      "input": {
+        "path": "curve"
+      },
+      "expected": {
+        "valid": true,
+        "missingDisclosureRejected": true,
+        "supplyMatchesConfig": true,
+        "path": "curve"
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "mock-plan",
+      "input": {
+        "path": "curve"
+      },
+      "expected": {
+        "synthetic": true,
+        "unsigned": true,
+        "broadcastable": false,
+        "kind": "metadata-only",
+        "execution": "TODO(frontier)",
+        "path": "curve"
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "curve-projection",
+      "expected": {
+        "sameProject": true,
+        "sameToken": true,
+        "confirmedStage": "graduated",
+        "finalizedStage": "unknown",
+        "risk": "unknown",
+        "poolAttached": true
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "curve-execution",
+      "expected": "Launch, trade, graduate and migrate with protected principal and correct amounts",
+      "reason": "TODO(frontier): curve engine, final fill and guarded migration are not implemented"
+    }
+  ]
+}

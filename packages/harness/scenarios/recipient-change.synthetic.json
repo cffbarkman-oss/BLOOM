@@ -1,0 +1,30 @@
+{
+  "synthetic": true,
+  "id": "recipient-change",
+  "name": "SYNTHETIC Consent invalidated by changed recipient",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "quote-disclosure",
+      "expected": {
+        "complete": true,
+        "incompleteRejected": true,
+        "feeSheetUnknown": true
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "changed-recipient",
+      "expected": {
+        "hashChanged": true,
+        "originalSnapshotUnchanged": true
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "recipient-consent",
+      "expected": "Reject formerly valid consent when recipient changes",
+      "reason": "TODO(frontier): atomic consent validation and consumption are not implemented"
+    }
+  ]
+}

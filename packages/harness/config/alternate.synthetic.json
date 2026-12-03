@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "name": "SYNTHETIC alternate planning config harness",
+  "seed": 29,
+  "planning": {
+    "status": "PREFERRED planning values, not final",
+    "maxSupply": 2000000,
+    "saleInventory": 1200000,
+    "teamTokens": 0,
+    "netPoolTokens": 800000,
+    "netQuoteEquivalent": 4100,
+    "serviceBps": 42,
+    "creatorBps": 2,
+    "restrictedSupportBps": 8,
+    "poolBps": 17,
+    "graduatedPoolFeeNote": "SYNTHETIC alternate planning illustration only; provider and fees undecided (Q01, Q03).",
+    "openingPrice": "0.00001",
+    "terminalPrice": "0.005125"
+  },
+  "undecided": {
+    "provider": { "status": "unknown", "todo": "TODO(Q01)" },
+    "quoteAsset": { "status": "unknown", "todo": "TODO(Q01)" },
+    "quoteDecimals": { "status": "unknown", "todo": "TODO(Q01)" },
+    "antiSnipePolicy": { "status": "unknown", "todo": "TODO(Q04)" },
+    "feeSheet": { "status": "unknown", "todo": "TODO(Q03)" }
+  }
+}

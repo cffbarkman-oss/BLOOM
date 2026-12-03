@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "id": "interruption-recovery",
+  "name": "SYNTHETIC Interruption then recovery",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "interruption-record",
+      "expected": {
+        "firstStage": "funding",
+        "confirmation": "observed",
+        "finality": "unknown",
+        "secondObservation": "unknown",
+        "exhausted": "unavailable",
+        "reviewOnly": true
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "recovery",
+      "expected": "Recover from the interruption without repeating the effect",
+      "reason": "TODO(frontier): reconciliation and recovery guards are not implemented"
+    }
+  ]
+}

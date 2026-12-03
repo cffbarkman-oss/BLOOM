@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "id": "claim-replay",
+  "name": "SYNTHETIC Claim replay paying once",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "claim-receipt-replay",
+      "expected": {
+        "first": "appended",
+        "replay": "duplicate",
+        "recordCount": 1
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "claim-settlement",
+      "expected": "Pay the eligible claim exactly once",
+      "reason": "TODO(frontier): claim receipts are stored facts; entitlement and payout settlement are frontier"
+    }
+  ]
+}

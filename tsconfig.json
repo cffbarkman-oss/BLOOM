@@ -138,6 +138,9 @@
     },
     {
       "path": "./packages/paper"
+    },
+    {
+      "path": "./packages/harness"
     }
   ]
 }

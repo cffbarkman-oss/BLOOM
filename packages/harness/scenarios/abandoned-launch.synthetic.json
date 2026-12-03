@@ -1,0 +1,31 @@
+{
+  "synthetic": true,
+  "id": "abandoned-launch",
+  "name": "SYNTHETIC Abandoned launch inspection",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "abandoned-record",
+      "expected": {
+        "actualStage": "funding",
+        "spentUnits": "37",
+        "unusedReserveUnits": "11",
+        "confirmation": "observed",
+        "finality": "unknown",
+        "permittedActions": [
+          "inspect-record",
+          "inspect-evidence",
+          "review-recovery",
+          "request-reconciliation"
+        ],
+        "deduplicated": true
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "abandonment-transition",
+      "expected": "Record creator departure as abandoned with reconciled observed amounts and safe permitted actions",
+      "reason": "TODO(frontier): creator departure guard and evidence reconciliation are frontier"
+    }
+  ]
+}

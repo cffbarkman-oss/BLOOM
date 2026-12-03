@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "id": "support-audit",
+  "name": "SYNTHETIC Support case audit replay",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "support-audit",
+      "expected": {
+        "replayMatches": true,
+        "status": "open",
+        "financialImpact": "unknown",
+        "entries": 1,
+        "unresolvedResolutionRejected": true
+      }
+    }
+  ]
+}

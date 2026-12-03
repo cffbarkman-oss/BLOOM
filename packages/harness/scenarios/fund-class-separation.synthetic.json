@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "id": "fund-class-separation",
+  "name": "SYNTHETIC Fund class categories remain distinct",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "fund-class-tags",
+      "expected": {
+        "classes": [
+          "user-funds",
+          "restricted-programme-funds",
+          "beneficiary-liabilities",
+          "bark-operating-money"
+        ],
+        "unknownClassRejected": true
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "cross-fund-enforcement",
+      "expected": "Fund classes never cross in authorized settlement",
+      "reason": "TODO(frontier): only nominal typing and record validation exist; runtime authorization is frontier"
+    }
+  ]
+}
