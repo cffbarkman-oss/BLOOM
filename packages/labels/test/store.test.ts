@@ -117,6 +117,49 @@ test("a torn final line does not prevent loading", () => {
   assert.equal(new FileLabelStore(file).size(), 1);
 });
 
+test("a torn label tail does not consume the next append after reopening", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  const store = new FileLabelStore(file);
+  assert.equal(store.add([first], NOW).added, 1);
+  writeFileSync(file, readFileSync(file, "utf8") + '{"torn":');
+
+  const reloaded = new FileLabelStore(file);
+  assert.deepEqual(reloaded.all(), [first]);
+  assert.deepEqual(reloaded.add([second], NOW), { added: 1, duplicates: 0, rejected: [] });
+  assert.deepEqual(reloaded.all(), [first, second]);
+  assert.deepEqual(new FileLabelStore(file).all(), [first, second]);
+});
+
+test("a torn first label does not consume the next append after reopening", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = label();
+  writeFileSync(file, '{"torn":');
+
+  const reloaded = new FileLabelStore(file);
+  assert.equal(reloaded.size(), 0);
+  assert.deepEqual(reloaded.add([first], NOW), { added: 1, duplicates: 0, rejected: [] });
+  assert.deepEqual(reloaded.all(), [first]);
+  assert.deepEqual(new FileLabelStore(file).all(), [first]);
+});
+
+test("a complete label without a final newline survives the next append", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  writeFileSync(file, JSON.stringify(first));
+
+  const reloaded = new FileLabelStore(file);
+  assert.deepEqual(reloaded.all(), [first]);
+  assert.deepEqual(reloaded.add([first, second], NOW), { added: 1, duplicates: 1, rejected: [] });
+  assert.deepEqual(reloaded.all(), [first, second]);
+  assert.deepEqual(new FileLabelStore(file).all(), [first, second]);
+});
+
 test("launch records produce valid creator labels with evidence", () => {
   const labels = labelsFromLaunches([
     { mint: MINT, symbol: "BONK", creator: ADDRESS, observedAt: NOW - 50 },

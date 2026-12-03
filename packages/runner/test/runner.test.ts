@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { FileEventStore } from "../src/store.js";
 import { pageFromStore, runOnce } from "../src/runner.js";
 import type { RpcTransaction } from "@bark/indexer";
@@ -70,6 +70,45 @@ test("a corrupt line does not prevent the store from loading", () => {
   writeFileSync(path, content + '{"torn":');
   const reloaded = new FileEventStore(path);
   assert.equal(reloaded.size(), 1);
+});
+
+test("a torn event tail does not consume the next append after reopening", (t) => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const store = new FileEventStore(path);
+  runOnce(store, [tx("sig-1", 100, 1.5)], "pumpfun", decode);
+  writeFileSync(path, readFileSync(path, "utf8") + '{"torn":');
+
+  const reloaded = new FileEventStore(path);
+  assert.deepEqual(reloaded.all().map((event) => event.id), ["sig-1:0"]);
+  assert.deepEqual(reloaded.tradesFor(MINT), store.tradesFor(MINT));
+  const result = runOnce(reloaded, [tx("sig-2", 200, 1.5)], "pumpfun", decode);
+  assert.equal(result.stats.stored, 1);
+  assert.equal(reloaded.size(), 2);
+  const persisted = new FileEventStore(path);
+  assert.deepEqual(persisted.all().map((event) => event.id), ["sig-1:0", "sig-2:0"]);
+  assert.deepEqual(persisted.tradesFor(MINT), reloaded.tradesFor(MINT));
+});
+
+test("a complete event without a final newline survives the next append", (t) => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const store = new FileEventStore(path);
+  runOnce(store, [tx("sig-1", 100, 1.5)], "pumpfun", decode);
+  const unterminated = readFileSync(path, "utf8").trimEnd();
+  writeFileSync(path, unterminated);
+
+  const reloaded = new FileEventStore(path);
+  assert.deepEqual(reloaded.all().map((event) => event.id), ["sig-1:0"]);
+  assert.deepEqual(reloaded.tradesFor(MINT), store.tradesFor(MINT));
+  assert.equal(readFileSync(path, "utf8"), unterminated);
+  const result = runOnce(reloaded, [tx("sig-1", 100, 1.5), tx("sig-2", 200, 1.5)], "pumpfun", decode);
+  assert.equal(result.stats.stored, 1);
+  assert.equal(result.stats.duplicates, 1);
+  assert.equal(reloaded.size(), 2);
+  const persisted = new FileEventStore(path);
+  assert.deepEqual(persisted.all().map((event) => event.id), ["sig-1:0", "sig-2:0"]);
+  assert.deepEqual(persisted.tradesFor(MINT), reloaded.tradesFor(MINT));
 });
 
 test("a page is composed from stored trades", () => {

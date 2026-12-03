@@ -34,7 +34,12 @@ export class FileLabelStore {
     this.path = path;
     this.records = [];
     this.keys = new Set();
-    if (existsSync(path)) this.load(readFileSync(path, "utf8"));
+    if (existsSync(path)) {
+      const content = readFileSync(path, "utf8");
+      this.load(content);
+      // Defer tail recovery until the next append so read-only opens remain read-only.
+      this.writeUncertain = content.length > 0 && !content.endsWith("\n");
+    }
   }
 
   private load(content: string, onlyUnseen = false): void {
@@ -53,7 +58,7 @@ export class FileLabelStore {
     }
   }
 
-  /** A failed append may have written complete records and part of the next one. */
+  /** Recover both reopened unterminated tails and uncertain writes in this process. */
   private recoverWrite(): void {
     let content: string;
     try {
