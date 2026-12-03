@@ -222,7 +222,7 @@ export interface HolderParse {
   problems: string[];
 }
 
-function parseSnapshotAmount(value: unknown): bigint {
+export function parseSnapshotAmount(value: unknown): bigint {
   // JSON numbers outside the safe integer range may already have lost precision.
   if (typeof value === "string" || (typeof value === "number" && Number.isSafeInteger(value))) {
     return BigInt(value);

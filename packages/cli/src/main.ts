@@ -23,7 +23,7 @@ import {
 } from "@bark/pumpfun";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
-import { parseHolderConfig, parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
+import { parseHolderConfig, parseRiskConfig, parseSnapshotAmount, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
 import { renderResolution, exitCodeFor } from "./resolve-cmd.js";
 import { renderPageHtml } from "./page-html.js";
 import { describeSource, readAssetCache, writeAssetCache } from "./asset-cache.js";
@@ -868,12 +868,22 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
     // recorded responses, so the command can be exercised without a node
     if (!existsSync(fixturePath)) fail("holders: no such fixture: " + fixturePath, 2);
     try {
-      const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { supply?: { amount?: string; decimals?: number }; largest?: Array<{ address?: string; amount?: string }> };
-      if (typeof fixture.supply?.amount !== "string" || typeof fixture.supply?.decimals !== "number" || !Array.isArray(fixture.largest)) {
+      const fixture: unknown = JSON.parse(readFileSync(fixturePath, "utf8"));
+      if (typeof fixture !== "object" || fixture === null ||
+          !("supply" in fixture) || typeof fixture.supply !== "object" || fixture.supply === null ||
+          !("amount" in fixture.supply) || typeof fixture.supply.amount !== "string" ||
+          !("decimals" in fixture.supply) || typeof fixture.supply.decimals !== "number" ||
+          !("largest" in fixture) || !Array.isArray(fixture.largest)) {
         fail("holders: fixture needs supply.amount, supply.decimals and a largest array", 2);
       }
-      supply = { amount: fixture.supply.amount, decimals: fixture.supply.decimals };
-      largest = fixture.largest.map((account) => ({ address: String(account.address), amount: String(account.amount) }));
+      supply = { amount: parseSnapshotAmount(fixture.supply.amount).toString(), decimals: fixture.supply.decimals };
+      largest = fixture.largest.map((account: unknown) => {
+        if (typeof account !== "object" || account === null ||
+            !("address" in account) || typeof account.address !== "string" || !("amount" in account)) {
+          fail("holders: fixture largest entries need an address string and an amount", 2);
+        }
+        return { address: account.address, amount: parseSnapshotAmount(account.amount).toString() };
+      });
     } catch (error) {
       if (error instanceof Error && error.message.startsWith("holders:")) throw error;
       fail("holders: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
