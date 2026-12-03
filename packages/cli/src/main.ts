@@ -30,7 +30,8 @@ import { describeSource, readAssetCache, writeAssetCache } from "./asset-cache.j
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { decodeMoonshotCurve, spreadAlert, decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, moonshotSold, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
 import { findOriginPrograms, labelPrograms } from "@bark/market-intel";
 import { renderDemoPage } from "@bark/tokenpage";
@@ -425,20 +426,40 @@ async function runLabel(args: string[]): Promise<void> {
     const store = valueOf("--store");
     const labelsFile = valueOf("--labels");
     if (store.length === 0 || labelsFile.length === 0) fail("label export needs --store and --labels", 2);
-    const parsed = parseLabels(existsSync(labelsFile) ? readFileSync(labelsFile, "utf8") : "");
-    for (const problem of parsed.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
-    const stored = readStoredMints(existsSync(store) ? readFileSync(store, "utf8") : "");
-    const join = joinDataset(stored, parsed.records);
-    const out = valueOf("--out");
-    const lines = join.rows.map((row) => JSON.stringify(row)).join(String.fromCharCode(10));
-    if (out.length > 0) {
-      writeFileSync(out, lines + (lines.length > 0 ? String.fromCharCode(10) : ""));
-      process.stdout.write(renderJoin(join, store, labelsFile) + String.fromCharCode(10));
-    } else {
-      if (lines.length > 0) process.stdout.write(lines + String.fromCharCode(10));
-      process.stderr.write(renderJoin(join, store, labelsFile) + String.fromCharCode(10));
+    try {
+      // Both sources are required; a missing or unreadable file is not an empty dataset.
+      const parsed = parseLabels(readFileSync(labelsFile, "utf8"));
+      const stored = readStoredMints(readFileSync(store, "utf8"));
+      for (const problem of parsed.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
+      const dataset = joinDataset(stored, parsed.records);
+      const summary = renderJoin(dataset, store, labelsFile) + String.fromCharCode(10);
+      if (parsed.problems.length > 0 || dataset.malformedStoreLines > 0 || dataset.labelsWithoutTrades.length > 0) {
+        process.stderr.write(summary);
+        process.exitCode = 1;
+        return;
+      }
+      const out = valueOf("--out");
+      const lines = dataset.rows.map((row) => JSON.stringify(row)).join(String.fromCharCode(10));
+      const content = lines.length > 0 ? lines + String.fromCharCode(10) : "";
+      if (out.length > 0) {
+        // Stage on the same filesystem so a failed write cannot truncate the old export.
+        const temporary = mkdtempSync(join(dirname(out), ".label-export-"));
+        try {
+          const staged = join(temporary, "dataset.jsonl");
+          const mode = (statSync(out, { throwIfNoEntry: false })?.mode ?? 0o666) & 0o777;
+          writeFileSync(staged, content, { mode });
+          renameSync(staged, out);
+        } finally {
+          rmSync(temporary, { recursive: true, force: true });
+        }
+        process.stdout.write(summary);
+      } else {
+        process.stdout.write(content);
+        process.stderr.write(summary);
+      }
+    } catch (error) {
+      fail("label export: " + (error instanceof Error ? error.message : String(error)), 1);
     }
-    if (parsed.problems.length > 0 || join.labelsWithoutTrades.length > 0) process.exitCode = 1;
     return;
   }
 
