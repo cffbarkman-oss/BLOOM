@@ -53,6 +53,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/integration](packages/integration) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues |
 | [@bark/labels](packages/labels) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | none |
 | [@bark/launch](packages/launch) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | none |
+| [@bark/ledger](packages/ledger) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | none |
 | [@bark/lifecycle](packages/lifecycle) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | none |
 | [@bark/market-intel](packages/market-intel) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | @bark/solana |
 | [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |
@@ -117,7 +118,7 @@ npm run build
 npm test
 ~~~
 
-All 1258 tests run offline. No API keys, no RPC endpoint, no network.
+All 1284 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

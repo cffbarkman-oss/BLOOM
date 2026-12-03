@@ -1,0 +1,25 @@
+{
+  "name": "@bark/ledger",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@bark/launch": "0.1.0",
+    "@bark/rewards": "0.1.0",
+    "@bark/project": "0.1.0"
+  }
+}

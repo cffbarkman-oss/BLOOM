@@ -120,6 +120,9 @@
     },
     {
       "path": "./packages/projection"
+    },
+    {
+      "path": "./packages/ledger"
     }
   ]
 }

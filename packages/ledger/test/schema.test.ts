@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const records = readFileSync(new URL("../../migrations/001_records.sql", import.meta.url), "utf8");
+const immutability = readFileSync(new URL("../../migrations/002_append_only.sql", import.meta.url), "utf8");
+
+test("reference SQL defines all four record tables and mutation-denial triggers", () => {
+  for (const table of ["journal_entries", "entitlements", "accrual_periods", "claim_receipts"]) {
+    assert.match(records, new RegExp("CREATE TABLE ledger_" + table + " \\("));
+    assert.match(immutability, new RegExp("BEFORE UPDATE OR DELETE ON ledger_" + table + "\\b"));
+    assert.match(immutability, new RegExp("BEFORE TRUNCATE ON ledger_" + table + "\\b"));
+  }
+  assert.match(immutability, /RAISE EXCEPTION 'ledger record history is append-only'/);
+});
+
+test("reference SQL declares receipt and journal ids and idempotency keys unique", () => {
+  for (const table of ["journal_entries", "claim_receipts"]) {
+    const definition = records.split("CREATE TABLE ledger_" + table + " (")[1]!.split("\n);")[0]!;
+    assert.match(definition, /id text PRIMARY KEY/);
+    assert.match(definition, /idempotency_key text NOT NULL UNIQUE/);
+    assert.match(definition, /amount text NOT NULL/);
+  }
+});
