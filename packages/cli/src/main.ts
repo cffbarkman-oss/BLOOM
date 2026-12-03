@@ -367,26 +367,46 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
   const engine = createEngine({ rules, channels: [channel] });
   const outcomes = [];
   let malformed = 0;
+  let skippedNonTrade = 0;
   for (const line of readFileSync(storePath, "utf8").split(String.fromCharCode(10))) {
     const trimmed = line.trim();
     if (trimmed.length === 0) continue;
     try {
-      const record = JSON.parse(trimmed) as { id?: unknown; mint?: unknown; blockTime?: unknown; payload?: { quoteSize?: unknown; trader?: unknown } | null };
-      if (typeof record.mint !== "string") {
+      const record = JSON.parse(trimmed) as { id?: unknown; kind?: unknown; mint?: unknown; blockTime?: unknown; payload?: { quoteSize?: unknown; trader?: unknown } | null };
+      switch (record.kind) {
+        case "trade": break;
+        case "launch":
+        case "graduation":
+        case "liquidity":
+        case "settlement":
+        case "fee-claim":
+          skippedNonTrade += 1;
+          continue;
+        default:
+          malformed += 1;
+          continue;
+      }
+      const { mint, blockTime: at, payload } = record;
+      const quote = payload?.quoteSize;
+      const wallet = payload?.trader;
+      // Validate before entering the engine, which consumes dedupe and first-touch state.
+      // The timestamp must also be representable as a Date for the delivery message.
+      if (typeof mint !== "string" || mint.trim().length === 0 ||
+          typeof quote !== "string" || !/^[0-9]+$/.test(quote) ||
+          typeof at !== "number" || at <= 0 || !Number.isFinite(new Date(at * 1000).getTime()) ||
+          (wallet !== undefined && (typeof wallet !== "string" || wallet.trim().length === 0))) {
         malformed += 1;
         continue;
       }
-      const quoteSize = typeof record.payload?.quoteSize === "string" ? BigInt(record.payload.quoteSize) : 0n;
-      const at = typeof record.blockTime === "number" ? record.blockTime : 0;
-      const wallet = typeof record.payload?.trader === "string" ? record.payload.trader : undefined;
-      const eventKey = typeof record.id === "string" ? record.id : String(at) + ":" + record.mint;
-      outcomes.push(await engine.handle({ mint: record.mint, quoteSize, at, ...(wallet !== undefined ? { wallet } : {}) }, eventKey));
+      const quoteSize = BigInt(quote);
+      const eventKey = typeof record.id === "string" ? record.id : String(at) + ":" + mint;
+      outcomes.push(await engine.handle({ mint, quoteSize, at, ...(wallet !== undefined ? { wallet } : {}) }, eventKey));
     } catch {
       malformed += 1;
     }
   }
 
-  const summary = summarizeDryRun(outcomes);
+  const summary = summarizeDryRun(outcomes, rules.map((rule) => rule.id));
   let previews: Array<{ kind: string; url: string; body: unknown }> = [];
   if (preview.kind.length > 0) {
     try {
@@ -407,11 +427,12 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
     }
   }
   if (json) {
-    process.stdout.write(JSON.stringify({ ...summary, malformedStoreLines: malformed, previews }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ ...summary, malformedStoreLines: malformed, skippedNonTradeLines: skippedNonTrade, previews }, null, 2) + String.fromCharCode(10));
     return;
   }
   process.stdout.write(renderDryRun(summary, rulesPath, storePath) + String.fromCharCode(10));
   for (const item of previews) process.stdout.write("preview " + item.kind + " " + item.url + String.fromCharCode(10) + JSON.stringify(item.body) + String.fromCharCode(10));
+  if (skippedNonTrade > 0) process.stdout.write("  skipped non-trade store lines " + skippedNonTrade + " (not evaluated)" + String.fromCharCode(10));
   if (malformed > 0) process.stdout.write("  malformed store lines " + malformed + " (ignored, not evaluated)" + String.fromCharCode(10));
 }
 

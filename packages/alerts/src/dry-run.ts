@@ -44,10 +44,10 @@ export interface DryRunSummary {
  * Summarise a batch as if it had run for real.
  *
  * The point is the shape of the answer: per rule, how often it fired and why it did not. A rule that
- * never fires and never suppresses anything is not configured - it is watching an address no event
- * mentions, which is a different problem from being too strict.
+ * never fires and never suppresses anything has not seen an event, which is a different problem
+ * from being too strict. Include configured rules even when there are no outcomes.
  */
-export function summarizeDryRun(outcomes: EngineOutcome[]): DryRunSummary {
+export function summarizeDryRun(outcomes: EngineOutcome[], configuredRuleIds: readonly string[] = []): DryRunSummary {
   const perRule = new Map<string, RuleSummary>();
   let events = 0;
   let duplicates = 0;
@@ -61,6 +61,8 @@ export function summarizeDryRun(outcomes: EngineOutcome[]): DryRunSummary {
     perRule.set(ruleId, created);
     return created;
   };
+
+  for (const ruleId of configuredRuleIds) ensure(ruleId);
 
   for (const outcome of outcomes) {
     if (outcome.duplicate) {

@@ -11,18 +11,24 @@ const MINT = "11111111111111111111111111111111";
 const WALLET = "So11111111111111111111111111111111111111112";
 const RULE = { id: "min", source: { kind: "token", mint: MINT } };
 
+function trade(quoteSize = "1") {
+  return { id: "trade-1", kind: "trade", mint: MINT, blockTime: 1, payload: { quoteSize, trader: WALLET } };
+}
+
 function fixture(t: TestContext, quoteSize = "1") {
+  return storeFixture(t, [JSON.stringify(trade(quoteSize))]);
+}
+
+function storeFixture(t: TestContext, lines: string[]) {
   const dir = mkdtempSync(join(tmpdir(), "bark-alerts-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const rules = join(dir, "rules.json");
   const store = join(dir, "events.jsonl");
-  writeFileSync(store, JSON.stringify({
-    id: "trade-1", mint: MINT, blockTime: 1, payload: { quoteSize, trader: WALLET },
-  }) + "\n");
-  return (rulesJson: string) => {
+  writeFileSync(store, lines.join("\n") + "\n");
+  return (rulesJson: string, flags = ["--json"]) => {
     writeFileSync(rules, rulesJson);
     const result = spawnSync(process.execPath, [
-      CLI, "alerts", "--rules", rules, "--store", store, "--json",
+      CLI, "alerts", "--rules", rules, "--store", store, ...flags,
     ], { encoding: "utf8", timeout: 10_000, env: {} });
     assert.ifError(result.error);
     return result;
@@ -111,4 +117,83 @@ test("alert dry run accepts omitted options and valid zero and boolean options",
   ]));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).wouldDeliver, 3);
+});
+
+test("alert dry run skips non-trades before evaluating first-touch rules", (t) => {
+  const event = { ...trade("25"), blockTime: 2 };
+  const run = storeFixture(t, [
+    JSON.stringify({
+      id: "graduation-1", kind: "graduation", mint: MINT, blockTime: 1, payload: { label: "graduation" },
+    }),
+    JSON.stringify({ id: "liquidity-1", kind: "liquidity", blockTime: 1, payload: {} }),
+    JSON.stringify(event),
+    JSON.stringify(event),
+  ]);
+  const rules = JSON.stringify([{ ...RULE, firstTouchOnly: true }]);
+  const result = run(rules, ["--json", "--channel", "webhook", "--webhook", "https://example.invalid/alerts"]);
+  assert.equal(result.status, 0, result.stderr);
+  const summary = JSON.parse(result.stdout);
+  assert.equal(summary.events, 1);
+  assert.equal(summary.duplicates, 1);
+  assert.equal(summary.skippedNonTradeLines, 2);
+  assert.equal(summary.malformedStoreLines, 0);
+  assert.equal(summary.wouldDeliver, 1);
+  assert.deepEqual(summary.perRule, [{ ruleId: "min", fired: 1, suppressed: [] }]);
+  assert.equal(summary.previews.length, 1);
+  assert.equal(summary.previews[0].body.at, 2);
+  assert.match(summary.previews[0].body.message, /quote 25/);
+
+  const human = run(rules, []);
+  assert.equal(human.status, 0, human.stderr);
+  assert.match(human.stdout, /skipped non-trade store lines 2/);
+});
+
+test("alert dry run ignores malformed trades without consuming alert state", (t) => {
+  const event = trade();
+  const malformed = [
+    ...[undefined, null, 1, "", " ", "-1", "1.5", "0x10"].map((quoteSize) => ({
+      ...event, payload: { quoteSize },
+    })),
+    ...[undefined, null, "1", 0, -1, 1e13].map((blockTime) => ({ ...event, blockTime })),
+    { ...event, payload: null },
+    { ...event, payload: { quoteSize: "1", trader: 1 } },
+    { ...event, mint: "" },
+    { ...event, kind: undefined },
+    { ...event, kind: "unknown" },
+    null,
+  ].map((record) => JSON.stringify(record));
+  malformed.push(JSON.stringify(event).replace('"blockTime":1', '"blockTime":1e400'), "not JSON");
+  const run = storeFixture(t, [
+    ...malformed,
+    // Absence of trader is allowed, and zero is a valid decimal-string quote amount.
+    JSON.stringify({ ...event, payload: { quoteSize: "0" } }),
+  ]);
+  const rules = JSON.stringify([{ ...RULE, firstTouchOnly: true }]);
+  const result = run(rules);
+  assert.equal(result.status, 0, result.stderr);
+  const summary = JSON.parse(result.stdout);
+  assert.equal(summary.events, 1);
+  assert.equal(summary.duplicates, 0);
+  assert.equal(summary.skippedNonTradeLines, 0);
+  assert.equal(summary.malformedStoreLines, malformed.length);
+  assert.equal(summary.wouldDeliver, 1);
+  assert.deepEqual(summary.perRule, [{ ruleId: "min", fired: 1, suppressed: [] }]);
+});
+
+test("alert dry run reports every configured rule for an empty store", (t) => {
+  const run = storeFixture(t, []);
+  const rules = JSON.stringify([RULE, { id: "wallet", source: { kind: "wallet", address: WALLET } }]);
+  const result = run(rules);
+  assert.equal(result.status, 0, result.stderr);
+  const summary = JSON.parse(result.stdout);
+  assert.equal(summary.events, 0);
+  assert.equal(summary.wouldDeliver, 0);
+  assert.deepEqual(summary.perRule, [
+    { ruleId: "min", fired: 0, suppressed: [] },
+    { ruleId: "wallet", fired: 0, suppressed: [] },
+  ]);
+  const human = run(rules, []);
+  assert.equal(human.status, 0, human.stderr);
+  assert.match(human.stdout, /rules  2 from/);
+  assert.match(human.stdout, /no event mentions what these rules watch[^\n]*\n    min\n    wallet/);
 });
