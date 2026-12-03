@@ -110,12 +110,15 @@ const ORDER: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
 export function composeTokenPage(input: TokenPageInput): TokenPage {
   assertCandles(input.candles);
 
-  const costSum = input.cost.priorityLamports + input.cost.rentLamports;
-  if (costSum < 0n) {
+  if (input.cost.priorityLamports < 0n || input.cost.rentLamports < 0n) {
     throw new Error("cost components cannot be negative");
   }
-  if (input.cost.platformFeeBps < 0 || input.cost.platformFeeBps > 10_000) {
-    throw new Error("platform fee must be within 0..10000 bps");
+  const costSum = input.cost.priorityLamports + input.cost.rentLamports;
+  if (input.cost.totalLamports < costSum) {
+    throw new Error("total cost cannot be below the sum of its known components");
+  }
+  if (!Number.isInteger(input.cost.platformFeeBps) || input.cost.platformFeeBps < 0 || input.cost.platformFeeBps > 10_000) {
+    throw new Error("platform fee must be an integer within 0..10000 bps");
   }
 
   const from = input.window?.from ?? input.candles[0]?.time ?? 0;
