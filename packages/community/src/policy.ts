@@ -1,0 +1,75 @@
+import { readFileSync } from "node:fs";
+import { validateAllowedHosts } from "./sanitize.js";
+import type { CommunityPost } from "./types.js";
+
+/** Local pilot limits, not final product policy. Length is UTF-16 code units. */
+export interface ChatPolicy {
+  readonly status: "PREFERRED planning values, not final";
+  readonly maxChatLength: number;
+  readonly maxAnnouncementLength: number;
+  readonly maxLinks: number;
+  readonly maxPostsPerWindow: number;
+  readonly rateWindowSeconds: number;
+  readonly duplicateWindowSeconds: number;
+  readonly allowedHosts: readonly string[];
+}
+
+const fields = [
+  "status", "maxChatLength", "maxAnnouncementLength", "maxLinks",
+  "maxPostsPerWindow", "rateWindowSeconds", "duplicateWindowSeconds", "allowedHosts",
+] as const satisfies readonly (keyof ChatPolicy)[];
+
+function integer(value: unknown, name: string, min: number, max: number): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min || value > max) {
+    throw new Error("Invalid policy field: " + name);
+  }
+  return value;
+}
+
+export function parseChatPolicy(value: unknown): ChatPolicy {
+  if (!value || typeof value !== "object" ||
+      (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
+    throw new Error("Expected plain chat policy");
+  }
+  const raw = value as Record<string, unknown>;
+  if (Reflect.ownKeys(raw).length !== fields.length || !fields.every(field => Object.hasOwn(raw, field)) ||
+      raw.status !== "PREFERRED planning values, not final" || !Array.isArray(raw.allowedHosts)) {
+    throw new Error("Invalid chat policy fields or planning status");
+  }
+  validateAllowedHosts(raw.allowedHosts);
+  return Object.freeze({
+    status: raw.status,
+    maxChatLength: integer(raw.maxChatLength, "maxChatLength", 1, 16_000),
+    maxAnnouncementLength: integer(raw.maxAnnouncementLength, "maxAnnouncementLength", 1, 16_000),
+    maxLinks: integer(raw.maxLinks, "maxLinks", 0, 20),
+    maxPostsPerWindow: integer(raw.maxPostsPerWindow, "maxPostsPerWindow", 1, 1000),
+    rateWindowSeconds: integer(raw.rateWindowSeconds, "rateWindowSeconds", 1, 86_400),
+    duplicateWindowSeconds: integer(raw.duplicateWindowSeconds, "duplicateWindowSeconds", 1, 86_400),
+    allowedHosts: Object.freeze([...raw.allowedHosts] as string[]),
+  });
+}
+
+export function loadChatPolicy(path: string | URL = new URL("../../../../config/community.json", import.meta.url)): ChatPolicy {
+  return parseChatPolicy(JSON.parse(readFileSync(path, "utf8")));
+}
+
+export interface ContentDecision {
+  readonly decision: "allow" | "hold" | "deny";
+  readonly reasons: readonly string[];
+}
+
+/** TODO(Q04): impersonation, link-safety and anti-scam rules and review flow.
+ * Allow means structurally admissible, never verified or safe. Holds do not post. */
+export interface ContentPolicy {
+  decide(post: CommunityPost): ContentDecision;
+}
+
+/** No claims of safety; URL-like text and clickable links need an explicit future policy. */
+export const conservativeContentPolicy: ContentPolicy = Object.freeze({
+  decide(post: CommunityPost): ContentDecision {
+    if (post.content.some(node => node.kind === "link" || /(?:https?:\/\/|www\.)/i.test(node.text))) {
+      return { decision: "hold", reasons: ["Q04 link safety unavailable"] };
+    }
+    return { decision: "allow", reasons: ["structural admission only; Q04 content safety and identity not evaluated"] };
+  },
+});

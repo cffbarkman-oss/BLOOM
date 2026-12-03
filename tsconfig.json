@@ -123,6 +123,9 @@
     },
     {
       "path": "./packages/ledger"
+    },
+    {
+      "path": "./packages/community"
     }
   ]
 }

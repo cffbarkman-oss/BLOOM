@@ -14,7 +14,7 @@ surface with authentication, and an evaluation harness.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,158 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 32 targets. The code is **41 packages and 1313 tests**, all offline (1284
+coverage audit of all 32 targets. The code is **42 packages and 1346 tests**, all offline (1317
 passing and 29 explicitly pending TODO tests, no failures). Pump.fun is a reference venue only;
 the product decision Q01 remains undecided.
 
