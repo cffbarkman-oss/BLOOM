@@ -226,9 +226,10 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       }
       // Commit poll state only when the whole batch is ready to return. If any fetch throws,
       // the next poll must still be able to deliver the transactions fetched before the failure.
-      for (const entry of fresh) {
-        seen.add(entry.signature);
-        order.push(entry.signature);
+      // A null result stays eligible for retry while its signature is in the recent window.
+      for (const transaction of transactions) {
+        seen.add(transaction.signature);
+        order.push(transaction.signature);
       }
       sampled = batchSampled;
       while (order.length > remember) {

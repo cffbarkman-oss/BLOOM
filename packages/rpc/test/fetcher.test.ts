@@ -183,6 +183,40 @@ test("a failed poll does not lose transactions fetched before the failure", asyn
   assert.deepEqual(await fetcher.fetchBatch(), [], "transactions are not delivered again");
 });
 
+test("the fetcher retries a transaction that was temporarily unavailable", async () => {
+  let available = false;
+  const fetcher = createRpcFetcher({
+    url: "https://rpc.test",
+    address: "ADDR",
+    fetchImpl: mockRpc({
+      signatures: [
+        { signature: "sig-b", slot: 12, blockTime: 1_700_000_120, err: null },
+        { signature: "sig-a", slot: 11, blockTime: 1_700_000_060, err: null },
+      ],
+      transaction: (signature) => {
+        if (signature === "sig-a" && !available) return null;
+        return {
+          slot: signature === "sig-b" ? 12 : 11,
+          blockTime: 1_700_000_120,
+          transaction: { message: { accountKeys: ["A", "MINT"] } },
+          meta: { err: null, logMessages: [], innerInstructions: [] },
+        };
+      },
+    }),
+  });
+
+  const first = await fetcher.fetchBatch();
+  assert.deepEqual(first.map((t) => t.signature), ["sig-b"]);
+  const seenAfterFirst = fetcher.seen();
+
+  available = true;
+  const retry = await fetcher.fetchBatch();
+  assert.deepEqual(retry.map((t) => t.signature), ["sig-a"], "the unavailable transaction is delivered on retry");
+  assert.equal(seenAfterFirst, 1, "a null result is not remembered");
+  assert.equal(fetcher.seen(), 2);
+  assert.deepEqual(await fetcher.fetchBatch(), [], "transactions are not delivered again");
+});
+
 test("the limiter clamps limits instead of trusting them", async () => {
   const capture: Array<{ url: string; body: unknown }> = [];
   await getSignaturesForAddress({
