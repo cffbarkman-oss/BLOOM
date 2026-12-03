@@ -89,9 +89,13 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
     blockTime: transaction.blockTime ?? null,
   };
   const swaps: AmmSwap[] = [];
-  const seen = new Set<string>();
+  const logs = transaction.meta?.logMessages ?? [];
+  // Invocation logs and inner instructions have distinct occurrence positions.
+  // Bare log fragments instead retain exact-payload deduplication for repeated traces.
+  const deduplicateLogs = !logs.some((line) => /^Program \S+ invoke \[\d+\]$/.test(line));
+  const seenLogSwaps = new Set<string>();
 
-  const ingest = (payload: Uint8Array): void => {
+  const ingest = (payload: Uint8Array, deduplicate: boolean): void => {
     let event: AmmSwapEvent | null;
     try {
       event = decodeSwapEvent(payload);
@@ -101,19 +105,18 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
     if (event === null) {
       return;
     }
-    const swap = toSwap(event, context);
-    const key =
-      swap.pool.toBase58() + ":" + swap.user.toBase58() + ":" + swap.baseAmount.toString();
-    if (!seen.has(key)) {
-      seen.add(key);
-      swaps.push(swap);
+    if (deduplicate) {
+      const key = Buffer.from(payload).toString("base64");
+      if (seenLogSwaps.has(key)) return;
+      seenLogSwaps.add(key);
     }
+    swaps.push(toSwap(event, context));
   };
 
-  for (const line of transaction.meta?.logMessages ?? []) {
+  for (const line of logs) {
     if (line.startsWith("Program data: ")) {
       try {
-        ingest(decodeBase64(line.slice(14)));
+        ingest(decodeBase64(line.slice(14)), deduplicateLogs);
       } catch {
         continue;
       }
@@ -134,7 +137,7 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
           continue;
         }
         if (payload.length > 8 && DISCRIMINATORS.eventCpi === toHex(payload.subarray(0, 8))) {
-          ingest(payload.subarray(8));
+          ingest(payload.subarray(8), false);
         }
       }
     }

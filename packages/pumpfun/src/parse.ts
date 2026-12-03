@@ -222,9 +222,13 @@ export function parsePumpTransaction(
   const trades: PumpTrade[] = [];
   const creates: PumpCreate[] = [];
   const completions: PumpCompletion[] = [];
-  const seenTrades = new Set<string>();
+  // Invocation logs and inner instructions have distinct occurrence positions.
+  // For bare log fragments without that context, retain exact-payload deduplication
+  // for compatibility with callers supplying a repeated trace.
+  const deduplicateLogs = !logs.some((line) => /^Program \S+ invoke \[\d+\]$/.test(line));
+  const seenLogTrades = new Set<string>();
 
-  const ingest = (payload: Uint8Array): void => {
+  const ingest = (payload: Uint8Array, deduplicate: boolean): void => {
     let decoded: ReturnType<typeof decodePumpEvent>;
     try {
       decoded = decodePumpEvent(payload);
@@ -232,12 +236,12 @@ export function parsePumpTransaction(
       return;
     }
     if (decoded.kind === "trade") {
-      const trade = toTrade(decoded.event, context);
-      const key = trade.mint.toBase58() + ":" + trade.user.toBase58() + ":" + trade.solAmount.toString();
-      if (!seenTrades.has(key)) {
-        seenTrades.add(key);
-        trades.push(trade);
+      if (deduplicate) {
+        const key = Buffer.from(payload).toString("base64");
+        if (seenLogTrades.has(key)) return;
+        seenLogTrades.add(key);
       }
+      trades.push(toTrade(decoded.event, context));
       return;
     }
     if (decoded.kind === "create") {
@@ -263,14 +267,14 @@ export function parsePumpTransaction(
       continue;
     }
     try {
-      ingest(decodeBase64(line.slice(PROGRAM_DATA_PREFIX.length)));
+      ingest(decodeBase64(line.slice(PROGRAM_DATA_PREFIX.length)), deduplicateLogs);
     } catch {
       continue;
     }
   }
 
   if (trades.length === 0 && creates.length === 0) {
-    collectFromInnerInstructions(transaction, options, ingest);
+    collectFromInnerInstructions(transaction, options, (payload) => ingest(payload, false));
   }
 
   return {
