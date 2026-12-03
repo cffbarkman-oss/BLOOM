@@ -70,11 +70,22 @@ export interface AuditAgreement {
   kappa: number | null;
 }
 
+function isVerdict(value: unknown): value is AuditRecord["verdict"] {
+  return value === "rug" || value === "survivor" || value === "unclear";
+}
+
 export function auditAgreement(
   human: Array<{ mint: string; verdict: "rug" | "survivor" | "unclear" }>,
   key: Array<{ mint: string; rule: "rug" | "survivor" | "unclear" }>,
 ): AuditAgreement {
-  const byMint = new Map(key.map((entry) => [entry.mint, entry.rule]));
+  if (human.length !== key.length) throw new Error("audit sheet and key must have the same number of rows");
+  const byMint = new Map<string, AuditRecord["verdict"]>();
+  for (const entry of key) {
+    if (typeof entry?.mint !== "string" || entry.mint.trim() === "") throw new Error("invalid key mint");
+    if (!isVerdict(entry.rule)) throw new Error("invalid rule verdict for mint " + entry.mint);
+    if (byMint.has(entry.mint)) throw new Error("duplicate key mint " + entry.mint);
+    byMint.set(entry.mint, entry.rule);
+  }
   const disagreements: Array<{ mint: string; rule: string; human: string }> = [];
   let total = 0;
   let agree = 0;
@@ -83,8 +94,12 @@ export function auditAgreement(
   let ruleRug = 0;
   let humanRug = 0;
   for (const entry of human) {
+    if (typeof entry?.mint !== "string" || entry.mint.trim() === "") throw new Error("invalid human mint");
+    if (!isVerdict(entry.verdict)) throw new Error("invalid human verdict for mint " + entry.mint + ": expected rug, survivor or unclear");
     const rule = byMint.get(entry.mint);
-    if (rule === undefined) continue;
+    if (rule === undefined) throw new Error("no unused key row for mint " + entry.mint + " (unmatched or duplicate human mint)");
+    // Equal row counts and consuming each key row once ensure a one-to-one match.
+    byMint.delete(entry.mint);
     total += 1;
     if (rule === entry.verdict) agree += 1;
     else disagreements.push({ mint: entry.mint, rule, human: entry.verdict });
