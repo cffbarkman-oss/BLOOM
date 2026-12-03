@@ -193,12 +193,13 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
 
       const fresh = signatures.filter((entry) => !seen.has(entry.signature)).reverse();
       const transactions: RpcTransactionLike[] = [];
+      let batchSampled = sampled;
       for (const entry of fresh) {
         const transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl });
         if (transaction !== null) {
           // one extra request in N, and the value is labelled as a sample rather than a census
-          if (sampleEvery > 0 && sampled % sampleEvery === 0) {
-            sampled += 1;
+          if (sampleEvery > 0 && batchSampled % sampleEvery === 0) {
+            batchSampled += 1;
             try {
               const raw = await call<{ transaction: [string, string] } | null>(
                 options.url,
@@ -218,13 +219,18 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
               // a failed sample leaves the version unchecked, which is the honest outcome
             }
           } else if (sampleEvery > 0) {
-            sampled += 1;
+            batchSampled += 1;
           }
           transactions.push(transaction);
         }
+      }
+      // Commit poll state only when the whole batch is ready to return. If any fetch throws,
+      // the next poll must still be able to deliver the transactions fetched before the failure.
+      for (const entry of fresh) {
         seen.add(entry.signature);
         order.push(entry.signature);
       }
+      sampled = batchSampled;
       while (order.length > remember) {
         const evicted = order.shift();
         if (evicted !== undefined) seen.delete(evicted);
