@@ -1,0 +1,108 @@
+import { assertEvents, type EventEnvelope } from "@bark/stream";
+import type { FileEventStore } from "@bark/runner";
+import type { ProjectId, Chain, Timestamp } from "@bark/project";
+import type { LaunchStage } from "@bark/lifecycle";
+
+export type Commitment = "confirmed" | "finalized";
+export type AccountKind = "curve" | "pool" | "global";
+export type FixturePayload =
+  | { readonly type: "account"; readonly accountKind: AccountKind; readonly address: string; readonly dataHex: string }
+  | { readonly type: "stage"; readonly stage: Exclude<LaunchStage, "graduated"> }
+  | { readonly type: "migration"; readonly fromCurve: string }
+  | { readonly type: "trade"; readonly baseSize: bigint; readonly quoteSize: bigint; readonly price?: number; readonly side?: "buy" | "sell" }
+  | { readonly type: "pump-trade"; readonly dataHex: string }
+  | { readonly type: "holders"; readonly snapshotReference: string;
+      readonly accounts: readonly { readonly address: string; readonly amount: string; readonly owner?: string }[];
+      /** Same mint and observation scope as the account list. Decimal base units. */
+      readonly totalSupply?: string };
+
+/** Metadata not supplied by @bark/stream's chain event envelope. */
+export interface FixtureEvent extends EventEnvelope<FixturePayload> {
+  readonly synthetic: true;
+  readonly projectId: ProjectId;
+  readonly chain: Chain;
+  readonly mint: string;
+  readonly programId: string;
+  readonly commitment: Commitment;
+  readonly observedAt: Timestamp;
+}
+
+/** TODO(Q09): field providers and freshness/confidence limits. No live source implemented. */
+export interface EventSource {
+  readonly synthetic: true;
+  read(): readonly FixtureEvent[];
+}
+
+const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+export function isObservationTime(value: unknown): value is Timestamp {
+  return typeof value === "string" && Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString() === value;
+}
+
+export function assertFixtureEvent(event: EventEnvelope): asserts event is FixtureEvent {
+  const candidate = event as Partial<FixtureEvent>;
+  if (candidate.synthetic !== true || !text(candidate.projectId) || !text(candidate.chain) ||
+      !text(candidate.mint) || !text(candidate.programId) ||
+      (candidate.commitment !== "confirmed" && candidate.commitment !== "finalized") ||
+      !isObservationTime(candidate.observedAt) || !text(candidate.signature) ||
+      !["pumpfun", "pumpswap", "bags", "raydium", "meteora", "bark"].includes(candidate.source ?? "") ||
+      !Number.isSafeInteger(candidate.slot) || !Number.isSafeInteger(candidate.index) ||
+      !Number.isSafeInteger(candidate.blockTime) ||
+      !Number.isFinite(new Date(event.blockTime * 1000).getTime()) ||
+      (candidate.pool !== undefined && !text(candidate.pool))) {
+    throw new Error("Expected synthetic event with explicit project identity and observation metadata");
+  }
+  assertEvents([event]);
+  const payload = candidate.payload;
+  if (!payload || typeof payload !== "object") throw new Error("Missing fixture payload");
+  const hex = (v: unknown) => typeof v === "string" && /^(?:[a-fA-F0-9]{2})+$/.test(v);
+  switch (payload.type) {
+    case "account":
+      if (!["curve", "pool", "global"].includes(payload.accountKind) || !text(payload.address) || !hex(payload.dataHex)) break;
+      return;
+    case "stage":
+      if (!["draft", "validated", "funding", "published", "curve-trading", "graduation-pending", "migrating", "direct-pool-created"].includes(payload.stage)) break;
+      return;
+    case "migration":
+      if (event.kind !== "graduation" || !text(event.pool) || !text(payload.fromCurve) || payload.fromCurve === event.pool) break;
+      return;
+    case "trade":
+      if (event.kind !== "trade" || typeof payload.baseSize !== "bigint" || payload.baseSize < 0n ||
+          typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n ||
+          (payload.price !== undefined && (!Number.isFinite(payload.price) || payload.price < 0)) ||
+          (payload.side !== undefined && payload.side !== "buy" && payload.side !== "sell")) break;
+      return;
+    case "pump-trade":
+      if (event.kind !== "trade" || !hex(payload.dataHex)) break;
+      return;
+    case "holders":
+      if (!text(payload.snapshotReference) || !Array.isArray(payload.accounts)) break;
+      return; // The holder adapter verifies row and supply semantics.
+  }
+  throw new Error("Invalid fixture payload for " + event.id);
+}
+
+/** Detached, repeatable fixtures; the same signature may be observed at both commitments. */
+export class FixtureReplaySource implements EventSource {
+  readonly synthetic = true as const;
+  private readonly events: readonly FixtureEvent[];
+
+  constructor(events: readonly EventEnvelope[]) {
+    const snapshot = structuredClone(events);
+    this.events = snapshot.map(event => {
+      assertFixtureEvent(event);
+      return event;
+    });
+  }
+
+  /** TODO(Q08): datastore. FileEventStore is read-only here; use separate fixture stores
+   * for commitments because the underlying store deduplicates by event id alone.
+   * FileEventStore may skip torn lines; never assert complete chain coverage. */
+  static fromStores(...stores: readonly Pick<FileEventStore, "snapshot">[]): FixtureReplaySource {
+    return new FixtureReplaySource(stores.flatMap(store => [...store.snapshot()]));
+  }
+
+  read(): readonly FixtureEvent[] {
+    return structuredClone(this.events);
+  }
+}

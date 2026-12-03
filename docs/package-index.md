@@ -48,6 +48,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 21 | - | #17 |
 | @bark/project | Launchpad project domain, structural validation and append-only repositories. | 50 | - | - |
+| @bark/projection | Offline fixture replay into evidence-qualified project and discovery read models. | 27 | @bark/stream, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel | - |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 75 | @bark/solana | #1, #14 |
 | @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 36 | @bark/solana | #1, #15 |
 | @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 46 | - | - |
@@ -65,4 +66,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 120 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 39 packages, 1231 tests.
+**Totals:** 40 packages, 1258 tests.

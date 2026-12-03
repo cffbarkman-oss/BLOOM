@@ -1,0 +1,47 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../stream"
+    },
+    {
+      "path": "../runner"
+    },
+    {
+      "path": "../pumpfun"
+    },
+    {
+      "path": "../pumpswap"
+    },
+    {
+      "path": "../bags"
+    },
+    {
+      "path": "../venues"
+    },
+    {
+      "path": "../api"
+    },
+    {
+      "path": "../market-intel"
+    },
+    {
+      "path": "../project"
+    },
+    {
+      "path": "../lifecycle"
+    },
+    {
+      "path": "../solana"
+    }
+  ]
+}

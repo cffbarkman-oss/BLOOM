@@ -1,0 +1,33 @@
+{
+  "name": "@bark/projection",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Offline fixture replay into evidence-qualified project and discovery read models.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/stream": "0.1.0",
+    "@bark/runner": "0.1.0",
+    "@bark/pumpfun": "0.1.0",
+    "@bark/pumpswap": "0.1.0",
+    "@bark/bags": "0.1.0",
+    "@bark/venues": "0.1.0",
+    "@bark/api": "0.1.0",
+    "@bark/market-intel": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/project": "0.1.0",
+    "@bark/lifecycle": "0.1.0",
+    "@bark/solana": "0.1.0"
+  }
+}
