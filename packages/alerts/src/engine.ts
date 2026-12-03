@@ -68,9 +68,11 @@ export function createEngine(options: EngineOptions, seenEvents: BoundedSeenSet 
       const fired: string[] = [];
       const suppressed: Array<{ ruleId: string; reason: string }> = [];
       const outcomes: RuleOutcome[] = [];
+      const pending: Array<{ rule: AlertRule; decision: AlertDecision }> = [];
       let sent = 0;
       let failed = 0;
 
+      // Commit every rule's decision before delivery can yield to another event.
       for (const rule of options.rules) {
         const previous = states[rule.id] as AlertState;
         const decision: AlertDecision = evaluateAlert(rule, event, previous);
@@ -80,6 +82,10 @@ export function createEngine(options: EngineOptions, seenEvents: BoundedSeenSet 
         }
         // state advances only for the rule that fired
         states[rule.id] = decision.state;
+        pending.push({ rule, decision });
+      }
+
+      for (const { rule, decision } of pending) {
         const outcome = await deliver(decision, rule, event, options.channels);
         fired.push(rule.id);
         sent += outcome.sent;

@@ -44,6 +44,41 @@ test("first-touch state is per rule, so one rule cannot silence another", async 
   assert.match(second.suppressed.map((entry) => entry.reason).join(" "), /already alerted/);
 });
 
+test("overlapping events preserve first-touch order across rules during slow delivery", async () => {
+  let release!: () => void;
+  const blocked = new Promise<void>((resolve) => { release = resolve; });
+  const deliveries: Array<{ ruleId: string; at: number }> = [];
+  const channel: AlertChannel = {
+    channel: "app",
+    async send(delivery) {
+      deliveries.push({ ruleId: delivery.ruleId, at: delivery.at });
+      if (delivery.ruleId === "a" && delivery.at === 1_000) await blocked;
+      return { channel: "app", ok: true, error: null };
+    },
+  };
+  const engine = createEngine({
+    rules: [rule("a", { firstTouchOnly: true }), rule("b", { firstTouchOnly: true })],
+    channels: [channel],
+  });
+  const first = engine.handle(event(1_000), "e1");
+  const second = engine.handle(event(1_001), "e2");
+  release();
+  const [earlier, later] = await Promise.all([first, second]);
+
+  assert.deepEqual(earlier.fired, ["a", "b"]);
+  assert.equal(earlier.sent, 2);
+  assert.deepEqual(later.fired, []);
+  assert.equal(later.sent, 0);
+  assert.deepEqual(later.suppressed, [
+    { ruleId: "a", reason: "already alerted on this token" },
+    { ruleId: "b", reason: "already alerted on this token" },
+  ]);
+  assert.deepEqual(deliveries, [
+    { ruleId: "a", at: 1_000 },
+    { ruleId: "b", at: 1_000 },
+  ]);
+});
+
 test("a throttled rule reports the reason instead of firing quietly", async () => {
   const { channel } = collector();
   const engine = createEngine({ rules: [rule("a", { throttleSeconds: 600 })], channels: [channel] });
