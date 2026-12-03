@@ -49,6 +49,24 @@ test("unsorted trades land in the right buckets in order", () => {
   assert.equal(candles[2]?.close, 2);
 });
 
+test("unsorted trades use chronological open and close without changing the input", () => {
+  const trades = [trade(130, 4), trade(110, 2), trade(120, 3), trade(100, 1)];
+  const original = [...trades];
+  const candles = buildCandles(trades, "1m");
+  assert.deepEqual(trades, original);
+  assert.deepEqual(candles, [
+    { time: 60, open: 1, high: 2, low: 1, close: 2, volumeBase: 20n, volumeQuote: 200n, trades: 2 },
+    { time: 120, open: 3, high: 4, low: 3, close: 4, volumeBase: 20n, volumeQuote: 200n, trades: 2 },
+  ]);
+});
+
+test("trades with equal timestamps retain their input order", () => {
+  const candles = buildCandles([trade(110, 4), trade(100, 2), trade(110, 3), trade(100, 1)], "1m");
+  assert.deepEqual(candles, [
+    { time: 60, open: 2, high: 4, low: 1, close: 3, volumeBase: 40n, volumeQuote: 400n, trades: 4 },
+  ]);
+});
+
 test("a non-positive price is refused rather than charted", () => {
   assert.throws(() => buildCandles([trade(100, 0)], "1m"), /positive finite/);
   assert.throws(() => buildCandles([trade(-5, 1)], "1m"), /timestamp/);

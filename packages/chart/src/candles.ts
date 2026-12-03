@@ -47,6 +47,7 @@ export function bucketStart(unixSeconds: number, interval: Interval): number {
 
 /**
  * Builds candles from trades, sorted and bucketed. Trades may arrive unsorted.
+ * Equal timestamps retain input order.
  *
  * Buckets with no trades produce no candle. That is deliberate: a synthetic empty bar would draw
  * liquidity that did not exist, which is the chart equivalent of inventing volume.
@@ -54,7 +55,7 @@ export function bucketStart(unixSeconds: number, interval: Interval): number {
 export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
   const buckets = new Map<number, Candle>();
 
-  for (const trade of trades) {
+  for (const trade of [...trades].sort((a, b) => a.timestamp - b.timestamp)) {
     if (!Number.isFinite(trade.price) || trade.price <= 0) {
       throw new Error("trade price must be a positive finite number");
     }
