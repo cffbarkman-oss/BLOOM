@@ -8,6 +8,7 @@ import type { Server } from "node:http";
 import { FileEventStore, runOnce } from "@bark/runner";
 import { issueKey, KeyStore } from "@bark/auth";
 import { createServer } from "../src/server.js";
+import { createMetrics } from "../src/metrics.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const UNREGISTERED = "So11111111111111111111111111111111111111112";
@@ -688,6 +689,41 @@ test("every request produces a record with the route template, not the raw path"
   assert.equal(records[0]?.status, 200);
   assert.equal(records[1]?.route, "/tokens/:mint");
   assert.equal(records[1]?.status, 404);
+});
+
+test("unmatched requests share a single metric and log route label", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-unmatched-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const metrics = createMetrics();
+  const routes: string[] = [];
+  const own = createServer({
+    store: new FileEventStore(join(dir, "events.jsonl")),
+    metrics,
+    sink: (record) => routes.push(record.route),
+  });
+
+  for (const [method, url, expected] of [
+    ["GET", "/heath", 404],
+    ["GET", "/trade", 404],
+    ["POST", "/health", 404],
+    ["GET", "/health", 200],
+    ["GET", "/tokens/example", 404],
+  ] as const) {
+    let status = 0;
+    const res = Object.assign(new EventEmitter(), {
+      writeHead(code: number) { status = code; },
+      end() { res.emit("finish"); res.emit("close"); },
+    });
+    own.emit("request", { method, url, headers: {} }, res);
+    assert.equal(status, expected);
+  }
+
+  assert.deepEqual(routes, ["<unmatched>", "<unmatched>", "<unmatched>", "/health", "/tokens/:mint"]);
+  const snapshot = metrics.snapshot();
+  assert.deepEqual(Object.keys(snapshot.byRoute).sort(), ["/health", "/tokens/:mint", "<unmatched>"]);
+  assert.equal(snapshot.byRoute["<unmatched>"]?.count, 3);
+  assert.equal(snapshot.byRoute["<unmatched>"]?.errors, 3);
+  assert.equal(snapshot.byRoute["/tokens/:mint"]?.errors, 1);
 });
 
 test("an unknown path answers 404 with an error envelope", async () => {

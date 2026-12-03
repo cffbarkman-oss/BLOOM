@@ -20,7 +20,7 @@ import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@b
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { compareEvents } from "@bark/stream";
 import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
-import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
+import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 
 /**
  * What a caller must supply for a token page, plus whether risk was actually checked.
@@ -122,10 +122,10 @@ function svgResponse(res: ServerResponse, body: string, headers: Record<string, 
   res.end(body);
 }
 
-/** The route template for a request, or the raw path when nothing matched. */
+/** The route template for a request, or a fixed label when nothing matched. */
 function routeTemplateFor(method: string, path: string): string {
   const match = matchRoute(method as "GET" | "POST", path);
-  return match === null ? path : match.route.path;
+  return match === null ? UNMATCHED_ROUTE : match.route.path;
 }
 
 function json(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {

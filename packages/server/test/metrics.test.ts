@@ -29,6 +29,23 @@ test("metrics count requests and errors per route", () => {
   assert.equal(snapshot.byRoute["/trades"]?.count, 1);
 });
 
+test("metrics retain only registered route labels and one unmatched bucket", () => {
+  const metrics = createMetrics(2);
+  metrics.record(record());
+  metrics.record(record({ route: "/tokens/:mint", status: 404 }));
+  for (const route of ["/heath", "/trade", "/launch"]) {
+    metrics.record(record({ route, status: 404 }));
+  }
+
+  const snapshot = metrics.snapshot();
+  assert.deepEqual(Object.keys(snapshot.byRoute).sort(), ["/health", "/tokens/:mint", "<unmatched>"]);
+  assert.equal(snapshot.total, 5);
+  assert.equal(snapshot.errors, 4);
+  assert.equal(snapshot.byRoute["<unmatched>"]?.count, 3);
+  assert.equal(snapshot.byRoute["<unmatched>"]?.errors, 3);
+  assert.equal(snapshot.byRoute["<unmatched>"]?.latency.count, 2);
+});
+
 test("percentiles come from the telemetry summary", () => {
   const metrics = createMetrics();
   for (const ms of [1, 2, 3, 4, 100]) metrics.record(record({ durationMs: ms }));

@@ -14,12 +14,15 @@
  * replace with a metrics backend, and they are kept small on purpose.
  */
 
+import { ROUTES } from "@bark/api";
 import { summarize, type Summary } from "@bark/telemetry";
+
+export const UNMATCHED_ROUTE = "<unmatched>";
 
 export interface RequestRecord {
   requestId: string;
   method: string;
-  /** Route template when matched, raw path when not. */
+  /** Registered route template when matched, UNMATCHED_ROUTE when not. */
   route: string;
   status: number;
   durationMs: number;
@@ -45,22 +48,24 @@ export interface ServerMetrics {
 }
 
 /**
- * Keeps a bounded ring of durations per route.
+ * Keeps a bounded ring of durations per registered route, plus one unmatched bucket.
  *
  * Bounded because an unbounded array in a long-running server is a memory leak with a nice name,
  * and because p99 over the last few thousand requests is the useful number anyway.
  */
 export function createMetrics(maxSamplesPerRoute = 2_000): ServerMetrics {
+  const templates = new Set(ROUTES.map((route) => route.path));
   const counts = new Map<string, { count: number; errors: number; durations: number[] }>();
 
   return {
     record(record: RequestRecord): void {
-      const entry = counts.get(record.route) ?? { count: 0, errors: 0, durations: [] };
+      const route = templates.has(record.route) ? record.route : UNMATCHED_ROUTE;
+      const entry = counts.get(route) ?? { count: 0, errors: 0, durations: [] };
       entry.count += 1;
       if (record.status >= 400) entry.errors += 1;
       entry.durations.push(record.durationMs);
       if (entry.durations.length > maxSamplesPerRoute) entry.durations.shift();
-      counts.set(record.route, entry);
+      counts.set(route, entry);
     },
 
     snapshot(): MetricsSnapshot {
