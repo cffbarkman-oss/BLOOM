@@ -114,6 +114,9 @@
     },
     {
       "path": "./packages/quote"
+    },
+    {
+      "path": "./packages/lifecycle"
     }
   ]
 }

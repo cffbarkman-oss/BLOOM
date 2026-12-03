@@ -1,0 +1,23 @@
+{
+  "name": "@bark/lifecycle",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@bark/project": "0.1.0"
+  }
+}
