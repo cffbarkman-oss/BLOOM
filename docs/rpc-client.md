@@ -1,6 +1,6 @@
 # The RPC client
 
-The serve script deliberately shipped without a fetcher. This is it: two calls, the shapes the
+The serve script deliberately shipped without a fetcher. This is it: read-only calls, the shapes the
 indexer reads, and an **injected fetch** so every test runs offline.
 
 ~~~ts
@@ -20,7 +20,8 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember })
 | `result: null` → transaction null, not a throw | fixture |
 | a JSON-RPC error → `RpcError` with its code | fixture |
 | non-JSON body → refused rather than parsed loosely | fixture |
-| the fetcher returns each signature once, oldest first | fixture |
+| the fetcher returns each signature once, oldest slots first | fixture |
+| full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
 That last row is the point of the split. The client is verified; the network is the remaining unknown,
@@ -32,6 +33,11 @@ and it is named in `docs/unverified.json` rather than implied.
 
 `createRpcFetcher` is a **recent-window poll**: recent signatures, fetch the unseen ones, remember
 what it has seen. If the process is down longer than the window, those transactions are missed.
+
+For each distinct fetched slot, the poll also makes one best-effort `getBlock` request for
+signatures only. A signature's position in that full block becomes `transactionIndex`; its position
+in the address window does not. If the block or signature is unavailable, the position remains
+unknown. The indexer uses this metadata to order events, independently of delivery order.
 
 A complete backfill needs `before` pagination and a cursor that survives restarts. That is deployment
 work, and the mnemonic for this repository applies: **a limitation stated is a limitation, a limitation

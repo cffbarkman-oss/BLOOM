@@ -16,6 +16,8 @@ import { dedupe, eventId, orderEvents, type EventEnvelope, type EventSource } fr
 export interface RpcTransaction {
   signature: string;
   slot: number;
+  /** Zero-based position in the full block, absent when the source cannot establish it. */
+  transactionIndex?: number;
   blockTime: number | null;
   transaction: {
     message: { accountKeys: string[] };
@@ -139,12 +141,15 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
       continue;
     }
 
+    const transactionIndex = tx.transactionIndex;
     trades.forEach((trade, index) => {
       events.push({
         id: eventId(tx.signature, index),
         kind: "trade",
         source: options.source,
         slot: tx.slot,
+        ...(transactionIndex !== undefined && Number.isSafeInteger(transactionIndex) && transactionIndex >= 0
+          ? { transactionIndex } : {}),
         index,
         blockTime: tx.blockTime as number,
         signature: tx.signature,

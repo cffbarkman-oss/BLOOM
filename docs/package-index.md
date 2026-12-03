@@ -37,7 +37,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 78 | - | #25 |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
-| @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 12 | @bark/stream | #24 |
+| @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 14 | @bark/stream | #24 |
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 20 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 31 | - | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
@@ -48,17 +48,17 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 66 | @bark/solana | #1, #14 |
 | @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 36 | @bark/solana | #1, #15 |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 21 | - | #8, #12 |
-| @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 14 | @bark/solana | - |
-| @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 30 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
+| @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 17 | @bark/solana | - |
+| @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 32 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 14 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 48 | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/telemetry, @bark/tokenpage | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 49 | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 32 | - | - |
-| @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 25 | @bark/chart | #24 |
+| @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 31 | @bark/chart | #24 |
 | @bark/telemetry | Order timing spans and percentile summaries: measuring the latency users feel. | 7 | - | #20 |
 | @bark/tokenpage | The token page view-model: one typed object every surface renders. | 35 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 123 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 35 packages, 1118 tests.
+**Totals:** 35 packages, 1132 tests.

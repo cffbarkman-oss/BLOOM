@@ -7,7 +7,7 @@
  */
 
 import type { Trade } from "@bark/chart";
-import type { EventEnvelope } from "./events.js";
+import { orderEvents, type EventEnvelope } from "./events.js";
 
 /** The payload a trade event must carry for a chart to consume it. */
 export interface TradePayload {
@@ -42,7 +42,7 @@ export function tradeFromEvent(event: EventEnvelope<TradePayload>): Trade {
   };
 }
 
-/** Converts a batch, dropping non-trade events rather than failing the whole batch. */
+/** Converts a batch in replay order, dropping non-trade events rather than failing the whole batch. */
 export function tradesFromEvents(events: EventEnvelope<TradePayload>[]): Trade[] {
-  return events.filter((e) => e.kind === "trade").map(tradeFromEvent);
+  return orderEvents(events.filter((e) => e.kind === "trade")).map(tradeFromEvent);
 }

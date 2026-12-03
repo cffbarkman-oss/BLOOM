@@ -9,7 +9,7 @@
  * So the indexer emits one envelope type with five properties that make it safe to replay:
  *
  *   id        deterministic, so ingestion is idempotent
- *   order     slot plus intra-slot index, so replay is total
+ *   order     slot, transaction position when known, and event ordinal
  *   source    named, so a decoder bug can be traced to one program
  *   time      blockTime, not wall clock, so history is stable
  *   payload   typed per kind, never a raw blob
@@ -25,7 +25,9 @@ export interface EventEnvelope<T = unknown> {
   kind: EventKind;
   source: EventSource;
   slot: number;
-  /** Transaction index within the slot; orders events that share a slot. */
+  /** Actual transaction position within the block; absent means unknown (including legacy events). */
+  transactionIndex?: number;
+  /** Event occurrence ordinal within the transaction, also used for identity. */
   index: number;
   /** Unix seconds from the block, never the ingest clock. */
   blockTime: number;
@@ -39,6 +41,7 @@ export type EventErrorCode =
   | "empty-signature"
   | "negative-slot"
   | "negative-index"
+  | "invalid-transaction-index"
   | "invalid-time"
   | "unknown-kind"
   | "id-mismatch";
@@ -57,9 +60,13 @@ const KINDS: ReadonlySet<string> = new Set<EventKind>([
   "fee-claim",
 ]);
 
-/** The canonical id for an event. Two different events can never share one. */
+/** The canonical id for an event occurrence. */
 export function eventId(signature: string, index: number): string {
   return signature + ":" + index;
+}
+
+function isOrdinal(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 export function validateEvent(event: EventEnvelope): EventError[] {
@@ -71,7 +78,10 @@ export function validateEvent(event: EventEnvelope): EventError[] {
     errors.push({ code: "negative-slot", message: "slot cannot be negative" });
   }
   if (event.index < 0) {
-    errors.push({ code: "negative-index", message: "transaction index cannot be negative" });
+    errors.push({ code: "negative-index", message: "event ordinal cannot be negative" });
+  }
+  if (event.transactionIndex !== undefined && !isOrdinal(event.transactionIndex)) {
+    errors.push({ code: "invalid-transaction-index", message: "transaction index must be a nonnegative safe integer" });
   }
   if (!Number.isFinite(event.blockTime) || event.blockTime <= 0) {
     errors.push({ code: "invalid-time", message: "blockTime must be a positive unix timestamp" });
@@ -118,14 +128,48 @@ export function dedupe(events: EventEnvelope[]): EventEnvelope[] {
   return unique;
 }
 
+/** Ordering metadata, also accepted from lightweight backfill records. */
+export type EventOrderKey = Pick<EventEnvelope, "id" | "slot" | "transactionIndex">
+  & Partial<Pick<EventEnvelope, "signature" | "index">>;
+
+function occurrenceKey(event: EventOrderKey): { signature: string; index: number } {
+  if (event.signature !== undefined && isOrdinal(event.index)) {
+    return { signature: event.signature, index: event.index };
+  }
+  // Older lightweight backfill records contain only the canonical id. Recover its numeric
+  // event ordinal, not a transaction position. Arbitrary ids still get a stable fallback.
+  const match = /^(.+):(0|[1-9]\d*)$/.exec(event.id);
+  const ordinal = Number(match?.[2]);
+  return {
+    signature: event.signature ?? (match !== null && isOrdinal(ordinal) ? match[1] : event.id),
+    index: isOrdinal(event.index) ? event.index : isOrdinal(ordinal) ? ordinal : 0,
+  };
+}
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /**
- * Orders events for replay: by slot, then by transaction index.
- *
- * Stable within a transaction because the index is part of the id; equal ids cannot occur after
- * dedupe, so this comparison is total.
+ * Shared replay order: slot, actual transaction position, then occurrence within a transaction.
+ * Unknown transaction positions sort after known positions, using signature and numeric event
+ * ordinal for deterministic replay only. This fallback is not evidence of chain chronology.
  */
-export function orderEvents(events: EventEnvelope[]): EventEnvelope[] {
-  return [...events].sort((a, b) => (a.slot === b.slot ? a.index - b.index : a.slot - b.slot));
+export function compareEvents(a: EventOrderKey, b: EventOrderKey): number {
+  if (a.slot !== b.slot) return a.slot - b.slot;
+  const aPosition = isOrdinal(a.transactionIndex) ? a.transactionIndex : Infinity;
+  const bPosition = isOrdinal(b.transactionIndex) ? b.transactionIndex : Infinity;
+  if (aPosition !== bPosition) return aPosition < bPosition ? -1 : 1;
+  const aOccurrence = occurrenceKey(a);
+  const bOccurrence = occurrenceKey(b);
+  return compareText(aOccurrence.signature, bOccurrence.signature)
+    || aOccurrence.index - bOccurrence.index
+    || compareText(a.id, b.id);
+}
+
+/** Returns a replay-ordered copy without mutating delivery order. */
+export function orderEvents<T extends EventEnvelope>(events: T[]): T[] {
+  return [...events].sort(compareEvents);
 }
 
 /** Slots missing from a replay window, which usually means a gap in the stream, not a quiet chain. */

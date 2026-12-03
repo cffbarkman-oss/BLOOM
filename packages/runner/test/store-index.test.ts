@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { FileEventStore } from "../src/store.js";
 import type { EventEnvelope } from "@bark/stream";
+import { buildCandles } from "@bark/chart";
 
 const MINT_A = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const MINT_B = "So11111111111111111111111111111111111111112";
@@ -37,6 +38,33 @@ test("trades are indexed by mint and returned oldest first", () => {
     store.tradesFor(MINT_A).map((t) => t.timestamp),
     [1_700_000_001, 1_700_000_002],
   );
+});
+
+test("stored trades and candles follow transaction position before event ordinal within a slot", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const store = new FileEventStore(file);
+  const event = (signature: string, transactionIndex: number, index: number, price: number) => ({
+    ...trade(signature + ":" + index, MINT_A, 2, index),
+    signature,
+    transactionIndex,
+    payload: { price, baseSize: 10n, quoteSize: 10n },
+  });
+  const earlier = [event("z-earlier", 3, 0, 1), event("z-earlier", 3, 1, 2)];
+  const later = [event("a-later", 10, 0, 3), event("a-later", 10, 1, 4)];
+  // Backfilled trades can arrive after live trades from the same slot.
+  store.append(later);
+  store.append(earlier);
+
+  for (const reader of [store, new FileEventStore(file)]) {
+    const trades = reader.tradesFor(MINT_A);
+    assert.deepEqual(trades.map((trade) => trade.price), [1, 2, 3, 4]);
+    const candles = buildCandles(trades, "1m");
+    assert.equal(candles.length, 1);
+    assert.equal(candles[0]?.open, 1);
+    assert.equal(candles[0]?.close, 4);
+    assert.equal(candles[0]?.volumeBase, 40n);
+  }
 });
 
 test("the index is rebuilt from the file on reload", () => {

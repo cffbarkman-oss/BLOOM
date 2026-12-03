@@ -47,7 +47,8 @@ export function bucketStart(unixSeconds: number, interval: Interval): number {
 
 /**
  * Builds candles from trades, sorted and bucketed. Trades may arrive unsorted.
- * Equal timestamps retain input order.
+ * Equal timestamps retain input order; event-backed callers provide replay-ordered trades.
+ * If the source did not establish transaction positions, same-slot open/close may be uncertain.
  *
  * Buckets with no trades produce no candle. That is deliberate: a synthetic empty bar would draw
  * liquidity that did not exist, which is the chart equivalent of inventing volume.

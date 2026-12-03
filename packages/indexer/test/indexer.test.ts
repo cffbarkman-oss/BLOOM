@@ -71,6 +71,39 @@ test("events are ordered by slot regardless of arrival order", () => {
   assert.deepEqual(events.map((e) => e.signature), ["early", "late"]);
 });
 
+test("same-slot transactions keep their trades together in block order, not delivery order", () => {
+  const first = { ...tx({ signature: "z" }), transactionIndex: 0 };
+  const second = { ...tx({ signature: "a" }), transactionIndex: 4 };
+  const options = {
+    source: "pumpfun" as const,
+    decode: () => [
+      { mint: MINT, price: 1, baseSize: 1n, quoteSize: 1n },
+      { mint: MINT, price: 2, baseSize: 1n, quoteSize: 2n },
+    ],
+  };
+  for (const batch of [[first, second], [second, first]]) {
+    const { events } = indexTransactions(batch, options);
+    assert.deepEqual(events.map((e) => e.id), ["z:0", "z:1", "a:0", "a:1"]);
+    assert.deepEqual(events.map((e) => e.index), [0, 1, 0, 1]);
+    assert.deepEqual(events.map((e) => "transactionIndex" in e ? e.transactionIndex : undefined), [0, 0, 4, 4]);
+  }
+});
+
+test("unavailable transaction positions are not invented from batch or trade ordinals", () => {
+  const batch = [tx({ signature: "z" }), tx({ signature: "a" })];
+  const options = {
+    source: "pumpfun" as const,
+    decode: () => [
+      { mint: MINT, price: 1, baseSize: 1n, quoteSize: 1n },
+      { mint: MINT, price: 2, baseSize: 1n, quoteSize: 2n },
+    ],
+  };
+  const { events } = indexTransactions(batch, options);
+  assert.deepEqual(events.map((e) => e.id), ["a:0", "a:1", "z:0", "z:1"]);
+  assert.deepEqual(indexTransactions([...batch].reverse(), options).events, events);
+  assert.ok(events.every((e) => !("transactionIndex" in e)));
+});
+
 test("a null block time is not indexed", () => {
   const { events, stats } = indexTransactions([tx({ blockTime: null })], { source: "pumpfun", decode });
   assert.equal(events.length, 0);

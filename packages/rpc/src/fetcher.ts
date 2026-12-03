@@ -1,15 +1,14 @@
 /**
  * A minimal Solana JSON-RPC client.
  *
- * Only two calls, only the fields the indexer reads. That is deliberate: the more of the RPC surface
- * this package claims, the more of it must be tested, and the indexer needs exactly
- * getSignaturesForAddress and getTransaction.
+ * Only the calls and fields the indexer reads: getSignaturesForAddress, getTransaction and
+ * getBlock (signatures only, to recover transaction positions within the block).
  *
  * No global fetch dependency: the fetch implementation is injected, so every test runs offline
  * against a recorded body and the network is the only thing left unverified.
  */
 
-/** The subset of a getTransaction result the indexer consumes. */
+/** The subset of RPC transaction and ordering metadata the indexer consumes. */
 export interface RpcTransactionLike {
   signature: string;
   /**
@@ -19,6 +18,8 @@ export interface RpcTransactionLike {
    */
   version?: "legacy" | 0 | 1 | "unknown";
   slot: number;
+  /** Zero-based position in the block, when known. Absent means unknown, not zero. */
+  transactionIndex?: number;
   blockTime: number | null;
   transaction: { message: { accountKeys: string[] } };
   meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown } | null;
@@ -151,6 +152,40 @@ export async function getTransaction(
   };
 }
 
+/**
+ * Read the block's ordered list of transaction signatures, not just the ones matching our
+ * address. Some RPCs cannot serve the block; in that case keep the position unknown.
+ */
+async function getBlockPositions(
+  options: { url: string; slot: number; fetchImpl: FetchLike; signal?: AbortSignal },
+): Promise<Map<string, number> | undefined> {
+  try {
+    const result = await call<{ signatures?: unknown } | null>(
+      options.url,
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "getBlock",
+        params: [options.slot, { commitment: "confirmed", transactionDetails: "signatures", rewards: false }],
+      },
+      options.fetchImpl,
+      options.signal,
+    );
+    const signatures = result?.signatures;
+    if (!Array.isArray(signatures)) return undefined;
+
+    const positions = new Map<string, number>();
+    for (const [index, signature] of signatures.entries()) {
+      if (typeof signature !== "string" || signature.length === 0 || positions.has(signature)) return undefined;
+      positions.set(signature, index);
+    }
+    return positions;
+  } catch {
+    options.signal?.throwIfAborted();
+    return undefined;
+  }
+}
+
 export interface RpcFetcherOptions {
   url: string;
   address: string;
@@ -231,6 +266,22 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
             batchSampled += 1;
           }
           transactions.push(transaction);
+        }
+      }
+      // One block lookup per slot per poll, even for a single transaction: others from the
+      // same slot may arrive in later polls. Do not reuse a confirmed block across polls.
+      const bySlot = new Map<number, RpcTransactionLike[]>();
+      for (const transaction of transactions) {
+        const group = bySlot.get(transaction.slot);
+        if (group === undefined) bySlot.set(transaction.slot, [transaction]);
+        else group.push(transaction);
+      }
+      for (const [slot, group] of bySlot) {
+        const positions = await getBlockPositions({ url: options.url, slot, fetchImpl: options.fetchImpl, signal });
+        if (positions === undefined) continue;
+        for (const transaction of group) {
+          const index = positions.get(transaction.signature);
+          if (index !== undefined) transaction.transactionIndex = index;
         }
       }
       // Commit poll state only when the whole batch is ready to return. If any fetch throws,

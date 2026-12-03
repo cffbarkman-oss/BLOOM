@@ -29,3 +29,18 @@ test("replayed events dedupe against live ones and the merge is slot-ordered", (
   assert.deepEqual(merged.map((event) => event.id), ["a:0", "c:2", "b:1"]);
   assert.equal(merged.find((event) => event.id === "b:1")?.payload, "replay");
 });
+
+test("merged same-slot events use transaction position and numeric event ordinals", () => {
+  const first = { id: "z:2", slot: 5, transactionIndex: 0, payload: "first" };
+  const second = { id: "z:10", slot: 5, transactionIndex: 0, payload: "second" };
+  const third = { id: "a:0", slot: 5, transactionIndex: 2, payload: "third" };
+  const expected = ["z:2", "z:10", "a:0"];
+  assert.deepEqual(mergeBackfill([third, second], [first]).map((e) => e.id), expected);
+  assert.deepEqual(mergeBackfill([first], [second, third]).map((e) => e.id), expected);
+});
+
+test("legacy backfill ids retain numeric event ordinals even with no ordering metadata", () => {
+  const live = [{ id: "sig:10", slot: 5, payload: "live" }];
+  const backfilled = [{ id: "sig:2", slot: 5, payload: "replay" }];
+  assert.deepEqual(mergeBackfill(live, backfilled).map((e) => e.id), ["sig:2", "sig:10"]);
+});

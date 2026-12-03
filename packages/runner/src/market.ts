@@ -10,11 +10,11 @@
  * borrowing one from somewhere else.
  */
 
-import type { EventEnvelope } from "@bark/stream";
+import { compareEvents, type EventEnvelope } from "@bark/stream";
 import type { FileEventStore } from "./store.js";
 
 export interface MarketSnapshot {
-  /** Price of the most recent stored trade, absent when there is none. */
+  /** Price of the last stored trade in replay order, absent when there is none. */
   price?: number;
   lastEvent?: { kind: "migration" | "graduation"; at: number };
   now: number;
@@ -31,7 +31,7 @@ export function marketFromStore(store: FileEventStore, mint: string, now: number
   const events = store.all();
   const trades = events
     .filter((event) => event.kind === "trade" && event.mint === mint && event.blockTime <= now)
-    .sort((a, b) => (a.slot === b.slot ? a.index - b.index : a.slot - b.slot));
+    .sort(compareEvents);
 
   const snapshot: MarketSnapshot = { now };
 

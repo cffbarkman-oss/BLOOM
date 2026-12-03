@@ -37,6 +37,13 @@ test("a well-formed event validates", () => {
   assert.deepEqual(validateEvent(event()), []);
 });
 
+test("transaction position may be unknown, but a supplied position must be a nonnegative integer", () => {
+  assert.deepEqual(validateEvent({ ...event(), transactionIndex: 0 }), []);
+  for (const transactionIndex of [-1, 1.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.ok(validateEvent({ ...event(), transactionIndex }).some((e) => e.code === "invalid-transaction-index"));
+  }
+});
+
 test("validation names each malformed field", () => {
   assert.equal(validateEvent(event({ signature: "", id: "" }))[0]?.code, "empty-signature");
   assert.ok(validateEvent(event({ slot: -1 })).some((e) => e.code === "negative-slot"));
@@ -75,6 +82,30 @@ test("ordering is by slot then transaction index", () => {
   assert.deepEqual(ordered.map((e) => e.id), ["a:1", "b:2", "c:0"]);
 });
 
+test("same-slot replay orders by transaction position before event ordinal, independent of delivery", () => {
+  const events = [
+    { ...event({ signature: "a", index: 0 }), transactionIndex: 8 },
+    { ...event({ signature: "z", index: 10 }), transactionIndex: 0 },
+    { ...event({ signature: "a", index: 1 }), transactionIndex: 8 },
+    { ...event({ signature: "z", index: 2 }), transactionIndex: 0 },
+  ];
+  const expected = ["z:2", "z:10", "a:0", "a:1"];
+  assert.deepEqual(orderEvents(events).map((e) => e.id), expected);
+  assert.deepEqual(orderEvents([...events].reverse()).map((e) => e.id), expected);
+});
+
+test("unknown transaction positions have a stable fallback, without interleaving transaction events", () => {
+  const events = [
+    event({ signature: "b", index: 0 }),
+    event({ signature: "a", index: 10 }),
+    { ...event({ signature: "z", index: 1 }), transactionIndex: 0 },
+    event({ signature: "a", index: 2 }),
+  ];
+  const expected = ["z:1", "a:2", "a:10", "b:0"];
+  assert.deepEqual(orderEvents(events).map((e) => e.id), expected);
+  assert.deepEqual(orderEvents([...events].reverse()).map((e) => e.id), expected);
+});
+
 test("gaps are reported, because a missing slot is usually a stream failure", () => {
   const gaps = slotGaps([
     event({ slot: 100, signature: "a", id: "a:0" }),
@@ -111,4 +142,22 @@ test("a mixed batch yields only its trades", () => {
     event({ signature: "sig-3", index: 1, id: "sig-3:1" }),
   ]);
   assert.equal(trades.length, 2);
+});
+
+test("chart trade conversion preserves chain order for equal timestamps", () => {
+  const events = [
+    {
+      ...event({ signature: "a", payload: { price: 3, baseSize: 1n, quoteSize: 3n } }),
+      transactionIndex: 2,
+    },
+    {
+      ...event({ signature: "z", index: 10, payload: { price: 2, baseSize: 1n, quoteSize: 2n } }),
+      transactionIndex: 1,
+    },
+    {
+      ...event({ signature: "z", index: 2, payload: { price: 1, baseSize: 1n, quoteSize: 1n } }),
+      transactionIndex: 1,
+    },
+  ];
+  assert.deepEqual(tradesFromEvents(events).map((t) => t.price), [1, 2, 3]);
 });

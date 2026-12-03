@@ -43,6 +43,18 @@ test("the price is the most recent stored trade", () => {
   assert.equal(marketFromStore(s, MINT, NOW).price, 2.2);
 });
 
+test("the read-only market snapshot uses the last transaction position within a slot", () => {
+  const s = store();
+  const earlier = { ...event({ id: "z:10", signature: "z", index: 10 }), transactionIndex: 1 };
+  const later = {
+    ...event({ id: "a:0", signature: "a", payload: { price: 2.2, baseSize: 10n, quoteSize: 22n } }),
+    transactionIndex: 2,
+  };
+  s.append([later, earlier]);
+  assert.equal(marketFromStore(s, MINT, NOW).price, 2.2);
+  assert.equal(s.tradesFor(MINT).at(-1)?.price, 2.2);
+});
+
 test("a trade for another mint does not set the price", () => {
   const s = store();
   s.append([event({ mint: "So11111111111111111111111111111111111111112" })]);

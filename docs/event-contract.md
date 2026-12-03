@@ -17,7 +17,8 @@ interface EventEnvelope<T> {
   kind: "trade" | "launch" | "graduation" | "liquidity" | "settlement" | "fee-claim";
   source: "pumpfun" | "pumpswap" | "bags" | "raydium" | "meteora" | "bark";
   slot: number;
-  index: number;       // transaction index within the slot
+  transactionIndex?: number; // zero-based position in the full block, if known
+  index: number;       // event ordinal within the transaction
   blockTime: number;   // unix seconds from the block, never the ingest clock
   signature: string;
   mint?: string;
@@ -30,8 +31,11 @@ Five properties do the work:
 
 1. **id is deterministic** (signature:index), so ingestion is idempotent. Retries are normal;
    duplicates must be free rather than an error.
-2. **Ordering is total** - slot, then intra-slot index. A replay produces the same sequence every
-   time, which is what makes debugging possible.
+2. **Ordering uses block position when known** - slot, then transaction position, then event
+   ordinal. A missing `transactionIndex` (including in legacy records) means the transaction's
+   position is unknown, not zero. For deterministic replay, unknown positions sort after known
+   ones in a slot, by signature and numeric event ordinal. This fallback does not establish
+   chronological order between transactions. Event IDs are unchanged.
 3. **source is named**, so a bad number traces to one program rather than "the indexer".
 4. **blockTime comes from the block**, not the ingest clock, so historical charts never shift.
 5. **payload is typed per kind**, never a raw blob. A blob is where schema drift hides.
@@ -60,8 +64,9 @@ tradeFromEvent() converts a trade event into the chart contract and **refuses an
 launch event is not a trade; a trade with a non-positive price or base size is not a trade. Those
 checks exist at the boundary because the alternative is a candle computed from garbage.
 
-tradesFromEvents() drops non-trade events rather than failing the batch, because mixed streams are
-the normal case.
+tradesFromEvents() drops non-trade events and sorts the remaining events before conversion, so
+equal-timestamp chart trades retain the replay order. Without transaction positions, candle
+open and close within a slot are not necessarily chronological.
 
 ---
 
@@ -80,6 +85,7 @@ the normal case.
 
 ## Tests
 
-Eleven tests cover id determinism and uniqueness, per-field validation, whole-batch refusal on one
-bad event, dedupe keeping the first occurrence, total ordering by slot and index, gap detection,
-the trade bridge, refusal of non-trade and impossible trades, and mixed-batch filtering.
+Tests cover id determinism and uniqueness, per-field validation, whole-batch refusal on one
+bad event, dedupe keeping the first occurrence, ordering by slot, transaction position and numeric
+event ordinal (including legacy records and delivery permutations), gap detection, the trade bridge,
+refusal of non-trade and impossible trades, and mixed-batch filtering.

@@ -18,6 +18,7 @@ import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
+import { compareEvents } from "@bark/stream";
 import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
 
@@ -324,7 +325,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const events = store
       .snapshot()
       .filter((event) => event.kind === "trade" && (mint === undefined || event.mint === mint))
-      .sort((a, b) => (b.slot === a.slot ? b.index - a.index : b.slot - a.slot));
+      .sort((a, b) => compareEvents(b, a));
     json(res, 200, paginate(events, limitParam, cursor), headers);
     return;
   }
@@ -504,7 +505,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     // "no launch, graduation or fee-change event is stored", which is different from "no markers"
     const events = store.snapshot().filter((event) => event.mint === mint && event.kind !== "trade");
     const markers = events
-      .sort((a, b) => (a.slot === b.slot ? a.index - b.index : a.slot - b.slot))
+      .sort(compareEvents)
       .map((event) => {
         const payload = event.payload as { label?: string; amount?: string } | undefined;
         return {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Server } from "node:http";
@@ -139,6 +139,41 @@ test("candles come from stored trades", async () => {
   const body = (await response.json()) as { candles: Array<{ trades: number }> };
   assert.equal(response.status, 200);
   assert.ok(body.candles.length >= 1);
+});
+
+test("trade history uses transaction position within a slot", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-server-order-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.jsonl"));
+  const event = (signature: string, transactionIndex: number, index: number, price: number) => ({
+    id: signature + ":" + index,
+    kind: "trade" as const,
+    source: "pumpfun" as const,
+    slot: 100,
+    transactionIndex,
+    index,
+    signature,
+    blockTime: 1_700_000_000,
+    mint: MINT,
+    payload: { price, baseSize: 10n, quoteSize: 10n },
+  });
+  store.append([event("a-later", 10, 0, 3), event("a-later", 10, 1, 4)]);
+  store.append([event("z-earlier", 3, 0, 1), event("z-earlier", 3, 1, 2)]);
+  const own = createServer({ store });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const root = "http://127.0.0.1:" + address.port;
+    const response = await fetch(root + "/trades");
+    assert.equal(response.status, 200);
+    const history = (await response.json()) as { items: Array<{ id: string }> };
+    assert.deepEqual(history.items.map((event) => event.id), [
+      "a-later:1", "a-later:0", "z-earlier:1", "z-earlier:0",
+    ]);
+  } finally {
+    own.close();
+  }
 });
 
 test("a configured label store is served and the missing entry disappears", async () => {

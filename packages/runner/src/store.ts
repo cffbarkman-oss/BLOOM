@@ -12,7 +12,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type { EventEnvelope } from "@bark/stream";
+import { compareEvents, type EventEnvelope } from "@bark/stream";
 import type { Trade } from "@bark/chart";
 
 export interface AppendResult {
@@ -65,8 +65,8 @@ export class FileEventStore {
    * Trades by mint, kept in append order.
    *
    * tradesFor used to scan every event and sort on each call. With a week of indexing that is the
-   * difference between a page and a timeout, and the fix costs one map because appends are already
-   * ordered by slot.
+   * difference between a page and a timeout. Sorting the mint's bucket on read also handles
+   * out-of-order appends from live ingestion and backfill.
    */
   private readonly tradesByMint: Map<string, EventEnvelope[]>;
 
@@ -181,11 +181,11 @@ export class FileEventStore {
     return this.tradesByMint.get(mint)?.length ?? 0;
   }
 
-  /** Trades for one mint, oldest first, in the shape the chart contract expects. */
+  /** Trades for one mint in replay order, in the shape the chart contract expects. */
   tradesFor(mint: string): Trade[] {
     const bucket = this.tradesByMint.get(mint) ?? [];
     return [...bucket]
-      .sort((a, b) => (a.slot === b.slot ? a.index - b.index : a.slot - b.slot))
+      .sort(compareEvents)
       .map((event) => {
         const payload = event.payload as { price: number; baseSize: bigint; quoteSize: bigint };
         return {
