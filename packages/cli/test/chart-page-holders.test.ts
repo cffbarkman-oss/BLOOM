@@ -38,6 +38,14 @@ test("safe numeric amounts remain supported up to the safe integer boundary", ()
   assert.deepEqual(parsed.config, { supply: 9007199254740991n, holders: [{ owner: owner("A"), amount: 9007199254740991n }] });
 });
 
+test("a snapshot whose combined balances exceed supply is refused", () => {
+  for (const [supply, a, b] of [["100", "80", "80"], ["9007199254740992", "9007199254740992", "1"]]) {
+    const parsed = parseHolderConfig({ supply, holders: [{ owner: owner("A"), amount: a }, { owner: owner("B"), amount: b }] });
+    assert.equal(parsed.config, null);
+    assert.match(parsed.problems.join(" "), /holder balances exceed total supply/);
+  }
+});
+
 test("a duplicate owner is refused, because it double-counts their share", () => {
   const parsed = parseHolderConfig({ supply: "1000", holders: [{ owner: owner("A"), amount: "400" }, { owner: owner("A"), amount: "400" }] });
   assert.equal(parsed.config, null);

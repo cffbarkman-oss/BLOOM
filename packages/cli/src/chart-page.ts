@@ -234,8 +234,8 @@ function parseSnapshotAmount(value: unknown): bigint {
  * Read a holder snapshot from a supplied file.
  *
  * Concentration is arithmetic over amounts and supply, so it needs both and invents neither. The
- * parser refuses a missing supply, a non-numeric amount, and a duplicate owner - a duplicated holder
- * double-counts their share, which is the one arithmetic mistake this analysis cannot detect later.
+ * parser refuses a missing supply, a non-numeric amount, a duplicate owner, and balances whose
+ * combined total exceeds the supplied supply.
  */
 export function parseHolderConfig(payload: unknown): HolderParse {
   if (typeof payload !== "object" || payload === null) {
@@ -255,6 +255,7 @@ export function parseHolderConfig(payload: unknown): HolderParse {
   }
   const seen = new Set<string>();
   const holders: HolderBalance[] = [];
+  let observed = 0n;
   for (const entry of record["holders"] as unknown[]) {
     if (typeof entry !== "object" || entry === null) {
       problems.push("holder entry: not an object");
@@ -283,8 +284,10 @@ export function parseHolderConfig(payload: unknown): HolderParse {
     }
     seen.add(owner);
     holders.push({ owner, amount });
+    observed += amount;
   }
   if (holders.length === 0) problems.push("holders: no usable holder entries");
+  if (supply > 0n && observed > supply) problems.push("holders: holder balances exceed total supply");
   return { config: problems.length === 0 ? { supply, holders } : null, problems };
 }
 

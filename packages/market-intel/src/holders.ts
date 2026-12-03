@@ -96,6 +96,7 @@ function mergeBalances(holders: HolderBalance[]): Map<string, bigint> {
  * Excluded owners (liquidity pools, the bonding curve account, burn addresses)
  * must be supplied by the caller: only it knows which accounts on a given mint
  * are infrastructure rather than people.
+ * A positive totalSupply must cover all observed balances, including excluded owners.
  */
 export function analyseConcentration(
   holders: HolderBalance[],
@@ -108,18 +109,23 @@ export function analyseConcentration(
 
   const merged = mergeBalances(holders);
   const entries: HolderBalance[] = [];
+  let snapshotSupply = 0n;
+  let observed = 0n;
   for (const [owner, amount] of merged) {
-    if (exclude.has(owner) || amount <= 0n) {
+    if (amount <= 0n) {
+      continue;
+    }
+    snapshotSupply += amount;
+    if (exclude.has(owner)) {
       continue;
     }
     entries.push({ owner, amount });
+    observed += amount;
+  }
+  if (totalSupply > 0n && snapshotSupply > totalSupply) {
+    throw new RangeError("holder balances exceed total supply");
   }
   entries.sort((a, b) => (a.amount === b.amount ? 0 : a.amount > b.amount ? -1 : 1));
-
-  let observed = 0n;
-  for (const entry of entries) {
-    observed += entry.amount;
-  }
 
   const denominator = totalSupply > 0n ? totalSupply : observed;
   const divisor = denominator > 0n ? Number(denominator) : 0;
