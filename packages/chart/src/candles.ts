@@ -18,6 +18,10 @@ export const INTERVAL_SECONDS: Record<Interval, number> = {
   "1d": 86_400,
 };
 
+export function isInterval(value: unknown): value is Interval {
+  return typeof value === "string" && Object.hasOwn(INTERVAL_SECONDS, value);
+}
+
 export interface Trade {
   /** Unix seconds. */
   timestamp: number;
@@ -47,8 +51,13 @@ export interface Candle {
 
 /** Floor a timestamp to the start of its interval bucket. */
 export function bucketStart(unixSeconds: number, interval: Interval): number {
+  if (!isInterval(interval)) throw new Error("unsupported candle interval");
+  if (!Number.isFinite(unixSeconds) || unixSeconds < 0) {
+    throw new Error("timestamp must be a finite nonnegative number");
+  }
   const size = INTERVAL_SECONDS[interval];
-  return Math.floor(unixSeconds / size) * size;
+  // Subtract the remainder to avoid overflow when rounding large finite timestamps.
+  return unixSeconds - (unixSeconds % size);
 }
 
 /** Incomparable quote amounts and prices must not share a chart series. */
@@ -68,6 +77,7 @@ function assertSingleQuoteMint(entries: readonly { quoteMint?: string }[]): void
  * liquidity that did not exist, which is the chart equivalent of inventing volume.
  */
 export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
+  if (!isInterval(interval)) throw new Error("unsupported candle interval");
   assertSingleQuoteMint(trades);
   const buckets = new Map<number, Candle>();
 
@@ -75,8 +85,9 @@ export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
     if (!Number.isFinite(trade.price) || trade.price <= 0) {
       throw new Error("trade price must be a positive finite number");
     }
-    if (trade.timestamp < 0) {
-      throw new Error("trade timestamp cannot be negative");
+    if (typeof trade.baseSize !== "bigint" || trade.baseSize < 0n ||
+        typeof trade.quoteSize !== "bigint" || trade.quoteSize < 0n) {
+      throw new Error("trade sizes must be nonnegative bigints");
     }
     const time = bucketStart(trade.timestamp, interval);
     const existing = buckets.get(time);
@@ -118,6 +129,7 @@ export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
   assertSingleQuoteMint(candles);
   const merged = new Map<number, Candle>();
   for (const candle of candles) {
+    assertCandle(candle);
     const existing = merged.get(candle.time);
     if (existing === undefined) {
       merged.set(candle.time, { ...candle });
@@ -138,22 +150,36 @@ export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
   return [...merged.values()].sort((a, b) => a.time - b.time);
 }
 
+function assertCandle(candle: Candle): void {
+  if (!Number.isFinite(candle.time) || candle.time < 0) {
+    throw new Error("candle time must be a finite nonnegative number");
+  }
+  if (candle.high < candle.low) {
+    throw new Error("candle high is below its low at " + candle.time);
+  }
+  if (candle.open < candle.low || candle.open > candle.high) {
+    throw new Error("candle open is outside its range at " + candle.time);
+  }
+  if (candle.close < candle.low || candle.close > candle.high) {
+    throw new Error("candle close is outside its range at " + candle.time);
+  }
+  if ([candle.open, candle.high, candle.low, candle.close].some((price) => !Number.isFinite(price) || price <= 0)) {
+    throw new Error("candle prices must be positive finite numbers");
+  }
+  if (typeof candle.volumeBase !== "bigint" || candle.volumeBase < 0n ||
+      typeof candle.volumeQuote !== "bigint" || candle.volumeQuote < 0n) {
+    throw new Error("candle volumes must be nonnegative bigints");
+  }
+}
+
 /** Throws if a series is out of order or internally inconsistent, before it reaches a renderer. */
 export function assertCandles(candles: Candle[]): void {
   assertSingleQuoteMint(candles);
   let previous = -1;
   for (const candle of candles) {
+    assertCandle(candle);
     if (candle.time <= previous) {
       throw new Error("candles must be strictly increasing in time");
-    }
-    if (candle.high < candle.low) {
-      throw new Error("candle high is below its low at " + candle.time);
-    }
-    if (candle.open < candle.low || candle.open > candle.high) {
-      throw new Error("candle open is outside its range at " + candle.time);
-    }
-    if (candle.close < candle.low || candle.close > candle.high) {
-      throw new Error("candle close is outside its range at " + candle.time);
     }
     previous = candle.time;
   }

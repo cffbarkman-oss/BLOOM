@@ -211,6 +211,26 @@ test("candles come from stored trades", async () => {
   assert.ok(body.candles.length >= 1);
 });
 
+async function assertUnsupportedIntervals(route: string) {
+  for (const mint of [MINT, UNREGISTERED]) {
+    for (const interval of ["7m", "", "toString"]) {
+      const response = await fetch(base + "/tokens/" + mint + "/" + route + "?interval=" + interval);
+      assert.equal(response.status, 400, `invalid interval: ${JSON.stringify(interval)}`);
+      const body = (await response.json()) as { error: { code: string; message: string } };
+      assert.equal(body.error.code, "bad_request");
+      assert.match(body.error.message, /1m, 5m, 15m, 1h, 4h, 1d/);
+    }
+  }
+}
+
+test("candles rejects unsupported intervals even without trades", async () => {
+  await assertUnsupportedIntervals("candles");
+});
+
+test("chart.svg rejects unsupported intervals even without trades", async () => {
+  await assertUnsupportedIntervals("chart.svg");
+});
+
 test("trade history uses transaction position within a slot", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "bark-server-order-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

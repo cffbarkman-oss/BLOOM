@@ -6,6 +6,7 @@ import {
   buildCandles,
   mergeCandles,
   type Candle,
+  type Interval,
   type Trade,
 } from "../src/candles.js";
 import { feeChangeMarkers, launchMarker, markersInWindow, reserveMarkers } from "../src/markers.js";
@@ -18,6 +19,36 @@ test("buckets align to the interval", () => {
   assert.equal(bucketStart(1_700_000_045, "1m"), 1_700_000_040);
   assert.equal(bucketStart(1_700_000_045, "5m"), 1_699_999_800);
   assert.equal(bucketStart(1_700_003_999, "1h"), 1_700_002_800);
+});
+
+test("unsupported interval values are refused even for an empty series", () => {
+  for (const value of ["7m", "toString"]) {
+    const interval = value as Interval;
+    assert.throws(() => bucketStart(60, interval), /interval/);
+    assert.throws(() => buildCandles([trade(60, 1)], interval), /interval/);
+    assert.throws(() => buildCandles([], interval), /interval/);
+  }
+});
+
+test("timestamps must be finite and nonnegative", () => {
+  for (const timestamp of [NaN, Infinity, -Infinity, -1]) {
+    assert.throws(() => bucketStart(timestamp, "1m"), /timestamp/);
+    assert.throws(() => buildCandles([trade(timestamp, 1)], "1m"), /timestamp/);
+  }
+  assert.equal(bucketStart(60.5, "1m"), 60);
+  assert.equal(bucketStart(0, "1m"), 0);
+  assert.ok(Number.isFinite(bucketStart(Number.MAX_VALUE, "1m")));
+});
+
+test("trade sizes must be nonnegative bigints", () => {
+  for (const size of [-1n, 1 as unknown as bigint]) {
+    assert.throws(() => buildCandles([trade(60, 1, size, 1n)], "1m"), /size/);
+    assert.throws(() => buildCandles([trade(60, 1, 1n, size)], "1m"), /size/);
+  }
+  const candles = buildCandles([trade(60, 1, 0n, 0n)], "1m");
+  assert.equal(candles[0]?.volumeBase, 0n);
+  assert.equal(candles[0]?.volumeQuote, 0n);
+  assert.doesNotThrow(() => assertCandles(candles));
 });
 
 test("candles carry open, high, low, close and volume", () => {
@@ -107,6 +138,33 @@ test("a broken series is rejected before it reaches a renderer", () => {
   assert.throws(() => assertCandles([...base].reverse()), /increasing/);
   const impossible: Candle = { time: 0, open: 5, high: 1, low: 10, close: 5, volumeBase: 0n, volumeQuote: 0n, trades: 1 };
   assert.throws(() => assertCandles([impossible]), /high is below its low/);
+});
+
+test("invalid candle times, prices and volumes are rejected", () => {
+  const candle = buildCandles([trade(60, 1)], "1m")[0]!;
+  for (const time of [NaN, Infinity, -Infinity, -1]) {
+    assert.throws(() => assertCandles([{ ...candle, time }]), /time/);
+  }
+  for (const field of ["open", "high", "low", "close"] as const) {
+    for (const price of [NaN, Infinity, 0, -1]) {
+      assert.throws(
+        () => assertCandles([{ ...candle, [field]: price }]),
+        /positive finite|high is below its low|outside its range/,
+      );
+    }
+  }
+  for (const field of ["volumeBase", "volumeQuote"] as const) {
+    for (const volume of [-1n, 1 as unknown as bigint]) {
+      assert.throws(() => assertCandles([{ ...candle, [field]: volume }]), /volume/);
+    }
+  }
+});
+
+test("merging candles rejects invalid inputs before combining their volumes", () => {
+  const candle = buildCandles([trade(60, 1)], "1m")[0]!;
+  assert.throws(() => mergeCandles([candle], [{ ...candle, volumeBase: -1n }]), /volume/);
+  assert.throws(() => mergeCandles([{ ...candle, time: NaN }], []), /time/);
+  assert.throws(() => mergeCandles([], [{ ...candle, close: NaN }]), /positive finite/);
 });
 
 test("fee schedule markers appear once per period", () => {

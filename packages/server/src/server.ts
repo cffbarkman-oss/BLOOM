@@ -16,7 +16,7 @@ import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
-import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
+import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { compareEvents } from "@bark/stream";
 import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
@@ -331,7 +331,16 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
   if (path === "/tokens/:mint/candles") {
     const mint = params.mint ?? "";
-    const interval = (url.searchParams.get("interval") ?? "1m") as Interval;
+    const interval = url.searchParams.get("interval") ?? "1m";
+    if (!isInterval(interval)) {
+      json(
+        res,
+        400,
+        apiError("bad_request", "interval must be one of " + Object.keys(INTERVAL_SECONDS).join(", "), requestId),
+        headers,
+      );
+      return;
+    }
     const candles = buildCandles(store.tradesFor(mint), interval);
     json(res, 200, { mint, interval, candles }, headers);
     return;
@@ -522,7 +531,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/tokens/:mint/chart.svg") {
     const mint = params.mint ?? "";
     const rawInterval = url.searchParams.get("interval") ?? "1m";
-    if (!(rawInterval in INTERVAL_SECONDS)) {
+    if (!isInterval(rawInterval)) {
       json(
         res,
         400,
@@ -533,7 +542,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     }
     const limitParam = Number(url.searchParams.get("limit") ?? "90");
     const limit = Number.isFinite(limitParam) ? Math.min(500, Math.max(1, Math.trunc(limitParam))) : 90;
-    const candles = buildCandles(store.tradesFor(mint), rawInterval as Interval).slice(-limit);
+    const candles = buildCandles(store.tradesFor(mint), rawInterval).slice(-limit);
     const svg = renderCandlesSvg(candles, { width: 960, height: 360 });
     // previews are cached by every client in the path; a short max-age keeps a trade visible quickly
     svgResponse(res, svg, { ...headers, "cache-control": "public, max-age=30" });
