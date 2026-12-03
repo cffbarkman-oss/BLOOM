@@ -32,5 +32,8 @@
     "@bark/tokenpage": "0.1.0",
     "@bark/txbuilder": "0.1.0",
     "@bark/venues": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/rpc": "0.1.0"
   }
 }

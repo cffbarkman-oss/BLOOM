@@ -27,6 +27,9 @@ export interface RpcTransactionLike {
 
 import { detectTransactionVersion } from "@bark/solana";
 
+// The indexer's store is append-only: never mix provisional and finalized history reads.
+const HISTORY_COMMITMENT = "finalized";
+
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{
   ok: boolean;
   status: number;
@@ -90,7 +93,7 @@ export async function getSignaturesForAddress(
   options: { url: string; address: string; limit?: number; before?: string; fetchImpl: FetchLike; signal?: AbortSignal },
 ): Promise<SignatureInfo[]> {
   const limit = Math.min(1000, Math.max(1, options.limit ?? 50));
-  const params: unknown[] = [options.address, { limit }];
+  const params: unknown[] = [options.address, { limit, commitment: HISTORY_COMMITMENT }];
   if (options.before !== undefined) (params[1] as Record<string, unknown>).before = options.before;
 
   const result = await call<Array<{ signature: string; slot: number; blockTime?: number | null; err?: unknown }>>(
@@ -125,7 +128,7 @@ export async function getTransaction(
       method: "getTransaction",
       params: [
         options.signature,
-        { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "confirmed" },
+        { encoding: "json", maxSupportedTransactionVersion: 1, commitment: HISTORY_COMMITMENT },
       ],
     },
     options.fetchImpl,
@@ -166,7 +169,7 @@ async function getBlockPositions(
         jsonrpc: "2.0",
         id: 1,
         method: "getBlock",
-        params: [options.slot, { commitment: "confirmed", transactionDetails: "signatures", rewards: false }],
+        params: [options.slot, { commitment: HISTORY_COMMITMENT, transactionDetails: "signatures", rewards: false }],
       },
       options.fetchImpl,
       options.signal,
@@ -208,7 +211,7 @@ export interface RpcFetcher {
 }
 
 /**
- * A polling fetcher: look at recent signatures, fetch the ones not seen, return them.
+ * A polling fetcher: look at recent finalized signatures, fetch the ones not seen, return them.
  *
  * This is a recent-window poll, not a complete backfill: if the process is down longer than the
  * window, those transactions are missed. Saying so is the whole reason this comment exists - a
@@ -249,7 +252,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
                   jsonrpc: "2.0",
                   id: 1,
                   method: "getTransaction",
-                  params: [entry.signature, { encoding: "base64", maxSupportedTransactionVersion: 1 }],
+                  params: [entry.signature, { encoding: "base64", maxSupportedTransactionVersion: 1, commitment: HISTORY_COMMITMENT }],
                 },
                 options.fetchImpl,
                 signal,
@@ -269,7 +272,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         }
       }
       // One block lookup per slot per poll, even for a single transaction: others from the
-      // same slot may arrive in later polls. Do not reuse a confirmed block across polls.
+      // same slot may arrive in later polls. Keep block lookups local to each poll.
       const bySlot = new Map<number, RpcTransactionLike[]>();
       for (const transaction of transactions) {
         const group = bySlot.get(transaction.slot);

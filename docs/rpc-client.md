@@ -31,8 +31,14 @@ and it is named in `docs/unverified.json` rather than implied.
 
 ## The poll is a window, and it says so
 
-`createRpcFetcher` is a **recent-window poll**: recent signatures, fetch the unseen ones, remember
-what it has seen. If the process is down longer than the window, those transactions are missed.
+`createRpcFetcher` is a **recent-window poll**: recent finalized signatures, fetch the unseen ones,
+remember what it has seen. If the process is down longer than the window, those transactions are missed.
+
+All history reads explicitly request `finalized` commitment (signatures, transactions, version samples
+and blocks). This trades confirmation latency for canonical history: the append-only event store
+cannot roll back provisional trades. Custom fetchers feeding that store must also provide finalized
+history. Existing stores populated from non-final history are not repaired automatically; rebuild
+them from finalized history if necessary.
 
 For each distinct fetched slot, the poll also makes one best-effort `getBlock` request for
 signatures only. A signature's position in that full block becomes `transactionIndex`; its position

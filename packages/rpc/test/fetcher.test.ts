@@ -72,7 +72,7 @@ test("the signatures request has the documented shape", async () => {
   const body = capture[0]?.body as { method: string; params: unknown[] };
   assert.equal(capture[0]?.url, "https://rpc.test");
   assert.equal(body.method, "getSignaturesForAddress");
-  assert.deepEqual(body.params, ["ADDR", { limit: 20, before: "sig-z" }]);
+  assert.deepEqual(body.params, ["ADDR", { limit: 20, before: "sig-z", commitment: "finalized" }]);
 });
 
 test("signatures map to the indexer's shape, with null blockTime made explicit", async () => {
@@ -92,7 +92,7 @@ test("the transaction request asks for json encoding and a supported version", a
   await getTransaction({ url: "https://rpc.test", signature: "sig-b", fetchImpl: fetchReturning([TRANSACTION], capture) });
   const body = capture[0]?.body as { method: string; params: unknown[] };
   assert.equal(body.method, "getTransaction");
-  assert.deepEqual(body.params, ["sig-b", { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
+  assert.deepEqual(body.params, ["sig-b", { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
 });
 
 test("account keys arrive as strings or objects and are normalised", async () => {
@@ -234,7 +234,7 @@ test("the limiter clamps limits instead of trusting them", async () => {
     fetchImpl: fetchReturning([SIGNATURES], capture),
   });
   const body = capture[0]?.body as { params: unknown[] };
-  assert.deepEqual(body.params, ["ADDR", { limit: 1000 }]);
+  assert.deepEqual(body.params, ["ADDR", { limit: 1000, commitment: "finalized" }]);
 });
 
 function blockFixtureTransaction(slot: number) {
@@ -263,7 +263,7 @@ test("the fetcher attaches full-block transaction positions, not address-window 
         requested.push(slot);
         const body = JSON.parse(init.body) as { method: string; params: unknown[] };
         assert.equal(body.method, "getBlock");
-        assert.deepEqual(body.params, [slot, { commitment: "confirmed", transactionDetails: "signatures", rewards: false }]);
+        assert.deepEqual(body.params, [slot, { commitment: "finalized", transactionDetails: "signatures", rewards: false }]);
         const blockSignatures = slot === 11 ? ["other", "sig-c"] : ["sig-b", "other", "sig-a", "sig-d"];
         return { signatures: blockSignatures };
       },
@@ -282,7 +282,7 @@ test("the fetcher attaches full-block transaction positions, not address-window 
   assert.equal(next.length, 1);
   assert.equal(next[0]?.signature, "sig-d");
   assert.equal(next[0] && "transactionIndex" in next[0] ? next[0].transactionIndex : undefined, 3);
-  assert.equal(requested.filter((slot) => slot === 12).length, 2, "do not reuse an earlier poll's confirmed block");
+  assert.equal(requested.filter((slot) => slot === 12).length, 2, "do not reuse an earlier poll's block");
 });
 
 test("an unavailable or inconsistent block leaves position unknown without losing fetched transactions", async () => {
