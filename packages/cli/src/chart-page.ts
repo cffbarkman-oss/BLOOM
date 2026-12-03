@@ -222,6 +222,14 @@ export interface HolderParse {
   problems: string[];
 }
 
+function parseSnapshotAmount(value: unknown): bigint {
+  // JSON numbers outside the safe integer range may already have lost precision.
+  if (typeof value === "string" || (typeof value === "number" && Number.isSafeInteger(value))) {
+    return BigInt(value);
+  }
+  throw new TypeError("expected an integer string or a safe integer");
+}
+
 /**
  * Read a holder snapshot from a supplied file.
  *
@@ -237,9 +245,9 @@ export function parseHolderConfig(payload: unknown): HolderParse {
   const problems: string[] = [];
   let supply: bigint;
   try {
-    supply = BigInt(String(record["supply"] ?? ""));
+    supply = parseSnapshotAmount(record["supply"]);
   } catch {
-    return { config: null, problems: ["holders: supply must be an integer string"] };
+    return { config: null, problems: ["holders: supply must be an integer string or a safe integer"] };
   }
   if (supply <= 0n) problems.push("holders: supply must be positive");
   if (!Array.isArray(record["holders"])) {
@@ -264,9 +272,9 @@ export function parseHolderConfig(payload: unknown): HolderParse {
     }
     let amount: bigint;
     try {
-      amount = BigInt(String(item["amount"] ?? ""));
+      amount = parseSnapshotAmount(item["amount"]);
     } catch {
-      problems.push("holder " + owner.slice(0, 8) + ": amount must be an integer string");
+      problems.push("holder " + owner.slice(0, 8) + ": amount must be an integer string or a safe integer");
       continue;
     }
     if (amount <= 0n) {
