@@ -42,3 +42,51 @@ test("untimed and zero-liquidity records are excluded from decay, and counted", 
   assert.equal(selection.skippedUntimed, 1);
   assert.equal(selection.skippedZeroLiquidity, 2);
 });
+
+test("invalid or reversed timestamps cannot establish a decay horizon", () => {
+  const timestamps = [
+    [NaN, 0], [0, NaN],
+    [Infinity, 0], [0, Infinity],
+    [-Infinity, DAY], [0, -Infinity],
+    [-1, DAY], [0, -1],
+    [DAY, 0],
+  ];
+  for (const [initialAt, currentAt] of timestamps) {
+    const decision = decayLabel({ liquidityUsd: 100, at: initialAt }, { liquidityUsd: 10, at: currentAt });
+    assert.equal(decision.verdict, "unclear", `timestamps ${initialAt}, ${currentAt}`);
+    assert.equal(decision.decayed, false);
+    assert.equal(decision.elapsedHours, null);
+    assert.match(decision.reason, /timestamp/);
+  }
+});
+
+test("decay rejects nonfinite and negative horizon options", () => {
+  for (const horizonHours of [NaN, Infinity, -Infinity, -1]) {
+    assert.throws(() => decayLabel({ liquidityUsd: 100, at: 0 }, { liquidityUsd: 10, at: DAY }, { horizonHours }), /horizonHours/);
+  }
+});
+
+test("decay becomes decisive exactly at the horizon in Unix seconds", () => {
+  const initial = { liquidityUsd: 100, at: 100 };
+  const horizonHours = 1.5;
+  for (const offset of [-1, 0, 1]) {
+    const seconds = horizonHours * 3_600 + offset;
+    const decision = decayLabel(initial, { liquidityUsd: 10, at: initial.at + seconds }, { horizonHours });
+    assert.equal(decision.verdict, offset < 0 ? "unclear" : "rug");
+    assert.equal(decision.decayed, offset >= 0);
+    assert.equal(decision.elapsedHours, seconds / 3_600);
+  }
+});
+
+test("invalid capture timestamps count as untimed decay candidates", () => {
+  const selection = selectDecayCandidates([
+    { mint: "valid", capturedAt: 0, liquidityUsd: 50 },
+    { mint: "nan", capturedAt: NaN, liquidityUsd: 50 },
+    { mint: "infinite", capturedAt: Infinity, liquidityUsd: 50 },
+    { mint: "negative-infinite", capturedAt: -Infinity, liquidityUsd: 50 },
+    { mint: "negative", capturedAt: -1, liquidityUsd: 50 },
+  ]);
+  assert.deepEqual(selection.candidates.map((record) => record.mint), ["valid"]);
+  assert.equal(selection.skippedUntimed, 4);
+  assert.equal(selection.skippedZeroLiquidity, 0);
+});

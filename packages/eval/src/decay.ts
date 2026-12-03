@@ -29,33 +29,42 @@ export interface DecayDecision {
   decayed: boolean;
   /** current / initial, or null when initial is zero. */
   ratio: number | null;
-  elapsedHours: number;
+  /** Hours between observations, or null when their timestamps are invalid or out of order. */
+  elapsedHours: number | null;
   reason: string;
+}
+
+function isValidTimestamp(at: unknown): at is number {
+  return typeof at === "number" && Number.isFinite(at) && at >= 0;
 }
 
 export function decayLabel(initial: LiquidityObservation, current: LiquidityObservation, options: DecayOptions = {}): DecayDecision {
   const floorRatio = options.floorRatio ?? 0.2;
   const horizonHours = options.horizonHours ?? 24;
   if (!(floorRatio > 0 && floorRatio < 1)) throw new Error("floorRatio must be between 0 and 1");
-  if (!(horizonHours > 0)) throw new Error("horizonHours must be positive");
+  if (!Number.isFinite(horizonHours) || !(horizonHours > 0)) throw new Error("horizonHours must be finite and positive");
   if (!Number.isFinite(initial.liquidityUsd) || initial.liquidityUsd <= 0) throw new Error("initial liquidity must be positive");
   if (!Number.isFinite(current.liquidityUsd) || current.liquidityUsd < 0) throw new Error("current liquidity cannot be negative");
-  const elapsedHours = Math.max(0, (current.at - initial.at) / 3_600);
   const ratio = current.liquidityUsd / initial.liquidityUsd;
+  if (!isValidTimestamp(initial.at) || !isValidTimestamp(current.at) || current.at < initial.at) {
+    return { verdict: "unclear", decayed: false, ratio, elapsedHours: null, reason: "invalid observation timestamps: expected finite nonnegative Unix seconds in chronological order" };
+  }
+  const elapsedHours = (current.at - initial.at) / 3_600;
   if (elapsedHours < horizonHours) return { verdict: "unclear", decayed: false, ratio, elapsedHours, reason: "before the horizon: " + elapsedHours.toFixed(1) + " of " + horizonHours + " hours" };
   if (ratio < floorRatio) return { verdict: "rug", decayed: true, ratio, elapsedHours, reason: "kept " + (ratio * 100).toFixed(1) + "% of initial liquidity after " + elapsedHours.toFixed(1) + " hours" };
   return { verdict: "unclear", decayed: false, ratio, elapsedHours, reason: "kept " + (ratio * 100).toFixed(1) + "% after the horizon; survival needs volume evidence" };
 }
 export interface DecayCandidateRecord {
   mint: string;
+  /** Unix seconds. */
   capturedAt?: number;
   liquidityUsd?: number;
 }
 
 export interface DecaySelection<T extends DecayCandidateRecord> {
-  /** Records that can be evaluated: a numeric capture time and a positive first-observed liquidity. */
+  /** Records that can be evaluated: a valid capture time and a positive first-observed liquidity. */
   candidates: T[];
-  /** Records with no capture time; their age is unknown, so they are never aged by assumption. */
+  /** Records with a missing or invalid capture time; their age is unknown, so they are never aged by assumption. */
   skippedUntimed: number;
   /** Records whose first observation had no liquidity; decayLabel refuses a zero baseline by design. */
   skippedZeroLiquidity: number;
@@ -66,7 +75,7 @@ export function selectDecayCandidates<T extends DecayCandidateRecord>(records: T
   let skippedUntimed = 0;
   let skippedZeroLiquidity = 0;
   for (const record of records) {
-    if (typeof record.capturedAt !== "number") { skippedUntimed += 1; continue; }
+    if (!isValidTimestamp(record.capturedAt)) { skippedUntimed += 1; continue; }
     if (typeof record.liquidityUsd !== "number" || record.liquidityUsd <= 0) { skippedZeroLiquidity += 1; continue; }
     candidates.push(record);
   }
