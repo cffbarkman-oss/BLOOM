@@ -1,13 +1,70 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromHex } from "@bark/solana";
-import { decodeCreateEvent, decodePumpEvent, decodeTradeEvent } from "../src/events.js";
+import { fromHex, PublicKey } from "@bark/solana";
+import { decodeCreateEvent, decodePumpEvent, decodeTradeEvent, TRADE_EVENT_V1_BODY_LENGTH } from "../src/events.js";
 import { BPS_DENOMINATOR } from "@bark/solana";
 import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
 
 const sellPayload = fromHex(TRADE_CAPTURE.tradeEventHex);
 const buyPayload = fromHex(LAUNCH_CAPTURE.buyEventHex);
 const createPayload = fromHex(LAUNCH_CAPTURE.createEventHex);
+
+function u64(value: bigint): Buffer {
+  const bytes = Buffer.alloc(8);
+  bytes.writeBigUInt64LE(value);
+  return bytes;
+}
+
+// Synthetic Borsh fixture from the May 8, 2025 TradeEvent IDL, not a truncated v2 capture:
+// https://github.com/pump-fun/pump-public-docs/blob/e2b66e4fce2fc130955912315167dc41e56956ad/idl/pump.json#L2863
+const legacyPayload = Buffer.concat([
+  Buffer.from("bddb7fd34ee661ee", "hex"),
+  Buffer.alloc(32, 1), // mint
+  u64(1_000_000n), // sol_amount
+  u64(200_000n), // token_amount
+  Buffer.from([1]), // is_buy
+  Buffer.alloc(32, 2), // user
+  u64(1_700_000_000n), // timestamp (positive i64)
+  u64(30_000_000_000n), // virtual_sol_reserves
+  u64(1_073_000_000_000_000n), // virtual_token_reserves
+  u64(2_000_000n), // real_sol_reserves
+  u64(793_100_000_000_000n), // real_token_reserves
+  Buffer.alloc(32, 3), // fee_recipient
+  u64(95n), // fee_basis_points
+  u64(9_500n), // fee
+  Buffer.alloc(32, 4), // creator
+  u64(30n), // creator_fee_basis_points
+  u64(3_000n), // creator_fee
+]);
+
+test("historical TradeEvent decodes the actual fee amounts", () => {
+  assert.equal(legacyPayload.length, 225);
+  const event = decodeTradeEvent(legacyPayload);
+  assert.equal(TRADE_EVENT_V1_BODY_LENGTH, 217);
+  assert.deepEqual(event, {
+    layout: "v1",
+    mint: new PublicKey(Buffer.alloc(32, 1)),
+    solAmount: 1_000_000n,
+    tokenAmount: 200_000n,
+    isBuy: true,
+    user: new PublicKey(Buffer.alloc(32, 2)),
+    timestamp: 1_700_000_000,
+    virtualSolReserves: 30_000_000_000n,
+    virtualTokenReserves: 1_073_000_000_000_000n,
+    realSolReserves: 2_000_000n,
+    realTokenReserves: 793_100_000_000_000n,
+    feeRecipient: new PublicKey(Buffer.alloc(32, 3)),
+    feeAmount: 9_500n,
+    creatorFee: 3_000n,
+  });
+});
+
+test("legacy TradeEvent requires exactly the historical body length", () => {
+  for (const bodyLength of [161, 169, 216]) {
+    assert.throws(() => decodeTradeEvent(legacyPayload.subarray(0, 8 + bodyLength)), /no known layout/);
+  }
+  assert.throws(() => decodeTradeEvent(Buffer.concat([legacyPayload, Buffer.alloc(1)])), /no known layout/);
+});
 
 function ceilBps(amount: bigint, bps: bigint): bigint {
   return (amount * bps + BPS_DENOMINATOR - 1n) / BPS_DENOMINATOR;

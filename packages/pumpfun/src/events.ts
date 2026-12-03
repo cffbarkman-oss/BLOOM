@@ -4,20 +4,22 @@ import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
 /**
  * Anchor event decoders.
  *
- * Layouts come from the IDL and are confirmed byte for byte against captures:
+ * The current layout comes from the IDL and is confirmed byte for byte against captures:
  * a sell payload is 383 body bytes, a buy payload 382 (the only difference is
  * one character in ixName), and both consume exactly to the last byte.
  *
  * Two traps this module exists to avoid:
  *
- * 1. Offset 153 used to be a fee *amount*. It is now fee_basis_points. Code
- *    written from the old spec reports a 95-lamport fee on every trade.
+ * 1. Offset 153 is fee_basis_points, not a fee *amount*, in both supported layouts.
+ *    Code reading that slot as an amount reports a 95-lamport fee on every trade.
  * 2. The event carries both SOL and quote reserve pairs. For a SOL-quoted
  *    curve they are equal; for a USDC-quoted curve they are not, and using the
  *    SOL pair would report the wrong price.
  */
 
-export const TRADE_EVENT_V1_BODY_LENGTH = 161;
+// Historical TradeEvent ending at creator_fee, from the May 8, 2025 IDL:
+// https://github.com/pump-fun/pump-public-docs/blob/e2b66e4fce2fc130955912315167dc41e56956ad/idl/pump.json#L2863
+export const TRADE_EVENT_V1_BODY_LENGTH = 217;
 export const TRADE_EVENT_V2_MIN_BODY_LENGTH = 375;
 
 export interface TradeEventBase {
@@ -36,7 +38,7 @@ export interface TradeEventBase {
   feeRecipient: PublicKey;
 }
 
-/** Legacy 161-byte payload: everything after creatorFee did not exist yet. */
+/** Legacy 217-byte body, projected onto the original v1 interface. */
 export interface TradeEventV1 extends TradeEventBase {
   layout: "v1";
   feeAmount: bigint;
@@ -122,7 +124,9 @@ function isZero(bytes: Uint8Array): boolean {
  * Decodes a TradeEvent payload including its 8-byte discriminator.
  *
  * Layout is selected from the payload length so historical and current
- * transactions decode through one call site.
+ * transactions decode through one call site. The shared discriminator and
+ * length alone cannot distinguish an exact historical body from a truncated
+ * newer event of the same size.
  */
 export function decodeTradeEvent(data: Uint8Array): TradeEvent {
   if (!matchesDiscriminator(data, DISCRIMINATORS.tradeEvent)) {
@@ -135,7 +139,10 @@ export function decodeTradeEvent(data: Uint8Array): TradeEvent {
   const bodyLength = data.length - 8;
 
   if (bodyLength === TRADE_EVENT_V1_BODY_LENGTH) {
-    return { ...base, layout: "v1", feeAmount: reader.u64(), creatorFee: reader.u64() };
+    reader.skip(8); // fee_basis_points
+    const feeAmount = reader.u64();
+    reader.skip(32 + 8); // creator and creator_fee_basis_points
+    return { ...base, layout: "v1", feeAmount, creatorFee: reader.u64() };
   }
 
   if (bodyLength < TRADE_EVENT_V2_MIN_BODY_LENGTH) {
