@@ -34,13 +34,16 @@ function compareTrades(a: MetricEvent, b: MetricEvent): number {
 
 export interface TokenMetrics {
   mint: string;
+  /** All observed trade rows, including malformed ones. */
   trades: number;
   buys: number;
   sells: number;
   volumeQuote: bigint;
-  /** Traders with a wallet field, and trades without one. */
+  /** Usable trades with and without wallet/side attribution. */
   attributed: number;
   unattributed: number;
+  /** Unusable rows, excluded from the other statistics. */
+  malformed: number;
   uniqueTraders: number;
   firstTradeAt: number | null;
   lastTradeAt: number | null;
@@ -62,6 +65,7 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
   let sells = 0;
   let volumeQuote = 0n;
   let unattributed = 0;
+  let malformed = 0;
   let open = 0;
   let last = 0;
   let high = -Infinity;
@@ -72,8 +76,16 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
   for (const trade of trades) {
     const payload = trade.payload as
       | { price?: number; baseSize?: bigint; quoteSize?: bigint; trader?: string; side?: "buy" | "sell" }
-      | undefined;
-    if (payload === undefined || typeof payload.price !== "number") continue;
+      | undefined | null;
+    if (typeof payload !== "object" || payload === null
+      || typeof payload.price !== "number" || !Number.isFinite(payload.price)
+      || (payload.baseSize !== undefined && typeof payload.baseSize !== "bigint")
+      || (payload.quoteSize !== undefined && typeof payload.quoteSize !== "bigint")
+      || (payload.trader !== undefined && (typeof payload.trader !== "string" || payload.trader.length === 0))
+      || (payload.side !== undefined && payload.side !== "buy" && payload.side !== "sell")) {
+      malformed += 1;
+      continue;
+    }
 
     const size = payload.baseSize ?? 0n;
     const quote = payload.quoteSize ?? 0n;
@@ -103,7 +115,7 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     if (payload.trader === undefined) unattributed += 1;
   }
 
-  const attributed = trades.length - unattributed;
+  const attributed = trades.length - unattributed - malformed;
   const holders = [...netByTrader.entries()]
     .filter(([, amount]) => amount > 0n)
     .map(([owner, amount]) => ({ owner, amount }));
@@ -121,10 +133,11 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     volumeQuote,
     attributed,
     unattributed,
+    malformed,
     uniqueTraders: netByTrader.size,
     firstTradeAt: firstTrade?.blockTime ?? null,
     lastTradeAt: lastTrade?.blockTime ?? null,
-    price: trades.length === 0 ? null : { open, last, high, low },
+    price: firstTrade === undefined ? null : { open, last, high, low },
     concentration,
   };
 }

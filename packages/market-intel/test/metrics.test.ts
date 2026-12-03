@@ -82,6 +82,58 @@ test("attribution counts what the payload actually carries", () => {
   assert.equal(metrics.unattributed, 2);
 });
 
+test("malformed trade payloads have no attribution or price statistics", () => {
+  const payloads = [
+    {},
+    undefined,
+    null,
+    { price: "2" },
+    { price: NaN },
+    { price: Infinity },
+    { price: -Infinity },
+    { price: 2, quoteSize: 200 },
+    { price: 2, baseSize: 100, trader: ALICE, side: "buy" },
+    { price: 2, trader: null, side: "buy" },
+    { price: 2, trader: "", side: "buy" },
+    { price: 2, side: "unknown" },
+  ];
+  for (const payload of payloads) {
+    const metrics = deriveTokenMetrics([{ ...trade(), payload }], MINT);
+    assert.deepEqual(metrics, {
+      mint: MINT,
+      trades: 1,
+      buys: 0,
+      sells: 0,
+      volumeQuote: 0n,
+      attributed: 0,
+      unattributed: 0,
+      malformed: 1,
+      uniqueTraders: 0,
+      firstTradeAt: null,
+      lastTradeAt: null,
+      price: null,
+      concentration: null,
+    });
+  }
+});
+
+test("malformed trades are counted separately without skewing usable trade metrics", () => {
+  const valid = [
+    trade({ id: "a", blockTime: 20 }),
+    trade({ id: "b", blockTime: 30, payload: { price: 3, baseSize: 10n, quoteSize: 30n, side: "sell" } }),
+    trade({ id: "c", blockTime: 40, payload: { price: 4 } }),
+  ];
+  const malformed = [
+    trade({ id: "d", blockTime: 10, payload: {} }),
+    trade({ id: "e", blockTime: 50, payload: { price: Infinity, baseSize: 100n, quoteSize: 999n, trader: BOB, side: "buy" } }),
+  ];
+  const usable = deriveTokenMetrics(valid, MINT);
+  assert.equal(usable.attributed, 1);
+  assert.equal(usable.unattributed, 2);
+  const metrics = deriveTokenMetrics([...malformed, ...valid], MINT);
+  assert.deepEqual(metrics, { ...usable, trades: 5, malformed: 2 });
+});
+
 test("concentration is computed over net base held per trader", () => {
   const metrics = deriveTokenMetrics(
     [

@@ -6,7 +6,7 @@ indexer already wrote, so **a mint with trades has metrics without registration*
 
 ~~~text
 GET /tokens/:mint/metrics
-{trades, buys, sells, volumeQuote, attributed, unattributed, uniqueTraders,
+{trades, buys, sells, volumeQuote, attributed, unattributed, malformed, uniqueTraders,
  firstTradeAt, lastTradeAt, price, concentration}
 ~~~
 
@@ -14,8 +14,10 @@ GET /tokens/:mint/metrics
 
 ## The honest part: attribution counts
 
-A trade with no `trader` field is **not** a wallet. The response reports both numbers: how many trades
-carried a wallet, and how many did not.
+A trade with no `trader` field is **not** a wallet. The response reports usable trades with and without
+wallet/side attribution, and separately counts malformed rows excluded from the statistics.
+`trades` is the observed total (`attributed + unattributed + malformed`); when no usable trade exists,
+`price` is null.
 
 Concentration is computed only over attributed trades. A version of this that assumed every trade had
 a wallet would produce a holder count that looks precise and is fiction - the same failure as an
