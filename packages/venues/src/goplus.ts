@@ -16,7 +16,8 @@ import { JsonHttpClient } from "./http.js";
  */
 
 export interface AuthorityStatus {
-  status: string;
+  /** 0 = revoked, 1 = active, unknown = no valid provider status. */
+  status: "0" | "1" | "unknown";
   authority: string[];
 }
 
@@ -45,17 +46,17 @@ export interface TokenSecurity {
 export interface SecurityFactor {
   id: string;
   label: string;
-  /** 0 = benign, 1 = maximal concern. */
-  severity: number;
+  /** 0 = benign, 1 = maximal concern, null = unknown. */
+  severity: number | null;
   detail: string;
 }
 
 interface RawSecurity {
-  mintable?: AuthorityStatus;
-  freezable?: AuthorityStatus;
-  closable?: AuthorityStatus;
-  balance_mutable_authority?: AuthorityStatus;
-  metadata_mutable?: AuthorityStatus;
+  mintable?: unknown;
+  freezable?: unknown;
+  closable?: unknown;
+  balance_mutable_authority?: unknown;
+  metadata_mutable?: unknown;
   transfer_fee?: Record<string, unknown>;
   transfer_hook?: unknown[];
   trusted_token?: number;
@@ -106,11 +107,17 @@ export class GoPlusVenue {
   }
 }
 
-function normalizeAuthority(value: AuthorityStatus | undefined): AuthorityStatus {
-  if (value === undefined) {
-    return { status: "0", authority: [] };
+function normalizeAuthority(value: unknown): AuthorityStatus {
+  if (typeof value !== "object" || value === null) {
+    return { status: "unknown", authority: [] };
   }
-  return { status: String(value.status ?? "0"), authority: value.authority ?? [] };
+  const { status, authority } = value as { status?: unknown; authority?: unknown };
+  return {
+    status: status === "0" || status === 0 ? "0" : status === "1" || status === 1 ? "1" : "unknown",
+    authority: Array.isArray(authority)
+      ? authority.filter((address): address is string => typeof address === "string" && address.trim().length > 0)
+      : [],
+  };
 }
 
 /**
@@ -129,16 +136,20 @@ export function securityFactors(security: TokenSecurity): SecurityFactor[] {
     status: AuthorityStatus,
     severity: number,
   ): void => {
-    if (status.status === "1" && status.authority.length > 0) {
+    if (status.status === "1") {
       factors.push({
         id,
         label,
         severity,
-        detail: label + " held by " + status.authority.join(", "),
+        detail: status.authority.length > 0
+          ? label + " held by " + status.authority.join(", ")
+          : label + " is active (address unknown)",
       });
-      return;
+    } else if (status.status === "0") {
+      factors.push({ id, label, severity: 0, detail: label + " is revoked" });
+    } else {
+      factors.push({ id, label, severity: null, detail: label + " status is unknown" });
     }
-    factors.push({ id, label, severity: 0, detail: label + " is revoked" });
   };
 
   authorityFactor("mint-authority", "Mint authority", security.mintable, 1);

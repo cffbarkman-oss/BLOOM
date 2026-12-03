@@ -42,15 +42,16 @@ export function renderRisk(security: TokenSecurity, factors: SecurityFactor[]): 
   lines.push("holders    " + (security.holderCount === null ? "n/a" : security.holderCount.toLocaleString("en-US")));
   lines.push("trusted    " + (security.trusted ? "yes" : "no"));
   lines.push("");
-  const sorted = [...factors].sort((a, b) => b.severity - a.severity);
+  const sorted = [...factors].sort((a, b) => (b.severity ?? -1) - (a.severity ?? -1));
   if (sorted.length === 0) {
     lines.push("no risk factors reported");
     return lines.join(String.fromCharCode(10));
   }
   lines.push("factors (worst first)");
   for (const factor of sorted) {
-    const marker = factor.severity >= 0.8 ? "!!" : factor.severity > 0 ? " !" : "  ";
-    lines.push("  " + marker + " " + formatPercent(factor.severity, 0).padStart(4) + "  " + factor.label);
+    const marker = factor.severity === null ? " ?" : factor.severity >= 0.8 ? "!!" : factor.severity > 0 ? " !" : "  ";
+    const severity = factor.severity === null ? "n/a" : formatPercent(factor.severity, 0);
+    lines.push("  " + marker + " " + severity.padStart(4) + "  " + factor.label);
     lines.push("        " + factor.detail);
   }
   return lines.join(String.fromCharCode(10));

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { GoPlusVenue, securityFactors } from "@bark/venues";
 import {
   formatPercent,
   formatSol,
@@ -7,6 +8,7 @@ import {
   formatUsd,
   shortKey,
 } from "../src/format.js";
+import { renderRisk } from "../src/providers.js";
 
 test("formats lamports as SOL with fixed precision", () => {
   assert.equal(formatSol(1_500_000_000n), "1.500000");
@@ -32,4 +34,18 @@ test("formats percentages and null-safe usd", () => {
 test("shortens addresses for display", () => {
   assert.equal(shortKey("DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB", 4), "DGfg...n5GB");
   assert.equal(shortKey("short"), "short");
+});
+
+test("renders unknown GoPlus authority evidence without a benign percentage", async () => {
+  const venue = new GoPlusVenue({ fetch: async () => Response.json({ result: { m: {
+    freezable: { status: "1" },
+    closable: { status: "0" },
+    trusted_token: 1,
+  } } }) });
+  const security = await venue.tokenSecurity("m");
+  assert.ok(security !== null);
+  const text = renderRisk(security, securityFactors(security));
+  assert.match(text, /n\/a\s+Mint authority\s+Mint authority status is unknown/);
+  assert.match(text, /90%\s+Freeze authority\s+Freeze authority is active \(address unknown\)/);
+  assert.match(text, /0%\s+Account close authority\s+Account close authority is revoked/);
 });
