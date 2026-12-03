@@ -37,7 +37,7 @@ import { findOriginPrograms, labelPrograms } from "@bark/market-intel";
 import { renderDemoPage } from "@bark/tokenpage";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
-import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, sentimentAlert, sentimentDelivery, type AlertRule } from "@bark/alerts";
+import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, sentimentAlert, sentimentDelivery, isSolanaAddress, type AlertRule } from "@bark/alerts";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -323,21 +323,33 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
   if (!existsSync(storePath)) fail("alerts: no such store: " + storePath, 2);
   let rules: AlertRule[];
   try {
-    const parsed = JSON.parse(readFileSync(rulesPath, "utf8")) as Array<Record<string, unknown>>;
+    const parsed: unknown = JSON.parse(readFileSync(rulesPath, "utf8"));
     if (!Array.isArray(parsed)) fail("alerts: the rules file must be an array", 2);
-    rules = parsed.map((entry) => {
-      const id = entry["id"];
-      const source = entry["source"] as { kind?: string; mint?: string; address?: string } | undefined;
-      if (typeof id !== "string" || source === undefined) fail("alerts: every rule needs an id and a source", 2);
-      const kind = source?.kind;
-      if (kind !== "token" && kind !== "wallet") fail("alerts: source.kind must be token or wallet (trending is not implemented)", 2);
-      const minQuote = typeof entry["minQuote"] === "string" ? BigInt(entry["minQuote"] as string) : undefined;
+    rules = parsed.map((entry: unknown, index) => {
+      const prefix = "alerts: rule " + (index + 1) + ": ";
+      if (typeof entry !== "object" || entry === null || Array.isArray(entry)) fail(prefix + "expected an object", 2);
+      const { id, source, minQuote, firstTouchOnly, throttleSeconds } = entry as Record<string, unknown>;
+      if (typeof id !== "string" || id.trim().length === 0) fail(prefix + "id must be a nonempty string", 2);
+      if (typeof source !== "object" || source === null || Array.isArray(source)) fail(prefix + "source must be an object", 2);
+      const { kind, mint, address } = source as Record<string, unknown>;
+      if (kind !== "token" && kind !== "wallet") fail(prefix + "source.kind must be token or wallet (trending is not implemented)", 2);
+      const target = kind === "token" ? mint : address;
+      if (typeof target !== "string" || target.length < 32 || target.length > 44 || !isSolanaAddress(target)) {
+        fail(prefix + "source." + (kind === "token" ? "mint" : "address") + " must be a valid Solana address", 2);
+      }
+      if (minQuote !== undefined && (typeof minQuote !== "string" || !/^[0-9]+$/.test(minQuote))) {
+        fail(prefix + "minQuote must be a nonnegative decimal integer string", 2);
+      }
+      if (firstTouchOnly !== undefined && typeof firstTouchOnly !== "boolean") fail(prefix + "firstTouchOnly must be a boolean", 2);
+      if (throttleSeconds !== undefined && (typeof throttleSeconds !== "number" || !Number.isFinite(throttleSeconds) || throttleSeconds < 0)) {
+        fail(prefix + "throttleSeconds must be a finite nonnegative number", 2);
+      }
       return {
-        id: id as string,
-        source: kind === "token" ? { kind: "token", mint: String(source?.mint) } : { kind: "wallet", address: String(source?.address) },
-        ...(minQuote !== undefined ? { minQuote } : {}),
-        ...(entry["firstTouchOnly"] === true ? { firstTouchOnly: true } : {}),
-        ...(typeof entry["throttleSeconds"] === "number" ? { throttleSeconds: entry["throttleSeconds"] as number } : {}),
+        id,
+        source: kind === "token" ? { kind: "token", mint: target } : { kind: "wallet", address: target },
+        ...(minQuote !== undefined ? { minQuote: BigInt(minQuote) } : {}),
+        ...(firstTouchOnly !== undefined ? { firstTouchOnly } : {}),
+        ...(throttleSeconds !== undefined ? { throttleSeconds } : {}),
         channels: ["app" as const],
       };
     });
