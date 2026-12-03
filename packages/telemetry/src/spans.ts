@@ -48,9 +48,16 @@ export function measureOrder(moments: Moment[]): OrderTiming {
   if (moments.length === 0) {
     throw new Error("a timing needs at least one moment");
   }
-  for (let i = 1; i < moments.length; i += 1) {
-    if (moments[i]!.at < moments[i - 1]!.at) {
-      throw new Error("moments are out of order at " + moments[i]!.phase);
+  if (!phasesInOrder(moments)) {
+    throw new Error("phases are out of order");
+  }
+  for (let i = 0; i < moments.length; i += 1) {
+    const moment = moments[i]!;
+    if (!Number.isFinite(moment.at)) {
+      throw new Error("timestamp must be finite at " + moment.phase);
+    }
+    if (i > 0 && moment.at < moments[i - 1]!.at) {
+      throw new Error("moments are out of order at " + moment.phase);
     }
   }
 
@@ -67,24 +74,36 @@ export function measureOrder(moments: Moment[]): OrderTiming {
 
   const first = moments[0]!.at;
   const last = moments[moments.length - 1]!.at;
+  const totalMs = last - first;
+  // With nondecreasing timestamps, a finite total bounds every individual interval.
+  if (!Number.isFinite(totalMs)) {
+    throw new Error("total interval must be finite");
+  }
 
   return {
     quoteMs: diff("requested", "quoted"),
     signMs: diff("quoted", "signed"),
     submitMs: diff("signed", "submitted"),
     confirmMs: diff("submitted", "confirmed"),
-    totalMs: last - first,
+    totalMs,
     settled: at.has("confirmed"),
   };
 }
 
-/** True when the phases present are a legal prefix of the order lifecycle. */
+/**
+ * True when the phases present are a legal prefix of the order lifecycle.
+ * Consecutive nonterminal repeats represent retries (timings use the first occurrence).
+ * Failure can end any nonempty unfinished prefix; neither failure nor confirmation can be followed
+ * by another moment. A new attempt after a terminal phase needs its own trace.
+ */
 export function phasesInOrder(moments: Moment[]): boolean {
   let lastIndex = -1;
-  for (const moment of moments) {
-    if (moment.phase === "failed") continue;
+  for (let i = 0; i < moments.length; i += 1) {
+    const moment = moments[i]!;
+    if (lastIndex === ORDER.length - 1) return false;
+    if (moment.phase === "failed") return lastIndex >= 0 && i === moments.length - 1;
     const index = ORDER.indexOf(moment.phase);
-    if (index < lastIndex) return false;
+    if (index < 0 || (index !== lastIndex && index !== lastIndex + 1)) return false;
     lastIndex = index;
   }
   return true;

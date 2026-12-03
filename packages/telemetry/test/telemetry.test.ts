@@ -58,6 +58,79 @@ test("phases must be a legal prefix of the lifecycle", () => {
   );
 });
 
+test("backwards or skipped phases are refused even with increasing timestamps", () => {
+  const traces: Moment["phase"][][] = [
+    ["quoted", "requested"],
+    ["quoted"],
+    ["requested", "confirmed"],
+    ["requested", "quoted", "submitted"],
+    ["requested", "quoted", "requested"],
+  ];
+  for (const phases of traces) {
+    const trace = phases.map((phase, at) => ({ phase, at }));
+    assert.equal(phasesInOrder(trace), false, phases.join(", "));
+    assert.throws(() => measureOrder(trace), /out of order/);
+  }
+});
+
+test("failure and confirmation end the trace", () => {
+  const complete = moments().map((moment) => moment.phase);
+  const traces: Moment["phase"][][] = [
+    ["failed"],
+    ["requested", "failed", "quoted"],
+    ["requested", "failed", "failed"],
+    [...complete, "failed"],
+    [...complete, "confirmed"],
+  ];
+  for (const phases of traces) {
+    const trace = phases.map((phase, at) => ({ phase, at }));
+    assert.equal(phasesInOrder(trace), false, phases.join(", "));
+    assert.throws(() => measureOrder(trace), /out of order/);
+  }
+});
+
+test("incomplete prefixes may stop or end in failure, including at equal timestamps", () => {
+  assert.equal(phasesInOrder([]), true);
+  for (let length = 1; length < moments().length; length += 1) {
+    const prefix = moments().slice(0, length).map((moment) => ({ ...moment, at: 100 }));
+    assert.equal(phasesInOrder(prefix), true);
+    const timing = measureOrder(prefix);
+    assert.equal(timing.totalMs, 0);
+    assert.equal(timing.settled, false);
+    const failed: Moment[] = [...prefix, { phase: "failed", at: 110 }];
+    assert.equal(phasesInOrder(failed), true);
+    assert.deepEqual(measureOrder(failed), { ...timing, totalMs: 10 });
+  }
+});
+
+test("consecutive nonterminal retries retain the first timestamp of each phase", () => {
+  const trace = moments().flatMap((moment) =>
+    moment.phase === "confirmed" ? [moment] : [moment, { ...moment, at: moment.at + 1 }],
+  );
+  assert.equal(phasesInOrder(trace), true);
+  assert.deepEqual(measureOrder(trace), measureOrder(moments()));
+});
+
+test("nonfinite timestamps are refused anywhere in a trace", () => {
+  for (const at of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => measureOrder([{ phase: "requested", at }]), /finite/);
+    assert.throws(
+      () => measureOrder([{ phase: "requested", at: 0 }, { phase: "quoted", at }]),
+      /finite/,
+    );
+  }
+});
+
+test("finite timestamps must also produce a finite elapsed interval", () => {
+  assert.throws(
+    () => measureOrder([
+      { phase: "requested", at: -Number.MAX_VALUE },
+      { phase: "quoted", at: Number.MAX_VALUE },
+    ]),
+    /finite/,
+  );
+});
+
 test("percentiles are observed values, not interpolations", () => {
   const values = [10, 20, 30, 40, 50];
   assert.equal(percentile(values, 50), 30);
