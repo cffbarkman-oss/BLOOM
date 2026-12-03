@@ -43,8 +43,8 @@ export function validateCashbackProgram(program: CashbackProgram): CashbackError
     errors.push({ code: "no-tiers", message: "a cashback program needs at least one tier" });
     return errors;
   }
-  if (program.maxCashbackBps > BPS) {
-    errors.push({ code: "max-above-whole", message: "a rebate cannot exceed the fee it refunds" });
+  if (!Number.isInteger(program.maxCashbackBps) || program.maxCashbackBps < 0 || program.maxCashbackBps > BPS) {
+    errors.push({ code: "max-above-whole", message: "the cashback ceiling must be an integer from 0 to " + BPS + " bps" });
   }
   if (program.tiers[0]!.minVolumeLamports !== 0n) {
     errors.push({ code: "first-tier-not-zero", message: "the first tier must start at zero volume" });
@@ -54,10 +54,10 @@ export function validateCashbackProgram(program: CashbackProgram): CashbackError
     if (tier.minVolumeLamports <= previousVolume) {
       errors.push({ code: "tiers-not-ascending", message: "tiers must ascend by volume" });
     }
-    if (tier.cashbackBps < 0 || tier.cashbackBps > program.maxCashbackBps) {
+    if (!Number.isInteger(tier.cashbackBps) || tier.cashbackBps < 0 || tier.cashbackBps > program.maxCashbackBps) {
       errors.push({
         code: "tier-rate-out-of-range",
-        message: "tier " + tier.name + " pays " + tier.cashbackBps + " bps, above the ceiling " + program.maxCashbackBps,
+        message: "tier " + tier.name + " pays " + tier.cashbackBps + " bps; expected an integer from 0 to " + program.maxCashbackBps,
       });
     }
     previousVolume = tier.minVolumeLamports;
@@ -80,6 +80,9 @@ export function tierForVolume(volumeLamports: bigint, program: CashbackProgram):
 export function cashbackLamports(feeLamports: bigint, tier: CashbackTier): bigint {
   if (feeLamports < 0n) {
     throw new Error("fee cannot be negative");
+  }
+  if (!Number.isInteger(tier.cashbackBps) || tier.cashbackBps < 0 || tier.cashbackBps > BPS) {
+    throw new RangeError("cashback rate must be an integer from 0 to " + BPS + " bps");
   }
   const rebate = (feeLamports * BigInt(tier.cashbackBps)) / BigInt(BPS);
   return rebate > feeLamports ? feeLamports : rebate;
