@@ -10,6 +10,6 @@
     { "path": "../solana" },
     { "path": "../pumpfun" },
     { "path": "../market-intel" },
-    { "path": "../pumpswap" }
+    { "path": "../pumpswap" }, { "path": "../stream" }
   ]
 }

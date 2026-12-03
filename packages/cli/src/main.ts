@@ -37,7 +37,8 @@ import { findOriginPrograms, labelPrograms } from "@bark/market-intel";
 import { renderDemoPage } from "@bark/tokenpage";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
-import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, sentimentAlert, sentimentDelivery, isSolanaAddress, type AlertRule } from "@bark/alerts";
+import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, sentimentAlert, sentimentDelivery, isSolanaAddress, type AlertEvent, type AlertRule } from "@bark/alerts";
+import { compareEvents, type EventOrderKey } from "@bark/stream";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -366,13 +367,16 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
   const channel = countingChannel();
   const engine = createEngine({ rules, channels: [channel] });
   const outcomes = [];
+  const trades: Array<{ event: AlertEvent; order: EventOrderKey }> = [];
   let malformed = 0;
   let skippedNonTrade = 0;
   for (const line of readFileSync(storePath, "utf8").split(String.fromCharCode(10))) {
     const trimmed = line.trim();
     if (trimmed.length === 0) continue;
     try {
-      const record = JSON.parse(trimmed) as { id?: unknown; kind?: unknown; mint?: unknown; blockTime?: unknown; payload?: { quoteSize?: unknown; trader?: unknown } | null };
+      const record = JSON.parse(trimmed) as Partial<Omit<EventOrderKey, "id" | "kind">> & {
+        id?: unknown; kind?: unknown; mint?: unknown; blockTime?: unknown; payload?: { quoteSize?: unknown; trader?: unknown } | null;
+      };
       switch (record.kind) {
         case "trade": break;
         case "launch":
@@ -400,7 +404,29 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
       }
       const quoteSize = BigInt(quote);
       const eventKey = typeof record.id === "string" ? record.id : String(at) + ":" + mint;
-      outcomes.push(await engine.handle({ mint, quoteSize, at, ...(wallet !== undefined ? { wallet } : {}) }, eventKey));
+      const { slot, signature, transactionIndex, index, source } = record;
+      trades.push({
+        event: { mint, quoteSize, at, ...(wallet !== undefined ? { wallet } : {}) },
+        order: {
+          id: eventKey, kind: "trade", source, transactionIndex, index,
+          // The shared comparator checks the optional ordinals and source itself. Normalize
+          // missing or invalid slot/signature metadata to its deterministic fallback order.
+          slot: typeof slot === "number" && Number.isSafeInteger(slot) && slot >= 0 ? slot : Infinity,
+          signature: typeof signature === "string" && signature.length > 0 ? signature : undefined,
+        },
+      });
+    } catch {
+      malformed += 1;
+    }
+  }
+
+  // Historical calibration uses event time, not append order. Match the shared replay order
+  // within a timestamp; keep distinct raw event keys deterministic even if canonical IDs tie.
+  trades.sort((a, b) => a.event.at - b.event.at || compareEvents(a.order, b.order)
+    || (a.order.id < b.order.id ? -1 : a.order.id > b.order.id ? 1 : 0));
+  for (const { event, order } of trades) {
+    try {
+      outcomes.push(await engine.handle(event, order.id));
     } catch {
       malformed += 1;
     }

@@ -4,6 +4,11 @@ Introducing a system that can page a person by letting it page someone is not a 
 command runs a rules file against a recorded event stream and reports what would have been sent,
 using a channel that counts and never sends.
 
+This is a historical calibration, not a simulation of arrival order: valid trades are replayed
+by ascending block time before any rules are evaluated. Equal timestamps use the shared event
+replay order (slot, transaction position, event occurrence), with a deterministic identity
+fallback when ordering metadata is missing. The fallback is not proof of chain chronology.
+
     bark-recon alerts --rules rules.json --store events.jsonl
 
     alert dry run - no delivery was attempted

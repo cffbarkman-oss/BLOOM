@@ -180,6 +180,70 @@ test("alert dry run ignores malformed trades without consuming alert state", (t)
   assert.deepEqual(summary.perRule, [{ ruleId: "min", fired: 1, suppressed: [] }]);
 });
 
+test("alert dry run throttles in event-time order regardless of store order", (t) => {
+  const early = JSON.stringify({ ...trade("10"), id: "early", blockTime: 100 });
+  const late = JSON.stringify({ ...trade("20"), id: "late", blockTime: 200 });
+  const rules = JSON.stringify([{ ...RULE, throttleSeconds: 60 }]);
+  const flags = ["--json", "--channel", "webhook", "--webhook", "https://example.invalid/alerts"];
+  const chronological = storeFixture(t, [early, late])(rules, flags);
+  const reversed = storeFixture(t, [late, early])(rules, flags);
+  assert.equal(chronological.status, 0, chronological.stderr);
+  assert.equal(reversed.status, 0, reversed.stderr);
+  const summary = JSON.parse(chronological.stdout);
+  const replay = JSON.parse(reversed.stdout);
+  assert.equal(summary.wouldDeliver, 2);
+  assert.equal(replay.wouldDeliver, 2);
+  assert.deepEqual(summary.previews.map((preview: { body: { at: number } }) => preview.body.at), [100, 200]);
+  assert.deepEqual(replay, summary);
+});
+
+test("alert dry run first-touch follows event time and transaction order on ties", (t) => {
+  const early = JSON.stringify({
+    ...trade("10"), blockTime: 100, slot: 10, transactionIndex: 0, signature: "z", index: 0, id: "z:0",
+  });
+  const tied = JSON.stringify({
+    ...trade("20"), blockTime: 100, slot: 10, transactionIndex: 1, signature: "a", index: 0, id: "a:0",
+  });
+  const late = JSON.stringify({
+    ...trade("30"), blockTime: 200, slot: 11, transactionIndex: 0, signature: "b", index: 0, id: "b:0",
+  });
+  const rules = JSON.stringify([{ ...RULE, firstTouchOnly: true }]);
+  const flags = ["--json", "--channel", "webhook", "--webhook", "https://example.invalid/alerts"];
+  for (const lines of [[early, tied, late], [late, tied, early], [tied, early, late]]) {
+    const result = storeFixture(t, lines)(rules, flags);
+    assert.equal(result.status, 0, result.stderr);
+    const summary = JSON.parse(result.stdout);
+    assert.equal(summary.events, 3);
+    assert.equal(summary.malformedStoreLines, 0);
+    assert.equal(summary.wouldDeliver, 1);
+    assert.equal(summary.previews[0].body.at, 100);
+    assert.match(summary.previews[0].body.message, /quote 10\)/);
+    assert.deepEqual(summary.perRule, [
+      { ruleId: "min", fired: 1, suppressed: [{ reason: "already alerted on this token", count: 2 }] },
+    ]);
+  }
+});
+
+test("alert dry run deterministically orders lightweight equal-time trades by their event ids", (t) => {
+  const early = JSON.stringify({ ...trade("10"), id: "a" });
+  const tied = { ...trade("20"), id: "z" };
+  const rules = JSON.stringify([{ ...RULE, firstTouchOnly: true }]);
+  const flags = ["--json", "--channel", "webhook", "--webhook", "https://example.invalid/alerts"];
+  // Invalid optional ordering metadata is treated as unknown, not a replay position.
+  for (const row of [tied, { ...tied, slot: -1 }, { ...tied, signature: ["0"], index: -1, transactionIndex: "unknown" }]) {
+    const line = JSON.stringify(row);
+    for (const lines of [[early, line], [line, early]]) {
+      const result = storeFixture(t, lines)(rules, flags);
+      assert.equal(result.status, 0, result.stderr);
+      const summary = JSON.parse(result.stdout);
+      assert.equal(summary.events, 2);
+      assert.equal(summary.malformedStoreLines, 0);
+      assert.equal(summary.wouldDeliver, 1);
+      assert.match(summary.previews[0].body.message, /quote 10\)/);
+    }
+  }
+});
+
 test("alert dry run reports every configured rule for an empty store", (t) => {
   const run = storeFixture(t, []);
   const rules = JSON.stringify([RULE, { id: "wallet", source: { kind: "wallet", address: WALLET } }]);
