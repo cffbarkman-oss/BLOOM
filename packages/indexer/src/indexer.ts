@@ -35,6 +35,8 @@ export interface DecodedTrade {
   price: number;
   baseSize: bigint;
   quoteSize: bigint;
+  /** Explicit quote token mint, when supplied by the decoder. */
+  quoteMint?: string;
   /** The wallet that traded, when the program exposes it. */
   trader?: string;
   side?: "buy" | "sell";
@@ -159,6 +161,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
           price: trade.price,
           baseSize: trade.baseSize,
           quoteSize: trade.quoteSize,
+          ...(trade.quoteMint === undefined ? {} : { quoteMint: trade.quoteMint }),
           ...(trade.trader === undefined ? {} : { trader: trade.trader }),
           ...(trade.side === undefined ? {} : { side: trade.side }),
         },

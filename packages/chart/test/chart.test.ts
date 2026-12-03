@@ -84,6 +84,23 @@ test("merging sums volumes per bucket and stays sorted", () => {
   assert.doesNotThrow(() => assertCandles(merged));
 });
 
+test("candles retain quote denominations and cannot combine unlike quotes", () => {
+  const quoteMint = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const first = { ...trade(100, 2, 100n, 200n), quoteMint };
+  const second = { ...trade(110, 3, 100n, 300n), quoteMint };
+  const expected = [
+    { time: 60, open: 2, high: 3, low: 2, close: 3, volumeBase: 200n, volumeQuote: 500n, trades: 2, quoteMint },
+  ];
+  assert.deepEqual(buildCandles([first, second], "1m"), expected);
+  assert.deepEqual(mergeCandles(buildCandles([first], "1m"), buildCandles([second], "1m")), expected);
+
+  for (const other of [trade(110, 3), { ...second, quoteMint: "So11111111111111111111111111111111111111112" }, trade(200, 3)]) {
+    assert.throws(() => buildCandles([first, other], "1m"), /quote mint/);
+    assert.throws(() => mergeCandles(buildCandles([first], "1m"), buildCandles([other], "1m")), /quote mint/);
+  }
+  assert.throws(() => assertCandles([...expected, ...buildCandles([trade(200, 3)], "1m")]), /quote mint/);
+});
+
 test("a broken series is rejected before it reaches a renderer", () => {
   const base = buildCandles([trade(100, 1), trade(200, 2)], "1m");
   assert.doesNotThrow(() => assertCandles(base));

@@ -21,10 +21,13 @@ export const INTERVAL_SECONDS: Record<Interval, number> = {
 export interface Trade {
   /** Unix seconds. */
   timestamp: number;
-  /** Quote per base unit, as a float for display. */
+  /** Raw quote units per base unit, as a float for display. */
   price: number;
   baseSize: bigint;
+  /** Raw quote units traded (lamports for SOL). */
   quoteSize: bigint;
+  /** Explicit quote token mint, absent for legacy or implicit-quote sources. */
+  quoteMint?: string;
 }
 
 export interface Candle {
@@ -35,7 +38,10 @@ export interface Candle {
   low: number;
   close: number;
   volumeBase: bigint;
+  /** Volume in raw quote units. */
   volumeQuote: bigint;
+  /** Same denomination as the trades used to build the candle. */
+  quoteMint?: string;
   trades: number;
 }
 
@@ -43,6 +49,14 @@ export interface Candle {
 export function bucketStart(unixSeconds: number, interval: Interval): number {
   const size = INTERVAL_SECONDS[interval];
   return Math.floor(unixSeconds / size) * size;
+}
+
+/** Incomparable quote amounts and prices must not share a chart series. */
+function assertSingleQuoteMint(entries: readonly { quoteMint?: string }[]): void {
+  const quoteMint = entries[0]?.quoteMint;
+  if (entries.some((entry) => entry.quoteMint !== quoteMint)) {
+    throw new Error("cannot combine different quote mints in one candle series");
+  }
 }
 
 /**
@@ -54,6 +68,7 @@ export function bucketStart(unixSeconds: number, interval: Interval): number {
  * liquidity that did not exist, which is the chart equivalent of inventing volume.
  */
 export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
+  assertSingleQuoteMint(trades);
   const buckets = new Map<number, Candle>();
 
   for (const trade of [...trades].sort((a, b) => a.timestamp - b.timestamp)) {
@@ -74,6 +89,7 @@ export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
         close: trade.price,
         volumeBase: trade.baseSize,
         volumeQuote: trade.quoteSize,
+        ...(trade.quoteMint === undefined ? {} : { quoteMint: trade.quoteMint }),
         trades: 1,
       });
       continue;
@@ -98,8 +114,10 @@ export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
  * not for reconciling conflicting feeds.
  */
 export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
+  const candles = [...left, ...right];
+  assertSingleQuoteMint(candles);
   const merged = new Map<number, Candle>();
-  for (const candle of [...left, ...right]) {
+  for (const candle of candles) {
     const existing = merged.get(candle.time);
     if (existing === undefined) {
       merged.set(candle.time, { ...candle });
@@ -113,6 +131,7 @@ export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
       close: candle.close,
       volumeBase: existing.volumeBase + candle.volumeBase,
       volumeQuote: existing.volumeQuote + candle.volumeQuote,
+      ...(candle.quoteMint === undefined ? {} : { quoteMint: candle.quoteMint }),
       trades: existing.trades + candle.trades,
     });
   }
@@ -121,6 +140,7 @@ export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
 
 /** Throws if a series is out of order or internally inconsistent, before it reaches a renderer. */
 export function assertCandles(candles: Candle[]): void {
+  assertSingleQuoteMint(candles);
   let previous = -1;
   for (const candle of candles) {
     if (candle.time <= previous) {

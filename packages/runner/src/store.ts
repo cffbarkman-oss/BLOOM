@@ -12,7 +12,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { canonicalEventId, compareEvents, type EventEnvelope } from "@bark/stream";
+import { canonicalEventId, compareEvents, type EventEnvelope, type TradePayload } from "@bark/stream";
 import type { Trade } from "@bark/chart";
 
 export interface AppendResult {
@@ -192,12 +192,13 @@ export class FileEventStore {
     return [...bucket]
       .sort(compareEvents)
       .map((event) => {
-        const payload = event.payload as { price: number; baseSize: bigint; quoteSize: bigint };
+        const payload = event.payload as TradePayload;
         return {
           timestamp: event.blockTime,
           price: payload.price,
           baseSize: payload.baseSize,
           quoteSize: payload.quoteSize,
+          ...(payload.quoteMint === undefined ? {} : { quoteMint: payload.quoteMint }),
         };
       });
   }
