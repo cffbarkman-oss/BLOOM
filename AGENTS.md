@@ -1,3 +1,11 @@
+# Current operating context (December 2026)
+
+Netcup is the primary Bark engineering environment. The HP stays as backup only. The pipeline is: PROMPTS writes a spec → the implementer opens a PR with a summary → Sol review and/or Opus review → at most two fix rounds → CONTROL final-checks → the PR waits for Charlie to merge.
+
+Role packages live in [docs/bark/workflow-v2/roles/](docs/bark/workflow-v2/roles/). Also read [AUTHORITY.md](docs/bark/workflow-v2/AUTHORITY.md), [TASK-PROTOCOL.md](docs/bark/workflow-v2/TASK-PROTOCOL.md), [WORKER-CONTRACT.md](docs/bark/workflow-v2/WORKER-CONTRACT.md) and [REVIEW-PROTOCOL.md](docs/bark/workflow-v2/REVIEW-PROTOCOL.md). Models: PROMPTS and CONTROL and Opus review use `claude-opus-5-5`; implementers and the Sol review seat use `claude-sonnet-5-5`. Do not use stale `origin/main` as the implementation base.
+
+The historical body below is retained for provenance. Where it conflicts with this section on location, models, git (implementer PRs), merge authority or review seats, this section governs.
+
 # Bark Workflow V2 — current migration context
 
 Read [CURRENT-STATE.json](docs/bark/workflow-v2/CURRENT-STATE.json), then [AUTHORITY.md](docs/bark/workflow-v2/AUTHORITY.md), [KNOWLEDGE.md](docs/bark/workflow-v2/KNOWLEDGE.md), [TASK-PROTOCOL.md](docs/bark/workflow-v2/TASK-PROTOCOL.md), [WORKER-CONTRACT.md](docs/bark/workflow-v2/WORKER-CONTRACT.md) and [REVIEW-PROTOCOL.md](docs/bark/workflow-v2/REVIEW-PROTOCOL.md). Retrieve only relevant specifications and source evidence. The [owner master acceptance checklist](docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt) and later owner instructions govern final acceptance; nonconflicting earlier mandates remain binding.

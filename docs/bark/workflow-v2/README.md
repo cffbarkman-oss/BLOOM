@@ -1,5 +1,10 @@
 # Bark Workflow V2
 
+Current operating rules (December 2026): netcup is primary, the HP is backup. Pipeline and role packages are in [AUTHORITY.md](AUTHORITY.md) and [roles/](roles/). Implementers open PRs; Sol and Opus review; CONTROL final-checks; only the owner merges. Max two fix rounds.
+
+The historical V2 migration text below is retained. Where it conflicts with the current rules, the current rules govern.
+
+
 Owner-approved target; migration in progress. Use the [current readiness](CURRENT-READINESS-2026-10-29.txt), [qualified current Grok access](evidence/GROK-ACCESS-QUALIFICATION-CLOSURE.json) and [verified cloud restoration](evidence/CLOUD-PRESERVATION-RESTORATION-ASSESSMENT.json). Earlier [resumption facts](RESUMPTION-UPDATE.json) remain dated history. **V2 is inactive.** This branch records construction and evidence. It does not retire the cloud coordinator, admit historical tasks, authorize production, or certify missing integrations.
 
 Read in order:
