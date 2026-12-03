@@ -798,9 +798,9 @@
       "verification": "File bytes observed this reconciliation; technical result remains scoped to the original dated observation/test. Existence alone is not a behavior pass."
     },
     "EV-67e5b7d438f6": {
-      "bytes": 3005,
+      "bytes": 4592,
       "path": "REVIEW-PROTOCOL.md",
-      "sha256": "f22e26b26c6a21a4a352f247ca235488b940cd36ff07bb34c3e8cbcb1622bca4",
+      "sha256": "030d54785075626b68bc6980b06ab07ea3125c503e208c76f6a52a557150deb0",
       "verification": "File bytes observed this reconciliation; technical result remains scoped to the original dated observation/test. Existence alone is not a behavior pass."
     },
     "EV-68ba11a53c65": {
@@ -852,9 +852,9 @@
       "verification": "Exact embedded source bytes and independent source reviews; actual policy/public-dummy facts only. No row or operational acceptance promotion."
     },
     "EV-80321f559447": {
-      "bytes": 8307,
+      "bytes": 8759,
       "path": "TASK-PROTOCOL.md",
-      "sha256": "62f6a4a831d18266cc549b53ee6a832d219de04122f3522aec8bb2c7e05ccb07",
+      "sha256": "c7def63cb42fe080995762e77132abbaa178a51d3b90e968eedf58a6fc4655f2",
       "verification": "File bytes observed this reconciliation; technical result remains scoped to the original dated observation/test. Existence alone is not a behavior pass."
     },
     "EV-82e8bfec2d9c": {
