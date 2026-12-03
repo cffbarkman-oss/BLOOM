@@ -14,17 +14,33 @@
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { parseArgs } from "node:util";
 import { LiquidityWatch, deepestLiquidityUsd } from "../packages/alerts/dist/src/index.js";
 
-const args = process.argv.slice(2);
-const valueOf = (flag, fallback) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] ?? fallback : fallback; };
-const statePath = valueOf("--state", "/tmp/bark-watch.json");
-const minDropBps = Number(valueOf("--min-drop-bps", "3000"));
-const iterations = Number(valueOf("--iterations", "1"));
-const intervalSeconds = Number(valueOf("--interval", "60"));
+let parsed;
+try {
+  parsed = parseArgs({
+    allowPositionals: true,
+    options: {
+      state: { type: "string", default: "/tmp/bark-watch.json" },
+      "min-drop-bps": { type: "string", default: "3000" },
+      iterations: { type: "string", default: "1" },
+      interval: { type: "string", default: "60" },
+    },
+  });
+} catch (error) {
+  process.stderr.write(error.message + String.fromCharCode(10));
+  process.exit(2);
+}
+const { values, positionals: mints } = parsed;
+const statePath = values.state;
+const minDropBps = Number(values["min-drop-bps"]);
+const iterations = Number(values.iterations);
+const intervalMs = Number(values.interval) * 1000;
 if (!Number.isInteger(iterations) || iterations < 1) { process.stderr.write("iterations must be a positive integer" + String.fromCharCode(10)); process.exit(2); }
-if (iterations > 1 && intervalSeconds < 60) { process.stderr.write("interval under 60 seconds refused: DexScreener is public infrastructure" + String.fromCharCode(10)); process.exit(2); }
-const mints = args.filter((arg, index) => !arg.startsWith("--") && !String(args[index - 1] ?? "").startsWith("--"));
+// Node clamps non-finite or out-of-range delays to 1 ms, rather than waiting as requested.
+if (!Number.isFinite(intervalMs) || intervalMs < 1 || intervalMs > 2_147_483_647) { process.stderr.write("interval must be a finite number of seconds between 0.001 and 2147483.647" + String.fromCharCode(10)); process.exit(2); }
+if (iterations > 1 && intervalMs < 60_000) { process.stderr.write("interval under 60 seconds refused: DexScreener is public infrastructure" + String.fromCharCode(10)); process.exit(2); }
 if (mints.length === 0) {
   process.stderr.write("usage: node scripts/liquidity-watch.mjs <mint...> [--state file] [--min-drop-bps n]" + String.fromCharCode(10));
   process.exit(2);
@@ -76,6 +92,6 @@ async function tick(round) {
 
 for (let round = 1; round <= iterations; round += 1) {
   await tick(round);
-  if (round < iterations) await new Promise((resolve) => setTimeout(resolve, intervalSeconds * 1000));
+  if (round < iterations) await new Promise((resolve) => setTimeout(resolve, intervalMs));
 }
 process.stdout.write("state written to " + statePath + String.fromCharCode(10));
