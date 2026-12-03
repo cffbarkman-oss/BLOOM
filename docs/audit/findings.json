@@ -2169,5 +2169,298 @@
     "status": "open",
     "partId": "R2-022",
     "round": 2
+  },
+  {
+    "id": "AUD-150",
+    "severity": "medium",
+    "title": "Deterministic decoder failure indefinitely retains an entire scheduler batch",
+    "files": [
+      "packages/runner/src/scheduler.ts:129",
+      "packages/runner/src/scheduler.ts:151",
+      "packages/indexer/src/indexer.ts:112",
+      "packages/runner/src/runner.ts:35"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-001",
+    "round": 3
+  },
+  {
+    "id": "AUD-151",
+    "severity": "medium",
+    "title": "Unconfirmed chain error prematurely becomes a terminal order failure",
+    "files": [
+      "packages/execution/src/order-state.ts:65",
+      "packages/execution/src/order-state.ts:194",
+      "packages/execution/src/order-state.ts:216"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R3-002",
+    "round": 3
+  },
+  {
+    "id": "AUD-152",
+    "severity": "medium",
+    "title": "Mutable order history can diverge from the durable record without a transition",
+    "files": [
+      "packages/execution/src/order-state.ts:108",
+      "packages/execution/src/order-state.ts:137",
+      "packages/execution/src/order-state.ts:257",
+      "packages/execution/src/order-store.ts:64",
+      "packages/execution/src/order-store.ts:78"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R3-003",
+    "round": 3
+  },
+  {
+    "id": "AUD-153",
+    "severity": "medium",
+    "title": "Historical alert dry-run mixes append order with event-time throttling",
+    "files": [
+      "packages/cli/src/main.ts:371",
+      "packages/alerts/src/alerts.ts:89"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-004",
+    "round": 3
+  },
+  {
+    "id": "AUD-154",
+    "severity": "medium",
+    "title": "Concurrent liquidity-state writers silently lose successful observations",
+    "files": [
+      "scripts/liquidity-watch.mjs:49",
+      "scripts/liquidity-watch.mjs:60",
+      "scripts/liquidity-watch.mjs:88",
+      "packages/cli/src/main.ts:1184",
+      "packages/cli/src/main.ts:1197",
+      "docs/recon/liquidity-drop-alert.md:173"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-005",
+    "round": 3
+  },
+  {
+    "id": "AUD-155",
+    "severity": "low",
+    "title": "Overlapping RPC fetcher polls corrupt remembered-signature bookkeeping",
+    "files": [
+      "packages/rpc/src/fetcher.ts:207",
+      "packages/rpc/src/fetcher.ts:221",
+      "packages/rpc/src/fetcher.ts:290"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-006",
+    "round": 3
+  },
+  {
+    "id": "AUD-156",
+    "severity": "low",
+    "title": "Event store retains mutable aliases to indexed and persisted records",
+    "files": [
+      "packages/runner/src/store.ts:155",
+      "packages/runner/src/store.ts:178",
+      "packages/runner/src/store.ts:203"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-007",
+    "round": 3
+  },
+  {
+    "id": "AUD-157",
+    "severity": "low",
+    "title": "Identical pending status polls append history and rewrite the store",
+    "files": [
+      "packages/execution/src/order-state.ts:121",
+      "packages/execution/src/order-state.ts:198",
+      "packages/execution/src/order-state.ts:230",
+      "packages/execution/src/order-store.ts:64"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R3-008",
+    "round": 3
+  },
+  {
+    "id": "AUD-158",
+    "severity": "low",
+    "title": "Wrong-schema JSON root aborts order-store restore",
+    "files": [
+      "packages/execution/src/order-store.ts:46",
+      "docs/order-store.md:47"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R3-009",
+    "round": 3
+  },
+  {
+    "id": "AUD-159",
+    "severity": "low",
+    "title": "Market snapshots attribute an unattributed graduation to every requested mint",
+    "files": [
+      "packages/runner/src/market.ts:23",
+      "packages/runner/src/market.ts:46",
+      "packages/stream/src/events.ts:22",
+      "packages/stream/src/events.ts:99"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R3-010",
+    "round": 3
+  },
+  {
+    "id": "AUD-160",
+    "severity": "low",
+    "title": "Execution gate lacks an explicit unknown-clock and height observation policy",
+    "files": [
+      "packages/execution/src/gates.ts:31",
+      "packages/execution/src/gates.ts:58",
+      "docs/execution-gates.md:7"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R3-011",
+    "round": 3
+  },
+  {
+    "id": "AUD-161",
+    "severity": "low",
+    "title": "Overlapping liquidity polls publish observations backwards in time",
+    "files": [
+      "packages/alerts/src/liquidity-watch.ts:88",
+      "packages/alerts/src/liquidity-watch.ts:109"
+    ],
+    "area": "planners",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-012",
+    "round": 3
+  },
+  {
+    "id": "AUD-162",
+    "severity": "low",
+    "title": "First-touch marker retention is unbounded despite bounded event dedupe",
+    "files": [
+      "packages/alerts/src/alerts.ts:40",
+      "packages/alerts/src/alerts.ts:94",
+      "packages/alerts/src/engine.ts:53",
+      "packages/alerts/src/engine.ts:78",
+      "packages/alerts/src/seen-set.ts:38"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-013",
+    "round": 3
+  },
+  {
+    "id": "AUD-163",
+    "severity": "low",
+    "title": "Liquidity watcher current-round total includes stale failed observations",
+    "files": [
+      "scripts/liquidity-watch.mjs:69",
+      "packages/alerts/src/liquidity-watch.ts:115",
+      "docs/recon/liquidity-drop-alert.md:53"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-014",
+    "round": 3
+  },
+  {
+    "id": "AUD-164",
+    "severity": "low",
+    "title": "Bounded sampler starts another read after its duration has elapsed",
+    "files": [
+      "packages/series/src/index.ts:177",
+      "packages/series/src/index.ts:194",
+      "packages/cli/src/main.ts:563",
+      "packages/cli/src/main.ts:627"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-015",
+    "round": 3
+  },
+  {
+    "id": "AUD-165",
+    "severity": "low",
+    "title": "Lag watch reuses a previous event count when the current count is unavailable",
+    "files": [
+      "packages/cli/src/main.ts:560",
+      "packages/cli/src/lag.ts:29",
+      "packages/cli/src/lag.ts:44",
+      "packages/cli/src/lag.ts:71"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-016",
+    "round": 3
+  },
+  {
+    "id": "AUD-166",
+    "severity": "low",
+    "title": "Looking up an unknown wallet cluster creates a new cluster",
+    "files": [
+      "packages/market-intel/src/clusters.ts:40",
+      "packages/market-intel/src/clusters.ts:97",
+      "packages/market-intel/src/clusters.ts:135"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-017",
+    "round": 3
+  },
+  {
+    "id": "AUD-167",
+    "severity": "low",
+    "title": "Funding cluster aggregation counts the same observed funding edge again on replay",
+    "files": [
+      "packages/market-intel/src/clusters.ts:13",
+      "packages/market-intel/src/clusters.ts:77",
+      "packages/market-intel/src/clusters.ts:110"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R3-018",
+    "round": 3
+  },
+  {
+    "id": "AUD-168",
+    "severity": "low",
+    "title": "JSON HTTP transport waits for a retry after exhausting its retry budget",
+    "files": [
+      "packages/venues/src/http.ts:91",
+      "packages/venues/src/http.ts:107"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R3-019",
+    "round": 3
   }
 ]
