@@ -1,0 +1,493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "quote.schema.json",
+  "title": "Quote",
+  "description": "JSON wire contract. Bigints are decimal strings; completeness is not economic validity.",
+  "allOf": [
+    {
+      "$ref": "#/$defs/DisclosureData"
+    },
+    {
+      "required": [
+        "aggregateRetryBound"
+      ]
+    }
+  ],
+  "$defs": {
+    "QuoteAction": {
+      "enum": [
+        "create",
+        "buy",
+        "sell",
+        "swap",
+        "transfer",
+        "claim",
+        "bridge"
+      ]
+    },
+    "AssetIdentity": {
+      "type": "object",
+      "properties": {
+        "chain": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "assetId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "chain",
+        "assetId",
+        "decimals"
+      ],
+      "additionalProperties": false
+    },
+    "AssetAmount": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/AssetIdentity"
+        },
+        "units": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "asset",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "ExactFraction": {
+      "type": "object",
+      "properties": {
+        "numerator": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+        },
+        "denominator": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "additionalProperties": false
+    },
+    "FeeAmount": {
+      "oneOf": [
+        {
+          "const": "unknown"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/AssetAmount"
+            },
+            "exactUnits": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ExactFraction"
+                },
+                {
+                  "const": "unknown"
+                }
+              ]
+            }
+          },
+          "required": [
+            "amount",
+            "exactUnits"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FeeWaterfall": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "$ref": "#/$defs/FeeAmount"
+        },
+        "creator": {
+          "$ref": "#/$defs/FeeAmount"
+        },
+        "restrictedSupport": {
+          "$ref": "#/$defs/FeeAmount"
+        },
+        "venueOrLp": {
+          "$ref": "#/$defs/FeeAmount"
+        },
+        "provider": {
+          "$ref": "#/$defs/FeeAmount"
+        },
+        "gas": {
+          "$ref": "#/$defs/FeeAmount"
+        },
+        "bridge": {
+          "$ref": "#/$defs/FeeAmount"
+        },
+        "spreadOrImpact": {
+          "$ref": "#/$defs/FeeAmount"
+        },
+        "financing": {
+          "$ref": "#/$defs/FeeAmount"
+        }
+      },
+      "required": [
+        "service",
+        "creator",
+        "restrictedSupport",
+        "venueOrLp",
+        "provider",
+        "gas",
+        "bridge",
+        "spreadOrImpact",
+        "financing"
+      ],
+      "additionalProperties": false
+    },
+    "CostAmounts": {
+      "oneOf": [
+        {
+          "const": "unknown"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AssetAmount"
+          }
+        }
+      ]
+    },
+    "CostSplit": {
+      "type": "object",
+      "properties": {
+        "actualCost": {
+          "$ref": "#/$defs/CostAmounts"
+        },
+        "potentialCost": {
+          "$ref": "#/$defs/CostAmounts"
+        },
+        "recoverableReserve": {
+          "$ref": "#/$defs/CostAmounts"
+        }
+      },
+      "required": [
+        "actualCost",
+        "potentialCost",
+        "recoverableReserve"
+      ],
+      "additionalProperties": false
+    },
+    "QuoteRoute": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "curve",
+            "directPool",
+            "venue",
+            "bridge",
+            "other"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "QuoteFreshness": {
+      "type": "object",
+      "properties": {
+        "quotedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lastValidBlockHeight": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "quotedAt",
+        "lastValidBlockHeight"
+      ],
+      "additionalProperties": false
+    },
+    "QuoteExpiry": {
+      "type": "object",
+      "properties": {
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "freshness": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/QuoteFreshness"
+            },
+            {
+              "const": "unknown"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expiresAt",
+        "freshness"
+      ],
+      "additionalProperties": false
+    },
+    "OrderCostPreview": {
+      "type": "object",
+      "properties": {
+        "expectedOut": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+        },
+        "minOut": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+        },
+        "slippageBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "totalLamports": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+        },
+        "sentence": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "expectedOut",
+        "minOut",
+        "slippageBps",
+        "totalLamports",
+        "sentence"
+      ],
+      "additionalProperties": false
+    },
+    "AggregateRetryBound": {
+      "type": "object",
+      "properties": {
+        "maxAttempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "totalPotentialDebit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AssetAmount"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "maxAttempts",
+        "totalPotentialDebit"
+      ],
+      "additionalProperties": false
+    },
+    "CreationReserve": {
+      "type": "object",
+      "properties": {
+        "recoverable": {
+          "$ref": "#/$defs/CostAmounts"
+        },
+        "graduationFunding": {
+          "enum": [
+            "buyers-over-time",
+            "not-applicable",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "recoverable",
+        "graduationFunding"
+      ],
+      "additionalProperties": false
+    },
+    "DisclosureData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "action": {
+          "$ref": "#/$defs/QuoteAction"
+        },
+        "asset": {
+          "$ref": "#/$defs/AssetIdentity"
+        },
+        "recipient": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "route": {
+          "$ref": "#/$defs/QuoteRoute"
+        },
+        "expiry": {
+          "$ref": "#/$defs/QuoteExpiry"
+        },
+        "minimumReceipt": {
+          "$ref": "#/$defs/AssetAmount"
+        },
+        "totalPotentialDebit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AssetAmount"
+          },
+          "minItems": 1
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "waterfall": {
+          "$ref": "#/$defs/FeeWaterfall"
+        },
+        "costs": {
+          "$ref": "#/$defs/CostSplit"
+        },
+        "cancellationConditions": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "recoveryConditions": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "orderEntryPreview": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OrderCostPreview"
+            },
+            {
+              "const": "unknown"
+            }
+          ]
+        },
+        "payer": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "gas": {
+          "$ref": "#/$defs/CostAmounts"
+        },
+        "reserve": {
+          "$ref": "#/$defs/CreationReserve"
+        },
+        "minimums": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AssetAmount"
+          }
+        },
+        "aggregateRetryBound": {
+          "$ref": "#/$defs/AggregateRetryBound"
+        }
+      },
+      "required": [
+        "id",
+        "action",
+        "asset",
+        "recipient",
+        "route",
+        "expiry",
+        "minimumReceipt",
+        "totalPotentialDebit",
+        "idempotencyKey",
+        "waterfall",
+        "costs",
+        "cancellationConditions",
+        "recoveryConditions"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "create"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "payer",
+              "gas",
+              "reserve",
+              "minimums",
+              "aggregateRetryBound"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "create"
+              },
+              "route": {
+                "properties": {
+                  "kind": {
+                    "const": "curve"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "route"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reserve": {
+                "properties": {
+                  "graduationFunding": {
+                    "const": "buyers-over-time"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

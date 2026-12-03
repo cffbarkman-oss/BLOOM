@@ -60,6 +60,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/project](packages/project) | Launchpad project domain, structural validation and append-only repositories. | none |
 | [@bark/pumpfun](packages/pumpfun) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | @bark/solana |
 | [@bark/pumpswap](packages/pumpswap) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | @bark/solana |
+| [@bark/quote](packages/quote) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | none |
 | [@bark/rewards](packages/rewards) | Cashback tiers, multi-level referral splits and milestone creator fees. | none |
 | [@bark/rpc](packages/rpc) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | @bark/solana |
 | [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage |
@@ -114,7 +115,7 @@ npm run build
 npm test
 ~~~
 
-All 1157 tests run offline. No API keys, no RPC endpoint, no network.
+All 1203 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

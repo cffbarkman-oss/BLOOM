@@ -111,6 +111,9 @@
     },
     {
       "path": "./packages/curve"
+    },
+    {
+      "path": "./packages/quote"
     }
   ]
 }

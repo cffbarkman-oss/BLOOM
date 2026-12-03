@@ -49,6 +49,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/project | Launchpad project domain, structural validation and append-only repositories. | 50 | - | - |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 75 | @bark/solana | #1, #14 |
 | @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 36 | @bark/solana | #1, #15 |
+| @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 46 | - | - |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 21 | - | #8, #12 |
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 11 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 22 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
@@ -63,4 +64,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 120 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 37 packages, 1157 tests.
+**Totals:** 38 packages, 1203 tests.
