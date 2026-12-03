@@ -88,6 +88,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   let lastError: string | null = null;
   let lastBatch: SchedulerStatus["lastBatch"] = null;
   let currentBatch: Promise<void> | null = null;
+  let pendingBatch: RpcTransaction[] | null = null;
 
   const status = (): SchedulerStatus => ({
     running,
@@ -105,8 +106,9 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     while (running) {
       const startedAt = now();
       try {
-        const batch = await options.fetchBatch();
-        // runOnce is synchronous and appends atomically, so a stop during fetch leaves the store clean
+        // A fetcher may only deliver a transaction once. Retain the batch until runOnce
+        // successfully writes it; a failed append is retried before advancing the fetcher.
+        const batch = pendingBatch ??= await options.fetchBatch();
         if (batch.length > 0) {
           const result = runOnce(options.store, batch, options.source, options.decode);
           lastBatch = {
@@ -122,6 +124,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
             versions: result.stats.versions,
           };
         }
+        pendingBatch = null;
         runs += 1;
         consecutiveFailures = 0;
         nextDelayMs = options.intervalMs;

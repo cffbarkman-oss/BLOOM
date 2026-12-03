@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -91,6 +91,66 @@ test("a failing fetch backs off exponentially up to the ceiling", async () => {
   assert.ok(status.failures >= 5);
   assert.equal(status.lastError, "provider down");
   assert.equal(status.lastSuccessAt, null);
+});
+
+test("a failed store write retries the fetched batch before fetching again", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  const events = new FileEventStore(file);
+  mkdirSync(file);
+
+  let fetches = 0;
+  const errors: unknown[] = [];
+  const delays: number[] = [];
+  let wake: (() => void) | undefined;
+  const handle = startScheduler({
+    store: events,
+    // A paginating fetcher may deliver each batch only once.
+    fetchBatch: async () => (++fetches === 1 ? [tx("once")] : []),
+    decode,
+    source: "pumpfun",
+    intervalMs: 10,
+    onError: (error) => {
+      errors.push(error);
+      if (errors.length === 1) rmdirSync(file);
+    },
+    sleep: (ms) => new Promise((resolve) => {
+      delays.push(ms);
+      wake = resolve;
+    }),
+  });
+
+  try {
+    await waitFor(() => delays.length === 1, "write failure backoff");
+    assert.deepEqual(delays, [20]);
+    assert.equal(errors.length, 1);
+    assert.equal((errors[0] as NodeJS.ErrnoException).code, "EISDIR");
+    assert.equal(events.size(), 0);
+    assert.equal(handle.status().failures, 1);
+    assert.equal(handle.status().runs, 0);
+    wake!();
+
+    await waitFor(() => delays.length === 2, "write retry");
+    assert.equal(fetches, 1, "the failed batch is retained for retry");
+    assert.deepEqual(delays, [20, 10]);
+    assert.equal(handle.status().consecutiveFailures, 0);
+    assert.equal(handle.status().runs, 1);
+    assert.equal(handle.status().lastBatch?.stored, 1);
+    assert.equal(events.size(), 1);
+    const reloaded = new FileEventStore(file);
+    assert.deepEqual(reloaded.all().map((event) => event.id), ["once:0"]);
+    assert.deepEqual(reloaded.tradesFor(MINT), events.tradesFor(MINT));
+
+    wake!();
+    await waitFor(() => delays.length === 3, "next fetch");
+    assert.equal(fetches, 2);
+    assert.equal(events.size(), 1);
+  } finally {
+    const stopping = handle.stop();
+    wake?.();
+    await stopping;
+  }
 });
 
 test("status separates running from healthy", async () => {

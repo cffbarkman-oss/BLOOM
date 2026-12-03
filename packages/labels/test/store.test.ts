@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { FileLabelStore } from "../src/store.js";
 import { labelsFromLaunches } from "../src/from-launches.js";
 import { validateLabel, type LabelRecord } from "../src/labels.js";
@@ -44,6 +45,58 @@ test("adding the same label twice is a duplicate, not a second record", () => {
   assert.equal(again.added, 0);
   assert.equal(again.duplicates, 1);
   assert.equal(store.size(), 1);
+});
+
+test("a failed label write can be retried with the same store and batch", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const store = new FileLabelStore(file);
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  const batch = [first, first, second];
+
+  mkdirSync(file);
+  assert.throws(() => store.add(batch, NOW), { code: "EISDIR" });
+  assert.equal(store.size(), 0);
+  rmdirSync(file);
+
+  assert.deepEqual(store.add(batch, NOW), { added: 2, duplicates: 1, rejected: [] });
+  assert.deepEqual(store.add(batch, NOW), { added: 0, duplicates: 3, rejected: [] });
+  assert.deepEqual(store.all(), [first, second]);
+  assert.deepEqual(new FileLabelStore(file).all(), [first, second]);
+});
+
+test("a partial label write is reconciled before retrying", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const store = new FileLabelStore(file);
+  const existing = label({ observedAt: NOW - 200 });
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  store.add([existing], NOW);
+
+  const append = fs.appendFileSync;
+  const partialAppend: typeof fs.appendFileSync = (path, data, options) => {
+    assert.equal(path, file);
+    assert.ok(typeof data === "string");
+    const boundary = data.indexOf("\n") + 1;
+    append(path, data.slice(0, boundary + 5), options);
+    throw new Error("simulated partial write");
+  };
+  const mocked = t.mock.method(fs, "appendFileSync", partialAppend);
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => store.add([first, second], NOW), /simulated partial write/);
+    assert.deepEqual(store.all(), [existing]);
+  } finally {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  }
+
+  assert.deepEqual(store.add([first, second], NOW), { added: 1, duplicates: 1, rejected: [] });
+  assert.deepEqual(store.add([first, second], NOW), { added: 0, duplicates: 2, rejected: [] });
+  assert.deepEqual(store.all(), [existing, first, second]);
+  assert.deepEqual(new FileLabelStore(file).all(), store.all());
 });
 
 test("an unsourced label is rejected before it reaches the file", () => {

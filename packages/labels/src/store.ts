@@ -28,16 +28,16 @@ export class FileLabelStore {
   private readonly path: string;
   private records: LabelRecord[];
   private keys: Set<string>;
+  private writeUncertain = false;
 
   constructor(path: string) {
     this.path = path;
     this.records = [];
     this.keys = new Set();
-    if (existsSync(path)) this.load();
+    if (existsSync(path)) this.load(readFileSync(path, "utf8"));
   }
 
-  private load(): void {
-    const content = readFileSync(this.path, "utf8");
+  private load(content: string, onlyUnseen = false): void {
     for (const line of content.split("\n")) {
       if (line.trim().length === 0) continue;
       let record: LabelRecord;
@@ -46,14 +46,36 @@ export class FileLabelStore {
       } catch {
         continue; // a torn final line is a crash artifact, not a reason to refuse the store
       }
+      const key = keyOf(record);
+      if (onlyUnseen && this.keys.has(key)) continue;
       this.records.push(record);
-      this.keys.add(keyOf(record));
+      this.keys.add(key);
     }
+  }
+
+  /** A failed append may have written complete records and part of the next one. */
+  private recoverWrite(): void {
+    let content: string;
+    try {
+      content = readFileSync(this.path, "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      content = "";
+    }
+    // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
+    // if this itself fails. Like normal appends, recovery assumes a single writer.
+    if (content.length > 0 && !content.endsWith("\n")) {
+      appendFileSync(this.path, "\n", "utf8");
+    }
+    this.load(content, true);
+    this.writeUncertain = false;
   }
 
   /** Validates and appends; rejects rather than storing an unsourced claim. */
   add(incoming: LabelRecord[], now?: number): AddResult {
+    if (this.writeUncertain) this.recoverWrite();
     const accepted: LabelRecord[] = [];
+    const staged = new Set<string>();
     const rejected: LabelError[] = [];
     let duplicates = 0;
 
@@ -64,17 +86,21 @@ export class FileLabelStore {
         continue;
       }
       const key = keyOf(record);
-      if (this.keys.has(key)) {
+      if (this.keys.has(key) || staged.has(key)) {
         duplicates += 1;
         continue;
       }
-      this.keys.add(key);
+      staged.add(key);
       accepted.push(record);
     }
 
     if (accepted.length > 0) {
       mkdirSync(dirname(this.path), { recursive: true });
-      appendFileSync(this.path, accepted.map((record) => JSON.stringify(record) + "\n").join(""), "utf8");
+      const content = accepted.map((record) => JSON.stringify(record) + "\n").join("");
+      this.writeUncertain = true;
+      appendFileSync(this.path, content, "utf8");
+      this.writeUncertain = false;
+      for (const key of staged) this.keys.add(key);
       this.records.push(...accepted);
     }
     return { added: accepted.length, duplicates, rejected };

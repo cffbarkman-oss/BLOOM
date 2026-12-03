@@ -60,6 +60,7 @@ export class FileEventStore {
   private readonly path: string;
   private events: EventEnvelope[];
   private ids: Set<string>;
+  private writeUncertain = false;
   /**
    * Trades by mint, kept in append order.
    *
@@ -75,7 +76,7 @@ export class FileEventStore {
     this.ids = new Set();
     this.tradesByMint = new Map();
     if (existsSync(path)) {
-      this.load();
+      this.load(readFileSync(path, "utf8"));
     }
   }
 
@@ -89,8 +90,7 @@ export class FileEventStore {
     }
   }
 
-  private load(): void {
-    const content = readFileSync(this.path, "utf8");
+  private load(content: string, onlyUnseen = false): void {
     for (const line of content.split("\n")) {
       if (line.trim().length === 0) continue;
       let event: EventEnvelope;
@@ -101,27 +101,52 @@ export class FileEventStore {
         // refusing to load the store at all
         continue;
       }
+      if (onlyUnseen && this.ids.has(event.id)) continue;
       this.events.push(event);
       this.ids.add(event.id);
       this.index(event);
     }
   }
 
+  /** A failed append may have written complete records and part of the next one. */
+  private recoverWrite(): void {
+    let content: string;
+    try {
+      content = readFileSync(this.path, "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      content = "";
+    }
+    // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
+    // if this itself fails. Like normal appends, recovery assumes a single writer.
+    if (content.length > 0 && !content.endsWith("\n")) {
+      appendFileSync(this.path, "\n", "utf8");
+    }
+    this.load(content, true);
+    this.writeUncertain = false;
+  }
+
   /** Appends events idempotently; duplicates are counted, not written. */
   append(incoming: EventEnvelope[]): AppendResult {
+    if (this.writeUncertain) this.recoverWrite();
     const fresh: EventEnvelope[] = [];
+    const staged = new Set<string>();
     let duplicates = 0;
     for (const event of incoming) {
-      if (this.ids.has(event.id)) {
+      if (this.ids.has(event.id) || staged.has(event.id)) {
         duplicates += 1;
         continue;
       }
-      this.ids.add(event.id);
+      staged.add(event.id);
       fresh.push(event);
     }
     if (fresh.length > 0) {
       mkdirSync(dirname(this.path), { recursive: true });
-      appendFileSync(this.path, fresh.map((event) => encode(event) + "\n").join(""), "utf8");
+      const content = fresh.map((event) => encode(event) + "\n").join("");
+      this.writeUncertain = true;
+      appendFileSync(this.path, content, "utf8");
+      this.writeUncertain = false;
+      for (const id of staged) this.ids.add(id);
       this.events.push(...fresh);
       for (const event of fresh) this.index(event);
     }

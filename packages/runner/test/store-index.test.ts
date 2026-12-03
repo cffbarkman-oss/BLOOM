@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import fs, { mkdirSync, mkdtempSync, rmdirSync, rmSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { FileEventStore } from "../src/store.js";
 import type { EventEnvelope } from "@bark/stream";
@@ -54,6 +55,74 @@ test("duplicates are counted and never indexed twice", () => {
   assert.equal(again.added, 0);
   assert.equal(again.duplicates, 1);
   assert.equal(store.tradeCountFor(MINT_A), 1);
+});
+
+test("a failed append can be retried without losing events or double-counting duplicates", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const store = new FileEventStore(file);
+  const first = trade("a", MINT_A, 1, 0);
+  const second = trade("b", MINT_B, 2, 0);
+  const batch = [first, first, second];
+
+  mkdirSync(file);
+  assert.throws(() => store.append(batch), { code: "EISDIR" });
+  assert.equal(store.size(), 0);
+  assert.equal(store.tradeCountFor(MINT_A), 0);
+  assert.equal(store.tradeCountFor(MINT_B), 0);
+  rmdirSync(file);
+
+  assert.deepEqual(store.append(batch), { added: 2, duplicates: 1 });
+  assert.deepEqual(store.append(batch), { added: 0, duplicates: 3 });
+  assert.deepEqual(store.all(), [first, second]);
+  assert.equal(store.tradeCountFor(MINT_A), 1);
+  assert.equal(store.tradeCountFor(MINT_B), 1);
+  const reloaded = new FileEventStore(file);
+  assert.deepEqual(reloaded.all(), [first, second]);
+  assert.equal(reloaded.tradeCountFor(MINT_A), 1);
+  assert.equal(reloaded.tradeCountFor(MINT_B), 1);
+});
+
+test("retry reconciles complete records from a partial append and writes the remaining events", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const store = new FileEventStore(file);
+  const previous = trade("before", MINT_A, 1, 0);
+  const first = trade("a", MINT_A, 2, 0);
+  const second = trade("b", MINT_B, 3, 0);
+  const batch = [previous, first, second];
+  store.append([previous]);
+
+  const append = fs.appendFileSync;
+  const failure = new Error("simulated partial append");
+  const partialAppend: typeof fs.appendFileSync = (path, data, options) => {
+    assert.equal(path, file);
+    assert.ok(typeof data === "string");
+    // Persist the first complete record and only the start of the next one.
+    append(path, data.slice(0, data.indexOf("\n") + 5), options);
+    throw failure;
+  };
+  const mocked = t.mock.method(fs, "appendFileSync", partialAppend);
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => store.append(batch), failure);
+    assert.deepEqual(store.all(), [previous]);
+    assert.equal(store.tradeCountFor(MINT_A), 1);
+    assert.equal(store.tradeCountFor(MINT_B), 0);
+  } finally {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  }
+
+  assert.deepEqual(store.append(batch), { added: 1, duplicates: 2 });
+  assert.deepEqual(store.append(batch), { added: 0, duplicates: 3 });
+  assert.deepEqual(store.all(), batch);
+  assert.equal(store.tradeCountFor(MINT_A), 2);
+  assert.equal(store.tradeCountFor(MINT_B), 1);
+  const reloaded = new FileEventStore(file);
+  assert.deepEqual(reloaded.all(), batch);
+  assert.equal(reloaded.tradeCountFor(MINT_A), 2);
+  assert.equal(reloaded.tradeCountFor(MINT_B), 1);
 });
 
 test("snapshot reflects appends without copying, and all() still copies", () => {
