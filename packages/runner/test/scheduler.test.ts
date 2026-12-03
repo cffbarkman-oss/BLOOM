@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmdirSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -146,6 +146,122 @@ test("a failed store write retries the fetched batch before fetching again", asy
     await waitFor(() => delays.length === 3, "next fetch");
     assert.equal(fetches, 2);
     assert.equal(events.size(), 1);
+  } finally {
+    const stopping = handle.stop();
+    wake?.();
+    await stopping;
+  }
+});
+
+test("a persistent decoder failure leaves a recoverable gap and does not block later polls", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  const events = new FileEventStore(file);
+  let fetches = 0;
+  let badAttempts = 0;
+  let transientAttempts = 0;
+  const delays: number[] = [];
+  let wake: (() => void) | undefined;
+  const handle = startScheduler({
+    store: events,
+    fetchBatch: async () => ++fetches === 1 ? [tx("a"), tx("bad"), tx("transient")] : [tx("c")],
+    decode: (record) => {
+      if (record.signature === "bad") {
+        badAttempts += 1;
+        throw new Error("unsupported record");
+      }
+      if (record.signature === "transient" && ++transientAttempts === 1) throw new Error("temporary failure");
+      return decode();
+    },
+    source: "pumpfun",
+    intervalMs: 10,
+    sleep: (ms) => new Promise((resolve) => {
+      delays.push(ms);
+      wake = resolve;
+    }),
+  });
+
+  try {
+    await waitFor(() => delays.length === 1, "first batch");
+    assert.deepEqual(new FileEventStore(file).all().map((event) => event.signature), ["a", "transient"]);
+    assert.equal(fetches, 1);
+    assert.equal(badAttempts, 2, "retry the decoder at most once");
+    assert.equal(transientAttempts, 2, "a transient decoder failure can recover");
+    assert.equal(handle.status().lastBatch?.indexed, 2);
+    assert.equal(handle.status().lastBatch?.unclassified, 1);
+    assert.deepEqual(handle.status().lastBatch?.unclassifiedReasons, { "decode-error": 1 });
+    assert.deepEqual(delays, [10]);
+
+    wake!();
+    await waitFor(() => delays.length === 2, "next poll");
+    assert.equal(fetches, 2);
+    assert.equal(badAttempts, 2);
+    assert.deepEqual(new FileEventStore(file).all().map((event) => event.signature), ["a", "transient", "c"]);
+    const gaps = readFileSync(file + ".decode-failures.jsonl", "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    assert.deepEqual(gaps, [{ source: "pumpfun", signature: "bad", slot: 1, reason: "decode-error", attempts: 2 }]);
+  } finally {
+    const stopping = handle.stop();
+    wake?.();
+    await stopping;
+  }
+});
+
+test("failed gap and event writes retain the decoded batch without running the decoder again", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  const gapsFile = file + ".decode-failures.jsonl";
+  const events = new FileEventStore(file);
+  mkdirSync(gapsFile);
+  mkdirSync(file);
+
+  let fetches = 0;
+  const attempts: string[] = [];
+  const errors: unknown[] = [];
+  const delays: number[] = [];
+  let wake: (() => void) | undefined;
+  const handle = startScheduler({
+    store: events,
+    fetchBatch: async () => ++fetches === 1 ? [tx("ok"), tx("bad")] : [],
+    decode: (record) => {
+      attempts.push(record.signature);
+      if (record.signature === "bad") throw new Error("unsupported record");
+      return decode();
+    },
+    source: "pumpfun",
+    intervalMs: 10,
+    onError: (error) => errors.push(error),
+    sleep: (ms) => new Promise((resolve) => {
+      delays.push(ms);
+      wake = resolve;
+    }),
+  });
+
+  try {
+    await waitFor(() => delays.length === 1, "gap write failure");
+    assert.equal((errors[0] as NodeJS.ErrnoException).code, "EISDIR");
+    assert.equal(handle.status().runs, 0);
+    rmdirSync(gapsFile);
+    // An interrupted earlier diagnostic write must not consume a later recoverable gap.
+    writeFileSync(gapsFile, '{"source":');
+    wake!();
+    await waitFor(() => delays.length === 2, "event write failure");
+    assert.equal((errors[1] as NodeJS.ErrnoException).code, "EISDIR");
+    assert.equal(handle.status().runs, 0);
+    rmdirSync(file);
+    wake!();
+    await waitFor(() => delays.length === 3, "successful write retry");
+    assert.deepEqual(delays, [20, 40, 10]);
+    assert.equal(fetches, 1);
+    assert.deepEqual(attempts, ["ok", "bad", "bad"]);
+    assert.equal(handle.status().lastBatch?.stored, 1);
+    assert.equal(handle.status().lastBatch?.unclassified, 1);
+    assert.equal(handle.status().consecutiveFailures, 0);
+    assert.deepEqual(new FileEventStore(file).all().map((event) => event.signature), ["ok"]);
+    const [torn, ...gaps] = readFileSync(gapsFile, "utf8").trim().split("\n");
+    assert.equal(torn, '{"source":');
+    assert.deepEqual(gaps.map((line) => JSON.parse(line)), [{ source: "pumpfun", signature: "bad", slot: 1, reason: "decode-error", attempts: 2 }]);
   } finally {
     const stopping = handle.stop();
     wake?.();

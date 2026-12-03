@@ -15,7 +15,7 @@
  *    not return before the write finished.
  */
 
-import { runOnce } from "./runner.js";
+import { prepareRun } from "./runner.js";
 import type { FileEventStore } from "./store.js";
 import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
@@ -109,6 +109,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   let lastBatch: SchedulerStatus["lastBatch"] = null;
   let currentBatch: Promise<void> | null = null;
   let pendingBatch: RpcTransaction[] | null = null;
+  let pendingWrite: ReturnType<typeof prepareRun> | null = null;
 
   const status = (): SchedulerStatus => ({
     running,
@@ -126,15 +127,17 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     while (running) {
       const startedAt = now();
       try {
-        // A fetcher may only deliver a transaction once. Retain the batch until runOnce
-        // successfully writes it; a failed append is retried before advancing the fetcher.
+        // A fetcher may only deliver a transaction once. Retain the batch until preparation
+        // and persistence succeed. A failed append retries the prepared writes, not decoding.
         const batch = pendingBatch ??= await options.fetchBatch(controller.signal);
         if (stopDeadline?.aborted) {
           pendingBatch = null;
+          pendingWrite = null;
           break;
         }
         if (batch.length > 0) {
-          const result = runOnce(options.store, batch, options.source, options.decode);
+          const write = pendingWrite ??= prepareRun(options.store, batch, options.source, options.decode);
+          const result = write();
           lastBatch = {
             seen: result.stats.seen,
             indexed: result.stats.indexed,
@@ -149,6 +152,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
           };
         }
         pendingBatch = null;
+        pendingWrite = null;
         runs += 1;
         consecutiveFailures = 0;
         nextDelayMs = options.intervalMs;

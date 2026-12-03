@@ -49,7 +49,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 43 | @bark/solana | #1, #15 |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 31 | - | #8, #12 |
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 17 | @bark/solana | - |
-| @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 38 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
+| @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 40 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 14 | - | - |
 | @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 59 | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
@@ -61,4 +61,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 138 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 35 packages, 1339 tests.
+**Totals:** 35 packages, 1341 tests.

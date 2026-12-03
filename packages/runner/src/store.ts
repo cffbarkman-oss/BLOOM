@@ -13,15 +13,24 @@
  * not coordinate overlapping writers.
  */
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from "node:fs";
 import { dirname } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { canonicalEventId, compareEvents, type EventEnvelope, type TradePayload } from "@bark/stream";
+import { canonicalEventId, compareEvents, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
 import type { Trade } from "@bark/chart";
 
 export interface AppendResult {
   added: number;
   duplicates: number;
+}
+
+/** Identifies a transaction to refetch/redecode, not a trade or an on-chain failure. */
+export interface DecodeFailure {
+  source: EventSource;
+  signature: string;
+  slot: number;
+  reason: "decode-error";
+  attempts: number;
 }
 
 interface SerializedEvent extends Omit<EventEnvelope, "payload"> {
@@ -173,6 +182,24 @@ export class FileEventStore {
       for (const event of fresh) this.index(event);
     }
     return { added: fresh.length, duplicates };
+  }
+
+  /** Append-only gap evidence, separate from the event stream. After an uncertain write a retry
+   * may duplicate a diagnostic. Isolate any torn final record so subsequent lines are recoverable;
+   * readers can ignore incomplete lines and deduplicate by source and signature. */
+  recordDecodeFailures(failures: readonly DecodeFailure[]): void {
+    if (failures.length === 0) return;
+    const path = this.path + ".decode-failures.jsonl";
+    mkdirSync(dirname(path), { recursive: true });
+    const fd = openSync(path, "a+");
+    try {
+      const size = fstatSync(fd).size;
+      const tail = Buffer.alloc(1);
+      const separator = size > 0 && (readSync(fd, tail, 0, 1, size - 1) !== 1 || tail[0] !== 10) ? "\n" : "";
+      appendFileSync(fd, separator + failures.map((failure) => JSON.stringify(failure) + "\n").join(""), "utf8");
+    } finally {
+      closeSync(fd);
+    }
   }
 
   all(): EventEnvelope[] {
