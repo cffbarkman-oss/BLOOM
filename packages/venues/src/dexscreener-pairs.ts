@@ -9,6 +9,9 @@
 export interface DexPairRow {
   venue: string;
   pairAddress: string;
+  chainId: string;
+  baseMint: string;
+  quoteMint: string;
   priceUsd: number | null;
   liquidityUsd: number | null;
   volume24hUsd: number | null;
@@ -43,8 +46,12 @@ function numberOrNull(value: unknown, positive = false): number | null {
   return isUsdNumber(parsed, positive) ? parsed : null;
 }
 
-/** Parse either shape: an object with a pairs array, or the bare array from token-pairs. */
-export function parseDexScreenerPairs(payload: unknown): DexPairParse {
+function isIdentity(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.trim() === value;
+}
+
+/** Parse either response shape; with a mint, retain only its Solana pairs and base-side prices. */
+export function parseDexScreenerPairs(payload: unknown, mint?: string): DexPairParse {
   // the API answers pairs: null for a token it does not index; that is an empty list, not a bad shape
   const list = Array.isArray(payload)
     ? payload
@@ -63,11 +70,19 @@ export function parseDexScreenerPairs(payload: unknown): DexPairParse {
     const record = entry as Record<string, unknown>;
     const venue = typeof record["dexId"] === "string" ? record["dexId"] : null;
     const pairAddress = typeof record["pairAddress"] === "string" ? record["pairAddress"] : null;
-    if (venue === null || pairAddress === null) { skipped += 1; continue; }
+    const chainId = record["chainId"];
+    const baseMint = (record["baseToken"] as { address?: unknown } | undefined)?.address;
+    const quoteMint = (record["quoteToken"] as { address?: unknown } | undefined)?.address;
+    if (venue === null || pairAddress === null || !isIdentity(chainId) || !isIdentity(baseMint) || !isIdentity(quoteMint)) { skipped += 1; continue; }
+    if (mint !== undefined && (chainId !== "solana" || (baseMint !== mint && quoteMint !== mint))) { skipped += 1; continue; }
     pairs.push({
       venue,
       pairAddress,
-      priceUsd: numberOrNull(record["priceUsd"], true),
+      chainId,
+      baseMint,
+      quoteMint,
+      // DexScreener's USD price describes the base token, not the quote token.
+      priceUsd: mint === undefined || baseMint === mint ? numberOrNull(record["priceUsd"], true) : null,
       liquidityUsd: numberOrNull((record["liquidity"] as { usd?: unknown } | undefined)?.usd),
       volume24hUsd: numberOrNull((record["volume"] as { h24?: unknown } | undefined)?.h24),
     });
@@ -79,12 +94,14 @@ export function parseDexScreenerPairs(payload: unknown): DexPairParse {
  * Summarise by venue and report the price spread.
  *
  * Sums cover only pairs that carry the number, so an unvalued pair leaves the total a floor rather
- * than a guess. One priced pair means no spread - not a spread of one.
+ * than a guess. One priced pair means no spread - not a spread of one. Only prices for the same
+ * chain and base token are comparable, even when no mint was specified during parsing.
  */
 export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSummary[]; spread: DexSpread | null } {
   const byVenue = new Map<string, DexVenueSummary>();
   let low: DexPairRow | null = null;
   let high: DexPairRow | null = null;
+  let comparable = true;
   for (const pair of pairs) {
     const entry = byVenue.get(pair.venue) ?? { venue: pair.venue, pairs: 0, liquidityUsd: 0, volume24hUsd: 0 };
     entry.pairs += 1;
@@ -95,12 +112,14 @@ export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSumma
     }
     byVenue.set(pair.venue, entry);
     if (!isUsdNumber(pair.priceUsd, true)) continue;
+    if (!isIdentity(pair.chainId) || !isIdentity(pair.baseMint) || !isIdentity(pair.quoteMint)) continue;
+    if (low !== null && (pair.chainId !== low.chainId || pair.baseMint !== low.baseMint)) comparable = false;
     if (low === null || pair.priceUsd < (low.priceUsd as number)) low = pair;
     if (high === null || pair.priceUsd > (high.priceUsd as number)) high = pair;
   }
   const venues = [...byVenue.values()].sort((a, b) => b.liquidityUsd - a.liquidityUsd || b.volume24hUsd - a.volume24hUsd);
   let spread: DexSpread | null = null;
-  if (low?.priceUsd != null && high?.priceUsd != null && low.priceUsd !== high.priceUsd) {
+  if (comparable && low?.priceUsd != null && high?.priceUsd != null && low.priceUsd !== high.priceUsd) {
     const ratio = high.priceUsd / low.priceUsd;
     // Both the ratio and the percentage displayed by consumers must be representable.
     if (Number.isFinite(ratio) && Number.isFinite((ratio - 1) * 100)) {

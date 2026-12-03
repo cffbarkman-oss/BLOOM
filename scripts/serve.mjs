@@ -106,7 +106,7 @@ for (let index = 0; index < process.argv.length; index += 1) {
   }
   const mint = spec.slice(0, split);
   const path = spec.slice(split + 1);
-  const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(path, "utf8")));
+  const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(path, "utf8")), mint);
   const summary = summariseDexVenues(parsed.pairs);
   const capturedAt = statSync(path).mtime;
   const ageSeconds = Math.max(0, Math.round((Date.now() - capturedAt.getTime()) / 1000));

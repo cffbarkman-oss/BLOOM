@@ -294,7 +294,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   if (venuesAt >= 0) {
     const venuePath = process.argv[venuesAt + 1] ?? "";
     try {
-      const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(venuePath, "utf8")));
+      const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(venuePath, "utf8")), mint);
       const summary = summariseDexVenues(parsed.pairs);
       venueView = { venues: summary.venues, spread: summary.spread };
     } catch (error) {
@@ -1300,7 +1300,7 @@ async function main(): Promise<void> {
       } catch (error) {
         fail("venues: could not load pairs: " + (error instanceof Error ? error.message : String(error)), 1);
       }
-      const parsed = parseDexScreenerPairs(payload);
+      const parsed = parseDexScreenerPairs(payload, mint);
       const summary = summariseDexVenues(parsed.pairs);
       if (summary.venues.length === 0) fail("venues: no pairs for " + mint, 1);
       process.stdout.write(
