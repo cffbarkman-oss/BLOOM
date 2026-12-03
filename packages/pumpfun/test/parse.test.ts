@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parsePumpLogs } from "../src/parse.js";
+import { encodeBase58 } from "@bark/solana";
+import { parsePumpLogs, parsePumpTransaction } from "../src/parse.js";
+import { DISCRIMINATORS, PUMP_PROGRAM_ID } from "../src/programs.js";
 import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
 
 function dataLine(hex: string): string {
@@ -56,6 +58,36 @@ test("extracts a launch and its follow-on buy", () => {
   assert.ok(buy !== undefined);
   assert.equal(buy.kind, "buy");
   assert.equal(buy.mint.toBase58(), create.mint.toBase58());
+});
+
+test("extracts a sell from base58 jsonParsed inner instruction data when logs are missing", () => {
+  const parsed = parsePumpTransaction({
+    slot: TRADE_CAPTURE.slot,
+    blockTime: TRADE_CAPTURE.blockTime,
+    meta: {
+      err: null,
+      fee: 0,
+      preBalances: [],
+      postBalances: [],
+      logMessages: [],
+      innerInstructions: [{
+        index: 0,
+        instructions: [{
+          programId: PUMP_PROGRAM_ID.toBase58(),
+          accounts: [],
+          data: encodeBase58(Buffer.from(DISCRIMINATORS.eventCpi + TRADE_CAPTURE.tradeEventHex, "hex")),
+        }],
+      }],
+    },
+    transaction: { message: { accountKeys: [], instructions: [] }, signatures: [TRADE_CAPTURE.signature] },
+  });
+
+  assert.equal(parsed.trades.length, 1);
+  assert.deepEqual(parsed.trades, parsePumpLogs(SELL_LOGS, {
+    signature: TRADE_CAPTURE.signature,
+    slot: TRADE_CAPTURE.slot,
+    blockTime: TRADE_CAPTURE.blockTime,
+  }).trades);
 });
 
 test("ignores unrelated transactions", () => {

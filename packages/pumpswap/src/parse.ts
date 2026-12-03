@@ -1,5 +1,5 @@
 import type { RpcInstruction, RpcTransaction } from "@bark/solana";
-import { PublicKey } from "@bark/solana";
+import { decodeBase58, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, PUMPSWAP_PROGRAM_ID } from "./programs.js";
 import { decodeSwapEvent, type AmmSwapEvent } from "./events.js";
 
@@ -129,7 +129,7 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
         }
         let payload: Uint8Array;
         try {
-          payload = decodeBase64(typed.data);
+          payload = decodeBase58(typed.data);
         } catch {
           continue;
         }

@@ -45,8 +45,8 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 24 | - | #17 |
-| @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 66 | @bark/solana | #1, #14 |
-| @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 36 | @bark/solana | #1, #15 |
+| @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 67 | @bark/solana | #1, #14 |
+| @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 37 | @bark/solana | #1, #15 |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 21 | - | #8, #12 |
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 17 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 35 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
@@ -61,4 +61,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 123 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 35 packages, 1141 tests.
+**Totals:** 35 packages, 1143 tests.

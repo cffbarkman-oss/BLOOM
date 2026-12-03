@@ -1,4 +1,4 @@
-import { PublicKey, type RpcInstruction, type RpcTransaction } from "@bark/solana";
+import { decodeBase58, PublicKey, type RpcInstruction, type RpcTransaction } from "@bark/solana";
 import { DISCRIMINATORS, PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import {
   decodePumpEvent,
@@ -305,7 +305,7 @@ function collectFromInnerInstructions(
       }
       let payload: Uint8Array;
       try {
-        payload = decodeBase64(typed.data);
+        payload = decodeBase58(typed.data);
       } catch {
         continue;
       }
