@@ -25,7 +25,7 @@ const floorRatio = Number(valueOf("--floor", "0.2"));
 const records = readFileSync(file, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => JSON.parse(line));
 const selection = selectDecayCandidates(records);
 const structured = selection.candidates;
-process.stdout.write("structured records: " + structured.length + " of " + records.length + " (" + selection.skippedUntimed + " untimed, " + selection.skippedZeroLiquidity + " never had liquidity)" + String.fromCharCode(10));
+process.stdout.write("structured records: " + structured.length + " of " + records.length + " (" + selection.skippedUntimed + " untimed, " + selection.skippedZeroLiquidity + " without valid starting liquidity)" + String.fromCharCode(10));
 
 let changed = 0;
 const now = Math.floor(Date.now() / 1000);

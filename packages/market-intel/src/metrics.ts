@@ -77,7 +77,8 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     const payload = trade.payload as
       | { price?: number; baseSize?: bigint; quoteSize?: bigint; trader?: string; side?: "buy" | "sell" }
       | undefined | null;
-    if (typeof payload !== "object" || payload === null
+    if (!Number.isFinite(trade.blockTime) || trade.blockTime <= 0
+      || typeof payload !== "object" || payload === null
       || typeof payload.price !== "number" || !Number.isFinite(payload.price)
       || (payload.baseSize !== undefined && typeof payload.baseSize !== "bigint")
       || (payload.quoteSize !== undefined && typeof payload.quoteSize !== "bigint")

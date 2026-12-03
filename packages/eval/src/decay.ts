@@ -66,7 +66,7 @@ export interface DecaySelection<T extends DecayCandidateRecord> {
   candidates: T[];
   /** Records with a missing or invalid capture time; their age is unknown, so they are never aged by assumption. */
   skippedUntimed: number;
-  /** Records whose first observation had no liquidity; decayLabel refuses a zero baseline by design. */
+  /** Records without a finite positive liquidity baseline (including missing and zero observations). */
   skippedZeroLiquidity: number;
 }
 
@@ -76,7 +76,7 @@ export function selectDecayCandidates<T extends DecayCandidateRecord>(records: T
   let skippedZeroLiquidity = 0;
   for (const record of records) {
     if (!isValidTimestamp(record.capturedAt)) { skippedUntimed += 1; continue; }
-    if (typeof record.liquidityUsd !== "number" || record.liquidityUsd <= 0) { skippedZeroLiquidity += 1; continue; }
+    if (typeof record.liquidityUsd !== "number" || !Number.isFinite(record.liquidityUsd) || record.liquidityUsd <= 0) { skippedZeroLiquidity += 1; continue; }
     candidates.push(record);
   }
   return { candidates, skippedUntimed, skippedZeroLiquidity };

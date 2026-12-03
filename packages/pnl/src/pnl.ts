@@ -101,13 +101,19 @@ function hasKnownOrder(a: Fill, b: Fill): boolean {
  *
  * Use chain order where slots are available throughout the history. For legacy or mixed histories,
  * use timestamps and chain order within each timestamp. Unresolved ties get a deterministic fallback
- * for reproducible estimates, not evidence of chronology.
+ * for reproducible estimates, not evidence of chronology. A timestamp fallback that reverses
+ * known slot order is also provisional.
  */
 export function computePosition(fills: Fill[], wallet: string, mint: string): Position {
   const relevant = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint);
   const useSlots = relevant.every((fill) => isOrdinal(fill.slot));
   relevant.sort((a, b) => (useSlots ? 0 : a.at - b.at) || compareChainOrder(a, b));
+  let lastKnownSlot: number | undefined;
   const orderUnknown = relevant.some((fill, index) => {
+    if (isOrdinal(fill.slot)) {
+      if (lastKnownSlot !== undefined && fill.slot < lastKnownSlot) return true;
+      lastKnownSlot = fill.slot;
+    }
     if (index === 0) return false;
     const previous = relevant[index - 1]!;
     return (useSlots || previous.at === fill.at) && !hasKnownOrder(previous, fill);

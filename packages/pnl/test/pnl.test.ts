@@ -158,6 +158,20 @@ test("ambiguous same-second legacy and partial order metadata is explicitly flag
   assert.equal(distinct.orderUnknown, false);
 });
 
+test("a mixed history whose timestamps reverse known slots is provisional", () => {
+  const buy = fill({ id: "buy", slot: 10, at: 20 });
+  const sell = fill({ id: "sell", slot: 11, at: 19, side: "sell", quoteSize: 1_500n });
+  const legacy = fill({ id: "legacy", at: 30 });
+  const indexed = computePosition([buy, sell], WALLET, MINT);
+  assert.equal(indexed.orderUnknown, false);
+  assert.equal(indexed.realizedPnl, 500n);
+  for (const fills of [[buy, sell, legacy], [legacy, sell, buy]]) {
+    // Timestamp fallback must not claim exact chronology when it contradicts known slot order.
+    assert.equal(computePosition(fills, WALLET, MINT).orderUnknown, true);
+  }
+  assert.equal(computePosition([buy, { ...sell, at: 21 }, legacy], WALLET, MINT).orderUnknown, false);
+});
+
 test("other wallets and mints are excluded", () => {
   const position = computePosition(
     [fill(), fill({ id: "x", wallet: "someone-else" }), fill({ id: "y", mint: OTHER })],

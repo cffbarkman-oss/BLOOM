@@ -90,3 +90,14 @@ test("invalid capture timestamps count as untimed decay candidates", () => {
   assert.equal(selection.skippedUntimed, 4);
   assert.equal(selection.skippedZeroLiquidity, 0);
 });
+
+test("decay candidates require a finite positive starting liquidity", () => {
+  const selection = selectDecayCandidates([
+    { mint: "valid", capturedAt: 100, liquidityUsd: 50 },
+    { mint: "nan", capturedAt: 100, liquidityUsd: NaN },
+    { mint: "infinite", capturedAt: 100, liquidityUsd: Infinity },
+  ]);
+  assert.deepEqual(selection.candidates.map((record) => record.mint), ["valid"]);
+  assert.equal(selection.skippedUntimed, 0);
+  assert.equal(selection.skippedZeroLiquidity, 2);
+});

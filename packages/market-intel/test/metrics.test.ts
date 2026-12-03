@@ -134,6 +134,15 @@ test("malformed trades are counted separately without skewing usable trade metri
   assert.deepEqual(metrics, { ...usable, trades: 5, malformed: 2 });
 });
 
+test("invalid trade times do not determine the opening or closing price", () => {
+  const usable = [trade({ id: "valid", blockTime: 20 })];
+  const invalid = [NaN, Infinity, -Infinity, -1, 0].map((blockTime) =>
+    trade({ id: "invalid", blockTime, payload: { price: 999, baseSize: 10n, quoteSize: 9990n } }));
+  const expected = { ...deriveTokenMetrics(usable, MINT), trades: 6, malformed: 5 };
+  assert.deepEqual(deriveTokenMetrics([...invalid, ...usable], MINT), expected);
+  assert.deepEqual(deriveTokenMetrics([...usable, ...invalid], MINT), expected);
+});
+
 test("concentration is computed over net base held per trader", () => {
   const metrics = deriveTokenMetrics(
     [
