@@ -70,3 +70,27 @@ test("extracted fills drive a position end to end", () => {
   assert.equal(position.baseHeld, 0n);
   assert.equal(position.realizedPnl, 500n);
 });
+
+test("same-second events preserve FIFO order across slots, transactions and event ordinals", () => {
+  const buy = event({ payload: { price: 10, baseSize: 100n, quoteSize: 1_000n, trader: WALLET, side: "buy" } });
+  const sell = event({ payload: { price: 15, baseSize: 100n, quoteSize: 1_500n, trader: WALLET, side: "sell" } });
+  const cases = [
+    // Transaction positions are unnecessary when the slots establish the order.
+    [{ ...buy, id: "z:0", slot: 1, signature: "z", index: 0 }, { ...sell, id: "a:0", slot: 2, signature: "a", index: 0 }],
+    // An event ordinal is local to its transaction, not a transaction position.
+    [{ ...buy, id: "z:10", slot: 1, transactionIndex: 2, signature: "z", index: 10 }, { ...sell, id: "a:0", slot: 1, transactionIndex: 10, signature: "a", index: 0 }],
+    [{ ...buy, id: "sig:2", slot: 1, transactionIndex: 0, signature: "sig", index: 2 }, { ...sell, id: "sig:10", slot: 1, transactionIndex: 0, signature: "sig", index: 10 }],
+    // A shared signature proves the transaction is the same even without its block position.
+    [{ ...buy, id: "sig:2", slot: 1, signature: "sig", source: "pumpfun", index: 2 }, { ...sell, id: "sig:10", slot: 1, signature: "sig", source: "pumpfun", index: 10 }],
+  ];
+  for (const pair of cases) {
+    for (const events of [pair, [...pair].reverse()]) {
+      const { fills } = fillsFromEvents(events);
+      const position = computePosition(fills, WALLET, MINT);
+      assert.equal(position.oversold, false);
+      assert.equal(position.baseHeld, 0n);
+      assert.equal(position.realizedPnl, 500n);
+      assert.equal(position.orderUnknown, false);
+    }
+  }
+});

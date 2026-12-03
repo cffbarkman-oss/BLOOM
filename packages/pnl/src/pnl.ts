@@ -20,6 +20,13 @@ export interface Fill {
   quoteSize: bigint;
   /** Unix seconds. */
   at: number;
+  /** Chain order, when available; absent on legacy fills. */
+  slot?: number;
+  transactionIndex?: number;
+  /** Occurrence ordinal within the transaction and event source. */
+  index?: number;
+  signature?: string;
+  source?: string;
 }
 
 export interface Lot {
@@ -40,22 +47,71 @@ export interface Position {
   averageCost: bigint;
   /** True when a sell exceeded the recorded holdings, which means history is incomplete. */
   oversold: boolean;
+  /** True when fill chronology cannot be established and the FIFO figures are provisional. */
+  orderUnknown: boolean;
 }
 
 export class PnlError extends Error {
   public override readonly name = "PnlError";
 }
 
+function isOrdinal(value: number | undefined): value is number {
+  return value !== undefined && Number.isSafeInteger(value) && value >= 0;
+}
+
+function compareOrdinal(a: number | undefined, b: number | undefined): number {
+  const left = isOrdinal(a) ? a : Infinity;
+  const right = isOrdinal(b) ? b : Infinity;
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+function compareText(a: string | undefined, b: string | undefined): number {
+  const left = typeof a === "string" ? a : "";
+  const right = typeof b === "string" ? b : "";
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/** Missing positions sort last; text keys only make otherwise ambiguous order deterministic. */
+function compareChainOrder(a: Fill, b: Fill): number {
+  return compareOrdinal(a.slot, b.slot)
+    || (isOrdinal(a.slot) ? compareOrdinal(a.transactionIndex, b.transactionIndex)
+      || compareText(a.signature, b.signature)
+      || compareText(a.source, b.source)
+      || compareOrdinal(a.index, b.index) : 0)
+    || compareText(a.id, b.id);
+}
+
+function hasKnownOrder(a: Fill, b: Fill): boolean {
+  if (!isOrdinal(a.slot) || !isOrdinal(b.slot)) return false;
+  if (a.slot !== b.slot) return true;
+  if (isOrdinal(a.transactionIndex) && isOrdinal(b.transactionIndex)) {
+    if (a.transactionIndex !== b.transactionIndex) return true;
+  } else if (isOrdinal(a.transactionIndex) || isOrdinal(b.transactionIndex)
+    || typeof a.signature !== "string" || a.signature.length === 0) {
+    return false;
+  }
+  // The same transaction can also be identified by its signature if both positions are absent.
+  // Occurrence ordinals from different event sources are not comparable.
+  return a.signature === b.signature && a.source === b.source
+    && isOrdinal(a.index) && isOrdinal(b.index) && a.index !== b.index;
+}
+
 /**
  * Computes a position from fills, oldest first.
  *
- * Fills are sorted by timestamp then id so the same input always produces the same PnL; an export
- * that changes between runs is worse than a wrong one, because it looks like market movement.
+ * Use chain order where slots are available throughout the history. For legacy or mixed histories,
+ * use timestamps and chain order within each timestamp. Unresolved ties get a deterministic fallback
+ * for reproducible estimates, not evidence of chronology.
  */
 export function computePosition(fills: Fill[], wallet: string, mint: string): Position {
-  const relevant = fills
-    .filter((fill) => fill.wallet === wallet && fill.mint === mint)
-    .sort((a, b) => (a.at === b.at ? a.id.localeCompare(b.id) : a.at - b.at));
+  const relevant = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint);
+  const useSlots = relevant.every((fill) => isOrdinal(fill.slot));
+  relevant.sort((a, b) => (useSlots ? 0 : a.at - b.at) || compareChainOrder(a, b));
+  const orderUnknown = relevant.some((fill, index) => {
+    if (index === 0) return false;
+    const previous = relevant[index - 1]!;
+    return (useSlots || previous.at === fill.at) && !hasKnownOrder(previous, fill);
+  });
 
   const lots: Lot[] = [];
   let realized = 0n;
@@ -107,6 +163,7 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
     realizedPnl: realized,
     averageCost: baseHeld === 0n ? 0n : costBasis / baseHeld,
     oversold,
+    orderUnknown,
   };
 }
 

@@ -1095,8 +1095,9 @@ async function main(): Promise<void> {
     try {
       for (const line of readFileSync(args.target, "utf8").split(String.fromCharCode(10))) {
         if (line.trim().length === 0) continue;
-        const row = JSON.parse(line) as { id: string; wallet: string; mint: string; side: "buy" | "sell"; baseSize: string; quoteSize: string; at: number };
-        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at });
+        const row = JSON.parse(line) as Omit<Fill, "baseSize" | "quoteSize"> & { baseSize: string; quoteSize: string };
+        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at,
+          slot: row.slot, transactionIndex: row.transactionIndex, index: row.index, source: row.source, signature: row.signature });
       }
     } catch (error) {
       fail("pnlcard: could not read fills: " + (error instanceof Error ? error.message : String(error)), 2);
@@ -1123,8 +1124,9 @@ async function main(): Promise<void> {
     try {
       for (const line of readFileSync(args.target, "utf8").split(String.fromCharCode(10))) {
         if (line.trim().length === 0) continue;
-        const row = JSON.parse(line) as { id: string; wallet: string; mint: string; side: "buy" | "sell"; baseSize: string; quoteSize: string; at: number };
-        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at });
+        const row = JSON.parse(line) as Omit<Fill, "baseSize" | "quoteSize"> & { baseSize: string; quoteSize: string };
+        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at,
+          slot: row.slot, transactionIndex: row.transactionIndex, index: row.index, source: row.source, signature: row.signature });
       }
     } catch (error) {
       fail("leaderboard: could not read fills: " + (error instanceof Error ? error.message : String(error)), 2);

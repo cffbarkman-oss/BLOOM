@@ -14,6 +14,11 @@ export interface TradeEventLike {
   id: string;
   kind: string;
   blockTime: number;
+  slot?: number;
+  transactionIndex?: number;
+  index?: number;
+  signature?: string;
+  source?: string;
   mint?: string;
   payload: unknown;
 }
@@ -72,6 +77,11 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
       baseSize: payload.baseSize ?? 0n,
       quoteSize: payload.quoteSize ?? 0n,
       at: event.blockTime,
+      slot: event.slot,
+      transactionIndex: event.transactionIndex,
+      index: event.index,
+      signature: event.signature,
+      source: event.source,
     });
   }
 

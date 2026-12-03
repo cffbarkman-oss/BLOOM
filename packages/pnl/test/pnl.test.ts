@@ -137,6 +137,27 @@ test("fills are ordered by time, not by array position", () => {
   assert.equal(position.realizedPnl, 1_000n);
 });
 
+test("ambiguous same-second legacy and partial order metadata is explicitly flagged", () => {
+  const buy = fill({ id: "a" });
+  const sell = fill({ id: "z", side: "sell", quoteSize: 1_500n });
+  const cases = [
+    [buy, sell],
+    [{ ...buy, slot: 1, transactionIndex: 0, index: 0 }, sell],
+    [{ ...buy, slot: 1, index: 0 }, { ...sell, slot: 1, index: 1 }],
+    [{ ...buy, slot: 1, transactionIndex: 0, index: 0 }, { ...sell, slot: 1, transactionIndex: 0, index: 0 }],
+    [{ ...buy, slot: 1, transactionIndex: 0, index: 0 }, { ...sell, slot: 1, transactionIndex: 0, index: -1 }],
+    // Occurrence ordinals are only comparable within the same source and kind.
+    [{ ...buy, slot: 1, transactionIndex: 0, index: 0, source: "pumpfun" }, { ...sell, slot: 1, transactionIndex: 0, index: 1, source: "pumpswap" }],
+  ];
+  for (const fills of cases) {
+    const position = computePosition(fills, WALLET, MINT);
+    assert.equal(position.orderUnknown, true);
+    assert.deepEqual(computePosition([...fills].reverse(), WALLET, MINT), position);
+  }
+  const distinct = computePosition([buy, { ...sell, at: 2_000 }], WALLET, MINT);
+  assert.equal(distinct.orderUnknown, false);
+});
+
 test("other wallets and mints are excluded", () => {
   const position = computePosition(
     [fill(), fill({ id: "x", wallet: "someone-else" }), fill({ id: "y", mint: OTHER })],

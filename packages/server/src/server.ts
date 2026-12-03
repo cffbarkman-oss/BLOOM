@@ -385,6 +385,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const missing: string[] = [];
     if (labels === null) missing.push("labels (no label store on this server)");
     missing.push("unrealised PnL (no price source)");
+    if (positions.some((position) => position.orderUnknown)) missing.push("exact PnL (unknown fill order)");
 
     json(
       res,

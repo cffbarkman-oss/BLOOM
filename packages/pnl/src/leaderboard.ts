@@ -16,7 +16,7 @@ export interface WalletRank {
   volume: bigint;
   trades: number;
   mints: number;
-  /** True when any mint shows a sell larger than the recorded holdings, so PnL may be understated. */
+  /** True when any mint has incomplete holdings history or ambiguous fill order, so PnL is provisional. */
   incomplete: boolean;
 }
 
@@ -43,7 +43,7 @@ export function walletLeaderboard(fills: Fill[], options: LeaderboardOptions = {
     for (const mint of mints) {
       const position = computePosition(walletFills, wallet, mint);
       realizedPnl += position.realizedPnl;
-      if (position.oversold) incomplete = true;
+      if (position.oversold || position.orderUnknown) incomplete = true;
     }
     for (const fill of walletFills) volume += fill.quoteSize;
     ranks.push({ wallet, realizedPnl, volume, trades: walletFills.length, mints: mints.length, incomplete });

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Server } from "node:http";
 import { FileEventStore, runOnce } from "@bark/runner";
+import type { EventEnvelope } from "@bark/stream";
 import { issueKey, KeyStore } from "@bark/auth";
 import { createServer } from "../src/server.js";
 import { createMetrics } from "../src/metrics.js";
@@ -400,6 +401,37 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
     assert.equal(body.realizedPnl, "500", "bigints survive as strings");
     assert.equal(body.positions[0]?.mint, MINT);
     assert.equal(body.positions[0]?.baseHeld, "0");
+  } finally {
+    own.close();
+  }
+});
+
+test("wallet PnL uses indexed same-second order and discloses unresolved fill order", async (t) => {
+  const wallet = "wallet";
+  const dir = mkdtempSync(join(tmpdir(), "bark-wallet-order-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.jsonl"));
+  const trade = (signature: string, side: "buy" | "sell", slot: number, transactionIndex?: number): EventEnvelope => ({
+    id: signature + ":pumpfun:trade:0", signature, kind: "trade", source: "pumpfun", mint: MINT,
+    slot, transactionIndex, index: 0, blockTime: 1_700_000_000,
+    payload: { price: side === "buy" ? 10 : 15, baseSize: 100n, quoteSize: side === "buy" ? 1_000n : 1_500n, trader: wallet, side },
+  });
+  store.append([trade("a", "sell", 1, 10), trade("z", "buy", 1, 2),
+    trade("b", "buy", 2), trade("c", "sell", 2)]);
+  const own = createServer({ store, keys: new KeyStore([readKey.record]) });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  try {
+    const address = own.address();
+    if (address === null || typeof address === "string") throw new Error("no port");
+    const response = await fetch("http://127.0.0.1:" + address.port + "/wallets/" + wallet, {
+      headers: { authorization: "Bearer " + readKey.key },
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json() as { realizedPnl: string; positions: Array<{ baseHeld: string; orderUnknown: boolean }>; missing: string[] };
+    assert.equal(body.realizedPnl, "1000");
+    assert.equal(body.positions[0]?.baseHeld, "0");
+    assert.equal(body.positions[0]?.orderUnknown, true);
+    assert.ok(body.missing.includes("exact PnL (unknown fill order)"));
   } finally {
     own.close();
   }

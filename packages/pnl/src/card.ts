@@ -32,6 +32,7 @@ export function renderPnlCard(portfolio: Portfolio, options: PnlCardOptions = {}
   const unvaluedNote = portfolio.unvalued.length === 0
     ? "all held mints valued"
     : portfolio.unvalued.length + " unvalued mint(s) excluded from unrealized";
+  const orderUnknown = portfolio.positions.some((position) => position.orderUnknown);
   const rows = [
     ["Realized", signed(portfolio.realizedPnl) + " " + unit],
     ["Unrealized", signed(portfolio.unrealizedPnl) + " " + unit],
@@ -40,8 +41,9 @@ export function renderPnlCard(portfolio: Portfolio, options: PnlCardOptions = {}
   return [
     "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + width + "\" height=\"" + height + "\" viewBox=\"0 0 " + width + " " + height + "\">",
     "<rect width=\"100%\" height=\"100%\" fill=\"#101418\"/>",
-    "<text x=\"24\" y=\"44\" fill=\"#e8edf2\" font-family=\"system-ui,sans-serif\" font-size=\"20\" font-weight=\"600\">PnL</text>",
+    "<text x=\"24\" y=\"44\" fill=\"#e8edf2\" font-family=\"system-ui,sans-serif\" font-size=\"20\" font-weight=\"600\">" + (orderUnknown ? "Provisional PnL" : "PnL") + "</text>",
     "<text x=\"24\" y=\"72\" fill=\"#8a97a5\" font-family=\"ui-monospace,monospace\" font-size=\"12\">" + escapeXml(portfolio.wallet) + "</text>",
+    ...(orderUnknown ? ["<text x=\"24\" y=\"90\" fill=\"#8a97a5\" font-family=\"system-ui,sans-serif\" font-size=\"11\">Unknown fill order</text>"] : []),
     ...rows.map((row, index) => "<text x=\"24\" y=\"" + (112 + index * 30) + "\" fill=\"#c9d4df\" font-family=\"ui-monospace,monospace\" font-size=\"14\">" + escapeXml(row[0] as string) + ": " + escapeXml(row[1] as string) + "</text>"),
     "<text x=\"24\" y=\"" + (height - 24) + "\" fill=\"#8a97a5\" font-family=\"system-ui,sans-serif\" font-size=\"11\">" + escapeXml(unvaluedNote) + "</text>",
     "</svg>",
