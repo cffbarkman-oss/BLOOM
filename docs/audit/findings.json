@@ -1837,5 +1837,337 @@
     "moneyMoving": false,
     "status": "open",
     "partId": "INP-033"
+  },
+  {
+    "id": "AUD-128",
+    "severity": "medium",
+    "title": "Legacy Pump.fun TradeEvent layout is unreachable",
+    "files": [
+      "packages/pumpfun/src/events.ts:20",
+      "packages/pumpfun/src/events.ts:39",
+      "packages/pumpfun/src/events.ts:91",
+      "packages/pumpfun/src/events.ts:127",
+      "packages/pumpfun/test/index-trades.test.ts:75"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-001",
+    "round": 2
+  },
+  {
+    "id": "AUD-129",
+    "severity": "medium",
+    "title": "Event envelope validation accepts ordinals that canonical identity cannot represent",
+    "files": [
+      "packages/stream/src/events.ts:81",
+      "packages/stream/src/events.ts:98",
+      "packages/stream/src/events.ts:129",
+      "packages/stream/src/events.ts:163"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-002",
+    "round": 2
+  },
+  {
+    "id": "AUD-130",
+    "severity": "medium",
+    "title": "DexScreener price and identity can refer to a different base token",
+    "files": [
+      "packages/venues/src/dexscreener.ts:30",
+      "packages/venues/src/dexscreener.ts:106",
+      "packages/venues/src/dexscreener-pairs.ts:60",
+      "packages/cli/src/main.ts:297",
+      "packages/cli/src/main.ts:1291"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-003",
+    "round": 2
+  },
+  {
+    "id": "AUD-131",
+    "severity": "medium",
+    "title": "Holder snapshot permits observed balances above total supply",
+    "files": [
+      "packages/cli/src/chart-page.ts:240",
+      "packages/market-intel/src/holders.ts:109",
+      "packages/market-intel/src/holders.ts:153",
+      "packages/cli/src/main.ts:273"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-004",
+    "round": 2
+  },
+  {
+    "id": "AUD-132",
+    "severity": "medium",
+    "title": "RPC-derived wallet alert rules target token accounts instead of owners",
+    "files": [
+      "packages/cli/src/holders-data.ts:15",
+      "packages/cli/src/main.ts:172",
+      "packages/alerts/src/from-context.ts:65",
+      "packages/alerts/src/alerts.ts:64"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-005",
+    "round": 2
+  },
+  {
+    "id": "AUD-133",
+    "severity": "medium",
+    "title": "Largest-holder JSON fixture bypasses the exact amount guard",
+    "files": [
+      "packages/cli/src/main.ts:867",
+      "packages/cli/src/holders.ts:25",
+      "packages/cli/src/chart-page.ts:225"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-006",
+    "round": 2
+  },
+  {
+    "id": "AUD-134",
+    "severity": "medium",
+    "title": "Persisted wallet-label import bypasses provenance validation",
+    "files": [
+      "packages/labels/src/store.ts:45",
+      "packages/labels/src/store.ts:80",
+      "packages/labels/src/store.ts:123",
+      "packages/labels/src/labels.ts:56",
+      "packages/labels/src/labels.ts:107"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-007",
+    "round": 2
+  },
+  {
+    "id": "AUD-135",
+    "severity": "low",
+    "title": "Pyth incomplete or unrepresentable observations appear as usable reference prices",
+    "files": [
+      "packages/venues/src/pyth.ts:89"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-008",
+    "round": 2
+  },
+  {
+    "id": "AUD-136",
+    "severity": "low",
+    "title": "Equal prices at two venues are reported as insufficient spread coverage",
+    "files": [
+      "packages/venues/src/dexscreener-pairs.ts:88",
+      "packages/cli/src/venues-cmd.ts:32"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-009",
+    "round": 2
+  },
+  {
+    "id": "AUD-137",
+    "severity": "low",
+    "title": "Moonshot sold-share report accepts contradictory inventory",
+    "files": [
+      "packages/venues/src/moonshot.ts:67",
+      "packages/cli/src/main.ts:759",
+      "packages/cli/src/main.ts:781"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-010",
+    "round": 2
+  },
+  {
+    "id": "AUD-138",
+    "severity": "low",
+    "title": "Tolerant decoded tails alias Buffer input despite the byte-copy contract",
+    "files": [
+      "packages/solana/src/bytes.ts:1",
+      "packages/solana/src/bytes.ts:151",
+      "packages/pumpswap/src/pool.ts:77"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-011",
+    "round": 2
+  },
+  {
+    "id": "AUD-139",
+    "severity": "low",
+    "title": "Hex parser silently accepts a partially invalid byte pair",
+    "files": [
+      "packages/solana/src/bytes.ts:41"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-012",
+    "round": 2
+  },
+  {
+    "id": "AUD-140",
+    "severity": "low",
+    "title": "Backfill checkpoint restoration accepts unsafe integer slot ranges",
+    "files": [
+      "packages/stream/src/backfill-progress.ts:11",
+      "packages/stream/src/backfill-progress.ts:46",
+      "packages/stream/src/backfill.ts:27"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-013",
+    "round": 2
+  },
+  {
+    "id": "AUD-141",
+    "severity": "low",
+    "title": "Full-holder output can claim complete coverage without a full scan",
+    "files": [
+      "packages/cli/src/main.ts:867",
+      "packages/market-intel/src/full-holders.ts:60"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-014",
+    "round": 2
+  },
+  {
+    "id": "AUD-142",
+    "severity": "low",
+    "title": "Backpack basis labels a mismatched ticker as the requested market",
+    "files": [
+      "packages/venues/src/backpack.ts:101",
+      "packages/venues/src/backpack.ts:144",
+      "packages/venues/src/backpack.ts:179"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-015",
+    "round": 2
+  },
+  {
+    "id": "AUD-143",
+    "severity": "low",
+    "title": "Blank contract address is accepted as a resolved asset",
+    "files": [
+      "packages/venues/src/backpack.ts:263",
+      "packages/venues/src/backpack.ts:311"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-016",
+    "round": 2
+  },
+  {
+    "id": "AUD-144",
+    "severity": "low",
+    "title": "GoPlus holder count converts unknown and invalid values into measurements",
+    "files": [
+      "packages/venues/src/goplus.ts:93",
+      "packages/cli/src/providers.ts:42"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-017",
+    "round": 2
+  },
+  {
+    "id": "AUD-145",
+    "severity": "low",
+    "title": "Finite input series can produce nonfinite or changed summary values",
+    "files": [
+      "packages/series/src/index.ts:44",
+      "packages/series/src/index.ts:74"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-018",
+    "round": 2
+  },
+  {
+    "id": "AUD-146",
+    "severity": "low",
+    "title": "Unavailable basis leg can be stored as a measured flat spread",
+    "files": [
+      "packages/cli/src/basis.ts:65",
+      "packages/cli/src/basis.ts:107",
+      "packages/cli/src/basis.ts:167",
+      "packages/cli/src/main.ts:630"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-019",
+    "round": 2
+  },
+  {
+    "id": "AUD-147",
+    "severity": "low",
+    "title": "Label cost CLI silently reports estimates from a malformed label file",
+    "files": [
+      "packages/cli/src/main.ts:504",
+      "packages/cli/src/main.ts:531",
+      "packages/eval/src/labelling.ts:35"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-020",
+    "round": 2
+  },
+  {
+    "id": "AUD-148",
+    "severity": "low",
+    "title": "Unclear labels are incorrectly listed as unlabelled backlog",
+    "files": [
+      "packages/eval/src/dataset.ts:24",
+      "packages/eval/src/dataset.ts:90",
+      "packages/eval/src/dataset.ts:123"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R2-021",
+    "round": 2
+  },
+  {
+    "id": "AUD-149",
+    "severity": "low",
+    "title": "Launch watcher lacks an event-decode failure isolation boundary",
+    "files": [
+      "packages/pumpfun/src/watch.ts:52",
+      "packages/pumpfun/src/watch.ts:90",
+      "packages/solana/src/ws.ts:104",
+      "packages/solana/src/ws.ts:171"
+    ],
+    "area": "decoders",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R2-022",
+    "round": 2
   }
 ]
