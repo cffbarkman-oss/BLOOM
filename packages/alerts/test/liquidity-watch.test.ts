@@ -42,6 +42,62 @@ test("poll is sequential, counts observations, and preserves baselines on failur
   assert.equal(watch.entry("MintB"), undefined);
 });
 
+test("a collapsed pool stays observable through repeated zeros and recovery", async () => {
+  const watch = new LiquidityWatch();
+  watch.observe("MintA", 100, 1);
+  assert.equal(watch.observe("MintA", 0, 2)?.dropBps, 10_000);
+
+  const repeated = await watch.poll(["MintA"], async () => 0, 3);
+  assert.deepEqual(repeated, { alerts: [], observed: 1, failed: [] });
+  assert.deepEqual(watch.entry("MintA"), { usd: 0, observedAt: 3, peakUsd: 100 });
+
+  const sustained = await watch.poll(["MintA"], async () => 0, 902);
+  assert.equal(sustained.observed, 1);
+  assert.deepEqual(sustained.failed, []);
+  assert.equal(sustained.alerts.length, 1);
+  assert.equal(sustained.alerts[0]?.dropBps, 10_000);
+  assert.equal(sustained.alerts[0]?.previousUsd, 100);
+
+  const recovery = await watch.poll(["MintA"], async () => 90, 903);
+  assert.deepEqual(recovery, { alerts: [], observed: 1, failed: [] });
+  assert.deepEqual(watch.entry("MintA"), { usd: 90, observedAt: 903, peakUsd: 100 });
+});
+
+test("an initial zero baseline can persist and then recover without a false drop", () => {
+  const watch = new LiquidityWatch();
+  assert.equal(watch.observe("MintA", 0, 1), null);
+  const restored = LiquidityWatch.fromJSON(watch.toJSON()).watch;
+  assert.equal(restored.observe("MintA", 0, 2), null);
+  assert.deepEqual(restored.entry("MintA"), { usd: 0, observedAt: 2, peakUsd: 0 });
+  assert.equal(restored.observe("MintA", 100, 3), null);
+  assert.deepEqual(restored.entry("MintA"), { usd: 100, observedAt: 3, peakUsd: 100 });
+  assert.equal(restored.observe("MintA", 50, 4)?.dropBps, 5000);
+});
+
+test("invalid liquidity is rejected without replacing or seeding baselines", async () => {
+  const watch = new LiquidityWatch();
+  watch.observe("MintA", 100, 1);
+  const baseline = { usd: 100, observedAt: 1, peakUsd: 100 };
+
+  for (const invalid of [-1, NaN, Infinity, -Infinity]) {
+    assert.throws(() => watch.observe("MintA", invalid, 2), /zero or more/);
+    assert.deepEqual(watch.entry("MintA"), baseline);
+    const result = await watch.poll(["MintA", "MintB"], async () => invalid, 2);
+    assert.deepEqual(result, { alerts: [], observed: 0, failed: ["MintA", "MintB"] });
+    assert.deepEqual(watch.entry("MintA"), baseline);
+    assert.equal(watch.entry("MintB"), undefined);
+  }
+
+  const recovery = await watch.poll(["MintA", "MintB"], async () => 50, 3);
+  assert.equal(recovery.observed, 2);
+  assert.deepEqual(recovery.failed, []);
+  assert.equal(recovery.alerts.length, 1);
+  assert.equal(recovery.alerts[0]?.mint, "MintA");
+  assert.equal(recovery.alerts[0]?.dropBps, 5000);
+  assert.deepEqual(watch.entry("MintA"), { usd: 50, observedAt: 3, peakUsd: 100 });
+  assert.deepEqual(watch.entry("MintB"), { usd: 50, observedAt: 3, peakUsd: 50 });
+});
+
 test("reset forgets a baseline so the next reading only seeds", () => {
   const watch = new LiquidityWatch();
   watch.observe("MintA", 100_000, 1);

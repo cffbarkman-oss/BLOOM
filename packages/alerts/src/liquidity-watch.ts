@@ -18,7 +18,7 @@ export interface WatchEntry {
 export interface PollResult {
   alerts: LiquidityDropAlert[];
   observed: number;
-  /** Mints whose provider call failed; their baseline is left untouched. */
+  /** Mints whose provider call or observation failed; their baseline is left untouched. */
   failed: string[];
 }
 
@@ -87,15 +87,18 @@ export class LiquidityWatch {
    */
   observe(mint: string, usd: number | null, now: number): LiquidityDropAlert | null {
     if (usd === null) return null;
+    if (!Number.isFinite(usd) || usd < 0) throw new Error("current liquidity must be zero or more");
     const previous = this.entries.get(mint);
     const peakUsd = Math.max(previous?.peakUsd ?? usd, usd);
-    this.entries.set(mint, { usd, observedAt: now, peakUsd });
-    if (previous === undefined) return null;
-    const fromPrevious = liquidityDropAlert(mint, { previousUsd: previous.usd, currentUsd: usd }, this.options);
-    const fromPeak = liquidityDropAlert(mint, { previousUsd: peakUsd, currentUsd: usd }, this.options);
+    // A zero baseline cannot define a percentage drop, but a positive historical peak still can.
+    const fromPrevious = previous === undefined || previous.usd === 0 ? null
+      : liquidityDropAlert(mint, { previousUsd: previous.usd, currentUsd: usd }, this.options);
+    const fromPeak = previous === undefined || previous.peakUsd === 0 ? null
+      : liquidityDropAlert(mint, { previousUsd: peakUsd, currentUsd: usd }, this.options);
     const alert = fromPrevious !== null && fromPeak !== null
       ? (fromPeak.dropBps > fromPrevious.dropBps ? fromPeak : fromPrevious)
       : (fromPeak ?? fromPrevious);
+    this.entries.set(mint, { usd, observedAt: now, peakUsd });
     if (alert === null) return null;
     const last = this.lastAlertAt.get(mint);
     if (last !== undefined && now - last < this.minAlertIntervalSeconds) return null;
@@ -115,8 +118,8 @@ export class LiquidityWatch {
     for (const mint of mints) {
       try {
         const usd = await provider(mint);
-        if (usd !== null) observed += 1;
         const alert = this.observe(mint, usd, now);
+        if (usd !== null) observed += 1;
         if (alert !== null) alerts.push(alert);
       } catch {
         failed.push(mint);

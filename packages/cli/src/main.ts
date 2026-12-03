@@ -1159,6 +1159,7 @@ async function main(): Promise<void> {
       watch = new LiquidityWatch(options);
     }
     let usd: number | null;
+    let alert: ReturnType<LiquidityWatch["observe"]>;
     try {
       const fixture = valueOf("--fixture");
       const payload = fixture.length > 0
@@ -1166,10 +1167,10 @@ async function main(): Promise<void> {
         : await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) })).json();
       const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
       usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
+      alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
     } catch (error) {
       fail("liqalert: " + (error instanceof Error ? error.message : String(error)), 2);
     }
-    const alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
     writeFileSync(statePath, JSON.stringify(watch.toJSON(), null, 2) + String.fromCharCode(10));
     if (args.json) {
       process.stdout.write(JSON.stringify({ mint, liquidityUsd: usd, alert }, null, 2) + String.fromCharCode(10));
