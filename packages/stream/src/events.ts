@@ -44,6 +44,7 @@ export type EventErrorCode =
   | "invalid-transaction-index"
   | "invalid-time"
   | "unknown-kind"
+  | "unknown-source"
   | "id-mismatch";
 
 export interface EventError {
@@ -100,11 +101,11 @@ export function validateEvent(event: EventEnvelope): EventError[] {
   if (event.signature.length === 0) {
     errors.push({ code: "empty-signature", message: "an event needs a signature" });
   }
-  if (event.slot < 0) {
-    errors.push({ code: "negative-slot", message: "slot cannot be negative" });
+  if (!isOrdinal(event.slot)) {
+    errors.push({ code: "negative-slot", message: "slot must be a nonnegative safe integer" });
   }
-  if (event.index < 0) {
-    errors.push({ code: "negative-index", message: "event ordinal cannot be negative" });
+  if (!isOrdinal(event.index)) {
+    errors.push({ code: "negative-index", message: "event ordinal must be a nonnegative safe integer" });
   }
   if (event.transactionIndex !== undefined && !isOrdinal(event.transactionIndex)) {
     errors.push({ code: "invalid-transaction-index", message: "transaction index must be a nonnegative safe integer" });
@@ -114,6 +115,9 @@ export function validateEvent(event: EventEnvelope): EventError[] {
   }
   if (!KINDS.has(event.kind)) {
     errors.push({ code: "unknown-kind", message: "unknown event kind: " + String(event.kind) });
+  }
+  if (!SOURCES.has(event.source)) {
+    errors.push({ code: "unknown-source", message: "unknown event source: " + String(event.source) });
   }
   if (event.id !== eventId(event.signature, event.index)
     && !(SOURCES.has(event.source) && KINDS.has(event.kind)

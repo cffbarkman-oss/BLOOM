@@ -62,6 +62,46 @@ test("transaction position may be unknown, but a supplied position must be a non
   }
 });
 
+test("both id formats reject event ordinals outside the nonnegative safe integer range", () => {
+  for (const ordinal of [-1, 0.5, Infinity, -Infinity, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+    const legacy = event({ index: ordinal });
+    const qualified = { ...legacy, id: eventId(legacy.signature, ordinal, legacy.source, legacy.kind) };
+    for (const invalid of [legacy, qualified]) {
+      assert.ok(validateEvent(invalid).some((e) => e.code === "negative-index"), `index ${ordinal}`);
+      assert.throws(() => assertEvents([event(), invalid]), /invalid event/);
+    }
+  }
+});
+
+test("slots must be nonnegative safe integers", () => {
+  for (const slot of [-1, 0.5, Infinity, -Infinity, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+    const legacy = event({ slot });
+    const qualified = { ...legacy, id: eventId(legacy.signature, legacy.index, legacy.source, legacy.kind) };
+    for (const invalid of [legacy, qualified]) {
+      assert.ok(validateEvent(invalid).some((e) => e.code === "negative-slot"), `slot ${slot}`);
+      assert.throws(() => assertEvents([event(), invalid]), /invalid event/);
+    }
+  }
+});
+
+test("valid ordinal boundaries validate and legacy ids alias qualified ids", () => {
+  for (const ordinal of [0, Number.MAX_SAFE_INTEGER]) {
+    const legacy = event({ slot: ordinal, index: ordinal, transactionIndex: ordinal });
+    const qualified = { ...legacy, id: eventId(legacy.signature, ordinal, legacy.source, legacy.kind) };
+    assert.doesNotThrow(() => assertEvents([legacy, qualified]));
+    assert.deepEqual(dedupe([legacy, qualified]), [qualified]);
+  }
+});
+
+test("both id formats require a known event source", () => {
+  const legacy = event({ source: "unknown" as EventEnvelope["source"] });
+  const qualified = { ...legacy, id: eventId(legacy.signature, legacy.index, legacy.source, legacy.kind) };
+  for (const invalid of [legacy, qualified]) {
+    assert.ok(validateEvent(invalid).length > 0);
+    assert.throws(() => assertEvents([invalid]), /invalid event/);
+  }
+});
+
 test("validation names each malformed field", () => {
   assert.equal(validateEvent(event({ signature: "", id: "" }))[0]?.code, "empty-signature");
   assert.ok(validateEvent(event({ slot: -1 })).some((e) => e.code === "negative-slot"));
