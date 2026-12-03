@@ -26,5 +26,12 @@
     "@bark/runner": "0.1.0",
     "@bark/telemetry": "0.1.0",
     "@bark/tokenpage": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/project": "0.1.0",
+    "@bark/projection": "0.1.0",
+    "@bark/lifecycle": "0.1.0",
+    "@bark/ledger": "0.1.0",
+    "@bark/quote": "0.1.0"
   }
 }

@@ -57,6 +57,30 @@
     },
     {
       "path": "../pumpswap"
+    },
+    {
+      "path": "../api"
+    },
+    {
+      "path": "../auth"
+    },
+    {
+      "path": "../ledger"
+    },
+    {
+      "path": "../lifecycle"
+    },
+    {
+      "path": "../project"
+    },
+    {
+      "path": "../projection"
+    },
+    {
+      "path": "../quote"
+    },
+    {
+      "path": "../server"
     }
   ]
 }

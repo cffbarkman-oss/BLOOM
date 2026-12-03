@@ -1,0 +1,242 @@
+# Launchpad HTTP scaffold
+
+The additive `@bark/api` contract and `@bark/server` handlers use the same
+Node HTTP listener, route table, request IDs, error envelope, metrics and
+rate-limit header format as the existing routes. No web framework, provider
+client, signing, transaction construction, fee calculation, settlement,
+eligibility decision, or financial effect is implemented here. All examples
+and verification are local/synthetic; a `live` mode label does not enable a
+live transaction.
+
+## Routes and grants
+
+Every route requires a verified bearer key with an explicit launchpad grant.
+Every request has exactly one query parameter `mode=paper|demo|live|event`
+matching the trusted account binding. Event identity is taken from that
+binding, never from the request. No account ID, beneficiary ID, event ID,
+wallet association or additional mode selectors may be submitted. All
+account-scoped successes and errors include the bound `mode`; an unbound or
+invalid credential has no account mode to report. Responses are not cached.
+
+| Method | Path | Grant | Idempotency-Key | Success or intentional denial |
+| --- | --- | --- | --- | --- |
+| POST | /launchpad/projects | launchpad:draft | Required | 201 recorded draft, or uncertain outcome |
+| GET | /launchpad/projects/:projectId | launchpad:read | — | 200 recorded draft |
+| GET | /launchpad/projects/:projectId/quote | launchpad:read | — | 200 recorded quote, never a quote calculation |
+| GET | /launchpad/projects/:projectId/lifecycle | launchpad:read | — | 200 recorded lifecycle state |
+| GET | /launchpad/discovery | launchpad:read | — | 200 evidence-qualified discovery page |
+| GET | /launchpad/projects/:projectId/claim-status | launchpad:read | — | 200 record-presence facts, **not claimability** |
+| GET | /launchpad/projects/:projectId/receipts | launchpad:read | — | 200 account/project/beneficiary-scoped receipt page |
+| POST | /launchpad/projects/:projectId/consent | launchpad:consent | Required | **501 frontier-pending** |
+| POST | /launchpad/projects/:projectId/claims | launchpad:claim | Required | **501 frontier-pending** |
+
+Authenticated legacy `read`, `trade`, or `admin` scopes do **not** imply a
+launchpad grant. The only concrete `IdentityProvider` implementation is
+`KeyIdentityProvider`, backed by the existing `@bark/auth` KeyStore and a
+trusted configuration map from verified key ID to account reference,
+beneficiary identity, and explicit grants. Missing binding/configuration
+denies access. Authentication and idempotency are not approval for financial
+movement. Even the consent and claim scopes do not permit it. No other
+financial-start routes are exposed.
+
+The `createServer({ ... , launchpad: { identity, ports, idempotency } })`
+option injects these interfaces; without it launchpad access is denied.
+`LaunchpadPorts` accepts only draft creation or reads, using the existing
+`@bark/project`, `@bark/quote`, `@bark/lifecycle`, `@bark/projection`, and
+`@bark/ledger` contracts. Ports are responsible for actual project-to-account
+binding, project validation, exact mode/beneficiary partitioning of storage,
+and evidence provenance. The HTTP layer verifies the returned account
+reference (including event ID) and selects only known response fields.
+Claim/receipt facts are additionally checked against the trusted beneficiary
+and requested project before serializing. No production storage adapter or
+provider is selected here (TODO Q02/Q08).
+
+## Request shapes and paging
+
+A draft POST accepts these exact fields; for illustration, a localnet
+synthetic draft request would be:
+
+```json
+{
+  "identity": {
+    "name": "Synthetic project",
+    "symbol": "SYN",
+    "description": "Local demonstration only"
+  },
+  "chain": "localnet",
+  "templateVersion": "synthetic-v1",
+  "path": "curve",
+  "fixedSupply": { "units": "9007199254740993", "decimals": 6 }
+}
+```
+
+The path is `curve` or `directPool`. Supply is a requested configuration,
+not an observation of minted tokens; units must be a positive decimal
+integer string and decimals a non-negative safe integer. The port owns
+domain validation and project ID assignment. No update or launch is
+performed by this handler.
+
+Read requests accept no body. The only query field on project-specific
+single reads and POST routes is `mode`. The pending frontier POST stubs
+accept an empty JSON object (or no body) or an optional nonempty opaque
+`quoteId` on consent / `beneficiaryInstructionId` on claims. Neither is
+consent validation, eligibility, nor a request to execute. Additional
+fields are rejected; the real schema remains TODO(frontier).
+
+Discovery requires `commitment=confirmed|finalized`. Optional filters are
+`group` (repeatable: new, near-graduation, graduated, unknown),
+`programId` (repeatable), `chain`, and `sort` (lastObservedActivity,
+migrationTime, stageObservedAt, projectId). Discovery ports apply the
+existing `DiscoveryQuery` and pagination. Both discovery and receipts
+accept `limit` (default 50, clamped to 1–200) and opaque `cursor`.
+Observed pages use `{items, nextCursor?}` inside the evidence value.
+Receipt order is the port's stable newest-first record order; paging
+uses the existing ID cursor. Malformed/noncanonical cursors give 400
+`invalid_cursor`; a well-formed cursor no longer present restarts at page
+one, matching the existing pagination helper. Stability is within the same
+scope, filters, commitment, and ordered snapshot; there is no cross-snapshot
+ordering guarantee or inferred completeness.
+
+Valid JSON request bodies are capped at 64 KiB. Private-key, seed-phrase,
+mnemonic, secret-key, raw/signed-transaction fields and aliases are
+rejected recursively, including array contents and escaped or duplicate
+JSON property names, before reservation/port calls. Neither the input
+value nor raw provider or parsing errors are reflected. The server does not
+accept, store, sign or send transactions.
+
+## Evidence and amounts
+
+Successful account responses have this structure (unknown example):
+
+```json
+{
+  "mode": "paper",
+  "synthetic": true,
+  "evidence": {
+    "value": null,
+    "state": "unknown",
+    "source": null,
+    "observedAt": null,
+    "coverage": "unknown"
+  }
+}
+```
+
+`synthetic: true` is present when explicitly supplied by the fixture port.
+The three evidence states are `unknown` (no observation), `unavailable`
+(the requested evidence could not be supplied), and `observed` (the
+record was supplied with a named source and observation time). Coverage
+is `unknown`, `observed`, `partial` or `truncated` as supported by
+the source; unspecified coverage remains unknown. Missing/unavailable
+values are null, never zero, safe, or false. Unavailable projection
+observations retain available source/time; absent metadata stays null.
+Observed evidence describes the supplied records, not attested economic
+correctness or authorization. Synthetic records never become provider
+evidence.
+
+Money is always an exact decimal string of integer base units with a
+denomination, for example:
+
+```json
+{
+  "asset": {
+    "kind": "chainAsset",
+    "chain": "localnet",
+    "assetId": "synthetic-asset",
+    "decimals": 9
+  },
+  "units": "9007199254740993"
+}
+```
+
+Project-token assets instead carry `kind: "projectToken"` and
+`projectId`. Asset decimals are numeric metadata, not money; an explicitly
+observed zero amount is `"0"` with an asset identity. Unknown costs and fee
+waterfall categories use evidence nulls; exact fractions retain decimal
+numerator/denominator strings without rounding. No cross-asset summation is
+done here.
+
+Views are allowlisted. Draft views show requested identity, chain,
+template, path kind and supply configuration. Quote reads show stored
+amounts, fee categories, costs, route kind and expiry/freshness; no payer,
+recipient, raw provider route, order-entry preview, or internal idempotency
+key. This reduced view is **not** the complete disclosure required for real
+consent. Lifecycle views show recorded state and step facts (actual stage,
+confirmation, finality, amounts/reserves and review actions), not private
+owner/account associations or execution permissions. Discovery views show
+safe public identities and observed stage/activity/pool/curve references,
+not raw decoder payloads, trader associations, un-denominated trade
+amounts or inferred safety. Claim status shows matched journal/receipt
+record presence, not a computed balance, eligibility or claimable amount.
+Each record's amount has its own evidence state. Receipts expose no
+beneficiary, debit/credit account, idempotency key or wallet association.
+
+## Idempotency, errors and limits
+
+For every mutation, supply exactly one nonempty ASCII `Idempotency-Key`
+(up to 128 characters, no spaces or commas). The handler reserves before
+calling the port. Scope is the trusted account ID, mode and event identity;
+the fingerprint binds the route, project ID and canonical JSON request
+body. Exact completed replay returns the original HTTP status/body
+(including original error request ID for a frontier response); current
+rate-limit headers are refreshed. Changed reuse of a completed key is a
+409. A pending reservation, failed store/response write, thrown service
+error, or ambiguous draft outcome is a 409 reconciliation-required.
+No retry is attempted, no pending record is cleared, and no reconciliation
+calculation is performed. The provided in-memory implementation is for
+local/simulation use and is **not durable**; atomic durable reservations
+and results across restarts/processes, including failure recovery,
+are required of any future datastore (TODO Q08). Process-local quarantine
+fails closed when the store throws.
+
+Errors use the existing envelope, plus mode for bound accounts:
+
+```json
+{
+  "mode": "paper",
+  "error": {
+    "code": "frontier-pending",
+    "message": "TODO(frontier): financial effects are not implemented",
+    "requestId": "req-example"
+  }
+}
+```
+
+| HTTP | Error code | Meaning |
+| --- | --- | --- |
+| 400 | bad_request | Invalid JSON, field/query shape, URI parameter, oversized body, or missing/malformed idempotency key |
+| 400 | secret-fields-forbidden | Forbidden secret/transaction-shaped field in request body |
+| 400 | mode-mismatch | Missing, invalid, duplicate or different query mode |
+| 400 | invalid_cursor | Malformed pagination cursor |
+| 401 | unauthorized | Missing/invalid credential, account binding or launchpad configuration |
+| 403 | unauthorized | Authenticated but required launchpad grant absent |
+| 404 | not_found | No account-scoped record, including wrong-account result |
+| 409 | idempotency-conflict | Completed key already used with different input |
+| 409 | reconciliation-required | Pending/uncertain mutation; **do not retry** |
+| 429 | rate_limited | This launchpad route's local planning window is exhausted |
+| 500 | internal | Unexpected read, adapter or serialization failure; sanitized |
+| 501 | frontier-pending | Explicit financial frontier denial; no effect port exists |
+
+The existing `RateLimit-Limit`, `RateLimit-Remaining` and
+`RateLimit-Reset` headers are used. Provisional local windows are per
+verified key and route (shared per route for unbound callers), using the
+existing 60-second mechanism: 20 mutations, 60 discovery reads, 120 other
+reads. They do not consume the legacy route budget. These are scaffold
+values only, not final product/security policy (TODO Q03); no fee-sheet
+values are chosen. No retry-after-effect or financial authorization is
+implemented.
+
+## Remaining decisions
+
+- **Q02** — Identity/session/embedded-wallet model, identity-to-account and
+  beneficiary verification, policy and binding lifecycle. KeyStore adapter
+  only; no wallet or signing model implemented.
+- **Q03** — Rate-limit configuration and authoritative fee sheet; quote
+  fields are read-only observations, not calculations or approved charges.
+- **Q08** — Hosting, datastore, durable atomic idempotency and isolation,
+  secure grant storage, cross-process rate limits and record access.
+- **TODO(frontier)** — Consent validity/consumption, claim behavior, actual
+  financial effect initiation and reconciliation. The documented TODO tests
+  are intentionally not passing financial-correctness assertions.
+
+Tests passing is not independent review or production readiness.

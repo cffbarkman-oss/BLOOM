@@ -14,6 +14,11 @@ export type ErrorCode =
   | "invalid_cursor"
   | "upstream_unavailable"
   | "not_implemented"
+  | "mode-mismatch"
+  | "secret-fields-forbidden"
+  | "frontier-pending"
+  | "idempotency-conflict"
+  | "reconciliation-required"
   | "internal";
 
 export interface ApiError {

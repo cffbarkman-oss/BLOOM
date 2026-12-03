@@ -9,6 +9,8 @@
  * can be tested without a server - and so the server cannot quietly diverge from the contract.
  */
 
+import type { LaunchpadRoutePolicy } from "./launchpad.js";
+
 export type Method = "GET" | "POST";
 
 export type AuthMode = "none" | "key";
@@ -18,7 +20,7 @@ export interface RateLimit {
   max: number;
 }
 
-export interface RouteDef {
+export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   method: Method;
   /** Path pattern with :params. */
   path: string;
@@ -32,6 +34,28 @@ export interface RouteDef {
   /** What the endpoint returns, in one sentence, for documentation. */
   description: string;
 }
+
+// TODO(Q03): planning-only budgets, reusing the existing rate-limit mechanism.
+export const LAUNCHPAD_ROUTES: RouteDef[] = [
+  { method: "POST", path: "/launchpad/projects", auth: "key", launchpadScope: "launchpad:draft",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "create a project draft without financial effects" },
+  { method: "GET", path: "/launchpad/projects/:projectId", auth: "key", launchpadScope: "launchpad:read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read the account's project draft" },
+  { method: "GET", path: "/launchpad/projects/:projectId/quote", auth: "key", launchpadScope: "launchpad:read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read a recorded quote without initiating an effect" },
+  { method: "GET", path: "/launchpad/projects/:projectId/lifecycle", auth: "key", launchpadScope: "launchpad:read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read recorded lifecycle observations" },
+  { method: "GET", path: "/launchpad/discovery", auth: "key", launchpadScope: "launchpad:read",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "list evidence-qualified discovery observations" },
+  { method: "GET", path: "/launchpad/projects/:projectId/claim-status", auth: "key", launchpadScope: "launchpad:read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read claim record presence, not eligibility" },
+  { method: "GET", path: "/launchpad/projects/:projectId/receipts", auth: "key", launchpadScope: "launchpad:read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "list account-scoped claim receipts" },
+  { method: "POST", path: "/launchpad/projects/:projectId/consent", auth: "key", launchpadScope: "launchpad:consent",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "submit consent (frontier pending)" },
+  { method: "POST", path: "/launchpad/projects/:projectId/claims", auth: "key", launchpadScope: "launchpad:claim",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "request a claim (frontier pending)" },
+];
 
 export const ROUTES: RouteDef[] = [
   {
@@ -134,11 +158,14 @@ export const ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 120 },
     description: "the order lifecycle state, never a guess",
   },
+  ...LAUNCHPAD_ROUTES,
 ];
 
 export interface RouteMatch {
   route: RouteDef;
   params: Record<string, string>;
+  /** Only launchpad matches report malformed percent-encoded parameters as typed inputs. */
+  invalidParams?: true;
 }
 
 function segments(path: string): string[] {
@@ -162,17 +189,23 @@ export function matchRoute(method: Method, path: string): RouteMatch | null {
     if (pattern.length !== request.length) continue;
     const params: Record<string, string> = {};
     let matched = true;
+    let invalidParams = false;
     for (let i = 0; i < pattern.length; i += 1) {
       const patternPart = pattern[i]!;
       const requestPart = request[i]!;
       if (patternPart.startsWith(":")) {
-        params[patternPart.slice(1)] = decodeURIComponent(requestPart);
+        if (route.launchpadScope === undefined) {
+          params[patternPart.slice(1)] = decodeURIComponent(requestPart);
+        } else {
+          try { params[patternPart.slice(1)] = decodeURIComponent(requestPart); }
+          catch { invalidParams = true; }
+        }
       } else if (patternPart !== requestPart) {
         matched = false;
         break;
       }
     }
-    if (matched) return { route, params };
+    if (matched) return { route, params, ...(invalidParams ? { invalidParams: true } : {}) };
   }
   return null;
 }

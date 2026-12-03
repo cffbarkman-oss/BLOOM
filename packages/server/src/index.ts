@@ -8,3 +8,7 @@
 export * from "./server.js";
 export * from "./shutdown.js";
 export * from "./metrics.js";
+export type { LaunchpadOptions } from "./routes/launchpad/http.js";
+export * from "./routes/launchpad/identity.js";
+export type * from "./routes/launchpad/ports.js";
+export * from "./routes/launchpad/idempotency.js";

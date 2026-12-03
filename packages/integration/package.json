@@ -32,5 +32,15 @@
     "@bark/tokenpage": "0.1.0",
     "@bark/txbuilder": "0.1.0",
     "@bark/venues": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/api": "0.1.0",
+    "@bark/auth": "0.1.0",
+    "@bark/ledger": "0.1.0",
+    "@bark/lifecycle": "0.1.0",
+    "@bark/project": "0.1.0",
+    "@bark/projection": "0.1.0",
+    "@bark/quote": "0.1.0",
+    "@bark/server": "0.1.0"
   }
 }

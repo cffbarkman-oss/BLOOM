@@ -18,6 +18,11 @@
     { "path": "../tokenpage" },
     { "path": "../indexer" },
     { "path": "../runner" },
-    { "path": "../telemetry" }
+    { "path": "../telemetry" },
+    { "path": "../project" },
+    { "path": "../projection" },
+    { "path": "../lifecycle" },
+    { "path": "../ledger" },
+    { "path": "../quote" }
   ]
 }
