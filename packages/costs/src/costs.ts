@@ -1,8 +1,8 @@
 /**
  * Monthly operating cost, from published terms.
  *
- * The map has published numbers in five separate findings - RPC credits (F45), streaming floors
- * (F45), senders (F57), wallet vendors (F65) and data APIs (F49) - and no place that adds them up.
+ * The map has published numbers in separate findings - RPC credits and streaming plans (F45),
+ * senders (F57), wallet vendors (F65) and data APIs (F49) - and no place that adds them up.
  * A founder choosing a stack needs the sum, not five tables.
  *
  * Two rules carried from the rest of this repository: every line states its basis, and anything that
@@ -14,11 +14,11 @@ import { estimateMonthlyCost } from "@bark/embedded";
 export interface Profile {
   traders: number;
   signaturesPerTraderPerDay: number;
-  /** RPC calls per month, all sources. */
+  /** RPC calls per month, all sources. For Helius budgeting, assume one credit per call. */
   rpcCallsPerMonth: number;
   /** Peak transactions per second submitted. Zero means no sender subscription. */
   senderTpsPeak: number;
-  /** Whether a managed streaming tier is used. */
+  /** Whether mainnet LaserStream gRPC access is required (traffic volume is not modelled). */
   streaming: boolean;
   /** Wallet vendor key from @bark/embedded's published terms. */
   walletVendor: string;
@@ -39,13 +39,28 @@ export interface CostReport {
   estimatedShare: number;
 }
 
-/** Helius: 49 USD minimum for 10M credits, 4.90 USD per million beyond. */
-const RPC_MINIMUM_USD = 49;
-const RPC_INCLUDED_CALLS = 10_000_000;
-const RPC_PER_MILLION_USD = 4.9;
+/** Published paid-tier terms, snapshot checked 2026-11-23:
+ * https://helius.dev/docs/billing/plans and https://helius.dev/docs/billing/additional-credits.
+ */
+export const HELIUS_PLANS = {
+  Developer: { usdPerMonth: 49, includedCredits: 10_000_000, grpc: "devnet" },
+  Business: { usdPerMonth: 499, includedCredits: 100_000_000, grpc: "devnet+mainnet" },
+  Professional: { usdPerMonth: 999, includedCredits: 200_000_000, grpc: "devnet+mainnet" },
+} as const;
 
-/** Streaming floor observed at Helius LaserStream; Triton shreds start near 900. */
-const STREAMING_FLOOR_USD = 400;
+export const HELIUS_ADDITIONAL_CREDITS_USD_PER_MILLION = 5;
+/** Optional Professional-only allowance, not an access fee or an automatic charge. */
+export const HELIUS_PROFESSIONAL_DATA_ADD_ON = { terabytes: 5, usdPerMonth: 400 } as const;
+
+type HeliusPlan = keyof typeof HELIUS_PLANS;
+
+function heliusPlan(credits: number, streaming: boolean): HeliusPlan {
+  // At 100M and 200M credits, moving up a tier costs the same as buying the
+  // equivalent extra credits. Prefer the larger included allocation at a tie.
+  if (credits >= HELIUS_PLANS.Professional.includedCredits) return "Professional";
+  if (streaming || credits >= HELIUS_PLANS.Business.includedCredits) return "Business";
+  return "Developer";
+}
 
 /** NextBlock published tiers: free 1 TX/10s, 249 at 5 TPS, 749 at 20, 1749 at 50. */
 const SENDER_TIERS: Array<{ tps: number; usd: number }> = [
@@ -61,26 +76,25 @@ export function monthlyCost(profile: Profile): CostReport {
   if (profile.traders < 0 || profile.rpcCallsPerMonth < 0 || profile.senderTpsPeak < 0) {
     throw new Error("usage cannot be negative");
   }
+  if (!Number.isFinite(profile.rpcCallsPerMonth)) throw new Error("RPC call estimate must be finite");
 
   const lines: LineItem[] = [];
 
-  const billableMillions = Math.max(0, profile.rpcCallsPerMonth - RPC_INCLUDED_CALLS) / 1_000_000;
-  const rpc = Math.max(RPC_MINIMUM_USD, RPC_INCLUDED_CALLS / 1_000_000 * RPC_PER_MILLION_USD + billableMillions * RPC_PER_MILLION_USD);
+  // The profile supplies calls, not metered credits. Model one credit per call;
+  // actual credit consumption depends on the RPC methods and streaming traffic.
+  const credits = profile.rpcCallsPerMonth;
+  const planName = heliusPlan(credits, profile.streaming);
+  const plan = HELIUS_PLANS[planName];
+  const billableMillions = Math.max(0, credits - plan.includedCredits) / 1_000_000;
+  const rpc = plan.usdPerMonth + billableMillions * HELIUS_ADDITIONAL_CREDITS_USD_PER_MILLION;
   lines.push({
     name: "rpc",
     usdPerMonth: Math.ceil(rpc),
-    basis: "published",
-    detail: "49 USD minimum for 10M calls, 4.90 USD per million beyond",
+    basis: billableMillions > 0 ? "estimate" : "published",
+    detail: `Helius ${planName}: $${plan.usdPerMonth}/month, ${plan.includedCredits / 1_000_000}M credits; ` +
+      `gRPC ${plan.grpc}; $5 per million additional credits; assumes 1 credit per RPC call` +
+      (profile.streaming ? "; mainnet gRPC access included, streaming traffic credits unavailable (not included in estimate)" : ""),
   });
-
-  if (profile.streaming) {
-    lines.push({
-      name: "streaming",
-      usdPerMonth: STREAMING_FLOOR_USD,
-      basis: "published",
-      detail: "managed streaming floor; self-hosted shreds start near 900 USD",
-    });
-  }
 
   if (profile.senderTpsPeak > 0) {
     const tier = SENDER_TIERS.find((candidate) => profile.senderTpsPeak <= candidate.tps);

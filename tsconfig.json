@@ -1,0 +1,110 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/solana"
+    },
+    {
+      "path": "./packages/rpc"
+    },
+    {
+      "path": "./packages/series"
+    },
+    {
+      "path": "./packages/pumpfun"
+    },
+    {
+      "path": "./packages/pumpswap"
+    },
+    {
+      "path": "./packages/bags"
+    },
+    {
+      "path": "./packages/execution"
+    },
+    {
+      "path": "./packages/launch"
+    },
+    {
+      "path": "./packages/rewards"
+    },
+    {
+      "path": "./packages/eval"
+    },
+    {
+      "path": "./packages/embed"
+    },
+    {
+      "path": "./packages/chart"
+    },
+    {
+      "path": "./packages/stream"
+    },
+    {
+      "path": "./packages/tokenpage"
+    },
+    {
+      "path": "./packages/api"
+    },
+    {
+      "path": "./packages/auth"
+    },
+    {
+      "path": "./packages/simulate"
+    },
+    {
+      "path": "./packages/telemetry"
+    },
+    {
+      "path": "./packages/wallet"
+    },
+    {
+      "path": "./packages/labels"
+    },
+    {
+      "path": "./packages/embedded"
+    },
+    {
+      "path": "./packages/costs"
+    },
+    {
+      "path": "./packages/orderentry"
+    },
+    {
+      "path": "./packages/txbuilder"
+    },
+    {
+      "path": "./packages/indexer"
+    },
+    {
+      "path": "./packages/runner"
+    },
+    {
+      "path": "./packages/server"
+    },
+    {
+      "path": "./packages/orders"
+    },
+    {
+      "path": "./packages/pnl"
+    },
+    {
+      "path": "./packages/authenticity"
+    },
+    {
+      "path": "./packages/integration"
+    },
+    {
+      "path": "./packages/alerts"
+    },
+    {
+      "path": "./packages/market-intel"
+    },
+    {
+      "path": "./packages/venues"
+    },
+    {
+      "path": "./packages/cli"
+    }
+  ]
+}

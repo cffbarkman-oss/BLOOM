@@ -20,6 +20,8 @@ test("sell payload decodes to the last byte", () => {
     assert.fail("expected v2");
   }
   assert.equal(event.trailing.length, 0);
+  assert.equal(event.quoteTransferFee, 0n);
+  assert.equal(event.block0Fee, null);
   assert.equal(event.ixName, "sell");
   assert.equal(event.isBuy, false);
 });

@@ -807,10 +807,10 @@ stating as a method correction rather than three separate discoveries.
   the expensive calls visibly expensive - batch token endpoints cost more CUs than single ones, and
   the docs publish the multiplier. Any Bark pricing model for data should copy this rather than
   charge per request and discover the difference in production.
-- **The websocket threshold is the decision point:** streaming starts at **$199/month** here, which
-  is half of Helius's $400 LaserStream add-on and a fifth of Triton's $900 shred stream. If Bark
-  needs cross-venue price streaming before it needs sub-slot latency, Birdeye is the cheap path;
-  if it needs validator-level data, it is not.
+- **The websocket threshold is the decision point:** Birdeye's websocket tier is **$199/month**.
+  Helius mainnet LaserStream gRPC access starts with the $499 Business plan (F45, checked
+  2026-11-23); Triton shreds start at $900/month. These are different transports and workloads,
+  rather than interchangeable streaming subscriptions.
 - **Risks:** per-account rate limiting means one noisy feature degrades every other feature for
   every user on the account. Bark must partition keys per subsystem, which the docs' guidance on
   handling 429s implicitly assumes.
@@ -1276,7 +1276,7 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
 
 | Provider | Entry paid tier | Credits / calls included | Effective rate | Streaming | Notes |
 | --- | --- | --- | --- | --- | --- |
-| **Helius** | $49/mo Developer | 10M credits, 50 RPS, 5 sendTx/s | **$4.90 per 1M** | LaserStream add-on **from $400/mo** (5TB) | Free tier 1M credits; Business $499/100M; Professional $999/200M; +100 RPS $100/mo; raw shreds $1,000/mo/IP; dedicated nodes from $2,900/mo |
+| **Helius** | $49/mo Developer | 10M credits, 50 RPS | **$4.90 per 1M included; $5 per 1M extra** | Developer devnet gRPC; Business $499/mo for mainnet gRPC | Free tier 1M credits; Business 100M credits; Professional $999/200M credits; Professional-only 5 TB add-on $400/mo |
 | **QuickNode** | $49/mo Build ($34 annual) | 80M credits, 50 RPS | **$0.61 per 1M** | metered gRPC, 10 endpoints | Accelerate $249/450M; Scale $499/950M; Business $999/2B; overage $0.62-0.50/M; bandwidth $0.06-0.03/GB |
 | **Triton** | pay-as-you-go, $25 deposit | no bundle | **$10 per 1M calls** + $0.08/GB | ShredStream **$900-1,500/mo** per IP per DC, or $0.35-0.59 per 15 min | Metaplex API $50/M calls; preconfs greater of $0.0015/leader slot or $50/M messages |
 | **Bitquery** | $29/mo Personal (annual) | 100k points | - | stream-minutes metered | Pro $69/1M points, Scale $199/5M; **Solana archive $210/mo** (trades+OHLCV) or $350/mo (transfers+txns); MCP plans $13-100/mo |
@@ -1288,11 +1288,10 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
      calls: Helius spends credits on DAS and enhanced APIs that QuickNode bills differently, so
      the comparison is per-unit-of-work, not per-request. Bark must benchmark its own call mix,
      not the headline rate.
-  2. **Streaming has a floor price of roughly $400/month.** Helius's LaserStream add-on starts
-     there; Triton's shred streaming is $900-1,500/month per IP per data centre. This is the
-     strongest evidence yet for the report's own advice: do not buy streaming before measuring
-     that managed latency is the bottleneck. $400/month is a real decision for a pre-revenue
-     product, and a rounding error later.
+  2. **Mainnet gRPC access is included in Helius's $499 Business plan.** The $400 figure is
+     the Professional 5 TB data add-on, not a streaming floor. Triton's shred streaming is
+     $900-1,500/month per IP per data centre. Measure transport and traffic requirements before
+     budgeting for managed streaming; access and metered traffic are different cost components.
   3. **Historical Solana data is priced per dataset, not per query** - Bitquery charges $210/month
      for Solana trades and OHLCV, $350/month for transfers and transactions, and $500/month for
      both. A self-hosted indexer into ClickHouse becomes cheaper than that at roughly the point
@@ -1301,14 +1300,15 @@ published prices, fetched 2026-11-19 from each provider's own pricing page.
   4. **Pay-as-you-go is the most expensive way to buy a predictable workload.** Triton's $10/M is
      a premium for elasticity; at steady volume, committed tiers are 10-15x cheaper per unit.
 - **How Bark should build it:** start on a $49 committed tier (Helius Developer for data richness,
-  QuickNode Build for raw volume), instrument spend per feature, and treat the first $400/month of
-  streaming and the first $210/month of archive as explicit product decisions rather than
+  QuickNode Build for raw volume), instrument spend per feature, and treat a mainnet gRPC plan
+  upgrade and the first $210/month of archive as explicit product decisions rather than
   infrastructure defaults. The metric that matters is **cost per active trader per month**, and
   nobody in this market publishes it.
 - **Risks:** all four providers change plans and credit definitions without notice - the Helius
   page alone lists five tiers and a dozen add-ons. Budget on measured usage, not on this table,
   because this table has a shelf life.
-- **Tags:** VERIFIED (four pricing pages fetched 2026-11-19).
+- **Tags:** VERIFIED (four pricing pages fetched 2026-11-19; Helius billing snapshot updated
+  2026-11-23 from helius.dev/docs/billing/plans and helius.dev/docs/billing/additional-credits).
 
 ### F57 - MEV protection is specified by the senders, and it is a latency trade-off with a price
 
@@ -2190,25 +2190,27 @@ next round starts from a queue rather than from a search box.
 - **The model (OBSERVED):** `monthlyCost(profile)` takes traders, signatures per trader per day, RPC
   calls, peak TPS, whether streaming is used, and a wallet vendor; returns line items, a total, and
   **the share of the total that rests on estimates**.
-- **Three profiles, using only published terms except where noted:**
+- **Three profiles, using the Helius snapshot in F45, assuming one credit per RPC call and
+  20 signatures per trader per day (mainnet gRPC access for the latter two):**
 
-| Profile | RPC | Streaming | Sender | Wallets | Hosting (est.) | Total |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1k traders, 5M calls, Para | 49 | - | - | **0** | 150 | **199** |
-| 10k traders, 30M calls, Privy, 20 TPS | 147 | 400 | 749 | **6,249** | 150 | **7,695** |
-| 50k traders, 300M calls, Turnkey PAYG, 50 TPS | 1,470 | 400 | 1,749 | **3,000,000** | 150 | **~3.0M** |
+| Profile | Helius plan + modelled credits | Sender | Wallets | Hosting (est.) | Modelled total |
+| --- | --- | --- | --- | --- | --- |
+| 1k traders, 5M calls, Para | Developer 49 | - | **0** | 150 | **199** |
+| 10k traders, 30M calls, Privy, 20 TPS | Business 499 | 749 | **6,249** | 150 | **7,647** |
+| 50k traders, 300M calls, Turnkey PAYG, 50 TPS | Professional 1,499 | 1,749 | **2,999,997.50** | 150 | **3,003,396** |
 
-- **The finding is the shape of those rows.** Infrastructure scales sublinearly: a hundredfold
-  increase in RPC calls costs thirtyfold. **Wallet pricing scales with signatures, which scale with
+- **The finding is the shape of those rows.** Included credits and base fees make the modelled
+  infrastructure cost non-linear. **Wallet pricing scales with signatures, which scale with
   trading**, so at the first serious trading volume the wallet vendor is the entire bill. F65's
   arithmetic was not a curiosity; it is the largest line in the model.
-- **What is an estimate:** hosting only - Postgres, ClickHouse and an app tier, at 150 USD. The
-  report returns `estimatedShare` so a total cannot masquerade as fully published, and above the
-  published 50 TPS sender tier the sender line is explicitly marked "negotiated" rather than guessed.
+- **What is an estimate:** RPC call-to-credit conversion and hosting (Postgres, ClickHouse and an
+  app tier, at 150 USD). Streaming traffic credits are unavailable and not counted in these totals.
+  The report returns `estimatedShare` and above the published 50 TPS sender tier the sender line
+  is explicitly marked "negotiated" rather than guessed. See docs/operating-costs.md.
 - **How Bark should use it:** re-run the model whenever a provider changes a price, and before signing
   any wallet contract - which is exactly the decision F65 says should wait until the signing rate is
   measured.
-- **Tags:** OBSERVED (implementation), VERIFIED (each published term), INFERRED (hosting line).
+- **Tags:** OBSERVED (implementation), VERIFIED (published terms), INFERRED (usage estimates).
 
 ### F67 - RPC log lines can be truncated, and a decoder that trusts them throws
 
@@ -2462,7 +2464,7 @@ way the ledger does: by **who can unblock it**.
 | data | stream, chart, indexer, runner, server, api | event contract, candles, reference indexer, file store, HTTP read routes, route table |
 | surface | tokenpage, embed, wallet, cli | view-model, signed embed, capability checks, commands |
 
-Verified by: **1071 unit tests**, a **20-test system suite**, an **18-step e2e**, live decoding of
+Verified by: **1087 unit tests**, a **20-test system suite**, an **18-step e2e**, live decoding of
 mainnet transactions, and a launch executed on a local validator with four on-chain assertions.
 
 ### Now, part 1 - the five things a credential or a machine unblocks

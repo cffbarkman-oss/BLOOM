@@ -17,6 +17,9 @@ test("decodes the captured 166-byte bonding curve in full", () => {
   assert.equal(curve.realTokenReserves, 542_373_624_860_714n);
   assert.equal(curve.realQuoteReserves, 9_147_553_199n);
   assert.equal(curve.tokenTotalSupply, 1_000_000_000_000_000n);
+  assert.equal(curve.trailing.length, 0);
+  assert.equal(curve.createdAtSlot, null);
+  assert.equal(curve.taxExemptCreator, null);
 });
 
 test("virtual quote is exactly 30 SOL above real quote", () => {
@@ -70,6 +73,9 @@ test("decodes the global config into the launch parameters", () => {
   assert.equal(config.mayhemModeEnabled, true);
   assert.equal(config.feeRecipients.length, 7);
   assert.equal(config.buybackFeeRecipients.length, 8);
+  assert.equal(config.trailing.length, 0);
+  assert.equal(config.minConfigurableCreatorFeeBps, null);
+  assert.equal(config.block0TaxBps, null);
   assert.equal(
     Buffer.from(config.feeRecipient.toBytes()).toString("hex"),
     "4ac2f8d0dd5cbc97e3289c197cb5062a54f3d956b9ce6e5115f96567aa5cb3e6",

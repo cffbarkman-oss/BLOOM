@@ -22,9 +22,10 @@ Compute units make the expensive call visibly expensive: batching costs more tha
 the docs publish the multiplier. That is the honest way to sell data, and it is the model Bark should copy
 rather than charging per request and discovering the difference in production.
 
-The **streaming threshold** is the decision point: websockets start at **$199/month**, versus Helius's $400
-LaserStream add-on and Triton's $900 shred stream. If Bark needs cross-venue price streaming before it needs
-sub-slot latency, Birdeye is the cheap path; if it needs validator-level data, it is not.
+The **streaming threshold** is the decision point: Birdeye websockets start at **$199/month**. Helius
+mainnet LaserStream gRPC access starts at $499/month on Business (billing snapshot checked 2026-11-23,
+F45); the $400 Professional 5 TB data add-on is not an access fee. Triton's $900 shred stream is
+another distinct transport. Compare the costs against the workload, not as equivalent products.
 
 ## The operational trap
 

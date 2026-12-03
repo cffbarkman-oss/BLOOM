@@ -4,9 +4,10 @@ import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
 /**
  * Anchor event decoders.
  *
- * Layouts come from the IDL and are confirmed byte for byte against captures:
- * a sell payload is 383 body bytes, a buy payload 382 (the only difference is
- * one character in ixName), and both consume exactly to the last byte.
+ * Historical captures have a 383-byte sell body and a 382-byte buy body
+ * (the only difference is one character in ixName). BR-2026-12-01-015
+ * reports the appended block0_fee field. The fixtures check known lengths,
+ * and unknown bytes beyond the decoded fields are retained.
  *
  * Two traps this module exists to avoid:
  *
@@ -18,7 +19,8 @@ import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
  */
 
 export const TRADE_EVENT_V1_BODY_LENGTH = 161;
-export const TRADE_EVENT_V2_MIN_BODY_LENGTH = 375;
+// Minimum fixed prefix through creator_fee_unclaimed (empty string/vector).
+export const TRADE_EVENT_V2_MIN_BODY_LENGTH = 371;
 
 export interface TradeEventBase {
   mint: PublicKey;
@@ -48,7 +50,7 @@ export interface Shareholder {
   shareBps: number;
 }
 
-/** Current payload, decoded in full. */
+/** Decoded known fields of the extended trade payload. */
 export interface TradeEventV2 extends TradeEventBase {
   layout: "v2";
   feeBasisPoints: number;
@@ -77,7 +79,9 @@ export interface TradeEventV2 extends TradeEventBase {
   holderRewardsBps: number;
   holderRewards: bigint;
   creatorFeeUnclaimed: bigint;
-  quoteTransferFee: bigint;
+  /** Null when this field was absent in a historical payload. */
+  quoteTransferFee: bigint | null;
+  block0Fee: bigint | null;
   /** Bytes beyond the known layout, kept for forward compatibility. */
   trailing: Uint8Array;
 }
@@ -116,6 +120,16 @@ function isZero(bytes: Uint8Array): boolean {
     }
   }
   return true;
+}
+
+function readOptionalU64(reader: ByteReader, field: string): bigint | null {
+  if (reader.remaining === 0) {
+    return null;
+  }
+  if (reader.remaining < 8) {
+    throw new EventDecodeError("TradeEvent has a partial " + field + " field");
+  }
+  return reader.u64();
 }
 
 /**
@@ -198,11 +212,11 @@ export function decodeTradeEvent(data: Uint8Array): TradeEvent {
     holderRewardsBps: Number(reader.u64()),
     holderRewards: reader.u64(),
     creatorFeeUnclaimed: reader.u64(),
-    quoteTransferFee: reader.u64(),
-    trailing: new Uint8Array(0),
+    quoteTransferFee: readOptionalU64(reader, "quote_transfer_fee"),
+    block0Fee: readOptionalU64(reader, "block0_fee"),
+    trailing: reader.rest(),
   };
 
-  event.trailing = reader.rest();
   return event;
 }
 

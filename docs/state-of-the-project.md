@@ -12,9 +12,11 @@ A research map for a Solana-first trading and intelligence platform, plus the co
 parts of the map that run without a deployment: decoders, launch economics, an event pipeline, an HTTP
 surface with authentication, and an evaluation harness.
 
-The map is `docs/research/bark-map.md` - **75 findings, 3,047 lines, 7 classes of evidence** (on-chain
+The map is `docs/research/bark-map.md` - **75 findings, 3,158 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 32 targets. The code is **35 packages and 1071 tests**, all offline.
+coverage audit of all 32 targets. The code is **35 packages and 1087 tests**, all offline (1085
+passing and two explicitly pending TODO tests, no failures). Pump.fun is a reference venue only;
+the product decision Q01 remains undecided.
 
 ---
 
@@ -27,6 +29,7 @@ coverage audit of all 32 targets. The code is **35 packages and 1071 tests**, al
 | One mint's history survives graduation | a curve trade and an AMM trade form one continuous candle series |
 | The graduation boundary is derived, not guessed | create-pool event to marker, tested on a real capture |
 | The read path composes | 14 routes answer; `scripts/e2e.mjs`, 18 steps, offline |
+| The partial detector matrix reproduces offline | committed signal cache and `docs/evidence/matrix-172.json`; scored against rule-based labels, not human ground truth |
 | The pipeline is operable | scheduler with backoff, health with lag, key-gated metrics, graceful shutdown |
 | Authentication is real | hashed keys, scopes, per-key windows, strict bearer parsing |
 | Fee, reserve and migration arithmetic is exact | splits sum to the whole; dust assigned explicitly |
@@ -47,8 +50,16 @@ docs/unverified.json rendered by scripts/unverified.mjs and written into the CI 
    one localhost run. Settled by a deployment receiving real traffic.
 3. **The honeypot classifier has not faced a funded wallet.** Settled by a sell simulation from a wallet
    with rent, on a live cluster.
-4. **No detector has been scored.** The harness exists; a labelled sample and a pre-registered rule do
-   not. Until then no accuracy claim is defensible.
+4. **Detector scoring exists; real-world accuracy is still unverified.** The dataset has 282 rule-based
+   labels (235 decidable, 47 unclear; 27 early rows lack capture times) across five sources. The
+   2026-11-23 evening matrix supersedes the earlier 174-record snapshot: 172 of 235 decidable records
+   were scored, leaving 63 unscored because the endpoint refused requests (not missing at random).
+   The top-holder-share rule had 94.6% pooled precision and 100% recall *on that subset*; the owner-count
+   rule had 17.9% recall on promoted feeds versus 96.6% on uniform samples. Only 14 scored records were
+   survivors. Labels are rule-based proxies and the blind 30-record human audit has not happened.
+   Unscored and unclear records are unknown, not evidence of safety; these results are not a validated
+   accuracy claim. See `docs/recon/benchmark-200.md`, `docs/recon/label-audit-protocol.md` and
+   `docs/evidence/matrix-172.json`.
 
 ---
 
@@ -84,7 +95,7 @@ The claim ledger splits the 25 ranked items into **11 built, 8 partial-code, 5 p
 | a deployment | live fills, real latency, production indexer | days |
 | a legal decision | tokenised assets | - |
 | **engineering** | chart renderer UI, order-entry UI, wallet wiring, fee-route program | weeks |
-| **a person** | 200 labelled launches and a published confusion matrix | weeks |
+| **a person / data access** | blind 30-record human audit and score the remaining 63 decidable records | weeks |
 
 The single highest-value action remains **deploying the read path**: it is the only step that
 produces numbers Bark has never had - its own p50/p99 and indexer lag.
@@ -94,8 +105,10 @@ produces numbers Bark has never had - its own p50/p99 and indexer lag.
 ## Verify it yourself
 
 ~~~text
-npm test                     # 819 tests, no network
-npm run test:system          # the seams, 5 tests
+npm run typecheck            # all 35 projects
+npm run build                # compile the workspace
+npm test                     # 1087 tests: 1085 pass, 2 TODO, no network
+npm run test:system          # the seams, 20 tests (included in npm test)
 node scripts/e2e.mjs         # 18 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
 node scripts/index.mjs       # package index is current

@@ -26,7 +26,7 @@ export const PUMP_ROUTER_PROGRAM_ID = new PublicKey("m9obQHAPyZeZ88w7XUY8Te6a8rB
 /** Token program used by current launches (Token-2022). */
 export const PUMP_TOKEN_PROGRAM_ID = new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
 
-/** Singleton configuration account, 1088 bytes, owner = PUMP_PROGRAM_ID. */
+/** Singleton configuration account, owner = PUMP_PROGRAM_ID. */
 export const PUMP_GLOBAL_ACCOUNT = new PublicKey("4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf");
 
 /** Global fee recipient observed in the global account and in TradeEvents. */

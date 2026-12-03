@@ -22,6 +22,8 @@ import {
 
 const SOL = 1_000_000_000n;
 
+test("apply Block 0 tax to reference quotes (Q01)", { todo: "TODO(frontier)" }, () => {});
+
 /**
  * Golden values from the launch captured on 2026-11-08: a creator bought with
  * 246,404,309 lamports on a brand-new curve and received 8,741,264,595,445
