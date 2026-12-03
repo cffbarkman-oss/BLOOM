@@ -1,0 +1,18 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r10: owner decision message to HP PROMPTS, 2026-12-02T1438Z. Append after supplement r9 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T14:38Z",
+   "title": "ENGINEERING EXECUTION AND FINAL OPERATIONAL ROADMAP",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T1438Z-ENGINEERING-EXECUTION-AND-FINAL-OPERATIONAL-ROADMAP.txt",
+   "original_sha256": "37446424706ee66583d12efd13ae7ae989e3ec02b11234baaa5dc41e8e807ce5",
+   "published_sha256": "36229509c92cb43f6ef52f71ec6c569580b90a0e78f06bd13f85ab8f628215f8",
+   "redactions": [{"kind": "protected local CONTROL evidence path", "original_length": 93}],
+   "status": "current",
+   "supersession_note": "Sets the five operational priorities. Task 004 corrections must state complete invariants, not example fixes. T008 needs a disposition for the early successful termination gap and for the unsafe or non-reproducible hosted controls. The two corrections stay independent."
+  }
+ ]
+}

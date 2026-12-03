@@ -1,0 +1,26 @@
+BARK — FINAL REVIEW POLICY OWNER APPROVAL
+
+I approve CONTROL’s adopted risk-based cross-model review strategy in full.
+
+This includes:
+
+* ROUTINE: worker self-review, relevant automated checks and CONTROL acceptance.
+* STANDARD: one independent cross-model reviewer.
+* CRITICAL: both independent reviewers, with at least one from a different model family than the implementer and both independent of authorship.
+* Existing stricter task-specific requirements remain binding.
+
+I accept CONTROL’s decision to retain both reviewers for Task 004 and T008 under their existing arrangements.
+
+For subsequent ordinary implementations, use the proportionate review strategy rather than automatically requiring both reviewers.
+
+Record this approval in the permanent owner-decision records.
+
+I also approve prioritizing Claude-family workers when expanding netcup capacity if this balances the reviewer queues and improves accepted engineering throughput.
+
+This is a capacity preference, not a rigid provider restriction.
+
+Preserve the original Bark vision, active GPT and Claude roster, all existing qualifications and the goal of maximum sustainable high-quality engineering output across HP and netcup.
+
+Do not make policy publication or A-21 a prerequisite for the first two implementations.
+
+No new prerequisite, reservation, dispatch or publication authorization.

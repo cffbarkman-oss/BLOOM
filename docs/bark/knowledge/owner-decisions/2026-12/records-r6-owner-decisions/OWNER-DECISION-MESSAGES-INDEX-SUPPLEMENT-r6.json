@@ -1,0 +1,18 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r6: owner decision message to HP PROMPTS, 2026-12-02T0920Z. Append after supplement r5 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-02T09:20Z",
+   "title": "ACTIVE IMPLEMENTATION ROSTER UPDATE",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T0920Z-ACTIVE-IMPLEMENTATION-ROSTER-UPDATE.txt",
+   "original_sha256": "ae0b0034500d8dcd3e979a6a9e707a5b54e61a56d94e882cbb57a681f94ea125",
+   "published_sha256": "ae0b0034500d8dcd3e979a6a9e707a5b54e61a56d94e882cbb57a681f94ea125",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": "Removes DeepSeek and OpenCode from active implementation plans until a later owner decision. Historical DeepSeek roster entries, qualifications and artifacts are preserved, not deleted. The DeepSeek 1 epoch 1/revision 1 proposal for #34 is superseded without execution (CONTROL comment on #34, 2026-12-02T09:17Z)."
+  }
+ ]
+}

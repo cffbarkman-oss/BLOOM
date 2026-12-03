@@ -1,0 +1,30 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplements r16 and r17: owner decision messages to HP PROMPTS, 2026-12-03. Append after supplement r15 on publication; earlier records unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-03T10:04Z",
+   "title": "ENGINEERING RESUMPTION AND PRODUCT PRIORITIZATION",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-03T1004Z-ENGINEERING-RESUMPTION-AND-PRODUCT-PRIORITIZATION.txt",
+   "original_sha256": "bdfafe0fd4f4ef8e32e1a7bb97e1053512895249364c8113aa0aab3cf23105f8",
+   "published_sha256": "bdfafe0fd4f4ef8e32e1a7bb97e1053512895249364c8113aa0aab3cf23105f8",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": "r16. PROMPTS resumes as primary orchestrator, roadmap owner and engineering coordinator, coordinating directly with HP and Mac CONTROL. Priorities: complete Task 004 and T008; A-11a and later high-value product work; parallel implementation wherever qualified; the native T3 Workflows and Grok Bot route. AUT-1 is paused; no custom automation without a demonstrated requirement. Prepare assignments while others run. No repeated work, broad audits or added administration. Involve the owner only for genuine decisions."
+  },
+  {
+   "utc": "2026-12-03T10:14Z",
+   "title": "PERMANENT WORKFLOW PRIORITIES",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-03T1014Z-PERMANENT-WORKFLOW-PRIORITIES.txt",
+   "original_sha256": "44aab4f360d3f6131373668e71add2f34108f06cca20d831006813aeaa0607bf",
+   "published_sha256": "44aab4f360d3f6131373668e71add2f34108f06cca20d831006813aeaa0607bf",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": "r17, permanent. The primary objective is the native T3 Code workflow on HP; netcup is secondary and non-blocking. The workflow must support: continuous engineering through T3 Workflows and Grok Bot; implementation in native WORKING conversations; direct owner communication with any agent; high-volume parallel, high-quality work; persistent authoritative knowledge independent of models and conversations; easy model replacement with automatic reuse of role context. Roles are permanent, models replaceable, knowledge persistent. Reuse the existing knowledge and role packages; on a model change, verify only what is materially affected. AUT-1 stays paused. Remove the blockers to native T3 execution and permanent HP authority. No audit, redesign or preparation phase.",
+   "permanent": true
+  }
+ ]
+}
