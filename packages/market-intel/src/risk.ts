@@ -60,11 +60,28 @@ function percent(value: number): string {
   return (value * 100).toFixed(1) + "%";
 }
 
+function requireMetric(name: string, value: number, max = Infinity): void {
+  if (!Number.isFinite(value) || value < 0 || value > max) {
+    throw new RangeError(name + " must be finite and nonnegative" + (max === Infinity ? "" : " and at most " + max));
+  }
+}
+
+function requireCount(name: string, value: number): void {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new RangeError(name + " must be a nonnegative integer");
+  }
+}
+
+/** Reject invalid supplied numeric evidence rather than scoring it as unknown. */
 export function assessRisk(input: RiskInput): RiskAssessment {
   const factors: RiskFactor[] = [];
 
   if (input.concentration !== undefined) {
-    const top10 = input.concentration.topShares["10"] ?? 0;
+    const share = input.concentration.topShares["10"];
+    const top10 = share === undefined ? 0 : share;
+    // Summing up to ten holder shares can round slightly above one.
+    requireMetric("concentration.topShares[10]", top10, 1 + 8 * Number.EPSILON);
+    requireCount("concentration.holderCount", input.concentration.holderCount);
     factors.push({
       id: "holder-concentration",
       label: "Top-10 holder concentration",
@@ -75,6 +92,8 @@ export function assessRisk(input: RiskInput): RiskAssessment {
   }
 
   if (input.bundles !== undefined) {
+    requireMetric("bundles.bundledTokenShare", input.bundles.bundledTokenShare, 1);
+    requireCount("bundles.bundledWallets", input.bundles.bundledWallets);
     factors.push({
       id: "bundled-entry",
       label: "Bundled entry",
@@ -89,6 +108,9 @@ export function assessRisk(input: RiskInput): RiskAssessment {
   }
 
   if (input.dev !== undefined) {
+    requireMetric("dev.collapseRate", input.dev.collapseRate, 1);
+    requireCount("dev.collapsed", input.dev.collapsed);
+    requireCount("dev.launches", input.dev.launches);
     factors.push({
       id: "creator-history",
       label: "Creator history",
@@ -104,6 +126,7 @@ export function assessRisk(input: RiskInput): RiskAssessment {
 
   if (input.liquidityUsd !== undefined) {
     const liquidity = input.liquidityUsd;
+    requireMetric("liquidityUsd", liquidity);
     factors.push({
       id: "liquidity",
       label: "Liquidity depth",
@@ -113,6 +136,9 @@ export function assessRisk(input: RiskInput): RiskAssessment {
     });
   }
 
+  if (input.holderCount !== undefined) {
+    requireCount("holderCount", input.holderCount);
+  }
   const holders = input.holderCount ?? input.concentration?.holderCount;
   if (holders !== undefined) {
     factors.push({
@@ -125,6 +151,7 @@ export function assessRisk(input: RiskInput): RiskAssessment {
   }
 
   if (input.ageMinutes !== undefined) {
+    requireMetric("ageMinutes", input.ageMinutes);
     factors.push({
       id: "age",
       label: "Token age",
