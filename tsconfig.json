@@ -126,6 +126,9 @@
     },
     {
       "path": "./packages/community"
+    },
+    {
+      "path": "./packages/support"
     }
   ]
 }

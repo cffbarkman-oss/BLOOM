@@ -14,8 +14,8 @@ surface with authentication, and an evaluation harness.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,158 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 32 targets. The code is **42 packages and 1346 tests**, all offline (1317
-passing and 29 explicitly pending TODO tests, no failures). Pump.fun is a reference venue only;
+coverage audit of all 32 targets. The code is **43 packages and 1375 tests**, all offline (1343
+passing and 32 explicitly pending TODO tests, no failures). Pump.fun is a reference venue only;
 the product decision Q01 remains undecided.
 
 ---
@@ -105,9 +105,9 @@ produces numbers Bark has never had - its own p50/p99 and indexer lag.
 ## Verify it yourself
 
 ~~~text
-npm run typecheck            # all 39 package projects
+npm run typecheck            # all 43 package projects
 npm run build                # compile the workspace
-npm test                     # 1313 tests: 1284 pass, 29 TODO, no network
+npm test                     # 1375 tests: 1343 pass, 32 TODO, no network
 npm run test:system          # the seams, 21 tests (included in npm test)
 node scripts/e2e.mjs         # 18 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose

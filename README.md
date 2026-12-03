@@ -73,6 +73,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/simulate](packages/simulate) | Sell-path simulation: build the request, classify the result, decide honeypot. | none |
 | [@bark/solana](packages/solana) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | none |
 | [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |
+| [@bark/support](packages/support) | Offline support cases, append-only history, evidence references and response targets. | @bark/project |
 | [@bark/telemetry](packages/telemetry) | Order timing spans and percentile summaries: measuring the latency users feel. | none |
 | [@bark/tokenpage](packages/tokenpage) | The token page view-model: one typed object every surface renders. | @bark/chart |
 | [@bark/txbuilder](packages/txbuilder) | Instruction encoding for a Bark launch: create, configure, fund. | none |
@@ -119,7 +120,7 @@ npm run build
 npm test
 ~~~
 
-All 1346 tests run offline. No API keys, no RPC endpoint, no network.
+All 1375 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

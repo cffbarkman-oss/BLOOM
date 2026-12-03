@@ -1,0 +1,150 @@
+# Support cases and audit history
+
+`@bark/support` is a local, offline domain and persistence package for trading,
+launch, claims, moderation and account issues. It is not a support UI, ticket
+service, payment service, identity provider or trading authority. It does not
+call the chain or any external service.
+
+## Case records
+
+One stable case ID has one ordered history. An `opened` entry establishes the
+category, subject ID, summary, explicit financial-impact classification and
+initial references. Every entry has a case ID, unique entry ID within that
+case, actor ID, role and UTC timestamp. Roles and actor IDs are host-supplied
+facts, not a resolved identity, role grant or permission check (TODO(Q02),
+TODO(Q06)). Only a trusted backend may supply these records; there is no
+untrusted-client endpoint in this package.
+
+Subsequent entries record notes, explicit support-agent responses, changes to
+financial-impact classification, new references, reconciliation observations,
+status changes, corrections, compensations, payment instruction snapshots,
+a compliance-review-required flag, or an intended notification. There are no
+update/delete operations. `open`, `in-progress`, `waiting-on-user`, and
+`resolved` are projected by replay; reopening does not erase the earlier
+resolution. Notes and responses remain in the history rather than being
+duplicated into the case projection.
+
+References are opaque IDs tagged with the record kind. Receipts, quotes,
+consents, reconciliations, claims, moderation actions, appeals, projects,
+accounts and evidence are linked, never copied. Existing project, quote,
+ledger and community types supply their ID contracts. Lifecycle's
+reconciliation record has no stable ID field yet: the host must bind the
+local opaque `ReconciliationId` to its source (TODO(Q08)). An ID is not proof
+that a reference exists, is visible to the actor, or is authentic.
+
+## Resolution, evidence and corrections
+
+A resolution entry requires a nonempty list of linked evidence citations,
+each explicitly `observed`, `unavailable` or `unknown`. A citation is a
+recorded observation, not verification. Unavailable and unknown evidence
+remain so, even after a non-money-related case is resolved.
+
+A case with unknown financial impact cannot resolve. A money-related case
+(or a case recording payments or compensation) needs at least one linked
+reconciliation. **Every** linked reconciliation, even in a case labelled
+non-money-related, must have an observed `matched` verdict. Missing,
+unknown, unavailable, unresolved and mismatched observations block
+resolution. The package records the latest supplied verdict for each
+reference, retaining every prior observation in history. It never
+computes a verdict, compares amounts, checks funds, or infers that an
+unlinked obligation is reconciled. A later unresolved reconciliation must
+be recorded after reopening; it is not silently ignored. This guard
+is restricted to explicit local references and trusted supplied facts.
+
+A `Correction` is a separate record describing a correction of Bark's
+record or restoration of what Bark mishandled. It references the target
+and cites evidence; no external record or asset is changed by this module.
+A `Compensation` describes a separate payment with its own approval and
+links an independently recorded payment instruction ID. Neither represents
+a guarantee of profit. An intended notification records recipient and
+template IDs only. There is no notification delivery.
+
+Cases that need legal/compliance review can receive the
+`compliance-review-required` flag only. No criteria, reviewer decision or
+clearance are inferred (TODO(Q05)). No recovery identity vendor or recovery
+workflow is chosen (TODO(Q02)); account recovery cannot delete earned
+claims or receipts through the support journal. A case, conversation,
+receipt link or correction grants no trading authority or consent.
+
+## Payment data only
+
+`PaymentInstruction` is a discriminated union of proposed, approved and
+executed **record snapshots**. An instruction contains an opaque recipient
+reference, an asset and supplied bigint base units, the proposer ID and
+time. Approved records also have an approval actor/time/reference;
+executed records additionally have execution actor/time/receipt ID. Each
+record is appended to the timeline; it is never a request to pay or proof
+that approval took place. Compensation cannot borrow approval from a
+correction or case resolution.
+
+`approvePayment` and `executePayment` both throw
+`NotImplementedError("TODO(frontier)")` unconditionally. The three role
+separation rules (proposer cannot approve, approver cannot execute, and
+all three actors must be distinct) are explicit TODO tests, not passing
+enforcement. Future money-critical authorization requires independent
+implementation/review. This package holds no keys, constructs no
+transactions and signs or sends nothing.
+
+## Credential intake and logs
+
+Support never asks for private keys, seed phrases or passwords. Do not
+submit them, including in identifier fields. `detectSecret(text)` is a
+conservative lexical shape detector for word runs, base58 key-length
+shapes, PEM headers, common credential prefixes and labelled credential
+assignments. It does not decode, validate or derive a key. A positive
+match causes rejection. The public case append and replay paths check
+all nested strings and property names before validation or writing,
+reject credential-labelled properties and non-plain data, and surface
+a fixed error with no matching text, original input or cause.
+
+A match does not prove a credential exists: ordinary prose and public
+reference-shaped strings may be rejected. Equally, no match means only
+"not detected", never safe. Arbitrary passwords and other credential
+forms cannot be comprehensively recognized from shape. Input collection
+must still forbid secrets; do not lower the gate or route rejected text
+to another store. `redactForLog(text)` returns a fixed redaction marker
+for detected text and omits all other untrusted support text as well.
+Do not log raw bodies, rejected input, or error causes. Opening a
+malformed legacy file fails with a generic error, not the original
+parser message. No existing legacy content is rewritten or retained
+by support merely to redact it.
+
+## Response targets (SLA)
+
+`SupportPolicy` is configurable, published target data. The exported
+`PREFERRED_SUPPORT_POLICY` gives each category a 24-hour elapsed-time
+first-response target. All five values are **PREFERRED placeholders,
+not guarantees**, and tooling, staffing and escalation remain unknown
+(TODO(Q06)). A caller can supply a complete policy with different positive
+integer millisecond values; missing or invalid values are not defaults.
+
+`responseSla(history, policy, clock)` uses the injected UTC clock and
+the first explicit `response-recorded` entry attributed to a support
+agent. An automatic acknowledgment, a note, waiting status, resolution
+or reopening does not count as a response or reset the clock. At the
+deadline a pending target is not yet breached; after the deadline without
+a response it is breached. A recorded response at or before the deadline
+meets the target; a late response remains a breach. No business calendar,
+pausing, staffing promises, notifications or automated escalations are
+implemented. Evaluation is a pure snapshot against the supplied policy;
+historical policy versioning and scheduling remain future work.
+
+## Local repositories
+
+`inMemoryCaseRepository(clock)` and `fileCaseRepository(path, clock)`
+compose MIT `@bark/project` repositories. Call
+`append(entry, expectedVersion)` with 0 for creation and the current
+history length thereafter. Both implementations validate and replay
+before appending; optimistic conflicts fail without a write. Returned
+case and history snapshots cannot mutate stored entries. File storage
+appends one immutable revision per entry, preserves bigint base units,
+and validates the entire history on reopening. Prior bytes are never
+rewritten. It is single-writer local storage, not a production database,
+access-control layer, tamper-proof journal or retention solution.
+Production persistence, reference binding and security review remain
+TODO(Q08). A supplied actor role, reference, verdict, payment snapshot,
+or SLA data is not independently verified.
+
+Tests use synthetic records and times only. Passing tests demonstrate the
+local contracts; independent review and production readiness are separate,
+unreached stages.

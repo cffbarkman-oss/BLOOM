@@ -62,10 +62,11 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 32 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 22 | @bark/chart | #24 |
+| @bark/support | Offline support cases, append-only history, evidence references and response targets. | 29 | @bark/project | - |
 | @bark/telemetry | Order timing spans and percentile summaries: measuring the latency users feel. | 7 | - | #20 |
 | @bark/tokenpage | The token page view-model: one typed object every surface renders. | 35 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 120 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 42 packages, 1346 tests.
+**Totals:** 43 packages, 1375 tests.
