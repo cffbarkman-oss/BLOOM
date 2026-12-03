@@ -83,9 +83,11 @@ resolver treats it like any other claim.
 
 ## A second source, and the conflict bug it exposed
 
-**labelsFromTrades** labels the earliest distinct buyers of each mint: first appearance per trader,
-ordered by time then trade id, with confidence decaying from 0.9 at rank 1 to 0.5 at the limit. The
-evidence is the trade id, so the claim is checkable.
+**labelsFromTrades** labels the earliest distinct buyers of each mint: first explicit buy per trader,
+ordered by time then trade id, with confidence decaying from 0.9 at rank 1 to 0.5 at the limit. Only
+trades with `side: "buy"` qualify; sells and unknown sides are ignored. Even callers with prefiltered
+buy-only input must explicitly supply `side: "buy"`. The evidence is the buy's trade id, so the claim
+is checkable.
 
 Adding it exposed a bug in the resolver. Conflicts were computed across **all** labels, so a creator
 label and an early-buyer label for the same wallet were reported as a disagreement. They are not:
