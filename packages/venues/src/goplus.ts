@@ -25,7 +25,9 @@ export interface TokenSecurity {
   mint: string;
   name: string | null;
   symbol: string | null;
-  totalSupply: bigint | null;
+  /** Exact provider-reported supply: bigint for whole amounts, decimal string for
+   * fractional amounts, null if unknown or invalid. No base-unit scale is assumed. */
+  totalSupply: bigint | string | null;
   holderCount: number | null;
   /** Mint authority present means supply can still be inflated. */
   mintable: AuthorityStatus;
@@ -60,7 +62,7 @@ interface RawSecurity {
   transfer_fee?: Record<string, unknown>;
   transfer_hook?: unknown[];
   trusted_token?: number;
-  total_supply?: string | number;
+  total_supply?: unknown;
   holder_count?: number | string;
   metadata?: { name?: string; symbol?: string };
 }
@@ -91,7 +93,7 @@ export class GoPlusVenue {
       mint,
       name: record.metadata?.name ?? null,
       symbol: record.metadata?.symbol ?? null,
-      totalSupply: record.total_supply === undefined ? null : BigInt(Math.trunc(Number(record.total_supply))),
+      totalSupply: parseTotalSupply(record.total_supply),
       holderCount:
         record.holder_count === undefined ? null : Number(record.holder_count),
       mintable: normalizeAuthority(record.mintable),
@@ -105,6 +107,18 @@ export class GoPlusVenue {
       raw: record as Record<string, unknown>,
     };
   }
+}
+
+function parseTotalSupply(value: unknown): TokenSecurity["totalSupply"] {
+  if (typeof value === "number") {
+    return Number.isSafeInteger(value) && value >= 0 ? BigInt(value) : null;
+  }
+  if (typeof value !== "string") return null;
+  // GoPlus can report fractional token supplies, without a documented base-unit
+  // scale. Validate decimal text and keep its precision without using Number.
+  const match = /^([0-9]+)(?:\.([0-9]+))?$/.exec(value);
+  if (match === null || match[0] !== value) return null;
+  return match[2] !== undefined && /[1-9]/.test(match[2]) ? value : BigInt(match[1]!);
 }
 
 function normalizeAuthority(value: unknown): AuthorityStatus {

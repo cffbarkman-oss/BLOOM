@@ -975,7 +975,7 @@ async function runRisk(mint: string, json: boolean): Promise<void> {
   }
   const factors = securityFactors(security);
   if (json) {
-    process.stdout.write(JSON.stringify({ security, factors }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ security, factors }, bigintReplacer, 2) + String.fromCharCode(10));
     return;
   }
   process.stdout.write(renderRisk(security, factors) + String.fromCharCode(10));

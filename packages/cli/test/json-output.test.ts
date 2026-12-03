@@ -83,3 +83,16 @@ test("chain basis JSON preserves exact quote amounts", () => {
   assert.equal(output.venuePrice, 75.5);
   assert.equal(output.reason, null);
 });
+
+test("GoPlus risk JSON preserves exact total supply and unknown supply", () => {
+  const endpoint = "https://api.gopluslabs.io/api/v1/solana/token_security";
+  const uiAmount = "87994357732509.84075";
+  for (const [totalSupply, expected] of [[LARGE_AMOUNT, LARGE_AMOUNT], [uiAmount, uiAmount], [undefined, null]] as const) {
+    const output = runJson(["risk", "sample"], {
+      [endpoint]: { result: { sample: { total_supply: totalSupply } } },
+    });
+    assert.equal(output.security.totalSupply, expected);
+    assert.equal(output.security.raw.total_supply, totalSupply);
+    assert.ok(Array.isArray(output.factors));
+  }
+});

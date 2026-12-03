@@ -89,6 +89,42 @@ test("returns null for an unknown mint instead of throwing", async () => {
   assert.equal(await venue.tokenSecurity("unknown"), null);
 });
 
+test("GoPlus preserves exact whole supplies at and beyond the safe integer boundary", async () => {
+  for (const [input, expected] of [
+    ["0", 0n],
+    [0, 0n],
+    [Number.MAX_SAFE_INTEGER, 9007199254740991n],
+    ["9007199254740991", 9007199254740991n],
+    ["9007199254740992", 9007199254740992n],
+    ["9007199254740993", 9007199254740993n],
+    ["9007199254740993.000", 9007199254740993n],
+  ] as const) {
+    const venue = new GoPlusVenue({ fetch: async () => jsonResponse({ result: { m: { total_supply: input } } }) });
+    const security = await venue.tokenSecurity("m");
+    assert.ok(security !== null);
+    assert.equal(security.totalSupply, expected, String(input));
+  }
+});
+
+test("GoPlus preserves fractional decimal supplies without truncating or scaling them", async () => {
+  const venue = new GoPlusVenue({ fetch: async () => jsonResponse(GOPLUS_TOKEN_SECURITY) });
+  const security = await venue.tokenSecurity(BONK);
+  assert.ok(security !== null);
+  assert.equal(security.totalSupply, "87994357732509.84075");
+});
+
+test("missing or invalid GoPlus supplies remain unknown without losing the security record", async () => {
+  for (const input of [
+    undefined, null, "", " ", "1\n", "NaN", "Infinity", "1e3", "0x10", "-1", "1.2.3",
+    -1, 1.5, Number.MAX_SAFE_INTEGER + 1, true, {}, ["12"],
+  ]) {
+    const venue = new GoPlusVenue({ fetch: async () => jsonResponse({ result: { m: { total_supply: input } } }) });
+    const security = await venue.tokenSecurity("m");
+    assert.ok(security !== null);
+    assert.equal(security.totalSupply, null, JSON.stringify(input));
+  }
+});
+
 test("security factors name each authority separately", async () => {
   const venue = new GoPlusVenue({ fetch: async () => jsonResponse(GOPLUS_TOKEN_SECURITY) });
   const security = await venue.tokenSecurity(BONK);
