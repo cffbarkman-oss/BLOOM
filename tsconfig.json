@@ -108,6 +108,9 @@
     },
     {
       "path": "./packages/project"
+    },
+    {
+      "path": "./packages/curve"
     }
   ]
 }
