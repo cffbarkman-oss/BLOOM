@@ -1,0 +1,26 @@
+{
+  "name": "@bark/paper",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Isolated paper accounts, append-only simulated receipts and disclosed reference analytics.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@bark/pnl": "0.1.0",
+    "@bark/orderentry": "0.1.0",
+    "@bark/execution": "0.1.0",
+    "@bark/rewards": "0.1.0",
+    "@bark/project": "0.1.0"
+  }
+}

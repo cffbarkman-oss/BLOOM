@@ -61,6 +61,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/market-intel](packages/market-intel) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | @bark/solana |
 | [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |
 | [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |
+| [@bark/paper](packages/paper) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | none |
 | [@bark/pnl](packages/pnl) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | none |
 | [@bark/project](packages/project) | Launchpad project domain, structural validation and append-only repositories. | none |
 | [@bark/projection](packages/projection) | Offline fixture replay into evidence-qualified project and discovery read models. | @bark/stream, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel |
@@ -122,7 +123,7 @@ npm run build
 npm test
 ~~~
 
-All 1452 tests run offline. No API keys, no RPC endpoint, no network.
+All 1481 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

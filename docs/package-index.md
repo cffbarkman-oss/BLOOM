@@ -50,6 +50,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 60 | @bark/solana | #5, #16 |
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
+| @bark/paper | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 29 | - | - |
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 21 | - | #17 |
 | @bark/project | Launchpad project domain, structural validation and append-only repositories. | 50 | - | - |
 | @bark/projection | Offline fixture replay into evidence-qualified project and discovery read models. | 27 | @bark/stream, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel | - |
@@ -71,4 +72,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 120 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 45 packages, 1452 tests.
+**Totals:** 46 packages, 1481 tests.

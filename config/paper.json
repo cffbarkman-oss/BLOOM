@@ -1,0 +1,14 @@
+{
+  "status": "PREFERRED planning values, not final",
+  "quoteAsset": "paper-usd-cent",
+  "foundingAllocationUnits": "1000000",
+  "rankQualificationMethod": { "status": "unknown" },
+  "rankThresholds": [
+    { "name": "rookie", "threshold": { "status": "unknown" } },
+    { "name": "bronze", "threshold": { "status": "unknown" } },
+    { "name": "silver", "threshold": { "status": "unknown" } },
+    { "name": "gold", "threshold": { "status": "unknown" } },
+    { "name": "platinum", "threshold": { "status": "unknown" } },
+    { "name": "diamond", "threshold": { "status": "unknown" } }
+  ]
+}
