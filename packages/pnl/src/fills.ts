@@ -29,14 +29,14 @@ export interface ExtractionResult {
   missingTrader: number;
   /** Trades with no side, so they cannot be treated as a buy or a sell. */
   missingSide: number;
-  /** Trades whose payload was not a usable trade, e.g. a non-positive price. */
+  /** Trades whose payload was not usable, e.g. a non-positive price or missing amounts. */
   malformed: number;
 }
 
 /**
  * Extracts fills, optionally for one wallet.
  *
- * An event missing a trader or a side is skipped and counted. Inventing either would produce a
+ * An event missing a trader, side or amount is skipped and counted. Inventing these would produce a
  * position that looks complete and is not - and PnL is the one place where a plausible wrong number
  * costs money.
  */
@@ -48,23 +48,26 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
 
   for (const event of events) {
     if (event.kind !== "trade") continue;
-    const payload = event.payload as
-      | { price?: number; baseSize?: bigint; quoteSize?: bigint; trader?: string; side?: "buy" | "sell" }
-      | undefined;
-    if (payload === undefined || event.mint === undefined) {
+    if (typeof event.payload !== "object" || event.payload === null || event.mint === undefined) {
       malformed += 1;
       continue;
     }
+    const payload = event.payload as Record<string, unknown>;
     if (typeof payload.price !== "number" || !Number.isFinite(payload.price) || payload.price <= 0) {
       malformed += 1;
       continue;
     }
-    if (payload.trader === undefined || payload.trader.length === 0) {
+    if (typeof payload.trader !== "string" || payload.trader.length === 0) {
       missingTrader += 1;
       continue;
     }
     if (payload.side !== "buy" && payload.side !== "sell") {
       missingSide += 1;
+      continue;
+    }
+    if (typeof payload.baseSize !== "bigint" || payload.baseSize <= 0n
+      || typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n) {
+      malformed += 1;
       continue;
     }
     if (wallet !== undefined && payload.trader !== wallet) continue;
@@ -74,8 +77,8 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
       wallet: payload.trader,
       mint: event.mint,
       side: payload.side,
-      baseSize: payload.baseSize ?? 0n,
-      quoteSize: payload.quoteSize ?? 0n,
+      baseSize: payload.baseSize,
+      quoteSize: payload.quoteSize,
       at: event.blockTime,
       slot: event.slot,
       transactionIndex: event.transactionIndex,

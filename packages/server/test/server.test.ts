@@ -437,6 +437,50 @@ test("wallet PnL uses indexed same-second order and discloses unresolved fill or
   }
 });
 
+test("wallet PnL skips malformed trade amounts and reports incomplete coverage", async (t) => {
+  const wallet = "wallet";
+  const dir = mkdtempSync(join(tmpdir(), "bark-wallet-malformed-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.jsonl"));
+  const trade = (slot: number, payload: unknown): EventEnvelope => ({
+    id: "trade-" + slot + ":pumpfun:trade:0", signature: "trade-" + slot,
+    kind: "trade", source: "pumpfun", mint: MINT, slot, index: 0,
+    blockTime: 1_700_000_000 + slot, payload,
+  });
+  store.append([
+    trade(1, { trader: wallet, side: "buy", price: 1, quoteSize: 1n }),
+    trade(2, { trader: wallet, side: "buy", price: 10, baseSize: 100n, quoteSize: 1_000n }),
+    trade(3, { trader: wallet, side: "buy", price: 10, baseSize: 100n }),
+    trade(4, { trader: wallet, side: "sell", price: 15, baseSize: 100n, quoteSize: 1_500n }),
+  ]);
+  const own = createServer({ store, keys: new KeyStore([readKey.record]) });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  try {
+    const address = own.address();
+    if (address === null || typeof address === "string") throw new Error("no port");
+    const response = await fetch("http://127.0.0.1:" + address.port + "/wallets/" + wallet, {
+      headers: { authorization: "Bearer " + readKey.key },
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json() as {
+      fills: number;
+      malformedTrades: number;
+      unattributedTrades: number;
+      realizedPnl: string;
+      positions: Array<{ baseHeld: string }>;
+      missing: string[];
+    };
+    assert.equal(body.fills, 2);
+    assert.equal(body.malformedTrades, 2);
+    assert.equal(body.unattributedTrades, 0);
+    assert.equal(body.realizedPnl, "500");
+    assert.equal(body.positions[0]?.baseHeld, "0");
+    assert.ok(body.missing.includes("exact PnL (malformed trades)"));
+  } finally {
+    own.close();
+  }
+});
+
 test("launches are derived from first trades, with a creator only when an event has one", async () => {
   const response = await fetch(base + "/launches");
   assert.equal(response.status, 200);

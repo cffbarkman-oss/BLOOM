@@ -37,6 +37,53 @@ test("events without a trader or side are counted, not invented", () => {
   assert.equal(result.malformed, 1);
 });
 
+test("incomplete or invalid trade amounts are counted instead of converted into fills", () => {
+  const attributed = { price: 1, trader: WALLET, side: "buy" };
+  const malformedAmounts = [
+    { baseSize: 1n },
+    { quoteSize: 1n },
+    { baseSize: 1n, quoteSize: null },
+    { baseSize: null, quoteSize: 1n },
+    { baseSize: 1n, quoteSize: 1 },
+    { baseSize: 1, quoteSize: 1n },
+    { baseSize: 1n, quoteSize: "1" },
+    { baseSize: "1", quoteSize: 1n },
+    { baseSize: 0n, quoteSize: 1n },
+    { baseSize: -1n, quoteSize: 1n },
+    { baseSize: 1n, quoteSize: -1n },
+  ];
+  for (const amounts of malformedAmounts) {
+    const result = fillsFromEvents([event({ payload: { ...attributed, ...amounts } })], WALLET);
+    assert.deepEqual(result, { fills: [], missingTrader: 0, missingSide: 0, malformed: 1 }, String(amounts.baseSize) + " / " + String(amounts.quoteSize));
+  }
+});
+
+test("null and non-object trade payloads are counted without throwing", () => {
+  for (const payload of [null, undefined, 1, "invalid"]) {
+    assert.deepEqual(fillsFromEvents([event({ payload })]), {
+      fills: [],
+      missingTrader: 0,
+      missingSide: 0,
+      malformed: 1,
+    });
+  }
+});
+
+test("a null or non-string trader cannot produce an attributed fill", () => {
+  for (const trader of [null, 1, {}]) {
+    const result = fillsFromEvents([event({ payload: { price: 1, baseSize: 1n, quoteSize: 1n, trader, side: "buy" } })]);
+    assert.deepEqual(result, { fills: [], missingTrader: 1, missingSide: 0, malformed: 0 });
+  }
+});
+
+test("an explicit zero bigint quote amount remains a valid fill", () => {
+  const result = fillsFromEvents([event({ payload: { price: 1, baseSize: 1n, quoteSize: 0n, trader: WALLET, side: "buy" } })]);
+  assert.equal(result.malformed, 0);
+  assert.equal(result.fills.length, 1);
+  assert.equal(result.fills[0]?.quoteSize, 0n);
+  assert.equal(computePosition(result.fills, WALLET, MINT).costBasis, 0n);
+});
+
 test("non-trade events are ignored without being counted as errors", () => {
   const result = fillsFromEvents([event({ kind: "graduation", payload: {} })]);
   assert.equal(result.fills.length, 0);
