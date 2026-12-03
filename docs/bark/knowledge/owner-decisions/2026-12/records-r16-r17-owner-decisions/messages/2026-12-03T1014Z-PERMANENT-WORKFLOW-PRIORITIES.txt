@@ -1,0 +1,29 @@
+# BARK — PERMANENT WORKFLOW PRIORITIES
+
+The primary objective is completing our intended native T3 Code engineering workflow on HP. Netcup is secondary and must not block this objective.
+
+Continue all currently authorized engineering work and coordinate directly with HP CONTROL and Mac CONTROL.
+
+Our permanent workflow must support:
+
+- Continuous, independent engineering through T3 Code Workflows and Grok Bot.
+- Actual implementation inside native WORKING conversations.
+- Direct manual communication with any agent whenever I choose.
+- High-speed, high-volume parallel implementation with exceptional engineering quality.
+- Persistent, authoritative knowledge and decisions independent of individual models or conversations.
+- Straightforward replacement or upgrading of the model assigned to any role.
+- Automatic reuse of existing role context, specifications, decisions and operational state when changing models.
+
+Roles should be permanent, models replaceable and knowledge persistent.
+
+Reuse our existing recovered knowledge and role packages to achieve this. Do not create a separate context-management system unless a genuine missing capability requires one.
+
+Do not repeat broad qualifications when changing models. Verify only materially affected capabilities, execution boundaries and responsibilities.
+
+Keep AUT-1 paused. Continue Task 004, T008, A-11a and subsequent product development under the existing requirements.
+
+Prioritize removing the remaining blockers to native T3 execution and permanent HP authority.
+
+Do not turn this instruction into another audit, roadmap redesign or preparation phase. Incorporate it into the existing workflow and continue productive engineering.
+
+Only involve me when an action or decision genuinely requires my participation.

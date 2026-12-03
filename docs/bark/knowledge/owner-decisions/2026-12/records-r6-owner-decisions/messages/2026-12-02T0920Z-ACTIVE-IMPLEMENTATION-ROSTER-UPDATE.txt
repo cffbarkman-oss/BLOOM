@@ -1,0 +1,23 @@
+BARK — ACTIVE IMPLEMENTATION ROSTER UPDATE
+
+Owner decision:
+
+DeepSeek and OpenCode are excluded from active Bark implementation plans for now.
+
+Use the existing OpenAI GPT/Codex and Anthropic Claude/Claude Code implementation environments.
+
+Do not conduct additional DeepSeek or OpenCode qualifications, execution tests, infrastructure preparation or assignment planning.
+
+Preserve all historical evidence and reusable implementation artifacts. Do not delete historical records.
+
+Continue maximizing sustainable implementation capacity across both HP and netcup, with distinct worker identities, comprehensive knowledge access and risk-based cross-model reviews.
+
+Task 004’s specification has successfully been published as PR #38.
+
+The historical DeepSeek 1 epoch 1/revision 1 proposal has been formally superseded without execution.
+
+Mac CONTROL retains custody through protected PR #38 integration and final handover reconciliation.
+
+Preserve the existing qualifications and proceed directly toward the first two HP implementation assignments.
+
+Do not introduce additional prerequisites or premature authority activation.

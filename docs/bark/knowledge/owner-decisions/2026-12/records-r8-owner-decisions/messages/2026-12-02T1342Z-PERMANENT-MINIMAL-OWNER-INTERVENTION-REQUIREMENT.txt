@@ -1,0 +1,23 @@
+# BARK — PERMANENT MINIMAL OWNER INTERVENTION REQUIREMENT
+
+Record this as an explicit owner decision.
+
+Bark's permanent engineering workflow must require minimal manual owner intervention.
+
+The current repeated GitHub status changes, temporary token entry, receipt relaying, individual Terminal commands and manual coordination are temporary migration procedures.
+
+They are not acceptable as the permanent workflow when multiple implementation workers operate across HP and netcup.
+
+Coordinate with CONTROL to automate routine task administration, assignment delivery, bounded dispatch, handoff collection, review routing, corrections, Project reconciliation and credential lifecycle management.
+
+Retain human approval for genuinely sensitive operations and strategic decisions.
+
+Preserve the original Bark vision, centralized coordination, comprehensive knowledge access, cross-model reviews and maximum sustainable engineering throughput.
+
+No additional server.
+
+Prioritize eliminating recurring administrative bottlenecks through small, reusable engineering improvements rather than another comprehensive workflow redesign.
+
+Do not delay the current two implementation assignments.
+
+Record this requirement durably in the roadmap and owner-decision records.

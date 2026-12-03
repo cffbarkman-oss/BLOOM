@@ -1,0 +1,61 @@
+{
+ "schema": "BARK_OWNER_DECISION_MESSAGES_V1",
+ "scope": "Supplement r4: owner decision messages to HP PROMPTS, 2026-12-01T1859Z to 2026-12-02T0751Z. Append to the r3 index (23 messages) on publication; the r3 records are unchanged.",
+ "exclusions": "Credentials, unnecessary personal information, sensitive operational details (protected local paths redacted with markers), unrelated conversations.",
+ "messages": [
+  {
+   "utc": "2026-12-01T18:59Z",
+   "title": "T008 FINAL PROCEDURAL AMENDMENT",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-01T1859Z-T008-FINAL-PROCEDURAL-AMENDMENT.txt",
+   "original_sha256": "1849292ab1774e6c1cd3009e59309699af0e494c0935eb9a528b57f46f211772",
+   "published_sha256": "4d6efefa956f81bf35bd9ae074160a93c46ea5e40854c478f443e81b49309478",
+   "redactions": [
+    {
+     "kind": "protected local CONTROL handoff path",
+     "original_length": 98
+    }
+   ],
+   "status": "current",
+   "supersession_note": "r3 (8d0c3447) approved for focused review; later passed by Astra."
+  },
+  {
+   "utc": "2026-12-01T19:11Z",
+   "title": "T008 FINAL R4 CORRECTION",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-01T1911Z-T008-FINAL-R4-CORRECTION.txt",
+   "original_sha256": "829edf10a6089ff374af67c9b8cf69955195003ee2a6eb66e1f0a64685aa385b",
+   "published_sha256": "f9387e008466974f13b5dfb6a87fa2adb3ae14b254760d3e63ddcaca64ce6e2d",
+   "redactions": [
+    {
+     "kind": "protected local CONTROL handoff path",
+     "original_length": 103
+    }
+   ],
+   "status": "current (r4 text superseded by r4a; dispositions and H0 current)",
+   "supersession_note": "Original r4 (d4834906) superseded by r4a (f9e59b6b) under the 2026-12-01T1920Z message; H0 requirement remains current."
+  },
+  {
+   "utc": "2026-12-01T19:20Z",
+   "title": "T008 FINAL REF-BINDING CORRECTION",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-01T1920Z-T008-FINAL-REF-BINDING-CORRECTION.txt",
+   "original_sha256": "a546fbbb3838dce7eb5e909aea37614ec6e352c79bd60edf3e66a4f83abe1f73",
+   "published_sha256": "a546fbbb3838dce7eb5e909aea37614ec6e352c79bd60edf3e66a4f83abe1f73",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": null
+  },
+  {
+   "utc": "2026-12-02T07:51Z",
+   "title": "T008 IMPLEMENTATION APPROVAL (untitled message; title assigned by PROMPTS)",
+   "source": "Owner message to HP PROMPTS (Bark), T3 conversation; exported verbatim by PROMPTS from the session transcript",
+   "file": "messages/2026-12-02T0751Z-T008-IMPLEMENTATION-APPROVAL.txt",
+   "original_sha256": "b1dc4864c52a6a4d728d49ddc5fa94da9c0186ec614aa72cd249445d17dd4077",
+   "published_sha256": "b1dc4864c52a6a4d728d49ddc5fa94da9c0186ec614aa72cd249445d17dd4077",
+   "redactions": [],
+   "status": "current",
+   "supersession_note": null
+  }
+ ]
+}
