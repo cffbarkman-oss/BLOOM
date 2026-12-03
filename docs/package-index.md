@@ -31,11 +31,11 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 7 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 25 | @bark/launch | #11 |
-| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 102 | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues | - |
+| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 104 | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 9 | @bark/embedded | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 11 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
-| @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 81 | @bark/stream | #25 |
+| @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 82 | @bark/stream | #25 |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 14 | @bark/stream | #24 |
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 22 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
@@ -61,4 +61,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 123 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 35 packages, 1209 tests.
+**Totals:** 35 packages, 1212 tests.

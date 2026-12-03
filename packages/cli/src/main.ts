@@ -493,17 +493,16 @@ async function runLabel(args: string[]): Promise<void> {
   if (sub === "audit") {
     const path = valueOf("--dataset").length > 0 ? valueOf("--dataset") : "dataset.jsonl";
     if (!existsSync(path)) fail("label audit: no such file: " + path, 2);
-    const rows = readFileSync(path, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => {
+    const rows = readFileSync(path, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line): unknown => {
       try {
-        return JSON.parse(line) as { mint: string; label: "rug" | "survivor"; trades: number; lastTradeAt: number | null };
+        return JSON.parse(line);
       } catch {
+        // Keep invalid JSON as a malformed row so it blocks readiness too.
         return null;
       }
     });
-    const malformed = rows.filter((row) => row === null).length;
-    const audit = auditDataset(rows.filter((row): row is NonNullable<typeof row> => row !== null));
+    const audit = auditDataset(rows);
     process.stdout.write(renderAudit(audit, path) + String.fromCharCode(10));
-    if (malformed > 0) process.stdout.write("  malformed rows " + malformed + " (ignored, not scored)" + String.fromCharCode(10));
     if (audit.blockers.length > 0) process.exitCode = 1;
     return;
   }

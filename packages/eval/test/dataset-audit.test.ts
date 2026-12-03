@@ -34,6 +34,39 @@ test("a complete dataset reports ready", () => {
   assert.match(renderAudit(audit, "d.jsonl"), /ready: nothing blocks scoring/);
 });
 
+test("invalid rows cannot contribute to readiness or class balance", () => {
+  const rows = [...Array.from({ length: 20 }, () => row("rug")), ...Array.from({ length: 20 }, () => row("survivor"))];
+  const valid = row("survivor");
+  const invalid = [
+    { ...valid, label: "unclear" },
+    { ...valid, label: "unknown" },
+    { label: valid.label, trades: 1, lastTradeAt: 1 },
+    { mint: valid.mint, trades: 1, lastTradeAt: 1 },
+    { mint: valid.mint, label: valid.label, lastTradeAt: 1 },
+    { mint: valid.mint, label: valid.label, trades: 1 },
+    { ...valid, mint: "" },
+    { ...valid, trades: "1" },
+    { ...valid, trades: 0 },
+    { ...valid, trades: 1.5 },
+    { ...valid, trades: Number.MAX_SAFE_INTEGER + 1 },
+    { ...valid, lastTradeAt: "1" },
+    { ...valid, lastTradeAt: Infinity },
+    {},
+    [],
+    "survivor",
+    null,
+  ];
+  for (const candidate of invalid) {
+    const audit = auditDataset([...rows, candidate]);
+    assert.equal(audit.rows, 40);
+    assert.equal(audit.rug, 20);
+    assert.equal(audit.survivor, 20);
+    assert.equal(audit.missingTimestamps, 0);
+    assert.equal(audit.blockers.length, 1);
+    assert.match(audit.blockers[0] as string, /1 malformed row\(s\)/);
+  }
+});
+
 test("the render lists blockers in order", () => {
   const text = renderAudit(auditDataset([row("rug", null)]), "d.jsonl");
   assert.match(text, /not ready:/);

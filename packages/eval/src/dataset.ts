@@ -134,6 +134,7 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
 }
 
 export interface DatasetAudit {
+  /** Only schema-valid rows contribute to the counts. */
   rows: number;
   rug: number;
   survivor: number;
@@ -143,6 +144,15 @@ export interface DatasetAudit {
   blockers: string[];
 }
 
+function isDatasetRow(value: unknown): value is DatasetRow {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.mint === "string" && row.mint.trim().length > 0 &&
+    (row.label === "rug" || row.label === "survivor") &&
+    typeof row.trades === "number" && Number.isSafeInteger(row.trades) && row.trades > 0 &&
+    (row.lastTradeAt === null || (typeof row.lastTradeAt === "number" && Number.isFinite(row.lastTradeAt)));
+}
+
 /**
  * Is this dataset usable for scoring yet?
  *
@@ -150,11 +160,16 @@ export interface DatasetAudit {
  * leaves 12 in the test half, which is the smallest size at which a pre-registered F1 rule can
  * fail honestly rather than by luck. Smaller files are not errors - they are earlier.
  */
-export function auditDataset(rows: DatasetRow[], minimum = 40): DatasetAudit {
+export function auditDataset(input: readonly unknown[], minimum = 40): DatasetAudit {
+  const rows = input.filter(isDatasetRow);
+  const malformed = input.length - rows.length;
   const rug = rows.filter((row) => row.label === "rug").length;
-  const survivor = rows.length - rug;
+  const survivor = rows.filter((row) => row.label === "survivor").length;
   const missingTimestamps = rows.filter((row) => row.lastTradeAt === null).length;
   const blockers: string[] = [];
+  if (malformed > 0) {
+    blockers.push(malformed + " malformed row(s): expected a nonempty mint, rug or survivor label, positive safe integer trades and finite or null lastTradeAt");
+  }
   if (rows.length < minimum) {
     blockers.push("only " + rows.length + " of " + minimum + " rows: label " + (minimum - rows.length) + " more");
   }
