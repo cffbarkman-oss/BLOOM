@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { thresholdForF1 } from "../src/split.js";
-import type { Labeled } from "../src/metrics.js";
+import { thresholdForF1, thresholdFromTraining } from "../src/split.js";
+import { evaluate, type Labeled } from "../src/metrics.js";
 
 function sample(id: string, label: 0 | 1, score: number): Labeled {
   return { id, label, score };
@@ -14,6 +14,7 @@ test("the rule respects the precision floor", () => {
   for (let i = 0; i < 50; i += 1) samples.push(sample("n" + i, 0, 0.2 + i / 200));
 
   const threshold = thresholdForF1(samples, 0.9);
+  assert.ok(threshold !== null, "a floor must select a threshold on separable data");
   let tp = 0;
   let fp = 0;
   for (const s of samples) {
@@ -33,14 +34,16 @@ test("a lower floor buys recall", () => {
 
   const strict = thresholdForF1(samples, 0.95);
   const loose = thresholdForF1(samples, 0.5);
+  assert.ok(strict !== null && loose !== null, "both floors can be met on these samples");
   assert.ok(loose <= strict, "a looser floor cannot pick a stricter threshold on the same data");
 });
 
-test("an unreachable floor returns the highest-precision threshold instead of a random one", () => {
+test("an unreachable floor with no positives disables threshold selection", () => {
   const samples = [sample("a", 0, 0.9), sample("b", 0, 0.8), sample("c", 0, 0.7)];
   const threshold = thresholdForF1(samples, 0.99);
-  // every candidate has zero precision (no positives exist), so the fallback is the highest bar
-  assert.equal(threshold, 1, "nothing can meet the floor; the rule flags nothing rather than something");
+  // every candidate has zero precision (no positives exist), so the rule must flag nothing
+  assert.equal(threshold, null, "nothing can meet the floor; the rule flags nothing rather than something");
+  assert.equal(evaluate(samples, threshold).matrix.falsePositives, 0);
 });
 
 test("the rule is deterministic and ties break toward the higher threshold", () => {
@@ -49,5 +52,59 @@ test("the rule is deterministic and ties break toward the higher threshold", () 
 });
 
 test("empty training data flags nothing", () => {
-  assert.equal(thresholdForF1([], 0.5), 1);
+  const threshold = thresholdForF1([], 0.5);
+  assert.equal(threshold, null);
+  assert.equal(evaluate([sample("n", 0, 1)], threshold).matrix.falsePositives, 0);
+});
+
+test("a disabled threshold does not flag even maximum scores in the test set", () => {
+  const train = [sample("n", 0, 1)];
+  const heldOut = [sample("p", 1, 1), sample("n", 0, 1)];
+  for (const select of [thresholdFromTraining, thresholdForF1]) {
+    const threshold = select(train, 0.5);
+    const { matrix, warnings } = evaluate(heldOut, threshold);
+    assert.equal(matrix.falsePositives, 0);
+    assert.equal(matrix.truePositives, 0);
+    assert.equal(matrix.trueNegatives, 1);
+    assert.equal(matrix.falseNegatives, 1);
+    assert.equal(threshold, null);
+    assert.equal(matrix.threshold, null);
+    assert.ok(warnings.some((w) => w.includes("disabled")));
+  }
+});
+
+test("a precision floor that cannot be met disables threshold selection even with positives", () => {
+  const train = [sample("p", 1, 1), sample("n", 0, 1)];
+  for (const select of [thresholdFromTraining, thresholdForF1]) {
+    assert.equal(select(train, 0.8), null);
+  }
+});
+
+test("a precision floor achievable only at the maximum score selects threshold one", () => {
+  const train = [sample("n", 0, 0.995), sample("p", 1, 1)];
+  for (const select of [thresholdFromTraining, thresholdForF1]) {
+    const threshold = select(train, 0.8);
+    assert.equal(threshold, 1);
+    const { matrix } = evaluate(train, threshold);
+    assert.equal(matrix.precision, 1);
+    assert.equal(matrix.recall, 1);
+  }
+});
+
+test("a positive with score zero can be flagged when the precision floor permits it", () => {
+  const train = [sample("p", 1, 0), sample("n", 0, 1)];
+  for (const select of [thresholdFromTraining, thresholdForF1]) {
+    const threshold = select(train, 0.5);
+    assert.equal(threshold, 0);
+    const { matrix } = evaluate(train, threshold);
+    assert.equal(matrix.precision, 0.5);
+    assert.equal(matrix.recall, 1);
+  }
+});
+
+test("empty or all-negative training data disables selection even with a zero precision floor", () => {
+  for (const select of [thresholdFromTraining, thresholdForF1]) {
+    assert.equal(select([], 0), null);
+    assert.equal(select([sample("n", 0, 1)], 0), null);
+  }
 });

@@ -65,6 +65,7 @@ const report = evaluate(split.test, threshold);
 // Rule B, also declared in advance: maximise F1 on train subject to precision >= 0.5.
 const thresholdB = thresholdForF1(split.train, 0.5);
 const reportB = evaluate(split.test, thresholdB);
+const formatThreshold = (value) => value === null ? "disabled (precision floor unmet)" : value.toFixed(3);
 
 const lines = [];
 lines.push("# Synthetic calibration run");
@@ -77,7 +78,7 @@ lines.push("can predict a rug.");
 lines.push("");
 lines.push("- Generated: " + LAUNCHES + " launches, seed " + SEED + ", deterministic");
 lines.push("- Rule: threshold chosen on the first 70% for 80% precision, evaluated on the last 30%");
-lines.push("- Threshold: " + threshold.toFixed(3));
+lines.push("- Threshold: " + formatThreshold(threshold));
 lines.push("- Test set: " + split.test.length + " launches");
 lines.push("");
 lines.push("## Rule A - precision first (pre-registered)");
@@ -96,7 +97,7 @@ lines.push("| support | " + report.matrix.support.positives + " pos / " + report
 lines.push("");
 lines.push("## Rule B - F1 subject to a precision floor (pre-registered)");
 lines.push("");
-lines.push("Threshold: " + thresholdB.toFixed(3) + " (maximise F1 on train with precision at least 0.5)");
+lines.push("Threshold: " + formatThreshold(thresholdB) + " (maximise F1 on train with precision at least 0.5)");
 lines.push("");
 lines.push("| Metric | Value |");
 lines.push("| --- | --- |");
@@ -112,8 +113,8 @@ lines.push("## The two rules compared");
 lines.push("");
 lines.push("| Rule | Threshold | Precision | Recall | F1 |");
 lines.push("| --- | --- | --- | --- | --- |");
-lines.push("| A: precision first | " + threshold.toFixed(3) + " | " + report.matrix.precision.toFixed(3) + " | " + report.matrix.recall.toFixed(3) + " | " + report.matrix.f1.toFixed(3) + " |");
-lines.push("| B: F1 with floor | " + thresholdB.toFixed(3) + " | " + reportB.matrix.precision.toFixed(3) + " | " + reportB.matrix.recall.toFixed(3) + " | " + reportB.matrix.f1.toFixed(3) + " |");
+lines.push("| A: precision first | " + formatThreshold(threshold) + " | " + report.matrix.precision.toFixed(3) + " | " + report.matrix.recall.toFixed(3) + " | " + report.matrix.f1.toFixed(3) + " |");
+lines.push("| B: F1 with floor | " + formatThreshold(thresholdB) + " | " + reportB.matrix.precision.toFixed(3) + " | " + reportB.matrix.recall.toFixed(3) + " | " + reportB.matrix.f1.toFixed(3) + " |");
 lines.push("");
 lines.push("Two rules, both fixed before the test half was scored, and they disagree - which is the point.");
 lines.push("Rule A answers 'what is the safest bar', rule B 'what is the most useful one'.");
@@ -150,8 +151,13 @@ lines.push("");
 lines.push("## What would change this number");
 lines.push("");
 lines.push("The pre-registered rule lost every positive on the test half. That is the harness working:");
-lines.push("precision-first selection on a noisy training set produced a threshold of " + threshold.toFixed(3) + ", and the");
-lines.push("test half had nothing above it. A pipeline that reported only the number it liked would have hidden");
+if (threshold === null) {
+  lines.push("precision-first selection could not meet the training precision target, so flags were disabled.");
+  lines.push("A pipeline that reported only the number it liked would have hidden");
+} else {
+  lines.push("precision-first selection on a noisy training set produced a threshold of " + formatThreshold(threshold) + ", and the");
+  lines.push("test half had nothing above it. A pipeline that reported only the number it liked would have hidden");
+}
 lines.push("this; the point of choosing the rule in advance is that this number gets published too.");
 lines.push("");
 lines.push("Real data. The generator's noise term is the only thing standing between the score and the label,");
@@ -180,7 +186,7 @@ const golden = {
   launches: LAUNCHES,
   testSet: split.test.length,
   ruleA: {
-    threshold: round(threshold),
+    threshold: threshold === null ? null : round(threshold),
     tp: report.matrix.truePositives,
     fp: report.matrix.falsePositives,
     fn: report.matrix.falseNegatives,
@@ -189,7 +195,7 @@ const golden = {
     f1: round(report.matrix.f1),
   },
   ruleB: {
-    threshold: round(thresholdB),
+    threshold: thresholdB === null ? null : round(thresholdB),
     tp: reportB.matrix.truePositives,
     fp: reportB.matrix.falsePositives,
     fn: reportB.matrix.falseNegatives,

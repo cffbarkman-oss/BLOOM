@@ -28,7 +28,10 @@ is scored on information it could not have had.
 
 thresholdFromTraining() returns the **lowest** threshold that meets a precision target on the
 training set - lowest because that maximises recall subject to the precision the product promises.
-The test set never informs the choice.
+The test set never informs the choice. Both threshold selectors search the hundredth-step grid
+from 0 through 1, inclusive. If no threshold with true positives meets the precision target,
+they return `null` to explicitly disable flags. Evaluation treats this as flagging nothing, not
+as a threshold of 0 or 1, and warns that the detector is disabled.
 
 ### 3. Compare against an activity-matched placebo
 
