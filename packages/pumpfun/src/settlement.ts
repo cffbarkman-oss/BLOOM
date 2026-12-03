@@ -1,4 +1,4 @@
-import type { RpcTransaction } from "@bark/solana";
+import { assertSafeLamports, type RpcTransaction } from "@bark/solana";
 import { parsePumpTransaction, type PumpTrade } from "./parse.js";
 import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 
@@ -49,6 +49,8 @@ export function nativeFlows(transaction: RpcTransaction): NativeFlow[] {
     if (before === undefined || after === undefined) {
       continue;
     }
+    assertSafeLamports(before, "meta.preBalances");
+    assertSafeLamports(after, "meta.postBalances");
     const delta = BigInt(after) - BigInt(before);
     if (delta !== 0n) {
       flows.push({ address: keys[i] as string, delta });
@@ -92,6 +94,9 @@ export function reconcileTrade(
     (flow) => flow.delta > 0n && flow.address !== user,
   );
   const meta = transaction.meta;
+  if (meta !== null) {
+    assertSafeLamports(meta.fee, "meta.fee");
+  }
   const userIndex = accountKeyList(transaction).indexOf(user);
   // Other top-level instructions may move native value independently of the
   // trade. Compute budget instructions are not an additional value flow.

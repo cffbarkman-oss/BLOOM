@@ -9,6 +9,18 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+function rpcReturningRaw(result: string): SolanaRpc {
+  return new SolanaRpc({
+    endpoint: "https://example.invalid",
+    maxRetries: 0,
+    fetch: async () => new Response(`{"jsonrpc":"2.0","id":1,"result":${result}}`),
+  });
+}
+
+function transactionResult(meta: string): string {
+  return `{"slot":1,"meta":${meta},"transaction":{"message":{"accountKeys":[{"pubkey":"abc"}],"instructions":[]},"signatures":["sig"]}}`;
+}
+
 test("returns the JSON-RPC result", async () => {
   const requests: string[] = [];
   const rpc = new SolanaRpc({
@@ -115,4 +127,47 @@ test("normalises multiple accounts responses", async () => {
   });
 
   assert.deepEqual(await rpc.getMultipleAccounts(["abc"]), []);
+});
+
+test("rejects unsafe native transaction amounts from raw JSON", async () => {
+  for (const [fee, pre, post, field] of [
+    ["0", "9007199254740992", "9007199254740993", "preBalances"],
+    ["0", "1", "9007199254740993", "postBalances"],
+    ["9007199254740993", "1", "2", "fee"],
+  ] as const) {
+    const rpc = rpcReturningRaw(transactionResult(
+      `{"err":null,"fee":${fee},"preBalances":[${pre}],"postBalances":[${post}]}`,
+    ));
+    await assert.rejects(() => rpc.getTransaction("sig"), {
+      name: "RangeError", message: new RegExp(field),
+    });
+  }
+});
+
+test("preserves safe native transaction amounts and null metadata", async () => {
+  const rpc = rpcReturningRaw(transactionResult(
+    '{"err":null,"fee":5000,"preBalances":[9007199254740990],"postBalances":[9007199254740991]}',
+  ));
+  const tx = await rpc.getTransaction("sig");
+  assert.equal(tx?.meta?.fee, 5000);
+  assert.deepEqual(tx?.meta?.preBalances, [9007199254740990]);
+  assert.deepEqual(tx?.meta?.postBalances, [Number.MAX_SAFE_INTEGER]);
+  assert.equal((await rpcReturningRaw(transactionResult("null")).getTransaction("sig"))?.meta, null);
+});
+
+test("rejects unsafe account lamports from raw JSON", async () => {
+  const account = '{"data":["","base64"],"executable":false,"lamports":9007199254740993,"owner":"abc","rentEpoch":0}';
+  const single = rpcReturningRaw(`{"context":{"slot":1},"value":${account}}`);
+  const multiple = rpcReturningRaw(`{"context":{"slot":1},"value":[null,${account}]}`);
+  await assert.rejects(() => single.getAccountInfo("abc"), { name: "RangeError", message: /lamports/ });
+  await assert.rejects(() => multiple.getMultipleAccounts(["abc", "def"]), { name: "RangeError", message: /lamports/ });
+});
+
+test("preserves safe account lamports and null accounts", async () => {
+  const account = '{"data":["","base64"],"executable":false,"lamports":9007199254740991,"owner":"abc","rentEpoch":0}';
+  const single = rpcReturningRaw(`{"context":{"slot":1},"value":${account}}`);
+  const multiple = rpcReturningRaw(`{"context":{"slot":1},"value":[null,${account}]}`);
+  assert.deepEqual(await single.getAccountInfo("abc"), JSON.parse(account));
+  assert.deepEqual(await multiple.getMultipleAccounts(["abc", "def"]), [null, JSON.parse(account)]);
+  assert.equal(await rpcReturningRaw('{"context":{"slot":1},"value":null}').getAccountInfo("abc"), null);
 });

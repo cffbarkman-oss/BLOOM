@@ -9,6 +9,7 @@
 export interface RpcAccountInfo {
   data: [string, string];
   executable: boolean;
+  /** Native balance: must be a non-negative safe integer. */
   lamports: number;
   owner: string;
   rentEpoch: number;
@@ -67,12 +68,15 @@ export interface RpcLoadedAddresses {
 
 export interface RpcTransactionMeta {
   err: unknown;
+  /** Native fee: must be a non-negative safe integer. */
   fee: number;
   innerInstructions?: RpcInnerInstructionGroup[] | null;
   loadedAddresses?: RpcLoadedAddresses;
   logMessages?: string[] | null;
+  /** Native balances: each must be a non-negative safe integer. */
   postBalances: number[];
   postTokenBalances?: RpcTokenBalance[] | null;
+  /** Native balances: each must be a non-negative safe integer. */
   preBalances: number[];
   preTokenBalances?: RpcTokenBalance[] | null;
   rewards?: unknown[] | null;

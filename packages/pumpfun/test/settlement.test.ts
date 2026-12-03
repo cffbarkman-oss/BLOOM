@@ -44,6 +44,24 @@ test("native flows report signed deltas, largest first", () => {
   assert.equal(flows[2]?.delta, -1_559_679_685n);
 });
 
+test("native flows reject unsafe balances instead of losing a lamport delta", () => {
+  const tx = transaction();
+  tx.transaction.message.accountKeys = [{ pubkey: USER }];
+  tx.meta!.preBalances = JSON.parse("[9007199254740992]");
+  tx.meta!.postBalances = JSON.parse("[9007199254740993]");
+  assert.throws(() => nativeFlows(tx), { name: "RangeError", message: /preBalances/ });
+  tx.meta!.preBalances = [Number.MAX_SAFE_INTEGER];
+  assert.throws(() => nativeFlows(tx), { name: "RangeError", message: /postBalances/ });
+});
+
+test("native flows retain one-lamport deltas at the safe integer boundary", () => {
+  const tx = transaction();
+  tx.transaction.message.accountKeys = [{ pubkey: USER }];
+  tx.meta!.preBalances = JSON.parse("[9007199254740990]");
+  tx.meta!.postBalances = JSON.parse("[9007199254740991]");
+  assert.deepEqual(nativeFlows(tx), [{ address: USER, delta: 1n }]);
+});
+
 test("includes address-lookup-table keys in balance order", () => {
   const tx = transaction();
   tx.transaction.message.accountKeys = [{ pubkey: USER }];
@@ -115,6 +133,12 @@ test("reconciles a buy against the user's native quote outflow", () => {
   assert.equal(settlement.userDelta, -246_405_309n);
   assert.equal(settlement.totalCosts, 1_000n);
   assert.equal(settlement.networkFee, 1_000n);
+});
+
+test("reconciliation rejects an unsafe native network fee", () => {
+  const { trade, tx } = buyFixture();
+  tx.meta!.fee = JSON.parse("9007199254740993");
+  assert.throws(() => reconcileTrade(trade, tx), { name: "RangeError", message: /fee/ });
 });
 
 test("does not reconcile native balance changes as non-native quote costs", () => {
