@@ -34,9 +34,13 @@ export function renderTransaction(
     lines.push(renderTrade(trade));
     const settlement = settlements[index];
     if (settlement !== undefined) {
+      if (settlement.totalCosts === null) {
+        lines.push("  settlement not individually reconciled");
+        return;
+      }
       lines.push(
         "  settled   user " + formatSol(settlement.userDelta) + " SOL, costs " +
-          formatSol(settlement.totalCosts) + " SOL",
+          formatSol(settlement.totalCosts) + " SOL (transaction balance estimate)",
       );
       for (const credit of settlement.credits) {
         lines.push("  credit    " + shortKey(credit.address) + "  +" + formatSol(credit.delta) + " SOL");

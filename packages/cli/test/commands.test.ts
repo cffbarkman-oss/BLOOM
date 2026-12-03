@@ -83,6 +83,21 @@ test("renders settlement credits when provided", () => {
   assert.match(text, /credit/);
 });
 
+test("renders an unattributed settlement without per-trade costs or credits", () => {
+  const text = renderTransaction(parsed(), [
+    {
+      signature: "sig",
+      grossQuote: 1_559_679_685n,
+      userDelta: 1_523_511_448n,
+      totalCosts: null,
+      credits: [{ address: "62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV", delta: 7_408_479n }],
+      networkFee: 5_000n,
+    },
+  ]);
+  assert.match(text, /not individually reconciled/);
+  assert.doesNotMatch(text, /\bcosts\b|\bcredit\b/);
+});
+
 test("renders a decoded curve", () => {
   const curve = decodeBondingCurve(
     "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB",

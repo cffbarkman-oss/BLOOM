@@ -613,7 +613,7 @@ async function runCapture(rpc: SolanaRpc, signature: string, json: boolean): Pro
     fail("transaction not found: " + signature, 1);
   }
   const parsed = parsePumpTransaction(transaction);
-  const settlements = parsed.trades.map((trade) => reconcileTrade(trade, transaction));
+  const settlements = parsed.trades.map((trade) => reconcileTrade(trade, transaction, parsed));
 
   if (json) {
     process.stdout.write(JSON.stringify({ parsed, settlements }, null, 2) + String.fromCharCode(10));

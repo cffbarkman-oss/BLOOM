@@ -1,13 +1,14 @@
 import type { RpcTransaction } from "@bark/solana";
-import type { PumpTrade } from "./parse.js";
+import { parsePumpTransaction, type PumpTrade } from "./parse.js";
+import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 
 /**
  * Settlement reconciliation from native balance deltas.
  *
  * Events describe intent; balances describe what actually moved. The two do
  * not have to agree - fee sharing, cashback and buybacks route value to
- * accounts the event never names - so anything that has to be *correct* (fees
- * charged, proceeds received) should be derived here, not from event fields.
+ * accounts the event never names. Balance deltas describe the whole
+ * transaction, not necessarily an individual trade.
  */
 
 export interface NativeFlow {
@@ -58,37 +59,60 @@ export function nativeFlows(transaction: RpcTransaction): NativeFlow[] {
 
 export interface TradeSettlement {
   signature: string;
-  /** Quote the trade moved, as stated by the event. */
+  /** Quote the trade moved (in quote base units), as stated by the event. */
   grossQuote: bigint;
-  /** What the trading user's balance actually changed by. */
+  /** Native balance change across the transaction, or zero if unavailable. */
   userDelta: bigint;
-  /** Gross minus user delta: fees, rent and the network fee. */
-  totalCosts: bigint;
-  /** Accounts that gained lamports, excluding the user. */
+  /** Native cost residual for a single trade, or null when not individually reconciled. */
+  totalCosts: bigint | null;
+  /** Accounts that gained lamports across the transaction, excluding the user. */
   credits: NativeFlow[];
   /** Network fee paid by the fee payer. */
   networkFee: bigint | null;
 }
 
 /**
- * Reconciles one trade against the transaction's balance deltas.
+ * Estimates one native-quote trade's costs against transaction balance deltas.
  *
- * For a sell the user delta should be slightly below grossQuote; the gap is
- * the real cost of the trade and is the number a PnL view must use.
+ * A buy spends grossQuote plus costs; a sell receives grossQuote minus costs.
+ * The residual includes rent, fees and other net balance changes. Do not
+ * assign the transaction's whole balance delta to a trade when the available
+ * context indicates other activity.
  */
-export function reconcileTrade(trade: PumpTrade, transaction: RpcTransaction): TradeSettlement {
+export function reconcileTrade(
+  trade: PumpTrade,
+  transaction: RpcTransaction,
+  parsed = parsePumpTransaction(transaction),
+): TradeSettlement {
   const flows = nativeFlows(transaction);
-  const userFlow = flows.find((flow) => flow.address === trade.user.toBase58());
+  const user = trade.user.toBase58();
+  const userFlow = flows.find((flow) => flow.address === user);
   const userDelta = userFlow === undefined ? 0n : userFlow.delta;
   const credits = flows.filter(
-    (flow) => flow.delta > 0n && flow.address !== trade.user.toBase58(),
+    (flow) => flow.delta > 0n && flow.address !== user,
   );
   const meta = transaction.meta;
+  const userIndex = accountKeyList(transaction).indexOf(user);
+  // Other top-level instructions may move native value independently of the
+  // trade. Compute budget instructions are not an additional value flow.
+  const instructions = transaction.transaction.message.instructions.filter(
+    (ix) => ix.programId !== "ComputeBudget111111111111111111111111111111",
+  );
+  const canReconcile = trade.quoteMint === null && meta !== null && !parsed.failed &&
+    userIndex >= 0 && meta.preBalances[userIndex] !== undefined &&
+    meta.postBalances[userIndex] !== undefined &&
+    parsed.trades.length <= 1 && parsed.creates.length === 0 && parsed.completions.length === 0 &&
+    instructions.length <= 1 && instructions.every((ix) =>
+      ix.programId === PUMP_PROGRAM_ID.toBase58() || ix.programId === PUMP_ROUTER_PROGRAM_ID.toBase58(),
+    );
+  const grossQuote = trade.quoteMint === null ? trade.solAmount : trade.quoteAmount;
   return {
     signature: trade.signature,
-    grossQuote: trade.solAmount,
+    grossQuote,
     userDelta,
-    totalCosts: trade.solAmount - userDelta,
+    totalCosts: canReconcile
+      ? (trade.kind === "buy" ? -grossQuote : grossQuote) - userDelta
+      : null,
     credits,
     networkFee: meta === null ? null : BigInt(meta.fee),
   };
