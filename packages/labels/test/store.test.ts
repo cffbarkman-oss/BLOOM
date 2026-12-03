@@ -109,6 +109,88 @@ test("an unsourced label is rejected before it reaches the file", () => {
   assert.equal(existsSync(file), false);
 });
 
+test("imported labels must satisfy the same provenance rules as new labels", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const valid = label();
+  const rows = [
+    label({ label: "Unsourced", source: "", confidence: 0.95 }),
+    label({ label: "No evidence", confidence: 0.9 }),
+    valid,
+    label({ label: "Blank evidence", confidence: 1, evidence: " " }),
+    label({ address: "not-base58" }),
+    label({ label: " " }),
+    label({ confidence: 1.5, evidence: "test-evidence" }),
+  ];
+  const content = rows.map((row) => JSON.stringify(row) + "\n").join("");
+  writeFileSync(file, content);
+
+  const store = new FileLabelStore(file);
+  assert.deepEqual(store.resolveFor(ADDRESS, NOW).best, valid);
+  assert.deepEqual(store.all(), [valid]);
+  assert.deepEqual(store.loadProblems(), [
+    "line 1: empty-source, high-confidence-without-evidence",
+    "line 2: high-confidence-without-evidence",
+    "line 4: high-confidence-without-evidence",
+    "line 5: invalid-address",
+    "line 6: empty-label",
+    "line 7: confidence-out-of-range",
+  ]);
+  assert.equal(readFileSync(file, "utf8"), content);
+});
+
+test("invalid imported row shapes do not prevent loading valid labels", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const valid = label({ confidence: 0.95, evidence: "test-evidence" });
+  const rows = [
+    null,
+    [],
+    "not a record",
+    { ...label(), address: [ADDRESS] },
+    { ...label(), label: undefined },
+    { ...label(), source: 42 },
+    { ...label(), kind: "unknown" },
+    { ...label(), confidence: "0.9" },
+    { ...label(), observedAt: undefined },
+    { ...label(), observedAt: null },
+    { ...label(), observedAt: "1700000000" },
+    { ...label(), evidence: null },
+    { ...label(), evidence: {} },
+    { ...label(), version: 2 },
+    { ...label(), schemaVersion: 2 },
+    valid,
+  ];
+  const content = rows.map((row) => JSON.stringify(row) + "\n").join("") + '{"torn":';
+  writeFileSync(file, content);
+
+  const store = new FileLabelStore(file);
+  assert.deepEqual(store.all(), [valid]);
+  assert.deepEqual(store.loadProblems(), [
+    ...rows.slice(0, -1).map((_, index) => "line " + (index + 1) + ": invalid or unsupported label schema"),
+    "line " + (rows.length + 1) + ": not JSON",
+  ]);
+  assert.equal(readFileSync(file, "utf8"), content);
+});
+
+test("an invalid imported tail does not block a corrected label during recovery", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const invalid = label({ confidence: 0.95 });
+  const corrected = { ...invalid, evidence: "test-evidence" };
+  const content = JSON.stringify(invalid);
+  writeFileSync(file, content);
+
+  const store = new FileLabelStore(file);
+  assert.deepEqual(store.all(), []);
+  assert.deepEqual(store.loadProblems(), ["line 1: high-confidence-without-evidence"]);
+  assert.deepEqual(store.add([corrected], NOW), { added: 1, duplicates: 0, rejected: [] });
+  assert.deepEqual(store.all(), [corrected]);
+  assert.deepEqual(store.loadProblems(), ["line 1: high-confidence-without-evidence"]);
+  assert.deepEqual(new FileLabelStore(file).all(), [corrected]);
+  assert.equal(readFileSync(file, "utf8"), content + "\n" + JSON.stringify(corrected) + "\n");
+});
+
 test("a torn final line does not prevent loading", () => {
   const file = path();
   const store = new FileLabelStore(file);

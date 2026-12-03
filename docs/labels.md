@@ -64,7 +64,10 @@ Two additions turned item 13 from a validator into something that can hold data:
 
 **FileLabelStore** appends labels to JSONL following the same pattern as the event store - append
 only, torn lines tolerated - because a second storage idiom in one repository is a second thing to
-get wrong. Validation happens **on write**, so a label without a source never reaches the file.
+get wrong. Validation happens **on write and on read**, so imported rows must also satisfy the
+provenance rules. Loading accepts the current unversioned record format, skips invalid or
+unsupported rows without rewriting the file, and reports their line numbers and reasons through
+`loadProblems()`.
 
 **labelsFromLaunches** is the cheapest honest source Bark has: the wallet that created a mint is the
 creator, the evidence is the mint address, and confidence is 1 because it is not an inference. The

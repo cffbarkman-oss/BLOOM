@@ -6,7 +6,7 @@
  * fixes that, following the same pattern as the event store - JSONL, append-only, torn lines
  * tolerated - because a second storage idiom in one repository is a second thing to get wrong.
  *
- * Validation happens on write, not on read: a label without a source must never reach the file.
+ * Validation happens on write and on read: imported labels must also carry provenance.
  */
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -24,10 +24,29 @@ function keyOf(record: LabelRecord): string {
   return [record.address, record.label, record.source, record.observedAt].join("|");
 }
 
+const KINDS: ReadonlySet<unknown> = new Set<LabelRecord["kind"]>([
+  "exchange", "creator", "fund", "bot", "team", "personal", "contract", "behavior",
+]);
+
+/** Check the current unversioned row format before passing untrusted data to validateLabel. */
+function isLabelRecord(value: unknown): value is LabelRecord {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  return !Object.hasOwn(row, "version") && !Object.hasOwn(row, "schemaVersion") &&
+    typeof row.address === "string" &&
+    typeof row.label === "string" &&
+    KINDS.has(row.kind) &&
+    typeof row.source === "string" &&
+    typeof row.confidence === "number" &&
+    typeof row.observedAt === "number" && Number.isFinite(row.observedAt) &&
+    (row.evidence === undefined || typeof row.evidence === "string");
+}
+
 export class FileLabelStore {
   private readonly path: string;
   private records: LabelRecord[];
   private keys: Set<string>;
+  private problems: string[] = [];
   private writeUncertain = false;
 
   constructor(path: string) {
@@ -43,13 +62,26 @@ export class FileLabelStore {
   }
 
   private load(content: string, onlyUnseen = false): void {
-    for (const line of content.split("\n")) {
+    // Recovery rescans the file, so replace rather than accumulate the diagnostics.
+    this.problems = [];
+    for (const [index, line] of content.split("\n").entries()) {
       if (line.trim().length === 0) continue;
-      let record: LabelRecord;
+      let record: unknown;
       try {
-        record = JSON.parse(line) as LabelRecord;
+        record = JSON.parse(line);
       } catch {
+        this.problems.push("line " + (index + 1) + ": not JSON");
         continue; // a torn final line is a crash artifact, not a reason to refuse the store
+      }
+      if (!isLabelRecord(record)) {
+        this.problems.push("line " + (index + 1) + ": invalid or unsupported label schema");
+        continue;
+      }
+      // Like add without a clock, validate structural provenance independently of wall time.
+      const errors = validateLabel(record);
+      if (errors.length > 0) {
+        this.problems.push("line " + (index + 1) + ": " + errors.map((error) => error.code).join(", "));
+        continue;
       }
       const key = keyOf(record);
       if (onlyUnseen && this.keys.has(key)) continue;
@@ -113,6 +145,11 @@ export class FileLabelStore {
 
   all(): LabelRecord[] {
     return [...this.records];
+  }
+
+  /** Line-numbered reasons for rejecting rows during the most recent load or recovery. */
+  loadProblems(): string[] {
+    return [...this.problems];
   }
 
   size(): number {
