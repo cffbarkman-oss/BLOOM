@@ -1,0 +1,274 @@
+import type {
+  Amount, IdentityDisclosure, ProjectConfiguration, WalletAssociation, TeamVestingPolicy,
+} from "./types.js";
+
+export interface ValidationIssue {
+  readonly path: string;
+  readonly message: string;
+}
+
+const REQUIRED = ["identity", "warnings", "authority", "fees"] as const;
+const OPTIONAL = ["content", "links"] as const;
+const SECTIONS = [...REQUIRED, ...OPTIONAL] as const;
+const unknown = Object.freeze({ status: "unknown" } as const);
+
+export function quickPreset(input: {
+  identity: IdentityDisclosure;
+  fixedSupply: Amount;
+}): ProjectConfiguration {
+  return {
+    identity: input.identity,
+    warnings: unknown,
+    authority: {
+      creatorMintAuthority: "none", creatorFreezeAuthority: "none",
+      observedMintAuthority: unknown, observedFreezeAuthority: unknown,
+    },
+    fees: { sheetReference: unknown, description: unknown, referralSource: "barkServiceContribution" },
+    requiredDisclosures: { identity: true, warnings: true, authority: true, fees: true },
+    layout: { sectionOrder: [...SECTIONS], hiddenSections: [] },
+    content: [],
+    supply: { fixedSupply: input.fixedSupply, team: { kind: "none", allocationBps: 0 }, ecosystemBps: 0 },
+    creatorBuy: false,
+    path: {
+      kind: "curve", quoteReference: unknown, poolId: unknown, lpControl: unknown,
+      curveStateReference: unknown, migrationTime: unknown,
+    },
+  };
+}
+
+/** Never infer a public association from missing visibility. */
+export function walletVisibility(association: WalletAssociation): "private" | "public" {
+  return association.visibility === "public" ? "public" : "private";
+}
+
+type Dict = Record<string, unknown>;
+type Check = (value: unknown, path: string) => void;
+
+class StructuralChecks {
+  readonly issues: ValidationIssue[] = [];
+
+  reject(path: string, message: string): void {
+    this.issues.push({ path, message });
+  }
+
+  object(value: unknown, path: string, keys: readonly string[]): Dict | undefined {
+    if (value === null || typeof value !== "object" || Array.isArray(value) ||
+        (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
+      this.reject(path, "expected a plain object");
+      return;
+    }
+    const object = value as Dict;
+    for (const key of Object.keys(object)) {
+      if (!keys.includes(key)) this.reject(path ? path + "." + key : key, "unexpected field");
+    }
+    for (const key of keys) {
+      if (!Object.hasOwn(object, key)) this.reject(path ? path + "." + key : key, "required field");
+    }
+    return object;
+  }
+
+  plainText(value: unknown, path: string, allowEmpty = false): void {
+    if (typeof value !== "string" || (!allowEmpty && value.trim().length === 0)) {
+      this.reject(path, "expected plain text");
+    } else if (/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]|&(?:lt|gt|#0*60|#0*62|#x0*3[ce]);?|(?:javascript|vbscript|data)\s*:|\bon[a-z]+\s*=/i.test(value)) {
+      this.reject(path, "markup, script content and active URI schemes are not allowed");
+    }
+  }
+
+  timestamp(value: unknown, path: string): void {
+    if (typeof value !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) ||
+        !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value) {
+      this.reject(path, "expected a UTC ISO timestamp with milliseconds");
+    }
+  }
+
+  integer(value: unknown, path: string, min: number, max: number): value is number {
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min || value > max) {
+      this.reject(path, "expected an integer in " + min + ".." + max);
+      return false;
+    }
+    return true;
+  }
+
+  literal(value: unknown, path: string, expected: unknown): void {
+    if (value !== expected) this.reject(path, "expected " + String(expected));
+  }
+
+  evidence(value: unknown, path: string, check: Check): void {
+    const status = (value as Dict | null)?.status;
+    if (status === "unknown") {
+      this.object(value, path, ["status"]);
+    } else if (status === "unavailable") {
+      const state = this.object(value, path, ["status", "reason"]);
+      if (state) this.plainText(state.reason, path + ".reason");
+    } else if (status === "observed") {
+      const state = this.object(value, path, ["status", "value", "evidence"]);
+      if (state) {
+        check(state.value, path + ".value");
+        const ref = this.object(state.evidence, path + ".evidence", ["id", "source", "observedAt"]);
+        if (ref) {
+          this.plainText(ref.id, path + ".evidence.id");
+          this.plainText(ref.source, path + ".evidence.source");
+          this.timestamp(ref.observedAt, path + ".evidence.observedAt");
+        }
+      }
+    } else {
+      this.reject(path, "expected unknown, unavailable or observed evidence");
+    }
+  }
+
+  strings(value: unknown, path: string): void {
+    if (!Array.isArray(value)) this.reject(path, "expected plain text array");
+    else for (let i = 0; i < value.length; i++) this.plainText(value[i], path + "." + i);
+  }
+
+  positiveSupply(value: unknown, path: string): void {
+    const amount = this.object(value, path, ["asset", "units"]);
+    if (!amount) return;
+    if (typeof amount.units !== "bigint" || amount.units <= 0n) {
+      this.reject(path + ".units", "fixed supply must be a positive bigint in base units");
+    }
+    const kind = (amount.asset as Dict | null)?.kind;
+    if (kind !== "projectToken" && kind !== "chainAsset") {
+      this.reject(path + ".asset", "expected an identified asset");
+      return;
+    }
+    const identityKey = kind === "projectToken" ? "projectId" : "assetId";
+    const asset = this.object(amount.asset, path + ".asset", ["kind", "chain", identityKey, "decimals"]);
+    if (asset) {
+      this.plainText(asset.chain, path + ".asset.chain");
+      this.plainText(asset[identityKey], path + ".asset." + identityKey);
+      this.integer(asset.decimals, path + ".asset.decimals", 0, Number.MAX_SAFE_INTEGER);
+    }
+  }
+
+  supply(value: unknown, teamPolicy?: TeamVestingPolicy): void {
+    const supply = this.object(value, "supply", ["fixedSupply", "team", "ecosystemBps"]);
+    if (!supply) return;
+    this.positiveSupply(supply.fixedSupply, "supply.fixedSupply");
+    const ecosystemValid = this.integer(supply.ecosystemBps, "supply.ecosystemBps", 0, 10000);
+    const kind = (supply.team as Dict | null)?.kind;
+    let teamBps: number | undefined;
+    if (kind === "none") {
+      const team = this.object(supply.team, "supply.team", ["kind", "allocationBps"]);
+      if (team) this.literal(team.allocationBps, "supply.team.allocationBps", 0);
+      teamBps = 0;
+    } else if (kind === "linear") {
+      const team = this.object(supply.team, "supply.team", ["kind", "allocationBps", "cliffMonths", "linearMonths"]);
+      if (team) {
+        if (this.integer(team.allocationBps, "supply.team.allocationBps", 1, 10000)) teamBps = team.allocationBps;
+        this.integer(team.cliffMonths, "supply.team.cliffMonths", 0, Number.MAX_SAFE_INTEGER);
+        this.integer(team.linearMonths, "supply.team.linearMonths", 1, Number.MAX_SAFE_INTEGER);
+        const allocation = teamBps;
+        if (allocation !== undefined) {
+          // Explicit policy input: this is pilot validation, not a production policy decision.
+          if (!teamPolicy || teamPolicy.status !== "preferred" || teamPolicy.inventorySource !== "fixedSupply" ||
+              !Array.isArray(teamPolicy.pilots) || !teamPolicy.pilots.some(pilot =>
+                pilot != null &&
+                ((pilot.maxAllocationBps === 500 && pilot.cliffMonths === 3 && pilot.linearMonths === 12) ||
+                 (pilot.maxAllocationBps === 1000 && pilot.cliffMonths === 6 && pilot.linearMonths === 24)) &&
+                team.cliffMonths === pilot.cliffMonths && team.linearMonths === pilot.linearMonths &&
+                allocation <= pilot.maxAllocationBps)) {
+            this.reject("supply.team", "positive team allocation must match an explicitly supplied preferred pilot and its percentage cap");
+          }
+        }
+      }
+    } else {
+      this.reject("supply.team", "expected none or linear team schedule");
+    }
+    if (teamBps !== undefined && ecosystemValid && teamBps + (supply.ecosystemBps as number) > 10000) {
+      this.reject("supply", "inventory shares exceed the fixed supply");
+    }
+  }
+
+  layout(value: unknown): void {
+    const layout = this.object(value, "layout", ["sectionOrder", "hiddenSections"]);
+    if (!layout) return;
+    const order = layout.sectionOrder;
+    if (!Array.isArray(order) || Array.from(order).some(s => !SECTIONS.includes(s)) ||
+        new Set(order).size !== order.length || REQUIRED.some(s => !order.includes(s))) {
+      this.reject("layout.sectionOrder", "must contain each required disclosure, with no duplicates or unknown sections");
+    }
+    const hidden = layout.hiddenSections;
+    if (!Array.isArray(hidden) || Array.from(hidden).some(s => !OPTIONAL.includes(s)) || new Set(hidden).size !== hidden.length) {
+      this.reject("layout.hiddenSections", "only optional sections can be hidden");
+    }
+  }
+
+  path(value: unknown): void {
+    const kind = (value as Dict | null)?.kind;
+    if (kind !== "curve" && kind !== "directPool") {
+      this.reject("path.kind", "expected curve or directPool");
+      return;
+    }
+    const keys = ["kind", "quoteReference", "poolId", "lpControl"];
+    if (kind === "curve") keys.push("curveStateReference", "migrationTime");
+    const path = this.object(value, "path", keys);
+    if (!path) return;
+    this.evidence(path.quoteReference, "path.quoteReference", (v, p) => this.plainText(v, p));
+    this.evidence(path.poolId, "path.poolId", (v, p) => {
+      const pool = this.object(v, p, ["chain", "address"]);
+      if (pool) {
+        this.plainText(pool.chain, p + ".chain");
+        this.plainText(pool.address, p + ".address");
+      }
+    });
+    this.evidence(path.lpControl, "path.lpControl", (v, p) => {
+      const controlKind = (v as Dict | null)?.kind;
+      if (controlKind !== "controlled" && controlKind !== "locked" && controlKind !== "burned") {
+        this.reject(p, "expected a control, lock or burn reference");
+        return;
+      }
+      const key = controlKind === "controlled" ? "controller" : "reference";
+      const control = this.object(v, p, ["kind", key]);
+      if (control) this.plainText(control[key], p + "." + key);
+    });
+    if (kind === "curve") {
+      this.evidence(path.curveStateReference, "path.curveStateReference", (v, p) => this.plainText(v, p));
+      this.evidence(path.migrationTime, "path.migrationTime", (v, p) => this.timestamp(v, p));
+    }
+  }
+}
+
+/** Checks only stored/requested structure. Passing this check is not permission to launch. */
+export function validateProjectConfig(input: unknown, teamPolicy?: TeamVestingPolicy): readonly ValidationIssue[] {
+  const checks = new StructuralChecks();
+  const config = checks.object(input, "", [
+    "identity", "warnings", "authority", "fees", "requiredDisclosures", "layout", "content",
+    "supply", "creatorBuy", "path",
+  ]);
+  if (!config) return checks.issues;
+  const identity = checks.object(config.identity, "identity", ["name", "symbol", "description"]);
+  if (identity) {
+    checks.plainText(identity.name, "identity.name");
+    checks.plainText(identity.symbol, "identity.symbol");
+    checks.plainText(identity.description, "identity.description", true);
+  }
+  checks.evidence(config.warnings, "warnings", (v, p) => checks.strings(v, p));
+  const authority = checks.object(config.authority, "authority", [
+    "creatorMintAuthority", "creatorFreezeAuthority", "observedMintAuthority", "observedFreezeAuthority",
+  ]);
+  if (authority) {
+    checks.literal(authority.creatorMintAuthority, "authority.creatorMintAuthority", "none");
+    checks.literal(authority.creatorFreezeAuthority, "authority.creatorFreezeAuthority", "none");
+    checks.evidence(authority.observedMintAuthority, "authority.observedMintAuthority", (v, p) => checks.plainText(v, p));
+    checks.evidence(authority.observedFreezeAuthority, "authority.observedFreezeAuthority", (v, p) => checks.plainText(v, p));
+  }
+  const fees = checks.object(config.fees, "fees", ["sheetReference", "description", "referralSource"]);
+  if (fees) {
+    checks.evidence(fees.sheetReference, "fees.sheetReference", (v, p) => checks.plainText(v, p));
+    checks.evidence(fees.description, "fees.description", (v, p) => checks.plainText(v, p));
+    checks.literal(fees.referralSource, "fees.referralSource", "barkServiceContribution");
+  }
+  const disclosures = checks.object(config.requiredDisclosures, "requiredDisclosures", REQUIRED);
+  if (disclosures) {
+    for (const name of REQUIRED) checks.literal(disclosures[name], "requiredDisclosures." + name, true);
+  }
+  checks.layout(config.layout);
+  checks.strings(config.content, "content");
+  checks.supply(config.supply, teamPolicy);
+  if (typeof config.creatorBuy !== "boolean") checks.reject("creatorBuy", "expected an explicit boolean");
+  checks.path(config.path);
+  return checks.issues;
+}

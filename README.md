@@ -56,6 +56,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |
 | [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |
 | [@bark/pnl](packages/pnl) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | none |
+| [@bark/project](packages/project) | Launchpad project domain, structural validation and append-only repositories. | none |
 | [@bark/pumpfun](packages/pumpfun) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | @bark/solana |
 | [@bark/pumpswap](packages/pumpswap) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | @bark/solana |
 | [@bark/rewards](packages/rewards) | Cashback tiers, multi-level referral splits and milestone creator fees. | none |
@@ -112,7 +113,7 @@ npm run build
 npm test
 ~~~
 
-All 1087 tests run offline. No API keys, no RPC endpoint, no network.
+All 1137 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

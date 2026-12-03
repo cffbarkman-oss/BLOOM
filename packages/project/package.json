@@ -1,0 +1,20 @@
+{
+  "name": "@bark/project",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Launchpad project domain, structural validation and append-only repositories.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations"
+  ],
+  "dependencies": {}
+}
