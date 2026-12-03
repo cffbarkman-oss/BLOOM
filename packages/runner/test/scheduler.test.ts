@@ -139,7 +139,7 @@ test("a failed store write retries the fetched batch before fetching again", asy
     assert.equal(handle.status().lastBatch?.stored, 1);
     assert.equal(events.size(), 1);
     const reloaded = new FileEventStore(file);
-    assert.deepEqual(reloaded.all().map((event) => event.id), ["once:0"]);
+    assert.deepEqual(reloaded.all().map((event) => event.id), ["once:pumpfun:trade:0"]);
     assert.deepEqual(reloaded.tradesFor(MINT), events.tradesFor(MINT));
 
     wake!();

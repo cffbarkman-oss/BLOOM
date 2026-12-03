@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   assertEvents,
+  canonicalEventId,
   dedupe,
   eventId,
   orderEvents,
@@ -31,6 +32,23 @@ test("ids are deterministic and unique per transaction index", () => {
   assert.equal(eventId("abc", 2), "abc:2");
   assert.notEqual(eventId("abc", 2), eventId("abc", 3));
   assert.notEqual(eventId("abc", 2), eventId("abd", 2));
+});
+
+test("qualified ids distinguish sources, event kinds and occurrence ordinals", () => {
+  const id = eventId("abc", 2, "pumpfun", "trade");
+  assert.equal(id, "abc:pumpfun:trade:2");
+  assert.notEqual(id, eventId("abc", 2, "pumpswap", "trade"));
+  assert.notEqual(id, eventId("abc", 2, "pumpfun", "launch"));
+  assert.notEqual(id, eventId("abc", 3, "pumpfun", "trade"));
+  assert.notEqual(id, eventId("abd", 2, "pumpfun", "trade"));
+});
+
+test("qualified ids validate only against their complete occurrence identity", () => {
+  const qualified = event({ id: eventId("sig-1", 0, "pumpfun", "trade") });
+  assert.deepEqual(validateEvent(qualified), []);
+  for (const changed of [{ source: "pumpswap" }, { kind: "launch" }, { signature: "sig-2" }, { index: 1 }] as const) {
+    assert.ok(validateEvent({ ...qualified, ...changed }).some((e) => e.code === "id-mismatch"));
+  }
 });
 
 test("a well-formed event validates", () => {
@@ -71,6 +89,23 @@ test("deduplication keeps the first occurrence", () => {
   const unique = dedupe([first, duplicate, event({ signature: "sig-2" })]);
   assert.equal(unique.length, 2);
   assert.deepEqual(unique[0]?.payload, { price: 1, baseSize: 1n, quoteSize: 1n });
+});
+
+test("deduplication aliases complete legacy identities while preserving other sources and kinds", () => {
+  const legacy = event();
+  const replay = event({ id: eventId("sig-1", 0, "pumpfun", "trade"), payload: { price: 9, baseSize: 9n, quoteSize: 81n } });
+  const otherVenue = event({ source: "pumpswap" });
+  const otherKind = event({ kind: "launch" });
+  const unique = dedupe([legacy, replay, otherVenue, otherKind]);
+  assert.deepEqual(unique, [
+    { ...legacy, id: "sig-1:pumpfun:trade:0" },
+    { ...otherVenue, id: "sig-1:pumpswap:trade:0" },
+    { ...otherKind, id: "sig-1:pumpfun:launch:0" },
+  ]);
+  assert.equal(legacy.id, "sig-1:0", "legacy input is not mutated");
+  assert.equal(canonicalEventId({ id: legacy.id }), legacy.id, "opaque legacy id has insufficient identity");
+  assert.equal(canonicalEventId({ ...legacy, id: "external" }), "external", "unrelated ids are preserved");
+  assert.deepEqual(dedupe([replay, legacy]), [replay]);
 });
 
 test("ordering is by slot then transaction index", () => {

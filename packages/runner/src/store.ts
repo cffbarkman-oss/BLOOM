@@ -12,7 +12,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { compareEvents, type EventEnvelope } from "@bark/stream";
+import { canonicalEventId, compareEvents, type EventEnvelope } from "@bark/stream";
 import type { Trade } from "@bark/chart";
 
 export interface AppendResult {
@@ -104,9 +104,12 @@ export class FileEventStore {
         // refusing to load the store at all
         continue;
       }
-      if (onlyUnseen && this.ids.has(event.id)) continue;
+      // Old rows retain their published IDs (including pagination cursors), but their
+      // identity keys must match qualified IDs on replay.
+      const id = canonicalEventId(event);
+      if (onlyUnseen && this.ids.has(id)) continue;
       this.events.push(event);
-      this.ids.add(event.id);
+      this.ids.add(id);
       this.index(event);
     }
   }
@@ -136,12 +139,14 @@ export class FileEventStore {
     const staged = new Set<string>();
     let duplicates = 0;
     for (const event of incoming) {
-      if (this.ids.has(event.id) || staged.has(event.id)) {
+      const id = canonicalEventId(event);
+      if (this.ids.has(id) || staged.has(id)) {
         duplicates += 1;
         continue;
       }
-      staged.add(event.id);
-      fresh.push(event);
+      staged.add(id);
+      // Never append a new ambiguous legacy ID, even from a legacy envelope producer.
+      fresh.push(id === event.id ? event : { ...event, id });
     }
     if (fresh.length > 0) {
       mkdirSync(dirname(this.path), { recursive: true });

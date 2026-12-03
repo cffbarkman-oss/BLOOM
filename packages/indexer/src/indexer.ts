@@ -144,7 +144,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     const transactionIndex = tx.transactionIndex;
     trades.forEach((trade, index) => {
       events.push({
-        id: eventId(tx.signature, index),
+        id: eventId(tx.signature, index, options.source, "trade"),
         kind: "trade",
         source: options.source,
         slot: tx.slot,

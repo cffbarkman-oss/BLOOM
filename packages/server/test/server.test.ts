@@ -169,7 +169,7 @@ test("trade history uses transaction position within a slot", async (t) => {
     assert.equal(response.status, 200);
     const history = (await response.json()) as { items: Array<{ id: string }> };
     assert.deepEqual(history.items.map((event) => event.id), [
-      "a-later:1", "a-later:0", "z-earlier:1", "z-earlier:0",
+      "a-later:pumpfun:trade:1", "a-later:pumpfun:trade:0", "z-earlier:pumpfun:trade:1", "z-earlier:pumpfun:trade:0",
     ]);
   } finally {
     own.close();

@@ -6,7 +6,7 @@
  * requests and merges the replies; it performs no I/O, so the logic is testable without an endpoint.
  */
 
-import { compareEvents, type EventOrderKey } from "./events.js";
+import { canonicalEventId, compareEvents, type EventOrderKey } from "./events.js";
 
 export interface SlotRange {
   /** Inclusive first slot. */
@@ -53,7 +53,10 @@ export function planBackfill(gaps: SlotRange[], options: BackfillOptions = {}): 
 /** Merges replayed events into the live set: duplicates collapse and the result uses replay order. */
 export function mergeBackfill<T>(live: EventEnvelopeLike<T>[], backfilled: EventEnvelopeLike<T>[]): EventEnvelopeLike<T>[] {
   const byId = new Map<string, EventEnvelopeLike<T>>();
-  for (const event of [...live, ...backfilled]) byId.set(event.id, event);
+  for (const event of [...live, ...backfilled]) {
+    const id = canonicalEventId(event);
+    byId.set(id, id === event.id ? event : { ...event, id });
+  }
   return [...byId.values()].sort(compareEvents);
 }
 

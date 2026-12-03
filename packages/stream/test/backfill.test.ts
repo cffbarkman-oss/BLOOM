@@ -44,3 +44,26 @@ test("legacy backfill ids retain numeric event ordinals even with no ordering me
   const backfilled = [{ id: "sig:2", slot: 5, payload: "replay" }];
   assert.deepEqual(mergeBackfill(live, backfilled).map((e) => e.id), ["sig:2", "sig:10"]);
 });
+
+test("mixed qualified and legacy lightweight ids keep transaction grouping and numeric ordinals", () => {
+  const live = [
+    { id: "sig:pumpfun:trade:10", slot: 5, payload: "first" },
+    { id: "sig:pumpswap:trade:3", slot: 5, payload: "second" },
+  ];
+  const backfilled = [{ id: "sig:2", slot: 5, payload: "replay" }];
+  assert.deepEqual(mergeBackfill(live, backfilled).map((e) => e.id), [
+    "sig:2", "sig:pumpswap:trade:3", "sig:pumpfun:trade:10",
+  ]);
+});
+
+test("backfill aliases complete legacy identities but does not confuse venues", () => {
+  const legacy = { id: "sig:0", signature: "sig", source: "pumpfun" as const, kind: "trade" as const, index: 0, slot: 5, payload: "live" };
+  const venue = { ...legacy, id: "sig:pumpswap:trade:0", source: "pumpswap" as const };
+  const replay = { ...legacy, payload: "replay" };
+  const merged = mergeBackfill([{ ...legacy, id: "sig:pumpfun:trade:0" }, venue], [replay]);
+  assert.deepEqual(merged, [
+    { ...replay, id: "sig:pumpfun:trade:0" },
+    venue,
+  ]);
+  assert.equal(replay.id, "sig:0");
+});

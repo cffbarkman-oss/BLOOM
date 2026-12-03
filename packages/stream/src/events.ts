@@ -20,14 +20,14 @@ export type EventKind = "trade" | "launch" | "graduation" | "liquidity" | "settl
 export type EventSource = "pumpfun" | "pumpswap" | "bags" | "raydium" | "meteora" | "bark";
 
 export interface EventEnvelope<T = unknown> {
-  /** signature:index - deterministic and unique per on-chain event. */
+  /** signature:source:kind:index - deterministic; signature:index is the legacy format. */
   id: string;
   kind: EventKind;
   source: EventSource;
   slot: number;
   /** Actual transaction position within the block; absent means unknown (including legacy events). */
   transactionIndex?: number;
-  /** Event occurrence ordinal within the transaction, also used for identity. */
+  /** Event occurrence ordinal within the transaction for this source and kind. */
   index: number;
   /** Unix seconds from the block, never the ingest clock. */
   blockTime: number;
@@ -59,14 +59,40 @@ const KINDS: ReadonlySet<string> = new Set<EventKind>([
   "settlement",
   "fee-claim",
 ]);
+const SOURCES: ReadonlySet<string> = new Set<EventSource>([
+  "pumpfun",
+  "pumpswap",
+  "bags",
+  "raydium",
+  "meteora",
+  "bark",
+]);
 
 /** The canonical id for an event occurrence. */
-export function eventId(signature: string, index: number): string {
-  return signature + ":" + index;
+export function eventId(signature: string, index: number, source: EventSource, kind: EventKind): string;
+/** Legacy id for existing records; new producers must supply source and kind. */
+export function eventId(signature: string, index: number): string;
+export function eventId(signature: string, index: number, source?: EventSource, kind?: EventKind): string {
+  if (source === undefined && kind === undefined) return signature + ":" + index;
+  if (source === undefined || kind === undefined) throw new Error("event id needs both source and kind");
+  return signature + ":" + source + ":" + kind + ":" + index;
 }
 
 function isOrdinal(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+type EventIdentity = Pick<EventEnvelope, "id"> & Partial<Pick<EventEnvelope, "signature" | "index" | "source" | "kind">>;
+
+/** Upgrades a legacy occurrence's id only when its full identity is known. */
+export function canonicalEventId(event: EventIdentity): string {
+  const { id, signature, index, source, kind } = event;
+  if (typeof signature === "string" && signature.length > 0 && isOrdinal(index)
+    && source !== undefined && SOURCES.has(source) && kind !== undefined && KINDS.has(kind)
+    && id === eventId(signature, index)) {
+    return eventId(signature, index, source, kind);
+  }
+  return id;
 }
 
 export function validateEvent(event: EventEnvelope): EventError[] {
@@ -89,10 +115,12 @@ export function validateEvent(event: EventEnvelope): EventError[] {
   if (!KINDS.has(event.kind)) {
     errors.push({ code: "unknown-kind", message: "unknown event kind: " + String(event.kind) });
   }
-  if (event.id !== eventId(event.signature, event.index)) {
+  if (event.id !== eventId(event.signature, event.index)
+    && !(SOURCES.has(event.source) && KINDS.has(event.kind)
+      && event.id === eventId(event.signature, event.index, event.source, event.kind))) {
     errors.push({
       code: "id-mismatch",
-      message: "id must equal signature:index, got " + event.id,
+      message: "id must equal signature:source:kind:index (or legacy signature:index), got " + event.id,
     });
   }
   return errors;
@@ -121,27 +149,30 @@ export function dedupe(events: EventEnvelope[]): EventEnvelope[] {
   const seen = new Set<string>();
   const unique: EventEnvelope[] = [];
   for (const event of events) {
-    if (seen.has(event.id)) continue;
-    seen.add(event.id);
-    unique.push(event);
+    const id = canonicalEventId(event);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    unique.push(id === event.id ? event : { ...event, id });
   }
   return unique;
 }
 
 /** Ordering metadata, also accepted from lightweight backfill records. */
-export type EventOrderKey = Pick<EventEnvelope, "id" | "slot" | "transactionIndex">
-  & Partial<Pick<EventEnvelope, "signature" | "index">>;
+export type EventOrderKey = EventIdentity & Pick<EventEnvelope, "slot" | "transactionIndex">;
 
 function occurrenceKey(event: EventOrderKey): { signature: string; index: number } {
   if (event.signature !== undefined && isOrdinal(event.index)) {
     return { signature: event.signature, index: event.index };
   }
-  // Older lightweight backfill records contain only the canonical id. Recover its numeric
-  // event ordinal, not a transaction position. Arbitrary ids still get a stable fallback.
+  // Lightweight backfill records may contain only an id. Recover its transaction signature and
+  // numeric event ordinal from either format, not a transaction position.
+  const qualified = /^(.+):([^:]+):([^:]+):(0|[1-9]\d*)$/.exec(event.id);
   const match = /^(.+):(0|[1-9]\d*)$/.exec(event.id);
   const ordinal = Number(match?.[2]);
+  const signature = qualified !== null && SOURCES.has(qualified[2]) && KINDS.has(qualified[3])
+    ? qualified[1] : match?.[1];
   return {
-    signature: event.signature ?? (match !== null && isOrdinal(ordinal) ? match[1] : event.id),
+    signature: event.signature ?? (signature !== undefined && isOrdinal(ordinal) ? signature : event.id),
     index: isOrdinal(event.index) ? event.index : isOrdinal(ordinal) ? ordinal : 0,
   };
 }
@@ -164,7 +195,7 @@ export function compareEvents(a: EventOrderKey, b: EventOrderKey): number {
   const bOccurrence = occurrenceKey(b);
   return compareText(aOccurrence.signature, bOccurrence.signature)
     || aOccurrence.index - bOccurrence.index
-    || compareText(a.id, b.id);
+    || compareText(canonicalEventId(a), canonicalEventId(b));
 }
 
 /** Returns a replay-ordered copy without mutating delivery order. */
