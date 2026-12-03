@@ -34,13 +34,13 @@ export interface DexSpread {
   ratio: number;
 }
 
-function numberOrNull(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) return parsed;
-  }
-  return null;
+function isUsdNumber(value: unknown, positive = false): value is number {
+  return typeof value === "number" && Number.isFinite(value) && (positive ? value > 0 : value >= 0);
+}
+
+function numberOrNull(value: unknown, positive = false): number | null {
+  const parsed = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return isUsdNumber(parsed, positive) ? parsed : null;
 }
 
 /** Parse either shape: an object with a pairs array, or the bare array from token-pairs. */
@@ -67,7 +67,7 @@ export function parseDexScreenerPairs(payload: unknown): DexPairParse {
     pairs.push({
       venue,
       pairAddress,
-      priceUsd: numberOrNull(record["priceUsd"]),
+      priceUsd: numberOrNull(record["priceUsd"], true),
       liquidityUsd: numberOrNull((record["liquidity"] as { usd?: unknown } | undefined)?.usd),
       volume24hUsd: numberOrNull((record["volume"] as { h24?: unknown } | undefined)?.h24),
     });
@@ -88,16 +88,24 @@ export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSumma
   for (const pair of pairs) {
     const entry = byVenue.get(pair.venue) ?? { venue: pair.venue, pairs: 0, liquidityUsd: 0, volume24hUsd: 0 };
     entry.pairs += 1;
-    if (pair.liquidityUsd !== null) entry.liquidityUsd += pair.liquidityUsd;
-    if (pair.volume24hUsd !== null) entry.volume24hUsd += pair.volume24hUsd;
+    if (isUsdNumber(pair.liquidityUsd)) entry.liquidityUsd += pair.liquidityUsd;
+    if (isUsdNumber(pair.volume24hUsd)) entry.volume24hUsd += pair.volume24hUsd;
+    if (!Number.isFinite(entry.liquidityUsd) || !Number.isFinite(entry.volume24hUsd)) {
+      throw new RangeError("dex screener: venue totals must be finite");
+    }
     byVenue.set(pair.venue, entry);
-    if (pair.priceUsd === null) continue;
+    if (!isUsdNumber(pair.priceUsd, true)) continue;
     if (low === null || pair.priceUsd < (low.priceUsd as number)) low = pair;
     if (high === null || pair.priceUsd > (high.priceUsd as number)) high = pair;
   }
   const venues = [...byVenue.values()].sort((a, b) => b.liquidityUsd - a.liquidityUsd || b.volume24hUsd - a.volume24hUsd);
-  const spread: DexSpread | null = low !== null && high !== null && low.priceUsd !== high.priceUsd
-    ? { low: low.priceUsd as number, high: high.priceUsd as number, lowVenue: low.venue, highVenue: high.venue, ratio: (high.priceUsd as number) / (low.priceUsd as number) }
-    : null;
+  let spread: DexSpread | null = null;
+  if (low?.priceUsd != null && high?.priceUsd != null && low.priceUsd !== high.priceUsd) {
+    const ratio = high.priceUsd / low.priceUsd;
+    // Both the ratio and the percentage displayed by consumers must be representable.
+    if (Number.isFinite(ratio) && Number.isFinite((ratio - 1) * 100)) {
+      spread = { low: low.priceUsd, high: high.priceUsd, lowVenue: low.venue, highVenue: high.venue, ratio };
+    }
+  }
   return { venues, spread };
 }

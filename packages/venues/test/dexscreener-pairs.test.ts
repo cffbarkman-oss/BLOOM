@@ -34,6 +34,74 @@ test("one priced pair means no spread, not a spread of one", () => {
   assert.equal(spread, null);
 });
 
+test("invalid prices are unpriced and cannot create a spread with one valid quote", () => {
+  for (const priceUsd of ["0", 0, "-1", -1, NaN, Infinity, "Infinity"]) {
+    const parsed = parseDexScreenerPairs([
+      { dexId: "orca", pairAddress: "p1", priceUsd },
+      { dexId: "raydium", pairAddress: "p2", priceUsd: "10" },
+    ]);
+    assert.equal(parsed.pairs[0].priceUsd, null);
+    assert.equal(parsed.skipped, 0);
+    assert.equal(summariseDexVenues(parsed.pairs).spread, null);
+  }
+});
+
+test("only finite positive prices participate in the spread, even without parsing", () => {
+  const rows = [
+    { venue: "orca", pairAddress: "p1", priceUsd: 0, liquidityUsd: null, volume24hUsd: null },
+    { venue: "raydium", pairAddress: "p2", priceUsd: 10, liquidityUsd: null, volume24hUsd: null },
+    { venue: "meteora", pairAddress: "p3", priceUsd: 20, liquidityUsd: null, volume24hUsd: null },
+  ];
+  for (const priceUsd of [0, -1, NaN, Infinity, -Infinity]) {
+    rows[0].priceUsd = priceUsd;
+    assert.equal(summariseDexVenues(rows.slice(0, 2)).spread, null);
+    assert.deepEqual(summariseDexVenues(rows).spread, {
+      low: 10, high: 20, lowVenue: "raydium", highVenue: "meteora", ratio: 2,
+    });
+  }
+});
+
+test("liquidity and volume must be finite and nonnegative, including valid zero values", () => {
+  for (const value of [-1, "-1", NaN, Infinity, "Infinity"]) {
+    const parsed = parseDexScreenerPairs([
+      { dexId: "orca", pairAddress: "p1", liquidity: { usd: value }, volume: { h24: value } },
+      { dexId: "orca", pairAddress: "p2", liquidity: { usd: 0 }, volume: { h24: "0" } },
+      { dexId: "orca", pairAddress: "p3", liquidity: { usd: "100" }, volume: { h24: 200 } },
+    ]);
+    assert.equal(parsed.pairs[0].liquidityUsd, null);
+    assert.equal(parsed.pairs[0].volume24hUsd, null);
+    assert.equal(parsed.pairs[1].liquidityUsd, 0);
+    assert.equal(parsed.pairs[1].volume24hUsd, 0);
+    assert.deepEqual(summariseDexVenues(parsed.pairs).venues, [
+      { venue: "orca", pairs: 3, liquidityUsd: 100, volume24hUsd: 200 },
+    ]);
+  }
+  const parsed = parseDexScreenerPairs([pairs[0]]);
+  for (const value of [-1, NaN, Infinity, -Infinity]) {
+    const invalid = { ...parsed.pairs[0], liquidityUsd: value, volume24hUsd: value };
+    assert.deepEqual(summariseDexVenues([...parsed.pairs, invalid]).venues, [
+      { venue: "orca", pairs: 2, liquidityUsd: 200_000, volume24hUsd: 300_000 },
+    ]);
+  }
+});
+
+test("a spread whose ratio or displayed percentage overflows is unavailable", () => {
+  for (const priceUsd of ["1e-310", "1e-308"]) {
+    const parsed = parseDexScreenerPairs([
+      { dexId: "orca", pairAddress: "p1", priceUsd },
+      { dexId: "raydium", pairAddress: "p2", priceUsd: "1" },
+    ]);
+    assert.equal(summariseDexVenues(parsed.pairs).spread, null);
+  }
+});
+
+test("overflowing finite liquidity or volume values are refused rather than reported as totals", () => {
+  for (const field of ["liquidityUsd", "volume24hUsd"] as const) {
+    const row = { venue: "orca", pairAddress: "p1", priceUsd: null, liquidityUsd: 0, volume24hUsd: 0, [field]: Number.MAX_VALUE };
+    assert.throws(() => summariseDexVenues([row, { ...row, pairAddress: "p2" }]), /venue totals must be finite/);
+  }
+});
+
 test("pairs: null is an empty list, not a bad payload", () => {
   assert.equal(parseDexScreenerPairs({ schemaVersion: "1.0.0", pairs: null }).pairs.length, 0);
 });
