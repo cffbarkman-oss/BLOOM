@@ -12,6 +12,7 @@
 
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { structuredLabel } from "../packages/eval/dist/src/capture.js";
+import { fetchLaunchObservation } from "./label-observation.mjs";
 
 const RPC = "https://api.mainnet-beta.solana.com";
 const PROGRAM = "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj";
@@ -53,11 +54,11 @@ process.stdout.write("prefix " + prefix[0] + " matched " + response.result.lengt
 
 let written = 0;
 for (const mint of mints.slice(0, want)) {
-  let pairs = [];
-  try { pairs = (await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" } })).json()).pairs ?? []; } catch { pairs = []; }
-  const liquidityUsd = Math.max(0, ...pairs.map((pair) => pair?.liquidity?.usd ?? 0));
-  const volume24hUsd = Math.max(0, ...pairs.map((pair) => pair?.volume?.h24 ?? 0));
-  const observation = { mint, liquidityUsd, volume24hUsd, capturedAt: Math.floor(Date.now() / 1000), hasPair: pairs.length > 0 };
+  const observation = await fetchLaunchObservation(mint);
+  if (observation === null) {
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    continue;
+  }
   const record = structuredLabel(observation, "launchlab-random-sample");
   record.notes = record.notes + "; sampled by mint prefix, age unknown";
   appendFileSync(file, JSON.stringify(record) + String.fromCharCode(10));

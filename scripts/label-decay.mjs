@@ -11,6 +11,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { decayLabel, selectDecayCandidates } from "../packages/eval/dist/src/decay.js";
+import { fetchLaunchObservation } from "./label-observation.mjs";
 
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => {
@@ -29,12 +30,12 @@ process.stdout.write("structured records: " + structured.length + " of " + recor
 let changed = 0;
 const now = Math.floor(Date.now() / 1000);
 for (const record of structured) {
-  let pairs = [];
-  try {
-    const response = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + record.mint, { headers: { "user-agent": "bark-recon/0.1" } });
-    pairs = (await response.json()).pairs ?? [];
-  } catch { pairs = []; }
-  const liquidityUsd = Math.max(0, ...pairs.map((pair) => pair?.liquidity?.usd ?? 0));
+  const observation = await fetchLaunchObservation(record.mint, { includeVolume: false });
+  if (observation === null) {
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    continue;
+  }
+  const { liquidityUsd } = observation;
   const decision = decayLabel({ liquidityUsd: record.liquidityUsd, at: record.capturedAt }, { liquidityUsd, at: now }, { horizonHours, floorRatio });
   process.stdout.write(record.mint.slice(0, 8) + "... " + decision.verdict + " (" + decision.reason + ")" + String.fromCharCode(10));
   if (decision.verdict === "rug" && record.verdict !== "rug") {

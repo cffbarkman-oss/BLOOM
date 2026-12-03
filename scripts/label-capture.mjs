@@ -11,6 +11,7 @@
 
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { structuredLabel } from "../packages/eval/dist/src/capture.js";
+import { fetchLaunchObservation } from "./label-observation.mjs";
 
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => {
@@ -53,14 +54,11 @@ process.stdout.write("new solana mints: " + solana.length + ", capturing " + bat
 
 let written = 0;
 for (const mint of batch) {
-  let pairs = [];
-  try {
-    const response = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" } });
-    pairs = (await response.json()).pairs ?? [];
-  } catch { pairs = []; }
-  const liquidityUsd = Math.max(0, ...pairs.map((pair) => pair?.liquidity?.usd ?? 0));
-  const volume24hUsd = Math.max(0, ...pairs.map((pair) => pair?.volume?.h24 ?? 0));
-  const observation = { mint, liquidityUsd, volume24hUsd, capturedAt: Math.floor(Date.now() / 1000), hasPair: pairs.length > 0 };
+  const observation = await fetchLaunchObservation(mint);
+  if (observation === null) {
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    continue;
+  }
   appendFileSync(file, JSON.stringify(structuredLabel(observation, "dexscreener-structured-capture")) + String.fromCharCode(10));
   written += 1;
   await new Promise((resolve) => setTimeout(resolve, 1_100));

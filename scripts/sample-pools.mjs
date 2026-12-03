@@ -12,6 +12,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { structuredLabel } from "../packages/eval/dist/src/capture.js";
 import { parsePoolName } from "../packages/market-intel/dist/src/quote-assets.js";
+import { fetchLaunchObservation } from "./label-observation.mjs";
 
 const LAUNCHPAD_DEXES = ["pump-fun", "meteora-dbc", "raydium-launchlab", "raydium-launchpad", "stonkfun"];
 const args = process.argv.slice(2);
@@ -64,14 +65,11 @@ process.stdout.write("labelling " + batch.length + " tokens" + String.fromCharCo
 
 let written = 0;
 for (const entry of batch) {
-  let pairs = [];
-  try {
-    const response = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + entry.mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) });
-    pairs = (await response.json()).pairs ?? [];
-  } catch { pairs = []; }
-  const liquidityUsd = Math.max(0, ...pairs.map((pair) => pair?.liquidity?.usd ?? 0));
-  const volume24hUsd = Math.max(0, ...pairs.map((pair) => pair?.volume?.h24 ?? 0));
-  const observation = { mint: entry.mint, liquidityUsd, volume24hUsd, capturedAt: Math.floor(Date.now() / 1000), hasPair: pairs.length > 0 };
+  const observation = await fetchLaunchObservation(entry.mint);
+  if (observation === null) {
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    continue;
+  }
   const label = structuredLabel(observation, "gecko-new-pool-sample");
   const parts = parsePoolName(entry.poolName ?? "");
   label.notes = label.notes + " (dex " + entry.dex + (parts === null ? "" : ", quote " + parts.quote + (parts.stockPaired ? " stock-paired" : "")) + ")"
