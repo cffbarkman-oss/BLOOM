@@ -16,7 +16,7 @@ export interface Labeled {
   label: 0 | 1;
   /** Detector output, expected in 0..1. */
   score: number;
-  /** Optional timestamp, for temporal splits. */
+  /** Optional timestamp; temporal splits require a finite value in the same unit as the split point. */
   at?: number;
 }
 

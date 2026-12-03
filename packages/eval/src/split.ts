@@ -14,13 +14,22 @@ export interface Split {
   splitAt: number;
 }
 
-export function temporalSplit(samples: Labeled[], splitAt: number): Split {
-  const withTime = samples.filter((s) => s.at !== undefined);
-  if (withTime.length !== samples.length) {
-    throw new Error("every sample needs a timestamp to split temporally");
+function requireTimestamp(sample: Labeled): number {
+  const at = sample?.at;
+  if (typeof at !== "number" || !Number.isFinite(at)) {
+    throw new Error("every sample needs a finite timestamp to split temporally");
   }
-  const train = samples.filter((s) => (s.at as number) < splitAt);
-  const test = samples.filter((s) => (s.at as number) >= splitAt);
+  return at;
+}
+
+export function temporalSplit(samples: Labeled[], splitAt: number): Split {
+  if (!Number.isFinite(splitAt)) throw new Error("split point must be finite");
+  const train: Labeled[] = [];
+  const test: Labeled[] = [];
+  for (const sample of samples) {
+    const at = requireTimestamp(sample);
+    (at < splitAt ? train : test).push(sample);
+  }
   if (train.length === 0 || test.length === 0) {
     throw new Error("the split leaves one side empty; choose a split point inside the data range");
   }
@@ -29,8 +38,14 @@ export function temporalSplit(samples: Labeled[], splitAt: number): Split {
 
 /** Throws when the test set contains anything older than the training set's newest sample. */
 export function assertNoLeakage(split: Split): void {
-  const newestTrain = Math.max(...split.train.map((s) => s.at as number));
-  const oldestTest = Math.min(...split.test.map((s) => s.at as number));
+  if (!Number.isFinite(split.splitAt)) throw new Error("split point must be finite");
+  if (split.train.length === 0 || split.test.length === 0) {
+    throw new Error("the split leaves one side empty; choose a split point inside the data range");
+  }
+  let newestTrain = -Infinity;
+  let oldestTest = Infinity;
+  for (const sample of split.train) newestTrain = Math.max(newestTrain, requireTimestamp(sample));
+  for (const sample of split.test) oldestTest = Math.min(oldestTest, requireTimestamp(sample));
   if (oldestTest <= newestTrain) {
     throw new Error(
       "leakage: the test set starts at " + oldestTest + " but training data runs to " + newestTrain,
