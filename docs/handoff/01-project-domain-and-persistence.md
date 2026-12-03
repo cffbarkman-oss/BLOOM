@@ -138,3 +138,61 @@ with `python3`, then build/full test passed. No command failed three times.
 
 No staging, commit, push, or branch create/switch attempted; the runner will commit the working
 tree on the current branch. All required verification commands passed.
+
+## Harden notes (Codex, 2026-12-04)
+
+Reviewed prompt 01's original diff (`09f06b7..5714e10`), subsequent commits through the
+completed recon loop, and `cedb560..HEAD`. The package, vesting config and model document
+had no subsequent edits. Entry counts at `08830e9`: 50 project tests, 1,550 workspace tests
+(1,504 passing, 46 TODO).
+
+**Tests added (26, all passing; 76 project tests total):**
+
+- `packages/project/test/repository.test.ts` (8): bounded 36-case exact signed bigint and
+  nested plain-data round trips across both stores and repeated replay; interleaved history,
+  stale retry conflict details and unchanged file bytes, same-value current-version revision;
+  unsupported values/versions and invalid clocks leave history intact; UTC calendar and
+  fractional precision; malformed envelopes, tagged values, noncanonical decimals, invalid
+  UTF-8 and missing newlines; an intervening append during the injected clock for each store;
+  relative journal path stability across a working-directory change.
+- `packages/project/test/validate.test.ts` (8): missing explicit fields; distinct evidence
+  states including observed-empty warnings and no mutation; both paths and all LP-control
+  forms; canonical calendar timestamps; strict boolean and text data; rejection of extra
+  array metadata and unsupported properties that cannot be preserved by the repository.
+- `packages/project/test/vesting.test.ts` (7): all 1,500 eligible integer pilot allocations
+  at the combined 10,000 bps boundary and one bps beyond with explicitly valid policy;
+  malformed allocations/durations and policy selection; exact bigint supply across 2^53
+  and 256-bit boundaries (Number rejected); both asset variants, missing supply fields and
+  canonical zero. The new exact-path checks avoid the old combined-allocation test's
+  unrelated rejection for omission of a required pilot policy.
+- `packages/project/test/types.test.ts` (3): public structural/repository exports, negative
+  TypeScript checks for account-mode and event identity, bigint/asset/evidence/disclosure
+  types, and storage of distinct unknown, observed-zero and unavailable balance revisions.
+
+**Bugs fixed (new regressions failed before each fix):**
+
+- `packages/project/src/repository.ts:157–160`: recheck the optimistic version after the
+  injected clock returns, before persistence, so a same-instance intervening append is not
+  followed by a duplicate revision.
+- `packages/project/src/repository.ts:193–199`: resolve a relative journal path once at
+  construction so later appends use the same file as replay.
+- `packages/project/src/validate.ts:48–56,72–86,141–143,209–215`: validate plain enumerable
+  record properties and dense arrays without extra metadata, consistent with the storage
+  contract; previously some records passed structural validation but could not be stored.
+- `packages/project/src/validate.ts:105–115`: reject negative zero for integer/literal
+  supply fields, consistent with the repository's existing canonical number contract.
+
+**Documented-only / still open:** no money-critical bug required implementation. Q01/Q03
+provider/quote integer conventions and fee sheet remain undecided; team pilots are still
+preferred only. Structural validation does not establish evidence truth or authorize launch.
+The file repository is still local and single-writer: external changes, loss of complete
+rows, multi-instance coordination, log authenticity and crash durability are not guaranteed.
+Reference SQL was reviewed but not executed (no PostgreSQL runtime/driver); Q08 must establish
+SQL/JS contract parity (including ID whitespace and deterministic revision IDs), transactions,
+permissions, payload validation and recovery. No SQL or domain financial logic changed.
+
+**Verification:** `node scripts/index.mjs` and `--check` passed, count prose refreshed.
+`npm run build && npm test && npm run typecheck` passed: 1,576 registered, 1,530 passed,
+46 unchanged TODO, zero failures/skips/cancellations (47 workspaces). `npm run test:system`
+also passed 21/21. No existing tests weakened, dependencies added, secrets used or Git
+writes attempted. No STOP condition.

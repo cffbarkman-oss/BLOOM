@@ -250,3 +250,110 @@ test("unknown and unavailable evidence cannot masquerade as an observed value", 
   assertInvalid({ ...quick(), warnings: { status: "unavailable" } });
   assertInvalid({ ...quick(), warnings: [] });
 });
+
+function assertIssue(input: unknown, path: string): void {
+  const issues = validateProjectConfig(input);
+  assert.ok(issues.some(issue => issue.path === path), `expected an issue for ${path}, got ${JSON.stringify(issues)}`);
+}
+
+test("every configuration field is explicit, even when its observation or request is unknown or off", () => {
+  const config = quick();
+  for (const key of Object.keys(config) as (keyof ProjectConfiguration)[]) {
+    const { [key]: omitted, ...incomplete } = config;
+    assertIssue(incomplete, key);
+  }
+});
+
+test("unknown, unavailable and observed-empty warnings are valid distinct states, unmodified by validation", () => {
+  for (const warnings of [
+    { status: "unknown" },
+    { status: "unavailable", reason: "Synthetic warnings not recorded" },
+    { status: "observed", value: [], evidence: fixture.evidence },
+  ]) {
+    const config = { ...quick(), warnings };
+    const before = structuredClone(config);
+    assert.deepEqual(validateProjectConfig(config), []);
+    assert.deepEqual(config, before);
+  }
+  assertIssue({ ...quick(), warnings: { status: "unavailable", reason: " " } }, "warnings.reason");
+  assertIssue({ ...quick(), warnings: { status: "observed", value: [], evidence: { ...fixture.evidence, source: "" } } },
+    "warnings.evidence.source");
+});
+
+test("both launch paths accept each LP observation form and require its corresponding reference", () => {
+  const config = quick();
+  const direct = {
+    kind: "directPool",
+    quoteReference: { status: "observed", value: "synthetic-quote", evidence: fixture.evidence },
+    poolId: {
+      status: "observed", value: { chain: "synthetic-localnet", address: "synthetic-pool" }, evidence: fixture.evidence,
+    },
+  };
+  for (const path of [direct, { ...curve(), ...direct, kind: "curve" }]) {
+    for (const [kind, key] of [["controlled", "controller"], ["locked", "reference"], ["burned", "reference"]]) {
+      const lpControl = { status: "observed", value: { kind, [key]: "synthetic-reference" }, evidence: fixture.evidence };
+      assert.deepEqual(validateProjectConfig({ ...config, path: { ...path, lpControl } }), []);
+      assertIssue({ ...config, path: { ...path, lpControl: { ...lpControl, value: { kind } } } }, `path.lpControl.value.${key}`);
+    }
+    assertIssue({ ...config, path: { ...path, lpControl: { status: "unknown" },
+      poolId: { ...direct.poolId, value: { ...direct.poolId.value, address: " " } } } }, "path.poolId.value.address");
+  }
+});
+
+test("observation and migration timestamps require real calendar dates and canonical millisecond UTC strings", () => {
+  const observedAt = "2024-02-29T23:59:59.999Z";
+  const pathWithTimestamp = (value: unknown, evidenceTime: unknown) => ({
+    ...quick(), path: { ...curve(), migrationTime: {
+      status: "observed", value, evidence: { ...fixture.evidence, observedAt: evidenceTime },
+    } },
+  });
+  assert.deepEqual(validateProjectConfig(pathWithTimestamp(observedAt, observedAt)), []);
+  for (const invalid of [
+    "2023-02-29T12:00:00.000Z", "2024-04-31T12:00:00.000Z", "2024-01-01T24:00:00.000Z",
+    "2024-01-01T12:00:60.000Z", "2024-01-01T12:00:00Z", "2024-01-01T12:00:00.000+00:00",
+    "", null, 1704067200000,
+  ]) {
+    assertIssue(pathWithTimestamp(invalid, observedAt), "path.migrationTime.value");
+    assertIssue(pathWithTimestamp(observedAt, invalid), "path.migrationTime.evidence.observedAt");
+  }
+});
+
+test("creator buy is an explicit boolean, not coerced from other configuration values", () => {
+  assert.deepEqual(validateProjectConfig({ ...quick(), creatorBuy: true }), []);
+  for (const creatorBuy of [0, 1, "false", "true", null, undefined]) {
+    assertIssue({ ...quick(), creatorBuy }, "creatorBuy");
+  }
+});
+
+test("content and observed warning arrays reject blank, non-text and missing elements", () => {
+  for (const values of [[" "], [3], [undefined], Array(1)]) {
+    assertInvalid({ ...quick(), content: values });
+    assertInvalid({ ...quick(), warnings: { status: "observed", value: values, evidence: fixture.evidence } });
+  }
+});
+
+test("layout and text arrays reject attached metadata that the plain-data repository cannot preserve", () => {
+  const config = quick();
+  const withNote = <T>(elements: readonly T[]) => Object.assign([...elements], { note: "Synthetic editor note" });
+  assertIssue({ ...config, content: withNote(["Synthetic content"]) }, "content");
+  assertIssue({ ...config, warnings: { status: "observed", value: withNote([]), evidence: fixture.evidence } }, "warnings.value");
+  assertIssue({ ...config, layout: { ...config.layout, sectionOrder: withNote(config.layout.sectionOrder) } }, "layout.sectionOrder");
+  assertIssue({ ...config, layout: { ...config.layout, hiddenSections: withNote([]) } }, "layout.hiddenSections");
+  const hiddenNote = Object.defineProperty([], "note", { value: "Synthetic editor note" });
+  const symbolNote = Object.assign([], { [Symbol("note")]: "Synthetic editor note" });
+  const computedElement = Object.defineProperty(["Synthetic content"], "0", { get: () => "Synthetic content" });
+  for (const content of [hiddenNote, symbolNote, computedElement]) assertIssue({ ...config, content }, "content");
+});
+
+test("record fields must be enumerable data so they survive the repository snapshot", () => {
+  const config = quick();
+  const identity = { ...config.identity };
+  Object.defineProperty(identity, "description", { enumerable: false });
+  assertIssue({ ...config, identity }, "identity.description");
+  const extraNote = Object.defineProperty({ ...config.identity }, "note", { value: "Synthetic editor note" });
+  assertIssue({ ...config, identity: extraNote }, "identity.note");
+  const computedDescription = { ...config.identity, get description() { return config.identity.description; } };
+  assertIssue({ ...config, identity: computedDescription }, "identity.description");
+  const symbolNote = { ...config.identity, [Symbol("note")]: "Synthetic editor note" };
+  assertIssue({ ...config, identity: symbolNote }, "identity");
+});

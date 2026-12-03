@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { FileRepository, InMemoryRepository, VersionConflictError } from "../src/repository.js";
-import type { Repository } from "../src/repository.js";
+import type { Repository, VersionedRecord } from "../src/repository.js";
 import type { Project } from "../src/types.js";
 import { fixture } from "./fixtures/project.synthetic.js";
 import { repositoryFixture } from "./fixtures/repository.synthetic.js";
@@ -206,4 +206,243 @@ test("file append failure cannot advance in-memory history or allow further writ
   rmSync(path, { recursive: true });
   assert.throws(() => repo.append(draft, 0), /failed previously/);
   assert.deepEqual(repo.all(), []);
+});
+
+interface SyntheticSnapshot {
+  readonly id: string;
+  readonly synthetic: true;
+  readonly data: unknown;
+}
+
+function snapshot(data: unknown, id = "synthetic-record"): SyntheticSnapshot {
+  return { id, synthetic: true, data };
+}
+
+test("interleaved histories preserve exact nested bigint and plain values across both stores and repeated replay", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-project-roundtrip-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "property.synthetic.jsonl");
+  const ids = ["synthetic-A", "synthetic-B", "synthetic-雪"];
+  const clock = () => firstTime;
+  const memory = new InMemoryRepository<SyntheticSnapshot>(clock);
+  // An existing empty file is also a valid initial journal.
+  writeFileSync(path, "");
+  let file = new FileRepository<SyntheticSnapshot>(path, clock);
+  assert.deepEqual(file.all(), []);
+  const expected = new Map<string, VersionedRecord<SyntheticSnapshot>[]>();
+  const boundaryValues = [0n, 1n, -1n, (1n << 53n) - 1n, 1n << 53n, (1n << 53n) + 1n];
+
+  // Deterministic bounded case generation, including magnitudes far beyond Number precision.
+  let state = 123456789;
+  for (let i = 0; i < 36; i++) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const id = ids[i % ids.length];
+    const generated = (BigInt(state) << BigInt(i + 20)) + BigInt(i);
+    const units = boundaryValues[i] ?? (i % 2 === 0 ? generated : -generated);
+    const value = snapshot({
+      units,
+      nested: [units.toString(), ["bigint", units.toString()], { exact: units }],
+      misc: [null, true, false, 0, 0.25, Number.MAX_VALUE, Number.MIN_VALUE],
+      text: "synthetic text\nwith Unicode 雪",
+    }, id);
+    const history = expected.get(id) ?? [];
+    const version = history.length + 1;
+    const revision = { id, version, revisionId: JSON.stringify([id, version]), recordedAt: firstTime, value };
+
+    assert.deepEqual(memory.append(value, version - 1), revision);
+    assert.deepEqual(file.append(value, version - 1), revision);
+    history.push(revision);
+    expected.set(id, history);
+    const bytes = readFileSync(path);
+    // Retrying the identical append at the old version must not add a second revision.
+    for (const repo of [memory, file]) {
+      assert.throws(() => repo.append(value, version - 1), {
+        name: "VersionConflictError", id, expectedVersion: version - 1, actualVersion: version,
+      });
+    }
+    assert.deepEqual(readFileSync(path), bytes);
+
+    file = new FileRepository<SyntheticSnapshot>(path, clock);
+    for (const repo of [memory, file]) {
+      for (const [stableId, revisions] of expected) {
+        assert.deepEqual(repo.get(stableId), revisions.at(-1));
+        assert.deepEqual(repo.history(stableId), revisions);
+      }
+      assert.deepEqual(repo.all(), [...expected.values()].map(revisions => revisions.at(-1)));
+    }
+  }
+  // An identical value at the current version, rather than a stale retry, is a new revision.
+  const previous = expected.get(ids[0])?.at(-1);
+  assert.ok(previous);
+  const version = previous.version + 1;
+  const repeated = { ...previous, version, revisionId: JSON.stringify([previous.id, version]) };
+  assert.deepEqual(memory.append(previous.value, previous.version), repeated);
+  assert.deepEqual(file.append(previous.value, previous.version), repeated);
+  const replayed = new FileRepository<SyntheticSnapshot>(path, () => {
+    throw new Error("replay must not read the clock");
+  });
+  assert.deepEqual(replayed.all(), memory.all());
+  assert.deepEqual(replayed.history(previous.id), [...(expected.get(previous.id) ?? []), repeated]);
+});
+
+test("unsupported plain-data values and invalid versions leave existing snapshots unchanged in both stores", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-project-data-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "project.synthetic.jsonl");
+  const repos = [new InMemoryRepository<SyntheticSnapshot>(() => firstTime),
+    new FileRepository<SyntheticSnapshot>(path, () => firstTime)];
+  const cyclic: unknown[] = [];
+  cyclic.push(cyclic);
+  const sparse = Array<string>(1);
+  const extraArrayProperty = Object.assign(["value"], { label: "synthetic" });
+  const unsupported = [undefined, NaN, Infinity, -Infinity, -0, new Date(firstTime),
+    () => 0, Symbol("synthetic"), cyclic, sparse, extraArrayProperty];
+
+  for (const repo of repos) {
+    const first = repo.append(snapshot([0n, "first"]), 0);
+    const originalBytes = existsSync(path) ? readFileSync(path) : undefined;
+    for (const data of unsupported) {
+      assert.throws(() => repo.append(snapshot(data), 1), /Repository|plain object/i);
+      assert.deepEqual(repo.history(first.id), [first]);
+    }
+    for (const expectedVersion of [Number.MAX_SAFE_INTEGER + 1, "1", 1n]) {
+      assert.throws(() => repo.append(snapshot("new"), expectedVersion as number), /Invalid expected version/);
+    }
+    assert.throws(() => repo.append(snapshot("new", "   "), 0), /nonempty/);
+    assert.deepEqual(repo.all(), [first]);
+    assert.deepEqual(existsSync(path) ? readFileSync(path) : undefined, originalBytes);
+    const updated = repo.append(snapshot("new"), 1);
+    assert.deepEqual(repo.history(first.id), [first, updated]);
+  }
+});
+
+test("clock rejects impossible dates without consuming versions and permits supported UTC fractional precision", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-project-clock-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "project.synthetic.jsonl");
+  let now = "2024-02-29T12:34:56Z";
+  const memory = new InMemoryRepository<SyntheticSnapshot>(() => now);
+  const file = new FileRepository<SyntheticSnapshot>(path, () => now);
+  for (const repo of [memory, file]) {
+    now = "2024-02-29T12:34:56Z";
+    const first = repo.append(snapshot("first"), 0);
+    const bytes = existsSync(path) ? readFileSync(path) : undefined;
+    for (const invalid of ["2023-02-29T12:34:56Z", "2024-04-31T00:00:00Z", "2024-02-29T24:00:00Z",
+      "2024-02-29T12:34:56.1234Z", "2024-02-29T12:34:56+00:00", "2024-02-29T12:34:56"]) {
+      now = invalid;
+      assert.throws(() => repo.append(snapshot("second"), 1), /Clock/);
+      assert.deepEqual(repo.history(first.id), [first]);
+    }
+    assert.deepEqual(existsSync(path) ? readFileSync(path) : undefined, bytes);
+    for (const fractional of [".1Z", ".12Z", ".123Z"]) {
+      now = "2024-02-29T12:34:56" + fractional;
+      const revision = repo.append(snapshot(fractional), repo.history(first.id).length);
+      assert.equal(revision.recordedAt, now);
+    }
+    assert.equal(repo.history(first.id).length, 4);
+  }
+  assert.deepEqual(new FileRepository<SyntheticSnapshot>(path, () => now).all(), file.all());
+  assert.deepEqual(new FileRepository<SyntheticSnapshot>(path, () => now).history("synthetic-record"),
+    memory.history("synthetic-record"));
+});
+
+test("file replay rejects malformed envelopes and value encodings after a valid revision", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-project-invalid-replay-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "project.synthetic.jsonl");
+  const repo = new FileRepository<SyntheticSnapshot>(path, () => firstTime);
+  repo.append(snapshot(42n), 0);
+  const prefix = readFileSync(path, "utf8");
+  repo.append(snapshot(43n), 1);
+  const second = JSON.parse(readFileSync(path, "utf8").slice(prefix.length));
+  const { recordedAt: _missing, ...withoutTimestamp } = second;
+  const malformed = [
+    withoutTimestamp,
+    { ...second, recordedAt: "2026-02-30T00:00:00Z" },
+    { ...second, version: "2" },
+    { ...second, id: "synthetic-unrelated" },
+    { ...second, value: ["object", [["id", "synthetic-record"], ["data", ["bigint", 43]]]] },
+    { ...second, value: ["object", [["id", "synthetic-record"], ["data", ["bigint", "4.3"]]]] },
+    ...["43 ", "43\n", "43\r\n", "\t43", "+43", "043", "-0", "43.0"].map(digits => ({
+      ...second, value: ["object", [["id", "synthetic-record"], ["data", ["bigint", digits]]]],
+    })),
+    { ...second, value: ["object", [["id", "synthetic-record"], ["data", ["array", null]]]] },
+    { ...second, value: ["object", [["id", "synthetic-record"], ["data", true], ["data", false]]] },
+  ];
+  for (const [i, envelope] of malformed.entries()) {
+    writeFileSync(path, prefix + JSON.stringify(envelope) + "\n");
+    assert.throws(() => new FileRepository<SyntheticSnapshot>(path, () => secondTime),
+      /Invalid repository log at line 2/, "malformed replay case " + i);
+  }
+});
+
+test("file replay rejects invalid UTF-8, empty rows and a complete row without its newline", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-project-encoding-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "project.synthetic.jsonl");
+  const repo = new FileRepository<SyntheticSnapshot>(path, () => firstTime);
+  repo.append(snapshot("synthetic 雪"), 0);
+  const bytes = readFileSync(path);
+  writeFileSync(path, Buffer.concat([bytes, Buffer.from([0xff, 0x0a])]));
+  assert.throws(() => new FileRepository<SyntheticSnapshot>(path, () => secondTime), /UTF-8/i);
+  writeFileSync(path, Buffer.concat([bytes, Buffer.from("\n")]));
+  assert.throws(() => new FileRepository<SyntheticSnapshot>(path, () => secondTime), /Invalid repository log at line 2/);
+  writeFileSync(path, bytes.subarray(0, -1));
+  assert.throws(() => new FileRepository<SyntheticSnapshot>(path, () => secondTime), /Incomplete repository log/);
+});
+
+function clockReentryContract(make: (clock: () => string) => Repository<SyntheticSnapshot>) {
+  let onClock: (() => void) | undefined;
+  const repo = make(() => {
+    const callback = onClock;
+    onClock = undefined;
+    callback?.();
+    return firstTime;
+  });
+  const first = repo.append(snapshot("first"), 0);
+  let intervening: VersionedRecord<SyntheticSnapshot> | undefined;
+  // A synchronous subscriber of the injected clock may append while a call is in progress.
+  onClock = () => { intervening = repo.append(snapshot("intervening"), 1); };
+  assert.throws(() => repo.append(snapshot("stale"), 1), {
+    name: "VersionConflictError", id: first.id, expectedVersion: 1, actualVersion: 2,
+  });
+  assert.ok(intervening);
+  assert.deepEqual(repo.history(first.id), [first, intervening]);
+  assert.deepEqual(repo.all(), [intervening]);
+  return repo;
+}
+
+test("in-memory repository rechecks the expected version after the injected clock returns", () => {
+  clockReentryContract(clock => new InMemoryRepository<SyntheticSnapshot>(clock));
+});
+
+test("file repository rechecks the expected version before writing after the injected clock returns", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-project-clock-reentry-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "project.synthetic.jsonl");
+  const repo = clockReentryContract(clock => new FileRepository<SyntheticSnapshot>(path, clock));
+  const replayed = new FileRepository<SyntheticSnapshot>(path, () => firstTime);
+  assert.deepEqual(replayed.history("synthetic-record"), repo.history("synthetic-record"));
+});
+
+test("file repository continues appending to its opening directory after a working directory change", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-project-path-"));
+  const originalDirectory = process.cwd();
+  t.after(() => {
+    process.chdir(originalDirectory);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const firstDirectory = join(dir, "first");
+  const secondDirectory = join(dir, "second");
+  mkdirSync(firstDirectory);
+  mkdirSync(secondDirectory);
+  const name = "project.synthetic.jsonl";
+  process.chdir(firstDirectory);
+  const repo = new FileRepository<SyntheticSnapshot>(name, () => firstTime);
+  repo.append(snapshot("first"), 0);
+  process.chdir(secondDirectory);
+  repo.append(snapshot("second"), 1);
+  assert.deepEqual(new FileRepository<SyntheticSnapshot>(join(firstDirectory, name), () => firstTime)
+    .history("synthetic-record"), repo.history("synthetic-record"));
+  assert.equal(existsSync(join(secondDirectory, name)), false);
 });

@@ -44,6 +44,17 @@ export function walletVisibility(association: WalletAssociation): "private" | "p
 type Dict = Record<string, unknown>;
 type Check = (value: unknown, path: string) => void;
 
+/** Match the repository's dense plain-data array contract. */
+function plainArray(value: unknown): value is readonly unknown[] {
+  if (!Array.isArray(value) || Object.getOwnPropertySymbols(value).length !== 0 ||
+      Object.getOwnPropertyNames(value).length !== value.length + 1) return false;
+  for (let i = 0; i < value.length; i++) {
+    const property = Object.getOwnPropertyDescriptor(value, String(i));
+    if (!property?.enumerable || !("value" in property)) return false;
+  }
+  return true;
+}
+
 class StructuralChecks {
   readonly issues: ValidationIssue[] = [];
 
@@ -58,13 +69,21 @@ class StructuralChecks {
       return;
     }
     const object = value as Dict;
-    for (const key of Object.keys(object)) {
-      if (!keys.includes(key)) this.reject(path ? path + "." + key : key, "unexpected field");
+    let plain = Object.getOwnPropertySymbols(object).length === 0;
+    if (!plain) this.reject(path, "symbol fields are not supported");
+    for (const key of Object.getOwnPropertyNames(object)) {
+      const fieldPath = path ? path + "." + key : key;
+      if (!keys.includes(key)) this.reject(fieldPath, "unexpected field");
+      const property = Object.getOwnPropertyDescriptor(object, key);
+      if (!property?.enumerable || !("value" in property)) {
+        this.reject(fieldPath, "expected an enumerable data field");
+        plain = false;
+      }
     }
     for (const key of keys) {
       if (!Object.hasOwn(object, key)) this.reject(path ? path + "." + key : key, "required field");
     }
-    return object;
+    return plain ? object : undefined;
   }
 
   plainText(value: unknown, path: string, allowEmpty = false): void {
@@ -84,7 +103,8 @@ class StructuralChecks {
   }
 
   integer(value: unknown, path: string, min: number, max: number): value is number {
-    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min || value > max) {
+    // Match the repository's canonical numeric representation (which excludes negative zero).
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || Object.is(value, -0) || value < min || value > max) {
       this.reject(path, "expected an integer in " + min + ".." + max);
       return false;
     }
@@ -92,7 +112,7 @@ class StructuralChecks {
   }
 
   literal(value: unknown, path: string, expected: unknown): void {
-    if (value !== expected) this.reject(path, "expected " + String(expected));
+    if (!Object.is(value, expected)) this.reject(path, "expected " + String(expected));
   }
 
   evidence(value: unknown, path: string, check: Check): void {
@@ -119,7 +139,7 @@ class StructuralChecks {
   }
 
   strings(value: unknown, path: string): void {
-    if (!Array.isArray(value)) this.reject(path, "expected plain text array");
+    if (!plainArray(value)) this.reject(path, "expected a dense plain text array without additional properties");
     else for (let i = 0; i < value.length; i++) this.plainText(value[i], path + "." + i);
   }
 
@@ -186,12 +206,12 @@ class StructuralChecks {
     const layout = this.object(value, "layout", ["sectionOrder", "hiddenSections"]);
     if (!layout) return;
     const order = layout.sectionOrder;
-    if (!Array.isArray(order) || Array.from(order).some(s => !SECTIONS.includes(s)) ||
+    if (!plainArray(order) || order.some(s => !SECTIONS.some(section => section === s)) ||
         new Set(order).size !== order.length || REQUIRED.some(s => !order.includes(s))) {
       this.reject("layout.sectionOrder", "must contain each required disclosure, with no duplicates or unknown sections");
     }
     const hidden = layout.hiddenSections;
-    if (!Array.isArray(hidden) || Array.from(hidden).some(s => !OPTIONAL.includes(s)) || new Set(hidden).size !== hidden.length) {
+    if (!plainArray(hidden) || hidden.some(s => !OPTIONAL.some(section => section === s)) || new Set(hidden).size !== hidden.length) {
       this.reject("layout.hiddenSections", "only optional sections can be hidden");
     }
   }

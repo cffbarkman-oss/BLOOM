@@ -1,6 +1,6 @@
 /** Append-only project domain snapshots; no settlement or other financial computation. */
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 
 export interface VersionedRecord<T> {
   readonly revisionId: string;
@@ -154,6 +154,10 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
     if (!Number.isSafeInteger(version)) throw new Error("Repository version overflow");
     const recordedAt = this.clock();
     if (!validTimestamp(recordedAt)) throw new Error("Clock must return a valid UTC ISO-8601 timestamp");
+    // The injected clock is caller code and can synchronously append another revision.
+    // Recheck before persisting so an intervening write cannot leave duplicate versions.
+    const actualVersion = this.versions.get(id)?.length ?? 0;
+    if (expectedVersion !== actualVersion) throw new VersionConflictError(id, expectedVersion, actualVersion);
     const record: VersionedRecord<T> = { id, version, revisionId: revisionId(id, version), recordedAt, value: snapshot };
     // Persist first: a failed disk append must not move the in-memory version forward.
     this.persist(record);
@@ -186,10 +190,13 @@ export class InMemoryRepository<T extends { readonly id: string }> implements Re
 
 /** A local, single-writer JSONL store (TODO(Q08): no production database choice). */
 export class FileRepository<T extends { readonly id: string }> extends InMemoryRepository<T> {
+  private readonly path: string;
   private writeFailed = false;
 
-  constructor(private readonly path: string, clock: Clock) {
+  constructor(path: string, clock: Clock) {
     super(clock);
+    // Replay and all future appends must refer to the same journal even if cwd changes.
+    this.path = resolve(path);
     let content: string;
     try {
       content = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(this.path));
