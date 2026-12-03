@@ -129,6 +129,9 @@
     },
     {
       "path": "./packages/support"
+    },
+    {
+      "path": "./packages/evidence"
     }
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../market-intel"
+    },
+    {
+      "path": "../labels"
+    },
+    {
+      "path": "../tokenpage"
+    },
+    {
+      "path": "../eval"
+    }
+  ]
+}

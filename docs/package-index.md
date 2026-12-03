@@ -38,6 +38,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 11 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 63 | - | #25 |
+| @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 36 | - | - |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 12 | @bark/stream | #24 |
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 21 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
@@ -69,4 +70,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 120 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 43 packages, 1375 tests.
+**Totals:** 44 packages, 1411 tests.

@@ -1,0 +1,25 @@
+{
+  "name": "@bark/evidence",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Typed provenance, coverage and model limitations for market research observations.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@bark/market-intel": "0.1.0",
+    "@bark/labels": "0.1.0",
+    "@bark/tokenpage": "0.1.0",
+    "@bark/eval": "0.1.0"
+  }
+}
