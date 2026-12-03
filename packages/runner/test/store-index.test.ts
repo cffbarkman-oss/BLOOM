@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import fs, { mkdirSync, mkdtempSync, rmdirSync, rmSync } from "node:fs";
+import fs, { mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -83,6 +83,69 @@ test("duplicates are counted and never indexed twice", () => {
   assert.equal(again.added, 0);
   assert.equal(again.duplicates, 1);
   assert.equal(store.tradeCountFor(MINT_A), 1);
+});
+
+test("reload deduplicates repeated JSONL rows by canonical id and retains the first published id", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = { ...trade("sig:0", MINT_A, 1, 0), signature: "sig" };
+  const qualified = { ...first, id: "sig:pumpfun:trade:0" };
+  const otherVenue = { ...first, source: "pumpswap" as const, mint: MINT_B };
+  const content = [first, first, qualified, otherVenue].map((event) =>
+    JSON.stringify(event, (_key, value) => typeof value === "bigint" ? value.toString() : value) + "\n"
+  ).join("");
+  writeFileSync(file, content);
+  const warning = t.mock.method(process, "emitWarning", () => {});
+
+  const reloaded = new FileEventStore(file);
+  assert.equal(reloaded.size(), 2);
+  assert.deepEqual(reloaded.all(), [first, otherVenue]);
+  assert.deepEqual(reloaded.snapshot(), [first, otherVenue]);
+  assert.equal(reloaded.tradeCountFor(MINT_A), 1);
+  assert.equal(reloaded.tradeCountFor(MINT_B), 1);
+  assert.deepEqual(reloaded.append([qualified, otherVenue]), { added: 0, duplicates: 2 });
+  assert.equal(readFileSync(file, "utf8"), content, "reload must not rewrite the file");
+  assert.equal(warning.mock.callCount(), 0, "identical legacy and qualified rows do not conflict");
+});
+
+test("reload keeps the first event and reports conflicting persisted duplicates", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = { ...trade("sig:0", MINT_A, 1, 0), signature: "sig" };
+  const conflict = { ...first, id: "sig:pumpfun:trade:0", mint: MINT_B,
+    payload: { price: 2, baseSize: 20n, quoteSize: 40n } };
+  const content = [first, conflict].map((event) =>
+    JSON.stringify(event, (_key, value) => typeof value === "bigint" ? value.toString() : value) + "\n"
+  ).join("");
+  writeFileSync(file, content);
+  const warning = t.mock.method(process, "emitWarning", () => {});
+
+  const reloaded = new FileEventStore(file);
+  assert.deepEqual(reloaded.all(), [first]);
+  assert.deepEqual(reloaded.lastEvent(), first);
+  assert.equal(reloaded.tradeCountFor(MINT_A), 1);
+  assert.equal(reloaded.tradeCountFor(MINT_B), 0);
+  assert.equal(readFileSync(file, "utf8"), content);
+  assert.equal(warning.mock.callCount(), 1);
+  assert.match(String(warning.mock.calls[0]?.arguments[0]), /conflicting persisted duplicate/);
+});
+
+test("reload does not double-count trades persisted by overlapping store instances", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = new FileEventStore(file);
+  const second = new FileEventStore(file);
+  const event = { ...trade("sig:pumpfun:trade:0", MINT_A, 1, 0), signature: "sig" };
+  assert.deepEqual(first.append([event]), { added: 1, duplicates: 0 });
+  assert.deepEqual(second.append([event]), { added: 1, duplicates: 0 });
+
+  const reloaded = new FileEventStore(file);
+  assert.equal(reloaded.size(), 1);
+  assert.equal(reloaded.tradeCountFor(MINT_A), 1);
+  assert.deepEqual(reloaded.all(), [event]);
+  assert.deepEqual(reloaded.tradesFor(MINT_A), first.tradesFor(MINT_A));
+  assert.equal(buildCandles(reloaded.tradesFor(MINT_A), "1m")[0]?.volumeBase, 10n);
+  assert.deepEqual(reloaded.append([event]), { added: 0, duplicates: 1 });
 });
 
 test("a failed append can be retried without losing events or double-counting duplicates", (t) => {

@@ -8,10 +8,14 @@
  * Format: JSONL, one envelope per line, appended in order. Bigints are encoded as decimal strings
  * because JSON has no integer type wide enough for lamports, and a store that silently rounds
  * token amounts is worse than no store.
+ *
+ * Requires a single writer instance per path. Reopening deduplicates persisted events but does
+ * not coordinate overlapping writers.
  */
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { canonicalEventId, compareEvents, type EventEnvelope, type TradePayload } from "@bark/stream";
 import type { Trade } from "@bark/chart";
 
@@ -59,7 +63,7 @@ function decode(line: string): EventEnvelope {
 export class FileEventStore {
   private readonly path: string;
   private events: EventEnvelope[];
-  private ids: Set<string>;
+  private readonly eventsById: Map<string, EventEnvelope>;
   private writeUncertain = false;
   /**
    * Trades by mint, kept in append order.
@@ -73,7 +77,7 @@ export class FileEventStore {
   constructor(path: string) {
     this.path = path;
     this.events = [];
-    this.ids = new Set();
+    this.eventsById = new Map();
     this.tradesByMint = new Map();
     if (existsSync(path)) {
       const content = readFileSync(path, "utf8");
@@ -93,7 +97,8 @@ export class FileEventStore {
     }
   }
 
-  private load(content: string, onlyUnseen = false): void {
+  private load(content: string, recovering = false): void {
+    let conflicts = 0;
     for (const line of content.split("\n")) {
       if (line.trim().length === 0) continue;
       let event: EventEnvelope;
@@ -107,10 +112,19 @@ export class FileEventStore {
       // Old rows retain their published IDs (including pagination cursors), but their
       // identity keys must match qualified IDs on replay.
       const id = canonicalEventId(event);
-      if (onlyUnseen && this.ids.has(id)) continue;
+      const previous = this.eventsById.get(id);
+      if (previous !== undefined) {
+        // On reopen both rows came from disk. During recovery, the previous event may still
+        // have its pre-serialization representation, so only report conflicts on reopen.
+        if (!recovering && !isDeepStrictEqual({ ...previous, id }, { ...event, id })) conflicts += 1;
+        continue;
+      }
       this.events.push(event);
-      this.ids.add(id);
+      this.eventsById.set(id, event);
       this.index(event);
+    }
+    if (conflicts > 0) {
+      process.emitWarning(`FileEventStore ignored ${conflicts} conflicting persisted duplicate event(s); kept first occurrence.`);
     }
   }
 
@@ -140,7 +154,7 @@ export class FileEventStore {
     let duplicates = 0;
     for (const event of incoming) {
       const id = canonicalEventId(event);
-      if (this.ids.has(id) || staged.has(id)) {
+      if (this.eventsById.has(id) || staged.has(id)) {
         duplicates += 1;
         continue;
       }
@@ -154,7 +168,7 @@ export class FileEventStore {
       this.writeUncertain = true;
       appendFileSync(this.path, content, "utf8");
       this.writeUncertain = false;
-      for (const id of staged) this.ids.add(id);
+      for (const event of fresh) this.eventsById.set(event.id, event);
       this.events.push(...fresh);
       for (const event of fresh) this.index(event);
     }
