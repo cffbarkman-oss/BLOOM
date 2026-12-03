@@ -26,7 +26,7 @@ export interface RpcTransactionLike {
 
 import { detectTransactionVersion } from "@bark/solana";
 
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{
+export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{
   ok: boolean;
   status: number;
   text(): Promise<string>;
@@ -48,13 +48,17 @@ interface JsonRpcResponse<T> {
   error?: { code: number; message: string };
 }
 
-async function call<T>(url: string, body: unknown, fetchImpl: FetchLike): Promise<T> {
+async function call<T>(url: string, body: unknown, fetchImpl: FetchLike, signal?: AbortSignal): Promise<T> {
+  signal?.throwIfAborted();
   const response = await fetchImpl(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
+    ...(signal === undefined ? {} : { signal }),
   });
+  signal?.throwIfAborted();
   const text = await response.text();
+  signal?.throwIfAborted();
   if (!response.ok) {
     throw new RpcError("rpc http " + response.status + ": " + text.slice(0, 200), response.status);
   }
@@ -82,7 +86,7 @@ export interface SignatureInfo {
 
 /** Recent signatures for an address, newest first. The request shape is part of the contract. */
 export async function getSignaturesForAddress(
-  options: { url: string; address: string; limit?: number; before?: string; fetchImpl: FetchLike },
+  options: { url: string; address: string; limit?: number; before?: string; fetchImpl: FetchLike; signal?: AbortSignal },
 ): Promise<SignatureInfo[]> {
   const limit = Math.min(1000, Math.max(1, options.limit ?? 50));
   const params: unknown[] = [options.address, { limit }];
@@ -92,6 +96,7 @@ export async function getSignaturesForAddress(
     options.url,
     { jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params },
     options.fetchImpl,
+    options.signal,
   );
 
   return result.map((entry) => ({
@@ -104,7 +109,7 @@ export async function getSignaturesForAddress(
 
 /** One transaction, in the shape the indexer reads. Returns null when the node has no such record. */
 export async function getTransaction(
-  options: { url: string; signature: string; fetchImpl: FetchLike },
+  options: { url: string; signature: string; fetchImpl: FetchLike; signal?: AbortSignal },
 ): Promise<RpcTransactionLike | null> {
   const result = await call<{
     slot: number;
@@ -123,6 +128,7 @@ export async function getTransaction(
       ],
     },
     options.fetchImpl,
+    options.signal,
   );
 
   if (result === null) return null;
@@ -161,7 +167,7 @@ export interface RpcFetcherOptions {
 }
 
 export interface RpcFetcher {
-  fetchBatch(): Promise<RpcTransactionLike[]>;
+  fetchBatch(signal?: AbortSignal): Promise<RpcTransactionLike[]>;
   /** Signatures seen so far, for an operator to inspect. */
   seen(): number;
 }
@@ -183,19 +189,20 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
 
   return {
     seen: () => seen.size,
-    async fetchBatch(): Promise<RpcTransactionLike[]> {
+    async fetchBatch(signal?: AbortSignal): Promise<RpcTransactionLike[]> {
       const signatures = await getSignaturesForAddress({
         url: options.url,
         address: options.address,
         limit: options.limit ?? 25,
         fetchImpl: options.fetchImpl,
+        signal,
       });
 
       const fresh = signatures.filter((entry) => !seen.has(entry.signature)).reverse();
       const transactions: RpcTransactionLike[] = [];
       let batchSampled = sampled;
       for (const entry of fresh) {
-        const transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl });
+        const transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, signal });
         if (transaction !== null) {
           // one extra request in N, and the value is labelled as a sample rather than a census
           if (sampleEvery > 0 && batchSampled % sampleEvery === 0) {
@@ -210,12 +217,14 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
                   params: [entry.signature, { encoding: "base64", maxSupportedTransactionVersion: 1 }],
                 },
                 options.fetchImpl,
+                signal,
               );
               if (raw !== null && typeof raw.transaction?.[0] === "string") {
                 const bytes = Uint8Array.from(Buffer.from(raw.transaction[0], "base64"));
                 transaction.version = detectTransactionVersion(bytes).version;
               }
             } catch {
+              signal?.throwIfAborted();
               // a failed sample leaves the version unchecked, which is the honest outcome
             }
           } else if (sampleEvery > 0) {
@@ -227,6 +236,7 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       // Commit poll state only when the whole batch is ready to return. If any fetch throws,
       // the next poll must still be able to deliver the transactions fetched before the failure.
       // A null result stays eligible for retry while its signature is in the recent window.
+      signal?.throwIfAborted();
       for (const transaction of transactions) {
         seen.add(transaction.signature);
         order.push(transaction.signature);

@@ -26,8 +26,8 @@ const fetcher = createRpcFetcher({
   versionSampleEvery: 10,
 });
 
-export async function fetchBatch() {
-  return fetcher.fetchBatch();
+export async function fetchBatch(signal) {
+  return fetcher.fetchBatch(signal);
 }
 
 export function decode(transaction) {

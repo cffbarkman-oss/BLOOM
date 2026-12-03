@@ -206,3 +206,86 @@ test("stopping waits for an in-flight batch and stores it", async () => {
   assert.equal(events.size(), 1);
   assert.equal(handle.status().running, false);
 });
+
+test("stopping interrupts a pending backoff", async () => {
+  let wake: (() => void) | undefined;
+  let fetches = 0;
+  const handle = startScheduler({
+    store: store(),
+    fetchBatch: async () => {
+      fetches += 1;
+      throw new Error("provider down");
+    },
+    decode,
+    source: "pumpfun",
+    intervalMs: 1_000,
+    sleep: () => new Promise<void>((resolve) => { wake = resolve; }),
+  });
+
+  await waitFor(() => wake !== undefined, "backoff to start");
+  let stopped = false;
+  const stopping = handle.stop().then(() => { stopped = true; });
+  try {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(stopped, true, "stop finishes without waiting for the backoff");
+    assert.equal(fetches, 1);
+    assert.equal(handle.status().failures, 1);
+  } finally {
+    wake?.();
+    await stopping;
+  }
+});
+
+test("stopping signals a pending cooperative fetch without reporting a failure", async () => {
+  let signal: AbortSignal | undefined;
+  let release: (() => void) | undefined;
+  const handle = startScheduler({
+    store: store(),
+    fetchBatch: (fetchSignal?: AbortSignal) => new Promise<RpcTransaction[]>((resolve, reject) => {
+      signal = fetchSignal;
+      release = () => resolve([]);
+      fetchSignal?.addEventListener("abort", () => reject(fetchSignal.reason), { once: true });
+    }),
+    decode,
+    source: "pumpfun",
+    intervalMs: 1_000,
+  });
+
+  await waitFor(() => release !== undefined, "fetch to start");
+  let stopped = false;
+  const stopping = handle.stop().then(() => { stopped = true; });
+  try {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(signal?.aborted, true);
+    assert.equal(stopped, true);
+    assert.equal(handle.status().failures, 0);
+    assert.equal(handle.status().lastError, null);
+  } finally {
+    release?.();
+    await stopping;
+  }
+});
+
+test("a fetch arriving after the shutdown deadline does not write", async () => {
+  const events = store();
+  let release: (() => void) | undefined;
+  const deadline = new AbortController();
+  const handle = startScheduler({
+    store: events,
+    fetchBatch: () => new Promise<RpcTransaction[]>((resolve) => {
+      release = () => resolve([tx("too-late")]);
+    }),
+    decode,
+    source: "pumpfun",
+    intervalMs: 1_000,
+  });
+
+  await waitFor(() => release !== undefined, "fetch to start");
+  const stop: (deadline?: AbortSignal) => Promise<void> = handle.stop;
+  const stopping = stop(deadline.signal);
+  deadline.abort();
+  release!();
+  await stopping;
+  assert.equal(events.size(), 0);
+  assert.equal(handle.status().running, false);
+});

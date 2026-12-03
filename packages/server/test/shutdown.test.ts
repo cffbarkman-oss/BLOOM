@@ -65,3 +65,113 @@ test("a drain that cannot finish reports not-drained instead of hanging", async 
   assert.equal(result.drained, false);
   assert.ok(Date.now() - startedAt < 2_000, "returned promptly rather than waiting forever");
 });
+
+/** Drive promise timers without relying on wall-clock delays or busy polling. */
+function clock() {
+  let now = 0;
+  const sleepers: { at: number; wake: () => void }[] = [];
+  return {
+    now: () => now,
+    sleep: (ms: number) => new Promise<void>((wake) => sleepers.push({ at: now + ms, wake })),
+    async advanceTo(ms: number): Promise<void> {
+      now = ms;
+      for (const sleeper of sleepers) {
+        if (sleeper.at <= now) sleeper.wake();
+      }
+      // Let the resulting promise continuations finish before the assertions.
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    },
+  };
+}
+
+function stubServer(calls: string[], hung = false) {
+  let finishClose: (() => void) | undefined;
+  const server = {
+    close: (callback: () => void) => {
+      calls.push("close");
+      finishClose = callback;
+      if (!hung) callback();
+    },
+    closeIdleConnections: () => { calls.push("idle"); },
+    closeAllConnections: () => { calls.push("force"); },
+  } as unknown as ReturnType<typeof createServer>;
+  return { server, finish: () => finishClose?.() };
+}
+
+test("shutdown bounds an unresolved indexer stop and stops accepting promptly", async () => {
+  const time = clock();
+  const calls: string[] = [];
+  const { server } = stubServer(calls);
+  let release!: () => void;
+  let signal: AbortSignal | undefined;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  const options = {
+    timeoutMs: 10, now: time.now, sleep: time.sleep,
+    indexer: { stop: (deadline?: AbortSignal) => { calls.push("stop"); signal = deadline; return pending; } },
+  };
+  let result: unknown;
+  const shutdown = closeGracefully(server, options).then((value) => { result = value; });
+  try {
+    assert.deepEqual([...calls], ["stop", "close", "idle"]);
+    await time.advanceTo(0); // flush the immediate HTTP close before the clock reaches the deadline
+    await time.advanceTo(10);
+    assert.deepEqual(calls, ["stop", "close", "idle"]);
+    assert.deepEqual(result, { drained: true, waitedMs: 10, stoppedIndexer: false, indexerStatus: "timed-out" });
+    assert.equal(signal?.aborted, true);
+  } finally {
+    release();
+    await time.advanceTo(100);
+    await shutdown;
+  }
+});
+
+test("a slow indexer and a hung HTTP close share the same deadline", async () => {
+  const time = clock();
+  const calls: string[] = [];
+  const { server, finish } = stubServer(calls, true);
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  const options = {
+    timeoutMs: 10, now: time.now, sleep: time.sleep,
+    indexer: { stop: () => { calls.push("stop"); return pending; } },
+  };
+  let result: unknown;
+  const shutdown = closeGracefully(server, options).then((value) => { result = value; });
+  try {
+    await time.advanceTo(8);
+    release();
+    await time.advanceTo(8);
+    await time.advanceTo(10);
+    assert.deepEqual(result, { drained: false, waitedMs: 10, stoppedIndexer: true, indexerStatus: "stopped" });
+    assert.deepEqual(calls, ["stop", "close", "idle", "force"]);
+  } finally {
+    release();
+    await time.advanceTo(100);
+    finish();
+    await shutdown;
+  }
+});
+
+test("indexer stop failure does not prevent HTTP shutdown", async () => {
+  for (const stop of [
+    () => { throw new Error("fixture failure"); },
+    async () => { throw new Error("fixture failure"); },
+  ]) {
+    const calls: string[] = [];
+    const { server } = stubServer(calls);
+    const result = await closeGracefully(server, { indexer: { stop } });
+    assert.equal(result.drained, true);
+    assert.equal(result.stoppedIndexer, false);
+    assert.equal("indexerStatus" in result && result.indexerStatus, "failed");
+    assert.deepEqual(calls, ["close", "idle"]);
+  }
+});
+
+test("invalid shutdown timeouts are rejected before shutdown begins", async () => {
+  for (const timeoutMs of [NaN, Infinity, -1, 0.5, 2 ** 31]) {
+    const calls: string[] = [];
+    const { server } = stubServer(calls);
+    await assert.rejects(closeGracefully(server, { timeoutMs, sleep: async () => {} }), RangeError);
+    assert.deepEqual(calls, []);
+  }
+});

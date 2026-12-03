@@ -59,3 +59,37 @@ test("sampling off means no versions are claimed", async () => {
   const transactions = await fetcher.fetchBatch();
   assert.equal(transactions.every((t) => t.version === undefined), true);
 });
+
+test("stopping a sampled poll cancels the provider without committing an incomplete batch", async () => {
+  const controller = new AbortController();
+  const signals: Array<AbortSignal | undefined> = [];
+  const respond = mock();
+  let cancelSample = true;
+  const fetcher = createRpcFetcher({
+    url: "https://rpc.test",
+    address: "ADDR",
+    versionSampleEvery: 1,
+    fetchImpl: async (url, init) => {
+      signals.push(init.signal);
+      const body = JSON.parse(init.body);
+      if (cancelSample && body.params[1]?.encoding === "base64") {
+        controller.abort();
+        throw controller.signal.reason;
+      }
+      return respond(url, init);
+    },
+  });
+
+  await assert.rejects(fetcher.fetchBatch(controller.signal), { name: "AbortError" });
+  assert.deepEqual(signals, [controller.signal, controller.signal, controller.signal]);
+  assert.equal(fetcher.seen(), 0, "the cancelled poll commits no signatures");
+
+  signals.length = 0;
+  await assert.rejects(fetcher.fetchBatch(controller.signal), { name: "AbortError" });
+  assert.equal(signals.length, 0, "an already cancelled poll makes no requests");
+
+  cancelSample = false;
+  const retry = await fetcher.fetchBatch();
+  assert.deepEqual(retry.map((transaction) => transaction.signature), ["sig-a", "sig-b"]);
+  assert.equal(fetcher.seen(), 2);
+});

@@ -7,10 +7,9 @@
  * that assembly, with the two things a deployment needs that a library cannot decide for you:
  * where the data lives, and whether an indexer is running at all.
  *
- * No fetcher is bundled. Indexing needs a data source, and Bark has no RPC client for
- * getSignaturesForAddress yet; inventing one here would ship untested code on the money path. So
- * the fetcher is supplied: --fetcher ./my-fetcher.mjs exporting fetchBatch(). Without it the
- * server runs and /health honestly reports indexer: null.
+ * The fetcher is supplied via --fetcher ./my-fetcher.mjs exporting fetchBatch(signal).
+ * The AbortSignal requests cancellation during shutdown; legacy zero-argument fetchers still work.
+ * Without a fetcher the server runs and /health honestly reports indexer: null.
  *
  * Usage:
  *   node scripts/serve.mjs --self-test        start, hit /health, exit 0/1 (CI)
@@ -157,8 +156,8 @@ async function shutdown(signal) {
   console.log("");
   console.log("  " + signal + ": draining");
   const result = await closeGracefully(server, { indexer: indexer ?? undefined });
-  console.log("  drained: " + result.drained + " in " + result.waitedMs + "ms");
-  process.exit(result.drained ? 0 : 1);
+  console.log("  drained: " + result.drained + " in " + result.waitedMs + "ms; indexer: " + result.indexerStatus);
+  process.exit(result.drained && (result.indexerStatus === "absent" || result.indexerStatus === "stopped") ? 0 : 1);
 }
 process.on("SIGINT", () => void shutdown("SIGINT"));
 process.on("SIGTERM", () => void shutdown("SIGTERM"));
