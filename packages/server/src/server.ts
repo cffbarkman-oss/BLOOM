@@ -20,6 +20,7 @@ import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from 
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
+import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
 import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
 
 /**
@@ -37,6 +38,8 @@ export interface PageRegistration extends Omit<PageInputs, "risks"> {
 export interface ServerOptions {
   /** Injected account-scoped launchpad ports; no provider calls are configured by default. */
   launchpad?: LaunchpadOptions;
+  /** Injected discovery, listing data and read-only route preview service; no default provider. */
+  market?: MarketOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -157,6 +160,7 @@ export function createServer(options: ServerOptions): Server {
 
   const metrics = options.metrics ?? createMetrics();
   const launchpad = createLaunchpadHandler(options.launchpad);
+  const market = createMarketHandler(options.keys, options.market);
 
   let inFlight = 0;
 
@@ -192,6 +196,16 @@ export function createServer(options: ServerOptions): Server {
     const at = now();
     const url = new URL(req.url ?? "/", "http://localhost");
     const match = matchRoute(method as "GET" | "POST", url.pathname);
+
+    if (match?.route.marketScope !== undefined) {
+      void market(req, url, match, at, requestId).then((response) => {
+        json(res, response.status, response.body, response.headers);
+      }).catch(() => {
+        if (!res.headersSent) json(res, 500, apiError("internal", "market response failed", requestId), { "cache-control": "no-store" });
+        else res.destroy();
+      });
+      return;
+    }
 
     if (match?.route.launchpadScope !== undefined) {
       // New asynchronous handlers share the existing request id, metrics and JSON response writer.

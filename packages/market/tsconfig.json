@@ -1,0 +1,35 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../api"
+    },
+    {
+      "path": "../projection"
+    },
+    {
+      "path": "../project"
+    },
+    {
+      "path": "../evidence"
+    },
+    {
+      "path": "../tokenpage"
+    },
+    {
+      "path": "../venues"
+    },
+    {
+      "path": "../chart"
+    }
+  ]
+}

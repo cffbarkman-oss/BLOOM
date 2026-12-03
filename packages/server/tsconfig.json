@@ -23,6 +23,8 @@
     { "path": "../projection" },
     { "path": "../lifecycle" },
     { "path": "../ledger" },
-    { "path": "../quote" }
+    { "path": "../quote" },
+    { "path": "../market" },
+    { "path": "../evidence" }
   ]
 }

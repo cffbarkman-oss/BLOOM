@@ -57,6 +57,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/launch](packages/launch) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | none |
 | [@bark/ledger](packages/ledger) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | none |
 | [@bark/lifecycle](packages/lifecycle) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | none |
+| [@bark/market](packages/market) | Read-only marketplace discovery, listing, evidence and route preview contracts. | none |
 | [@bark/market-intel](packages/market-intel) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | @bark/solana |
 | [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |
 | [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |
@@ -121,7 +122,7 @@ npm run build
 npm test
 ~~~
 
-All 1411 tests run offline. No API keys, no RPC endpoint, no network.
+All 1452 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

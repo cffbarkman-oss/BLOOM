@@ -1,0 +1,193 @@
+import type { Context, Evidence, EvidenceState } from "@bark/evidence";
+import type { ProjectId } from "@bark/project";
+import type { JupiterQuote, JupiterRouteStep, QuoteRequest } from "@bark/venues";
+import { assertEvidence, marketCopy } from "./data.js";
+import type { EvidenceTools } from "./views.js";
+
+export type PreviewNetwork = "simulation" | "devnet" | "localnet";
+/** Read-only, exact-input preview. No taker, wallet, referral or signing parameters. */
+export type RouteQuoteRequest = Readonly<Pick<QuoteRequest, "inputMint" | "outputMint" | "amount">> & {
+  readonly network: PreviewNetwork;
+};
+
+export type RouteQuoteStep = Readonly<Pick<JupiterRouteStep,
+  "ammKey" | "label" | "inputMint" | "outputMint" | "inAmount" | "outAmount" | "percent" | "updateContextSlot">>;
+
+type QuoteFields = Readonly<Pick<JupiterQuote,
+  "inAmount" | "outAmount" | "otherAmountThreshold" | "slippageBps" | "priceImpactPct" | "swapUsdValue" | "contextSlot" | "timeTaken">> & {
+  readonly routePlan: readonly RouteQuoteStep[];
+};
+
+/** TODO(Q09): provider-specific fee and expiry observations. The existing V1
+ * read-only quote vocabulary does not report these fields; do not use a V2 order
+ * to obtain them. Only venue-reported values are accepted, with no fee defaults.
+ */
+export interface VenueFeeFields {
+  readonly feeBps: number;
+  readonly feeMint: string;
+  readonly signatureFeeLamports: bigint;
+  readonly prioritizationFeeLamports: bigint;
+  readonly rentFeeLamports: bigint;
+}
+export interface VenueExpiryFields {
+  /** Source-reported Unix seconds, not a marketplace TTL. */
+  readonly expiresAt: number;
+  readonly lastValidBlockHeight: bigint;
+}
+type Reported<T> = { readonly [K in keyof T]?: T[K] | null };
+type Observations<T> = { readonly [K in keyof T]: Evidence<NonNullable<T[K]>> };
+
+/** A host-attested report, not the raw provider payload. Omitted/null fields are
+ * unknown; an observed zero is preserved. Bind the report to the exact request.
+ */
+export interface VenueQuoteReport {
+  readonly request: RouteQuoteRequest;
+  readonly quote: Reported<QuoteFields>;
+  readonly fees?: Reported<VenueFeeFields>;
+  readonly expiry?: Reported<VenueExpiryFields>;
+}
+export type VenueQuoteObservation =
+  | { readonly state: "observed"; readonly value: VenueQuoteReport; readonly context: Context }
+  | { readonly state: "unknown" | "unavailable"; readonly context?: Context };
+
+/** No adapter is configured here. A venue implementation must not build a
+ * transaction, sign, send, or query a mainnet endpoint. Missing or defaulted
+ * provider fields must not be represented as observations (TODO Q09).
+ */
+export interface ReadOnlyQuoteVenue {
+  quote(request: RouteQuoteRequest): Promise<VenueQuoteObservation>;
+}
+export interface RouteQuotePreview {
+  readonly kind: "route-quote-preview";
+  readonly request: RouteQuoteRequest;
+  readonly state: EvidenceState;
+  /** Coverage is also present on every field, since field populations may differ. */
+  readonly coverage: Context["coverage"];
+  readonly quote: Observations<QuoteFields>;
+  readonly fees: Observations<VenueFeeFields>;
+  readonly expiry: Observations<VenueExpiryFields>;
+}
+
+const text = (value: string): boolean => typeof value === "string" && value.trim().length > 0;
+const units = (value: bigint): boolean => typeof value === "bigint" && value >= 0n;
+const number = (value: number): boolean => Number.isFinite(value);
+const nonnegative = (value: number): boolean => number(value) && value >= 0;
+const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
+const percentage = (value: number): boolean => nonnegative(value) && value <= 100;
+const basisPoints = (value: number): boolean => count(value) && value <= 10_000;
+
+function requestCopy(request: RouteQuoteRequest): RouteQuoteRequest {
+  const { inputMint, outputMint, amount, network } = request;
+  if (!text(inputMint) || !text(outputMint) || inputMint === outputMint ||
+      !units(amount) || amount === 0n || !["simulation", "devnet", "localnet"].includes(network))
+    throw new TypeError("Invalid route preview request");
+  return { inputMint, outputMint, amount, network };
+}
+
+function sameRequest(expected: RouteQuoteRequest, actual: RouteQuoteRequest): boolean {
+  return expected.inputMint === actual.inputMint && expected.outputMint === actual.outputMint &&
+    expected.amount === actual.amount && expected.network === actual.network;
+}
+
+function routeSteps(steps: readonly RouteQuoteStep[]): readonly RouteQuoteStep[] {
+  if (!Array.isArray(steps)) throw new TypeError("Invalid route steps");
+  return steps.map(step => {
+    const { ammKey, label, inputMint, outputMint, inAmount, outAmount, percent, updateContextSlot } = step;
+    if (![ammKey, label, inputMint, outputMint].every(text) || !units(inAmount) || !units(outAmount) ||
+        !percentage(percent) || (updateContextSlot !== null && !count(updateContextSlot)))
+      throw new TypeError("Invalid route step");
+    return { ammKey, label, inputMint, outputMint, inAmount, outAmount, percent, updateContextSlot };
+  });
+}
+
+/** Observation only. No provider fallback, pricing, route selection or fee computation. */
+export class RouteQuoteService {
+  constructor(private readonly venue: ReadOnlyQuoteVenue | undefined, private readonly tools: EvidenceTools) {}
+
+  async preview(input: RouteQuoteRequest): Promise<RouteQuotePreview> {
+    const request = requestCopy(input);
+    if (!this.venue) return this.view(request, { state: "unknown" });
+    try {
+      const response = await this.venue.quote(marketCopy(request));
+      if (response.state === "observed") {
+        if (!sameRequest(request, response.value.request) ||
+            (response.value.quote.inAmount != null && response.value.quote.inAmount !== request.amount))
+          return this.view(request, { state: "unavailable" });
+      } else if (response.state !== "unknown" && response.state !== "unavailable") {
+        return this.view(request, { state: "unavailable" });
+      }
+      return this.view(request, response);
+    } catch {
+      // Provider exceptions may contain private details; publish only the observation state.
+      return this.view(request, { state: "unavailable" });
+    }
+  }
+
+  private view(request: RouteQuoteRequest, observation: VenueQuoteObservation): RouteQuotePreview {
+    const context = observation.context;
+    const report = observation.state === "observed" ? observation.value : undefined;
+    const missing = observation.state === "unavailable" ? "unavailable" : "unknown";
+    const field = <T>(name: string, value: T | null | undefined, valid: (value: T) => boolean): Evidence<T> => {
+      const entry = this.tools.evidence("fact", "venue.route-quote." + name,
+        value == null ? { state: missing } : { state: "observed", value }, context);
+      assertEvidence(entry, valid);
+      return entry;
+    };
+    const quote = {
+      inAmount: field("inAmount", report?.quote.inAmount, units),
+      outAmount: field("outAmount", report?.quote.outAmount, units),
+      otherAmountThreshold: field("otherAmountThreshold", report?.quote.otherAmountThreshold, units),
+      slippageBps: field("slippageBps", report?.quote.slippageBps, basisPoints),
+      priceImpactPct: field("priceImpactPct", report?.quote.priceImpactPct, number),
+      swapUsdValue: field("swapUsdValue", report?.quote.swapUsdValue, nonnegative),
+      contextSlot: field("contextSlot", report?.quote.contextSlot, count),
+      timeTaken: field("timeTaken", report?.quote.timeTaken, nonnegative),
+      routePlan: field("routePlan", report?.quote.routePlan == null ? null : routeSteps(report.quote.routePlan), Array.isArray),
+    };
+    const fees = {
+      feeBps: field("feeBps", report?.fees?.feeBps, basisPoints),
+      feeMint: field("feeMint", report?.fees?.feeMint, text),
+      signatureFeeLamports: field("signatureFeeLamports", report?.fees?.signatureFeeLamports, units),
+      prioritizationFeeLamports: field("prioritizationFeeLamports", report?.fees?.prioritizationFeeLamports, units),
+      rentFeeLamports: field("rentFeeLamports", report?.fees?.rentFeeLamports, units),
+    };
+    const expiry = {
+      expiresAt: field("expiresAt", report?.expiry?.expiresAt, nonnegative),
+      lastValidBlockHeight: field("lastValidBlockHeight", report?.expiry?.lastValidBlockHeight, units),
+    };
+    const entries = [...Object.values(quote), ...Object.values(fees), ...Object.values(expiry)];
+    const state = entries.some(entry => entry.state === "observed") ? "observed"
+      : entries.some(entry => entry.state === "unavailable") ? "unavailable" : "unknown";
+    return marketCopy({
+      kind: "route-quote-preview", request, state, coverage: { examined: null, total: null }, quote, fees, expiry,
+    });
+  }
+}
+
+export interface Watchlist {
+  readonly id: string;
+  readonly projectIds: readonly ProjectId[];
+}
+
+/** Local data only. No listing effects, notifications, quote requests, or account
+ * binding. A host may store references to delisted projects without relisting them.
+ */
+export class WatchlistStore {
+  private readonly records = new Map<string, Watchlist>();
+
+  set(id: string, projectIds: readonly ProjectId[]): Watchlist {
+    if (!text(id) || !projectIds.every(text)) throw new TypeError("Invalid watchlist");
+    const record = { id, projectIds: [...new Set(projectIds)] };
+    this.records.set(id, record);
+    return marketCopy(record);
+  }
+
+  get(id: string): Watchlist | null {
+    const record = this.records.get(id);
+    return record === undefined ? null : marketCopy(record);
+  }
+
+  delete(id: string): void {
+    this.records.delete(id);
+  }
+}

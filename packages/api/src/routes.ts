@@ -11,6 +11,9 @@
 
 import type { LaunchpadRoutePolicy } from "./launchpad.js";
 
+/** Marketplace listing administration uses the existing explicit admin key scope. */
+export type MarketScope = "public" | "admin";
+
 export type Method = "GET" | "POST";
 
 export type AuthMode = "none" | "key";
@@ -22,6 +25,8 @@ export interface RateLimit {
 
 export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   method: Method;
+  /** Separate from legacy POST routes: listing writes are admin-only, not trade operations. */
+  marketScope?: MarketScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -55,6 +60,26 @@ export const LAUNCHPAD_ROUTES: RouteDef[] = [
     idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "submit consent (frontier pending)" },
   { method: "POST", path: "/launchpad/projects/:projectId/claims", auth: "key", launchpadScope: "launchpad:claim",
     idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "request a claim (frontier pending)" },
+];
+
+/** Discovery and quote previews only; no order, custody or transaction endpoints. */
+export const MARKET_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/market/discovery", auth: "none", marketScope: "public",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "discover listed projects with observation coverage" },
+  { method: "GET", path: "/market/search", auth: "none", marketScope: "public",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "search listed tokens using disclosed data ranking inputs" },
+  { method: "GET", path: "/market/projects/:projectId", auth: "none", marketScope: "public",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read a project page and its listing status" },
+  { method: "GET", path: "/market/projects/:projectId/holders", auth: "none", marketScope: "public",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read holder observations with coverage" },
+  { method: "GET", path: "/market/projects/:projectId/evidence", auth: "none", marketScope: "public",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read evidence and source coverage" },
+  { method: "GET", path: "/market/projects/:projectId/quote", auth: "none", marketScope: "public",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "preview a read-only venue route quote" },
+  { method: "POST", path: "/market/projects/:projectId/admission", auth: "key", marketScope: "admin",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record the configured listing admission policy decision" },
+  { method: "POST", path: "/market/projects/:projectId/delist", auth: "key", marketScope: "admin",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "remove a listing while retaining the project and history" },
 ];
 
 export const ROUTES: RouteDef[] = [
@@ -159,12 +184,13 @@ export const ROUTES: RouteDef[] = [
     description: "the order lifecycle state, never a guess",
   },
   ...LAUNCHPAD_ROUTES,
+  ...MARKET_ROUTES,
 ];
 
 export interface RouteMatch {
   route: RouteDef;
   params: Record<string, string>;
-  /** Only launchpad matches report malformed percent-encoded parameters as typed inputs. */
+  /** Launchpad and marketplace matches report malformed percent-encoded parameters as typed inputs. */
   invalidParams?: true;
 }
 
@@ -194,7 +220,7 @@ export function matchRoute(method: Method, path: string): RouteMatch | null {
       const patternPart = pattern[i]!;
       const requestPart = request[i]!;
       if (patternPart.startsWith(":")) {
-        if (route.launchpadScope === undefined) {
+        if (route.launchpadScope === undefined && route.marketScope === undefined) {
           params[patternPart.slice(1)] = decodeURIComponent(requestPart);
         } else {
           try { params[patternPart.slice(1)] = decodeURIComponent(requestPart); }
