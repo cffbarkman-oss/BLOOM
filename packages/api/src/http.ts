@@ -45,9 +45,9 @@ export function rateLimitHeaders(state: RateLimitState): Record<string, string> 
 }
 
 /** Applies one request against a window, returning the new state. */
-export function consume(limit: number, remaining: number, resetAt: number, now: number): RateLimitState {
+export function consume(limit: number, remaining: number, resetAt: number, now: number, windowSeconds = 60): RateLimitState {
   if (now >= resetAt) {
-    return { limit, remaining: limit - 1, resetAt: now + 60 };
+    return { limit, remaining: limit - 1, resetAt: now + windowSeconds };
   }
   return { limit, remaining: remaining - 1, resetAt };
 }

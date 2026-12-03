@@ -10,7 +10,7 @@
  */
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
+import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders, type RateLimitState } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
@@ -146,12 +146,12 @@ export function createServer(options: ServerOptions): Server {
   const pages = options.pages ?? new Map<string, PageRegistration>();
   const venueSnapshots = options.venueSnapshots ?? new Map();
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
-  // anonymous traffic shares one window; a key gets its own, so one busy client cannot silence the
-  // rest of the API for everyone - which is what a single global counter means in practice
-  let limit = 120;
-  let remaining = 120;
-  let resetAt = now() + 60;
-  const keyWindows = new Map<string, { remaining: number; resetAt: number; max: number }>();
+  // A process-wide safety ceiling is separate from the advertised caller/route quotas.
+  // Anonymous callers share a route window; each verified key gets its own route window.
+  const globalLimit = 6_000;
+  const fallbackLimit = { max: 120, windowSeconds: 60 };
+  let globalState: RateLimitState = { limit: globalLimit, remaining: globalLimit, resetAt: now() + 60 };
+  const windows = new Map<string, RateLimitState>();
 
   const metrics = options.metrics ?? createMetrics();
 
@@ -190,64 +190,63 @@ export function createServer(options: ServerOptions): Server {
     const url = new URL(req.url ?? "/", "http://localhost");
     const match = matchRoute(method as "GET" | "POST", url.pathname);
 
-    const state = consume(limit, remaining, resetAt, at);
-    remaining = state.remaining;
-    resetAt = state.resetAt;
-
-    if (isExhausted(state)) {
-      tooManyRequests(res, requestId, rateLimitHeaders(state));
+    if (at >= globalState.resetAt) {
+      // Retain only live windows; the global ceiling bounds new entries per minute.
+      for (const [id, window] of windows) {
+        if (window.resetAt <= at) windows.delete(id);
+      }
+    }
+    globalState = consume(globalLimit, globalState.remaining, globalState.resetAt, at);
+    if (isExhausted(globalState)) {
+      tooManyRequests(res, requestId, rateLimitHeaders(globalState));
       return;
     }
 
-    // an authenticated key is limited against its own route budget, not the shared anonymous one
+    // Verify once, before selecting the caller's quota. Rejected credentials remain anonymous.
     let keyId: string | null = null;
-    if (match !== null && match.route.auth === "key" && options.keys !== undefined) {
-      const parsed = parseAuthorization(req.headers.authorization);
-      if (parsed.ok) {
-        const verified = options.keys.verify(parsed.key, { now: at, requiredScope: method === "POST" ? "trade" : "read" });
-        if (verified.ok) keyId = verified.key.id;
-      }
-    }
-    if (keyId !== null && match !== null) {
-      const max = Math.max(1, Math.trunc(match.route.rateLimit.max));
-      const window = keyWindows.get(keyId);
-      const keyState = consume(max, window?.remaining ?? max, window?.resetAt ?? at + 60, at);
-      keyWindows.set(keyId, { remaining: keyState.remaining, resetAt: keyState.resetAt, max });
-      if (isExhausted(keyState)) {
-        tooManyRequests(res, requestId, rateLimitHeaders(keyState));
-        return;
+    let authError: string | null = null;
+    if (match?.route.auth === "key") {
+      if (options.keys === undefined) {
+        authError = "no API keys are configured on this server, so no key can be accepted";
+      } else {
+        const parsed = parseAuthorization(req.headers.authorization);
+        if (!parsed.ok) {
+          authError = "authorization header is " + parsed.reason;
+        } else {
+          // writes need trade scope; reads need only read
+          const requiredScope: Scope = method === "POST" ? "trade" : "read";
+          const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
+          if (verified.ok) keyId = verified.key.id;
+          else authError = "key " + verified.reason;
+        }
       }
     }
 
+    const policy = match?.route.rateLimit ?? fallbackLimit;
+    // Never index by raw URL, route parameters or presented credentials.
+    const windowId = JSON.stringify([match?.route.method ?? null, match?.route.path ?? null, keyId]);
+    const window = windows.get(windowId);
+    const state = consume(
+      policy.max,
+      window?.remaining ?? policy.max,
+      window?.resetAt ?? at,
+      at,
+      policy.windowSeconds,
+    );
+    windows.set(windowId, state);
     const headers = rateLimitHeaders(state);
+    if (isExhausted(state)) {
+      tooManyRequests(res, requestId, headers);
+      return;
+    }
     if (match === null) {
       json(res, 404, apiError("not_found", "no route for " + url.pathname, requestId), headers);
       return;
     }
 
-    if (match.route.auth === "key") {
-      if (options.keys === undefined) {
-        json(
-          res,
-          401,
-          apiError("unauthorized", "no API keys are configured on this server, so no key can be accepted", requestId),
-          headers,
-        );
-        return;
-      }
-      const parsed = parseAuthorization(req.headers.authorization);
-      if (!parsed.ok) {
-        json(res, 401, apiError("unauthorized", "authorization header is " + parsed.reason, requestId), headers);
-        return;
-      }
-      // writes need trade scope; reads need only read, so a leaked read key cannot place an order
-      const requiredScope: Scope = method === "POST" ? "trade" : "read";
-      const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
-      if (!verified.ok) {
-        json(res, 401, apiError("unauthorized", "key " + verified.reason, requestId), headers);
-        return;
-      }
-      // verified: fall through to dispatch, whose fallback answers 501 for routes with no handler
+    if (authError !== null) {
+      json(res, 401, apiError("unauthorized", authError, requestId), headers);
+      return;
     }
 
     const ctx: RouteContext = {
@@ -537,7 +536,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const candles = buildCandles(store.tradesFor(mint), rawInterval as Interval).slice(-limit);
     const svg = renderCandlesSvg(candles, { width: 960, height: 360 });
     // previews are cached by every client in the path; a short max-age keeps a trade visible quickly
-    svgResponse(res, svg, { "cache-control": "public, max-age=30" });
+    svgResponse(res, svg, { ...headers, "cache-control": "public, max-age=30" });
     return;
   }
 
@@ -605,7 +604,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         generatedAt: new Date(ctx.now * 1000).toISOString(),
       });
       // a document, not a script: nothing may execute and nothing may load from elsewhere
-      html(res, renderedHtml);
+      html(res, renderedHtml, headers);
       return;
     }
 

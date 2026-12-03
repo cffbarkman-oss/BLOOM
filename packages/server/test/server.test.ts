@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { EventEmitter } from "node:events";
+import { after, before, test, type TestContext } from "node:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -59,6 +60,75 @@ before(async () => {
 
 after(() => {
   server.close();
+});
+
+/** Exercise the read HTTP handler without a listening socket, at an explicit clock time. */
+function rateLimitFixture(t: TestContext) {
+  const dir = mkdtempSync(join(tmpdir(), "bark-rate-limit-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let at = 1_000;
+  const own = createServer({
+    store: new FileEventStore(join(dir, "events.jsonl")),
+    keys: new KeyStore([readKey.record, tradeKey.record]),
+    now: () => at,
+  });
+  return {
+    setTime: (time: number) => { at = time; },
+    get(path: string, authorization?: string) {
+      let status = 0;
+      let headers: Record<string, string> = {};
+      const res = Object.assign(new EventEmitter(), {
+        writeHead(code: number, values: Record<string, string>) {
+          status = code;
+          headers = values;
+        },
+        end() {
+          res.emit("finish");
+          res.emit("close");
+        },
+      });
+      own.emit("request", { method: "GET", url: path, headers: { authorization } }, res);
+      return {
+        status,
+        limit: headers["RateLimit-Limit"],
+        remaining: headers["RateLimit-Remaining"],
+        reset: headers["RateLimit-Reset"],
+      };
+    },
+  };
+}
+
+test("public route budgets follow the route table and reset independently", (t) => {
+  const fixture = rateLimitFixture(t);
+  assert.deepEqual(fixture.get("/health"), { status: 200, limit: "600", remaining: "599", reset: "1060" });
+  fixture.setTime(1_001);
+  assert.deepEqual(fixture.get("/trades"), { status: 200, limit: "120", remaining: "119", reset: "1061" });
+  assert.deepEqual(fixture.get("/tokens/search"), { status: 200, limit: "60", remaining: "59", reset: "1061" });
+  fixture.setTime(1_060);
+  assert.deepEqual(fixture.get("/health"), { status: 200, limit: "600", remaining: "599", reset: "1120" });
+  assert.deepEqual(fixture.get("/trades"), { status: 200, limit: "120", remaining: "118", reset: "1061" });
+  fixture.setTime(1_061);
+  assert.deepEqual(fixture.get("/trades"), { status: 200, limit: "120", remaining: "119", reset: "1121" });
+});
+
+test("public route templates share a budget across parameter values", (t) => {
+  const fixture = rateLimitFixture(t);
+  assert.deepEqual(fixture.get("/tokens/example-a/candles"), { status: 200, limit: "120", remaining: "119", reset: "1060" });
+  assert.deepEqual(fixture.get("/tokens/example-b/candles"), { status: 200, limit: "120", remaining: "118", reset: "1060" });
+});
+
+test("authenticated budgets belong to a verified caller and route, not anonymous requests", (t) => {
+  const fixture = rateLimitFixture(t);
+  const reader = "Bearer " + readKey.key;
+  const other = "Bearer " + tradeKey.key;
+  assert.deepEqual(fixture.get("/metrics"), { status: 401, limit: "60", remaining: "59", reset: "1060" });
+  assert.deepEqual(fixture.get("/health"), { status: 200, limit: "600", remaining: "599", reset: "1060" });
+  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "59", reset: "1060" });
+  assert.deepEqual(fixture.get("/metrics", other), { status: 200, limit: "60", remaining: "59", reset: "1060" });
+  assert.deepEqual(fixture.get("/orders/example", reader), { status: 501, limit: "120", remaining: "119", reset: "1060" });
+  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "58", reset: "1060" });
+  fixture.setTime(1_060);
+  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "59", reset: "1120" });
 });
 
 test("health reports the store size", async () => {
@@ -546,6 +616,10 @@ test("one key exhausting its window does not silence another", async () => {
   for (let i = 0; i < 21; i += 1) {
     const response = await fetch(base + "/orders", { method: "POST", headers });
     last = response.status;
+    if (last === 429) {
+      assert.equal(response.headers.get("ratelimit-limit"), "20");
+      assert.equal(response.headers.get("ratelimit-remaining"), "0");
+    }
   }
   assert.equal(last, 429, "the 21st request is refused");
 

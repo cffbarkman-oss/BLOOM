@@ -87,3 +87,7 @@ test("a request after the reset starts a fresh window", () => {
   const next = consume(2, -1, 1_000, 1_001);
   assert.deepEqual(next, { limit: 2, remaining: 1, resetAt: 1_061 });
 });
+
+test("a fresh rate-limit window uses the declared duration", () => {
+  assert.deepEqual(consume(2, 0, 1_000, 1_000, 30), { limit: 2, remaining: 1, resetAt: 1_030 });
+});
