@@ -41,7 +41,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 22 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 33 | - | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
-| @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 68 | @bark/solana | #5, #16 |
+| @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 71 | @bark/solana, @bark/stream | #5, #16 |
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 31 | - | #17 |
@@ -51,7 +51,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 17 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 38 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 14 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 58 | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 59 | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 36 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 36 | @bark/chart | #24 |
@@ -61,4 +61,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 131 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 35 packages, 1297 tests.
+**Totals:** 35 packages, 1301 tests.

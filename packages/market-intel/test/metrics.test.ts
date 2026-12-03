@@ -32,6 +32,43 @@ test("buys and sells are counted separately with volume", () => {
   assert.equal(metrics.price?.last, 3);
 });
 
+test("open and last prices follow block time, not append order", () => {
+  const earlier = trade({ id: "early", blockTime: 10, payload: { price: 1 } });
+  const later = trade({ id: "late", blockTime: 20, payload: { price: 2 } });
+  const events = [later, earlier];
+  const metrics = deriveTokenMetrics(events, MINT);
+  assert.equal(metrics.firstTradeAt, 10);
+  assert.equal(metrics.lastTradeAt, 20);
+  assert.deepEqual(metrics.price, { open: 1, last: 2, high: 2, low: 1 });
+  assert.deepEqual(events, [later, earlier]);
+});
+
+test("a zero opening price is not replaced by the next trade", () => {
+  const metrics = deriveTokenMetrics([
+    trade({ id: "early", blockTime: 10, payload: { price: 0 } }),
+    trade({ id: "late", blockTime: 20, payload: { price: 2 } }),
+  ], MINT);
+  assert.deepEqual(metrics.price, { open: 0, last: 2, high: 2, low: 0 });
+});
+
+test("same-time prices follow deterministic replay order in either append order", () => {
+  const early = trade({ payload: { price: 1 } });
+  const late = trade({ payload: { price: 2 } });
+  const pairs = [
+    [{ ...early, id: "z", slot: 1 }, { ...late, id: "a", slot: 2 }],
+    [{ ...early, id: "z", slot: 1, transactionIndex: 3 }, { ...late, id: "a", slot: 1, transactionIndex: 10 }],
+    [{ ...early, id: "z", slot: 1, transactionIndex: 10 }, { ...late, id: "a", slot: 1 }],
+    [{ ...early, id: "s:2", slot: 1, signature: "s", index: 2 }, { ...late, id: "s:10", slot: 1, signature: "s", index: 10 }],
+    [{ ...early, id: "s:2" }, { ...late, id: "s:10" }],
+    [{ ...early, id: "a:0" }, { ...late, id: "z:0" }],
+  ];
+  for (const [first, last] of pairs) {
+    for (const events of [[first, last], [last, first]]) {
+      assert.deepEqual(deriveTokenMetrics(events, MINT).price, { open: 1, last: 2, high: 2, low: 1 });
+    }
+  }
+});
+
 test("attribution counts what the payload actually carries", () => {
   const metrics = deriveTokenMetrics(
     [

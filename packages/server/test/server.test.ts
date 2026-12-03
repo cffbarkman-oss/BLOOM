@@ -624,6 +624,43 @@ test("metrics are derived from stored events without registration", async () => 
   assert.equal(body.price?.open, 1.5);
 });
 
+test("metrics open and last agree with candles for out-of-order trades", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-server-metrics-order-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.jsonl"));
+  const event = (signature: string, blockTime: number, slot: number, transactionIndex: number, index: number, price: number): EventEnvelope => ({
+    id: signature + ":" + index, signature, kind: "trade", source: "pumpfun",
+    blockTime, slot, transactionIndex, index, mint: MINT,
+    payload: { price, baseSize: 10n, quoteSize: 10n },
+  });
+  store.append([
+    event("later", 120, 101, 0, 10, 4),
+    event("later", 120, 101, 0, 2, 3),
+    event("a-later", 60, 100, 10, 0, 2),
+    event("z-earlier", 60, 100, 3, 0, 1),
+  ]);
+  const own = createServer({ store });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const root = "http://127.0.0.1:" + address.port + "/tokens/" + MINT;
+    const metricsResponse = await fetch(root + "/metrics");
+    const candlesResponse = await fetch(root + "/candles?interval=1m");
+    assert.equal(metricsResponse.status, 200);
+    assert.equal(candlesResponse.status, 200);
+    const metrics = (await metricsResponse.json()) as { price: { open: number; last: number } };
+    const { candles } = (await candlesResponse.json()) as { candles: Array<{ open: number; close: number }> };
+    assert.equal(candles.length, 2);
+    assert.equal(candles[0]?.open, 1);
+    assert.equal(candles[1]?.close, 4);
+    assert.equal(metrics.price.open, candles[0]?.open);
+    assert.equal(metrics.price.last, candles[1]?.close);
+  } finally {
+    own.close();
+  }
+});
+
 test("metrics for an unknown mint are empty, not invented", async () => {
   const response = await fetch(base + "/tokens/" + UNREGISTERED + "/metrics");
   assert.equal(response.status, 200);

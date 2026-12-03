@@ -10,14 +10,26 @@
  */
 
 import { analyseConcentration, type ConcentrationReport } from "./holders.js";
+import { compareEvents, type EventOrderKey } from "@bark/stream";
 
 /** The parts of an indexed event this module reads. */
-export interface MetricEvent {
+export interface MetricEvent extends Partial<Omit<EventOrderKey, "id" | "kind">> {
   id: string;
   kind: string;
   mint?: string;
   blockTime: number;
   payload: unknown;
+}
+
+/** Match candle ordering: block time first, then replay order for equal timestamps. */
+function compareTrades(a: MetricEvent, b: MetricEvent): number {
+  if (a.blockTime !== b.blockTime) return a.blockTime - b.blockTime;
+  // Lightweight records may lack a slot; sort unknown slots after known ones, with the
+  // shared deterministic fallback for missing transaction/occurrence metadata.
+  return compareEvents(
+    { ...a, kind: "trade", slot: a.slot ?? Infinity },
+    { ...b, kind: "trade", slot: b.slot ?? Infinity },
+  );
 }
 
 export interface TokenMetrics {
@@ -54,8 +66,8 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
   let last = 0;
   let high = -Infinity;
   let low = Infinity;
-  let firstAt: number | null = null;
-  let lastAt: number | null = null;
+  let firstTrade: MetricEvent | undefined;
+  let lastTrade: MetricEvent | undefined;
 
   for (const trade of trades) {
     const payload = trade.payload as
@@ -66,11 +78,14 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     const size = payload.baseSize ?? 0n;
     const quote = payload.quoteSize ?? 0n;
     volumeQuote += quote;
-    if (firstAt === null || trade.blockTime < firstAt) firstAt = trade.blockTime;
-    if (lastAt === null || trade.blockTime > lastAt) lastAt = trade.blockTime;
-
-    if (open === 0) open = payload.price;
-    last = payload.price;
+    if (firstTrade === undefined || compareTrades(trade, firstTrade) < 0) {
+      firstTrade = trade;
+      open = payload.price;
+    }
+    if (lastTrade === undefined || compareTrades(trade, lastTrade) >= 0) {
+      lastTrade = trade;
+      last = payload.price;
+    }
     if (payload.price > high) high = payload.price;
     if (payload.price < low) low = payload.price;
 
@@ -107,8 +122,8 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     attributed,
     unattributed,
     uniqueTraders: netByTrader.size,
-    firstTradeAt: firstAt,
-    lastTradeAt: lastAt,
+    firstTradeAt: firstTrade?.blockTime ?? null,
+    lastTradeAt: lastTrade?.blockTime ?? null,
     price: trades.length === 0 ? null : { open, last, high, low },
     concentration,
   };
