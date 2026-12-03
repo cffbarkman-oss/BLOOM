@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const CLI = fileURLToPath(new URL("../src/main.js", import.meta.url));
+const LARGE_AMOUNT = "9007199254740993";
+
+function runJson(args: string[], responses: Record<string, unknown>) {
+  // Mock every fetch in the child before the real CLI loads; never contact a provider.
+  const mock = `
+    const responses = ${JSON.stringify(responses)};
+    globalThis.fetch = async (input) => {
+      const url = new URL(input);
+      const endpoint = url.origin + url.pathname;
+      if (!Object.hasOwn(responses, endpoint)) throw new Error("unexpected fetch: " + endpoint);
+      return Response.json(responses[endpoint]);
+    };
+  `;
+  const preload = "data:text/javascript;base64," + Buffer.from(mock).toString("base64");
+  const result = spawnSync(process.execPath, [
+    "--import", preload, CLI, ...args, "--json",
+  ], { encoding: "utf8", timeout: 10_000, env: {} });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout);
+}
+
+test("capture JSON preserves exact trade and nested settlement amounts", async () => {
+  // Reuse the recorded sell event with a synthetic token amount above 2^53.
+  const { TRADE_CAPTURE } = await import(new URL("../../../pumpfun/dist/test/fixtures.js", import.meta.url).href) as {
+    TRADE_CAPTURE: { signature: string; slot: number; blockTime: number; tradeEventHex: string };
+  };
+  const event = Buffer.from(TRADE_CAPTURE.tradeEventHex, "hex");
+  event.writeBigUInt64LE(BigInt(LARGE_AMOUNT), 8 + 32 + 8); // discriminator, mint, SOL amount
+  const user = "HMjMJZsQp6ykQyNSk8ZdmcJnNg5w9tRdU3q1DG3sW4ag";
+  const recipient = "62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV";
+  const transaction = {
+    slot: TRADE_CAPTURE.slot,
+    blockTime: TRADE_CAPTURE.blockTime,
+    meta: {
+      err: null,
+      fee: 5_000,
+      preBalances: [1_000_000_000, 10_000_000],
+      postBalances: [2_523_511_448, 17_408_479],
+      logMessages: ["Program data: " + event.toString("base64")],
+    },
+    transaction: {
+      message: { accountKeys: [{ pubkey: user }, { pubkey: recipient }], instructions: [] },
+      signatures: [TRADE_CAPTURE.signature],
+    },
+  };
+  const output = runJson(["capture", TRADE_CAPTURE.signature, "--rpc", "https://rpc.invalid"], {
+    "https://rpc.invalid/": { jsonrpc: "2.0", id: 1, result: transaction },
+  });
+
+  assert.equal(output.parsed.slot, TRADE_CAPTURE.slot);
+  assert.equal(output.parsed.failed, false);
+  assert.equal(output.parsed.computeUnits, null);
+  assert.equal(output.parsed.trades.length, 1);
+  assert.equal(output.parsed.trades[0].tokenAmount, LARGE_AMOUNT);
+  assert.equal(output.parsed.trades[0].solAmount, "1559679685");
+  assert.equal(output.parsed.trades[0].cashback, "0");
+  assert.equal(output.parsed.trades[0].user, user);
+  assert.deepEqual(output.settlements, [{
+    signature: TRADE_CAPTURE.signature,
+    grossQuote: "1559679685",
+    userDelta: "1523511448",
+    totalCosts: "36168237",
+    credits: [{ address: recipient, delta: "7408479" }],
+    networkFee: "5000",
+  }]);
+});
+
+test("chain basis JSON preserves exact quote amounts", () => {
+  const output = runJson(["basis", "SOL/USDC", "--chain"], {
+    "https://api.backpack.exchange/api/v1/ticker": { symbol: "SOL_USDC", lastPrice: "75.5" },
+    "https://lite-api.jup.ag/swap/v1/quote": { inAmount: "1000000000", outAmount: LARGE_AMOUNT },
+  });
+
+  assert.deepEqual(output.quote, { inAmount: "1000000000", outAmount: LARGE_AMOUNT, slippageBps: 50 });
+  assert.equal(output.venueSymbol, "SOL_USDC");
+  assert.equal(output.venuePrice, 75.5);
+  assert.equal(output.reason, null);
+});

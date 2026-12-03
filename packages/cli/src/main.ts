@@ -161,6 +161,11 @@ function fail(message: string, code: number): never {
   process.exit(code);
 }
 
+/** Preserve exact base-unit amounts as decimal strings in JSON output. */
+function bigintReplacer(_key: string, value: unknown): unknown {
+  return typeof value === "bigint" ? value.toString() : value;
+}
+
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 
@@ -623,7 +628,7 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
         return;
       }
       if (json) {
-        process.stdout.write(JSON.stringify({ ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 }, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
+        process.stdout.write(JSON.stringify({ ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 }, capturedAt: new Date().toISOString() }, bigintReplacer, 2) + String.fromCharCode(10));
         return;
       }
       process.stdout.write(renderChainBasis(compared, { solIn: 1, slippageBps: 50 }, new Date().toISOString()) + String.fromCharCode(10));
@@ -649,7 +654,7 @@ async function runCapture(rpc: SolanaRpc, signature: string, json: boolean): Pro
   const settlements = parsed.trades.map((trade) => reconcileTrade(trade, transaction, parsed));
 
   if (json) {
-    process.stdout.write(JSON.stringify({ parsed, settlements }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ parsed, settlements }, bigintReplacer, 2) + String.fromCharCode(10));
     return;
   }
   process.stdout.write(renderTransaction(parsed, settlements) + String.fromCharCode(10));
