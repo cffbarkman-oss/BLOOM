@@ -119,3 +119,18 @@ test("does not claim a wallet again in a later disjoint run", () => {
     assert.equal(report.largestBundle, 2);
   }
 });
+
+test("a previously claimed wallet does not split a later shared-funder run", () => {
+  const report = detectBundles([
+    buy("a", 100, 1, 100n, "f"),
+    buy("b", 100, 2, 100n, "f"),
+    buy("c", 102, 1, 100n, "f"),
+    buy("a", 102, 2, 100n, "f"),
+    buy("d", 103, 1, 100n, "f"),
+  ]);
+  assert.deepEqual(report.bundles.map((bundle) => bundle.wallets), [["a", "b"], ["c", "d"]]);
+  assert.deepEqual(report.bundles.map((bundle) => bundle.tokens), [200n, 200n]);
+  assert.deepEqual(report.bundles[1]?.reasons, ["shared funding source", "adjacent slots"]);
+  assert.equal(report.bundledWallets, 4);
+  assert.equal(report.bundledTokenShare, 0.8);
+});

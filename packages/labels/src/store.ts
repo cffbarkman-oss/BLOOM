@@ -117,6 +117,10 @@ export class FileLabelStore {
     let duplicates = 0;
 
     for (const record of incoming) {
+      if (!isLabelRecord(record)) {
+        rejected.push({ code: "invalid-schema", message: "invalid or unsupported label schema" });
+        continue;
+      }
       const errors = validateLabel(record, now);
       if (errors.length > 0) {
         rejected.push(...errors);

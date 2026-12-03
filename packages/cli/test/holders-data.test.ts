@@ -107,3 +107,13 @@ test("holder shares use balances read with the resolved owner", async () => {
   ]), MINT);
   assert.deepEqual(facts, [{ address: OWNER, shareBps: 1000 }]);
 });
+
+test("resolved holder balances must not exceed the observed supply", async () => {
+  await assert.rejects(holderShares(source("100", [
+    { address: A, amount: "90", info: tokenAccount(OWNER, "120") },
+  ]), MINT), /holder balances exceed total supply/);
+  await assert.rejects(holderShares(source("100", [
+    { address: A, amount: "40", info: tokenAccount(OWNER, "60") },
+    { address: B, amount: "40", info: tokenAccount(B, "60") },
+  ]), MINT), /holder balances exceed total supply/);
+});

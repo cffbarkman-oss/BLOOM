@@ -143,13 +143,18 @@ export function detectBundles(buys: WalletBuy[], options: BundleOptions = {}): B
     const sorted = members.slice().sort(sortByEntry);
     let run: WalletBuy[] = [];
     for (const buy of sorted) {
+      // A wallet claimed by an earlier bundle must not interrupt a run of
+      // still-unclaimed wallets (as in the same-slot pass below).
+      if (claimed.has(buy.wallet)) {
+        continue;
+      }
       const previous = run[run.length - 1];
       const adjacent =
         previous !== undefined &&
         (buy.slot === previous.slot
           ? buy.txIndex - previous.txIndex <= maxTxGap
           : buy.slot - previous.slot <= slotWindow);
-      if (previous !== undefined && adjacent && !claimed.has(buy.wallet)) {
+      if (previous !== undefined && adjacent) {
         run.push(buy);
       } else {
         reportRun(run, true);

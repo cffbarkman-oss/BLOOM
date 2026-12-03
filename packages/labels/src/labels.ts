@@ -36,6 +36,7 @@ export interface LabelRecord {
 }
 
 export type LabelErrorCode =
+  | "invalid-schema"
   | "invalid-address"
   | "empty-label"
   | "empty-source"

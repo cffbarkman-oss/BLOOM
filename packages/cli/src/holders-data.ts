@@ -35,6 +35,7 @@ export async function holderShares(source: HolderSource, mint: string): Promise<
   if (accounts.length !== addresses.length) throw new Error("incomplete token account metadata for " + mint);
 
   const byOwner = new Map<string, bigint>();
+  let observed = 0n;
   for (const [index, address] of addresses.entries()) {
     const account = accounts[index];
     if (!account || account.executable || !isTokenProgram(account.owner)) {
@@ -53,9 +54,12 @@ export async function holderShares(source: HolderSource, mint: string): Promise<
     if (!decoded.mint.equals(mint)) throw new Error("token account mint mismatch for " + address);
     // Use the balance read with the owner, not a possibly stale balance from the largest list.
     if (decoded.amount <= 0n) continue;
+    observed += decoded.amount;
     const owner = decoded.owner.toBase58();
     byOwner.set(owner, (byOwner.get(owner) ?? 0n) + decoded.amount);
   }
+  // Supply and account metadata are separate observations; do not report impossible shares.
+  if (observed > total) throw new RangeError("holder balances exceed total supply");
   // Sum base units before rounding down to basis points.
   const facts: HolderFact[] = [...byOwner].map(([address, amount]) => ({ address, shareBps: Number((amount * 10_000n) / total) }));
   facts.sort((a, b) => b.shareBps - a.shareBps);

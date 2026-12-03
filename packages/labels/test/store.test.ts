@@ -173,6 +173,23 @@ test("invalid imported row shapes do not prevent loading valid labels", (t) => {
   assert.equal(readFileSync(file, "utf8"), content);
 });
 
+test("labels accepted on write must also satisfy the restored row schema", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const valid = label();
+  const versioned = { ...label({ observedAt: NOW - 10 }), schemaVersion: 2 };
+  const invalid = [label({ observedAt: NaN }), label({ observedAt: Infinity }), versioned];
+  const store = new FileLabelStore(file);
+  const result = store.add([...invalid, valid]);
+  assert.equal(result.added, 1);
+  assert.equal(result.duplicates, 0);
+  assert.deepEqual(result.rejected.map((error) => error.code), invalid.map(() => "invalid-schema"));
+  assert.deepEqual(store.all(), [valid]);
+  const reloaded = new FileLabelStore(file);
+  assert.deepEqual(reloaded.all(), store.all());
+  assert.deepEqual(reloaded.loadProblems(), []);
+});
+
 test("an invalid imported tail does not block a corrected label during recovery", (t) => {
   const file = path();
   t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
