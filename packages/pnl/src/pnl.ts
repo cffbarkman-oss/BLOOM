@@ -71,7 +71,6 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
     }
 
     let remaining = fill.baseSize;
-    let proceeds = fill.quoteSize;
     while (remaining > 0n && lots.length > 0) {
       const lot = lots[0]!;
       const take = remaining < lot.baseSize ? remaining : lot.baseSize;
@@ -80,17 +79,15 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
         take === lot.baseSize
           ? lot.quoteCost
           : (lot.quoteCost * take) / lot.baseSize;
-      const proceedsReleased =
-        take === fill.baseSize
-          ? proceeds
-          : (fill.quoteSize * take) / fill.baseSize;
-
-      realized += proceedsReleased - costReleased;
+      realized -= costReleased;
       lot.baseSize -= take;
       lot.quoteCost -= costReleased;
       remaining -= take;
       if (lot.baseSize === 0n) lots.shift();
     }
+
+    // Round proceeds once per fill, not once per lot, and credit only the matched base units.
+    realized += (fill.quoteSize * (fill.baseSize - remaining)) / fill.baseSize;
 
     if (remaining > 0n) {
       // a sell larger than recorded holdings means the history is incomplete; the honest answer is

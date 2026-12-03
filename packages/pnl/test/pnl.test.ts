@@ -39,6 +39,22 @@ test("a full sell realizes the difference", () => {
   assert.equal(position.realizedPnl, 500n);
 });
 
+test("a sell across multiple lots realizes all proceeds despite rounding", () => {
+  const position = computePosition(
+    [
+      fill({ id: "a", baseSize: 1n, quoteSize: 1n, at: 1_000 }),
+      fill({ id: "b", baseSize: 1n, quoteSize: 1n, at: 1_500 }),
+      fill({ id: "c", side: "sell", baseSize: 2n, quoteSize: 3n, at: 2_000 }),
+    ],
+    WALLET,
+    MINT,
+  );
+  assert.equal(position.baseHeld, 0n);
+  assert.equal(position.costBasis, 0n);
+  assert.equal(position.realizedPnl, 1n);
+  assert.equal(position.oversold, false);
+});
+
 test("a losing sell realizes a negative number", () => {
   const position = computePosition(
     [fill(), fill({ id: "f-2", side: "sell", baseSize: 100n, quoteSize: 600n, at: 2_000 })],
@@ -64,6 +80,22 @@ test("a partial sell consumes the oldest lot first", () => {
   assert.equal(position.realizedPnl, 3_000n - 2_500n);
 });
 
+test("a sell ending partway through a lot still realizes all proceeds", () => {
+  const position = computePosition(
+    [
+      fill({ id: "a", baseSize: 1n, quoteSize: 1n, at: 1_000 }),
+      fill({ id: "b", baseSize: 2n, quoteSize: 4n, at: 1_500 }),
+      fill({ id: "c", side: "sell", baseSize: 2n, quoteSize: 5n, at: 2_000 }),
+    ],
+    WALLET,
+    MINT,
+  );
+  assert.equal(position.baseHeld, 1n);
+  assert.equal(position.costBasis, 2n);
+  assert.equal(position.realizedPnl, 2n);
+  assert.equal(position.oversold, false);
+});
+
 test("selling more than was bought is flagged, not invented", () => {
   const position = computePosition(
     [fill(), fill({ id: "f-2", side: "sell", baseSize: 300n, quoteSize: 3_000n, at: 2_000 })],
@@ -72,6 +104,25 @@ test("selling more than was bought is flagged, not invented", () => {
   );
   assert.equal(position.oversold, true);
   assert.equal(position.baseHeld, 0n);
+});
+
+test("an oversold fill allocates only the proportional matched proceeds across lots", () => {
+  const position = computePosition(
+    [
+      fill({ id: "a", baseSize: 1n, quoteSize: 1n, at: 1_000 }),
+      fill({ id: "b", baseSize: 1n, quoteSize: 1n, at: 1_500 }),
+      fill({ id: "c", side: "sell", baseSize: 3n, quoteSize: 5n, at: 2_000 }),
+    ],
+    WALLET,
+    MINT,
+  );
+  assert.equal(position.oversold, true);
+  assert.equal(position.baseHeld, 0n);
+  assert.equal(position.costBasis, 0n);
+  // The two matched units receive floor(5 * 2 / 3) = 3 quote units, leaving 2 unmatched.
+  const matchedProceeds = position.realizedPnl + 2n;
+  assert.equal(matchedProceeds, 3n);
+  assert.equal(matchedProceeds + 2n, 5n);
 });
 
 test("fills are ordered by time, not by array position", () => {
