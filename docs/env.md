@@ -14,6 +14,8 @@ may itself contain a credential; never track actual values or put them in logs o
 | `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs` | Fetcher import throws if it or `BARK_ADDRESS` is missing or empty, before constructing the client. |
 | `BARK_ADDRESS` | `scripts/fetcher-rpc.mjs` | Same required-config check; this is a public address to observe, not a private key. |
 | `E2E_RPC_URL` | `scripts/e2e.mjs` (explicit `--live` branch) | The existing live mode defaults to a public RPC when unset. The default offline e2e run does not read this variable or call the network. |
+| `BARK_ENV` | `scripts/seed.mjs` | The offline synthetic seed refuses writes in production; an unset value is not a production safety designation. |
+| `BARK_DATA_DIR` | `scripts/seed.mjs` | Seed refuses a missing or empty target. Supply an explicit dedicated synthetic directory under an existing parent; only recognized synthetic data may be replaced. |
 
 The blank `E2E_RPC_URL` placeholder is not a usable URL. Do not run live mode for offline verification.
 

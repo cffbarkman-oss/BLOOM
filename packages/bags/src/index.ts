@@ -150,6 +150,9 @@ export function decodeDbcVirtualPool(data: Uint8Array): DbcVirtualPool {
   const offsets = DBC_VIRTUAL_POOL_OFFSETS;
   if (data.length < offsets.creator_quote_fee + 8) throw new MeteoraDecodeError("DBC virtual pool account is truncated: " + data.length + " bytes");
   if (hex(data, 0, 8) !== ACCOUNT_DISCRIMINATORS.virtualPool) throw new MeteoraDecodeError("Not a Meteora DBC VirtualPool account");
+  const isMigrated = data[offsets.is_migrated];
+  // The boolean projection knows only 0 and 1; an unsupported byte is not observed false.
+  if (isMigrated !== 0 && isMigrated !== 1) throw new MeteoraDecodeError("Unsupported DBC is_migrated flag: " + isMigrated);
   return {
     config: pubkey(data, offsets.config),
     creator: pubkey(data, offsets.creator),
@@ -159,7 +162,7 @@ export function decodeDbcVirtualPool(data: Uint8Array): DbcVirtualPool {
     baseReserve: u64(data, offsets.base_reserve),
     quoteReserve: u64(data, offsets.quote_reserve),
     sqrtPrice: u128(data, offsets.sqrt_price),
-    isMigrated: (data[offsets.is_migrated] as number) === 1,
+    isMigrated: isMigrated === 1,
     migrationProgress: data[offsets.migration_progress] as number,
     creatorBaseFee: u64(data, offsets.creator_base_fee),
     creatorQuoteFee: u64(data, offsets.creator_quote_fee),

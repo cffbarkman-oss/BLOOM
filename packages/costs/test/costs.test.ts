@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import fc from "fast-check";
 import {
   HELIUS_PLANS,
   HELIUS_ADDITIONAL_CREDITS_USD_PER_MILLION,
@@ -107,6 +108,88 @@ test("unavailable or non-finite RPC usage is rejected rather than priced as zero
   for (const calls of [NaN, Infinity, -Infinity]) {
     assert.throws(() => monthlyCost(profile({ rpcCallsPerMonth: calls })), /finite|negative/);
   }
+});
+
+test("RPC overage rounds up at single-credit and whole-dollar boundaries", () => {
+  for (const [included, baseUsd, streaming] of [
+    [10_000_000, 49, false],
+    [100_000_000, 499, true],
+    [200_000_000, 999, true],
+  ] as const) {
+    for (const [extra, roundedOverage] of [
+      [0, 0],
+      [0.25, 1],
+      [1, 1],
+      [199_999, 1],
+      [200_000, 1],
+      [200_001, 2],
+    ] as const) {
+      const rpc = monthlyCost(profile({ rpcCallsPerMonth: included + extra, streaming }))
+        .lines.find((l) => l.name === "rpc");
+      assert.ok(rpc);
+      assert.equal(rpc.usdPerMonth, baseUsd + roundedOverage, `included=${included}, extra=${extra}`);
+      assert.equal(rpc.basis, extra === 0 ? "published" : "estimate");
+    }
+  }
+});
+
+test("one additional credit still rounds up at large safe integer usage", () => {
+  // Upper end of the exactly representable integer call counts, at a whole-dollar boundary.
+  const boundary = 9_007_199_254_600_000;
+  for (const calls of [boundary - 1, boundary, boundary + 1, Number.MAX_SAFE_INTEGER]) {
+    const billable = BigInt(calls) - 200_000_000n;
+    // $5/M is exactly $1 per 200,000 credits. Round up in integer arithmetic as the oracle.
+    const expected = 999 + Number((billable + 199_999n) / 200_000n);
+    const rpc = monthlyCost(profile({ rpcCallsPerMonth: calls })).lines.find((l) => l.name === "rpc");
+    assert.ok(rpc);
+    assert.equal(rpc.usdPerMonth, expected, `calls=${calls}`);
+  }
+});
+
+test("RPC estimates outside the safe numeric range or absent are refused, while zero is observed", () => {
+  for (const invalid of [undefined, null, "0", Number.MAX_SAFE_INTEGER + 1, Number.MAX_VALUE]) {
+    assert.throws(() => monthlyCost(profile({ rpcCallsPerMonth: invalid as number })), /RPC call estimate/);
+  }
+  const rpc = monthlyCost(profile({ rpcCallsPerMonth: 0 })).lines.find((l) => l.name === "rpc");
+  assert.ok(rpc);
+  assert.equal(rpc.usdPerMonth, 49);
+  assert.equal(rpc.basis, "published");
+});
+
+test("unknown or malformed mainnet streaming eligibility is not treated as a boolean", () => {
+  for (const invalid of [undefined, null, "", "false", 0, 1]) {
+    assert.throws(() => monthlyCost(profile({ streaming: invalid as unknown as boolean })), /streaming/i);
+  }
+});
+
+test("modelled Helius cost is the cheapest eligible subscription with exact overage and estimate share", () => {
+  // Reference amounts expressed in 1/200,000 USD units, using the dated snapshot as
+  // an independent oracle. Choose by cost, then by larger allocation, not by the
+  // production implementation's call-count thresholds.
+  const plans = [
+    { name: "Developer", usd: 49n, credits: 10_000_000n, mainnet: false },
+    { name: "Business", usd: 499n, credits: 100_000_000n, mainnet: true },
+    { name: "Professional", usd: 999n, credits: 200_000_000n, mainnet: true },
+  ] as const;
+  fc.assert(fc.property(fc.integer({ min: 0, max: 300_000_000 }), fc.boolean(), (calls, streaming) => {
+    const candidates = plans.filter((plan) => !streaming || plan.mainnet).map((plan) => {
+      const extra = BigInt(calls) > plan.credits ? BigInt(calls) - plan.credits : 0n;
+      return { plan, extra, cost: plan.usd * 200_000n + extra };
+    });
+    const cheapest = candidates.reduce((best, next) =>
+      next.cost < best.cost || (next.cost === best.cost && next.plan.credits > best.plan.credits) ? next : best);
+    const expectedUsd = Number((cheapest.cost + 199_999n) / 200_000n);
+    const report = monthlyCost(profile({ rpcCallsPerMonth: calls, streaming }));
+    const rpc = report.lines.find((l) => l.name === "rpc");
+    assert.ok(rpc);
+    assert.match(rpc.detail, new RegExp(`Helius ${cheapest.plan.name}:`));
+    assert.equal(rpc.usdPerMonth, expectedUsd);
+    assert.equal(rpc.basis, cheapest.extra === 0n ? "published" : "estimate");
+    assert.equal(report.lines.length, 3, "one RPC subscription, wallets, and hosting");
+    assert.equal(report.totalUsd, expectedUsd + 150);
+    assert.equal(report.estimatedShare, (150 + (cheapest.extra > 0n ? expectedUsd : 0)) / report.totalUsd);
+    if (streaming) assert.match(rpc.detail, /streaming traffic credits unavailable/);
+  }), { seed: 20261204, numRuns: 200 });
 });
 
 test("the signature-heavy wallet vendor dominates at trading intensity", () => {

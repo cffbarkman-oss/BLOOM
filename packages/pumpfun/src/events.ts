@@ -214,7 +214,8 @@ export function decodeTradeEvent(data: Uint8Array): TradeEvent {
     creatorFeeUnclaimed: reader.u64(),
     quoteTransferFee: readOptionalU64(reader, "quote_transfer_fee"),
     block0Fee: readOptionalU64(reader, "block0_fee"),
-    trailing: reader.rest(),
+    // Buffer.slice can alias caller memory; keep the returned evidence independent.
+    trailing: reader.rest().map((byte) => byte),
   };
 
   return event;

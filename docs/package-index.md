@@ -29,11 +29,11 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 21 | - | #18 |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 21 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
-| @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 10 | @bark/solana | #1 |
+| @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 18 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 17 | @bark/launch | #11 |
-| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 78 | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues | - |
+| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 80 | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project announcements, chat, attribution and auditable moderation. | 33 | @bark/project, @bark/api | - |
-| @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 13 | @bark/embedded | - |
+| @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 20 | - | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 11 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
@@ -55,11 +55,11 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 21 | - | #17 |
 | @bark/project | Launchpad project domain, structural validation and append-only repositories. | 50 | - | - |
 | @bark/projection | Offline fixture replay into evidence-qualified project and discovery read models. | 27 | @bark/stream, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel | - |
-| @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 75 | @bark/solana | #1, #14 |
+| @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 84 | @bark/solana | #1, #14 |
 | @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 36 | @bark/solana | #1, #15 |
 | @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 46 | - | - |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 21 | - | #8, #12 |
-| @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 11 | @bark/solana | - |
+| @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 12 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 22 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 14 | - | - |
 | @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 82 | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/telemetry, @bark/tokenpage | #18, #24 |
@@ -70,7 +70,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/telemetry | Order timing spans and percentile summaries: measuring the latency users feel. | 7 | - | #20 |
 | @bark/tokenpage | The token page view-model: one typed object every surface renders. | 35 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
-| @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 120 | @bark/solana | #2, #23 |
+| @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 121 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 47 packages, 1524 tests.
+**Totals:** 47 packages, 1550 tests.

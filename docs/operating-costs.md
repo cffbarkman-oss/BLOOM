@@ -78,7 +78,10 @@ becomes larger than every infrastructure decision combined.
 
 ## Tests
 
-Thirteen tests: the dated plan terms, RPC minimum and additional-credit rate, equal-cost tier
+Eighteen tests: the dated plan terms, RPC minimum and additional-credit rate, equal-cost tier
 boundaries, mainnet gRPC eligibility without double billing, the optional data add-on distinction,
 three published sender tiers and the negotiated flag above them, estimate share, wallet cost
-dominance, invalid usage refusal and the total being the rounded-up sum of its lines.
+dominance, invalid usage refusal and the total being the rounded-up sum of its lines. The
+additional Helius cases cover fractional and single-credit rounding, safe-number limits,
+unavailable streaming eligibility, and a seeded comparison with an independent bigint cost
+oracle across eligible plans.

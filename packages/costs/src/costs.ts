@@ -14,7 +14,8 @@ import { estimateMonthlyCost } from "@bark/embedded";
 export interface Profile {
   traders: number;
   signaturesPerTraderPerDay: number;
-  /** RPC calls per month, all sources. For Helius budgeting, assume one credit per call. */
+  /** RPC calls per month, all sources; finite estimate within the safe numeric range.
+   * For Helius budgeting, assume one credit per call. */
   rpcCallsPerMonth: number;
   /** Peak transactions per second submitted. Zero means no sender subscription. */
   senderTpsPeak: number;
@@ -76,7 +77,10 @@ export function monthlyCost(profile: Profile): CostReport {
   if (profile.traders < 0 || profile.rpcCallsPerMonth < 0 || profile.senderTpsPeak < 0) {
     throw new Error("usage cannot be negative");
   }
-  if (!Number.isFinite(profile.rpcCallsPerMonth)) throw new Error("RPC call estimate must be finite");
+  if (!Number.isFinite(profile.rpcCallsPerMonth) || profile.rpcCallsPerMonth > Number.MAX_SAFE_INTEGER) {
+    throw new Error("RPC call estimate must be finite and within the safe numeric range");
+  }
+  if (typeof profile.streaming !== "boolean") throw new Error("mainnet streaming requirement must be a boolean");
 
   const lines: LineItem[] = [];
 
@@ -85,12 +89,15 @@ export function monthlyCost(profile: Profile): CostReport {
   const credits = profile.rpcCallsPerMonth;
   const planName = heliusPlan(credits, profile.streaming);
   const plan = HELIUS_PLANS[planName];
-  const billableMillions = Math.max(0, credits - plan.includedCredits) / 1_000_000;
-  const rpc = plan.usdPerMonth + billableMillions * HELIUS_ADDITIONAL_CREDITS_USD_PER_MILLION;
+  const billableCredits = Math.max(0, credits - plan.includedCredits);
+  // At $5/M, each 200,000 extra credits costs one dollar. Divide once and round
+  // the overage before adding the integer base fee, retaining single-credit precision.
+  const creditsPerDollar = 1_000_000 / HELIUS_ADDITIONAL_CREDITS_USD_PER_MILLION;
+  const rpc = plan.usdPerMonth + Math.ceil(billableCredits / creditsPerDollar);
   lines.push({
     name: "rpc",
-    usdPerMonth: Math.ceil(rpc),
-    basis: billableMillions > 0 ? "estimate" : "published",
+    usdPerMonth: rpc,
+    basis: billableCredits > 0 ? "estimate" : "published",
     detail: `Helius ${planName}: $${plan.usdPerMonth}/month, ${plan.includedCredits / 1_000_000}M credits; ` +
       `gRPC ${plan.grpc}; $5 per million additional credits; assumes 1 credit per RPC call` +
       (profile.streaming ? "; mainnet gRPC access included, streaming traffic credits unavailable (not included in estimate)" : ""),

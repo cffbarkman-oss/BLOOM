@@ -160,3 +160,64 @@ No STOP condition encountered. All required verifications passed. No UI, transac
 execution, signing, wallet, liquidity or migration execution changes. No prohibited code or
 secrets introduced. The branch was not created or switched; `.git` is read-only in this runner.
 No staging, commit or push was attempted. The runner will commit the working-tree changes.
+
+## Harden notes (Codex, 2026-12-04)
+
+Reviewed prompt 00's diff (`23e37ad..09f06b7`) and subsequent history through the completed
+loop at `cedb560` (the requested `cedb560..HEAD` diff was empty at entry). Decoder/cost sources
+were unchanged by later prompts; the solution references, example environment and counts had
+subsequent additions. The recorded entry suite was 1,524 tests (1,478 pass, 46 TODO).
+
+**Tests added (26, all passing):**
+
+- `packages/cli/test/hygiene.test.ts` (2): all workspace projects referenced exactly once;
+  blank-only, unique environment placeholders with documented application names.
+- `packages/rpc/test/fetcher-config.test.ts` (1): absent/empty URL or address fails on import,
+  both present succeeds, in fresh child processes with isolated synthetic configuration.
+- `packages/venues/test/credentials.test.ts` (1): all documented read-only key-gated requests
+  and the Helius constructor reject absent/empty credentials without invoking the mock fetch.
+- `packages/pumpfun/test/decoder-drift.test.ts` (9): every short account length, original vs
+  current extension availability, Global initialization, exact u64 boundaries, variable event
+  string/shareholder prefixes, partial fee fields, independent retained tails for all three decoders.
+- `packages/bags/test/account-prefix.synthetic.test.ts` (7): seeded u64/u128 properties for both
+  decoders across minimum/full/future lengths and subviews, every too-short prefix, discriminator
+  separation, supported/unsupported DBC flags, and no circuit-breaker inference from pool_status.
+  `packages/bags/test/idl-offsets.test.ts` (1): independent nested-struct, explicit-padding and
+  fixed-array size/offset checks.
+- `packages/costs/test/costs.test.ts` (5): single/fractional-credit and dollar-boundary rounding,
+  upper safe-integer precision, missing/oversized usage vs observed zero, unknown streaming
+  eligibility, seeded 200-case comparison with an independent bigint eligible-plan oracle.
+
+**Bugs fixed (regressions failed before the fixes):**
+
+- `packages/pumpfun/src/accounts.ts:167,285`, `packages/pumpfun/src/events.ts:218`: retained
+  tails from Buffer input aliased caller memory; copy locally so later reads/mutations cannot
+  change earlier decoded evidence. No parsing or arithmetic changes outside these tails.
+- `packages/bags/src/index.ts:153–165`: unsupported DBC flag bytes were silently reported as
+  false. The read-only decoder now refuses these bytes, without changing migration logic.
+- `packages/costs/src/costs.ts:80–83,92–100`: reject out-of-safe-range estimates and missing
+  or non-boolean streaming eligibility; round the modelled overage before adding the base
+  subscription, avoiding a demonstrated one-dollar understatement at large exact call counts.
+  Dated prices and the one-credit-per-call assumption are unchanged.
+- `docs/env.md:17–18`: the two later seed placeholders lacked documentation; added their
+  reader and refusal behavior after the new hygiene test failed. Seed code unchanged.
+
+**Documented-only / still open:** Q01 remains undecided and the Block 0 tax quote TODO is
+unchanged. Recognized historical byte lengths cannot by themselves distinguish a genuinely
+historical record from an input truncated exactly at that boundary; extension data remains
+null, not zero. Legacy v1 curve placeholders, legacy trade body length ambiguity (161 vs
+169 from the shared prefix plus both fee fields), and old Number conversions need separate evidence and
+review; no money-critical change attempted. DAMM circuit-breaker bitmask remains undocumented
+and TODO; known-prefix decoding asserts only the fields read, not pool safety. Actual metered
+RPC/streaming usage and human label audit remain unavailable. Pre-existing out-of-scope sender
+negotiated-price zero estimate, missing/non-finite sender usage and malformed wallet usage
+handling were not changed; no new claims of complete cost or safety. The fixed-width IDL
+walker is still only for the pinned excerpts, not a general IDL validator.
+
+**Verification:** regenerated with `node scripts/index.mjs`, refreshed cost/state count prose.
+`npm run build && npm test && npm run typecheck` passed: 1,550 registered, 1,504 passed, 46
+unchanged TODO, zero failed/skipped/cancelled (47 workspaces). `npm run test:system` passed
+21/21; `node scripts/meteora-offsets.mjs` still yields 1,112/424 bytes. Checked ignore rules
+with names only: `.env` and `.env.*` remain ignored and `.env.example` is not ignored.
+No existing tests weakened, no new dependencies, secrets, external requests, financial
+effects or Git writes. No STOP condition.

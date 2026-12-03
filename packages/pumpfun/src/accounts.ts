@@ -163,7 +163,8 @@ export function decodeBondingCurve(
     postCompleteQuoteIn,
     createdAtSlot,
     taxExemptCreator,
-    trailing: reader.rest(),
+    // Buffer.slice can alias caller memory; keep the returned evidence independent.
+    trailing: reader.rest().map((byte) => byte),
     ...state,
   };
 }
@@ -280,6 +281,7 @@ export function decodeGlobalConfig(
     ...config,
     minConfigurableCreatorFeeBps: hasExtension ? reader.u64() : null,
     block0TaxBps: hasExtension ? reader.u64() : null,
-    trailing: reader.rest(),
+    // Buffer.slice can alias caller memory; keep the returned evidence independent.
+    trailing: reader.rest().map((byte) => byte),
   };
 }
