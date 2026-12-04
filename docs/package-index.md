@@ -31,7 +31,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 27 | @bark/launch | #11 |
-| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 166 | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
+| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 185 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 62 | @bark/project, @bark/api | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 46 | @bark/frontier | - |
@@ -41,7 +41,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 42 | - | - |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
 | @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 3 | - | - |
-| @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 47 | - | - |
+| @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 48 | - | - |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 15 | @bark/stream | #24 |
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 40 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
@@ -75,4 +75,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 160 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 49 packages, 2475 tests.
+**Totals:** 49 packages, 2495 tests.

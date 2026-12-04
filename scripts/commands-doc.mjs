@@ -3,7 +3,7 @@
  * The command reference, generated from the CLI's own usage text.
  *
  * The README described an earlier shape of the project, and no check could notice. This reads the
- * commands out of the legacy main.ts and read-only project-cmd.ts usage blocks, describes each
+ * commands out of the legacy main.ts and the isolated read-only usage blocks, describes each
  * from docs/commands.json, and fails when
  * either list has something the other does not.
  *
@@ -17,6 +17,7 @@ const ROOT = process.cwd();
 const NL = String.fromCharCode(10);
 const mainPath = join(ROOT, "packages/cli/src/main.ts");
 const projectPath = join(ROOT, "packages/cli/src/project-cmd.ts");
+const readPath = join(ROOT, "packages/cli/src/read-cmd.ts");
 const entryPath = join(ROOT, "packages/cli/src/entry.ts");
 const metaPath = join(ROOT, "docs/commands.json");
 const targetPath = join(ROOT, "docs/commands.md");
@@ -35,12 +36,14 @@ function usageCommands(source, usageName) {
 const mainSource = readFileSync(mainPath, "utf8");
 const projectSource = readFileSync(projectPath, "utf8");
 const projectUsage = usageCommands(projectSource, "PROJECT_USAGE");
-const usage = [...usageCommands(mainSource, "USAGE"), ...projectUsage];
+const readSource = readFileSync(readPath, "utf8");
+const readUsage = usageCommands(readSource, "READ_USAGE");
+const usage = [...usageCommands(mainSource, "USAGE"), ...projectUsage, ...readUsage];
 const meta = JSON.parse(readFileSync(metaPath, "utf8"));
 const problems = [];
 const entrySource = readFileSync(entryPath, "utf8");
-for (const name of projectUsage) {
-  if (!entrySource.includes('command === "' + name + '"')) problems.push("project command is not dispatched by CLI entry: " + name);
+for (const name of [...projectUsage, ...readUsage]) {
+  if (!entrySource.includes('command === "' + name + '"')) problems.push("read-only command is not dispatched by CLI entry: " + name);
 }
 for (const name of usage.filter((name, i) => usage.indexOf(name) !== i)) problems.push("duplicate CLI usage command: " + name);
 const described = new Map(meta.commands.map((command) => [command.name, command]));
@@ -102,10 +105,47 @@ function checkGuard(name, guardedSource, sources) {
   for (const flag of guarded) if (!used.has(flag)) problems.push(name + " guard knows " + flag + " but no source uses it");
 }
 const legacySources = readdirSync(join(ROOT, "packages/cli/src"))
-  .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "entry.ts")
+  .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts")
   .map(name => readFileSync(join(ROOT, "packages/cli/src", name), "utf8"));
 checkGuard("main.ts", mainSource, legacySources);
 checkGuard("project-cmd.ts", projectSource, [projectSource, entrySource]);
+// The new command-specific node:util parser has an explicit allowlist per
+// subcommand. Match its schemas to usage, docs, and each JSON harness case.
+const readLines = [...readSource.matchAll(/"  bark-recon ([a-z]+) ([a-z]+)([^"]*)"/g)];
+const schemaLines = [...readSource.matchAll(/^  "([a-z]+ [a-z]+)": \{ count: \d+, options: (.*) \},$/gm)];
+const schemaByName = new Map(schemaLines.map(match => [match[1], match[2]]));
+const usagePairs = readLines.map(match => match[1] + " " + match[2]);
+const jsonPairs = new Set([...harness.matchAll(/args: \["([a-z]+)", "([a-z]+)"[^\]]*\][^}]*jsonKeys/g)]
+  .map(match => match[1] + " " + match[2]));
+const sharedFlags = (name) => {
+  const line = new RegExp("const " + name + " = \\{([^\\n]+)").exec(readSource)?.[1] ?? "";
+  return [...line.matchAll(/(?:"([a-z-]+)"|([a-z-]+)): \{ type: "(?:string|boolean)"/g)]
+    .map(match => "--" + (match[1] ?? match[2])).filter(flag => flag !== "--help");
+};
+const same = (a, b) => JSON.stringify([...new Set(a)].sort()) === JSON.stringify([...new Set(b)].sort());
+if (!readSource.includes('from "node:util"') || !/parseArgs\(\{[^}]*strict: true/.test(readSource)) {
+  problems.push("read-cmd.ts must use strict node:util parseArgs");
+}
+if (!same(usagePairs, schemaByName.keys()) || usagePairs.length !== new Set(usagePairs).size ||
+    schemaLines.length !== schemaByName.size) problems.push("read-only usage and parser subcommands differ");
+for (const [, command, subcommand, flags] of readLines) {
+  const pair = command + " " + subcommand;
+  const schema = schemaByName.get(pair) ?? "";
+  const parserFlags = [...sharedFlags("outputOptions"), ...(schema.includes("dataOptions") ? sharedFlags("dataOptions") : []),
+    ...[...schema.matchAll(/([a-z-]+): \{ type: "(?:string|boolean)"/g)].map(match => "--" + match[1])];
+  if (!same(parserFlags, flags.match(/--[a-z-]+/g) ?? [])) problems.push(pair + " parser/usage flag mismatch");
+  if (!jsonPairs.has(pair)) problems.push(pair + " lacks a JSON shape case");
+}
+for (const name of readUsage) {
+  const command = described.get(name);
+  if (!command) continue;
+  const lines = readLines.filter(match => match[1] === name);
+  if (!same(command.subcommands ?? [], lines.map(match => match[2]))) problems.push(name + " docs subcommands differ from usage");
+  if (!same(command.flags.flatMap(flag => flag.match(/--[a-z-]+/g) ?? []),
+    lines.flatMap(match => match[3].match(/--[a-z-]+/g) ?? []))) problems.push(name + " docs flags differ from usage");
+  if (!same(Object.keys(command.exits), ["0", "2", "3", "4"])) problems.push(name + " read exit codes differ from contract");
+}
+
 
 const out = [
   "# Commands",
@@ -128,11 +168,13 @@ for (const command of meta.commands) {
     "## " + command.name,
     "",
     "    " + command.example,
+    ...(command.examples ?? []).map(example => "    " + example),
     "",
     "**Flags:** " + command.flags.map((flag) => flag).join(" · "),
     "",
     "**Exit codes:** " + Object.entries(command.exits).map(([code, meaning]) => code + " " + meaning).join(" · "),
     ...(command.json !== undefined ? ["**JSON shape:** " + (command.json.covered ? "checked in the CLI harness" : "not checked: " + command.json.why)] : []),
+    ...(command.notes ? ["", command.notes] : []),
   );
 }
 

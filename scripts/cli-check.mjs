@@ -13,7 +13,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -100,6 +100,23 @@ const projectFixture = write("project-events.synthetic.json", JSON.stringify({
 }));
 const projectData = join(DIR, "project-index");
 
+const seedDir = join(DIR, "read-seed");
+const seeded = spawnSync(process.execPath, [join(ROOT, "scripts/seed.mjs")], {
+  cwd: ROOT, encoding: "utf8", env: { ...process.env, BARK_ENV: "simulation", BARK_DATA_DIR: seedDir },
+  timeout: 60_000,
+});
+if (seeded.status !== 0) throw new Error("CLI harness synthetic seed failed");
+const markerless = join(DIR, "markerless");
+mkdirSync(markerless);
+const markerlessData = JSON.parse(readFileSync(join(seedDir, "dataset.synthetic.json"), "utf8"));
+delete markerlessData.synthetic;
+writeFileSync(join(markerless, "dataset.synthetic.json"), JSON.stringify(markerlessData));
+const seedProject = "SYNTHETIC-seed-13-project-curve-trading";
+const seedMint = "SYNTHETIC-seed-13-token-curve-trading";
+const seedDeveloper = "SYNTHETIC-seed-13-address-developer";
+const seedBeneficiary = "SYNTHETIC-seed-13-beneficiary-launch";
+const seedCase = "SYNTHETIC-seed-13-case-launch";
+
 const cases = [
   { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
   { name: "help includes the read-only project usage", args: ["--help"], code: 0, contains: "project-index --source fixtures|rpc" },
@@ -166,6 +183,22 @@ const cases = [
   { name: "project-status reads persisted project evidence", args: ["project-status", "synthetic-project", "--data-dir", projectData, "--json"], code: 0, jsonKeys: ["synthetic", "projectId", "confirmed", "finalized", "coverage", "lifecycleFinality"] },
   { name: "project-status missing project is unknown", args: ["project-status", "missing-project", "--data-dir", projectData], code: 1, contains: "status unknown" },
   { name: "project-index RPC path fails closed", args: ["project-index", "--source", "rpc", "--from", "1", "--to", "1", "--data-dir", projectData], code: 1, contains: "no RPC read or checkpoint attempted" },
+  { name: "help includes read tools", args: ["--help"], code: 0, contains: "seed inspect" },
+  { name: "project list JSON", args: ["project", "list", "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "asOf", "coverage", "total", "rows"] },
+  { name: "project show JSON", args: ["project", "show", seedProject, "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "asOf", "coverage", "project"] },
+  { name: "discovery list JSON", args: ["discovery", "list", "--group", "near-graduation", "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "asOf", "coverage", "group", "basis", "total", "rows"] },
+  { name: "token evidence JSON", args: ["evidence", "token", seedMint, "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "subject", "status", "bundles", "coverage"] },
+  { name: "creator evidence JSON", args: ["evidence", "creator", seedDeveloper, "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "subject", "status", "bundles", "coverage"] },
+  { name: "ledger status JSON", args: ["ledger", "status", seedProject, seedBeneficiary, "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "projectId", "beneficiary", "basis", "status", "facts", "coverage"] },
+  { name: "support case JSON", args: ["support", "case", seedCase, "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "case", "coverage"] },
+  { name: "harness selected offline scenario JSON", args: ["harness", "run", "--scenario", "missing-evidence", "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "label", "config", "scenarioCount", "passes", "checkedAssertions", "results", "notCovered"] },
+  { name: "seed inspect JSON", args: ["seed", "inspect", "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "schemaVersion", "seed", "counts", "coverage"] },
+  { name: "frontier todos JSON", args: ["frontier", "todos", "--json"], code: 0, jsonKeys: ["count", "rows"] },
+  { name: "project table shows unknown", args: ["project", "list", "--data-dir", seedDir], code: 0, contains: "unknown" },
+  { name: "read command disallows foreign flag", args: ["project", "list", "--data-dir", seedDir, "--rpc", "ignored"], code: 2, contains: "Invalid or unknown option" },
+  { name: "discovery rejects invalid numeric limit", args: ["discovery", "list", "--group", "new", "--limit", "NaN", "--data-dir", seedDir], code: 2, contains: "--limit must be" },
+  { name: "missing seed is unavailable", args: ["seed", "inspect", "--data-dir", join(DIR, "absent")], code: 3, contains: "unavailable" },
+  { name: "missing synthetic marker refused", args: ["seed", "inspect", "--data-dir", markerless], code: 4, contains: "synthetic marker" },
 ];
 
 const failures = [];

@@ -46,3 +46,4 @@ export function frontierDeny(item: FrontierItem, reason?: string): FrontierDenia
     reason: reason === undefined ? marker(item) : `${marker(item)}: ${reason}`,
   };
 }
+export * from "./registry.js";

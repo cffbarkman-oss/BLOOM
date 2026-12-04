@@ -456,6 +456,206 @@
       "json": {
         "covered": true
       }
+    },
+    {
+      "name": "project",
+      "subcommands": [
+        "list",
+        "show"
+      ],
+      "summary": "List or show supplied synthetic projects, requested supply and distinct unknown actual stage/finality",
+      "flags": [
+        "--limit <n> (list only)",
+        "--data-dir <dir>",
+        "--allow-real-data",
+        "--json"
+      ],
+      "exits": {
+        "0": "read completed",
+        "2": "usage error",
+        "3": "data unavailable",
+        "4": "integrity failure or synthetic marker refusal"
+      },
+      "example": "bark-recon project list --data-dir <dir>",
+      "json": {
+        "covered": true
+      },
+      "notes": "Limit is an integer 1–1000; totals refer only to stored samples. Amounts use decimal-string base units, mint (null if unknown), decimals and asset identity. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.",
+      "examples": [
+        "bark-recon project show <projectId> --data-dir <dir> --json"
+      ]
+    },
+    {
+      "name": "discovery",
+      "subcommands": [
+        "list"
+      ],
+      "summary": "List synthetic projects grouped by canned stage labels, never confirmed or finalized status",
+      "flags": [
+        "--group new|near-graduation|graduated",
+        "--limit <n>",
+        "--data-dir <dir>",
+        "--allow-real-data",
+        "--json"
+      ],
+      "exits": {
+        "0": "read completed",
+        "2": "usage error",
+        "3": "data unavailable",
+        "4": "integrity failure or synthetic marker refusal"
+      },
+      "example": "bark-recon discovery list --group new --data-dir <dir>",
+      "json": {
+        "covered": true
+      },
+      "notes": "Required group; new = published/curve-trading, near-graduation = graduation-pending/migrating, graduated = graduated. No inferred age, threshold, migration or finality. Limit is an integer 1–1000. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.",
+      "examples": [
+        "bark-recon discovery list --group near-graduation --data-dir <dir> --json"
+      ]
+    },
+    {
+      "name": "evidence",
+      "subcommands": [
+        "token",
+        "creator"
+      ],
+      "summary": "Read token or developer-address evidence bundles with source, state and coverage",
+      "flags": [
+        "--data-dir <dir>",
+        "--allow-real-data",
+        "--json"
+      ],
+      "exits": {
+        "0": "read completed",
+        "2": "usage error",
+        "3": "data unavailable",
+        "4": "integrity failure or synthetic marker refusal"
+      },
+      "example": "bark-recon evidence token <mint> --data-dir <dir>",
+      "json": {
+        "covered": true
+      },
+      "notes": "Creator is an explicit developer wallet subject, never inferred from a project creator ID. Missing subject evidence yields unknown (exit 3). Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.",
+      "examples": [
+        "bark-recon evidence creator <address> --data-dir <dir> --json"
+      ]
+    },
+    {
+      "name": "ledger",
+      "subcommands": [
+        "status"
+      ],
+      "summary": "Read supplied ledger journal/receipt record presence using claimStatus; never compute entitlement or payment",
+      "flags": [
+        "--data-dir <dir>",
+        "--allow-real-data",
+        "--json"
+      ],
+      "exits": {
+        "0": "read completed",
+        "2": "usage error",
+        "3": "data unavailable",
+        "4": "integrity failure or synthetic marker refusal"
+      },
+      "example": "bark-recon ledger status <projectId> <beneficiary> --data-dir <dir> --json",
+      "json": {
+        "covered": true
+      },
+      "notes": "The seed v2 includes a supplied receipt; an optional ledger.synthetic.jsonl in the same directory, read through the ledger codec/store, takes precedence (never merged). Unmarked or corrupt records are refused. No record match is unknown; missing ledger data is unavailable (exit 3). Record presence does not imply settlement or claimability. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed."
+    },
+    {
+      "name": "support",
+      "subcommands": [
+        "case"
+      ],
+      "summary": "Read a supplied support case and audit entries; financial impact may be unknown",
+      "flags": [
+        "--data-dir <dir>",
+        "--allow-real-data",
+        "--json"
+      ],
+      "exits": {
+        "0": "read completed",
+        "2": "usage error",
+        "3": "data unavailable",
+        "4": "integrity failure or synthetic marker refusal"
+      },
+      "example": "bark-recon support case <id> --data-dir <dir> --json",
+      "json": {
+        "covered": true
+      },
+      "notes": "Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed."
+    },
+    {
+      "name": "harness",
+      "subcommands": [
+        "run"
+      ],
+      "summary": "Run existing synthetic harness scenarios and show assertions and not-covered frontier items",
+      "flags": [
+        "--scenario <id>",
+        "--data-dir <dir>",
+        "--allow-real-data",
+        "--json"
+      ],
+      "exits": {
+        "0": "read completed",
+        "2": "usage error",
+        "3": "data unavailable",
+        "4": "integrity failure or synthetic marker refusal"
+      },
+      "example": "bark-recon harness run --scenario missing-evidence --data-dir <dir> --json",
+      "json": {
+        "covered": true
+      },
+      "notes": "Without a data directory uses the bundled synthetic config; with a directory uses its validated seed config. Omit --scenario for all existing scenarios (two use isolated loopback synthetic server checks); no external provider, write RPC or signing. Not-covered is not a passed financial effect. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.",
+      "examples": [
+        "bark-recon harness run"
+      ]
+    },
+    {
+      "name": "seed",
+      "subcommands": [
+        "inspect"
+      ],
+      "summary": "Inspect synthetic seed schema, configuration seed and sample counts",
+      "flags": [
+        "--data-dir <dir>",
+        "--allow-real-data",
+        "--json"
+      ],
+      "exits": {
+        "0": "read completed",
+        "2": "usage error",
+        "3": "data unavailable",
+        "4": "integrity failure or synthetic marker refusal"
+      },
+      "example": "bark-recon seed inspect --data-dir <dir> --json",
+      "json": {
+        "covered": true
+      },
+      "notes": "Reads the export only; does not run the seed writer. Versions 1 and 2 are recognized, absent version-1 creator/ledger collections are unknown (null). Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed."
+    },
+    {
+      "name": "frontier",
+      "subcommands": [
+        "todos"
+      ],
+      "summary": "Print the prompt-16 generated frontier TODO registry with item, site and blocking questions",
+      "flags": [
+        "--json"
+      ],
+      "exits": {
+        "0": "read completed",
+        "2": "usage error",
+        "3": "data unavailable",
+        "4": "integrity failure or synthetic marker refusal"
+      },
+      "example": "bark-recon frontier todos --json",
+      "json": {
+        "covered": true
+      },
+      "notes": "No data directory needed or accepted. Reads the generated registry, not a new scan, approval or release decision."
     }
   ]
 }

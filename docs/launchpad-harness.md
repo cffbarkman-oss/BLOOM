@@ -132,8 +132,14 @@ keep their contract shapes. The export contains:
 - Two creator announcements from the local posting service.
 - One open support case, with an opening and a note in its audit history and unknown financial
   impact.
-- Three evidence bundles, one each with observed, unknown and unavailable evidence, preserving
+- Three token evidence bundles, one each with observed, unknown and unavailable evidence, preserving
   per-entry coverage and missing-state semantics.
+- Schema v2 also includes a developer-address evidence bundle with a fictional observation and
+  unknown total coverage, and a supplied ledger receipt record with unknown evidence. The
+  developer address is not a project creator association; record presence is not a payment,
+  entitlement or claimable balance. Schema v1 exports remain readable and can be regenerated into
+  v2 only if the original bytes exactly match the recognized v1 fixture. The
+  [read-only CLI tools](commands.md#seed) do not rewrite either version.
 
 Amounts use integer base units (`bigint` in TypeScript; lossless decimal strings in the JSON
 export, never floating-point JSON numbers for base units). Zero display decimals here describe

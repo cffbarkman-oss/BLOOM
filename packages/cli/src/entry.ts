@@ -1,15 +1,21 @@
 #!/usr/bin/env node
 // Keep the legacy money-moving command entrypoint unchanged. Route the new isolated read-only
-// project commands here; all other commands retain legacy parsing, flags, and exit behavior.
+// project and inspection commands here; all other commands retain legacy parsing, flags, and exit behavior.
 const argv = process.argv.slice(2);
 const command = argv[0];
 if (command === "project-index" || command === "project-status") {
   const { runProjectCommand } = await import("./project-cmd.js");
   process.exitCode = runProjectCommand(command, argv.slice(1));
+} else if (command === "project" || command === "discovery" || command === "evidence" ||
+    command === "ledger" || command === "support" || command === "harness" ||
+    command === "seed" || command === "frontier") {
+  const { runReadCommand } = await import("./read-cmd.js");
+  process.exitCode = await runReadCommand(command, argv.slice(1));
 } else {
   await import("./main.js");
   if (argv.length === 0 || (argv.length === 1 && (command === "--help" || command === "-h" || command === "help"))) {
     const { PROJECT_USAGE } = await import("./project-cmd.js");
-    process.stdout.write("\n" + PROJECT_USAGE + "\n");
+    const { READ_USAGE } = await import("./read-cmd.js");
+    process.stdout.write("\n" + PROJECT_USAGE + "\n\n" + READ_USAGE + "\n");
   }
 }

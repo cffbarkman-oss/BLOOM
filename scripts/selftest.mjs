@@ -265,6 +265,32 @@ mutation(
   "check json coverage rule fails",
 );
 
+// A top-level JSON case does not cover its sibling read subcommands.
+mutation(
+  "read subcommand JSON coverage cannot be inferred from another subcommand",
+  {
+    file: "scripts/cli-check.mjs",
+    to: (original) => original.replace(
+      'name: "creator evidence JSON", args: ["evidence", "creator", seedDeveloper, "--data-dir", seedDir, "--json"], code: 0, jsonKeys:',
+      'name: "creator evidence JSON", args: ["evidence", "creator", seedDeveloper, "--data-dir", seedDir, "--json"], code: 0, ignoredKeys:',
+    ),
+  },
+  null,
+  "commands-doc.mjs",
+  "missing read subcommand JSON shape fails",
+);
+
+mutation(
+  "read parser strict allowlist drift",
+  {
+    file: "packages/cli/src/read-cmd.ts",
+    to: (original) => original.replace("strict: true, allowPositionals: true", "strict: false, allowPositionals: true"),
+  },
+  null,
+  "commands-doc.mjs",
+  "non-strict parser fails",
+);
+
 // 12. a route reference that drifts from the table must fail
 mutation(
   "route reference drift",

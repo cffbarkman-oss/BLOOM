@@ -11,6 +11,7 @@ import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { LIFECYCLE_STATES } from "@bark/lifecycle";
 import { loadHarnessConfig, type HarnessConfig } from "../src/config.js";
+import { buildDataset, serializeDataset } from "../src/seed.js";
 
 const seedScript = fileURLToPath(new URL("../../../../scripts/seed.mjs", import.meta.url));
 const alternatePath = fileURLToPath(new URL("../../config/alternate.synthetic.json", import.meta.url));
@@ -274,4 +275,24 @@ test("seed refuses symlink directory, symlink ancestors, and linked store files 
   assert.deepEqual(readdirSync(legitimate), [filename]);
   assert.deepEqual(readdirSync(fileLink), [filename]);
   assert.deepEqual(readdirSync(hardLink), [filename]);
+});
+
+
+test("seed upgrades only a recognized schema-v1 export to the expanded synthetic read fixtures", t => {
+  const parent = temporary(t);
+  const target = join(parent, "store");
+  mkdirSync(target);
+  const oldBytes = serializeDataset(buildDataset(loadHarnessConfig(), 1));
+  writeFileSync(join(target, filename), oldBytes);
+  const result = successful(target);
+  const data = JSON.parse(result.raw.toString("utf8"));
+  assert.equal(data.schemaVersion, 2);
+  assert.equal(data.creatorEvidenceBundles.length, 1);
+  assertMarked(data.creatorEvidenceBundles[0]);
+  assertMarked(data.creatorEvidenceBundles[0].entries[0]);
+  assert.equal(data.ledgerRecords.length, 1);
+  assertMarked(data.ledgerRecords[0]);
+  assert.equal(data.ledgerRecords[0].evidence.status, "unknown");
+  assert.deepEqual(data.projects, JSON.parse(oldBytes).projects);
+  assert.deepEqual(successful(target).raw, result.raw);
 });
