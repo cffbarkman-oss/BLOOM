@@ -34,7 +34,7 @@ a package has no description.
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 224 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
-| @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 62 | @bark/project, @bark/api | - |
+| @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 88 | @bark/project, @bark/api | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 53 | @bark/frontier | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
@@ -70,14 +70,14 @@ a package has no description.
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
-| @bark/support | Offline support cases, append-only history, evidence references and response targets. | 31 | @bark/project, @bark/frontier | - |
+| @bark/support | Offline support cases, append-only history, evidence references and response targets. | 56 | @bark/project, @bark/frontier | - |
 | @bark/telemetry | Order timing, redacted structured logs, and bounded in-process operational metrics. | 27 | @bark/api, @bark/support | #20 |
 | @bark/tokenpage | The token page view-model: one typed object every surface renders. | 52 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 164 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2728 tests.
+**Totals:** 50 packages, 2779 tests.
 
 ## Package READMEs
 

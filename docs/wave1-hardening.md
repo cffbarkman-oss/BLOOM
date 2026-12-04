@@ -93,6 +93,11 @@ is safe.
 | HG-02 | Local listing schema covered in [prompt 29](handoff/wave2-29-marketplace-read-paths.md); source/port qualification remains open (Q08, Q07, Q09) | The generic `@bark/project.Repository` still validates revision envelopes, not domain truth. `packages/market/src/listing.ts` now checks all retained listing decisions and audit continuity before returning or appending listing history; malformed legacy payloads are refused. The shared contract and local schema checks do not qualify origin evidence, approve admission rules, or select production bindings. |
 | HG-03 | Open (raw file loader follow-up, beyond the already-decoded value parser contract) | `packages/community/src/policy.ts:52–53`, `packages/harness/src/config.ts:50–51`: raw config loaders still use ordinary JSON decoding before integer checks, so whole-value validation cannot distinguish a fractional spelling rounded to an integer before the value parser runs. The new hostile-value tests refuse unsafe integer values; a future raw-text loader sweep should retain original literal precision as the ledger/curve/lifecycle loaders do. No config policy or numeric limits inferred. |
 
+**Wave 3 follow-up:** [prompt 50](handoff/wave3-50-harden-community-support.md)
+addresses the community half of HG-03 with raw integer-token and duplicate
+field checks. The harness half of this historical finding remains open;
+the wave-2 inventory and original disposition above are unchanged.
+
 All of these journals remain single-writer prototypes: cross-instance coordination,
 fsync, detecting deletion of complete rows, recovery, SQL/JS domain parity, and
 atomic effect coupling are not guaranteed. These are documented pre-existing

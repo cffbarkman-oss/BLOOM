@@ -80,12 +80,20 @@ export function responseSla(
   if (!Number.isSafeInteger(due) || !Number.isFinite(new Date(due).valueOf())) {
     throw new Error("Support response target exceeds clock range");
   }
+  const dueAt = new Date(due).toISOString();
+  // Every emitted deadline must be representable by the same UTC timestamp
+  // contract as the opening and evaluation instants (four-digit years).
+  try {
+    timestamp(dueAt);
+  } catch {
+    throw new Error("Support response target exceeds clock range");
+  }
   const first = entries.find(entry => entry.type === "response-recorded");
   return {
     designation: policy.designation,
     basis: "target-not-guarantee",
     targetMs,
-    dueAt: new Date(due).toISOString(),
+    dueAt,
     evaluatedAt,
     firstResponse: first ? { state: "observed", at: first.at } : { state: "unknown" },
     state: first ? (timestamp(first.at) <= due ? "met" : "breached") :

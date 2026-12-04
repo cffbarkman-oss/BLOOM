@@ -3,10 +3,13 @@
  */
 import { isProxy } from "node:util/types";
 
-// Any run of at least twelve word-shaped tokens is suspicious. Deliberately do
-// not use a seed word list or checksum: normal prose can match too.
-const WORD_RUN = /(?:^|[^\p{L}\p{M}\p{N}])(?:[\p{L}\p{M}]{2,16}\s+){11}[\p{L}\p{M}]{2,16}(?![\p{L}\p{M}\p{N}])/u;
+// Any run of at least twelve word-shaped tokens is suspicious, including
+// languages with single-character words. No word list or checksum.
+// Ordinary prose can match too.
+const WORD_RUN = /(?:^|[^\p{L}\p{M}\p{N}])(?:[\p{L}\p{M}]{1,32}\s+){11}[\p{L}\p{M}]{1,32}(?![\p{L}\p{M}\p{N}])/u;
 const BASE58_RUN = /[1-9A-HJ-NP-Za-km-z]+/g;
+const HEX_SHAPE = /(?:^|[^0-9a-f])(?:0x)?(?:[0-9a-f]{128}|[0-9a-f]{64})(?![0-9a-f])/i;
+const BYTE_ARRAY_LITERAL = /\[\s*\d{1,3}(?:\s*,\s*\d{1,3}){31}(?:(?:\s*,\s*\d{1,3}){32})?\s*\]/g;
 const PEM_HEADER = /-----BEGIN [A-Z0-9][A-Z0-9 ]{0,80}-----/i;
 const KEY_PREFIX = /(?:^|[^a-z0-9])(?:sk[-_]|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|ASIA)[a-z0-9_-]+/i;
 const SECRET_ASSIGNMENT = /\b(?:password|passphrase|passcode|mnemonic|seed[\s_-]*phrase|private[\s_-]*key|secret[\s_-]*key|api[\s_-]*key|client[\s_-]*secret|access[\s_-]*token|refresh[\s_-]*token|auth[\s_-]*token|authorization)\s*[:=]\s*\S/i;
@@ -15,7 +18,13 @@ const SECRET_ASSIGNMENT = /\b(?:password|passphrase|passcode|mnemonic|seed[\s_-]
 export function detectSecret(text: string): boolean {
   const normalized = text.normalize("NFKC");
   if (WORD_RUN.test(normalized) || PEM_HEADER.test(normalized) ||
-      KEY_PREFIX.test(normalized) || SECRET_ASSIGNMENT.test(normalized)) return true;
+      KEY_PREFIX.test(normalized) || SECRET_ASSIGNMENT.test(normalized) ||
+      HEX_SHAPE.test(normalized)) return true;
+  // Fixed-width lexical byte arrays. Never deserialize them as credentials
+  // or attempt validation; ordinary data can also collide with this shape.
+  for (const match of normalized.matchAll(BYTE_ARRAY_LITERAL)) {
+    if ((match[0].match(/\d+/g) ?? []).every(item => byteValue(Number(item)))) return true;
+  }
   for (const match of normalized.matchAll(BASE58_RUN)) {
     const length = match[0].length;
     // Conservative character-length bands for base58 key-shaped strings.
@@ -41,6 +50,10 @@ function reject(): never {
   throw new SecretInputError();
 }
 
+function byteValue(value: unknown): boolean {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 255;
+}
+
 function scan(value: unknown, ancestors: Set<object>): void {
   if (typeof value === "string") {
     if (detectSecret(value)) reject();
@@ -60,11 +73,14 @@ function scan(value: unknown, ancestors: Set<object>): void {
   try {
     if (array) {
       if (keys.length !== value.length + 1) reject();
+      let byteArray = value.length === 32 || value.length === 64;
       for (let i = 0; i < value.length; i++) {
         const property = Object.getOwnPropertyDescriptor(value, String(i));
         if (!property?.enumerable || !("value" in property)) reject();
+        byteArray = byteArray && byteValue(property.value);
         scan(property.value, ancestors);
       }
+      if (byteArray) reject();
     } else {
       for (const key of keys) {
         if (typeof key !== "string" || credentialProperty(key) || detectSecret(key)) reject();

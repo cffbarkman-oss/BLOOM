@@ -21,7 +21,7 @@ export function validateAllowedHosts(hosts: readonly string[]): void {
 /** Exact HTTPS allowlist, not a reputation or link-safety assessment. No redirects fetched. */
 export function allowedHttpsUrl(input: string, allowedHosts: readonly string[]): string {
   validateAllowedHosts(allowedHosts);
-  if (!/^https:\/\//.test(input) || /[^\x21-\x7e]|[\\<>"`]/u.test(input)) {
+  if (typeof input !== "string" || !/^https:\/\//.test(input) || /[^\x21-\x7e]|[\\<>"`]/u.test(input)) {
     throw new InvalidContent("Link must be a literal ASCII HTTPS URL");
   }
   const authority = /^https:\/\/([^/?#]+)/.exec(input)?.[1];

@@ -50,7 +50,33 @@ export function parseChatPolicy(value: unknown): ChatPolicy {
 }
 
 export function loadChatPolicy(path: string | URL = new URL("../../../../config/community.json", import.meta.url)): ChatPolicy {
-  return parseChatPolicy(JSON.parse(readFileSync(path, "utf8")));
+  const text = readFileSync(path, "utf8");
+  const value: unknown = JSON.parse(text);
+  // Syntax validation precedes this scan. All valid policy number fields
+  // are integers; JSON.parse alone can round a fractional literal to one.
+  // Skip complete strings and refuse ambiguous duplicate fields, using the
+  // same exact-token approach as the workspace's curve/config loader.
+  const keys = new Set<string>();
+  const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  for (const match of text.matchAll(tokens)) {
+    const token = match[0];
+    if (token.startsWith('"')) {
+      let next = match.index! + token.length;
+      while (next < text.length && /\s/.test(text[next])) next++;
+      if (text[next] !== ":") continue;
+      const field = JSON.parse(token) as string;
+      if (keys.has(field)) throw new Error("Duplicate policy field");
+      keys.add(field);
+    } else {
+      const [mantissa, exponent = "0"] = token.split(/[eE]/);
+      const places = (mantissa.split(".")[1]?.length ?? 0) - Number(exponent);
+      const digits = mantissa.replace(/[-.]/g, "");
+      if (places > 0 && /[1-9]/.test(digits.slice(-places))) {
+        throw new Error("Expected exact policy integer literal");
+      }
+    }
+  }
+  return parseChatPolicy(value);
 }
 
 export interface ContentDecision {

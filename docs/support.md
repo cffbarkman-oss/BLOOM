@@ -89,16 +89,18 @@ transactions and signs or sends nothing.
 
 Support never asks for private keys, seed phrases or passwords. Do not
 submit them, including in identifier fields. `detectSecret(text)` is a
-conservative lexical shape detector for word runs, base58 key-length
-shapes, PEM headers, common credential prefixes and labelled credential
-assignments. It does not decode, validate or derive a key. A positive
+conservative lexical shape detector for multilingual word runs, base58
+and hexadecimal key-length shapes, byte-array literals, PEM headers,
+common credential prefixes and labelled credential assignments.
+It does not decode, validate or derive a key. A positive
 match causes rejection. The public case append and replay paths check
 all nested strings and property names before validation or writing,
-reject credential-labelled properties and non-plain data, and surface
+reject credential-labelled properties, suspicious byte-array shapes and
+non-plain data, and surface
 a fixed error with no matching text, original input or cause.
 
 A match does not prove a credential exists: ordinary prose and public
-reference-shaped strings may be rejected. Equally, no match means only
+reference-shaped strings or ordinary byte arrays may be rejected. Equally, no match means only
 "not detected", never safe. Arbitrary passwords and other credential
 forms cannot be comprehensively recognized from shape. Input collection
 must still forbid secrets; do not lower the gate or route rejected text
@@ -117,6 +119,8 @@ first-response target. All five values are **PREFERRED placeholders,
 not guarantees**, and tooling, staffing and escalation remain unknown
 (TODO(Q06)). A caller can supply a complete policy with different positive
 integer millisecond values; missing or invalid values are not defaults.
+Computed deadlines must remain in the supported four-digit-year UTC
+timestamp domain.
 
 `responseSla(history, policy, clock)` uses the injected UTC clock and
 the first explicit `response-recorded` entry attributed to a support

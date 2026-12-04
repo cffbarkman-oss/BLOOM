@@ -68,7 +68,7 @@ test("property: replay of moderation log matches independent active-action model
     const replayed = replayCommunity(JSON.parse(JSON.stringify(original)) as CommunityRecord[]);
     assert.deepEqual(replayed, replayCommunity(original));
     assert.deepEqual(repo.all().slice(0, postIds.length), postIds.map(id => f.post("chat", id)));
-  }), { seed: 809, numRuns: 100 });
+  }), { seed: 809, numRuns: 250 });
 });
 
 test("file reopen replays posts, moderation and appeal; idempotency and audit retained", () => {
