@@ -35,7 +35,8 @@ test('UTC mode formats a known instant explicitly as UTC', () => {
 	const seconds = Date.UTC(2024, 0, 1, 12, 30, 0) / 1000;
 	assert.equal(resolveZone(UTC_MODE, 'America/New_York').label, 'UTC');
 	const text = formatDisplayTime(seconds, UTC_MODE, 'America/New_York');
-	assert.equal(text, '2024-01-01 12:30:00 GMT+0');
+	assert.equal(text, '12:30 UTC');
+	assert.doesNotMatch(text, /GMT|\d{4}-\d{2}-\d{2}|:\d{2}:\d{2}/, 'UTC keeps the previous HH:MM UTC style');
 });
 
 test('explicit non-UTC zone formats the same instant with its own offset and wall time', () => {
@@ -184,7 +185,7 @@ test('F01: after ready plus Local, mode, zone label, badge, heading and formatte
 	const back = controller.select(UTC_MODE);
 	assert.equal(back.mode, UTC_MODE);
 	assert.equal(back.heading, 'UTC time');
-	assert.equal(formatDisplayTime(seconds, back.mode, ZONE), '2024-01-01 12:30:00 GMT+0');
+	assert.equal(formatDisplayTime(seconds, back.mode, ZONE), '12:30 UTC');
 });
 
 test('F02: every mode switch re-renders axis/crosshair formatters, table, event list and chrome with the same state', () => {
@@ -208,7 +209,8 @@ test('F02: event labels change zone while identity, order, count and canonical s
 	assert.equal(local.length, fixtureEvents.length);
 	assert.deepEqual(local.map((e) => [e.index, e.time, e.kind, e.text]), utc.map((e) => [e.index, e.time, e.kind, e.text]));
 	assert.deepEqual(local.map((e) => e.time), fixtureEvents.map((e) => e.time));
-	assert.ok(utc.every((e) => e.label.endsWith('GMT+0')));
+	assert.ok(utc.every((e) => /^\d{2}:\d{2} UTC$/.test(e.label)));
+	assert.ok(utc.every((e) => e.label === `${new Date(e.time * 1000).toISOString().slice(11, 16)} UTC`), 'UTC event label equals the previous time() helper plus the UTC suffix');
 	assert.ok(local.every((e) => /GMT-[45]$/.test(e.label)));
 	assert.ok(local.every((e, i) => e.label !== utc[i].label));
 	assert.equal(local[0].label, formatDisplayTime(fixtureEvents[0].time, LOCAL_MODE, ZONE));
@@ -233,7 +235,7 @@ test('no offset guessing: a missing or empty zone keeps Local disabled, explicit
 		assert.equal(clockHeading(LOCAL_MODE, missing), 'UTC time');
 		assert.equal(clockBadge(LOCAL_MODE, missing), `UTC · ${LOCAL_UNAVAILABLE_LABEL}`);
 		const seconds = Date.UTC(2024, 0, 1, 12, 30, 0) / 1000;
-		assert.equal(formatDisplayTime(seconds, attempt.mode, missing), '2024-01-01 12:30:00 GMT+0');
+		assert.equal(formatDisplayTime(seconds, attempt.mode, missing), '12:30 UTC');
 	}
 });
 
@@ -252,4 +254,41 @@ test('no persistence: the clock module touches no storage and mode never changes
 	assert.equal(build(), before, 'saved presentation bytes are identical with Local active');
 	controller.select(UTC_MODE);
 	assert.equal(build(), before);
+});
+
+// ---- Option (b): the browser runs an inlined copy; the tested module and the copy must not diverge ----
+
+const BLOCK = /^\/\/ BEGIN display-clock[^\n]*\n([\s\S]*?)\n\/\/ END display-clock\n/m;
+
+test('drift guard: app.js inlined display-clock block is textually identical to display-clock.mjs minus export keywords', async () => {
+	const app = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+	const module = await readFile(new URL('./display-clock.mjs', import.meta.url), 'utf8');
+	const match = BLOCK.exec(app);
+	assert.ok(match, 'BEGIN/END display-clock delimiters present in app.js');
+	assert.equal(app.split('// BEGIN display-clock').length, 2, 'exactly one inlined block');
+	assert.equal(match[1], module.replace(/^export /gm, '').trimEnd());
+});
+
+test('drift guard: the inlined block behaves like the tested module (evaluated copy)', async () => {
+	const app = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+	const body = BLOCK.exec(app)[1];
+	const copy = new Function(`${body}\nreturn {detectLocalZone, formatDisplayTime, formatTickMark, eventDisplayItems, createClockController, LOCAL_MODE, UTC_MODE};`)();
+	const seconds = Date.UTC(2024, 10, 3, 5, 30, 0) / 1000;
+	for (const mode of [UTC_MODE, LOCAL_MODE]) {
+		assert.equal(copy.formatDisplayTime(seconds, mode, ZONE), formatDisplayTime(seconds, mode, ZONE));
+		for (const type of [0, 1, 2, 3]) assert.equal(copy.formatTickMark(seconds, type, mode, ZONE), formatTickMark(seconds, type, mode, ZONE));
+	}
+	assert.deepEqual(copy.eventDisplayItems(fixtureEvents, LOCAL_MODE, ZONE), eventDisplayItems(fixtureEvents, LOCAL_MODE, ZONE));
+	assert.equal(copy.detectLocalZone(throwingDateTimeFormatCtor), null);
+});
+
+test('no new static path: app.js and index.html never reference the display-clock module', async () => {
+	const app = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+	const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+	const outside = app.replace(BLOCK, '');
+	assert.doesNotMatch(outside, /display-clock\.mjs|from\s*['"]\.\/display-clock|import\s*\(/);
+	assert.doesNotMatch(app, /^import .*display-clock/m);
+	assert.doesNotMatch(html, /display-clock\.mjs/);
+	const server = await readFile(new URL('./server.mjs', import.meta.url), 'utf8');
+	assert.doesNotMatch(server, /display-clock/, 'the hash-pinned harness server is not changed to serve the clock');
 });

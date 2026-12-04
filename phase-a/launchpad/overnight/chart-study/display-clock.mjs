@@ -57,14 +57,16 @@ function buildParts(timeSeconds, zone, dateTimeFormatCtor) {
 }
 
 /**
- * Full explicit text for crosshair/table/event use: date, wall time and the
- * actual UTC offset for that exact instant. The offset is what distinguishes
- * two UTC instants that share a fall-back wall clock reading.
+ * Display text for crosshair/table/summary/event use.
+ * UTC keeps the study's original 'HH:MM UTC' style. Local shows date, wall time and the
+ * actual offset for that exact instant; the offset is what distinguishes two UTC instants
+ * that share a fall-back wall clock reading.
  */
 export function formatDisplayTime(timeSeconds, mode, localZone, {dateTimeFormatCtor = Intl.DateTimeFormat} = {}) {
 	if (!isFiniteTimestamp(timeSeconds)) return 'Invalid time';
 	const resolved = resolveZone(mode, localZone);
 	if (!resolved.available) return resolved.label;
+	if (resolved.mode === UTC_MODE) return `${new Date(timeSeconds * 1000).toISOString().slice(11, 16)} UTC`;
 	try {
 		const p = buildParts(timeSeconds, resolved.zone, dateTimeFormatCtor);
 		return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second} ${p.timeZoneName}`;
