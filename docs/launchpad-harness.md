@@ -147,3 +147,15 @@ only the invented project token. Planning supply values and fixture units do not
 asset/decimals (Q01), compute fees (Q03), describe anti-snipe decisions (Q04), or establish
 actual financial balances. No seeded record grants authority to sign, send, settle, migrate,
 recover, execute, claim, or transfer funds.
+
+The [wave 3 harden pass](handoff/wave3-52-harden-paper-harness.md)
+adds raw JSON config/scenario checks: malformed UTF-8 and repeated
+object fields are refused, and configuration numbers must be exactly
+integer-valued before decoding. Scenario JSON retains its existing finite
+number contract. The pass also checks competing same-intent local exports
+and a retained partial temporary artifact. Concurrent requests may refuse; the tests require
+at least one complete export, canonical final bytes and no leftover
+temporary file created by those requests. An existing incomplete
+artifact is not silently repaired or removed. This does not enlarge the
+single-writer reference contract or establish general multi-writer
+ordering, durability or production recovery.

@@ -191,3 +191,10 @@ and no price improvement, typed missing-quote rejections, FIFO missing
 data, flow-neutral performance with deposits/withdrawals/allocation
 changes, rank exclusion and disclosure across public result paths. See
 [handoff 12](handoff/12-paper-account.md) for gates and limitations.
+
+The [wave 3 harden pass](handoff/wave3-52-harden-paper-harness.md)
+adds generated properties for validation, memory-only receipt history,
+explicit missing observations, report-only adapters and canonical
+reference disclosure. These are local simulation invariants, not
+calibration, durable storage, live mode conversion or production
+qualification.

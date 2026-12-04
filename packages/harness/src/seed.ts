@@ -6,7 +6,6 @@ import { InMemoryCommunityRepository, PostingService, type CommunityRecord } fro
 import { replayCase } from "@bark/support";
 import { createEvidenceBundle, evidence } from "@bark/evidence";
 import type { ClaimReceipt } from "@bark/ledger";
-const unknown = { status: "unknown" } as const;
 const chain = "simulation";
 
 // All independently stored records, including case history and evidence entries,
@@ -16,6 +15,8 @@ function marked<T extends object>(name: string, fields: T) {
 }
 
 export function buildDataset(config: HarnessConfig, schemaVersion: 1 | 2 = 2) {
+  // Each generated snapshot owns its missing-observation marker.
+  const unknown = { status: "unknown" } as const;
   const now = 1_700_000_000 + config.seed;
   const asOf = new Date(now * 1000).toISOString();
   const id = (kind: string, suffix: string) => "SYNTHETIC-seed-" + config.seed + "-" + kind + "-" + suffix;

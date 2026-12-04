@@ -68,7 +68,9 @@ export function openSeedReadModel(path: string, allowRealData = false) {
     throw new ReadDataError(4, "Synthetic dataset integrity failure");
   }
   return {
-    dataset,
+    // Keep the admitted snapshot private; caller edits to the display data
+    // do not alter subsequent record-only queries.
+    dataset: structuredClone(dataset),
     /** Optional local record-only journal; absence is not an empty ledger. */
     claimStatus(projectId: string, beneficiary: string): ClaimStatus {
       const path = join(directory, "ledger.synthetic.jsonl");

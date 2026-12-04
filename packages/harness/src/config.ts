@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readSyntheticJson } from "./synthetic-json.js";
 import { loadConfigurationA, parseConfigurationA } from "@bark/curve";
 import type { ConfigurationA } from "@bark/curve";
 
@@ -48,5 +48,5 @@ export function parseHarnessConfig(value: unknown): HarnessConfig {
 }
 
 export function loadHarnessConfig(path: string | URL = new URL("../../config/harness.synthetic.json", import.meta.url)): HarnessConfig {
-  return parseHarnessConfig(JSON.parse(readFileSync(path, "utf8")));
+  return parseHarnessConfig(readSyntheticJson(path, true));
 }

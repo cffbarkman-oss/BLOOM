@@ -114,3 +114,14 @@ attached as a cause (an authorized private row-diagnostic channel is not selecte
 Already-decoded JSON cannot recover upstream precision or repeated-key history,
 and arbitrary data strings have no declared system resource/retention quota.
 The [frontier TODO registry](frontier-todos.md) is unchanged.
+
+**Wave 3 follow-up:** [prompt 52](handoff/wave3-52-harden-paper-harness.md)
+extends the paper memory-only simulation/reporting contracts and synthetic
+harness parser, deterministic scenario, read-model and seed artifact
+checks. The remaining HG-03 harness loader gap is addressed with exact
+integer-source validation (including embedded planning config), scoped unique
+JSON object fields and strict UTF-8 decoding. The historical entry and
+community follow-up above are retained. The same-intent seed concurrency checks establish complete final
+synthetic snapshots, allowing explicit writer refusals. They do not
+qualify an archival journal, production write coordination or financial
+execution behavior.

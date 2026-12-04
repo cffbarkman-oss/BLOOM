@@ -85,7 +85,26 @@ export function loadPaperConfig(
 ): PaperConfig {
   let raw: unknown;
   try {
-    raw = JSON.parse(readFileSync(path, "utf8"));
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(path));
+    raw = JSON.parse(text);
+    // After syntax validation, check unique members in each object. A
+    // decoded value alone cannot distinguish ambiguous repeated fields.
+    // A string token is consumed whole, including escaped quotes/braces.
+    const keysByObject: Set<string>[] = [];
+    for (const match of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}]/g)) {
+      const token = match[0];
+      if (token === "{") keysByObject.push(new Set());
+      else if (token === "}") keysByObject.pop();
+      else {
+        let next = match.index! + token.length;
+        while (next < text.length && /\s/.test(text[next])) next++;
+        if (text[next] !== ":") continue;
+        const key = JSON.parse(token) as string;
+        const members = keysByObject.at(-1)!;
+        if (members.has(key)) throw new TypeError("Duplicate paper configuration field");
+        members.add(key);
+      }
+    }
   } catch (cause) {
     throw new PaperConfigError("Paper configuration could not be read", { cause });
   }

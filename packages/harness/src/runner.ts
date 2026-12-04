@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
+import { readSyntheticJson } from "./synthetic-json.js";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createActionContext, type ScenarioAction } from "./action-context.js";
@@ -114,7 +115,7 @@ export function loadScenarios(dir: string | URL = new URL("../../scenarios/", im
   if (filenames.length === 0) throw new Error("No harness scenarios");
   const ids = new Set<string>();
   return filenames.map(name => {
-    const scenario = parseScenario(JSON.parse(readFileSync(join(directory, name), "utf8")));
+    const scenario = parseScenario(readSyntheticJson(join(directory, name)));
     if (name !== scenario.id + ".synthetic.json" || ids.has(scenario.id)) throw new Error("Invalid scenario filename or duplicate: " + name);
     ids.add(scenario.id);
     return scenario;

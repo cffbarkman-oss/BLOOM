@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**162 markers** (one row per occurrence, in file and line order).
+**163 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -68,6 +68,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/harness/scenarios/unknown-outcome.synthetic.json:28](../packages/harness/scenarios/unknown-outcome.synthetic.json#L28) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/harness/src/seed-read.ts:58](../packages/harness/src/seed-read.ts#L58) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/harness/test/mock-provider.test.ts:17](../packages/harness/test/mock-provider.test.ts#L17) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
+| [packages/harness/test/provider-hardening.synthetic.test.ts:26](../packages/harness/test/provider-hardening.synthetic.test.ts#L26) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [packages/harness/test/scenarios.test.ts:114](../packages/harness/test/scenarios.test.ts#L114) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/ledger/src/harness.ts:2](../packages/ledger/src/harness.ts#L2) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/src/stubs.ts:33](../packages/ledger/src/stubs.ts#L33) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |

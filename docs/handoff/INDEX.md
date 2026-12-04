@@ -74,4 +74,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-48](wave3-48-audit-regression-map.md) | 2026-12-04 | `5e2a7dc` | 2,712 / 2,643 / 69 / 0 | STOP — historical mutation verification not performed. |
 | [wave3-49](wave3-49-harden-ledger-api.md) | 2026-12-04 | `b20622a` | 2,752 / 2,683 / 69 / 0 | None recorded |
 | [wave3-50](wave3-50-harden-community-support.md) | 2026-12-04 | `77400ac` | 2,803 / 2,734 / 69 / 0 | None recorded |
-| [wave3-51](wave3-51-harden-evidence-market.md) | 2026-12-04 | `Prompt: wave3-51` | 2,885 / 2,816 / 69 / 0 | None recorded |
+| [wave3-51](wave3-51-harden-evidence-market.md) | 2026-12-04 | `e1c7414` | 2,885 / 2,816 / 69 / 0 | None recorded |
+| [wave3-52](wave3-52-harden-paper-harness.md) | 2026-12-04 | `Prompt: wave3-52` | 2,956 / 2,887 / 69 / 0 | None recorded |
