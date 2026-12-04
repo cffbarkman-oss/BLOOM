@@ -240,3 +240,68 @@ implemented.
   are intentionally not passing financial-correctness assertions.
 
 Tests passing is not independent review or production readiness.
+
+## Marketplace HTTP read paths
+
+The marketplace routes are separate from account-scoped launchpad routes.
+They expose observed project data and local listing administration only. The
+public reads do not take account or mode selectors. None initiate a financial
+effect. Every route requires the injected market service; valid calls to an
+unconfigured service return 501 `not_implemented`. All responses are
+`Cache-Control: no-store`.
+
+| Method | Path | Scope | Idempotency-Key | Inputs / result |
+| --- | --- | --- | --- | --- |
+| GET | /market/discovery | public | — | Optional `sort`, `limit`; listed projects and ranking observations |
+| GET | /market/search | public | — | Optional `q`, `sort`, `limit`; listed matches with ranking inputs and ordering |
+| GET | /market/projects/:projectId | public | — | Retained project detail, listing state and history without admin actor IDs |
+| GET | /market/projects/:projectId/holders | public | — | Coverage-qualified capped account observations, not inferred owner totals |
+| GET | /market/projects/:projectId/evidence | public | — | Evidence bundle and per-entry source, observation time and coverage |
+| GET | /market/projects/:projectId/quote | public | — | `inputMint`, `outputMint`, positive decimal `amount`, optional `network`; read-only venue fields |
+| POST | /market/projects/:projectId/admission | admin | Required | Empty body or `{}`; record the configured policy's decision |
+| POST | /market/projects/:projectId/delist | admin | Required | `{"reason":"owner-request"}` or another documented reason; retain past records |
+
+Search returns exact case-sensitive addresses first, then the selected observed
+ranking datum descending (unknown/unavailable last), prefix class for ties and
+stable project ID. Approximate prefix hits are labelled; no paid ranking input.
+Sort is one of `recency`, `volume`, `holders`, `graduationProgress`;
+limit is 1–200 (default 50); query length is at most 128 characters.
+Discovery and search return local match counts, not a market census.
+Each ranking input retains its observation state, value, source, time and
+coverage. A persisted index is derived from the current projection and listing
+records, not an independent listing authority. Search/discovery hits and
+project/holder views carry `projectionAge` and `fieldAges`; the evidence view
+also carries `projectionAge`. Each age is
+`{observedAt, asOf, ageSeconds, freshness, limitSeconds}` (Unix seconds and
+duration seconds). Staleness is based on source observation time and an
+explicit host-provided threshold, not the last reload. Unknown clock, age or
+limit cannot establish freshness. The latest projection time is not proof
+all individual fields are current.
+
+GET routes accept no request body or unknown query keys. Quote preview networks
+are limited to simulation (default), devnet and localnet. The request must
+reference an observed project token; provider-reported fees and expiry are
+individual observations (missing remains null). They are neither alternative
+Bark-native fees nor a validity/consent determination. The service has no
+transaction-construction port.
+
+The two POST routes require an explicit authenticated `admin` key scope and a
+single nonempty `Idempotency-Key` (1–128 printable non-space ASCII characters,
+no commas). Read or trade scope does not imply admin. Delist reasons are
+`owner-request`, `listing-policy`, `source-unavailable`, or
+`administrative`. The key namespace is principal-scoped; same-key matching
+requests replay the stored result, differing requests conflict, and an
+uncertain outcome is not repeated. Production atomic reservation/result
+durability remains Q08, independent of local listing persistence. No request
+can supply the origin evidence, decision, actor, or alternative policy.
+
+Private watchlists are a host-scoped domain contract, not a public HTTP surface.
+There is no public watchlist lookup/export, account selector, add/remove
+endpoint, or new alert transport. The host must bind the authenticated account
+and mode (and event ID for event accounts); Q02/Q08 and the reviewed private
+transport policy remain open.
+
+See [marketplace data contract](market.md),
+[admission options](market-admission-options.md), and the generated
+[route reference](routes.md) for evidence shapes, error behavior and the
+local persistence/refresh constraints.

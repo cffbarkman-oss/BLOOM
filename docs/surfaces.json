@@ -148,7 +148,7 @@
         "status": 501,
         "code": "not_implemented"
       },
-      "evidenceShape": "{query, sort, ordering, rankingInputs, total, results, state, coverage}; listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group; total is local match count"
+      "evidenceShape": "{query, sort, ordering, rankingInputs, total, results, state, coverage}; listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group, projectionAge and per-field fieldAges; total is local match count"
     },
     "/market/search": {
       "cli": null,
@@ -161,7 +161,7 @@
         "status": 501,
         "code": "not_implemented"
       },
-      "evidenceShape": "{query, sort, ordering, rankingInputs, total, results, state, coverage}; matched listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group; total is local match count"
+      "evidenceShape": "{query, sort, ordering, rankingInputs, total, results, state, coverage}; matched listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group, projectionAge and per-field fieldAges; total is local match count"
     },
     "/market/projects/:projectId": {
       "cli": null,
@@ -174,7 +174,7 @@
         "status": 501,
         "code": "not_implemented"
       },
-      "evidenceShape": "MarketProjectPage; identity, ranking inputs, listing, stage, streamCoverage, priceUsd, liquidityUsd, chart and history are evidence-qualified observations; retained listing history omits actor IDs"
+      "evidenceShape": "MarketProjectPage; identity, ranking inputs, listing, stage, streamCoverage, priceUsd, liquidityUsd, chart and history are evidence-qualified observations; projectionAge and fieldAges disclose observation age; retained listing history omits actor IDs"
     },
     "/market/projects/:projectId/holders": {
       "cli": null,
@@ -187,7 +187,7 @@
         "status": 501,
         "code": "not_implemented"
       },
-      "evidenceShape": "{projectId, snapshot, totalSupply, supplyCoverage, holderCount, listing}; observations distinguish capped token accounts from independent owner count"
+      "evidenceShape": "{projectId, snapshot, totalSupply, supplyCoverage, holderCount, listing, projectionAge, fieldAges}; observations distinguish capped token accounts from independent owner count"
     },
     "/market/projects/:projectId/evidence": {
       "cli": null,
@@ -200,7 +200,7 @@
         "status": 501,
         "code": "not_implemented"
       },
-      "evidenceShape": "{projectId, state, coverage, bundle, listing}; bundle entries carry per-field provenance, freshness, coverage and model limitations; bundle may be null"
+      "evidenceShape": "{projectId, state, coverage, bundle, listing, projectionAge}; bundle entries carry per-field provenance, freshness, coverage and model limitations; bundle may be null"
     },
     "/market/projects/:projectId/quote": {
       "cli": null,

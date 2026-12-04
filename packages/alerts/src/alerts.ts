@@ -21,6 +21,11 @@ export type AlertSource =
 export interface AlertRule {
   id: string;
   source: AlertSource;
+  /** Optional private metadata referring to a watchlist in the host's bound
+   * account/mode/event scope. It is not an event predicate or authorization;
+   * the host must validate the scoped reference. Delivery omits this metadata.
+   */
+  watchlistId?: string;
   /** Minimum quote size, in lamports, for the event to count. */
   minQuote?: bigint;
   /** Fire once per token within the retained first-touch history, rather than on every matching trade. */

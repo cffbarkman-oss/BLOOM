@@ -13,7 +13,7 @@ export function marketCopy<T>(value: T): T {
       throw new TypeError("Marketplace response requires plain finite data");
     ancestors.add(item);
     for (const [key, child] of Object.entries(item)) {
-      if (["safe", "verified", "trusted"].includes(key.normalize("NFKC").toLowerCase()))
+      if (["safe", "verified", "trusted", "paidplacement", "sponsoredrank"].includes(key.normalize("NFKC").toLowerCase().replace(/[-_ ]/g, "")))
         throw new TypeError("Marketplace response contains a disallowed field");
       visit(child, ancestors);
     }

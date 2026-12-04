@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { FileRepository } from "@bark/project";
-import { ListingService, type ListingRecord } from "@bark/market";
+import { ListingService, MarketSearchStore, type ListingRecord, type SearchIndexSnapshot } from "@bark/market";
 import { fileStoreContract, type StoreAdapter } from "./store-contract.js";
 
 const clock = () => "2026-01-01T00:00:00.000Z";
@@ -44,6 +44,45 @@ const listings: StoreAdapter<SyntheticListing> = {
 };
 
 test("market listing repository satisfies the shared strict store contract", t => fileStoreContract(t, listings));
+
+type SyntheticSnapshot = SearchIndexSnapshot & { readonly synthetic: true };
+function searchCheckpoint(suffix: string): SyntheticSnapshot {
+  const fact = <T>(value: T) => ({
+    kind: "fact", state: "observed", value,
+    source: "synthetic", observedAt: 1_799_999_900, modelCard: null,
+    confidence: null, coverage: { examined: 1, total: null }, method: "synthetic.fact",
+  }) as const;
+  return {
+    synthetic: true,
+    id: "synthetic-market-source/" + suffix,
+    documents: [{
+      id: "synthetic-project-" + suffix,
+      name: fact("Synthetic " + suffix), symbol: fact("SYN"),
+      address: fact({ chain: "simulation", address: "SyntheticMint" + suffix }),
+      rankingInputs: { recency: fact(1), volume: fact(2), holders: fact(3), graduationProgress: fact(4) },
+    }],
+  };
+}
+
+// Two source namespaces in one dedicated search repository. Rebuilding the
+// same snapshot is a no-op, not an additional acknowledged revision.
+const searchSnapshots: StoreAdapter<SyntheticSnapshot> = {
+  open(path) {
+    const repo = new FileRepository<SearchIndexSnapshot>(path, clock);
+    return {
+      append(record) { return new MarketSearchStore(repo, record.id).rebuild(record.documents); },
+      read() { return repo.all().map(row => new MarketSearchStore(repo, row.id).get()!.snapshot(row.id)); },
+    };
+  },
+  record: searchCheckpoint,
+  mutateInput(record) { Object.assign(record.documents[0].name, { value: "Synthetic Edit" }); },
+  mutateRead(rows) { Object.assign((rows[0] as SearchIndexSnapshot).documents[0].name, { value: "Synthetic Read Edit" }); },
+  duplicate: "no-op",
+  poisonedReads: "committed",
+  diagnostic: /Invalid repository log at line 2/,
+};
+
+test("market search checkpoints satisfy the shared strict store contract", t => fileStoreContract(t, searchSnapshots));
 
 test("market review does not advance listing history on a failed persistence", t => {
   const dir = mkdtempSync(join(tmpdir(), "bark-market-journal-"));

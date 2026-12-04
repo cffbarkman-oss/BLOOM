@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type { ProjectId, Repository, Timestamp } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionPolicy, type AdmissionSubject } from "./admission.js";
 
@@ -39,12 +40,50 @@ function actorAndTime(actorId: string, at: Timestamp): void {
 
 function decisionCopy(decision: AdmissionDecision): AdmissionDecision {
   if (!["admitted", "pending", "refused"].includes(decision.state) ||
-      !["bark-origin-observed", "external-origin-observed", "origin-not-established", "configured-policy"].includes(decision.reason))
+      !["bark-origin-observed", "external-origin-observed", "origin-not-established", "configured-policy"].includes(decision.reason) ||
+      !Array.isArray(decision.evidenceReferences))
     throw new TypeError("Invalid admission decision");
-  const evidenceReferences = decision.evidenceReferences.map(referenceCopy);
+  const evidenceReferences = Array.from(decision.evidenceReferences, referenceCopy);
   if (decision.state === "admitted" && evidenceReferences.length === 0)
     throw new TypeError("Admission requires evidence references");
   return { state: decision.state, reason: decision.reason, evidenceReferences };
+}
+
+function statusFor(decision: AdmissionDecision): ListingStatus {
+  return decision.state === "admitted" ? "listed" : decision.state;
+}
+
+/** The generic repository checks revision envelopes, not the listing domain.
+ * Validate every revision before presenting retained history as a decision.
+ * This does not verify origin evidence or choose an admission policy (Q07). */
+function validateRecord(record: ListingRecord, projectId: ProjectId, previous: ListingRecord | undefined): void {
+  if (record.id !== projectId || !["unknown", "unavailable", "observed"].includes(record.originState) ||
+      previous?.status === "delisted") throw new TypeError("Invalid listing history");
+  actorAndTime(record.audit.actorId, record.audit.at);
+  const admission = decisionCopy(record.admission);
+  if (!isDeepStrictEqual(record.admission, admission) || record.audit.status !== record.status)
+    throw new TypeError("Invalid listing decision");
+  if (record.audit.action === "admission") {
+    if (record.status !== statusFor(admission) || record.delistReason !== null || record.audit.reason !== admission.reason)
+      throw new TypeError("Invalid listing admission history");
+  } else if (record.audit.action === "delist") {
+    if (!previous || record.status !== "delisted" || record.delistReason === null ||
+        !DELIST_REASONS.includes(record.delistReason) || record.audit.reason !== record.delistReason ||
+        record.originState !== previous.originState || !isDeepStrictEqual(admission, previous.admission))
+      throw new TypeError("Invalid delisting history");
+  } else {
+    throw new TypeError("Invalid listing audit action");
+  }
+  // A synthetic marker is allowed on local fixture records; other fields are
+  // not part of the listing/audit contract and must not reach a response.
+  const { id, status, originState, delistReason, audit } = record;
+  const { action, actorId, at, reason } = audit;
+  const normalized = {
+    id, status, originState, admission, delistReason,
+    audit: { action, actorId, at, reason, status },
+    ...("synthetic" in record && record.synthetic === true ? { synthetic: true } : {}),
+  };
+  if (!isDeepStrictEqual(record, normalized)) throw new TypeError("Invalid listing fields");
 }
 
 /** Use a dedicated @bark/project repository instance for listing snapshots.
@@ -58,23 +97,26 @@ export class ListingService {
 
   get(projectId: ProjectId): ListingHistory | null {
     const current = this.repository.get(projectId);
-    return current === undefined ? null : structuredClone({
-      record: current.value,
-      history: this.repository.history(projectId).map(version => version.value),
-    });
+    if (current === undefined) return null;
+    const history = this.repository.history(projectId).map(version => version.value);
+    for (let i = 0; i < history.length; i++) validateRecord(history[i], projectId, history[i - 1]);
+    if (!isDeepStrictEqual(history.at(-1), current.value)) throw new TypeError("Invalid listing revision history");
+    return structuredClone({ record: current.value, history });
   }
 
   review(subject: AdmissionSubject, actorId: string, at: Timestamp): ListingHistory {
     actorAndTime(actorId, at);
     if (typeof subject.projectId !== "string" || !subject.projectId.trim()) throw new TypeError("Missing project id");
     const previous = this.repository.get(subject.projectId);
-    if (previous?.value.status === "delisted") throw new ListingConflictError("Delisted listing cannot be reopened by admission review");
+    const history = this.get(subject.projectId);
+    if (history?.record.status === "delisted") throw new ListingConflictError("Delisted listing cannot be reopened by admission review");
     const admission = decisionCopy(this.policy.evaluate(structuredClone(subject)));
-    const status = admission.state === "admitted" ? "listed" : admission.state;
+    const status = statusFor(admission);
     const record: ListingRecord = {
       id: subject.projectId, status, admission, originState: subject.origin.status, delistReason: null,
       audit: { action: "admission", status, actorId, at, reason: admission.reason },
     };
+    validateRecord(record, subject.projectId, history?.record);
     this.repository.append(record, previous?.version ?? 0);
     return this.get(subject.projectId)!;
   }
@@ -84,11 +126,14 @@ export class ListingService {
     if (!DELIST_REASONS.includes(reason)) throw new TypeError("Invalid delisting reason");
     const previous = this.repository.get(projectId);
     if (!previous) return null;
-    if (previous.value.status === "delisted") throw new ListingConflictError("Listing already delisted");
-    this.repository.append({
-      id: projectId, status: "delisted", admission: previous.value.admission, originState: previous.value.originState, delistReason: reason,
+    const retained = this.get(projectId)!.record;
+    if (retained.status === "delisted") throw new ListingConflictError("Listing already delisted");
+    const record: ListingRecord = {
+      id: projectId, status: "delisted", admission: retained.admission, originState: retained.originState, delistReason: reason,
       audit: { action: "delist", status: "delisted", actorId, at, reason },
-    }, previous.version);
+    };
+    validateRecord(record, projectId, retained);
+    this.repository.append(record, previous.version);
     return this.get(projectId);
   }
 }

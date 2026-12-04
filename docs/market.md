@@ -15,11 +15,15 @@ dependencies. A host injects:
 - `@bark/projection`'s `Projection` snapshot, `discover` function and an explicit
   confirmed/finalized commitment. `discoveryRows` enumerates all projection pages
   before filtering or ranking. There is no cross-commitment fallback. Projection
-  currently supports synthetic replay only.
-- A separate `@bark/project.Repository<ListingRecord>` (for local use,
-  `InMemoryRepository`), wrapped by `ListingService`. The project/event sources
-  themselves are not writable by the marketplace. Retain the listing repository
-  when rebuilding a `MarketService` with a refreshed read-model snapshot.
+  currently supports synthetic replay only. Alternatively, subscribe to the
+  durable pipeline via `ProjectionPipelineFeed`: explicit host `run` and
+  `replay` publish detached replacements after a successful pipeline read;
+  a new subscription receives the current durable snapshot. A failed
+  persistence or publication is not successful refresh. No network polling.
+- A separate `@bark/project.Repository<ListingRecord>`
+  (`InMemoryRepository` or local `FileRepository`), wrapped by
+  `ListingService`. The project/event sources themselves are not writable by
+  the marketplace. Retain the listing repository across service restarts.
 - `@bark/evidence.evidence` and `createEvidenceBundle`. Their existing provenance,
   coverage, model-card and missing-state contracts are reused. Source observations
   must be bound to the project by the host. A missing value is `unknown` or
@@ -39,6 +43,33 @@ No price, liquidity, owner-count or graduation-progress provider is selected
 choosing a source, freshness threshold, denominator or interpretation of absent
 data. Project IDs, canonical token addresses and observed activity come from
 projection; names and symbols may be unknown independently of identity.
+An explicit host clock (Unix seconds) and optional freshness limit enable
+age labels without a built-in Q09 freshness policy. Every search/discovery
+hit and project detail includes `projectionAge` (latest projected envelope
+for that row in the chosen commitment) and `fieldAges` (name, symbol, address,
+stage and ranking inputs; project detail additionally includes price,
+liquidity, chart and history). Holder detail labels the ages of its four
+observations, and evidence detail carries `projectionAge` alongside evidence
+bundle freshness. The age DTO is
+`{observedAt, asOf, ageSeconds, freshness, limitSeconds}`; the timestamps
+and age are in seconds. Missing clock/observation, or observation time later
+than the clock, leaves age null; absent age or limit leaves freshness
+`unknown`. With an explicit limit, age greater than the limit is
+`stale`, otherwise `fresh`. Replaying old data never resets its observation
+time. Age does not certify source completeness or qualification.
+
+The service can be configured with `{projection, discover}` (static) or
+`{pipeline}` (subscribe to `ProjectionPipelineFeed`), not both. Its
+`close()` detaches the subscription. Inject `searchStore` for the persistent
+derived index, `clock` for the read clock and `freshnessLimitSeconds` for the
+explicit threshold. Feed replacement and index rebuild are local synchronous
+operations. A failed index write prevents the new projection being published;
+search and subsequent listing mutations fail closed until a successful rebuild
+or reopen. Listing history and the prior projection remain readable; a failed
+admin index refresh after an acknowledged listing write is an uncertain admin
+outcome, not a reason to repeat the listing write. If listing metadata is
+changed directly by a trusted host, reads re-filter against that metadata
+without writing on GET; the next feed refresh rebuilds the durable index.
 
 ## Admission and listing state
 
@@ -50,6 +81,7 @@ missing or unavailable origin is pending, preserving the distinct origin observa
 matching name is not evidence of launch origin.
 
 TODO(Q07): any broader configured policy is the owner's and counsel's decision.
+See [open admission options](market-admission-options.md).
 A host can inject an alternative policy, with an explicit decision reason and
 references. Admin HTTP requests cannot supply the origin, a policy, a decision,
 or an actor ID. An admitted decision requires at least one evidence reference.
@@ -88,9 +120,13 @@ value, source, observed time and coverage for each ranking input:
 | `graduationProgress` | source-reported basis points; never computed from curve amounts here |
 
 Zero can be ranked when actually observed. The local match count is not a
-global token count. Results are limited to 1–200 (default 50); the index is
-in-memory and snapshot-local, not a database or a cross-snapshot pagination
-promise. No paid placement, seller scores, or user-specific ranking inputs.
+global token count. Results are limited to 1–200 (default 50). A local
+`MarketSearchStore` can persist canonical, detached search documents through
+a dedicated versioned repository. The index is rebuilt deterministically
+from the projected rows and current listed metadata, not trusted as listing
+authority. A matching rebuild is a no-op; it is not a database or a cross-snapshot
+pagination promise. No paid placement, seller scores, or user-specific
+ranking inputs.
 
 ## Views and coverage
 
@@ -113,7 +149,8 @@ coverage and model limitations. Missing bundles yield an unknown observation,
 not a successful empty assessment. A missing canonical token address yields a
 null bundle with explicit state/coverage. No pooling across incomparable
 populations, no aggregate rating, no forecasts. The marketplace DTO boundary
-rejects the field names `safe`, `verified` and `trusted`; it does not classify
+rejects the field names `safe`, `verified`, `trusted`, and paid-placement
+metadata; it does not classify
 arbitrary external text or certify the source. Use only the host's intended
 public, source-qualified observations.
 
@@ -139,9 +176,27 @@ local read-only port accepts source-attested fields so neither parser defaults
 nor the transaction-producing V2 order interface are used to fill gaps. No
 default venue binding, credential or external network operation is added.
 
-`WatchlistStore` is detached local CRUD for IDs and project references only.
-It may retain delisted references. No HTTP account-binding decision, alert,
-trading action, notification or automatic quote is attached to a watchlist.
+`PrivateWatchlistStore.memory(clock)` and
+`PrivateWatchlistStore.file(path, clock)` provide local account-scoped
+watchlists. The host binds an authenticated `AccountReference` with
+`forAccount(account)`; each returned view exposes only that account's mode
+(paper/demo/live/event) and, for event mode, its event ID partition. List
+IDs are local to that partition. `get` and `list` return detached data;
+`add(id, projectId)` creates a list as needed, and repeated add/remove
+operations do not write duplicate revisions. Removing from a missing list
+returns null. `exportJson()` exports just the bound account and its lists.
+Lists may retain delisted project references. The legacy unscoped
+`WatchlistStore` is kept only for fixture/local detached CRUD, not a private
+multi-account service.
+
+`alertReference(id)` returns `{watchlistId:id}` for an existing list or null. An
+`@bark/alerts.AlertRule.watchlistId` is private reference metadata to be
+validated in the same trusted scope; it does not change matching, throttling
+or delivery. AUD-109's explicit missing-channel failure remains in the
+existing alerts package. No alert is triggered by watchlist CRUD. No new
+network or notification transport, account binding policy, trading action or
+automatic quote is introduced. HTTP watchlist transport, permission and
+retention remain Q02/Q05/Q08; public market routes never include these lists.
 
 ## HTTP contract
 
@@ -183,5 +238,7 @@ operation. No production readiness or independent review is claimed.
 - Q09: quote/data providers, availability, observation binding, freshness and
   coverage policy for each field.
 - Q05: presentation wording and disclosure review; no legal claim is made.
-- Q08: durable listing/audit/idempotency persistence and service lifetime
-  management beyond local injected stores, including retention policy.
+- Q08: production datastore, permissions, atomic listing/idempotency,
+  private transport, retention and service lifetime policy beyond the local
+  single-writer injected stores. The market SQL files are reference schema,
+  not applied migrations or a selected database driver.

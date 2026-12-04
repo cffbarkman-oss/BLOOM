@@ -491,3 +491,70 @@ export function runPipeline(source: EventSource<EventEnvelope, true>, store: Pip
   store.save(checkpointed);
   return readPipeline(store, registry);
 }
+
+export type ProjectionSubscriber = (result: PipelineResult) => void;
+
+/** Local, single-writer subscription adapter around the existing durable pipeline.
+ * No provider acquisition or concurrent datastore/event-bus decision (Q08/Q09).
+ * A subscriber receives a detached, complete replacement snapshot, not a delta.
+ * Replay and run are explicit host actions; no import-time I/O or polling.
+ */
+export class ProjectionPipelineFeed {
+  private readonly subscribers = new Set<ProjectionSubscriber>();
+  private readonly registry: ProgramRegistry;
+  private publishing = false;
+
+  constructor(private readonly store: PipelineStore, registry: ProgramRegistry) {
+    this.registry = parseProgramRegistry(registryEntries(registry));
+  }
+
+  /** Immediately replay the readable durable snapshot, then observe successful
+   * runs/replays until unsubscribed. A failed initial callback is not registered.
+   */
+  subscribe(listener: ProjectionSubscriber): () => void {
+    if (typeof listener !== "function" || this.subscribers.has(listener) || this.publishing)
+      throw new Error("Invalid projection subscription");
+    this.publishing = true;
+    try {
+      listener(readPipeline(this.store, this.registry));
+      this.subscribers.add(listener);
+    } finally {
+      this.publishing = false;
+    }
+    let active = true;
+    return () => {
+      if (!active) return;
+      active = false;
+      this.subscribers.delete(listener);
+    };
+  }
+
+  run(source: EventSource<EventEnvelope, true>, options: PipelineOptions): PipelineResult {
+    return this.publish(() => runPipeline(source, this.store, this.registry, options));
+  }
+
+  replay(): PipelineResult {
+    return this.publish(() => readPipeline(this.store, this.registry));
+  }
+
+  private publish(read: () => PipelineResult): PipelineResult {
+    if (this.publishing) throw new Error("Reentrant projection publication");
+    this.publishing = true;
+    try {
+      // If pipeline persistence fails, no subscriber receives a new snapshot.
+      const result = read();
+      let failed = false;
+      for (const listener of [...this.subscribers]) {
+        if (!this.subscribers.has(listener)) continue;
+        try { listener(structuredClone(result)); }
+        catch { failed = true; }
+      }
+      // Durable pipeline state is already committed. Don't mask subscriber
+      // failure as a successful publication; replay can recover the read model.
+      if (failed) throw new Error("Durable projection available; subscriber update failed");
+      return result;
+    } finally {
+      this.publishing = false;
+    }
+  }
+}

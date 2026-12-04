@@ -1,5 +1,6 @@
+import { isDeepStrictEqual } from "node:util";
 import type { Evidence } from "@bark/evidence";
-import type { CanonicalTokenId, ProjectId } from "@bark/project";
+import type { CanonicalTokenId, ProjectId, Repository } from "@bark/project";
 import type { MarketSnapshot } from "@bark/venues";
 import { assertEvidence, marketCopy } from "./data.js";
 
@@ -24,6 +25,13 @@ export interface SearchDocument {
   readonly address: Evidence<CanonicalTokenId>;
   readonly rankingInputs: RankingInputs;
 }
+
+/** Derived cache only. The host supplies a stable id scoped to its data
+ * source and commitment; a snapshot does not grant listing admission. */
+export interface SearchIndexSnapshot {
+  readonly id: string;
+  readonly documents: readonly SearchDocument[];
+}
 export type SearchMatch = "exact-address" | "prefix" | "approximate-prefix" | "browse";
 export interface SearchHit extends SearchDocument { readonly match: SearchMatch }
 export interface SearchResult {
@@ -41,6 +49,47 @@ const nonempty = (text: string): boolean => typeof text === "string" && text.tri
 const nonnegative = (value: number): boolean => Number.isFinite(value) && value >= 0;
 const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
 const observed = <T>(entry: Evidence<T>): T | null => entry.state === "observed" ? entry.value : null;
+
+/** Canonical plain data gives the same snapshot bytes for equivalent input
+ * ordering (including nested object properties). The named rank inputs above
+ * are exhaustive; additional placement metadata cannot escape via evidence. */
+function searchCopy<T>(value: T): T {
+  const canonical = (item: unknown): unknown => {
+    if (Array.isArray(item)) return item.map(canonical);
+    if (item === null || typeof item !== "object") return item;
+    return Object.fromEntries(Object.entries(item).sort(([a], [b]) => compareText(a, b))
+      .map(([key, child]) => [key, canonical(child)]));
+  };
+  return canonical(marketCopy(value)) as T;
+}
+
+/** Keep declared evidence fields, not arbitrary provider extensions. Model
+ * card information is retained as supplied by the evidence layer. */
+function rankEvidence<T>(
+  entry: Evidence<T>, valid: (value: T) => boolean, project: (value: T) => T = value => value,
+): Evidence<T> {
+  assertEvidence(entry, valid);
+  const { kind, source, method, observedAt, coverage, confidence, modelCard } = entry;
+  if (kind !== "fact" && kind !== "interpretation" && kind !== "risk" ||
+      source !== null && !nonempty(source) || !nonempty(method) ||
+      observedAt !== null && !nonnegative(observedAt) ||
+      modelCard !== null && (typeof modelCard !== "object" || Array.isArray(modelCard)))
+    throw new TypeError("Invalid search evidence metadata");
+  if (confidence !== null &&
+      !(confidence?.basis === "source-reported" && nonnegative(confidence.score) && confidence.score <= 1) &&
+      !(confidence?.basis === "heuristic" && ["low", "medium", "high"].includes(confidence.level)))
+    throw new TypeError("Invalid search confidence");
+  const base = {
+    kind, source, method, observedAt,
+    coverage: { examined: coverage.examined, total: coverage.total },
+    confidence: confidence === null ? null : confidence.basis === "source-reported"
+      ? { basis: confidence.basis, score: confidence.score } : { basis: confidence.basis, level: confidence.level },
+    modelCard,
+  };
+  return entry.state === "observed"
+    ? { ...base, state: "observed", value: project(entry.value) }
+    : { ...base, state: entry.state, value: null };
+}
 
 function oneEdit(a: string, b: string): boolean {
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -92,20 +141,31 @@ export class MarketSearchIndex {
   private readonly documents: readonly SearchDocument[];
 
   constructor(documents: readonly SearchDocument[]) {
+    if (!Array.isArray(documents)) throw new TypeError("Search documents require an array");
     const ids = new Set<ProjectId>();
-    this.documents = documents.map(({ id, name, symbol, address, rankingInputs }) => {
+    this.documents = Array.from(documents, ({ id, name, symbol, address, rankingInputs }: SearchDocument) => {
       if (!nonempty(id) || ids.has(id)) throw new TypeError("Invalid or duplicate project id");
       ids.add(id);
-      assertEvidence(name, nonempty);
-      assertEvidence(symbol, nonempty);
-      assertEvidence(address, value => nonempty(value?.chain) && nonempty(value?.address));
       const { recency, volume, holders, graduationProgress } = rankingInputs;
-      assertEvidence(recency, nonnegative);
-      assertEvidence(volume, nonnegative);
-      assertEvidence(holders, count);
-      assertEvidence(graduationProgress, value => count(value) && value <= 10_000);
-      return marketCopy({ id, name, symbol, address, rankingInputs: { recency, volume, holders, graduationProgress } });
-    });
+      return searchCopy({
+        id,
+        name: rankEvidence(name, nonempty),
+        symbol: rankEvidence(symbol, nonempty),
+        address: rankEvidence(address, value => nonempty(value?.chain) && nonempty(value?.address),
+          ({ chain, address }) => ({ chain, address })),
+        rankingInputs: {
+          recency: rankEvidence(recency, nonnegative),
+          volume: rankEvidence(volume, nonnegative),
+          holders: rankEvidence(holders, count),
+          graduationProgress: rankEvidence(graduationProgress, value => count(value) && value <= 10_000),
+        },
+      });
+    }).sort((a, b) => compareText(a.id, b.id));
+  }
+
+  snapshot(id: string): SearchIndexSnapshot {
+    if (!nonempty(id)) throw new TypeError("Missing search snapshot id");
+    return marketCopy({ id, documents: this.documents });
   }
 
   search(query: string, sort: MarketSort = "recency", limit = 50): SearchResult {
@@ -124,5 +184,38 @@ export class MarketSearchIndex {
       rankingInputs: MARKET_SORTS,
       total: matches.length, results: matches.slice(0, limit),
     });
+  }
+}
+
+/** Local append-only search checkpoint, using the same detached repository
+ * contract as listing metadata (memory or file). TODO(Q08): no cross-store
+ * atomicity or production datastore. Rebuild from currently listed facts;
+ * never use a retained checkpoint to establish a listing or projection. */
+export class MarketSearchStore {
+  constructor(private readonly repository: Repository<SearchIndexSnapshot>, readonly id: string) {
+    if (!nonempty(id)) throw new TypeError("Missing search snapshot id");
+  }
+
+  private restore(snapshot: SearchIndexSnapshot): MarketSearchIndex {
+    const index = new MarketSearchIndex(snapshot.documents);
+    if (!isDeepStrictEqual(index.snapshot(this.id), snapshot)) throw new TypeError("Invalid search snapshot");
+    return index;
+  }
+
+  get(): MarketSearchIndex | null {
+    const previous = this.repository.get(this.id);
+    return previous === undefined ? null : this.restore(previous.value);
+  }
+
+  rebuild(documents: readonly SearchDocument[]): MarketSearchIndex {
+    const index = new MarketSearchIndex(documents);
+    const snapshot = index.snapshot(this.id);
+    const previous = this.repository.get(this.id);
+    if (previous !== undefined) {
+      this.restore(previous.value);
+      if (isDeepStrictEqual(previous.value, snapshot)) return index;
+    }
+    this.repository.append(snapshot, previous?.version ?? 0);
+    return index;
   }
 }

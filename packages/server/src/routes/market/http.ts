@@ -80,7 +80,7 @@ function delistReason(value: unknown): DelistReason {
  */
 function checkedBody(body: unknown): unknown {
   return JSON.parse(JSON.stringify(body, (key, value: unknown) => {
-    if (["safe", "verified", "trusted"].includes(key.normalize("NFKC").toLowerCase()))
+    if (["safe", "verified", "trusted", "paidplacement", "sponsoredrank"].includes(key.normalize("NFKC").toLowerCase().replace(/[-_ ]/g, "")))
       throw new Error("market response contains a disallowed field");
     if (typeof value === "number" && !Number.isFinite(value))
       throw new Error("market response contains a non-finite number");
