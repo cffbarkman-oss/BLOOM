@@ -1,0 +1,359 @@
+#!/usr/bin/env node
+/** Opt-in public transaction observation; no execution, signing or account reads. */
+import { link, lstat, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { decodeBase58 } from "../packages/solana/dist/src/base58.js";
+import { isDeepStrictEqual } from "node:util";
+import { fixtureDigest, isAddress, isSignature, isSourceHost, sha256, validateRecordedFixture } from "./check-recorded-fixtures.mjs";
+
+class CaptureError extends Error {}
+function requireCapture(condition, message) {
+  if (!condition) throw new CaptureError(message);
+}
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const isIndex = value => Number.isSafeInteger(value) && value >= 0 && !Object.is(value, -0);
+const amountPattern = /^(?:0|[1-9][0-9]*)(?![\s\S])/u;
+const opaqueDataPattern = /^[1-9A-HJ-NP-Za-km-z]*(?![\s\S])/u;
+
+function endpointFor(cluster, env) {
+  requireCapture(env.BARK_CAPTURE_ENABLED === "1", "Set BARK_CAPTURE_ENABLED=1 to enable public transaction capture");
+  requireCapture(cluster === "devnet" || cluster === "mainnet-beta", "Declare devnet or mainnet-beta as the cluster");
+  const value = env.BARK_RPC_URL;
+  requireCapture(typeof value === "string" && value.length > 0 && !/[\s\\?#]/u.test(value), "Set BARK_RPC_URL to a public HTTPS endpoint without credentials, query or fragment");
+  // Even empty userinfo is forbidden; URL parsing normalizes some of it away.
+  const authority = /^https:\/\/([^/]+)/iu.exec(value)?.[1];
+  requireCapture(authority && !authority.includes("@"), "Set BARK_RPC_URL to a public HTTPS endpoint without credentials");
+  let url;
+  try { url = new URL(value); } catch {
+    throw new CaptureError("Set BARK_RPC_URL to a public HTTPS endpoint");
+  }
+  // Do not inspect local endpoints, send authorization headers or follow redirects.
+  requireCapture(url.protocol === "https:" && !url.username && !url.password && isSourceHost(url.hostname, cluster),
+    "Set BARK_RPC_URL to a public HTTPS endpoint for the declared cluster without credentials");
+  // For custom hosts the cluster is caller-declared, not inferred or network-verified.
+  return url;
+}
+
+async function getTransaction(url, fetchImpl, signature, encoding, id) {
+  let payload;
+  try {
+    const response = await fetchImpl(url.href, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      redirect: "error",
+      credentials: "omit",
+      signal: AbortSignal.timeout(30_000),
+      body: JSON.stringify({
+        jsonrpc: "2.0", id, method: "getTransaction",
+        params: [signature, { encoding, commitment: "finalized", maxSupportedTransactionVersion: 0 }],
+      }),
+    });
+    requireCapture(response.ok === true && response.redirected !== true, "Public RPC HTTP failure");
+    payload = await response.json();
+  } catch (error) {
+    if (error instanceof CaptureError) throw error;
+    // Request URLs, returned text and transport exception messages may contain secrets.
+    throw new CaptureError("Public RPC transport or JSON failure");
+  }
+  requireCapture(isRecord(payload) && payload.jsonrpc === "2.0" && payload.id === id &&
+    !Object.hasOwn(payload, "error") && isRecord(payload.result), "Public RPC returned an error, missing transaction or invalid envelope");
+  return payload.result;
+}
+
+function slotOf(result) {
+  requireCapture(isIndex(result.slot), "RPC slot is absent or not a safe nonnegative integer");
+  return String(result.slot);
+}
+function blockTimeOf(result) {
+  if (result.blockTime == null) return null;
+  requireCapture(Number.isSafeInteger(result.blockTime) && !Object.is(result.blockTime, -0), "RPC block time is not a safe integer");
+  return String(result.blockTime);
+}
+function versionOf(result) {
+  const version = result.version ?? null;
+  requireCapture(version === null || version === "legacy" || version === 0, "Unsupported transaction version");
+  return version;
+}
+function metadata(result) {
+  const meta = result.meta ?? null;
+  requireCapture(meta === null || isRecord(meta), "Invalid transaction metadata");
+  return meta;
+}
+
+function requireMatchingObservations(parsed, raw) {
+  requireCapture(slotOf(parsed) === slotOf(raw) && blockTimeOf(parsed) === blockTimeOf(raw) &&
+    versionOf(parsed) === versionOf(raw), "RPC encodings disagree on transaction context");
+  const parsedMeta = metadata(parsed), rawMeta = metadata(raw);
+  requireCapture((parsedMeta === null) === (rawMeta === null), "RPC encodings disagree on metadata availability");
+  for (const field of ["err", "status", "preTokenBalances", "postTokenBalances", "logMessages"]) {
+    requireCapture(isDeepStrictEqual(parsedMeta?.[field] ?? null, rawMeta?.[field] ?? null),
+      "RPC encodings disagree on transaction observations");
+  }
+}
+
+function requireMatchingInner(projected, rawGroups, accounts) {
+  const matches = condition => requireCapture(condition, "RPC encodings disagree on inner instructions");
+  if (projected === null) {
+    matches(rawGroups == null);
+    return;
+  }
+  matches(Array.isArray(rawGroups) && rawGroups.length === projected.length);
+  const byIndex = new Map();
+  for (const group of rawGroups) {
+    matches(isRecord(group) && isIndex(group.index) && Array.isArray(group.instructions) && !byIndex.has(group.index));
+    byIndex.set(group.index, group.instructions);
+  }
+  const used = new Set();
+  for (const group of projected) {
+    const rawInstructions = byIndex.get(group.index);
+    matches(!used.has(group.index) && rawInstructions?.length === group.instructions.length);
+    used.add(group.index);
+    for (const [index, instruction] of group.instructions.entries()) {
+      const raw = rawInstructions[index];
+      matches(isRecord(raw) && isIndex(raw.programIdIndex) && raw.programIdIndex < accounts.length &&
+        accounts[raw.programIdIndex] === instruction.programId &&
+        Array.isArray(raw.accounts) && raw.accounts.every(i => isIndex(i) && i < accounts.length) &&
+        typeof raw.data === "string" && opaqueDataPattern.test(raw.data));
+      const stackHeight = raw.stackHeight ?? null;
+      matches(stackHeight === null || isIndex(stackHeight));
+      // Parsed representations need not carry every compiled account/payload detail.
+      // Compare these witnesses only when both representations provide them.
+      if (stackHeight !== null && instruction.stackHeight !== null) {
+        matches(stackHeight === instruction.stackHeight);
+      }
+      if (instruction.accounts !== null) {
+        matches(isDeepStrictEqual(raw.accounts.map(i => accounts[i]), instruction.accounts) &&
+          sha256(raw.data) === instruction.dataSha256);
+      }
+    }
+  }
+}
+
+/** Hash the observed bytes only after binding the public signatures to the parsed response.
+ * This reads the compact signature-count prefix; it does not deserialize or build a message.
+ */
+function transactionDigest(transaction, signatures) {
+  requireCapture(Array.isArray(transaction) && transaction.length === 2 && transaction[1] === "base64" &&
+    typeof transaction[0] === "string" && transaction[0].length > 0 && transaction[0].length <= 1024 * 1024,
+    "Invalid base64 transaction observation");
+  const wire = Buffer.from(transaction[0], "base64");
+  requireCapture(wire.toString("base64") === transaction[0], "Invalid base64 transaction observation");
+  // Solana compact-u16: at most three bytes, no overlong or overflow encoding.
+  let count = 0, offset = 0;
+  for (; offset < 3; offset++) {
+    requireCapture(offset < wire.length, "Invalid transaction signature prefix");
+    const byte = wire[offset];
+    requireCapture(offset < 2 || byte <= 3, "Invalid transaction signature prefix");
+    count |= (byte & 127) << (7 * offset);
+    if ((byte & 128) === 0) {
+      requireCapture(offset === 0 || byte !== 0, "Invalid transaction signature prefix");
+      offset++;
+      break;
+    }
+  }
+  requireCapture(count > 0 && count === signatures.length && offset + count * 64 < wire.length,
+    "RPC encodings disagree on transaction signatures");
+  for (const signature of signatures) {
+    const observed = wire.subarray(offset, offset + 64);
+    requireCapture(observed.equals(decodeBase58(signature)), "RPC encodings disagree on transaction signatures");
+    offset += 64;
+  }
+  return sha256(wire);
+}
+
+function projectAccounts(message) {
+  requireCapture(Array.isArray(message.accountKeys), "Invalid account list");
+  return message.accountKeys.map(entry => {
+    const address = isRecord(entry) ? entry.pubkey : entry;
+    requireCapture(isAddress(address), "Invalid public account identity");
+    return address;
+  });
+}
+
+function projectBalances(rows, accounts) {
+  if (rows == null) return null;
+  requireCapture(Array.isArray(rows), "Invalid token balance snapshot");
+  return rows.map(row => {
+    requireCapture(isRecord(row) && isIndex(row.accountIndex) && row.accountIndex < accounts.length &&
+      isAddress(row.mint) && isAddress(row.programId) && isRecord(row.uiTokenAmount) &&
+      typeof row.uiTokenAmount.amount === "string" && amountPattern.test(row.uiTokenAmount.amount) &&
+      isIndex(row.uiTokenAmount.decimals) && row.uiTokenAmount.decimals <= 255,
+      "Token balance row is incomplete or invalid");
+    return {
+      tokenAccount: accounts[row.accountIndex],
+      mint: row.mint,
+      tokenProgramId: row.programId,
+      decimals: row.uiTokenAmount.decimals,
+      amount: row.uiTokenAmount.amount,
+    };
+  });
+}
+
+function projectInstruction(row) {
+  requireCapture(isRecord(row) && isAddress(row.programId), "Invalid instruction program identity");
+  const stackHeight = row.stackHeight ?? null;
+  requireCapture(stackHeight === null || isIndex(stackHeight), "Invalid instruction stack height");
+  let accounts = null, dataSha256 = null, parsedType = null;
+  if (Object.hasOwn(row, "parsed")) {
+    // Some parsed instructions (e.g. a memo) have text instead of a typed object.
+    // Only retain a parsed type label, not the parsed info or memo content.
+    requireCapture(!Object.hasOwn(row, "data") && !Object.hasOwn(row, "accounts") &&
+      (isRecord(row.parsed) || typeof row.parsed === "string"), "Invalid parsed instruction observation");
+    if (isRecord(row.parsed)) {
+      parsedType = row.parsed.type ?? null;
+      requireCapture(parsedType === null || typeof parsedType === "string", "Invalid parsed instruction type");
+    }
+  } else {
+    requireCapture(Array.isArray(row.accounts) && row.accounts.every(isAddress) &&
+      typeof row.data === "string" && opaqueDataPattern.test(row.data), "Invalid opaque instruction observation");
+    accounts = [...row.accounts];
+    // The digest commits to the provider's encoded Base58 text, not executable instruction bytes.
+    dataSha256 = sha256(row.data);
+  }
+  return { programId: row.programId, accounts, dataSha256, parsedType, stackHeight };
+}
+
+function projectOuter(message) {
+  requireCapture(Array.isArray(message.instructions) && message.instructions.length > 0, "Missing outer instructions");
+  return message.instructions.map(projectInstruction);
+}
+function projectInner(groups, outerCount) {
+  if (groups == null) return null;
+  requireCapture(Array.isArray(groups), "Invalid inner instructions");
+  return groups.map(group => {
+    requireCapture(isRecord(group) && isIndex(group.index) && group.index < outerCount &&
+      Array.isArray(group.instructions), "Invalid inner instruction group");
+    return { index: group.index, instructions: group.instructions.map(projectInstruction) };
+  });
+}
+
+export async function captureTransaction({ cluster, signature }, {
+  env = process.env, fetchImpl = globalThis.fetch, now = () => new Date(),
+} = {}) {
+  try {
+    const endpoint = endpointFor(cluster, env);
+    requireCapture(isSignature(signature), "Expected a public transaction signature");
+    const parsed = await getTransaction(endpoint, fetchImpl, signature, "jsonParsed", 1);
+    const tx = parsed.transaction;
+    requireCapture(isRecord(tx) && Array.isArray(tx.signatures) && tx.signatures[0] === signature &&
+      tx.signatures.every(isSignature) && isRecord(tx.message), "Invalid parsed transaction or signature mismatch");
+
+    const accounts = projectAccounts(tx.message);
+    const outerInstructions = projectOuter(tx.message);
+    const meta = metadata(parsed);
+    const innerInstructions = projectInner(meta?.innerInstructions, outerInstructions.length);
+    const preTokenBalances = projectBalances(meta?.preTokenBalances, accounts);
+    const postTokenBalances = projectBalances(meta?.postTokenBalances, accounts);
+    const logMessages = meta?.logMessages ?? null;
+    requireCapture(logMessages === null || (Array.isArray(logMessages) &&
+      logMessages.every(line => typeof line === "string")), "Invalid log message observations");
+    // Opaque event/return bodies may carry arbitrary data. Retain only a digest
+    // of the original complete log string, with an explicit omission marker.
+    const projectedLogs = logMessages && logMessages.map(line => {
+      const prefix = ["Program data:", "Program return:"].find(value => line.startsWith(value));
+      return prefix === undefined ? line : prefix + " [omitted " + sha256(line) + "]";
+    });
+
+    const raw = await getTransaction(endpoint, fetchImpl, signature, "base64", 2);
+    requireMatchingObservations(parsed, raw);
+    requireMatchingInner(innerInstructions, metadata(raw)?.innerInstructions, accounts);
+    const transactionSha256 = transactionDigest(raw.transaction, tx.signatures);
+
+    const programIds = [...new Set([...outerInstructions,
+      ...(innerInstructions ?? []).flatMap(group => group.instructions)].map(row => row.programId))];
+    const fixture = {
+      schemaVersion: 2,
+      recorded: true,
+      synthetic: false,
+      cluster,
+      signature,
+      slot: slotOf(parsed),
+      blockTime: blockTimeOf(parsed),
+      programId: programIds[0],
+      programIds,
+      preTokenBalances,
+      postTokenBalances,
+      providerIntegers: null,
+      outerInstructions,
+      innerInstructions,
+      logMessages: projectedLogs,
+      // TODO(frontier: F2) Qualified historical account evidence is not available.
+      // getTransaction does not return historical account bytes. Current account
+      // reads or the signed transaction wire hash cannot stand in for that evidence.
+      rawAccountDataHashes: null,
+      source: "Solana JSON-RPC getTransaction",
+      licenceNote: "Public chain data; no program source or signed transaction bytes retained.",
+      capturedAt: now().toISOString(),
+      sourceHost: endpoint.hostname,
+      provenance: {
+        method: "getTransaction",
+        encodings: ["jsonParsed", "base64"],
+        commitment: "finalized",
+        transactionSha256,
+      },
+    };
+    fixture.provenance.fixtureSha256 = fixtureDigest(fixture);
+    validateRecordedFixture(fixture);
+    return fixture;
+  } catch (error) {
+    if (error instanceof CaptureError) throw error;
+    throw new CaptureError("Capture rejected: invalid or sensitive observation, or unavailable timestamp");
+  }
+}
+
+function parseArgs(args) {
+  const opts = new Map();
+  for (let i = 0; i < args.length; i += 2) {
+    const [arg, value] = args.slice(i, i + 2);
+    requireCapture(["--cluster", "--signature", "--out"].includes(arg) && !opts.has(arg) &&
+      typeof value === "string" && value.length > 0 && !value.startsWith("-"), "Expected --cluster, --signature and --out exactly once");
+    opts.set(arg, value);
+  }
+  requireCapture(opts.size === 3, "Expected --cluster, --signature and --out exactly once");
+  const out = opts.get("--out");
+  requireCapture(out.endsWith(".json") && !basename(out).includes(".synthetic."), "Output must be a new non-synthetic JSON file");
+  return { cluster: opts.get("--cluster"), signature: opts.get("--signature"), out };
+}
+
+export async function runCapture(args, opts = {}) {
+  const { cluster, signature, out } = parseArgs(args);
+  // Fail before making requests if the output already exists. Exclusive creation
+  // also prevents overwriting a file/symlink added while the RPC requests are in flight.
+  try {
+    await lstat(out);
+    throw new CaptureError("Capture output already exists");
+  } catch (error) {
+    if (error instanceof CaptureError) throw error;
+    if (error?.code !== "ENOENT") throw new CaptureError("Capture output path unavailable");
+  }
+  const fixture = await captureTransaction({ cluster, signature }, opts);
+  // Stage in the destination filesystem, then publish by an exclusive hard link.
+  // The final path is never overwritten or left partially written by a write failure.
+  let staging;
+  try {
+    staging = await mkdtemp(join(dirname(resolve(out)), ".bark-capture-"));
+    const staged = join(staging, "recorded.json");
+    await writeFile(staged, JSON.stringify(fixture, null, 2) + "\n", { flag: "wx", mode: 0o600 });
+    await link(staged, out);
+  } catch {
+    throw new CaptureError("Capture output unavailable or already exists");
+  } finally {
+    if (staging !== undefined) {
+      try { await rm(staging, { recursive: true, force: true }); } catch {
+        throw new CaptureError("Capture staging cleanup failed");
+      }
+    }
+  }
+  return fixture;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    await runCapture(process.argv.slice(2));
+    console.log("Recorded public transaction fixture written (not qualified parity evidence)");
+  } catch (error) {
+    console.error(error instanceof CaptureError ? error.message : "Capture failed");
+    process.exitCode = 1;
+  }
+}

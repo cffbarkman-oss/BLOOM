@@ -1,5 +1,9 @@
 # Recorded-transaction fixture format (F2)
 
+This page describes the unchanged **version 1 synthetic** format. Wave 3 adds
+a separately versioned [public observation format and capture guide](../recorded-fixtures.md);
+the synthetic and recorded validators are not interchangeable.
+
 Version 1 of [the JSON Schema](recorded-tx.schema.json) is a synthetic-only
 transport scaffold for [F2 final-fill parity](../frontier/curve-engine-and-final-fill.md#5-invariants-and-property-tests).
 It contains **no recorded provider execution**. Its only committed example,

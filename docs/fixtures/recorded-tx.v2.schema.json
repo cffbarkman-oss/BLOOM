@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "recorded-tx.v2.schema.json",
+  "description": "Version 2 minimized public getTransaction capture transport; shape and integrity, not parity qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recorded",
+    "synthetic",
+    "cluster",
+    "signature",
+    "slot",
+    "blockTime",
+    "programId",
+    "programIds",
+    "preTokenBalances",
+    "postTokenBalances",
+    "providerIntegers",
+    "outerInstructions",
+    "innerInstructions",
+    "logMessages",
+    "rawAccountDataHashes",
+    "source",
+    "licenceNote",
+    "capturedAt",
+    "sourceHost",
+    "provenance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 2
+    },
+    "recorded": {
+      "type": "boolean",
+      "const": true
+    },
+    "synthetic": {
+      "type": "boolean",
+      "const": false
+    },
+    "cluster": {
+      "type": "string",
+      "enum": [
+        "devnet",
+        "mainnet-beta"
+      ]
+    },
+    "signature": {
+      "$ref": "#/$defs/signature"
+    },
+    "slot": {
+      "$ref": "#/$defs/unsignedIntegerText"
+    },
+    "blockTime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?:0|-?[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 128
+    },
+    "programId": {
+      "$ref": "#/$defs/address"
+    },
+    "programIds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/address"
+      }
+    },
+    "preTokenBalances": {
+      "$ref": "#/$defs/balances"
+    },
+    "postTokenBalances": {
+      "$ref": "#/$defs/balances"
+    },
+    "providerIntegers": {
+      "type": "null"
+    },
+    "outerInstructions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 65536,
+      "items": {
+        "$ref": "#/$defs/instruction"
+      }
+    },
+    "innerInstructions": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 0,
+      "maxItems": 65536,
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "logMessages": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 0,
+      "maxItems": 65536,
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\u0000-\\u001f\\u007f]*(?![\\s\\S])",
+        "maxLength": 8192
+      }
+    },
+    "rawAccountDataHashes": {
+      "type": "null"
+    },
+    "source": {
+      "type": "string",
+      "const": "Solana JSON-RPC getTransaction"
+    },
+    "licenceNote": {
+      "type": "string",
+      "const": "Public chain data; no program source or signed transaction bytes retained."
+    },
+    "capturedAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+      "maxLength": 24
+    },
+    "sourceHost": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+(?![\\s\\S])",
+      "maxLength": 253
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "unsignedIntegerText": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 128
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}(?![\\s\\S])",
+      "maxLength": 44
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[1-9A-HJ-NP-Za-km-z]{64,88}(?![\\s\\S])",
+      "maxLength": 88
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "maxLength": 71
+    },
+    "tokenBalance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tokenAccount",
+        "mint",
+        "tokenProgramId",
+        "decimals",
+        "amount"
+      ],
+      "properties": {
+        "tokenAccount": {
+          "$ref": "#/$defs/address"
+        },
+        "mint": {
+          "$ref": "#/$defs/address"
+        },
+        "tokenProgramId": {
+          "$ref": "#/$defs/address"
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "amount": {
+          "$ref": "#/$defs/unsignedIntegerText"
+        }
+      }
+    },
+    "balances": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 0,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/tokenBalance"
+      }
+    },
+    "instruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "programId",
+        "accounts",
+        "dataSha256",
+        "parsedType",
+        "stackHeight"
+      ],
+      "properties": {
+        "programId": {
+          "$ref": "#/$defs/address"
+        },
+        "accounts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 0,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/address"
+          }
+        },
+        "dataSha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "maxLength": 71
+        },
+        "parsedType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}(?![\\s\\S])",
+          "maxLength": 64
+        },
+        "stackHeight": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "instructions"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "instructions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 65536,
+          "items": {
+            "$ref": "#/$defs/instruction"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "encodings",
+        "commitment",
+        "transactionSha256",
+        "fixtureSha256"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "const": "getTransaction"
+        },
+        "encodings": {
+          "type": "array",
+          "const": [
+            "jsonParsed",
+            "base64"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "jsonParsed",
+              "base64"
+            ]
+          }
+        },
+        "commitment": {
+          "type": "string",
+          "const": "finalized"
+        },
+        "transactionSha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "fixtureSha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

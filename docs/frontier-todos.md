@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**169 markers** (one row per occurrence, in file and line order).
+**172 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -179,6 +179,9 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/support/test/payments.test.ts:43](../packages/support/test/payments.test.ts#L43) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/venues/src/http.ts:162](../packages/venues/src/http.ts#L162) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/venues/test/read-contract.synthetic.test.ts:202](../packages/venues/test/read-contract.synthetic.test.ts#L202) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [scripts/capture-tx.mjs:281](../scripts/capture-tx.mjs#L281) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [scripts/capture-tx.synthetic.test.mjs:601](../scripts/capture-tx.synthetic.test.mjs#L601) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [scripts/capture-tx.synthetic.test.mjs:602](../scripts/capture-tx.synthetic.test.mjs#L602) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [scripts/lifecycle-doc.mjs:14](../scripts/lifecycle-doc.mjs#L14) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [scripts/lifecycle-doc.mjs:62](../scripts/lifecycle-doc.mjs#L62) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [scripts/recorded-tx-check.mjs:94](../scripts/recorded-tx-check.mjs#L94) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |

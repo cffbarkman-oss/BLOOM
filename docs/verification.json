@@ -46,6 +46,16 @@
       "fails": "a regression in an offline security gate or its failure handling"
     },
     {
+      "command": "node scripts/check-recorded-fixtures.mjs",
+      "proves": "recorded transaction fixtures conform to the capture format, filename and cluster conventions, integrity digest and secret-shape checks",
+      "fails": "an invalid or misplaced fixture, suspicious data, inconsistent digest or inaccessible corpus"
+    },
+    {
+      "command": "node --test scripts/capture-tx.synthetic.test.mjs",
+      "proves": "the opt-in read-only capture and offline validation are exercised with synthetic RPC replies and invalid fixtures",
+      "fails": "a capture boundary, transport, evidence, integrity or validation regression"
+    },
+    {
       "command": "npm ci",
       "proves": "the lockfile installs exactly what CI will build",
       "fails": "a dependency changed without a lockfile update"

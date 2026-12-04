@@ -22,6 +22,8 @@ export const GATES = [
   ["secret scan", ["node", "scripts/secret-scan.mjs", "--check"]],
   ["forbidden sources", ["node", "scripts/forbidden-source-check.mjs", "--check"]],
   ["supply chain selftests", ["node", "--test", "scripts/supply-chain.test.mjs", "scripts/sbom.test.mjs", "scripts/security-scan.synthetic.test.mjs"]],
+  ["recorded fixtures", ["node", "scripts/check-recorded-fixtures.mjs"]],
+  ["recorded fixture selftests", ["node", "--test", "scripts/capture-tx.synthetic.test.mjs"]],
   ["claims", ["node", "scripts/claims.mjs", "--check"]],
   ["index", ["node", "scripts/index.mjs", "--check"]],
   ["counts", ["node", "scripts/counts.mjs", "--check"]],

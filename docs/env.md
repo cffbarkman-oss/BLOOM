@@ -11,7 +11,8 @@ may itself contain a credential; never track actual values or put them in logs o
 | Variable | Reader | Unset behaviour |
 | --- | --- | --- |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts` (`parseArgs`, RPC client construction) | `--rpc` overrides it. Commands that need RPC otherwise use the existing public RPC default; provide a localnet/devnet endpoint for development. |
-| `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs`, `RpcEventSource` in `@bark/projection`, `scripts/record-rpc.mjs` | The legacy fetcher import throws if it or `BARK_ADDRESS` is missing or empty. The projection adapter refuses a missing/blank/invalid URL at construction; there is no fallback. Constructing or reading its snapshot does not start I/O. |
+| `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs`, `RpcEventSource` in `@bark/projection`, `scripts/record-rpc.mjs`, `scripts/capture-tx.mjs` | The legacy fetcher import throws if it or `BARK_ADDRESS` is missing or empty. The projection adapter refuses a missing/blank/invalid URL at construction; there is no fallback. Constructing or reading its snapshot does not start I/O. The capture tool also requires an explicit public HTTPS URL. |
+| `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs` | Unset/empty/anything other than exact `1`: no capture RPC requests. Even when enabled, a cluster, public transaction signature and public HTTPS endpoint are required. |
 | `BARK_ADDRESS` | `scripts/fetcher-rpc.mjs`, `scripts/record-rpc.mjs` | Required public observation address, not a private key. The projection adapter itself takes this address as an explicit constructor option. |
 | `BARK_RPC_ALLOW_MAINNET` | `RpcEventSource` | Unset/empty/`0`: only local loopback and the official HTTPS devnet host are accepted. `1` additionally permits explicitly configured non-default HTTPS read hosts, including mainnet; relay domains remain denied. The manual recorder stays localnet/devnet only. |
 | `BARK_RPC_ALLOW_CONFIRMED` | `RpcEventSource` | Unset/empty/`0`: finalized only. `1` permits an explicitly requested `commitment: "confirmed"`; finalized is still the default. |
@@ -26,6 +27,11 @@ consumers. Only the exact value `1` opts in; other nonempty values except
 `0` fail validation. See [projection RPC ingestion](projection.md#opt-in-rpc-ingestion)
 for the host policy, per-source rate/retry/deadline config and localnet/devnet
 usage. Do not expose URL paths/query strings or record private provider detail.
+
+The separate [public transaction capture tool](recorded-fixtures.md) allows
+explicitly opted-in devnet or mainnet-beta public reads only. It does not use
+the projection opt-in flags, does not require authentication, and never signs
+or sends transactions.
 
 The blank `E2E_RPC_URL` placeholder is not a usable URL. Do not run live mode for offline verification.
 
