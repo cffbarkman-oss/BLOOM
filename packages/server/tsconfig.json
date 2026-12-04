@@ -14,6 +14,7 @@
     { "path": "../market-intel" },
     { "path": "../auth" },
     { "path": "../api" },
+    { "path": "../community" },
     { "path": "../chart" },
     { "path": "../stream" },
     { "path": "../tokenpage" },

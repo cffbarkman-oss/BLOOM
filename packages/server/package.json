@@ -19,6 +19,7 @@
     "@bark/api": "0.1.0",
     "@bark/auth": "0.1.0",
     "@bark/chart": "0.1.0",
+    "@bark/community": "0.1.0",
     "@bark/execution": "0.1.0",
     "@bark/labels": "0.1.0",
     "@bark/market-intel": "0.1.0",

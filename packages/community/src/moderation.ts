@@ -1,10 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import { sanitize } from "./sanitize.js";
+import { activeAction, assertId, assertReason, assertTime, ModerationProjection } from "./moderation-rules.js";
+export { assertTime } from "./moderation-rules.js";
 import type { CommunityRepository } from "./repository.js";
 import { MODERATION_GROUNDS, validXPost } from "./types.js";
 import type {
   Appeal, AppealDecision, AppealRecord, Attribution, CommunityIdentity, CommunityPost, CommunityRecord,
-  ModerationAction, ModerationRole, ModerationState, PostKind, Reversal,
+  ModerationAction, ModerationRole, ModerationState, PostKind,
 } from "./types.js";
 
 type Action = ModerationAction["action"];
@@ -48,18 +50,6 @@ export function permitsModeration(role: ModerationRole, action: Action, target: 
     MODERATION_PERMISSIONS[role].includes(`${action}:${target}`);
 }
 
-function assertId(value: string): void {
-  if (typeof value !== "string" || !value.trim() || value.length > 1024) throw new Error("Invalid identifier");
-}
-
-function assertReason(reason: string): void {
-  if (typeof reason !== "string" || !reason.trim() || reason.length > 2000) throw new Error("Moderation reason required");
-}
-
-export function assertTime(time: number): void {
-  if (!Number.isSafeInteger(time) || time < 0) throw new Error("Invalid local timestamp");
-}
-
 export interface CommunityState {
   readonly posts: ReadonlyMap<string, CommunityPost>;
   readonly actions: ReadonlyMap<string, ModerationState>;
@@ -86,43 +76,6 @@ function validateAction(posts: ReadonlyMap<string, CommunityPost>, action: Moder
   if (!MODERATION_GROUNDS.includes(action.ground)) throw new Error("Unknown moderation ground");
   const target = targetDetails(posts, action);
   if (!permitsModeration(action.role, action.action, target.kind)) throw new Error("Role cannot moderate target");
-}
-
-function activeAction(actions: ReadonlyMap<string, ModerationState>, id: string): ModerationAction {
-  const entry = actions.get(id);
-  if (!entry || entry.state !== "active") throw new Error("Active moderation action required");
-  return entry.action;
-}
-
-function appealForAction(appeals: ReadonlyMap<string, AppealRecord>, actionId: string): AppealRecord | undefined {
-  return [...appeals.values()].find(record => record.appeal.actionId === actionId);
-}
-
-function validateReversal(action: ModerationAction, reversal: Reversal): void {
-  assertId(reversal.actorId); assertReason(reversal.reason); assertTime(reversal.createdAt);
-  if (reversal.createdAt < action.createdAt ||
-      (reversal.role !== "bark-moderator" &&
-       (reversal.actorId !== action.actorId || reversal.role !== action.role))) {
-    throw new Error("Reversal not authorized");
-  }
-}
-
-function validateAppeal(posts: ReadonlyMap<string, CommunityPost>, action: ModerationAction, appeal: Appeal): void {
-  assertId(appeal.id); assertReason(appeal.reason); assertTime(appeal.createdAt);
-  const { affected } = targetDetails(posts, action);
-  if (appeal.appellantId !== affected || appeal.createdAt < action.createdAt) {
-    throw new Error("Only affected participant may appeal");
-  }
-}
-
-function validateDecision(action: ModerationAction, appeal: Appeal, decision: AppealDecision): void {
-  assertId(decision.reviewerId); assertReason(decision.reason); assertTime(decision.createdAt);
-  if (decision.reviewerId === action.actorId || decision.reviewerId === appeal.appellantId) {
-    throw new Error("Independent reviewer required");
-  }
-  if (decision.createdAt < appeal.createdAt || (decision.outcome !== "upheld" && decision.outcome !== "overturned")) {
-    throw new Error("Invalid appeal decision");
-  }
 }
 
 /** Validate stored post shape, including the original against its typed content.
@@ -161,8 +114,8 @@ function validatePost(record: Extract<CommunityRecord, { kind: "post" }>): void 
 /** Pure projection. Each active action is independent; reversing one never lifts another. */
 export function replayCommunity(records: readonly CommunityRecord[]): CommunityState {
   const posts = new Map<string, CommunityPost>();
-  const actions = new Map<string, ModerationState>();
-  const appeals = new Map<string, AppealRecord>();
+  const moderation = new ModerationProjection<ModerationAction>(
+    action => validateAction(posts, action), action => targetDetails(posts, action).affected);
   const ids = new Set<string>();
   for (const record of records) {
     assertId(record.id);
@@ -173,48 +126,16 @@ export function replayCommunity(records: readonly CommunityRecord[]): CommunityS
         validatePost(record);
         posts.set(record.id, structuredClone(record.post));
         break;
-      case "moderation": {
-        const action = structuredClone(record.action);
-        if (record.id !== action.id) throw new Error("Moderation id mismatch");
-        validateAction(posts, action);
-        actions.set(action.id, { state: "active", action });
+      case "moderation":
+      case "reversal":
+      case "appeal":
+      case "appeal-decision":
+        moderation.apply(record);
         break;
-      }
-      case "reversal": {
-        const action = activeAction(actions, record.actionId);
-        if (appealForAction(appeals, action.id)?.state === "pending") throw new Error("Appeal pending");
-        validateReversal(action, record.reversal);
-        actions.set(action.id, { state: "reversed", action, reversal: structuredClone(record.reversal) });
-        break;
-      }
-      case "appeal": {
-        const appeal = structuredClone(record.appeal);
-        if (record.id !== appeal.id || appealForAction(appeals, appeal.actionId)) throw new Error("Invalid or duplicate appeal");
-        const action = activeAction(actions, appeal.actionId);
-        validateAppeal(posts, action, appeal);
-        appeals.set(appeal.id, { state: "pending", appeal });
-        break;
-      }
-      case "appeal-decision": {
-        const pending = appeals.get(record.appealId);
-        if (pending?.state !== "pending") throw new Error("Pending appeal required");
-        const { appeal } = pending;
-        const action = activeAction(actions, appeal.actionId);
-        const decision = structuredClone(record.decision);
-        validateDecision(action, appeal, decision);
-        appeals.set(appeal.id, { state: "decided", appeal, decision });
-        if (decision.outcome === "overturned") {
-          actions.set(action.id, { state: "reversed", action, reversal: {
-            actorId: decision.reviewerId, role: "independent-reviewer",
-            reason: decision.reason, createdAt: decision.createdAt,
-          } });
-        }
-        break;
-      }
       default: throw new Error("Unknown community journal record");
     }
   }
-  return { posts, actions, appeals };
+  return { posts, actions: moderation.actions, appeals: moderation.appeals };
 }
 
 export function isVisible(state: CommunityState, post: CommunityPost): boolean {

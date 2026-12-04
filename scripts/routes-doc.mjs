@@ -5,7 +5,7 @@
  * docs/serve.md hand-listed endpoints, and nothing checked the list against @bark/api's ROUTES. This
  * generates docs/routes.md from the table and fails when: the generated file is stale; docs/serve.md
  * mentions a path the table does not have; a route has no declared CLI counterpart or reason; or a
- * declared CLI command does not exist in docs/commands.json. Launchpad, market and intelligence scope,
+ * declared CLI command does not exist in docs/commands.json. Launchpad, market, intelligence and social scope,
  * idempotency, implementation status and evidence shapes are also required.
  *
  * Usage: node scripts/routes-doc.mjs [--check]
@@ -46,11 +46,11 @@ for (const path of Object.keys(surfaces)) {
 
 // The newer surfaces carry policies beyond auth mode. Check the declared metadata against
 // the compiled API contract, not just the existence of a CLI mapping.
-const scopedRoutes = ROUTES.filter((route) => /^\/(launchpad|market|intel)\//.test(route.path));
+const scopedRoutes = ROUTES.filter((route) => /^\/(launchpad|market|intel|social)\//.test(route.path));
 for (const route of scopedRoutes) {
   const entry = surfaces[route.path];
   if (entry === undefined) continue; // reported above
-  const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope;
+  const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.socialScope;
   if (entry.method !== route.method) problems.push(route.path + " has a method that disagrees with the route table");
   if (scope === undefined || entry.scope !== scope) problems.push(route.path + " has a scope that disagrees with the route table");
   if (entry.idempotencyRequired !== (route.idempotencyRequired === true)) {
@@ -58,7 +58,7 @@ for (const route of scopedRoutes) {
   }
   // The launchpad table labels the fail-closed frontier stubs. Market routes instead have
   // metadata-only handlers that return a different 501 when their injected service is absent.
-  const requiresConfiguration = route.path.startsWith("/market/") || route.path.startsWith("/intel/");
+  const requiresConfiguration = route.path.startsWith("/market/") || route.path.startsWith("/intel/") || route.path.startsWith("/social/");
   const status = requiresConfiguration ? "requires-configuration"
     : route.description.endsWith("(frontier pending)") ? "frontier-pending" : "scaffold";
   if (entry.status !== status) problems.push(route.path + " has an incorrect implementation status; expected " + status);
@@ -97,9 +97,9 @@ for (const route of ROUTES) {
   out.push("| " + route.method + " | " + route.path + " | " + route.auth + " | " + limit + " | " + (route.responseType ?? "json") + " | " + cliCell + " | " + route.description + " |");
 }
 out.push("",
-  "## Launchpad, market and intelligence route policies",
+  "## Launchpad, market, intelligence and social route policies",
   "",
-  "These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market and intelligence routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial.",
+  "These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market, intelligence and social routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial. Social routes also require a verified read credential with an explicit trusted host principal binding; read+social-write additionally requires an explicit host write grant. Trade and admin do not imply social authority. Social mutations return acknowledgement only, not a historical private response or permission to publish.",
   "",
   "A true idempotency requirement means an Idempotency-Key is required. Evidence has explicit state (observed, unknown or unavailable), source, observation time and coverage. Missing observation values remain null. Market and intelligence evidence entries also carry method, kind, confidence and modelCard; market coverage counts may be unknown. Base-unit amounts are decimal strings on the wire.",
   "",

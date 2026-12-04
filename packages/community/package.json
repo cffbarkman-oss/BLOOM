@@ -2,7 +2,7 @@
   "name": "@bark/community",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Offline project announcements, chat, attribution and auditable moderation.",
+  "description": "Offline project community, private-by-default social profiles and posts, and auditable moderation.",
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",

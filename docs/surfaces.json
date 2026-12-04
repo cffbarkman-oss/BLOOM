@@ -279,6 +279,305 @@
         "code": "not_implemented"
       },
       "evidenceShape": "{synthetic, chain, commitment, asOf, subject, holders: Evidence<HolderDistribution>, page}; full snapshot coverage, exact supply fractions, labelled exclusions and paged token account rows"
+    },
+    "/social/profiles/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered Profile or 404; owner-declared opted-in wallet associations only, not wallet ownership proof"
+    },
+    "/social/profile": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/profile/wallet": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; no wallet proof or financial authority"
+    },
+    "/social/relations": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own following and friendship records (including pending requests)"
+    },
+    "/social/follows/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/friendships/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/preferences/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/posts": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with new post id only"
+    },
+    "/social/posts/:postId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered Post or 404; evidence references are not verification"
+    },
+    "/social/posts/:postId/edit": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/posts/:postId/history": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owner-only Post revisions, not publicly visible"
+    },
+    "/social/feed/home": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered {items, nextCursor?}; own list-scoped cursor"
+    },
+    "/social/feed/profile/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered {items, nextCursor?}; profile-scoped cursor"
+    },
+    "/social/feed/asset/:assetId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered {items, nextCursor?}; asset-scoped cursor"
+    },
+    "/social/posts/:postId/consent": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; not publication approval"
+    },
+    "/social/posts/:postId/consents": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owner-only {current, history}; consent is not publication authority"
+    },
+    "/social/moderation/actions": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with action id only; requires Bark moderator role"
+    },
+    "/social/moderation": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Affected-user-only moderation records"
+    },
+    "/social/moderation/:actionId/reversal": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; requires Bark moderator role"
+    },
+    "/social/moderation/:actionId/appeal": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with appeal id only"
+    },
+    "/social/appeals": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own appeal records only"
+    },
+    "/social/appeals/:appealId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Assigned independent reviewer-only case metadata"
+    },
+    "/social/appeals/:appealId/decision": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; requires assigned independent reviewer"
     }
   }
 }

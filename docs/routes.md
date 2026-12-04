@@ -40,10 +40,33 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /intel/tokens/:mint/evidence | key | 120 / 60s | json | none | read token research observations with model limitations |
 | GET | /intel/creators/:address/history | key | 60 / 60s | json | none | read bounded prior project observations for one creator address |
 | GET | /intel/tokens/:mint/holders | key | 120 / 60s | json | none | read exact holder snapshot fractions and coverage |
+| GET | /social/profiles/:principalId | key | 120 / 60s | json | none | read a visible profile with per-wallet opt-ins |
+| POST | /social/profile | key | 20 / 60s | json | none | create or edit own profile |
+| POST | /social/profile/wallet | key | 20 / 60s | json | none | set visibility for one own declared wallet association |
+| GET | /social/relations | key | 120 / 60s | json | none | read own follows and friendship requests |
+| POST | /social/follows/:principalId | key | 20 / 60s | json | none | set own follow relationship |
+| POST | /social/friendships/:principalId | key | 20 / 60s | json | none | request, accept or revoke a friendship |
+| POST | /social/preferences/:principalId | key | 20 / 60s | json | none | set own block or mute preference |
+| POST | /social/posts | key | 20 / 60s | json | none | publish an authored Ruff or thesis |
+| GET | /social/posts/:postId | key | 120 / 60s | json | none | read the currently visible Ruff or thesis |
+| POST | /social/posts/:postId/edit | key | 20 / 60s | json | none | append an authored edit to a post |
+| GET | /social/posts/:postId/history | key | 120 / 60s | json | none | read own append-only post edit history |
+| GET | /social/feed/home | key | 120 / 60s | json | none | pull the viewer followed feed |
+| GET | /social/feed/profile/:principalId | key | 120 / 60s | json | none | pull a visible profile feed |
+| GET | /social/feed/asset/:assetId | key | 120 / 60s | json | none | pull an asset linked post feed |
+| POST | /social/posts/:postId/consent | key | 20 / 60s | json | none | grant or revoke own per-post promotional reuse consent |
+| GET | /social/posts/:postId/consents | key | 120 / 60s | json | none | read own promotional consent state and audit records |
+| POST | /social/moderation/actions | key | 20 / 60s | json | none | record reversible moderation of a social profile or post |
+| GET | /social/moderation | key | 120 / 60s | json | none | read own affected moderation actions |
+| POST | /social/moderation/:actionId/reversal | key | 20 / 60s | json | none | reverse a permitted social moderation action |
+| POST | /social/moderation/:actionId/appeal | key | 20 / 60s | json | none | submit an affected-user appeal |
+| GET | /social/appeals | key | 120 / 60s | json | none | read own appeals and decisions |
+| GET | /social/appeals/:appealId | key | 120 / 60s | json | none | read the assigned independent review case |
+| POST | /social/appeals/:appealId/decision | key | 20 / 60s | json | none | record an assigned independent appeal decision |
 
-## Launchpad, market and intelligence route policies
+## Launchpad, market, intelligence and social route policies
 
-These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market and intelligence routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial.
+These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market, intelligence and social routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial. Social routes also require a verified read credential with an explicit trusted host principal binding; read+social-write additionally requires an explicit host write grant. Trade and admin do not imply social authority. Social mutations return acknowledgement only, not a historical private response or permission to publish.
 
 A true idempotency requirement means an Idempotency-Key is required. Evidence has explicit state (observed, unknown or unavailable), source, observation time and coverage. Missing observation values remain null. Market and intelligence evidence entries also carry method, kind, confidence and modelCard; market coverage counts may be unknown. Base-unit amounts are decimal strings on the wire.
 
@@ -69,3 +92,26 @@ A true idempotency requirement means an Idempotency-Key is required. Evidence ha
 | GET | /intel/tokens/:mint/evidence | read | no | requires-configuration; 501 not_implemented when unconfigured | {synthetic, chain, commitment, asOf, bundle: EvidenceBundle, page}; selected entries and matching grade, independent field metadata and model cards |
 | GET | /intel/creators/:address/history | read | no | requires-configuration; 501 not_implemented when unconfigured | {synthetic, chain, commitment, asOf, subject, history: Evidence<DeveloperLaunch[]>, page}; address-scoped launch and outcome facts, pagination within configured maximum |
 | GET | /intel/tokens/:mint/holders | read | no | requires-configuration; 501 not_implemented when unconfigured | {synthetic, chain, commitment, asOf, subject, holders: Evidence<HolderDistribution>, page}; full snapshot coverage, exact supply fractions, labelled exclusions and paged token account rows |
+| GET | /social/profiles/:principalId | read | no | requires-configuration; 501 not_implemented when unconfigured | Viewer-filtered Profile or 404; owner-declared opted-in wallet associations only, not wallet ownership proof |
+| POST | /social/profile | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| POST | /social/profile/wallet | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only; no wallet proof or financial authority |
+| GET | /social/relations | read | no | requires-configuration; 501 not_implemented when unconfigured | Own following and friendship records (including pending requests) |
+| POST | /social/follows/:principalId | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| POST | /social/friendships/:principalId | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| POST | /social/preferences/:principalId | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| POST | /social/posts | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with new post id only |
+| GET | /social/posts/:postId | read | no | requires-configuration; 501 not_implemented when unconfigured | Viewer-filtered Post or 404; evidence references are not verification |
+| POST | /social/posts/:postId/edit | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| GET | /social/posts/:postId/history | read | no | requires-configuration; 501 not_implemented when unconfigured | Owner-only Post revisions, not publicly visible |
+| GET | /social/feed/home | read | no | requires-configuration; 501 not_implemented when unconfigured | Viewer-filtered {items, nextCursor?}; own list-scoped cursor |
+| GET | /social/feed/profile/:principalId | read | no | requires-configuration; 501 not_implemented when unconfigured | Viewer-filtered {items, nextCursor?}; profile-scoped cursor |
+| GET | /social/feed/asset/:assetId | read | no | requires-configuration; 501 not_implemented when unconfigured | Viewer-filtered {items, nextCursor?}; asset-scoped cursor |
+| POST | /social/posts/:postId/consent | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only; not publication approval |
+| GET | /social/posts/:postId/consents | read | no | requires-configuration; 501 not_implemented when unconfigured | Owner-only {current, history}; consent is not publication authority |
+| POST | /social/moderation/actions | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with action id only; requires Bark moderator role |
+| GET | /social/moderation | read | no | requires-configuration; 501 not_implemented when unconfigured | Affected-user-only moderation records |
+| POST | /social/moderation/:actionId/reversal | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only; requires Bark moderator role |
+| POST | /social/moderation/:actionId/appeal | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with appeal id only |
+| GET | /social/appeals | read | no | requires-configuration; 501 not_implemented when unconfigured | Own appeal records only |
+| GET | /social/appeals/:appealId | read | no | requires-configuration; 501 not_implemented when unconfigured | Assigned independent reviewer-only case metadata |
+| POST | /social/appeals/:appealId/decision | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only; requires assigned independent reviewer |

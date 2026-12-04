@@ -14,6 +14,9 @@ import type { LaunchpadRoutePolicy } from "./launchpad.js";
 /** Marketplace listing administration uses the existing explicit admin key scope. */
 export type MarketScope = "public" | "admin";
 
+/** Social writes require the ordinary read scope AND an explicit host social-write grant. */
+export type SocialScope = "read" | "read+social-write";
+
 export type Method = "GET" | "POST";
 
 export type AuthMode = "none" | "key";
@@ -29,6 +32,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   marketScope?: MarketScope;
   /** Private synthetic intelligence, exact read-key scope. */
   intelScope?: "read";
+  /** Separate nonfinancial scope: never implied by trade/admin scope. */
+  socialScope?: SocialScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -91,6 +96,56 @@ export const INTEL_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 60 }, description: "read bounded prior project observations for one creator address" },
   { method: "GET", path: "/intel/tokens/:mint/holders", auth: "key", intelScope: "read",
     rateLimit: { windowSeconds: 60, max: 120 }, description: "read exact holder snapshot fractions and coverage" },
+];
+
+/** Local, explicitly configured social read and authoring routes; no promotion transport. */
+export const SOCIAL_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/social/profiles/:principalId", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read a visible profile with per-wallet opt-ins" },
+  { method: "POST", path: "/social/profile", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "create or edit own profile" },
+  { method: "POST", path: "/social/profile/wallet", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "set visibility for one own declared wallet association" },
+  { method: "GET", path: "/social/relations", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own follows and friendship requests" },
+  { method: "POST", path: "/social/follows/:principalId", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "set own follow relationship" },
+  { method: "POST", path: "/social/friendships/:principalId", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "request, accept or revoke a friendship" },
+  { method: "POST", path: "/social/preferences/:principalId", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "set own block or mute preference" },
+  { method: "POST", path: "/social/posts", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "publish an authored Ruff or thesis" },
+  { method: "GET", path: "/social/posts/:postId", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read the currently visible Ruff or thesis" },
+  { method: "POST", path: "/social/posts/:postId/edit", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "append an authored edit to a post" },
+  { method: "GET", path: "/social/posts/:postId/history", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own append-only post edit history" },
+  { method: "GET", path: "/social/feed/home", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "pull the viewer followed feed" },
+  { method: "GET", path: "/social/feed/profile/:principalId", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "pull a visible profile feed" },
+  { method: "GET", path: "/social/feed/asset/:assetId", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "pull an asset linked post feed" },
+  { method: "POST", path: "/social/posts/:postId/consent", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "grant or revoke own per-post promotional reuse consent" },
+  { method: "GET", path: "/social/posts/:postId/consents", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own promotional consent state and audit records" },
+  { method: "POST", path: "/social/moderation/actions", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record reversible moderation of a social profile or post" },
+  { method: "GET", path: "/social/moderation", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own affected moderation actions" },
+  { method: "POST", path: "/social/moderation/:actionId/reversal", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "reverse a permitted social moderation action" },
+  { method: "POST", path: "/social/moderation/:actionId/appeal", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "submit an affected-user appeal" },
+  { method: "GET", path: "/social/appeals", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own appeals and decisions" },
+  { method: "GET", path: "/social/appeals/:appealId", auth: "key", socialScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read the assigned independent review case" },
+  { method: "POST", path: "/social/appeals/:appealId/decision", auth: "key", socialScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record an assigned independent appeal decision" },
 ];
 
 export const ROUTES: RouteDef[] = [
@@ -197,6 +252,7 @@ export const ROUTES: RouteDef[] = [
   ...LAUNCHPAD_ROUTES,
   ...MARKET_ROUTES,
   ...INTEL_ROUTES,
+  ...SOCIAL_ROUTES,
 ];
 
 export interface RouteMatch {

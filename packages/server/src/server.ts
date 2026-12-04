@@ -23,6 +23,7 @@ import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
 import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
 import { readIntel, type IntelOptions } from "./routes/intel/read.js";
+import { createSocialHandler, type SocialOptions } from "./routes/social/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter } from "./rate-limit.js";
 
@@ -45,6 +46,8 @@ export interface ServerOptions {
   market?: MarketOptions;
   /** Private, synthetic read-only intelligence. */
   intel?: IntelOptions;
+  /** Optional private, local social service and trusted principal binding. */
+  social?: SocialOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -166,6 +169,7 @@ export function createServer(options: ServerOptions): Server {
   const metrics = options.metrics ?? createMetrics();
   const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute);
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
+  const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute);
 
   let inFlight = 0;
 
@@ -230,6 +234,13 @@ export function createServer(options: ServerOptions): Server {
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.socialScope !== undefined) {
+        void social(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
       if (match?.route.marketScope !== undefined) {
         void market(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);
