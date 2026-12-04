@@ -30,6 +30,8 @@ script cannot trust.
 | sentiment | Summarise KOL sentiment from an exported posts file |
 | pnlcard | Render a PnL card from a fills file |
 | resolve | Symbol to chain and contract, with the policy and its reasons |
+| project-index | Replay marked synthetic project observations into a checkpointed read-only model, with explicit coverage and decoder quarantine; RPC projection is unavailable pending F4/Q09 |
+| project-status | Read synthetic project discovery rows and Evidence coverage without network or storage writes; use the same data directory and registry as replay |
 
 ## capture
 
@@ -234,4 +236,22 @@ script cannot trust.
 **Flags:** --chain <name> · --assets <file> · --cache <file> · --max-age 3600 · --json
 
 **Exit codes:** 0 found · 1 missing · 2 ambiguous
+**JSON shape:** checked in the CLI harness
+
+## project-index
+
+    bark-recon project-index --source fixtures --from 1 --to 100 --data-dir .bark-data/project-index
+
+**Flags:** --source fixtures|rpc · --from <inclusive slot> · --to <inclusive slot> · --data-dir <dir> (one writer per directory) · --fixture <file.synthetic.json> (defaults to events.synthetic.json in data-dir; explicit synthetic: true and events array, each event marked synthetic; decimal string base units) · --programs <file> (defaults to config/programs.json) · --json (default)
+
+**Exit codes:** 0 replay processed (coverage may be partial and failures quarantined) · 1 pipeline failed or RPC projection unavailable · 2 malformed arguments or unreadable fixture/config
+**JSON shape:** checked in the CLI harness
+
+## project-status
+
+    bark-recon project-status <projectId> --data-dir .bark-data/project-index
+
+**Flags:** --data-dir <dir> (defaults to .bark-data/project-index) · --programs <file> (defaults to config/programs.json) · --json (default)
+
+**Exit codes:** 0 project observations found · 1 status unknown or store unavailable · 2 malformed arguments or unreadable registry
 **JSON shape:** checked in the CLI harness

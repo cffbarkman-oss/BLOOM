@@ -24,7 +24,8 @@
     "@bark/bags": "0.1.0",
     "@bark/venues": "0.1.0",
     "@bark/api": "0.1.0",
-    "@bark/market-intel": "0.1.0"
+    "@bark/market-intel": "0.1.0",
+    "@bark/evidence": "0.1.0"
   },
   "devDependencies": {
     "@bark/project": "0.1.0",

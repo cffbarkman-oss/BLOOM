@@ -17,7 +17,7 @@ export type FixturePayload =
       readonly totalSupply?: string };
 
 /** Metadata not supplied by @bark/stream's chain event envelope. */
-export interface FixtureEvent extends EventEnvelope<FixturePayload> {
+export interface FixtureObservation extends EventEnvelope<unknown> {
   readonly synthetic: true;
   readonly projectId: ProjectId;
   readonly chain: Chain;
@@ -25,6 +25,10 @@ export interface FixtureEvent extends EventEnvelope<FixturePayload> {
   readonly programId: string;
   readonly commitment: Commitment;
   readonly observedAt: Timestamp;
+}
+
+export interface FixtureEvent extends FixtureObservation {
+  readonly payload: FixturePayload;
 }
 
 /** Detached read snapshot. The default type remains the synthetic projection input;
@@ -41,8 +45,8 @@ export function isObservationTime(value: unknown): value is Timestamp {
     new Date(value).toISOString() === value;
 }
 
-export function assertFixtureEvent(event: EventEnvelope): asserts event is FixtureEvent {
-  const candidate = event as Partial<FixtureEvent>;
+export function assertFixtureMetadata(event: EventEnvelope): asserts event is FixtureObservation {
+  const candidate = event as Partial<FixtureObservation>;
   if (!candidate || typeof candidate !== "object" || candidate.synthetic !== true ||
       // Project ids must round-trip through discovery's UTF-8 cursor encoding.
       !text(candidate.projectId) || Buffer.from(candidate.projectId, "utf8").toString("utf8") !== candidate.projectId ||
@@ -58,7 +62,11 @@ export function assertFixtureEvent(event: EventEnvelope): asserts event is Fixtu
     throw new Error("Expected synthetic event with explicit project identity and observation metadata");
   }
   assertEvents([event]);
-  const payload = candidate.payload;
+}
+
+export function assertFixtureEvent(event: EventEnvelope): asserts event is FixtureEvent {
+  assertFixtureMetadata(event);
+  const payload = event.payload as FixturePayload;
   if (!payload || typeof payload !== "object") throw new Error("Missing fixture payload");
   const hex = (v: unknown) => typeof v === "string" && /^(?:[a-fA-F0-9]{2})+$/.test(v);
   switch (payload.type) {

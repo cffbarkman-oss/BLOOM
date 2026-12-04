@@ -7,6 +7,59 @@ Neither path is a launch orchestrator, market feed, transaction builder,
 reconciliation engine, economic model, safety classifier or production
 indexer.
 
+## Checkpointed fixture pipeline
+
+`runPipeline` composes the indexer's event-envelope contract, the existing
+venue decoders, stream ordering/deduplication/gap reporting, and the
+projection/discovery fold. A validated `config/programs.json` registry selects
+the decoder for each enabled program; unknown and disabled programs are
+counted rather than dispatched. The caller supplies a source, a stable
+source id, an inclusive slot window, and a `PipelineStore`.
+The durable store binds to that registry; a different registry requires a
+separate data directory rather than silently reinterpreting the checkpoint.
+For an already-decoded trade from `@bark/indexer`,
+`fixtureTradeFromIndexer` attaches an explicit synthetic project binding
+without guessing the mint, venue, quantity or price. Account and holder
+observations enter the pipeline through the same envelope contract.
+
+`FilePipelineStore` is an injected **local, single-writer synthetic** store.
+It stores a versioned, checksummed snapshot in `pipeline-state.bin` inside
+the data directory, preserving bigint base units losslessly. Each save writes
+and synchronizes a temporary file, atomically renames it into place and
+synchronizes the directory before acknowledging. Event and quarantine records
+are committed before their per-source/program checkpoints. If checkpoint
+publication is interrupted, opening the same directory resumes from the
+durable records without duplicating them. An invalid existing snapshot
+fails closed; it is not replaced by an empty index. This is not a concurrent
+writer or production datastore contract (Q08).
+The fixture source is a repeatable snapshot, so resume checks durable
+occurrence identities even for entries beyond a stale checkpoint and for
+newly supplied observations at an earlier slot. It never skips a previously
+unseen observation merely because the checkpoint is later.
+
+```sh
+npm run recon -- project-index --source fixtures --from 100 --to 207 --data-dir /tmp/bark-project-index --fixture packages/projection/test/fixtures/pipeline-replay.synthetic.json
+npm run recon -- project-status project-pump --data-dir /tmp/bark-project-index
+```
+
+Coverage is exposed as a project-level `@bark/evidence` fact about the
+examined replay, including gaps, reason-coded decoder failures and truncated
+holder snapshots, not about exhaustive chain history. A checkpoint is an
+ingestion-progress marker for synthetic observations labeled finalized;
+it cannot establish complete chain coverage, settlement, operational
+graduation, or authority to act. Confirmed observations have a separate
+track. A deterministic decoder failure is retained in quarantine with its
+slot and reason; it does not prevent later events from being examined.
+
+The two commands are routed by a read-only CLI entrypoint; the protected
+legacy CLI implementation is unchanged. `project-index --source rpc` is
+recognized but fails closed: the existing opt-in RPC adapter supplies raw
+provider observations, not admitted project identity, complete slot
+history or reconciled finality. No request, projection, or checkpoint is
+attempted by that command until the evidence admission boundary is qualified
+([F4 reconciliation](frontier/reconciliation.md), Q09). See the
+[command reference](commands.md) for arguments and exit behavior.
+
 ## Replay input and identity
 
 The package uses the existing MIT Bark event envelope and decoders. A

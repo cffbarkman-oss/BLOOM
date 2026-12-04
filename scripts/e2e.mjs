@@ -37,7 +37,8 @@ import { runMigrationScenario } from "../packages/integration/dist/src/scenario.
 import { evaluateGates } from "../packages/execution/dist/src/gates.js";
 import { issueKey, KeyStore, parseAuthorization } from "../packages/auth/dist/src/keys.js";
 import { computePosition } from "../packages/pnl/dist/src/pnl.js";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { tradesFromEvents } from "../packages/stream/dist/src/trades.js";
@@ -331,6 +332,46 @@ record("migration: one history across two programs", () => {
   const report = runMigrationScenario();
   if (!report.continuous || report.candles !== 2) throw new Error("series restarted at graduation");
   return report.sources.join(" + ") + ", " + report.candles + " candles";
+});
+
+record("project-index: checkpointed fixture replay and discovery", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-e2e-project-index-"));
+  try {
+    const fixture = "packages/projection/test/fixtures/pipeline-replay.synthetic.json";
+    const { synthetic, events } = JSON.parse(readFileSync(fixture, "utf8"));
+    if (synthetic !== true || !Array.isArray(events) || events.length === 0) throw new Error("missing synthetic pipeline fixture");
+    copyFileSync(fixture, join(dir, "events.synthetic.json"));
+    const from = Math.min(...events.map(event => event.slot));
+    const to = Math.max(...events.map(event => event.slot));
+    // Every invocation starts a fresh process and opens the same on-disk store.
+    const recon = (...args) => JSON.parse(execFileSync(process.execPath,
+      ["packages/cli/dist/src/entry.js", ...args, "--data-dir", dir], { encoding: "utf8" }));
+    const first = recon("project-index", "--source", "fixtures", "--from", String(from), "--to", String(to));
+    const replay = recon("project-index", "--source", "fixtures", "--from", String(from), "--to", String(to));
+    if (first.synthetic !== true || replay.synthetic !== true || !Array.isArray(first.checkpoints) || first.checkpoints.length === 0 ||
+        !Array.isArray(first.records) || first.records.length === 0 || JSON.stringify(first.checkpoints) !== JSON.stringify(replay.checkpoints) ||
+        JSON.stringify(first.records) !== JSON.stringify(replay.records)) throw new Error("project replay changed durable ingest records or checkpoints");
+    for (const projectId of ["project-pump", "project-meteora"]) {
+      const status = recon("project-status", projectId);
+      if (status.synthetic !== true || status.projectId !== projectId || status.coverage?.state !== "observed" || status.coverage?.coverage?.total !== null ||
+          status.finalized?.facts.tradeHistory.status !== "observed" ||
+          status.finalized?.facts.tradeHistory.value.length < 2 ||
+          status.finalized?.interpretation.group !== "graduated" || status.finalized?.risk.status !== "unknown") {
+        throw new Error("project read model or coverage missing for " + projectId);
+      }
+      const coverage = status.coverage.value;
+      if (projectId === "project-pump" && (coverage.decoderFailures["account-decode-failed"] !== 1 ||
+          coverage.truncatedHolderSnapshots !== 1 || coverage.unknownPrograms !== 1)) {
+        throw new Error("project coverage omitted a failed decode, unknown program or truncated holder snapshot");
+      }
+      if (projectId === "project-meteora" && !coverage.gaps.some(gap => gap.from === 204 && gap.to === 204 && gap.status === "unknown")) {
+        throw new Error("project coverage omitted an unknown slot gap");
+      }
+    }
+    return "2 projects with fixture-linked venues, replay unchanged, coverage visible";
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // ---- 2. live steps, only with --live ----

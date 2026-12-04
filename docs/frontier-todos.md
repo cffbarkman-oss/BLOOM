@@ -9,13 +9,14 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**157 markers** (one row per occurrence, in file and line order).
+**161 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
 | [packages/bags/src/index.ts:117](../packages/bags/src/index.ts#L117) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/cli/src/holders-data.ts:99](../packages/cli/src/holders-data.ts#L99) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/src/project-cmd.ts:97](../packages/cli/src/project-cmd.ts#L97) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/cli/test/alerts.test.ts:265](../packages/cli/test/alerts.test.ts#L265) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/basis-series.test.ts:69](../packages/cli/test/basis-series.test.ts#L69) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/chronology.synthetic.test.ts:5](../packages/cli/test/chronology.synthetic.test.ts#L5) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
@@ -34,6 +35,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/cli/test/label-export.test.ts:137](../packages/cli/test/label-export.test.ts#L137) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/lag.test.ts:102](../packages/cli/test/lag.test.ts#L102) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/liquidity-alert.test.ts:190](../packages/cli/test/liquidity-alert.test.ts#L190) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/project-cmd.synthetic.test.ts:131](../packages/cli/test/project-cmd.synthetic.test.ts#L131) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/curve/src/engine.ts:28](../packages/curve/src/engine.ts#L28) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:32](../packages/curve/src/engine.ts#L32) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:36](../packages/curve/src/engine.ts#L36) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
@@ -120,6 +122,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/paper/test/simulator.test.ts:81](../packages/paper/test/simulator.test.ts#L81) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:89](../packages/paper/test/simulator.test.ts#L89) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/projection/src/accounts.ts:118](../packages/projection/src/accounts.ts#L118) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
+| [packages/projection/src/pipeline.ts:292](../packages/projection/src/pipeline.ts#L292) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
+| [packages/projection/test/pipeline.synthetic.test.ts:253](../packages/projection/test/pipeline.synthetic.test.ts#L253) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/projection/test/projection.test.ts:164](../packages/projection/test/projection.test.ts#L164) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/pumpfun/src/curve.ts:221](../packages/pumpfun/src/curve.ts#L221) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
 | [packages/pumpfun/test/curve.test.ts:25](../packages/pumpfun/test/curve.test.ts#L25) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |

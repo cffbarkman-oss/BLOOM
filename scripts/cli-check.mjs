@@ -17,9 +17,10 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
 
 const ROOT = process.cwd();
-const CLI = join(ROOT, "packages/cli/dist/src/main.js");
+const CLI = join(ROOT, "packages/cli/dist/src/entry.js");
 const DIR = mkdtempSync(join(tmpdir(), "bark-cli-check-"));
 const MINT = "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump";
 
@@ -87,9 +88,21 @@ const dexFixture = write("dex-pairs.json", JSON.stringify({ pairs: [
   { ...dexIdentity, dexId: "orca", pairAddress: "p1", priceUsd: "0.000002056", liquidity: { usd: 392847 }, volume: { h24: 311355 } },
   { ...dexIdentity, dexId: "raydium", pairAddress: "p2", priceUsd: "0.000002719", liquidity: { usd: 63848 }, volume: { h24: 18477 } },
 ] }));;
+const projectFixture = write("project-events.synthetic.json", JSON.stringify({
+  synthetic: true,
+  events: [{
+    synthetic: true, id: "cli-project:0", signature: "cli-project", slot: 1, index: 0,
+    blockTime: 1795000000, kind: "launch", source: "pumpfun", mint: "synthetic-mint",
+    projectId: "synthetic-project", chain: "solana-localnet", programId: PUMP_PROGRAM_ID.toString(),
+    commitment: "finalized", observedAt: "2026-11-19T15:00:00.000Z",
+    payload: { type: "stage", stage: "curve-trading" },
+  }],
+}));
+const projectData = join(DIR, "project-index");
 
 const cases = [
   { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
+  { name: "help includes the read-only project usage", args: ["--help"], code: 0, contains: "project-index --source fixtures|rpc" },
   { name: "an unknown command with no target is a usage error", args: ["nonsense"], code: 2 },
   { name: "a malformed pair is refused", args: ["basis", "SOLUSDC"], code: 2, contains: "a pair looks like" },
   { name: "a lag file is not a basis series", args: ["basis", "--summary", lag], code: 2, contains: "not a basis series" },
@@ -149,6 +162,10 @@ const cases = [
   { name: "page --json has the documented keys", args: ["page", MINT, "--store", store, "--json"], code: 0, jsonKeys: ["mint", "trades", "candles", "phase", "risks", "concentration", "missing", "chart"] },
   { name: "basis --summary --json has summary, gaps and malformed", args: ["basis", "--summary", basis, "--json"], code: 0, jsonKeys: ["summary", "gaps", "malformed"] },
   { name: "alerts --json has per-rule results", args: ["alerts", "--rules", rules, "--store", store, "--json"], code: 0, jsonKeys: ["events", "duplicates", "wouldDeliver", "failures", "perRule", "malformedStoreLines"] },
+  { name: "project-index exposes its read-only coverage", args: ["project-index", "--source", "fixtures", "--from", "1", "--to", "1", "--data-dir", projectData, "--fixture", projectFixture, "--json"], code: 0, jsonKeys: ["synthetic", "sourceId", "checkpoints", "coverage", "unknownPrograms", "disabledPrograms", "records", "discovery", "lifecycleFinality"] },
+  { name: "project-status reads persisted project evidence", args: ["project-status", "synthetic-project", "--data-dir", projectData, "--json"], code: 0, jsonKeys: ["synthetic", "projectId", "confirmed", "finalized", "coverage", "lifecycleFinality"] },
+  { name: "project-status missing project is unknown", args: ["project-status", "missing-project", "--data-dir", projectData], code: 1, contains: "status unknown" },
+  { name: "project-index RPC path fails closed", args: ["project-index", "--source", "rpc", "--from", "1", "--to", "1", "--data-dir", projectData], code: 1, contains: "no RPC read or checkpoint attempted" },
 ];
 
 const failures = [];

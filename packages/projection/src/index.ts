@@ -10,3 +10,7 @@ export * from "./discovery.js";
 export * from "./holders.js";
 export * from "./policy.js";
 export * from "./sources/rpc.js";
+
+export * from "./pipeline.js";
+export * from "./pipeline-store.js";
+export * from "./indexer-adapter.js";

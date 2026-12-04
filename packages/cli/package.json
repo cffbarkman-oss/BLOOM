@@ -4,9 +4,9 @@
   "license": "MIT",
   "description": "Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement.",
   "type": "module",
-  "main": "./dist/src/main.js",
+  "main": "./dist/src/entry.js",
   "bin": {
-    "bark-recon": "./dist/src/main.js"
+    "bark-recon": "./dist/src/entry.js"
   },
   "files": [
     "dist"
@@ -17,6 +17,7 @@
     "@bark/eval": "0.1.0",
     "@bark/market-intel": "0.1.0",
     "@bark/pnl": "0.1.0",
+    "@bark/projection": "0.1.0",
     "@bark/pumpfun": "0.1.0",
     "@bark/pumpswap": "0.1.0",
     "@bark/runner": "0.1.0",

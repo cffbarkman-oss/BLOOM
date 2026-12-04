@@ -416,6 +416,46 @@
       "json": {
         "covered": true
       }
+    },
+    {
+      "name": "project-index",
+      "summary": "Replay marked synthetic project observations into a checkpointed read-only model, with explicit coverage and decoder quarantine; RPC projection is unavailable pending F4/Q09",
+      "flags": [
+        "--source fixtures|rpc",
+        "--from <inclusive slot>",
+        "--to <inclusive slot>",
+        "--data-dir <dir> (one writer per directory)",
+        "--fixture <file.synthetic.json> (defaults to events.synthetic.json in data-dir; explicit synthetic: true and events array, each event marked synthetic; decimal string base units)",
+        "--programs <file> (defaults to config/programs.json)",
+        "--json (default)"
+      ],
+      "exits": {
+        "0": "replay processed (coverage may be partial and failures quarantined)",
+        "1": "pipeline failed or RPC projection unavailable",
+        "2": "malformed arguments or unreadable fixture/config"
+      },
+      "example": "bark-recon project-index --source fixtures --from 1 --to 100 --data-dir .bark-data/project-index",
+      "json": {
+        "covered": true
+      }
+    },
+    {
+      "name": "project-status",
+      "summary": "Read synthetic project discovery rows and Evidence coverage without network or storage writes; use the same data directory and registry as replay",
+      "flags": [
+        "--data-dir <dir> (defaults to .bark-data/project-index)",
+        "--programs <file> (defaults to config/programs.json)",
+        "--json (default)"
+      ],
+      "exits": {
+        "0": "project observations found",
+        "1": "status unknown or store unavailable",
+        "2": "malformed arguments or unreadable registry"
+      },
+      "example": "bark-recon project-status <projectId> --data-dir .bark-data/project-index",
+      "json": {
+        "covered": true
+      }
     }
   ]
 }

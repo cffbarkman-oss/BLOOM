@@ -1,0 +1,488 @@
+import { isDeepStrictEqual } from "node:util";
+import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
+import { PUMPSWAP_PROGRAM_ID } from "@bark/pumpswap";
+import { METEORA_DBC_PROGRAM_ID, METEORA_DAMM_V2_PROGRAM_ID } from "@bark/bags";
+import { RAYDIUM_LAUNCHLAB_PROGRAM_ID } from "@bark/venues";
+import { canonicalEventId, dedupe, orderEvents, slotGaps, type EventEnvelope, type SlotRange } from "@bark/stream";
+import { evidence, type Evidence } from "@bark/evidence";
+import type { ProjectId } from "@bark/project";
+import { assertFixtureEvent, assertFixtureMetadata, type Commitment, type EventSource, type FixtureEvent, type FixtureObservation } from "./source.js";
+import { createVenueRegistry, type VenueDefinition } from "./accounts.js";
+import { holderFact } from "./holders.js";
+import { projectEvents, type Projection } from "./projection.js";
+import { discover, type DiscoveryRow } from "./discovery.js";
+
+export type ProgramDecoder = "pumpfun" | "pumpswap" | "meteora-dbc" | "meteora-damm-v2" | "raydium-launchlab";
+export interface ProgramConfig {
+  readonly programId: string;
+  readonly venue: ProgramDecoder;
+  readonly decoder: ProgramDecoder;
+  readonly enabled: boolean;
+}
+export type ProgramRegistry = ReadonlyMap<string, ProgramConfig>;
+const reference: readonly ProgramConfig[] = [
+  {programId: PUMP_PROGRAM_ID.toString(), venue: "pumpfun", decoder: "pumpfun", enabled: true},
+  {programId: PUMPSWAP_PROGRAM_ID.toString(), venue: "pumpswap", decoder: "pumpswap", enabled: true},
+  {programId: METEORA_DBC_PROGRAM_ID, venue: "meteora-dbc", decoder: "meteora-dbc", enabled: true},
+  {programId: METEORA_DAMM_V2_PROGRAM_ID, venue: "meteora-damm-v2", decoder: "meteora-damm-v2", enabled: true},
+  {programId: RAYDIUM_LAUNCHLAB_PROGRAM_ID, venue: "raydium-launchlab", decoder: "raydium-launchlab", enabled: true},
+];
+const text = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
+const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
+const slot = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+const compareText = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
+
+/** Only the existing pinned decoder/program pairs are selectable. No dynamic imports or
+ * decoder selection based on unrecognized account bytes. Programs omitted from config are unknown. */
+export function parseProgramRegistry(config: unknown): ProgramRegistry {
+  if (!Array.isArray(config)) throw new Error("Expected program registry array");
+  const result = new Map<string, ProgramConfig>();
+  for (const row of config) {
+    if (!object(row) || typeof row.enabled !== "boolean" || !text(row.programId)) throw new Error("Invalid program registry entry");
+    const known = reference.find(item => item.programId === row.programId);
+    if (!known || row.venue !== known.venue || row.decoder !== known.decoder || result.has(known.programId)) {
+      throw new Error("Unrecognized, mismatched or duplicate program registry entry");
+    }
+    result.set(known.programId, {...known, enabled: row.enabled});
+  }
+  return result;
+}
+export function createProgramRegistry(): ProgramRegistry {
+  return parseProgramRegistry(reference);
+}
+function registryEntries(registry: ProgramRegistry): readonly ProgramConfig[] {
+  const entries = [...parseProgramRegistry([...registry.values()]).values()].sort((a, b) => compareText(a.programId, b.programId));
+  if (entries.some(entry => registry.get(entry.programId)?.programId !== entry.programId)) throw new Error("Mismatched program registry key");
+  return entries;
+}
+
+export type DecoderFailureReason =
+  | "invalid-fixture-payload" | "venue-source-mismatch" | "unsupported-account-decoder"
+  | "unsupported-trade-decoder" | "unsupported-migration-destination"
+  | "account-decode-failed" | "trade-decode-failed" | "holder-decode-failed";
+const failureReasons: readonly DecoderFailureReason[] = [
+  "invalid-fixture-payload", "venue-source-mismatch", "unsupported-account-decoder",
+  "unsupported-trade-decoder", "unsupported-migration-destination", "account-decode-failed",
+  "trade-decode-failed", "holder-decode-failed",
+];
+export type PipelineRecord =
+  | { readonly sourceId: string; readonly event: FixtureEvent; readonly status: "decoded" }
+  | { readonly sourceId: string; readonly event: FixtureObservation; readonly status: "quarantined"; readonly reason: DecoderFailureReason }
+  | { readonly sourceId: string; readonly event: FixtureObservation; readonly status: "unknown-program" | "disabled-program" };
+export interface PipelineCheckpoint {
+  readonly sourceId: string;
+  readonly chain: string;
+  readonly programId: string;
+  /** Last processed finalized observation slot of this bounded synthetic snapshot, not a
+   * statement about finalized or complete chain history. Unknown slot intervals stay visible. */
+  readonly lastFinalizedSlot: number;
+}
+export interface PipelineWindow extends SlotRange {
+  readonly sourceId: string;
+  readonly scope: "synthetic-fixture-snapshot";
+}
+export interface PipelineState {
+  readonly version: 1;
+  readonly records: readonly PipelineRecord[];
+  readonly checkpoints: readonly PipelineCheckpoint[];
+  readonly windows: readonly PipelineWindow[];
+  /** A data directory is bound to the decoder configuration that classified its durable inputs. */
+  readonly programs: readonly ProgramConfig[] | null;
+}
+export interface PipelineStore {
+  /** Return a detached snapshot. Malformed or unreadable durable state must throw. */
+  load(): PipelineState;
+  /** On success the entire detached snapshot must be durable; failure must throw. Single writer. */
+  save(state: PipelineState): void;
+}
+export function emptyPipelineState(): PipelineState {
+  return {version: 1, records: [], checkpoints: [], windows: [], programs: null};
+}
+const recordPartition = (row: PipelineRecord) => JSON.stringify([row.sourceId, row.event.chain, row.event.commitment]);
+const recordKey = (row: PipelineRecord) => JSON.stringify([recordPartition(row), canonicalEventId(row.event)]);
+const projectionKey = (event: FixtureObservation) => JSON.stringify([event.chain, event.commitment, canonicalEventId(event)]);
+
+/** Standalone stream dedupe uses first-wins. A conflicting finalized observation cannot be
+ * silently treated as a retry here, since it might move a checkpoint to the wrong slot. Repeated
+ * observation timestamps (and later-known block positions) are not competing event facts. */
+function assertCompatibleFinalizedObservation(previous: FixtureObservation, current: FixtureObservation): void {
+  if (previous.commitment !== "finalized" || current.commitment !== "finalized") return;
+  if (previous.slot !== current.slot || previous.blockTime !== current.blockTime ||
+      previous.projectId !== current.projectId || previous.mint !== current.mint ||
+      previous.programId !== current.programId || previous.pool !== current.pool ||
+      (previous.transactionIndex !== undefined && current.transactionIndex !== undefined && previous.transactionIndex !== current.transactionIndex) ||
+      !isDeepStrictEqual(previous.payload, current.payload)) throw new Error("Conflicting finalized event observation");
+}
+const checkpointKey = (row: Pick<PipelineCheckpoint, "sourceId"|"chain"|"programId">) => JSON.stringify([row.sourceId, row.chain, row.programId]);
+const recordCheckpointKey = (row: PipelineRecord) => checkpointKey({sourceId: row.sourceId, chain: row.event.chain, programId: row.event.programId});
+const windowContains = (w: PipelineWindow, sourceId: string, at: number) => w.sourceId === sourceId && w.from <= at && at <= w.to;
+
+/** Revalidate the durable schema and the event-before-checkpoint invariant on every restart.
+ * Stale checkpoints are valid (crash after records were saved); checkpoints without a durable
+ * finalized record at their slot are not. Never silently start an empty stream on corruption. */
+export function validatePipelineState(value: unknown): asserts value is PipelineState {
+  if (!object(value) || value.version !== 1 || !Array.isArray(value.records) ||
+      !Array.isArray(value.checkpoints) || !Array.isArray(value.windows) ||
+      (value.programs !== null && !Array.isArray(value.programs))) throw new Error("Invalid pipeline state");
+  const state = value as unknown as PipelineState;
+  if (state.programs === null && (state.records.length || state.checkpoints.length || state.windows.length)) {
+    throw new Error("Pipeline state missing its program registry");
+  }
+  const registry = state.programs === null ? new Map<string, ProgramConfig>() : parseProgramRegistry(state.programs);
+  const windowKeys = new Set<string>();
+  for (const w of state.windows) {
+    if (!object(w) || !text(w.sourceId) || w.scope !== "synthetic-fixture-snapshot" || !slot(w.from) || !slot(w.to) || w.from > w.to) {
+      throw new Error("Invalid pipeline window");
+    }
+    const key = JSON.stringify([w.sourceId, w.from, w.to]);
+    if (windowKeys.has(key)) throw new Error("Duplicate pipeline window");
+    windowKeys.add(key);
+  }
+  const orderedWindows = [...state.windows].sort((a,b) => compareText(a.sourceId, b.sourceId) || a.from - b.from);
+  for (let index = 1; index < orderedWindows.length; index++) {
+    const previous = orderedWindows[index - 1]!, current = orderedWindows[index]!;
+    if (previous.sourceId === current.sourceId && current.from - previous.to <= 1) throw new Error("Noncanonical pipeline windows");
+  }
+  const keys = new Set<string>();
+  const backed = new Set<string>();
+  const projected = new Map<string, FixtureObservation>();
+  for (const row of state.records) {
+    if (!object(row) || !text(row.sourceId)) throw new Error("Invalid pipeline record");
+    assertFixtureMetadata(row.event);
+    const entry = registry.get(row.event.programId);
+    switch (row.status) {
+      case "decoded":
+        assertFixtureEvent(row.event);
+        if (!entry?.enabled) throw new Error("Decoded record without enabled program");
+        break;
+      case "quarantined":
+        if (!entry?.enabled || !failureReasons.includes(row.reason)) throw new Error("Invalid decoder quarantine");
+        break;
+      case "unknown-program":
+        if (entry) throw new Error("Unknown-program record names configured program");
+        break;
+      case "disabled-program":
+        if (!entry || entry.enabled) throw new Error("Disabled-program record lacks disabled program");
+        break;
+      default: throw new Error("Invalid pipeline record status");
+    }
+    const key = recordKey(row);
+    const shared = projectionKey(row.event);
+    const previous = projected.get(shared);
+    if (previous) assertCompatibleFinalizedObservation(previous, row.event);
+    else projected.set(shared, row.event);
+    if (keys.has(key) || !state.windows.some(w => windowContains(w, row.sourceId, row.event.slot))) {
+      throw new Error("Duplicate or unexamined pipeline record");
+    }
+    keys.add(key);
+    if (row.event.commitment === "finalized") backed.add(JSON.stringify([recordCheckpointKey(row), row.event.slot]));
+  }
+  const checkpointKeys = new Set<string>();
+  for (const cp of state.checkpoints) {
+    if (!object(cp) || !text(cp.sourceId) || !text(cp.chain) || !text(cp.programId) || !slot(cp.lastFinalizedSlot)) throw new Error("Invalid pipeline checkpoint");
+    const key = checkpointKey(cp);
+    if (checkpointKeys.has(key) || !backed.has(JSON.stringify([key, cp.lastFinalizedSlot]))) throw new Error("Checkpoint lacks durable finalized event");
+    checkpointKeys.add(key);
+  }
+}
+
+function quarantine(sourceId: string, event: FixtureObservation, reason: DecoderFailureReason): PipelineRecord {
+  return {sourceId, event, status: "quarantined", reason};
+}
+function matchingSource(config: ProgramConfig, event: FixtureObservation): boolean {
+  switch (config.venue) {
+    case "pumpfun": return event.source === "pumpfun";
+    case "pumpswap": return event.source === "pumpswap";
+    case "meteora-dbc": case "meteora-damm-v2": return event.source === "meteora" || event.source === "bags";
+    case "raydium-launchlab": return event.source === "raydium";
+  }
+}
+/** Decode the supplied account/log with the same existing decoders the projector uses. A
+ * deterministic event failure is recorded, not thrown into the persistence/scheduler lane. */
+export function decodePipelineEvent(sourceId: string, event: FixtureObservation, registry: ProgramRegistry,
+  venue: VenueDefinition | undefined = createVenueRegistry().get(event.programId)): PipelineRecord {
+  const entry = registry.get(event.programId);
+  // Decide admission before examining any payload, including holder and migration observations.
+  if (!entry) return {sourceId, event, status: "unknown-program"};
+  if (!entry.enabled) return {sourceId, event, status: "disabled-program"};
+  if (!matchingSource(entry, event)) return quarantine(sourceId, event, "venue-source-mismatch");
+  try { assertFixtureEvent(event); } catch { return quarantine(sourceId, event, "invalid-fixture-payload"); }
+  const payload = event.payload;
+  switch (payload.type) {
+    case "account": {
+      const decode = venue?.accounts[payload.accountKind];
+      if (!decode) return quarantine(sourceId, event, "unsupported-account-decoder");
+      try {
+        if (decode(event, payload).kind !== payload.accountKind ||
+            (payload.accountKind === "pool" && event.pool !== undefined && event.pool !== payload.address)) {
+          return quarantine(sourceId, event, "account-decode-failed");
+        }
+      } catch { return quarantine(sourceId, event, "account-decode-failed"); }
+      break;
+    }
+    case "pump-trade":
+      if (!venue?.decodeTrade) return quarantine(sourceId, event, "unsupported-trade-decoder");
+      try { venue.decodeTrade(event, Buffer.from(payload.dataHex, "hex")); }
+      catch { return quarantine(sourceId, event, "trade-decode-failed"); }
+      break;
+    case "holders":
+      try { holderFact(event, payload); } catch { return quarantine(sourceId, event, "holder-decode-failed"); }
+      break;
+    case "migration":
+      if (venue?.role !== "pool") return quarantine(sourceId, event, "unsupported-migration-destination");
+      break;
+    case "stage": case "trade": break; // Explicit supplied facts, not computed prices or outcomes.
+  }
+  return {sourceId, event, status: "decoded"};
+}
+
+/** First durable observation wins per source, chain and commitment. Stream canonicalization
+ * upgrades legacy occurrence IDs; orderEvents provides deterministic replay order. */
+export function normalizePipelineRecords(input: readonly PipelineRecord[]): PipelineRecord[] {
+  const partitions = new Map<string, PipelineRecord[]>();
+  for (const row of input) {
+    const key = recordPartition(row);
+    const bucket = partitions.get(key) ?? [];
+    bucket.push(row);
+    partitions.set(key, bucket);
+  }
+  const result: PipelineRecord[] = [];
+  for (const key of [...partitions.keys()].sort(compareText)) {
+    const bucket = partitions.get(key)!;
+    const byId = new Map<string, PipelineRecord>();
+    for (const row of bucket) {
+      const id = canonicalEventId(row.event);
+      if (!byId.has(id)) byId.set(id, row);
+    }
+    for (const event of orderEvents(dedupe(bucket.map(row => row.event)))) {
+      // The spread in @bark/stream's canonicalization preserves fixture metadata.
+      const row = byId.get(event.id)!;
+      result.push({...row, event} as PipelineRecord);
+    }
+  }
+  return result;
+}
+
+export interface CoverageSlotRange extends SlotRange {
+  readonly sourceId: string;
+  readonly chain: string;
+  readonly commitment: Commitment;
+}
+export interface ProjectCoverage {
+  readonly status: "partial";
+  /** Requested input scan windows for this source and project; not examined chain blocks. */
+  readonly examinedSlotRanges: readonly CoverageSlotRange[];
+  /** Actual envelope windows, separate from the requested window boundaries. */
+  readonly observedSlotRanges: readonly CoverageSlotRange[];
+  readonly gaps: readonly (CoverageSlotRange & { readonly status: "unknown"; readonly reason: "no-observation" | "unexamined-input-range" })[];
+  readonly decoderFailures: Readonly<Partial<Record<DecoderFailureReason, number>>>;
+  readonly truncatedHolderSnapshots: number;
+  readonly unknownPrograms: number;
+  readonly disabledPrograms: number;
+}
+export interface PipelineResult {
+  readonly synthetic: true;
+  readonly projection: Projection;
+  readonly coverage: ReadonlyMap<ProjectId, Evidence<ProjectCoverage>>;
+  readonly records: readonly PipelineRecord[];
+  readonly checkpoints: readonly PipelineCheckpoint[];
+  readonly unknownPrograms: Readonly<Record<string, number>>;
+  readonly disabledPrograms: Readonly<Record<string, number>>;
+  readonly discovery: { readonly confirmed: readonly DiscoveryRow[]; readonly finalized: readonly DiscoveryRow[] };
+  /** TODO(frontier: F4): a synthetic migration link is not authoritative lifecycle finality. */
+  readonly lifecycleFinality: null;
+}
+
+function countPrograms(records: readonly PipelineRecord[], status: "unknown-program" | "disabled-program"): Readonly<Record<string, number>> {
+  const counts = new Map<string, number>();
+  for (const row of records) {
+    if (row.status === status) counts.set(row.event.programId, (counts.get(row.event.programId) ?? 0) + 1);
+  }
+  return Object.fromEntries(counts);
+}
+
+/** Visibility follows received, identifiable envelope slots, including failed decode inputs;
+ * this deliberately is not a count of slots containing successful trades or completed history. */
+export function reportPipelineCoverage(records: readonly PipelineRecord[], windows: readonly PipelineWindow[] = []): ReadonlyMap<ProjectId, Evidence<ProjectCoverage>> {
+  const projects = new Map<ProjectId, PipelineRecord[]>();
+  for (const row of records) {
+    const bucket = projects.get(row.event.projectId) ?? [];
+    bucket.push(row);
+    projects.set(row.event.projectId, bucket);
+  }
+  const coverage = new Map<ProjectId, Evidence<ProjectCoverage>>();
+  for (const [projectId, rows] of projects) {
+    const partitions = new Map<string, PipelineRecord[]>();
+    const failures: Partial<Record<DecoderFailureReason, number>> = {};
+    let truncated = 0, unknown = 0, disabled = 0, examined = 0, lastObservedAt = -Infinity;
+    for (const row of rows) {
+      const key = recordPartition(row);
+      const bucket = partitions.get(key) ?? [];
+      bucket.push(row);
+      partitions.set(key, bucket);
+      if (row.status === "quarantined") failures[row.reason] = (failures[row.reason] ?? 0) + 1;
+      if (row.status === "decoded" && row.event.payload.type === "holders") truncated++;
+      if (row.status === "unknown-program") unknown++;
+      if (row.status === "disabled-program") disabled++;
+      lastObservedAt = Math.max(lastObservedAt, Date.parse(row.event.observedAt) / 1000);
+    }
+    const examinedSlotRanges: CoverageSlotRange[] = [];
+    const observedSlotRanges: CoverageSlotRange[] = [];
+    const gaps: (CoverageSlotRange & {status: "unknown"; reason: "no-observation" | "unexamined-input-range"})[] = [];
+    for (const bucket of partitions.values()) {
+      const events = orderEvents(bucket.map(row => row.event));
+      const first = events[0]!;
+      const scope = {sourceId: bucket[0]!.sourceId, chain: first.chain, commitment: first.commitment};
+      observedSlotRanges.push({...scope, from: first.slot, to: events[events.length - 1]!.slot});
+      const requested = windows.filter(window => window.sourceId === scope.sourceId).sort((a,b) => a.from - b.from);
+      // When used standalone without a recorded scan window, only the observed envelope
+      // extent is available. A scan window is not evidence of finalized chain completeness.
+      const ranges = requested.length ? requested : [{from: first.slot, to: events[events.length - 1]!.slot}];
+      let previous: SlotRange | undefined;
+      for (const {from, to} of ranges) {
+        if (previous && from - previous.to > 1) {
+          gaps.push({...scope, from: previous.to + 1, to: from - 1, status: "unknown", reason: "unexamined-input-range"});
+        }
+        previous = {from, to};
+        examinedSlotRanges.push({...scope, from, to});
+        const within = events.filter(event => event.slot >= from && event.slot <= to);
+        const addGap = (gap: SlotRange) => gaps.push({...scope, ...gap, status: "unknown" as const, reason: "no-observation" as const});
+        if (within.length === 0) { addGap({from, to}); continue; }
+        if (within[0]!.slot > from) addGap({from, to: within[0]!.slot - 1});
+        for (const gap of slotGaps(within)) addGap(gap);
+        const last = within[within.length - 1]!.slot;
+        if (last < to) addGap({from: last + 1, to});
+      }
+      examined += new Set(events.map(event => event.slot)).size;
+    }
+    coverage.set(projectId, evidence<ProjectCoverage>("fact", "synthetic-project-index-coverage",
+      {state: "observed", value: {status: "partial", examinedSlotRanges, observedSlotRanges, gaps, decoderFailures: failures,
+        truncatedHolderSnapshots: truncated, unknownPrograms: unknown, disabledPrograms: disabled}},
+      {source: "synthetic fixture replay", observedAt: lastObservedAt >= 0 ? lastObservedAt : null, coverage: {examined, total: null}, confidence: null}));
+  }
+  return coverage;
+}
+
+function allRows(projection: Projection, commitment: Commitment): readonly DiscoveryRow[] {
+  const rows: DiscoveryRow[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = discover(projection, {commitment, sort: "projectId", limit: 200, cursor});
+    rows.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor !== undefined);
+  return rows;
+}
+
+function assertStateRegistry(state: PipelineState, registry: ProgramRegistry): void {
+  validatePipelineState(state);
+  const entries = registryEntries(registry);
+  if (state.programs !== null && JSON.stringify(registryEntries(parseProgramRegistry(state.programs))) !== JSON.stringify(entries)) {
+    throw new Error("Program registry differs from durable pipeline registry; use a separate data directory");
+  }
+}
+function checkedState(store: PipelineStore, registry: ProgramRegistry): PipelineState {
+  const state = structuredClone(store.load());
+  assertStateRegistry(state, registry);
+  return state;
+}
+
+/** The pure, detached read model folds only decoded records. Same decoders used at ingest
+ * rebuild immutable observations, never create a trade or graduation from a missing result. */
+export function buildPipelineReadModel(state: PipelineState, registry: ProgramRegistry): PipelineResult {
+  assertStateRegistry(state, registry);
+  const records = structuredClone(state.records);
+  const venues = createVenueRegistry();
+  const enabled = new Map([...venues].filter(([id]) => registry.get(id)?.enabled));
+  const events = records.flatMap(row => row.status === "decoded" ? [row.event] : []);
+  const projection = projectEvents({synthetic: true, read: () => events}, enabled);
+  return {synthetic: true, projection, records, checkpoints: structuredClone(state.checkpoints),
+    coverage: reportPipelineCoverage(records, state.windows), unknownPrograms: countPrograms(records, "unknown-program"),
+    disabledPrograms: countPrograms(records, "disabled-program"),
+    discovery: {confirmed: allRows(projection, "confirmed"), finalized: allRows(projection, "finalized")}, lifecycleFinality: null};
+}
+export function readPipeline(store: PipelineStore, registry: ProgramRegistry): PipelineResult {
+  return buildPipelineReadModel(checkedState(store, registry), registry);
+}
+
+export interface PipelineOptions extends SlotRange {
+  /** Stable caller-provided identity of one bounded fixture source, not a provider URL. */
+  readonly sourceId: string;
+}
+
+function addWindow(windows: readonly PipelineWindow[], window: PipelineWindow): readonly PipelineWindow[] {
+  const ordered = [...windows, window].sort((a, b) => compareText(a.sourceId, b.sourceId) || a.from - b.from || a.to - b.to);
+  const merged: PipelineWindow[] = [];
+  for (const item of ordered) {
+    const previous = merged[merged.length - 1];
+    if (previous?.sourceId === item.sourceId && item.from - previous.to <= 1) {
+      merged[merged.length - 1] = {...previous, to: Math.max(previous.to, item.to)};
+    } else merged.push(item);
+  }
+  return merged;
+}
+function advanceCheckpoints(records: readonly PipelineRecord[], existing: readonly PipelineCheckpoint[], windows: readonly PipelineWindow[]): PipelineCheckpoint[] {
+  const checkpoints = new Map(existing.map(cp => [checkpointKey(cp), cp]));
+  const finalized = new Map<string, PipelineRecord[]>();
+  for (const row of records) {
+    if (row.event.commitment !== "finalized") continue;
+    const key = recordCheckpointKey(row);
+    const group = finalized.get(key) ?? [];
+    group.push(row);
+    finalized.set(key, group);
+  }
+  for (const [key, group] of finalized) {
+    const first = group[0]!;
+    const previous = checkpoints.get(key);
+    const anchor = previous?.lastFinalizedSlot ?? group.reduce((minimum, row) => Math.min(minimum, row.event.slot), first.event.slot);
+    const window = windows.find(item => windowContains(item, first.sourceId, anchor));
+    if (!window) throw new Error("Finalized event lacks an examined source window");
+    // A disjoint requested window may contribute durable records, but cannot advance a
+    // prior checkpoint across an unexamined interval. A later scan can bridge the interval.
+    let last = anchor;
+    for (const row of group) if (row.event.slot <= window.to && row.event.slot >= window.from) last = Math.max(last, row.event.slot);
+    checkpoints.set(key, {sourceId: first.sourceId, chain: first.event.chain, programId: first.event.programId, lastFinalizedSlot: last});
+  }
+  return [...checkpoints.values()].sort((a,b) => compareText(checkpointKey(a), checkpointKey(b)));
+}
+
+/** Source -> decode -> normalized durable records -> checkpoint -> projection/discovery. The
+ * scope is a detached synthetic snapshot, not proof of a contiguous finalized chain prefix.
+ * A retry skips durable event identities (including quarantines); a newly discovered identity
+ * below a checkpoint is still processed, rather than silently discarded as an old slot. */
+export function runPipeline(source: EventSource<EventEnvelope, true>, store: PipelineStore, registry: ProgramRegistry, options: PipelineOptions): PipelineResult {
+  if (source.synthetic !== true) throw new Error("Only synthetic fixture replay is supported; real-data admission not established");
+  if (!text(options.sourceId) || !slot(options.from) || !slot(options.to) || options.from > options.to) throw new Error("Invalid pipeline source or slot range");
+  const state = checkedState(store, registry);
+  const snapshot = structuredClone(source.read());
+  if (!Array.isArray(snapshot)) throw new Error("Expected a fixture event array");
+  const venues = createVenueRegistry();
+  const durable = new Map(state.records.map(row => [recordKey(row), row.event]));
+  const incoming: PipelineRecord[] = [];
+  for (const raw of snapshot) {
+    // An invalid outer envelope cannot be attributed to a source/program or slot. Reject it
+    // before any write, rather than manufacturing quarantine metadata or a checkpoint.
+    assertFixtureMetadata(raw);
+    if (raw.slot < options.from || raw.slot > options.to) continue;
+    const key = JSON.stringify([JSON.stringify([options.sourceId, raw.chain, raw.commitment]), canonicalEventId(raw)]);
+    const previous = durable.get(key);
+    if (previous) {
+      assertCompatibleFinalizedObservation(previous, raw);
+      continue; // Covers both the checkpointed prefix and any durable pre-checkpoint suffix.
+    }
+    incoming.push(decodePipelineEvent(options.sourceId, raw, registry, venues.get(raw.programId)));
+    durable.set(key, raw);
+  }
+  const durableState: PipelineState = {version: 1, programs: registryEntries(registry),
+    windows: addWindow(state.windows, {sourceId: options.sourceId, from: options.from, to: options.to, scope: "synthetic-fixture-snapshot"}),
+    records: normalizePipelineRecords([...state.records, ...incoming]), checkpoints: state.checkpoints};
+  validatePipelineState(durableState);
+  // A projection binding conflict is not a decoder failure; keep its existing fail-closed
+  // behavior and avoid committing a state the read model could not rebuild.
+  buildPipelineReadModel(durableState, registry);
+  store.save(durableState); // AUD-002: records (including quarantine) before any new checkpoint.
+  const checkpointed: PipelineState = {...durableState, checkpoints: advanceCheckpoints(durableState.records, durableState.checkpoints, durableState.windows)};
+  validatePipelineState(checkpointed);
+  store.save(checkpointed);
+  return readPipeline(store, registry);
+}

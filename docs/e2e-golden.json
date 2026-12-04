@@ -18,6 +18,7 @@
     "gates: refuse a stale quote before signing",
     "auth: a key is issued once and verified, not stored",
     "pumpfun: a truncated log line is counted, not thrown",
-    "migration: one history across two programs"
+    "migration: one history across two programs",
+    "project-index: checkpointed fixture replay and discovery"
   ]
 }
