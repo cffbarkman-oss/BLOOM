@@ -69,6 +69,18 @@ test("same-time prices follow deterministic replay order in either append order"
   }
 });
 
+test("invalid optional slots use the unknown-slot fallback for same-time prices", () => {
+  const known = trade({ id: "z", slot: 2, payload: { price: 1 } });
+  const unknown = trade({ id: "a", payload: { price: 2 } });
+  const laterUnknown = trade({ id: "b", payload: { price: 3 } });
+  for (const slot of [NaN, -Infinity, Infinity, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const invalid = { ...unknown, slot };
+    for (const events of [[known, invalid, laterUnknown], [laterUnknown, invalid, known]]) {
+      assert.deepEqual(deriveTokenMetrics(events, MINT).price, { open: 1, last: 3, high: 3, low: 1 });
+    }
+  }
+});
+
 test("attribution counts what the payload actually carries", () => {
   const metrics = deriveTokenMetrics(
     [

@@ -24,11 +24,13 @@ export interface MetricEvent extends Partial<Omit<EventOrderKey, "id" | "kind">>
 /** Match candle ordering: block time first, then replay order for equal timestamps. */
 function compareTrades(a: MetricEvent, b: MetricEvent): number {
   if (a.blockTime !== b.blockTime) return a.blockTime - b.blockTime;
-  // Lightweight records may lack a slot; sort unknown slots after known ones, with the
-  // shared deterministic fallback for missing transaction/occurrence metadata.
+  // Lightweight records may lack a valid slot; sort unknown slots after known ones, as in
+  // historical alert replay. Invalid optional ordinals must not poison the comparator.
+  const slot = (event: MetricEvent): number =>
+    typeof event.slot === "number" && Number.isSafeInteger(event.slot) && event.slot >= 0 ? event.slot : Infinity;
   return compareEvents(
-    { ...a, kind: "trade", slot: a.slot ?? Infinity },
-    { ...b, kind: "trade", slot: b.slot ?? Infinity },
+    { ...a, kind: "trade", slot: slot(a) },
+    { ...b, kind: "trade", slot: slot(b) },
   );
 }
 
