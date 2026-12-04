@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+/**
+ * Offline integrity gate for the reviewed source boundaries in protected-regions.json.
+ * A region hash normalizes CRLF to LF only; no token/comment/whitespace rewriting.
+ * Selectors must resolve uniquely. Package protections include every nonignored path
+ * reported by read-only Git (including prospective untracked files).
+ *
+ * Do not regenerate the baseline to accept a change. Record its exact new digest,
+ * commit and reason in protected-changes.md; it remains pending frontier review.
+ */
+import { createHash } from "node:crypto";
+import { lstatSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
+
+const HASH = /^[a-f0-9]{64}$/;
+const ID = /^AUD-\d{3}$/;
+export const WHOLE_PATHS = [
+  "packages/execution/", "packages/txbuilder/", "packages/wallet/", "packages/launch/",
+  "packages/rewards/", "packages/simulate/", "packages/embedded/", "packages/auth/",
+  "packages/orders/src/keeper.ts", "packages/runner/src/market.ts", "packages/frontier-*/", "apps/",
+];
+const digest = source => createHash("sha256").update(source).digest("hex");
+const normalize = source => source.replace(/\r\n/g, "\n");
+const unique = (matches, label) => {
+  if (matches.length !== 1) throw new Error(label + ": expected one region, found " + matches.length);
+  return matches[0];
+};
+function read(root, path) {
+  const parts = path.split("/");
+  if (parts.some(part => !part || part === "." || part === ".." || part.includes("\\"))) {
+    throw new Error("invalid protected path: " + path);
+  }
+  let absolute = root;
+  for (const [i, part] of parts.entries()) {
+    absolute = resolve(absolute, part);
+    const info = lstatSync(absolute);
+    if (i === parts.length - 1 ? !info.isFile() : !info.isDirectory()) {
+      throw new Error("invalid protected entry: " + path);
+    }
+  }
+  return readFileSync(absolute);
+}
+function sourceFile(source, file) {
+  const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  if (parsed.parseDiagnostics.length) throw new Error("cannot parse protected source: " + file);
+  return parsed;
+}
+function named(node) {
+  if (ts.isConstructorDeclaration(node)) return "constructor";
+  if (node.name && (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name))) return node.name.text;
+  return undefined;
+}
+function symbolRegion(source, file, symbol) {
+  const parsed = sourceFile(source, file);
+  const parts = symbol.split(".");
+  let members = [...parsed.statements.flatMap(statement =>
+    ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : [statement])];
+  let node;
+  for (const part of parts) {
+    node = unique(members.filter(member => named(member) === part), file + ":" + symbol);
+    members = node.members ? [...node.members] : [];
+  }
+  if (ts.isVariableDeclaration(node) && node.parent.declarations.length === 1) node = node.parent.parent;
+  return source.slice(node.getStart(parsed, true), node.end);
+}
+function testRegion(source, file, title) {
+  const parsed = sourceFile(source, file);
+  const matches = [];
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "test" &&
+        node.arguments.length >= 2 && ts.isStringLiteral(node.arguments[0]) && node.arguments[0].text === title) {
+      matches.push(node);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
+  const node = unique(matches, file + ":" + title);
+  return source.slice(node.getStart(parsed), node.end);
+}
+function branchRegion(source, file, symbol, condition) {
+  const parsed = sourceFile(source, file);
+  const fn = unique(parsed.statements.filter(node => ts.isFunctionDeclaration(node) && named(node) === symbol), file + ":" + symbol);
+  const matches = [];
+  function visit(node) {
+    if (ts.isIfStatement(node) && node.expression.getText(parsed) === condition) matches.push(node);
+    ts.forEachChild(node, visit);
+  }
+  visit(fn);
+  const node = unique(matches, file + ":" + condition);
+  return source.slice(node.getStart(parsed), node.end);
+}
+function rangeRegion(source, file, start, end) {
+  const lines = source.split("\n");
+  // Exact, unique anchors identify a named line range without fixing its offsets
+  // in the file; additions before/after a region are not changes to that region.
+  const hits = anchor => lines.flatMap((line, i) => line === anchor ? [i] : []);
+  const first = unique(hits(start), file + ": start anchor");
+  const last = unique(hits(end), file + ": end anchor");
+  if (last < first) throw new Error(file + ": reversed range");
+  return lines.slice(first, last + 1).join("\n");
+}
+export function regionHash(root, region) {
+  const source = normalize(read(root, region.file).toString("utf8"));
+  const selector = region.selector;
+  let text;
+  if (selector.kind === "symbol") text = symbolRegion(source, region.file, selector.name);
+  else if (selector.kind === "test") text = testRegion(source, region.file, selector.name);
+  else if (selector.kind === "branch") text = branchRegion(source, region.file, selector.symbol, selector.condition);
+  else if (selector.kind === "range") text = rangeRegion(source, region.file, selector.start, selector.end);
+  else throw new Error("unknown region selector: " + region.id);
+  return digest(text);
+}
+function includesPath(scope, path) {
+  if (scope === "packages/frontier-*/") return /^packages\/frontier-[^/]+\//.test(path);
+  return scope.endsWith("/") ? path.startsWith(scope) : path === scope;
+}
+export function wholeHash(root, scope, paths) {
+  const members = [...new Set(paths.filter(path => includesPath(scope, path)))].sort();
+  // File names, lengths (through per-file digests), and bytes are all bound.
+  // Empty wildcard/apps roots also get a digest, so later additions change it.
+  return digest(JSON.stringify(members.map(path => [path, digest(read(root, path))])));
+}
+
+const HEADER = "| Region | New SHA-256 | Commit | Reason | Frontier review |";
+export function parseApprovals(markdown) {
+  const lines = normalize(markdown).split("\n");
+  const start = unique(lines.flatMap((line, i) => line === HEADER ? [i] : []), "protected changes table");
+  if (lines[start + 1] !== "| --- | --- | --- | --- | --- |") throw new Error("malformed protected changes table");
+  const approvals = new Map();
+  for (const line of lines.slice(start + 2)) {
+    if (!line.startsWith("|")) continue;
+    const cells = line.slice(1, -1).split("|").map(cell => cell.trim());
+    const [id, hash, commit, reason, review] = cells;
+    if (cells.length !== 5 || !line.endsWith("|") || !id || !HASH.test(hash) ||
+        !/^[a-f0-9]{7,40}$/.test(commit) || !reason || review !== "frontier review: pending") {
+      throw new Error("malformed protected change row");
+    }
+    const key = id + ":" + hash;
+    if (approvals.has(key)) throw new Error("duplicate protected change approval: " + id);
+    approvals.set(key, { id, hash, commit, reason });
+  }
+  return approvals;
+}
+
+export function checkProtected({ root, registry, findings, paths, approvals, commitExists }) {
+  const errors = [];
+  const ids = new Set();
+  const coverage = new Map();
+  function check(entry, compute) {
+    if (!entry.id || ids.has(entry.id) || !HASH.test(entry.sha256)) {
+      errors.push("invalid or duplicate protection entry: " + entry.id);
+      return;
+    }
+    ids.add(entry.id);
+    try {
+      const actual = compute();
+      if (actual !== entry.sha256) {
+        const approval = approvals.get(entry.id + ":" + actual);
+        if (!approval || !commitExists(approval.commit)) {
+          errors.push(entry.id + ": protected digest changed (expected " + entry.sha256 + ", got " + actual + ")");
+        }
+      }
+    } catch (error) {
+      errors.push(entry.id + ": " + error.message);
+    }
+  }
+  if (registry.version !== 1 || registry.normalization !== "CRLF-to-LF only" ||
+      !Array.isArray(registry.regions) || !Array.isArray(registry.wholePaths)) {
+    return ["invalid protected registry"];
+  }
+  const money = new Map(findings.filter(f => f.moneyMoving === true).map(f => [
+    f.id, new Set(f.files.map(file => file.replace(/:\d+$/, ""))),
+  ]));
+  for (const region of registry.regions) {
+    if (!Array.isArray(region.auditIds) || !region.auditIds.length) errors.push("missing audit IDs: " + region.id);
+    for (const id of region.auditIds ?? []) {
+      if (!ID.test(id) || !money.get(id)?.has(region.file)) errors.push("invalid finding/file mapping: " + id + " " + region.file);
+      if (!coverage.has(id)) coverage.set(id, new Set());
+      coverage.get(id).add(region.file);
+    }
+    check(region, () => regionHash(root, region));
+  }
+  for (const [id, files] of money) for (const file of files) {
+    if (!coverage.get(id)?.has(file)) errors.push("unprotected money-moving citation: " + id + " " + file);
+  }
+  const actualScopes = registry.wholePaths.map(entry => entry.path);
+  if (JSON.stringify([...actualScopes].sort()) !== JSON.stringify([...WHOLE_PATHS].sort())) {
+    errors.push("package-level protection scope does not match the required paths");
+  }
+  for (const entry of registry.wholePaths) {
+    check(entry, () => wholeHash(root, entry.path, paths));
+  }
+  for (const approval of approvals.values()) {
+    if (!ids.has(approval.id)) errors.push("approval names unknown region: " + approval.id);
+    if (!commitExists(approval.commit)) errors.push("approval commit does not exist: " + approval.commit);
+  }
+  return errors;
+}
+
+export function repoPaths(root) {
+  const git = spawnSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+    cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
+  });
+  if (git.status !== 0 || git.error) throw new Error("cannot read repository paths");
+  return git.stdout.split("\0").filter(Boolean);
+}
+function main() {
+  try {
+    const root = process.cwd();
+    const json = path => JSON.parse(read(root, path).toString("utf8"));
+    const registry = json("docs/audit/protected-regions.json");
+    const errors = checkProtected({
+      root, registry, findings: json("docs/audit/findings.json"), paths: repoPaths(root),
+      approvals: parseApprovals(read(root, "docs/audit/protected-changes.md").toString("utf8")),
+      commitExists: commit => spawnSync("git", ["cat-file", "-e", commit + "^{commit}"], { cwd: root, stdio: "ignore" }).status === 0,
+    });
+    if (errors.length) throw new Error(errors.join("\n"));
+    console.log("protected regions ok: " + registry.regions.length + " regions, " + registry.wholePaths.length + " whole-path protections");
+  } catch (error) {
+    console.error("protected regions check failed: " + error.message);
+    process.exitCode = 1;
+  }
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

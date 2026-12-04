@@ -104,7 +104,7 @@ function checkGuard(name, guardedSource, sources) {
   for (const flag of used) if (!guarded.has(flag)) problems.push(name + " guard does not know " + flag);
   for (const flag of guarded) if (!used.has(flag)) problems.push(name + " guard knows " + flag + " but no source uses it");
 }
-const legacySources = readdirSync(join(ROOT, "packages/cli/src"))
+const legacySources = readdirSync(join(ROOT, "packages/cli/src"), { recursive: true })
   .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts")
   .map(name => readFileSync(join(ROOT, "packages/cli/src", name), "utf8"));
 checkGuard("main.ts", mainSource, legacySources);

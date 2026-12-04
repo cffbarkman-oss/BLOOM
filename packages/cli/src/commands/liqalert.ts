@@ -1,0 +1,52 @@
+import { LiquidityWatch, deepestLiquidityUsd, withLockedLiquidityState } from "@bark/alerts";
+import { existsSync, readFileSync } from "node:fs";
+import { type Args, fail } from "./shared.js";
+
+async function commandLiqalert(args: Args): Promise<void> {
+    const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
+    const mint = args.target;
+    if (mint.length < 32) fail("liqalert: needs a mint", 2);
+    const statePath = valueOf("--state").length > 0 ? valueOf("--state") : ".bark-watch.json";
+    const minDrop = Number(valueOf("--min-drop-bps"));
+    const options = Number.isFinite(minDrop) && minDrop > 0 ? { minDropBps: minDrop } : {};
+    let usd: number | null;
+    let alert: ReturnType<LiquidityWatch["observe"]>;
+    try {
+      ({ usd, alert } = await withLockedLiquidityState(statePath, async (path, save) => {
+        let watch: LiquidityWatch;
+        if (existsSync(path)) {
+          try {
+            watch = LiquidityWatch.fromJSON(JSON.parse(readFileSync(path, "utf8")), options).watch;
+          } catch {
+            watch = new LiquidityWatch(options);
+          }
+        } else {
+          watch = new LiquidityWatch(options);
+        }
+        const fixture = valueOf("--fixture");
+        const payload = fixture.length > 0
+          ? JSON.parse(readFileSync(fixture, "utf8"))
+          : await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) })).json();
+        const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
+        const usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
+        const alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
+        save(watch);
+        return { usd, alert };
+      }));
+    } catch (error) {
+      fail("liqalert: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+    if (args.json) {
+      process.stdout.write(JSON.stringify({ mint, liquidityUsd: usd, alert }, null, 2) + String.fromCharCode(10));
+      return;
+    }
+    if (usd === null) {
+      process.stdout.write("no pair for " + mint + String.fromCharCode(10));
+      process.exitCode = 1;
+      return;
+    }
+    process.stdout.write(alert === null ? "no alert: " + mint + " at $" + Math.round(usd) + String.fromCharCode(10) : "alert: " + alert.message + String.fromCharCode(10));
+    return;
+  }
+
+export { commandLiqalert };

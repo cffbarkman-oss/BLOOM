@@ -1,0 +1,81 @@
+import { SolanaRpc, decodeAccountData } from "@bark/solana";
+import { decodeBondingCurve, deriveBondingCurveAddress, matchesDiscriminator, DISCRIMINATORS, type BondingCurveAccount } from "@bark/pumpfun";
+import { renderCurve } from "../render.js";
+import { existsSync, readFileSync } from "node:fs";
+import { type Args, fail } from "./shared.js";
+
+async function loadCurve(
+  rpc: SolanaRpc,
+  argument: string,
+): Promise<BondingCurveAccount> {
+  const direct = await rpc.getAccountInfo(argument);
+  if (direct !== null) {
+    const data = decodeAccountData(direct);
+    if (matchesDiscriminator(data, DISCRIMINATORS.bondingCurveAccount)) {
+      return decodeBondingCurve(argument, data);
+    }
+  }
+
+  const derived = deriveBondingCurveAddress(argument);
+  const account = await rpc.getAccountInfo(derived.address.toBase58());
+  if (account === null) {
+    fail(
+      "no bonding curve found for " + argument +
+        " (also tried derived address " + derived.address.toBase58() + ")",
+      1,
+    );
+  }
+  return decodeBondingCurve(derived.address.toBase58(), decodeAccountData(account));
+}
+
+async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPath = ""): Promise<void> {
+  let curve;
+  if (accountPath.length > 0) {
+    // a recorded account, so the decode path can run without a node
+    if (!existsSync(accountPath)) fail("curve: no such account fixture: " + accountPath, 2);
+    let fixture: { address?: string; data?: string };
+    try {
+      fixture = JSON.parse(readFileSync(accountPath, "utf8")) as { address?: string; data?: string };
+    } catch (error) {
+      fail("curve: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+    if (typeof fixture.data !== "string" || fixture.data.length === 0) {
+      fail("curve: fixture needs a base64 data field", 2);
+    }
+    const bytes = new Uint8Array(Buffer.from(fixture.data, "base64"));
+    if (!matchesDiscriminator(bytes, DISCRIMINATORS.bondingCurveAccount)) {
+      fail("curve: fixture is not a bonding curve account", 1);
+    }
+    curve = decodeBondingCurve(fixture.address ?? target, bytes);
+  } else {
+    curve = await loadCurve(rpc, target);
+  }
+  if (json) {
+    process.stdout.write(
+      JSON.stringify(
+        {
+          address: curve.address.toBase58(),
+          layout: curve.layout,
+          complete: curve.complete,
+          virtualTokenReserves: curve.virtualTokenReserves.toString(),
+          virtualQuoteReserves: curve.virtualQuoteReserves.toString(),
+          realTokenReserves: curve.realTokenReserves.toString(),
+          realQuoteReserves: curve.realQuoteReserves.toString(),
+          creator: curve.creator === null ? null : curve.creator.toBase58(),
+        },
+        null,
+        2,
+      ) + String.fromCharCode(10),
+    );
+    return;
+  }
+  process.stdout.write(renderCurve(curve) + String.fromCharCode(10));
+}
+
+async function commandCurve(args: Args, rpc: SolanaRpc): Promise<void> {
+      const accountAt = process.argv.indexOf("--account");
+    await runCurve(rpc, args.target, args.json, accountAt >= 0 ? (process.argv[accountAt + 1] ?? "") : "");
+      return;
+    }
+
+export { commandCurve };

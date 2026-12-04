@@ -203,3 +203,45 @@ See the [prompt 22 handoff](../handoff/wave2-22-audit-analytics-chronology.md)
 and [frontier TODO registry](../frontier-todos.md). No protected paths
 changed; F17 KEEP remains unchanged. Historical labels, detector weights,
 money-moving code and UI were not modified.
+
+## Prompt 40 — function-scoped protection (scope change, not remediation)
+
+The [protected-region registry](protected-regions.json) replaces the
+legacy all-or-nothing file rule for the audited regions. Whole protected
+packages and the entire keeper and market files remain protected; the
+F17 decision is unchanged. The runner applies this change under the
+prompt 40 exception only. The audit findings' historical file/line
+citations and earlier status rows remain evidence, not current code
+locations or new fix claims.
+
+The following CLI residuals are **unblocked from the old file-level
+restriction**, subject to the normal scope rule, in the extracted
+`packages/cli/src/commands/` modules:
+
+- AUD-069 (account validation: curve, pool and holders), AUD-141
+  (holders coverage);
+- AUD-089 and AUD-147 (label validation), AUD-096 (alerts preview),
+  AUD-146 (basis observation coverage), AUD-165 (lag observation);
+- AUD-172 (page input/observation validation), AUD-173 (pnlcard and
+  leaderboard input validation), AUD-174 (liqalert state handling),
+  AUD-180 (page output), AUD-181 (liqalert exit status).
+
+Only read-path adapters/validation/diagnostics are eligible. None of
+these IDs is fixed by the move. Earlier residual integrations can also
+be reviewed in the now-isolated CLI code: AUD-010, AUD-021, AUD-030,
+AUD-033, AUD-053, AUD-064, AUD-066, AUD-113, AUD-130, AUD-132, AUD-133,
+AUD-134, AUD-153 and AUD-164. This does not authorize changes to
+protected quote rendering/order paths (AUD-048/102/103), shared protected
+HTTP transport, money calculation, settlement, or other protected regions.
+
+Outside the CLI, AUD-097 and AUD-185 are no longer blocked by the entire
+serve script: startup validation and read-only snapshot integration lie
+outside the named AUD-126 credential issuance/display ranges. AUD-071
+is only partially unblocked: subscription/unsubscription methods outside
+the protected regions can be reviewed, but acknowledgement handling in
+`LogsSubscriber.handleMessage` overlaps AUD-149. That method and
+`LogsSubscriber.open` remain protected. AUD-068 remains protected in the
+watcher. Existing F16 TODOs and all open/partial dispositions remain
+until actual regression-tested fixes are recorded. See the
+[prompt 40 handoff](../handoff/wave3-40-protected-regions.md) and
+[frontier TODO registry](../frontier-todos.md).

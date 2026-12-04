@@ -86,6 +86,11 @@
       "fails": "a stale graph, unknown workspace dependency or malformed manifest"
     },
     {
+      "command": "node scripts/check-protected.mjs",
+      "proves": "every money-moving citation has a uniquely resolved protected source region and immutable package scopes retain their baseline digests unless an exact pending-review exception is recorded",
+      "fails": "a missing, ambiguous, changed or unmapped region, missing package scope or malformed/unrecorded frontier-review exception"
+    },
+    {
       "command": "node scripts/audit-status.mjs --check",
       "proves": "the audit catalog and unresolved inventory match the status tables and recorded Git commits",
       "fails": "stale generated status, an unknown audit ID or a missing fixed-row commit"
@@ -96,9 +101,9 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs",
-      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs",
-      "fails": "a regression in a documentation generator or check mode"
+      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs",
+      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records",
+      "fails": "a regression in a documentation generator or check mode or protected-region gate regression"
     },
     {
       "command": "node scripts/migrations-check.mjs",

@@ -1,0 +1,83 @@
+import { SolanaRpc } from "@bark/solana";
+import { existsSync, readFileSync } from "node:fs";
+import { decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress } from "@bark/venues";
+import { type Args, fail } from "./shared.js";
+
+async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixturePath = "", watchSeconds = 0, iterations = 0): Promise<void> {
+  if (address.length === 0) fail("usage: bark-recon launchlab <pool> [--fixture <file>] [--json]", 2);
+  let bytes: Uint8Array;
+  if (fixturePath.length > 0) {
+    if (!existsSync(fixturePath)) fail("launchlab: no such fixture: " + fixturePath, 2);
+    try {
+      const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { dataBase64?: string };
+      if (typeof fixture.dataBase64 !== "string") fail("launchlab: fixture needs dataBase64", 2);
+      bytes = new Uint8Array(Buffer.from(fixture.dataBase64, "base64"));
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("launchlab:")) throw error;
+      fail("launchlab: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  } else {
+    const account = await rpc.getAccountInfo(address);
+    if (account === null) fail("no account at " + address, 1);
+    bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+  }
+  let pool = decodeRaydiumLaunchPool(bytes);
+  let progress = launchProgress(pool);
+  let state = graduationState(progress);
+  let previous: typeof state | null = null;
+  let signal = graduationSignal(previous, state, progress);
+  if (watchSeconds > 0) {
+    if (!(watchSeconds > 0) || watchSeconds > 3600) fail("launchlab: --watch needs 1..3600 seconds", 2);
+    const polls = iterations > 0 ? iterations : 60;
+    for (let poll = 0; poll < polls; poll += 1) {
+      await new Promise((resolve) => setTimeout(resolve, watchSeconds * 1_000));
+      if (fixturePath.length === 0) {
+        const fresh = await rpc.getAccountInfo(address);
+        if (fresh === null) fail("no account at " + address, 1);
+        pool = decodeRaydiumLaunchPool(new Uint8Array(Buffer.from(fresh.data[0], "base64")));
+      }
+      progress = launchProgress(pool);
+      state = graduationState(progress);
+      signal = graduationSignal(previous, state, progress);
+      previous = state;
+      process.stdout.write("poll " + (poll + 1) + ": " + state + ", " + (progress.progressPpm / 10_000).toFixed(3) + "%" + (signal.fire ? " SIGNAL " + signal.text : " (no new signal: " + signal.reason + ")") + String.fromCharCode(10));
+      if (iterations > 0 && poll + 1 >= iterations) break;
+    }
+    return;
+  }
+  if (json) {
+    process.stdout.write(JSON.stringify({
+      pool: address,
+      status: pool.status,
+      baseDecimals: pool.baseDecimals,
+      quoteDecimals: pool.quoteDecimals,
+      virtualBase: pool.virtualBase.toString(),
+      virtualQuote: pool.virtualQuote.toString(),
+      realQuote: progress.realQuote.toString(),
+      targetQuote: progress.targetQuote.toString(),
+      progressBps: progress.progressBps,
+      progressPpm: progress.progressPpm,
+      state,
+      eligible: progress.eligible,
+      signal: { fire: signal.fire, text: signal.text, reason: signal.reason },
+    }, null, 2) + String.fromCharCode(10));
+    return;
+  }
+  process.stdout.write("pool       " + address + String.fromCharCode(10));
+  process.stdout.write("progress   " + (progress.progressPpm / 10_000).toFixed(3) + "% (" + progress.progressPpm + " ppm, " + progress.progressBps + " bps)" + String.fromCharCode(10));
+  process.stdout.write("real       " + progress.realQuote + " of " + progress.targetQuote + " lamports" + String.fromCharCode(10));
+  process.stdout.write("state      " + state + (progress.eligible ? " (eligible for migration, not migrated)" : "") + String.fromCharCode(10));
+  process.stdout.write("signal     " + (signal.fire ? signal.text : "none: " + signal.reason) + String.fromCharCode(10));
+}
+
+async function commandLaunchlab(args: Args, rpc: SolanaRpc): Promise<void> {
+      const fixtureAt = process.argv.indexOf("--fixture");
+      const watchAt = process.argv.indexOf("--watch");
+      const iterationsAt = process.argv.indexOf("--iterations");
+      const watchSeconds = watchAt >= 0 ? Number(process.argv[watchAt + 1] ?? "0") : 0;
+      const iterations = iterationsAt >= 0 ? Number(process.argv[iterationsAt + 1] ?? "0") : 0;
+      await runLaunchlab(rpc, args.target, args.json, fixtureAt >= 0 ? (process.argv[fixtureAt + 1] ?? "") : "", watchSeconds, iterations);
+      return;
+    }
+
+export { commandLaunchlab };

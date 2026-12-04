@@ -16,12 +16,23 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
 
 const ROOT = process.cwd();
 const CLI = join(ROOT, "packages/cli/dist/src/entry.js");
-const DIR = mkdtempSync(join(tmpdir(), "bark-cli-check-"));
+// Snapshot mode reuses every existing assertion plus additional cases, and
+// pins the absolute fixture directory (project source IDs incorporate its path).
+const snapshot = process.argv[2] === "--snapshot";
+const DIR = snapshot ? process.argv[3] : mkdtempSync(join(tmpdir(), "bark-cli-check-"));
+const snapshotPath = snapshot ? process.argv[4] : undefined;
+if (snapshot) {
+  if (!DIR || !snapshotPath) throw new Error("usage: --snapshot <fresh fixture directory> <output JSON>");
+  mkdirSync(DIR);
+}
+const preload = snapshot ? [join(ROOT, "scripts/cli-snapshot.synthetic.mjs")] : [];
+const snapshotEnv = snapshot ? { ...process.env, SOLANA_RPC_URL: "", TZ: "UTC", USER: "synthetic" } : process.env;
 const MINT = "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump";
 
 const write = (name, content) => {
@@ -101,8 +112,8 @@ const projectFixture = write("project-events.synthetic.json", JSON.stringify({
 const projectData = join(DIR, "project-index");
 
 const seedDir = join(DIR, "read-seed");
-const seeded = spawnSync(process.execPath, [join(ROOT, "scripts/seed.mjs")], {
-  cwd: ROOT, encoding: "utf8", env: { ...process.env, BARK_ENV: "simulation", BARK_DATA_DIR: seedDir },
+const seeded = spawnSync(process.execPath, [...preload, join(ROOT, "scripts/seed.mjs")], {
+  cwd: ROOT, encoding: "utf8", env: { ...snapshotEnv, BARK_ENV: "simulation", BARK_DATA_DIR: seedDir },
   timeout: 60_000,
 });
 if (seeded.status !== 0) throw new Error("CLI harness synthetic seed failed");
@@ -201,10 +212,34 @@ const cases = [
   { name: "missing synthetic marker refused", args: ["seed", "inspect", "--data-dir", markerless], code: 4, contains: "synthetic marker" },
 ];
 
+// The legacy command-specific --help behavior (including usage errors) is
+// deliberately not repaired here. Capture it, together with all fixture cases.
+if (snapshot) {
+  const names = JSON.parse(readFileSync(join(ROOT, "docs/commands.json"), "utf8")).commands.map(command => command.name);
+  const isolated = new Set(["project-index", "project-status", "project", "discovery", "evidence",
+    "ledger", "support", "harness", "seed", "frontier"]);
+  cases.push(...names.map(name => ({ name: name + " --help", args: [name, "--help"],
+    code: isolated.has(name) ? 0 : 2 })));
+  const rpc = ["--rpc", "https://rpc.synthetic.invalid"];
+  cases.push(
+    { name: "capture synthetic missing transaction", args: ["capture", "synthetic-signature", ...rpc], code: 1 },
+    { name: "pool synthetic missing account", args: ["pool", MINT, ...rpc], code: 1 },
+    { name: "origin synthetic empty history", args: ["origin", MINT, ...rpc, "--json"], code: 0 },
+    { name: "quote synthetic unavailable", args: ["quote", MINT, "synthetic-output", "1"], code: 1 },
+    { name: "risk synthetic missing record", args: ["risk", MINT], code: 1 },
+    { name: "watch synthetic empty stream", args: ["watch", "--seconds", "0.001"], code: 0 },
+    { name: "lag synthetic summary", args: ["lag", "--summary", lag], code: 0 },
+  );
+}
+const snapshots = [];
 const failures = [];
 for (const testCase of cases) {
-  const result = spawnSync(process.execPath, [CLI, ...testCase.args], { cwd: ROOT, encoding: "utf8", timeout: 60_000 });
+  const result = spawnSync(process.execPath, [...preload, CLI, ...testCase.args], { cwd: ROOT, env: snapshotEnv, encoding: "utf8", timeout: 60_000 });
   const output = (result.stdout ?? "") + (result.stderr ?? "");
+  if (snapshot) {
+    if (result.error || result.status === null) throw new Error("snapshot child did not exit: " + testCase.name);
+    snapshots.push({ name: testCase.name, args: testCase.args, status: result.status, stdout: result.stdout, stderr: result.stderr });
+  }
   const problems = [];
   if (result.status !== testCase.code) problems.push("exit " + result.status + ", expected " + testCase.code);
   if (testCase.contains !== undefined && !output.includes(testCase.contains)) problems.push("missing text: " + testCase.contains);
@@ -232,3 +267,13 @@ if (failures.length > 0) {
 }
 console.log("");
 console.log("cli check ok: " + cases.length + " cases");
+if (snapshot) {
+  const digest = value => createHash("sha256").update(value).digest("hex");
+  const normalize = value => value.replaceAll(DIR, "<fixture-dir>").replaceAll(ROOT, "<repo>");
+  const stable = snapshots.map(({ name, args, status, stdout, stderr }) => ({
+    name, args: args.map(normalize), status,
+    stdoutSha256: digest(normalize(stdout)), stderrSha256: digest(normalize(stderr)),
+  }));
+  writeFileSync(snapshotPath, JSON.stringify({ synthetic: true, fixtureDirectory: DIR, cases: stable }, null, 2) + NL);
+  writeFileSync(snapshotPath + ".raw", JSON.stringify({ synthetic: true, cases: snapshots }, null, 2) + NL);
+}
