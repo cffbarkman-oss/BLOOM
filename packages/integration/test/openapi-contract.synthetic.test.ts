@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
 import type { Server } from "node:http";
+import fc from "fast-check";
 import { ROUTES, matchRoute } from "@bark/api";
 import { ApiClientError, BarkApiClient, schemaProblems, type FetchTransport, type Inputs, type Operation, type Schema } from "@bark/api-client";
 import { FileEventStore } from "@bark/runner";
@@ -20,6 +21,7 @@ interface OperationDocument {
   security: Record<string, string[]>[];
   "x-required-scopes": string[];
   "x-client": string;
+  "x-rate-limit": { max: number; windowSeconds: number };
   parameters: { name: string; in: string; required: boolean; schema: Schema }[];
   responses: Record<string, {
     content: Record<string, { schema: Schema }>;
@@ -101,6 +103,12 @@ async function checkResponse(method: string, path: string, response: Response, s
   const mime = response.headers.get("content-type")?.split(";")[0] ?? "";
   const content = operation.responses[String(status)]?.content[mime];
   assert.ok(content, method + " " + path + " has documented status and media type");
+  for (const [name, header] of Object.entries(operation.responses[String(status)]!.headers ?? {})) {
+    const value = response.headers.get(name);
+    if (header.required) assert.notEqual(value, null, method + " " + path + " requires " + name);
+    if (value !== null) assert.deepEqual(schemaProblems(header.schema, value, document.components.schemas), [],
+      method + " " + path + " header " + name);
+  }
   if (status === 401) {
     assert.equal(response.headers.get("WWW-Authenticate"), "Bearer");
     const challenge = operation.responses["401"]?.headers?.["WWW-Authenticate"];
@@ -109,6 +117,14 @@ async function checkResponse(method: string, path: string, response: Response, s
       document.components.schemas), [], "challenge matches OpenAPI");
   }
   assert.ok(response.headers.get("x-request-id"), "server supplies correlation id");
+  const route = ROUTES.find(value => value.method === method && value.path === path)!;
+  // These response policies are stated in the launchpad, marketplace,
+  // intelligence, social and observability documentation. Legacy partial
+  // history windows have conditional cache semantics, not a blanket rule.
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope ||
+      route.requiredScope === "admin" || (path === "/health" && status === 200)) {
+    assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
+  }
   const body: unknown = mime === "application/json" ? await response.json() : await response.text();
   assert.deepEqual(schemaProblems(content.schema, body, document.components.schemas), [], method + " " + path);
   return body;
@@ -152,6 +168,7 @@ test("OpenAPI paths and registered server routes are identical, with matching po
     assert.deepEqual(op.parameters.filter(p => p.in === "path" && p.required).map(p => p.name), pathNames);
     assert.equal(op.parameters.some(p => p.in === "header" && p.name === "Idempotency-Key" && p.required), route.idempotencyRequired === true);
     assert.equal(op.security.length > 0, route.auth === "key");
+    assert.deepEqual(op["x-rate-limit"], route.rateLimit);
     assert.equal(op.responses["401"]?.headers?.["WWW-Authenticate"]?.required, route.auth === "key" ? true : undefined);
     for (const requirement of op.security) for (const key of Object.keys(requirement)) {
       assert.ok(document.components.securitySchemes[key]);
@@ -213,13 +230,22 @@ test("all registered POSTs are gated by the actual server; existing financial st
     await checkResponse("POST", route.path, reply, 401);
   }
   const auth = transport(server, token);
-  for (const effect of ["consent", "claims"] as const) {
-    const route = "/launchpad/projects/:projectId/" + effect;
-    const result = await auth(origin + route.replace(":projectId", projectId) + "?mode=paper", {
-      method: "POST", headers: { "Idempotency-Key": "synthetic-denial-" + effect },
-    });
-    const body = await checkResponse("POST", route, result, 501) as { error: { code: string } };
+  const effects = ROUTES.filter(route => route.description.endsWith("(frontier pending)"));
+  assert.deepEqual(effects.map(route => route.path).sort(), [
+    "/launchpad/projects/:projectId/claims", "/launchpad/projects/:projectId/consent",
+  ]);
+  for (const route of effects) {
+    const url = origin + route.path.replace(":projectId", projectId) + "?mode=paper";
+    const field = route.path.endsWith("/consent") ? "quoteId" : "beneficiaryInstructionId";
+    const init = { method: route.method, headers: { "Idempotency-Key": "synthetic-denial-" + field } };
+    const result = await auth(url, init);
+    const body = await checkResponse(route.method, route.path, result, 501) as { error: { code: string } };
     assert.equal(body.error.code, "frontier-pending");
+    const replay = await checkResponse(route.method, route.path, await auth(url, init), 501);
+    assert.deepEqual(replay, body, "the denied result is replayed verbatim");
+    const conflict = await checkResponse(route.method, route.path, await auth(url, { ...init,
+      body: JSON.stringify({ [field]: "synthetic-reference" }) }), 409) as { error: { code: string } };
+    assert.equal(conflict.error.code, "idempotency-conflict");
   }
   assert.equal(launchpad.drafts.history(projectId).length, 0);
 
@@ -277,4 +303,118 @@ test("client draft replay preserves exact decimal amounts and maps actual server
   const anonymous = new BarkApiClient(origin, transport(server));
   await assert.rejects(anonymous.request("GET /launchpad/projects/:projectId", { params: { projectId }, query: { mode: "paper" } }),
     (error: unknown) => error instanceof ApiClientError && error.code === "unauthorized" && error.status === 401);
+});
+
+test("seeded ordinary request variations preserve every registered route contract", async t => {
+  const store = storeFor(t);
+  const legacy = legacyFixture(store, fixture.clock);
+  const market = marketFixture(fixture.clock);
+  const social = socialFixture(fixture.clock);
+  social.keys.add(market.intelKey);
+  social.keys.add(legacy.key);
+  const launchpad = createFixture();
+  const launchIdentity = launchpad.launchpad.identity;
+  const launchCases: ReadCase[] = [
+    ...["", "/quote", "/lifecycle", "/claim-status", "/receipts"].map(suffix => ({
+      path: "/launchpad/projects/:projectId" + suffix, params: { projectId }, query: { mode: "paper" }, token,
+    })),
+    { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
+  ];
+  const reads = new Map([...legacy.cases, ...market.cases, ...social.cases, ...launchCases].map(value => [value.path, value]));
+  let requestNow = now;
+  const wasMetrics = process.env.BARK_METRICS_ENABLED;
+  process.env.BARK_METRICS_ENABLED = "1";
+  let server: Server;
+  try {
+    server = serverFor({ store, ...legacy.options, now: () => requestNow, keys: social.keys, market: market.market, intel: market.intel,
+      social: { ...social.social, bind(id) {
+        const binding = social.social.bind(id);
+        return binding && { ...binding, canWrite: true };
+      } },
+      launchpad: { ...launchpad.launchpad, identity: { authenticate(authorization, at) {
+        const identity = launchIdentity.authenticate(authorization, at);
+        return identity && { ...identity, scopes: [...identity.scopes, "launchpad:consent", "launchpad:claim"] };
+      } } },
+    });
+  } finally {
+    if (wasMetrics === undefined) delete process.env.BARK_METRICS_ENABLED;
+    else process.env.BARK_METRICS_ENABLED = wasMetrics;
+  }
+  // Only ordinary synthetic requests are generated. The shared transport's
+  // decoder has separate byte-limit/encoding tests in the server package.
+  // This test uses no socket, external target, or live credentials.
+  const seeded = await transport(server, token)(origin + "/launchpad/projects?mode=paper", {
+    method: "POST", headers: { "Idempotency-Key": "synthetic-property-draft" }, body: JSON.stringify(draft.body),
+  });
+  await checkResponse("POST", "/launchpad/projects", seeded, 201);
+  const sampleText = fc.string({ unit: fc.constantFrom("a", "b", "9", "Z", "é", "界"), maxLength: 24 });
+  const variations = fc.record({
+    registeredMethod: fc.boolean(),
+    knownSubject: fc.boolean(),
+    authenticated: fc.boolean(),
+    normalQuery: fc.boolean(),
+    keyPresent: fc.boolean(),
+    accept: fc.constantFrom("application/json", "text/plain", "*/*"),
+    bodyKind: fc.constantFrom("metadata", "array", "text", "null"),
+    number: fc.nat({ max: 99999 }),
+    text: sampleText,
+    values: fc.array(sampleText, { maxLength: 4 }),
+  });
+  const covered = new Set<string>();
+  for (const [index, route] of ROUTES.entries()) {
+    requestNow += route.rateLimit.windowSeconds;
+    const read = reads.get(route.path);
+    const credential = read?.token ?? (route.launchpadScope ? token : route.socialScope
+      ? social.cases[0]!.token : legacy.token);
+    await fc.assert(fc.asyncProperty(variations, async sample => {
+      const actualMethod = sample.registeredMethod ? route.method : "PUT";
+      const path = route.path.replace(/:([A-Za-z][A-Za-z0-9]*)/g, (_param, name: string) =>
+        encodeURIComponent(sample.knownSubject && read?.params?.[name] !== undefined ? read.params[name]!
+          : "synthetic-missing-" + sample.number));
+      const url = new URL(path, origin);
+      if (sample.normalQuery) {
+        for (const [key, value] of Object.entries(read?.query ?? {})) url.searchParams.set(key, String(value));
+        if (route.launchpadScope) url.searchParams.set("mode", "paper");
+      } else {
+        // An optional user-entered list/search value. Strict query handlers
+        // may reject an undeclared field, while legacy routes may ignore it.
+        url.searchParams.set("q", sample.text);
+      }
+      const headers = new Headers({ accept: sample.accept });
+      if (sample.keyPresent && route.idempotencyRequired) headers.set("Idempotency-Key", "synthetic-" + sample.number);
+      let body: string | undefined;
+      if (actualMethod === "POST") {
+        headers.set("Content-Type", "application/json");
+        // Ordinary incomplete metadata is not a valid mutation. Effect
+        // stubs accept an empty reference object and still deny the effect.
+        const metadata = route.description.endsWith("(frontier pending)") ? {} : {
+          synthetic: true, description: sample.text, values: sample.values,
+        };
+        body = JSON.stringify(sample.bodyKind === "metadata" ? metadata : sample.bodyKind === "array" ? sample.values
+          : sample.bodyKind === "text" ? sample.text : null);
+      }
+      const response = await transport(server, sample.authenticated ? credential : undefined)(url, {
+        method: actualMethod, headers, ...(body === undefined ? {} : { body }),
+      });
+      const text = await response.clone().text();
+      assert.ok(!/(?:\n|\\n)\s+at\s+\S|node:internal\/|[\\/](?:home|tmp|Users)[\\/]/.test(text), "no private diagnostics");
+      if (!sample.registeredMethod) {
+        assert.equal(response.status, 404, route.path);
+        const unregistered: unknown = await response.json();
+        assert.deepEqual(schemaProblems(document.components.schemas.ApiError!, unregistered, document.components.schemas), []);
+        return;
+      }
+      assert.equal(matchRoute(route.method, url.pathname)?.route, route);
+      covered.add(route.method + " " + route.path);
+      // 501 is a deliberate documented denial, not an unexpected handler failure.
+      assert.ok(response.status < 500 || response.status === 501, route.method + " " + route.path);
+      await checkResponse(route.method, route.path, response, response.status);
+    }), {
+      seed: 5500 + index, numRuns: 16,
+      examples: [[{ registeredMethod: true, knownSubject: true, authenticated: true, normalQuery: true,
+        keyPresent: true, accept: "application/json", bodyKind: "metadata", number: 1, text: "Local sample", values: ["a"] }]],
+    });
+  }
+  assert.deepEqual([...covered].sort(), ROUTES.map(route => route.method + " " + route.path).sort());
+  assert.equal(launchpad.drafts.history(projectId).length, 1, "ordinary variations did not create another draft");
 });

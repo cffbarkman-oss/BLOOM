@@ -94,6 +94,16 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     if (frontier) responses["501"] = response("Financial effect denied; frontier pending", ref("FrontierPendingResponse"));
     else if (legacyOrder || surface.whenUnconfigured || route.path === "/orders/:requestId")
       responses["501"] = response("Service not implemented or configured", ref("NotImplemented"));
+    // Existing cache policies from api-launchpad.md, the market/intelligence
+    // surface, social.md, social-messaging.md and observability.md. A bounded
+    // history window has a conditional policy instead (see its headers above).
+    for (const [code, result] of Object.entries(responses)) {
+      if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope ||
+          route.requiredScope === "admin" || (route.path === "/health" && code === "200")) {
+        result.headers = { ...result.headers, "Cache-Control": { required: true,
+          schema: { type: "string", const: "no-store" }, description: "Do not store this response." } };
+      }
+    }
     const operation = {
       operationId: route.method.toLowerCase() + route.path.split("/").filter(Boolean).map(s => s.replace(/^:/, "by-")
         .split(/[-.]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("")).join(""),
@@ -193,12 +203,18 @@ export function renderClient(doc) {
     const input = object(groups, required);
     inputs.push("  readonly " + quote(route) + ": " + tsType(input) + ";");
     outputs.push("  readonly " + quote(route) + ": " + tsType(content.schema) + ";");
-    contracts[route] = { path, method: method.toUpperCase(), input, status: Number(status), mime, output: content.schema };
+    const responses = Object.fromEntries(Object.entries(op.responses).map(([code, result]) => [
+      code, { content: result.content, ...(result.headers ? { headers: result.headers } : {}) },
+    ]));
+    contracts[route] = { path, method: method.toUpperCase(), input, status: Number(status), mime, output: content.schema, responses };
   }
   lines.push("export interface Inputs {", ...inputs, "}", "export interface Outputs {", ...outputs, "}",
     "export type Operation = keyof Inputs;", "",
+    "export interface ClientResponseContract { readonly content: Readonly<Record<string, { readonly schema: Schema }>>;",
+    "  readonly headers?: Readonly<Record<string, { readonly required: boolean; readonly schema: Schema; readonly description?: string }>>; }",
     "export interface ClientContract { readonly path: string; readonly method: string; readonly input: Schema;",
-    "  readonly frontier?: true; readonly status?: number; readonly mime?: string; readonly output?: Schema; }",
+    "  readonly frontier?: true; readonly status?: number; readonly mime?: string; readonly output?: Schema;",
+    "  readonly responses?: Readonly<Record<string, ClientResponseContract>>; }",
     "export const schemas: Readonly<Record<string, Schema>> = " + JSON.stringify(doc.components.schemas) + ";",
     "export const contracts: Readonly<Record<Operation, ClientContract>> = " + JSON.stringify(contracts) + ";", "");
   return lines.join("\n");

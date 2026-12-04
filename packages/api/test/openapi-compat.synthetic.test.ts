@@ -47,3 +47,21 @@ test("additive routes and optional parameters pass; breaking digest acknowledgme
   assert.equal(changelogCovers(fixture, broken, entry), true);
   assert.equal(changelogCovers(fixture, added, entry), false);
 });
+
+test("response header guarantees participate in compatibility checks", () => {
+  const previous = structuredClone(fixture);
+  const response = previous.paths["/records/{id}"].get.responses["200"];
+  const headers = { "Cache-Control": { required: true, schema: { type: "string", enum: ["no-store"] } } };
+  Object.assign(response, { headers });
+  const removed = structuredClone(fixture);
+  assert.deepEqual(breakingChanges(previous, removed), ["GET /records/{id}: response header removed: 200 Cache-Control"]);
+  const changed = structuredClone(fixture);
+  Object.assign(changed.paths["/records/{id}"].get.responses["200"], { headers: {
+    "cache-control": { required: false, schema: { type: "string", enum: ["no-store", "public"] } },
+  } });
+  assert.deepEqual(breakingChanges(previous, changed), ["GET /records/{id}: response header changed: 200 Cache-Control"]);
+  const recased = structuredClone(fixture);
+  Object.assign(recased.paths["/records/{id}"].get.responses["200"], { headers: { "cache-control": headers["Cache-Control"] } });
+  assert.deepEqual(breakingChanges(previous, recased), []);
+  assert.deepEqual(breakingChanges(fixture, previous), [], "new response guarantees are additive");
+});

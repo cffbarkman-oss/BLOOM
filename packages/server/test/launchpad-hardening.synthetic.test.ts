@@ -201,6 +201,20 @@ test("bounded JSON transport distinguishes empty, malformed, oversized and inval
   }), options(490704));
 });
 
+test("bounded nested JSON metadata survives transport decoding", async () => {
+  // Ordinary nested metadata wholly within the documented byte budget; this
+  // checks the decoder's contract without exercising resource exhaustion.
+  await fc.assert(fc.asyncProperty(safeText, fc.integer({ min: 1, max: 48 }), async (label, depth) => {
+    let value: unknown = label;
+    for (let level = 0; level < depth; level++) value = { values: [value] };
+    const body = { synthetic: true, value };
+    const bytes = requestBody(body);
+    assert.ok(bytes.length < 64 * 1024);
+    const decoded = await readBody(message([bytes]));
+    assert.deepEqual(decoded, { body, hasBody: true });
+  }), { seed: 5501, numRuns: 40 });
+});
+
 test("seeded frontier input validation accepts only optional opaque references and still denies every effect", () => {
   fc.assert(fc.property(safeText, fc.boolean(), (ref, withReference) => {
     for (const [path, field, decision] of [[consentPath, "quoteId", "F3"], [claimPath, "beneficiaryInstructionId", "F5"]] as const) {

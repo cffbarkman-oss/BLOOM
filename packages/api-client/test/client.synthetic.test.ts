@@ -55,7 +55,8 @@ test("client distinguishes typed API errors from invalid wire responses and tran
   }), { status: 404, headers: { "content-type": "application/json" } }));
   await assert.rejects(errorClient.request("GET /tokens/:mint", { params: { mint: "synthetic-missing" } }),
     (error: unknown) => error instanceof ApiClientError && error.status === 404 && error.code === "not_found" && error.requestId === "synthetic-id");
-  const malformed = new BarkApiClient(fixture.origin, async () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } }));
+  const malformed = new BarkApiClient(fixture.origin, async () => new Response("{}", { status: 200,
+    headers: { "content-type": "application/json", "cache-control": "no-store" } }));
   await assert.rejects(malformed.request("GET /health", {}), (error: unknown) =>
     error instanceof ApiClientError && error.code === "invalid-response" && error.status === 200);
   const offline = new BarkApiClient(fixture.origin, async () => { throw new Error("synthetic transport details"); });
@@ -83,7 +84,7 @@ test.todo("FRONTIER-WORK F9: independent wallet authority remains out of the cli
 test("room eligibility response preserves explicit unknown denial", async () => {
   const denied = { eligible: false, reason: "eligibility-unknown" } as const;
   const client = new BarkApiClient(fixture.origin, async () => new Response(JSON.stringify(denied), {
-    status: 200, headers: { "content-type": "application/json" },
+    status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" },
   }));
   assert.deepEqual(await client.request("GET /social/rooms/:roomId/eligibility", {
     params: { roomId: "synthetic-room" },

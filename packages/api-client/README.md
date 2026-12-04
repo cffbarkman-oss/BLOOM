@@ -20,7 +20,8 @@ const candles = await client.request("GET /tokens/:mint/candles", {
 
 Operation names are the exact HTTP method and registered route template.
 TypeScript checks path/query/body fields; the runtime validates closed inputs,
-serializes only documented fields and checks the returned wire schema. An
+serializes only documented fields and checks the returned status, media type,
+declared response headers and wire schema. An
 `ApiClientError` exposes a stable public error code, HTTP status and optional
 request ID. A failure to parse/validate a response is distinct from an API error
 or transport failure. There are no automatic retries.

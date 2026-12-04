@@ -1,0 +1,309 @@
+import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import type { Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Readable } from "node:stream";
+import { test, type TestContext } from "node:test";
+import { ROUTES, matchRoute, type ApiError, type LaunchpadScope, type RouteDef } from "@bark/api";
+import { schemaProblems, type Schema } from "@bark/api-client";
+import { hashKey, KeyStore, type Scope } from "@bark/auth";
+import { FileEventStore } from "@bark/runner";
+import { createServer, KeyIdentityProvider, type KeyBinding, type ServerOptions, type SocialPrincipalBinding } from "@bark/server";
+import { createFixture, now, projectId, token } from "./fixtures/launchpad.synthetic.js";
+import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
+import { marketFixture } from "./fixtures/market-contract.synthetic.js";
+import { socialFixture } from "./fixtures/social-contract.synthetic.js";
+
+const legacyScopes = ["read", "trade", "admin"] as const satisfies readonly Scope[];
+const launchpadScopes = ["launchpad:read", "launchpad:draft", "launchpad:consent", "launchpad:claim"] as const satisfies readonly LaunchpadScope[];
+function subsets<T>(values: readonly T[]): T[][] {
+  return Array.from({ length: 2 ** values.length }, (_, mask) => values.filter((_, i) => (mask & (1 << i)) !== 0));
+}
+const fixture = {
+  synthetic: true,
+  // Inert credential for the in-process fixture only; never a live key.
+  credential: "bk_synthetic-policy-contract-fixture",
+  credentialId: "synthetic-policy-contract-id",
+};
+
+interface OperationPolicy {
+  "x-required-scopes": string[];
+  "x-rate-limit": RouteDef["rateLimit"];
+  responses: Record<string, {
+    content: Record<string, { schema: Schema }>;
+    headers?: Record<string, { required: boolean; schema: Schema }>;
+  }>;
+}
+const document = JSON.parse(readFileSync("docs/openapi.json", "utf8")) as {
+  paths: Record<string, Record<string, OperationPolicy>>;
+  components: { schemas: Record<string, Schema> };
+};
+function operation(route: RouteDef): OperationPolicy {
+  return document.paths[route.path.replace(/:([A-Za-z][A-Za-z0-9]*)/g, "{$1}")]![route.method.toLowerCase()]!;
+}
+function label(route: RouteDef): string { return `${route.method} ${route.path}`; }
+function storeFor(t: TestContext): FileEventStore {
+  const dir = mkdtempSync(join(tmpdir(), "bark-http-policy-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return new FileEventStore(join(dir, "events.synthetic.jsonl"));
+}
+function serverFor(options: ServerOptions): Server {
+  // Opt in only for this fixture's construction; never enable a real listener.
+  const previous = process.env.BARK_METRICS_ENABLED;
+  process.env.BARK_METRICS_ENABLED = "1";
+  try { return createServer({ ...options, logger: { log() {} } }); }
+  finally {
+    if (previous === undefined) delete process.env.BARK_METRICS_ENABLED;
+    else process.env.BARK_METRICS_ENABLED = previous;
+  }
+}
+
+interface Reply { status: number; headers: Headers; payload: string }
+interface RequestCase {
+  target: string;
+  allowedStatus: number;
+  socialBinding?: SocialPrincipalBinding;
+}
+/** Exercise the real request event with the same fixed local request each time.
+ * No listeners, sockets, provider calls, signing, or effect-capable adapters. */
+function call(server: Server, route: RouteDef, request: RequestCase, authenticated: boolean): Promise<Reply> {
+  const headerRecord: Record<string, string> = {};
+  if (authenticated) headerRecord.authorization = "Bearer " + fixture.credential;
+  // Social writes validate the host grant after requiring this header. Omitting
+  // the body is an ordinary validation failure after that gate, with no mutation.
+  if (route.socialScope === "read+social-write") headerRecord["idempotency-key"] = "synthetic-policy-contract";
+  const req = Object.assign(Readable.from([]), {
+    synthetic: true, method: route.method, url: request.target, headers: headerRecord,
+    headersDistinct: Object.fromEntries(Object.entries(headerRecord).map(([name, value]) => [name, [value]])),
+  });
+  return new Promise((resolve, reject) => {
+    let status = 0;
+    let headers = new Headers();
+    const res = Object.assign(new EventEmitter(), {
+      headersSent: false,
+      writeHead(code: number, values: Record<string, string>) {
+        status = code;
+        headers = new Headers(values);
+        res.headersSent = true;
+        return res;
+      },
+      end(payload: string) {
+        res.emit("finish");
+        res.emit("close");
+        resolve({ status, headers, payload });
+      },
+      destroy() {
+        res.emit("close");
+        reject(new Error("synthetic response closed"));
+      },
+    });
+    server.emit("request", req, res);
+  });
+}
+
+interface ReadCase { path: string; params?: Record<string, string>; query?: Record<string, string | number>; token?: string }
+function target(route: RouteDef, read?: ReadCase): string {
+  const path = route.path.replace(/:([A-Za-z][A-Za-z0-9]*)/g, (_, name: string) =>
+    encodeURIComponent(read?.params?.[name] ?? "synthetic-policy-subject"));
+  const url = new URL(path, "http://synthetic.invalid");
+  for (const [name, value] of Object.entries(read?.query ?? {})) url.searchParams.set(name, String(value));
+  assert.equal(matchRoute(route.method, url.pathname)?.route, route, label(route));
+  return url.pathname + url.search;
+}
+
+function setup(t: TestContext) {
+  let time = now;
+  const clock = () => time;
+  const store = storeFor(t);
+  const legacy = legacyFixture(store, clock);
+  const market = marketFixture(clock);
+  const social = socialFixture(clock);
+  const launchpad = createFixture();
+  const launchpadIdentity = launchpad.launchpad.identity.authenticate("Bearer " + token, now);
+  assert.ok(launchpadIdentity);
+  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases].map(read => [read.path, read]));
+  function requestFor(route: RouteDef): RequestCase {
+    if (route.launchpadScope !== undefined) {
+      // The fixture's draft repository is deliberately empty. A permitted read
+      // can reach a real 404 (or discovery 200); writes need a missing idempotency
+      // header before any draft or frontier handling would be attempted.
+      const info: ReadCase = { path: route.path, params: { projectId }, query: route.path === "/launchpad/discovery"
+        ? { mode: "paper", commitment: "confirmed" } : { mode: "paper" } };
+      return { target: target(route, info), allowedStatus: route.method === "POST" ? 400 : route.path === "/launchpad/discovery" ? 200 : 404 };
+    }
+    const read = reads.get(route.path);
+    if (route.method === "GET") assert.ok(read, label(route) + " has a synthetic read case");
+    let socialBinding: SocialPrincipalBinding | undefined;
+    if (route.socialScope !== undefined) {
+      const actor = read?.token ?? social.cases[0]!.token;
+      const verified = social.keys.verify(actor, { now, requiredScope: "read" });
+      assert.ok(verified.ok);
+      const binding = social.social.bind(verified.key.id);
+      assert.ok(binding);
+      socialBinding = binding;
+    }
+    return {
+      target: target(route, read), socialBinding,
+      allowedStatus: route.method === "GET" ? 200 : route.path === "/orders" ? 501 : 400,
+    };
+  }
+  function create(scopes: Scope[], binding?: KeyBinding | null, socialBinding?: SocialPrincipalBinding | null) {
+    const keys = new KeyStore([{
+      id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
+      scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
+    }]);
+    const bindings = new Map<string, KeyBinding>();
+    if (binding) bindings.set(fixture.credentialId, binding);
+    return serverFor({ ...legacy.options, store, now: clock, keys, market: market.market, intel: market.intel,
+      launchpad: { ...launchpad.launchpad, identity: new KeyIdentityProvider(keys, bindings) },
+      social: { ...social.social, bind: id => id === fixture.credentialId ? socialBinding ?? null : null },
+    });
+  }
+  const binding = (scopes: LaunchpadScope[]): KeyBinding => ({
+    account: launchpadIdentity.account, beneficiaryId: launchpadIdentity.beneficiaryId, scopes,
+  });
+  return { create, requestFor, binding, setTime: (at: number) => { time = at; } };
+}
+
+function requiresNoStore(route: RouteDef, status: number): boolean {
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.requiredScope ||
+      (route.path === "/health" && status === 200));
+}
+
+function assertResponse(reply: Reply, route: RouteDef, expected: number, context: string) {
+  assert.equal(reply.status, expected, context);
+  const declared = operation(route).responses[String(expected)];
+  assert.ok(declared, context + " documented status");
+  assert.ok(reply.headers.get("x-request-id"), context + " correlation");
+  const mime = reply.headers.get("content-type")?.split(";")[0] ?? "";
+  const content = declared.content[mime];
+  assert.ok(content, context + " documented media type");
+  const body: unknown = mime === "application/json" ? JSON.parse(reply.payload) : reply.payload;
+  assert.deepEqual(schemaProblems(content.schema, body, document.components.schemas), [], context);
+  for (const [name, header] of Object.entries(declared.headers ?? {})) {
+    const value = reply.headers.get(name);
+    if (value === null) assert.equal(header.required, false, context + " missing required header " + name);
+    else assert.deepEqual(schemaProblems(header.schema, value, document.components.schemas), [], context + " " + name);
+  }
+  const expectedCode: Partial<Record<number, ApiError["error"]["code"]>> = {
+    400: "bad_request", 401: "unauthorized", 403: "unauthorized", 404: "not_found", 429: "rate_limited", 501: "not_implemented",
+  };
+  if (expected >= 400) {
+    const error = (body as ApiError).error;
+    assert.equal(error.code, expectedCode[expected], context);
+    assert.equal(error.requestId, reply.headers.get("x-request-id"), context);
+    assert.equal(reply.headers.get("www-authenticate"), expected === 401 ? "Bearer" : null, context);
+  }
+}
+
+function legacyRequired(route: RouteDef): Scope | null {
+  if (route.auth === "none") return null;
+  if (route.requiredScope === "admin" || route.marketScope === "admin") return "admin";
+  return route.method === "POST" ? "trade" : "read";
+}
+
+test("OpenAPI route policy: exact scopes, budgets and cache declarations", () => {
+  for (const route of ROUTES) {
+    const scopes: string[] = route.launchpadScope !== undefined ? [route.launchpadScope]
+      : route.socialScope !== undefined ? ["read", "social:principal", ...(route.socialScope === "read+social-write" ? ["social:write"] : [])]
+      : legacyRequired(route) === null ? [] : [legacyRequired(route)!];
+    assert.deepEqual(operation(route)["x-required-scopes"], scopes, label(route));
+    assert.deepEqual(operation(route)["x-rate-limit"], route.rateLimit, label(route));
+    for (const [status, response] of Object.entries(operation(route).responses)) {
+      const cache = response.headers?.["Cache-Control"];
+      if (requiresNoStore(route, Number(status))) {
+        assert.equal(cache?.required, true, label(route));
+        assert.deepEqual(cache?.schema, { type: "string", const: "no-store" }, label(route));
+      } else assert.equal(cache?.required, undefined, label(route));
+    }
+  }
+});
+
+test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
+  const h = setup(t);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined);
+  for (const route of routes) {
+    const request = h.requestFor(route);
+    const required = legacyRequired(route);
+    assertResponse(await call(h.create([]), route, request, false), route,
+      required === null ? request.allowedStatus : 401, label(route) + " anonymous");
+    for (const scopes of subsets(legacyScopes)) {
+      const expected = required === null || scopes.includes(required) ? request.allowedStatus : required === "admin" ? 403 : 401;
+      assertResponse(await call(h.create(scopes), route, request, true), route, expected, label(route) + " " + JSON.stringify(scopes));
+    }
+  }
+});
+
+test("every launchpad route requires its explicit host grant independently of all legacy scope combinations", async t => {
+  const h = setup(t);
+  for (const route of ROUTES.filter(route => route.launchpadScope !== undefined)) {
+    const request = h.requestFor(route);
+    assertResponse(await call(h.create([]), route, request, false), route, 401, label(route) + " anonymous");
+    for (const scopes of subsets(legacyScopes)) {
+      assertResponse(await call(h.create(scopes), route, request, true), route, 401, label(route) + " unbound");
+      for (const grants of subsets(launchpadScopes)) {
+        const context = label(route) + " " + JSON.stringify({ scopes, grants });
+        const expected = grants.includes(route.launchpadScope!) ? request.allowedStatus : 403;
+        assertResponse(await call(h.create(scopes, h.binding(grants)), route, request, true), route, expected, context);
+      }
+    }
+  }
+});
+
+test("every social and messaging route requires read and principal binding, with separate write authority", async t => {
+  const h = setup(t);
+  for (const route of ROUTES.filter(route => route.socialScope !== undefined)) {
+    const request = h.requestFor(route);
+    assert.ok(request.socialBinding, label(route));
+    assertResponse(await call(h.create([]), route, request, false), route, 401, label(route) + " anonymous");
+    for (const scopes of subsets(legacyScopes)) {
+      for (const grant of ["unbound", "read-only", "write"] as const) {
+        const binding = grant === "unbound" ? null : { ...request.socialBinding, canWrite: grant === "write" };
+        const permitted = scopes.includes("read") && binding !== null &&
+          (route.socialScope !== "read+social-write" || binding.canWrite);
+        const context = label(route) + " " + JSON.stringify({ scopes, grant });
+        assertResponse(await call(h.create(scopes, null, binding), route, request, true), route,
+          permitted ? request.allowedStatus : 403, context);
+      }
+    }
+  }
+});
+
+test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
+  for (const route of ROUTES) {
+    // Each independent server has the same frozen local clock. Exercise a single
+    // route budget below the distinct process-wide ceiling, for both anonymous
+    // and authorized callers when a route requires authentication.
+    const { max, windowSeconds } = route.rateLimit;
+    for (const authenticated of route.auth === "key" ? [false, true] : [false]) {
+      // Fresh domain fixtures keep each clock monotonic when the next server is constructed.
+      const h = setup(t);
+      const request = h.requestFor(route);
+      const server = h.create([...legacyScopes], h.binding([...launchpadScopes]),
+        request.socialBinding ? { ...request.socialBinding, canWrite: true } : null);
+      const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
+      const context = label(route) + (authenticated ? " authorized" : " anonymous");
+      for (let i = 0; i < max; i++) {
+        const reply = await call(server, route, request, authenticated);
+        if (i === 0) assertResponse(reply, route, expected, context);
+        assert.equal(reply.status, expected, context);
+        if (requiresNoStore(route, expected)) assert.equal(reply.headers.get("cache-control"), "no-store", context);
+        assert.equal(reply.headers.get("ratelimit-limit"), String(max), context);
+        assert.equal(reply.headers.get("ratelimit-remaining"), String(max - i - 1), context);
+        assert.equal(reply.headers.get("ratelimit-reset"), String(now + windowSeconds), context);
+      }
+      const denied = await call(server, route, request, authenticated);
+      assertResponse(denied, route, 429, context);
+      assert.equal(denied.headers.get("ratelimit-remaining"), "0", context);
+      assert.equal(denied.headers.get("ratelimit-limit"), String(max), context);
+      assert.equal(denied.headers.get("ratelimit-reset"), String(now + windowSeconds), context);
+      h.setTime(now + windowSeconds);
+      const reset = await call(server, route, request, authenticated);
+      assertResponse(reset, route, expected, context);
+      assert.equal(reset.headers.get("ratelimit-remaining"), String(max - 1), context);
+      assert.equal(reset.headers.get("ratelimit-reset"), String(now + 2 * windowSeconds), context);
+    }
+  }
+});

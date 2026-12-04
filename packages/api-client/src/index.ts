@@ -70,26 +70,27 @@ export class BarkApiClient {
       throw new ApiClientError(0, "transport-failure", null);
     }
     const mime = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
-    if (!response.ok) {
-      try {
-        const body: unknown = mime === "application/json" ? await response.json() : undefined;
-        if (schemaProblems(schemas.ApiError!, body, schemas).length === 0) {
-          const error = (body as ApiError).error;
-          throw new ApiClientError(response.status, error.code, error.requestId);
-        }
-      } catch (error) {
-        if (error instanceof ApiClientError) throw error;
-      }
-      throw new ApiClientError(response.status, "invalid-response", null);
+    const invalid = () => new ApiClientError(response.status, "invalid-response", null);
+    const declared = contract.responses?.[String(response.status)];
+    if (!declared || !mime || !Object.hasOwn(declared.content, mime)) throw invalid();
+    for (const [name, header] of Object.entries(declared.headers ?? {})) {
+      const value = response.headers.get(name);
+      if (value === null ? header.required : schemaProblems(header.schema, value, schemas).length !== 0) throw invalid();
     }
-    if (response.status !== contract.status || mime !== contract.mime) throw new ApiClientError(response.status, "invalid-response", null);
     let value: unknown;
     try {
       value = mime === "application/json" ? await response.json() : await response.text();
     } catch {
-      throw new ApiClientError(response.status, "invalid-response", null);
+      throw invalid();
     }
-    if (schemaProblems(contract.output!, value, schemas).length) throw new ApiClientError(response.status, "invalid-response", null);
+    if (schemaProblems(declared.content[mime]!.schema, value, schemas).length) throw invalid();
+    if (!response.ok) {
+      // Only a declared status/media/schema can become a typed API error.
+      if (schemaProblems(schemas.ApiError!, value, schemas).length) throw invalid();
+      const error = (value as ApiError).error;
+      throw new ApiClientError(response.status, error.code, error.requestId);
+    }
+    if (response.status !== contract.status || mime !== contract.mime) throw invalid();
     return value as Outputs[K];
   }
 }

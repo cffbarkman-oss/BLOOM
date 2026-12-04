@@ -102,6 +102,14 @@ export function breakingChanges(previous, next) {
           if (!media(replacement)[mime] || !accepts(media(replacement)[mime].schema, value.schema, next, previous))
             breaks.push(label + ": response changed: " + status + " " + mime);
         }
+        const nextHeaders = new Map(Object.entries(replacement.headers ?? {}).map(([name, value]) => [name.toLowerCase(), value]));
+        for (const [name, header] of Object.entries(response.headers ?? {})) {
+          const currentHeader = nextHeaders.get(name.toLowerCase());
+          if (!currentHeader) breaks.push(label + ": response header removed: " + status + " " + name);
+          else if ((header.required && !currentHeader.required) ||
+            !accepts(currentHeader.schema, header.schema, next, previous))
+            breaks.push(label + ": response header changed: " + status + " " + name);
+        }
       }
       for (const [status, response] of Object.entries(current.responses)) {
         if (!old.responses[status] && /^2/.test(status)) breaks.push(label + ": success status added: " + status);

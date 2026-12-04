@@ -103,3 +103,18 @@ against the base of the PR or push, not only the generated file in the checkout.
 - Regenerate client validators and handle the new denial together with any
   existing denial reason; never interpret missing evidence as a grant.
 - Contract: f3c8fb2bd5b56be51efd2597f0ffbce9fef02a04f43788e4e9237596532f5708 -> 1f284c552f105e726e487b9f0dd42e85d498bca8048a0b7c10eac2ea1a7c7237
+
+## 0.1.0 — 2026-12-04 (route contract verification, wave3-55)
+
+- The OpenAPI response headers now explicitly describe the existing
+  `Cache-Control: no-store` policy of launchpad, marketplace, intelligence,
+  social/messaging, admin metrics and successful health responses. This is
+  an existing server behavior, not a new storage or publication policy.
+- The standalone read/draft client validates documented response status,
+  media, body and required headers; unexpected status or shape returns
+  `invalid-response`. Documented errors still expose their typed code
+  and request ID. Local financial denials and excluded writes remain
+  non-forwarded.
+- The wave3-54 eligibility-response change remains acknowledged when
+  comparing the regenerated contract to its earlier baseline.
+- Contract: f3c8fb2bd5b56be51efd2597f0ffbce9fef02a04f43788e4e9237596532f5708 -> 11d59269908d7441cf4e4a90e80d58f086e7d3d5089ca59489145051a4be4163
