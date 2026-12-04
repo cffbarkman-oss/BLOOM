@@ -2462,5 +2462,323 @@
     "status": "open",
     "partId": "R3-019",
     "round": 3
+  },
+  {
+    "id": "AUD-169",
+    "severity": "medium",
+    "title": "A separate event-store writer is never reflected by the running read server",
+    "files": [
+      "packages/runner/src/store.ts:86",
+      "packages/runner/src/store.ts:205",
+      "packages/runner/src/store.ts:247",
+      "packages/server/src/server.ts:59",
+      "packages/server/src/server.ts:287",
+      "packages/server/src/server.ts:320",
+      "docs/health.md:17"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-001",
+    "round": 4
+  },
+  {
+    "id": "AUD-170",
+    "severity": "medium",
+    "title": "Health reports a stopped or not-yet-successful indexer as ok",
+    "files": [
+      "packages/server/src/server.ts:287",
+      "packages/runner/src/scheduler.ts:101",
+      "docs/health.md:15"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-002",
+    "round": 4
+  },
+  {
+    "id": "AUD-171",
+    "severity": "medium",
+    "title": "Registered token page can combine one mint's trades with another mint's identity and risk evidence",
+    "files": [
+      "packages/server/src/server.ts:45",
+      "packages/server/src/server.ts:556",
+      "packages/server/src/server.ts:580",
+      "packages/server/src/server.ts:607",
+      "packages/server/src/server.ts:624",
+      "packages/runner/src/runner.ts:92",
+      "packages/tokenpage/src/page.ts:129"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-003",
+    "round": 4
+  },
+  {
+    "id": "AUD-172",
+    "severity": "medium",
+    "title": "CLI launch config rounds exact amounts and fabricates missing raised evidence",
+    "files": [
+      "packages/cli/src/main.ts:245",
+      "packages/cli/src/main.ts:284",
+      "packages/tokenpage/src/page.ts:89",
+      "docs/token-page-cli.md:57"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-004",
+    "round": 4
+  },
+  {
+    "id": "AUD-173",
+    "severity": "medium",
+    "title": "CLI fill import accepts unknown direction and silently rounds unsafe numeric amounts",
+    "files": [
+      "packages/cli/src/main.ts:1153",
+      "packages/cli/src/main.ts:1182",
+      "packages/pnl/src/pnl.ts:126",
+      "docs/commands.md:205"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-005",
+    "round": 4
+  },
+  {
+    "id": "AUD-174",
+    "severity": "medium",
+    "title": "Liquidity CLI discards an unreadable baseline file even without a new observation",
+    "files": [
+      "packages/cli/src/main.ts:1213",
+      "packages/alerts/src/liquidity-watch.ts:63",
+      "packages/alerts/src/liquidity-watch.ts:88",
+      "packages/alerts/src/liquidity-state-file.ts:34",
+      "scripts/liquidity-watch.mjs:59",
+      "scripts/liquidity-watch.mjs:69"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-006",
+    "round": 4
+  },
+  {
+    "id": "AUD-175",
+    "severity": "low",
+    "title": "Health lastEventAt moves backwards when older history is appended",
+    "files": [
+      "packages/server/src/server.ts:297",
+      "packages/runner/src/store.ts:180",
+      "packages/runner/src/store.ts:220",
+      "docs/server.md:15"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-007",
+    "round": 4
+  },
+  {
+    "id": "AUD-176",
+    "severity": "low",
+    "title": "Launch discovery advertises pagination and status filtering without implementing them",
+    "files": [
+      "packages/api/src/routes.ts:109",
+      "packages/server/src/server.ts:412",
+      "packages/server/src/server.ts:458",
+      "docs/http-api.md:22",
+      "docs/read-routes.md:49"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-008",
+    "round": 4
+  },
+  {
+    "id": "AUD-177",
+    "severity": "low",
+    "title": "History response limits do not bound the underlying synchronous read work",
+    "files": [
+      "packages/server/src/server.ts:320",
+      "packages/server/src/server.ts:332",
+      "packages/server/src/server.ts:514",
+      "packages/server/src/server.ts:535",
+      "packages/server/src/server.ts:580",
+      "packages/runner/src/store.ts:231",
+      "packages/chart/src/candles.ts:79"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-009",
+    "round": 4
+  },
+  {
+    "id": "AUD-178",
+    "severity": "low",
+    "title": "Valid flat candle series can render a misleading price scale or invalid SVG coordinates",
+    "files": [
+      "packages/chart/src/svg.ts:81",
+      "packages/chart/src/svg.ts:101",
+      "packages/chart/src/svg.ts:119",
+      "packages/chart/src/candles.ts:79",
+      "packages/chart/src/candles.ts:153"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-010",
+    "round": 4
+  },
+  {
+    "id": "AUD-179",
+    "severity": "low",
+    "title": "HTML token page omits supplied authenticity cautions without identifying the omission",
+    "files": [
+      "packages/server/src/server.ts:573",
+      "packages/server/src/server.ts:597",
+      "packages/server/src/server.ts:624",
+      "packages/tokenpage/src/html.ts:47",
+      "packages/tokenpage/src/html.ts:100",
+      "packages/server/test/page-html-contract.test.ts:44"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-011",
+    "round": 4
+  },
+  {
+    "id": "AUD-180",
+    "severity": "low",
+    "title": "Page JSON output becomes unparseable when a document output is also requested",
+    "files": [
+      "packages/cli/src/main.ts:284",
+      "docs/commands.md:178",
+      "docs/cli-check.md:65"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-012",
+    "round": 4
+  },
+  {
+    "id": "AUD-181",
+    "severity": "low",
+    "title": "Liquidity alert no-pair exit status differs between JSON and text output",
+    "files": [
+      "packages/cli/src/main.ts:1237",
+      "docs/commands.md:193"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-013",
+    "round": 4
+  },
+  {
+    "id": "AUD-182",
+    "severity": "low",
+    "title": "Embed boundary lacks a complete runtime input and clock validity contract",
+    "files": [
+      "packages/embed/src/embed.ts:34",
+      "packages/embed/src/embed.ts:67",
+      "packages/embed/src/embed.ts:84"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-014",
+    "round": 4
+  },
+  {
+    "id": "AUD-183",
+    "severity": "low",
+    "title": "Binding challenge restore and issuance have inconsistent time-domain contracts",
+    "files": [
+      "packages/auth/src/wallet-proof.ts:45",
+      "packages/auth/src/wallet-proof.ts:57",
+      "packages/auth/src/telegram-binding.ts:95",
+      "docs/recon/telegram-wallet-binding.md:8",
+      "docs/recon/telegram-wallet-binding.md:36"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R4-015",
+    "round": 4
+  },
+  {
+    "id": "AUD-184",
+    "severity": "low",
+    "title": "Binding store treats a read error as absent state",
+    "files": [
+      "packages/auth/src/binding-store-file.ts:17",
+      "packages/auth/src/binding-store-file.ts:54",
+      "docs/recon/telegram-wallet-binding.md:50"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "R4-016",
+    "round": 4
+  },
+  {
+    "id": "AUD-185",
+    "severity": "low",
+    "title": "Serve loads venue snapshots but never configures pages that can display them",
+    "files": [
+      "scripts/serve.mjs:90",
+      "scripts/serve.mjs:122",
+      "packages/server/src/server.ts:146",
+      "packages/server/src/server.ts:556",
+      "packages/server/src/server.ts:606",
+      "docs/serve.md:100"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-017",
+    "round": 4
+  },
+  {
+    "id": "AUD-186",
+    "severity": "low",
+    "title": "Unauthorized responses omit the HTTP authentication challenge",
+    "files": [
+      "packages/server/src/server.ts:131",
+      "packages/server/src/server.ts:247",
+      "packages/auth/src/keys.ts:79"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-018",
+    "round": 4
+  },
+  {
+    "id": "AUD-187",
+    "severity": "info",
+    "title": "Future embed integration guidance needs a server-only verifier and browser-enforced framing policy",
+    "files": [
+      "docs/embed-widget.md:33",
+      "docs/embed-widget.md:47",
+      "docs/embed-widget.md:83",
+      "packages/embed/src/embed.ts:23",
+      "packages/embed/src/embed.ts:84",
+      "packages/api/src/routes.ts:36",
+      "packages/server/src/server.ts:103"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "R4-019",
+    "round": 4
   }
 ]
