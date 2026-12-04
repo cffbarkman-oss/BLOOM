@@ -43,13 +43,12 @@ export function fromHex(hex: string): Uint8Array {
   if (clean.length % 2 !== 0) {
     throw new Error("Hex string must have an even length");
   }
+  if (/[^0-9a-fA-F]/.test(clean)) {
+    throw new TypeError("Invalid hex string");
+  }
   const out = new Uint8Array(clean.length / 2);
   for (let i = 0; i < out.length; i += 1) {
-    const byte = Number.parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-    if (Number.isNaN(byte)) {
-      throw new Error("Invalid hex string");
-    }
-    out[i] = byte;
+    out[i] = Number.parseInt(clean.slice(i * 2, i * 2 + 2), 16);
   }
   return out;
 }
@@ -150,13 +149,16 @@ export class ByteReader {
 
   bytes(length: number): Uint8Array {
     this.require(length);
-    const slice = this.data.slice(this.offset, this.offset + length);
+    // Buffer.slice returns a view, so explicitly copy for all Uint8Array inputs.
+    const view = this.data.subarray(this.offset, this.offset + length);
+    const slice = Buffer.isBuffer(this.data) ? Buffer.from(view) : new Uint8Array(view);
     this.offset += length;
     return slice;
   }
 
   rest(): Uint8Array {
-    const slice = this.data.slice(this.offset);
+    const view = this.data.subarray(this.offset);
+    const slice = Buffer.isBuffer(this.data) ? Buffer.from(view) : new Uint8Array(view);
     this.offset = this.data.length;
     return slice;
   }

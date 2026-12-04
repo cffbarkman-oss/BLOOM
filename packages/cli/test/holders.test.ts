@@ -69,3 +69,5 @@ test("holders fixtures still accept safe numeric amounts", (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /A  50\.00%  9,007,199,254,740,991/);
 });
+
+test.todo("TODO(frontier: F16) AUD-069: typed program and account validation across live account callers");

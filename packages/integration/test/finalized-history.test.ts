@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { createRpcFetcher, type FetchLike } from "@bark/rpc";
+import { createRpcFetcher, getTransaction, type FetchLike } from "@bark/rpc";
+import { indexTransactions } from "@bark/indexer";
 import { FileEventStore, runOnce } from "@bark/runner";
 
 test("only finalized history reaches persistent storage, including after a restart", async (t) => {
@@ -69,4 +70,24 @@ test("only finalized history reaches persistent storage, including after a resta
   assert.deepEqual(new Set(requests.map(({ method, encoding }) => encoding === undefined ? method : `${method}:${encoding}`)),
     new Set(["getSignaturesForAddress", "getTransaction:json", "getTransaction:base64", "getBlock"]));
   assert.ok(requests.every(({ commitment }) => commitment === "finalized"), "all history and metadata reads explicitly request finality");
+});
+
+test("AUD-076: a mint loaded from a lookup table is present in indexer diagnostics", async () => {
+  const result = {
+    slot: 12,
+    blockTime: 1_700_000_120,
+    transaction: { message: { accountKeys: ["STATIC"] } },
+    meta: { err: null, loadedAddresses: { writable: ["POOL"], readonly: ["MINT"] }, logMessages: [] },
+  };
+  const fetchImpl: FetchLike = async () => ({
+    ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }),
+  });
+  const tx = await getTransaction({ url: "https://rpc.test", signature: "synthetic-signature", fetchImpl });
+  assert.ok(tx);
+  const indexed = indexTransactions([tx], {
+    source: "pumpfun",
+    decode: () => [{ mint: "MINT", price: 2, baseSize: 10n, quoteSize: 20n }],
+  });
+  assert.equal(indexed.stats.indexed, 1);
+  assert.equal(indexed.stats.unverifiedMint, 0);
 });

@@ -46,3 +46,33 @@ test("a different metric is the same code", () => {
   const parsed = parseSeries(text, ["lagSeconds"]);
   assert.equal(summarize(parsed.samples, "lagSeconds")?.median, 3);
 });
+
+test("AUD-079: accept only valid ISO timestamps with an explicit zone", () => {
+  const invalid = ["2026-03-08T01:59:00", "2026-03-08", "2026-02-30T01:00:00Z", "March 8, 2026"];
+  const zoned = ["2026-03-08T06:59:00Z", "2026-03-08T03:01:00-04:00"];
+  const parsed = parseSeries([...invalid, ...zoned].map((at, i) => line(at, i)).join("\n"), ["spread"]);
+  assert.equal(parsed.malformed, invalid.length);
+  assert.deepEqual(parsed.samples.map((sample) => sample.at), zoned);
+  assert.equal(summarize(parsed.samples, "spread")?.spanSeconds, 120);
+  assert.deepEqual(detectGaps(parsed.samples, 50_000).map((gap) => gap.gapSeconds), [120]);
+});
+
+test("AUD-145: summary retains finite extreme and exact integer measurements", () => {
+  const at = "2026-12-01T10:00:00Z";
+  for (const value of [Number.MAX_VALUE, -Number.MAX_VALUE, Number.MAX_SAFE_INTEGER]) {
+    const parsed = parseSeries(line(at, value), ["spread"]);
+    assert.equal(parsed.malformed, 0);
+    assert.deepEqual(summarize(parsed.samples, "spread"), {
+      samples: 1, mean: value, min: value, max: value, median: value, spanSeconds: 0,
+    });
+  }
+  for (const value of [Number.MAX_VALUE, -Number.MAX_VALUE]) {
+    const samples = parseSeries([line(at, value), line(at, value)].join("\n"), ["spread"]).samples;
+    assert.equal(summarize(samples, "spread")?.mean, value);
+    assert.equal(summarize(samples, "spread")?.median, value);
+  }
+  const samples = parseSeries([line(at, 1.24), line(at, 1.28)].join("\n"), ["spread"]).samples;
+  assert.deepEqual(summarize(samples, "spread"), {
+    samples: 2, mean: 1.3, min: 1.2, max: 1.3, median: 1.3, spanSeconds: 0,
+  });
+});

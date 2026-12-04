@@ -118,8 +118,8 @@ export async function getTransaction(
   const result = await call<{
     slot: number;
     blockTime: number | null;
-    transaction: { message: { accountKeys: Array<string | { pubkey: string }> } };
-    meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown } | null;
+    transaction: { message: { accountKeys: Array<string | { pubkey: string }>; addressTableLookups?: unknown[] | null } };
+    meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown; loadedAddresses?: unknown } | null;
   } | null>(
     options.url,
     {
@@ -137,10 +137,28 @@ export async function getTransaction(
 
   if (result === null) return null;
 
-  // accountKeys may arrive as strings or as { pubkey } objects depending on encoding; normalise
-  const accountKeys = result.transaction.message.accountKeys.map((key) =>
+  // Raw JSON contains static account keys; loaded addresses follow them in
+  // writable-then-readonly order. jsonParsed account-key objects already
+  // contain the expanded list, so do not append those addresses twice.
+  const message = result.transaction.message;
+  let accountKeys = message.accountKeys.map((key) =>
     typeof key === "string" ? key : key.pubkey,
   );
+  if (message.accountKeys.every((key) => typeof key === "string") && result.meta !== null) {
+    const loaded = result.meta.loadedAddresses;
+    if (loaded !== undefined) {
+      const addresses = loaded as { writable?: unknown; readonly?: unknown } | null;
+      const isAddressList = (value: unknown): value is string[] =>
+        Array.isArray(value) && value.every((key) => typeof key === "string" && key.length > 0);
+      if (typeof addresses !== "object" || addresses === null
+        || !isAddressList(addresses.writable) || !isAddressList(addresses.readonly)) {
+        throw new RpcError("rpc returned invalid loaded addresses", 0);
+      }
+      accountKeys = accountKeys.concat(addresses.writable, addresses.readonly);
+    } else if (result.meta.err === null && (message.addressTableLookups?.length ?? 0) > 0) {
+      throw new RpcError("rpc transaction omitted loaded addresses", 0);
+    }
+  }
 
   return {
     signature: options.signature,

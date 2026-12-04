@@ -68,3 +68,23 @@ test("onPoint sees each accepted sample with its timestamp", async () => {
   assert.match(seen[0] as string, /^7@/);
 });
 
+
+test("AUD-078: a failed sample sink does not acknowledge a point", async () => {
+  const clock = fakeClock();
+  let reads = 0;
+  const run = await sampleFor({
+    intervalMs: 1_000,
+    durationMs: 3_000,
+    read: async () => {
+      reads += 1;
+      if (reads === 2) throw new Error("read failed");
+      return reads === 3 ? null : reads;
+    },
+    now: clock.now,
+    sleep: clock.sleep,
+    onPoint: (point) => { if (point.value === 1) throw new Error("write failed"); },
+  });
+  assert.equal(run.failures, 2);
+  assert.equal(run.unmeasured, 1);
+  assert.deepEqual(run.points.map((point) => point.value), [4]);
+});

@@ -39,7 +39,7 @@ export interface DecodeResult {
    * A count without a reason is a number an operator cannot act on: "two unclassified" could mean a
    * node problem, a decoder gap, or two ordinary failed swaps.
    */
-  reason: "none" | "reverted" | "no-logs" | "no-program-data" | "no-trade-event" | "unpriceable" | "unreadable";
+  reason: "none" | "reverted" | "missing-metadata" | "no-logs" | "no-program-data" | "no-trade-event" | "unpriceable" | "unreadable";
   /**
    * The wire format, when the caller supplied serialized bytes. Log parsing itself is
    * version-agnostic - the events read the same in v0 and v1 - but instruction and account parsing
@@ -77,7 +77,10 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
     result.versionChecked = true;
   }
   const meta = transaction.meta;
-  if (meta === undefined || meta === null) return result;
+  if (meta === undefined || meta === null) {
+    result.reason = "missing-metadata";
+    return result;
+  }
   if (meta.err !== undefined && meta.err !== null) {
     result.reverted = true;
     result.reason = "reverted";

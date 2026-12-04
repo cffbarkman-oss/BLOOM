@@ -9,12 +9,13 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**128 markers** (one row per occurrence, in file and line order).
+**133 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
 | [packages/bags/src/index.ts:117](../packages/bags/src/index.ts#L117) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
+| [packages/cli/test/holders.test.ts:73](../packages/cli/test/holders.test.ts#L73) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/curve/src/engine.ts:28](../packages/curve/src/engine.ts#L28) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:32](../packages/curve/src/engine.ts#L32) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:36](../packages/curve/src/engine.ts#L36) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
@@ -102,6 +103,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/projection/test/projection.test.ts:164](../packages/projection/test/projection.test.ts#L164) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/pumpfun/src/curve.ts:221](../packages/pumpfun/src/curve.ts#L221) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
 | [packages/pumpfun/test/curve.test.ts:25](../packages/pumpfun/test/curve.test.ts#L25) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
+| [packages/pumpfun/test/v3.test.ts:100](../packages/pumpfun/test/v3.test.ts#L100) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/pumpfun/test/watch.test.ts:51](../packages/pumpfun/test/watch.test.ts#L51) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/quote/src/stubs.ts:11](../packages/quote/src/stubs.ts#L11) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/src/stubs.ts:26](../packages/quote/src/stubs.ts#L26) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/src/stubs.ts:28](../packages/quote/src/stubs.ts#L28) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
@@ -131,6 +134,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/test/launchpad-idempotency.test.ts:96](../packages/server/test/launchpad-idempotency.test.ts#L96) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/test/launchpad-idempotency.test.ts:96](../packages/server/test/launchpad-idempotency.test.ts#L96) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/test/launchpad-idempotency.test.ts:97](../packages/server/test/launchpad-idempotency.test.ts#L97) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/solana/test/units.test.ts:47](../packages/solana/test/units.test.ts#L47) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/solana/test/ws.test.ts:126](../packages/solana/test/ws.test.ts#L126) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/support/src/payments.ts:8](../packages/support/src/payments.ts#L8) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/src/payments.ts:15](../packages/support/src/payments.ts#L15) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/src/payments.ts:18](../packages/support/src/payments.ts#L18) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |

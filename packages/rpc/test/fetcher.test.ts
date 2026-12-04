@@ -105,6 +105,54 @@ test("account keys arrive as strings or objects and are normalised", async () =>
   assert.deepEqual(transaction?.meta?.logMessages, ["Program data: abc"]);
 });
 
+test("AUD-076: raw lookup-table account keys are appended writable then readonly", async () => {
+  const result = {
+    slot: 12,
+    blockTime: 1_700_000_120,
+    transaction: { message: { accountKeys: ["STATIC"] } },
+    meta: { err: null, loadedAddresses: { writable: ["POOL", "TRADER"], readonly: ["MINT"] } },
+  };
+  const transaction = await getTransaction({
+    url: "https://rpc.test",
+    signature: "synthetic-signature",
+    fetchImpl: fetchReturning([JSON.stringify({ jsonrpc: "2.0", id: 1, result })]),
+  });
+  assert.deepEqual(transaction?.transaction.message.accountKeys, ["STATIC", "POOL", "TRADER", "MINT"]);
+});
+
+test("AUD-076: parsed account keys that are already expanded are not appended again", async () => {
+  const result = {
+    slot: 12,
+    blockTime: 1_700_000_120,
+    transaction: { message: { accountKeys: [
+      { pubkey: "STATIC", source: "transaction" },
+      { pubkey: "POOL", source: "lookupTable" },
+      { pubkey: "MINT", source: "lookupTable" },
+    ] } },
+    meta: { err: null, loadedAddresses: { writable: ["POOL"], readonly: ["MINT"] } },
+  };
+  const transaction = await getTransaction({
+    url: "https://rpc.test",
+    signature: "synthetic-signature",
+    fetchImpl: fetchReturning([JSON.stringify({ jsonrpc: "2.0", id: 1, result })]),
+  });
+  assert.deepEqual(transaction?.transaction.message.accountKeys, ["STATIC", "POOL", "MINT"]);
+});
+
+test("AUD-076: incomplete loaded-address metadata is a typed error, not a successful partial account list", async () => {
+  const transaction = { message: { accountKeys: ["STATIC"], addressTableLookups: [
+    { accountKey: "TABLE", writableIndexes: [0], readonlyIndexes: [1] },
+  ] } };
+  for (const meta of [{ err: null, loadedAddresses: { writable: ["POOL"], readonly: null } }, { err: null }]) {
+    const result = { slot: 12, blockTime: 1_700_000_120, transaction, meta };
+    await assert.rejects(getTransaction({
+      url: "https://rpc.test",
+      signature: "synthetic-signature",
+      fetchImpl: fetchReturning([JSON.stringify({ jsonrpc: "2.0", id: 1, result })]),
+    }), RpcError);
+  }
+});
+
 test("a node with no record returns null rather than throwing", async () => {
   const transaction = await getTransaction({
     url: "https://rpc.test",

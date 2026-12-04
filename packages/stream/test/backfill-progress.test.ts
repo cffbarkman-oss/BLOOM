@@ -26,3 +26,21 @@ test("progress round-trips through JSON and skips corrupt entries", () => {
   assert.equal(restored.isCovered({ from: 0, to: 4 }), true);
   assert.equal(BackfillProgress.fromJSON("nonsense").toJSON().length, 0);
 });
+
+test("AUD-075: overlapping pending batches are returned without redundant slot work", () => {
+  const progress = BackfillProgress.fromJSON([{ from: 1, to: 3 }]);
+  assert.deepEqual(progress.remaining([
+    { from: 4, to: 6 }, { from: 1, to: 3 }, { from: 5, to: 7 }, { from: 9, to: 10 },
+  ]), [{ from: 4, to: 6 }, { from: 7, to: 7 }, { from: 9, to: 10 }]);
+  const overlappingBatches = [{ from: 4, to: 6, slots: 3 }, { from: 5, to: 7, slots: 3 }];
+  assert.deepEqual(progress.remaining(overlappingBatches), [{ from: 4, to: 6, slots: 3 }, { from: 7, to: 7, slots: 1 }]);
+});
+
+test("AUD-140: checkpoints never acquire coverage outside the safe integer slot domain", () => {
+  const unsafe = Number.MAX_SAFE_INTEGER + 1;
+  const progress = BackfillProgress.fromJSON([{ from: 2, to: 3 }, { from: unsafe, to: unsafe }]);
+  assert.deepEqual(progress.toJSON(), [{ from: 2, to: 3 }]);
+  assert.throws(() => progress.markDone({ from: unsafe, to: unsafe }), /safe integer/);
+  assert.throws(() => progress.isCovered({ from: unsafe, to: unsafe }), /safe integer/);
+  assert.deepEqual(progress.toJSON(), [{ from: 2, to: 3 }]);
+});

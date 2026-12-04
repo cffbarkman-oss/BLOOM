@@ -9,7 +9,7 @@
  * Validation happens on write and on read: imported labels must also carry provenance.
  */
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { resolve, validateLabel, type LabelError, type LabelRecord, type Resolution } from "./labels.js";
 
@@ -42,6 +42,11 @@ function isLabelRecord(value: unknown): value is LabelRecord {
     (row.evidence === undefined || typeof row.evidence === "string");
 }
 
+/**
+ * Several handles may use the same file in one process. Each synchronous add refreshes,
+ * deduplicates and appends before another handle can enter; queries refresh too.
+ * Concurrent writes from other processes are not supported.
+ */
 export class FileLabelStore {
   private readonly path: string;
   private records: LabelRecord[];
@@ -53,16 +58,13 @@ export class FileLabelStore {
     this.path = path;
     this.records = [];
     this.keys = new Set();
-    if (existsSync(path)) {
-      const content = readFileSync(path, "utf8");
-      this.load(content);
-      // Defer tail recovery until the next append so read-only opens remain read-only.
-      this.writeUncertain = content.length > 0 && !content.endsWith("\n");
-    }
+    this.refresh();
   }
 
-  private load(content: string, onlyUnseen = false): void {
-    // Recovery rescans the file, so replace rather than accumulate the diagnostics.
+  private load(content: string): void {
+    // Replace the in-memory view on every rescan, including the diagnostics.
+    this.records = [];
+    this.keys = new Set();
     this.problems = [];
     for (const [index, line] of content.split("\n").entries()) {
       if (line.trim().length === 0) continue;
@@ -84,33 +86,42 @@ export class FileLabelStore {
         continue;
       }
       const key = keyOf(record);
-      if (onlyUnseen && this.keys.has(key)) continue;
+      if (this.keys.has(key)) continue;
       this.records.push(record);
       this.keys.add(key);
     }
   }
 
-  /** Recover both reopened unterminated tails and uncertain writes in this process. */
-  private recoverWrite(): void {
-    let content: string;
+  private readContent(): string {
     try {
-      content = readFileSync(this.path, "utf8");
+      return readFileSync(this.path, "utf8");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      content = "";
+      return "";
     }
+  }
+
+  private refresh(): void {
+    // A failed append must not advance this handle's acknowledged view before recovery.
+    if (!this.writeUncertain) this.load(this.readContent());
+  }
+
+  /** Refresh across handles and recover both reopened tails and uncertain writes. */
+  private recoverWrite(): void {
+    const content = this.readContent();
     // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
-    // if this itself fails. Like normal appends, recovery assumes a single writer.
+    // if this itself fails. Like normal appends, recovery is synchronous.
     if (content.length > 0 && !content.endsWith("\n")) {
       appendFileSync(this.path, "\n", "utf8");
     }
-    this.load(content, true);
+    this.load(content);
     this.writeUncertain = false;
   }
 
   /** Validates and appends; rejects rather than storing an unsourced claim. */
   add(incoming: LabelRecord[], now?: number): AddResult {
-    if (this.writeUncertain) this.recoverWrite();
+    this.writeUncertain = true;
+    this.recoverWrite();
     const accepted: LabelRecord[] = [];
     const staged = new Set<string>();
     const rejected: LabelError[] = [];
@@ -132,7 +143,8 @@ export class FileLabelStore {
         continue;
       }
       staged.add(key);
-      accepted.push(record);
+      // All public label fields are primitives; retain a snapshot, not the caller's object.
+      accepted.push({ ...record });
     }
 
     if (accepted.length > 0) {
@@ -148,20 +160,23 @@ export class FileLabelStore {
   }
 
   all(): LabelRecord[] {
-    return [...this.records];
+    this.refresh();
+    return this.records.map((record) => ({ ...record }));
   }
 
   /** Line-numbered reasons for rejecting rows during the most recent load or recovery. */
   loadProblems(): string[] {
+    this.refresh();
     return [...this.problems];
   }
 
   size(): number {
+    this.refresh();
     return this.records.length;
   }
 
   /** Resolves one address with the same rules as the in-memory API. */
   resolveFor(address: string, now: number, ttlSeconds?: number): Resolution {
-    return resolve(this.records, address, now, ttlSeconds);
+    return resolve(this.all(), address, now, ttlSeconds);
   }
 }

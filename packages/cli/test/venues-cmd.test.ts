@@ -82,3 +82,10 @@ test("page --venues-file does not attribute another token's price to the page mi
   assert.match(page, /<th>meteora<\/th><td>1 pair\(s\), 300 USD liquidity/);
   assert.doesNotMatch(page, /<th>unrelated<\/th>|<th>wrong-chain<\/th>/);
 });
+
+test("AUD-136: a missing finite spread is not always missing price coverage", () => {
+  const capturedAt = "2026-11-20T16:00:00Z";
+  const input = { mint: "X", venues: venues.map((venue) => ({ ...venue, pairs: 1 })), pairs: 2, unpriced: 0, capturedAt };
+  assert.match(renderVenueSpread({ ...input, spread: null }), /not measurable: no comparable finite spread/);
+  assert.match(renderVenueSpread({ ...input, spread: { low: 10, high: 10, lowVenue: "orca", highVenue: "raydium", ratio: 1 } }), /spread {4}0\.00% between orca \(low 10\) and raydium/);
+});

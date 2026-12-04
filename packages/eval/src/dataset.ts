@@ -95,6 +95,7 @@ export function joinDataset(stored: { mints: StoredMint[]; malformed: number }, 
   let unclear = 0;
 
   for (const label of labels) {
+    labelledMints.add(label.mint);
     if (label.verdict === "unclear") {
       unclear += 1;
       continue;
@@ -104,7 +105,6 @@ export function joinDataset(stored: { mints: StoredMint[]; malformed: number }, 
       labelsWithoutTrades.push(label.mint);
       continue;
     }
-    labelledMints.add(label.mint);
     rows.push({ mint: label.mint, label: label.verdict, trades: observed.trades, lastTradeAt: observed.lastTradeAt });
   }
 

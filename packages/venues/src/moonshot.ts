@@ -65,7 +65,10 @@ export function decodeMoonshotCurve(data: Uint8Array): MoonshotCurve {
 
 /** Share of the curve already sold, in bps and ppm; no price is claimed. */
 export function moonshotSold(curve: Pick<MoonshotCurve, "totalSupply" | "curveAmount">): { soldBps: number; soldPpm: number } {
-  if (curve.totalSupply <= 0n) throw new Error("total supply is zero: sold share is undefined");
+  if (curve.totalSupply <= 0n) throw new RangeError("total supply is zero: sold share is undefined");
+  if (curve.curveAmount < 0n || curve.curveAmount > curve.totalSupply) {
+    throw new RangeError("curve inventory outside total supply: sold share is undefined");
+  }
   const sold = curve.totalSupply - curve.curveAmount;
   return {
     soldBps: Math.min(10_000, Number((sold * 10_000n) / curve.totalSupply)),

@@ -206,3 +206,19 @@ test("stats count everything the batch contained", () => {
     unverifiedMint: 1,
   });
 });
+
+test("AUD-072: missing transaction metadata is counted as unavailable, separately from reverts", () => {
+  const missing = tx({ signature: "missing-meta", meta: null });
+  const reverted = tx({ signature: "reverted", meta: { err: { InstructionError: [0, "x"] } } });
+  const unclassified: string[] = [];
+  const { events, stats } = indexTransactions([missing, reverted], {
+    source: "pumpfun",
+    decode: () => { assert.fail("neither an unavailable nor a reverted transaction should be decoded"); },
+    onUnclassified: (transaction) => unclassified.push(transaction.signature),
+  });
+  assert.deepEqual(events, []);
+  assert.equal(stats.failed, 1);
+  assert.equal(stats.unclassified, 1);
+  assert.deepEqual(stats.unclassifiedReasons, { "missing-metadata": 1 });
+  assert.deepEqual(unclassified, ["missing-meta"]);
+});

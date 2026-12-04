@@ -7,8 +7,10 @@ import { decodeSwapEvent, type AmmSwapEvent } from "./events.js";
  * Transaction parsing for PumpSwap.
  *
  * Same approach as the bonding curve: decode events, not instruction
- * arguments. Events arrive as base64 log lines and again through emit_cpi;
- * logs are read first so a swap is never counted twice.
+ * arguments. Events arrive as base64 log lines and again through emit_cpi.
+ * Equal-payload copies are matched by occurrence count; log order is retained,
+ * followed by unmatched CPI occurrences in CPI order. This is not proof of
+ * chronological ordering across incomplete traces.
  */
 
 export interface AmmSwap {
@@ -93,9 +95,9 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
   // Invocation logs and inner instructions have distinct occurrence positions.
   // Bare log fragments instead retain exact-payload deduplication for repeated traces.
   const deduplicateLogs = !logs.some((line) => /^Program \S+ invoke \[\d+\]$/.test(line));
-  const seenLogSwaps = new Set<string>();
+  const logOccurrences = new Map<string, number>();
 
-  const ingest = (payload: Uint8Array, deduplicate: boolean): void => {
+  const ingest = (payload: Uint8Array, source: "log" | "cpi"): void => {
     let event: AmmSwapEvent | null;
     try {
       event = decodeSwapEvent(payload);
@@ -105,10 +107,15 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
     if (event === null) {
       return;
     }
-    if (deduplicate) {
-      const key = Buffer.from(payload).toString("base64");
-      if (seenLogSwaps.has(key)) return;
-      seenLogSwaps.add(key);
+    const key = Buffer.from(payload).toString("base64");
+    const logged = logOccurrences.get(key) ?? 0;
+    if (source === "log") {
+      if (deduplicateLogs && logged > 0) return;
+      logOccurrences.set(key, logged + 1);
+    } else if (logged > 0) {
+      // Consume one log copy, rather than suppressing all repeated CPI payloads.
+      logOccurrences.set(key, logged - 1);
+      return;
     }
     swaps.push(toSwap(event, context));
   };
@@ -116,29 +123,29 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
   for (const line of logs) {
     if (line.startsWith("Program data: ")) {
       try {
-        ingest(decodeBase64(line.slice(14)), deduplicateLogs);
+        ingest(decodeBase64(line.slice(14)), "log");
       } catch {
         continue;
       }
     }
   }
 
-  if (swaps.length === 0) {
-    for (const group of transaction.meta?.innerInstructions ?? []) {
-      for (const instruction of group.instructions ?? []) {
-        const typed = instruction as RpcInstruction;
-        if (typed.programId !== PUMPSWAP_PROGRAM_ID.toBase58() || typeof typed.data !== "string") {
-          continue;
-        }
-        let payload: Uint8Array;
-        try {
-          payload = decodeBase58(typed.data);
-        } catch {
-          continue;
-        }
-        if (payload.length > 8 && DISCRIMINATORS.eventCpi === toHex(payload.subarray(0, 8))) {
-          ingest(payload.subarray(8), false);
-        }
+  // Read CPI events even when the log trace was partially present.
+  // Log order is retained; only unmatched occurrences are appended in CPI order.
+  for (const group of transaction.meta?.innerInstructions ?? []) {
+    for (const instruction of group.instructions ?? []) {
+      const typed = instruction as RpcInstruction;
+      if (typed.programId !== PUMPSWAP_PROGRAM_ID.toBase58() || typeof typed.data !== "string") {
+        continue;
+      }
+      let payload: Uint8Array;
+      try {
+        payload = decodeBase58(typed.data);
+      } catch {
+        continue;
+      }
+      if (payload.length > 8 && DISCRIMINATORS.eventCpi === toHex(payload.subarray(0, 8))) {
+        ingest(payload.subarray(8), "cpi");
       }
     }
   }

@@ -94,11 +94,12 @@ export function parseDexScreenerPairs(payload: unknown, mint?: string): DexPairP
  * Summarise by venue and report the price spread.
  *
  * Sums cover only pairs that carry the number, so an unvalued pair leaves the total a floor rather
- * than a guess. One priced pair means no spread - not a spread of one. Only prices for the same
+ * than a guess. Fewer than two priced venues means no spread - not a spread of one. Only prices for the same
  * chain and base token are comparable, even when no mint was specified during parsing.
  */
 export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSummary[]; spread: DexSpread | null } {
   const byVenue = new Map<string, DexVenueSummary>();
+  const pricedVenues = new Set<string>();
   let low: DexPairRow | null = null;
   let high: DexPairRow | null = null;
   let comparable = true;
@@ -113,13 +114,15 @@ export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSumma
     byVenue.set(pair.venue, entry);
     if (!isUsdNumber(pair.priceUsd, true)) continue;
     if (!isIdentity(pair.chainId) || !isIdentity(pair.baseMint) || !isIdentity(pair.quoteMint)) continue;
+    pricedVenues.add(pair.venue);
     if (low !== null && (pair.chainId !== low.chainId || pair.baseMint !== low.baseMint)) comparable = false;
     if (low === null || pair.priceUsd < (low.priceUsd as number)) low = pair;
-    if (high === null || pair.priceUsd > (high.priceUsd as number)) high = pair;
+    if (high === null || pair.priceUsd > (high.priceUsd as number)
+      || (pair.priceUsd === high.priceUsd && high.venue === low.venue && pair.venue !== low.venue)) high = pair;
   }
   const venues = [...byVenue.values()].sort((a, b) => b.liquidityUsd - a.liquidityUsd || b.volume24hUsd - a.volume24hUsd);
   let spread: DexSpread | null = null;
-  if (comparable && low?.priceUsd != null && high?.priceUsd != null && low.priceUsd !== high.priceUsd) {
+  if (comparable && pricedVenues.size >= 2 && low?.priceUsd != null && high?.priceUsd != null) {
     const ratio = high.priceUsd / low.priceUsd;
     // Both the ratio and the percentage displayed by consumers must be representable.
     if (Number.isFinite(ratio) && Number.isFinite((ratio - 1) * 100)) {

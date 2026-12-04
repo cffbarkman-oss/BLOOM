@@ -89,3 +89,12 @@ test("unknown kinds cannot supply trades but lightweight trade records remain su
   ].join("\n"));
   assert.deepEqual(stored, { mints: [{ mint: "A", trades: 2, lastTradeAt: 7 }], malformed: 2 });
 });
+
+test("AUD-148: unclear review is separate from fresh unlabelled backlog", () => {
+  const stored = readStoredMints([event("A"), event("B"), event("C")].join("\n"));
+  const join = joinDataset(stored, [label("A", "unclear"), label("C", "rug"), label("Z", "survivor")]);
+  assert.deepEqual(join.rows.map((row) => row.mint), ["C"]);
+  assert.equal(join.unclear, 1);
+  assert.deepEqual(join.unlabelledMints, ["B"]);
+  assert.deepEqual(join.labelsWithoutTrades, ["Z"]);
+});

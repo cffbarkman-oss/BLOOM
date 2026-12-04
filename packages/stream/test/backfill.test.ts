@@ -22,6 +22,30 @@ test("gaps are sorted, and empty or inverted ranges are refused", () => {
   assert.throws(() => planBackfill([], { maxSlotsPerBatch: 0 }), /positive integer/);
 });
 
+test("AUD-075: overlapping, adjacent and unordered gaps are counted and planned once", () => {
+  const gaps = [{ from: 6, to: 7 }, { from: 2, to: 5 }, { from: 1, to: 3 }, { from: 12, to: 12 }];
+  const original = gaps.map((gap) => ({ ...gap }));
+  assert.equal(missingSlotCount(gaps), 8);
+  assert.deepEqual(planBackfill(gaps, { maxSlotsPerBatch: 4 }), [
+    { from: 1, to: 4, slots: 4 },
+    { from: 5, to: 7, slots: 3 },
+    { from: 12, to: 12, slots: 1 },
+  ]);
+  assert.deepEqual(gaps, original);
+});
+
+test("AUD-140: slot counts and batch sizes must be safely representable", () => {
+  const unsafe = Number.MAX_SAFE_INTEGER + 1;
+  assert.throws(() => missingSlotCount([{ from: unsafe, to: unsafe }]), /safe integer/);
+  assert.throws(() => missingSlotCount([{ from: 0, to: Number.MAX_SAFE_INTEGER }]), /safe integer/);
+  assert.throws(() => planBackfill([{ from: 1, to: 1 }], { maxSlotsPerBatch: unsafe }), /safe integer/);
+  assert.equal(missingSlotCount([{ from: Number.MAX_SAFE_INTEGER, to: Number.MAX_SAFE_INTEGER }]), 1);
+  assert.deepEqual(planBackfill([{ from: Number.MAX_SAFE_INTEGER - 1, to: Number.MAX_SAFE_INTEGER }], { maxSlotsPerBatch: 3 }), [
+    { from: Number.MAX_SAFE_INTEGER - 1, to: Number.MAX_SAFE_INTEGER, slots: 2 },
+  ]);
+  assert.throws(() => planBackfill([{ from: 1, to: 100_001 }], { maxSlotsPerBatch: 1 }), /batch plan exceeds/);
+});
+
 test("replayed events dedupe against live ones and the merge is slot-ordered", () => {
   const live = [{ id: "b:1", slot: 5, payload: "live" }, { id: "a:0", slot: 3, payload: "live" }];
   const backfilled = [{ id: "b:1", slot: 5, payload: "replay" }, { id: "c:2", slot: 4, payload: "replay" }];

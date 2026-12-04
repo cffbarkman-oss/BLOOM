@@ -34,6 +34,22 @@ test("the loop fetches every batch, saves after each, and a second run has nothi
   assert.equal(second.completed, 0);
 });
 
+test("AUD-075: overlapping gaps only fetch each pending slot once", async () => {
+  const progress = BackfillProgress.fromJSON([{ from: 0, to: 3 }]);
+  const calls: Array<{ from: number; to: number }> = [];
+  const result = await runBackfill([{ from: 4, to: 7 }, { from: 0, to: 5 }, { from: 7, to: 9 }], progress, async ({ from, to }) => {
+    calls.push({ from, to });
+    return [];
+  }, {
+    commitEvents: () => undefined,
+    saveProgress: () => undefined,
+  }, { maxSlotsPerBatch: 4 });
+  assert.deepEqual(calls, [{ from: 4, to: 7 }, { from: 8, to: 9 }]);
+  assert.equal(result.planned, 2);
+  assert.equal(result.completed, 2);
+  assert.deepEqual(progress.toJSON(), [{ from: 0, to: 9 }]);
+});
+
 test("a provider failure stops the loop, leaves that batch undone, and keeps earlier saves", async () => {
   const progress = new BackfillProgress();
   const saves: number[] = [];

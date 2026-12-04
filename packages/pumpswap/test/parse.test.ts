@@ -140,3 +140,16 @@ test("counts identical sell payloads in separate logged invocations", () => {
   });
   assert.equal(parsed.swaps.length, 2);
 });
+
+test("AUD-067: a partial recorded log trace is supplemented once by CPI events", () => {
+  const [first, second] = distinctSellEvents() as [string, string];
+  const parsed = parseSellEvents([first], [first, second, second]);
+  assert.deepEqual(parsed.swaps.map((swap) => swap.quoteAmount), [
+    8_415_430_628n, 8_415_430_627n, 8_415_430_627n,
+  ]);
+});
+
+test("AUD-067: log and CPI copies are matched by occurrence, not just payload equality", () => {
+  const first = AMM_CAPTURE.sellEventHex;
+  assert.equal(parseSellEvents([first], [first, first]).swaps.length, 2);
+});

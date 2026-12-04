@@ -207,6 +207,9 @@ export interface ParseOptions {
  *
  * Returns empty arrays for unrelated transactions rather than throwing -
  * callers routinely stream every transaction of a wallet or block.
+ * When both log and CPI traces are present, matches equal-payload copies by
+ * occurrence count. Retains log order followed by unmatched CPI occurrences;
+ * a partial trace does not establish the chronological order between sources.
  */
 export function parsePumpTransaction(
   transaction: RpcTransaction,
@@ -226,21 +229,29 @@ export function parsePumpTransaction(
   // For bare log fragments without that context, retain exact-payload deduplication
   // for compatibility with callers supplying a repeated trace.
   const deduplicateLogs = !logs.some((line) => /^Program \S+ invoke \[\d+\]$/.test(line));
-  const seenLogTrades = new Set<string>();
+  // Match copies across the two event sources one occurrence at a time.
+  // Equal payloads at distinct CPI positions are still distinct occurrences.
+  const logOccurrences = new Map<string, number>();
 
-  const ingest = (payload: Uint8Array, deduplicate: boolean): void => {
+  const ingest = (payload: Uint8Array, source: "log" | "cpi"): void => {
     let decoded: ReturnType<typeof decodePumpEvent>;
     try {
       decoded = decodePumpEvent(payload);
     } catch {
       return;
     }
+    if (decoded.kind === "unknown") return;
+    const key = Buffer.from(payload).toString("base64");
+    const logged = logOccurrences.get(key) ?? 0;
+    if (source === "log") {
+      if (deduplicateLogs && decoded.kind === "trade" && logged > 0) return;
+      logOccurrences.set(key, logged + 1);
+    } else if (logged > 0) {
+      logOccurrences.set(key, logged - 1);
+      return;
+    }
+
     if (decoded.kind === "trade") {
-      if (deduplicate) {
-        const key = Buffer.from(payload).toString("base64");
-        if (seenLogTrades.has(key)) return;
-        seenLogTrades.add(key);
-      }
       trades.push(toTrade(decoded.event, context));
       return;
     }
@@ -267,15 +278,15 @@ export function parsePumpTransaction(
       continue;
     }
     try {
-      ingest(decodeBase64(line.slice(PROGRAM_DATA_PREFIX.length)), deduplicateLogs);
+      ingest(decodeBase64(line.slice(PROGRAM_DATA_PREFIX.length)), "log");
     } catch {
       continue;
     }
   }
 
-  if (trades.length === 0 && creates.length === 0) {
-    collectFromInnerInstructions(transaction, options, (payload) => ingest(payload, false));
-  }
+  // Preserve log order, then append missing occurrences in inner-instruction
+  // order. Partial traces need not establish the relative order across sources.
+  collectFromInnerInstructions(transaction, options, (payload) => ingest(payload, "cpi"));
 
   return {
     signature,

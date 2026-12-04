@@ -96,3 +96,5 @@ test("a wrong discriminator is refused", () => {
   data[0] = 0;
   assert.throws(() => decodeFeeConfig(new PublicKey("11111111111111111111111111111111"), data), /Not a pump.fun FeeConfig/);
 });
+
+test.todo("TODO(frontier: F16) AUD-070: checked unsigned fee-config and V3 length decoding");

@@ -105,7 +105,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ## Testing strategy
 
-The suite is offline and deterministic: **1975 tests, no network**.
+The suite is offline and deterministic: **2014 tests, no network**.
 
 Three tiers:
 

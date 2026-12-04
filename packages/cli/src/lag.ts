@@ -35,6 +35,10 @@ export interface HealthReading {
   batches: number | null;
 }
 
+function isEventCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
 /**
  * Read /health without inventing values.
  *
@@ -54,7 +58,7 @@ export function parseHealth(payload: unknown): HealthReading {
   const runs = indexer?.runs;
   return {
     status: record.status,
-    events: typeof record.events === "number" ? record.events : null,
+    events: isEventCount(record.events) ? record.events : null,
     indexerRunning: typeof indexer?.running === "boolean" ? (indexer.running as boolean) : null,
     lagSeconds: typeof lag === "number" && Number.isFinite(lag) ? lag : null,
     batches: typeof runs === "number" ? runs : null,
@@ -64,16 +68,17 @@ export function parseHealth(payload: unknown): HealthReading {
 export interface LagSample {
   at: string;
   lagSeconds: number;
+  /** -1 is the legacy unavailable-event-count sentinel, not a count. */
   events: number;
 }
 
 /** One JSONL line, flat like every other series Bark records. */
 export function lagLine(reading: HealthReading, at: string): string {
-  return JSON.stringify({ at, metric: "lag", lagSeconds: reading.lagSeconds ?? -1, events: reading.events ?? -1 });
+  return JSON.stringify({ at, metric: "lag", lagSeconds: reading.lagSeconds ?? -1, events: isEventCount(reading.events) ? reading.events : -1 });
 }
 
 export function parseLagSeries(text: string): { samples: LagSample[]; malformed: number } {
-  const parsed = parseSeries(text, ["lagSeconds"]);
+  const parsed = parseSeries(text, ["lagSeconds"], ["events"]);
   return {
     malformed: parsed.malformed,
     samples: parsed.samples
@@ -81,7 +86,7 @@ export function parseLagSeries(text: string): { samples: LagSample[]; malformed:
       .map((sample) => ({
         at: sample.at,
         lagSeconds: sample.values.lagSeconds as number,
-        events: (sample.values.events as number | undefined) ?? -1,
+        events: isEventCount(sample.values.events) ? sample.values.events : -1,
       })),
   };
 }

@@ -73,7 +73,7 @@ export function formatAmount(
   const absolute = negative ? -amount : amount;
   const divisor = 10n ** BigInt(decimals);
   const whole = absolute / divisor;
-  let fraction = (absolute % divisor).toString().padStart(decimals, "0");
+  let fraction = decimals === 0 ? "" : (absolute % divisor).toString().padStart(decimals, "0");
 
   if (trim) {
     fraction = fraction.replace(/0+$/, "");

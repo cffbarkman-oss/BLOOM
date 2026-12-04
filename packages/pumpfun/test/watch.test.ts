@@ -47,3 +47,5 @@ test("ignores failed transactions and unrelated logs", () => {
   assert.equal(watcher.handle("sig-2", ["Program log: Instruction: Sell"]), null);
   assert.equal(count, 0);
 });
+
+test.todo("TODO(frontier: F16) AUD-068: verified event provenance across transaction decoders and launch watcher");

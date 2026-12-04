@@ -36,3 +36,23 @@ test("rounds integer division in both directions", () => {
   assert.equal(applyBps(1_000_000n, 100), 10_000n);
   assert.equal(applyBps(1n, 100, "ceil"), 1n);
 });
+
+test("AUD-073: decimal strings preserve exact lamport units and reject excess precision", () => {
+  assert.equal(solToLamports("0"), 0n);
+  assert.equal(solToLamports("0.000000001"), 1n);
+  assert.equal(solToLamports("9007199.254740993"), 9_007_199_254_740_993n);
+  assert.throws(() => solToLamports("0.0000000001"), /more than 9 decimal places/);
+});
+
+test.todo("TODO(frontier: F16) AUD-073: define exact supported numeric SOL input semantics");
+
+test("AUD-074: integer-denominated formatAmount round-trips under both trim modes", () => {
+  for (const trim of [true, false]) {
+    for (const amount of [0n, 100n, -1234n]) {
+      const formatted = formatAmount(amount, 0, { trim });
+      assert.equal(formatted, amount.toString());
+      assert.equal(parseAmount(formatted, 0), amount);
+    }
+    assert.equal(formatAmount(-1234n, 0, { trim, grouping: true }), "-1,234");
+  }
+});

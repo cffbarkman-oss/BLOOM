@@ -110,7 +110,13 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
   };
 
   for (const tx of transactions) {
-    if (tx.meta === null || tx.meta.err !== null) {
+    if (tx.meta === null || tx.meta === undefined) {
+      stats.unclassified += 1;
+      stats.unclassifiedReasons["missing-metadata"] = (stats.unclassifiedReasons["missing-metadata"] ?? 0) + 1;
+      options.onUnclassified?.(tx);
+      continue;
+    }
+    if (tx.meta.err !== null) {
       stats.failed += 1;
       continue;
     }

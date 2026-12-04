@@ -16,7 +16,7 @@ export interface LabelRecord {
   verdict: Verdict;
   /** Who made the call. A label without a person is not evidence. */
   verifier: string;
-  /** ISO timestamp of the decision, not of the launch. */
+  /** ISO timestamp with an explicit zone of the decision, not of the launch. */
   labelledAt: string;
   /** What the verifier looked at, in their words. */
   notes: string;
@@ -30,6 +30,15 @@ export interface LabelFile {
 }
 
 const VERDICTS: Verdict[] = ["rug", "survivor", "unclear"];
+
+/** Legacy dates without a known zone require a correction by the labeller, not a local guess. */
+function decisionTime(value: string): number {
+  const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if (match === null || match[0] !== value) return Number.NaN;
+  const date = new Date(match[1] + "T00:00:00Z");
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== match[1]) return Number.NaN;
+  return Date.parse(value);
+}
 
 /** Parse a JSONL label file, reporting every problem instead of failing on the first. */
 export function parseLabels(text: string): LabelFile {
@@ -68,8 +77,8 @@ export function parseLabels(text: string): LabelFile {
       problems.push("line " + lineNumber + ": a label needs a verifier");
       continue;
     }
-    if (typeof labelledAt !== "string" || Number.isNaN(Date.parse(labelledAt))) {
-      problems.push("line " + lineNumber + ": labelledAt must be an ISO date");
+    if (typeof labelledAt !== "string" || !Number.isFinite(decisionTime(labelledAt))) {
+      problems.push("line " + lineNumber + ": labelledAt must be an ISO date with an explicit timezone");
       continue;
     }
     if (typeof notes !== "string" || notes.trim().length < 5) {
@@ -152,7 +161,7 @@ export interface LabellingCost {
  */
 export function labellingCost(records: LabelRecord[], breakSeconds = 1800): LabellingCost {
   const times = records
-    .map((record) => Date.parse(record.labelledAt))
+    .map((record) => decisionTime(record.labelledAt))
     .filter((time) => Number.isFinite(time))
     .sort((a, b) => a - b);
   const gaps: number[] = [];

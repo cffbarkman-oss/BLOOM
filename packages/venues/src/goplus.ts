@@ -63,7 +63,7 @@ interface RawSecurity {
   transfer_hook?: unknown[];
   trusted_token?: number;
   total_supply?: unknown;
-  holder_count?: number | string;
+  holder_count?: unknown;
   metadata?: { name?: string; symbol?: string };
 }
 
@@ -94,8 +94,7 @@ export class GoPlusVenue {
       name: record.metadata?.name ?? null,
       symbol: record.metadata?.symbol ?? null,
       totalSupply: parseTotalSupply(record.total_supply),
-      holderCount:
-        record.holder_count === undefined ? null : Number(record.holder_count),
+      holderCount: parseHolderCount(record.holder_count),
       mintable: normalizeAuthority(record.mintable),
       freezable: normalizeAuthority(record.freezable),
       closable: normalizeAuthority(record.closable),
@@ -107,6 +106,13 @@ export class GoPlusVenue {
       raw: record as Record<string, unknown>,
     };
   }
+}
+
+function parseHolderCount(value: unknown): number | null {
+  if (typeof value === "string" && value.length > 0 && !/[^0-9]/.test(value)) {
+    value = Number(value);
+  }
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
 function parseTotalSupply(value: unknown): TokenSecurity["totalSupply"] {

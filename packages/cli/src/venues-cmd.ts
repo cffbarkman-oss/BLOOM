@@ -36,8 +36,12 @@ export function renderVenueSpread(input: {
       input.spread.highVenue + " (high " + input.spread.high + ")",
     );
     lines.push("  note      the spread is reported, not averaged: one price would hide both ends");
-  } else {
+  } else if (input.venues.length < 2 || input.pairs - input.unpriced < 2) {
     lines.push("  spread    not measurable: fewer than two venues quoted a price");
+  } else {
+    // Pair-level coverage alone does not establish distinct comparable venues or
+    // a representable ratio. Do not claim a specific missing-data reason.
+    lines.push("  spread    not measurable: no comparable finite spread (venue coverage, identity or numeric limit)");
   }
   lines.push("  coverage  " + input.pairs + " pair(s), " + input.unpriced + " without a price");
   lines.push("", "  captured  " + input.capturedAt);

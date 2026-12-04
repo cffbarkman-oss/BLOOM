@@ -41,3 +41,16 @@ test("a high unclear rate is called out", () => {
   assert.match(text, /high unclear rate/);
 });
 
+
+test("AUD-082: a label requires an unambiguous ISO decision timestamp", () => {
+  for (const labelledAt of ["November 20, 2026", "2026-11-20T10:00:00", "2026-02-30T10:00:00Z", "2026-11-20"]) {
+    const file = parseLabels(good({ labelledAt }));
+    assert.equal(file.records.length, 0, labelledAt);
+    assert.match(file.problems[0] ?? "", /labelledAt must be an ISO date/);
+  }
+  for (const labelledAt of ["2026-11-20T10:00:00Z", "2026-11-20T11:00:00+01:00", "2024-02-29T10:00:00.123Z"]) {
+    const file = parseLabels(good({ labelledAt }));
+    assert.equal(file.problems.length, 0);
+    assert.equal(file.records[0]?.labelledAt, labelledAt);
+  }
+});

@@ -284,3 +284,40 @@ test("stored launch labels resolve for the creator", () => {
   assert.equal(resolution.best?.kind, "creator");
   assert.equal(resolution.stale, false);
 });
+
+test("AUD-080: label handles refresh committed records and deduplicate a persisted replay", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const a = new FileLabelStore(file);
+  const b = new FileLabelStore(file);
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  assert.equal(a.add([first], NOW).added, 1);
+  assert.deepEqual(b.all(), [first]);
+  assert.equal(b.size(), 1);
+  assert.deepEqual(b.resolveFor(ADDRESS, NOW).best, first);
+  assert.deepEqual(b.add([first, second], NOW), { added: 1, duplicates: 1, rejected: [] });
+  assert.deepEqual(a.all(), [first, second]);
+  assert.equal(readFileSync(file, "utf8").trim().split("\n").length, 2);
+  writeFileSync(file, readFileSync(file, "utf8") + JSON.stringify(first) + "\n");
+  assert.deepEqual(new FileLabelStore(file).all(), [first, second]);
+});
+
+test("AUD-081: incoming records and query results are independent of persisted labels", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const store = new FileLabelStore(file);
+  const first = label();
+  const second = label({ label: "Another exchange", confidence: 0.7 });
+  const originals = [{ ...first }, { ...second }];
+  store.add([first, second], NOW);
+  first.label = "caller correction";
+  store.all()[0]!.label = "edited query";
+  const resolution = store.resolveFor(ADDRESS, NOW);
+  resolution.best!.label = "edited best";
+  resolution.conflicts[0]!.label = "edited conflict";
+  resolution.considered[0]!.source = "edited source";
+  assert.deepEqual(store.all(), originals);
+  assert.deepEqual(store.all(), new FileLabelStore(file).all());
+  assert.equal(store.add(originals, NOW).duplicates, 2);
+});

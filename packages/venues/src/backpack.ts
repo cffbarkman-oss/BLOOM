@@ -100,7 +100,9 @@ export class BackpackVenue {
 
   /** One symbol's last trade ticker. Public, no credential. */
   async ticker(symbol: string): Promise<BackpackTicker> {
-    return parseBackpackTicker(await this.client.get("/api/v1/ticker?symbol=" + encodeURIComponent(symbol)));
+    const ticker = parseBackpackTicker(await this.client.get("/api/v1/ticker?symbol=" + encodeURIComponent(symbol)));
+    requireTickerSymbol(symbol, ticker);
+    return ticker;
   }
 
   /** Spot and perpetual tickers for the same base, plus the basis between them. */
@@ -146,6 +148,12 @@ const finitePrice = (value: unknown): number | null => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
+function requireTickerSymbol(requested: string, ticker: BackpackTicker): void {
+  if (requested.trim().length === 0 || ticker.symbol !== requested) {
+    throw new VenueUnavailableError("backpack", "ticker: symbol does not match requested market " + requested);
+  }
+}
+
 /** Parses a ticker payload, refusing anything without a usable last price. */
 export function parseBackpackTicker(payload: unknown): BackpackTicker {
   if (typeof payload !== "object" || payload === null) {
@@ -177,6 +185,8 @@ export function parseBackpackTicker(payload: unknown): BackpackTicker {
  * ratio against zero is not infinity, it is a bug.
  */
 export function perpBasis(spotSymbol: string, spot: BackpackTicker, perpSymbol: string, perp: BackpackTicker): BackpackBasis {
+  requireTickerSymbol(spotSymbol, spot);
+  requireTickerSymbol(perpSymbol, perp);
   const spotPrice = finitePrice(spot.lastPrice);
   const perpPrice = finitePrice(perp.lastPrice);
   if (spotPrice === null || perpPrice === null) {
@@ -208,6 +218,7 @@ export interface BackpackAsset {
 
 export interface AssetParse {
   assets: BackpackAsset[];
+  /** Rejected asset or contract entries. Assets without usable contracts can retain symbol metadata. */
   skipped: number;
 }
 
@@ -259,6 +270,12 @@ export function chainSlug(label: string): string {
   return CHAIN_ALIASES[key] ?? key;
 }
 
+function isUsableContract(blockchain: unknown, contractAddress: unknown): boolean {
+  return typeof blockchain === "string" && blockchain.trim().length > 0
+    && typeof contractAddress === "string" && contractAddress.trim().length > 0
+    && contractAddress === contractAddress.trim();
+}
+
 /** Parse the asset registry, counting entries that cannot be used rather than dropping them silently. */
 export function parseBackpackAssets(payload: unknown): AssetParse {
   if (!Array.isArray(payload)) {
@@ -280,11 +297,14 @@ export function parseBackpackAssets(payload: unknown): AssetParse {
     const rawTokens = Array.isArray(record["tokens"]) ? (record["tokens"] as unknown[]) : [];
     const tokens: BackpackAssetToken[] = [];
     for (const token of rawTokens) {
-      if (typeof token !== "object" || token === null) continue;
+      if (typeof token !== "object" || token === null) { skipped += 1; continue; }
       const item = token as Record<string, unknown>;
       const blockchain = typeof item["blockchain"] === "string" ? item["blockchain"] : null;
       const contractAddress = typeof item["contractAddress"] === "string" ? item["contractAddress"] : null;
-      if (blockchain === null || contractAddress === null) continue;
+      if (blockchain === null || contractAddress === null || !isUsableContract(blockchain, contractAddress)) {
+        skipped += 1;
+        continue;
+      }
       tokens.push({ blockchain, contractAddress });
     }
     assets.push({
@@ -319,7 +339,7 @@ export function resolveToken(assets: BackpackAsset[], symbol: string, chain: str
   let coingeckoId: string | null = null;
   for (const asset of matches) {
     for (const token of asset.tokens) {
-      if (chainSlug(token.blockchain) === slug) {
+      if (isUsableContract(token.blockchain, token.contractAddress) && chainSlug(token.blockchain) === slug) {
         candidates.push(token.contractAddress);
         if (coingeckoId === null) coingeckoId = asset.coingeckoId;
       }
@@ -378,6 +398,7 @@ export function resolvePreferred(
   const byChain = new Map<string, { addresses: string[]; coingeckoId: string | null }>();
   for (const asset of matches) {
     for (const token of asset.tokens) {
+      if (!isUsableContract(token.blockchain, token.contractAddress)) continue;
       const slug = chainSlug(token.blockchain);
       const entry = byChain.get(slug) ?? { addresses: [], coingeckoId: asset.coingeckoId };
       entry.addresses.push(token.contractAddress);
@@ -457,7 +478,9 @@ export function resolveWithOverrides(
   }
 
   const matches = assets.filter((asset) => asset.symbol.toUpperCase() === wanted);
-  const addresses = matches.flatMap((asset) => asset.tokens).filter((token) => chainSlug(token.blockchain) === chainSlug(overrideChain)).map((token) => token.contractAddress);
+  const addresses = matches.flatMap((asset) => asset.tokens)
+    .filter((token) => isUsableContract(token.blockchain, token.contractAddress) && chainSlug(token.blockchain) === chainSlug(overrideChain))
+    .map((token) => token.contractAddress);
   if (addresses.length === 0) {
     return preferred.status === "found"
       ? { ...preferred, reason: preferred.reason + "; override " + wanted + " > " + chainSlug(overrideChain) + " not present, so the policy chose " + preferred.chain }

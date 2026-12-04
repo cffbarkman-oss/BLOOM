@@ -171,3 +171,18 @@ test("counts identical trade payloads in separate logged invocations without cou
   const parsed = parseTradeEvents([...logs, ...logs], [event, event]);
   assert.equal(parsed.trades.length, 2);
 });
+
+test("AUD-067: a partial recorded log trace is supplemented once by CPI events", () => {
+  const first = TRADE_CAPTURE.tradeEventHex;
+  const second = SECOND_TRADE.toString("hex");
+  const parsed = parseTradeEvents([dataLine(first)], [first, second, second]);
+  assert.deepEqual(parsed.trades.map((trade) => trade.tokenAmount), [
+    FIRST_TOKEN_AMOUNT, FIRST_TOKEN_AMOUNT + 1n, FIRST_TOKEN_AMOUNT + 1n,
+  ]);
+});
+
+test("AUD-067: log and CPI copies are matched by occurrence, not just payload equality", () => {
+  const first = TRADE_CAPTURE.tradeEventHex;
+  const parsed = parseTradeEvents([dataLine(first)], [first, first]);
+  assert.equal(parsed.trades.length, 2);
+});

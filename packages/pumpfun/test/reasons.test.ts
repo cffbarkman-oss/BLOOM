@@ -29,3 +29,11 @@ test("a batch that produced a trade reports none, which is not an error", () => 
   assert.equal(result.trades.length, 1);
   assert.equal(result.reason, "none", "reason is only set when something went wrong");
 });
+
+test("AUD-072: absent and null metadata are unavailable, not a successful decode", () => {
+  for (const input of [{}, { meta: null }]) {
+    const result = decodePumpfunTransactionDetailed(input);
+    assert.equal(result.trades.length, 0);
+    assert.equal(result.reason, "missing-metadata");
+  }
+});

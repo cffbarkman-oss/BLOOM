@@ -61,3 +61,26 @@ test("a non-200 health response throws rather than being parsed", async () => {
     /HTTP 503/,
   );
 });
+
+test("AUD-077: event counts round trip with the lag sample and legacy absence remains unknown", () => {
+  const at = "2026-11-19T15:00:00Z";
+  const line = lagLine({ status: "ok", events: 42, indexerRunning: true, lagSeconds: 7, batches: 3 }, at);
+  const parsed = parseLagSeries([
+    '{"at":"2026-11-19T15:00:05Z","lagSeconds":2}',
+    '{"at":"2026-11-19T15:00:10Z","lagSeconds":3,"events":0}',
+    '{"at":"2026-11-19T15:00:15Z","lagSeconds":4,"events":2.5}',
+    line,
+  ].join("\n"));
+  assert.equal(parsed.malformed, 0);
+  assert.deepEqual(parsed.samples, [
+    { at, lagSeconds: 7, events: 42 },
+    { at: "2026-11-19T15:00:05Z", lagSeconds: 2, events: -1 },
+    { at: "2026-11-19T15:00:10Z", lagSeconds: 3, events: 0 },
+    { at: "2026-11-19T15:00:15Z", lagSeconds: 4, events: -1 },
+  ]);
+  for (const events of [null, -2, 2.5, Number.MAX_SAFE_INTEGER + 1, Number.NaN, "42"]) {
+    const reading = parseHealth({ status: "ok", events, indexer: { lagSeconds: 7 } });
+    assert.equal(reading.events, null);
+    assert.equal(parseLagSeries(lagLine(reading, at)).samples[0]?.events, -1);
+  }
+});

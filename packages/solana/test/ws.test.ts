@@ -122,3 +122,5 @@ test("rejects an empty mention list", () => {
     /at least one account/,
   );
 });
+
+test.todo("TODO(frontier: F16) AUD-071: an unsubscribe acknowledgement must leave the subscriber unsubscribed");

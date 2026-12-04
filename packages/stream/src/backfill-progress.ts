@@ -7,36 +7,35 @@
  */
 
 import type { SlotRange } from "./backfill.js";
-
-function validate(range: SlotRange): void {
-  if (!Number.isInteger(range.from) || !Number.isInteger(range.to)) throw new Error("slot range must use integers");
-  if (range.from < 0) throw new Error("slot range must not be negative");
-  if (range.from > range.to) throw new Error("slot range must run from a lower to a higher slot");
-}
+import { normalizeSlotRanges, slotCount, validateSlotRange } from "./slot-ranges.js";
 
 export class BackfillProgress {
   private ranges: SlotRange[] = [];
 
   markDone(range: SlotRange): void {
-    validate(range);
-    this.ranges.push({ from: range.from, to: range.to });
-    this.ranges.sort((a, b) => a.from - b.from);
-    const merged: SlotRange[] = [];
-    for (const current of this.ranges) {
-      const last = merged[merged.length - 1];
-      if (last !== undefined && current.from <= last.to + 1) last.to = Math.max(last.to, current.to);
-      else merged.push({ ...current });
-    }
-    this.ranges = merged;
+    this.ranges = normalizeSlotRanges([...this.ranges, range]);
   }
 
   isCovered(range: SlotRange): boolean {
-    validate(range);
+    validateSlotRange(range);
     return this.ranges.some((done) => done.from <= range.from && range.to <= done.to);
   }
 
   remaining(batches: SlotRange[]): SlotRange[] {
-    return batches.filter((batch) => !this.isCovered(batch)).map((batch) => ({ ...batch }));
+    // Keep partially covered batches as before, but remove overlap between
+    // pending batches without combining them into larger requests.
+    const pending = batches.filter((batch) => !this.isCovered(batch)).sort((a, b) => a.from - b.from);
+    const result: SlotRange[] = [];
+    let through: number | undefined;
+    for (const batch of pending) {
+      if (through !== undefined && batch.to <= through) continue;
+      const from = through !== undefined && batch.from <= through ? through + 1 : batch.from;
+      const trimmed = { ...batch, from };
+      if (from !== batch.from && "slots" in trimmed) trimmed.slots = slotCount(trimmed);
+      result.push(trimmed);
+      through = batch.to;
+    }
+    return result;
   }
 
   toJSON(): SlotRange[] {

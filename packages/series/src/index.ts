@@ -17,16 +17,28 @@ export interface ParsedSeries {
   malformed: number;
 }
 
-const parseTime = (value: unknown): number => (typeof value === "string" ? Date.parse(value) : Number.NaN);
+/** A zone-free legacy timestamp must be corrected at its source, not interpreted in local time. */
+function parseTime(value: unknown): number {
+  if (typeof value !== "string") return Number.NaN;
+  const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if (match === null || match[0] !== value) return Number.NaN;
+  const date = new Date(match[1] + "T00:00:00Z");
+  // Date.parse can normalize an impossible calendar day instead of rejecting it.
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== match[1]) return Number.NaN;
+  return Date.parse(value);
+}
 
 /**
  * Parse JSONL into samples.
  *
- * Each line must carry an ISO timestamp under `at` and every key in `fields` must be a finite
- * number. Order is not trusted: the result is sorted by time, because a concatenated file is not
- * necessarily an ordered one.
+ * Each line must carry an ISO timestamp with an explicit zone under `at` and every key in
+ * `fields` must be a finite number. Optional finite fields are kept when available, never
+ * invented. Order is not trusted: the result is sorted by time, because a concatenated file
+ * is not necessarily an ordered one.
  */
-export function parseSeries(text: string, fields: string[]): ParsedSeries {
+export function parseSeries(text: string, fields: string[]): ParsedSeries;
+export function parseSeries(text: string, fields: string[], optionalFields: string[]): ParsedSeries;
+export function parseSeries(text: string, fields: string[], optionalFields: string[] = []): ParsedSeries {
   const samples: Sample[] = [];
   let malformed = 0;
   for (const line of text.split(String.fromCharCode(10))) {
@@ -53,6 +65,10 @@ export function parseSeries(text: string, fields: string[]): ParsedSeries {
         malformed += 1;
         continue;
       }
+      for (const field of optionalFields) {
+        const value = record[field];
+        if (typeof value === "number" && Number.isFinite(value)) values[field] = value;
+      }
       samples.push({ at: at as string, values });
     } catch {
       malformed += 1;
@@ -71,10 +87,27 @@ export interface Summary {
   spanSeconds: number;
 }
 
-const round = (value: number, digits = 1): number => {
-  const scale = 10 ** digits;
-  return Math.round(value * scale) / scale;
+const round = (value: number): number => {
+  // Integers need no decimal rounding; at this magnitude a double has no finer tenth
+  // precision. Multiplying either by ten can lose precision or overflow.
+  if (Number.isInteger(value) || Math.abs(value) >= 2 ** 49) return value;
+  return Math.round(value * 10) / 10;
 };
+
+function finiteMean(values: number[]): number {
+  const sum = values.reduce((total, value) => total + value, 0);
+  if (Number.isFinite(sum)) return sum / values.length;
+  // If the sum overflows, accumulate in units of the largest magnitude instead.
+  // The scaled total cannot overflow and the mean stays inside the observed range.
+  const scale = Math.max(Math.abs(values[0]!), Math.abs(values[values.length - 1]!));
+  const normalized = values.reduce((total, value) => total + value / scale, 0) / values.length;
+  return Math.max(-1, Math.min(1, normalized)) * scale;
+}
+
+function midpoint(a: number, b: number): number {
+  const sum = a + b;
+  return Number.isFinite(sum) ? sum / 2 : a / 2 + b / 2;
+}
 
 /** Median and range, because a mean cannot show whether anything moved. */
 export function summarize(samples: Sample[], field: string): Summary | null {
@@ -82,20 +115,22 @@ export function summarize(samples: Sample[], field: string): Summary | null {
   const values = samples.map((sample) => sample.values[field] ?? Number.NaN).filter((value) => Number.isFinite(value));
   if (values.length === 0) return null;
   values.sort((a, b) => a - b);
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const mean = finiteMean(values);
   const mid = Math.floor(values.length / 2);
   const median = values.length % 2 === 0
-    ? ((values[mid - 1] as number) + (values[mid] as number)) / 2
+    ? midpoint(values[mid - 1] as number, values[mid] as number)
     : (values[mid] as number);
-  const first = Date.parse(samples[0]?.at ?? "");
-  const last = Date.parse(samples[samples.length - 1]?.at ?? "");
+  const times = samples.map((sample) => parseTime(sample.at));
+  if (times.some((time) => !Number.isFinite(time))) return null;
+  const first = times[0]!;
+  const last = times[times.length - 1]!;
   return {
     samples: values.length,
     mean: round(mean),
     min: round(values[0] as number),
     max: round(values[values.length - 1] as number),
     median: round(median),
-    spanSeconds: Number.isFinite(first) && Number.isFinite(last) ? Math.round((last - first) / 1000) : 0,
+    spanSeconds: Math.round((last - first) / 1000),
   };
 }
 
@@ -113,10 +148,14 @@ export interface Gap {
  */
 export function detectGaps(samples: Sample[], expectedIntervalMs: number): Gap[] {
   const gaps: Gap[] = [];
+  const times = samples.map((sample) => parseTime(sample.at));
+  if (times.some((time) => !Number.isFinite(time))) {
+    throw new RangeError("gap detection requires valid ISO timestamps with an explicit zone");
+  }
   for (let index = 1; index < samples.length; index += 1) {
     const previous = samples[index - 1] as Sample;
     const current = samples[index] as Sample;
-    const deltaMs = Date.parse(current.at) - Date.parse(previous.at);
+    const deltaMs = times[index]! - times[index - 1]!;
     if (deltaMs > expectedIntervalMs * 2) {
       gaps.push({ afterAt: previous.at, beforeAt: current.at, gapSeconds: Math.round(deltaMs / 1000) });
     }
@@ -168,7 +207,7 @@ export interface SampledPoint {
 
 export interface SampleRun {
   points: SampledPoint[];
-  /** Reads that threw. Not samples: a failed read is a gap in coverage, not a zero. */
+  /** Reads or sample sinks that threw. Failed attempts are not acknowledged points or zeros. */
   failures: number;
   /** Reads that returned null, meaning the metric was not available (no indexer, no batch yet). */
   unmeasured: number;
@@ -207,8 +246,8 @@ export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
         unmeasured += 1;
       } else {
         const point = { at: at.toISOString(), value };
-        points.push(point);
         options.onPoint?.(point);
+        points.push(point);
       }
     } catch {
       failures += 1;

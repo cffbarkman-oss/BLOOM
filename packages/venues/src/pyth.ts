@@ -1,5 +1,6 @@
 import type { FetchLike } from "@bark/solana";
 import { JsonHttpClient } from "./http.js";
+import { VenueUnavailableError } from "./types.js";
 
 /**
  * Pyth reference prices.
@@ -43,9 +44,36 @@ interface RawFeed {
   };
 }
 
-interface RawParsedPrice {
-  id?: string;
-  price?: { price?: string; conf?: string; expo?: number; publish_time?: number };
+function isDecimalInteger(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && !/[^0-9]/.test(value);
+}
+
+function parsePrice(entry: unknown): PythPrice {
+  if (typeof entry !== "object" || entry === null) {
+    throw new VenueUnavailableError("pyth", "price: expected a parsed observation");
+  }
+  const { id, price: observation } = entry as { id?: unknown; price?: unknown };
+  if (typeof id !== "string" || id.trim().length === 0 || typeof observation !== "object" || observation === null) {
+    throw new VenueUnavailableError("pyth", "price: incomplete parsed observation");
+  }
+  const { price, conf, expo, publish_time } = observation as Record<string, unknown>;
+  if (!isDecimalInteger(price) || !isDecimalInteger(conf)
+    || typeof expo !== "number" || !Number.isSafeInteger(expo)
+    || typeof publish_time !== "number" || !Number.isSafeInteger(publish_time) || publish_time < 0) {
+    throw new VenueUnavailableError("pyth", "price: invalid or missing raw observation fields");
+  }
+  const scale = 10 ** expo;
+  const scaledPrice = Number(price) * scale;
+  const confidence = Number(conf) * scale;
+  if (!Number.isFinite(scale) || scale <= 0
+    || !Number.isFinite(scaledPrice) || scaledPrice <= 0
+    || !Number.isFinite(confidence) || confidence < 0) {
+    throw new VenueUnavailableError("pyth", "price: observation cannot be represented");
+  }
+  return {
+    id, price: scaledPrice, confidence, exponent: expo, publishTime: publish_time,
+    raw: { price, conf, expo, publish_time },
+  };
 }
 
 export class PythVenue {
@@ -75,7 +103,9 @@ export class PythVenue {
     }));
   }
 
-  /** Latest parsed prices for the given feed ids (hex, with or without 0x). */
+  /** Latest parsed prices for the given feed ids (hex, with or without 0x).
+   * Invalid observations reject with a typed unavailable error; freshness is a separate check.
+   */
   async latestPrices(ids: string[]): Promise<PythPrice[]> {
     if (ids.length === 0) {
       return [];
@@ -83,28 +113,13 @@ export class PythVenue {
     // Hermes accepts repeated ids[] params, and the client only builds a query when it is given
     // one - passing both produced "?ids[]=...?parsed=true", which the server rejected.
     const params = ids.map((id) => "ids[]=" + encodeURIComponent(id.replace(/^0x/, ""))).join("&");
-    const raw = await this.client.get<{ parsed?: RawParsedPrice[] }>(
+    const raw = await this.client.get<{ parsed?: unknown } | null | undefined>(
       "/v2/updates/price/latest?" + params + "&parsed=true",
     );
-    return (raw.parsed ?? []).map((entry) => {
-      const expo = entry.price?.expo ?? 0;
-      const rawPrice = Number(entry.price?.price ?? "0");
-      const rawConf = Number(entry.price?.conf ?? "0");
-      const scale = 10 ** expo;
-      return {
-        id: entry.id ?? "",
-        price: rawPrice * scale,
-        confidence: rawConf * scale,
-        exponent: expo,
-        publishTime: entry.price?.publish_time ?? 0,
-        raw: {
-          price: entry.price?.price ?? "0",
-          conf: entry.price?.conf ?? "0",
-          expo,
-          publish_time: entry.price?.publish_time ?? 0,
-        },
-      };
-    });
+    if (!Array.isArray(raw?.parsed) || raw.parsed.length === 0) {
+      throw new VenueUnavailableError("pyth", "price: no parsed observations");
+    }
+    return raw.parsed.map(parsePrice);
   }
 }
 
