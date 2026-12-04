@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./harness": {
+      "types": "./dist/src/harness.d.ts",
+      "default": "./dist/src/harness.js"
     }
   },
   "files": [

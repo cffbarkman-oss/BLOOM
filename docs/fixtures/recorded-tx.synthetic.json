@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "programId": "synthetic-program",
+  "slot": "9007199254740993",
+  "preTokenBalances": [
+    {
+      "tokenAccount": "synthetic-account-a",
+      "mint": "synthetic-mint",
+      "tokenProgramId": "synthetic-token-program",
+      "decimals": 6,
+      "amount": "9007199254740993"
+    },
+    {
+      "tokenAccount": "synthetic-account-b",
+      "mint": "synthetic-mint",
+      "tokenProgramId": "synthetic-token-program",
+      "decimals": 6,
+      "amount": "0"
+    }
+  ],
+  "postTokenBalances": [
+    {
+      "tokenAccount": "synthetic-account-a",
+      "mint": "synthetic-mint",
+      "tokenProgramId": "synthetic-token-program",
+      "decimals": 6,
+      "amount": "9007199254740992"
+    },
+    {
+      "tokenAccount": "synthetic-account-b",
+      "mint": "synthetic-mint",
+      "tokenProgramId": "synthetic-token-program",
+      "decimals": 6,
+      "amount": "1"
+    }
+  ],
+  "providerIntegers": [
+    { "name": "synthetic.counter.before", "value": "340282366920938463463374607431768211455" },
+    { "name": "synthetic.signed.delta", "value": "-1" }
+  ],
+  "source": "Hand-authored shape example; no provider, RPC or execution.",
+  "licenceNote": "Original synthetic test data under the repository MIT licence; no third-party capture or copied code."
+}
