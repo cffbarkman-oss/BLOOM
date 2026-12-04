@@ -1,8 +1,10 @@
 import { decodeBondingCurve, decodeGlobalConfig, decodeTradeEvent, PUMP_PROGRAM_ID } from "@bark/pumpfun";
 import { decodePool, PUMPSWAP_PROGRAM_ID } from "@bark/pumpswap";
 import { decodeDbcVirtualPool, decodeDammV2Pool, METEORA_DBC_PROGRAM_ID, METEORA_DAMM_V2_PROGRAM_ID,
-  type DbcVirtualPool, type DammV2Pool } from "@bark/bags";
-import { decodeRaydiumLaunchPool, RAYDIUM_LAUNCHLAB_PROGRAM_ID, type RaydiumLaunchPool } from "@bark/venues";
+  decodeDbcMigration, decodeDammV2PoolInitialization, type DbcVirtualPool, type DammV2Pool } from "@bark/bags";
+import { decodeRaydiumLaunchPool, RAYDIUM_LAUNCHLAB_PROGRAM_ID, type RaydiumLaunchPool,
+  decodeRaydiumCpmmPool, RAYDIUM_CPMM_PROGRAM_ID, type RaydiumCpmmPool,
+  decodeLaunchLabMigration, decodeCpmmPoolInitialization } from "@bark/venues";
 import type { FixtureEvent, FixturePayload, AccountKind } from "./source.js";
 
 /** An adapter for another venue can carry labelled decoded fields without changing the fold. */
@@ -25,6 +27,7 @@ export type PoolFact =
       ({ readonly tokenAmountsStatus: "observed"; readonly tokenAAmount: bigint; readonly tokenBAmount: bigint }
         | { readonly tokenAmountsStatus: "unavailable"; readonly tokenAAmount: null; readonly tokenBAmount: null;
             readonly tokenAmountsUnavailableReason: string }))
+  | ({ readonly venue: "raydium-cpmm" } & Readonly<RaydiumCpmmPool>)
   | OtherVenueFact;
 
 export type SwapState = "swaps paused" | "swaps not paused";
@@ -40,12 +43,40 @@ export interface DecodedTradeFact {
   readonly block0Fee?: bigint;
 }
 
+/** Raw identities from observed instruction bytes and resolved account lists.
+ * These are not evidence of transaction success. Pool initializers use native
+ * ordered mints, not a claim about economic base/quote orientation. */
+export interface VenueInstructionIdentity {
+  readonly kind: "migration" | "pool-initialization";
+  readonly programId: string;
+  readonly slot: number;
+  readonly signature: string;
+  readonly poolId: string;
+  readonly baseMint: string;
+  readonly quoteMint: string;
+  readonly layoutVersion: string | number;
+  readonly curveId?: string;
+  readonly mintOrder?: string;
+}
+export type VenueInstructionResult =
+  | { readonly status: "decoded"; readonly value: VenueInstructionIdentity }
+  | { readonly status: "unsupported"; readonly reason: string };
+export interface VenueInstructionInput {
+  readonly programId: string;
+  readonly slot: number;
+  readonly signature: string;
+  readonly data: Uint8Array;
+  readonly accounts: readonly string[];
+}
+export type InstructionPayload = Extract<FixturePayload, {type: "venue-instruction"}>;
+
 export interface VenueDefinition {
   readonly programId: string;
   readonly name: string;
   readonly role: "curve" | "pool";
   readonly accounts: Readonly<Partial<Record<AccountKind, (event: FixtureEvent, payload: AccountPayload) => AccountFact>>>;
   readonly decodeTrade?: (event: FixtureEvent, data: Uint8Array) => DecodedTradeFact;
+  readonly decodeInstruction?: (input: VenueInstructionInput) => VenueInstructionResult;
 }
 export type VenueRegistry = ReadonlyMap<string, VenueDefinition>;
 
@@ -93,6 +124,7 @@ const referenceVenues: readonly VenueDefinition[] = [
   },
   {
     programId: METEORA_DBC_PROGRAM_ID, name: "Meteora DBC", role: "curve",
+    decodeInstruction: decodeDbcMigration,
     accounts: {
       curve: (event, payload) => {
         const c = decodeDbcVirtualPool(bytes(payload));
@@ -103,6 +135,7 @@ const referenceVenues: readonly VenueDefinition[] = [
   },
   {
     programId: METEORA_DAMM_V2_PROGRAM_ID, name: "Meteora DAMM v2", role: "pool",
+    decodeInstruction: decodeDammV2PoolInitialization,
     accounts: {
       pool: (event, payload) => {
         const p = decodeDammV2Pool(bytes(payload));
@@ -121,6 +154,7 @@ const referenceVenues: readonly VenueDefinition[] = [
   },
   {
     programId: RAYDIUM_LAUNCHLAB_PROGRAM_ID, name: "Raydium LaunchLab", role: "curve",
+    decodeInstruction: decodeLaunchLabMigration,
     accounts: {
       curve: (event, payload) => {
         const c = decodeRaydiumLaunchPool(bytes(payload));
@@ -129,7 +163,52 @@ const referenceVenues: readonly VenueDefinition[] = [
       },
     },
   },
+  {
+    programId: RAYDIUM_CPMM_PROGRAM_ID, name: "Raydium CPMM", role: "pool",
+    decodeInstruction: decodeCpmmPoolInitialization,
+    accounts: {
+      pool: (event, payload) => {
+        const p = decodeRaydiumCpmmPool(bytes(payload));
+        assertMint(event, p.token0Mint, p.token1Mint);
+        return {kind: "pool", value: {venue: "raydium-cpmm", ...p}};
+      },
+    },
+  },
 ];
+
+/** Program-specific routes; do not infer the destination from the mint pair. */
+export function migrationDestination(programId: string): string | null {
+  switch (programId) {
+    case METEORA_DBC_PROGRAM_ID: return METEORA_DAMM_V2_PROGRAM_ID;
+    case RAYDIUM_LAUNCHLAB_PROGRAM_ID: return RAYDIUM_CPMM_PROGRAM_ID;
+    default: return null;
+  }
+}
+
+/** Shared admission for both deterministic pipeline quarantine and direct replay. */
+export function decodeVenueInstruction(event: FixtureEvent, payload: InstructionPayload,
+  venue: VenueDefinition | undefined): VenueInstructionResult {
+  if (!venue?.decodeInstruction) return {status: "unsupported", reason: "No registered venue instruction decoder"};
+  const meteora = event.programId === METEORA_DBC_PROGRAM_ID || event.programId === METEORA_DAMM_V2_PROGRAM_ID;
+  const raydium = event.programId === RAYDIUM_LAUNCHLAB_PROGRAM_ID || event.programId === RAYDIUM_CPMM_PROGRAM_ID;
+  if ((meteora && event.source !== "meteora" && event.source !== "bags") || (raydium && event.source !== "raydium")) {
+    return {status: "unsupported", reason: "Venue instruction source does not match program"};
+  }
+  const result = venue.decodeInstruction({programId: event.programId, slot: event.slot, signature: event.signature,
+    data: Buffer.from(payload.dataHex, "hex"), accounts: payload.accounts});
+  if (result.status === "unsupported") return result;
+  const fact = result.value;
+  if (fact.programId !== event.programId || fact.signature !== event.signature || fact.slot !== event.slot ||
+      (event.pool !== undefined && fact.poolId !== event.pool) || fact.baseMint === fact.quoteMint ||
+      (fact.kind === "migration"
+        ? (venue.role !== "curve" || event.kind !== "graduation" || fact.baseMint !== event.mint ||
+           !fact.curveId || fact.curveId === fact.poolId || migrationDestination(fact.programId) === null)
+        : (fact.kind !== "pool-initialization" || venue.role !== "pool" || event.kind !== "launch" ||
+           ![fact.baseMint, fact.quoteMint].includes(event.mint)))) {
+    return {status: "unsupported", reason: "Decoded venue instruction does not match observation binding"};
+  }
+  return result;
+}
 
 /** Fresh registry per caller. Exclude entries or add a pure decoder definition as data. */
 export function createVenueRegistry(venues: readonly VenueDefinition[] = referenceVenues): VenueRegistry {

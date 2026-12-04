@@ -1,4 +1,4 @@
-import { encodeBase58 } from "@bark/solana";
+import { decodeBase58, encodeBase58 } from "@bark/solana";
 
 /**
  * The two Meteora programs bags.fm actually runs on, decoded from Meteora's official IDLs.
@@ -37,6 +37,7 @@ export const DAMM_V2_POOL_OFFSETS = {
   token_b_vault: 264,
   liquidity: 360,
   sqrt_price: 456,
+  pool_status: 481,
   creator: 648,
   token_a_amount: 680,
   token_b_amount: 688,
@@ -107,6 +108,21 @@ export interface DammV2Pool {
   tokenAAmount: bigint;
   tokenBAmount: bigint;
   layoutVersion: number;
+  /** The IDL's pool-wide status field, not a circuit-breaker or exit guarantee. */
+  poolStatus: DammV2PoolStatus;
+}
+
+export type DammV2PoolStatus =
+  | { readonly status: "observed"; readonly raw: 0 | 1; readonly value: "enabled" | "disabled" }
+  | { readonly status: "unsupported"; readonly raw: number; readonly reason: string };
+
+function decodeDammV2PoolStatus(raw: number, layoutVersion: number): DammV2PoolStatus {
+  if (layoutVersion !== 0 && layoutVersion !== 1) {
+    return { status: "unsupported", raw, reason: "Unknown DAMM v2 pool layout" };
+  }
+  if (raw === 0) return { status: "observed", raw, value: "enabled" };
+  if (raw === 1) return { status: "observed", raw, value: "disabled" };
+  return { status: "unsupported", raw, reason: "Unknown DAMM v2 pool status" };
 }
 
 /** Meteora DAMM v2 Pool account (1112 bytes). Requires the fields below, not the whole account. */
@@ -114,6 +130,7 @@ export function decodeDammV2Pool(data: Uint8Array): DammV2Pool {
   const offsets = DAMM_V2_POOL_OFFSETS;
   if (data.length < offsets.layout_version + 1) throw new MeteoraDecodeError("DAMM v2 pool account is truncated: " + data.length + " bytes");
   if (hex(data, 0, 8) !== ACCOUNT_DISCRIMINATORS.pool) throw new MeteoraDecodeError("Not a Meteora DAMM v2 Pool account");
+  const layoutVersion = data[offsets.layout_version] as number;
   // TODO(frontier: F15): decode the DAMM v2 circuit-breaker bitmask once its layout
   // is documented. The pinned IDL describes pool_status, not a circuit-breaker bitmask.
   return {
@@ -126,7 +143,8 @@ export function decodeDammV2Pool(data: Uint8Array): DammV2Pool {
     creator: pubkey(data, offsets.creator),
     tokenAAmount: u64(data, offsets.token_a_amount),
     tokenBAmount: u64(data, offsets.token_b_amount),
-    layoutVersion: data[offsets.layout_version] as number,
+    layoutVersion,
+    poolStatus: decodeDammV2PoolStatus(data[offsets.pool_status] as number, layoutVersion),
   };
 }
 
@@ -176,4 +194,145 @@ export function identifyMeteoraInstruction(data: Uint8Array): MeteoraInstruction
   if (tag === INSTRUCTION_DISCRIMINATORS.swap) return "swap";
   if (tag === INSTRUCTION_DISCRIMINATORS.swap2) return "swap2";
   return null;
+}
+
+/** An already observed instruction with its positional account keys resolved.
+ * This is a read-only identity observation, not an instruction builder, proof
+ * of successful execution, or financial/lifecycle finality. */
+export interface MeteoraIdentityInput {
+  readonly programId: string;
+  readonly slot: number;
+  readonly signature: string;
+  readonly data: Uint8Array;
+  readonly accounts: readonly string[];
+}
+
+interface MeteoraIdentity {
+  readonly programId: string;
+  readonly slot: number;
+  readonly signature: string;
+  readonly poolId: string;
+  readonly baseMint: string;
+  readonly quoteMint: string;
+  readonly layoutVersion: string;
+}
+
+export interface DbcMigrationIdentity extends MeteoraIdentity {
+  readonly kind: "migration";
+  readonly curveId: string;
+  readonly mintOrder: "base-quote";
+}
+
+export interface DammV2InitializationIdentity extends MeteoraIdentity {
+  readonly kind: "pool-initialization";
+  /** The pool stores token A/B, not economic base/quote orientation. */
+  readonly mintOrder: "token-a-b";
+}
+
+export type MeteoraIdentityResult<T> =
+  | { readonly status: "decoded"; readonly value: T }
+  | { readonly status: "unsupported"; readonly reason: string };
+
+const unsupported = (reason: string): MeteoraIdentityResult<never> => ({ status: "unsupported", reason });
+
+const validMetadata = (input: MeteoraIdentityInput): boolean =>
+  Number.isSafeInteger(input.slot) && input.slot >= 0 &&
+  typeof input.signature === "string" && input.signature.trim().length > 0;
+
+function validAccountKey(key: unknown): key is string {
+  if (typeof key !== "string" || key.length < 32 || key.length > 44) return false;
+  try {
+    const bytes = decodeBase58(key);
+    return bytes.length === 32 && encodeBase58(bytes) === key;
+  } catch {
+    return false;
+  }
+}
+
+function validAccounts(accounts: readonly string[], count: number): boolean {
+  if (!Array.isArray(accounts) || accounts.length < count) return false;
+  for (let position = 0; position < accounts.length; position += 1) {
+    if (!validAccountKey(accounts[position])) return false;
+  }
+  return true;
+}
+
+const SYSTEM_PROGRAM_ID = "11111111111111111111111111111111";
+const TOKEN_2022_PROGRAM_ID = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+
+/** Decode DBC migration_damm_v2, not the metadata-only or DAMM v1 variants.
+ * Optional second-position accounts occupy their pinned positional slots. A
+ * compact or unresolved account list has no reliable identity interpretation. */
+export function decodeDbcMigration(input: MeteoraIdentityInput): MeteoraIdentityResult<DbcMigrationIdentity> {
+  if (input.programId !== METEORA_DBC_PROGRAM_ID) return unsupported("wrong program");
+  if (!validMetadata(input)) return unsupported("invalid observation metadata");
+  if (!(input.data instanceof Uint8Array) || input.data.length < 8) return unsupported("truncated data");
+  if (hex(input.data, 0, 8) !== "9ca9e66735e45040") return unsupported("unknown migration discriminator");
+  // Pinned IDL migration_damm_v2 has no args. Unknown argument tails are
+  // unsupported; additional remaining account keys do not alter its prefix.
+  if (input.data.length !== 8) return unsupported("unknown migration argument tail");
+  if (!validAccounts(input.accounts, 25)) return unsupported("truncated or invalid resolved accounts");
+  if (input.accounts[3] !== "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM" ||
+      input.accounts[12] !== METEORA_DAMM_V2_PROGRAM_ID || input.accounts[24] !== SYSTEM_PROGRAM_ID) {
+    return unsupported("unexpected pinned account role");
+  }
+  const [curveId, poolId, baseMint, quoteMint] = [input.accounts[0], input.accounts[4], input.accounts[13], input.accounts[14]] as const;
+  if ([curveId, poolId, baseMint, quoteMint].includes(SYSTEM_PROGRAM_ID) || new Set([curveId, poolId, baseMint, quoteMint]).size !== 4) return unsupported("conflicting identity roles");
+  return { status: "decoded", value: {
+    kind: "migration", programId: input.programId, slot: input.slot, signature: input.signature,
+    curveId, poolId, baseMint, quoteMint, mintOrder: "base-quote", layoutVersion: "dbc-0.2.2:migration_damm_v2",
+  } };
+}
+
+/** Known DAMM init layouts. The account positions come from the pinned IDL's
+ * account lists. Validate the full known Borsh argument prefix structurally,
+ * without exposing or interpreting any amount or fee parameters. */
+function validInitializationData(data: Uint8Array, customizable: boolean): boolean {
+  // InitializePoolParameters: two u128 fields, then Option<u64>.
+  let activationPointOffset = 40;
+  if (customizable) {
+    // PoolFeeParameters: 27-byte base-fee field, u16, u8, Option<32-byte
+    // DynamicFeeParameters>. Following fixed fields place the final option
+    // tag at offset 106 without the dynamic-fee payload.
+    const dynamicFee = data[38];
+    if (dynamicFee !== 0 && dynamicFee !== 1) return false;
+    const dynamicFeeWidth = dynamicFee === 1 ? 32 : 0;
+    const hasAlphaVault = data[71 + dynamicFeeWidth];
+    if (hasAlphaVault !== 0 && hasAlphaVault !== 1) return false;
+    activationPointOffset = 106 + dynamicFeeWidth;
+  }
+  const activationPoint = data[activationPointOffset];
+  if (activationPoint !== 0 && activationPoint !== 1) return false;
+  return data.length === activationPointOffset + 1 + (activationPoint === 1 ? 8 : 0);
+}
+
+/** Recognize all three pool initialization instructions in cp_amm 0.2.5. */
+export function decodeDammV2PoolInitialization(input: MeteoraIdentityInput): MeteoraIdentityResult<DammV2InitializationIdentity> {
+  if (input.programId !== METEORA_DAMM_V2_PROGRAM_ID) return unsupported("wrong program");
+  if (!validMetadata(input)) return unsupported("invalid observation metadata");
+  if (!(input.data instanceof Uint8Array) || input.data.length < 8) return unsupported("truncated data");
+  let name: string;
+  let poolOffset: number;
+  let customizable: boolean;
+  switch (hex(input.data, 0, 8)) {
+    case "14a1f118bdddb402":
+      name = "initialize_customizable_pool"; poolOffset = 5; customizable = true; break;
+    case "5fb40aac54aee828":
+      name = "initialize_pool"; poolOffset = 6; customizable = false; break;
+    case "955248c5fdfc440f":
+      name = "initialize_pool_with_dynamic_config"; poolOffset = 7; customizable = true; break;
+    default: return unsupported("unknown pool initialization discriminator");
+  }
+  if (!validInitializationData(input.data, customizable)) return unsupported("truncated or invalid initialization data");
+  if (!validAccounts(input.accounts, poolOffset + 14)) return unsupported("truncated or invalid resolved accounts");
+  if (input.accounts[poolOffset - 1] !== "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC" ||
+      input.accounts[poolOffset + 10] !== TOKEN_2022_PROGRAM_ID || input.accounts[poolOffset + 11] !== SYSTEM_PROGRAM_ID) {
+    return unsupported("unexpected pinned account role");
+  }
+  const [poolId, baseMint, quoteMint] = [input.accounts[poolOffset], input.accounts[poolOffset + 2], input.accounts[poolOffset + 3]] as const;
+  if ([poolId, baseMint, quoteMint].includes(SYSTEM_PROGRAM_ID) || new Set([poolId, baseMint, quoteMint]).size !== 3) return unsupported("conflicting identity roles");
+  return { status: "decoded", value: {
+    kind: "pool-initialization", programId: input.programId, slot: input.slot, signature: input.signature,
+    poolId, baseMint, quoteMint, mintOrder: "token-a-b", layoutVersion: "cp-amm-0.2.5:" + name,
+  } };
 }

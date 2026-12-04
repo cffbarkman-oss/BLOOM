@@ -38,3 +38,4 @@ export * from "./bonkswap.js";
 export * from "./volatile-tokens.js";
 export * from "./observation.js";
 export * from "./pair-identity.js";
+export * from "./raydium-migration-events.js";

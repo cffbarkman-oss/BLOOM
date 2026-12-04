@@ -29,7 +29,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 24 | - | #18 |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 21 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
-| @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 18 | @bark/solana | #1 |
+| @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 27 | @bark/launch | #11 |
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 166 | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project announcements, chat, attribution and auditable moderation. | 36 | @bark/project, @bark/api | - |
@@ -55,7 +55,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/paper | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 32 | @bark/frontier | - |
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 36 | - | #17 |
 | @bark/project | Launchpad project domain, structural validation and append-only repositories. | 78 | - | - |
-| @bark/projection | Synthetic project/discovery replay and opt-in read-only RPC observations. | 92 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence | - |
+| @bark/projection | Synthetic project/discovery replay and opt-in read-only RPC observations. | 108 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence | - |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 105 | @bark/solana | #1, #14 |
 | @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 45 | @bark/solana | #1, #15 |
 | @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 78 | @bark/frontier | - |
@@ -71,7 +71,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/telemetry | Order timing spans and percentile summaries: measuring the latency users feel. | 19 | - | #20 |
 | @bark/tokenpage | The token page view-model: one typed object every surface renders. | 48 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
-| @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 158 | @bark/solana | #2, #23 |
+| @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 160 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 48 packages, 2263 tests.
+**Totals:** 48 packages, 2289 tests.

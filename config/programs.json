@@ -3,5 +3,6 @@
   { "programId": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA", "venue": "pumpswap", "decoder": "pumpswap", "enabled": true },
   { "programId": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN", "venue": "meteora-dbc", "decoder": "meteora-dbc", "enabled": true },
   { "programId": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG", "venue": "meteora-damm-v2", "decoder": "meteora-damm-v2", "enabled": true },
-  { "programId": "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj", "venue": "raydium-launchlab", "decoder": "raydium-launchlab", "enabled": true }
+  { "programId": "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj", "venue": "raydium-launchlab", "decoder": "raydium-launchlab", "enabled": true },
+  { "programId": "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C", "venue": "raydium-cpmm", "decoder": "raydium-cpmm", "enabled": true }
 ]

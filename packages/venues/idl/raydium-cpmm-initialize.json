@@ -1,0 +1,328 @@
+{
+  "address": "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C",
+  "metadata": {
+    "name": "raydium_cp_swap",
+    "version": "0.2.0",
+    "spec": "0.1.0"
+  },
+  "release": "2026-10-30",
+  "instructions": [
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "creator"
+        },
+        {
+          "name": "amm_config"
+        },
+        {
+          "name": "authority"
+        },
+        {
+          "name": "pool_state"
+        },
+        {
+          "name": "token_0_mint"
+        },
+        {
+          "name": "token_1_mint"
+        },
+        {
+          "name": "lp_mint"
+        },
+        {
+          "name": "creator_token_0"
+        },
+        {
+          "name": "creator_token_1"
+        },
+        {
+          "name": "creator_lp_token"
+        },
+        {
+          "name": "token_0_vault"
+        },
+        {
+          "name": "token_1_vault"
+        },
+        {
+          "name": "create_pool_fee",
+          "address": "DNXgeM9EiiaAbaWvwjHj9fQQLAX5ZsfHyvmYUNRAdNC8"
+        },
+        {
+          "name": "observation_state"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_0_program"
+        },
+        {
+          "name": "token_1_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "init_amount_0",
+          "type": "u64"
+        },
+        {
+          "name": "init_amount_1",
+          "type": "u64"
+        },
+        {
+          "name": "open_time",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_v2",
+      "discriminator": [
+        67,
+        153,
+        175,
+        39,
+        218,
+        16,
+        38,
+        32
+      ],
+      "accounts": [
+        {
+          "name": "creator"
+        },
+        {
+          "name": "amm_config"
+        },
+        {
+          "name": "authority"
+        },
+        {
+          "name": "pool_state"
+        },
+        {
+          "name": "token_0_mint"
+        },
+        {
+          "name": "token_1_mint"
+        },
+        {
+          "name": "lp_mint"
+        },
+        {
+          "name": "creator_token_0"
+        },
+        {
+          "name": "creator_token_1"
+        },
+        {
+          "name": "creator_lp_token"
+        },
+        {
+          "name": "token_0_vault"
+        },
+        {
+          "name": "token_1_vault"
+        },
+        {
+          "name": "create_pool_fee",
+          "address": "DNXgeM9EiiaAbaWvwjHj9fQQLAX5ZsfHyvmYUNRAdNC8"
+        },
+        {
+          "name": "observation_state"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_0_program"
+        },
+        {
+          "name": "token_1_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "init_amount_0",
+          "type": "u64"
+        },
+        {
+          "name": "init_amount_1",
+          "type": "u64"
+        },
+        {
+          "name": "open_time",
+          "type": "u64"
+        },
+        {
+          "name": "creator_fee_on",
+          "type": {
+            "option": {
+              "defined": {
+                "name": "CreatorFeeOn"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize_with_permission",
+      "discriminator": [
+        63,
+        55,
+        254,
+        65,
+        49,
+        178,
+        89,
+        121
+      ],
+      "accounts": [
+        {
+          "name": "payer"
+        },
+        {
+          "name": "creator"
+        },
+        {
+          "name": "amm_config"
+        },
+        {
+          "name": "authority"
+        },
+        {
+          "name": "pool_state"
+        },
+        {
+          "name": "token_0_mint"
+        },
+        {
+          "name": "token_1_mint"
+        },
+        {
+          "name": "lp_mint"
+        },
+        {
+          "name": "payer_token_0"
+        },
+        {
+          "name": "payer_token_1"
+        },
+        {
+          "name": "payer_lp_token"
+        },
+        {
+          "name": "token_0_vault"
+        },
+        {
+          "name": "token_1_vault"
+        },
+        {
+          "name": "create_pool_fee",
+          "address": "DNXgeM9EiiaAbaWvwjHj9fQQLAX5ZsfHyvmYUNRAdNC8"
+        },
+        {
+          "name": "observation_state"
+        },
+        {
+          "name": "permission"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_0_program"
+        },
+        {
+          "name": "token_1_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "init_amount_0",
+          "type": "u64"
+        },
+        {
+          "name": "init_amount_1",
+          "type": "u64"
+        },
+        {
+          "name": "open_time",
+          "type": "u64"
+        },
+        {
+          "name": "creator_fee_on",
+          "type": {
+            "defined": {
+              "name": "CreatorFeeOn"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "CreatorFeeOn",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "BothToken"
+          },
+          {
+            "name": "OnlyToken0"
+          },
+          {
+            "name": "OnlyToken1"
+          }
+        ]
+      }
+    }
+  ]
+}

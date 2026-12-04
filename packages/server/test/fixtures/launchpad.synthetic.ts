@@ -113,7 +113,7 @@ function discoveryRow(id: string, commitment: Commitment): DiscoveryRow {
       createdAtSlot: missing(commitment), taxExemptCreator: missing(commitment), globalBlock0TaxBps: missing(commitment),
       globalMinConfigurableCreatorFeeBps: missing(commitment), holderSnapshotReference: missing(commitment),
       holderSnapshot: missing(commitment), tradeHistory: missing(commitment), lastObservedActivity: missing(commitment),
-      evidenceReferences: [], unavailableEvents: [],
+      poolLinks: [], migrationObservations: [], evidenceReferences: [], unavailableEvents: [],
     },
     interpretation: {
       group: "new", reason: "Synthetic grouping", stage,

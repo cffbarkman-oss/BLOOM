@@ -85,6 +85,7 @@ payloads are:
 | `account` | `accountKind` (`curve`, `pool`, `global`), address, hex account bytes. Registry invokes a pure existing decoder. |
 | `stage` | An explicitly observed `LaunchStage` from the lifecycle contract, except graduation. No eligibility or authorization is calculated. |
 | `migration` | Graduation envelope, successor `pool`, `fromCurve`, mint binding, program id and block time. Supplies explicit linkage and observed migration time, not evidence of settlement, protected liquidity or completed operational lifecycle guards. |
+| `venue-instruction` | Hex of an already observed migration or pool initialization instruction and its resolved account-key list; graduation envelope for migration, launch envelope for initialization. Program-specific pinned layout, not execution success. |
 | `trade` | Already-decoded base/quote quantities in bigint base units; price and side can be supplied, never calculated. Absent price, side or pool fields remain unknown observations. |
 | `pump-trade` | Hex of a pump.fun TradeEvent; existing decoder selects the observed layout. |
 | `holders` | Top-20 token-account snapshot reference, rows and optionally same-scope total mint supply. Amounts in decimal base-unit strings. |
@@ -146,6 +147,34 @@ association is supplied by the synthetic project binding. A migration
 links the curve and successor pool on the **same** project, preserving
 curve and pool facts and the combined observed trade history.
 
+Raw instruction-derived linkage is separate from the legacy explicit
+synthetic `migration` payload. Each track retains `migrationObservations`
+(with discriminator-layout version, slot, signature and evidence reference)
+and `poolLinks` for observed pool accounts or initialization occurrences.
+Pool existence is always distinct from a successor relation. An observed pool
+is `unlinked` unless the migration explicitly names the same destination
+program and pool, the exact mint pair, and the observed project curve account
+and source program (with source quote mint checked when the curve exposes it).
+A pool initializer must have the same slot and signature as the migration;
+an account observation must be at or after its slot. This is a conservative
+evidence join, not a verification of account incarnation or transaction success.
+Compare pool mints without assuming native token ordering is economic
+base/quote orientation. Competing decoded destinations for the same bound
+curve remain unresolved. Links do not cross chains, project bindings or
+commitment tracks. Pool evidence and migration evidence are separately
+retained; a migration without a pool observation cannot invent one.
+Legacy explicit fixtures retain their supplied linkage and are labelled
+`synthetic-supplied`.
+
+The generic `poolId`/pool-state fields continue to report pool existence,
+including unlinked account observations. A uniquely linked initializer may
+supply `poolId`, but not pool state or balances. Read `poolLinks` for the
+actual successor relation. No raw instruction observation sets graduated
+stage or migration time: no successful transaction, reconciliation, or
+settlement is established by identity decoding. Unsupported raw variants are
+unavailable in direct replay and quarantined by the pipeline. See the
+[decoder inventory and licence provenance](venue-decoders.md).
+
 `slotGaps` marks inclusive missing internal slot intervals separately
 by chain and commitment, with unknown observation state/coverage. The
 stream backfill helper `missingSlotCount` counts these holes, without
@@ -205,7 +234,9 @@ confidence limits; no policy defaults supplied by this package.
 A program-id-keyed `VenueRegistry` contains reference decoder
 definitions. The default data includes pump.fun curve/global and trade
 event decoding, PumpSwap pool decoding, Meteora DBC virtual pool and DAMM
-v2 pool decoding, and Raydium LaunchLab pool-state decoding. A registry
+v2 pool decoding, and Raydium LaunchLab and CPMM pool-state decoding.
+It also dispatches the pinned DBC-to-DAMM-v2 and LaunchLab-to-CPMM migration
+and successor pool initialization instructions. A registry
 may omit entries or add pure decoder definitions without changing the
 fold. The registry is **not** a selection of Bark's launch venue
 (TODO(Q01)).
@@ -221,7 +252,11 @@ A registered pool decoder can report `swaps paused` or
 `swaps not paused` as an observed state, independently of risk. Prompt
 00 did not establish the DAMM v2 circuit-breaker bitmask (the pinned MIT
 IDL has no documented bitmask), so the current DAMM v2 projection
-reports unavailable. The pinned DAMM v2 IDL establishes tracked token
+reports `swapState` unavailable. The separate documented `pool_status`
+field appears in the DAMM pool fact as `poolStatus`: raw 0 (enabled) or
+1 (disabled) for known layouts, unsupported for an unrecognized byte or
+layout version. Generic enablement is not action-level pause evidence.
+The pinned DAMM v2 IDL establishes tracked token
 amounts only for layout version 1; older or unrecognized versions expose
 null amounts with an explicit unavailable status rather than padding bytes
 as balances. TODO(frontier: F15): wait for documented layout and

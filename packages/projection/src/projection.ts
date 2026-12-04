@@ -3,7 +3,7 @@ import type { CanonicalTokenId, PoolId, ProjectId, Timestamp, EvidenceReference 
 import type { LaunchStage } from "@bark/lifecycle";
 import type { Commitment, EventSource, FixtureEvent } from "./source.js";
 import { type Observation, type Observed, observed, unknown, unavailable } from "./observations.js";
-import { createVenueRegistry, type VenueRegistry, type VenueDefinition, type CurveFact, type PoolFact, type SwapState } from "./accounts.js";
+import { createVenueRegistry, type VenueRegistry, type VenueDefinition, type CurveFact, type PoolFact, type SwapState, decodeVenueInstruction, migrationDestination, type VenueInstructionIdentity } from "./accounts.js";
 import { holderFact, type HolderFact } from "./holders.js";
 
 export interface TradeFact {
@@ -17,6 +17,40 @@ export interface TradeFact {
   readonly block0Fee: Observation<bigint>;
 }
 
+/** Pool existence and successor identity are separate evidence. Native pool
+ * mint ordering is not the project's base/quote orientation. */
+export interface PoolIdentityEvidence {
+  readonly kind: "pool-account" | "pool-initialization";
+  readonly poolId: string;
+  readonly programId: string;
+  readonly slot: number;
+  readonly signature: string;
+  readonly baseMint: string | null;
+  readonly quoteMint: string | null;
+  readonly layoutVersion: string | number | null;
+  readonly mintOrder?: string;
+}
+interface SuppliedMigrationIdentity {
+  readonly kind: "migration";
+  readonly layoutVersion: "synthetic-supplied";
+  readonly programId: string; // destination in the legacy synthetic envelope
+  readonly slot: number;
+  readonly signature: string;
+  readonly curveId: string;
+  readonly poolId: string;
+  readonly baseMint: string;
+  readonly quoteMint: null;
+}
+export type MigrationIdentityEvidence = VenueInstructionIdentity | SuppliedMigrationIdentity;
+export type PoolLink = {
+  readonly poolId: string;
+  readonly poolProgramId: string;
+  readonly poolEvidence: Observed<PoolIdentityEvidence>;
+} & (
+  | { readonly status: "unlinked"; readonly migrationEvidence: null }
+  | { readonly status: "linked"; readonly migrationEvidence: Observed<MigrationIdentityEvidence> }
+);
+
 /** Fields in one independent observation track; no confirmed -> finalized fallback. */
 export interface ProjectTrack {
   readonly tokenId: Observation<CanonicalTokenId>;
@@ -27,6 +61,9 @@ export interface ProjectTrack {
   readonly poolId: Observation<PoolId>;
   readonly poolState: Observation<PoolFact>;
   readonly poolProgramId: Observation<string>;
+  /** Explicit successor linkage, distinguished from legacy pool-existence fields. */
+  readonly poolLinks: readonly PoolLink[];
+  readonly migrationObservations: readonly Observed<MigrationIdentityEvidence>[];
   readonly migrationTime: Observation<Timestamp>;
   readonly swapState: Observation<SwapState>;
   readonly createdAtSlot: Observation<bigint>;
@@ -55,10 +92,12 @@ export interface Projection {
   readonly streamCoverage: readonly StreamCoverage[];
 }
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
-type WorkingTrack = Omit<Mutable<ProjectTrack>, "tradeHistory" | "evidenceReferences" | "unavailableEvents"> & {
+type WorkingTrack = Omit<Mutable<ProjectTrack>, "tradeHistory" | "evidenceReferences" | "unavailableEvents" | "poolLinks" | "migrationObservations"> & {
   tradeHistory: Observation<Observed<TradeFact>[]>;
   evidenceReferences: Observed<EvidenceReference>[];
   unavailableEvents: Observation<string>[];
+  poolLinks: PoolLink[];
+  migrationObservations: Observed<MigrationIdentityEvidence>[];
 };
 
 function emptyTrack(commitment: Commitment): WorkingTrack {
@@ -66,7 +105,7 @@ function emptyTrack(commitment: Commitment): WorkingTrack {
     tokenId: unknown(commitment), stage: unknown(commitment), curveId: unknown(commitment),
     curveState: unknown(commitment), curveProgramId: unknown(commitment), poolId: unknown(commitment),
     poolState: unknown(commitment), poolProgramId: unknown(commitment), migrationTime: unknown(commitment),
-    swapState: unknown(commitment), createdAtSlot: unknown(commitment), taxExemptCreator: unknown(commitment),
+    poolLinks: [], migrationObservations: [], swapState: unknown(commitment), createdAtSlot: unknown(commitment), taxExemptCreator: unknown(commitment),
     globalBlock0TaxBps: unknown(commitment), globalMinConfigurableCreatorFeeBps: unknown(commitment),
     holderSnapshotReference: unknown(commitment), holderSnapshot: unknown(commitment), tradeHistory: unknown(commitment),
     lastObservedActivity: unknown(commitment), evidenceReferences: [], unavailableEvents: [], risk: unknown(commitment)
@@ -85,6 +124,84 @@ function attachPool(track: WorkingTrack, event: FixtureEvent, address: string): 
   sameAddress(track.poolProgramId, event.programId, event);
   track.poolId = observed(event, { chain: event.chain, address });
   track.poolProgramId = observed(event, event.programId);
+}
+function poolAccountEvidence(event: FixtureEvent, address: string, fact: PoolFact): PoolIdentityEvidence {
+  let baseMint: string | null = null, quoteMint: string | null = null, layoutVersion: string | number | null = null;
+  let mintOrder = "unknown";
+  switch (fact.venue) {
+    case "pumpswap": baseMint = fact.baseMint; quoteMint = fact.quoteMint; mintOrder = "base-quote"; break;
+    case "meteora-damm-v2": baseMint = fact.tokenAMint; quoteMint = fact.tokenBMint;
+      layoutVersion = fact.layoutVersion; mintOrder = "token-a-b"; break;
+    case "raydium-cpmm": baseMint = fact.token0Mint; quoteMint = fact.token1Mint; mintOrder = "token-0-1"; break;
+  }
+  return {kind: "pool-account", poolId: address, programId: event.programId, slot: event.slot, signature: event.signature,
+    baseMint, quoteMint, layoutVersion, mintOrder};
+}
+
+function samePair(left: Pick<PoolIdentityEvidence, "baseMint" | "quoteMint">, right: Pick<PoolIdentityEvidence, "baseMint" | "quoteMint">): boolean {
+  return left.baseMint !== null && left.quoteMint !== null && left.baseMint !== left.quoteMint &&
+    ((left.baseMint === right.baseMint && left.quoteMint === right.quoteMint) ||
+     (left.baseMint === right.quoteMint && left.quoteMint === right.baseMint));
+}
+function observePool(track: WorkingTrack, event: FixtureEvent, value: PoolIdentityEvidence): void {
+  const entry: PoolLink = {status: "unlinked", poolId: value.poolId, poolProgramId: value.programId,
+    poolEvidence: observed(event, value), migrationEvidence: null};
+  const index = track.poolLinks.findIndex(pool => pool.poolId === value.poolId && pool.poolProgramId === value.programId);
+  if (index === -1) track.poolLinks.push(entry);
+  else {
+    const prior = track.poolLinks[index]!.poolEvidence.value;
+    if (prior.baseMint !== null && value.baseMint !== null && !samePair(prior, value)) {
+      throw new Error("Conflicting decoded pool mint pair in " + event.id);
+    }
+    // Preserve the most recent observed identity, without replacing a known
+    // mint pair with an adapter that lacks the pair.
+    if (value.baseMint !== null || prior.baseMint === null) track.poolLinks[index] = entry;
+  }
+}
+
+/** Join only explicitly named route, curve, pool and mint pair on this
+ * project/commitment. No mint-only or threshold/status-based inference.
+ * Multiple conflicting destinations are unresolved rather than first-wins.
+ * A decoded instruction occurrence alone cannot establish execution success. */
+function linkObservedPools(track: WorkingTrack): void {
+  const curveId = track.curveId;
+  const curveProgramId = track.curveProgramId;
+  const curveState = track.curveState;
+  const raw = track.migrationObservations.filter(entry => {
+    const migration = entry.value;
+    if (migration.layoutVersion === "synthetic-supplied" || curveId.status !== "observed" ||
+        curveProgramId.status !== "observed" || curveState.status !== "observed" ||
+        migration.curveId !== curveId.value || migration.programId !== curveProgramId.value) return false;
+    const curve = curveState.value;
+    if (curve.venue === "meteora-dbc") return migration.baseMint === curve.baseMint;
+    if (curve.venue === "raydium-launchlab") return migration.baseMint === curve.baseMint && migration.quoteMint === curve.quoteMint;
+    return false;
+  });
+  const destinations = new Set(raw.map(({value}) => JSON.stringify([migrationDestination(value.programId), value.poolId, value.baseMint, value.quoteMint])));
+  track.poolLinks = track.poolLinks.map(pool => {
+    // Previous synthetic fixtures supply an explicit pre-normalized link,
+    // distinct from instruction-derived evidence; preserve that contract.
+    const supplied = track.migrationObservations.find(({value}) => value.layoutVersion === "synthetic-supplied" &&
+      value.programId === pool.poolProgramId && value.poolId === pool.poolId);
+    const decoded = destinations.size === 1 ? raw.find(({value}) =>
+      migrationDestination(value.programId) === pool.poolProgramId && value.poolId === pool.poolId &&
+      samePair(pool.poolEvidence.value, value) &&
+      (pool.poolEvidence.value.kind === "pool-initialization"
+        ? pool.poolEvidence.slot === value.slot && pool.poolEvidence.value.signature === value.signature
+        : pool.poolEvidence.slot >= value.slot)) : undefined;
+    const migrationEvidence = decoded ?? supplied;
+    return migrationEvidence ? {...pool, status: "linked", migrationEvidence} : pool;
+  });
+  // For instruction-only observations keep the existing generic pool fields
+  // available when a unique matching successor is established. Never replace
+  // a separately observed pool account or pretend an initialization decoded
+  // the pool state. Link evidence is the authoritative read-identity relation.
+  const linked = track.poolLinks.filter(pool => pool.status === "linked");
+  if (linked.length === 1 && track.poolId.status === "unknown" && track.tokenId.status === "observed") {
+    const pool = linked[0]!;
+    track.poolId = {...pool.poolEvidence, value: {chain: track.tokenId.value.chain, address: pool.poolId}};
+    track.poolProgramId = {...pool.poolEvidence, value: pool.poolProgramId};
+  }
 }
 function appendTrade(track: WorkingTrack, event: FixtureEvent, trade: TradeFact): void {
   const previous = track.tradeHistory.status === "observed" ? track.tradeHistory.value : [];
@@ -136,6 +253,7 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
         if (event.pool !== undefined && event.pool !== payload.address) throw new Error("Pool account/address mismatch");
         attachPool(track, event, payload.address);
         track.poolState = observed(event, decoded.value);
+        observePool(track, event, poolAccountEvidence(event, payload.address, decoded.value));
         track.swapState = decoded.swapState !== undefined ? observed(event, decoded.swapState) :
           unavailable(event, decoded.swapStateUnavailable ?? "No swap pause evidence in decoded pool");
       } else {
@@ -152,9 +270,24 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
       sameAddress(track.curveId, payload.fromCurve, event);
       track.curveId = observed(event, payload.fromCurve);
       attachPool(track, event, event.pool!);
+      track.migrationObservations.push(observed(event, {kind: "migration", layoutVersion: "synthetic-supplied",
+        programId: event.programId, slot: event.slot, signature: event.signature,
+        curveId: payload.fromCurve, poolId: event.pool!, baseMint: event.mint, quoteMint: null}));
       track.migrationTime = observed(event, new Date(event.blockTime * 1000).toISOString());
       track.stage = observed(event, "graduated");
       break;
+    case "venue-instruction": {
+      const result = decodeVenueInstruction(event, payload, venue);
+      if (result.status === "unsupported") {
+        unsupported(track, event, result.reason);
+      } else if (result.value.kind === "migration") {
+        track.migrationObservations.push(observed(event, result.value));
+      } else {
+        const {kind: _kind, ...identity} = result.value;
+        observePool(track, event, {...identity, kind: "pool-initialization"});
+      }
+      break;
+    }
     case "trade":
       appendTrade(track, event, { id: event.id, blockTime: event.blockTime,
         baseSize: payload.baseSize, quoteSize: payload.quoteSize, block0Fee: unknown(event.commitment),
@@ -206,6 +339,10 @@ export function projectEvents(source: EventSource, registry: VenueRegistry = cre
       projects.set(event.projectId, project);
     }
     fold(project[event.commitment], event, registry.get(event.programId));
+  }
+  for (const project of projects.values()) {
+    linkObservedPools(project.confirmed);
+    linkObservedPools(project.finalized);
   }
   return { synthetic: true, projects, streamCoverage };
 }

@@ -32,6 +32,7 @@ function damm(amount: bigint, wide: bigint) {
     creator: pubkey(data, 648, 0x55),
     liquidity: wide, sqrtPrice: MAX_U128 - wide,
     tokenAAmount: amount, tokenBAmount: MAX_U64 - amount, layoutVersion: 1,
+    poolStatus: { status: "unsupported", raw: 0xa5, reason: "Unknown DAMM v2 pool status" },
   };
   putU128(data, 360, expected.liquidity);
   putU128(data, 456, expected.sqrtPrice);
@@ -137,6 +138,26 @@ test("DAMM v2 pool_status does not stand in for the undocumented circuit-breaker
   const { data, expected } = damm(1n, 2n);
   for (const status of [0, 1]) {
     data[481] = status;
-    assert.deepEqual(decodeDammV2Pool(data), expected);
+    assert.deepEqual(decodeDammV2Pool(data), {
+      ...expected, poolStatus: { status: "observed", raw: status, value: status === 0 ? "enabled" : "disabled" },
+    });
+  }
+});
+
+test("DAMM v2 unknown pool_status values and undocumented layouts stay unsupported", () => {
+  const { data } = damm(1n, 2n);
+  data[481] = 0;
+  data[696] = 0;
+  assert.deepEqual(decodeDammV2Pool(data).poolStatus, { status: "observed", raw: 0, value: "enabled" });
+  for (const raw of [2, 255]) {
+    data[481] = raw;
+    assert.deepEqual(decodeDammV2Pool(data).poolStatus, { status: "unsupported", raw, reason: "Unknown DAMM v2 pool status" });
+  }
+  for (const version of [2, 255]) {
+    data[696] = version;
+    for (const raw of [0, 1, 255]) {
+      data[481] = raw;
+      assert.deepEqual(decodeDammV2Pool(data).poolStatus, { status: "unsupported", raw, reason: "Unknown DAMM v2 pool layout" });
+    }
   }
 });

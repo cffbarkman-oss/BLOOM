@@ -9,6 +9,7 @@ export type FixturePayload =
   | { readonly type: "account"; readonly accountKind: AccountKind; readonly address: string; readonly dataHex: string }
   | { readonly type: "stage"; readonly stage: Exclude<LaunchStage, "graduated"> }
   | { readonly type: "migration"; readonly fromCurve: string }
+  | { readonly type: "venue-instruction"; readonly dataHex: string; readonly accounts: readonly string[] }
   | { readonly type: "trade"; readonly baseSize: bigint; readonly quoteSize: bigint; readonly price?: number; readonly side?: "buy" | "sell" }
   | { readonly type: "pump-trade"; readonly dataHex: string }
   | { readonly type: "holders"; readonly snapshotReference: string;
@@ -78,6 +79,10 @@ export function assertFixtureEvent(event: EventEnvelope): asserts event is Fixtu
       return;
     case "migration":
       if (event.kind !== "graduation" || !text(event.pool) || !text(payload.fromCurve) || payload.fromCurve === event.pool) break;
+      return;
+    case "venue-instruction":
+      if ((event.kind !== "graduation" && event.kind !== "launch") || !hex(payload.dataHex) ||
+          !Array.isArray(payload.accounts) || !Array.from(payload.accounts).every(text)) break;
       return;
     case "trade":
       if (event.kind !== "trade" || typeof payload.baseSize !== "bigint" || payload.baseSize < 0n ||

@@ -2,17 +2,17 @@ import { isDeepStrictEqual } from "node:util";
 import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
 import { PUMPSWAP_PROGRAM_ID } from "@bark/pumpswap";
 import { METEORA_DBC_PROGRAM_ID, METEORA_DAMM_V2_PROGRAM_ID } from "@bark/bags";
-import { RAYDIUM_LAUNCHLAB_PROGRAM_ID } from "@bark/venues";
+import { RAYDIUM_LAUNCHLAB_PROGRAM_ID, RAYDIUM_CPMM_PROGRAM_ID } from "@bark/venues";
 import { canonicalEventId, dedupe, orderEvents, slotGaps, type EventEnvelope, type SlotRange } from "@bark/stream";
 import { evidence, type Evidence } from "@bark/evidence";
 import type { ProjectId } from "@bark/project";
 import { assertFixtureEvent, assertFixtureMetadata, type Commitment, type EventSource, type FixtureEvent, type FixtureObservation } from "./source.js";
-import { createVenueRegistry, type VenueDefinition } from "./accounts.js";
+import { createVenueRegistry, decodeVenueInstruction, type VenueDefinition } from "./accounts.js";
 import { holderFact } from "./holders.js";
 import { projectEvents, type Projection } from "./projection.js";
 import { discover, type DiscoveryRow } from "./discovery.js";
 
-export type ProgramDecoder = "pumpfun" | "pumpswap" | "meteora-dbc" | "meteora-damm-v2" | "raydium-launchlab";
+export type ProgramDecoder = "pumpfun" | "pumpswap" | "meteora-dbc" | "meteora-damm-v2" | "raydium-launchlab" | "raydium-cpmm";
 export interface ProgramConfig {
   readonly programId: string;
   readonly venue: ProgramDecoder;
@@ -26,6 +26,7 @@ const reference: readonly ProgramConfig[] = [
   {programId: METEORA_DBC_PROGRAM_ID, venue: "meteora-dbc", decoder: "meteora-dbc", enabled: true},
   {programId: METEORA_DAMM_V2_PROGRAM_ID, venue: "meteora-damm-v2", decoder: "meteora-damm-v2", enabled: true},
   {programId: RAYDIUM_LAUNCHLAB_PROGRAM_ID, venue: "raydium-launchlab", decoder: "raydium-launchlab", enabled: true},
+  {programId: RAYDIUM_CPMM_PROGRAM_ID, venue: "raydium-cpmm", decoder: "raydium-cpmm", enabled: true},
 ];
 const text = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -56,15 +57,12 @@ function registryEntries(registry: ProgramRegistry): readonly ProgramConfig[] {
   return entries;
 }
 
-export type DecoderFailureReason =
-  | "invalid-fixture-payload" | "venue-source-mismatch" | "unsupported-account-decoder"
-  | "unsupported-trade-decoder" | "unsupported-migration-destination"
-  | "account-decode-failed" | "trade-decode-failed" | "holder-decode-failed";
-const failureReasons: readonly DecoderFailureReason[] = [
+const failureReasons = [
   "invalid-fixture-payload", "venue-source-mismatch", "unsupported-account-decoder",
   "unsupported-trade-decoder", "unsupported-migration-destination", "account-decode-failed",
-  "trade-decode-failed", "holder-decode-failed",
-];
+  "trade-decode-failed", "holder-decode-failed", "unsupported-venue-instruction", "venue-instruction-decode-failed",
+] as const;
+export type DecoderFailureReason = typeof failureReasons[number];
 export type PipelineRecord =
   | { readonly sourceId: string; readonly event: FixtureEvent; readonly status: "decoded" }
   | { readonly sourceId: string; readonly event: FixtureObservation; readonly status: "quarantined"; readonly reason: DecoderFailureReason }
@@ -194,7 +192,7 @@ function matchingSource(config: ProgramConfig, event: FixtureObservation): boole
     case "pumpfun": return event.source === "pumpfun";
     case "pumpswap": return event.source === "pumpswap";
     case "meteora-dbc": case "meteora-damm-v2": return event.source === "meteora" || event.source === "bags";
-    case "raydium-launchlab": return event.source === "raydium";
+    case "raydium-launchlab": case "raydium-cpmm": return event.source === "raydium";
   }
 }
 /** Decode the supplied account/log with the same existing decoders the projector uses. A
@@ -227,6 +225,13 @@ export function decodePipelineEvent(sourceId: string, event: FixtureObservation,
       break;
     case "holders":
       try { holderFact(event, payload); } catch { return quarantine(sourceId, event, "holder-decode-failed"); }
+      break;
+    case "venue-instruction":
+      try {
+        if (decodeVenueInstruction(event, payload, venue).status === "unsupported") {
+          return quarantine(sourceId, event, "unsupported-venue-instruction");
+        }
+      } catch { return quarantine(sourceId, event, "venue-instruction-decode-failed"); }
       break;
     case "migration":
       if (venue?.role !== "pool") return quarantine(sourceId, event, "unsupported-migration-destination");
