@@ -19,39 +19,102 @@ import type {
   RiskFactor,
   TokenIdentity,
 } from "@bark/tokenpage";
-import type { DecodeFailure, FileEventStore } from "./store.js";
+import type { DecodeFailure, FileEventStore, HistoryGap } from "./store.js";
+
+/** A fetcher can attach evidence even when no transactions were available for delivery. */
+export interface FetchHistoryGap {
+  signature?: string;
+  slot: number | null;
+  reason: "fetch-unavailable" | "fetch-expired";
+  attempts?: number;
+}
+
+export type HistoryBatch = RpcTransaction[] & {
+  readonly historyGaps?: readonly FetchHistoryGap[];
+};
+
+export function unknownFetchGap(source: EventSource): HistoryGap {
+  return { source, slot: null, reason: "fetch-unavailable" };
+}
+
+/** Only identity and stable reason codes may be persisted, never provider exception text. */
+export function fetchEvidence(value: unknown, source: EventSource): HistoryGap[] {
+  if (typeof value !== "object" || value === null) return [];
+  const evidence = (value as { historyGaps?: unknown }).historyGaps;
+  if (evidence === undefined) return [];
+  if (!Array.isArray(evidence)) return [unknownFetchGap(source)];
+  return evidence.map((row: unknown): HistoryGap => {
+    if (typeof row !== "object" || row === null) return unknownFetchGap(source);
+    const gap = row as Partial<FetchHistoryGap>;
+    if ((gap.reason !== "fetch-unavailable" && gap.reason !== "fetch-expired") ||
+      (gap.signature !== undefined && (typeof gap.signature !== "string" || gap.signature.length === 0)) ||
+      (gap.slot !== null && (typeof gap.slot !== "number" || !Number.isSafeInteger(gap.slot) || gap.slot < 0)) ||
+      (gap.attempts !== undefined && (!Number.isSafeInteger(gap.attempts) || gap.attempts < 0))) {
+      return unknownFetchGap(source);
+    }
+    return {
+      source,
+      ...(gap.signature === undefined ? {} : { signature: gap.signature }),
+      slot: gap.slot,
+      reason: gap.reason,
+      ...(gap.attempts === undefined ? {} : { attempts: gap.attempts }),
+    };
+  });
+}
 
 export interface RunResult {
   stats: IndexStats & { stored: number; duplicates: number };
 }
 
+export interface RunOptions {
+  /** Total decoder attempts per transaction before quarantine. Defaults to two. */
+  maxDecodeAttempts?: number;
+}
+
+export function decodeAttemptLimit(options: RunOptions): number {
+  const attempts = options.maxDecodeAttempts ?? 2;
+  // Preparation is synchronous: never accept a practically unbounded retry loop.
+  if (!Number.isSafeInteger(attempts) || attempts < 1 || attempts > 10) {
+    throw new RangeError("maxDecodeAttempts must be an integer between 1 and 10");
+  }
+  return attempts;
+}
+
 /** Prepare a batch once, then retry its writes without re-running the decoder. */
 export function prepareRun(
   store: FileEventStore,
-  transactions: RpcTransaction[],
+  transactions: HistoryBatch,
   source: EventSource,
   decode: TradeDecoder,
+  options: RunOptions = {},
 ): () => RunResult {
+  const attempts = decodeAttemptLimit(options);
+  const fetchGaps = fetchEvidence(transactions, source);
   const failures: DecodeFailure[] = [];
   const { events, stats } = indexTransactions(transactions, {
     source,
     decode(tx) {
-      // Retry an ambiguous decoder exception once, at the transaction boundary. Never let an
+      // Retry an ambiguous decoder exception at the transaction boundary. Never let an
       // unsupported record hold up the rest of the batch indefinitely.
-      for (let attempt = 0; attempt < 2; attempt += 1) {
+      for (let attempt = 0; attempt < attempts; attempt += 1) {
         try {
           return decode(tx);
         } catch {
           // Preserve only refetchable identity and a stable reason, not arbitrary exception text.
         }
       }
-      failures.push({ source, signature: tx.signature, slot: tx.slot, reason: "decode-error", attempts: 2 });
+      failures.push({ source, signature: tx.signature, slot: tx.slot, reason: "decode-error", attempts });
       return { trades: [], reason: "decode-error" };
     },
   });
   let failuresRecorded = false;
+  let fetchGapsRecorded = false;
   return () => {
     // Do not acknowledge the fetched batch until both the gap evidence and events are written.
+    if (!fetchGapsRecorded) {
+      if (fetchGaps.length > 0) store.recordHistoryGaps(fetchGaps);
+      fetchGapsRecorded = true;
+    }
     if (!failuresRecorded) {
       store.recordDecodeFailures(failures);
       failuresRecorded = true;
@@ -64,11 +127,12 @@ export function prepareRun(
 /** Indexes one batch and persists it. Re-running the same batch is safe for trade records. */
 export function runOnce(
   store: FileEventStore,
-  transactions: RpcTransaction[],
+  transactions: HistoryBatch,
   source: EventSource,
   decode: TradeDecoder,
+  options: RunOptions = {},
 ): RunResult {
-  return prepareRun(store, transactions, source, decode)();
+  return prepareRun(store, transactions, source, decode, options)();
 }
 
 export interface PageInputs {

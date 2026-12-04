@@ -15,16 +15,18 @@
  *    not return before the write finished.
  */
 
-import { prepareRun } from "./runner.js";
-import type { FileEventStore } from "./store.js";
+import { decodeAttemptLimit, fetchEvidence, prepareRun, unknownFetchGap, type HistoryBatch, type RunOptions, type RunResult } from "./runner.js";
+import type { FileEventStore, HistoryGap, HistoryStatus } from "./store.js";
 import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
 
-export interface SchedulerOptions {
+export type SchedulerBatch = HistoryBatch;
+
+export interface SchedulerOptions extends RunOptions {
   store: FileEventStore;
   /** Fetches one batch, observing the signal when stopped. The caller owns pagination and provider
-   * cancellation; this loop owns retries. */
-  fetchBatch: (signal: AbortSignal) => Promise<RpcTransaction[]>;
+   * cancellation; this loop owns retries. Custom history fetchers must return finalized records. */
+  fetchBatch: (signal: AbortSignal) => Promise<SchedulerBatch>;
   decode: (transaction: RpcTransaction) => DecodedTrade[];
   source: EventSource;
   /** Delay between successful runs. */
@@ -48,6 +50,9 @@ export interface SchedulerStatus {
   /** Current delay before the next attempt. */
   nextDelayMs: number;
   lastError: string | null;
+  /** Optional for external status adapters; the reference scheduler always reports these. */
+  pendingTransactions?: number;
+  history?: HistoryStatus;
   /**
    * Counts from the most recent successful batch.
    *
@@ -69,7 +74,8 @@ export interface SchedulerStatus {
 }
 
 export interface SchedulerHandle {
-  /** Stop new work and request fetch cancellation. Do not write a late batch past a shutdown deadline. */
+  /** Stop new work and request fetch cancellation. Reject if a delivered batch is unpersisted.
+   * Do not write a late batch past a shutdown deadline. */
   stop(deadline?: AbortSignal): Promise<void>;
   status(): SchedulerStatus;
 }
@@ -102,6 +108,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   if (!validDelay(maxBackoffMs) || maxBackoffMs < options.intervalMs) {
     throw new RangeError("maxBackoffMs must be a valid timer delay at least intervalMs");
   }
+  const maxDecodeAttempts = decodeAttemptLimit(options);
   const controller = new AbortController();
   let stopDeadline: AbortSignal | undefined;
   const now = options.now ?? (() => Date.now());
@@ -116,8 +123,37 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   let lastError: string | null = null;
   let lastBatch: SchedulerStatus["lastBatch"] = null;
   let currentBatch: Promise<void> | null = null;
-  let pendingBatch: RpcTransaction[] | null = null;
+  let pendingBatch: SchedulerBatch | null = null;
+  let pendingFetchGaps: HistoryGap[] = [];
+  let pendingRejectedFetchGaps: HistoryGap[] = [];
+  let unknownFetchFailureRecorded = false;
+  let pendingMarkerRecorded = false;
   let pendingWrite: ReturnType<typeof prepareRun> | null = null;
+  let pendingResult: RunResult | null = null;
+
+  const pendingGaps = (): HistoryGap[] => [
+    ...(pendingBatch ?? []).map((tx): HistoryGap => ({
+      source: options.source,
+      signature: tx.signature,
+      slot: tx.slot,
+      reason: "unpersisted-batch",
+    })),
+    ...pendingFetchGaps,
+  ];
+  const persistPendingMarker = (): void => {
+    if (pendingMarkerRecorded) return;
+    const gaps = pendingGaps();
+    if (gaps.length === 0) return;
+    // The marker precedes decoding and writes. A reopened store sees interrupted work even
+    // when the provider's recent window has already advanced. It contains no transaction body.
+    options.store.recordPendingBatch(gaps);
+    pendingMarkerRecorded = true;
+  };
+  const persistRejectedFetchGaps = (): void => {
+    if (pendingRejectedFetchGaps.length === 0) return;
+    options.store.recordHistoryGaps(pendingRejectedFetchGaps);
+    pendingRejectedFetchGaps = [];
+  };
 
   const status = (): SchedulerStatus => ({
     running,
@@ -128,6 +164,8 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     lastSuccessAt,
     nextDelayMs,
     lastError,
+    pendingTransactions: pendingBatch?.length ?? 0,
+    history: options.store.historyStatus([...pendingGaps(), ...pendingRejectedFetchGaps]),
     lastBatch,
   });
 
@@ -135,17 +173,46 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     while (running) {
       const startedAt = now();
       try {
-        // A fetcher may only deliver a transaction once. Retain the batch until preparation
-        // and persistence succeed. A failed append retries the prepared writes, not decoding.
-        const batch = pendingBatch ??= await options.fetchBatch(controller.signal);
+        // Do not request new history until the currently known gap evidence is written.
+        persistRejectedFetchGaps();
+        // A fetcher may only deliver a transaction once. Retain the batch and its evidence until
+        // preparation and persistence succeed. A failed append retries writes, not decoding.
+        if (pendingBatch === null) {
+          try {
+            pendingBatch = await options.fetchBatch(controller.signal);
+          } catch (error) {
+            if (!controller.signal.aborted) {
+              const evidence = fetchEvidence(error, options.source);
+              if (evidence.length === 0 && !unknownFetchFailureRecorded) {
+                evidence.push(unknownFetchGap(options.source));
+                unknownFetchFailureRecorded = true;
+              }
+              pendingRejectedFetchGaps = evidence;
+              try { persistRejectedFetchGaps(); } catch {
+                // Retain gap evidence and retry before another poll. Keep the original fetch
+                // failure for the current diagnostic; a subsequent write failure is reported.
+              }
+            }
+            throw error;
+          }
+          unknownFetchFailureRecorded = false;
+          pendingFetchGaps = fetchEvidence(pendingBatch, options.source);
+        }
+        const batch = pendingBatch;
         if (stopDeadline?.aborted) {
-          pendingBatch = null;
-          pendingWrite = null;
+          // Do not write late work (including diagnostics) past the shutdown deadline.
+          // Retain its identity in status and reject stop instead of claiming it was persisted.
           break;
         }
-        if (batch.length > 0) {
-          const write = pendingWrite ??= prepareRun(options.store, batch, options.source, options.decode);
-          const result = write();
+        persistPendingMarker();
+        if (batch.length > 0 || pendingFetchGaps.length > 0) {
+          const write = pendingWrite ??= prepareRun(options.store, batch, options.source, options.decode, { maxDecodeAttempts });
+          pendingResult ??= write();
+        }
+        // Only remove the pending marker after successful event and gap persistence.
+        if (pendingMarkerRecorded) options.store.clearPendingBatch();
+        if (pendingResult !== null) {
+          const result = pendingResult;
           lastBatch = {
             seen: result.stats.seen,
             indexed: result.stats.indexed,
@@ -161,6 +228,9 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
         }
         pendingBatch = null;
         pendingWrite = null;
+        pendingResult = null;
+        pendingFetchGaps = [];
+        pendingMarkerRecorded = false;
         runs += 1;
         consecutiveFailures = 0;
         nextDelayMs = options.intervalMs;
@@ -205,6 +275,19 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
       controller.abort();
       // awaiting the loop lets an in-flight batch finish writing before stop resolves
       await currentBatch;
+      if (!stopDeadline?.aborted) {
+        try {
+          persistRejectedFetchGaps();
+          persistPendingMarker();
+        } catch {
+          // A store failure must not turn lost pending work into a successful shutdown.
+          // Keep it in memory status even if the diagnostic cannot be persisted.
+          throw new Error("indexer stopped with unpersisted history evidence");
+        }
+      }
+      if (pendingGaps().length > 0 || pendingRejectedFetchGaps.length > 0) {
+        throw new Error("indexer stopped with unpersisted history");
+      }
     },
   };
 }

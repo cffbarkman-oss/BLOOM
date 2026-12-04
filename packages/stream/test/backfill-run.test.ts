@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { BackfillProgress } from "../src/backfill-progress.js";
 import { runBackfill, type BackfillSink } from "../src/backfill-run.js";
-import { mergeBackfill } from "../src/backfill.js";
+import { mergeBackfill, mergeBackfillWithConflicts, ReplayConflictError, type ReplayConflict } from "../src/backfill.js";
 
 test("the loop fetches every batch, saves after each, and a second run has nothing to do", async () => {
   const progress = new BackfillProgress();
@@ -150,4 +150,27 @@ test("restart between event and checkpoint commits replays the batch without dup
   assert.deepEqual(JSON.parse(await readFile(eventsPath, "utf8")), expected);
   const restarted = BackfillProgress.fromJSON(JSON.parse(await readFile(progressPath, "utf8")));
   assert.equal((await runBackfill(gaps, restarted, provider, sink)).planned, 0);
+});
+
+test("contradictory replay records a conflict without marking its range covered", async () => {
+  const first = { id: "synthetic:0", slot: 1, transactionIndex: 4, payload: { synthetic: true } };
+  const incoming = { ...first, transactionIndex: 5 };
+  const progress = new BackfillProgress();
+  const stored = [first];
+  const conflicts: ReplayConflict[] = [];
+  let saves = 0;
+  const result = await runBackfill([{ from: 1, to: 1 }], progress, async () => [incoming], {
+    commitEvents: events => {
+      const merged = mergeBackfillWithConflicts(stored, events);
+      conflicts.push(...merged.conflicts);
+      if (merged.conflicts.length > 0) throw new ReplayConflictError(merged.conflicts);
+    },
+    saveProgress: () => { saves += 1; },
+  });
+  assert.deepEqual(stored, [first]);
+  assert.deepEqual(conflicts, [{ id: first.id, fields: ["/transactionIndex"], firstSlot: 1, incomingSlot: 1 }]);
+  assert.equal(result.completed, 0);
+  assert.match(result.failed?.error ?? "", /conflicting replay/);
+  assert.equal(saves, 0);
+  assert.deepEqual(progress.toJSON(), []);
 });

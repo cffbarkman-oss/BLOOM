@@ -6,7 +6,7 @@ indexer reads, and an **injected fetch** so every test runs offline.
 ~~~ts
 getSignaturesForAddress({ url, address, limit, before, fetchImpl })
 getTransaction({ url, signature, fetchImpl })
-createRpcFetcher({ url, address, fetchImpl, limit, remember })
+createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxReadAttempts, metadataTimeoutMs })
 ~~~
 
 ---
@@ -22,6 +22,8 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember })
 | non-JSON body → refused rather than parsed loosely | fixture |
 | the fetcher returns each signature once, oldest slots first | fixture |
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
+| null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
+| bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
 | **a live node answering** | **not tested** - and it is the declared claim `live-indexer` |
 
 That last row is the point of the split. The client is verified; the network is the remaining unknown,
@@ -32,18 +34,47 @@ and it is named in `docs/unverified.json` rather than implied.
 ## The poll is a window, and it says so
 
 `createRpcFetcher` is a **recent-window poll**: recent finalized signatures, fetch the unseen ones,
-remember what it has seen. If the process is down longer than the window, those transactions are missed.
+remember what it has delivered. If the process is down longer than the window, transactions may be
+missed; even a successful poll cannot certify completeness.
 
 All history reads explicitly request `finalized` commitment (signatures, transactions, version samples
 and blocks). This trades confirmation latency for canonical history: the append-only event store
 cannot roll back provisional trades. Custom fetchers feeding that store must also provide finalized
 history. Existing stores populated from non-final history are not repaired automatically; rebuild
-them from finalized history if necessary.
+them from finalized history if necessary. A commitment request is not independent evidence that the
+provider returned a consistent finalized listing/transaction pair. The transaction's slot is used for
+the delivered observation; contradictory same-occurrence history must remain unknown, not corrected
+by overwriting an older row (see [replay contract](replay-contract.md)).
+
+Previously listed unresolved signatures are retried independently of the latest window. The first
+ambiguous transaction-read exception may still reject the poll rather than acknowledge a partial
+delivery, but queued identities are retained for retry. Subsequent retry failures cannot indefinitely
+hold unrelated transactions back. Null results and read errors are not delivered records. The queue
+retains up to `maxUnresolved` signatures (default 1,000, oldest first); each is retried until
+`maxReadAttempts` failed reads (default 3). Overflow and exhausted retries emit explicit expiry evidence;
+bounded expiry tombstones suppress repeated requests until forgotten. Neither expiry nor eviction
+marks a transaction as seen.
+
+`fetchBatch()` returns the ordinary transaction array, with optional non-enumerable `historyGaps`
+metadata (`signature`, `slot`, `reason: "fetch-unavailable" | "fetch-expired"`, `attempts`).
+Even an empty batch may carry gaps. An initial rejected transaction poll also carries gap metadata
+on its error, including the identities whose successful delivery was deferred. The scheduler inspects
+and persists it before acknowledging the batch. Callers forwarding the array must not silently
+discard its metadata (e.g. by spreading the array). `fetcher.status()` reports a current unresolved
+count, cumulative expiry count, known unknown slot intervals from the retained cache, and
+`unknownExtent: true`. These caches are process-local; eventual durable gap evidence is the sink's
+responsibility. An expiry tombstone eviction or later successful fetch does not prove complete history.
 
 For each distinct fetched slot, the poll also makes one best-effort `getBlock` request for
 signatures only. A signature's position in that full block becomes `transactionIndex`; its position
 in the address window does not. If the block or signature is unavailable, the position remains
 unknown. The indexer uses this metadata to order events, independently of delivery order.
+Optional block and version-sample work shares one `metadataTimeoutMs` deadline per poll (default
+2,000ms, starting with the first optional request). Expiry aborts that work and leaves missing
+positions/versions unknown; the ready transactions can still be returned if an asynchronous provider
+ignores cancellation. The deadline does not preempt synchronous JavaScript or bound the required
+signature-list and JSON transaction reads. Outer cancellation still rejects the poll without marking
+transactions as delivered.
 
 A complete backfill needs `before` pagination and a cursor that survives restarts. That is deployment
 work, and the mnemonic for this repository applies: **a limitation stated is a limitation, a limitation

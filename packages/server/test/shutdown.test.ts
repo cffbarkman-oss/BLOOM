@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FileEventStore } from "@bark/runner";
+import { FileEventStore, startScheduler } from "@bark/runner";
 import { createServer } from "../src/server.js";
 import { closeGracefully } from "../src/shutdown.js";
 
@@ -165,6 +165,43 @@ test("indexer stop failure does not prevent HTTP shutdown", async () => {
     assert.equal("indexerStatus" in result && result.indexerStatus, "failed");
     assert.deepEqual(calls, ["close", "idle"]);
   }
+});
+
+test("AUD-015: stopping a real scheduler during failed append backoff is not a successful shutdown", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "bark-shutdown-synthetic-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const file = join(root, "events.synthetic.jsonl");
+  const events = new FileEventStore(file);
+  mkdirSync(file); // append cannot succeed
+  let backoff!: () => void;
+  const sleeping = new Promise<void>((resolve) => { backoff = resolve; });
+  const record = {
+    synthetic: true,
+    signature: "fixture-unpersisted",
+    slot: 17,
+    blockTime: 1_700_000_000,
+    transaction: { message: { accountKeys: ["fixture-mint"] } },
+    meta: { err: null },
+  };
+  const indexer = startScheduler({
+    store: events,
+    source: "pumpfun",
+    intervalMs: 10,
+    fetchBatch: async () => [record],
+    decode: () => [{ mint: "fixture-mint", price: 1, baseSize: 1n, quoteSize: 1n }],
+    sleep: () => { backoff(); return new Promise<void>(() => {}); },
+  });
+  await sleeping;
+  assert.equal(indexer.status().runs, 0);
+  assert.equal(indexer.status().failures, 1);
+  const { server } = stubServer([]);
+  const time = clock();
+  const result = await closeGracefully(server, { indexer, timeoutMs: 100, now: time.now, sleep: time.sleep });
+  assert.equal(result.drained, true);
+  assert.equal(result.stoppedIndexer, false);
+  assert.equal(result.indexerStatus, "failed");
+  assert.equal(indexer.status().pendingTransactions, 1);
+  assert.deepEqual(indexer.status().history?.unknownIntervals, [{ from: 17, to: 17, status: "unknown" }]);
 });
 
 test("invalid shutdown timeouts are rejected before shutdown begins", async () => {

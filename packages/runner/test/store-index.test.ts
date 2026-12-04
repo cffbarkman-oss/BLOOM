@@ -16,8 +16,10 @@ function path(): string {
 }
 
 function trade(id: string, mint: string, slot: number, index: number): EventEnvelope {
+  const signature = id.split(":")[0]!;
   return {
-    id,
+    id: id.includes(":") ? id : signature + ":pumpfun:trade:" + index,
+    signature,
     kind: "trade",
     source: "pumpfun",
     mint,
@@ -231,13 +233,13 @@ test("lastEvent is the most recent without copying the array", () => {
   const store = new FileEventStore(path());
   assert.equal(store.lastEvent(), undefined);
   store.append([trade("a", MINT_A, 1, 0), trade("b", MINT_A, 2, 0)]);
-  assert.equal(store.lastEvent()?.id, "b");
+  assert.equal(store.lastEvent()?.id, "b:pumpfun:trade:0");
 });
 
 test("non-trade events are not in the mint index", () => {
   const store = new FileEventStore(path());
   store.append([
-    { id: "g", kind: "graduation", source: "pumpfun", mint: MINT_A, slot: 1, index: 0, blockTime: 1, payload: {} } as EventEnvelope,
+    { id: "g:pumpfun:graduation:0", signature: "g", kind: "graduation", source: "pumpfun", mint: MINT_A, slot: 1, index: 0, blockTime: 1, payload: {} },
     trade("t", MINT_A, 2, 0),
   ]);
   assert.equal(store.size(), 2);

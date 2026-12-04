@@ -168,12 +168,12 @@ fabricated baseline would turn the next honest reading into a false alert, which
 Library polls serialize across overlapping requests. The observation timestamp is the caller's round
 time in seconds; an older timestamp cannot replace a newer baseline.
 
-The script demonstrates all three paths:
+The script distinguishes cold-start, restored and unreadable state:
 
 ```
 state written to /tmp/watch2.json
 skipped 1 invalid state entries
-state file unreadable; starting from cold baselines
+liquidity-watch: state file unreadable; existing baselines left untouched
 ```
 
 Seven tests cover the watcher, including the round-trip and a state object with two bad entries and one good
@@ -190,8 +190,11 @@ than pretending the liquidity is zero.
 The state file is the same JSON the watcher round-trips, so a scheduled script and a manual check share baselines.
 Only one writer may use a state file at a time. Both commands acquire a sibling `<state>.lock` directory
 (at the resolved state path) before reading baselines, and atomically replace the state file when saving.
-The script holds ownership for its entire run, including intervals between rounds. An overlapping command
-exits nonzero with a lock diagnostic; retry after the owner finishes. An abrupt exit can leave the lock
+The script holds ownership for its entire run, including intervals between rounds. Reads (including body parsing)
+are bounded by `--request-timeout-ms` (default 15000). SIGINT and SIGTERM cancel pending reads or sleeps,
+discard an interrupted partial round, release the lock and exit nonzero while retaining the last saved round.
+Unreadable existing script state is an error, not a cold start; a missing file is a cold start.
+An overlapping command exits nonzero with a lock diagnostic; retry after the owner finishes. An abrupt exit can leave the lock
 directory behind: only after confirming no writer is running, remove that directory (including any staged
 file) and retry. Locks are never automatically stolen, and the last successfully saved state remains usable.
 

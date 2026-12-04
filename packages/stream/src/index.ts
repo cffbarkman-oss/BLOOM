@@ -12,3 +12,4 @@ export * from "./benchmark.js";
 export * from "./backfill.js";
 export * from "./backfill-progress.js";
 export * from "./backfill-run.js";
+export * from "./replay-merge.js";

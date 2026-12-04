@@ -113,3 +113,37 @@ not just the flags on these individual findings, was checked. In particular,
 AUD-112 remains out of scope (fee/reward unit naming; F16). See the
 [prompt 19 handoff](../handoff/wave2-19-audit-lows-crosscutting.md) and
 [frontier TODO registry](../frontier-todos.md).
+
+## Prompt 20 — durability, replay and incomplete read history
+
+Starting from `de8cb41` on `build/wave2-2026-12`. Status here concerns the
+named residuals and local offline regression coverage, not independent
+review, production qualification or economic reconciliation. Reviewed
+`FIX-STATUS.md` and the original AUD fix commit logs before extending
+the existing fixes.
+
+| ID | Status | Commit | Regression / remaining work |
+| --- | --- | --- | --- |
+| AUD-001 | Residual addressed | wave2-20 (runner pending) | Bounded read retries preserve outstanding signatures across window advancement; scheduler retains pending batches and persists their identity/gap evidence before writes, with explicit non-success on unpersisted shutdown. RPC, runner durability and integration fetch-history synthetic tests. |
+| AUD-005 | Residual addressed | wave2-20 (runner pending) | Separate bounded unresolved queue, expiry/eviction diagnostics, retry of null records even after leaving the current signature window. RPC replay-durability tests and integration gap journal. |
+| AUD-015 | Residual addressed | wave2-20 (runner pending) | Failed append during scheduler backoff cannot report a successful stop; combined shutdown test and restart with advanced signature window. Late deliveries cannot write past deadline. |
+| AUD-016 | Read-path residual addressed; F17 KEEP unchanged | wave2-20 (runner pending) | Compatible backfill/store enrichment and conflict evidence, bounded optional metadata, chart and health ordering-uncertainty reports; stream property tests, RPC timeout and store reopen tests. No keeper adapter changes. |
+| AUD-017 | Residual addressed | wave2-20 (runner pending) | Canonical occurrence keys, compatible legacy aliasing, distinct same-raw-ID occurrences reachable through newest-first cursor pagination; documented legacy/decoder migration. |
+| AUD-018 | Residual addressed | wave2-20 (runner pending) | Finalized-only bundled read policy retained; conflicting legacy slot stays first accepted with unknown intervals and unverified finality. Rebuild rather than retroactively certify provisional data. |
+| AUD-063 | Residual addressed | wave2-20 (runner pending) | Validated restored envelopes before dedupe; malformed-row counts and unknown extent/slot diagnostics, valid neighbors preserved, canonical pagination. |
+| AUD-129 | Residual addressed | wave2-20 (runner pending) | Checked persisted identity/ordinal and exact stored amount representation; regression for fractional ordinal, missing and malformed identity. |
+| AUD-150 | Residual addressed | wave2-20 (runner pending) | Configurable bounded decoder attempts with quarantine; written gap evidence survives later healthy poll and reopened store, visible in health. |
+| AUD-154 | Named fix retained; script lifecycle residual addressed | wave2-20 (runner pending) | Existing shared exclusive-state lock retained; new overlapping script writers, stalled body, unreadable state and orderly SIGTERM/retry regressions. Abrupt exit may require documented manual lock recovery. |
+
+All histories remain explicitly unknown as to completeness; persisted
+observation envelopes do not establish finality. Recent-window reads
+cannot discover every missed interval, and ordinary single-writer file
+I/O does not prove power-loss durability. Gap evidence is conservative,
+not auto-cleared by a later success; replay/rebuild and independent
+review are required before adopting history. See
+[replay contract](../replay-contract.md),
+[runner](../runner.md), [RPC client](../rpc-client.md), and
+[prompt 20 handoff](../handoff/wave2-20-audit-durability-replay.md).
+The protected keeper-facing market adapter remains unchanged under the
+[prompt 14 F17 decision](../handoff/wave2-14-integrate-wave1-and-audit.md)
+and is not certified by these read-path tests.

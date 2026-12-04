@@ -58,7 +58,7 @@ was the step between a gap and a request, and it is now pure logic in packages/s
   default), sorts them, and refuses inverted, negative or non-integer ranges.
 - `missingSlotCount(gaps)` reports how many slots are actually missing, so a scheduler can decide whether a
   backfill is worth starting.
-- `mergeBackfill(live, backfilled)` collapses replayed events by id and returns a slot-ordered set.
+- `mergeBackfill(live, backfilled)` collapses compatible canonical occurrences, retaining known fields, and returns a slot-ordered set. It throws on contradiction; `mergeBackfillWithConflicts` returns first-accepted events and explicit diagnostics for a sink to record. See [the replay contract](../replay-contract.md).
 
 Three tests pin the split arithmetic, the range refusals and the merge. Nothing here opens a network
 connection: a live integration still needs a provider query per batch and a rate budget - the same pacing

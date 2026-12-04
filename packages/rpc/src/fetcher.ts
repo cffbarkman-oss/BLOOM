@@ -39,6 +39,7 @@ export type FetchLike = (url: string, init: { method: string; headers: Record<st
 /** Backwards-compatible typed RPC classification over the common read transport error. */
 export class RpcError extends ReadTransportError {
   public override readonly name = "RpcError";
+  declare readonly historyGaps?: readonly RpcHistoryGap[];
 }
 
 interface RpcReadOptions {
@@ -235,6 +236,12 @@ export interface RpcFetcherOptions {
   limit?: number;
   /** How many signatures to remember, so a poll does not refetch them. */
   remember?: number;
+  /** Maximum outstanding transaction signatures retained between polls. Default 1000. */
+  maxUnresolved?: number;
+  /** Total read attempts for one unresolved signature before expiry. Default 3. */
+  maxReadAttempts?: number;
+  /** Shared deadline for optional version/block metadata within a poll. Default 2000ms. */
+  metadataTimeoutMs?: number;
   /**
    * Check the wire format of one transaction in N by fetching it a second time as base64.
    * Zero disables sampling. A sample is a measurement of the stream, not a property of each trade.
@@ -242,10 +249,79 @@ export interface RpcFetcherOptions {
   versionSampleEvery?: number;
 }
 
+/** Refetchable evidence of unknown history, not a failed on-chain transaction. */
+export interface RpcHistoryGap {
+  signature: string;
+  slot: number;
+  reason: "fetch-unavailable" | "fetch-expired";
+  attempts: number;
+}
+
+/** Diagnostics are separate from the delivered transactions (including for an empty batch). */
+export type RpcFetchBatch = RpcTransactionLike[] & { readonly historyGaps?: readonly RpcHistoryGap[] };
+
+export interface RpcFetcherStatus {
+  unresolved: number;
+  /** Number of expirations/evictions, including those whose details no longer fit the bounded cache. */
+  expired: number;
+  unknownIntervals: Array<{ from: number; to: number; status: "unknown" }>;
+  /** The recent-window fetcher cannot certify the extent/completeness of history. */
+  unknownExtent: true;
+}
+
 export interface RpcFetcher {
-  fetchBatch(signal?: AbortSignal): Promise<RpcTransactionLike[]>;
+  fetchBatch(signal?: AbortSignal): Promise<RpcFetchBatch>;
   /** Signatures seen so far, for an operator to inspect. */
   seen(): number;
+  status(): RpcFetcherStatus;
+}
+
+interface PendingRead {
+  signature: string;
+  slot: number;
+  attempts: number;
+}
+
+function gap(entry: PendingRead, reason: RpcHistoryGap["reason"]): RpcHistoryGap {
+  return { signature: entry.signature, slot: entry.slot, reason, attempts: entry.attempts };
+}
+
+function withGaps<T extends object>(value: T, gaps: RpcHistoryGap[]): T {
+  // Preserve the array/error's wire format. In-process read consumers explicitly inspect this
+  // non-enumerable evidence before acknowledging a delivery, even when the array is empty.
+  if (gaps.length > 0) Object.defineProperty(value, "historyGaps", { value: gaps });
+  return value;
+}
+
+/** Bound optional work for the entire poll, including a fetch/body reader that ignores abort. */
+function metadataBudget(timeoutMs: number, parent?: AbortSignal) {
+  const timeout = new AbortController();
+  const signal = parent === undefined ? timeout.signal : AbortSignal.any([parent, timeout.signal]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    async read<T>(operation: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
+      parent?.throwIfAborted();
+      if (timeout.signal.aborted) return undefined;
+      timer ??= setTimeout(() => timeout.abort(), timeoutMs);
+      let abort!: () => void;
+      const stopped = new Promise<never>((_, reject) => {
+        abort = () => reject(signal.reason);
+        signal.addEventListener("abort", abort, { once: true });
+      });
+      try {
+        return await Promise.race([operation(signal), stopped]);
+      } catch {
+        // An optional metadata timeout is not a failed transaction. An outer cancellation is.
+        parent?.throwIfAborted();
+        return undefined;
+      } finally {
+        signal.removeEventListener("abort", abort);
+      }
+    },
+    close() {
+      clearTimeout(timer);
+    },
+  };
 }
 
 /**
@@ -260,11 +336,53 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   const seen = new Set<string>();
   const order: string[] = [];
   const remember = options.remember ?? 5_000;
+  const maxUnresolved = options.maxUnresolved ?? 1_000;
+  const maxReadAttempts = options.maxReadAttempts ?? 3;
+  const metadataTimeoutMs = options.metadataTimeoutMs ?? 2_000;
+  if (!Number.isSafeInteger(remember) || remember < 0) throw new RangeError("remember must be a nonnegative safe integer");
+  if (!Number.isSafeInteger(maxUnresolved) || maxUnresolved < 1) throw new RangeError("maxUnresolved must be a positive safe integer");
+  if (!Number.isSafeInteger(maxReadAttempts) || maxReadAttempts < 1) throw new RangeError("maxReadAttempts must be a positive safe integer");
+  if (!Number.isSafeInteger(metadataTimeoutMs) || metadataTimeoutMs < 1 || metadataTimeoutMs > 2_147_483_647) {
+    throw new RangeError("metadataTimeoutMs must be a positive integer timer delay");
+  }
   const sampleEvery = Math.max(0, Math.trunc(options.versionSampleEvery ?? 0));
   let sampled = 0;
   let inFlight: Promise<void> = Promise.resolve();
+  let pending = new Map<string, PendingRead>();
+  const expired = new Map<string, RpcHistoryGap>();
+  let expiredCount = 0;
+  let rejectedTransactionPoll = false;
 
-  const poll = async (signal?: AbortSignal): Promise<RpcTransactionLike[]> => {
+  const status = (): RpcFetcherStatus => {
+    const slots = [...new Set([...pending.values(), ...expired.values()].map((entry) => entry.slot))].sort((a, b) => a - b);
+    const unknownIntervals: RpcFetcherStatus["unknownIntervals"] = [];
+    for (const slot of slots) {
+      const last = unknownIntervals[unknownIntervals.length - 1];
+      if (last !== undefined && slot - last.to <= 1) last.to = slot;
+      else unknownIntervals.push({ from: slot, to: slot, status: "unknown" });
+    }
+    return { unresolved: pending.size, expired: expiredCount, unknownIntervals, unknownExtent: true };
+  };
+
+  const retainPending = (stage: Map<string, PendingRead>, newlyExpired: RpcHistoryGap[]): RpcHistoryGap[] => {
+    // Keep the oldest outstanding signatures. If the bound is exhausted, record rather than
+    // silently forget an evicted signature; a later window or explicit backfill can recover it.
+    const sorted = [...stage.values()].sort((a, b) => a.slot - b.slot);
+    pending = new Map(sorted.slice(0, maxUnresolved).map((entry) => [entry.signature, entry]));
+    for (const entry of sorted.slice(maxUnresolved)) newlyExpired.push(gap(entry, "fetch-expired"));
+    for (const entry of newlyExpired) {
+      expired.set(entry.signature, entry);
+      expiredCount = Math.min(Number.MAX_SAFE_INTEGER, expiredCount + 1);
+    }
+    // Remember bounded expiry tombstones independently of successful deliveries. If details
+    // fall out of this cache, the cumulative count and unknown extent survive.
+    while (expired.size > Math.max(remember, maxUnresolved)) {
+      expired.delete(expired.keys().next().value!);
+    }
+    return [...pending.values()].map((entry) => gap(entry, "fetch-unavailable")).concat(newlyExpired);
+  };
+
+  const poll = async (signal?: AbortSignal): Promise<RpcFetchBatch> => {
     const signatures = await getSignaturesForAddress({
       url: options.url,
       address: options.address,
@@ -274,27 +392,59 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       signal,
     });
 
-    const pending = new Set<string>();
-    const fresh = signatures.filter((entry) => {
-      if (seen.has(entry.signature) || pending.has(entry.signature)) return false;
-      pending.add(entry.signature);
-      return true;
-    }).reverse();
-    const transactions: RpcTransactionLike[] = [];
+    const stage = new Map(pending);
+    for (const entry of [...signatures].reverse()) {
+      if (seen.has(entry.signature) || expired.has(entry.signature) || stage.has(entry.signature)) continue;
+      stage.set(entry.signature, { signature: entry.signature, slot: entry.slot, attempts: 0 });
+    }
+    const candidates = [...stage.values()].sort((a, b) => a.slot - b.slot);
+    const newlyExpired: RpcHistoryGap[] = [];
+    const transactions: RpcFetchBatch = [];
     let batchSampled = sampled;
-    for (const entry of fresh) {
-      const transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, debug: options.debug, signal });
-      if (transaction !== null) {
+    const metadata = metadataBudget(metadataTimeoutMs, signal);
+    const failedRead = (entry: PendingRead) => {
+      const failed = { ...entry, attempts: entry.attempts + 1 };
+      if (failed.attempts >= maxReadAttempts) {
+        stage.delete(entry.signature);
+        newlyExpired.push(gap(failed, "fetch-expired"));
+      } else {
+        stage.set(entry.signature, failed);
+      }
+      return failed;
+    };
+    try {
+      for (const entry of candidates) {
+        let transaction: RpcTransactionLike | null;
+        try {
+          transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, debug: options.debug, signal });
+        } catch (error) {
+          signal?.throwIfAborted();
+          const failed = failedRead(entry);
+          // Keep the original all-or-nothing behavior for a first ambiguous transport
+          // failure, but retain *all* listed candidates even if the window advances.
+          // On retry, isolate still-unavailable items so unrelated transactions proceed.
+          if (!rejectedTransactionPoll && failed.attempts === 1 && failed.attempts < maxReadAttempts) {
+            rejectedTransactionPoll = true;
+            const gaps = retainPending(stage, newlyExpired);
+            throw error instanceof Error ? withGaps(error, gaps) : error;
+          }
+          continue;
+        }
+        if (transaction === null) {
+          failedRead(entry);
+          continue;
+        }
         // one extra request in N, and the value is labelled as a sample rather than a census
         if (sampleEvery > 0 && batchSampled % sampleEvery === 0) {
           batchSampled += 1;
           try {
-            const { result: raw } = await call({ ...options, signal }, {
+            const sample = await metadata.read((optionalSignal) => call({ ...options, signal: optionalSignal }, {
               jsonrpc: "2.0",
               id: 1,
               method: "getTransaction",
               params: [entry.signature, { encoding: "base64", maxSupportedTransactionVersion: 1, commitment: HISTORY_COMMITMENT }],
-            });
+            }));
+            const raw = sample?.result;
             if (isReadRecord(raw) && Array.isArray(raw.transaction) && typeof raw.transaction[0] === "string") {
               const bytes = Uint8Array.from(Buffer.from(raw.transaction[0], "base64"));
               transaction.version = detectTransactionVersion(bytes).version;
@@ -308,28 +458,32 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         }
         transactions.push(transaction);
       }
-    }
-    // One block lookup per slot per poll, even for a single transaction: others from the
-    // same slot may arrive in later polls. Keep block lookups local to each poll.
-    const bySlot = new Map<number, RpcTransactionLike[]>();
-    for (const transaction of transactions) {
-      const group = bySlot.get(transaction.slot);
-      if (group === undefined) bySlot.set(transaction.slot, [transaction]);
-      else group.push(transaction);
-    }
-    for (const [slot, group] of bySlot) {
-      const positions = await getBlockPositions({ url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal });
-      if (positions === undefined) continue;
-      for (const transaction of group) {
-        const index = positions.get(transaction.signature);
-        if (index !== undefined) transaction.transactionIndex = index;
+      // One block lookup per slot per poll, even for a single transaction: others from the
+      // same slot may arrive in later polls. Keep block lookups local to each poll.
+      const bySlot = new Map<number, RpcTransactionLike[]>();
+      for (const transaction of transactions) {
+        const group = bySlot.get(transaction.slot);
+        if (group === undefined) bySlot.set(transaction.slot, [transaction]);
+        else group.push(transaction);
       }
+      for (const [slot, group] of bySlot) {
+        const positions = await metadata.read((optionalSignal) => getBlockPositions({
+          url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal: optionalSignal,
+        }));
+        if (positions === undefined) continue;
+        for (const transaction of group) {
+          const index = positions.get(transaction.signature);
+          if (index !== undefined) transaction.transactionIndex = index;
+        }
+      }
+    } finally {
+      metadata.close();
     }
-    // Commit poll state only when the whole batch is ready to return. If any fetch throws,
-    // the next poll must still be able to deliver the transactions fetched before the failure.
-    // A null result stays eligible for retry while its signature is in the recent window.
+    // Only mark successful deliveries seen; expiry is explicit gap evidence, not a deliverable
+    // transaction. On cancellation no staged deliveries or attempt changes are committed.
     signal?.throwIfAborted();
     for (const transaction of transactions) {
+      stage.delete(transaction.signature);
       seen.add(transaction.signature);
       order.push(transaction.signature);
     }
@@ -338,15 +492,17 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
       const evicted = order.shift();
       if (evicted !== undefined) seen.delete(evicted);
     }
-    return transactions;
+    rejectedTransactionPoll = false;
+    return withGaps(transactions, retainPending(stage, newlyExpired));
   };
 
   return {
     seen: () => seen.size,
+    status,
     /** Serialize reads per fetcher; each caller gets its own result, rather than
      * duplicate deliveries. A failed or cancelled poll does not poison the queue.
      * A queued abort is checked before any provider work starts. */
-    fetchBatch(signal?: AbortSignal): Promise<RpcTransactionLike[]> {
+    fetchBatch(signal?: AbortSignal): Promise<RpcFetchBatch> {
       const batch = inFlight.then(() => poll(signal));
       inFlight = batch.then(() => undefined, () => undefined);
       return batch;

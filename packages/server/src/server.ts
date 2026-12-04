@@ -18,7 +18,7 @@ import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
-import { compareEvents } from "@bark/stream";
+import { canonicalEventId, compareEvents } from "@bark/stream";
 import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
 import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
@@ -313,6 +313,9 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
   if (path === "/health") {
     const indexerStatus = ctx.indexer?.status() ?? null;
+    const history = indexerStatus?.history ?? store.historyStatus();
+    const knownCoverageProblem = history.unknownExtent || history.unknownIntervals.length > 0 ||
+      history.malformedRows > 0 || history.conflicts > 0 || history.quarantined > 0;
     const lagSeconds =
       indexerStatus?.lastSuccessAt == null
         ? null
@@ -321,8 +324,10 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       res,
       200,
       {
-        status: indexerStatus !== null && indexerStatus.consecutiveFailures > 0 ? "degraded" : "ok",
+        status: knownCoverageProblem || (indexerStatus !== null && indexerStatus.consecutiveFailures > 0) ? "degraded" : "ok",
         events: store.size(),
+        // Successful polling and liveness are distinct from complete or canonical history.
+        history,
         lastEventAt: store.lastEvent()?.blockTime ?? null,
         // null means "no indexer here", not "indexer healthy": the two must not look alike
         indexer:
@@ -338,6 +343,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
                 lastError: indexerStatus.lastError == null ? null : "internal",
                 // the pipeline's own diagnostics, where an operator looks first
                 lastBatch: indexerStatus.lastBatch,
+                pendingTransactions: indexerStatus.pendingTransactions ?? null,
               },
       },
       headers,
@@ -359,7 +365,13 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       .snapshot()
       .filter((event) => event.kind === "trade" && (mint === undefined || event.mint === mint))
       .sort((a, b) => compareEvents(b, a));
-    json(res, 200, paginate(events, limitParam, cursor, path), headers);
+    // The display ID on a legacy row need not be unique. Page by the canonical occurrence
+    // instead, retaining the original event envelope on the wire. Old raw-ID cursors are
+    // stale positions and restart at the first page.
+    const { items, nextCursor } = paginate(events.map(event => ({
+      id: canonicalEventId(event), event,
+    })), limitParam, cursor, path);
+    json(res, 200, { items: items.map(item => item.event), ...(nextCursor === undefined ? {} : { nextCursor }) }, headers);
     return;
   }
 
@@ -376,7 +388,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       return;
     }
     const candles = buildCandles(store.tradesFor(mint), interval);
-    json(res, 200, { mint, interval, candles }, headers);
+    json(res, 200, { mint, interval, candles, orderingUncertain: store.orderingUncertainFor(mint) }, headers);
     return;
   }
 

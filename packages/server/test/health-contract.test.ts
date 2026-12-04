@@ -34,9 +34,13 @@ async function getHealth(server: Server): Promise<Record<string, unknown>> {
 
 test("health with no indexer has exactly the documented shape", async () => {
   const body = await getHealth(createServer({ store: store() }));
-  assert.deepEqual(Object.keys(body).sort(), ["events", "indexer", "lastEventAt", "status"]);
+  assert.deepEqual(Object.keys(body).sort(), ["events", "history", "indexer", "lastEventAt", "status"]);
   assert.equal(typeof body.events, "number");
   assert.equal(body.status, "ok");
+  assert.deepEqual(body.history, {
+    status: "unknown", finality: "unverified", unknownIntervals: [], unknownExtent: false,
+    malformedRows: 0, conflicts: 0, quarantined: 0, orderingUncertain: false,
+  });
   assert.equal(body.indexer, null, "absent indexer is null, never an object of zeros");
   assert.ok(body.lastEventAt === null || typeof body.lastEventAt === "number");
 });
@@ -68,16 +72,18 @@ test("health with an indexer has exactly the documented shape, including lastBat
   };
 
   const body = await getHealth(createServer({ store: store(), indexer: stub, now: () => 1_700_000_000 }));
-  assert.deepEqual(Object.keys(body).sort(), ["events", "indexer", "lastEventAt", "status"]);
+  assert.deepEqual(Object.keys(body).sort(), ["events", "history", "indexer", "lastEventAt", "status"]);
 
   const indexer = body.indexer as Record<string, unknown>;
   assert.equal(indexer.lastError, null);
+  assert.equal(indexer.pendingTransactions, null, "custom indexer does not report pending counts");
   assert.deepEqual(Object.keys(indexer).sort(), [
     "consecutiveFailures",
     "lagSeconds",
     "lastBatch",
     "lastError",
     "lastSuccessAt",
+    "pendingTransactions",
     "running",
     "runs",
   ]);

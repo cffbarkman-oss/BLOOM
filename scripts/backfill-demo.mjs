@@ -10,7 +10,7 @@
 
 import { closeSync, fsyncSync, mkdtempSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { BackfillProgress, mergeBackfill, runBackfill } from "../packages/stream/dist/src/index.js";
+import { BackfillProgress, mergeBackfillWithConflicts, ReplayConflictError, runBackfill } from "../packages/stream/dist/src/index.js";
 
 const stateAt = process.argv.indexOf("--state");
 const statePath = stateAt >= 0 ? (process.argv[stateAt + 1] ?? "/tmp/bark-backfill.json") : "/tmp/bark-backfill.json";
@@ -48,7 +48,15 @@ const persist = (next) => {
 };
 
 const sink = {
-  commitEvents: (events) => persist({ ...snapshot, events: mergeBackfill(snapshot.events, events) }),
+  commitEvents: (events) => {
+    const merged = mergeBackfillWithConflicts(snapshot.events, events);
+    if (merged.conflicts.length > 0) {
+      // Keep first accepted history and durable conflict evidence; do not advance the checkpoint.
+      persist({ ...snapshot, conflicts: [...(snapshot.conflicts ?? []), ...merged.conflicts] });
+      throw new ReplayConflictError(merged.conflicts);
+    }
+    persist({ ...snapshot, events: merged.events });
+  },
   saveProgress: (state) => {
     persist({ ...snapshot, progress: state });
     process.stdout.write("saved " + JSON.stringify(state) + String.fromCharCode(10));

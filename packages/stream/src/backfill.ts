@@ -7,6 +7,7 @@
  */
 
 import { canonicalEventId, compareEvents, type EventOrderKey } from "./events.js";
+import { mergeReplayOccurrence } from "./replay-merge.js";
 import { normalizeSlotRanges, slotCount } from "./slot-ranges.js";
 
 export interface SlotRange {
@@ -62,14 +63,54 @@ export function planBackfill(gaps: SlotRange[], options: BackfillOptions = {}): 
   return batches;
 }
 
-/** Merges replayed events into the live set: duplicates collapse and the result uses replay order. */
-export function mergeBackfill<T>(live: EventEnvelopeLike<T>[], backfilled: EventEnvelopeLike<T>[]): EventEnvelopeLike<T>[] {
+export interface ReplayConflict {
+  id: string;
+  /** JSON pointer paths, without retaining contradictory payloads. */
+  fields: string[];
+  firstSlot: number;
+  incomingSlot: number;
+}
+
+export interface BackfillMerge<T> {
+  events: EventEnvelopeLike<T>[];
+  conflicts: ReplayConflict[];
+}
+
+/** First accepted wins; compatible observations enrich it without dropping known data. */
+export function mergeBackfillWithConflicts<T>(
+  live: EventEnvelopeLike<T>[],
+  backfilled: EventEnvelopeLike<T>[],
+): BackfillMerge<T> {
   const byId = new Map<string, EventEnvelopeLike<T>>();
+  const conflicts: ReplayConflict[] = [];
   for (const event of [...live, ...backfilled]) {
     const id = canonicalEventId(event);
-    byId.set(id, id === event.id ? event : { ...event, id });
+    const first = byId.get(id);
+    if (first === undefined) {
+      byId.set(id, id === event.id ? event : { ...event, id });
+      continue;
+    }
+    const merged = mergeReplayOccurrence(first, event);
+    byId.set(id, merged.event);
+    if (merged.conflictFields.length > 0) {
+      conflicts.push({ id, fields: merged.conflictFields, firstSlot: first.slot, incomingSlot: event.slot });
+    }
   }
-  return [...byId.values()].sort(compareEvents);
+  return { events: [...byId.values()].sort(compareEvents), conflicts };
+}
+
+export class ReplayConflictError extends Error {
+  constructor(readonly conflicts: readonly ReplayConflict[]) {
+    super("backfill has " + conflicts.length + " conflicting replay observation(s)");
+    this.name = "ReplayConflictError";
+  }
+}
+
+/** Convenience for sinks that cannot record conflicts: fail closed instead of advancing coverage. */
+export function mergeBackfill<T>(live: EventEnvelopeLike<T>[], backfilled: EventEnvelopeLike<T>[]): EventEnvelopeLike<T>[] {
+  const result = mergeBackfillWithConflicts(live, backfilled);
+  if (result.conflicts.length > 0) throw new ReplayConflictError(result.conflicts);
+  return result.events;
 }
 
 export interface EventEnvelopeLike<T = unknown> extends EventOrderKey {

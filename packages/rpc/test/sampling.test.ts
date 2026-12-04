@@ -81,7 +81,12 @@ test("stopping a sampled poll cancels the provider without committing an incompl
   });
 
   await assert.rejects(fetcher.fetchBatch(controller.signal), { name: "AbortError" });
-  assert.deepEqual(signals, [controller.signal, controller.signal, controller.signal]);
+  assert.equal(signals.length, 3, "only the signature list, transaction and sample were requested");
+  assert.deepEqual(signals.slice(0, 2), [controller.signal, controller.signal]);
+  // Optional work has its own bounded deadline in addition to caller cancellation.
+  assert.notEqual(signals[2], controller.signal);
+  assert.equal(signals[2]?.aborted, true);
+  assert.equal(signals[2]?.reason, controller.signal.reason);
   assert.equal(fetcher.seen(), 0, "the cancelled poll commits no signatures");
 
   signals.length = 0;

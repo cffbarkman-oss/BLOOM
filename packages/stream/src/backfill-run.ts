@@ -10,7 +10,8 @@ import { planBackfill, type BackfillOptions, type EventEnvelopeLike, type SlotRa
 import { BackfillProgress } from "./backfill-progress.js";
 
 export interface BackfillSink<T> {
-  /** Commit the batch durably, deduplicating by event id. Throw/reject on failure. */
+  /** Commit the batch durably using canonical occurrence keys. Record conflicts and throw/reject
+   * if the batch cannot establish coverage (including contradictory replay). */
   commitEvents(events: EventEnvelopeLike<T>[]): void | Promise<void>;
   /** Persist the checkpoint durably. Throw/reject on failure. */
   saveProgress(state: SlotRange[]): void | Promise<void>;

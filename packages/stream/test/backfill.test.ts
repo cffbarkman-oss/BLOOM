@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mergeBackfill, missingSlotCount, planBackfill } from "../src/backfill.js";
+import { mergeBackfill, mergeBackfillWithConflicts, ReplayConflictError, missingSlotCount, planBackfill } from "../src/backfill.js";
 
 test("a gap is split into bounded batches, inclusive at both ends", () => {
   const batches = planBackfill([{ from: 0, to: 9 }], { maxSlotsPerBatch: 4 });
@@ -49,9 +49,11 @@ test("AUD-140: slot counts and batch sizes must be safely representable", () => 
 test("replayed events dedupe against live ones and the merge is slot-ordered", () => {
   const live = [{ id: "b:1", slot: 5, payload: "live" }, { id: "a:0", slot: 3, payload: "live" }];
   const backfilled = [{ id: "b:1", slot: 5, payload: "replay" }, { id: "c:2", slot: 4, payload: "replay" }];
-  const merged = mergeBackfill(live, backfilled);
+  const { events: merged, conflicts } = mergeBackfillWithConflicts(live, backfilled);
   assert.deepEqual(merged.map((event) => event.id), ["a:0", "c:2", "b:1"]);
-  assert.equal(merged.find((event) => event.id === "b:1")?.payload, "replay");
+  assert.equal(merged.find((event) => event.id === "b:1")?.payload, "live");
+  assert.deepEqual(conflicts, [{ id: "b:1", fields: ["/payload"], firstSlot: 5, incomingSlot: 5 }]);
+  assert.throws(() => mergeBackfill(live, backfilled), ReplayConflictError);
 });
 
 test("merged same-slot events use transaction position and numeric event ordinals", () => {
@@ -84,10 +86,11 @@ test("backfill aliases complete legacy identities but does not confuse venues", 
   const legacy = { id: "sig:0", signature: "sig", source: "pumpfun" as const, kind: "trade" as const, index: 0, slot: 5, payload: "live" };
   const venue = { ...legacy, id: "sig:pumpswap:trade:0", source: "pumpswap" as const };
   const replay = { ...legacy, payload: "replay" };
-  const merged = mergeBackfill([{ ...legacy, id: "sig:pumpfun:trade:0" }, venue], [replay]);
+  const { events: merged, conflicts } = mergeBackfillWithConflicts([{ ...legacy, id: "sig:pumpfun:trade:0" }, venue], [replay]);
   assert.deepEqual(merged, [
-    { ...replay, id: "sig:pumpfun:trade:0" },
+    { ...legacy, id: "sig:pumpfun:trade:0" },
     venue,
   ]);
+  assert.deepEqual(conflicts, [{ id: "sig:pumpfun:trade:0", fields: ["/payload"], firstSlot: 5, incomingSlot: 5 }]);
   assert.equal(replay.id, "sig:0");
 });

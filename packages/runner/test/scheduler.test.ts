@@ -438,9 +438,10 @@ test("a fetch arriving after the shutdown deadline does not write", async () => 
   const stopping = stop(deadline.signal);
   deadline.abort();
   release!();
-  await stopping;
+  await assert.rejects(stopping, /unpersisted/i);
   assert.equal(events.size(), 0);
   assert.equal(handle.status().running, false);
+  assert.equal(handle.status().pendingTransactions, 1, "the late batch remains visible as unpersisted");
 });
 
 test("AUD-107 a diagnostic observer is isolated from scheduler recovery", async () => {

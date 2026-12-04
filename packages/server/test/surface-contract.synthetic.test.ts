@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -135,4 +135,60 @@ test("trades accepts a same-route stale cursor and rejects unrelated or invalid 
   for (const cursor of [other, "", "a".repeat(MAX_CURSOR_LENGTH + 1)]) {
     errorEnvelope(h.get("/trades?cursor=" + encodeURIComponent(cursor)), 400, "invalid_cursor", "invalid cursor");
   }
+});
+
+test("AUD-017/063 trades cursor traverses distinct full legacy occurrences sharing their display ID", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-replay-cursor-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "events.synthetic.jsonl");
+  const shared = {
+    synthetic: true, id: "synthetic-shared:0", signature: "synthetic-shared", index: 0,
+    kind: "trade", source: "pumpfun", slot: 3, transactionIndex: 1, blockTime: 1700000000,
+    payload: { price: 1, baseSize: "2", quoteSize: "2" },
+  };
+  const other = { ...shared, source: "pumpswap" };
+  const older = { ...shared, id: "synthetic-older:0", signature: "synthetic-older", slot: 2 };
+  writeFileSync(path, [shared, other, older].map(row => JSON.stringify(row)).join("\n") + "\n");
+  const h = fixture(t, { store: new FileEventStore(path) });
+  const found = [];
+  let cursor: string | undefined = undefined;
+  for (const expected of ["synthetic-shared:pumpswap:trade:0", "synthetic-shared:pumpfun:trade:0", undefined]) {
+    const response = h.get("/trades?limit=1" + (cursor === undefined ? "" : "&cursor=" + cursor));
+    assert.equal(response.status, 200);
+    const page = response.body as { items: typeof shared[]; nextCursor?: string };
+    assert.equal(page.items.length, 1);
+    found.push([page.items[0]?.id, page.items[0]?.source]);
+    cursor = page.nextCursor;
+    assert.equal(cursor, expected === undefined ? undefined : encodeCursor(expected, "/trades"));
+  }
+  assert.deepEqual(found, [["synthetic-shared:0", "pumpswap"], ["synthetic-shared:0", "pumpfun"], ["synthetic-older:0", "pumpfun"]]);
+  const oldCursor = encodeCursor("synthetic-shared:0", "/trades");
+  const restart = h.get("/trades?limit=1&cursor=" + oldCursor);
+  assert.deepEqual((restart.body as { items: typeof shared[] }).items.map(row => row.source), ["pumpswap"]);
+});
+
+test("health and candle reports distinguish incomplete history and uncertain observed ordering", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-replay-health-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.synthetic.jsonl");
+  const store = new FileEventStore(file);
+  store.recordDecodeFailures([{ source: "pumpfun", signature: "synthetic-quarantined", slot: 1, reason: "decode-error", attempts: 3 }]);
+  store.append([{
+    id: "synthetic-observed:pumpfun:trade:0", signature: "synthetic-observed", source: "pumpfun",
+    kind: "trade", slot: 2, index: 0, blockTime: 1700000000, mint: "synthetic-mint",
+    payload: { baseSize: 2n, quoteSize: 2n, price: 1 },
+  }]);
+  const h = fixture(t, { store: new FileEventStore(file) });
+  const health = h.get("/health");
+  assert.equal(health.status, 200);
+  const body = health.body as { status: string; history: { status: string; quarantined: number; unknownIntervals: unknown[]; orderingUncertain: boolean } };
+  assert.equal(body.status, "degraded");
+  assert.equal(body.history.status, "unknown");
+  assert.equal(body.history.quarantined, 1);
+  assert.deepEqual(body.history.unknownIntervals, [{ from: 1, to: 1, status: "unknown" }]);
+  assert.equal(body.history.orderingUncertain, true);
+  assert.ok(!JSON.stringify(body).includes("synthetic-quarantined"), "raw diagnostic identity remains private");
+  const chart = h.get("/tokens/synthetic-mint/candles");
+  assert.equal(chart.status, 200);
+  assert.equal((chart.body as { orderingUncertain: boolean }).orderingUncertain, true);
 });

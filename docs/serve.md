@@ -42,7 +42,7 @@ mint is not among them. The counter says so instead of the pipeline pretending o
 ## Shutdown
 
 `SIGINT` and `SIGTERM` drain: stop the indexer, stop accepting, wait for in-flight requests up to a
-deadline. The demo run reports `drained: true in 6ms`.
+deadline. The demo run reports `drained: true in 6ms`. An indexer with unpersisted pending work rejects stop; a drained HTTP server is not sufficient for a successful shutdown. The scheduler retains identity-only gap evidence for restart when it can persist it. A timed-out or failed stop is non-success. See [the replay contract](replay-contract.md).
 
 ---
 

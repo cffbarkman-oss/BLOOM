@@ -104,3 +104,51 @@ Three details that matter:
 The record is the durable artifact; the in-memory metrics are a convenience that a deployment would
 replace with a real metrics backend.
 
+
+## Read history, replay and pagination
+
+See [the replay contract](replay-contract.md). The event store's legacy
+display IDs may be shared by different venue occurrences. New `/trades`
+cursors encode the canonical occurrence key (`signature:source:kind:index`)
+without changing an existing event's display ID on the wire. A previously
+issued raw legacy cursor is a stale position and restarts at the first
+page. Cursor traversal is over the current ordered view, not a snapshot
+across concurrent appends or metadata enrichment.
+
+`GET /health` separates recent polling liveness from history evidence.
+Its additive `history` object reports:
+
+| Field | Meaning |
+| --- | --- |
+| `status: "unknown"` | a recent-window read store does not attest complete chain coverage |
+| `finality: "unverified"` | an envelope alone cannot prove finalized observation provenance, including old imports/custom providers |
+| `unknownIntervals` | inclusive affected slot ranges, each explicitly `status: "unknown"` |
+| `unknownExtent` | at least one recorded problem whose slot extent is unavailable |
+| `malformedRows` | rows or diagnostic evidence that could not be read/validated |
+| `conflicts` | distinct canonical occurrences with contradictory observations |
+| `quarantined` | distinct source/signature decoder quarantines |
+| `orderingUncertain` | one or more observed events lack transaction position |
+
+Health is degraded on known outstanding coverage problems (including a
+pending write), even after the next successful poll. `indexer.pendingTransactions`
+reports outstanding RAM work when the scheduler supplies it; absent custom
+indexer diagnostics are `null`, not a measured zero. The aggregate public
+status includes neither raw signatures nor arbitrary diagnostic text and
+is not a statement of economic reconciliation. `/tokens/:mint/candles`
+also reports whether observed ordering for that mint is uncertain;
+deterministic fallback ordering does not prove actual chronology, and
+no ordering uncertainty among observed rows does not imply complete
+history.
+
+The append-only sidecars `<events>.decode-failures.jsonl` and
+`<events>.history-gaps.jsonl` retain gap diagnostics across restart;
+`<events>.pending.json` records outstanding batch evidence until both
+event writes and relevant gap writes succeed. A pending marker from a
+prior process becomes conservative unknown evidence, not presumed
+complete; no automatic clearance of permanent gap evidence is implied.
+Preserve old/imported data and rebuild from verified finalized history
+when resolving conflicts or missing coverage. This is an ordinary-I/O,
+single-writer reference implementation, not a qualified database or
+power-loss durability guarantee. The reference status reader scans the
+sidecars; production retention, compaction and query scaling remain
+unqualified.
