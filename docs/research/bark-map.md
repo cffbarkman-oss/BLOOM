@@ -3103,52 +3103,54 @@ total lamport cost.
 
 ## Appendix B: source index
 
-Every URL cited in this report. 42 unique sources, re-checked 2026-11-20 by scripts/sources-check.mjs: 41 resolve, 1 bot-gated, 0 dead (dead sources fail --check and must be removed or explained). This appendix is regenerated, not hand-maintained.
+Every URL cited in this report. 42 unique sources, last-checked dates in the table: 39 resolve, 1 bot-gated, 2 dead (dead sources fail the manual --check and must be explained). This appendix is regenerated, not hand-maintained.
 
-| Status | Source |
-| --- | --- |
-| 200 | <https://aka.fun> |
-| 200 | <https://api-v3.raydium.io> |
-| 200 | <https://api.backpack.exchange/api/v1/assets> |
-| 200 | <https://api.backpack.exchange/api/v1/markets> |
-| 200 | <https://api.dexscreener.com/latest/dex/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263> |
-| 200 | <https://arxiv.org/abs/2609.28115> |
-| 200 | <https://arxiv.org/abs/2610.39458> |
-| 200 | <https://bags.fm> |
-| 200 | <https://bloom.trade> |
-| 200 | <https://bubblemaps.io> |
-| 200 | <https://bullx.io> |
-| 200 | <https://crt.sh/> |
-| 200 | <https://docs.axiom.trade> |
-| 200 | <https://docs.backpack.exchange/> |
-| 200 | <https://docs.bonkbot.io/rewards/cashback> |
-| 200 | <https://docs.gmgn.ai> |
-| 200 | <https://docs.gopluslabs.io> |
-| 200 | <https://docs.jito.wtf/lowlatencytxnsend/> |
-| 200 | <https://docs.maestrobots.com/> |
-| 200 | <https://docs.meteora.ag/core-products/dbc/what-is-dbc> |
-| 200 | <https://docs.padre.gg/> |
-| 200 | <https://docs.raydium.io/user-flows/launchlab-overview> |
-| 200 | <https://dynamic.xyz> |
-| 200 | <https://github.com/MaestroBots/MaestroScraper> |
-| 200 | <https://github.com/otter-sec/anchor> |
-| 200 | <https://github.com/rpcpool/yellowstone-grpc> |
-| 200 | <https://github.com/tradingview/lightweight-charts> |
-| 200 | <https://helius.dev> |
-| 200 | <https://jito.wtf> |
-| 200 | <https://jup.ag> |
-| 200 | <https://kolscan.io> |
-| 200 | <https://letsbonk.fun> |
-| 200 | <https://lunarcrush.com/api4> |
-| 200 | <https://maestrobots.com/> |
-| 200 | <https://padre.gg> |
-| 200 | <https://privy.io> |
-| 403 | <https://pump.fun> |
-| 200 | <https://tierzero.dev/blog/real-time-solana-data-pipeline-kafka-clickhouse> |
-| 200 | <https://trade.padre.gg/> |
-| 200 | <https://turnkey.com> |
-| 200 | <https://web.archive.org/> |
-| 200 | <https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/> |
+| Status | Source | Last checked |
+| --- | --- | --- |
+| 200 | <https://aka.fun> | 2026-11-20 |
+| 200 | <https://api-v3.raydium.io> | 2026-11-20 |
+| 200 | <https://api.backpack.exchange/api/v1/assets> | 2026-11-20 |
+| 200 | <https://api.backpack.exchange/api/v1/markets> | 2026-11-20 |
+| 200 | <https://api.dexscreener.com/latest/dex/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263> | 2026-11-20 |
+| 200 | <https://arxiv.org/abs/2609.28115> | 2026-11-20 |
+| 200 | <https://arxiv.org/abs/2610.39458> | 2026-11-20 |
+| 200 | <https://bags.fm> | 2026-11-20 |
+| 200 | <https://bloom.trade> | 2026-11-20 |
+| 200 | <https://bubblemaps.io> | 2026-11-20 |
+| 200 | <https://bullx.io> | 2026-11-20 |
+| 5xx | <https://crt.sh/> | 2026-12-04 |
+| 200 | <https://docs.axiom.trade> | 2026-11-20 |
+| 200 | <https://docs.backpack.exchange/> | 2026-11-20 |
+| 200 | <https://docs.bonkbot.io/rewards/cashback> | 2026-11-20 |
+| 200 | <https://docs.gmgn.ai> | 2026-11-20 |
+| 200 | <https://docs.gopluslabs.io> | 2026-11-20 |
+| 200 | <https://docs.jito.wtf/lowlatencytxnsend/> | 2026-11-20 |
+| 200 | <https://docs.maestrobots.com/> | 2026-11-20 |
+| 200 | <https://docs.meteora.ag/core-products/dbc/what-is-dbc> | 2026-11-20 |
+| 200 | <https://docs.padre.gg/> | 2026-11-20 |
+| 200 | <https://docs.raydium.io/user-flows/launchlab-overview> | 2026-11-20 |
+| 5xx | <https://dynamic.xyz> | 2026-12-04 |
+| 200 | <https://github.com/MaestroBots/MaestroScraper> | 2026-11-20 |
+| 200 | <https://github.com/otter-sec/anchor> | 2026-11-20 |
+| 200 | <https://github.com/rpcpool/yellowstone-grpc> | 2026-11-20 |
+| 200 | <https://github.com/tradingview/lightweight-charts> | 2026-11-20 |
+| 200 | <https://helius.dev> | 2026-11-20 |
+| 200 | <https://jito.wtf> | 2026-11-20 |
+| 200 | <https://jup.ag> | 2026-11-20 |
+| 200 | <https://kolscan.io> | 2026-11-20 |
+| 200 | <https://letsbonk.fun> | 2026-11-20 |
+| 200 | <https://lunarcrush.com/api4> | 2026-11-20 |
+| 200 | <https://maestrobots.com/> | 2026-11-20 |
+| 200 | <https://padre.gg> | 2026-11-20 |
+| 200 | <https://privy.io> | 2026-11-20 |
+| 403 | <https://pump.fun> | 2026-11-20 |
+| 200 | <https://tierzero.dev/blog/real-time-solana-data-pipeline-kafka-clickhouse> | 2026-11-20 |
+| 200 | <https://trade.padre.gg/> | 2026-11-20 |
+| 200 | <https://turnkey.com> | 2026-11-20 |
+| 200 | <https://web.archive.org/> | 2026-11-20 |
+| 200 | <https://www.tradingview.com/charting-library-docs/latest/connecting_data/datafeed-api/> | 2026-11-20 |
+
+The 2026-12-04 checks on crt.sh and dynamic.xyz observed transient server errors (5xx; exact codes unavailable). Both sources remain in the bibliography; manual link rechecks may change these statuses. When the table was converted to dated rows, unchanged observations carried forward the previous full check on 2026-11-20.
 
 **Proposed addition, not yet ranked:** the **chart widget** (F51, built as @bark/embed). It is a
 distribution lever rather than a feature - a chart embedded on other people's token pages spreads

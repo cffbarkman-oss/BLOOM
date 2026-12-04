@@ -92,7 +92,7 @@
     },
     {
       "host": "example.invalid",
-      "reason": "reserved, non-resolving placeholder for offline audit fixtures and community markup examples",
+      "reason": "RFC 2606 reserved, non-resolving test-only host for offline audit fixtures and community markup examples",
       "namedIn": "docs/community.md"
     },
     {
@@ -104,6 +104,231 @@
       "host": "raw.githubusercontent.com",
       "reason": "commit-pinned pump-public-docs IDL cited by the audit fix review",
       "namedIn": "docs/audit/2026-12-FIX-REVIEW.md"
+    },
+    {
+      "host": "api.github.com",
+      "reason": "GitHub repository, commit and license metadata citations",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "cheatsheetseries.owasp.org",
+      "reason": "OWASP defensive transaction authorization and session security guidance",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "crates.io",
+      "reason": "Rust crate registry metadata and artifact provenance",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "datatracker.ietf.org",
+      "reason": "IETF protocol security guidance citation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "docs.anza.xyz",
+      "reason": "Anza local test validator documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "docs.getpara.com",
+      "reason": "Para vendor key-management documentation; qualification remains open",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "docs.privy.io",
+      "reason": "Privy vendor wallet architecture and security documentation; qualification remains open",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "docs.pyth.network",
+      "reason": "Pyth provider documentation cited for qualification and evidence design",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "docs.rs",
+      "reason": "Versioned Rust library documentation and metadata",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "docs.turnkey.com",
+      "reason": "Turnkey vendor key-management and policy documentation; qualification remains open",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "eur-lex.europa.eu",
+      "reason": "EU legislation references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "fast-check.dev",
+      "reason": "Property-based test configuration and API documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "finance.ec.europa.eu",
+      "reason": "European Commission sanctions references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "html.spec.whatwg.org",
+      "reason": "WHATWG HTML and browser messaging standard citations",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "nodejs.org",
+      "reason": "Node.js standard-library and test-runner API documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "ofac.treasury.gov",
+      "reason": "OFAC sanctions guidance and list references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "playwright.dev",
+      "reason": "Playwright browser testing documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "react.dev",
+      "reason": "React public documentation cited as a candidate framework",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "registry.npmjs.org",
+      "reason": "Package metadata, versions and artifact provenance cited by frontier designs",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "svelte.dev",
+      "reason": "Svelte public documentation cited as a candidate framework",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "tradingview.github.io",
+      "reason": "Lightweight Charts documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "v4.fast-check.dev",
+      "reason": "Versioned fast-check model-based testing documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "vite.dev",
+      "reason": "Vite public tooling documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "vuejs.org",
+      "reason": "Vue public documentation cited as a candidate framework",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "web.dev",
+      "reason": "Web platform performance measurement documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.anchor-lang.com",
+      "reason": "Anchor reference and test tooling documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.dynamic.xyz",
+      "reason": "Dynamic vendor wallet documentation and pricing; qualification remains open",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.eba.europa.eu",
+      "reason": "EBA regulatory guidance references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.edpb.europa.eu",
+      "reason": "EDPB guidance reference for privacy review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.esma.europa.eu",
+      "reason": "ESMA regulatory references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.fatf-gafi.org",
+      "reason": "FATF guidance references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.fca.org.uk",
+      "reason": "UK FCA regulatory guidance references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.fi.se",
+      "reason": "Swedish Financial Supervisory Authority guidance reference for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.fincen.gov",
+      "reason": "FinCEN guidance reference for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.fireblocks.com",
+      "reason": "Fireblocks Dynamic pricing redirect citation; not a binding quote or qualification",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.getpara.com",
+      "reason": "Para pricing and terms citations; not binding qualification",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.gov.uk",
+      "reason": "UK government guidance reference for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.helius.dev",
+      "reason": "Helius public provider documentation cited for frontier qualification",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.irs.gov",
+      "reason": "IRS guidance and registry references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.metaplex.com",
+      "reason": "Metaplex public token metadata documentation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.privy.io",
+      "reason": "Privy pricing citation; not a binding quote or qualification",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.sec.gov",
+      "reason": "SEC regulatory references for counsel review",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.turnkey.com",
+      "reason": "Turnkey pricing citation; not a binding quote or qualification",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.unicode.org",
+      "reason": "Unicode security standard citation",
+      "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "www.w3.org",
+      "reason": "W3C accessibility and web standards citations in frontier designs",
+      "namedIn": "docs/frontier-source-register.md"
     }
   ]
 }

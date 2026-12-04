@@ -5,7 +5,8 @@
  * docs/serve.md hand-listed endpoints, and nothing checked the list against @bark/api's ROUTES. This
  * generates docs/routes.md from the table and fails when: the generated file is stale; docs/serve.md
  * mentions a path the table does not have; a route has no declared CLI counterpart or reason; or a
- * declared CLI command does not exist in docs/commands.json.
+ * declared CLI command does not exist in docs/commands.json. Launchpad and market scope,
+ * idempotency, implementation status and evidence shapes are also required.
  *
  * Usage: node scripts/routes-doc.mjs [--check]
  */
@@ -43,6 +44,35 @@ for (const path of Object.keys(surfaces)) {
   if (entry.cli === null && (typeof entry.why !== "string" || entry.why.length < 10)) problems.push(path + " has no CLI counterpart and no reason");
 }
 
+// The newer surfaces carry policies beyond auth mode. Check the declared metadata against
+// the compiled API contract, not just the existence of a CLI mapping.
+const scopedRoutes = ROUTES.filter((route) => /^\/(launchpad|market)\//.test(route.path));
+for (const route of scopedRoutes) {
+  const entry = surfaces[route.path];
+  if (entry === undefined) continue; // reported above
+  const scope = route.launchpadScope ?? route.marketScope;
+  if (entry.method !== route.method) problems.push(route.path + " has a method that disagrees with the route table");
+  if (scope === undefined || entry.scope !== scope) problems.push(route.path + " has a scope that disagrees with the route table");
+  if (entry.idempotencyRequired !== (route.idempotencyRequired === true)) {
+    problems.push(route.path + " has an idempotency requirement that disagrees with the route table");
+  }
+  // The launchpad table labels the fail-closed frontier stubs. Market routes instead have
+  // metadata-only handlers that return a different 501 when their injected service is absent.
+  const market = route.path.startsWith("/market/");
+  const status = market ? "requires-configuration"
+    : route.description.endsWith("(frontier pending)") ? "frontier-pending" : "scaffold";
+  if (entry.status !== status) problems.push(route.path + " has an incorrect implementation status; expected " + status);
+  if (market && (entry.whenUnconfigured?.status !== 501 || entry.whenUnconfigured?.code !== "not_implemented")) {
+    problems.push(route.path + " must document the unconfigured-service 501 not_implemented response");
+  }
+  if (!market && entry.whenUnconfigured !== undefined) {
+    problems.push(route.path + " must distinguish a launchpad denial from the market configuration error");
+  }
+  if (typeof entry.evidenceShape !== "string" || entry.evidenceShape.trim().length === 0) {
+    problems.push(route.path + " has no evidence shape");
+  }
+}
+
 // every path serve.md mentions must exist in the table
 const serve = readFileSync(join(ROOT, "docs/serve.md"), "utf8");
 for (const match of serve.matchAll(/\b(GET|POST) (\/[A-Za-z0-9:._/-]+)/g)) {
@@ -65,6 +95,25 @@ for (const route of ROUTES) {
   const entry = surfaces[route.path];
   const cliCell = entry !== undefined && entry.cli !== null ? entry.cli : "none";
   out.push("| " + route.method + " | " + route.path + " | " + route.auth + " | " + limit + " | " + (route.responseType ?? "json") + " | " + cliCell + " | " + route.description + " |");
+}
+out.push("",
+  "## Launchpad and market route policies",
+  "",
+  "These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial.",
+  "",
+  "A true idempotency requirement means an Idempotency-Key is required. Evidence has explicit state (observed, unknown or unavailable), source, observation time and coverage. Missing observation values remain null. Market evidence entries also carry method, kind, confidence and modelCard; market coverage counts may be unknown. Base-unit amounts are decimal strings on the wire.",
+  "",
+  "| Method | Path | Scope | Idempotency-Key required | Status | Evidence shape |",
+  "| --- | --- | --- | --- | --- | --- |",
+);
+for (const route of scopedRoutes) {
+  const entry = surfaces[route.path];
+  if (entry === undefined) continue;
+  const status = entry.whenUnconfigured
+    ? entry.status + "; " + entry.whenUnconfigured.status + " " + entry.whenUnconfigured.code + " when unconfigured"
+    : entry.status === "frontier-pending" ? "frontier-pending (501)" : entry.status;
+  out.push("| " + route.method + " | " + route.path + " | " + entry.scope + " | " +
+    (entry.idempotencyRequired ? "yes" : "no") + " | " + status + " | " + entry.evidenceShape + " |");
 }
 out.push("");
 

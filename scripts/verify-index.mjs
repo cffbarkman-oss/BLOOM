@@ -2,8 +2,8 @@
 /**
  * The verification index, generated from CI.
  *
- * Fourteen gates, and no document said what each one proves. The workflow is the authority for what
- * runs and in what order; docs/verification.json says what each command proves and how it fails.
+ * CI runs the aggregate gate runner, not a second copy of its list. Expand the workflow entry
+ * point using the runner’s exported gate manifest; docs/verification.json describes those checks.
  *
  * Neither file is allowed to drift: a CI step with no description fails the check, and a described
  * command that CI no longer runs fails it too. A generated artifact is compared, never trusted.
@@ -13,6 +13,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { GATES } from "./check-all.mjs";
 
 const ROOT = process.cwd();
 const WORKFLOW = join(ROOT, ".github/workflows/ci.yml");
@@ -29,11 +30,27 @@ function ciCommands(workflow) {
   return commands;
 }
 
-const commands = ciCommands(readFileSync(WORKFLOW, "utf8"));
+const workflowCommands = ciCommands(readFileSync(WORKFLOW, "utf8"));
+const prerequisites = ["npm ci", "npm run build", "npm run typecheck"];
+const expectedWorkflow = [...prerequisites, "npm run check"];
+const commands = [...prerequisites, ...GATES.map(([, args]) => args.join(" "))];
 const meta = JSON.parse(readFileSync(META, "utf8"));
 const described = new Map(meta.entries.map((entry) => [entry.command, entry]));
 
 const problems = [];
+if (JSON.stringify(workflowCommands) !== JSON.stringify(expectedWorkflow)) {
+  problems.push("CI must run install, build, typecheck and the local aggregate exactly once in order; got: " + workflowCommands.join(" | "));
+}
+const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+if (manifest.scripts.check !== "node scripts/check-all.mjs") {
+  problems.push("npm run check does not invoke the documented local gate runner");
+}
+if (new Set(GATES.map(([name]) => name)).size !== GATES.length) problems.push("local gate names are not unique");
+// The manual network source probe must never be an aggregate gate.
+const sources = commands.filter((command) => command.includes("sources-check.mjs") || command.includes("check:sources"));
+if (sources.length !== 1 || sources[0] !== "node scripts/sources-check.mjs --offline") {
+  problems.push("CI and local checks must use only the offline source gate");
+}
 
 // the verification document claims which gates are timed; derive that from the timing script itself
 const timingsSource = readFileSync(join(ROOT, "scripts/gate-timings.mjs"), "utf8");
@@ -49,7 +66,7 @@ for (const gate of timed) {
 }
 // a step pasted twice runs twice and hides nothing; it just makes the gate count a lie
 for (const command of [...new Set(commands.filter((value, index, all) => all.indexOf(value) !== index))]) {
-  problems.push("CI runs a command twice: " + command);
+  problems.push("The expanded CI list runs a command twice: " + command);
 }
 for (const command of commands) {
   if (!described.has(command)) problems.push("CI runs a command with no description: " + command);
@@ -64,7 +81,7 @@ const rows = commands.map((command) => {
 });
 
 const out = ["# What a green build proves", "",
-  "Generated from .github/workflows/ci.yml and docs/verification.json. Regenerate with node scripts/verify-index.mjs; the check fails if either list changes without the other.", "",
+  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. CI runs install, build, typecheck, then npm run check; the aggregate command is expanded below rather than counted twice. Regenerate with node scripts/verify-index.mjs.", "",
   "A passing build does not mean everything works. It means these " + rows.length + " things hold, and docs/unverified.json names the five that do not.", "",
   "| # | Command | Proves | Fails when |", "| --- | --- | --- | --- |"];
 rows.forEach((row, index) => {

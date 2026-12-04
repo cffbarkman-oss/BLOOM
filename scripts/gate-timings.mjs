@@ -13,8 +13,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { GATES } from "./check-all.mjs";
 
 const gates = [
   ["claims", ["scripts/claims.mjs", "--check"]],
@@ -52,10 +51,9 @@ if (failed > 0) {
   process.exit(1);
 }
 
-// the not-timed list is derived from CI, because a hand-written list stops being true the moment a
+// the not-timed list is derived from the shared CI/local gate manifest, because a hand-written list stops being true the moment a
 // gate is added - nine gates were timed and twenty-five ran
-const workflow = readFileSync(join(process.cwd(), ".github/workflows/ci.yml"), "utf8");
-const ciCommands = [...workflow.matchAll(/^\s+- run: (.+)$/gm)].map((match) => match[1].trim());
+const ciCommands = ["npm ci", "npm run build", "npm run typecheck", ...GATES.map(([, args]) => args.join(" "))];
 const timedCommands = new Set(gates.map(([, args]) => "node " + args.join(" ")));
 const notTimed = ciCommands.filter((command) => !timedCommands.has(command));
 console.log("");

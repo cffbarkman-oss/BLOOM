@@ -12,10 +12,10 @@ A research map for a Solana-first trading and intelligence platform, plus the co
 parts of the map that run without a deployment: decoders, launch economics, an event pipeline, an HTTP
 surface with authentication, and an evaluation harness.
 
-The map is `docs/research/bark-map.md` - **75 findings, 3,158 lines, 7 classes of evidence** (on-chain
+The map is `docs/research/bark-map.md` - **75 findings, 3,160 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 32 targets. The code is **47 packages and 1967 tests**, all offline (1921
-passing and 46 explicitly pending TODO tests, no failures). Pump.fun is a reference venue only;
+coverage audit of all 33 targets. The code is **47 packages and 1967 tests**, all offline, including explicitly
+pending TODO tests. The test runner reports actual pass, TODO and failure counts. Pump.fun is a reference venue only;
 the product decision Q01 remains undecided.
 
 ---
@@ -28,7 +28,7 @@ the product decision Q01 remains undecided.
 | A real RPC transaction decodes end to end | pump.fun and PumpSwap log parsing, truncation-tolerant |
 | One mint's history survives graduation | a curve trade and an AMM trade form one continuous candle series |
 | The graduation boundary is derived, not guessed | create-pool event to marker, tested on a real capture |
-| The read path composes | 14 legacy routes; 9 launchpad scaffold routes and 8 read-only marketplace/listing routes against local fakes (financial effects denied); `scripts/e2e.mjs`, 18 steps, offline |
+| The read path composes | 14 legacy routes; 9 launchpad scaffold routes and 8 marketplace/listing routes against local fakes (financial effects denied); `scripts/e2e.mjs`, 18 steps, offline |
 | The partial detector matrix reproduces offline | committed signal cache and `docs/evidence/matrix-172.json`; scored against rule-based labels, not human ground truth |
 | The pipeline is operable | scheduler with backoff, health with lag, key-gated metrics, graceful shutdown |
 | Authentication is real | hashed keys, scopes, per-key windows, strict bearer parsing |
@@ -107,13 +107,15 @@ produces numbers Bark has never had - its own p50/p99 and indexer lag.
 ~~~text
 npm run typecheck            # all 47 package projects
 npm run build                # compile the workspace
-npm test                     # 1967 tests: 1921 pass, 46 TODO, no external network
+npm test                     # 1967 tests; actual pass/TODO/failure counts in the runner summary
 npm run test:system          # the seams, 23 tests (included in npm test)
 node scripts/e2e.mjs         # 18 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
-node scripts/index.mjs       # package index is current
+node scripts/index.mjs --check  # package index and README table are current
+node scripts/counts.mjs --check # prose counts are current; regenerate with --write
 node scripts/selftest.mjs    # the guards fail when they should
-node scripts/sources-check.mjs --check   # Appendix B still resolves (network)
+node scripts/sources-check.mjs --offline # Appendix B citation bookkeeping (offline)
+# Manual network job: npm run check:sources
 node scripts/calibration.mjs --check     # the synthetic harness numbers reproduce
 node scripts/validator.mjs   # write path: SKIPPED, exit 0, by design
 ~~~

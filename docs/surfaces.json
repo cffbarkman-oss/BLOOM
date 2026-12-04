@@ -58,71 +58,188 @@
     },
     "/launchpad/projects": {
       "cli": null,
-      "why": "draft creation uses the account-scoped launchpad scaffold, not the inspector CLI"
+      "why": "draft creation uses the account-scoped launchpad scaffold, not the inspector CLI",
+      "method": "POST",
+      "scope": "launchpad:draft",
+      "idempotencyRequired": true,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded draft configuration (not issued supply) or null"
     },
     "/launchpad/projects/:projectId": {
       "cli": null,
-      "why": "account-scoped drafts are read through the launchpad scaffold"
+      "why": "account-scoped drafts are read through the launchpad scaffold",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded draft configuration (not issued supply) or null"
     },
     "/launchpad/projects/:projectId/quote": {
       "cli": null,
-      "why": "account-scoped recorded quote is distinct from the CLI's Jupiter venue quote"
+      "why": "account-scoped recorded quote is distinct from the CLI's Jupiter venue quote",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded quote, expiry, amounts and evidence-qualified fee/cost fields (not consent) or null"
     },
     "/launchpad/projects/:projectId/lifecycle": {
       "cli": null,
-      "why": "recorded launchpad lifecycle observations have no CLI reader"
+      "why": "recorded launchpad lifecycle observations have no CLI reader",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded state and evidence-qualified stage, confirmation, finality, amounts, reserves and review actions or null"
     },
     "/launchpad/discovery": {
       "cli": null,
-      "why": "evidence-qualified launchpad discovery is distinct from the CLI's live watch feed"
+      "why": "evidence-qualified launchpad discovery is distinct from the CLI's live watch feed",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {items, nextCursor?}; each item contains project ID, commitment, observed facts and interpretation or null"
     },
     "/launchpad/projects/:projectId/claim-status": {
       "cli": null,
-      "why": "account-scoped claim record status has no CLI counterpart"
+      "why": "account-scoped claim record status has no CLI counterpart",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {facts}; scoped journal/receipt record presence with per-record amount evidence, not eligibility or claimability or null"
     },
     "/launchpad/projects/:projectId/receipts": {
       "cli": null,
-      "why": "account-scoped receipt records have no CLI counterpart"
+      "why": "account-scoped receipt records have no CLI counterpart",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {items, nextCursor?}; scoped receipts with per-record amount evidence or null"
     },
     "/launchpad/projects/:projectId/consent": {
       "cli": null,
-      "why": "consent submission remains a frontier-pending scaffold; no CLI effect submission"
+      "why": "consent submission remains a frontier-pending scaffold; no CLI effect submission",
+      "method": "POST",
+      "scope": "launchpad:consent",
+      "idempotencyRequired": true,
+      "status": "frontier-pending",
+      "evidenceShape": "{mode, error: {code: \"frontier-pending\", message, requestId}}; no financial result or evidence"
     },
     "/launchpad/projects/:projectId/claims": {
       "cli": null,
-      "why": "claim requests are frontier-pending; no CLI claim submission"
+      "why": "claim requests are frontier-pending; no CLI claim submission",
+      "method": "POST",
+      "scope": "launchpad:claim",
+      "idempotencyRequired": true,
+      "status": "frontier-pending",
+      "evidenceShape": "{mode, error: {code: \"frontier-pending\", message, requestId}}; no financial result or evidence"
     },
     "/market/discovery": {
       "cli": null,
-      "why": "listed project discovery and observation coverage are marketplace-specific"
+      "why": "listed project discovery and observation coverage are marketplace-specific",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{query, sort, ordering, rankingInputs, total, results, state, coverage}; listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group; total is local match count"
     },
     "/market/search": {
       "cli": null,
-      "why": "marketplace listing search uses disclosed data ranking, not the CLI's symbol resolver"
+      "why": "marketplace listing search uses disclosed data ranking, not the CLI's symbol resolver",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{query, sort, ordering, rankingInputs, total, results, state, coverage}; matched listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group; total is local match count"
     },
     "/market/projects/:projectId": {
       "cli": null,
-      "why": "marketplace project and listing status are distinct from the store-based page command"
+      "why": "marketplace project and listing status are distinct from the store-based page command",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "MarketProjectPage; identity, ranking inputs, listing, stage, streamCoverage, priceUsd, liquidityUsd, chart and history are evidence-qualified observations; retained listing history omits actor IDs"
     },
     "/market/projects/:projectId/holders": {
       "cli": null,
-      "why": "recorded holder observations with coverage are distinct from the CLI's chain query"
+      "why": "recorded holder observations with coverage are distinct from the CLI's chain query",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{projectId, snapshot, totalSupply, supplyCoverage, holderCount, listing}; observations distinguish capped token accounts from independent owner count"
     },
     "/market/projects/:projectId/evidence": {
       "cli": null,
-      "why": "source coverage and project evidence are marketplace-specific"
+      "why": "source coverage and project evidence are marketplace-specific",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{projectId, state, coverage, bundle, listing}; bundle entries carry per-field provenance, freshness, coverage and model limitations; bundle may be null"
     },
     "/market/projects/:projectId/quote": {
       "cli": null,
-      "why": "read-only marketplace route preview is distinct from the CLI's Jupiter quote"
+      "why": "read-only marketplace route preview is distinct from the CLI's Jupiter quote",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{projectId, listing, state, coverage, preview}; preview may be null, otherwise request and individually evidence-qualified quote, fees and expiry; read-only"
     },
     "/market/projects/:projectId/admission": {
       "cli": null,
-      "why": "listing admission decisions require the configured marketplace admin policy; no CLI counterpart"
+      "why": "listing admission decisions require the configured marketplace admin policy; no CLI counterpart",
+      "method": "POST",
+      "scope": "admin",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "recorded listing detail/history, origin state, decision reason/evidence references, state and coverage; administrative metadata only"
     },
     "/market/projects/:projectId/delist": {
       "cli": null,
-      "why": "authorized listing removal is marketplace administration; no CLI counterpart"
+      "why": "authorized listing removal is marketplace administration; no CLI counterpart",
+      "method": "POST",
+      "scope": "admin",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "recorded listing detail/history, delist reason and retained admission evidence references, state and coverage; administrative metadata only"
     }
   }
 }

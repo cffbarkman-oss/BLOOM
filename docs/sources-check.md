@@ -1,15 +1,22 @@
 # Source checks
 
-Appendix B lists every URL the report cites, with the status it returned. Nothing re-verified those
-rows, so a link could rot while the appendix kept claiming 200 - **the bibliography's version of a
-dangling citation.**
+Appendix B of the research map lists cited sources, their recorded status and the date each was
+last checked. The status is an observation from that date, not a promise that the source resolves now.
 
-~~~text
-$ node scripts/sources-check.mjs
-sources: 27 checked, 26 ok, 1 gated, 0 dead
-~~~
+## Offline gate and manual network job
 
----
+- CI and `npm run check` run `node scripts/sources-check.mjs --offline`. This never probes a source.
+  It checks the citation inventory, row dates, duplicate URLs and generated summary counts. A recorded
+  dead link does not by itself fail this bookkeeping gate.
+- `npm run check:sources` (`node scripts/sources-check.mjs --check`) is a **manual network job**,
+  outside CI and the local aggregate. It probes the links and exits nonzero if any are dead. The
+  default invocation without `--check` reports results without failing on a dead source.
+- `node scripts/sources-check.mjs --update` is also manual and reaches the network. It records every
+  new observation and last-checked date, including failures, without dropping any cited source.
+  `scripts/counts.mjs` generates the summary from those observations.
+
+An external service or a CI runner's network location can alter liveness results. That is why the
+network check is manual rather than a prerequisite for builds, tests or CI.
 
 ## Three outcomes, deliberately distinct
 
@@ -17,34 +24,28 @@ sources: 27 checked, 26 ok, 1 gated, 0 dead
 | --- | --- | --- |
 | **ok** | 2xx or 3xx | resolved |
 | **gated** | 401, 403, 429 | reachable, not to a bot - documented as gated, not broken |
-| **dead** | 404, 410, 5xx, network error, timeout | a real citation failure |
+| **dead** | 404, 410, 5xx, network error, timeout | unavailable at the time of the observation |
 
-Collapsing gated into dead would double the apparent rot; collapsing dead into gated would hide it.
+Collapsing gated into dead would overstate rot; collapsing dead into gated would hide it. The
+recorded status `5xx` denotes a server error whose exact HTTP code is unavailable. A network failure
+without an HTTP status is recorded as `0`, not as a successful response.
 
----
+## Last-checked observations
 
-## The first run found drift, not rot
-
-Two sources recorded as **403** now return **200**: dynamic.xyz and TradingView's datafeed docs.
-Nothing was broken - the earlier statuses were accurate for the vantage point that produced them,
-which is exactly why a re-check is worth running and why the appendix says when it was checked.
-
-Zero dead links, so the citation trail holds.
-
----
-
-## Why it is not in CI
-
-It is the only check that needs the network. The pipeline is deliberately offline and deterministic;
-a source that 403s from a CI runner's IP would fail a build over something the repository cannot
-control.
-
-So it is a tool you run, and **--update** rewrites the table rather than leaving a human to retype
-statuses. When it does run, the numbers it writes are the numbers the check just observed.
-
----
+The 2026-12-04 update preserves both crt.sh and dynamic.xyz after reported transient 5xx failures.
+It records their last-checked dates and does not invent the exact HTTP status or claim permanent
+unavailability. Other observations were carried forward from 2026-11-20. The current table and
+its generated counts are the authority; run the manual network job for a fresh observation.
 
 ## Bounded, polite
 
-Six requests at a time, one request per source, an 8-second timeout and a user-agent that says what it
-is. Twenty-seven sources finish in seconds without treating anyone's server as a load test.
+The manual runner handles six sources at a time, with a 15-second timeout per request, one retry
+on a network failure, and an identifying user-agent. No requests are made by the offline job.
+
+## Host inventory
+
+`node scripts/urls-check.mjs` checks exact documentation hosts against Appendix B and explicit,
+reasoned exceptions in `docs/url-allowlist.json`, including RFC 2606 test-only placeholders. The
+frontier source register records citations already present in the separate frontier design branch
+so they can be accounted for when those documents land. Neither register permits a network request
+or qualifies a provider.

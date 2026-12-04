@@ -11,31 +11,32 @@
  *   gated  401, 403 or 429 - reachable, but not to a bot (documented as gated, not broken)
  *   dead   404, 410, 5xx, a network error or a timeout
  *
- * This is the only check that needs the network, so it does not run in CI. It runs when someone asks
- * it to, and --update regenerates the table rather than leaving a human to retype statuses.
+ * Its liveness check needs the network and is never part of CI or npm run check.
+ * --offline checks the dated source records without network access. --update regenerates the
+ * table rather than leaving a human to retype statuses; counts are refreshed by counts.mjs.
  *
  * Usage:
  *   node scripts/sources-check.mjs            report drift, exit 0
- *   node scripts/sources-check.mjs --check    exit 1 if any source is dead
+ *   node scripts/sources-check.mjs --check    exit 1 if any source is dead (manual network job)
+ *   node scripts/sources-check.mjs --offline  check citations, dates and counts without a request
  *   node scripts/sources-check.mjs --update   rewrite the Appendix B table with fresh statuses
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { classifySourceStatus, parseSourceRows, sourceTableHeader, sourceTableDivider } from "./source-rows.mjs";
+import { sourceSummaryProblems, updateCounts } from "./counts.mjs";
 
 const ROOT = process.cwd();
 const MAP = "docs/research/bark-map.md";
 const text = readFileSync(join(ROOT, MAP), "utf8");
 
 const section = text.slice(text.indexOf("## Appendix B"));
-const rows = [...section.matchAll(/^\| (\d{3}) \| <([^>]+)> \|$/gm)].map((m) => ({
-  recorded: Number(m[1]),
-  url: m[2],
-  line: m[0],
-}));
-
-if (rows.length === 0) {
-  console.log("sources check failed: no Appendix B rows found");
+let rows;
+try {
+  rows = parseSourceRows(text);
+} catch (error) {
+  console.log("sources check failed: " + error.message);
   process.exit(1);
 }
 
@@ -48,7 +49,7 @@ if (rows.length === 0) {
  */
 if (process.argv.includes("--offline")) {
   const body = text.slice(0, text.indexOf("## Appendix B"));
-  const problems = [];
+  const problems = sourceSummaryProblems(text);
   const seen = new Map();
   // findings usually name a host and a path, not a canonical URL, so the citation test is the host:
   // weaker than a link, and stated here rather than hidden behind a full-URL match that fails on
@@ -63,10 +64,6 @@ if (process.argv.includes("--offline")) {
     seen.set(row.url, (seen.get(row.url) ?? 0) + 1);
   }
   for (const [url, count] of seen) if (count > 1) problems.push("appendix repeats a URL " + count + " times: " + url);
-  const sentence = /Appendix B lists (\d+) sources/.exec(text);
-  if (sentence !== null && Number(sentence[1]) !== rows.length) {
-    problems.push("the appendix sentence says " + sentence[1] + " sources but the table has " + rows.length);
-  }
   if (problems.length > 0) {
     console.log("sources offline check failed:");
     for (const problem of problems) console.log("  - " + problem);
@@ -107,7 +104,7 @@ async function worker() {
   for (;;) {
     const row = queue.shift();
     if (row === undefined) return;
-    results.push({ ...row, ...(await probe(row.url)) });
+    results.push({ ...row, recorded: row.status, ...(await probe(row.url)) });
   }
 }
 await Promise.all(Array.from({ length: 6 }, worker));
@@ -121,10 +118,10 @@ for (const result of dead) {
   console.log("  DEAD  " + result.url + " (" + (result.error ?? result.status) + ")");
 }
 for (const result of gated) {
-  const drift = result.recorded === 200 ? "  (recorded 200)" : "";
+  const drift = classifySourceStatus(result.recorded) === "resolve" ? "  (previously recorded " + result.recorded + ")" : "";
   console.log("  gated " + result.url + " (" + result.status + ")" + drift);
 }
-const drifted = ok.filter((r) => r.recorded !== 200);
+const drifted = ok.filter((r) => String(r.status) !== r.recorded);
 for (const result of drifted) {
   console.log("  ok    " + result.url + " (" + result.status + ", recorded " + result.recorded + ")");
 }
@@ -134,26 +131,22 @@ console.log(
 );
 
 if (process.argv.includes("--update")) {
-  const table = results
-    .map((r) => "| " + (r.outcome === "ok" ? 200 : r.status) + " | <" + r.url + "> |")
-    .join("\n");
-  const block = "| Status | Source |\n| --- | --- |\n" + table;
-  const start = section.indexOf("| Status | Source |");
-  const end = section.indexOf("\n\n", start);
-  let rewritten = section.slice(0, start) + block + section.slice(end);
-  // the sentence above the table is generated too, or it describes the previous world
   const today = new Date().toISOString().slice(0, 10);
-  const sentence =
-    "Every URL cited in this report. " + results.length + " unique sources, re-checked " + today +
-    " by scripts/sources-check.mjs: " + ok.length + " resolve, " + gated.length + " bot-gated, " +
-    dead.length + " dead (dead sources fail --check and must be removed or explained). " +
-    "This appendix is regenerated, not hand-maintained.";
-  const NL = String.fromCharCode(10);
-  const outLines = rewritten.split(NL);
-  const at = outLines.findIndex((line) => line.startsWith("Every URL cited in this report."));
-  if (at >= 0) outLines[at] = sentence;
-  rewritten = outLines.join(NL);
+  const table = results
+    .map((r) => "| " + r.status + " | <" + r.url + "> | " + today + " |")
+    .join("\n");
+  const block = sourceTableHeader + "\n" + sourceTableDivider + "\n" + table;
+  const start = section.indexOf(sourceTableHeader);
+  const tableEnd = section.indexOf("\n\n", start);
+  const end = tableEnd < 0 ? section.length : tableEnd;
+  const rewritten = section.slice(0, start) + block + section.slice(end);
+  // Counts in the summary (and the other prose docs) have one writer, even after a manual probe.
   writeFileSync(join(ROOT, MAP), text.slice(0, text.indexOf("## Appendix B")) + rewritten, "utf8");
+  const problems = updateCounts({ write: true });
+  if (problems.length > 0) {
+    console.error(problems.join("\n"));
+    process.exit(1);
+  }
   console.log("appendix B rewritten with " + results.length + " rows");
 }
 

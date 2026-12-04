@@ -14,14 +14,15 @@
  * Usage: node scripts/map-check.mjs [--check]
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { updateCounts } from "./counts.mjs";
 
 const ROOT = process.cwd();
 const MAP = "docs/research/bark-map.md";
 const text = readFileSync(join(ROOT, MAP), "utf8");
 
-const errors = [];
+const errors = updateCounts({ paths: [MAP] });
 const seen = new Set();
 
 // paths appear in prose, in code fences and in table cells; trailing punctuation is stripped
@@ -56,14 +57,6 @@ for (const row of indexRows) {
   if (!findings.includes(row)) errors.push("index row " + row + " has no finding");
 }
 
-
-// the findings index sentence states a count; it said 51 when there were 75
-const indexCount = /All (\d+) findings with the chapter/.exec(text);
-if (indexCount === null) {
-  errors.push("the findings index has no count sentence");
-} else if (Number(indexCount[1]) !== findings.length) {
-  errors.push("the findings index says " + indexCount[1] + " but there are " + findings.length);
-}
 
 // the ranked table is a claim about the ledger, so it is checked against it
 const ledger = JSON.parse(readFileSync(join(ROOT, "docs/claims.json"), "utf8"));
@@ -108,20 +101,15 @@ for (let position = 1; position <= 25; position += 1) {
 }
 
 
-// numbers in prose are claims too: count them against the generated artifacts
-const indexText = readFileSync(join(ROOT, "docs/package-index.md"), "utf8");
-const totals = indexText.match(/\*\*Totals:\*\* (\d+) packages, (\d+) tests/);
-const statedTests = text.match(/(\d+) unit tests/);
+// The generated index is checked by index.mjs; this standalone gate also makes sure its total
+// agrees with the map. Counts themselves are derived from package sources by counts.mjs.
+const indexPath = join(ROOT, "docs/package-index.md");
+const totals = existsSync(indexPath) ? readFileSync(indexPath, "utf8").match(/\*\*Totals:\*\* (\d+) packages, (\d+) tests/) : null;
+const statedTests = text.match(/\*\*(\d+) unit tests\*\*/);
 if (totals === null) {
   errors.push("docs/package-index.md has no totals line to compare against");
 } else if (statedTests !== null && Number(statedTests[1]) !== Number(totals[2])) {
-  errors.push("the map claims " + statedTests[1] + " unit tests but the index counts " + totals[2]);
-}
-
-const e2eGolden = JSON.parse(readFileSync(join(ROOT, "docs/e2e-golden.json"), "utf8"));
-const statedSteps = text.match(/(\d+)-step e2e/);
-if (statedSteps !== null && Number(statedSteps[1]) !== e2eGolden.steps.length) {
-  errors.push("the map claims a " + statedSteps[1] + "-step e2e but the golden file has " + e2eGolden.steps.length);
+  errors.push("the map and generated package index disagree on the test total; regenerate with node scripts/index.mjs");
 }
 
 // every rank the build plan routes must exist, and nothing in the blocked list may be built
@@ -137,17 +125,6 @@ for (const row of blockedRows) {
     if (item !== undefined && item.status === "built") {
       errors.push("the build plan lists #" + item.rank + " (" + item.title + ") as blocked, but the ledger says built");
     }
-  }
-}
-
-
-const statedSystem = text.match(/(\d+)-test system suite/);
-if (statedSystem !== null) {
-  const integrationTests = readdirSync(join(ROOT, "packages/integration/test"))
-    .filter((name) => name.endsWith(".test.ts"))
-    .reduce((sum, name) => sum + [...readFileSync(join(ROOT, "packages/integration/test", name), "utf8").matchAll(/^test\(/gm)].length, 0);
-  if (Number(statedSystem[1]) !== integrationTests) {
-    errors.push("the map claims a " + statedSystem[1] + "-test system suite but found " + integrationTests);
   }
 }
 
@@ -214,80 +191,6 @@ if (auditRows.length < 25) {
 }
 
 
-// the coverage summary counts must equal the table it summarises
-const auditAll = [...((text.split("## Coverage audit")[1] ?? "").split("## Appendix A")[0]).matchAll(/^\| ([^|]+?) \| (Deep|Medium|Shallow|Blocked)[^|]*\| ([^|]*?) \|$/gm)].map((m) => m[2]);
-const summary = text.match(/Coverage (?:after \d+ rounds|on \d{4}-\d{2}-\d{2}): (\d+) deep, (\d+) medium, (\d+) shallow, (\d+) blocked of (\d+)\./i);
-if (summary === null) {
-  errors.push("the coverage summary line is missing or unparseable");
-} else {
-  const actual = {
-    deep: auditAll.filter((d) => d === "Deep").length,
-    medium: auditAll.filter((d) => d === "Medium").length,
-    shallow: auditAll.filter((d) => d === "Shallow").length,
-    blocked: auditAll.filter((d) => d === "Blocked").length,
-  };
-  const claimed = {
-    deep: Number(summary[1]), medium: Number(summary[2]), shallow: Number(summary[3]), blocked: Number(summary[4]), total: Number(summary[5]),
-  };
-  for (const key of ["deep", "medium", "shallow", "blocked"]) {
-    if (claimed[key] !== actual[key]) {
-      errors.push("coverage summary says " + claimed[key] + " " + key + " but the table has " + actual[key]);
-    }
-  }
-  if (claimed.total !== auditAll.length) {
-    errors.push("coverage summary says " + claimed.total + " targets but the table has " + auditAll.length);
-  }
-}
-
-
-// Appendix B states counts that its own table contains
-const appendix = text.split("## Appendix B")[1] ?? "";
-const sourceRows = [...appendix.matchAll(/^\| (\d{3}|0|gated|dead) \| <([^>]+)> \|$/gm)].map((m) => ({ status: m[1], url: m[2] }));
-const sourceClaim = text.match(/Every URL cited in this report\. (\d+) unique sources, re-checked (\d{4}-\d{2}-\d{2})[^:]*: (\d+) resolve, (\d+) bot-gated, (\d+) dead/);
-if (sourceClaim === null) {
-  errors.push("the Appendix B summary line is missing or unparseable");
-} else {
-  const claimed = {
-    total: Number(sourceClaim[1]),
-    date: sourceClaim[2],
-    resolve: Number(sourceClaim[3]),
-    gated: Number(sourceClaim[4]),
-    dead: Number(sourceClaim[5]),
-  };
-  // classify by range, not by the three codes seen so far: a 502 and a 404 are both dead, and
-  // counting them as neither made this check fail on its own bookkeeping twice
-  const classify = (status) => {
-    if (status === "gated") return "gated";
-    if (status === "dead") return "dead";
-    const code = Number(status);
-    if (!Number.isFinite(code) || code === 0) return "dead";
-    if (code >= 200 && code < 400) return "resolve";
-    if (code === 401 || code === 403 || code === 429) return "gated";
-    return "dead";
-  };
-  const counts = { resolve: 0, gated: 0, dead: 0 };
-  for (const row of sourceRows) counts[classify(row.status)] += 1;
-  const resolved = counts.resolve;
-  const gated = counts.gated;
-  const dead = counts.dead;
-  if (claimed.total !== sourceRows.length) {
-    errors.push("Appendix B claims " + claimed.total + " sources but lists " + sourceRows.length);
-  }
-  if (claimed.resolve !== resolved) {
-    errors.push("Appendix B claims " + claimed.resolve + " resolve but the table has " + resolved);
-  }
-  if (claimed.gated !== gated) {
-    errors.push("Appendix B claims " + claimed.gated + " gated but the table has " + gated);
-  }
-  if (claimed.dead !== dead) {
-    errors.push("Appendix B claims " + claimed.dead + " dead but the table has " + dead);
-  }
-  for (const row of sourceRows) {
-    if (!/^https?:\/\//.test(row.url)) errors.push("Appendix B row is not a URL: " + row.url);
-  }
-}
-
-
 // the open-questions table: answered rows must point at a finding that exists
 const questionsSection = text.split("## 5. Open questions")[1]?.split("## Final synthesis")[0] ?? "";
 const questionRows = [...questionsSection.matchAll(/^\| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|$/gm)].map((m) => ({
@@ -335,7 +238,6 @@ gapBlocks.forEach((block, index) => {
   }
 });
 
-const checkOnly = process.argv.includes("--check");
 if (errors.length > 0) {
   console.log("map references failed:");
   for (const error of errors) console.log("  - " + error);

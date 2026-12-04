@@ -13,7 +13,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = process.cwd();
@@ -29,24 +29,35 @@ function write(relative, content) {
 
 /** Runs a checker and returns its exit code. */
 function run(script) {
+  const [file, ...args] = script.split(/\s+/);
+  const path = join(ROOT, "scripts", file);
+  if (!existsSync(path)) throw new Error("checker does not exist: " + path);
   try {
-    execFileSync(process.execPath, [join(ROOT, "scripts", script), "--check"], { cwd: ROOT, stdio: "pipe" });
+    execFileSync(process.execPath, [path, ...(args.length === 0 ? ["--check"] : args)], { cwd: ROOT, stdio: "pipe" });
     return 0;
   } catch (error) {
-    return typeof error.status === "number" ? error.status : 1;
+    if (typeof error.status !== "number") throw error;
+    return error.status;
   }
 }
 
 function mutation(name, mutate, restore, script, expect) {
   const original = read(mutate.file);
+  const changed = mutate.to(original);
+  if (changed === original) {
+    results.push({ name, script, passed: false, expect: expect + "; mutation did not change the input" });
+    return;
+  }
   let exitCode = 0;
+  let unchanged;
   try {
-    write(mutate.file, mutate.to(original));
+    write(mutate.file, changed);
     exitCode = run(script);
+    unchanged = read(mutate.file) === changed;
   } finally {
     write(mutate.file, original);
   }
-  const passed = exitCode !== 0;
+  const passed = exitCode !== 0 && unchanged;
   results.push({ name, script, passed, expect });
 }
 
@@ -296,12 +307,20 @@ mutation(
   "uncited appendix row",
   {
     file: "docs/research/bark-map.md",
-    to: (original) => original + String.fromCharCode(10) + "| 200 | <https://not-cited.invalid/> |" + String.fromCharCode(10),
+    to: (original) => original
+      .replace(/(Every URL cited in this report\. )(\d+)( unique sources, last-checked dates in the table: )(\d+)( resolve)/,
+        (_, start, total, label, resolved, suffix) => start + (Number(total) + 1) + label + (Number(resolved) + 1) + suffix)
+      .replace("| Status | Source | Last checked |\n| --- | --- | --- |", "| Status | Source | Last checked |\n| --- | --- | --- |\n| 200 | <https://not-cited.invalid/> | 2026-12-04 |"),
   },
   null,
   "sources-check.mjs --offline",
   "uncited appendix row fails",
 );
+
+mutation("invalid source last-checked date", {
+  file: "docs/research/bark-map.md",
+  to: (original) => original.replace(/\| (\S+) \| <([^>]+)> \| \d{4}-\d{2}-\d{2} \|/, "| $1 | <$2> | 2026-02-31 |"),
+}, null, "sources-check.mjs --offline", "invalid source observation date fails offline");
 
 // 16. a docs URL with no bibliography host and no exception must fail
 mutation(
@@ -398,7 +417,7 @@ mutation(
   "duplicate findings index row",
   {
     file: "docs/research/bark-map.md",
-    to: (original) => original + String.fromCharCode(10) + "| F01 | duplicate row for the guard |" + String.fromCharCode(10),
+    to: (original) => original.replace(/^\| F01 \|.*$/m, (row) => row + "\n" + row),
   },
   null,
   "map-check.mjs",
@@ -442,7 +461,7 @@ mutation(
   "duplicate ci step",
   {
     file: ".github/workflows/ci.yml",
-    to: (original) => original + "      - run: npm test" + String.fromCharCode(10),
+    to: (original) => original + "      - run: npm run check" + String.fromCharCode(10),
   },
   null,
   "verify-index.mjs --check",
@@ -533,12 +552,76 @@ mutation(
   "stale README table fails",
 );
 
-// 4. both checkers must pass on the real tree, or the mutations above prove nothing
+// The generator must reject stale numbers without healing the file in check mode.
+for (const [file, pattern, replacement] of [
+  ["README.md", /All (\d+) tests run offline/, (_, count) => "All " + (Number(count) + 1) + " tests run offline"],
+  ["docs/state-of-the-project.md", /\*\*(\d+) findings/, (_, count) => "**" + (Number(count) + 1) + " findings"],
+  ["docs/research/bark-map.md", /(\d+)-step e2e/, (_, count) => (Number(count) + 1) + "-step e2e"],
+]) {
+  mutation("generated count drift in " + file, { file, to: (original) => original.replace(pattern, replacement) }, null,
+    "counts.mjs --check", "stale generated count fails without changing the input");
+}
+
+mutation("map and package-index totals disagree", {
+  file: "docs/package-index.md",
+  to: (original) => original.replace(/\*\*Totals:\*\* (\d+) packages, (\d+) tests/,
+    (_, packages, tests) => "**Totals:** " + packages + " packages, " + (Number(tests) + 1) + " tests"),
+}, null, "map-check.mjs", "standalone map check rejects stale index totals");
+
+// CI must use the complete aggregate unchanged, not resume from a later gate or a stale copy.
+mutation("CI skips the start of local gates", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("- run: npm run check", "- run: npm run check -- --from map"),
+}, null, "verify-index.mjs --check", "CI/local gate mismatch fails");
+mutation("local gate missing from CI verification index", {
+  file: "scripts/check-all.mjs",
+  to: (original) => original.replace('  ["map", ["node", "scripts/map-check.mjs"]],\n', ""),
+}, null, "verify-index.mjs --check", "a local gate removed without regenerating the CI index fails");
+mutation("CI typecheck missing", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("      - run: npm run typecheck\n", ""),
+}, null, "verify-index.mjs --check", "a missing CI typecheck fails");
+mutation("network source probe in local gates", {
+  file: "scripts/check-all.mjs",
+  to: (original) => original.replace('"scripts/sources-check.mjs", "--offline"', '"scripts/sources-check.mjs"'),
+}, null, "verify-index.mjs --check", "the manual network probe cannot be a gate");
+
+mutation("route scope drift", {
+  file: "docs/surfaces.json",
+  to: (original) => {
+    const doc = JSON.parse(original);
+    doc.routes["/launchpad/projects"].scope = "launchpad:read";
+    return JSON.stringify(doc, null, 2) + "\n";
+  },
+}, null, "routes-doc.mjs --check", "documented launchpad scope disagrees with route table");
+
+mutation("route idempotency drift", {
+  file: "docs/surfaces.json",
+  to: (original) => {
+    const doc = JSON.parse(original);
+    doc.routes["/launchpad/projects"].idempotencyRequired = false;
+    return JSON.stringify(doc, null, 2) + "\n";
+  },
+}, null, "routes-doc.mjs --check", "documented idempotency disagrees with route table");
+mutation("route frontier status drift", {
+  file: "docs/surfaces.json",
+  to: (original) => {
+    const doc = JSON.parse(original);
+    doc.routes["/launchpad/projects/:projectId/consent"].status = "scaffold";
+    return JSON.stringify(doc, null, 2) + "\n";
+  },
+}, null, "routes-doc.mjs --check", "frontier-pending route cannot be documented as an active scaffold");
+
+// The checkers must pass on the real tree, or the mutations above prove nothing.
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
 const cleanMap = run("map-check.mjs");
 const cleanCli = run("cli-check.mjs");
 const cleanVerify = run("verify-index.mjs");
+const cleanCounts = run("counts.mjs");
+const cleanRoutes = run("routes-doc.mjs");
+const cleanSources = run("sources-check.mjs --offline");
+const cleanUrls = run("urls-check.mjs");
 
 let failed = 0;
 for (const result of results) {
@@ -546,13 +629,13 @@ for (const result of results) {
   if (!result.passed) failed += 1;
   console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
 }
-if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0) {
+if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0 || cleanCounts !== 0 || cleanRoutes !== 0 || cleanSources !== 0 || cleanUrls !== 0) {
   console.log(
-    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify,
+    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify + " counts=" + cleanCounts + " routes=" + cleanRoutes + " sources=" + cleanSources + " urls=" + cleanUrls,
   );
   failed += 1;
 } else {
-  console.log("  ok   the real tree still passes all five checks");
+  console.log("  ok   the real tree still passes all nine checks");
 }
 
 if (failed > 0) {

@@ -1,46 +1,34 @@
 # Selftest: do the guards actually guard?
 
-Two of this repository's checks compare a **generated artifact** to the repository:
+The repository's checks compare generated artifacts, documented counts, route and command
+contracts, and CI's effective gate list to their sources of truth. A checker that never fires looks
+exactly like a checker that passes. So `scripts/selftest.mjs` deliberately corrupts inputs, runs the
+real checkers, and requires them to fail.
 
-- `scripts/claims.mjs` - the claim ledger against the code
-- `scripts/index.mjs` - the package index against `packages/`
-
-Both can be green for the wrong reason: a checker that never fires looks exactly like a checker that
-passes. So `scripts/selftest.mjs` **deliberately corrupts each artifact, runs the real checker, and
-requires it to fail.**
-
-```text
-$ node scripts/selftest.mjs
-  ok   package index rejects an invented package (index check fails)
-  ok   claim ledger rejects a package that does not exist (claims check fails)
-  ok   claim ledger rejects a dangling evidence path (claims check fails)
-  ok   the real tree still passes both checks
-selftest ok: 3 mutations caught, real tree clean
+```sh
+node scripts/selftest.mjs
 ```
 
----
+## What a mutation check proves
 
-## Three decisions
+1. The real checker is invoked with its actual arguments (including `--offline` for sources).
+   There must be a change to the input; an unmatched replacement is itself a test failure.
+2. The checker rejects the mutated input and leaves its bytes unchanged. In particular, count
+   drift cannot be silently repaired by `--check`.
+3. Mutations are restored in `finally`; the real tree is checked afterwards by the clean checkers.
+   Do not run selftest concurrently with edits to the files it mutates.
 
-1. **The real checkers run, not a copy of their logic.** A selftest that reimplements the rule proves
-   the reimplementation.
-2. **The real tree is checked afterwards.** Three caught mutations and a tree that no longer passes
-   would mean the restore failed - so a clean run is part of the assertion, not a separate step.
-3. **Restore is in a `finally`.** Mutations are in place because the scripts read `process.cwd()`;
-   an interrupted run leaves the file as it was, and the following clean check proves it.
-
----
+The CI parity cases reject an omitted typecheck, a truncated aggregate invocation, a duplicate CI
+step, and drift between the local runner and the verification index. The offline source cases
+exercise source bookkeeping and reject invalid observation dates; a network probe is not run.
 
 ## What it does not cover
 
-- **The e2e script.** Its failure mode is an import error, which is loud by nature.
-- **The test suite.** A mutation-testing pass over 596 tests would be a much larger tool.
-- **The map.** Prose has no machine check beyond the ledger.
-
----
+- A full mutation-testing pass over package behavior.
+- Upstream source liveness; [source probes](sources-check.md) are manual and network dependent.
+- Independent review or production readiness.
 
 ## Why it is in CI
 
 The whole value of this repository is that its claims are checked. A check that silently stopped
-checking would leave every status in the ledger unverified while the pipeline stayed green - the
-worst possible failure, because it looks like success.
+checking would leave statuses unverified while the pipeline stayed green.

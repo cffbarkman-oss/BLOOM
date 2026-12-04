@@ -37,3 +37,29 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /market/projects/:projectId/quote | none | 60 / 60s | json | none | preview a read-only venue route quote |
 | POST | /market/projects/:projectId/admission | key | 20 / 60s | json | none | record the configured listing admission policy decision |
 | POST | /market/projects/:projectId/delist | key | 20 / 60s | json | none | remove a listing while retaining the project and history |
+
+## Launchpad and market route policies
+
+These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial.
+
+A true idempotency requirement means an Idempotency-Key is required. Evidence has explicit state (observed, unknown or unavailable), source, observation time and coverage. Missing observation values remain null. Market evidence entries also carry method, kind, confidence and modelCard; market coverage counts may be unknown. Base-unit amounts are decimal strings on the wire.
+
+| Method | Path | Scope | Idempotency-Key required | Status | Evidence shape |
+| --- | --- | --- | --- | --- | --- |
+| POST | /launchpad/projects | launchpad:draft | yes | scaffold | {mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded draft configuration (not issued supply) or null |
+| GET | /launchpad/projects/:projectId | launchpad:read | no | scaffold | {mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded draft configuration (not issued supply) or null |
+| GET | /launchpad/projects/:projectId/quote | launchpad:read | no | scaffold | {mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded quote, expiry, amounts and evidence-qualified fee/cost fields (not consent) or null |
+| GET | /launchpad/projects/:projectId/lifecycle | launchpad:read | no | scaffold | {mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded state and evidence-qualified stage, confirmation, finality, amounts, reserves and review actions or null |
+| GET | /launchpad/discovery | launchpad:read | no | scaffold | {mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {items, nextCursor?}; each item contains project ID, commitment, observed facts and interpretation or null |
+| GET | /launchpad/projects/:projectId/claim-status | launchpad:read | no | scaffold | {mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {facts}; scoped journal/receipt record presence with per-record amount evidence, not eligibility or claimability or null |
+| GET | /launchpad/projects/:projectId/receipts | launchpad:read | no | scaffold | {mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {items, nextCursor?}; scoped receipts with per-record amount evidence or null |
+| POST | /launchpad/projects/:projectId/consent | launchpad:consent | yes | frontier-pending (501) | {mode, error: {code: "frontier-pending", message, requestId}}; no financial result or evidence |
+| POST | /launchpad/projects/:projectId/claims | launchpad:claim | yes | frontier-pending (501) | {mode, error: {code: "frontier-pending", message, requestId}}; no financial result or evidence |
+| GET | /market/discovery | public | no | requires-configuration; 501 not_implemented when unconfigured | {query, sort, ordering, rankingInputs, total, results, state, coverage}; listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group; total is local match count |
+| GET | /market/search | public | no | requires-configuration; 501 not_implemented when unconfigured | {query, sort, ordering, rankingInputs, total, results, state, coverage}; matched listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group; total is local match count |
+| GET | /market/projects/:projectId | public | no | requires-configuration; 501 not_implemented when unconfigured | MarketProjectPage; identity, ranking inputs, listing, stage, streamCoverage, priceUsd, liquidityUsd, chart and history are evidence-qualified observations; retained listing history omits actor IDs |
+| GET | /market/projects/:projectId/holders | public | no | requires-configuration; 501 not_implemented when unconfigured | {projectId, snapshot, totalSupply, supplyCoverage, holderCount, listing}; observations distinguish capped token accounts from independent owner count |
+| GET | /market/projects/:projectId/evidence | public | no | requires-configuration; 501 not_implemented when unconfigured | {projectId, state, coverage, bundle, listing}; bundle entries carry per-field provenance, freshness, coverage and model limitations; bundle may be null |
+| GET | /market/projects/:projectId/quote | public | no | requires-configuration; 501 not_implemented when unconfigured | {projectId, listing, state, coverage, preview}; preview may be null, otherwise request and individually evidence-qualified quote, fees and expiry; read-only |
+| POST | /market/projects/:projectId/admission | admin | yes | requires-configuration; 501 not_implemented when unconfigured | recorded listing detail/history, origin state, decision reason/evidence references, state and coverage; administrative metadata only |
+| POST | /market/projects/:projectId/delist | admin | yes | requires-configuration; 501 not_implemented when unconfigured | recorded listing detail/history, delist reason and retained admission evidence references, state and coverage; administrative metadata only |

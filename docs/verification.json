@@ -11,18 +11,28 @@
       "fails": "a type error or a missing project reference"
     },
     {
+      "command": "npm run typecheck",
+      "proves": "the root TypeScript project references typecheck across the workspaces",
+      "fails": "a type error or inconsistent project references"
+    },
+    {
       "command": "node scripts/claims.mjs --check",
       "proves": "every ledger status cites a test that exists, with the quoted name",
       "fails": "a status outrunning its test, or a renamed test"
     },
     {
       "command": "node scripts/index.mjs --check",
-      "proves": "the package index and the map's test count match the repository",
+      "proves": "the generated package index, README package table and prose counts match the repository",
       "fails": "a package or test added without regenerating docs"
     },
     {
+      "command": "node scripts/counts.mjs --check",
+      "proves": "the prose counts in README, architecture, project state and research map are generated from repository data without writes",
+      "fails": "a stale or missing count or malformed source data"
+    },
+    {
       "command": "node scripts/selftest.mjs",
-      "proves": "thirty-seven checkers fail when deliberately corrupted, and the tree is clean afterwards",
+      "proves": "the checkers reject deliberate mutations and the real tree still passes",
       "fails": "a guard that stopped guarding, or a restore that did not restore"
     },
     {
@@ -47,7 +57,7 @@
     },
     {
       "command": "npm test",
-      "proves": "767 unit tests across 35 packages",
+      "proves": "all registered workspace tests run offline (including system tests); explicit TODOs remain unverified",
       "fails": "any behaviour change the tests pin"
     },
     {
@@ -72,8 +82,8 @@
     },
     {
       "command": "node scripts/verify-index.mjs --check",
-      "proves": "this document lists every CI gate, and every described command still runs",
-      "fails": "a gate added or removed without updating docs/verification.json"
+      "proves": "CI delegates to the same local runner and this document describes every effective gate",
+      "fails": "CI commands diverge from the local runner entry point, an aggregate gate is duplicated, or its description drifts"
     },
     {
       "command": "node scripts/commands-doc.mjs --check",
@@ -82,8 +92,8 @@
     },
     {
       "command": "node scripts/routes-doc.mjs --check",
-      "proves": "the route reference matches the route table, and no path in docs/serve.md is unknown",
-      "fails": "a route added or removed without regenerating, or a documented path that does not exist"
+      "proves": "the route reference matches the route table, including launchpad and market policies and evidence shapes",
+      "fails": "a stale route reference, unknown path, missing evidence shape or inconsistent route metadata"
     },
     {
       "command": "node scripts/plan-check.mjs",
@@ -97,8 +107,8 @@
     },
     {
       "command": "node scripts/sources-check.mjs --offline",
-      "proves": "every appendix source is cited in the body, no URL repeats, and the count sentence matches the table",
-      "fails": "an appendix row no finding cites, a duplicated URL, or a stale count"
+      "proves": "every dated appendix source is cited in the body, no URL repeats, and the generated summary matches the table",
+      "fails": "a malformed or undated source, uncited row, duplicate URL or stale count"
     },
     {
       "command": "node scripts/urls-check.mjs",
@@ -122,7 +132,7 @@
     },
     {
       "command": "node scripts/matrix-check.mjs",
-      "proves": "the capability matrix's stated distribution recomputes from its 19 x 8 cells, with no unknown symbol",
+      "proves": "the capability matrix distribution recomputes from its cells, with no unknown symbol",
       "fails": "an edited cell without the sentence, or a cell the summary does not count"
     },
     {

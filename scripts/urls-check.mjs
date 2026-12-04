@@ -11,11 +11,12 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { parseSourceRows } from "./source-rows.mjs";
 
 const ROOT = process.cwd();
 const map = readFileSync(join(ROOT, "docs/research/bark-map.md"), "utf8");
 const appendixHosts = new Set(
-  [...map.matchAll(/^\| \d{3} \| <([^>]+)> \|$/gm)].map((match) => match[1].replace(/^https?:\/\//, "").split("/")[0]),
+  parseSourceRows(map).map((row) => new URL(row.url).host),
 );
 const allow = JSON.parse(readFileSync(join(ROOT, "docs/url-allowlist.json"), "utf8")).entries;
 
