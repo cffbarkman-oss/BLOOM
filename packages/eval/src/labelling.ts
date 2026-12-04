@@ -9,6 +9,8 @@
  * that claim can be audited: who said it, when, what they looked at, and how sure they were.
  */
 
+import { isUnitMint } from "./units.js";
+
 export type Verdict = "rug" | "survivor" | "unclear";
 
 export interface LabelRecord {
@@ -70,7 +72,7 @@ export function parseLabels(text: string): LabelFile {
     const notes = parsed["notes"];
     const evidence = parsed["evidence"];
 
-    if (typeof mint !== "string" || mint.length < 32) {
+    if (!isUnitMint(mint) || mint.length < 32) {
       problems.push("line " + lineNumber + ": mint is missing or too short");
       continue;
     }
@@ -88,6 +90,10 @@ export function parseLabels(text: string): LabelFile {
     }
     if (typeof notes !== "string" || notes.trim().length < 5) {
       problems.push("line " + lineNumber + ": notes must say what was looked at");
+      continue;
+    }
+    if (evidence !== undefined && (!Array.isArray(evidence) || evidence.some(entry => typeof entry !== "string"))) {
+      problems.push("line " + lineNumber + ": evidence must be an array of strings");
       continue;
     }
     if (seen.has(mint)) {

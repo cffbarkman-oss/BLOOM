@@ -125,10 +125,12 @@ test("malformed trade payloads have no attribution or price statistics", () => {
       byQuote: [],
       attributed: 0,
       unattributed: 0,
+      amountIncomplete: 0,
       malformed: 1,
       uniqueTraders: 0,
       firstTradeAt: null,
       lastTradeAt: null,
+      orderUnknown: false,
       price: null,
       concentration: null,
     });

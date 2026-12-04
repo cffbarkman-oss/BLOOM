@@ -27,7 +27,10 @@ export function adaptTokenRisk(input: Input<RiskAssessment>, context: Context = 
 
 export function adaptHolderSnapshot(input: Input<HolderSnapshot>, context: Context = UNKNOWN_PROVENANCE) {
   return evidence("fact", "market-intel.buildHolderSnapshot", mapInput(input, report => ({
-    balances: report.balances.map(({ owner, amount }) => ({ owner, amount })),
+    balances: report.balances.map(({ owner, amount, identity }) => ({ owner, amount, identity: identity ?? "owner" })),
+    identity: report.identity,
+    observedSupply: report.observedSupply,
+    totalSupply: report.totalSupply,
     truncated: report.truncated,
     coveredAccounts: report.coveredAccounts,
   })), input.state === "observed"
@@ -37,6 +40,9 @@ export function adaptHolderSnapshot(input: Input<HolderSnapshot>, context: Conte
 export function adaptFullHolders(input: Input<FullHolderSet>, context: Context = UNKNOWN_PROVENANCE) {
   return evidence("fact", "market-intel.fullHolders", mapInput(input, report => ({
     holders: report.holders.map(({ owner, amount }) => ({ owner, amount })),
+    identity: report.identity,
+    observedSupply: report.observedSupply,
+    totalSupply: report.totalSupply,
     accountsScanned: report.accountsScanned,
     skipped: report.skipped,
   })), input.state === "observed"
@@ -50,9 +56,11 @@ export function adaptConcentration(
 ) {
   return evidence("interpretation", "market-intel.analyseConcentration", mapInput(input, report => ({
     holderCount: report.holderCount,
+    identity: report.identity,
+    snapshotSupply: report.snapshotSupply,
     observedSupply: report.observedSupply,
     denominatorSupply: report.totalSupply,
-    top: report.top.map(({ owner, amount, share }) => ({ owner, amount, share })),
+    top: report.top.map(({ owner, identity, amount, share }) => ({ owner, identity, amount, share })),
     topShares: report.topShares,
     hhi: report.hhi,
     effectiveHolders: report.effectiveHolders,
@@ -87,7 +95,7 @@ export function adaptTradeMetrics(input: Input<TokenMetrics>, context: Context =
   return evidence("interpretation", "market-intel.deriveTokenMetrics", mapInput(input, m => ({
     mint: m.mint, trades: m.trades, buys: m.buys, sells: m.sells,
     reportedAttributed: m.attributed, reportedUnattributed: m.unattributed, uniqueTraders: m.uniqueTraders,
-    firstTradeAt: m.firstTradeAt, lastTradeAt: m.lastTradeAt,
+    amountIncomplete: m.amountIncomplete, firstTradeAt: m.firstTradeAt, lastTradeAt: m.lastTradeAt, orderUnknown: m.orderUnknown,
   })), context);
 }
 

@@ -63,11 +63,11 @@ for (const pad of PADS) {
   }
   for (const mint of mints.slice(0, each)) {
     const observation = await fetchLaunchObservation(mint);
-    if (observation === null) {
+    if (observation.status === "unavailable") {
       await new Promise((resolve) => setTimeout(resolve, 1_100));
       continue;
     }
-    const record = structuredLabel(observation, pad.name + "-uniform-sample");
+    const record = structuredLabel(observation.value, pad.name + "-uniform-sample");
     record.notes = record.notes + "; sampled by mint prefix on " + pad.name + ", age unknown";
     appendFileSync(file, JSON.stringify(record) + String.fromCharCode(10));
     written += 1;

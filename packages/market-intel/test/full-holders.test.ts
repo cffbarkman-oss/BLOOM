@@ -48,6 +48,12 @@ test("a Token-2022 account with extension bytes is scanned, not filtered out", a
   assert.equal(result.holders.length, 1);
   assert.equal(result.holders[0]?.amount, 123n);
   assert.equal(result.holders[0]?.owner, encodeBase58(ownerBytes));
+  assert.equal(result.identity, "owner");
+  assert.equal(result.observedSupply, 123n);
+  assert.equal(result.totalSupply, null);
+  await assert.rejects(fetchFullHolders(rpc, encodeBase58(mintBytes), 122n), /holder balances exceed total supply/);
+  const conserved = await fetchFullHolders(rpc, encodeBase58(mintBytes), 123n);
+  assert.equal(conserved.totalSupply, conserved.observedSupply);
 });
 
 test("AUD-141: scan counts distinguish rows seen, decoded, skipped and owners", async () => {
@@ -68,6 +74,9 @@ test("AUD-141: scan counts distinguish rows seen, decoded, skipped and owners", 
     accountsScanned: 3,
     accountsDecoded: 2,
     skipped: 1,
+    identity: "owner",
+    observedSupply: 20n,
+    totalSupply: null,
     holders: [{ owner: encodeBase58(owner), amount: 20n }],
   });
 });

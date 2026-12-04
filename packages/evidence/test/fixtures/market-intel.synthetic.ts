@@ -9,8 +9,9 @@ const owner = "synthetic-owner";
 const mint = "synthetic-mint";
 const concentration = {
   synthetic: true,
-  holderCount: 1, observedSupply: amount, totalSupply: amount * 2n,
-  top: [{ owner, amount, share: 0.5 }], topShares: { 10: 0.5 },
+  identity: "owner",
+  holderCount: 1, snapshotSupply: amount, observedSupply: amount, totalSupply: amount * 2n,
+  top: [{ owner, identity: "owner", amount, share: 0.5 }], topShares: { 10: 0.5 },
   hhi: 0.25, effectiveHolders: 4, gini: 0, whaleThreshold: 1n, whaleCount: 1,
 } satisfies ConcentrationReport & { synthetic: true };
 
@@ -34,10 +35,12 @@ export const marketFixture = {
     synthetic: true, score: 0, level: "low", factors: [],
   } satisfies RiskAssessment & { synthetic: true },
   snapshot: {
-    synthetic: true, balances: [{ owner, amount }], coveredAccounts: 20, truncated: true,
+    synthetic: true, balances: [{ owner, amount, identity: "owner" }], identity: "owner",
+    observedSupply: amount, totalSupply: null, coveredAccounts: 20, truncated: true,
   } satisfies HolderSnapshot & { synthetic: true },
   fullHolders: {
-    synthetic: true, holders: [{ owner, amount }], accountsScanned: 7, skipped: 2,
+    synthetic: true, holders: [{ owner, amount }], identity: "owner",
+    observedSupply: amount, totalSupply: null, accountsScanned: 7, skipped: 2,
   } satisfies FullHolderSet & { synthetic: true },
   concentration,
   bundles: {
@@ -58,7 +61,8 @@ export const marketFixture = {
     quoteUnavailable: null, unknownQuoteTrades: 0,
     byQuote: [{ mint: "synthetic-quote", decimals: null, trades: 4,
       volume: { amount, mint: "synthetic-quote", decimals: null }, price: { open: 1, last: 2, high: 2, low: 1 } }],
-    attributed: 3, unattributed: 1, malformed: 0, uniqueTraders: 2, firstTradeAt: 1_400, lastTradeAt: 1_500,
+    attributed: 3, unattributed: 1, amountIncomplete: 1, malformed: 0, uniqueTraders: 2, firstTradeAt: 1_400, lastTradeAt: 1_500,
+    orderUnknown: true,
     price: { open: 1, last: 2, high: 2, low: 1 }, concentration,
   } satisfies TokenMetrics & { synthetic: true },
   lookalikes: [{

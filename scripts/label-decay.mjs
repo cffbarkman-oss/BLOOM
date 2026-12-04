@@ -31,11 +31,11 @@ let changed = 0;
 const now = Math.floor(Date.now() / 1000);
 for (const record of structured) {
   const observation = await fetchLaunchObservation(record.mint, { includeVolume: false });
-  if (observation === null) {
+  if (observation.status === "unavailable") {
     await new Promise((resolve) => setTimeout(resolve, 1_100));
     continue;
   }
-  const { liquidityUsd } = observation;
+  const { liquidityUsd } = observation.value;
   const decision = decayLabel({ liquidityUsd: record.liquidityUsd, at: record.capturedAt }, { liquidityUsd, at: now }, { horizonHours, floorRatio });
   process.stdout.write(record.mint.slice(0, 8) + "... " + decision.verdict + " (" + decision.reason + ")" + String.fromCharCode(10));
   if (decision.verdict === "rug" && record.verdict !== "rug") {

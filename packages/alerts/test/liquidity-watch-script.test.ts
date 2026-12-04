@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 // Exercise the real script without provider calls or real sleeps, recording the polling cadence.
 const mock = `
-globalThis.fetch = async () => {
+globalThis.fetch = async input => {
   console.log("mock fetch");
-  return Response.json({ pairs: [{ liquidity: { usd: 123 } }] });
+  return Response.json({ pairs: [{ synthetic: true, chainId: "solana", dexId: "synthetic-dex", pairAddress: "p", baseToken: { address: new URL(input).pathname.split("/").at(-1) }, quoteToken: { address: "synthetic-quote" }, liquidity: { usd: 123 } }] });
 };
 globalThis.setTimeout = (callback, delay) => {
   console.log("mock sleep " + delay);
@@ -81,8 +81,9 @@ test("AUD-163: round subtotal counts only fresh measurements and retains last-go
     globalThis.setTimeout = callback => { round += 1; queueMicrotask(callback); };
     globalThis.fetch = async input => {
       const mint = new URL(input).pathname.split("/").at(-1);
-      if (round === 1) return Response.json({ pairs: [{ liquidity: { usd: mint === "A" ? 100 : 200 } }] });
-      if (round === 2 && mint === "A") return Response.json({ pairs: [{ liquidity: { usd: 80 } }] });
+      const identity = { synthetic: true, chainId: "solana", dexId: "synthetic-dex", pairAddress: "p", baseToken: { address: mint }, quoteToken: { address: "synthetic-quote" } };
+      if (round === 1) return Response.json({ pairs: [{ ...identity, liquidity: { usd: mint === "A" ? 100 : 200 } }] });
+      if (round === 2 && mint === "A") return Response.json({ pairs: [{ ...identity, liquidity: { usd: 80 } }] });
       if (mint === "B") return new Response(null, { status: 503 });
       return Response.json({ pairs: [] });
     };
@@ -101,4 +102,32 @@ test("AUD-163: round subtotal counts only fresh measurements and retains last-go
     B: { usd: 200, observedAt: 60, peakUsd: 200 },
     C: { usd: 200, observedAt: 60, peakUsd: 200 },
   });
+});
+
+test("AUD-010/130: liquidity watch preserves last-good baseline on unrelated or malformed provider rows", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-liquidity-watch-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const statePath = join(dir, "state.synthetic.json");
+  const baseline = { A: { usd: 100, observedAt: 1, peakUsd: 100 } };
+  // First two responses have no eligible pair evidence, third is truly empty.
+  const sequence = `
+    let round = 1;
+    Date.now = () => round * 60_000;
+    globalThis.setTimeout = callback => { round += 1; queueMicrotask(callback); };
+    globalThis.fetch = async () => {
+      const pair = { synthetic: true, chainId: "ethereum", dexId: "synthetic-dex", pairAddress: "p", baseToken: { address: "A" }, quoteToken: { address: "B" }, liquidity: { usd: 1 } };
+      return Response.json(round === 1 ? { pairs: [pair] } : round === 2 ? {} : { pairs: [] });
+    };
+  `;
+  writeFileSync(statePath, JSON.stringify(baseline));
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript;base64," + Buffer.from(sequence).toString("base64"),
+    "scripts/liquidity-watch.mjs", "A", "--state", statePath, "--iterations", "3",
+  ], { encoding: "utf8", timeout: 10_000, env: {} });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /round 1: observed 0 of 1, failed 1, alerts 0/);
+  assert.match(result.stdout, /round 2: observed 0 of 1, failed 1, alerts 0/);
+  assert.match(result.stdout, /round 3: observed 0 of 1, failed 0, alerts 0/);
+  assert.deepEqual(JSON.parse(readFileSync(statePath, "utf8")), baseline);
 });

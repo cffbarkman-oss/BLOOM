@@ -23,7 +23,7 @@ function setup(t: TestContext) {
 
 const immediate = (usd: number, seconds: number) => `
   Date.now = () => ${seconds} * 1000;
-  globalThis.fetch = async () => Response.json({ synthetic: true, pairs: [{ liquidity: { usd: ${usd} } }] });
+  globalThis.fetch = async input => Response.json({ synthetic: true, pairs: [{ chainId: "solana", dexId: "synthetic-dex", pairAddress: "p", baseToken: { address: new URL(input).pathname.split("/").at(-1) }, quoteToken: { address: "synthetic-quote" }, liquidity: { usd: ${usd} } }] });
 `;
 
 function run(args: string[]) {
@@ -35,13 +35,13 @@ function run(args: string[]) {
 const gated = `
   import { once } from "node:events";
   Date.now = () => 2000;
-  globalThis.fetch = async (_url, { signal }) => {
+  globalThis.fetch = async (input, { signal }) => {
     if (!signal) throw new Error("missing request cancellation");
     const gate = once(process, "message");
     process.send("ready");
     await gate;
     process.disconnect();
-    return Response.json({ synthetic: true, pairs: [{ liquidity: { usd: 200 } }] });
+    return Response.json({ synthetic: true, pairs: [{ chainId: "solana", dexId: "synthetic-dex", pairAddress: "p", baseToken: { address: new URL(input).pathname.split("/").at(-1) }, quoteToken: { address: "synthetic-quote" }, liquidity: { usd: 200 } }] });
   };
 `;
 

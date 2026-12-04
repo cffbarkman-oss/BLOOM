@@ -66,11 +66,11 @@ process.stdout.write("labelling " + batch.length + " tokens" + String.fromCharCo
 let written = 0;
 for (const entry of batch) {
   const observation = await fetchLaunchObservation(entry.mint);
-  if (observation === null) {
+  if (observation.status === "unavailable") {
     await new Promise((resolve) => setTimeout(resolve, 1_100));
     continue;
   }
-  const label = structuredLabel(observation, "gecko-new-pool-sample");
+  const label = structuredLabel(observation.value, "gecko-new-pool-sample");
   const parts = parsePoolName(entry.poolName ?? "");
   label.notes = label.notes + " (dex " + entry.dex + (parts === null ? "" : ", quote " + parts.quote + (parts.stockPaired ? " stock-paired" : "")) + ")"
   if (write) appendFileSync(file, JSON.stringify(label) + String.fromCharCode(10));

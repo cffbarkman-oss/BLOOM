@@ -53,64 +53,58 @@ export function assertNoLeakage(split: Split): void {
   }
 }
 
-/** Picks the lowest training threshold meeting the precision target, or null to disable flags. */
-export function thresholdFromTraining(train: Labeled[], targetPrecision = 0.8): Threshold {
-  const candidates = Array.from({ length: 101 }, (_, i) => i / 100);
-  for (const threshold of candidates) {
-    const precision = confusionMatrixLocal(train, threshold);
-    if (precision !== null && precision >= targetPrecision) {
-      return threshold;
-    }
+/**
+ * Every distinct score is a decision boundary for score >= threshold. Retain the historical
+ * hundredth-grid candidates too (including endpoints) for the lowest-threshold tie policy.
+ * A descending sweep includes tied scores together and costs O(n log n), not O(n²).
+ */
+function* trainingCandidates(samples: Labeled[], floor: number) {
+  if (!Number.isFinite(floor) || floor < 0 || floor > 1) {
+    throw new Error("precision floor must be within 0..1");
   }
-  return null;
+  for (const sample of samples) {
+    if (!Number.isFinite(sample.score) || sample.score < 0 || sample.score > 1) {
+      throw new Error("training score must be within 0..1");
+    }
+    if (sample.label !== 0 && sample.label !== 1) throw new Error("training label must be 0 or 1");
+  }
+  const sorted = [...samples].sort((a, b) => b.score - a.score);
+  const candidates = [...new Set([
+    ...Array.from({ length: 101 }, (_, i) => i / 100),
+    ...samples.map(sample => sample.score),
+  ])].sort((a, b) => b - a);
+  const positives = samples.filter(sample => sample.label === 1).length;
+  let cursor = 0;
+  let tp = 0;
+  let fp = 0;
+  for (const threshold of candidates) {
+    while (cursor < sorted.length && sorted[cursor].score >= threshold) {
+      if (sorted[cursor++].label === 1) tp += 1;
+      else fp += 1;
+    }
+    if (tp === 0 || tp / (tp + fp) < floor) continue;
+    const precision = tp / (tp + fp);
+    const recall = tp / positives;
+    yield { threshold, f1: (2 * precision * recall) / (precision + recall) };
+  }
+}
+
+/** Picks the lowest candidate meeting the precision target, or null to disable flags. */
+export function thresholdFromTraining(train: Labeled[], targetPrecision = 0.8): Threshold {
+  let best: Threshold = null;
+  for (const { threshold } of trainingCandidates(train, targetPrecision)) best = threshold;
+  return best;
 }
 
 /**
  * Picks the threshold that maximises F1 on training data, subject to a precision floor.
- *
- * The sibling above optimises precision alone, which on noisy training data can walk into a
- * threshold that nothing clears at test time - recall zero, silently. This rule says the trade-off
- * out loud: recall is what we maximise, precision is the constraint we refuse to go below.
- *
- * Ties break toward the higher threshold, because between two equally good F1s the one that raises
- * fewer false alarms is the better product default. If no threshold with true positives meets
- * the floor, return null to disable flags rather than select a threshold below the floor.
+ * Ties break toward the higher threshold. No feasible positive threshold means flags are disabled.
  */
 export function thresholdForF1(samples: Labeled[], minPrecision = 0.5): Threshold {
-  const candidates = Array.from({ length: 101 }, (_, i) => i / 100);
   let best: { threshold: number; f1: number } | null = null;
-
-  for (const threshold of candidates) {
-    let tp = 0;
-    let fp = 0;
-    let fn = 0;
-    for (const sample of samples) {
-      const flagged = sample.score >= threshold;
-      if (flagged && sample.label === 1) tp += 1;
-      else if (flagged) fp += 1;
-      else if (sample.label === 1) fn += 1;
-    }
-    if (tp === 0) continue;
-    const precision = tp / (tp + fp);
-    if (precision < minPrecision) continue;
-    const recall = tp / (tp + fn);
-    const f1 = (2 * precision * recall) / (precision + recall);
-    if (best === null || f1 > best.f1 || (f1 === best.f1 && threshold > best.threshold)) {
-      best = { threshold, f1 };
-    }
+  for (const candidate of trainingCandidates(samples, minPrecision)) {
+    // Descending threshold order already implements the higher-threshold tie rule.
+    if (best === null || candidate.f1 > best.f1) best = candidate;
   }
-
   return best?.threshold ?? null;
-}
-
-function confusionMatrixLocal(samples: Labeled[], threshold: number): number | null {
-  let tp = 0;
-  let fp = 0;
-  for (const s of samples) {
-    if (s.score >= threshold) {
-      if (s.label === 1) tp += 1;
-      else fp += 1;
-    }
-  }
-  return tp === 0 ? null : tp / (tp + fp);
 }

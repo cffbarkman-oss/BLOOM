@@ -68,3 +68,10 @@ test("AUD-082: a label requires an unambiguous ISO decision timestamp", () => {
     assert.equal(file.records[0]?.labelledAt, labelledAt);
   }
 });
+
+
+test("AUD-134: malformed imported evidence is diagnosed rather than silently dropped", () => {
+  const parsed = parseLabels(good({ synthetic: true, evidence: ["fixture", 1] }));
+  assert.equal(parsed.records.length, 0);
+  assert.match(parsed.problems[0] ?? "", /evidence must be an array of strings/);
+});

@@ -6,6 +6,8 @@
  * separate. Agreement is then reported, including every disagreement rather than a rounded percentage.
  */
 
+import { isUnitMint, isObservationTime } from "./units.js";
+
 export interface AuditRecord {
   mint: string;
   verdict: "rug" | "survivor" | "unclear";
@@ -40,8 +42,24 @@ function mulberry32(seed: number): () => number {
 }
 
 export function sampleForAudit(records: AuditRecord[], size: number, seed: number): AuditSample {
-  if (!Number.isInteger(size) || size <= 0) throw new Error("audit size must be a positive integer");
+  if (!Number.isSafeInteger(size) || size <= 0) throw new Error("audit size must be a positive integer");
   if (records.length === 0) throw new Error("nothing to sample");
+  if (!Number.isSafeInteger(seed)) throw new Error("invalid audit seed");
+  const seen = new Set<string>();
+  for (const record of records) {
+    if (!isUnitMint(record?.mint) || !isVerdict(record.verdict)) throw new Error("invalid audit record");
+    if (seen.has(record.mint)) throw new Error("duplicate audit mint " + record.mint);
+    seen.add(record.mint);
+    for (const measurement of [record.liquidityUsd, record.volume24hUsd]) {
+      if (measurement !== undefined && (!Number.isFinite(measurement) || measurement < 0)) {
+        throw new Error("invalid audit measurement");
+      }
+    }
+    if (record.evidence !== undefined && (!Array.isArray(record.evidence) || record.evidence.some(entry => typeof entry !== "string"))) {
+      throw new Error("invalid audit evidence references");
+    }
+    if (record.capturedAt !== undefined && !isObservationTime(record.capturedAt)) throw new Error("invalid audit time");
+  }
   const pool = [...records];
   const random = mulberry32(seed);
   for (let index = pool.length - 1; index > 0; index -= 1) {
@@ -81,7 +99,7 @@ export function auditAgreement(
   if (human.length !== key.length) throw new Error("audit sheet and key must have the same number of rows");
   const byMint = new Map<string, AuditRecord["verdict"]>();
   for (const entry of key) {
-    if (typeof entry?.mint !== "string" || entry.mint.trim() === "") throw new Error("invalid key mint");
+    if (!isUnitMint(entry?.mint)) throw new Error("invalid key mint");
     if (!isVerdict(entry.rule)) throw new Error("invalid rule verdict for mint " + entry.mint);
     if (byMint.has(entry.mint)) throw new Error("duplicate key mint " + entry.mint);
     byMint.set(entry.mint, entry.rule);
@@ -94,7 +112,7 @@ export function auditAgreement(
   let ruleRug = 0;
   let humanRug = 0;
   for (const entry of human) {
-    if (typeof entry?.mint !== "string" || entry.mint.trim() === "") throw new Error("invalid human mint");
+    if (!isUnitMint(entry?.mint)) throw new Error("invalid human mint");
     if (!isVerdict(entry.verdict)) throw new Error("invalid human verdict for mint " + entry.mint + ": expected rug, survivor or unclear");
     const rule = byMint.get(entry.mint);
     if (rule === undefined) throw new Error("no unused key row for mint " + entry.mint + " (unmatched or duplicate human mint)");

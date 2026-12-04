@@ -27,7 +27,7 @@ can predict a rug.
 
 ## Rule B - F1 subject to a precision floor (pre-registered)
 
-Threshold: 0.630 (maximise F1 on train with precision at least 0.5)
+Threshold: 0.603 (maximise F1 on train with precision at least 0.5)
 
 | Metric | Value |
 | --- | --- |
@@ -44,7 +44,7 @@ Threshold: 0.630 (maximise F1 on train with precision at least 0.5)
 | Rule | Threshold | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- |
 | A: precision first | 0.650 | 0.000 | 0.000 | 0.000 |
-| B: F1 with floor | 0.630 | 0.500 | 0.071 | 0.125 |
+| B: F1 with floor | 0.603 | 0.500 | 0.071 | 0.125 |
 
 Two rules, both fixed before the test half was scored, and they disagree - which is the point.
 Rule A answers 'what is the safest bar', rule B 'what is the most useful one'.

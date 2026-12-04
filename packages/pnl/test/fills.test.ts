@@ -126,7 +126,7 @@ test("same-second events preserve FIFO order across slots, transactions and even
     [{ ...buy, id: "z:0", slot: 1, signature: "z", index: 0 }, { ...sell, id: "a:0", slot: 2, signature: "a", index: 0 }],
     // An event ordinal is local to its transaction, not a transaction position.
     [{ ...buy, id: "z:10", slot: 1, transactionIndex: 2, signature: "z", index: 10 }, { ...sell, id: "a:0", slot: 1, transactionIndex: 10, signature: "a", index: 0 }],
-    [{ ...buy, id: "sig:2", slot: 1, transactionIndex: 0, signature: "sig", index: 2 }, { ...sell, id: "sig:10", slot: 1, transactionIndex: 0, signature: "sig", index: 10 }],
+    [{ ...buy, id: "sig:2", slot: 1, transactionIndex: 0, signature: "sig", source: "pumpfun", index: 2 }, { ...sell, id: "sig:10", slot: 1, transactionIndex: 0, signature: "sig", source: "pumpfun", index: 10 }],
     // A shared signature proves the transaction is the same even without its block position.
     [{ ...buy, id: "sig:2", slot: 1, signature: "sig", source: "pumpfun", index: 2 }, { ...sell, id: "sig:10", slot: 1, signature: "sig", source: "pumpfun", index: 10 }],
   ];

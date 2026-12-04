@@ -1,6 +1,8 @@
 import { ReadTransportError, type FetchLike } from "@bark/solana";
 import { HttpError, JsonHttpClient } from "./http.js";
-import { readDexScreenerPairList } from "./dexscreener-pairs.js";
+import { numberOrNull, readDexScreenerPairList } from "./dexscreener-pairs.js";
+import { validateDexPairIdentity } from "./pair-identity.js";
+import { VenueUnavailableError } from "./types.js";
 import type {
   MarketSnapshot,
   TokenIdentity,
@@ -23,23 +25,17 @@ export interface DexScreenerPair {
   pairCreatedAt?: number;
 }
 
-function hasAddress(token: DexScreenerPair["baseToken"]): boolean {
-  return typeof token?.address === "string" && token.address.length > 0 && token.address.trim() === token.address;
-}
-
 function bestPair(pairs: DexScreenerPair[], mint: string): DexScreenerPair | null {
   let bestBase: DexScreenerPair | null = null;
   let bestQuote: DexScreenerPair | null = null;
   for (const pair of pairs) {
-    if (pair?.chainId !== "solana" || !hasAddress(pair.baseToken) || !hasAddress(pair.quoteToken)) {
-      continue;
-    }
+    if (validateDexPairIdentity(pair, { chainId: "solana", mint }).status !== "valid") continue;
     if (pair.baseToken.address === mint) {
-      if (bestBase === null || (pair.liquidity?.usd ?? 0) > (bestBase.liquidity?.usd ?? 0)) {
+      if (bestBase === null || (numberOrNull(pair.liquidity?.usd) ?? -1) > (numberOrNull(bestBase.liquidity?.usd) ?? -1)) {
         bestBase = pair;
       }
     } else if (pair.quoteToken.address === mint &&
-      (bestQuote === null || (pair.liquidity?.usd ?? 0) > (bestQuote.liquidity?.usd ?? 0))) {
+      (bestQuote === null || (numberOrNull(pair.liquidity?.usd) ?? -1) > (numberOrNull(bestQuote.liquidity?.usd) ?? -1))) {
       bestQuote = pair;
     }
   }
@@ -51,12 +47,12 @@ function toSnapshot(mint: string, pair: DexScreenerPair): MarketSnapshot {
   const isBase = pair.baseToken.address === mint;
   return {
     mint,
-    priceUsd: isBase && pair.priceUsd !== undefined ? Number(pair.priceUsd) : null,
-    marketCapUsd: isBase ? pair.marketCap ?? null : null,
-    fdvUsd: isBase ? pair.fdv ?? null : null,
-    liquidityUsd: pair.liquidity?.usd ?? null,
-    volume24hUsd: pair.volume?.h24 ?? null,
-    priceChange24h: isBase ? pair.priceChange?.h24 ?? null : null,
+    priceUsd: isBase ? numberOrNull(pair.priceUsd, true) : null,
+    marketCapUsd: isBase ? numberOrNull(pair.marketCap) : null,
+    fdvUsd: isBase ? numberOrNull(pair.fdv) : null,
+    liquidityUsd: numberOrNull(pair.liquidity?.usd),
+    volume24hUsd: numberOrNull(pair.volume?.h24),
+    priceChange24h: isBase && Number.isFinite(pair.priceChange?.h24) ? pair.priceChange!.h24! : null,
     observedAt: Date.now(),
     source: "dexscreener",
   };
@@ -111,7 +107,12 @@ export class DexScreenerVenue implements VenueAdapter {
   }
 
   async getPairs(mint: string): Promise<DexScreenerPair[]> {
-    return this.readPairs("/latest/dex/tokens/" + mint);
+    const rows = await this.readPairs("/latest/dex/tokens/" + mint);
+    const pairs = rows.filter(pair => validateDexPairIdentity(pair, { chainId: "solana", mint }).status === "valid");
+    if (rows.length > 0 && pairs.length === 0) {
+      throw new VenueUnavailableError(this.id, "pair identity mismatch or malformed identity");
+    }
+    return pairs;
   }
 
   async search(query: string): Promise<TokenIdentity[]> {
@@ -119,7 +120,7 @@ export class DexScreenerVenue implements VenueAdapter {
     const seen = new Set<string>();
     const out: TokenIdentity[] = [];
     for (const pair of pairs) {
-      if (pair?.chainId !== "solana" || !hasAddress(pair.baseToken)
+      if (validateDexPairIdentity(pair, { chainId: "solana" }).status !== "valid"
         || typeof pair.baseToken.symbol !== "string" || typeof pair.baseToken.name !== "string" || seen.has(pair.baseToken.address)) {
         continue;
       }

@@ -58,7 +58,7 @@ for (let index = 0; index < LAUNCHES; index += 1) {
 
 // pre-registered rule: choose the threshold on the first 70%, report only on the rest
 const split = temporalSplit(samples, 1_700_000_000 + Math.floor(LAUNCHES * 0.7) * 3_600);
-// Rule A, declared before the test half is scored: highest threshold reaching 80% precision on train.
+// Rule A, declared before the test half is scored: lowest candidate reaching 80% precision on train.
 const threshold = thresholdFromTraining(split.train, 0.8);
 const report = evaluate(split.test, threshold);
 

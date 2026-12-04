@@ -132,3 +132,6 @@ test("label export cleans up its staging files when output replacement fails", (
 });
 
 test.todo("TODO(frontier: F16) AUD-089: CLI label add validates the reader contract and current file before append");
+
+test.todo("TODO(frontier: F16) AUD-030: label export refuses output paths aliasing either input by path or filesystem identity");
+test.todo("TODO(frontier: F16) AUD-134: CLI export passes label import diagnostics into the dataset join and reports rejected counts");

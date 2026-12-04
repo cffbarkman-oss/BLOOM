@@ -166,3 +166,35 @@ logs were checked. See [denomination inventory](../denomination.md) and
 
 No money-moving paths edited; F17 KEEP unchanged. Tests and code changes
 do not constitute independent review or production qualification.
+
+## Prompt 22 — analytics evidence, labels and chronology (partial; STOP F16)
+
+Starting from `b114359` on `build/wave2-2026-12`. All named medium
+findings were marked fixed in FIX-STATUS; the following addresses the
+review residuals, not a reopening of the already-tested narrow fixes.
+These are local offline implementation/test results, not independent
+review or production qualification. The runner owns the commit.
+
+| ID | Status | Regression / remaining work |
+| --- | --- | --- |
+| AUD-010 | Read-only capture/sampler/decay residual addressed | Shared observed/empty/unavailable result, complete scoped pair evidence with distinct timeout, provider failure, malformed and mismatch outcomes. Eval capture/sampler and venue identity tests. Legacy CLI liquidity adapter open (F16). |
+| AUD-013 | Residual addressed | Full observed score boundaries plus historic grid/endpoints, grouped descending sweep, precision/score validation; r2 between-grid fixture and exhaustive small candidate comparison. Synthetic calibration regenerated; detector weights unchanged. |
+| AUD-024 | Residual addressed in evaluation reader | Exact mint units, trade-only count, valid optional occurrence/time fields, exact supplied amounts, canonical replay/conflict counts. Missing timestamps remain null; unidentified lightweight occurrences cannot deduplicate. |
+| AUD-030 | Original fix retained; STOP F16 | Protected CLI export must reject output aliases of either source (path and file identity); existing preservation tests retained and new TODO. |
+| AUD-034 | Residual addressed | One unambiguous mint per dataset unit, duplicates and invalid timestamps block readiness and never inflate class balance. Joined readiness includes rejected source evidence. |
+| AUD-038 | Sampling residual addressed | Shared exact mint identity across dataset, label intake, audit sampling and agreement; duplicate/invalid units and invalid measurements rejected before sampling. Existing partial sheet regressions retained. |
+| AUD-053 | Chronology residual addressed; prior denomination STOP remains | Known-slot/transaction/occurrence subsequence contradictions through legacy rows mark orderUnknown. No FIFO calculation change or claim of economic reconciliation. |
+| AUD-064 | Read-only chronology residual addressed | Chain-ordered price endpoints when slot metadata exists throughout, deterministic provisional timestamp fallback otherwise; explicit uncertainty and observation time extrema. |
+| AUD-065 | Read-only payload residual addressed | Negative/nonfinite price or invalid exact amount rejected, price-only observations lack amount attribution, missing attributed base makes concentration unavailable. |
+| AUD-066 | Original non-trade fix retained; STOP F16 | CLI canonical occurrence validation/dedupe and earlier denomination contract remain open; TODO for protected replay adapter. |
+| AUD-130 | Partial — STOP F16 | Shared pair chain/venue/address/base/quote identity validator in DexScreener reports and label/liquidity/watchlist observations; mismatch cannot become label evidence. Protected CLI liquidity and diagnostics integration remains open. |
+| AUD-131 | Read-only conservation residual addressed | Shared exact pre-filter/merge guard including excluded owners; known zero and unknown supply do not authorize concentration ratios. Snapshot identity and observed supply explicit. |
+| AUD-132 | Partial — STOP F16 | Owner/account identities and largest-account coverage, separate observation contexts and exact listed/refreshed conservation in read helper; protected CLI coverage/full-mode propagation remains open. |
+| AUD-133 | Read helper residual addressed; STOP F16 for protected CLI | Canonical exact nonnegative decimal amounts and valid precision at fixture/read helper boundaries. Protected live/fixture adapter parsing cannot fully migrate. |
+| AUD-134 | Partial — STOP F16 | FileLabelStore diagnoses conflicting duplicate claims and exposes accepted/rejected/duplicate counts in wallet resolution; label join and readiness carry import rejections; CLI export discards parsed diagnostics (existing line warnings retained, upstream count not asserted). TODO to pass full LabelFile. |
+| AUD-153 | Original event-time fix retained; STOP F16 | Existing distinct-event dry-run throttle regression green. Canonical dedupe/conflict selection before sort and equal-time fallback uncertainty require protected CLI entry point; TODO tests. |
+
+See the [prompt 22 handoff](../handoff/wave2-22-audit-analytics-chronology.md)
+and [frontier TODO registry](../frontier-todos.md). No protected paths
+changed; F17 KEEP remains unchanged. Historical labels, detector weights,
+money-moving code and UI were not modified.

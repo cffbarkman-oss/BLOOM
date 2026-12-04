@@ -11,7 +11,7 @@
 
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { resolve, validateLabel, type LabelError, type LabelRecord, type Resolution } from "./labels.js";
+import { resolve, validateLabel, type LabelCoverage, type LabelError, type LabelRecord, type Resolution } from "./labels.js";
 
 export interface AddResult {
   added: number;
@@ -21,7 +21,11 @@ export interface AddResult {
 
 /** Identity of a label record: the same claim observed twice is one label. */
 function keyOf(record: LabelRecord): string {
-  return [record.address, record.label, record.source, record.observedAt].join("|");
+  return JSON.stringify([record.address, record.label, record.source, record.observedAt]);
+}
+
+function sameClaim(a: LabelRecord, b: LabelRecord): boolean {
+  return a.kind === b.kind && a.confidence === b.confidence && a.evidence === b.evidence;
 }
 
 const KINDS: ReadonlySet<unknown> = new Set<LabelRecord["kind"]>([
@@ -50,22 +54,24 @@ function isLabelRecord(value: unknown): value is LabelRecord {
 export class FileLabelStore {
   private readonly path: string;
   private records: LabelRecord[];
-  private keys: Set<string>;
+  private keys: Map<string, LabelRecord>;
+  private duplicateRows = 0;
   private problems: string[] = [];
   private writeUncertain = false;
 
   constructor(path: string) {
     this.path = path;
     this.records = [];
-    this.keys = new Set();
+    this.keys = new Map();
     this.refresh();
   }
 
   private load(content: string): void {
     // Replace the in-memory view on every rescan, including the diagnostics.
     this.records = [];
-    this.keys = new Set();
+    this.keys = new Map();
     this.problems = [];
+    this.duplicateRows = 0;
     for (const [index, line] of content.split("\n").entries()) {
       if (line.trim().length === 0) continue;
       let record: unknown;
@@ -86,9 +92,14 @@ export class FileLabelStore {
         continue;
       }
       const key = keyOf(record);
-      if (this.keys.has(key)) continue;
+      const prior = this.keys.get(key);
+      if (prior !== undefined) {
+        if (sameClaim(prior, record)) this.duplicateRows += 1;
+        else this.problems.push("line " + (index + 1) + ": conflicting-claim");
+        continue;
+      }
       this.records.push(record);
-      this.keys.add(key);
+      this.keys.set(key, record);
     }
   }
 
@@ -123,7 +134,7 @@ export class FileLabelStore {
     this.writeUncertain = true;
     this.recoverWrite();
     const accepted: LabelRecord[] = [];
-    const staged = new Set<string>();
+    const staged = new Map<string, LabelRecord>();
     const rejected: LabelError[] = [];
     let duplicates = 0;
 
@@ -138,13 +149,16 @@ export class FileLabelStore {
         continue;
       }
       const key = keyOf(record);
-      if (this.keys.has(key) || staged.has(key)) {
-        duplicates += 1;
+      const prior = this.keys.get(key) ?? staged.get(key);
+      if (prior !== undefined) {
+        if (sameClaim(prior, record)) duplicates += 1;
+        else rejected.push({ code: "conflicting-claim", message: "claim differs from the first accepted observation" });
         continue;
       }
-      staged.add(key);
       // All public label fields are primitives; retain a snapshot, not the caller's object.
-      accepted.push({ ...record });
+      const snapshot = { ...record };
+      staged.set(key, snapshot);
+      accepted.push(snapshot);
     }
 
     if (accepted.length > 0) {
@@ -153,7 +167,7 @@ export class FileLabelStore {
       this.writeUncertain = true;
       appendFileSync(this.path, content, "utf8");
       this.writeUncertain = false;
-      for (const key of staged) this.keys.add(key);
+      for (const [key, record] of staged) this.keys.set(key, record);
       this.records.push(...accepted);
     }
     return { added: accepted.length, duplicates, rejected };
@@ -175,8 +189,17 @@ export class FileLabelStore {
     return this.records.length;
   }
 
-  /** Resolves one address with the same rules as the in-memory API. */
+  private coverage(): LabelCoverage {
+    return {
+      status: this.problems.length > 0 || this.writeUncertain ? "partial" : "no-rejections",
+      acceptedRows: this.records.length,
+      rejectedRows: this.problems.length,
+      duplicateRows: this.duplicateRows,
+    };
+  }
+
+  /** Resolves one address with the same rules as the in-memory API, exposing import coverage. */
   resolveFor(address: string, now: number, ttlSeconds?: number): Resolution {
-    return resolve(this.all(), address, now, ttlSeconds);
+    return { ...resolve(this.all(), address, now, ttlSeconds), coverage: this.coverage() };
   }
 }

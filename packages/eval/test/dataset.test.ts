@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readStoredMints, joinDataset, renderJoin } from "../src/dataset.js";
-import type { LabelRecord } from "../src/labelling.js";
+import { readStoredMints, joinDataset, renderJoin, auditJoinedDataset } from "../src/dataset.js";
+import { parseLabels, type LabelRecord } from "../src/labelling.js";
 
 const event = (mint: string, ts = 1) => JSON.stringify({ mint, kind: "trade", blockTime: ts, payload: {} });
 const label = (mint: string, verdict: LabelRecord["verdict"]): LabelRecord => ({ mint, verdict, verifier: "cb", labelledAt: "2026-11-19T15:00:00Z", notes: "checked", evidence: [] });
@@ -61,7 +61,7 @@ test("non-trade envelopes neither count as trades nor update the last trade time
   const stored = readStoredMints(rows.map((row, i) => JSON.stringify({
     id: `fixture-${i}:0`, signature: `fixture-${i}`, source: "pumpfun", slot: i + 1, index: 0, payload: {}, ...row,
   })).join("\n"));
-  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 2, lastTradeAt: 4 }], malformed: 0 });
+  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 2, lastTradeAt: 4 }], malformed: 0, conflictingTrades: 0 });
   const join = joinDataset(stored, [label("A", "rug"), label("B", "survivor")]);
   assert.deepEqual(join.rows, [{ mint: "A", label: "rug", trades: 2, lastTradeAt: 4 }]);
   assert.deepEqual(join.labelsWithoutTrades, ["B"]);
@@ -76,7 +76,7 @@ test("replayed trade occurrences count once across legacy and qualified event id
     { ...first, id: "sig:pumpswap:trade:0", source: "pumpswap" },
     { ...first, id: "sig:pumpfun:trade:1", index: 1 },
   ].map((row) => JSON.stringify(row)).join("\n"));
-  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 3, lastTradeAt: 10 }], malformed: 0 });
+  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 3, lastTradeAt: 10 }], malformed: 1, conflictingTrades: 1 });
 });
 
 test("unknown kinds cannot supply trades but lightweight trade records remain supported", () => {
@@ -87,7 +87,7 @@ test("unknown kinds cannot supply trades but lightweight trade records remain su
     trade,
     trade,
   ].join("\n"));
-  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 2, lastTradeAt: 7 }], malformed: 2 });
+  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 2, lastTradeAt: 7 }], malformed: 2, conflictingTrades: 0 });
 });
 
 test("AUD-148: unclear review is separate from fresh unlabelled backlog", () => {
@@ -97,4 +97,69 @@ test("AUD-148: unclear review is separate from fresh unlabelled backlog", () => 
   assert.equal(join.unclear, 1);
   assert.deepEqual(join.unlabelledMints, ["B"]);
   assert.deepEqual(join.labelsWithoutTrades, ["Z"]);
+});
+
+test("AUD-024: lightweight trade rows distinguish absent time from malformed identity or time", () => {
+  const stored = readStoredMints([
+    { kind: "trade", mint: "", blockTime: 1 },
+    { kind: "trade", mint: "  ", blockTime: 1 },
+    { kind: "trade", mint: " A", blockTime: 1 },
+    { kind: "trade", mint: "A", blockTime: -1 },
+    { kind: "trade", mint: "A", blockTime: "1", payload: { timestamp: 1 } },
+    { kind: "trade", mint: "A", slot: -1, blockTime: 1 },
+    { kind: "trade", mint: "A", transactionIndex: 1.5, blockTime: 1 },
+    { kind: "trade", mint: "B" },
+    { kind: "trade", mint: "C", payload: { timestamp: 7 } },
+  ].map(row => JSON.stringify({ synthetic: true, ...row })).join("\n"));
+  assert.equal(stored.malformed, 7);
+  assert.deepEqual(stored.mints, [
+    { mint: "B", trades: 1, lastTradeAt: null },
+    { mint: "C", trades: 1, lastTradeAt: 7 },
+  ]);
+});
+
+test("AUD-024: conflicting canonical occurrences report partial data and keep first evidence", () => {
+  const trade = { synthetic: true, id: "sig:0", kind: "trade", source: "pumpfun", signature: "sig", slot: 1, index: 0, mint: "A", blockTime: 10, payload: {} };
+  const stored = readStoredMints([trade, trade, { ...trade, id: "sig:pumpfun:trade:0", mint: "B" }].map(row => JSON.stringify(row)).join("\n"));
+  assert.equal(stored.malformed, 1);
+  assert.deepEqual(stored.mints, [{ mint: "A", trades: 1, lastTradeAt: 10 }]);
+  assert.match(renderJoin(joinDataset(stored, [label("A", "rug")]), "synthetic.events", "synthetic.labels"), /conflicting.*1/i);
+});
+
+test("AUD-034: a directly supplied conflicting label does not create two benchmark units", () => {
+  const joined = joinDataset(readStoredMints(event("A")), [label("A", "rug"), label("A", "survivor")]);
+  assert.equal(joined.rows.length, 0);
+  assert.match(renderJoin(joined, "synthetic.events", "synthetic.labels"), /rejected labels\s+2/);
+});
+
+
+test("AUD-134: rejected source labels keep a surviving dataset partial", () => {
+  const records = Array.from({ length: 40 }, (_, i) => label("SyntheticMint" + String(i).padStart(20, "0"), i < 20 ? "rug" : "survivor"));
+  const stored = readStoredMints(records.map(r => event(r.mint)).join("\n"));
+  const parsed = parseLabels([...records.map(r => JSON.stringify({ ...r, synthetic: true })), "malformed"].join("\n"));
+  const joined = joinDataset(stored, parsed);
+  assert.equal(joined.rows.length, 40);
+  assert.equal(joined.rejectedLabelRows, 1);
+  assert.match(renderJoin(joined, "synthetic.events", "synthetic.labels"), /partial data/);
+  assert.deepEqual(auditJoinedDataset(joined).blockers, ["1 rejected label row(s)"]);
+});
+
+
+test("AUD-024: full lightweight identity deduplicates and malformed exact amounts are not counted", () => {
+  const trade = { synthetic: true, kind: "trade", source: "pumpfun", signature: "sig", slot: 1, index: 0, mint: "A", blockTime: 10, payload: { baseSize: "9007199254740993", quoteSize: "0" } };
+  const data = [
+    trade,
+    { ...trade, id: "sig:pumpfun:trade:0" },
+    { ...trade, signature: "other-a", payload: { quoteSize: 9007199254740992 } },
+    { ...trade, signature: "other-b", payload: { quoteSize: "-1" } },
+    { ...trade, signature: "other-c", payload: { quoteSize: "0x01" } },
+  ];
+  const stored = readStoredMints(data.map(row => JSON.stringify(row)).join("\n"));
+  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 1, lastTradeAt: 10 }], malformed: 3, conflictingTrades: 0 });
+});
+
+test("AUD-134: joining just records does not establish upstream import coverage", () => {
+  const joined = joinDataset(readStoredMints(event("A")), [label("A", "rug")]);
+  assert.match(renderJoin(joined, "synthetic.events", "synthetic.labels"), /upstream import count unavailable/);
+  assert.ok(auditJoinedDataset(joined).blockers.includes("label import diagnostics unavailable"));
 });

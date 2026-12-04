@@ -16,7 +16,8 @@
 import { readFileSync } from "node:fs";
 import { setTimeout as setRequestTimer, clearTimeout as clearRequestTimer } from "node:timers";
 import { parseArgs } from "node:util";
-import { LiquidityWatch, deepestLiquidityUsd, withLockedLiquidityState } from "../packages/alerts/dist/src/index.js";
+import { LiquidityWatch, withLockedLiquidityState } from "../packages/alerts/dist/src/index.js";
+import { measureDexScreenerPairs } from "../packages/venues/dist/src/dexscreener-pairs.js";
 
 let parsed;
 try {
@@ -81,7 +82,9 @@ async function liquidityOf(mint) {
       if (!response.ok) throw new Error("http " + response.status);
       const body = await response.json();
       signal.throwIfAborted();
-      return deepestLiquidityUsd(body.pairs ?? []);
+      const observation = measureDexScreenerPairs(body, mint, false);
+      if (observation.status === "unavailable") throw new Error("liquidity observation " + observation.reason);
+      return observation.status === "empty" ? null : observation.value.liquidityUsd;
     };
     return await Promise.race([read(), cancelled]);
   } finally {

@@ -92,7 +92,8 @@ function hasKnownOrder(a: Fill, b: Fill): boolean {
   }
   // The same transaction can also be identified by its signature if both positions are absent.
   // Occurrence ordinals from different event sources are not comparable.
-  return a.signature === b.signature && a.source === b.source
+  return typeof a.signature === "string" && a.signature.length > 0 && a.signature === b.signature
+    && typeof a.source === "string" && a.source.length > 0 && a.source === b.source
     && isOrdinal(a.index) && isOrdinal(b.index) && a.index !== b.index;
 }
 
@@ -101,18 +102,25 @@ function hasKnownOrder(a: Fill, b: Fill): boolean {
  *
  * Use chain order where slots are available throughout the history. For legacy or mixed histories,
  * use timestamps and chain order within each timestamp. Unresolved ties get a deterministic fallback
- * for reproducible estimates, not evidence of chronology. A timestamp fallback that reverses
- * known slot order is also provisional.
+ * for reproducible estimates, not evidence of chronology. Timestamp fallback is provisional
+ * if it reverses known slot/transaction/occurrence order, or leaves order within a slot unknown.
  */
 export function computePosition(fills: Fill[], wallet: string, mint: string): Position {
   const relevant = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint);
+  if (relevant.some((fill) => !Number.isFinite(fill.at) || fill.at < 0)) {
+    throw new PnlError("fill timestamp must be a finite nonnegative number");
+  }
   const useSlots = relevant.every((fill) => isOrdinal(fill.slot));
   relevant.sort((a, b) => (useSlots ? 0 : a.at - b.at) || compareChainOrder(a, b));
-  let lastKnownSlot: number | undefined;
+  let lastKnown: Fill | undefined;
   const orderUnknown = relevant.some((fill, index) => {
     if (isOrdinal(fill.slot)) {
-      if (lastKnownSlot !== undefined && fill.slot < lastKnownSlot) return true;
-      lastKnownSlot = fill.slot;
+      // Do not lose the authoritative sequence at a legacy record without a slot.
+      // Checking the known subsequence is linear and does not mix clock and slot order
+      // into a pairwise comparator (which can be non-transitive).
+      if (lastKnown !== undefined
+        && (!hasKnownOrder(lastKnown, fill) || compareChainOrder(lastKnown, fill) >= 0)) return true;
+      lastKnown = fill;
     }
     if (index === 0) return false;
     const previous = relevant[index - 1]!;

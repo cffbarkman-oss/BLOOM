@@ -74,6 +74,8 @@ test("capped holder snapshot cannot claim complete coverage", () => {
   const result = assertPaths(adaptHolderSnapshot, f.snapshot, "fact", "market-intel.buildHolderSnapshot",
     context, { examined: 20, total: null });
   assert.equal(result.value.truncated, true);
+  assert.equal(result.value.identity, f.snapshot.identity);
+  assert.equal(result.value.totalSupply, null);
   assert.deepEqual(result.value.balances, f.snapshot.balances);
   assert.equal(isComplete(result.coverage), false);
   assert.notEqual(createEvidenceBundle(f.subject, [result], f.asOf).grade.coverage[0]?.extent, "complete");
@@ -88,6 +90,8 @@ test("full holder scan with skips cannot claim completeness", () => {
   const result = assertPaths(adaptFullHolders, f.fullHolders, "fact", "market-intel.fullHolders",
     { ...f.context, coverage: { examined: 7, total: 7 } }, { examined: 7, total: null });
   assert.equal(result.value.skipped, 2);
+  assert.equal(result.value.identity, "owner");
+  assert.equal(result.value.totalSupply, null);
   assert.deepEqual(result.value.holders, f.fullHolders.holders);
   assert.equal(isComplete(result.coverage), false);
   assert.notEqual(createEvidenceBundle(f.subject, [result], f.asOf).grade.coverage[0]?.extent, "complete");
@@ -101,6 +105,8 @@ test("concentration preserves supplied denominator and truncation without equati
     context, { examined: 20, total: null },
   );
   assert.equal(result.value.observedSupply, f.concentration.observedSupply);
+  assert.equal(result.value.snapshotSupply, f.concentration.snapshotSupply);
+  assert.equal(result.value.identity, "owner");
   assert.equal(result.value.denominatorSupply, f.concentration.totalSupply);
   assert.equal(result.value.truncated, true);
   assert.equal(isComplete(result.coverage), false);
@@ -132,6 +138,8 @@ test("trade metrics preserve reported attribution without implying a holder cens
   assert.equal(result.value.trades, 4);
   assert.equal(result.value.reportedAttributed, 3);
   assert.equal(result.value.reportedUnattributed, 1);
+  assert.equal(result.value.amountIncomplete, 1);
+  assert.equal(result.value.orderUnknown, true);
   assert.ok(!("concentration" in result.value));
   assert.ok(!("volumeQuote" in result.value));
 });

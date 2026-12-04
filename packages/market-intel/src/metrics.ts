@@ -22,17 +22,72 @@ export interface MetricEvent extends Partial<Omit<EventOrderKey, "id" | "kind">>
   payload: unknown;
 }
 
-/** Match candle ordering: block time first, then replay order for equal timestamps. */
-function compareTrades(a: MetricEvent, b: MetricEvent): number {
-  if (a.blockTime !== b.blockTime) return a.blockTime - b.blockTime;
-  // Lightweight records may lack a valid slot; sort unknown slots after known ones, as in
-  // historical alert replay. Invalid optional ordinals must not poison the comparator.
-  const slot = (event: MetricEvent): number =>
-    typeof event.slot === "number" && Number.isSafeInteger(event.slot) && event.slot >= 0 ? event.slot : Infinity;
-  return compareEvents(
-    { ...a, kind: "trade", slot: slot(a) },
-    { ...b, kind: "trade", slot: slot(b) },
-  );
+function isOrdinal(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+/** Unknown or invalid optional ordinals are deterministic fallback keys only. */
+function replayKey(event: MetricEvent): EventOrderKey {
+  return {
+    ...event, kind: "trade", slot: isOrdinal(event.slot) ? event.slot : Infinity,
+    transactionIndex: isOrdinal(event.transactionIndex) ? event.transactionIndex : undefined,
+    index: isOrdinal(event.index) ? event.index : undefined,
+    signature: typeof event.signature === "string" && event.signature.length > 0 ? event.signature : undefined,
+  };
+}
+
+function compareReplay(a: MetricEvent, b: MetricEvent): number {
+  return compareEvents(replayKey(a), replayKey(b))
+    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+/** True only when the supplied chain metadata establishes a strictly earlier occurrence. */
+function knownBefore(a: MetricEvent, b: MetricEvent): boolean {
+  if (!isOrdinal(a.slot) || !isOrdinal(b.slot)) return false;
+  if (a.slot !== b.slot) return a.slot < b.slot;
+  if (isOrdinal(a.transactionIndex) && isOrdinal(b.transactionIndex)) {
+    if (a.transactionIndex !== b.transactionIndex) return a.transactionIndex < b.transactionIndex;
+  } else if (isOrdinal(a.transactionIndex) || isOrdinal(b.transactionIndex)) return false;
+  return typeof a.signature === "string" && a.signature.length > 0 && a.signature === b.signature
+    && typeof a.source === "string" && a.source.length > 0 && a.source === b.source
+    && isOrdinal(a.index) && isOrdinal(b.index) && a.index < b.index;
+}
+
+/** Validate the known subsequence as well as equal-time ties: a legacy row may sit between
+ * contradictory chain observations in timestamp order. */
+function uncertainOrder(ordered: readonly MetricEvent[], useSlots: boolean): boolean {
+  let lastKnown: MetricEvent | undefined;
+  return ordered.some((event, index) => {
+    if (isOrdinal(event.slot)) {
+      if (lastKnown !== undefined && !knownBefore(lastKnown, event)) return true;
+      lastKnown = event;
+    }
+    const previous = ordered[index - 1];
+    return previous !== undefined && (useSlots || previous.blockTime === event.blockTime)
+      && !knownBefore(previous, event);
+  });
+}
+
+interface UsablePayload {
+  price: number;
+  baseSize?: bigint;
+  quoteSize?: bigint;
+  quoteMint?: unknown;
+  quoteDecimals?: unknown;
+  trader?: string;
+  side?: "buy" | "sell";
+}
+
+function usablePayload(trade: MetricEvent): UsablePayload | null {
+  const payload = trade.payload as Partial<UsablePayload> | undefined | null;
+  if (!Number.isFinite(trade.blockTime) || trade.blockTime <= 0
+    || typeof payload !== "object" || payload === null
+    || typeof payload.price !== "number" || !Number.isFinite(payload.price) || payload.price < 0
+    || (payload.baseSize !== undefined && (typeof payload.baseSize !== "bigint" || payload.baseSize < 0n))
+    || (payload.quoteSize !== undefined && (typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n))
+    || (payload.trader !== undefined && (typeof payload.trader !== "string" || payload.trader.length === 0))
+    || (payload.side !== undefined && payload.side !== "buy" && payload.side !== "sell")) return null;
+  return payload as UsablePayload;
 }
 
 type PriceRange = { open: number; last: number; high: number; low: number };
@@ -58,14 +113,19 @@ export interface TokenMetrics {
   quoteUnavailable: "mixed-denomination" | "unknown-denomination" | "missing-amount" | "no-trades" | null;
   unknownQuoteTrades: number;
   byQuote: QuoteMetrics[];
-  /** Usable trades with and without wallet/side attribution. */
+  /** Usable trades with and without wallet, side and both exact amounts. */
   attributed: number;
   unattributed: number;
+  /** Usable price/activity observations lacking at least one amount. */
+  amountIncomplete: number;
   /** Unusable rows, excluded from the other statistics. */
   malformed: number;
   uniqueTraders: number;
+  /** Earliest/latest observed block times, not necessarily the chain-ordered endpoints. */
   firstTradeAt: number | null;
   lastTradeAt: number | null;
+  /** Opening/closing prices are provisional when chronology is ambiguous or contradictory. */
+  orderUnknown: boolean;
   price: PriceRange | null;
   concentration: ConcentrationReport | null;
 }
@@ -79,35 +139,35 @@ export interface TokenMetrics {
  */
 export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMetrics {
   const trades = events.filter((event) => event.kind === "trade" && event.mint === mint);
+  const usable = trades.flatMap(trade => {
+    const payload = usablePayload(trade);
+    return payload === null ? [] : [{ trade, payload }];
+  });
+  // A global choice of sort key keeps the comparator transitive. When legacy rows require
+  // timestamp fallback, detect contradiction rather than invent their relative chain positions.
+  const useSlots = usable.every(({ trade }) => isOrdinal(trade.slot));
+  usable.sort((a, b) => (useSlots ? 0 : a.trade.blockTime - b.trade.blockTime) || compareReplay(a.trade, b.trade));
+  const orderUnknown = uncertainOrder(usable.map(({ trade }) => trade), useSlots);
   const netByTrader = new Map<string, bigint>();
+  const traders = new Set<string>();
   let buys = 0;
   let sells = 0;
   const quotes = new Map<string, {
     denomination: Denomination; trades: number; volume: bigint | null;
-    first: MetricEvent; last: MetricEvent; price: PriceRange;
+    price: PriceRange;
   }>();
   let unknownQuoteTrades = 0;
   let unattributed = 0;
-  let malformed = 0;
-  let firstTrade: MetricEvent | undefined;
-  let lastTrade: MetricEvent | undefined;
+  let amountIncomplete = 0;
+  const malformed = trades.length - usable.length;
+  let incompleteBalance = false;
+  let firstTradeAt: number | null = null;
+  let lastTradeAt: number | null = null;
 
-  for (const trade of trades) {
-    const payload = trade.payload as
-      | { price?: number; baseSize?: bigint; quoteSize?: bigint; quoteMint?: unknown; quoteDecimals?: unknown; trader?: string; side?: "buy" | "sell" }
-      | undefined | null;
-    if (!Number.isFinite(trade.blockTime) || trade.blockTime <= 0
-      || typeof payload !== "object" || payload === null
-      || typeof payload.price !== "number" || !Number.isFinite(payload.price)
-      || (payload.baseSize !== undefined && typeof payload.baseSize !== "bigint")
-      || (payload.quoteSize !== undefined && typeof payload.quoteSize !== "bigint")
-      || (payload.trader !== undefined && (typeof payload.trader !== "string" || payload.trader.length === 0))
-      || (payload.side !== undefined && payload.side !== "buy" && payload.side !== "sell")) {
-      malformed += 1;
-      continue;
-    }
-
-    const size = payload.baseSize ?? 0n;
+  for (const { trade, payload } of usable) {
+    const missingAmount = payload.baseSize === undefined || payload.quoteSize === undefined;
+    if (missingAmount) amountIncomplete += 1;
+    if (missingAmount || payload.trader === undefined || payload.side === undefined) unattributed += 1;
     const denomination = quoteDenomination(payload.quoteMint, payload.quoteDecimals);
     const key = denominationKey(denomination);
     if (key === null) {
@@ -115,45 +175,35 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
       // missing unit. Keep the activity count but do not invent monetary evidence.
       unknownQuoteTrades += 1;
     } else {
-      const quote = typeof payload.quoteSize === "bigint" && payload.quoteSize >= 0n ? payload.quoteSize : null;
+      const quote = payload.quoteSize ?? null;
       const group = quotes.get(key);
       if (group === undefined) {
-        quotes.set(key, { denomination, trades: 1, volume: quote, first: trade, last: trade,
+        quotes.set(key, { denomination, trades: 1, volume: quote,
           price: { open: payload.price, last: payload.price, high: payload.price, low: payload.price } });
       } else {
         group.trades += 1;
         group.volume = group.volume === null || quote === null ? null : group.volume + quote;
-        if (compareTrades(trade, group.first) < 0) {
-          group.first = trade;
-          group.price.open = payload.price;
-        }
-        if (compareTrades(trade, group.last) >= 0) {
-          group.last = trade;
-          group.price.last = payload.price;
-        }
+        group.price.last = payload.price;
         group.price.high = Math.max(group.price.high, payload.price);
         group.price.low = Math.min(group.price.low, payload.price);
       }
     }
-    if (firstTrade === undefined || compareTrades(trade, firstTrade) < 0) {
-      firstTrade = trade;
-    }
-    if (lastTrade === undefined || compareTrades(trade, lastTrade) >= 0) {
-      lastTrade = trade;
-    }
+    firstTradeAt = firstTradeAt === null ? trade.blockTime : Math.min(firstTradeAt, trade.blockTime);
+    lastTradeAt = lastTradeAt === null ? trade.blockTime : Math.max(lastTradeAt, trade.blockTime);
 
-    if (payload.side === "buy") {
-      buys += 1;
-      if (payload.trader !== undefined) netByTrader.set(payload.trader, (netByTrader.get(payload.trader) ?? 0n) + size);
-    } else if (payload.side === "sell") {
-      sells += 1;
-      if (payload.trader !== undefined) netByTrader.set(payload.trader, (netByTrader.get(payload.trader) ?? 0n) - size);
-    } else {
-      unattributed += 1;
-      continue;
+    if (payload.side === "buy") buys += 1;
+    if (payload.side === "sell") sells += 1;
+    if (payload.trader !== undefined && payload.side !== undefined) {
+      traders.add(payload.trader);
+      if (payload.baseSize === undefined) {
+        // Net base holdings of an attributed trader cannot be reconstructed from a
+        // price-only leg. Mark the concentration unavailable rather than imputing zero.
+        incompleteBalance = true;
+      } else {
+        const size = payload.side === "buy" ? payload.baseSize : -payload.baseSize;
+        netByTrader.set(payload.trader, (netByTrader.get(payload.trader) ?? 0n) + size);
+      }
     }
-
-    if (payload.trader === undefined) unattributed += 1;
   }
 
   const attributed = trades.length - unattributed - malformed;
@@ -162,7 +212,7 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     .map(([owner, amount]) => ({ owner, amount }));
 
   const observed = holders.reduce((sum, holder) => sum + holder.amount, 0n);
-  const concentration = holders.length === 0
+  const concentration = holders.length === 0 || incompleteBalance
     ? null
     : analyseConcentration(holders, observed, { topCuts: [1, 5, 10] });
 
@@ -191,10 +241,12 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     byQuote,
     attributed,
     unattributed,
+    amountIncomplete,
     malformed,
-    uniqueTraders: netByTrader.size,
-    firstTradeAt: firstTrade?.blockTime ?? null,
-    lastTradeAt: lastTrade?.blockTime ?? null,
+    uniqueTraders: traders.size,
+    firstTradeAt,
+    lastTradeAt,
+    orderUnknown,
     price: single?.price ?? null,
     concentration,
   };

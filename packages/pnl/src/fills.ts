@@ -48,7 +48,8 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
 
   for (const event of events) {
     if (event.kind !== "trade") continue;
-    if (typeof event.payload !== "object" || event.payload === null || event.mint === undefined) {
+    if (typeof event.payload !== "object" || event.payload === null || event.mint === undefined
+      || !Number.isFinite(event.blockTime) || event.blockTime <= 0) {
       malformed += 1;
       continue;
     }

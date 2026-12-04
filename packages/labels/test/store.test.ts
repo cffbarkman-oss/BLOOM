@@ -321,3 +321,21 @@ test("AUD-081: incoming records and query results are independent of persisted l
   assert.deepEqual(store.all(), new FileLabelStore(file).all());
   assert.equal(store.add(originals, NOW).duplicates, 2);
 });
+
+test("AUD-134: imported conflicting claims and malformed rows are reported in the resolution", (t) => {
+  const file = join(mkdtempSync(join(tmpdir(), "bark-labels-")), "labels.synthetic.jsonl");
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const valid = label();
+  const rows = [valid, valid, label({ confidence: .7 }), label({ observedAt: -1 }), label({ source: "" })];
+  writeFileSync(file, rows.map(row => JSON.stringify({ synthetic: true, ...row })).join("\n"));
+  const store = new FileLabelStore(file);
+  const resolution = store.resolveFor(ADDRESS, NOW);
+  assert.equal(resolution.best?.confidence, valid.confidence);
+  assert.equal(store.size(), 1);
+  assert.equal(store.loadProblems().length, 3);
+  assert.deepEqual((resolution as unknown as { coverage: unknown }).coverage, { status: "partial", acceptedRows: 1, rejectedRows: 3, duplicateRows: 1 });
+  const written = store.add([label({ confidence: .6 })]);
+  assert.equal(written.added, 0);
+  assert.equal(written.duplicates, 0);
+  assert.equal(written.rejected[0]?.code, "conflicting-claim");
+});

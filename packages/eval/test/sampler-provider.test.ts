@@ -30,9 +30,14 @@ globalThis.fetch = async (url, options) => {
         if (failure === "http") return Response.json({ pairs: [] }, { status: 429 });
         if (failure === "shape") return Response.json({ error: "unavailable" });
         if (failure === "json") return new Response("not JSON");
+        if (failure === "identity") return Response.json({ pairs: [{
+          synthetic: true, chainId: "ethereum", dexId: "synthetic-dex", pairAddress: "synthetic-pair",
+          baseToken: { address: pairRequests.at(-1) }, quoteToken: { address: "synthetic-quote" },
+          liquidity: { usd: 30_000 }, volume: { h24: 40_000 },
+        }] });
         throw new Error("unknown test case");
       case 2: return Response.json({ pairs: [] });
-      case 3: return Response.json({ pairs: [{ liquidity: { usd: 30_000 }, volume: { h24: 40_000 } }] });
+      case 3: return Response.json({ pairs: [{ synthetic: true, chainId: "solana", dexId: "synthetic-dex", pairAddress: "synthetic-pair", baseToken: { address: pairRequests.at(-1) }, quoteToken: { address: "synthetic-quote" }, liquidity: { usd: 30_000 }, volume: { h24: 40_000 } }] });
       default: throw new Error("unexpected pair request");
     }
   }
@@ -102,4 +107,8 @@ test("pool sampling defers a malformed provider response instead of treating mis
 
 test("pump event sampling defers unparseable provider data rather than writing a rug label", () => {
   checkSampler("sample-pump-launches.mjs", "json", ["--scan", "3", "--want", "3"]);
+});
+
+test("AUD-010/130: sampling defers wrong-chain market evidence", () => {
+  checkSampler("sample-launchlab.mjs", "identity", ["--want", "3"]);
 });

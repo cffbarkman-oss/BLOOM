@@ -1,5 +1,7 @@
-import { canonicalEventId, type EventEnvelope } from "@bark/stream";
-import type { LabelRecord } from "./labelling.js";
+import { canonicalEventId, eventId, type EventEnvelope, type EventSource } from "@bark/stream";
+import { isDeepStrictEqual } from "node:util";
+import { isUnitMint, isObservationTime } from "./units.js";
+import type { LabelRecord, LabelFile } from "./labelling.js";
 
 /**
  * Join stored launches to human labels.
@@ -34,18 +36,66 @@ export interface DatasetJoin {
   unclear: number;
   /** Unparseable lines, unknown event kinds, and trades without a mint. */
   malformedStoreLines: number;
+  /** Conflicting observations of a canonical occurrence, included in malformedStoreLines. */
+  conflictingTrades: number;
+  /** Rejected imported labels and duplicate/invalid direct label rows. */
+  rejectedLabelRows: number;
+  /** Whether diagnostics from the label import were supplied alongside the records. */
+  labelImportDiagnostics: "provided" | "not-provided";
 }
 
-/** Group a store's JSONL into per-mint trade counts. */
-export function readStoredMints(text: string): { mints: StoredMint[]; malformed: number } {
+export interface StoredMints {
+  mints: StoredMint[];
+  malformed: number;
+  conflictingTrades: number;
+}
+
+const SOURCES = new Set<EventSource>(["pumpfun", "pumpswap", "bags", "raydium", "meteora", "bark"]);
+
+function isOrdinal(value: unknown): boolean {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+/** Accept lightweight rows, but reject malformed *present* optional identity/order fields. */
+function exactNonnegativeAmount(value: unknown): boolean {
+  return (typeof value === "string" && /^(0|[1-9]\d*)$/.test(value))
+    || (typeof value === "number" && Number.isSafeInteger(value) && value >= 0);
+}
+
+function validTrade(record: Partial<EventEnvelope>): boolean {
+  if (!isUnitMint(record.mint)) return false;
+  for (const ordinal of [record.slot, record.index, record.transactionIndex]) {
+    if (ordinal !== undefined && !isOrdinal(ordinal)) return false;
+  }
+  if (record.id !== undefined && !isUnitMint(record.id)) return false;
+  if (record.signature !== undefined && !isUnitMint(record.signature)) return false;
+  if (record.pool !== undefined && !isUnitMint(record.pool)) return false;
+  if (record.source !== undefined && !SOURCES.has(record.source)) return false;
+  if (record.id !== undefined && record.signature !== undefined && record.index !== undefined
+    && record.source !== undefined
+    && record.id !== eventId(record.signature, record.index)
+    && record.id !== eventId(record.signature, record.index, record.source, "trade")) return false;
+  if (record.payload != null) {
+    if (typeof record.payload !== "object" || Array.isArray(record.payload)) return false;
+    const payload = record.payload as Record<string, unknown>;
+    for (const key of ["baseSize", "quoteSize"]) {
+      if (Object.hasOwn(payload, key) && !exactNonnegativeAmount(payload[key])) return false;
+    }
+  }
+  return true;
+}
+
+/** Group a store's JSONL into per-mint trade counts. Replay retains the first accepted
+ * occurrence; contradictions are counted as malformed (so protected export also fails closed). */
+export function readStoredMints(text: string): StoredMints {
   const byMint = new Map<string, StoredMint>();
-  const seenTradeIds = new Set<string>();
+  const seenTradeIds = new Map<string, Record<string, unknown>>();
   let malformed = 0;
-  for (const line of text.split(String.fromCharCode(10))) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) continue;
+  let conflictingTrades = 0;
+  for (const line of text.split("\n")) {
+    if (line.trim().length === 0) continue;
     try {
-      const record = JSON.parse(trimmed) as Partial<EventEnvelope<{ timestamp?: unknown } | null>>;
+      const record = JSON.parse(line) as Partial<EventEnvelope<{ timestamp?: unknown } | null>>;
       switch (record.kind) {
         case "trade": break;
         case "launch":
@@ -58,21 +108,44 @@ export function readStoredMints(text: string): { mints: StoredMint[]; malformed:
           malformed += 1;
           continue;
       }
-      const mint = typeof record.mint === "string" ? record.mint : null;
-      if (mint === null) {
+      if (!validTrade(record) || !isUnitMint(record.mint)) {
         malformed += 1;
         continue;
       }
-      // Replay the first occurrence, including legacy IDs that identify the same trade.
-      // Lightweight trade records without an ID cannot be safely deduplicated.
-      if (typeof record.id === "string" && record.id.length > 0) {
-        const id = canonicalEventId({ ...record, id: record.id });
-        if (seenTradeIds.has(id)) continue;
-        seenTradeIds.add(id);
+      // Only an absent or explicitly unknown blockTime permits a fallback; malformed time
+      // is not hidden by a valid payload timestamp.
+      const timestamp = record.blockTime ?? record.payload?.timestamp ?? null;
+      if (timestamp !== null && !isObservationTime(timestamp)) {
+        malformed += 1;
+        continue;
       }
-      // the envelope carries the block time; payload.timestamp is only a fallback for other writers
-      const timestamp = typeof record.blockTime === "number" ? record.blockTime : record.payload?.timestamp;
-      const at = typeof timestamp === "number" && Number.isFinite(timestamp) ? timestamp : null;
+      const at = timestamp;
+      const mint = record.mint;
+      // Full occurrence metadata can supply a canonical ID even for a lightweight writer.
+      const rawId = record.id ?? (record.signature !== undefined && record.source !== undefined && record.index !== undefined
+        ? eventId(record.signature, record.index, record.source, "trade") : undefined);
+      if (rawId !== undefined) {
+        const id = canonicalEventId({ ...record, id: rawId });
+        const observation = { ...record, id, blockTime: at };
+        const first = seenTradeIds.get(id);
+        if (first !== undefined) {
+          // Missing optional fields are not contradictory; known disagreeing fields are.
+          const conflicting = Object.entries(observation).some(([key, value]) =>
+            first[key] != null && value != null && !isDeepStrictEqual(first[key], value));
+          if (conflicting) {
+            malformed += 1;
+            conflictingTrades += 1;
+          } else {
+            // Track compatible metadata for future conflict detection, without changing first
+            // accepted dataset counts or the timestamp selected by that first occurrence.
+            for (const [key, value] of Object.entries(observation)) {
+              if (first[key] == null) first[key] = value;
+            }
+          }
+          continue;
+        }
+        seenTradeIds.set(id, observation);
+      }
       const existing = byMint.get(mint);
       if (existing === undefined) {
         byMint.set(mint, { mint, trades: 1, lastTradeAt: at });
@@ -84,33 +157,54 @@ export function readStoredMints(text: string): { mints: StoredMint[]; malformed:
       malformed += 1;
     }
   }
-  return { mints: [...byMint.values()], malformed };
+  return { mints: [...byMint.values()], malformed, conflictingTrades };
 }
 
-export function joinDataset(stored: { mints: StoredMint[]; malformed: number }, labels: LabelRecord[]): DatasetJoin {
-  const byMint = new Map(stored.mints.map((entry) => [entry.mint, entry]));
+/** Keep only unambiguous units; duplicate rows are diagnosed rather than counted twice. */
+function uniqueUnits<T extends { mint: string }>(rows: readonly T[]): { rows: T[]; duplicateRows: number } {
+  const counts = new Map<string, number>();
+  for (const row of rows) counts.set(row.mint, (counts.get(row.mint) ?? 0) + 1);
+  const unique = rows.filter(row => counts.get(row.mint) === 1);
+  return { rows: unique, duplicateRows: rows.length - unique.length };
+}
+
+export function joinDataset(stored: StoredMints, labels: LabelRecord[] | LabelFile): DatasetJoin {
+  const records = Array.isArray(labels) ? labels : labels.records;
+  const validLabels = records.filter(label => isUnitMint(label?.mint)
+    && (label.verdict === "rug" || label.verdict === "survivor" || label.verdict === "unclear"));
+  const units = uniqueUnits(validLabels);
+  const validStored = stored.mints.filter(entry => isUnitMint(entry?.mint)
+    && Number.isSafeInteger(entry.trades) && entry.trades > 0
+    && (entry.lastTradeAt === null || isObservationTime(entry.lastTradeAt)));
+  const storedUnits = uniqueUnits(validStored);
+  const byMint = new Map(storedUnits.rows.map(entry => [entry.mint, entry]));
   const rows: DatasetRow[] = [];
   const labelsWithoutTrades: string[] = [];
-  const labelledMints = new Set<string>();
+  const labelledMints = new Set(validLabels.map(label => label.mint));
   let unclear = 0;
 
-  for (const label of labels) {
-    labelledMints.add(label.mint);
+  for (const label of units.rows) {
     if (label.verdict === "unclear") {
       unclear += 1;
       continue;
     }
     const observed = byMint.get(label.mint);
-    if (observed === undefined || observed.trades === 0) {
+    if (observed === undefined) {
       labelsWithoutTrades.push(label.mint);
       continue;
     }
     rows.push({ mint: label.mint, label: label.verdict, trades: observed.trades, lastTradeAt: observed.lastTradeAt });
   }
 
-  const unlabelledMints = stored.mints.map((entry) => entry.mint).filter((mint) => !labelledMints.has(mint)).sort();
+  const unlabelledMints = storedUnits.rows.map(entry => entry.mint).filter(mint => !labelledMints.has(mint)).sort();
   rows.sort((a, b) => a.mint.localeCompare(b.mint));
-  return { rows, labelsWithoutTrades, unlabelledMints, unclear, malformedStoreLines: stored.malformed };
+  return {
+    rows, labelsWithoutTrades, unlabelledMints, unclear,
+    malformedStoreLines: stored.malformed + stored.mints.length - storedUnits.rows.length,
+    conflictingTrades: stored.conflictingTrades,
+    rejectedLabelRows: records.length - units.rows.length + (Array.isArray(labels) ? 0 : labels.problems.length),
+    labelImportDiagnostics: Array.isArray(labels) ? "not-provided" : "provided",
+  };
 }
 
 export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: string): string {
@@ -125,6 +219,12 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
     "  unclear         " + join.unclear,
     "  malformed store " + join.malformedStoreLines + " line(s)",
   ];
+  lines.push("  conflicting trades " + join.conflictingTrades,
+    "  rejected labels " + join.rejectedLabelRows
+      + (join.labelImportDiagnostics === "not-provided" ? " (supplied rows only; upstream import count unavailable)" : ""));
+  if (join.malformedStoreLines > 0 || join.rejectedLabelRows > 0 || join.labelsWithoutTrades.length > 0) {
+    lines.push("  partial data: rejected or unmatched evidence");
+  }
   if (join.labelsWithoutTrades.length > 0) {
     lines.push("", "  a label naming a mint the store never saw is not a data point; neither is a label without stored trades:");
     for (const mint of join.labelsWithoutTrades.slice(0, 5)) lines.push("    " + mint);
@@ -147,10 +247,10 @@ export interface DatasetAudit {
 function isDatasetRow(value: unknown): value is DatasetRow {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const row = value as Record<string, unknown>;
-  return typeof row.mint === "string" && row.mint.trim().length > 0 &&
+  return isUnitMint(row.mint) &&
     (row.label === "rug" || row.label === "survivor") &&
     typeof row.trades === "number" && Number.isSafeInteger(row.trades) && row.trades > 0 &&
-    (row.lastTradeAt === null || (typeof row.lastTradeAt === "number" && Number.isFinite(row.lastTradeAt)));
+    (row.lastTradeAt === null || isObservationTime(row.lastTradeAt));
 }
 
 /**
@@ -161,15 +261,17 @@ function isDatasetRow(value: unknown): value is DatasetRow {
  * fail honestly rather than by luck. Smaller files are not errors - they are earlier.
  */
 export function auditDataset(input: readonly unknown[], minimum = 40): DatasetAudit {
-  const rows = input.filter(isDatasetRow);
-  const malformed = input.length - rows.length;
+  const valid = input.filter(isDatasetRow);
+  const malformed = input.length - valid.length;
+  const { rows, duplicateRows } = uniqueUnits(valid);
   const rug = rows.filter((row) => row.label === "rug").length;
   const survivor = rows.filter((row) => row.label === "survivor").length;
   const missingTimestamps = rows.filter((row) => row.lastTradeAt === null).length;
   const blockers: string[] = [];
   if (malformed > 0) {
-    blockers.push(malformed + " malformed row(s): expected a nonempty mint, rug or survivor label, positive safe integer trades and finite or null lastTradeAt");
+    blockers.push(malformed + " malformed row(s): expected a nonempty mint, rug or survivor label, positive safe integer trades and positive finite or null lastTradeAt");
   }
+  if (duplicateRows > 0) blockers.push(duplicateRows + " duplicate unit row(s): use one observation per mint");
   if (rows.length < minimum) {
     blockers.push("only " + rows.length + " of " + minimum + " rows: label " + (minimum - rows.length) + " more");
   }
@@ -179,6 +281,18 @@ export function auditDataset(input: readonly unknown[], minimum = 40): DatasetAu
     blockers.push(missingTimestamps + " row(s) have no lastTradeAt: record timestamps in the store before scoring");
   }
   return { rows: rows.length, rug, survivor, missingTimestamps, blockers };
+}
+
+/** Readiness of a join must include rejected source rows, not just the surviving projection. */
+export function auditJoinedDataset(join: DatasetJoin, minimum = 40): DatasetAudit {
+  const audit = auditDataset(join.rows, minimum);
+  const sourceBlockers: string[] = [];
+  if (join.malformedStoreLines > 0) sourceBlockers.push(join.malformedStoreLines + " rejected store row(s)");
+  if (join.rejectedLabelRows > 0) sourceBlockers.push(join.rejectedLabelRows + " rejected label row(s)");
+  // TODO(frontier: F16) The protected CLI export must pass the parsed LabelFile, not discard diagnostics.
+  if (join.labelImportDiagnostics === "not-provided") sourceBlockers.push("label import diagnostics unavailable");
+  if (join.labelsWithoutTrades.length > 0) sourceBlockers.push(join.labelsWithoutTrades.length + " labels without observations");
+  return { ...audit, blockers: [...sourceBlockers, ...audit.blockers] };
 }
 
 export function renderAudit(audit: DatasetAudit, path: string): string {

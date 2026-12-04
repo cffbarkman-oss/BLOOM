@@ -1,5 +1,6 @@
 import type { SolanaRpc } from "@bark/solana";
 import { PublicKey, decodeTokenAccount } from "@bark/solana";
+import { assertHolderConservation } from "./holders.js";
 
 /**
  * Full holder sets, not the top twenty.
@@ -23,6 +24,10 @@ export interface TokenHolder {
 
 export interface FullHolderSet {
   holders: TokenHolder[];
+  identity: "owner";
+  observedSupply: bigint;
+  /** Null when the separate supply observation was not provided. */
+  totalSupply: bigint | null;
   /** Account rows examined across both programs, including rows that did not decode. */
   accountsScanned: number;
   /** Successfully decoded rows, absent only in older scan records. */
@@ -38,6 +43,7 @@ export function aggregateTokenAccounts(
 ): { holders: TokenHolder[]; skipped: number } {
   const byOwner = new Map<string, bigint>();
   let skipped = 0;
+  assertHolderConservation(accounts.map(account => account.amount), null);
   for (const account of accounts) {
     if (account.mint !== mint) { skipped += 1; continue; }
     if (account.amount <= 0n) { skipped += 1; continue; }
@@ -59,8 +65,9 @@ interface ProgramAccount {
  * A public endpoint may refuse getProgramAccounts or throttle it; that surfaces as a thrown error
  * rather than an empty holder list, because "no holders" and "could not scan" are different answers.
  */
-export async function fetchFullHolders(rpc: SolanaRpc, mint: string): Promise<FullHolderSet> {
+export async function fetchFullHolders(rpc: SolanaRpc, mint: string, totalSupply: bigint | null = null): Promise<FullHolderSet> {
   const accounts: Array<{ owner: string; mint: string; amount: bigint }> = [];
+  const decodedAddresses = new Set<string>();
   let accountsScanned = 0;
   let skipped = 0;
   for (const programId of [SPL_TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID]) {
@@ -71,14 +78,20 @@ export async function fetchFullHolders(rpc: SolanaRpc, mint: string): Promise<Fu
     });
     for (const row of rows as ProgramAccount[]) {
       accountsScanned += 1;
+      let decoded;
       try {
-        const decoded = decodeTokenAccount(new PublicKey(row.pubkey), new Uint8Array(Buffer.from(row.account.data[0], "base64")));
-        accounts.push({ owner: decoded.owner.toBase58(), mint: decoded.mint.toBase58(), amount: decoded.amount });
+        decoded = decodeTokenAccount(new PublicKey(row.pubkey), new Uint8Array(Buffer.from(row.account.data[0], "base64")));
       } catch {
         skipped += 1;
+        continue;
       }
+      if (decodedAddresses.has(row.pubkey)) throw new Error("duplicate token account in holder scan");
+      decodedAddresses.add(row.pubkey);
+      accounts.push({ owner: decoded.owner.toBase58(), mint: decoded.mint.toBase58(), amount: decoded.amount });
     }
   }
   const aggregated = aggregateTokenAccounts(accounts, mint);
-  return { holders: aggregated.holders, accountsScanned, accountsDecoded: accounts.length, skipped: skipped + aggregated.skipped };
+  const observedSupply = assertHolderConservation(aggregated.holders.map(holder => holder.amount), totalSupply);
+  return { holders: aggregated.holders, identity: "owner", observedSupply, totalSupply,
+    accountsScanned, accountsDecoded: accounts.length, skipped: skipped + aggregated.skipped };
 }

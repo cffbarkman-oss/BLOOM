@@ -127,8 +127,8 @@ test("dexscreener ignores unrelated, non-Solana and unidentified pairs", async (
   const missingQuote = { ...base, quoteToken: null };
   const missingBaseAddress = { ...base, baseToken: { ...base.baseToken, address: undefined } };
   const venue = new DexScreenerVenue({ fetch: async () => jsonResponse({ pairs: [unrelated, wrongChain, missingQuote, missingBaseAddress] }) });
-  assert.equal(await venue.getToken(BONK), null);
-  assert.equal(await venue.getMarket(BONK), null);
+  await assert.rejects(venue.getToken(BONK), /identity mismatch/);
+  await assert.rejects(venue.getMarket(BONK), /identity mismatch/);
 });
 
 test("dexscreener search de-duplicates by mint", async () => {

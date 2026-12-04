@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { emptyAlertState, evaluateAlert, proposeRules } from "@bark/alerts";
 import { PublicKey, SPL_TOKEN_PROGRAM, TOKEN_2022_PROGRAM, type RpcAccountInfo } from "@bark/solana";
-import { holderShares, type HolderSource } from "../src/holders-data.js";
+import { holderShareReport, holderShares, type HolderSource } from "../src/holders-data.js";
 
 const address = (byte: number): string => new PublicKey(Buffer.alloc(32, byte)).toBase58();
 const MINT = address(1);
@@ -101,11 +101,20 @@ test("owner resolution rejects missing or mismatched token account metadata", as
 });
 
 test("holder shares use balances read with the resolved owner", async () => {
-  const facts = await holderShares(source("100", [
+  const reader = source("100", [
     { address: A, amount: "50", info: tokenAccount(OWNER, "10") },
     { address: B, amount: "20", info: tokenAccount(OWNER, "0") },
-  ]), MINT);
+  ]);
+  const facts = await holderShares(reader, MINT);
   assert.deepEqual(facts, [{ address: OWNER, shareBps: 1000 }]);
+  const report = await holderShareReport(reader, MINT);
+  assert.deepEqual(report.facts, facts);
+  assert.equal(report.identity, "owner");
+  assert.equal(report.coverage, "largest-accounts-only");
+  assert.equal(report.observationContext, "unknown");
+  assert.equal(report.listedSupply, 70n);
+  assert.equal(report.observedSupply, 10n);
+  assert.equal(report.resolvedAccounts, 2);
 });
 
 test("resolved holder balances must not exceed the observed supply", async () => {

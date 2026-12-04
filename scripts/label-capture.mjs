@@ -55,11 +55,11 @@ process.stdout.write("new solana mints: " + solana.length + ", capturing " + bat
 let written = 0;
 for (const mint of batch) {
   const observation = await fetchLaunchObservation(mint);
-  if (observation === null) {
+  if (observation.status === "unavailable") {
     await new Promise((resolve) => setTimeout(resolve, 1_100));
     continue;
   }
-  appendFileSync(file, JSON.stringify(structuredLabel(observation, "dexscreener-structured-capture")) + String.fromCharCode(10));
+  appendFileSync(file, JSON.stringify(structuredLabel(observation.value, "dexscreener-structured-capture")) + String.fromCharCode(10));
   written += 1;
   await new Promise((resolve) => setTimeout(resolve, 1_100));
 }

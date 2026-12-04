@@ -50,7 +50,10 @@ for (const entry of signatures) {
     if (!log.startsWith("Program data: ")) continue;
     try {
       const event = decodePumpEvent(new Uint8Array(Buffer.from(log.slice("Program data: ".length), "base64")));
-      if (event.kind === "create" && !known.has(event.event.mint)) { mints.push(event.event.mint); break; }
+      if (event.kind === "create") {
+        const mint = event.event.mint.toBase58();
+        if (!known.has(mint)) { mints.push(mint); break; }
+      }
     } catch { /* not a pump event we can decode */ }
   }
   await new Promise((resolve) => setTimeout(resolve, 300));
@@ -60,11 +63,11 @@ process.stdout.write("create events found: " + mints.length + String.fromCharCod
 let written = 0;
 for (const mint of mints) {
   const observation = await fetchLaunchObservation(mint);
-  if (observation === null) {
+  if (observation.status === "unavailable") {
     await new Promise((resolve) => setTimeout(resolve, 1_100));
     continue;
   }
-  appendFileSync(file, JSON.stringify(structuredLabel(observation, "pump-create-event-sample")) + String.fromCharCode(10));
+  appendFileSync(file, JSON.stringify(structuredLabel(observation.value, "pump-create-event-sample")) + String.fromCharCode(10));
   written += 1;
   await new Promise((resolve) => setTimeout(resolve, 1_100));
 }

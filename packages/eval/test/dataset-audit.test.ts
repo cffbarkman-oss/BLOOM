@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { auditDataset, renderAudit } from "../src/dataset.js";
 
-const row = (label: "rug" | "survivor", at: number | null = 1) => ({ mint: "M" + Math.random().toString(16).slice(2, 10), label, trades: 1, lastTradeAt: at });
+let nextMint = 0;
+const row = (label: "rug" | "survivor", at: number | null = 1) => ({ mint: "M" + nextMint++, label, trades: 1, lastTradeAt: at });
 
 test("a tiny file is earlier, not wrong - but it is not ready", () => {
   const audit = auditDataset([row("rug"), row("survivor")]);
@@ -74,3 +75,18 @@ test("the render lists blockers in order", () => {
   assert.match(text, /only 1 rug rows/);
 });
 
+
+test("AUD-034: duplicate or conflicting units cannot satisfy readiness", () => {
+  const rows = Array.from({ length: 40 }, (_, i) => ({ mint: "same-mint", label: i < 20 ? "rug" : "survivor", trades: 1, lastTradeAt: 1 }));
+  const audit = auditDataset(rows);
+  assert.equal(audit.rows, 0);
+  assert.equal(audit.rug, 0);
+  assert.equal(audit.survivor, 0);
+  assert.match(audit.blockers.join(" "), /duplicate/);
+});
+
+test("AUD-034: negative trade timestamps block readiness", () => {
+  const audit = auditDataset(Array.from({ length: 40 }, (_, i) => ({ mint: "synthetic-" + i, label: i < 20 ? "rug" : "survivor", trades: 1, lastTradeAt: -1 })));
+  assert.equal(audit.rows, 0);
+  assert.match(audit.blockers.join(" "), /40 malformed/);
+});

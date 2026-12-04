@@ -57,7 +57,7 @@ function writerArgs(writer: Writer, state: string, mint: string, usd: number, at
         await gate;
         process.disconnect();
       }
-      return Response.json({ pairs: [{ liquidity: { usd: ${usd} } }] });
+      return Response.json({ pairs: [{ synthetic: true, chainId: "solana", dexId: "synthetic-dex", pairAddress: "p", baseToken: { address: ${JSON.stringify(mint)} }, quoteToken: { address: "synthetic-quote" }, liquidity: { usd: ${usd} } }] });
     };
   `;
   const preload = "data:text/javascript;base64," + Buffer.from(mock).toString("base64");
@@ -186,3 +186,5 @@ test("AUD-108: script and CLI preserve persisted cooldown between invocations", 
   assert.equal(expired.status, 0, expired.stderr);
   assert.equal(JSON.parse(expired.stdout).alert.dropBps, 5000);
 });
+
+test.todo("TODO(frontier: F16) AUD-130/010: protected liqalert CLI reader validates chain and scoped pair identity and distinguishes malformed from empty; FRONTIER-WORK F16 Money-moving audit remediation");

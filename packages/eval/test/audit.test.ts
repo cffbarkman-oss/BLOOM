@@ -73,3 +73,17 @@ test("agreement rejects missing or blank IDs even when both inputs match", () =>
     assert.throws(() => auditAgreement(human, key));
   }
 });
+
+test("AUD-038: audit sampling uses one valid unit per mint and does not silently normalize IDs", () => {
+  for (const row of [
+    records[0],
+    { ...records[0], verdict: "survivor" as const },
+    { ...records[0], mint: " " },
+    { ...records[0], mint: " Mint0" },
+    { ...records[0], mint: "MintNew", capturedAt: -1 },
+    { ...records[0], mint: "MintNew", liquidityUsd: -1 },
+  ]) {
+    assert.throws(() => sampleForAudit([...records, row], 5, 7), /duplicate|invalid/);
+  }
+  assert.throws(() => auditAgreement([{ mint: " a", verdict: "rug" }], [{ mint: " a", rule: "rug" }]), /invalid/);
+});

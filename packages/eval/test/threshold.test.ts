@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { thresholdForF1, thresholdFromTraining } from "../src/split.js";
-import { evaluate, type Labeled } from "../src/metrics.js";
+import { evaluate, confusionMatrix, type Labeled } from "../src/metrics.js";
 
 function sample(id: string, label: 0 | 1, score: number): Labeled {
   return { id, label, score };
@@ -106,5 +106,43 @@ test("empty or all-negative training data disables selection even with a zero pr
   for (const select of [thresholdFromTraining, thresholdForF1]) {
     assert.equal(select([], 0), null);
     assert.equal(select([sample("n", 0, 1)], 0), null);
+  }
+});
+
+test("AUD-013: score boundaries between grid points are candidates", () => {
+  const training = [sample("negative", 0, .501), sample("positive", 1, .505)];
+  for (const threshold of [thresholdFromTraining(training, .8), thresholdForF1(training, .8)]) {
+    assert.equal(threshold, .505);
+    assert.equal(evaluate(training, threshold).matrix.f1, 1);
+  }
+});
+
+test("AUD-013: thresholds reject invalid precision floors and training scores", () => {
+  for (const select of [thresholdFromTraining, thresholdForF1]) {
+    for (const floor of [NaN, Infinity, -.1, 1.1]) {
+      assert.throws(() => select([sample("p", 1, .5)], floor), /precision/);
+    }
+    for (const score of [NaN, Infinity, -.1, 1.1]) {
+      assert.throws(() => select([sample("p", 1, score)]), /score/);
+    }
+  }
+});
+
+
+test("AUD-013: sweep matches exhaustive boundary candidates including tied scores", () => {
+  const scoreSets = [[.001, .005, .005, .011], [.799, .8, .81, 1], [0, 0, .2, .2]];
+  for (const scores of scoreSets) {
+    for (let mask = 0; mask < 16; mask++) {
+      const samples = scores.map((score, i) => sample("unit-" + i, ((mask >> i) & 1) as 0 | 1, score));
+      for (const floor of [0, .5, .8, 1]) {
+        const candidates = [...new Set([...scores, ...Array.from({ length: 101 }, (_, i) => i / 100)])]
+          .sort((a, b) => a - b)
+          .map(threshold => ({ threshold, matrix: confusionMatrix(samples, threshold) }))
+          .filter(({ matrix }) => matrix.truePositives > 0 && matrix.precision >= floor);
+        const best = [...candidates].sort((a, b) => b.matrix.f1 - a.matrix.f1 || b.threshold - a.threshold)[0];
+        assert.equal(thresholdFromTraining(samples, floor), candidates[0]?.threshold ?? null);
+        assert.equal(thresholdForF1(samples, floor), best?.threshold ?? null);
+      }
+    }
   }
 });

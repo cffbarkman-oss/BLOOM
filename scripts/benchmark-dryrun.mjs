@@ -15,7 +15,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join as joinPath } from "node:path";
-import { joinDataset, parseLabels, readStoredMints, auditDataset } from "../packages/eval/dist/src/index.js";
+import { joinDataset, parseLabels, readStoredMints, auditJoinedDataset } from "../packages/eval/dist/src/index.js";
 import { temporalSplit, thresholdFromTraining, thresholdForF1, evaluate } from "../packages/eval/dist/src/index.js";
 
 const arg = (name, fallback) => {
@@ -36,8 +36,8 @@ const random = () => {
 };
 
 const dir = mkdtempSync(joinPath(tmpdir(), "bark-dryrun-"));
-const storePath = joinPath(dir, "events.jsonl");
-const labelsPath = joinPath(dir, "labels.jsonl");
+const storePath = joinPath(dir, "events.synthetic.jsonl");
+const labelsPath = joinPath(dir, "labels.synthetic.jsonl");
 
 const storeLines = [];
 const labelLines = [];
@@ -48,13 +48,13 @@ for (let index = 0; index < count; index += 1) {
   // a synthetic feature: trade count, which the label will partially depend on
   const trades = 1 + Math.floor(random() * 40);
   for (let trade = 0; trade < trades; trade += 1) {
-    storeLines.push(JSON.stringify({ id: mint + ":" + trade, kind: "trade", source: "pumpfun", slot: index, index: trade, blockTime: at, signature: mint, mint, payload: { price: random() * 1e-5 } }));
+    storeLines.push(JSON.stringify({ synthetic: true, id: mint + ":" + trade, kind: "trade", source: "pumpfun", slot: index, index: trade, blockTime: at, signature: mint, mint, payload: { price: random() * 1e-5 } }));
   }
   // synthetic label: a feature (trade count) plus noise, and deliberately spread across time so
   // both halves of the temporal split contain both classes - a dry run with zero positives in the
   // test half exercises nothing, which the first version of this script discovered.
   const rug = (trades < 12) !== (random() < 0.1);
-  labelLines.push(JSON.stringify({ mint, verdict: rug ? "rug" : "survivor", verifier: "synthetic", labelledAt: new Date(at * 1000).toISOString(), notes: "generated for a harness dry run", evidence: [] }));
+  labelLines.push(JSON.stringify({ synthetic: true, mint, verdict: rug ? "rug" : "survivor", verifier: "synthetic", labelledAt: new Date(at * 1000).toISOString(), notes: "generated for a harness dry run", evidence: [] }));
 }
 
 writeFileSync(storePath, storeLines.join(String.fromCharCode(10)) + String.fromCharCode(10));
@@ -62,12 +62,14 @@ writeFileSync(labelsPath, labelLines.join(String.fromCharCode(10)) + String.from
 
 const stored = readStoredMints(String(storeLines.join(String.fromCharCode(10))));
 const parsed = parseLabels(labelLines.join(String.fromCharCode(10)));
-const join = joinDataset(stored, parsed.records);
-const audit = auditDataset(join.rows);
+const join = joinDataset(stored, parsed);
+const audit = auditJoinedDataset(join)
+if (audit.blockers.length > 0) throw new Error("synthetic dataset not ready: " + audit.blockers.join("; "));
 
 // a synthetic prediction that correlates with the feature the label depends on
 const samples = join.rows.map((row) => ({
-  at: row.lastTradeAt ?? 0,
+  id: row.mint,
+  at: row.lastTradeAt,
   score: Math.min(1, Math.max(0, 1 - row.trades / 40 + (random() - 0.5) * 0.2)),
   label: row.label === "rug" ? 1 : 0,
 }));

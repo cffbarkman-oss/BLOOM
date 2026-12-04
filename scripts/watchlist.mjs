@@ -10,6 +10,7 @@
 
 import { writeFileSync } from "node:fs";
 import { selectVolatileTokens } from "../packages/venues/dist/src/index.js";
+import { fetchLaunchObservation } from "./label-observation.mjs";
 
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] ?? fallback : fallback; };
@@ -28,20 +29,10 @@ const profiles = await getJson("https://api.dexscreener.com/token-profiles/lates
 const mints = profiles.filter((row) => row.chainId === "solana").slice(0, limit).map((row) => row.tokenAddress);
 const rows = [];
 for (const mint of mints) {
-  try {
-    const body = await getJson("https://api.dexscreener.com/latest/dex/tokens/" + mint);
-    const pairs = body.pairs ?? [];
-    let liquidityUsd = 0;
-    let volume24hUsd = 0;
-    for (const pair of pairs) {
-      const liquidity = pair.liquidity?.usd;
-      const volume = pair.volume?.h24;
-      if (typeof liquidity === "number" && liquidity > liquidityUsd) liquidityUsd = liquidity;
-      if (typeof volume === "number" && volume > volume24hUsd) volume24hUsd = volume;
-    }
-    if (liquidityUsd > 0) rows.push({ mint, liquidityUsd, volume24hUsd });
-  } catch (error) {
-    process.stderr.write("skip " + mint + ": " + String(error).slice(0, 60) + String.fromCharCode(10));
+  const observation = await fetchLaunchObservation(mint);
+  if (observation.status === "observed" && observation.value.liquidityUsd > 0) {
+    const { liquidityUsd, volume24hUsd } = observation.value;
+    rows.push({ mint, liquidityUsd, volume24hUsd });
   }
   await new Promise((resolve) => setTimeout(resolve, 1100));
 }

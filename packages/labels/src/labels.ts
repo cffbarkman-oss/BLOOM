@@ -37,6 +37,8 @@ export interface LabelRecord {
 
 export type LabelErrorCode =
   | "invalid-schema"
+  | "invalid-observation-time"
+  | "conflicting-claim"
   | "invalid-address"
   | "empty-label"
   | "empty-source"
@@ -74,13 +76,26 @@ export function validateLabel(record: LabelRecord, now?: number): LabelError[] {
       message: "confidence at or above " + EVIDENCE_THRESHOLD + " requires an evidence link",
     });
   }
+  if (!Number.isFinite(record.observedAt) || record.observedAt < 0 || record.observedAt > 8.64e12) {
+    errors.push({ code: "invalid-observation-time", message: "observedAt must be a representable nonnegative unix timestamp" });
+  }
   if (now !== undefined && record.observedAt > now + 60) {
     errors.push({ code: "future-observation", message: "observedAt is in the future" });
   }
   return errors;
 }
 
+export interface LabelCoverage {
+  /** No rejected rows is not evidence that the source is historically complete. */
+  status: "no-rejections" | "partial";
+  acceptedRows: number;
+  rejectedRows: number;
+  duplicateRows: number;
+}
+
 export interface Resolution {
+  /** Imported-store coverage is global, since even a malformed row may name this address. */
+  coverage?: LabelCoverage;
   /** The strongest current label, or null when none applies. */
   best: LabelRecord | null;
   /** Labels that disagree with the best within a confidence band. */

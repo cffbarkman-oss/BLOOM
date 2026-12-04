@@ -6,6 +6,9 @@
  * not average the prices: two venues can disagree, and the spread is the data.
  */
 
+import { asRecord, validateDexPairIdentity, validateVenuePairIdentity } from "./pair-identity.js";
+import type { Observation } from "./observation.js";
+
 export interface DexPairRow {
   venue: string;
   pairAddress: string;
@@ -41,20 +44,16 @@ function isUsdNumber(value: unknown, positive = false): value is number {
   return typeof value === "number" && Number.isFinite(value) && (positive ? value > 0 : value >= 0);
 }
 
-function numberOrNull(value: unknown, positive = false): number | null {
+export function numberOrNull(value: unknown, positive = false): number | null {
   const parsed = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   return isUsdNumber(parsed, positive) ? parsed : null;
 }
 
-function isIdentity(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && value.trim() === value;
-}
-
 /** Shared outer-envelope guard. Only an explicit pairs:null (or empty list) means no pairs. */
-export function readDexScreenerPairList(payload: unknown): unknown[] {
+export function readDexScreenerPairList(payload: unknown, allowNull = true): unknown[] {
   if (typeof payload === "object" && payload !== null && !Array.isArray(payload) && Object.hasOwn(payload, "pairs")) {
     const pairs = (payload as { pairs: unknown }).pairs;
-    if (pairs === null) return [];
+    if (pairs === null && allowNull) return [];
     if (Array.isArray(pairs)) return pairs;
   }
   throw new Error("dex screener: expected an array or an object with a pairs array");
@@ -66,21 +65,12 @@ export function parseDexScreenerPairs(payload: unknown, mint?: string): DexPairP
   const pairs: DexPairRow[] = [];
   let skipped = 0;
   for (const entry of list) {
-    if (typeof entry !== "object" || entry === null) { skipped += 1; continue; }
+    const validation = validateDexPairIdentity(entry, mint === undefined ? {} : { chainId: "solana", mint });
+    if (validation.status !== "valid") { skipped += 1; continue; }
     const record = entry as Record<string, unknown>;
-    const venue = typeof record["dexId"] === "string" ? record["dexId"] : null;
-    const pairAddress = typeof record["pairAddress"] === "string" ? record["pairAddress"] : null;
-    const chainId = record["chainId"];
-    const baseMint = (record["baseToken"] as { address?: unknown } | undefined)?.address;
-    const quoteMint = (record["quoteToken"] as { address?: unknown } | undefined)?.address;
-    if (venue === null || pairAddress === null || !isIdentity(chainId) || !isIdentity(baseMint) || !isIdentity(quoteMint)) { skipped += 1; continue; }
-    if (mint !== undefined && (chainId !== "solana" || (baseMint !== mint && quoteMint !== mint))) { skipped += 1; continue; }
+    const { baseMint } = validation.identity;
     pairs.push({
-      venue,
-      pairAddress,
-      chainId,
-      baseMint,
-      quoteMint,
+      ...validation.identity,
       // DexScreener's USD price describes the base token, not the quote token.
       priceUsd: mint === undefined || baseMint === mint ? numberOrNull(record["priceUsd"], true) : null,
       liquidityUsd: numberOrNull((record["liquidity"] as { usd?: unknown } | undefined)?.usd),
@@ -104,6 +94,7 @@ export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSumma
   let high: DexPairRow | null = null;
   let comparable = true;
   for (const pair of pairs) {
+    if (validateVenuePairIdentity(pair).status !== "valid") continue;
     const entry = byVenue.get(pair.venue) ?? { venue: pair.venue, pairs: 0, liquidityUsd: 0, volume24hUsd: 0 };
     entry.pairs += 1;
     if (isUsdNumber(pair.liquidityUsd)) entry.liquidityUsd += pair.liquidityUsd;
@@ -113,7 +104,6 @@ export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSumma
     }
     byVenue.set(pair.venue, entry);
     if (!isUsdNumber(pair.priceUsd, true)) continue;
-    if (!isIdentity(pair.chainId) || !isIdentity(pair.baseMint) || !isIdentity(pair.quoteMint)) continue;
     pricedVenues.add(pair.venue);
     if (low !== null && (pair.chainId !== low.chainId || pair.baseMint !== low.baseMint)) comparable = false;
     if (low === null || pair.priceUsd < (low.priceUsd as number)) low = pair;
@@ -130,4 +120,42 @@ export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSumma
     }
   }
   return { venues, spread };
+}
+
+export interface DexPairMeasurement {
+  hasPair: boolean;
+  liquidityUsd: number;
+  volume24hUsd?: number;
+}
+
+/**
+ * Strict complete evidence for capture, decay, and other liquidity observations.
+ * Liquidity/volume describe the pair and may involve the requested mint on either
+ * side (unlike base-specific prices). Any rejected pair makes the observation
+ * unavailable: dropping a row could lower the measured maximum. Only an explicit
+ * empty array, not a null/malformed envelope or a filtered list, proves empty.
+ */
+export function measureDexScreenerPairs(payload: unknown, mint: string, includeVolume = true): Observation<DexPairMeasurement> {
+  let pairs: unknown[];
+  try { pairs = readDexScreenerPairList(payload, false); }
+  catch { return { status: "unavailable", reason: "malformed-response" }; }
+  let liquidityUsd = 0;
+  let volume24hUsd = 0;
+  for (const pair of pairs) {
+    const identity = validateDexPairIdentity(pair, { chainId: "solana", mint });
+    if (identity.status !== "valid") {
+      return { status: "unavailable", reason: identity.status === "mismatch" ? "mismatch" : "malformed-response" };
+    }
+    const row = asRecord(pair);
+    const liquidity = asRecord(row?.liquidity)?.usd;
+    if (!isUsdNumber(liquidity)) return { status: "unavailable", reason: "malformed-response" };
+    liquidityUsd = Math.max(liquidityUsd, liquidity);
+    if (includeVolume) {
+      const volume = asRecord(row?.volume)?.h24;
+      if (!isUsdNumber(volume)) return { status: "unavailable", reason: "malformed-response" };
+      volume24hUsd = Math.max(volume24hUsd, volume);
+    }
+  }
+  const value: DexPairMeasurement = { hasPair: pairs.length > 0, liquidityUsd, ...(includeVolume ? { volume24hUsd } : {}) };
+  return pairs.length === 0 ? { status: "empty", value } : { status: "observed", value };
 }

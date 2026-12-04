@@ -55,11 +55,11 @@ process.stdout.write("prefix " + prefix[0] + " matched " + response.result.lengt
 let written = 0;
 for (const mint of mints.slice(0, want)) {
   const observation = await fetchLaunchObservation(mint);
-  if (observation === null) {
+  if (observation.status === "unavailable") {
     await new Promise((resolve) => setTimeout(resolve, 1_100));
     continue;
   }
-  const record = structuredLabel(observation, "launchlab-random-sample");
+  const record = structuredLabel(observation.value, "launchlab-random-sample");
   record.notes = record.notes + "; sampled by mint prefix, age unknown";
   appendFileSync(file, JSON.stringify(record) + String.fromCharCode(10));
   written += 1;

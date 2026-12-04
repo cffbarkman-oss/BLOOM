@@ -121,7 +121,7 @@ test("AUD-117: fractional and scientific-notation whale shares have explicit end
   assert.equal(analyseConcentration(holders, 100n, { whaleShare: 1 }).whaleCount, 0);
   assert.equal(analyseConcentration(holders, 100n, { whaleShare: 0.4 }).whaleCount, 2);
   assert.equal(analyseConcentration(holders, 100n, { whaleShare: 1e-9 }).whaleThreshold, 1n);
-  assert.equal(analyseConcentration([], 0n, { whaleShare: 0 }).whaleCount, 0);
+  assert.throws(() => analyseConcentration([], 0n, { whaleShare: 0 }), /total supply is zero; concentration unavailable/);
   for (const whaleShare of [NaN, Infinity, -1, 1.1]) {
     assert.throws(() => analyseConcentration(holders, 100n, { whaleShare }), /whaleShare/);
   }

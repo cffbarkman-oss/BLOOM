@@ -9,23 +9,31 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**148 markers** (one row per occurrence, in file and line order).
+**157 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
 | [packages/bags/src/index.ts:117](../packages/bags/src/index.ts#L117) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
+| [packages/cli/src/holders-data.ts:99](../packages/cli/src/holders-data.ts#L99) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/alerts.test.ts:265](../packages/cli/test/alerts.test.ts#L265) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/basis-series.test.ts:69](../packages/cli/test/basis-series.test.ts#L69) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/chronology.synthetic.test.ts:5](../packages/cli/test/chronology.synthetic.test.ts#L5) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/chronology.synthetic.test.ts:6](../packages/cli/test/chronology.synthetic.test.ts#L6) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/chronology.synthetic.test.ts:7](../packages/cli/test/chronology.synthetic.test.ts#L7) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/denomination.synthetic.test.ts:5](../packages/cli/test/denomination.synthetic.test.ts#L5) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/denomination.synthetic.test.ts:6](../packages/cli/test/denomination.synthetic.test.ts#L6) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/denomination.synthetic.test.ts:7](../packages/cli/test/denomination.synthetic.test.ts#L7) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/denomination.synthetic.test.ts:8](../packages/cli/test/denomination.synthetic.test.ts#L8) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/holder-conservation.synthetic.test.ts:39](../packages/cli/test/holder-conservation.synthetic.test.ts#L39) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/holders.test.ts:73](../packages/cli/test/holders.test.ts#L73) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/holders.test.ts:74](../packages/cli/test/holders.test.ts#L74) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/label-audit.test.ts:57](../packages/cli/test/label-audit.test.ts#L57) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/label-export.test.ts:134](../packages/cli/test/label-export.test.ts#L134) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/label-export.test.ts:136](../packages/cli/test/label-export.test.ts#L136) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/label-export.test.ts:137](../packages/cli/test/label-export.test.ts#L137) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/lag.test.ts:102](../packages/cli/test/lag.test.ts#L102) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/liquidity-alert.test.ts:190](../packages/cli/test/liquidity-alert.test.ts#L190) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/curve/src/engine.ts:28](../packages/curve/src/engine.ts#L28) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:32](../packages/curve/src/engine.ts#L32) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:36](../packages/curve/src/engine.ts#L36) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
@@ -40,6 +48,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/curve/test/types.test.ts:106](../packages/curve/test/types.test.ts#L106) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/test/types.test.ts:108](../packages/curve/test/types.test.ts#L108) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/test/types.test.ts:112](../packages/curve/test/types.test.ts#L112) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [packages/eval/src/dataset.ts:292](../packages/eval/src/dataset.ts#L292) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/frontier/test/frontier.test.ts:10](../packages/frontier/test/frontier.test.ts#L10) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/frontier/test/frontier.test.ts:28](../packages/frontier/test/frontier.test.ts#L28) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/frontier/test/frontier.test.ts:30](../packages/frontier/test/frontier.test.ts#L30) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
@@ -100,7 +109,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/lifecycle/test/table.test.ts:214](../packages/lifecycle/test/table.test.ts#L214) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/table.test.ts:215](../packages/lifecycle/test/table.test.ts#L215) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/table.test.ts:216](../packages/lifecycle/test/table.test.ts#L216) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
-| [packages/market-intel/src/metrics.ts:114](../packages/market-intel/src/metrics.ts#L114) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/market-intel/src/metrics.ts:174](../packages/market-intel/src/metrics.ts#L174) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/paper/src/performance.ts:45](../packages/paper/src/performance.ts#L45) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/performance.ts:253](../packages/paper/src/performance.ts#L253) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/performance.ts:254](../packages/paper/src/performance.ts#L254) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
@@ -157,7 +166,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/support/test/payments.test.ts:41](../packages/support/test/payments.test.ts#L41) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:42](../packages/support/test/payments.test.ts#L42) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:43](../packages/support/test/payments.test.ts#L43) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
-| [packages/venues/src/dexscreener.ts:96](../packages/venues/src/dexscreener.ts#L96) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/venues/src/dexscreener.ts:92](../packages/venues/src/dexscreener.ts#L92) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/venues/test/read-contract.synthetic.test.ts:111](../packages/venues/test/read-contract.synthetic.test.ts#L111) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [scripts/lifecycle-doc.mjs:14](../scripts/lifecycle-doc.mjs#L14) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [scripts/lifecycle-doc.mjs:62](../scripts/lifecycle-doc.mjs#L62) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |

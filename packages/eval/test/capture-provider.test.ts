@@ -5,11 +5,17 @@ import { join } from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
-type Replies = Record<string, () => Response>;
+type Replies = Record<string, (mint: string) => Response>;
 
-const positive = () => Response.json({ pairs: [
-  { liquidity: { usd: 30_000 }, volume: { h24: 25_000 } },
-  { liquidity: { usd: 10_000 }, volume: { h24: 50_000 } },
+const identity = (mint: string, pairAddress = "synthetic-pair") => ({
+  synthetic: true, chainId: "solana", dexId: "synthetic-dex", pairAddress,
+  baseToken: { address: mint, name: "Synthetic", symbol: "SYN" },
+  quoteToken: { address: "synthetic-quote", name: "Quote", symbol: "Q" },
+});
+
+const positive = (mint: string) => Response.json({ pairs: [
+  { ...identity(mint, "p1"), liquidity: { usd: 30_000 }, volume: { h24: 25_000 } },
+  { ...identity(mint, "p2"), liquidity: { usd: 10_000 }, volume: { h24: 50_000 } },
 ] });
 const empty = () => Response.json({ pairs: [] });
 const unavailable: Replies = {
@@ -21,8 +27,8 @@ const unavailable: Replies = {
 };
 const malformedPairs: Replies = {
   wrongShape: () => Response.json({ pairs: {} }),
-  missingLiquidity: () => Response.json({ pairs: [{ volume: { h24: 100 } }] }),
-  invalidLiquidity: () => Response.json({ pairs: [{ liquidity: { usd: "0" }, volume: { h24: 100 } }] }),
+  missingLiquidity: (mint) => Response.json({ pairs: [{ ...identity(mint), volume: { h24: 100 } }] }),
+  invalidLiquidity: (mint) => Response.json({ pairs: [{ ...identity(mint), liquidity: { usd: "0" }, volume: { h24: 100 } }] }),
 };
 
 function scratch(t: TestContext): string {
@@ -43,7 +49,7 @@ async function runScript(t: TestContext, script: "label-capture" | "label-decay"
     if (url.hostname === "api.dexscreener.com" && url.pathname.startsWith("/latest/dex/tokens/")) {
       const mint = url.pathname.slice("/latest/dex/tokens/".length);
       calls.push({ mint, signal: init?.signal });
-      return replies[mint]();
+      return replies[mint](mint);
     }
     if (script === "label-capture" && url.hostname === "api.dexscreener.com" &&
         ["/token-profiles/latest/v1", "/token-boosts/latest/v1", "/token-boosts/top/v1"].includes(url.pathname)) {
@@ -90,8 +96,8 @@ test("capture skips malformed pair evidence but continues to a measured candidat
   const file = scratch(t);
   const bad = {
     ...malformedPairs,
-    missingVolume: () => Response.json({ pairs: [{ liquidity: { usd: 100 } }] }),
-    invalidVolume: () => Response.json({ pairs: [{ liquidity: { usd: 100 }, volume: { h24: -1 } }] }),
+    missingVolume: (mint: string) => Response.json({ pairs: [{ ...identity(mint), liquidity: { usd: 100 } }] }),
+    invalidVolume: (mint: string) => Response.json({ pairs: [{ ...identity(mint), liquidity: { usd: 100 }, volume: { h24: -1 } }] }),
   };
   const { errors } = await runScript(t, "label-capture", file, { ...bad, measured: positive });
   assertSkipped(errors, bad);
@@ -137,7 +143,7 @@ test("decay changes only records with valid evidence of liquidity loss", async (
   const replies = {
     failed: unavailable.rejected,
     empty,
-    positive: () => Response.json({ pairs: [{ liquidity: { usd: 1_000 } }] }),
+    positive: (mint: string) => Response.json({ pairs: [{ ...identity(mint), liquidity: { usd: 1_000 } }] }),
   };
   writeFileSync(file, priorLabels(replies));
   const { calls } = await runScript(t, "label-decay", file, replies);
@@ -147,4 +153,67 @@ test("decay changes only records with valid evidence of liquidity loss", async (
     { mint: "positive", verdict: "survivor" },
   ]);
   for (const call of calls) assert.ok(call.signal instanceof AbortSignal, "pair read must have an abort signal");
+});
+
+const measuredPair = (mint: string) => ({ ...identity(mint), liquidity: { usd: 1 }, volume: { h24: 1 } });
+const mismatchedPairs: Replies = {
+  wrongChain: (mint) => Response.json({ pairs: [{ ...measuredPair(mint), chainId: "ethereum" }] }),
+  unrelated: (mint) => Response.json({ pairs: [{ ...measuredPair(mint), baseToken: { address: "another-mint", symbol: "SYN" } }] }),
+  noPairAddress: (mint) => Response.json({ pairs: [{ ...measuredPair(mint), pairAddress: "" }] }),
+  noQuote: (mint) => Response.json({ pairs: [{ ...measuredPair(mint), quoteToken: null }] }),
+  partialIdentity: (mint) => Response.json({ pairs: [measuredPair(mint), { ...measuredPair(mint), chainId: "ethereum" }] }),
+};
+
+test("AUD-010/130: identity mismatches cannot become labels; explicit empty still can", async (t) => {
+  const file = scratch(t);
+  const { errors } = await runScript(t, "label-capture", file, { ...mismatchedPairs, empty, positive });
+  assertSkipped(errors, mismatchedPairs);
+  assert.deepEqual(labels(file).map(({ mint, verdict }) => ({ mint, verdict })), [
+    { mint: "empty", verdict: "rug" },
+    { mint: "positive", verdict: "survivor" },
+  ]);
+});
+
+test("AUD-010/130: decay leaves mismatched or incomplete pair identities unchanged", async (t) => {
+  const file = scratch(t);
+  const before = priorLabels(mismatchedPairs);
+  writeFileSync(file, before);
+  const { errors } = await runScript(t, "label-decay", file, mismatchedPairs);
+  assert.equal(readFileSync(file, "utf8"), before);
+  assertSkipped(errors, mismatchedPairs);
+});
+
+test("AUD-010: provider failure, timeout, malformed response, mismatch and empty are distinct outcomes", async (t) => {
+  const url = new URL("../../../../scripts/label-observation.mjs", import.meta.url);
+  const { fetchLaunchObservation } = await import(url.href);
+  const cases: Array<[() => Promise<unknown>, string, string | undefined]> = [
+    [async () => { throw new Error("synthetic outage"); }, "unavailable", "provider-failure"],
+    [async () => Response.json({ pairs: [] }, { status: 503 }), "unavailable", "provider-failure"],
+    [async () => Response.json({ pairs: null }), "unavailable", "malformed-response"],
+    [async () => new Response("{"), "unavailable", "malformed-response"],
+    [async () => Response.json({ pairs: [{ ...measuredPair("A"), chainId: "ethereum" }] }), "unavailable", "mismatch"],
+    [async () => new Promise(() => {}), "unavailable", "timeout"],
+    [async () => ({ ok: true, json: () => new Promise(() => {}) }), "unavailable", "timeout"],
+    [async () => empty(), "empty", undefined],
+    [async () => positive("A"), "observed", undefined],
+    [async () => Response.json({ pairs: [measuredPair("A")] }), "observed", undefined],
+    [async () => Response.json({ pairs: [{ ...measuredPair("A"), baseToken: { address: "B" }, quoteToken: { address: "A" } }] }), "observed", undefined],
+  ];
+  for (const [reply, status, reason] of cases) {
+    const mock = t.mock.method(globalThis, "fetch", reply);
+    try {
+      const result = await fetchLaunchObservation("A", { timeoutMs: 100 });
+      assert.equal(result.status, status);
+      if (reason !== undefined) {
+        assert.equal(result.reason, reason);
+        assert.equal("value" in result, false);
+      } else if (status === "empty") {
+        assert.deepEqual({ ...result.value, capturedAt: 0 }, {
+          mint: "A", capturedAt: 0, liquidityUsd: 0, volume24hUsd: 0, hasPair: false,
+        });
+      }
+    } finally {
+      mock.mock.restore();
+    }
+  }
 });

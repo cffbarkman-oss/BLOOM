@@ -218,7 +218,7 @@ export function renderRisks(risks: RiskFactor[]): string {
 }
 
 
-import { analyseConcentration, type ConcentrationReport, type HolderBalance } from "@bark/market-intel";
+import { analyseConcentration, parseHolderAmount, assertHolderConservation, type ConcentrationReport, type HolderBalance } from "@bark/market-intel";
 
 export interface HolderConfig {
   supply: bigint;
@@ -231,11 +231,7 @@ export interface HolderParse {
 }
 
 export function parseSnapshotAmount(value: unknown): bigint {
-  // JSON numbers outside the safe integer range may already have lost precision.
-  if (typeof value === "string" || (typeof value === "number" && Number.isSafeInteger(value))) {
-    return BigInt(value);
-  }
-  throw new TypeError("expected an integer string or a safe integer");
+  return parseHolderAmount(value);
 }
 
 /**
@@ -263,7 +259,6 @@ export function parseHolderConfig(payload: unknown): HolderParse {
   }
   const seen = new Set<string>();
   const holders: HolderBalance[] = [];
-  let observed = 0n;
   for (const entry of record["holders"] as unknown[]) {
     if (typeof entry !== "object" || entry === null) {
       problems.push("holder entry: not an object");
@@ -292,10 +287,13 @@ export function parseHolderConfig(payload: unknown): HolderParse {
     }
     seen.add(owner);
     holders.push({ owner, amount });
-    observed += amount;
   }
   if (holders.length === 0) problems.push("holders: no usable holder entries");
-  if (supply > 0n && observed > supply) problems.push("holders: holder balances exceed total supply");
+  try {
+    assertHolderConservation(holders.map(holder => holder.amount), supply);
+  } catch {
+    problems.push("holders: holder balances exceed total supply");
+  }
   return { config: problems.length === 0 ? { supply, holders } : null, problems };
 }
 
