@@ -94,3 +94,21 @@ test("package sections cover the actual workspace inventory with source-linked A
   }
   assert.match(doc, /Executable `bark-recon` .*command reference/);
 });
+
+test("explicit test-kit entrypoints link their source without admitting other out-of-src exports", t => {
+  const root = mkdtempSync(join(tmpdir(), "bark-test-kit-sections-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = join(root, "packages/example/test-kit");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "index.ts"), "// synthetic: true\nexport function runContractKit() {}");
+  const entry = { types: "./dist/test-kit/index.d.ts", default: "./dist/test-kit/index.js" };
+  const render = exports => renderPackageSections(root, [{
+    manifest: { synthetic: true, name: "@bark/example", exports },
+    name: "@bark/example", dir: "example", description: "Example.", tests: 1,
+  }], registry([])).join("\n");
+  assert.match(render({ "./test-kit": entry }),
+    /- `@bark\/example\/test-kit` \(\[test-kit\/index\.ts\].*\n  - Declared: `runContractKit`/);
+  assert.throws(() => render({ ".": entry }), /unsupported public entrypoint/);
+  assert.throws(() => render({ "./other": entry }), /unsupported public entrypoint/);
+  assert.throws(() => render({ "./test-kit": { ...entry, default: "./dist/test-kit/other.js" } }), /unsupported public entrypoint/);
+});

@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**163 markers** (one row per occurrence, in file and line order).
+**169 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/curve/src/engine.ts:44](../packages/curve/src/engine.ts#L44) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:48](../packages/curve/src/engine.ts#L48) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/types.ts:106](../packages/curve/src/types.ts#L106) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [packages/curve/test/contract-kit.synthetic.test.ts:55](../packages/curve/test/contract-kit.synthetic.test.ts#L55) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/test/harness.test.ts:340](../packages/curve/test/harness.test.ts#L340) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/test/harness.test.ts:353](../packages/curve/test/harness.test.ts#L353) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/test/recorded-tx.test.ts:162](../packages/curve/test/recorded-tx.test.ts#L162) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
@@ -76,6 +77,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/ledger/src/stubs.ts:41](../packages/ledger/src/stubs.ts#L41) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/src/stubs.ts:45](../packages/ledger/src/stubs.ts#L45) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/src/stubs.ts:48](../packages/ledger/src/stubs.ts#L48) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/ledger/test-kit/index.ts:59](../packages/ledger/test-kit/index.ts#L59) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/ledger/test/contract-kit.synthetic.test.ts:77](../packages/ledger/test/contract-kit.synthetic.test.ts#L77) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/harness.synthetic.test.ts:154](../packages/ledger/test/harness.synthetic.test.ts#L154) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/stubs.test.ts:23](../packages/ledger/test/stubs.test.ts#L23) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/stubs.test.ts:57](../packages/ledger/test/stubs.test.ts#L57) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
@@ -102,6 +105,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/lifecycle/src/provider.ts:62](../packages/lifecycle/src/provider.ts#L62) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [packages/lifecycle/src/reconciliation.ts:21](../packages/lifecycle/src/reconciliation.ts#L21) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/src/reconciliation.ts:23](../packages/lifecycle/src/reconciliation.ts#L23) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
+| [packages/lifecycle/test/contract-kit.synthetic.test.ts:69](../packages/lifecycle/test/contract-kit.synthetic.test.ts#L69) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/harness.synthetic.test.ts:44](../packages/lifecycle/test/harness.synthetic.test.ts#L44) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/harness.synthetic.test.ts:187](../packages/lifecycle/test/harness.synthetic.test.ts#L187) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/provider.test.ts:82](../packages/lifecycle/test/provider.test.ts#L82) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
@@ -134,6 +138,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/quote/src/stubs.ts:26](../packages/quote/src/stubs.ts#L26) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/src/stubs.ts:28](../packages/quote/src/stubs.ts#L28) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/src/stubs.ts:31](../packages/quote/src/stubs.ts#L31) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/quote/test-kit/index.ts:2](../packages/quote/test-kit/index.ts#L2) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/quote/test/contract-kit.synthetic.test.ts:66](../packages/quote/test/contract-kit.synthetic.test.ts#L66) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/test/harness.synthetic.test.ts:78](../packages/quote/test/harness.synthetic.test.ts#L78) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/test/stubs.test.ts:13](../packages/quote/test/stubs.test.ts#L13) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/test/stubs.test.ts:102](../packages/quote/test/stubs.test.ts#L102) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |

@@ -30,7 +30,13 @@ export function packageFrontiers(registry) {
   return packages;
 }
 
-function sourcePath(target) {
+function sourcePath(target, subpath) {
+  // Development-only contract kits deliberately live outside src/. Permit only
+  // their explicit subpath and canonical entry; other entrypoints retain the
+  // existing source-tree restriction.
+  if (subpath === "./test-kit" && /^\.\/dist\/test-kit\/index\.(?:js|d\.ts)$/.test(target)) {
+    return "test-kit/index.ts";
+  }
   if (!/^\.\/dist\/src\/.+\.(?:js|d\.ts)$/.test(target) || posix.normalize(target.slice(2)) !== target.slice(2)) {
     throw new Error(`unsupported public entrypoint: ${target}`);
   }
@@ -140,8 +146,8 @@ export function renderPackageSections(root, rows, registry) {
     if (manifest.exports) {
       for (const [subpath, entry] of Object.entries(manifest.exports).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
         if (subpath !== "." && !/^\.\/[a-zA-Z0-9/-]+$/.test(subpath)) throw new Error(`unsupported export subpath: ${row.name} ${subpath}`);
-        const file = sourcePath(entry.types);
-        if (file !== sourcePath(entry.default)) throw new Error(`type and runtime entrypoints diverge for ${row.name} ${subpath}`);
+        const file = sourcePath(entry.types, subpath);
+        if (file !== sourcePath(entry.default, subpath)) throw new Error(`type and runtime entrypoints diverge for ${row.name} ${subpath}`);
         lines.push(...renderEntrypoint(root, row.dir, subpath === "." ? row.name : row.name + subpath.slice(1), file));
       }
     } else if (manifest.bin) {

@@ -36,7 +36,7 @@ a package has no description.
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 227 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 94 | @bark/project, @bark/api | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
-| @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 53 | @bark/frontier | - |
+| @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 58 | @bark/frontier | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 141 | @bark/stream | #25 |
@@ -48,8 +48,8 @@ a package has no description.
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 55 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
-| @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 55 | @bark/frontier | - |
-| @bark/lifecycle | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 70 | @bark/frontier | - |
+| @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 60 | @bark/frontier | - |
+| @bark/lifecycle | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 75 | @bark/frontier | - |
 | @bark/market | Read-only marketplace discovery, listing, evidence and route preview contracts. | 87 | - | - |
 | @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 101 | @bark/solana, @bark/stream | #5, #16 |
 | @bark/messaging | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 40 | @bark/api, @bark/community, @bark/evidence, @bark/support | - |
@@ -61,7 +61,7 @@ a package has no description.
 | @bark/projection | Synthetic project/discovery replay and opt-in read-only RPC observations. | 120 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 108 | @bark/solana | #1, #14 |
 | @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 48 | @bark/solana | #1, #15 |
-| @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 85 | @bark/frontier | - |
+| @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 31 | - | #8, #12 |
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 76 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
@@ -77,7 +77,7 @@ a package has no description.
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 165 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2986 tests.
+**Totals:** 50 packages, 3005 tests.
 
 ## Package READMEs
 
@@ -276,8 +276,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/engine.ts](../packages/curve/src/engine.ts): `CurveEngine`, `NotImplementedError`, `StubCurveEngine`.
 - `@bark/curve/harness` ([src/harness.ts](../packages/curve/src/harness.ts))
   - Declared: `compareRationals`, `runCurveProperties`.
+- `@bark/curve/test-kit` ([test-kit/index.ts](../packages/curve/test-kit/index.ts))
+  - Declared: `ContractCaseResult`, `runContractKit`.
 
-**Frontier stubs / TODOs:** [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) (12 markers); [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) (3 markers).
+**Frontier stubs / TODOs:** [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) (13 markers); [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) (3 markers).
 
 ### @bark/embed
 
@@ -491,8 +493,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/stubs.ts](../packages/ledger/src/stubs.ts): `AssetAmount`, `CreatorShareAllocation`, `DEFAULT_CONVERSION_ENABLED`, `DEFAULT_PAYOUT_MODE`, `FundingAvailability`, `FundingSource`, `HolderObservation`, `HolderWeight`, `NO_FUNDING_SOURCE`, `NativePayoutWithTopUpStrategy`, `NativeTopUpPlan`, `NotImplementedError`, `accrue`, `canClaim`, `holderWeights`, `settle`, `splitCreatorShare`.
 - `@bark/ledger/harness` ([src/harness.ts](../packages/ledger/src/harness.ts))
   - Declared: `LedgerAssetInput`, `LedgerBalanceWitness`, `LedgerEntitlementWitness`, `LedgerExactAmount`, `LedgerHarnessEvent`, `LedgerObservation`, `LedgerPaymentWitness`, `LedgerPostingGroup`, `LedgerPropertyImplementation`, `LedgerScenario`, `LedgerSplitWitness`, `runLedgerProperties`.
+- `@bark/ledger/test-kit` ([test-kit/index.ts](../packages/ledger/test-kit/index.ts))
+  - Declared: `ContractCaseResult`, `LedgerContractImplementation`, `runContractKit`.
 
-**Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (15 markers).
+**Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (17 markers).
 
 ### @bark/lifecycle
 
@@ -515,8 +519,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/provider.ts](../packages/lifecycle/src/provider.ts): `MockProviderAdapter`, `ProviderAdapter`, `ProviderDraft`, `ProviderDraftRequest`, `ProviderObservation`, `UnsignedProviderPlan`.
 - `@bark/lifecycle/harness` ([src/harness.ts](../packages/lifecycle/src/harness.ts))
   - Declared: `LifecycleHarnessAttempt`, `LifecycleHarnessCommand`, `LifecycleHarnessFactory`, `LifecycleHarnessFixture`, `LifecycleHarnessObservation`, `LifecycleHarnessSession`, `LifecycleHarnessVerdict`, `runLifecycleProperties`.
+- `@bark/lifecycle/test-kit` ([test-kit/index.ts](../packages/lifecycle/test-kit/index.ts))
+  - Declared: `ContractKitImplementation`, `ContractKitResult`, `runContractKit`.
 
-**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (25 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).
+**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (26 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).
 
 ### @bark/market
 
@@ -748,8 +754,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/stubs.ts](../packages/quote/src/stubs.ts): `ConsentContext`, `NotImplementedError`, `computeWaterfall`, `consumeConsent`, `isConsentValid`.
 - `@bark/quote/harness` ([src/harness.ts](../packages/quote/src/harness.ts))
   - Declared: `ConsentHarness`, `ConsentHarnessSession`, `runConsentProperties`.
+- `@bark/quote/test-kit` ([test-kit/index.ts](../packages/quote/test-kit/index.ts))
+  - Declared: `ContractKitResult`, `QuoteContractImplementation`, `runContractKit`.
 
-**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (19 markers).
+**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (21 markers).
 
 ### @bark/rewards
 
