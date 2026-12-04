@@ -1,21 +1,9 @@
 import { SolanaRpc, quoteDenomination, UNKNOWN_QUOTE_MINT } from "@bark/solana";
 import { holderShareReport } from "../holders-data.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, isSolanaAddress, type AlertRule } from "@bark/alerts";
+import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, webhookPreviewOrigin, isSolanaAddress, type AlertRule } from "@bark/alerts";
 import { readAlertReplay } from "../alert-replay.js";
 import { type Args, fail } from "./shared.js";
-
-/** A dry-run preview may be shared or logged. Do not include destination details beyond the origin. */
-function previewOrigin(destination: string): string {
-  try {
-    const url = new URL(destination);
-    if (url.protocol !== "https:" || url.hostname.length === 0) throw new Error();
-    return url.origin;
-  } catch {
-    // Do not leak unparsed URL text through an error diagnostic either.
-    throw new Error("not a valid HTTPS webhook URL");
-  }
-}
 
 async function runPropose(mint: string, holdersPath: string, labelsPath: string, outPath: string, json: boolean, rpcUrl: string): Promise<void> {
   let holders: Array<{ address: string; shareBps: number }> = [];
@@ -137,10 +125,10 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
       }
       if (preview.kind === "discord") {
         const request = discordRequest(preview.webhook, delivery);
-        return { kind: "discord", url: previewOrigin(request.url), body: request.body };
+        return { kind: "discord", url: webhookPreviewOrigin(request.url), body: request.body };
       }
       const request = webhookRequest(preview.webhook, delivery);
-      return { kind: "webhook", url: previewOrigin(request.url), body: request.body };
+      return { kind: "webhook", url: webhookPreviewOrigin(request.url), body: request.body };
     });
     } catch (error) {
       fail("alerts: " + (error instanceof Error ? error.message : String(error)), 2);

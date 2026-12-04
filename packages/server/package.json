@@ -34,7 +34,8 @@
     "@bark/telemetry": "0.1.0",
     "@bark/tokenpage": "0.1.0",
     "@bark/frontier": "0.1.0",
-    "@bark/messaging": "0.1.0"
+    "@bark/messaging": "0.1.0",
+    "@bark/notify": "0.1.0"
   },
   "devDependencies": {
     "@bark/project": "0.1.0",

@@ -85,4 +85,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-59](wave3-59-sql-repository-parity.md) | 2026-12-04 | `d757570` | 3,078 / 3,000 / 78 / 0 | None recorded |
 | [wave3-60](wave3-60-compliance-plumbing.md) | 2026-12-04 | `a77a697` | 3,102 / 3,022 / 80 / 0 | None recorded |
 | [wave3-61](wave3-61-r1-read-models.md) | 2026-12-04 | `f1af0eb` | 3,153 / 3,061 / 92 / 0 | None recorded |
-| [wave3-62](wave3-62-r2-read-models.md) | 2026-12-04 | `Prompt: wave3-62` | 3,200 / 3,102 / 98 / 0 | None recorded |
+| [wave3-62](wave3-62-r2-read-models.md) | 2026-12-04 | `000c6c3` | 3,200 / 3,102 / 98 / 0 | None recorded |
+| [wave3-63](wave3-63-notifications.md) | 2026-12-05 | `Prompt: wave3-63` | 3,250 / 3,146 / 104 / 0 | None recorded |

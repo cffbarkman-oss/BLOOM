@@ -1,0 +1,196 @@
+import { createHash } from "node:crypto";
+import { isNotificationTime, nextNotificationTime, parseNotificationConfig, parsePreference } from "./preferences.js";
+import {
+  NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type InboxItem, type NotificationCategory, type NotificationChannel,
+  type NotificationConfig, type NotificationEvent, type NotificationRule, type OutboxMessage, type Preference,
+} from "./types.js";
+
+/** Closed, neutral status wording. Source content (including financial fields,
+ * post text and case history) is never rendered into notifications. */
+export const NOTIFICATION_RULES: readonly NotificationRule[] = Object.freeze([
+  Object.freeze({ category: "launch", title: "Launch observed", body: "Launch activity observed. View project status.", view: "project" } as const),
+  Object.freeze({ category: "lifecycle", title: "Lifecycle update", body: "Lifecycle status changed.", view: "lifecycle" } as const),
+  Object.freeze({ category: "claims", title: "Claims update", body: "Claims status changed.", view: "claims" } as const),
+  Object.freeze({ category: "social", title: "Social update", body: "Social activity observed.", view: "profile" } as const),
+  Object.freeze({ category: "support", title: "Support update", body: "Support case status changed.", view: "support" } as const),
+  Object.freeze({ category: "moderation", title: "Moderation update", body: "Moderation status changed.", view: "moderation" } as const),
+]);
+
+function href(rule: NotificationRule, subjectId: string): string {
+  switch (rule.view) {
+    case "support": return "/v1/views/r1/support";
+    case "moderation": return "/v1/views/r2/moderation";
+    case "profile": return `/v1/views/r2/profile/${encodeURIComponent(subjectId)}`;
+    default: return `/v1/views/r1/${rule.view}/${encodeURIComponent(subjectId)}`;
+  }
+}
+function key(...parts: readonly string[]): string { return JSON.stringify(parts); }
+function idFor(userId: string, eventId: string, channel: NotificationChannel): string {
+  return createHash("sha256").update(key(userId, eventId, channel)).digest("hex");
+}
+function validId(id: unknown): id is string {
+  return typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(id);
+}
+function requireId(id: unknown): asserts id is string {
+  if (!validId(id)) throw new Error("Invalid notification identifier");
+}
+interface EventIdentity { readonly category: NotificationCategory; readonly subjectId: string; readonly observedAt: number; readonly expiresAt: number }
+interface PrivateInboxRow { readonly userId: string; readonly item: InboxItem; readonly notBefore: number; readonly expiresAt: number }
+interface PrivateOutboxRow { readonly message: OutboxMessage; readonly expiresAt: number }
+
+/** A bounded, single-process synthetic store. No network, worker, durable or
+ * production release hooks. Host bindings, source audience authorization and
+ * clock are supplied by trusted adapters. Different process lifetimes are not
+ * covered by these replay guarantees (TODO(Q08): qualified durable store). */
+export class NotificationEngine {
+  readonly #config: NotificationConfig;
+  readonly #preferences = new Map<string, Preference>();
+  readonly #eventIdentities = new Map<string, EventIdentity>();
+  readonly #seen = new Map<string, number>();
+  readonly #dedupe = new Map<string, number>();
+  readonly #inbox = new Map<string, PrivateInboxRow>();
+  readonly #outbox = new Map<string, PrivateOutboxRow>();
+  #lastTime = 0;
+
+  constructor(config: NotificationConfig) {
+    this.#config = parseNotificationConfig(config);
+  }
+
+  /** Missing preference is not permission. Revocation cancels pending in-app
+   * rows and all external intents; already visible history remains until expiry.
+   * Quiet-hour/digest edits affect future events only. */
+  setPreference(userId: string, preference: Preference): void {
+    requireId(userId);
+    const checked = parsePreference(preference);
+    const preferenceKey = key(userId, checked.category, checked.channel);
+    if (!this.#preferences.has(preferenceKey) && this.#preferences.size >= this.#config.maxEntries) this.#capacity();
+    this.#preferences.set(preferenceKey, checked);
+    if (!checked.enabled) {
+      if (checked.channel === "in-app") {
+        for (const [id, row] of this.#inbox) {
+          if (row.userId === userId && row.item.category === checked.category && row.notBefore > this.#lastTime) this.#inbox.delete(id);
+        }
+      } else {
+        for (const [id, row] of this.#outbox) {
+          const message = row.message;
+          if (message.userId === userId && message.category === checked.category && message.channel === checked.channel) this.#outbox.delete(id);
+        }
+      }
+    }
+  }
+
+  #capacity(): never { throw new Error("Synthetic notification capacity reached"); }
+
+  /** Apply explicit retention to data and replay/suppression bookkeeping. An
+   * expired observation cannot be reinserted even after its ID record expires. */
+  prune(nowSeconds: number): void {
+    if (!isNotificationTime(nowSeconds) || nowSeconds < this.#lastTime) throw new Error("Invalid notification clock");
+    this.#lastTime = nowSeconds;
+    for (const [id, row] of this.#eventIdentities) if (row.expiresAt <= nowSeconds) this.#eventIdentities.delete(id);
+    for (const [id, expiry] of this.#seen) if (expiry <= nowSeconds) this.#seen.delete(id);
+    for (const [id, expiry] of this.#dedupe) if (expiry <= nowSeconds) this.#dedupe.delete(id);
+    for (const [id, row] of this.#inbox) if (row.expiresAt <= nowSeconds) this.#inbox.delete(id);
+    for (const [id, row] of this.#outbox) if (row.expiresAt <= nowSeconds) this.#outbox.delete(id);
+  }
+
+  /** Replay identity is event/user, including opted-out and window-suppressed
+   * observations. Window keys also include category, subject and channel, so
+   * distinct users, categories and enabled channels cannot mute each other. */
+  ingest(event: NotificationEvent, nowSeconds: number): void {
+    if (!event || event.synthetic !== true || !validId(event.eventId) || !validId(event.subjectId) ||
+      !NOTIFICATION_CATEGORIES.some(category => category === event.kind) || !isNotificationTime(event.observedAt) ||
+      !Array.isArray(event.recipientIds) || event.recipientIds.length > this.#config.maxEntries ||
+      !event.recipientIds.every(validId) || !isNotificationTime(nowSeconds) || event.observedAt > nowSeconds) {
+      throw new Error("Invalid synthetic notification event");
+    }
+    // Validate every recipient even for sparse input arrays (Array#every skips holes).
+    const recipientIds = [...new Set(event.recipientIds)];
+    if (!recipientIds.every(validId)) throw new Error("Invalid synthetic notification audience");
+    this.prune(nowSeconds);
+    const expiresAt = event.observedAt + this.#config.retentionSeconds;
+    if (expiresAt <= nowSeconds || recipientIds.length === 0) return;
+    const existing = this.#eventIdentities.get(event.eventId);
+    if (existing && (existing.category !== event.kind || existing.subjectId !== event.subjectId || existing.observedAt !== event.observedAt)) {
+      throw new Error("Conflicting notification event identity");
+    }
+    const rule = NOTIFICATION_RULES.find(rule => rule.category === event.kind)!;
+    const link = href(rule, event.subjectId);
+    const pairs: string[] = [];
+    const dedupeUpdates = new Map<string, number>();
+    const inbox: PrivateInboxRow[] = [];
+    const outbox: PrivateOutboxRow[] = [];
+    const scheduleCache = new Map<string, number>();
+    for (const userId of recipientIds) {
+      const eventKey = key(userId, event.eventId);
+      if (this.#seen.has(eventKey)) continue;
+      pairs.push(eventKey);
+      for (const channel of NOTIFICATION_CHANNELS) {
+        const preference = this.#preferences.get(key(userId, rule.category, channel));
+        if (!preference?.enabled) continue;
+        const suppressionKey = key(userId, rule.category, event.subjectId, channel);
+        if (this.#dedupe.has(suppressionKey)) continue;
+        const scheduleKey = key(preference.digest ?? "immediate", preference.digestAt ?? "", preference.digestTimeZone ?? "",
+          preference.quietHours?.start ?? "", preference.quietHours?.end ?? "", preference.quietHours?.timeZone ?? "");
+        let notBefore = scheduleCache.get(scheduleKey);
+        if (notBefore === undefined) {
+          notBefore = nextNotificationTime(preference, nowSeconds);
+          scheduleCache.set(scheduleKey, notBefore);
+        }
+        if (notBefore >= expiresAt) continue;
+        const common = { synthetic: true as const, id: idFor(userId, event.eventId, channel), category: rule.category,
+          title: rule.title, body: rule.body, href: link, createdAt: nowSeconds };
+        if (channel === "in-app") {
+          inbox.push({ userId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt });
+        } else {
+          outbox.push({ message: Object.freeze({ ...common, userId, channel, notBefore, state: "disabled" }), expiresAt });
+        }
+        if (this.#config.dedupeWindowSeconds > 0) dedupeUpdates.set(suppressionKey, nowSeconds + this.#config.dedupeWindowSeconds);
+      }
+    }
+    // All-or-nothing insertion; no recipient receives a partial event on capacity failure.
+    const maximum = this.#config.maxEntries;
+    if (this.#eventIdentities.size + (existing ? 0 : 1) > maximum || this.#seen.size + pairs.length > maximum ||
+      this.#dedupe.size + dedupeUpdates.size > maximum || this.#inbox.size + inbox.length > maximum ||
+      this.#outbox.size + outbox.length > maximum) this.#capacity();
+    if (!existing) this.#eventIdentities.set(event.eventId, { category: event.kind, subjectId: event.subjectId, observedAt: event.observedAt, expiresAt });
+    for (const pair of pairs) this.#seen.set(pair, expiresAt);
+    for (const [id, expiry] of dedupeUpdates) this.#dedupe.set(id, expiry);
+    for (const row of inbox) this.#inbox.set(row.item.id, row);
+    for (const row of outbox) this.#outbox.set(row.message.id, row);
+  }
+
+  listInbox(userId: string, nowSeconds: number): readonly InboxItem[] {
+    requireId(userId);
+    this.prune(nowSeconds);
+    return [...this.#inbox.values()].filter(row => row.userId === userId && row.notBefore <= nowSeconds)
+      .map(row => row.item).sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
+  }
+
+  /** Idempotent and scoped to the caller; an unavailable row cannot be acked. */
+  ackInbox(userId: string, id: string, nowSeconds: number): InboxItem | undefined {
+    requireId(userId);
+    this.prune(nowSeconds);
+    if (!/^[0-9a-f]{64}$/.test(id)) return undefined;
+    const row = this.#inbox.get(id);
+    if (!row || row.userId !== userId || row.notBefore > nowSeconds) return undefined;
+    if (row.item.acknowledgedAt !== null) return row.item;
+    const item = Object.freeze({ ...row.item, acknowledgedAt: nowSeconds });
+    this.#inbox.set(id, { ...row, item });
+    return item;
+  }
+
+  /** Host-only inspection; never a dispatch/dequeue/claim operation. Rows are
+   * immutable disabled intents, including those whose notBefore has arrived. */
+  listOutbox(nowSeconds: number): readonly OutboxMessage[] {
+    this.prune(nowSeconds);
+    return [...this.#outbox.values()].map(row => row.message)
+      .sort((a, b) => a.notBefore - b.notBefore || a.id.localeCompare(b.id));
+  }
+}
+
+/** TODO(frontier: F14): Q05 privacy, copy/audience, retention and deletion
+ * approval before real-data notification processing or any external delivery.
+ * TODO(Q14): no wallet-tracking rules pending scope and privacy decisions. */
+export function notificationReleaseStatus(): { readonly state: "unavailable"; readonly reason: "frontier-pending" } {
+  return { state: "unavailable", reason: "frontier-pending" };
+}

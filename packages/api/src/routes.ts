@@ -40,6 +40,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   intelScope?: "read";
   /** Separate nonfinancial scope: never implied by trade/admin scope. */
   socialScope?: SocialScope;
+  /** Explicitly configured private notifications; same read/write grant semantics as social. */
+  notifyScope?: SocialScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -286,6 +288,14 @@ export const MESSAGING_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 120 }, description: "read own invited or joined room metadata" },
 ];
 
+/** Private synthetic inbox; acknowledgement is idempotent by owned item, not a retry key. */
+export const NOTIFY_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/notifications/inbox", auth: "key", notifyScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own currently visible notification inbox" },
+  { method: "POST", path: "/notifications/inbox/:notificationId/ack", auth: "key", notifyScope: "read+social-write",
+    rateLimit: { windowSeconds: 60, max: 20 }, description: "acknowledge one own notification idempotently" },
+];
+
 export const ROUTES: RouteDef[] = [
   {
     method: "GET",
@@ -396,6 +406,7 @@ export const ROUTES: RouteDef[] = [
   ...MESSAGING_ROUTES,
   ...R1_ROUTES,
   ...R2_ROUTES,
+  ...NOTIFY_ROUTES,
 ];
 
 export interface RouteMatch {

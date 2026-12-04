@@ -1,0 +1,26 @@
+{
+  "name": "@bark/notify",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Synthetic event-to-notification rules, private inbox and disabled delivery outbox.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/alerts": "0.1.0",
+    "@bark/community": "0.1.0",
+    "@bark/ledger": "0.1.0",
+    "@bark/lifecycle": "0.1.0",
+    "@bark/projection": "0.1.0",
+    "@bark/support": "0.1.0"
+  }
+}

@@ -137,3 +137,18 @@ against the base of the PR or push, not only the generated file in the checkout.
   bindings, no-store responses and blocked financial actions. Conditional
   watchlist and embed capabilities default off; neither enables delivery
   or public distribution. Existing routes and contracts are unchanged.
+
+## 0.1.0 — 2026-12-05 (synthetic notifications, wave3-63)
+
+- Added `GET /notifications/inbox` and bodyless
+  `POST /notifications/inbox/{notificationId}/ack`. Both require an exact
+  read credential and a trusted host-bound notification principal; ack also
+  requires an explicit social-write grant and is idempotent by owned item.
+  Neither admin nor trade authority implies these grants. The synthetic
+  service is unavailable by default (501 `not_implemented`).
+- Inbox pages contain fixed neutral status messages and internal view links,
+  not account identifiers, destinations, amounts, or delivery receipts.
+  Both routes are private/no-store. The standalone read/draft client exposes
+  the inbox read only; acknowledgement remains excluded from its interface.
+  This is additive to existing contracts and does not authorize external
+  sending, wallet tracking, or claim eligibility.

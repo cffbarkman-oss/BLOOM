@@ -24,3 +24,5 @@ export * from "./views/r2/market.js";
 export * from "./views/r2/social.js";
 export * from "./views/r2/paper.js";
 export * from "./views/r2/conditional.js";
+
+export type { NotificationInboxItem, NotificationInboxPage, NotificationAcknowledgement } from "./wire-notify.js";

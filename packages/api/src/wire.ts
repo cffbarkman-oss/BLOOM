@@ -7,6 +7,7 @@ import { marketIntelSchemas, marketIntelWire } from "./wire-market.js";
 import { socialSchemas, socialWire } from "./wire-social.js";
 import { r1Schemas, r1Wire } from "./views/r1/wire.js";
 import { r2Schemas, r2Wire } from "./views/r2/wire.js";
+import { notifySchemas, notifyWire } from "./wire-notify.js";
 import type { ErrorCode } from "./http.js";
 
 const codes = [
@@ -28,7 +29,8 @@ export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
   ...socialSchemas,
   ...r1Schemas,
   ...r2Schemas,
+  ...notifySchemas,
 };
 export const WIRE_ROUTES: Readonly<Record<string, WireRoute>> = {
-  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire, ...r1Wire, ...r2Wire,
+  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire,
 };

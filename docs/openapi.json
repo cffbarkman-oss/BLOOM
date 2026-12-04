@@ -26301,6 +26301,449 @@
           }
         }
       }
+    },
+    "/notifications/inbox": {
+      "get": {
+        "operationId": "getNotificationsInbox",
+        "summary": "read own currently visible notification inbox",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-notification-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "notification:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "private inbox reads require a configured synthetic service and bound user",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "{synthetic: true, items: [recipient-scoped notification summary, no amounts], nextCursor?}"
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationInboxPage"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/inbox/{notificationId}/ack": {
+      "post": {
+        "operationId": "postNotificationsInboxByNotificationIdAck",
+        "summary": "acknowledge one own notification idempotently",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-notification-principal": [],
+            "bark-social-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "notification:principal",
+          "social:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "private inbox acknowledgement requires explicit trusted host write grant",
+          "method": "POST",
+          "scope": "read+social-write",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "{synthetic: true, acknowledged: true, id, acknowledgedAt}; idempotent by own notification ID"
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationAcknowledgement"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -86854,6 +87297,113 @@
           "data"
         ],
         "additionalProperties": false
+      },
+      "NotificationInboxItem": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "launch",
+              "lifecycle",
+              "claims",
+              "social",
+              "support",
+              "moderation"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "pattern": "^/v1/views/(r1/((project|lifecycle|claims)/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*|support)|r2/(moderation|profile/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*))$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "acknowledgedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "synthetic",
+          "id",
+          "category",
+          "title",
+          "body",
+          "href",
+          "createdAt",
+          "acknowledgedAt"
+        ],
+        "additionalProperties": false
+      },
+      "NotificationInboxPage": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationInboxItem"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "synthetic",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "NotificationAcknowledgement": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "acknowledged": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "acknowledgedAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "synthetic",
+          "acknowledged",
+          "id",
+          "acknowledgedAt"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -86901,6 +87451,11 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Host verifies social:write authority."
+      },
+      "bark-notification-principal": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies notification:principal authority."
       }
     }
   }

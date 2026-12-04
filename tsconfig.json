@@ -153,6 +153,9 @@
     },
     {
       "path": "./packages/compliance"
+    },
+    {
+      "path": "./packages/notify"
     }
   ]
 }

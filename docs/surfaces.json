@@ -1358,6 +1358,32 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/notifications/inbox": {
+      "cli": null,
+      "why": "private inbox reads require a configured synthetic service and bound user",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic: true, items: [recipient-scoped notification summary, no amounts], nextCursor?}"
+    },
+    "/notifications/inbox/:notificationId/ack": {
+      "cli": null,
+      "why": "private inbox acknowledgement requires explicit trusted host write grant",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic: true, acknowledged: true, id, acknowledgedAt}; idempotent by own notification ID"
     }
   }
 }

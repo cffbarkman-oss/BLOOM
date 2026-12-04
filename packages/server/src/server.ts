@@ -25,6 +25,7 @@ import { createR2Handler, type R2Options } from "./routes/r2/http.js";
 import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
 import { readIntel, type IntelOptions } from "./routes/intel/read.js";
 import { createSocialHandler, type SocialOptions } from "./routes/social/http.js";
+import { createNotificationHandler, type NotificationOptions } from "./routes/notify/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter } from "./rate-limit.js";
 import { createLogger, newRequestId, currentRequestId, withRequestId, observabilityMetrics,
@@ -63,6 +64,8 @@ export interface ServerOptions {
   intel?: IntelOptions;
   /** Optional private, local social service and trusted principal binding. */
   social?: SocialOptions;
+  /** Explicit synthetic-only private notification inbox and host binding. */
+  notifications?: NotificationOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -218,6 +221,7 @@ export function createServer(options: ServerOptions): Server {
   const r2 = createR2Handler(options.keys, options.r2, limiter.consumeRoute);
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
   const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute);
+  const notifications = createNotificationHandler(options.keys, options.notifications, limiter.consumeRoute, now);
 
   let inFlight = 0;
 
@@ -314,6 +318,13 @@ export function createServer(options: ServerOptions): Server {
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.notifyScope !== undefined) {
+        void notifications(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
       if (match?.route.socialScope !== undefined) {
         void social(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);

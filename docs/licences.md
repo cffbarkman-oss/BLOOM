@@ -38,6 +38,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/market` | @bark/market | 0.1.0 | MIT | `node_modules/@bark/market` |
 | `packages/market-intel` | @bark/market-intel | 0.1.0 | MIT | `node_modules/@bark/market-intel` |
 | `packages/messaging` | @bark/messaging | 0.1.0 | MIT | `node_modules/@bark/messaging` |
+| `packages/notify` | @bark/notify | 0.1.0 | MIT | `node_modules/@bark/notify` |
 | `packages/orderentry` | @bark/orderentry | 0.1.0 | MIT | `node_modules/@bark/orderentry` |
 | `packages/orders` | @bark/orders | 0.1.0 | MIT | `node_modules/@bark/orders` |
 | `packages/paper` | @bark/paper | 0.1.0 | MIT | `node_modules/@bark/paper` |

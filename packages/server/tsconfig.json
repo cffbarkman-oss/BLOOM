@@ -28,6 +28,7 @@
     { "path": "../quote" },
     { "path": "../market" },
     { "path": "../evidence" },
-    { "path": "../messaging" }
+    { "path": "../messaging" },
+    { "path": "../notify" }
   ]
 }

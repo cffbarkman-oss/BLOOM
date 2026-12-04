@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**220 markers** (one row per occurrence, in file and line order).
+**229 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -166,6 +166,13 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/market-intel/src/metrics.ts:174](../packages/market-intel/src/metrics.ts#L174) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/messaging/src/backend.ts:91](../packages/messaging/src/backend.ts#L91) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/messaging/test/backend.synthetic.test.ts:159](../packages/messaging/test/backend.synthetic.test.ts#L159) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/src/delivery.ts:7](../packages/notify/src/delivery.ts#L7) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/src/engine.ts:191](../packages/notify/src/engine.ts#L191) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/src/sources.ts:13](../packages/notify/src/sources.ts#L13) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/test/core.synthetic.test.ts:277](../packages/notify/test/core.synthetic.test.ts#L277) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/test/core.synthetic.test.ts:278](../packages/notify/test/core.synthetic.test.ts#L278) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/test/delivery.synthetic.test.ts:27](../packages/notify/test/delivery.synthetic.test.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/test/sources.synthetic.test.ts:219](../packages/notify/test/sources.synthetic.test.ts#L219) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/paper/src/simulator.ts:84](../packages/paper/src/simulator.ts#L84) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/simulator.ts:102](../packages/paper/src/simulator.ts#L102) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:81](../packages/paper/test/simulator.test.ts#L81) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
@@ -202,6 +209,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/launchpad/frontier.ts:9](../packages/server/src/routes/launchpad/frontier.ts#L9) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/src/routes/launchpad/frontier.ts:10](../packages/server/src/routes/launchpad/frontier.ts#L10) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/src/routes/launchpad/frontier.ts:20](../packages/server/src/routes/launchpad/frontier.ts#L20) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/server/src/routes/notify/http.ts:54](../packages/server/src/routes/notify/http.ts#L54) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/r1/http.ts:73](../packages/server/src/routes/r1/http.ts#L73) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/r1/peripheral.ts:213](../packages/server/src/routes/r1/peripheral.ts#L213) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/server/src/routes/r2/http.ts:45](../packages/server/src/routes/r2/http.ts#L45) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -213,6 +221,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/test/launchpad-idempotency.test.ts:96](../packages/server/test/launchpad-idempotency.test.ts#L96) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/test/launchpad-idempotency.test.ts:96](../packages/server/test/launchpad-idempotency.test.ts#L96) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/test/launchpad-idempotency.test.ts:97](../packages/server/test/launchpad-idempotency.test.ts#L97) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/server/test/notify-http.synthetic.test.ts:219](../packages/server/test/notify-http.synthetic.test.ts#L219) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/r1-views.synthetic.test.ts:271](../packages/server/test/r1-views.synthetic.test.ts#L271) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/solana/src/ws.ts:82](../packages/solana/src/ws.ts#L82) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/solana/test/units.test.ts:47](../packages/solana/test/units.test.ts#L47) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |

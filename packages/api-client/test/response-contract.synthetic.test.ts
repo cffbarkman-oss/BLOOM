@@ -55,6 +55,10 @@ function example(schema: Schema): unknown {
     case "boolean": return false;
     case "null": return null;
     case "string": {
+      // The notification contract adds a digest ID and an internal view path.
+      // Exercise a nonempty row under both constraints, not an empty list.
+      if (schema.pattern === "^[0-9a-f]{64}$") return "a".repeat(64);
+      if (schema.pattern?.startsWith("^/v1/views/")) return "/v1/views/r1/project/synthetic-project";
       const candidate = schema.pattern && schema.pattern.includes("[0-9]") ? "9007199254740993123" : "synthetic";
       const padded = candidate.padEnd(schema.minLength ?? 0, "s");
       return padded.slice(0, schema.maxLength ?? padded.length);

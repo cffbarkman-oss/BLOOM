@@ -74,6 +74,19 @@ export function webhookRequest(url: string, delivery: Delivery): WebhookRequest 
   return { url, body: { ruleId: delivery.ruleId, mint: delivery.mint, message: delivery.message, at: delivery.at, channels: delivery.channels } };
 }
 
+/** A dry-run preview may be shared or logged. Do not include destination details beyond the origin.
+ * Syntax/redaction only: does not qualify a URL for live endpoint access or network egress. */
+export function webhookPreviewOrigin(destination: string): string {
+  try {
+    const url = new URL(destination);
+    if (url.protocol !== "https:" || url.hostname.length === 0) throw new Error();
+    return url.origin;
+  } catch {
+    // Do not leak unparsed URL text through an error diagnostic either.
+    throw new Error("not a valid HTTPS webhook URL");
+  }
+}
+
 export type FetchLike = (input: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ status: number; text(): Promise<string> }>;
 
 export interface HttpChannelOptions {
