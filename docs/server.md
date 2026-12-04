@@ -12,7 +12,7 @@ every client an empty object is indistinguishable from "no data".
 
 | Route | Answer |
 | --- | --- |
-| GET /health | ok, event count, last event time |
+| GET /health | local component health, event count, append-order and newest event times |
 | GET /trades?mint&limit&cursor | paginated trade events, newest first |
 | GET /tokens/:mint/candles?interval | candles built from stored trades |
 | GET /tokens/:mint | **501** - needs cost, risk and launch inputs the store does not hold |
@@ -116,7 +116,10 @@ page. Cursor traversal is over the current ordered view, not a snapshot
 across concurrent appends or metadata enrichment.
 
 `GET /health` separates recent polling liveness from history evidence.
-Its additive `history` object reports:
+Running readers refresh a changed event file within a bounded read or report
+a stale-unknown store observation. See the [health contract](health.md) for
+the refresh policy, recency semantics and configured indexer freshness window.
+Its `history` object reports:
 
 | Field | Meaning |
 | --- | --- |

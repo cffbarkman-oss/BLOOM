@@ -34,7 +34,7 @@ async function getHealth(server: Server): Promise<Record<string, unknown>> {
 
 test("health with no indexer has exactly the documented shape", async () => {
   const body = await getHealth(createServer({ store: store() }));
-  assert.deepEqual(Object.keys(body).sort(), ["components", "events", "history", "indexer", "lastEventAt", "status"]);
+  assert.deepEqual(Object.keys(body).sort(), ["components", "events", "history", "indexer", "lastAppendedAt", "lastEventAt", "newestEventTime", "status"]);
   assert.equal(typeof body.events, "number");
   assert.equal(body.status, "ok");
   assert.deepEqual(body.history, {
@@ -46,7 +46,9 @@ test("health with no indexer has exactly the documented shape", async () => {
     store: { state: "ok" }, indexer: { state: "unknown" },
     pipeline: { state: "unknown", lagSlots: null, lastCheckpointAgeSeconds: null },
   });
-  assert.ok(body.lastEventAt === null || typeof body.lastEventAt === "number");
+  assert.equal(body.lastEventAt, null);
+  assert.equal(body.lastAppendedAt, null);
+  assert.equal(body.newestEventTime, null);
 });
 
 test("health with an indexer has exactly the documented shape, including lastBatch", async () => {
@@ -59,6 +61,7 @@ test("health with an indexer has exactly the documented shape, including lastBat
       lastRunAt: 1_700_000_000_000,
       lastSuccessAt: 1_700_000_000_000,
       nextDelayMs: 1_000,
+      freshnessWindowMs: 30_000,
       lastError: null,
       lastBatch: {
         seen: 5,
@@ -76,7 +79,7 @@ test("health with an indexer has exactly the documented shape, including lastBat
   };
 
   const body = await getHealth(createServer({ store: store(), indexer: stub, now: () => 1_700_000_000 }));
-  assert.deepEqual(Object.keys(body).sort(), ["components", "events", "history", "indexer", "lastEventAt", "status"]);
+  assert.deepEqual(Object.keys(body).sort(), ["components", "events", "history", "indexer", "lastAppendedAt", "lastEventAt", "newestEventTime", "status"]);
   assert.deepEqual(body.components, {
     store: { state: "ok" }, indexer: { state: "ok" },
     pipeline: { state: "unknown", lagSlots: null, lastCheckpointAgeSeconds: null },
@@ -84,9 +87,11 @@ test("health with an indexer has exactly the documented shape, including lastBat
 
   const indexer = body.indexer as Record<string, unknown>;
   assert.equal(indexer.lastError, null);
+  assert.equal(indexer.freshnessWindowMs, 30_000);
   assert.equal(indexer.pendingTransactions, null, "custom indexer does not report pending counts");
   assert.deepEqual(Object.keys(indexer).sort(), [
     "consecutiveFailures",
+    "freshnessWindowMs",
     "lagSeconds",
     "lastBatch",
     "lastError",
@@ -132,7 +137,7 @@ test("a failing indexer keeps the same shape and flips only the verdict", async 
   const body = await getHealth(createServer({ store: store(), indexer: stub, now: () => 1_700_000_000 }));
   assert.equal(body.status, "degraded");
   assert.deepEqual(body.components, {
-    store: { state: "ok" }, indexer: { state: "degraded" },
+    store: { state: "ok" }, indexer: { state: "failed" },
     pipeline: { state: "unknown", lagSlots: null, lastCheckpointAgeSeconds: null },
   });
   const indexer = body.indexer as Record<string, unknown>;

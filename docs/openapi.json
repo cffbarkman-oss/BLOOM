@@ -13813,6 +13813,26 @@
               }
             ]
           },
+          "lastAppendedAt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "newestEventTime": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "indexer": {
             "anyOf": [
               {
@@ -13861,6 +13881,17 @@
                     ]
                   },
                   "lagSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "freshnessWindowMs": {
                     "anyOf": [
                       {
                         "type": "integer",
@@ -14044,6 +14075,7 @@
                   "consecutiveFailures",
                   "lastSuccessAt",
                   "lagSeconds",
+                  "freshnessWindowMs",
                   "lastError",
                   "lastBatch",
                   "pendingTransactions"
@@ -14066,7 +14098,8 @@
                     "enum": [
                       "ok",
                       "degraded",
-                      "unknown"
+                      "unknown",
+                      "stale-unknown"
                     ]
                   }
                 },
@@ -14082,7 +14115,10 @@
                     "type": "string",
                     "enum": [
                       "ok",
-                      "degraded",
+                      "starting",
+                      "stopped",
+                      "failed",
+                      "stale",
                       "unknown"
                     ]
                   }
@@ -14147,6 +14183,8 @@
           "events",
           "history",
           "lastEventAt",
+          "lastAppendedAt",
+          "newestEventTime",
           "indexer",
           "components"
         ],

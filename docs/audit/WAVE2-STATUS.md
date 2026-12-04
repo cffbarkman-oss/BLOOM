@@ -245,3 +245,19 @@ watcher. Existing F16 TODOs and all open/partial dispositions remain
 until actual regression-tested fixes are recorded. See the
 [prompt 40 handoff](../handoff/wave3-40-protected-regions.md) and
 [frontier TODO registry](../frontier-todos.md).
+
+## Prompt 42 — read-store freshness and health
+
+Recorded local fixes for round-4 health findings, not independent review
+or production qualification. The runner commits the implementation and
+these rows together. The exact `Prompt: wave3-42` Git trailer identifies
+that commit without requiring its not-yet-known self-hash.
+
+| ID | Status | Commit | Regression / remaining work |
+| --- | --- | --- | --- |
+| AUD-169 | Fixed | Prompt: wave3-42 | Detect separate-writer event appends and refresh the read view with bounded work or report stale-unknown; distinct handles and restart, preserve single writer. |
+| AUD-170 | Fixed | Prompt: wave3-42 | Distinguish starting, stopped, failed and unknown indexer observations; healthy only after a successful cycle within the configured freshness window. |
+| AUD-175 | Fixed | Prompt: wave3-42 | Separate append-order time from monotonic newest event time; backfill and reopen regressions. |
+
+See the [prompt 42 handoff](../handoff/wave3-42-health-store-freshness.md)
+and [health contract](../health.md).

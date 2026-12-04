@@ -33,6 +33,9 @@ export interface SchedulerOptions extends RunOptions {
   source: EventSource;
   /** Delay between successful runs. */
   intervalMs: number;
+  /** Maximum age of the last successful cycle for local health. Defaults to at least 30s,
+   * allowing three ordinary poll intervals. Independent of retries/backoff. */
+  freshnessWindowMs?: number;
   /** Ceiling for exponential backoff after failures. Defaults to 30s or the interval, whichever is larger. */
   maxBackoffMs?: number;
   /** Injected for tests so the loop does not need real time. */
@@ -50,6 +53,11 @@ export interface SchedulerStatus {
   consecutiveFailures: number;
   lastRunAt: number | null;
   lastSuccessAt: number | null;
+  /** Health policy in milliseconds. Always supplied by the reference scheduler;
+   * external adapters without an explicit policy cannot attest freshness. */
+  freshnessWindowMs?: number;
+  /** True when an unexpected fault terminated the loop, not an orderly stop. */
+  loopFailed?: boolean;
   /** Current delay before the next attempt. */
   nextDelayMs: number;
   lastError: string | null;
@@ -128,6 +136,11 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   if (!validDelay(maxBackoffMs) || maxBackoffMs < options.intervalMs) {
     throw new RangeError("maxBackoffMs must be a valid timer delay at least intervalMs");
   }
+  const freshnessWindowMs = options.freshnessWindowMs === undefined
+    ? Math.max(30_000, options.intervalMs * 3) : options.freshnessWindowMs;
+  if (!Number.isSafeInteger(freshnessWindowMs) || freshnessWindowMs <= 0) {
+    throw new RangeError("freshnessWindowMs must be a positive integer millisecond window");
+  }
   const maxDecodeAttempts = decodeAttemptLimit(options);
   const controller = new AbortController();
   let stopDeadline: AbortSignal | undefined;
@@ -144,6 +157,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   };
 
   let running = true;
+  let loopFailed = false;
   let runs = 0;
   let failures = 0;
   let consecutiveFailures = 0;
@@ -193,6 +207,8 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     consecutiveFailures,
     lastRunAt,
     lastSuccessAt,
+    freshnessWindowMs,
+    loopFailed,
     nextDelayMs,
     lastError,
     pendingTransactions: pendingBatch?.length ?? 0,
@@ -301,6 +317,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     // an unexpected throw outside the try is a bug in this loop, not a provider outage
     lastError = error instanceof Error ? error.message : String(error);
     running = false;
+    loopFailed = true;
     withRequestId(pendingRequestId ?? newRequestId(), reportFailure);
   });
 

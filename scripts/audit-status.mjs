@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Derive local audit dispositions from the ordered status tables, not the review narrative. */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,6 +11,10 @@ const CATALOG = "docs/audit/findings.json";
 const OPEN = "docs/audit/OPEN.md";
 const idPattern = /^AUD-\d{3}$/;
 const commitPattern = /^[0-9a-f]{7,64}$/;
+// The runner cannot include its own commit hash in the status table. Its
+// exact Prompt trailer is a stable reference both before and after commit.
+const promptPattern = /^Prompt: wave3-(\d{2})$/;
+const handoffPattern = /^wave3-(\d{2})-[\w-]+\.md$/;
 const severities = ["critical", "high", "medium", "low", "info"];
 
 const assigned = new Map(Object.entries({
@@ -81,7 +85,8 @@ function readRows(text, path, known) {
     const rawStatus = cells[header.indexOf("Status")] ?? "";
     const note = cells[path === FIX ? header.indexOf("Note") : header.length - 1] ?? "";
     const rawCommit = path === FIX ? /^pushed ([0-9a-f]{7,64})(?:;|$)/.exec(note)?.[1] : cells[header.indexOf("Commit")];
-    const commit = commitPattern.test(rawCommit ?? "") ? rawCommit : null;
+    const commit = commitPattern.test(rawCommit ?? "") ||
+      (path === WAVE && promptPattern.test(rawCommit ?? "")) ? rawCommit : null;
     const status = cells.length !== header.length || !idPattern.test(cells[0]) ? "conflict" : classify(rawStatus, note);
     if ((status === "fixed" || fullFix.test(rawStatus) || residualFix.test(rawStatus) || /^fixed;/i.test(rawStatus)) && !commit) throw new Error(source + ": fixed row without a commit (" + ids.join(", ") + ")");
     if (path === WAVE && rawCommit && rawCommit !== "—" && !commit)
@@ -176,6 +181,8 @@ export function renderOpen({ findings, details }) {
     "Dispositions describe recorded local work, not independent review or production approval.",
     "Open, partial, conflict, document-only and frontier findings all remain unresolved.",
     "A missing row or commit is unknown, not a successful fix.",
+    "Wave-3 runner commits may use stable references (`Prompt: wave3-NN`) to their exact Git trailers;",
+    "only the newest uncommitted handoff may use such a reference before its runner commit exists.",
     "Owners follow the named wave-3 assignments (42–47); prompt 47 also owns the remaining",
     "non-money backlog. F16 covers money-moving and retained frontier boundaries (including",
     "AUD-016's F17 review). An assignment does not authorize edits across protected regions.",
@@ -200,17 +207,53 @@ export function renderOpen({ findings, details }) {
   return out.join("\n");
 }
 
-export function updateAuditStatus({ root = process.cwd(), write = false, validateCommit } = {}) {
-  const read = path => readFileSync(join(root, path), "utf8");
-  const original = read(CATALOG);
-  const checkCommit = validateCommit ?? (commit => {
+export function validateAuditCommit(root, commit, git = args =>
+  execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim()) {
+  const prompt = promptPattern.exec(commit);
+  if (!prompt) {
     try {
-      const type = execFileSync("git", ["cat-file", "-t", commit], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+      const type = git(["cat-file", "-t", commit]);
       if (type !== "commit") throw new Error("not a commit");
     } catch {
       throw new Error("audit commit " + commit + " is not available in local Git history");
     }
-  });
+    return;
+  }
+
+  const number = Number(prompt[1]);
+  const matches = id => {
+    const reference = "Prompt: wave3-" + String(id).padStart(2, "0");
+    // Restrict lookups to this branch's history, and require one exact Prompt
+    // trailer (a matching line somewhere in a commit body is insufficient).
+    const records = git(["log", "--format=%H%x1f%(trailers:key=Prompt,valueonly,separator=%x1f)", "--grep=^" + reference + "$", "HEAD"]);
+    if (records === "") return [];
+    const rows = records.split("\n");
+    if (rows.length !== 1 || rows.some(row => {
+      const [hash, value, ...extra] = row.split("\x1f");
+      return !commitPattern.test(hash) || value !== reference.slice("Prompt: ".length) || extra.length;
+    })) throw new Error("ambiguous or invalid audit commit reference " + reference);
+    return rows;
+  };
+  if (matches(number).length === 1) return;
+
+  // A missing prior commit must not pass just because its handoff file is
+  // present. Only the single newly added next handoff (absent from HEAD) can
+  // refer to a not-yet-created runner commit. Keep the reference stable after
+  // commit so the generated catalog needs no self-referential hash.
+  const committed = new Set(git(["ls-tree", "--name-only", "HEAD:docs/handoff"]).split("\n").filter(name => handoffPattern.test(name)));
+  const local = readdirSync(join(root, "docs/handoff"), { withFileTypes: true })
+    .filter(entry => entry.isFile() && handoffPattern.test(entry.name)).map(entry => entry.name);
+  const pending = local.filter(name => !committed.has(name));
+  const committedNumbers = [...committed].map(name => Number(handoffPattern.exec(name)[1]));
+  if (pending.length === 1 && Number(handoffPattern.exec(pending[0])[1]) === number &&
+      Math.max(...committedNumbers) === number - 1 && matches(number - 1).length === 1) return;
+  throw new Error("audit commit " + commit + " is not available in local Git history and is not the next uncommitted handoff");
+}
+
+export function updateAuditStatus({ root = process.cwd(), write = false, validateCommit } = {}) {
+  const read = path => readFileSync(join(root, path), "utf8");
+  const original = read(CATALOG);
+  const checkCommit = validateCommit ?? (commit => validateAuditCommit(root, commit));
   const result = deriveAuditStatus(JSON.parse(original), read(FIX), read(WAVE), checkCommit);
   const outputs = [[CATALOG, JSON.stringify(result.findings, null, 2) + "\n"], [OPEN, renderOpen(result)]];
   const drift = [];

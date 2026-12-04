@@ -146,14 +146,17 @@ pipeline for test or instance isolation.
 
 `GET /health` includes legacy aggregate event/history/indexer fields and
 `components.store`, `components.indexer`, `components.pipeline`. Component
-state is `ok`, `degraded` or `unknown`. Missing components and missing/invalid
-observations are unknown (null for numeric values). An independent failing
-probe reports degraded without returning internal error strings or diagnostic
-payloads; public lastError is null or the fixed `internal` indicator.
-The top-level status is local operational liveness, not a readiness or
-finality guarantee. A configured stopped indexer is degraded; configured but
-not-yet-observed or invalid component status is unknown. An absent optional
-component does not invalidate a healthy reader-only local store. See [health contract](health.md).
+states distinguish store `stale-unknown` and indexer
+`starting`, `stopped`, `failed`, `stale`, `unknown` and `ok`. Missing
+observations are unknown (null for unavailable numeric values). An independent
+failing probe reports failure without returning internal error strings or
+diagnostic payloads; public lastError is null or the fixed `internal` indicator.
+The aggregate status is local operational observation, not a chain coverage or
+finality guarantee. A configured indexer must have successfully completed a
+cycle within its configured freshness window to be ok. An absent optional
+component does not invalidate a healthy reader-only local store. A separate
+writer's appends are refreshed on read, or health marks the store stale-unknown.
+See [health contract](health.md).
 
 A host may pass `pipeline: observer` or a `ProjectionPipelineFeed` to the server.
 Retain one `PipelineObserver` across runs (pass as `PipelineOptions.telemetry`).

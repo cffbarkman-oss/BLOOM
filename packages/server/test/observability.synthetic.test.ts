@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
 import { KeyStore, hashKey, type Scope } from "@bark/auth";
-import { FileEventStore } from "@bark/runner";
+import { FileEventStore, startScheduler } from "@bark/runner";
 import { createLogger, createObservabilityMetrics, currentRequestId } from "@bark/telemetry";
 import { createServer, type ServerOptions } from "../src/server.js";
 import { InMemoryIdempotencyStore } from "../src/routes/launchpad/idempotency.js";
@@ -202,7 +202,7 @@ test("all component health observations are independent, including throwing loca
   assert.equal(body.lastEventAt, null);
   assert.equal(body.indexer, null);
   assert.deepEqual(body.components, {
-    store: { state: "degraded" }, indexer: { state: "degraded" },
+    store: { state: "degraded" }, indexer: { state: "failed" },
     pipeline: { state: "ok", lagSlots: 17, lastCheckpointAgeSeconds: 7 },
   });
   assert.ok(!response.payload.includes(marker));
@@ -225,26 +225,109 @@ test("throwing and future-dated pipeline probes never fabricate zero lag or leak
   assert.deepEqual(futureBody.components.pipeline, { state: "unknown", lagSlots: null, lastCheckpointAgeSeconds: null });
 });
 
-test("stopped, starting and invalid-time indexers never look ready; stale observed lag is not a freshness SLA", async t => {
+test("AUD-170 stopped, starting, invalid-time and stale indexers never look ready", async t => {
   for (const fixture of [
-    { running: false, lastSuccessAt: NOW * 1_000 - 900_000, state: "degraded", lag: 900 },
-    { running: true, lastSuccessAt: null, state: "unknown", lag: null },
-    { running: true, lastSuccessAt: Number.NaN, state: "unknown", lag: null },
-    { running: true, lastSuccessAt: NOW * 1_000 + 30_000, state: "unknown", lag: null },
-    { running: true, lastSuccessAt: NOW * 1_000 - 900_000, state: "ok", lag: 900 },
+    { running: false, runs: 1, lastSuccessAt: NOW * 1_000 - 900_000, state: "stopped", status: "degraded", lag: 900 },
+    { running: true, runs: 0, lastSuccessAt: null, state: "starting", status: "unknown", lag: null },
+    { running: true, runs: 1, lastSuccessAt: null, state: "unknown", status: "unknown", lag: null },
+    { running: true, runs: 1, lastSuccessAt: Number.NaN, state: "unknown", status: "unknown", lag: null },
+    { running: true, runs: 1, lastSuccessAt: NOW * 1_000 + 30_000, state: "unknown", status: "unknown", lag: null },
+    { running: true, runs: 1, lastSuccessAt: NOW * 1_000 - 900_000, state: "stale", status: "degraded", lag: 900 },
+    { running: true, runs: 1, lastSuccessAt: NOW * 1_000 - 30_000, state: "ok", status: "ok", lag: 30 },
+    { running: true, runs: 1, lastSuccessAt: NOW * 1_000 - 30_001, state: "stale", status: "degraded", lag: 30 },
+    { running: true, runs: 0, lastSuccessAt: NOW * 1_000, state: "unknown", status: "unknown", lag: 0 },
   ] as const) {
     const h = harness(t, { indexer: { status: () => ({
-      running: fixture.running, lastSuccessAt: fixture.lastSuccessAt, runs: 1, failures: 0,
+      running: fixture.running, lastSuccessAt: fixture.lastSuccessAt, runs: fixture.runs, failures: 0,
       consecutiveFailures: 0, lastRunAt: NOW * 1_000, nextDelayMs: 1_000,
-      lastError: null, lastBatch: null,
+      lastError: null, lastBatch: null, freshnessWindowMs: 30_000,
     }) } });
     const response = await h.request("/health");
     const body = JSON.parse(response.payload);
-    assert.equal(body.status, fixture.state);
+    assert.equal(body.status, fixture.status);
     assert.deepEqual(body.components.indexer, { state: fixture.state });
     assert.equal(body.indexer.lagSeconds, fixture.lag);
     assert.equal(body.indexer.lastSuccessAt, fixture.lag === null ? null : fixture.lastSuccessAt);
+    assert.equal(body.indexer.freshnessWindowMs, 30_000);
   }
+});
+
+test("AUD-170 external adapters without a valid freshness policy report unknown even with recent success", async t => {
+  for (const freshnessWindowMs of [undefined, 0, -1, 1.5, Number.NaN, Infinity]) {
+    const h = harness(t, { indexer: { status: () => ({
+      running: true, lastSuccessAt: NOW * 1_000, runs: 1, failures: 0,
+      consecutiveFailures: 0, lastRunAt: NOW * 1_000, nextDelayMs: 1_000,
+      lastError: null, lastBatch: null, ...(freshnessWindowMs === undefined ? {} : { freshnessWindowMs }),
+    }) } });
+    const body = JSON.parse((await h.request("/health")).payload);
+    assert.equal(body.status, "unknown");
+    assert.deepEqual(body.components.indexer, { state: "unknown" });
+    assert.equal(body.indexer.freshnessWindowMs, null);
+    assert.equal(body.indexer.lagSeconds, 0, "success age is still observed even when the policy is not");
+  }
+});
+
+test("AUD-170 scheduler transitions from starting through success to stale and stopped", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-indexer-freshness-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.synthetic.jsonl"));
+  let now = NOW;
+  let finishFetch!: (batch: []) => void;
+  const batch = new Promise<[]>(resolve => { finishFetch = resolve; });
+  let enterSleep!: () => void;
+  const sleeping = new Promise<void>(resolve => { enterSleep = resolve; });
+  const indexer = startScheduler({
+    store, source: "pumpfun", intervalMs: 1_000, now: () => now * 1_000,
+    freshnessWindowMs: 5_000,
+    fetchBatch: () => batch, decode: () => [],
+    sleep: () => { enterSleep(); return new Promise<void>(() => {}); },
+  });
+  const h = harness(t, { store, indexer, now: () => now });
+  const observe = async (state: string, status: string) => {
+    const body = JSON.parse((await h.request("/health")).payload);
+    assert.equal(body.status, status);
+    assert.deepEqual(body.components.indexer, { state });
+  };
+  try {
+    await observe("starting", "unknown");
+    finishFetch([]);
+    await sleeping;
+    await observe("ok", "ok");
+    now += 5;
+    await observe("ok", "ok");
+    now += 1;
+    await observe("stale", "degraded");
+  } finally {
+    finishFetch([]);
+    await indexer.stop();
+  }
+  await observe("stopped", "degraded");
+});
+
+test("AUD-170 distinguishes a terminal loop failure from an orderly stop", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-indexer-fault-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.synthetic.jsonl"));
+  const indexer = startScheduler({
+    store, source: "pumpfun", intervalMs: 1_000, now: () => NOW * 1_000,
+    fetchBatch: async () => [], decode: () => [],
+    sleep: async () => { throw new Error(marker); },
+  });
+  try {
+    // The successful cycle completes, then the injected sleep terminates the loop.
+    for (let i = 0; i < 100 && indexer.status().running; ++i) {
+      await new Promise<void>(resolve => setImmediate(resolve));
+    }
+    assert.equal(indexer.status().runs, 1);
+    assert.equal(indexer.status().running, false);
+    const h = harness(t, { store, indexer });
+    const result = await h.request("/health");
+    const body = JSON.parse(result.payload);
+    assert.equal(body.status, "degraded");
+    assert.deepEqual(body.components.indexer, { state: "failed" });
+    assert.equal(body.indexer.lastError, "internal");
+    assert.ok(!result.payload.includes(marker));
+  } finally { await indexer.stop(); }
 });
 
 test("health never relays diagnostic text, even in custom decoder category keys", async t => {
@@ -261,6 +344,7 @@ test("health never relays diagnostic text, even in custom decoder category keys"
   const body = JSON.parse(result.payload);
   assert.equal(body.status, "degraded");
   assert.equal(body.indexer.lastError, "internal");
+  assert.deepEqual(body.components.indexer, { state: "failed" });
   assert.deepEqual(body.indexer.lastBatch.unclassifiedReasons, { "no-program-data": 1, other: 1 });
   assert.deepEqual(body.indexer.lastBatch.versions, { "0": 2, other: 2 });
   assert.ok(!result.payload.includes(marker));

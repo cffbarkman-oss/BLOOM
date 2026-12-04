@@ -4,7 +4,7 @@ Nine read routes answer; the ones that do not are writes or need data the store 
 
 | Route | Source | Honesty property |
 | --- | --- | --- |
-| `GET /health` | store + indexer handle | `indexer: null` means nobody fills the store |
+| `GET /health` | store + indexer handle | `indexer: null` means no local indexer is observed; an external writer may be active |
 | `GET /trades` | store, paginated | cursor, not offset guessing |
 | `GET /tokens/:mint` | registered inputs | names what it cannot supply in `missing` |
 | `GET /tokens/:mint/candles` | store | interval validated |

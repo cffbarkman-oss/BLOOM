@@ -196,3 +196,83 @@ test("health and candle reports distinguish incomplete history and uncertain obs
   assert.equal(chart.status, 200);
   assert.equal((chart.body as { orderingUncertain: boolean }).orderingUncertain, true);
 });
+
+function observedTrade(slot: number, blockTime: number) {
+  const signature = "synthetic-health-" + slot;
+  return {
+    synthetic: true as const, id: signature + ":pumpfun:trade:0", signature,
+    source: "pumpfun" as const, kind: "trade" as const, slot, index: 0, blockTime,
+    mint: "synthetic-mint", payload: { baseSize: 1n, quoteSize: 1n, price: 1 },
+  };
+}
+
+test("AUD-169: running read server observes ordinary appends and writer reopen", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-health-freshness-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.synthetic.jsonl");
+  const reader = new FileEventStore(file);
+  const h = fixture(t, { store: reader });
+  const writer = new FileEventStore(file);
+  assert.equal((h.get("/health").body as { events: number }).events, 0);
+  writer.append([observedTrade(1, 100)]);
+  const first = h.get("/trades");
+  assert.equal(first.status, 200);
+  assert.equal((first.body as { items: unknown[] }).items.length, 1);
+  assert.equal((h.get("/health").body as { events: number }).events, 1);
+
+  // No overlapping writes; a restart opens the persisted writer history.
+  const reopenedWriter = new FileEventStore(file);
+  reopenedWriter.append([observedTrade(2, 200)]);
+  const health = h.get("/health");
+  assert.equal(health.status, 200);
+  assert.equal((health.body as { events: number }).events, 2);
+  assert.equal((health.body as { lastEventAt: number }).lastEventAt, 200);
+  assert.equal((h.get("/trades").body as { items: unknown[] }).items.length, 2);
+});
+
+test("AUD-169: loss of an observed event file is not silently reported as current", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-health-unavailable-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.synthetic.jsonl");
+  new FileEventStore(file).append([observedTrade(1, 100)]);
+  const h = fixture(t, { store: new FileEventStore(file) });
+  assert.equal((h.get("/health").body as { status: string }).status, "ok");
+  rmSync(file);
+  const response = h.get("/health");
+  assert.equal(response.status, 200);
+  const body = response.body as {
+    status: string; events: unknown; history: unknown; lastEventAt: unknown;
+    lastAppendedAt: unknown; newestEventTime: unknown; components: { store: { state: string } };
+  };
+  assert.equal(body.status, "unknown");
+  assert.equal(body.components.store.state, "stale-unknown");
+  assert.equal(body.events, null);
+  assert.equal(body.history, null);
+  assert.equal(body.lastEventAt, null);
+  assert.equal(body.lastAppendedAt, null);
+  assert.equal(body.newestEventTime, null);
+});
+
+test("AUD-175: historical backfill preserves newest event time across append and reopen", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-health-recency-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.synthetic.jsonl");
+  const store = new FileEventStore(file);
+  const h = fixture(t, { store });
+  function assertRecency(server: typeof h, events: number, appended: number, newest: number) {
+    const response = server.get("/health");
+    assert.equal(response.status, 200);
+    const body = response.body as {
+      events: number; lastEventAt: number; lastAppendedAt: number; newestEventTime: number;
+    };
+    assert.equal(body.events, events);
+    assert.equal(body.lastEventAt, newest, "legacy field reflects newest event time");
+    assert.equal(body.lastAppendedAt, appended);
+    assert.equal(body.newestEventTime, newest);
+  }
+  store.append([observedTrade(2, 200)]);
+  assertRecency(h, 1, 200, 200);
+  store.append([observedTrade(1, 100)]);
+  assertRecency(h, 2, 100, 200);
+  assertRecency(fixture(t, { store: new FileEventStore(file) }), 2, 100, 200);
+});

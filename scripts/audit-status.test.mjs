@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { deriveAuditStatus, ownerFor, renderOpen, updateAuditStatus } from "./audit-status.mjs";
+import { deriveAuditStatus, ownerFor, renderOpen, updateAuditStatus, validateAuditCommit } from "./audit-status.mjs";
 
 const finding = (id, extra = {}) => ({
   id, severity: "low", moneyMoving: false, title: "Synthetic finding", status: "open", synthetic: true, ...extra,
@@ -122,6 +122,80 @@ test("check rejects drift in both generated outputs", () => {
     assert.equal(readFileSync(path("OPEN.md"), "utf8"), "# stale\n");
     assert.deepEqual(check({ write: true }).drift, []);
     assert.deepEqual(check().drift, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("wave-3 runner rows retain an exact stable commit reference", () => {
+  const commits = [];
+  const result = deriveAuditStatus(findings, fixTable(fixed), waveTable(
+    "| AUD-002 | Fixed | Prompt: wave3-42 | Local test. |",
+    "| AUD-003 | Partial | Prompt: wave3-42 | Scoped observation. |",
+  ), c => commits.push(c));
+  assert.equal(result.findings[1].commit, "Prompt: wave3-42");
+  assert.equal(result.findings[1].status, "fixed");
+  assert.equal(result.findings[2].commit, "Prompt: wave3-42");
+  assert.deepEqual(commits, ["abc1234", "Prompt: wave3-42"]);
+  assert.match(renderOpen(result), /AUD-003 \| partial \| Prompt: wave3-42 \|/);
+  for (const reference of ["Prompt: wave3-42 extra", "Prompt: wave3-4", "Prompt: wave2-42", "wave3-42"]) {
+    assert.throws(() => run(fixTable(fixed), waveTable(
+      "| AUD-002 | Partial | " + reference + " | Local test. |")), /invalid commit reference/);
+  }
+});
+
+test("runner commit validation accepts only an exact unique trailer or the pending next handoff", () => {
+  const root = mkdtempSync(join(tmpdir(), "audit-status.synthetic."));
+  const handoff = name => join(root, "docs/handoff", name);
+  const previous = "wave3-41-boundary.md";
+  const current = "wave3-42-health.md";
+  const future = "wave3-43-surface.md";
+  const record = id => "abc1234\x1fwave3-" + id;
+  const records = new Map([["41", record("41")]]);
+  let committed = [previous];
+  const git = args => {
+    if (args[0] === "cat-file") return args[2] === "abc1234" ? "commit" : "blob";
+    if (args[0] === "ls-tree") {
+      assert.deepEqual(args, ["ls-tree", "--name-only", "HEAD:docs/handoff"]);
+      return committed.join("\n");
+    }
+    assert.equal(args[0], "log");
+    assert.equal(args.at(-1), "HEAD");
+    const reference = /^--grep=\^Prompt: wave3-(\d{2})\$$/.exec(args[2]);
+    assert.ok(reference);
+    return records.get(reference[1]) ?? "";
+  };
+  const validate = reference => validateAuditCommit(root, reference, git);
+  try {
+    mkdirSync(handoff(""), { recursive: true });
+    writeFileSync(handoff(previous), "# Previous synthetic handoff\n");
+    assert.doesNotThrow(() => validate("abc1234"));
+    assert.throws(() => validate("abc5678"), /not available/);
+    assert.doesNotThrow(() => validate("Prompt: wave3-41"));
+    assert.throws(() => validate("Prompt: wave3-42"), /not the next uncommitted handoff/);
+    writeFileSync(handoff(current), "# Current synthetic handoff\n");
+    assert.doesNotThrow(() => validate("Prompt: wave3-42"));
+    writeFileSync(handoff(future), "# Future synthetic handoff\n");
+    assert.throws(() => validate("Prompt: wave3-42"), /not the next uncommitted handoff/);
+    assert.throws(() => validate("Prompt: wave3-43"), /not the next uncommitted handoff/);
+    rmSync(handoff(future));
+
+    records.set("42", record("42"));
+    committed = [previous, current];
+    assert.doesNotThrow(() => validate("Prompt: wave3-42"));
+    writeFileSync(handoff(future), "# Future synthetic handoff\n");
+    assert.doesNotThrow(() => validate("Prompt: wave3-42"));
+    assert.doesNotThrow(() => validate("Prompt: wave3-43"));
+    records.delete("42"); // A committed handoff must have a real trailer.
+    assert.throws(() => validate("Prompt: wave3-42"), /not the next uncommitted handoff/);
+    assert.throws(() => validate("Prompt: wave3-43"), /not the next uncommitted handoff/);
+
+    records.set("42", record("42") + "\n" + record("42"));
+    assert.throws(() => validate("Prompt: wave3-42"), /ambiguous or invalid/);
+    records.set("42", "abc1234\x1f"); // A matching body line is not a trailer.
+    assert.throws(() => validate("Prompt: wave3-42"), /ambiguous or invalid/);
+    records.set("42", record("42") + "\x1fwave3-43");
+    assert.throws(() => validate("Prompt: wave3-42"), /ambiguous or invalid/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

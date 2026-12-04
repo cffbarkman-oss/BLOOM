@@ -78,7 +78,9 @@ export interface ServerOptions {
    * The indexing loop, when one is running in this process.
    *
    * Absent means this server reads a store it does not fill - a real deployment shape (a separate
-   * writer), and health says null rather than reporting a healthy pipeline it cannot see.
+   * writer). Store reads check for changes on disk; health says null rather than reporting
+   * a healthy indexer it cannot observe. An injected adapter must report its freshness policy
+   * before its successful cycle can be reported as current.
    */
   indexer?: { status(): SchedulerStatus };
   /** Optional projection health observer. Absence or missing observations are unknown. */

@@ -2,6 +2,7 @@ import type { FileEventStore, HistoryStatus, SchedulerStatus } from "@bark/runne
 import type { PipelineHealth } from "@bark/telemetry";
 
 type State = "ok" | "degraded" | "unknown";
+type IndexerState = "ok" | "starting" | "stopped" | "failed" | "stale" | "unknown";
 
 interface HealthOptions {
   store: FileEventStore;
@@ -85,44 +86,63 @@ function coverageProblem(history: HistoryStatus | null): boolean {
  * it never escapes to the public response as diagnostic text (AUD-084).
  */
 export function healthSnapshot({ store, indexer, pipeline, now }: HealthOptions) {
-  let storeState: State = "unknown";
+  let storeState: State | "stale-unknown" = "unknown";
   let storeHistory: HistoryStatus | null = null;
   let events: number | null = null;
-  let lastEventAt: number | null = null;
+  let lastAppendedAt: number | null = null;
+  let newestEventTime: number | null = null;
   try {
-    const history = store.historyStatus();
-    storeHistory = publicHistory(history);
-    storeState = storeHistory === null ? "unknown" : state(store.healthState(storeHistory));
-    events = count(store.size());
-    lastEventAt = time(store.lastEvent()?.blockTime);
+    const observed = store.healthObservation();
+    if (observed.state === "stale-unknown") {
+      storeState = "stale-unknown";
+    } else {
+      storeHistory = observed.history === null ? null : publicHistory(observed.history);
+      storeState = storeHistory === null ? "unknown" : state(observed.state);
+      events = count(observed.events);
+      lastAppendedAt = time(observed.lastAppendedAt);
+      newestEventTime = time(observed.newestEventTime);
+    }
   } catch {
     storeState = "degraded";
   }
 
-  let indexerState: State = "unknown";
+  let indexerState: IndexerState = "unknown";
   let indexerHistory: HistoryStatus | null = null;
   const readIndexer = () => {
     if (indexer === null) return null;
     const status = indexer.status();
     const failures = count(status.consecutiveFailures);
-    const lastObservedSuccessAt = time(status.lastSuccessAt);
+    const runs = count(status.runs);
+    const lastObservedSuccessAt = count(status.lastSuccessAt);
     const lagSeconds = ageSeconds(now, lastObservedSuccessAt);
     const lastSuccessAt = lagSeconds === null ? null : lastObservedSuccessAt;
     const running = boolean(status.running);
     const lastError = status.lastError == null ? null : "internal";
+    const window = count(status.freshnessWindowMs);
+    const freshnessWindowMs = window === 0 ? null : window;
     const observed = {
-      running, runs: count(status.runs), consecutiveFailures: failures, lastSuccessAt,
+      running, runs, consecutiveFailures: failures, lastSuccessAt, freshnessWindowMs,
       lagSeconds, lastError, lastBatch: batch(status.lastBatch),
       pendingTransactions: count(status.pendingTransactions),
     };
     if (status.history !== undefined) indexerHistory = publicHistory(status.history);
-    indexerState = running === false || (failures !== null && failures > 0) || lastError !== null ? "degraded"
-      : failures === 0 && lastSuccessAt !== null && running === true ? "ok" : "unknown";
+    if (status.loopFailed === true) indexerState = "failed";
+    else if (running === false) indexerState = "stopped";
+    else if ((failures !== null && failures > 0) || lastError !== null) indexerState = "failed";
+    else if (running === true && failures === 0 && status.lastError === null) {
+      if (runs === 0 && status.lastSuccessAt === null) indexerState = "starting";
+      else if (runs !== null && runs > 0 && lastSuccessAt !== null && freshnessWindowMs !== null) {
+        // Compare elapsed milliseconds, not the rounded lag exposed for display. Like lagSeconds,
+        // subsecond timestamps in the current server-clock second have zero observed age.
+        const ageMs = Math.max(0, now * 1_000 - lastSuccessAt);
+        indexerState = ageMs <= freshnessWindowMs ? "ok" : "stale";
+      }
+    }
     return observed;
   };
   let indexerStatus: ReturnType<typeof readIndexer> = null;
   try { indexerStatus = readIndexer(); }
-  catch { indexerState = "degraded"; }
+  catch { indexerState = "failed"; }
 
   let pipelineState: State = "unknown";
   let lagSlots: number | null = null;
@@ -141,16 +161,17 @@ export function healthSnapshot({ store, indexer, pipeline, now }: HealthOptions)
     }
   }
 
-  const history = indexerHistory ?? storeHistory;
-  const degraded = storeState === "degraded" || indexerState === "degraded" ||
-    pipelineState === "degraded" || coverageProblem(history) || coverageProblem(storeHistory);
-  const unobserved = storeState === "unknown" || (indexer !== null && indexerState === "unknown") ||
+  const history = storeState === "stale-unknown" ? null : indexerHistory ?? storeHistory;
+  const degraded = storeState === "degraded" || ["stopped", "failed", "stale"].includes(indexerState) ||
+    pipelineState === "degraded" || coverageProblem(indexerHistory) || coverageProblem(storeHistory);
+  const unobserved = storeState === "unknown" || storeState === "stale-unknown" ||
+    (indexer !== null && ["unknown", "starting"].includes(indexerState)) ||
     (pipeline !== null && pipelineState === "unknown");
   return {
     // Reader-only is valid; configured but unobserved components must not look ready.
-    // "ok" is local operational observation, not a coverage or freshness attestation.
+    // "ok" is local operational observation, not a coverage or chain freshness attestation.
     status: degraded ? "degraded" : unobserved ? "unknown" : "ok",
-    events, history, lastEventAt, indexer: indexerStatus,
+    events, history, lastEventAt: newestEventTime, lastAppendedAt, newestEventTime, indexer: indexerStatus,
     components: {
       store: { state: storeState },
       indexer: { state: indexerState },
