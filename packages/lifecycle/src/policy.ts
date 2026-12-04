@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { Evidence } from "@bark/project";
-import { evidence, record, text } from "./codec.js";
+import { checkIntegerLiterals, evidence, record, text } from "./codec.js";
 
 export interface StepTimeoutPolicy {
   /** Provider-disclosed policy label, not a lifecycle transition trigger. */
@@ -80,7 +80,9 @@ export function loadLifecyclePolicy(
 ): LifecyclePolicyConfig {
   let input: unknown;
   try {
-    input = JSON.parse(readFileSync(path, "utf8"));
+    const json = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(path));
+    input = JSON.parse(json);
+    checkIntegerLiterals(json);
   } catch (error) {
     throw new LifecyclePolicyError("cannot read lifecycle policy configuration", { cause: error });
   }

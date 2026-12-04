@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { LifecycleEvent, LoggedLifecycleEvent } from "./events.js";
-import { decodeEvent, encodeJSON, LifecycleLogError, record, timestamp } from "./codec.js";
+import { checkIntegerLiterals, decodeEvent, encodeJSON, LifecycleLogError, record, timestamp } from "./codec.js";
 
 export { LifecycleLogError } from "./codec.js";
 export type LifecycleClock = () => string;
@@ -31,6 +31,7 @@ function snapshot(event: LifecycleEvent): LifecycleEvent {
 
 function decodeLine(line: string): LoggedLifecycleEvent {
   const v = record(JSON.parse(line), ["id", "recordedAt", "event"]);
+  checkIntegerLiterals(line);
   const event = decodeEvent(v.event);
   const id = lifecycleEventId(event);
   if (v.id !== id) throw new LifecycleLogError("incorrect lifecycle event id");
@@ -41,6 +42,7 @@ export class InMemoryEventLog implements LifecycleEventLog {
   readonly #records: LoggedLifecycleEvent[] = [];
   readonly #byId = new Map<string, LoggedLifecycleEvent>();
   readonly #clock: LifecycleClock;
+  #appending = false;
 
   constructor(clock: LifecycleClock) {
     this.#clock = clock;
@@ -57,19 +59,27 @@ export class InMemoryEventLog implements LifecycleEventLog {
   }
 
   append(event: LifecycleEvent): LoggedLifecycleEvent {
-    const facts = snapshot(event);
-    const id = lifecycleEventId(facts);
-    const existing = this.#byId.get(id);
-    if (existing !== undefined) {
-      if (!isDeepStrictEqual(existing.event, facts)) {
-        throw new LifecycleLogError("conflicting reuse of lifecycle idempotency key");
+    // An injected clock or persistence implementation can accidentally call append recursively.
+    // Reject that before any nested persistence, rather than racing the idempotency check.
+    if (this.#appending) throw new LifecycleLogError("recursive lifecycle log append");
+    this.#appending = true;
+    try {
+      const facts = snapshot(event);
+      const id = lifecycleEventId(facts);
+      const existing = this.#byId.get(id);
+      if (existing !== undefined) {
+        if (!isDeepStrictEqual(existing.event, facts)) {
+          throw new LifecycleLogError("conflicting reuse of lifecycle idempotency key");
+        }
+        return structuredClone(existing);
       }
-      return structuredClone(existing);
+      const entry: LoggedLifecycleEvent = { id, recordedAt: timestamp(this.#clock()), event: facts };
+      this.persist(entry);
+      this.remember(entry);
+      return structuredClone(entry);
+    } finally {
+      this.#appending = false;
     }
-    const entry: LoggedLifecycleEvent = { id, recordedAt: timestamp(this.#clock()), event: facts };
-    this.persist(entry);
-    this.remember(entry);
-    return structuredClone(entry);
   }
 
   replay(): readonly LoggedLifecycleEvent[] {
@@ -89,10 +99,10 @@ export class FileEventLog extends InMemoryEventLog {
 
   constructor(path: string, clock: LifecycleClock) {
     super(clock);
-    this.#path = path;
+    this.#path = resolve(path);
     let bytes: Buffer;
     try {
-      bytes = readFileSync(path);
+      bytes = readFileSync(this.#path);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
       throw error;

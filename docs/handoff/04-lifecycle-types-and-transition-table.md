@@ -223,3 +223,85 @@ changed to avoid the previously documented README-generator issue.
 No missing requirement prevents this safe scaffold; undecided policies
 remain explicitly unknown. Final verification passed. Runner may
 commit the working tree.
+
+## Harden notes (Codex, 2026-12-04)
+
+Reviewed prompt 04, its handoff, implementation commit `bed2b99` and
+later history through `cedb560` and the hardening checkout `31ad970`.
+No later commits changed the lifecycle package, policy config or lifecycle
+diagram generator; subsequent workspace additions retained its build/test
+wiring.
+
+**Tests added (27; all existing tests retained):**
+
+- `packages/lifecycle/test/log.test.ts` (10): all 12 event variants with
+  signed bigint boundaries, seeded samples, both asset identities, nested
+  key-order idempotency and offset timestamps in append order; independent
+  receipt/finality evidence combinations including observed zero/empty;
+  nested conflicts without clock consumption or writes; malformed evidence,
+  precision and canonical units; blank and unterminated records; exact
+  integer JSON decimal counts; bad-clock recovery; post-success write-failure
+  latching; recursive append rejection and relative path consistency.
+- `packages/lifecycle/test/provider.test.ts` (5): missing, truncated,
+  malformed UTF-8 and valid Unicode config files; exact safe-integer
+  millisecond boundaries independently for timeout and window fields;
+  nested evidence and duplicate timeout labels; both paths and all mock
+  methods preserving provider-specific unknown/unavailable/observed
+  disclosures without fallback; detached policy snapshots across interleaved
+  calls, caller mutation and stale draft disclosures.
+- `packages/lifecycle/test/schemas.test.ts` (5): closed event and envelope
+  contracts, disjoint evidence variants, nested receipt/asset/ownership
+  contracts and safe decimal bounds, timestamp syntax parity and signed
+  bigint wire spellings across numeric boundaries.
+- `packages/lifecycle/test/table.test.ts` (6): independent expected progression
+  graph and terminal set, review-only unresolved paths, required evidence
+  labels and review actions, exhaustive guard denials with missing
+  observations or all evidence labels, and reconciliation throwing without
+  mutation for every pair of missing, zero, signed, large and differently
+  denominated amount evidence cases.
+- `packages/lifecycle/test/types.test.ts` (1): compile-time negative checks
+  for missing finality/receipt/evidence/key fields, conflated confirmation
+  and finality, non-bigint units, invalid stage and discriminant; positive
+  typed replay with observed empty collections and independent missing
+  observations.
+
+**Bugs fixed (new regressions failed before the fixes):**
+
+- `packages/lifecycle/src/codec.ts:170–184`,
+  `src/log.ts:32–35`, `src/policy.ts:83–85`: reject fractional raw JSON
+  numeric literals that would otherwise silently round to integer asset
+  decimals or millisecond timings (including underflow to zero). Exact
+  safe integer decimal/exponent spellings remain accepted.
+- `packages/lifecycle/src/policy.ts:83`: reject invalid UTF-8 rather than
+  substituting replacement characters into policy disclosures.
+- `packages/lifecycle/src/log.ts:61–82`: reject recursive same-instance
+  append before persistence (e.g. from the injected clock), avoiding
+  duplicate entries; reset the in-progress flag on success or failure.
+- `packages/lifecycle/src/log.ts:100–105`: bind relative log paths at
+  construction, so replay and append still use the same file after a
+  working-directory change.
+- `packages/lifecycle/schemas/event-common.schema.json:10–13,29–30,50–51`:
+  share a timestamp pattern across the envelope and evidence references,
+  restricting syntax to the codec's offset-bearing ISO profile instead of
+  relying only on the JSON Schema date-time format annotation.
+
+**Documented-only / still open:** no money-critical defect required an
+implementation fix. Calendar-specific validity requires date-time format
+assertion for schema validators (the codec checks it independently). The
+value parser cannot recover precision lost before invocation, and raw file
+readers retain JSON.parse's existing repeated-object-key semantics. Q01
+provider binding, evidence verification and timing interpretation, Q08
+production persistence/locking/fsync/financial atomicity, and the original
+reconciliation, effect-authorization and economics frontier TODOs remain
+open. The log is still single-writer, the table still candidate metadata,
+and every guard, reconciliation stub and all four lifecycle TODO tests
+remain unchanged.
+
+**Verification:** refreshed package index/count prose with
+`node scripts/index.mjs`; direct index and lifecycle-doc currency checks
+passed. `npm run build && npm test && npm run typecheck` passed across 47
+packages: 1,657 registered (up from 1,630), 1,611 passing, 46 unchanged TODO,
+zero failures/skips/cancellations. Lifecycle tests rose from 28 to 55.
+No integration/API/system test changes; system tests are included in the
+full suite. No dependencies, secrets, Git writes or money-moving logic;
+no existing test weakened. No STOP condition.

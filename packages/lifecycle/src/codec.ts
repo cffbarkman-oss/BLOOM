@@ -166,3 +166,19 @@ export function decodeEvent(value: unknown): LifecycleEvent {
 export function encodeJSON(value: unknown): string {
   return JSON.stringify(value, (_key, entry: unknown) => typeof entry === "bigint" ? entry.toString() : entry);
 }
+
+/** Check numeric tokens after JSON syntax validation, before trusting rounded Number values. */
+export function checkIntegerLiterals(input: string): void {
+  // All numeric JSON leaves of the lifecycle event and timing-policy contracts are integers.
+  // As in the curve config loader, skip complete JSON strings, including escaped characters.
+  const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  for (const [token] of input.matchAll(tokens)) {
+    if (token.startsWith('"')) continue;
+    const [mantissa, exponent = "0"] = token.split(/[eE]/);
+    const fractionalPlaces = (mantissa.split(".")[1]?.length ?? 0) - Number(exponent);
+    const digits = mantissa.replace(/[-.]/g, "");
+    if (fractionalPlaces > 0 && /[1-9]/.test(digits.slice(-fractionalPlaces))) {
+      throw new LifecycleLogError("expected an exact integer literal");
+    }
+  }
+}

@@ -5,7 +5,9 @@ import {
   REVIEW_ACTIONS, TERMINAL_STATES, TRANSITION_TABLE,
   canTransition, evaluateTransitionGuard, NotImplementedError, reconcile,
 } from "../src/index.js";
-import type { LifecycleState, LifecycleTransition } from "../src/index.js";
+import type {
+  LifecycleEvent, LifecycleState, LifecycleTransition, ReconciliationInput,
+} from "../src/index.js";
 import { SYNTHETIC_AMOUNT, SYNTHETIC_EVIDENCE, syntheticEvent } from "./fixtures/event.synthetic.js";
 
 const table: readonly LifecycleTransition[] = TRANSITION_TABLE;
@@ -67,11 +69,135 @@ test("every candidate guard fails closed, regardless of graph membership", () =>
   });
 });
 
+test("candidate progression follows the curve path or the funded direct path, with no shortcuts", () => {
+  // Independent of the table: pin the documented progression, not just lookup parity.
+  const expected = [
+    ["draft", "validation-recorded", "validated"],
+    ["validated", "funding-started", "funding"],
+    ["funding", "publication-observed", "published"],
+    ["published", "curve-trading-observed", "curve-trading"],
+    ["curve-trading", "graduation-pending-observed", "graduation-pending"],
+    ["graduation-pending", "migration-started", "migrating"],
+    ["migrating", "graduation-observed", "graduated"],
+    ["funding", "direct-pool-observed", "direct-pool-created"],
+  ];
+  const progressionEvents = new Set(expected.map(([, event]) => event));
+  assert.deepEqual(
+    table.filter(row => progressionEvents.has(row.event)).map(row => [row.from, row.event, row.to]).sort(),
+    expected.sort(),
+  );
+  assert.deepEqual([...terminal].sort(), ["abandoned", "direct-pool-created", "failed", "graduated"]);
+});
+
+test("unresolved states have only review or terminal candidate transitions, not progression", () => {
+  for (const [state, reviewEvent, reviewState] of [
+    ["incomplete", "reconciliation-required", "awaiting-reconciliation"],
+    ["awaiting-reconciliation", "incomplete-recorded", "incomplete"],
+  ] as const) {
+    assert.deepEqual(
+      table.filter(row => row.from === state).map(row => [row.event, row.to]).sort(),
+      [["creator-departure-recorded", "abandoned"], ["failure-recorded", "failed"], [reviewEvent, reviewState]].sort(),
+      state,
+    );
+  }
+});
+
+test("completion, incomplete, failure and departure candidates retain their documented evidence requirements", () => {
+  const requirements = {
+    "graduation-observed": ["net-reserves", "final-fill", "protected-successor-liquidity", "reconciliation"],
+    "direct-pool-observed": ["funded-pool", "destination-spendability", "reconciliation"],
+    "creator-departure-recorded": ["creator-departure", "incomplete-stage", "ownership", "protected-principal"],
+    "incomplete-recorded": ["incomplete-stage", "ownership", "reconciliation"],
+    "failure-recorded": ["failure", "incomplete-stage", "ownership"],
+  } as const;
+  for (const [event, required] of Object.entries(requirements)) {
+    const candidates = table.filter(row => row.event === event);
+    assert.ok(candidates.length > 0, event);
+    for (const row of candidates) {
+      for (const purpose of required) assert.ok(row.evidenceRequirement.includes(purpose), row.from + "/" + event + "/" + purpose);
+    }
+  }
+});
+
+test("candidate next actions always include record and evidence inspection and remain review-only", () => {
+  const reviewOnly = ["inspect-record", "inspect-evidence", "review-recovery", "request-reconciliation"];
+  assert.deepEqual([...REVIEW_ACTIONS].sort(), reviewOnly.slice().sort());
+  for (const row of table) {
+    assert.ok(row.permittedNextActions.includes("inspect-record"));
+    assert.ok(row.permittedNextActions.includes("inspect-evidence"));
+    assert.equal(new Set(row.permittedNextActions).size, row.permittedNextActions.length);
+    if (row.to === "incomplete" || row.to === "awaiting-reconciliation") {
+      assert.ok(row.permittedNextActions.includes("review-recovery"));
+      assert.ok(row.permittedNextActions.includes("request-reconciliation"));
+    }
+  }
+});
+
+test("guard denials cover every state/event pair with unknown observations or all evidence labels", () => {
+  for (const state of LIFECYCLE_STATES) {
+    for (const type of LIFECYCLE_EVENT_TYPES) {
+      const base = syntheticEvent(type);
+      const unknown = { status: "unknown" } as const;
+      const missing: LifecycleEvent = {
+        ...base,
+        evidenceRefs: [],
+        step: {
+          stepId: base.step.stepId,
+          actualStage: unknown, confirmation: unknown, finality: unknown,
+          ownership: unknown, amountsSpent: unknown, unusedReserves: unknown,
+          receipts: { sourceDebit: unknown, inTransit: unknown, destinationSpendability: unknown },
+          permittedNextActions: unknown,
+        },
+      };
+      const labelled: LifecycleEvent = {
+        ...base,
+        evidenceRefs: EVIDENCE_PURPOSES.map(purpose => ({ ...SYNTHETIC_EVIDENCE, purpose })),
+      };
+      const candidate = table.some(row => row.from === state && row.event === type);
+      for (const event of [missing, labelled]) {
+        assert.deepEqual(
+          evaluateTransitionGuard(state, event),
+          { allowed: false, reason: candidate ? "TODO(frontier)" : "illegal transition" },
+          state + "/" + type,
+        );
+      }
+    }
+  }
+});
+
 test("reconcile is unimplemented even for supplied equal-looking amounts", () => {
   const observed = { status: "observed", value: SYNTHETIC_AMOUNT, evidence: SYNTHETIC_EVIDENCE } as const;
   assert.throws(() => reconcile({
     launchId: "synthetic-launch", stepId: "synthetic-step", expected: observed, observed,
   }), { name: NotImplementedError.name, message: "TODO(frontier)" });
+});
+
+test("reconcile stays fail-closed for every pair of missing and supplied amount evidence cases", () => {
+  const cases: readonly ReconciliationInput["expected"][] = [
+    { status: "unknown" },
+    { status: "unavailable", reason: "synthetic amount unavailable" },
+    { status: "observed", value: { ...SYNTHETIC_AMOUNT, units: 0n }, evidence: SYNTHETIC_EVIDENCE },
+    { status: "observed", value: { ...SYNTHETIC_AMOUNT, units: -1n }, evidence: SYNTHETIC_EVIDENCE },
+    { status: "observed", value: SYNTHETIC_AMOUNT, evidence: SYNTHETIC_EVIDENCE },
+    {
+      status: "observed",
+      value: {
+        asset: { kind: "chainAsset", chain: "simulation", assetId: "synthetic-other-asset", decimals: 6 },
+        units: SYNTHETIC_AMOUNT.units,
+      },
+      evidence: SYNTHETIC_EVIDENCE,
+    },
+  ];
+  for (const expected of cases) {
+    for (const observed of cases) {
+      const input: ReconciliationInput = {
+        launchId: "synthetic-launch", stepId: "synthetic-step", expected, observed,
+      };
+      const before = structuredClone(input);
+      assert.throws(() => reconcile(input), { name: "NotImplementedError", message: "TODO(frontier)" });
+      assert.deepEqual(input, before);
+    }
+  }
 });
 
 test("no second money-moving effect while a step is unreconciled", { todo: true }, () => {});
