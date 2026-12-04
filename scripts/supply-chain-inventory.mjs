@@ -1,6 +1,6 @@
 // Local package/lock inventory shared by the offline supply-chain gates.
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const DEPENDENCY_FIELDS = ["dependencies", "optionalDependencies", "peerDependencies", "devDependencies"];
@@ -33,15 +33,27 @@ export function dependencyMap(manifest, field, path) {
   return deps;
 }
 
+// The existing @bark/frontier package is a recon-owned interface seam.
+export function isImplementationWorkspace(path) {
+  return /^packages\/frontier-[^/]+$/.test(path) || /^apps\/[^/]+$/.test(path);
+}
+
 export function loadWorkspace(root) {
   const manifests = new Map([["", readJson(root, "package.json")]]);
   const main = manifests.get("");
-  if (JSON.stringify(main.workspaces) !== '["packages/*"]') throw new Error("unsupported workspace layout");
-  for (const entry of readdirSync(join(root, "packages"), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    const dir = "packages/" + entry.name;
-    if (!existsSync(join(root, dir, "package.json"))) continue;
-    if (!entry.isDirectory() || !/^[a-z0-9_-]+$/.test(entry.name)) throw new Error(dir + ": invalid workspace directory");
-    manifests.set(dir, readJson(root, dir + "/package.json"));
+  const layout = JSON.stringify(main.workspaces);
+  if (!['["packages/*"]', '["packages/*","apps/*"]'].includes(layout)) throw new Error("unsupported workspace layout");
+  for (const base of ["packages", "apps"]) {
+    if (base === "apps" && !existsSync(join(root, base))) continue;
+    if (!lstatSync(join(root, base)).isDirectory()) throw new Error(base + ": expected a real workspace directory");
+    for (const entry of readdirSync(join(root, base), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const dir = base + "/" + entry.name;
+      if (entry.isSymbolicLink()) throw new Error(dir + ": invalid workspace directory");
+      if (!existsSync(join(root, dir, "package.json"))) continue;
+      if (!entry.isDirectory() || !/^[a-z0-9_-]+$/.test(entry.name)) throw new Error(dir + ": invalid workspace directory");
+      if (!main.workspaces.includes(base + "/*")) throw new Error(dir + ": app must be registered in the root npm workspaces");
+      manifests.set(dir, readJson(root, dir + "/package.json"));
+    }
   }
   const workspaces = new Map();
   for (const [path, manifest] of manifests) {
@@ -50,6 +62,20 @@ export function loadWorkspace(root) {
     if (path !== "") workspaces.set(manifest.name, path);
   }
   return { manifests, workspaces };
+}
+
+// Resolve a lockfile edge at its physical npm location, including nested copies.
+export function dependencyLocation(entries, from, name) {
+  let directory = from;
+  while (true) {
+    if (posix.basename(directory) !== "node_modules") {
+      const candidate = posix.join(directory, "node_modules", name);
+      if (entries.has(candidate)) return candidate;
+    }
+    if (directory === "") return undefined;
+    const parent = posix.dirname(directory);
+    directory = parent === "." ? "" : parent;
+  }
 }
 
 export function readLock(root) {

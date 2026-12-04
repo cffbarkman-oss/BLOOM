@@ -103,7 +103,12 @@ function rangeRegion(source, file, start, end) {
   return lines.slice(first, last + 1).join("\n");
 }
 export function regionHash(root, region) {
-  const source = normalize(read(root, region.file).toString("utf8"));
+  return regionHashSource(read(root, region.file).toString("utf8"), region);
+}
+// Shared with the commit-scope check: inspect historical source blobs without a
+// checkout or a temporary copy of the working tree.
+export function regionHashSource(textSource, region) {
+  const source = normalize(textSource);
   const selector = region.selector;
   let text;
   if (selector.kind === "symbol") text = symbolRegion(source, region.file, selector.name);

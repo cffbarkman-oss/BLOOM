@@ -42,7 +42,7 @@ a package has no description.
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 139 | @bark/stream | #25 |
 | @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 42 | - | - |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
-| @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 3 | - | - |
+| @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 5 | - | - |
 | @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 48 | - | - |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 15 | @bark/stream | #24 |
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 44 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
@@ -77,7 +77,7 @@ a package has no description.
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 160 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2570 tests.
+**Totals:** 50 packages, 2572 tests.
 
 ## Package READMEs
 
@@ -389,6 +389,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/frontier` ([src/index.ts](../packages/frontier/src/index.ts))
   - Declared: `FrontierDenial`, `FrontierItem`, `FrontierPendingError`, `FrontierQuestion`, `frontierDeny`, `isFrontierPending`.
   - From [src/registry.ts](../packages/frontier/src/registry.ts): `FrontierRegistryRow`, `readFrontierRegistry`.
+  - From [src/gate.ts](../packages/frontier/src/gate.ts): `FrontierGate`, `OwnerDecision`, `isAnswered`.
 
 **Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (2 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker).
 

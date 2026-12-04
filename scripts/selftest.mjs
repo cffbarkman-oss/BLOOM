@@ -602,6 +602,10 @@ mutation("CI skips the start of local gates", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("- run: npm run check", "- run: npm run check -- --from map"),
 }, null, "verify-index.mjs --check", "CI/local gate mismatch fails");
+mutation("CI commit-scope event range missing", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace(/^ *BARK_COMMIT_SCOPE_BASE:.*\n/m, ""),
+}, null, "verify-index.mjs --check", "missing CI commit-scope base fails");
 mutation("local gate missing from CI verification index", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('  ["map", ["node", "scripts/map-check.mjs"]],\n', ""),

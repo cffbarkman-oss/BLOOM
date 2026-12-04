@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { lstatSync, readdirSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { document, isRecord, loadInstalled, readJson, runCli } from "./supply-chain-inventory.mjs";
 import { checkLockfile } from "./lockfile-check.mjs";
@@ -55,36 +55,40 @@ function vendoredFiles(root, dir) {
 
 export function checkVendored(root) {
   const items = [];
-  for (const entry of readdirSync(join(root, "packages"), { withFileTypes: true })) {
-    if (entry.isSymbolicLink()) throw new Error("packages/" + entry.name + ": unmanaged package symlink");
-    if (!entry.isDirectory()) continue;
-    const workspace = "packages/" + entry.name;
-    for (const dir of vendoredRoots(root, workspace)) {
-      const files = vendoredFiles(root, dir);
-      let notice;
-      try {
-        if (!lstatSync(join(root, dir, "NOTICE")).isFile()) throw new Error();
-        notice = readJson(root, dir + "/NOTICE");
-      } catch {
-        throw new Error(dir + ": missing or invalid NOTICE (expected JSON artifact inventory)");
-      }
-      if (!Array.isArray(notice.artifacts)) throw new Error(dir + ": NOTICE requires an artifacts array");
-      for (const row of notice.artifacts) {
-        if (!isRecord(row) || !files.delete(row.path)) throw new Error(dir + ": NOTICE has duplicate, invalid or nonexistent artifact");
-        requireLicence(row.licence, dir + "/" + row.path);
-        let source;
+  for (const base of ["packages", "apps"]) {
+    if (base === "apps" && !existsSync(join(root, base))) continue;
+    if (!lstatSync(join(root, base)).isDirectory()) throw new Error(base + ": expected a real directory");
+    for (const entry of readdirSync(join(root, base), { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) throw new Error(base + "/" + entry.name + ": unmanaged package symlink");
+      if (!entry.isDirectory()) continue;
+      const workspace = base + "/" + entry.name;
+      for (const dir of vendoredRoots(root, workspace)) {
+        const files = vendoredFiles(root, dir);
+        let notice;
         try {
-          source = new URL(row.source);
+          if (!lstatSync(join(root, dir, "NOTICE")).isFile()) throw new Error();
+          notice = readJson(root, dir + "/NOTICE");
         } catch {
-          throw new Error(dir + "/" + row.path + ": NOTICE source required");
+          throw new Error(dir + ": missing or invalid NOTICE (expected JSON artifact inventory)");
         }
-        if (source.protocol !== "https:" || source.username || source.password) throw new Error(dir + "/" + row.path + ": invalid NOTICE source");
-        if (typeof row.version !== "string" || row.version.trim() === "" || /^(unknown|latest|n\/a)$/i.test(row.version.trim())) {
-          throw new Error(dir + "/" + row.path + ": NOTICE pinned version required");
+        if (!Array.isArray(notice.artifacts)) throw new Error(dir + ": NOTICE requires an artifacts array");
+        for (const row of notice.artifacts) {
+          if (!isRecord(row) || !files.delete(row.path)) throw new Error(dir + ": NOTICE has duplicate, invalid or nonexistent artifact");
+          requireLicence(row.licence, dir + "/" + row.path);
+          let source;
+          try {
+            source = new URL(row.source);
+          } catch {
+            throw new Error(dir + "/" + row.path + ": NOTICE source required");
+          }
+          if (source.protocol !== "https:" || source.username || source.password) throw new Error(dir + "/" + row.path + ": invalid NOTICE source");
+          if (typeof row.version !== "string" || row.version.trim() === "" || /^(unknown|latest|n\/a)$/i.test(row.version.trim())) {
+            throw new Error(dir + "/" + row.path + ": NOTICE pinned version required");
+          }
+          items.push({ path: dir + "/" + row.path, source: row.source, version: row.version, licence: row.licence });
         }
-        items.push({ path: dir + "/" + row.path, source: row.source, version: row.version, licence: row.licence });
+        if (files.size > 0) throw new Error(dir + ": missing NOTICE entries for " + [...files].sort().join(", "));
       }
-      if (files.size > 0) throw new Error(dir + ": missing NOTICE entries for " + [...files].sort().join(", "));
     }
   }
   return items.sort((a, b) => a.path.localeCompare(b.path));

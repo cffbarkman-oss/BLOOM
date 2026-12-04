@@ -13,6 +13,9 @@ import { pathToFileURL } from "node:url";
 
 export const GATES = [
   ["lockfile integrity", ["node", "scripts/lockfile-check.mjs", "--check"]],
+  ["frontier-boundary", ["node", "scripts/check-frontier-boundary.mjs"]],
+  ["commit scope", ["node", "scripts/check-commit-scope.mjs"]],
+  ["frontier boundary selftests", ["node", "--test", "scripts/check-frontier-boundary.synthetic.test.mjs", "scripts/check-commit-scope.synthetic.test.mjs"]],
   ["runtime dependencies", ["node", "scripts/dependency-check.mjs", "--check"]],
   ["licences and notices", ["node", "scripts/licence-check.mjs", "--check"]],
   ["SBOM", ["node", "scripts/sbom.mjs"]],

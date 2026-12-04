@@ -63,4 +63,5 @@ Code written and tests passing do not establish independent review or production
 | [wave2-37](wave2-37-paper-analytics-reporting.md) | 2026-12-04 | `3653424` | 2,582 / 2,496 / 86 / 0 | None recorded |
 | [wave2-38](wave2-38-docs-consolidation.md) | 2026-12-04 | `fc16b41` | 2,582 / 2,496 / 86 / 0 | None recorded |
 | [wave3-39](wave3-39-audit-status-truth.md) | 2026-12-04 | `245cc88` | 2,582 / 2,496 / 86 / 0 | None recorded |
-| [wave3-40](wave3-40-protected-regions.md) | 2026-12-04 | `Prompt: wave3-40` | 2,582 / 2,496 / 86 / 0 | None recorded |
+| [wave3-40](wave3-40-protected-regions.md) | 2026-12-04 | `228df07` | 2,582 / 2,496 / 86 / 0 | None recorded |
+| [wave3-41](wave3-41-frontier-boundary-gate.md) | 2026-12-04 | `Prompt: wave3-41` | 2,584 / 2,498 / 86 / 0 | None recorded |

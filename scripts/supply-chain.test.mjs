@@ -9,6 +9,7 @@ import { checkLockfile } from "./lockfile-check.mjs";
 import { checkDependencies, renderDevDependencies } from "./dependency-check.mjs";
 import { checkLicences, renderLicences, checkVendored, ALLOWED_LICENCES } from "./licence-check.mjs";
 import { document } from "./supply-chain-inventory.mjs";
+import { generateSBOM } from "./sbom.mjs";
 
 const registryEntry = (name, licence = "MIT") => ({
   version: "1.0.0", license: licence, dev: true,
@@ -250,4 +251,96 @@ test("licence and dev-dependency documentation must be fresh", (t) => {
     assert.doesNotThrow(() => document(f.root, path, content, true));
     assert.throws(() => document(f.root, path, content + "\nchanged", true), /stale or missing/);
   }
+});
+
+// Synthetic implementation/app workspaces only; the real recon tree stays
+// dependency-free and no dependency is fetched or installed by these tests.
+function implementationFixture(t) {
+  const f = fixture(t);
+  f.changeManifest("", (m) => { m.workspaces.push("apps/*"); });
+  for (const [path, name, dependency] of [
+    ["packages/frontier-synthetic", "@bark/frontier-synthetic", "synthetic-engine"],
+    ["apps/synthetic", "@bark/synthetic-app", "synthetic-view"],
+  ]) {
+    const manifest = { synthetic: true, name, version: "1.0.0", license: "MIT", dependencies: { [dependency]: "1.0.0", "@bark/a": "1.0.0" } };
+    const installed = "node_modules/" + name;
+    const registry = "node_modules/" + dependency;
+    f.write(path + "/package.json", manifest);
+    f.changeLock((l) => {
+      l.packages[path] = manifest;
+      l.packages[installed] = { resolved: path, link: true };
+      l.packages[registry] = { ...registryEntry(dependency), dev: false };
+    });
+    f.write(registry + "/package.json", { synthetic: true, name: dependency, version: "1.0.0", license: "MIT" });
+    symlinkSync(relative(dirname(join(f.root, installed)), join(f.root, path)), join(f.root, installed), "junction");
+  }
+  return f;
+}
+
+test("implementation packages and apps may use isolated licence-qualified external dependencies", (t) => {
+  const f = implementationFixture(t);
+  const nested = "node_modules/synthetic-engine/node_modules/synthetic-helper";
+  f.changeLock((l) => {
+    l.packages["node_modules/synthetic-engine"].dependencies = { "synthetic-helper": "1.0.0" };
+    l.packages[nested] = { ...registryEntry("synthetic-helper"), dev: false };
+  });
+  f.write(nested + "/package.json", { synthetic: true, name: "synthetic-helper", version: "1.0.0", license: "MIT" });
+  assert.equal(checkDependencies(f.root).length, 2);
+  assert.equal(checkLicences(f.root).rows.length, 10);
+  const sbom = generateSBOM(checkLockfile(f.root).lock);
+  assert.ok(sbom.components.some(row => row["bom-ref"] === "npm:apps/synthetic"));
+  assert.deepEqual(sbom.dependencies.find(row => row.ref === "npm:apps/synthetic")?.dependsOn,
+    ["npm:node_modules/synthetic-view", "npm:packages/a"]);
+});
+
+test("implementation dependencies do not relax recon external runtime or reverse workspace dependency restrictions", (t) => {
+  const f = implementationFixture(t);
+  for (const field of ["dependencies", "optionalDependencies", "peerDependencies", "devDependencies"]) {
+    for (const name of ["@bark/frontier-synthetic", "@bark/synthetic-app"]) {
+      f.changeManifest("packages/b", (m) => { m[field] = { [name]: "1.0.0" }; });
+      assert.throws(() => checkDependencies(f.root), /recon dependency on frontier implementation or app/);
+    }
+    f.changeManifest("packages/b", (m) => { m[field] = { "synthetic-engine": "1.0.0" }; });
+    assert.throws(() => checkDependencies(f.root), field === "devDependencies" ? /undocumented development dependency/ : /external runtime dependency/);
+    f.changeManifest("packages/b", (m) => { delete m[field]; });
+  }
+});
+
+test("implementation-only closure cannot exempt unrelated lockfile entries from recon rules", (t) => {
+  const f = implementationFixture(t);
+  f.changeLock((l) => { l.packages["node_modules/synthetic-orphan"] = { ...registryEntry("synthetic-orphan"), dev: false }; });
+  assert.throws(() => checkDependencies(f.root), /not marked dev-only in the lockfile/);
+  f.changeLock((l) => { delete l.packages["node_modules/synthetic-orphan"]; l.packages["node_modules/synthetic-engine"].dependencies = { "synthetic-missing": "1.0.0" }; });
+  assert.throws(() => checkDependencies(f.root), /unresolved dependency/);
+});
+
+test("a recon dev tool shared with an implementation runtime retains its inventory justification", (t) => {
+  const f = implementationFixture(t);
+  f.changeManifest("packages/frontier-synthetic", (m) => { m.dependencies["fast-check"] = "1.0.0"; });
+  f.changeLock((l) => {
+    l.packages[f.fastCheckPath].dev = false;
+    l.packages[f.pureRandPath].dev = false;
+  });
+  assert.equal(checkDependencies(f.root).length, 2);
+  assert.match(renderDevDependencies(checkDependencies(f.root)), /Property-based/);
+});
+
+test("frontier app manifests, external packages and vendored artifacts pass the same licence allow-list", (t) => {
+  const f = implementationFixture(t);
+  f.changeManifest("apps/synthetic", (m) => { m.license = "UNKNOWN"; });
+  assert.throws(() => checkLicences(f.root), /missing or disallowed licence/);
+  f.changeManifest("apps/synthetic", (m) => { m.license = "MIT"; });
+  f.write("node_modules/synthetic-view/package.json", { synthetic: true, name: "synthetic-view", version: "1.0.0", license: "UNKNOWN" });
+  assert.throws(() => checkLicences(f.root), /missing or disallowed licence/);
+  f.write("node_modules/synthetic-view/package.json", { synthetic: true, name: "synthetic-view", version: "1.0.0", license: "MIT" });
+  f.write("apps/synthetic/vendor/interface.synthetic.json", { synthetic: true });
+  assert.throws(() => checkLicences(f.root), /missing or invalid NOTICE/);
+  f.write("apps/synthetic/vendor/NOTICE", { synthetic: true, artifacts: [{ path: "interface.synthetic.json", licence: "MIT", source: "https://example.invalid/interface", version: "1.0.0" }] });
+  assert.equal(checkLicences(f.root).vendored.length, 1);
+});
+
+test("unregistered app manifests cannot bypass licence and lock inventories", (t) => {
+  const f = implementationFixture(t);
+  f.changeManifest("", (m) => { m.workspaces.pop(); });
+  assert.throws(() => checkLockfile(f.root), /app must be registered/);
 });

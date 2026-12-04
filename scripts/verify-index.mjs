@@ -30,7 +30,8 @@ function ciCommands(workflow) {
   return commands;
 }
 
-const workflowCommands = ciCommands(readFileSync(WORKFLOW, "utf8"));
+const workflowSource = readFileSync(WORKFLOW, "utf8");
+const workflowCommands = ciCommands(workflowSource);
 const prerequisites = ["node scripts/lockfile-check.mjs", "npm ci", "npm run build", "npm run typecheck"];
 const expectedWorkflow = [...prerequisites, "npm run check"];
 const commands = [...prerequisites, ...GATES.map(([, args]) => args.join(" "))];
@@ -40,6 +41,11 @@ const described = new Map(meta.entries.map((entry) => [entry.command, entry]));
 const problems = [];
 if (JSON.stringify(workflowCommands) !== JSON.stringify(expectedWorkflow)) {
   problems.push("CI must run lockfile preflight, install, build, typecheck and the local aggregate exactly once in order; got: " + workflowCommands.join(" | "));
+}
+// The commit-scope range must include the commits introduced by CI, even
+// when origin/main has already advanced to the pushed HEAD.
+if (!/^ {6}- run: npm run check\n {8}env:\n(?: {10}#[^\n]*\n)* {10}BARK_COMMIT_SCOPE_BASE: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.event\.before \}\}$/m.test(workflowSource)) {
+  problems.push("CI commit scope must use the event base SHA on the aggregate step");
 }
 const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 if (manifest.scripts.check !== "node scripts/check-all.mjs") {

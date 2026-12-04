@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /** Generate an offline CycloneDX 1.5 JSON inventory from the npm v3 lockfile. */
 import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join, posix, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkLockfile } from "./lockfile-check.mjs";
+import { dependencyLocation } from "./supply-chain-inventory.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const OUT = "sbom.cdx.json";
 const namePattern = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i;
-const workspacePattern = /^packages\/[a-z0-9._-]+$/i;
+const workspacePattern = /^(?:packages|apps)\/[a-z0-9._-]+$/i;
 const dependencyFields = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
 const hashAlgorithms = new Map([["sha1", ["SHA-1", 20]], ["sha256", ["SHA-256", 32]],
   ["sha384", ["SHA-384", 48]], ["sha512", ["SHA-512", 64]]]);
@@ -61,20 +62,6 @@ function component(path, entry) {
       ...(entry.dev === true ? [{ name: "bark:npm:dev-only", value: "true" }] : []),
     ],
   };
-}
-
-/** Resolve npm lock entries by physical location, not by name alone (versions may be nested). */
-function dependencyLocation(entries, from, name) {
-  let directory = from;
-  while (true) {
-    if (posix.basename(directory) !== "node_modules") {
-      const candidate = posix.join(directory, "node_modules", name);
-      if (entries.has(candidate)) return candidate;
-    }
-    if (directory === "") return undefined;
-    const parent = posix.dirname(directory);
-    directory = parent === "." ? "" : parent;
-  }
 }
 
 export function generateSBOM(lock) {

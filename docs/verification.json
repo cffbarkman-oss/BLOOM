@@ -12,8 +12,8 @@
     },
     {
       "command": "node scripts/dependency-check.mjs --check",
-      "proves": "runtime dependencies resolve only to workspaces and permitted direct dev dependencies are justified",
-      "fails": "an external runtime dependency or undocumented dev dependency"
+      "proves": "root and recon have no external runtime dependency or reverse implementation dependency; isolated frontier/app closure is subject to the licence gate",
+      "fails": "an external recon runtime dependency, a recon-to-implementation declaration, an undocumented recon dev dependency, or unresolved external closure"
     },
     {
       "command": "node scripts/licence-check.mjs --check",
@@ -229,6 +229,21 @@
       "command": "node scripts/serve-doc.mjs --check",
       "proves": "every serve flag that is parsed is described, and every described flag is still parsed",
       "fails": "a new flag without a description, a removed flag still documented, or a stale table"
+    },
+    {
+      "command": "node scripts/check-frontier-boundary.mjs",
+      "proves": "tracked and prospective package sources respect the recon-to-frontier/app prohibition and frontier-to-recon public index boundary",
+      "fails": "a prohibited static module reference or workspace dependency"
+    },
+    {
+      "command": "node scripts/check-commit-scope.mjs",
+      "proves": "each wave3 Prompt trailer commit in the configured range preserves all whole-path and named region protections against each parent",
+      "fails": "a changed whole protected path or changed, missing or ambiguous protected region in such a commit, or unreadable history"
+    },
+    {
+      "command": "node --test scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs",
+      "proves": "synthetic package trees and commit-parent records pin permitted and prohibited scope changes without external calls",
+      "fails": "a regression in the source-boundary or commit-scope gate"
     }
   ]
 }

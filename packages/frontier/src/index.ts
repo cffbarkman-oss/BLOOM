@@ -47,3 +47,4 @@ export function frontierDeny(item: FrontierItem, reason?: string): FrontierDenia
   };
 }
 export * from "./registry.js";
+export * from "./gate.js";
