@@ -1,5 +1,5 @@
 import type { SolanaRpc } from "@bark/solana";
-import { PublicKey, decodeTokenAccount } from "@bark/solana";
+import { PublicKey, decodeAccountData, decodeTokenAccount, TOKEN_ACCOUNT_MIN_LENGTH } from "@bark/solana";
 import { assertHolderConservation } from "./holders.js";
 
 /**
@@ -30,7 +30,7 @@ export interface FullHolderSet {
   totalSupply: bigint | null;
   /** Account rows examined across both programs, including rows that did not decode. */
   accountsScanned: number;
-  /** Successfully decoded rows, absent only in older scan records. */
+  /** Rows validated and decoded for the requested mint, absent only in older scan records. */
   accountsDecoded?: number;
   /** Accounts excluded from holder aggregation (decode failure, another mint or no balance). */
   skipped: number;
@@ -54,11 +54,6 @@ export function aggregateTokenAccounts(
   return { holders, skipped };
 }
 
-interface ProgramAccount {
-  pubkey: string;
-  account: { data: [string, string] };
-}
-
 /**
  * Scans both token programs for every account of one mint.
  *
@@ -76,11 +71,27 @@ export async function fetchFullHolders(rpc: SolanaRpc, mint: string, totalSupply
       // no dataSize: Token-2022 extension accounts are longer than the 165-byte base layout
       filters: [{ memcmp: { offset: 0, bytes: mint } }],
     });
-    for (const row of rows as ProgramAccount[]) {
+    for (const row of rows) {
       accountsScanned += 1;
       let decoded;
       try {
-        decoded = decodeTokenAccount(new PublicKey(row.pubkey), new Uint8Array(Buffer.from(row.account.data[0], "base64")));
+        const account = row.account;
+        if (account.owner !== programId || account.executable !== false) {
+          throw new Error("unexpected holder account program or executable state");
+        }
+        const data = decodeAccountData(account);
+        // A raw token-account prefix alone does not establish the account type.
+        // Legacy SPL accounts are fixed-size; Token-2022 extension accounts
+        // have the Account type byte after the base layout, except multisigs.
+        const extended = programId === TOKEN_2022_PROGRAM_ID &&
+          data.length > TOKEN_ACCOUNT_MIN_LENGTH && data.length !== 355 &&
+          data[TOKEN_ACCOUNT_MIN_LENGTH] === 2;
+        const state = data[108];
+        if ((data.length !== TOKEN_ACCOUNT_MIN_LENGTH && !extended) || (state !== 1 && state !== 2)) {
+          throw new Error("invalid holder account type or state");
+        }
+        decoded = decodeTokenAccount(new PublicKey(row.pubkey), data);
+        if (!decoded.mint.equals(mint)) throw new Error("holder account mint mismatch");
       } catch {
         skipped += 1;
         continue;

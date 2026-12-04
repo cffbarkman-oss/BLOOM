@@ -4,7 +4,7 @@ import { baseSymbolOf, looksLikeMint, renderVenueSpread } from "../venues-cmd.js
 import { appendFileSync, readFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "../basis.js";
 import { sampleFor } from "@bark/series";
-import { readSeriesFlags } from "../series-cli.js";
+import { readSeriesFlags, runNotes } from "../series-cli.js";
 import { type Args, fail, bigintReplacer } from "./shared.js";
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -43,6 +43,43 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
       if (parsed.base !== "SOL" || parsed.quote !== "USDC") {
         fail("--chain currently supports SOL/USDC only", 2);
       }
+      const watch = watchSeconds;
+      if (watch > 0) {
+        const outPath = outPathArg.length > 0 ? outPathArg : ".bark-basis.jsonl";
+        // each sample re-reads both legs: sampling one fetch repeatedly measures the clock, not the spread
+        let current: Omit<BasisSample, "at"> | null = null;
+        const samples: BasisSample[] = [];
+        const run = await sampleFor({
+          intervalMs: 5000,
+          durationMs: watch * 1000,
+          read: async () => {
+            current = null;
+            const [freshTicker, freshQuote] = await Promise.all([
+              venue.ticker("SOL_USDC"),
+              new JupiterSwapVenue().quote({ inputMint: SOL_MINT, outputMint: USDC_MINT, amount: 1_000_000_000n, slippageBps: 50 }),
+            ]);
+            const freshChain = (Number(freshQuote.outAmount) / 1e6) / (Number(freshQuote.inAmount) / 1e9);
+            const observation = chainBasis("SOL_USDC", Number(freshTicker.lastPrice), freshChain);
+            const { bps, venuePrice, chainPrice } = observation;
+            if (bps === null || venuePrice === null || chainPrice === null) return null;
+            current = { bps, venuePrice, chainPrice };
+            return bps;
+          },
+          onPoint: (point) => {
+            // sampleFor delivers each point synchronously after its successful read.
+            // Preserve both legs from that observation, not from a later read.
+            if (current === null) throw new Error("basis observation unavailable");
+            const sample: BasisSample = { at: point.at, ...current };
+            appendFileSync(outPath, basisSeriesLine(point.at, sample) + String.fromCharCode(10));
+            process.stdout.write(point.at + "  " + sample.venuePrice.toFixed(2) + " vs " + sample.chainPrice.toFixed(2) + "  " + (sample.bps > 0 ? "+" : "") + sample.bps.toFixed(1) + " bps" + String.fromCharCode(10));
+            samples.push(sample);
+          },
+        });
+        process.stdout.write(runNotes(run));
+        const summary = summarizeBasis(samples);
+        if (summary !== null) process.stdout.write(renderSeriesSummary(summary, outPath) + String.fromCharCode(10));
+        return;
+      }
       const [ticker, quote] = await Promise.all([
         venue.ticker("SOL_USDC"),
         new JupiterSwapVenue().quote({ inputMint: SOL_MINT, outputMint: USDC_MINT, amount: 1_000_000_000n, slippageBps: 50 }),
@@ -50,34 +87,6 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
       const venuePrice = Number(ticker.lastPrice);
       const chainPrice = (Number(quote.outAmount) / 1e6) / (Number(quote.inAmount) / 1e9);
       const compared = chainBasis("SOL_USDC", venuePrice, chainPrice);
-      const watch = watchSeconds;
-      if (watch > 0) {
-        const outPath = outPathArg.length > 0 ? outPathArg : ".bark-basis.jsonl";
-        // each sample re-reads both legs: sampling one fetch repeatedly measures the clock, not the spread
-        let last = { venuePrice: 0, chainPrice: 0 };
-        const run = await sampleFor({
-          intervalMs: 5000,
-          durationMs: watch * 1000,
-          read: async () => {
-            const [freshTicker, freshQuote] = await Promise.all([
-              venue.ticker("SOL_USDC"),
-              new JupiterSwapVenue().quote({ inputMint: SOL_MINT, outputMint: USDC_MINT, amount: 1_000_000_000n, slippageBps: 50 }),
-            ]);
-            const freshChain = (Number(freshQuote.outAmount) / 1e6) / (Number(freshQuote.inAmount) / 1e9);
-            last = { venuePrice: Number(freshTicker.lastPrice), chainPrice: freshChain };
-            return chainBasis("SOL_USDC", last.venuePrice, last.chainPrice).bps;
-          },
-          onPoint: (point) => {
-            appendFileSync(outPath, basisSeriesLine(point.at, { bps: point.value, venuePrice: last.venuePrice, chainPrice: last.chainPrice }) + String.fromCharCode(10));
-            process.stdout.write(point.at + "  " + last.venuePrice.toFixed(2) + " vs " + last.chainPrice.toFixed(2) + "  " + (point.value > 0 ? "+" : "") + point.value.toFixed(1) + " bps" + String.fromCharCode(10));
-          },
-        });
-        const samples: BasisSample[] = run.points.map((point) => ({ at: point.at, venuePrice: last.venuePrice, chainPrice: last.chainPrice, bps: point.value }));
-        if (run.failures > 0) process.stdout.write("  fetch failures " + run.failures + " (not written as samples)" + String.fromCharCode(10));
-        const summary = summarizeBasis(samples);
-        if (summary !== null) process.stdout.write(renderSeriesSummary(summary, outPath) + String.fromCharCode(10));
-        return;
-      }
       if (json) {
         process.stdout.write(JSON.stringify({ ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 }, capturedAt: new Date().toISOString() }, bigintReplacer, 2) + String.fromCharCode(10));
         return;

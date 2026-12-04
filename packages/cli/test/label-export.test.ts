@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
+import { parseLabels } from "@bark/eval";
 
 const CLI = fileURLToPath(new URL("../src/main.js", import.meta.url));
 const MINT = "A".repeat(32);
@@ -131,7 +132,69 @@ test("label export cleans up its staging files when output replacement fails", (
   assert.deepEqual(readdirSync(dir).sort(), ["dataset.jsonl", "events.jsonl", "labels.jsonl"]);
 });
 
-test.todo("TODO(frontier: F16) AUD-089: CLI label add validates the reader contract and current file before append");
+function labelSource(t: TestContext): string {
+  const dir = mkdtempSync(join(tmpdir(), "bark-label-add-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return join(dir, "labels.synthetic.jsonl");
+}
+
+function addLabel(path: string, mint: string, user = "synthetic-reviewer") {
+  const result = spawnSync(process.execPath, [
+    CLI, "label", "add", mint, "--verdict", "rug", "--notes", "synthetic observation", "--file", path,
+  ], { encoding: "utf8", timeout: 10_000, env: { USER: user } });
+  assert.ifError(result.error);
+  return result;
+}
+
+const SYNTHETIC_LABEL = JSON.stringify({ ...JSON.parse(LABELS), synthetic: true });
+const NEXT_MINT = "B".repeat(32);
+
+test("AUD-089: label add rejects a mint that does not satisfy the reader's schema", (t) => {
+  const path = labelSource(t);
+  const result = addLabel(path, "short");
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /mint/);
+  assert.equal(result.stdout, "");
+  assert.equal(existsSync(path), false);
+});
+
+test("AUD-089: label add rejects an invalid verifier without appending", (t) => {
+  const path = labelSource(t);
+  const previous = SYNTHETIC_LABEL + "\n";
+  writeFileSync(path, previous);
+  const result = addLabel(path, NEXT_MINT, " ");
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /verifier/);
+  assert.equal(result.stdout, "");
+  assert.equal(readFileSync(path, "utf8"), previous);
+});
+
+test("AUD-089: label add refuses to append to a damaged label file", (t) => {
+  const path = labelSource(t);
+  const previous = SYNTHETIC_LABEL + "\n" + "{\n";
+  writeFileSync(path, previous);
+  const result = addLabel(path, NEXT_MINT);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /line 2: not JSON/);
+  assert.equal(result.stdout, "");
+  assert.equal(readFileSync(path, "utf8"), previous);
+});
+
+test("AUD-089: label add writes a new valid file and keeps JSONL framing on append", (t) => {
+  const path = labelSource(t);
+  const result = addLabel(path, NEXT_MINT);
+  assert.equal(result.status, 0, result.stderr);
+  const first = parseLabels(readFileSync(path, "utf8"));
+  assert.equal(first.records.length, 1);
+  assert.deepEqual(first.problems, []);
+  // A valid last record need not end in a newline.
+  writeFileSync(path, SYNTHETIC_LABEL);
+  const appended = addLabel(path, NEXT_MINT);
+  assert.equal(appended.status, 0, appended.stderr);
+  const all = parseLabels(readFileSync(path, "utf8"));
+  assert.deepEqual(all.problems, []);
+  assert.deepEqual(all.records.map(record => record.mint), [MINT, NEXT_MINT]);
+});
 
 test.todo("TODO(frontier: F16) AUD-030: label export refuses output paths aliasing either input by path or filesystem identity");
 test.todo("TODO(frontier: F16) AUD-134: CLI export passes label import diagnostics into the dataset join and reports rejected counts");

@@ -292,3 +292,23 @@ review or production readiness.
 | AUD-174 | Fixed | Prompt: wave3-44 | Both locked state writers distinguish missing, valid, unreadable and partially invalid baselines; refuse invalid state by default, preserve original bytes before explicit recovery replacement, and never save without an accepted observation. |
 
 See the [prompt 44 handoff](../handoff/wave3-44-cli-exact-inputs.md).
+
+## Prompt 45 — deferred CLI low findings
+
+Local read-only contract fixes and offline regression evidence. The
+assigned holder portion of AUD-069 is addressed; its other cited
+callers are outside this prompt's holder scope. No independent review
+or production qualification is implied.
+
+| ID | Status | Commit | Regression / remaining work |
+| --- | --- | --- | --- |
+| AUD-069 | Partial | Prompt: wave3-45 | Full-holder scan checks program ownership, nonexecutable state, supported token-account type, initialized/frozen state and requested mint before aggregation. Non-holder curve, pool and venue-price caller validation remains open outside the assigned holder scope. |
+| AUD-089 | Fixed | Prompt: wave3-45 | Validate the serialized candidate with the reader schema, reject malformed existing sources and duplicates before append, preserve JSONL row framing. |
+| AUD-096 | Fixed | Prompt: wave3-45 | Discord and generic webhook dry-run previews expose destination origin only in text and JSON; malformed destinations receive stable diagnostics. |
+| AUD-097 | Fixed | Prompt: wave3-45 | Pure startup flag parser validates arity, uniqueness, port and timer bounds before data directory creation, scheduler startup or credential issuance; exit 2 on bad flags. Earlier scheduler guards retained. |
+| AUD-141 | Fixed | Prompt: wave3-45 | Requested full scan separate from achieved coverage; fixture and largest-account reports partial; completed validated and supply-matched scan reports account and owner counts, with observation context unknown. |
+| AUD-146 | Fixed | Prompt: wave3-45 | Each chain-basis sample records its own observed legs; unavailable legs do not produce samples and unmeasured reads are reported separately from failures. Earlier null-basis guard retained. |
+| AUD-147 | Fixed | Prompt: wave3-45 | Malformed label rows produce diagnostics and exit 1 before estimating costs. |
+| AUD-165 | Fixed | Prompt: wave3-45 | Each lag sample uses its own event count; missing count prints unknown and persists the documented unavailable sentinel, not an earlier count. |
+| AUD-180 | Fixed | Prompt: wave3-45 | Single JSON result after optional inputs and document writes succeed; progress on stderr in JSON mode; no success JSON on failure. |
+| AUD-181 | Fixed | Prompt: wave3-45 | No pair exits 1 in either output format; valid measurements (including zero) exit 0, invalid observation exits 2. |

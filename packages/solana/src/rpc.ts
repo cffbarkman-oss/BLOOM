@@ -305,7 +305,7 @@ export class SolanaRpc {
    * Accounts owned by a program, with a filter config. Used for full holder scans; expensive by
    * nature, and a public endpoint may refuse it.
    */
-  async getProgramAccounts(programId: string, config: unknown): Promise<Array<{ pubkey: string; account: { data: [string, string] } }>> {
+  async getProgramAccounts(programId: string, config: unknown): Promise<Array<{ pubkey: string; account: RpcAccountInfo }>> {
     return this.call("getProgramAccounts", [programId, config]);
   }
 

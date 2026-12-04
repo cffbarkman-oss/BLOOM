@@ -54,4 +54,34 @@ test("label audit still reports a complete dataset ready, ignoring blank lines",
   assert.match(result.stdout, /ready: nothing blocks scoring/);
 });
 
-test.todo("TODO(frontier: F16) AUD-147: CLI label cost exposes malformed source rows and rejects a complete estimate");
+const DECISIONS = [1, 2].map((index) => JSON.stringify({
+  synthetic: true, mint: (index === 1 ? "A" : "B").repeat(32), verdict: "rug",
+  verifier: "synthetic-reviewer", labelledAt: "2026-11-19T15:" + (index === 1 ? "00" : "10") + ":00Z",
+  notes: "synthetic observation", evidence: [],
+}));
+
+function cost(t: TestContext, lines: string[]) {
+  const dir = mkdtempSync(join(tmpdir(), "bark-label-cost-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "labels.synthetic.jsonl");
+  writeFileSync(path, lines.join("\n") + "\n");
+  const result = spawnSync(process.execPath, [CLI, "label", "cost", "--file", path], {
+    encoding: "utf8", timeout: 10_000, env: {},
+  });
+  assert.ifError(result.error);
+  return result;
+}
+
+test("AUD-147: label cost diagnoses malformed rows and does not publish estimates", (t) => {
+  const result = cost(t, [DECISIONS[0]!, "{", DECISIONS[1]!]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /line 2: not JSON/);
+  assert.equal(result.stdout, "");
+});
+
+test("AUD-147: label cost estimates elapsed decision time from a complete file", (t) => {
+  const result = cost(t, DECISIONS);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /decisions +2\b/);
+  assert.match(result.stdout, /median +600s per label/);
+});

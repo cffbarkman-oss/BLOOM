@@ -3,7 +3,7 @@
  * The serve flag reference, generated from the script's own parsing.
  *
  * serve has flags that the README does not list and the CLI reference cannot see. This reads every
- * arg() call and --flag literal out of scripts/serve.mjs, requires each of them to be described in
+ * arg() call and --flag literal out of the launcher and its pure argument parser, requires each of them to be described in
  * docs/serve-flags.json, and requires every described flag to still be parsed. The table is compared,
  * never hand-edited.
  *
@@ -15,7 +15,7 @@ import { join } from "node:path";
 
 const ROOT = process.cwd();
 const NL = String.fromCharCode(10);
-const source = readFileSync(join(ROOT, "scripts/serve.mjs"), "utf8");
+const source = ["scripts/serve.mjs", "scripts/serve-args.mjs"].map(path => readFileSync(join(ROOT, path), "utf8")).join(NL);
 const meta = JSON.parse(readFileSync(join(ROOT, "docs/serve-flags.json"), "utf8"));
 
 const actual = new Set([
@@ -35,7 +35,7 @@ for (const entry of meta.flags) {
 const out = [
   "# Serve flags",
   "",
-  "Generated from scripts/serve.mjs and docs/serve-flags.json. Regenerate with node scripts/serve-doc.mjs.",
+  "Generated from the serve launcher, its argument parser and docs/serve-flags.json. Regenerate with node scripts/serve-doc.mjs.",
   "",
   "| Flag | Takes | Default | What it does |",
   "| --- | --- | --- | --- |",

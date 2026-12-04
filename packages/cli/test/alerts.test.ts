@@ -19,11 +19,11 @@ function fixture(t: TestContext, quoteSize = "1") {
   return storeFixture(t, [JSON.stringify(trade(quoteSize))]);
 }
 
-function storeFixture(t: TestContext, lines: string[]) {
+function storeFixture(t: TestContext, lines: string[], synthetic = false) {
   const dir = mkdtempSync(join(tmpdir(), "bark-alerts-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const rules = join(dir, "rules.json");
-  const store = join(dir, "events.jsonl");
+  const rules = join(dir, synthetic ? "rules.synthetic.json" : "rules.json");
+  const store = join(dir, synthetic ? "events.synthetic.jsonl" : "events.jsonl");
   writeFileSync(store, lines.join("\n") + "\n");
   return (rulesJson: string, flags = ["--json"]) => {
     writeFileSync(rules, rulesJson);
@@ -262,4 +262,37 @@ test("alert dry run reports every configured rule for an empty store", (t) => {
   assert.match(human.stdout, /no event mentions what these rules watch[^\n]*\n    min\n    wallet/);
 });
 
-test.todo("TODO(frontier: F16) AUD-096: CLI alert preview redacts configured destination paths in both output formats");
+test("AUD-096: webhook preview shows only the origin and keeps the delivery body in both formats", (t) => {
+  const run = storeFixture(t, [JSON.stringify({ ...trade(), synthetic: true })], true);
+  const rules = JSON.stringify([{ ...RULE, synthetic: true }]);
+  const flags = ["--channel", "webhook", "--webhook", "https://example.invalid:8443/alerts?format=json#preview"];
+  const json = run(rules, ["--json", ...flags]);
+  assert.equal(json.status, 0, json.stderr);
+  const preview = JSON.parse(json.stdout).previews[0];
+  assert.equal(preview.url, "https://example.invalid:8443");
+  assert.equal(preview.body.ruleId, RULE.id);
+  const human = run(rules, flags);
+  assert.equal(human.status, 0, human.stderr);
+  assert.match(human.stdout, /^preview webhook https:\/\/example\.invalid:8443$/m);
+});
+
+test("AUD-096: Discord preview shows only the origin and keeps mentions suppressed", (t) => {
+  const run = storeFixture(t, [JSON.stringify({ ...trade(), synthetic: true })], true);
+  const rules = JSON.stringify([{ ...RULE, synthetic: true }]);
+  const flags = ["--channel", "discord", "--webhook", "https://discord.com/api/webhooks/example"];
+  const json = run(rules, ["--json", ...flags]);
+  assert.equal(json.status, 0, json.stderr);
+  const preview = JSON.parse(json.stdout).previews[0];
+  assert.equal(preview.url, "https://discord.com");
+  assert.deepEqual(preview.body.allowed_mentions, { parse: [] });
+  const human = run(rules, flags);
+  assert.equal(human.status, 0, human.stderr);
+  assert.match(human.stdout, /^preview discord https:\/\/discord\.com$/m);
+});
+
+test("AUD-096: a malformed HTTPS destination is refused without a preview", (t) => {
+  const run = storeFixture(t, [JSON.stringify({ ...trade(), synthetic: true })], true);
+  assertRejected(run(JSON.stringify([{ ...RULE, synthetic: true }]), [
+    "--json", "--channel", "webhook", "--webhook", "https://",
+  ]), /webhook URL/);
+});

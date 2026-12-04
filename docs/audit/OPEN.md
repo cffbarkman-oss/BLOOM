@@ -56,22 +56,13 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-151 | document-only | — | [FIX-STATUS.md:81](FIX-STATUS.md#L81) | documented only (money-moving) — money-moving area: documented only |
 | AUD-152 | document-only | — | [FIX-STATUS.md:82](FIX-STATUS.md#L82) | documented only (money-moving) — money-moving area: documented only |
 
-## low (41)
+## low (32)
 
 ### Prompt 45
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-069 | open | — | [WAVE2-STATUS.md:15](WAVE2-STATUS.md#L15) | Open — STOP F16 — cli `holders.test.ts`: program/type checks at live account boundaries (TODO; protected CLI main) |
-| AUD-089 | open | — | [WAVE2-STATUS.md:58](WAVE2-STATUS.md#L58) | Open — STOP F16 — cli `label-export.test.ts` TODO: writer/reader contract needs protected CLI main |
-| AUD-096 | open | — | [WAVE2-STATUS.md:65](WAVE2-STATUS.md#L65) | Open — STOP F16 — cli `alerts.test.ts` TODO: webhook preview redaction needs protected CLI main |
-| AUD-097 | partial | 7498586 | [WAVE2-STATUS.md:66](WAVE2-STATUS.md#L66) | Partial — STOP F16 — runner `scheduler.test.ts`: valid timer domains before fetch; startup flag validation TODO needs protected serve script |
-| AUD-141 | partial | 7498586 | [WAVE2-STATUS.md:70](WAVE2-STATUS.md#L70) | Partial — STOP F16 — market-intel `full-holders.test.ts`: observed, decoded and skipped counts; CLI coverage output TODO in `holders.test.ts` |
-| AUD-146 | partial | 7498586 | [WAVE2-STATUS.md:71](WAVE2-STATUS.md#L71) | Partial — STOP F16 — cli `chain-basis.test.ts`, `basis-series.test.ts`: unavailable legs no longer yield measured zero; watch reporting/association TODO needs protected CLI main |
-| AUD-147 | open | — | [WAVE2-STATUS.md:72](WAVE2-STATUS.md#L72) | Open — STOP F16 — cli `label-audit.test.ts` TODO: malformed label file handling needs protected CLI main |
-| AUD-165 | open | — | [WAVE2-STATUS.md:73](WAVE2-STATUS.md#L73) | Open — STOP F16 — cli `lag.test.ts` TODO: current unknown count must not inherit a previous measurement; protected CLI main |
-| AUD-180 | open | — | — | No disposition in either table. |
-| AUD-181 | open | — | — | No disposition in either table. |
+| AUD-069 | partial | Prompt: wave3-45 | [WAVE2-STATUS.md:305](WAVE2-STATUS.md#L305) | Partial — Full-holder scan checks program ownership, nonexecutable state, supported token-account type, initialized/frozen state and requested mint before aggregation. Non-holder curve, pool and venue-price caller validation remains open outside the assigned holder scope. |
 
 ### Prompt 46
 

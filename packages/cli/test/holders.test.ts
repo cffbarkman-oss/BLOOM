@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
+import { PublicKey, SPL_TOKEN_PROGRAM, type SolanaRpc } from "@bark/solana";
+import { commandHolders } from "../src/commands/holders.js";
 import { renderHolders } from "../src/holders.js";
 
 test("renders concentration with a truncation warning", () => {
@@ -70,5 +72,91 @@ test("holders fixtures still accept safe numeric amounts", (t) => {
   assert.match(result.stdout, /A  50\.00%  9,007,199,254,740,991/);
 });
 
-test.todo("TODO(frontier: F16) AUD-069: typed program and account validation across live account callers");
-test.todo("TODO(frontier: F16) AUD-141: CLI full-holder output distinguishes requested scan mode, achieved coverage, and fixture provenance");
+test("AUD-141: a fixture stays partial even with full scan requested", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-holders-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const fixture = join(dir, "holders.synthetic.json");
+  writeFileSync(fixture, JSON.stringify({ synthetic: true, supply: { amount: "100", decimals: 0 },
+    largest: [{ address: "A", amount: "100" }] }));
+  const args = [CLI, "holders", "SAMPLE", "--rpc", "http://example.invalid", "--fixture", fixture, "--full"];
+  const result = spawnSync(process.execPath, [...args, "--json"], { encoding: "utf8", timeout: 10_000, env: {} });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout);
+  assert.equal(output.coverage, "partial");
+  assert.equal(output.fullRequested, true);
+  assert.equal(output.full, false);
+  assert.equal(output.truncated, true);
+  assert.equal(output.source, "fixture");
+  assert.equal(output.identity, "token-account");
+  assert.equal(output.observationContext, "unknown");
+  assert.equal(output.accountsScanned, null);
+  assert.equal(output.accountsDecoded, null);
+  assert.equal(output.skipped, null);
+  assert.equal(output.ownerCount, null);
+  const human = spawnSync(process.execPath, args, { encoding: "utf8", timeout: 10_000, env: {} });
+  assert.ifError(human.error);
+  assert.equal(human.status, 0, human.stderr);
+  assert.match(human.stdout, /coverage\s+partial/);
+  assert.match(human.stdout, /source\s+fixture/);
+});
+
+test("AUD-141: complete and incomplete program scans report account and owner coverage separately", async (t) => {
+  const mint = new PublicKey(Buffer.alloc(32, 1));
+  const owner = new PublicKey(Buffer.alloc(32, 2));
+  const bytes = Buffer.alloc(165);
+  bytes.set(mint.toBytes());
+  bytes.set(owner.toBytes(), 32);
+  bytes.writeBigUInt64LE(50n, 64);
+  bytes[108] = 1;
+  const account = { data: [bytes.toString("base64"), "base64"], owner: SPL_TOKEN_PROGRAM.toBase58(), executable: false };
+  const rows = [3, 4].map(byte => ({ pubkey: new PublicKey(Buffer.alloc(32, byte)).toBase58(), account }));
+  let supply = "100";
+  let scanRows = rows;
+  const rpc = {
+    getTokenSupply: async () => ({ amount: supply, decimals: 0 }),
+    getProgramAccounts: async (program: string) => program === SPL_TOKEN_PROGRAM.toBase58() ? scanRows : [],
+  } as unknown as SolanaRpc;
+  const argv = process.argv;
+  process.argv = [argv[0]!, argv[1]!, "holders", mint.toBase58(), "--full"];
+  let stdout = "";
+  const capture = t.mock.method(process.stdout, "write", (chunk: string) => { stdout += chunk; return true; });
+  try {
+    const run = async () => {
+      stdout = "";
+      await commandHolders({ command: "holders", target: mint.toBase58(), extra: [], rpcUrl: "http://example.invalid",
+        json: true, seconds: 0, taker: "", watchSeconds: 0, outPath: "" }, rpc);
+      return JSON.parse(stdout);
+    };
+    const complete = await run();
+    assert.equal(complete.coverage, "complete");
+    assert.equal(complete.fullRequested, true);
+    assert.equal(complete.full, true);
+    assert.equal(complete.truncated, false);
+    assert.equal(complete.source, "full-scan");
+    assert.equal(complete.identity, "owner");
+    assert.equal(complete.observationContext, "unknown");
+    assert.equal(complete.accountsScanned, 2);
+    assert.equal(complete.accountsDecoded, 2);
+    assert.equal(complete.skipped, 0);
+    assert.equal(complete.ownerCount, 1);
+    assert.equal(complete.covered, 2);
+    supply = "150"; // scan succeeded, but does not cover all observed supply
+    const incomplete = await run();
+    assert.equal(incomplete.coverage, "partial");
+    assert.equal(incomplete.full, false);
+    assert.equal(incomplete.truncated, true);
+    assert.equal(incomplete.accountsDecoded, 2);
+    supply = "100";
+    scanRows = [rows[0]!, { ...rows[1]!, account: { ...account, data: ["", "base64"] } }];
+    const skipped = await run();
+    assert.equal(skipped.coverage, "partial");
+    assert.equal(skipped.accountsScanned, 2);
+    assert.equal(skipped.accountsDecoded, 1);
+    assert.equal(skipped.skipped, 1);
+    assert.equal(skipped.ownerCount, 1);
+  } finally {
+    capture.mock.restore();
+    process.argv = argv;
+  }
+});

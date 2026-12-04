@@ -36,7 +36,7 @@
     },
     {
       "name": "holders",
-      "summary": "Holder concentration from the chain, optionally over every holder",
+      "summary": "Holder concentration with explicit scan coverage, identity and provenance",
       "flags": [
         "--rpc <url>",
         "--full",
@@ -45,12 +45,14 @@
       ],
       "exits": {
         "0": "computed",
-        "1": "no supply"
+        "1": "no supply or failed read",
+        "2": "invalid input"
       },
       "example": "bark-recon holders <mint>",
       "json": {
         "covered": true
-      }
+      },
+      "notes": "--full requests a scan; full and coverage describe achieved coverage, not the request (fullRequested). Complete requires validated scan rows and a match to the separately read supply. Fixtures and largest-account reads are partial; scan counts and owner count are null when not measured. Observation context is unknown (not a same-slot guarantee)."
     },
     {
       "name": "prices",
@@ -233,7 +235,8 @@
       "example": "bark-recon basis --venues <mint>",
       "json": {
         "covered": true
-      }
+      },
+      "notes": "Watch records only usable measurements, each paired with its own observed legs. Unmeasured reads are not written as flat spreads and are counted separately from failures."
     },
     {
       "name": "lag",
@@ -249,11 +252,12 @@
         "1": "gate failed",
         "2": "usage error"
       },
-      "example": "bark-recon lag --server http://127.0.0.1:8080 --watch 30"
+      "example": "bark-recon lag --server http://127.0.0.1:8080 --watch 30",
+      "notes": "Watch pairs each lag sample with the event count from that same reading; an absent count prints unknown and is stored as the legacy -1 JSONL sentinel. A measured zero remains zero."
     },
     {
       "name": "label",
-      "summary": "The human benchmark pipeline: add, status, export, audit, cost",
+      "summary": "The human benchmark pipeline: add, status, export, audit, cost; add validates the reader schema before append, and cost refuses malformed label files",
       "flags": [
         "--file <labels.jsonl>",
         "--store <events.jsonl>",
@@ -262,14 +266,15 @@
       ],
       "exits": {
         "0": "ok",
-        "1": "not ready / duplicate",
+        "1": "not ready / duplicate / malformed existing label file",
         "2": "usage error"
       },
-      "example": "bark-recon label add <mint> --verdict rug --notes 'price hit zero in four hours'"
+      "example": "bark-recon label add <mint> --verdict rug --notes 'price hit zero in four hours'",
+      "notes": "Invalid label add candidates exit 2; duplicate or malformed existing label files exit 1 without appending. Label cost reports parse problems on stderr and exits 1 without an estimate for malformed rows."
     },
     {
       "name": "alerts",
-      "summary": "Dry-run alert rules against a stored stream, or propose rules from a mint",
+      "summary": "Dry-run alert rules against a stored stream, or propose rules from a mint; webhook and Discord preview URLs show origin only",
       "flags": [
         "--rules <file>",
         "--store <file>",
@@ -289,11 +294,12 @@
       "example": "bark-recon alerts --rules rules.json --store events.jsonl",
       "json": {
         "covered": true
-      }
+      },
+      "notes": "Discord and generic webhook dry-run previews show HTTPS scheme and host (including nondefault port) only. Request bodies remain available; destination paths, queries, credentials and fragments are omitted."
     },
     {
       "name": "page",
-      "summary": "Token facts from a store, plus an optional chart",
+      "summary": "Token facts from a store, plus optional HTML and SVG files; JSON mode writes exactly one result to stdout after validation and file writes, with progress on stderr",
       "flags": [
         "--store <file>",
         "--launch <file>",
@@ -306,12 +312,14 @@
       ],
       "exits": {
         "0": "ok",
-        "2": "usage error"
+        "2": "usage or invalid configuration",
+        "1": "read or artifact write failed"
       },
       "example": "bark-recon page <mint> --store events.jsonl --launch launch.json --out chart.svg",
       "json": {
         "covered": true
-      }
+      },
+      "notes": "JSON output is a single document on stdout after requested artifact writes succeed. HTML and SVG are written only to files; progress goes to stderr in JSON mode. SVG is generated when there are candles."
     },
     {
       "name": "believe",
@@ -341,8 +349,8 @@
       ],
       "exits": {
         "0": "alert or no alert",
-        "1": "no pair",
-        "2": "usage or unreadable baseline error"
+        "1": "no pair (text and JSON; JSON liquidityUsd and alert are null)",
+        "2": "usage, invalid observation or unreadable baseline error"
       },
       "example": "bark-recon liqalert <mint> --state watch.json",
       "json": {

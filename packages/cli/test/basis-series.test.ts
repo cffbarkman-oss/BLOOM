@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { summarizeBasis, renderSeriesSummary, basisSeriesLine, parseSeries } from "../src/basis.js";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { FIRST_AT, runSeriesWatch } from "./fixtures/series-watch.synthetic.js";
 
 const sample = (at: string, bps: number) => ({ at, venuePrice: 75, chainPrice: 75.1, bps });
 
@@ -66,4 +70,29 @@ test("AUD-146: series writers and readers admit only usable basis observations",
   }
 });
 
-test.todo("TODO(frontier: F16) AUD-146: CLI basis watch associates each recorded sample with its own legs and reports unmeasured reads");
+test("AUD-146: CLI basis watch associates each recorded sample with its own legs and reports unmeasured reads", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-basis-watch-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "basis.synthetic.jsonl");
+  const stdout = runSeriesWatch(["basis", "SOL/USDC", "--chain", "--watch", "10", "--out", file], {
+    "https://api.backpack.exchange/api/v1/ticker": [
+      { symbol: "SOL_USDC", lastPrice: "75" },
+      { symbol: "SOL_USDC", lastPrice: "80" },
+      { symbol: "SOL_USDC", lastPrice: "90" },
+    ],
+    "https://lite-api.jup.ag/swap/v1/quote": [
+      { inAmount: "1000000000", outAmount: "75000000" },
+      { inAmount: "1000000000", outAmount: "0" },
+      { inAmount: "1000000000", outAmount: "100000000" },
+    ],
+  });
+  assert.deepEqual(parseSeries(readFileSync(file, "utf8")), { malformed: 0, samples: [
+    { at: FIRST_AT, venuePrice: 75, chainPrice: 75, bps: 0 },
+    { at: "2026-11-19T15:00:10.000Z", venuePrice: 90, chainPrice: 100, bps: -1000 },
+  ] });
+  assert.match(stdout, /75\.00 vs 75\.00  0\.0 bps/);
+  assert.match(stdout, /90\.00 vs 100\.00  -1000\.0 bps/);
+  assert.match(stdout, /unmeasured 1 read\(s\)/);
+  assert.match(stdout, /2 samples over 10s/);
+  assert.doesNotMatch(stdout, /fetch failures/);
+});

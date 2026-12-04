@@ -1,15 +1,15 @@
 import { SolanaRpc } from "@bark/solana";
-import { fetchFullHolders } from "@bark/market-intel";
+import { fetchFullHolders, type FullHolderSet } from "@bark/market-intel";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { parseSnapshotAmount } from "../chart-page.js";
-import { renderHolders } from "../holders.js";
+import { renderHolders, type HolderCoverage } from "../holders.js";
 import { existsSync, readFileSync } from "node:fs";
 import { type Args, fail } from "./shared.js";
 
 async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePath = "", full = false): Promise<void> {
   let supply;
   let largest;
-  let accountsScanned = 0;
+  let fullSet: FullHolderSet | null = null;
   if (fixturePath.length > 0) {
     // recorded responses, so the command can be exercised without a node
     if (!existsSync(fixturePath)) fail("holders: no such fixture: " + fixturePath, 2);
@@ -39,18 +39,40 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
     if (live === null) fail("no token supply for " + mint, 1);
     supply = live;
     if (full) {
-      const fullSet = await fetchFullHolders(rpc, mint);
+      fullSet = await fetchFullHolders(rpc, mint, parseSnapshotAmount(supply.amount));
       largest = fullSet.holders.map((holder) => ({ address: holder.owner, amount: holder.amount.toString() }));
-      accountsScanned = fullSet.accountsScanned;
     } else {
       largest = await rpc.getTokenLargestAccounts(mint);
     }
   }
+  if (!Number.isInteger(supply.decimals) || supply.decimals < 0 || supply.decimals > 255) {
+    fail("holders: invalid supply decimals", 2);
+  }
+  const totalSupply = parseSnapshotAmount(supply.amount);
+  // A completed scan must have validated every account row and reconciled
+  // observed balances to the separate supply read. Coverage does not imply
+  // that those RPC observations describe the same slot.
+  const complete = fullSet !== null &&
+    fullSet.accountsDecoded === fullSet.accountsScanned &&
+    fullSet.observedSupply === totalSupply;
   const snapshot = buildHolderSnapshot(
-    largest.map((account) => ({ address: account.address, amount: BigInt(account.amount) })),
-    { truncated: full === true ? false : undefined },
+    largest.map((account) => ({ address: account.address, amount: parseSnapshotAmount(account.amount),
+      ...(fullSet === null ? {} : { owner: account.address }) })),
+    { truncated: !complete, totalSupply },
   );
-  const report = analyseConcentration(snapshot.balances, BigInt(supply.amount));
+  const report = analyseConcentration(snapshot.balances, totalSupply);
+  const observation: HolderCoverage = {
+    fullRequested: full,
+    coverage: complete ? "complete" : "partial",
+    source: fixturePath.length > 0 ? "fixture" : fullSet === null ? "largest-accounts" : "full-scan",
+    identity: fullSet === null ? "token-account" : "owner",
+    observationContext: "unknown",
+    covered: fullSet === null ? snapshot.coveredAccounts : fullSet.accountsDecoded ?? null,
+    accountsScanned: fullSet?.accountsScanned ?? null,
+    accountsDecoded: fullSet?.accountsDecoded ?? null,
+    skipped: fullSet?.skipped ?? null,
+    ownerCount: fullSet === null ? null : report.holderCount,
+  };
 
   if (json) {
     process.stdout.write(
@@ -58,14 +80,13 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
         {
           mint,
           decimals: supply.decimals,
-          covered: snapshot.coveredAccounts,
+          ...observation,
           truncated: snapshot.truncated,
           topShares: report.topShares,
           hhi: report.hhi,
           gini: report.gini,
           effectiveHolders: report.effectiveHolders,
-          full: full === true,
-          accountsScanned,
+          full: complete,
         },
         null,
         2,
@@ -73,7 +94,7 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
     );
     return;
   }
-  process.stdout.write(renderHolders(mint, snapshot, report, supply.decimals) + String.fromCharCode(10));
+  process.stdout.write(renderHolders(mint, snapshot, report, supply.decimals, observation) + String.fromCharCode(10));
 }
 
 async function commandHolders(args: Args, rpc: SolanaRpc): Promise<void> {

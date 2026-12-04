@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import type { RpcTransaction } from "@bark/indexer";
 import { FileEventStore } from "../src/store.js";
 import { startScheduler } from "../src/scheduler.js";
@@ -60,7 +62,46 @@ test("AUD-097 a long valid poll interval does not back off to a shorter delay", 
   } finally { await handle.stop(); }
 });
 
-test.todo("TODO(frontier: F16) AUD-097 validate startup flag arity and ranges before side effects in protected scripts/serve.mjs");
+test("AUD-097 serve startup validates flag arity and timer/port ranges before side effects", async () => {
+  // The pure parser is tested directly, so even the negative controls cannot
+  // create a store, start a server or issue development credentials.
+  const { parseServeArgs } = await import(new URL("../../../../scripts/serve-args.mjs", import.meta.url).href) as {
+    parseServeArgs(argv: string[]): unknown;
+  };
+  assert.deepEqual(parseServeArgs([]), {
+    selfTest: false, port: 8080, dataDir: ".bark-data", intervalMs: 3000, fetcherPath: null,
+  });
+  assert.deepEqual(parseServeArgs(["--port", "0", "--data", "test-data", "--interval", "2147483647", "--fetcher", "./synthetic.mjs"]), {
+    selfTest: false, port: 0, dataDir: "test-data", intervalMs: 2147483647, fetcherPath: "./synthetic.mjs",
+  });
+  for (const argv of [
+    ["--fetcher"], ["--data"], ["--port"], ["--interval"], ["--data", "--self-test"],
+    ["--data", ""], ["--fetcher", " "], ["--interval", "0"], ["--interval", "-1"],
+    ["--interval", "1.5"], ["--interval", "NaN"], ["--interval", "2147483648"],
+    ["--port", "-1"], ["--port", "65536"], ["--port", "1.5"], ["--port", "Infinity"],
+    ["--self-test", "true"], ["--interval", "100", "--interval", "200"], ["--bogus"],
+    ["--venues", "synthetic.json"], ["--venues-max-age", "42"],
+  ]) {
+    assert.throws(() => parseServeArgs(argv), Error, argv.join(" "));
+  }
+});
+
+test("AUD-097 launcher rejects invalid startup flags before creating a data directory", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-serve-args-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const data = join(dir, "uncreated");
+  const launcher = fileURLToPath(new URL("../../../../scripts/serve.mjs", import.meta.url));
+  for (const args of [["--fetcher"], ["--interval", "0"], ["--port", "65536"]]) {
+    const result = spawnSync(process.execPath, [launcher, "--data", data, ...args], {
+      encoding: "utf8", timeout: 10_000, env: {},
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /^serve: /);
+    assert.equal(result.stdout, "");
+    assert.equal(existsSync(data), false);
+  }
+});
 
 /** Yields to the event loop until the predicate holds, or fails after a bounded wait. */
 async function waitFor(predicate: () => boolean, label: string): Promise<void> {

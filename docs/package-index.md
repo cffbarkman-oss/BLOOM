@@ -33,7 +33,7 @@ a package has no description.
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 27 | @bark/launch | #11 |
-| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 206 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
+| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 215 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 62 | @bark/project, @bark/api | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 53 | @bark/frontier | - |
@@ -51,7 +51,7 @@ a package has no description.
 | @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 40 | @bark/frontier | - |
 | @bark/lifecycle | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 70 | @bark/frontier | - |
 | @bark/market | Read-only marketplace discovery, listing, evidence and route preview contracts. | 50 | - | - |
-| @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 100 | @bark/solana, @bark/stream | #5, #16 |
+| @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 101 | @bark/solana, @bark/stream | #5, #16 |
 | @bark/messaging | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 35 | @bark/api, @bark/community, @bark/evidence, @bark/support | - |
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
@@ -64,7 +64,7 @@ a package has no description.
 | @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 85 | @bark/frontier | - |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 31 | - | #8, #12 |
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
-| @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 75 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
+| @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 76 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 22 | - | - |
 | @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 178 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
@@ -77,7 +77,7 @@ a package has no description.
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 160 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2630 tests.
+**Totals:** 50 packages, 2641 tests.
 
 ## Package READMEs
 
@@ -218,7 +218,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - Executable `bark-recon` ([src/entry.ts](../packages/cli/src/entry.ts)); see the [command reference](commands.md).
 
-**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (2 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (1 marker); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (19 markers).
+**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (2 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (1 marker); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (12 markers).
 
 ### @bark/community
 
@@ -794,7 +794,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/scheduler.ts](../packages/runner/src/scheduler.ts): `SchedulerBatch`, `SchedulerHandle`, `SchedulerOptions`, `SchedulerStatus`, `startScheduler`.
   - From [src/market.ts](../packages/runner/src/market.ts): `MarketSnapshot`, `marketFromStore`.
 
-**Frontier stubs / TODOs:** [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
+**Frontier stubs / TODOs:** No direct registered markers.
 
 ### @bark/series
 

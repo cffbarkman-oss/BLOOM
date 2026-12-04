@@ -1,7 +1,7 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "../series-cli.js";
-import { fetchHealth, lagMetricMismatch, parseLagSeries, renderLagReport } from "../lag.js";
+import { fetchHealth, lagLine, lagMetricMismatch, parseLagSeries, renderLagReport, type HealthReading } from "../lag.js";
 import { type Args, fail } from "./shared.js";
 
 async function runLag(server: string, watchSeconds: number, outPath: string, summaryPath: string): Promise<void> {
@@ -22,24 +22,25 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
     return;
   }
   const out = outPath.length > 0 ? outPath : ".bark-lag.jsonl";
-  const points: Array<{ at: string; lagSeconds: number; events: number }> = [];
-  let lastEvents = -1;
+  let current: HealthReading | null = null;
   const run = await sampleFor({
     intervalMs: 5000,
     durationMs: watchSeconds * 1000,
     read: async () => {
-      const reading = await fetchHealth({ server, fetchImpl: (url) => fetch(url) });
-      if (reading.events !== null) lastEvents = reading.events;
-      return reading.lagSeconds;
+      current = null;
+      current = await fetchHealth({ server, fetchImpl: (url) => fetch(url) });
+      return current.lagSeconds;
     },
     onPoint: (point) => {
-      points.push({ at: point.at, lagSeconds: point.value, events: lastEvents });
-      appendFileSync(out, JSON.stringify({ at: point.at, metric: "lag", lagSeconds: point.value, events: lastEvents }) + NL);
-      process.stdout.write(point.at + "  lag " + point.value + "s  events " + lastEvents + NL);
+      // The count and lag are from the same response. An absent count stays
+      // unknown in the text and uses the documented -1 sentinel in JSONL.
+      if (current === null) throw new Error("health reading unavailable");
+      appendFileSync(out, lagLine(current, point.at) + NL);
+      process.stdout.write(point.at + "  lag " + point.value + "s  events " + (current.events ?? "unknown") + NL);
     },
   });
 
-  const samples = points.map((point) => ({ at: point.at, values: { lagSeconds: point.lagSeconds } }));
+  const samples = run.points.map((point) => ({ at: point.at, values: { lagSeconds: point.value } }));
   process.stdout.write(renderLagReport({ summary: summarize(samples, "lagSeconds"), gaps: seriesGaps(samples, 5000), malformed: 0, path: out, expectedIntervalMs: 5000 }) + NL);
   process.stdout.write(runNotes(run));
 }

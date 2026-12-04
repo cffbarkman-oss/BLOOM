@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { encodeBase58 } from "@bark/solana";
+import { encodeBase58, PublicKey } from "@bark/solana";
 import type { SolanaRpc } from "@bark/solana";
-import { fetchFullHolders, aggregateTokenAccounts, TOKEN_2022_PROGRAM_ID } from "../src/full-holders.js";
+import { fetchFullHolders, aggregateTokenAccounts, SPL_TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } from "../src/full-holders.js";
 
 const MINT = "MintA";
 
@@ -36,11 +36,14 @@ test("a Token-2022 account with extension bytes is scanned, not filtered out", a
   Buffer.from(mintBytes).copy(base, 0);
   Buffer.from(ownerBytes).copy(base, 32);
   base.writeBigUInt64LE(123n, 64);
+  base[108] = 1; // initialized
   const extended = Buffer.concat([base, Buffer.alloc(35, 1)]);
+  extended[165] = 2; // Token-2022 Account type
   const rpc = {
     getProgramAccounts: async (programId: string) =>
       programId === TOKEN_2022_PROGRAM_ID
-        ? [{ pubkey: "11111111111111111111111111111111", account: { data: [extended.toString("base64"), "base64"] } }]
+        ? [{ pubkey: "11111111111111111111111111111111", account: { data: [extended.toString("base64"), "base64"],
+          owner: programId, executable: false } }]
         : [],
   } as unknown as SolanaRpc;
   const result = await fetchFullHolders(rpc, encodeBase58(mintBytes));
@@ -63,10 +66,12 @@ test("AUD-141: scan counts distinguish rows seen, decoded, skipped and owners", 
   account.set(mint);
   account.set(owner, 32);
   account.writeBigUInt64LE(10n, 64);
-  const row = { pubkey: "11111111111111111111111111111111", account: { data: [account.toString("base64"), "base64"] } };
+  account[108] = 1;
+  const row = { pubkey: "11111111111111111111111111111111", account: { data: [account.toString("base64"), "base64"],
+    owner: SPL_TOKEN_PROGRAM_ID, executable: false } };
   const rpc = {
     getProgramAccounts: async (programId: string) => programId === TOKEN_2022_PROGRAM_ID
-      ? [{ ...row, account: { data: ["", "base64"] } }]
+      ? [{ ...row, account: { data: ["", "base64"], owner: programId, executable: false } }]
       : [row, { ...row, pubkey: encodeBase58(owner) }],
   } as unknown as SolanaRpc;
   const result = await fetchFullHolders(rpc, encodeBase58(mint));
@@ -79,4 +84,32 @@ test("AUD-141: scan counts distinguish rows seen, decoded, skipped and owners", 
     totalSupply: null,
     holders: [{ owner: encodeBase58(owner), amount: 20n }],
   });
+});
+
+test("AUD-069: a holder scan requires program ownership and initialized account metadata", async () => {
+  const mint = new PublicKey(Buffer.alloc(32, 1));
+  const owner = new PublicKey(Buffer.alloc(32, 2));
+  const base = Buffer.alloc(165);
+  base.set(mint.toBytes());
+  base.set(owner.toBytes(), 32);
+  base.writeBigUInt64LE(10n, 64);
+  base[108] = 1;
+  const bytes = base.toString("base64");
+  // One valid account and ordinary incomplete RPC observations.
+  const rows = [
+    { data: [bytes, "base64"], owner: SPL_TOKEN_PROGRAM_ID, executable: false },
+    { data: [bytes, "base64"] }, // the source omitted program metadata
+    { data: [Buffer.alloc(165).toString("base64"), "base64"], owner: SPL_TOKEN_PROGRAM_ID, executable: false },
+  ].map((account, index) => ({
+    pubkey: new PublicKey(Buffer.alloc(32, index + 3)).toBase58(),
+    account,
+  }));
+  const rpc = {
+    getProgramAccounts: async (programId: string) => programId === SPL_TOKEN_PROGRAM_ID ? rows : [],
+  } as unknown as SolanaRpc;
+  const result = await fetchFullHolders(rpc, mint.toBase58());
+  assert.equal(result.accountsScanned, 3);
+  assert.equal(result.accountsDecoded, 1);
+  assert.equal(result.skipped, 2);
+  assert.deepEqual(result.holders, [{ owner: owner.toBase58(), amount: 10n }]);
 });

@@ -26,40 +26,16 @@ import { issueKey, KeyStore } from "../packages/auth/dist/src/keys.js";
 import { createServer } from "../packages/server/dist/src/server.js";
 import { closeGracefully } from "../packages/server/dist/src/shutdown.js";
 
-function arg(name, fallback) {
-  const index = process.argv.indexOf("--" + name);
-  if (index === -1) return fallback;
-  const value = process.argv[index + 1];
-  return value === undefined || value.startsWith("--") ? fallback : value;
-}
+import { parseServeArgs } from "./serve-args.mjs";
 
-// an unknown flag used to be accepted silently, which is how a documented --store looked like it worked
-const KNOWN_FLAGS = new Set(["port", "data", "interval", "fetcher", "self-test", "venues", "venues-max-age"]);
-const unknownFlags = [];
-for (let index = 2; index < process.argv.length; index += 1) {
-  const argument = process.argv[index];
-  if (argument === "--" || !argument.startsWith("--")) continue;
-  const name = argument.slice(2);
-  if (!KNOWN_FLAGS.has(name)) unknownFlags.push(argument);
-}
-if (unknownFlags.length > 0) {
-  console.error("serve: unknown flag(s): " + unknownFlags.join(", "));
-  console.error("serve: known flags: " + [...KNOWN_FLAGS].map((name) => "--" + name).join(" "));
+let config;
+try {
+  config = parseServeArgs(process.argv.slice(2));
+} catch (error) {
+  console.error("serve: " + error.message);
   process.exit(2);
 }
-
-// A file of venue observations alone cannot supply the registered identity, launch, cost and
-// other page inputs. Do not accept a configuration this launcher cannot display, or invent inputs.
-if (process.argv.includes("--venues") || process.argv.includes("--venues-max-age")) {
-  console.error("serve: venue snapshots unsupported without page registrations; this launcher does not accept --venues or --venues-max-age");
-  process.exit(2);
-}
-
-const selfTest = process.argv.includes("--self-test");
-const port = Number(arg("port", "8080"));
-const dataDir = arg("data", ".bark-data");
-const intervalMs = Number(arg("interval", "3000"));
-const fetcherPath = arg("fetcher", null);
+const { selfTest, port, dataDir, intervalMs, fetcherPath } = config;
 
 mkdirSync(dataDir, { recursive: true });
 const store = new FileEventStore(join(dataDir, "events.jsonl"));

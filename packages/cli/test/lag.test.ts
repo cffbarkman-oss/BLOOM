@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fetchHealth, parseHealth, lagLine, parseLagSeries, renderLagReport } from "../src/lag.js";
 import { summarize, detectGaps } from "@bark/series";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { FIRST_AT, runSeriesWatch } from "./fixtures/series-watch.synthetic.js";
 
 test("a server without an indexer keeps null, not zero", () => {
   const reading = parseHealth({ status: "ok", events: 0, indexer: null });
@@ -99,4 +103,24 @@ test("AUD-090: invalid health measurements remain unavailable, not observed lag 
   }
 });
 
-test.todo("TODO(frontier: F16) AUD-165: CLI lag watch pairs current event count and lag; an unavailable count never inherits a previous count");
+test("AUD-165: CLI lag watch pairs current event count and lag; an unavailable count never inherits a previous count", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-lag-watch-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "lag.synthetic.jsonl");
+  const stdout = runSeriesWatch(["lag", "--server", "https://health.invalid", "--watch", "10", "--out", file], {
+    "https://health.invalid/health": [
+      { status: "ok", events: 42, indexer: { running: true, lagSeconds: 5, runs: 2 } },
+      { status: "ok", indexer: { running: true, lagSeconds: 3, runs: 3 } },
+      { status: "ok", events: 0, indexer: { running: true, lagSeconds: 0, runs: 4 } },
+    ],
+  });
+  assert.deepEqual(parseLagSeries(readFileSync(file, "utf8")), { malformed: 0, samples: [
+    { at: FIRST_AT, lagSeconds: 5, events: 42 },
+    { at: "2026-11-19T15:00:05.000Z", lagSeconds: 3, events: -1 },
+    { at: "2026-11-19T15:00:10.000Z", lagSeconds: 0, events: 0 },
+  ] });
+  assert.match(stdout, /lag 5s  events 42/);
+  assert.match(stdout, /lag 3s  events unknown/);
+  assert.match(stdout, /lag 0s  events 0/);
+  assert.match(stdout, /3 over 10s/);
+});

@@ -9,7 +9,7 @@ script cannot trust.
 | --- | --- |
 | capture | Decode one pump.fun transaction by signature |
 | curve | Read a bonding curve by mint or curve address |
-| holders | Holder concentration from the chain, optionally over every holder |
+| holders | Holder concentration with explicit scan coverage, identity and provenance |
 | prices | Four on-chain SOL/USDC venue prices and the spread between them |
 | launchlab | Graduation progress for a LaunchLab pool, in bps and ppm, with the state and signal |
 | moonshot | Moonshot curve supply and sold share, in bps and ppm |
@@ -21,9 +21,9 @@ script cannot trust.
 | watch | Watch pump.fun launches for N seconds |
 | basis | Venue spot against perp, or venue against a Jupiter route |
 | lag | Sample a server's indexer lag over time |
-| label | The human benchmark pipeline: add, status, export, audit, cost |
-| alerts | Dry-run alert rules against a stored stream, or propose rules from a mint |
-| page | Token facts from a store, plus an optional chart |
+| label | The human benchmark pipeline: add, status, export, audit, cost; add validates the reader schema before append, and cost refuses malformed label files |
+| alerts | Dry-run alert rules against a stored stream, or propose rules from a mint; webhook and Discord preview URLs show origin only |
+| page | Token facts from a store, plus optional HTML and SVG files; JSON mode writes exactly one result to stdout after validation and file writes, with progress on stderr |
 | believe | Render a Believe-style coin page from a recorded coin record |
 | liqalert | Observe a mint's liquidity and alert against the stored baseline; preserve unreadable state unless explicit recovery is requested and a fresh reading is accepted |
 | leaderboard | Rank wallets by realized PnL from a fills file |
@@ -65,8 +65,10 @@ script cannot trust.
 
 **Flags:** --rpc <url> · --full · --fixture <file> · --json
 
-**Exit codes:** 0 computed · 1 no supply
+**Exit codes:** 0 computed · 1 no supply or failed read · 2 invalid input
 **JSON shape:** checked in the CLI harness
+
+--full requests a scan; full and coverage describe achieved coverage, not the request (fullRequested). Complete requires validated scan rows and a match to the separately read supply. Fixtures and largest-account reads are partial; scan counts and owner count are null when not measured. Observation context is unknown (not a same-slot guarantee).
 
 ## prices
 
@@ -158,6 +160,8 @@ script cannot trust.
 **Exit codes:** 0 measured · 1 fetch failed · 2 usage error
 **JSON shape:** checked in the CLI harness
 
+Watch records only usable measurements, each paired with its own observed legs. Unmeasured reads are not written as flat spreads and are counted separately from failures.
+
 ## lag
 
     bark-recon lag --server http://127.0.0.1:8080 --watch 30
@@ -166,13 +170,17 @@ script cannot trust.
 
 **Exit codes:** 0 measured · 1 gate failed · 2 usage error
 
+Watch pairs each lag sample with the event count from that same reading; an absent count prints unknown and is stored as the legacy -1 JSONL sentinel. A measured zero remains zero.
+
 ## label
 
     bark-recon label add <mint> --verdict rug --notes 'price hit zero in four hours'
 
 **Flags:** --file <labels.jsonl> · --store <events.jsonl> · --dataset <file> · --target 200
 
-**Exit codes:** 0 ok · 1 not ready / duplicate · 2 usage error
+**Exit codes:** 0 ok · 1 not ready / duplicate / malformed existing label file · 2 usage error
+
+Invalid label add candidates exit 2; duplicate or malformed existing label files exit 1 without appending. Label cost reports parse problems on stderr and exits 1 without an estimate for malformed rows.
 
 ## alerts
 
@@ -183,14 +191,18 @@ script cannot trust.
 **Exit codes:** 0 ok · 2 usage error
 **JSON shape:** checked in the CLI harness
 
+Discord and generic webhook dry-run previews show HTTPS scheme and host (including nondefault port) only. Request bodies remain available; destination paths, queries, credentials and fragments are omitted.
+
 ## page
 
     bark-recon page <mint> --store events.jsonl --launch launch.json --out chart.svg
 
 **Flags:** --store <file> · --launch <file> · --risks <file> · --holders <file> · --venues-file <file> · --out <svg> · --html <file> · --json
 
-**Exit codes:** 0 ok · 2 usage error
+**Exit codes:** 0 ok · 1 read or artifact write failed · 2 usage or invalid configuration
 **JSON shape:** checked in the CLI harness
+
+JSON output is a single document on stdout after requested artifact writes succeed. HTML and SVG are written only to files; progress goes to stderr in JSON mode. SVG is generated when there are candles.
 
 ## believe
 
@@ -207,7 +219,7 @@ script cannot trust.
 
 **Flags:** --state <file> · --fixture <pairs.json> · --min-drop-bps <n> · --recover-baseline · --json
 
-**Exit codes:** 0 alert or no alert · 1 no pair · 2 usage or unreadable baseline error
+**Exit codes:** 0 alert or no alert · 1 no pair (text and JSON; JSON liquidityUsd and alert are null) · 2 usage, invalid observation or unreadable baseline error
 **JSON shape:** checked in the CLI harness
 
 ## leaderboard

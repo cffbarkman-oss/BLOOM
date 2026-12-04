@@ -41,13 +41,14 @@ async function commandLiqalert(args: Args): Promise<void> {
     } catch (error) {
       fail("liqalert: " + (error instanceof Error ? error.message : String(error)), 2);
     }
+    // An unavailable observation has the same status regardless of rendering.
+    if (usd === null) process.exitCode = 1;
     if (args.json) {
       process.stdout.write(JSON.stringify({ mint, liquidityUsd: usd, alert }, null, 2) + String.fromCharCode(10));
       return;
     }
     if (usd === null) {
       process.stdout.write("no pair for " + mint + String.fromCharCode(10));
-      process.exitCode = 1;
       return;
     }
     process.stdout.write(alert === null ? "no alert: " + mint + " at $" + Math.round(usd) + String.fromCharCode(10) : "alert: " + alert.message + String.fromCharCode(10));

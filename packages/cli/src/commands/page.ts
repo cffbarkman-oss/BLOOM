@@ -7,16 +7,24 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { type Args, fail } from "./shared.js";
 import { assertPlainIntegerTokens, parseExactAmount } from "../exact-amount.js";
 
+// Read explicitly supplied file arguments before any document is written.
+function pageFile(flag: string): string {
+  const index = process.argv.indexOf(flag);
+  if (index < 0) return "";
+  const value = process.argv[index + 1];
+  if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
+    fail("page: " + flag + " requires a file", 2);
+  }
+  return value;
+}
+
 async function runPage(mint: string, storePath: string, outPath: string, json: boolean): Promise<void> {
   if (!existsSync(storePath)) fail("page: no such store: " + storePath, 2);
   const store = new FileEventStore(storePath);
   const trades = store.tradesFor(mint);
   const candles = buildCandles(trades, "1m");
   let launch: LaunchFacts | null = null;
-  const launchPath = process.argv.includes("--launch") ? (process.argv[process.argv.indexOf("--launch") + 1] ?? "") : "";
-  if (process.argv.includes("--launch") && (launchPath.length === 0 || launchPath.startsWith("--"))) {
-    fail("page: --launch requires a config file", 2);
-  }
+  const launchPath = pageFile("--launch");
   if (launchPath.length > 0) {
     if (!existsSync(launchPath)) fail("page: no such launch config: " + launchPath, 2);
     try {
@@ -44,7 +52,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
     }
   }
   let risks = null;
-  const risksPath = process.argv.includes("--risks") ? (process.argv[process.argv.indexOf("--risks") + 1] ?? "") : "";
+  const risksPath = pageFile("--risks");
   if (risksPath.length > 0) {
     if (!existsSync(risksPath)) fail("page: no such risks file: " + risksPath, 2);
     try {
@@ -59,7 +67,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
     }
   }
   let holders = null;
-  const holdersPath = process.argv.includes("--holders") ? (process.argv[process.argv.indexOf("--holders") + 1] ?? "") : "";
+  const holdersPath = pageFile("--holders");
   if (holdersPath.length > 0) {
     if (!existsSync(holdersPath)) fail("page: no such holders file: " + holdersPath, 2);
     try {
@@ -75,17 +83,10 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   }
   const facts = summarisePage(trades, candles, launch, risks, holders);
   const summary = summariseCandles(candles);
-  if (json) {
-    process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary }, null, 2) + String.fromCharCode(10));
-  } else {
-    process.stdout.write(renderPageFacts(facts, mint, storePath) + String.fromCharCode(10) + String.fromCharCode(10));
-    if (candles.length > 0) process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));
-  }
   // the venue snapshot is optional: without it the page is the same document it was before
-  const venuesAt = process.argv.indexOf("--venues-file");
+  const venuePath = pageFile("--venues-file");
   let venueView: { venues: import("@bark/venues").DexVenueSummary[]; spread: import("@bark/venues").DexSpread | null } | null = null;
-  if (venuesAt >= 0) {
-    const venuePath = process.argv[venuesAt + 1] ?? "";
+  if (venuePath.length > 0) {
     try {
       const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(venuePath, "utf8")), mint);
       const summary = summariseDexVenues(parsed.pairs);
@@ -94,8 +95,8 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
       fail("page: could not read venues: " + (error instanceof Error ? error.message : String(error)), 2);
     }
   }
-  const htmlAt = process.argv.indexOf("--html");
-  const htmlPath = htmlAt >= 0 ? (process.argv[htmlAt + 1] ?? "") : "";
+  const htmlPath = pageFile("--html");
+  const progress: string[] = [];
   if (htmlPath.length > 0) {
     const html = renderPageHtml({
       facts,
@@ -108,20 +109,24 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
       generatedAt: new Date().toISOString(),
     });
     writeFileSync(htmlPath, html);
-    process.stdout.write("wrote " + htmlPath + " (" + html.length + " bytes)" + String.fromCharCode(10));
+    progress.push("wrote " + htmlPath + " (" + html.length + " bytes)" + String.fromCharCode(10));
   }
   if (outPath.length > 0 && candles.length > 0) {
     writeFileSync(outPath, renderCandlesSvg(candles));
-    process.stdout.write("wrote " + outPath + " (" + candles.length + " candle(s))" + String.fromCharCode(10));
+    progress.push("wrote " + outPath + " (" + candles.length + " candle(s))" + String.fromCharCode(10));
   }
+  // Do not emit a success result before validation and all requested writes finish.
+  if (json) {
+    process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary }, null, 2) + String.fromCharCode(10));
+  } else {
+    process.stdout.write(renderPageFacts(facts, mint, storePath) + String.fromCharCode(10) + String.fromCharCode(10));
+    if (candles.length > 0) process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));
+  }
+  for (const message of progress) (json ? process.stderr : process.stdout).write(message);
 }
 
 async function commandPage(args: Args): Promise<void> {
-    const valueOf = (flag: string): string => {
-      const index = process.argv.indexOf(flag);
-      return index >= 0 ? (process.argv[index + 1] ?? "") : "";
-    };
-    await runPage(args.target, valueOf("--store").length > 0 ? valueOf("--store") : ".bark-data/events.jsonl", valueOf("--out"), args.json);
+    await runPage(args.target, pageFile("--store") || ".bark-data/events.jsonl", pageFile("--out"), args.json);
     return;
   }
 

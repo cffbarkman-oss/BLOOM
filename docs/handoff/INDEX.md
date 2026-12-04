@@ -67,4 +67,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-41](wave3-41-frontier-boundary-gate.md) | 2026-12-04 | `c414511` | 2,584 / 2,498 / 86 / 0 | None recorded |
 | [wave3-42](wave3-42-health-store-freshness.md) | 2026-12-04 | `163f1df` | 2,599 / 2,513 / 86 / 0 | None recorded |
 | [wave3-43](wave3-43-server-surface-tokenpage.md) | 2026-12-04 | `c8878f5` | 2,618 / 2,532 / 86 / 0 | None recorded |
-| [wave3-44](wave3-44-cli-exact-inputs.md) | 2026-12-04 | `Prompt: wave3-44` | 2,652 / 2,566 / 86 / 0 | None recorded |
+| [wave3-44](wave3-44-cli-exact-inputs.md) | 2026-12-04 | `a50da03` | 2,652 / 2,566 / 86 / 0 | None recorded |
+| [wave3-45](wave3-45-cli-lows.md) | 2026-12-04 | `Prompt: wave3-45` | 2,663 / 2,585 / 78 / 0 | None recorded |

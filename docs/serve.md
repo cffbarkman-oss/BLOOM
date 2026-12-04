@@ -7,6 +7,10 @@ but nothing wired them together, so "deploy the read path" meant assembling them
 node scripts/serve.mjs --data .bark-data --port 8080
 ~~~
 
+All startup flags are validated before opening the data store or starting services. Missing values,
+unknown/duplicate flags and out-of-range numeric options exit 2. Port 0 explicitly requests an
+ephemeral port. See [serve flags](serve-flags.md) for the accepted values.
+
 ---
 
 ## Three parts, one process
