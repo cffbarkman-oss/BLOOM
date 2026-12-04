@@ -18,6 +18,7 @@ import { dirname } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { canonicalEventId, compareEvents, mergeReplayOccurrence, validateEvent, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
 import type { Trade } from "@bark/chart";
+import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
 import { appendGapJournal, clearPendingMarker, isRecord, isSlot, readGapJournal, readPendingMarker,
   replacePendingMarker, unknownIntervals, type HistoryGap, type HistoryStatus } from "./history.js";
 export type { HistoryGap, HistoryGapReason, HistoryStatus, UnknownInterval } from "./history.js";
@@ -26,6 +27,14 @@ export interface AppendResult {
   added: number;
   duplicates: number;
 }
+
+export interface EventStoreTelemetry {
+  logger?: Logger;
+  metrics?: ObservabilityMetrics;
+}
+
+type StoreOperation = "load" | "recover" | "append" | "decode_failures" | "history_gaps" | "pending_batch" | "clear_pending" | "history_status";
+type StoreEvent = "write-failed" | "read-failed" | "poisoned" | "recovered";
 
 /** Identifies a transaction to refetch/redecode, not a trade or an on-chain failure. */
 export interface DecodeFailure {
@@ -86,6 +95,10 @@ export class FileEventStore {
   private events: EventEnvelope[];
   private readonly eventsById: Map<string, EventEnvelope>;
   private writeUncertain = false;
+  private readonly logger: Logger;
+  private readonly metrics: ObservabilityMetrics;
+  private readonly failedWrites = new Set<StoreOperation>();
+  private sidecarMalformedRows = 0;
   private malformedRows = 0;
   private malformedExtent = false;
   private readonly problemSlots = new Set<number>();
@@ -99,16 +112,68 @@ export class FileEventStore {
    */
   private readonly tradesByMint: Map<string, EventEnvelope[]>;
 
-  constructor(path: string) {
+  constructor(path: string, telemetry: EventStoreTelemetry = {}) {
     this.path = path;
+    this.logger = telemetry.logger ?? createLogger("event-store");
+    this.metrics = telemetry.metrics ?? observabilityMetrics;
     this.events = [];
     this.eventsById = new Map();
     this.tradesByMint = new Map();
     if (existsSync(path)) {
-      const content = readFileSync(path, "utf8");
-      this.load(content);
-      // Defer tail recovery until the next append so read-only opens remain read-only.
-      this.writeUncertain = content.length > 0 && !content.endsWith("\n");
+      try {
+        const content = readFileSync(path, "utf8");
+        this.load(content);
+        // Defer tail recovery until the next append so read-only opens remain read-only.
+        this.writeUncertain = content.length > 0 && !content.endsWith("\n");
+      } catch (error) {
+        this.observe("read-failed", "load");
+        throw error;
+      }
+      if (this.writeUncertain || this.malformedRows > 0 || this.conflictingOccurrences.size > 0) {
+        this.observe("poisoned", "load", { malformedRows: this.malformedRows, conflicts: this.conflictingOccurrences.size });
+      }
+    }
+  }
+
+  /** Diagnostics are aggregate, best-effort, and never include paths, rows or exception text. */
+  private observe(event: StoreEvent, operation: StoreOperation, counts: Record<string, number> = {}): void {
+    try { void Promise.resolve(this.metrics.store("event", event)).catch(() => {}); } catch {}
+    try {
+      void Promise.resolve(this.logger.log(
+        event === "recovered" ? "info" : event === "poisoned" ? "warn" : "error",
+        "store." + event.replace("-", "_"), { store: "event", operation, ...counts },
+      )).catch(() => {});
+    } catch {}
+  }
+
+  private attemptWrite(operation: StoreOperation, write: () => void): void {
+    try {
+      write();
+    } catch (error) {
+      this.failedWrites.add(operation);
+      this.observe("write-failed", operation);
+      if (this.writeUncertain) this.observe("poisoned", operation);
+      throw error;
+    }
+    const wasFailed = this.failedWrites.delete(operation);
+    if (operation === "recover") {
+      this.failedWrites.delete("append");
+      this.observe("recovered", operation);
+    } else if (wasFailed) {
+      this.observe("recovered", operation);
+    }
+  }
+
+  /** Health of the local observed read/write view, not a chain completeness attestation. */
+  healthState(history?: HistoryStatus): "ok" | "degraded" | "unknown" {
+    if (this.writeUncertain || this.failedWrites.size > 0) return "degraded";
+    try {
+      const observed = history ?? this.historyStatus();
+      return this.malformedRows > 0 || this.conflictingOccurrences.size > 0 || observed.malformedRows > 0 || observed.conflicts > 0
+        ? "degraded" : "ok";
+    } catch {
+      this.observe("read-failed", "history_status");
+      return "degraded";
     }
   }
 
@@ -211,7 +276,7 @@ export class FileEventStore {
    * are rejected before deduplication on load, and malformed typed appends mark history unknown.
    * Conflicts are recorded separately and do not overwrite the prior observation. */
   append(incoming: EventEnvelope[]): AppendResult {
-    if (this.writeUncertain) this.recoverWrite();
+    if (this.writeUncertain) this.attemptWrite("recover", () => this.recoverWrite());
     const staged = new Map<string, EventEnvelope>();
     const writes: EventEnvelope[] = [];
     const conflicts: HistoryGap[] = [];
@@ -245,15 +310,24 @@ export class FileEventStore {
     }
     // A failed diagnostic append must fail the operation rather than conceal the conflict.
     this.recordHistoryGaps(conflicts);
+    if (conflicts.length > 0) {
+      this.observe("poisoned", "history_gaps", { conflicts: new Set(conflicts.map(gap => gap.occurrenceId)).size });
+    }
     if (writes.length > 0) {
-      mkdirSync(dirname(this.path), { recursive: true });
-      const content = writes.map((event) => encode(event) + "\n").join("");
-      this.writeUncertain = true;
-      appendFileSync(this.path, content, "utf8");
-      this.writeUncertain = false;
+      this.attemptWrite("append", () => {
+        mkdirSync(dirname(this.path), { recursive: true });
+        const content = writes.map((event) => encode(event) + "\n").join("");
+        this.writeUncertain = true;
+        appendFileSync(this.path, content, "utf8");
+        this.writeUncertain = false;
+      });
+      const malformedBefore = this.malformedRows;
       for (const event of writes) {
         if (!envelope(event)) this.malformed(event);
         this.publish(event);
+      }
+      if (this.malformedRows > malformedBefore) {
+        this.observe("poisoned", "append", { malformedRows: this.malformedRows });
       }
     }
     return { added, duplicates };
@@ -261,11 +335,15 @@ export class FileEventStore {
 
   /** Preserve compatibility with the original AUD-150 decoder quarantine sidecar. */
   recordDecodeFailures(failures: readonly DecodeFailure[]): void {
-    appendGapJournal(this.path + ".decode-failures.jsonl", failures);
+    if (failures.length > 0) {
+      this.attemptWrite("decode_failures", () => appendGapJournal(this.path + ".decode-failures.jsonl", failures));
+    }
   }
 
   recordHistoryGaps(gaps: readonly HistoryGap[]): void {
-    appendGapJournal(this.path + ".history-gaps.jsonl", gaps);
+    if (gaps.length > 0) {
+      this.attemptWrite("history_gaps", () => appendGapJournal(this.path + ".history-gaps.jsonl", gaps));
+    }
   }
 
   /** Mark fetched work before attempting decode/write. On restart, any prior marker is unknown
@@ -279,11 +357,11 @@ export class FileEventStore {
       source: gaps[0]!.source, slot: null, reason: "unpersisted-batch",
     });
     this.recordHistoryGaps(preserved);
-    replacePendingMarker(path, gaps);
+    this.attemptWrite("pending_batch", () => replacePendingMarker(path, gaps));
   }
 
   clearPendingBatch(): void {
-    clearPendingMarker(this.path + ".pending.json");
+    this.attemptWrite("clear_pending", () => clearPendingMarker(this.path + ".pending.json"));
   }
 
   /** Aggregate-only status: never expose raw signatures/diagnostic payloads to the HTTP surface. */
@@ -299,6 +377,11 @@ export class FileEventStore {
       readPendingMarker(this.path + ".pending.json"),
       { gaps: additionalGaps, malformedRows: 0 },
     ];
+    const sidecarMalformedRows = evidence.reduce((sum, item) => sum + item.malformedRows, 0);
+    if (sidecarMalformedRows > 0 && sidecarMalformedRows !== this.sidecarMalformedRows) {
+      this.observe("poisoned", "history_status", { malformedRows: sidecarMalformedRows });
+    }
+    this.sidecarMalformedRows = sidecarMalformedRows;
     for (const item of evidence) {
       malformedRows += item.malformedRows;
       if (item.malformedRows > 0) unknownExtent = true;

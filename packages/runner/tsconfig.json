@@ -10,6 +10,7 @@
     { "path": "../stream" },
     { "path": "../chart" },
     { "path": "../tokenpage" },
-    { "path": "../indexer" }
+    { "path": "../indexer" },
+    { "path": "../telemetry" }
   ]
 }

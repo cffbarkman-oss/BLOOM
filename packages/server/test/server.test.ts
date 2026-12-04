@@ -19,7 +19,19 @@ let base = "";
 // a trade-scoped key and a read-only one, issued once for the suite
 const tradeKey = issueKey({ scopes: ["read", "trade"], label: "suite", now: 1 });
 const readKey = issueKey({ scopes: ["read"], label: "suite-read", now: 1 });
+const adminKey = issueKey({ scopes: ["admin"], label: "suite-admin", now: 1 });
+const otherAdminKey = issueKey({ scopes: ["admin"], label: "suite-admin-other", now: 1 });
 const records: Array<{ route: string; status: number }> = [];
+
+function withMetricsEnabled<T>(create: () => T): T {
+  const prior = process.env.BARK_METRICS_ENABLED;
+  process.env.BARK_METRICS_ENABLED = "1";
+  try { return create(); }
+  finally {
+    if (prior === undefined) delete process.env.BARK_METRICS_ENABLED;
+    else process.env.BARK_METRICS_ENABLED = prior;
+  }
+}
 
 before(async () => {
   const store = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-server-")), "events.jsonl"));
@@ -34,7 +46,7 @@ before(async () => {
     { mint: MINT, price: 1.5, baseSize: 10n, quoteSize: 15n, quoteMint: UNREGISTERED },
   ]);
 
-  const keys = new KeyStore([tradeKey.record, readKey.record]);
+  const keys = new KeyStore([tradeKey.record, readKey.record, adminKey.record, otherAdminKey.record]);
   const pages = new Map([
     [
       MINT,
@@ -48,13 +60,13 @@ before(async () => {
       },
     ],
   ]);
-  server = createServer({
+  server = withMetricsEnabled(() => createServer({
     store,
     pages,
     keys,
     now: () => 1_700_000_000,
     sink: (record) => records.push({ route: record.route, status: record.status }),
-  });
+  }));
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("no port");
@@ -70,11 +82,11 @@ function rateLimitFixture(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "bark-rate-limit-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   let at = 1_000;
-  const own = createServer({
+  const own = withMetricsEnabled(() => createServer({
     store: new FileEventStore(join(dir, "events.jsonl")),
-    keys: new KeyStore([readKey.record, tradeKey.record]),
+    keys: new KeyStore([readKey.record, tradeKey.record, adminKey.record, otherAdminKey.record]),
     now: () => at,
-  });
+  }));
   return {
     setTime: (time: number) => { at = time; },
     get(path: string, authorization?: string) {
@@ -122,16 +134,17 @@ test("public route templates share a budget across parameter values", (t) => {
 
 test("authenticated budgets belong to a verified caller and route, not anonymous requests", (t) => {
   const fixture = rateLimitFixture(t);
+  const admin = "Bearer " + adminKey.key;
+  const other = "Bearer " + otherAdminKey.key;
   const reader = "Bearer " + readKey.key;
-  const other = "Bearer " + tradeKey.key;
   assert.deepEqual(fixture.get("/metrics"), { status: 401, limit: "60", remaining: "59", reset: "1060" });
   assert.deepEqual(fixture.get("/health"), { status: 200, limit: "600", remaining: "599", reset: "1060" });
-  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "59", reset: "1060" });
+  assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "59", reset: "1060" });
   assert.deepEqual(fixture.get("/metrics", other), { status: 200, limit: "60", remaining: "59", reset: "1060" });
   assert.deepEqual(fixture.get("/orders/example", reader), { status: 501, limit: "120", remaining: "119", reset: "1060" });
-  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "58", reset: "1060" });
+  assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "58", reset: "1060" });
   fixture.setTime(1_060);
-  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "59", reset: "1120" });
+  assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "59", reset: "1120" });
 });
 
 test("launchpad and market responses follow the same route quota and clock contract", async (t) => {
@@ -808,18 +821,17 @@ test("one key exhausting its window does not silence another", async () => {
   assert.notEqual(other.status, 429);
 });
 
-test("metrics expose per-route counts and percentiles to a key holder", async () => {
+test("metrics expose per-route counts and latency histograms to an admin key holder", async () => {
   const response = await fetch(base + "/metrics", {
-    headers: { authorization: "Bearer " + readKey.key },
+    headers: { authorization: "Bearer " + adminKey.key },
   });
   assert.equal(response.status, 200);
-  const body = (await response.json()) as {
-    total: number;
-    byRoute: Record<string, { count: number; errors: number }>;
-  };
-  assert.ok(body.total >= 1);
-  assert.ok(body.byRoute["/health"], "the health route has been called by earlier tests");
-  assert.ok(body.byRoute["/health"]!.count >= 1);
+  assert.equal(response.headers.get("content-type"), "text/plain; version=0.0.4; charset=utf-8");
+  const body = await response.text();
+  assert.match(body, /# TYPE bark_http_requests_total counter/);
+  assert.match(body, /bark_http_requests_total\{route="\/health",status_class="2xx"\} [1-9]\d*/);
+  assert.match(body, /# TYPE bark_http_request_duration_seconds histogram/);
+  assert.match(body, /bark_http_request_duration_seconds_count\{route="\/health"\} [1-9]\d*/);
 });
 
 test("metrics are not served without a key", async () => {

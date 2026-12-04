@@ -8,3 +8,5 @@
 
 export * from "./spans.js";
 export * from "./percentiles.js";
+export * from "./logger.js";
+export * from "./observability.js";

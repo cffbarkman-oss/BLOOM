@@ -21,6 +21,10 @@ node scripts/serve.mjs --data .bark-data --port 8080
 `getSignaturesForAddress` yet; inventing one here would ship untested code on the money path. So the
 fetcher is supplied (`--fetcher ./f.mjs` exporting `fetchBatch()` and `decode(tx)`), and without it
 **`/health` honestly reports `indexer: null`** rather than pretending the pipeline is idle-and-fine.
+The optional projection component also reports unknown when no observer is injected.
+The Prometheus scrape is disabled unless `BARK_METRICS_ENABLED=1` and
+a verified admin key is supplied. See [observability](observability.md) for
+local JSON logging, privacy boundaries, metric labels, and the runbook.
 
 ---
 

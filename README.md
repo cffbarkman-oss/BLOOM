@@ -55,7 +55,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/harness](packages/harness) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | none |
 | [@bark/indexer](packages/indexer) | Reference indexer: RPC transactions in, @bark/stream events out. | @bark/stream |
 | [@bark/integration](packages/integration) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues |
-| [@bark/labels](packages/labels) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | none |
+| [@bark/labels](packages/labels) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | @bark/telemetry |
 | [@bark/launch](packages/launch) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | none |
 | [@bark/ledger](packages/ledger) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | @bark/frontier |
 | [@bark/lifecycle](packages/lifecycle) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | @bark/frontier |
@@ -67,20 +67,20 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/paper](packages/paper) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | @bark/frontier |
 | [@bark/pnl](packages/pnl) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | none |
 | [@bark/project](packages/project) | Launchpad project domain, structural validation and append-only repositories. | none |
-| [@bark/projection](packages/projection) | Synthetic project/discovery replay and opt-in read-only RPC observations. | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence |
+| [@bark/projection](packages/projection) | Synthetic project/discovery replay and opt-in read-only RPC observations. | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry |
 | [@bark/pumpfun](packages/pumpfun) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | @bark/solana |
 | [@bark/pumpswap](packages/pumpswap) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | @bark/solana |
 | [@bark/quote](packages/quote) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | @bark/frontier |
 | [@bark/rewards](packages/rewards) | Cashback tiers, multi-level referral splits and milestone creator fees. | none |
 | [@bark/rpc](packages/rpc) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | @bark/solana |
-| [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage |
+| [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage |
 | [@bark/series](packages/series) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | none |
 | [@bark/server](packages/server) | HTTP server implementing the @bark/api read routes over the file store. | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging |
 | [@bark/simulate](packages/simulate) | Sell-path simulation: build the request, classify the result, decide honeypot. | none |
 | [@bark/solana](packages/solana) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | none |
 | [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |
 | [@bark/support](packages/support) | Offline support cases, append-only history, evidence references and response targets. | @bark/project, @bark/frontier |
-| [@bark/telemetry](packages/telemetry) | Order timing spans and percentile summaries: measuring the latency users feel. | none |
+| [@bark/telemetry](packages/telemetry) | Order timing, redacted structured logs, and bounded in-process operational metrics. | @bark/api, @bark/support |
 | [@bark/tokenpage](packages/tokenpage) | The token page view-model: one typed object every surface renders. | @bark/chart |
 | [@bark/txbuilder](packages/txbuilder) | Instruction encoding for a Bark launch: create, configure, fund. | none |
 | [@bark/venues](packages/venues) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | @bark/solana |
@@ -126,7 +126,7 @@ npm run build
 npm test
 ~~~
 
-All 2439 tests run offline. No API keys, no RPC endpoint, no network.
+All 2475 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

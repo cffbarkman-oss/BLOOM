@@ -10,7 +10,7 @@
  */
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { apiError, decodeCursor, isExhausted, mapRequestError, matchRoute, paginate, rateLimitHeaders, type RequestFailureCode } from "@bark/api";
+import { apiError, decodeCursor, isExhausted, mapRequestError, matchRoute, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
@@ -26,6 +26,9 @@ import { readIntel, type IntelOptions } from "./routes/intel/read.js";
 import { createSocialHandler, type SocialOptions } from "./routes/social/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter } from "./rate-limit.js";
+import { createLogger, newRequestId, currentRequestId, withRequestId, observabilityMetrics,
+  type Logger, type ObservabilityMetrics, type PipelineHealth } from "@bark/telemetry";
+import { healthSnapshot } from "./health.js";
 
 /**
  * What a caller must supply for a token page, plus whether risk was actually checked.
@@ -60,8 +63,12 @@ export interface ServerOptions {
   now?: () => number;
   /** Best-effort observer after response completion. Throwing or rejecting cannot fail a request. */
   sink?: (record: RequestRecord) => void;
-  /** Route counters and percentile summaries; defaults to a fresh in-memory collector. */
+  /** Legacy process-local route counts and percentile snapshots (not exposed on HTTP). */
   metrics?: ServerMetrics;
+  /** Structured log sink. By default a local JSON logger; no vendor connection. */
+  logger?: Logger;
+  /** Shared Prometheus collector; defaults to the process-local registry. */
+  observability?: ObservabilityMetrics;
   /**
    * Issued keys. Absent means no gated route can succeed, and the 401 says so rather than pretending
    * the credential was wrong - a deployment with no keys cannot be logged into by guessing.
@@ -74,6 +81,8 @@ export interface ServerOptions {
    * writer), and health says null rather than reporting a healthy pipeline it cannot see.
    */
   indexer?: { status(): SchedulerStatus };
+  /** Optional projection health observer. Absence or missing observations are unknown. */
+  pipeline?: { status(): PipelineHealth };
   /**
    * Persisted orders, when this process has a store. Absent means the order route answers 501 with
    * that reason rather than 404 - "no store here" and "no such order" are different facts.
@@ -97,8 +106,10 @@ interface RouteContext {
   pages: Map<string, PageRegistration>;
   venueSnapshots: Map<string, { venues: import("@bark/tokenpage").VenueRow[]; spread: import("@bark/tokenpage").PageHtmlView["spread"]; capturedAt: string }>;
   now: number;
-  metrics: ServerMetrics;
+  observability: ObservabilityMetrics;
+  metricsEnabled: boolean;
   indexer: { status(): SchedulerStatus } | null;
+  pipeline: { status(): PipelineHealth } | null;
 }
 
 /** Bigints become strings: JSON has no integer wide enough for lamports. */
@@ -144,8 +155,22 @@ function observe(observer: () => unknown): void {
   }
 }
 
+const ERROR_CODES: ReadonlySet<string> = new Set<ErrorCode>([
+  "bad_request", "unauthorized", "not_found", "rate_limited", "invalid_cursor",
+  "upstream_unavailable", "not_implemented", "mode-mismatch", "secret-fields-forbidden",
+  "frontier-pending", "idempotency-conflict", "reconciliation-required", "internal",
+]);
+const responseErrors = new WeakMap<ServerResponse, string>();
+
 function json(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
   const payload = JSON.stringify(body, replacer);
+  if (status >= 400) {
+    // Only known public codes, never error.message, a provider reason or a response body.
+    observe(() => {
+      const code: unknown = JSON.parse(payload)?.error?.code;
+      responseErrors.set(res, typeof code === "string" && ERROR_CODES.has(code) ? code : "unknown");
+    });
+  }
   res.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "content-length": Buffer.byteLength(payload),
@@ -167,26 +192,38 @@ export function createServer(options: ServerOptions): Server {
   const limiter = createRateLimiter(now());
 
   const metrics = options.metrics ?? createMetrics();
+  const logger = options.logger ?? createLogger("server");
+  const observability = options.observability ?? observabilityMetrics;
+  // Exact opt-in, read at construction. Nothing exposes the scrape by default.
+  const metricsEnabled = process.env.BARK_METRICS_ENABLED === "1";
   const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute);
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
   const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute);
 
   let inFlight = 0;
 
-  const server = createHttpServer((req, res) => {
+  const server = createHttpServer((req, res) => withRequestId(newRequestId(), () => {
     inFlight += 1;
-    res.on("close", () => {
-      inFlight -= 1;
-    });
     const startedAt = performance.now();
-    const requestId = "req-" + Math.random().toString(36).slice(2, 10);
-    const method = req.method ?? "GET";
+    const requestId = currentRequestId()!;
+    // The HTTP method is also untrusted input. Keep only methods in our route table.
+    const method = req.method === "GET" || req.method === "POST" ? req.method : "<other>";
     let route = UNMATCHED_ROUTE;
     let status = 200;
+    let started = false;
+    let finished = false;
+    let sentHeaders = false;
     let at = Date.now() / 1000;
     let headers: Record<string, string> = {};
+    const start = () => {
+      if (started) return;
+      started = true;
+      observe(() => logger.log("info", "request.start", { method, route }));
+    };
     const fail = (code: RequestFailureCode = "internal") => {
+      start();
       if (res.headersSent) {
+        responseErrors.set(res, code);
         res.destroy();
         return;
       }
@@ -196,21 +233,44 @@ export function createServer(options: ServerOptions): Server {
 
     const originalWriteHead = res.writeHead.bind(res);
     res.writeHead = ((code: number, ...rest: unknown[]) => {
+      start();
       status = code;
+      const index = typeof rest[0] === "string" ? 1 : 0;
+      const provided = rest[index];
+      rest[index] = Array.isArray(provided)
+        ? [...provided, "x-request-id", requestId]
+        : { ...(provided as Record<string, unknown> | undefined), "x-request-id": requestId };
+      sentHeaders = true;
       return (originalWriteHead as unknown as (...args: unknown[]) => ServerResponse)(code, ...rest);
     }) as typeof res.writeHead;
 
-    res.on("finish", () => {
+    const end = (outcome: "finished" | "aborted") => withRequestId(requestId, () => {
+      if (finished) return;
+      finished = true;
+      start();
+      const durationMs = performance.now() - startedAt;
+      const errorCode = responseErrors.get(res) ?? (outcome === "aborted" ? "aborted" : status >= 400 ? "unknown" : null);
+      observe(() => logger.log(status >= 500 ? "error" : status >= 400 || outcome === "aborted" ? "warn" : "info",
+        "request.end", { method, route, status: sentHeaders ? status : null, durationMs, errorCode, outcome }));
+      // Aborts have observed duration but no completed HTTP status.
+      observe(() => observability.request(route, outcome === "finished" ? status : Number.NaN, durationMs));
+      // Preserve legacy completion-observer semantics.
+      if (outcome === "aborted") return;
       const record: RequestRecord = Object.freeze({
         requestId,
         method,
         route,
         status,
-        durationMs: performance.now() - startedAt,
+        durationMs,
         at: at * 1000,
       });
       observe(() => metrics.record(record));
       observe(() => options.sink?.(record));
+    });
+    res.on("finish", () => end("finished"));
+    res.on("close", () => {
+      inFlight -= 1;
+      end("aborted");
     });
 
     try {
@@ -231,6 +291,7 @@ export function createServer(options: ServerOptions): Server {
       const match = matchRoute(method as "GET" | "POST", url.pathname);
       // Reuse the already matched route for the observer. Never parse request data again on finish.
       route = match?.route.path ?? UNMATCHED_ROUTE;
+      start();
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
@@ -259,6 +320,7 @@ export function createServer(options: ServerOptions): Server {
       // Verify once, before selecting the caller's quota. Rejected credentials remain anonymous.
       let keyId: string | null = null;
       let authError: string | null = null;
+      let authStatus = 401;
       if (match?.route.auth === "key") {
         if (options.keys === undefined) {
           authError = "no API keys are configured on this server, so no key can be accepted";
@@ -268,16 +330,21 @@ export function createServer(options: ServerOptions): Server {
             authError = "authorization header is " + parsed.reason;
           } else {
             // writes need trade scope; reads need only read
-            const requiredScope: Scope = match.route.intelScope ?? (method === "POST" ? "trade" : "read");
+            const requiredScope: Scope = match.route.requiredScope ?? match.route.intelScope ?? (method === "POST" ? "trade" : "read");
             const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
             if (verified.ok) keyId = verified.key.id;
-            else authError = "key " + verified.reason;
+            else {
+              authError = "key " + verified.reason;
+              // A valid key without the explicit administrative grant is forbidden.
+              if (match.route.requiredScope === "admin" && verified.reason === "insufficient-scope") authStatus = 403;
+            }
           }
         }
       }
 
       const state = limiter.consumeRoute(match, keyId, at);
-      headers = { ...rateLimitHeaders(state), ...(match?.route.intelScope !== undefined ? { "cache-control": "no-store" } : {}) };
+      headers = { ...rateLimitHeaders(state), ...(match?.route.intelScope !== undefined ||
+        match?.route.requiredScope === "admin" ? { "cache-control": "no-store" } : {}) };
       if (isExhausted(state)) {
         tooManyRequests(res, requestId, headers);
         return;
@@ -288,7 +355,7 @@ export function createServer(options: ServerOptions): Server {
       }
 
       if (authError !== null) {
-        json(res, 401, apiError("unauthorized", authError, requestId), headers);
+        json(res, authStatus, apiError("unauthorized", authError, requestId), headers);
         return;
       }
       if (match.invalidParams) {
@@ -311,8 +378,10 @@ export function createServer(options: ServerOptions): Server {
         pages,
         venueSnapshots,
         now: at,
-        metrics,
+        observability,
+        metricsEnabled,
         indexer: options.indexer ?? null,
+        pipeline: options.pipeline ?? null,
         orders: options.orders ?? null,
         labels: options.labels ?? null,
       };
@@ -320,7 +389,7 @@ export function createServer(options: ServerOptions): Server {
     } catch {
       fail();
     }
-  });
+  }));
 
   // graceful shutdown waits on this; see shutdown.ts
   // configurable so a test can simulate a stuck request without a second server implementation
@@ -332,42 +401,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   const { res, url, params, store } = ctx;
 
   if (path === "/health") {
-    const indexerStatus = ctx.indexer?.status() ?? null;
-    const history = indexerStatus?.history ?? store.historyStatus();
-    const knownCoverageProblem = history.unknownExtent || history.unknownIntervals.length > 0 ||
-      history.malformedRows > 0 || history.conflicts > 0 || history.quarantined > 0;
-    const lagSeconds =
-      indexerStatus?.lastSuccessAt == null
-        ? null
-        : Math.max(0, Math.floor(ctx.now - indexerStatus.lastSuccessAt / 1000));
-    json(
-      res,
-      200,
-      {
-        status: knownCoverageProblem || (indexerStatus !== null && indexerStatus.consecutiveFailures > 0) ? "degraded" : "ok",
-        events: store.size(),
-        // Successful polling and liveness are distinct from complete or canonical history.
-        history,
-        lastEventAt: store.lastEvent()?.blockTime ?? null,
-        // null means "no indexer here", not "indexer healthy": the two must not look alike
-        indexer:
-          indexerStatus === null
-            ? null
-            : {
-                running: indexerStatus.running,
-                runs: indexerStatus.runs,
-                consecutiveFailures: indexerStatus.consecutiveFailures,
-                lastSuccessAt: indexerStatus.lastSuccessAt,
-                lagSeconds,
-                // Only the failure indicator is public, never the scheduler diagnostic.
-                lastError: indexerStatus.lastError == null ? null : "internal",
-                // the pipeline's own diagnostics, where an operator looks first
-                lastBatch: indexerStatus.lastBatch,
-                pendingTransactions: indexerStatus.pendingTransactions ?? null,
-              },
-      },
-      headers,
-    );
+    json(res, 200, healthSnapshot({ store, indexer: ctx.indexer, pipeline: ctx.pipeline, now: ctx.now }),
+      { ...headers, "cache-control": "no-store" });
     return;
   }
 
@@ -413,8 +448,15 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   }
 
   if (path === "/metrics") {
-    // counts and percentiles, from the same collector the request sink writes to
-    json(res, 200, ctx.metrics.snapshot(), headers);
+    if (!ctx.metricsEnabled) {
+      json(res, 404, apiError("not_found", "metrics are disabled", requestId), headers);
+      return;
+    }
+    const payload = ctx.observability.exposition();
+    res.writeHead(200, { ...headers, "content-type": "text/plain; version=0.0.4; charset=utf-8",
+      "content-length": Buffer.byteLength(payload), "cache-control": "no-store",
+      "x-content-type-options": "nosniff" });
+    res.end(payload);
     return;
   }
 

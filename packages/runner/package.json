@@ -17,6 +17,7 @@
     "@bark/chart": "0.1.0",
     "@bark/indexer": "0.1.0",
     "@bark/stream": "0.1.0",
+    "@bark/telemetry": "0.1.0",
     "@bark/tokenpage": "0.1.0"
   }
 }

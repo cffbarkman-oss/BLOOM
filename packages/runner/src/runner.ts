@@ -10,6 +10,8 @@ import { buildCandles } from "@bark/chart";
 import type { Candle, Marker } from "@bark/chart";
 import { indexTransactions, type IndexStats, type RpcTransaction, type TradeDecoder } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
+import { createLogger, currentRequestId, newRequestId, observabilityMetrics, withRequestId,
+  type Logger, type ObservabilityMetrics } from "@bark/telemetry";
 import { composeTokenPage, type TokenPage } from "@bark/tokenpage";
 import type {
   Concentration,
@@ -69,6 +71,9 @@ export interface RunResult {
 export interface RunOptions {
   /** Total decoder attempts per transaction before quarantine. Defaults to two. */
   maxDecodeAttempts?: number;
+  /** Optional isolated observers; by default all local operations share the process registry. */
+  logger?: Logger;
+  metrics?: ObservabilityMetrics;
 }
 
 export function decodeAttemptLimit(options: RunOptions): number {
@@ -89,39 +94,72 @@ export function prepareRun(
   options: RunOptions = {},
 ): () => RunResult {
   const attempts = decodeAttemptLimit(options);
-  const fetchGaps = fetchEvidence(transactions, source);
-  const failures: DecodeFailure[] = [];
-  const { events, stats } = indexTransactions(transactions, {
-    source,
-    decode(tx) {
-      // Retry an ambiguous decoder exception at the transaction boundary. Never let an
-      // unsupported record hold up the rest of the batch indefinitely.
-      for (let attempt = 0; attempt < attempts; attempt += 1) {
-        try {
-          return decode(tx);
-        } catch {
-          // Preserve only refetchable identity and a stable reason, not arbitrary exception text.
-        }
-      }
-      failures.push({ source, signature: tx.signature, slot: tx.slot, reason: "decode-error", attempts });
-      return { trades: [], reason: "decode-error" };
-    },
-  });
-  let failuresRecorded = false;
-  let fetchGapsRecorded = false;
-  return () => {
-    // Do not acknowledge the fetched batch until both the gap evidence and events are written.
-    if (!fetchGapsRecorded) {
-      if (fetchGaps.length > 0) store.recordHistoryGaps(fetchGaps);
-      fetchGapsRecorded = true;
-    }
-    if (!failuresRecorded) {
-      store.recordDecodeFailures(failures);
-      failuresRecorded = true;
-    }
-    const appended = store.append(events);
-    return { stats: { ...stats, stored: appended.added, duplicates: appended.duplicates } };
+  // Preparation has its own trace when it is not already inside a host request. Reusing
+  // this id in the detached write closure also correlates later scheduler write retries.
+  const requestId = currentRequestId() ?? newRequestId();
+  const logger = options.logger ?? createLogger("runner");
+  const metrics = options.metrics ?? observabilityMetrics;
+  const log = (level: "info" | "warn" | "error", event: string, fields: Record<string, unknown>) => {
+    try { void Promise.resolve(logger.log(level, event, { venue: source, ...fields })).catch(() => {}); } catch {}
   };
+  const stage = (name: string, count: number, event = "pipeline.stage", level: "info" | "warn" | "error" = "info") => {
+    try { void Promise.resolve(metrics.pipeline(name, count, source)).catch(() => {}); } catch {}
+    log(level, event, { stage: name, count });
+  };
+  const failed = () => stage("legacy-failed", 1, "pipeline.failure", "error");
+  return withRequestId(requestId, () => {
+    log("info", "pipeline.start", { stage: "legacy-source", count: transactions.length });
+    stage("legacy-source", transactions.length);
+    const failures: DecodeFailure[] = [];
+    try {
+      const fetchGaps = fetchEvidence(transactions, source);
+      const { events, stats } = indexTransactions(transactions, {
+        source,
+        decode(tx) {
+          // Retry an ambiguous decoder exception at the transaction boundary. Never let an
+          // unsupported record hold up the rest of the batch indefinitely.
+          for (let attempt = 0; attempt < attempts; attempt += 1) {
+            try {
+              return decode(tx);
+            } catch {
+              // Preserve only refetchable identity and a stable reason, not arbitrary exception text.
+            }
+          }
+          failures.push({ source, signature: tx.signature, slot: tx.slot, reason: "decode-error", attempts });
+          return { trades: [], reason: "decode-error" };
+        },
+      });
+      stage("legacy-decoded", stats.indexed);
+      stage("legacy-deduplicated", stats.deduped);
+      if (failures.length > 0) stage("legacy-quarantined", failures.length, "pipeline.quarantine", "warn");
+      else stage("legacy-quarantined", 0);
+      let failuresRecorded = false;
+      let fetchGapsRecorded = false;
+      return () => withRequestId(requestId, () => {
+        try {
+          // Do not acknowledge the fetched batch until both the gap evidence and events are written.
+          if (!fetchGapsRecorded) {
+            if (fetchGaps.length > 0) store.recordHistoryGaps(fetchGaps);
+            fetchGapsRecorded = true;
+          }
+          if (!failuresRecorded) {
+            store.recordDecodeFailures(failures);
+            failuresRecorded = true;
+          }
+          const appended = store.append(events);
+          stage("legacy-persisted", appended.added);
+          log("info", "pipeline.end", { stage: "legacy-persisted", count: appended.added });
+          return { stats: { ...stats, stored: appended.added, duplicates: appended.duplicates } };
+        } catch (error) {
+          failed();
+          throw error;
+        }
+      });
+    } catch (error) {
+      failed();
+      throw error;
+    }
+  });
 }
 
 /** Indexes one batch and persists it. Re-running the same batch is safe for trade records. */

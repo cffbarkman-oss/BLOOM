@@ -13,4 +13,5 @@ export * from "./sources/rpc.js";
 
 export * from "./pipeline.js";
 export * from "./pipeline-store.js";
+export * from "./pipeline-observer.js";
 export * from "./indexer-adapter.js";

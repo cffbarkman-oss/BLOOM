@@ -6,11 +6,11 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 
 | Method | Path | Auth | Rate limit | Type | CLI | What it does |
 | --- | --- | --- | --- | --- | --- | --- |
-| GET | /health | none | 600 / 60s | json | none | liveness plus the indexer's last processed slot |
+| GET | /health | none | 600 / 60s | json | none | local liveness and observed or unknown component health |
 | GET | /tokens/:mint | none | 120 / 60s | json | page | the token page view-model |
 | GET | /tokens/:mint/page | none | 60 / 60s | html | page | the token page as one static html document |
 | GET | /tokens/:mint/candles | none | 120 / 60s | json | none | candles built from trades for one interval |
-| GET | /metrics | key | 60 / 60s | json | none | per-route counts and latency percentiles for a dashboard or scrape |
+| GET | /metrics | key | 60 / 60s | text | none | bounded process-local Prometheus metrics (admin scope, BARK_METRICS_ENABLED=1) |
 | GET | /tokens/:mint/metrics | none | 120 / 60s | json | none | derived trade metrics: volume, sides, attribution and concentration |
 | GET | /tokens/:mint/chart.svg | none | 120 / 60s | svg | page | the candle chart as SVG, for link previews, OG images and embeds |
 | GET | /tokens/:mint/markers | none | 120 / 60s | json | none | launch, fee-change, reserve-release and graduation markers |

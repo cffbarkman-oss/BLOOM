@@ -30,6 +30,14 @@ test("every route declares auth and a rate limit", () => {
   }
 });
 
+test("the scrape route explicitly requires an admin key and serves text", () => {
+  const route = matchRoute("GET", "/metrics")?.route;
+  assert.equal(route?.auth, "key");
+  assert.equal(route?.requiredScope, "admin");
+  assert.equal(route?.responseType, "text");
+  assert.equal(matchRoute("GET", "/tokens/synthetic-mint/metrics")?.route.auth, "none");
+});
+
 test("cursors round-trip and malformed ones decode to null", () => {
   const cursor = encodeCursor("sig-123:0");
   assert.equal(decodeCursor(cursor), "sig-123:0");

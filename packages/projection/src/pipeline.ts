@@ -5,12 +5,14 @@ import { METEORA_DBC_PROGRAM_ID, METEORA_DAMM_V2_PROGRAM_ID } from "@bark/bags";
 import { RAYDIUM_LAUNCHLAB_PROGRAM_ID, RAYDIUM_CPMM_PROGRAM_ID } from "@bark/venues";
 import { canonicalEventId, dedupe, orderEvents, slotGaps, type EventEnvelope, type SlotRange } from "@bark/stream";
 import { evidence, type Evidence } from "@bark/evidence";
+import { currentRequestId, newRequestId, withRequestId, type PipelineHealth } from "@bark/telemetry";
 import type { ProjectId } from "@bark/project";
 import { assertFixtureEvent, assertFixtureMetadata, type Commitment, type EventSource, type FixtureEvent, type FixtureObservation } from "./source.js";
 import { createVenueRegistry, decodeVenueInstruction, type VenueDefinition } from "./accounts.js";
 import { holderFact } from "./holders.js";
 import { projectEvents, type Projection } from "./projection.js";
 import { discover, type DiscoveryRow } from "./discovery.js";
+import { observePipeline, PipelineObserver, type ObservedPipelineTip } from "./pipeline-observer.js";
 
 export type ProgramDecoder = "pumpfun" | "pumpswap" | "meteora-dbc" | "meteora-damm-v2" | "raydium-launchlab" | "raydium-cpmm";
 export interface ProgramConfig {
@@ -413,6 +415,10 @@ export function readPipeline(store: PipelineStore, registry: ProgramRegistry): P
 export interface PipelineOptions extends SlotRange {
   /** Stable caller-provided identity of one bounded fixture source, not a provider URL. */
   readonly sourceId: string;
+  /** Optional explicitly observed finalized source tip. Absent means slot lag is unknown. */
+  readonly observedTip?: ObservedPipelineTip;
+  /** Keep the same observer across runs to expose local checkpoint age and state. */
+  readonly telemetry?: PipelineObserver;
 }
 
 function addWindow(windows: readonly PipelineWindow[], window: PipelineWindow): readonly PipelineWindow[] {
@@ -456,14 +462,31 @@ function advanceCheckpoints(records: readonly PipelineRecord[], existing: readon
  * A retry skips durable event identities (including quarantines); a newly discovered identity
  * below a checkpoint is still processed, rather than silently discarded as an old slot. */
 export function runPipeline(source: EventSource<EventEnvelope, true>, store: PipelineStore, registry: ProgramRegistry, options: PipelineOptions): PipelineResult {
+  const observer = options.telemetry ?? new PipelineObserver();
+  return withRequestId(currentRequestId() ?? newRequestId(), () => {
+    observePipeline(() => observer.started());
+    try {
+      const result = processPipeline(source, store, registry, options, observer);
+      observePipeline(() => observer.completed(result, options));
+      return result;
+    } catch (error) {
+      observePipeline(() => observer.failed());
+      throw error;
+    }
+  });
+}
+
+function processPipeline(source: EventSource<EventEnvelope, true>, store: PipelineStore, registry: ProgramRegistry, options: PipelineOptions, observer: PipelineObserver): PipelineResult {
   if (source.synthetic !== true) throw new Error("Only synthetic fixture replay is supported; real-data admission not established");
   if (!text(options.sourceId) || !slot(options.from) || !slot(options.to) || options.from > options.to) throw new Error("Invalid pipeline source or slot range");
   const state = checkedState(store, registry);
   const snapshot = structuredClone(source.read());
   if (!Array.isArray(snapshot)) throw new Error("Expected a fixture event array");
+  observePipeline(() => observer.stage("source", snapshot.length));
   const venues = createVenueRegistry();
   const durable = new Map(state.records.map(row => [recordKey(row), row.event]));
   const incoming: PipelineRecord[] = [];
+  let duplicates = 0;
   for (const raw of snapshot) {
     // An invalid outer envelope cannot be attributed to a source/program or slot. Reject it
     // before any write, rather than manufacturing quarantine metadata or a checkpoint.
@@ -473,11 +496,27 @@ export function runPipeline(source: EventSource<EventEnvelope, true>, store: Pip
     const previous = durable.get(key);
     if (previous) {
       assertCompatibleFinalizedObservation(previous, raw);
+      duplicates++;
       continue; // Covers both the checkpointed prefix and any durable pre-checkpoint suffix.
     }
     incoming.push(decodePipelineEvent(options.sourceId, raw, registry, venues.get(raw.programId)));
     durable.set(key, raw);
   }
+  observePipeline(() => observer.stage("deduplicated", duplicates));
+  observePipeline(() => {
+    // Aggregate the classified inputs once per stage and allowlisted venue,
+    // not per program/address or per event. Never log quarantined payloads.
+    const counts = new Map<PipelineRecord["status"], Map<ProgramDecoder | "unknown", number>>();
+    for (const row of incoming) {
+      const venue = reference.find(program => program.programId === row.event.programId)?.venue ?? "unknown";
+      const bucket = counts.get(row.status) ?? new Map<ProgramDecoder | "unknown", number>();
+      bucket.set(venue, (bucket.get(venue) ?? 0) + 1);
+      counts.set(row.status, bucket);
+    }
+    for (const [stage, byVenue] of counts) {
+      for (const [venue, count] of byVenue) observer.stage(stage, count, venue);
+    }
+  });
   const durableState: PipelineState = {version: 1, programs: registryEntries(registry),
     windows: addWindow(state.windows, {sourceId: options.sourceId, from: options.from, to: options.to, scope: "synthetic-fixture-snapshot"}),
     records: normalizePipelineRecords([...state.records, ...incoming]), checkpoints: state.checkpoints};
@@ -486,10 +525,18 @@ export function runPipeline(source: EventSource<EventEnvelope, true>, store: Pip
   // behavior and avoid committing a state the read model could not rebuild.
   buildPipelineReadModel(durableState, registry);
   store.save(durableState); // AUD-002: records (including quarantine) before any new checkpoint.
+  observePipeline(() => observer.stage("persisted", incoming.length));
   const checkpointed: PipelineState = {...durableState, checkpoints: advanceCheckpoints(durableState.records, durableState.checkpoints, durableState.windows)};
   validatePipelineState(checkpointed);
   store.save(checkpointed);
-  return readPipeline(store, registry);
+  observePipeline(() => {
+    const previous = new Map(state.checkpoints.map(cp => [checkpointKey(cp), cp.lastFinalizedSlot]));
+    const advanced = checkpointed.checkpoints.filter(cp => previous.get(checkpointKey(cp)) !== cp.lastFinalizedSlot).length;
+    observer.checkpointed(advanced, checkpointed.checkpoints.length);
+  });
+  const result = readPipeline(store, registry);
+  observePipeline(() => observer.stage("projected", result.records.filter(row => row.status === "decoded").length));
+  return result;
 }
 
 export type ProjectionSubscriber = (result: PipelineResult) => void;
@@ -503,10 +550,15 @@ export class ProjectionPipelineFeed {
   private readonly subscribers = new Set<ProjectionSubscriber>();
   private readonly registry: ProgramRegistry;
   private publishing = false;
+  private lastObserver: PipelineObserver;
 
-  constructor(private readonly store: PipelineStore, registry: ProgramRegistry) {
+  constructor(private readonly store: PipelineStore, registry: ProgramRegistry, private readonly observer = new PipelineObserver()) {
     this.registry = parseProgramRegistry(registryEntries(registry));
+    this.lastObserver = observer;
   }
+
+  /** Most recent run observation; replay/publication is not checkpoint advancement. */
+  status(): PipelineHealth { return this.lastObserver.status(); }
 
   /** Immediately replay the readable durable snapshot, then observe successful
    * runs/replays until unsubscribed. A failed initial callback is not registered.
@@ -530,7 +582,10 @@ export class ProjectionPipelineFeed {
   }
 
   run(source: EventSource<EventEnvelope, true>, options: PipelineOptions): PipelineResult {
-    return this.publish(() => runPipeline(source, this.store, this.registry, options));
+    return withRequestId(currentRequestId() ?? newRequestId(), () => this.publish(() => {
+      this.lastObserver = options.telemetry ?? this.observer;
+      return runPipeline(source, this.store, this.registry, {...options, telemetry: this.lastObserver});
+    }));
   }
 
   replay(): PipelineResult {

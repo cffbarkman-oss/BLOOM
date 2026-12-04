@@ -19,6 +19,8 @@ import { decodeAttemptLimit, fetchEvidence, prepareRun, unknownFetchGap, type Hi
 import type { FileEventStore, HistoryGap, HistoryStatus } from "./store.js";
 import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
+import { isProxy } from "node:util/types";
+import { createLogger, newRequestId, observabilityMetrics, withRequestId } from "@bark/telemetry";
 
 export type SchedulerBatch = HistoryBatch;
 
@@ -36,7 +38,8 @@ export interface SchedulerOptions extends RunOptions {
   /** Injected for tests so the loop does not need real time. */
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
-  /** Best-effort diagnostic observer. Throws and async rejections do not interrupt recovery. */
+  /** Best-effort diagnostic observer receiving a fixed error message and safe errno code,
+   * never the provider/write exception. Throws and async rejections do not interrupt recovery. */
   onError?: (error: unknown) => void;
 }
 
@@ -80,6 +83,23 @@ export interface SchedulerHandle {
   status(): SchedulerStatus;
 }
 
+// The callback can be a legacy console logger. Preserve a bounded machine-readable
+// errno classification for consumers, but never pass raw error text, stack or cause.
+const safeErrno = new Set(["EISDIR", "ENOTDIR", "EACCES", "EPERM", "ENOENT", "EEXIST",
+  "ENOSPC", "EIO", "EROFS", "EMFILE", "ENFILE", "EBUSY", "EINVAL", "EPIPE"]);
+function diagnosticError(error: unknown): Error & { code: string } {
+  let code = "internal";
+  if (error !== null && typeof error === "object" && !isProxy(error)) {
+    const descriptor = Object.getOwnPropertyDescriptor(error, "code");
+    if (descriptor && "value" in descriptor && typeof descriptor.value === "string" && safeErrno.has(descriptor.value)) {
+      code = descriptor.value;
+    }
+  }
+  const diagnostic = Object.assign(new Error("indexer operation failed"), { code });
+  delete diagnostic.stack;
+  return diagnostic;
+}
+
 async function sleepUntilStopped(ms: number, signal: AbortSignal, sleep?: SchedulerOptions["sleep"]): Promise<void> {
   if (signal.aborted) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -112,6 +132,16 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   const controller = new AbortController();
   let stopDeadline: AbortSignal | undefined;
   const now = options.now ?? (() => Date.now());
+  const logger = options.logger ?? createLogger("scheduler");
+  const metrics = options.metrics ?? observabilityMetrics;
+  const reportFailure = () => {
+    try { void Promise.resolve(metrics.pipeline("legacy-scheduler-failed", 1, options.source)).catch(() => {}); } catch {}
+    try {
+      void Promise.resolve(logger.log("error", "pipeline.failure", {
+        venue: options.source, stage: "legacy-scheduler-failed", count: 1, errorCode: "internal",
+      })).catch(() => {});
+    } catch {}
+  };
 
   let running = true;
   let runs = 0;
@@ -130,6 +160,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   let pendingMarkerRecorded = false;
   let pendingWrite: ReturnType<typeof prepareRun> | null = null;
   let pendingResult: RunResult | null = null;
+  let pendingRequestId: string | null = null;
 
   const pendingGaps = (): HistoryGap[] => [
     ...(pendingBatch ?? []).map((tx): HistoryGap => ({
@@ -171,90 +202,97 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
 
   const loop = async (): Promise<void> => {
     while (running) {
-      const startedAt = now();
-      try {
-        // Do not request new history until the currently known gap evidence is written.
-        persistRejectedFetchGaps();
-        // A fetcher may only deliver a transaction once. Retain the batch and its evidence until
-        // preparation and persistence succeed. A failed append retries writes, not decoding.
-        if (pendingBatch === null) {
-          try {
-            pendingBatch = await options.fetchBatch(controller.signal);
-          } catch (error) {
-            if (!controller.signal.aborted) {
-              const evidence = fetchEvidence(error, options.source);
-              if (evidence.length === 0 && !unknownFetchFailureRecorded) {
-                evidence.push(unknownFetchGap(options.source));
-                unknownFetchFailureRecorded = true;
-              }
-              pendingRejectedFetchGaps = evidence;
-              try { persistRejectedFetchGaps(); } catch {
-                // Retain gap evidence and retry before another poll. Keep the original fetch
-                // failure for the current diagnostic; a subsequent write failure is reported.
-              }
-            }
-            throw error;
-          }
-          unknownFetchFailureRecorded = false;
-          pendingFetchGaps = fetchEvidence(pendingBatch, options.source);
-        }
-        const batch = pendingBatch;
-        if (stopDeadline?.aborted) {
-          // Do not write late work (including diagnostics) past the shutdown deadline.
-          // Retain its identity in status and reject stop instead of claiming it was persisted.
-          break;
-        }
-        persistPendingMarker();
-        if (batch.length > 0 || pendingFetchGaps.length > 0) {
-          const write = pendingWrite ??= prepareRun(options.store, batch, options.source, options.decode, { maxDecodeAttempts });
-          pendingResult ??= write();
-        }
-        // Only remove the pending marker after successful event and gap persistence.
-        if (pendingMarkerRecorded) options.store.clearPendingBatch();
-        if (pendingResult !== null) {
-          const result = pendingResult;
-          lastBatch = {
-            seen: result.stats.seen,
-            indexed: result.stats.indexed,
-            failed: result.stats.failed,
-            unclassified: result.stats.unclassified,
-            unclassifiedReasons: result.stats.unclassifiedReasons,
-            deduped: result.stats.deduped,
-            stored: result.stats.stored,
-            duplicates: result.stats.duplicates,
-            unverifiedMint: result.stats.unverifiedMint,
-            versions: result.stats.versions,
-          };
-        }
-        pendingBatch = null;
-        pendingWrite = null;
-        pendingResult = null;
-        pendingFetchGaps = [];
-        pendingMarkerRecorded = false;
-        runs += 1;
-        consecutiveFailures = 0;
-        nextDelayMs = options.intervalMs;
-        lastRunAt = startedAt;
-        lastSuccessAt = now();
-        lastError = null;
-      } catch (error) {
-        // Cancellation requested by stop is expected, not a provider failure.
-        if (controller.signal.aborted && (error === controller.signal.reason ||
-          (error instanceof Error && error.name === "AbortError"))) break;
-        failures += 1;
-        consecutiveFailures += 1;
-        lastRunAt = startedAt;
-        lastError = error instanceof Error ? error.message : String(error);
-        nextDelayMs = Math.min(options.intervalMs * 2 ** consecutiveFailures, maxBackoffMs);
-        // Diagnostics are observers, not part of the retry loop. Handle both a synchronous
-        // throw and a rejected async observer without waiting for diagnostic delivery.
+      const proceed = await withRequestId(pendingRequestId ??= newRequestId(), async () => {
+        const startedAt = now();
         try {
-          void Promise.resolve(options.onError?.(error)).catch(() => {});
-        } catch {
-          // Keep the provider/write failure and its backoff, even if reporting it fails.
+          // Do not request new history until the currently known gap evidence is written.
+          persistRejectedFetchGaps();
+          // A fetcher may only deliver a transaction once. Retain the batch and its evidence until
+          // preparation and persistence succeed. A failed append retries writes, not decoding.
+          if (pendingBatch === null) {
+            try {
+              pendingBatch = await options.fetchBatch(controller.signal);
+            } catch (error) {
+              if (!controller.signal.aborted) {
+                const evidence = fetchEvidence(error, options.source);
+                if (evidence.length === 0 && !unknownFetchFailureRecorded) {
+                  evidence.push(unknownFetchGap(options.source));
+                  unknownFetchFailureRecorded = true;
+                }
+                pendingRejectedFetchGaps = evidence;
+                try { persistRejectedFetchGaps(); } catch {
+                  // Retain gap evidence and retry before another poll. Keep the original fetch
+                  // failure for the current diagnostic; a subsequent write failure is reported.
+                }
+              }
+              throw error;
+            }
+            unknownFetchFailureRecorded = false;
+            pendingFetchGaps = fetchEvidence(pendingBatch, options.source);
+          }
+          const batch = pendingBatch;
+          if (stopDeadline?.aborted) {
+            // Do not write late work (including diagnostics) past the shutdown deadline.
+            // Retain its identity in status and reject stop instead of claiming it was persisted.
+            return false;
+          }
+          persistPendingMarker();
+          if (batch.length > 0 || pendingFetchGaps.length > 0) {
+            const write = pendingWrite ??= prepareRun(options.store, batch, options.source, options.decode, {
+              maxDecodeAttempts, logger: options.logger, metrics: options.metrics,
+            });
+            pendingResult ??= write();
+          }
+          // Only remove the pending marker after successful event and gap persistence.
+          if (pendingMarkerRecorded) options.store.clearPendingBatch();
+          if (pendingResult !== null) {
+            const result = pendingResult;
+            lastBatch = {
+              seen: result.stats.seen,
+              indexed: result.stats.indexed,
+              failed: result.stats.failed,
+              unclassified: result.stats.unclassified,
+              unclassifiedReasons: result.stats.unclassifiedReasons,
+              deduped: result.stats.deduped,
+              stored: result.stats.stored,
+              duplicates: result.stats.duplicates,
+              unverifiedMint: result.stats.unverifiedMint,
+              versions: result.stats.versions,
+            };
+          }
+          pendingBatch = null;
+          pendingWrite = null;
+          pendingResult = null;
+          pendingFetchGaps = [];
+          pendingMarkerRecorded = false;
+          pendingRequestId = null;
+          runs += 1;
+          consecutiveFailures = 0;
+          nextDelayMs = options.intervalMs;
+          lastRunAt = startedAt;
+          lastSuccessAt = now();
+          lastError = null;
+        } catch (error) {
+          // Cancellation requested by stop is expected, not a provider failure.
+          if (controller.signal.aborted && (error === controller.signal.reason ||
+            (error instanceof Error && error.name === "AbortError"))) return false;
+          failures += 1;
+          consecutiveFailures += 1;
+          lastRunAt = startedAt;
+          lastError = error instanceof Error ? error.message : String(error);
+          nextDelayMs = Math.min(options.intervalMs * 2 ** consecutiveFailures, maxBackoffMs);
+          reportFailure();
+          // Diagnostics are observers, not part of the retry loop. Handle both a synchronous
+          // throw and a rejected async observer without waiting for diagnostic delivery.
+          try {
+            void Promise.resolve(options.onError?.(diagnosticError(error))).catch(() => {});
+          } catch {
+            // Keep the provider/write failure and its backoff, even if reporting it fails.
+          }
         }
-      }
-      if (!running) break;
+        return true;
+      });
+      if (!proceed || !running) break;
       await sleepUntilStopped(nextDelayMs, controller.signal, options.sleep);
     }
   };
@@ -263,6 +301,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     // an unexpected throw outside the try is a bug in this loop, not a provider outage
     lastError = error instanceof Error ? error.message : String(error);
     running = false;
+    withRequestId(pendingRequestId ?? newRequestId(), reportFailure);
   });
 
   return {

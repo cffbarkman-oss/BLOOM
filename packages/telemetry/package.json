@@ -2,7 +2,7 @@
   "name": "@bark/telemetry",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Order timing spans and percentile summaries: measuring the latency users feel.",
+  "description": "Order timing, redacted structured logs, and bounded in-process operational metrics.",
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -12,6 +12,11 @@
       "default": "./dist/src/index.js"
     }
   },
-  "files": ["dist"],
-  "dependencies": {}
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/api": "0.1.0",
+    "@bark/support": "0.1.0"
+  }
 }

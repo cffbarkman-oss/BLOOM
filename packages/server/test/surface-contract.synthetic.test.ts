@@ -88,14 +88,18 @@ test("request-target acquisition failure is a typed bad request and leaves the s
 
 test("ordinary legacy read failure uses the shared public error envelope and request ID", t => {
   const records: RequestRecord[] = [];
+  const dir = mkdtempSync(join(tmpdir(), "bark-read-unavailable-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.synthetic.jsonl"));
+  store.snapshot = () => { throw new Error("synthetic store read unavailable"); };
   const h = fixture(t, {
-    indexer: { status() { throw new Error("synthetic indexer read unavailable"); } },
+    store,
     sink: record => { records.push(record); },
   });
-  const response = h.get("/health");
+  const response = h.get("/trades");
   assert.equal(records[0]?.requestId, errorEnvelope(response, 500, "internal", "request failed"));
-  assert.equal(records[0]?.route, "/health");
-  assert.equal(h.get("/trades").status, 200);
+  assert.equal(records[0]?.route, "/trades");
+  assert.equal(h.get("/health").status, 200);
 });
 
 test("metric and sink observer failures are isolated from responses and one another", async t => {

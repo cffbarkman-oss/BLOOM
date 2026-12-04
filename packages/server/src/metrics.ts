@@ -15,7 +15,7 @@
  */
 
 import { ROUTES } from "@bark/api";
-import { summarize, type Summary } from "@bark/telemetry";
+import { summarize, routeLabel, type Summary } from "@bark/telemetry";
 
 export const UNMATCHED_ROUTE = "<unmatched>";
 
@@ -86,14 +86,22 @@ export function createMetrics(maxSamplesPerRoute = 2_000): ServerMetrics {
   };
 }
 
-/** A one-line structured log entry, stable enough to grep and parse. */
+/** Legacy one-line formatting helper (new logging uses the telemetry JSON logger).
+ * Even direct callers cannot echo a request target, arbitrary method or textual id.
+ */
 export function formatRecord(record: RequestRecord): string {
+  const requestId = typeof record.requestId === "string" && /^req-(?:[0-9]{1,8}|[0-9a-f]{24})$/.test(record.requestId)
+    ? record.requestId : "<unknown>";
+  const method = record.method === "GET" || record.method === "POST" ? record.method : "<other>";
+  const status = Number.isInteger(record.status) && record.status >= 100 && record.status <= 599 ? record.status : "<unknown>";
+  const duration = Number.isFinite(record.durationMs) && record.durationMs >= 0 ? Math.round(record.durationMs) : "<unknown>";
+  const at = Number.isFinite(record.at) && record.at >= 0 ? record.at : "<unknown>";
   return (
-    "req=" + record.requestId +
-    " method=" + record.method +
-    " route=" + record.route +
-    " status=" + record.status +
-    " ms=" + Math.round(record.durationMs) +
-    " at=" + record.at
+    "req=" + requestId +
+    " method=" + method +
+    " route=" + routeLabel(record.route) +
+    " status=" + status +
+    " ms=" + duration +
+    " at=" + at
   );
 }

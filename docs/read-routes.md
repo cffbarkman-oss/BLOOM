@@ -12,7 +12,7 @@ Nine read routes answer; the ones that do not are writes or need data the store 
 | `GET /tokens/:mint/markers` | store, non-trade events | **empty means no event, not no marker** |
 | `GET /tokens/:mint/chart.svg` | store + renderer | placeholder, never a blank box |
 | `GET /tokens/search` | store | returns mints and activity, not invented symbols |
-| `GET /metrics` | request collector | key-gated |
+| `GET /metrics` | process-local observability registry | off by default; admin scope plus explicit env opt-in |
 
 Still `501`: `/launches` and `/wallets/:address` (they need a launch ledger and a label store the
 server does not hold), plus the write routes, which are gated and honest about being unbuilt.

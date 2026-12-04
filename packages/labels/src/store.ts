@@ -11,6 +11,7 @@
 
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
 import { resolve, validateLabel, type LabelCoverage, type LabelError, type LabelRecord, type Resolution } from "./labels.js";
 
 export interface AddResult {
@@ -18,6 +19,14 @@ export interface AddResult {
   duplicates: number;
   rejected: LabelError[];
 }
+
+export interface LabelStoreTelemetry {
+  logger?: Logger;
+  metrics?: ObservabilityMetrics;
+}
+
+type StoreOperation = "load" | "recover" | "append";
+type StoreEvent = "write-failed" | "read-failed" | "poisoned" | "recovered";
 
 /** Identity of a label record: the same claim observed twice is one label. */
 function keyOf(record: LabelRecord): string {
@@ -58,12 +67,64 @@ export class FileLabelStore {
   private duplicateRows = 0;
   private problems: string[] = [];
   private writeUncertain = false;
+  private readonly logger: Logger;
+  private readonly metrics: ObservabilityMetrics;
+  private readonly failedWrites = new Set<StoreOperation>();
+  private observedRejectedRows = 0;
+  private observedUnterminatedTail = false;
 
-  constructor(path: string) {
+  constructor(path: string, telemetry: LabelStoreTelemetry = {}) {
     this.path = path;
+    this.logger = telemetry.logger ?? createLogger("label-store");
+    this.metrics = telemetry.metrics ?? observabilityMetrics;
     this.records = [];
     this.keys = new Map();
     this.refresh();
+  }
+
+  /** No paths, addresses, label text, evidence or original exceptions enter diagnostics. */
+  private observe(event: StoreEvent, operation: StoreOperation, counts: Record<string, number> = {}): void {
+    try { void Promise.resolve(this.metrics.store("label", event)).catch(() => {}); } catch {}
+    try {
+      void Promise.resolve(this.logger.log(
+        event === "recovered" ? "info" : event === "poisoned" ? "warn" : "error",
+        "store." + event.replace("-", "_"), { store: "label", operation, ...counts },
+      )).catch(() => {});
+    } catch {}
+  }
+
+  private observeProblems(operation: StoreOperation, unterminated: boolean): void {
+    if ((this.problems.length > 0 && this.problems.length !== this.observedRejectedRows) ||
+        (unterminated && !this.observedUnterminatedTail)) {
+      this.observe("poisoned", operation, { rejectedRows: this.problems.length });
+    }
+    this.observedRejectedRows = this.problems.length;
+    this.observedUnterminatedTail = unterminated;
+  }
+
+  private attemptWrite(operation: StoreOperation, write: () => void | boolean, reconciling = false): void {
+    try {
+      if (write() === true) reconciling = true;
+    } catch (error) {
+      this.failedWrites.add(operation);
+      this.observe("write-failed", operation);
+      if (this.writeUncertain) this.observe("poisoned", operation);
+      throw error;
+    }
+    const wasFailed = this.failedWrites.delete(operation);
+    if (operation === "recover" && reconciling) this.failedWrites.delete("append");
+    if (wasFailed || reconciling) this.observe("recovered", operation);
+  }
+
+  /** Health is local persistence/readability, never a claim that a wallet is unlabelled. */
+  healthState(): "ok" | "degraded" | "unknown" {
+    try {
+      this.refresh();
+      return this.problems.length > 0 || this.writeUncertain || this.observedUnterminatedTail || this.failedWrites.size > 0
+        ? "degraded" : "ok";
+    } catch {
+      return "degraded";
+    }
   }
 
   private load(content: string): void {
@@ -114,25 +175,39 @@ export class FileLabelStore {
 
   private refresh(): void {
     // A failed append must not advance this handle's acknowledged view before recovery.
-    if (!this.writeUncertain) this.load(this.readContent());
+    if (!this.writeUncertain) {
+      try {
+        const content = this.readContent();
+        this.load(content);
+        this.observeProblems("load", content.length > 0 && !content.endsWith("\n"));
+      } catch (error) {
+        this.observe("read-failed", "load");
+        throw error;
+      }
+    }
   }
 
   /** Refresh across handles and recover both reopened tails and uncertain writes. */
-  private recoverWrite(): void {
+  private recoverWrite(): boolean {
     const content = this.readContent();
     // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
     // if this itself fails. Like normal appends, recovery is synchronous.
-    if (content.length > 0 && !content.endsWith("\n")) {
+    const unterminated = content.length > 0 && !content.endsWith("\n");
+    if (unterminated) {
       appendFileSync(this.path, "\n", "utf8");
     }
     this.load(content);
     this.writeUncertain = false;
+    this.observeProblems("recover", unterminated);
+    this.observedUnterminatedTail = false;
+    return unterminated;
   }
 
   /** Validates and appends; rejects rather than storing an unsourced claim. */
   add(incoming: LabelRecord[], now?: number): AddResult {
+    const reconciling = this.writeUncertain || this.observedUnterminatedTail;
     this.writeUncertain = true;
-    this.recoverWrite();
+    this.attemptWrite("recover", () => this.recoverWrite(), reconciling);
     const accepted: LabelRecord[] = [];
     const staged = new Map<string, LabelRecord>();
     const rejected: LabelError[] = [];
@@ -162,11 +237,13 @@ export class FileLabelStore {
     }
 
     if (accepted.length > 0) {
-      mkdirSync(dirname(this.path), { recursive: true });
-      const content = accepted.map((record) => JSON.stringify(record) + "\n").join("");
-      this.writeUncertain = true;
-      appendFileSync(this.path, content, "utf8");
-      this.writeUncertain = false;
+      this.attemptWrite("append", () => {
+        mkdirSync(dirname(this.path), { recursive: true });
+        const content = accepted.map((record) => JSON.stringify(record) + "\n").join("");
+        this.writeUncertain = true;
+        appendFileSync(this.path, content, "utf8");
+        this.writeUncertain = false;
+      });
       for (const [key, record] of staged) this.keys.set(key, record);
       this.records.push(...accepted);
     }

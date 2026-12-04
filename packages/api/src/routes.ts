@@ -28,6 +28,8 @@ export interface RateLimit {
 
 export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   method: Method;
+  /** Explicit key scope for infrastructure routes, independent of trade authority. */
+  requiredScope?: "admin";
   /** Separate from legacy POST routes: listing writes are admin-only, not trade operations. */
   marketScope?: MarketScope;
   /** Private synthetic intelligence, exact read-key scope. */
@@ -42,7 +44,7 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
    * The body type a client should expect. Declared here so a document route is visible in the route
    * table rather than only in the handler that happens to write the header.
    */
-  responseType?: "json" | "html" | "svg";
+  responseType?: "json" | "html" | "svg" | "text";
   /** What the endpoint returns, in one sentence, for documentation. */
   description: string;
 }
@@ -236,7 +238,7 @@ export const ROUTES: RouteDef[] = [
     path: "/health",
     auth: "none",
     rateLimit: { windowSeconds: 60, max: 600 },
-    description: "liveness plus the indexer's last processed slot",
+    description: "local liveness and observed or unknown component health",
   },
   {
     method: "GET",
@@ -264,8 +266,10 @@ export const ROUTES: RouteDef[] = [
     method: "GET",
     path: "/metrics",
     auth: "key",
+    requiredScope: "admin",
+    responseType: "text",
     rateLimit: { windowSeconds: 60, max: 60 },
-    description: "per-route counts and latency percentiles for a dashboard or scrape",
+    description: "bounded process-local Prometheus metrics (admin scope, BARK_METRICS_ENABLED=1)",
   },
   {
     method: "GET",
