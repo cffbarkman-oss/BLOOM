@@ -19,6 +19,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/chart` | @bark/chart | 0.1.0 | MIT | `node_modules/@bark/chart` |
 | `packages/cli` | @bark/cli | 0.1.0 | MIT | `node_modules/@bark/cli` |
 | `packages/community` | @bark/community | 0.1.0 | MIT | `node_modules/@bark/community` |
+| `packages/compliance` | @bark/compliance | 0.1.0 | MIT | `node_modules/@bark/compliance` |
 | `packages/costs` | @bark/costs | 0.1.0 | MIT | `node_modules/@bark/costs` |
 | `packages/curve` | @bark/curve | 0.1.0 | MIT | `node_modules/@bark/curve` |
 | `packages/embed` | @bark/embed | 0.1.0 | MIT | `node_modules/@bark/embed` |

@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**172 markers** (one row per occurrence, in file and line order).
+**175 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -29,6 +29,9 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/cli/test/read-cmd.synthetic.test.ts:419](../packages/cli/test/read-cmd.synthetic.test.ts#L419) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/social-consent.ts:152](../packages/community/src/social-consent.ts#L152) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/social-consent.synthetic.test.ts:124](../packages/community/test/social-consent.synthetic.test.ts#L124) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/compliance/src/evaluate.ts:12](../packages/compliance/src/evaluate.ts#L12) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/compliance/src/retention.ts:23](../packages/compliance/src/retention.ts#L23) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/compliance/test/eligibility.synthetic.test.ts:326](../packages/compliance/test/eligibility.synthetic.test.ts#L326) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/curve/src/engine.ts:28](../packages/curve/src/engine.ts#L28) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:32](../packages/curve/src/engine.ts#L32) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:36](../packages/curve/src/engine.ts#L36) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |

@@ -28,6 +28,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/chart](../packages/chart/package.json) | [@bark/launch](../packages/launch/package.json) | — | — | — |
 | [@bark/cli](../packages/cli/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/chart](../packages/chart/package.json), [@bark/eval](../packages/eval/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/harness](../packages/harness/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/pumpfun](../packages/pumpfun/package.json), [@bark/pumpswap](../packages/pumpswap/package.json), [@bark/runner](../packages/runner/package.json), [@bark/series](../packages/series/package.json), [@bark/solana](../packages/solana/package.json), [@bark/stream](../packages/stream/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/venues](../packages/venues/package.json) | — | — | — |
 | [@bark/community](../packages/community/package.json) | [@bark/api](../packages/api/package.json), [@bark/project](../packages/project/package.json) | — | — | [@bark/auth](../packages/auth/package.json), [@bark/stream](../packages/stream/package.json) |
+| [@bark/compliance](../packages/compliance/package.json) | — | — | — | — |
 | [@bark/costs](../packages/costs/package.json) | [@bark/embedded](../packages/embedded/package.json) | — | — | — |
 | [@bark/curve](../packages/curve/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | — |
 | [@bark/embed](../packages/embed/package.json) | — | — | — | — |
@@ -63,7 +64,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/simulate](../packages/simulate/package.json) | — | — | — | — |
 | [@bark/solana](../packages/solana/package.json) | — | — | — | — |
 | [@bark/stream](../packages/stream/package.json) | [@bark/chart](../packages/chart/package.json) | — | — | — |
-| [@bark/support](../packages/support/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/project](../packages/project/package.json) | — | — | [@bark/community](../packages/community/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/quote](../packages/quote/package.json) |
+| [@bark/support](../packages/support/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/project](../packages/project/package.json) | — | — | [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/quote](../packages/quote/package.json) |
 | [@bark/telemetry](../packages/telemetry/package.json) | [@bark/api](../packages/api/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
 | [@bark/tokenpage](../packages/tokenpage/package.json) | [@bark/chart](../packages/chart/package.json) | — | — | — |
 | [@bark/txbuilder](../packages/txbuilder/package.json) | — | — | — | — |
@@ -179,7 +180,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ## Testing strategy
 
-The suite is offline and deterministic: **3054 tests, no network**.
+The suite is offline and deterministic: **3078 tests, no network**.
 
 Three tiers:
 

@@ -1,3 +1,4 @@
+import type { ComplianceReviewRequired } from "@bark/compliance";
 import type { AccountId, Amount, ProjectId, ReceiptReference, Timestamp } from "@bark/project";
 import type { Consent, Quote } from "@bark/quote";
 import type { ClaimReceipt, ClaimRequest } from "@bark/ledger";
@@ -125,7 +126,7 @@ export type CaseEntry = EntryBase & (
   | { readonly type: "correction-recorded"; readonly correction: Correction }
   | { readonly type: "compensation-recorded"; readonly compensation: Compensation }
   | { readonly type: "payment-instruction-recorded"; readonly instruction: PaymentInstruction }
-  | { readonly type: "compliance-review-required" }
+  | { readonly type: ComplianceReviewRequired }
   | { readonly type: "notification-intended"; readonly notification: NotificationIntent }
 );
 
@@ -142,7 +143,7 @@ interface CaseFacts {
   readonly corrections: readonly Correction[];
   readonly compensations: readonly Compensation[];
   readonly paymentInstructions: readonly PaymentInstruction[];
-  readonly flags: readonly "compliance-review-required"[];
+  readonly flags: readonly ComplianceReviewRequired[];
   readonly intendedNotifications: readonly NotificationIntent[];
   readonly version: number;
 }

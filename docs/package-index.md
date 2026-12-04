@@ -35,6 +35,7 @@ a package has no description.
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 227 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 106 | @bark/project, @bark/api | - |
+| @bark/compliance | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 24 | - | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 58 | @bark/frontier | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
@@ -77,7 +78,7 @@ a package has no description.
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 165 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 3054 tests.
+**Totals:** 51 packages, 3078 tests.
 
 ## Package READMEs
 
@@ -252,6 +253,24 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - Declared: `OpenJournal`, `SyntheticJournalRecord`, `communityRepositoryContract`, `journalRepositoryContract`, `preferenceRepositoryContract`, `repositoryClock`, `socialConsentRepositoryContract`, `socialModerationRepositoryContract`, `socialRepositoryContract`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).
+
+### @bark/compliance
+
+**Purpose:** Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/compliance` ([src/index.ts](../packages/compliance/src/index.ts))
+  - Types only from [src/types.ts](../packages/compliance/src/types.ts): `ComplianceReviewRequired`, `DenialReason`, `Digest`, `EligibilityContext`, `EligibilityDecision`, `EligibilityMatrix`, `EligibilityRow`, `EligibilityScope`, `MatrixApproval`, `PromotionRule`, `Ref`, `TermsVersion`, `UnixSeconds`.
+  - From [src/policy.ts](../packages/compliance/src/policy.ts): `loadEligibilityMatrix`.
+  - From [src/evaluate.ts](../packages/compliance/src/evaluate.ts): `evaluate`.
+  - Types only from [src/retention.ts](../packages/compliance/src/retention.ts): `DataClass`, `RetentionDecision`, `RetentionRule`, `reviewRetention`.
+  - From [src/retention.ts](../packages/compliance/src/retention.ts): `reviewRetention`.
+  - Types only from [src/ports.ts](../packages/compliance/src/ports.ts): `EligibilityPort`, `PolicyPort`, `PromotionPolicyPort`, `RecordLifecyclePort`, `RetentionPolicyPort`, `TermsPort`.
+
+**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (3 markers).
 
 ### @bark/costs
 

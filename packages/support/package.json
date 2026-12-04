@@ -28,6 +28,7 @@
     "@bark/quote": "0.1.0",
     "@bark/ledger": "0.1.0",
     "@bark/lifecycle": "0.1.0",
-    "@bark/community": "0.1.0"
+    "@bark/community": "0.1.0",
+    "@bark/compliance": "0.1.0"
   }
 }

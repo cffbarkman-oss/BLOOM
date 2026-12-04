@@ -28,6 +28,9 @@
     },
     {
       "path": "../community"
+    },
+    {
+      "path": "../compliance"
     }
   ]
 }
