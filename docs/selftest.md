@@ -24,6 +24,10 @@ exercise source bookkeeping and reject invalid observation dates; a network prob
 The frontier registry controls run in a disposable synthetic source tree: valid multi-marker
 lines, missing/malformed/unknown items, stale source inventories and hand-edited documents.
 The clean registry is also checked on the real tree.
+The reference SQL checker tests use in-memory synthetic migration manifests to exercise naming,
+append-only protections and exact base-unit types; the real SQL files are checked without running
+or applying any migration. Stable apply-once filenames do not certify repeatable DDL or production
+datastore isolation/permissions.
 
 ## What it does not cover
 

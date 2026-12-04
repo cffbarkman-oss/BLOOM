@@ -17,6 +17,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { migrationProblems } from "./migrations-check.mjs";
 
 const ROOT = process.cwd();
 const results = [];
@@ -666,6 +667,40 @@ try {
   rmSync(frontierFixture, { recursive: true, force: true });
 }
 
+// In-memory synthetic manifests exercise the real parser without editing migrations.
+{
+  const fixture = (name, sql) => ({ name, sql, synthetic: true });
+  const one = fixture("001_records.sql", `-- DROP UPDATE FLOAT in a comment
+    CREATE TABLE journal (amount NUMERIC(30, 0), base_units TEXT, recorded_at timestamptz,
+      CHECK (base_units <> 'update'));
+    COMMENT ON TABLE journal IS 'Append-only';`);
+  const two = fixture("002_append_only.sql", `CREATE TRIGGER no_mutation
+    BEFORE UPDATE OR DELETE ON journal FOR EACH ROW EXECUTE FUNCTION deny_mutation();
+    REVOKE UPDATE, DELETE, TRUNCATE ON journal FROM PUBLIC;`);
+  const cases = [
+    ["accepts ordered exact records and protective clauses", [two, one], undefined],
+    ["rejects duplicate migration number", [one, { ...two, name: "001_append_only.sql" }], "expected migration number"],
+    ["rejects sequence gap", [one, { ...two, name: "003_append_only.sql" }], "expected migration number"],
+    ["rejects reused slug", [one, { ...two, name: "002_records.sql" }], "repeated migration slug"],
+    ["rejects malformed filename", [{ ...one, name: "1_Records.sql" }], "expected NNN_lowercase_slug.sql"],
+    ["rejects UPDATE statement", [one, fixture(two.name, "UPDATE journal SET amount = 0;")], "must not contain UPDATE"],
+    ["rejects DROP statement", [one, fixture(two.name, "DROP TABLE journal;")], "must not contain DROP"],
+    ["rejects DELETE statement", [one, fixture(two.name, "DELETE FROM journal;")], "must not contain DELETE"],
+    ["rejects TRUNCATE statement", [one, fixture(two.name, "TRUNCATE TABLE journal;")], "must not contain TRUNCATE"],
+    ["rejects FLOAT type", [{ ...one, sql: "CREATE TABLE journal (amount FLOAT);" }], "floating-point SQL types"],
+    ["rejects REAL type", [{ ...one, sql: "CREATE TABLE journal (amount REAL);" }], "floating-point SQL types"],
+    ["rejects DOUBLE PRECISION type", [{ ...one, sql: "CREATE TABLE journal (amount DOUBLE PRECISION);" }], "floating-point SQL types"],
+    ["rejects nonexact base-unit encoding", [{ ...one, sql: "CREATE TABLE journal (id TEXT, amount BIGINT);" }], "column amount must use NUMERIC or TEXT"],
+    ["rejects column type drift", [one, fixture(two.name, "ALTER TABLE journal ALTER COLUMN base_units TYPE bigint;")], "column base_units must use NUMERIC or TEXT"],
+  ];
+  for (const [name, files, expected] of cases) {
+    const problems = migrationProblems(files);
+    const passed = expected === undefined ? problems.length === 0 : problems.some(problem => problem.includes(expected));
+    results.push({ name: "SQL migrations " + name, script: "migrations-check.mjs", passed,
+      expect: expected ?? "no migration problems" });
+  }
+}
+
 // The checkers must pass on the real tree, or the mutations above prove nothing.
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
@@ -677,6 +712,7 @@ const cleanRoutes = run("routes-doc.mjs");
 const cleanSources = run("sources-check.mjs --offline");
 const cleanUrls = run("urls-check.mjs");
 const cleanFrontier = run("frontier-todos.mjs --check");
+const cleanMigrations = run("migrations-check.mjs");
 
 let failed = 0;
 for (const result of results) {
@@ -684,13 +720,13 @@ for (const result of results) {
   if (!result.passed) failed += 1;
   console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
 }
-if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0 || cleanCounts !== 0 || cleanRoutes !== 0 || cleanSources !== 0 || cleanUrls !== 0 || cleanFrontier !== 0) {
+if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0 || cleanCounts !== 0 || cleanRoutes !== 0 || cleanSources !== 0 || cleanUrls !== 0 || cleanFrontier !== 0 || cleanMigrations !== 0) {
   console.log(
-    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify + " counts=" + cleanCounts + " routes=" + cleanRoutes + " sources=" + cleanSources + " urls=" + cleanUrls + " frontier=" + cleanFrontier,
+    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify + " counts=" + cleanCounts + " routes=" + cleanRoutes + " sources=" + cleanSources + " urls=" + cleanUrls + " frontier=" + cleanFrontier + " migrations=" + cleanMigrations,
   );
   failed += 1;
 } else {
-  console.log("  ok   the real tree still passes all ten checks");
+  console.log("  ok   the real tree still passes all eleven checks");
 }
 
 if (failed > 0) {

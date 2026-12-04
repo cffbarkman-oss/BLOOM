@@ -377,3 +377,27 @@ test("custom source snapshots and direct replay require an event array, even if 
     assert.throws(() => prepareReplay(malformed), /fixture event array/);
   }
 });
+
+test("read-only fixture store adapter preserves accepted rows and partial diagnostics across repeated reload", t => {
+  const directory = mkdtempSync(join(tmpdir(), "bark-projection-reload-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const path = join(directory, "replay.synthetic.jsonl");
+  const valid = fixture("synthetic-persisted-event", 8, { type: "stage", stage: "published" });
+  new FileEventStore(path).append([valid]);
+  const row = readFileSync(path);
+  appendFileSync(path, row); // an exact persisted replay
+  appendFileSync(path, "{}\n{"); // malformed complete row and incomplete tail
+  const before = readFileSync(path);
+  const reopened = new FileEventStore(path);
+  assert.equal(reopened.historyStatus().malformedRows, 2);
+  assert.equal(reopened.historyStatus().unknownExtent, true);
+  const source = FixtureReplaySource.fromStores(reopened);
+  const detached = source.read();
+  assert.deepEqual(detached, [valid]);
+  Reflect.set(detached[0]!.payload, "stage", "draft");
+  assert.deepEqual(source.read(), [valid]);
+  const projection = projectEvents(source);
+  assert.deepEqual(projection, projectEvents(FixtureReplaySource.fromStores(new FileEventStore(path))));
+  assert.equal(projection.streamCoverage[0]!.coverage, "partial");
+  assert.deepEqual(readFileSync(path), before);
+});

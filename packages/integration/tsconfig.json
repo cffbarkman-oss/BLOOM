@@ -68,10 +68,16 @@
       "path": "../auth"
     },
     {
+      "path": "../community"
+    },
+    {
       "path": "../ledger"
     },
     {
       "path": "../lifecycle"
+    },
+    {
+      "path": "../market"
     },
     {
       "path": "../project"
@@ -84,6 +90,9 @@
     },
     {
       "path": "../server"
+    },
+    {
+      "path": "../support"
     }
   ]
 }

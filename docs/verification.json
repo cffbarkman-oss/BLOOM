@@ -36,6 +36,11 @@
       "fails": "an untagged or unknown item, or a stale registry"
     },
     {
+      "command": "node scripts/migrations-check.mjs",
+      "proves": "reference SQL migration names are sequential and unique, append-only history has no destructive statements, and base-unit column declarations preserve exact units",
+      "fails": "a malformed, missing or duplicate migration sequence, a destructive statement, or a floating-point or nonexact base-unit column type"
+    },
+    {
       "command": "node scripts/selftest.mjs",
       "proves": "the checkers reject deliberate mutations and the real tree still passes",
       "fails": "a guard that stopped guarding, or a restore that did not restore"

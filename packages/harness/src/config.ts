@@ -18,7 +18,10 @@ export interface HarnessConfig {
 
 function object(value: unknown, keys: readonly string[]): Record<string, unknown> {
   if (value === null || typeof value !== "object" || Object.getPrototypeOf(value) !== Object.prototype ||
-    Object.keys(value).length !== keys.length || !keys.every(k => Object.hasOwn(value, k))) {
+    Reflect.ownKeys(value).length !== keys.length || !keys.every(k => {
+      const property = Object.getOwnPropertyDescriptor(value, k);
+      return property?.enumerable && "value" in property;
+    })) {
     throw new TypeError("Invalid synthetic harness configuration");
   }
   return value as Record<string, unknown>;
@@ -32,15 +35,15 @@ export function parseHarnessConfig(value: unknown): HarnessConfig {
     throw new TypeError("Invalid synthetic harness label or seed");
   }
   const undecided = object(raw.undecided, Object.keys(questions));
-  for (const [key, todo] of Object.entries(questions)) {
+  const snapshot = Object.fromEntries(Object.entries(questions).map(([key, todo]) => {
     const item = object(undecided[key], ["status", "todo"]);
     if (item.status !== "unknown" || item.todo !== todo) throw new TypeError("Undecided policy: " + key + " " + todo);
-    Object.freeze(item);
-  }
+    return [key, Object.freeze({ status: "unknown", todo })];
+  }));
   return Object.freeze({
     synthetic: true, name: raw.name, seed: raw.seed,
     planning: raw.planning === "configuration-a" ? loadConfigurationA() : parseConfigurationA(raw.planning),
-    undecided: Object.freeze(undecided) as Undecided,
+    undecided: Object.freeze(snapshot) as Undecided,
   });
 }
 

@@ -26,10 +26,14 @@ export interface XPost {
 }
 
 export function validXPost(post: unknown): post is XPost {
-  if (!post || typeof post !== "object") return false;
-  const { postId, claimedHandle } = post as Partial<XPost>;
-  return typeof postId === "string" && /^[1-9][0-9]{0,31}$/.test(postId) &&
-    typeof claimedHandle === "string" && /^[A-Za-z0-9_]{1,15}$/.test(claimedHandle);
+  if (!post || typeof post !== "object" ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(post)) ||
+      Reflect.ownKeys(post).length !== 2) return false;
+  const id = Object.getOwnPropertyDescriptor(post, "postId");
+  const handle = Object.getOwnPropertyDescriptor(post, "claimedHandle");
+  if (!id?.enumerable || !("value" in id) || !handle?.enumerable || !("value" in handle)) return false;
+  return typeof id.value === "string" && /^[1-9][0-9]{0,31}$/.test(id.value) &&
+    typeof handle.value === "string" && /^[A-Za-z0-9_]{1,15}$/.test(handle.value);
 }
 
 export type Attribution =

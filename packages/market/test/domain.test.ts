@@ -332,3 +332,18 @@ test("watchlists keep data-only references and detached snapshots without relist
   assert.deepEqual(listing.get(fixture.projectId), delisted);
   noForbiddenKeys(saved);
 });
+
+test("invalid watchlist rows are rejected before changing the stored snapshot", () => {
+  const store = new WatchlistStore();
+  const id = "synthetic-list";
+  const before = store.set(id, ["synthetic-project"]);
+  const sparse = new Array<string>(2);
+  sparse[1] = "synthetic-other";
+  assert.throws(() => store.set(id, sparse), /Invalid watchlist/);
+  assert.deepEqual(store.get(id), before);
+  assert.throws(() => store.set(id, ["synthetic-other", 1] as unknown as string[]), /Invalid watchlist/);
+  assert.deepEqual(store.get(id), before);
+  const malformed = { 0: "synthetic-other", length: 1 } as unknown as string[];
+  assert.throws(() => store.set(id, malformed), /Invalid watchlist/);
+  assert.deepEqual(store.get(id), before);
+});

@@ -187,3 +187,18 @@ test("every account, balance, receipt, order and fill carries disclosure; output
   Object.assign(account, { creatorId: "other" });
   assert.deepEqual(ledger.snapshot(snapshot.account.id), snapshot);
 });
+
+test("memory-only paper journal does not remember a rejected opening or alias acknowledged facts", () => {
+  const ledger = new PaperLedger(ledgerFixture.seed);
+  const creator = "synthetic-memory-creator";
+  assert.throws(() => ledger.createAccount(creator, -1), expectCode("invalid-input"));
+  const account = ledger.createAccount(creator, ledgerFixture.openedAtMs);
+  const before = ledger.snapshot(account.id);
+  assert.throws(() => ledger.createAccount(creator, ledgerFixture.openedAtMs), expectCode("existing-account"));
+  Reflect.set(account, "creatorId", "synthetic-mutated");
+  Reflect.set(ledger.snapshot(account.id).account, "creatorId", "synthetic-mutated-read");
+  assert.deepEqual(ledger.snapshot(before.account.id), before);
+  const another = ledger.createAccount("synthetic-second-creator", ledgerFixture.openedAtMs);
+  assert.notEqual(another.id, before.account.id);
+  assert.deepEqual(ledger.snapshot(before.account.id), before);
+});

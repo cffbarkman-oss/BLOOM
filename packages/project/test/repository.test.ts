@@ -446,3 +446,22 @@ test("file repository continues appending to its opening directory after a worki
     .history("synthetic-record"), repo.history("synthetic-record"));
   assert.equal(existsSync(join(secondDirectory, name)), false);
 });
+
+test("revision envelope validates raw version precision while preserving generic numeric payloads", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-project-version-token-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "version.synthetic.jsonl");
+  const repo = new FileRepository<SyntheticSnapshot>(path, () => firstTime);
+  const written = repo.append(snapshot({ version: 0.25, text: "version: 1", data: [Number.MAX_VALUE] }), 0);
+  const valid = readFileSync(path, "utf8");
+  // Exact whole exponent spellings remain valid.
+  writeFileSync(path, valid.replace('"version":1', '"version":1e0'));
+  assert.deepEqual(new FileRepository<SyntheticSnapshot>(path, () => firstTime).all(), [written]);
+  for (const version of ['"version":1.00000000000000001', '"version":1,"version":1']) {
+    const malformed = valid.replace('"version":1', version);
+    assert.notEqual(malformed, valid);
+    writeFileSync(path, malformed);
+    assert.throws(() => new FileRepository<SyntheticSnapshot>(path, () => firstTime), /Invalid repository log at line 1/);
+    assert.equal(readFileSync(path, "utf8"), malformed);
+  }
+});

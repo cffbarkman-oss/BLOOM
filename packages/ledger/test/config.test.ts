@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { LedgerConfigError, loadLedgerConfig, parseLedgerConfig } from "@bark/ledger";
 
 test("PREFERRED ledger planning config uses exact units and the supplied values", () => {
@@ -39,4 +42,20 @@ test("validation accepts well-formed planning values without applying cap or eli
   const config = loadLedgerConfig();
   const reviewed = { ...config, holderPeriodHours: 48, claimChargeCapBps: 100 };
   assert.deepEqual(parseLedgerConfig(reviewed), reviewed);
+});
+
+test("ledger config file validates exact integer tokens and UTF-8 before normalizing", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-ledger-config-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "planning.synthetic.json");
+  const config = loadLedgerConfig();
+  const json = JSON.stringify(config);
+  const field = '"holderPeriodHours":' + config.holderPeriodHours;
+  writeFileSync(path, json.replace(field, field + ".0"));
+  assert.deepEqual(loadLedgerConfig(path), config);
+  writeFileSync(path, json.replace(field, field + ".00000000000000001"));
+  assert.throws(() => loadLedgerConfig(path), LedgerConfigError);
+  writeFileSync(path, Buffer.concat([Buffer.from(json), Buffer.from([0xff])]));
+  assert.throws(() => loadLedgerConfig(path), LedgerConfigError);
+  assert.throws(() => parseLedgerConfig({ ...config, claimThresholdUsdCents: -0 }), LedgerConfigError);
 });

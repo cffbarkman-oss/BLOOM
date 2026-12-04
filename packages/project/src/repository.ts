@@ -121,6 +121,47 @@ function validTimestamp(value: unknown): value is string {
   return Number.isFinite(date.valueOf()) && date.toISOString() === `${parts[1]}.${(parts[2] ?? "").padEnd(3, "0")}Z`;
 }
 
+/** The generic tagged payload may contain fractional Numbers. Inspect only
+ * the outer revision envelope's version token for lost integer precision,
+ * and reject repeated envelope fields rather than choosing a last value. */
+function checkEnvelopeTokens(line: string): void {
+  // Called after JSON syntax validation. Strings (including escapes) are one
+  // token so payload data cannot be mistaken for an envelope field.
+  const tokens = line.matchAll(/"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}\[\]:,]|true|false|null/g);
+  const keys = new Set<string>();
+  let depth = 0;
+  let expectingKey = false;
+  for (const [token] of tokens) {
+    if (depth === 1 && expectingKey && token.startsWith('"')) {
+      const key = JSON.parse(token) as string;
+      if (keys.has(key)) throw new Error("Duplicate revision envelope field");
+      keys.add(key);
+      expectingKey = false;
+      tokens.next(); // colon
+      if (key === "version") {
+        const version = tokens.next().value?.[0];
+        if (!version || !/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(version)) {
+          throw new Error("Invalid version token");
+        }
+        const [mantissa, exponent = "0"] = version.split(/[eE]/);
+        const fractionalPlaces = (mantissa.split(".")[1]?.length ?? 0) - Number(exponent);
+        if (fractionalPlaces > 0 && /[1-9]/.test(mantissa.replace(/[-.]/g, "").slice(-fractionalPlaces))) {
+          throw new Error("Expected exact revision version integer");
+        }
+      }
+      continue;
+    }
+    if (token === "{" || token === "[") {
+      depth++;
+      if (depth === 1) expectingKey = true;
+    } else if (token === "}" || token === "]") {
+      depth--;
+    } else if (token === "," && depth === 1) {
+      expectingKey = true;
+    }
+  }
+}
+
 function decodeRecord<T extends { readonly id: string }>(line: string): VersionedRecord<T> {
   const raw: unknown = JSON.parse(line);
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new Error("Invalid revision envelope");
@@ -128,6 +169,7 @@ function decodeRecord<T extends { readonly id: string }>(line: string): Versione
   if (Object.keys(raw).length !== keys.length || !keys.every(key => Object.hasOwn(raw, key))) {
     throw new Error("Invalid revision envelope fields");
   }
+  checkEnvelopeTokens(line);
   const { id, version, revisionId: revision, recordedAt, value: encoded } = raw as Record<string, unknown>;
   const value = decode(encoded);
   if (typeof id !== "string" || recordId(value) !== id || typeof version !== "number" ||

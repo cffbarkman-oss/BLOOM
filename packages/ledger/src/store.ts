@@ -1,6 +1,6 @@
 /** Local, append-only facts; no ledger balances, entitlements or settlement are computed. */
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { decodeRecord, encodeRecord, parseRecord } from "./codec.js";
 import type { LedgerRecord } from "./types.js";
@@ -70,12 +70,15 @@ export class InMemoryLedgerStore implements LedgerStore {
 /** Single-writer JSONL prototype, never a payment authority. TODO(Q08): production datastore/durability. */
 export class FileLedgerStore extends InMemoryLedgerStore {
   private writeFailed = false;
+  private readonly path: string;
 
-  constructor(private readonly path: string) {
+  constructor(path: string) {
     super();
+    // Bind the journal at open; a later change to cwd must not redirect appends.
+    this.path = resolve(path);
     let content: string;
     try {
-      content = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(path));
+      content = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(this.path));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
       throw error;

@@ -29,7 +29,13 @@ function isUnknown(value: unknown): value is { status: "unknown" } {
 }
 
 function parseRanks(value: unknown): readonly PaperRankThreshold[] {
-  if (!Array.isArray(value) || value.length < 2) throw new PaperConfigError("Expected paper rank labels");
+  if (!Array.isArray(value) || value.length < 2 || Reflect.ownKeys(value).length !== value.length + 1) {
+    throw new PaperConfigError("Expected paper rank labels");
+  }
+  for (let i = 0; i < value.length; i++) {
+    const property = Object.getOwnPropertyDescriptor(value, String(i));
+    if (!property?.enumerable || !("value" in property)) throw new PaperConfigError("Invalid paper rank array");
+  }
   const names = new Set<string>();
   const ranks = value.map((entry: unknown): PaperRankThreshold => {
     if (entry === null || typeof entry !== "object" || Object.getPrototypeOf(entry) !== Object.prototype ||

@@ -40,7 +40,36 @@ function record(value: unknown): Record<string, unknown> {
   if (value === null || typeof value !== "object" || Object.getPrototypeOf(value) !== Object.prototype) {
     throw new TypeError("Expected a scenario data object");
   }
+  for (const key of Reflect.ownKeys(value)) {
+    const property = Object.getOwnPropertyDescriptor(value, key);
+    if (typeof key !== "string" || key === "__proto__" || !property?.enumerable || !("value" in property)) {
+      throw new TypeError("Expected scenario data fields");
+    }
+  }
   return value as Record<string, unknown>;
+}
+function denseArray(value: readonly unknown[]): readonly unknown[] {
+  if (Object.getPrototypeOf(value) !== Array.prototype || Reflect.ownKeys(value).length !== value.length + 1) {
+    throw new TypeError("Expected dense scenario array");
+  }
+  for (let i = 0; i < value.length; i++) {
+    const property = Object.getOwnPropertyDescriptor(value, String(i));
+    if (!property?.enumerable || !("value" in property)) throw new TypeError("Expected scenario array data");
+  }
+  return value;
+}
+function copyData(value: unknown, active = new Set<object>()): unknown {
+  if (value === null || typeof value === "boolean" || typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value) &&
+      (!Number.isInteger(value) || Number.isSafeInteger(value))) return value;
+  if (typeof value !== "object" || active.has(value)) throw new TypeError("Expected finite scenario JSON data");
+  active.add(value);
+  try {
+    if (Array.isArray(value)) return denseArray(value).map(item => copyData(item, active));
+    return Object.fromEntries(Object.entries(record(value)).map(([key, entry]) => [key, copyData(entry, active)]));
+  } finally {
+    active.delete(value);
+  }
 }
 function fields(value: Record<string, unknown>, required: string[], optional: string[] = []): void {
   if (!required.every(k => Object.hasOwn(value, k)) ||
@@ -58,14 +87,14 @@ export function parseScenario(value: unknown): Scenario {
     !nonEmpty(v.name) || !v.name.startsWith("SYNTHETIC ") || !Array.isArray(v.steps) || v.steps.length === 0) {
     throw new TypeError("Invalid synthetic scenario");
   }
-  const steps = v.steps.map((raw: unknown): AssertionStep | FrontierStep => {
+  const steps = denseArray(v.steps).map((raw: unknown): AssertionStep | FrontierStep => {
     const step = record(raw);
     if (!nonEmpty(step.action)) throw new TypeError("Invalid scenario action");
     if (step.kind === "assert" && Object.hasOwn(actions, step.action)) {
       fields(step, ["kind", "action", "expected"], ["input"]);
-      const expected = record(step.expected);
+      const expected = record(copyData(step.expected));
       if (Object.keys(expected).length === 0) throw new TypeError("Scenario assertion cannot be empty");
-      return { kind: "assert", action: step.action, expected, ...(Object.hasOwn(step, "input") ? { input: record(step.input) } : {}) };
+      return { kind: "assert", action: step.action, expected, ...(Object.hasOwn(step, "input") ? { input: record(copyData(step.input)) } : {}) };
     }
     if (step.kind === "frontier" && frontiers.has(step.action)) {
       fields(step, ["kind", "action", "expected", "reason"]);

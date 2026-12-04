@@ -176,10 +176,23 @@ export class WatchlistStore {
   private readonly records = new Map<string, Watchlist>();
 
   set(id: string, projectIds: readonly ProjectId[]): Watchlist {
-    if (!text(id) || !projectIds.every(text)) throw new TypeError("Invalid watchlist");
-    const record = { id, projectIds: [...new Set(projectIds)] };
+    if (!text(id) || !Array.isArray(projectIds) ||
+        Object.getPrototypeOf(projectIds) !== Array.prototype ||
+        Reflect.ownKeys(projectIds).length !== projectIds.length + 1) {
+      throw new TypeError("Invalid watchlist");
+    }
+    const ids: ProjectId[] = [];
+    for (let index = 0; index < projectIds.length; index++) {
+      const property = Object.getOwnPropertyDescriptor(projectIds, String(index));
+      if (!property?.enumerable || !("value" in property) || !text(property.value)) {
+        throw new TypeError("Invalid watchlist");
+      }
+      ids.push(property.value);
+    }
+    const record = { id, projectIds: [...new Set(ids)] };
+    const result = marketCopy(record);
     this.records.set(id, record);
-    return marketCopy(record);
+    return result;
   }
 
   get(id: string): Watchlist | null {

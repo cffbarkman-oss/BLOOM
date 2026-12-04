@@ -2,6 +2,7 @@
 import type {
   AssetIdentity, Evidence, EvidenceReference, LedgerAccount, LedgerRecord, RecordEvidence,
 } from "./types.js";
+import { parseIntegerJson } from "./integer-json.js";
 
 function object(value: unknown, required: readonly string[], optional: readonly string[] = []): Record<string, unknown> {
   if (value === null || typeof value !== "object" ||
@@ -162,5 +163,5 @@ export function encodeRecord(record: LedgerRecord): string {
 }
 
 export function decodeRecord(line: string): LedgerRecord {
-  return parseRecord(JSON.parse(line) as unknown, true);
+  return parseRecord(parseIntegerJson(line), true);
 }

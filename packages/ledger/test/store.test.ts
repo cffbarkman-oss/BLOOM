@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -166,4 +166,29 @@ test("a failed local file append denies subsequent reads and writes until a vali
   assert.deepEqual(reopened.records(), []);
   assert.equal(reopened.append(syntheticJournal()), "appended");
   assert.deepEqual(reopened.records(), [syntheticJournal()]);
+});
+
+test("a relative ledger journal stays bound to its initial path across a working-directory change", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-ledger-relative-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const initialDir = join(dir, "initial");
+  const otherDir = join(dir, "other");
+  mkdirSync(initialDir);
+  mkdirSync(otherDir);
+  const name = "ledger.synthetic.jsonl";
+  const path = join(initialDir, name);
+  const first = syntheticPeriod();
+  const second = syntheticPeriod({ id: "synthetic-second-period" });
+  assert.equal(new FileLedgerStore(path).append(first), "appended");
+  const cwd = process.cwd();
+  try {
+    process.chdir(initialDir);
+    const store = new FileLedgerStore(name);
+    process.chdir(otherDir);
+    assert.equal(store.append(second), "appended");
+    assert.deepEqual(new FileLedgerStore(path).records(), [first, second]);
+    assert.equal(existsSync(join(otherDir, name)), false);
+  } finally {
+    process.chdir(cwd);
+  }
 });

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { parseIntegerJson } from "./integer-json.js";
 
 /** Planning values only. USD cents and bps are disclosures, not asset conversion or charges. */
 export interface LedgerConfig {
@@ -40,7 +41,7 @@ function fields(value: unknown, keys: readonly string[]): Record<string, unknown
 }
 
 function integer(value: unknown, name: string, min: number, max = Number.MAX_SAFE_INTEGER): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min || value > max) {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || Object.is(value, -0) || value < min || value > max) {
     throw new LedgerConfigError(name + ": expected an integer in " + min + ".." + max);
   }
   return value;
@@ -79,10 +80,10 @@ export function parseLedgerConfig(value: unknown): LedgerConfig {
 export function loadLedgerConfig(
   path: string | URL = new URL("../../../../config/ledger.json", import.meta.url),
 ): LedgerConfig {
-  const text = readFileSync(path, "utf8");
   let value: unknown;
   try {
-    value = JSON.parse(text);
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(path));
+    value = parseIntegerJson(text);
   } catch (error) {
     throw new LedgerConfigError("Invalid ledger configuration JSON", { cause: error });
   }
