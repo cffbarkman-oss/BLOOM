@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
+import fc from "fast-check";
+import { ROUTES } from "@bark/api";
 import { KeyStore, hashKey, type Scope } from "@bark/auth";
 import { FileEventStore, startScheduler } from "@bark/runner";
-import { createLogger, createObservabilityMetrics, currentRequestId } from "@bark/telemetry";
+import { createLogger, createObservabilityMetrics, currentRequestId, withRequestId, type LogLevel } from "@bark/telemetry";
 import { createServer, type ServerOptions } from "../src/server.js";
 import { InMemoryIdempotencyStore } from "../src/routes/launchpad/idempotency.js";
-import { formatRecord } from "../src/metrics.js";
+import { createMetrics, formatRecord, type RequestRecord } from "../src/metrics.js";
 
 const NOW = 1_700_000_000;
 const fakeAddress = "A".repeat(32);
@@ -320,6 +323,7 @@ test("AUD-170 distinguishes a terminal loop failure from an orderly stop", async
     }
     assert.equal(indexer.status().runs, 1);
     assert.equal(indexer.status().running, false);
+    assert.equal(indexer.status().lastError, "internal", "terminal failure status omits the exception text");
     const h = harness(t, { store, indexer });
     const result = await h.request("/health");
     const body = JSON.parse(result.payload);
@@ -369,4 +373,234 @@ test("legacy record formatting drops unbounded identifiers, methods and paths be
   assert.match(line, /req=<unknown> method=<other> route=<unmatched>/);
   assert.ok(!line.includes(marker));
   assert.ok(!line.includes(fakeAddress));
+});
+
+/** Runtime-generated lexical stand-ins only. No valid mnemonic, signing key or provider access. */
+function syntheticSecretCorpus(n: number) {
+  const suffix = n.toString(16);
+  const key = ["bk", "synthetic-fixture", suffix].join("_");
+  const token = "synthetic-bearer-" + suffix;
+  const pathPart = "synthetic-hook-path-" + suffix;
+  const queryPart = "synthetic-hook-query-" + suffix;
+  const rpcKey = "synthetic-rpc-fixture-" + suffix;
+  const webhook = "https://example.invalid/webhook/" + pathPart + "?hook=" + queryPart;
+  const rpc = "https://rpc.example.invalid/?api-key=" + rpcKey;
+  // Invented words and repeated base58 zero symbols, not derived credentials.
+  const word = "demowordzz" + String.fromCharCode(97 + n % 26);
+  const words = Array<string>(12 + n % 13).fill(word).join(" ");
+  const shortKeyShape = "1".repeat(32 + n % 13);
+  const longKeyShape = "1".repeat(64 + n % 25);
+  const inputs = [key, "Bearer " + token, webhook, rpc, words, shortKeyShape, longKeyShape];
+  return {
+    synthetic: true,
+    inputs,
+    sensitive: [...inputs, token, pathPart, queryPart, rpcKey, "/webhook/" + pathPart,
+      "hook=" + queryPart, "api-key=" + rpcKey, word],
+  };
+}
+
+function assertRedacted(output: string, sensitive: readonly string[]) {
+  for (const value of sensitive) {
+    assert.equal(output.includes(value), false, "diagnostic output must not include the synthetic sensitive value");
+  }
+}
+
+const diagnosticEvents = [
+  ["server", "request.start"], ["server", "request.end"],
+  ["projection", "pipeline.start"], ["indexer", "pipeline.stage"],
+  ["runner", "pipeline.quarantine"], ["projection", "pipeline.checkpoint"],
+  ["projection", "pipeline.end"], ["scheduler", "pipeline.failure"],
+  ["event-store", "store.write_failed"], ["label-store", "store.poisoned"],
+  ["pipeline-store", "store.recovered"], ["telemetry", "store.read_failed"],
+] as const;
+const diagnosticLevels = ["debug", "info", "warn", "error"] as const;
+
+function syntheticLogFields(input: string): Record<string, unknown> {
+  const error = new Error(input, { cause: { synthetic: true, diagnostic: input } });
+  error.stack = input;
+  const fields = Object.fromEntries([
+    "method", "route", "stage", "venue", "store", "operation", "outcome", "errorCode",
+    "durationMs", "status", "count", "checkpointCount", "malformedRows", "conflicts", "rejectedRows",
+    "apiKey", "authorization", "webhookUrl", "rpcUrl", "seedPhrase", "privateKey", "walletAddress",
+    "requestId", "message", "email", "body", "address", "unrecognizedField",
+  ].map(key => [key, input]));
+  return {
+    ...fields, synthetic: true,
+    details: { ...fields, metadata: error, [input]: input },
+    context: { synthetic: true, counts: { count: input, [input]: input } },
+    fields: { synthetic: true, url: input },
+    metadata: error,
+    [input]: input,
+  };
+}
+
+test("generated sensitive shapes are absent from every structured log event and both metric collectors", () => {
+  fc.assert(fc.property(fc.nat(), n => {
+    const corpus = syntheticSecretCorpus(n);
+    const registry = createObservabilityMetrics();
+    const legacy = createMetrics(8);
+    for (const input of corpus.inputs) {
+      const fields = syntheticLogFields(input);
+      const sinkLines: string[] = [];
+      // All known events, levels, and components pass through the one Logger.log entrypoint.
+      for (const [component, event] of diagnosticEvents) {
+        const logger = createLogger(component, { salt: "synthetic-salt-for-local-fixtures".repeat(2),
+          now: () => 0, sink: line => sinkLines.push(line) });
+        for (const level of diagnosticLevels) {
+          withRequestId(input, () => logger.log(level, event, fields));
+          const line = sinkLines.at(-1)!;
+          assertRedacted(line, corpus.sensitive);
+          const record = JSON.parse(line);
+          assert.equal(record.event, event);
+          assert.equal(record.level, level);
+          assert.equal(record.component, component);
+          assert.equal(record.fields.synthetic, true);
+          assert.equal(record.fields.route, "<unmatched>");
+          assert.equal(record.fields.errorCode, "[REDACTED]");
+          assert.match(record.requestId, /^req-[0-9a-f]{24}$/);
+        }
+      }
+      // Also try each open input position in the envelope, not just its structured fields.
+      const logger = createLogger(input, { salt: "", sink: line => sinkLines.push(line),
+        now: () => { throw new Error(input); } });
+      withRequestId(input, () => logger.log(input as LogLevel, input, fields));
+      assert.equal(sinkLines.length, diagnosticEvents.length * diagnosticLevels.length + 1);
+      const line = sinkLines.at(-1)!;
+      assertRedacted(line, corpus.sensitive);
+      const record = JSON.parse(line);
+      assert.equal(record.event, "[REDACTED]");
+      assert.equal(record.level, "[REDACTED]");
+      assert.equal(record.component, "[REDACTED]");
+      assert.equal(record.time, null);
+
+      registry.request(input, 404, 1);
+      registry.pipeline(input, 1, input);
+      registry.store(input, input);
+      const requestRecord = { requestId: input, method: input, route: input,
+        status: 404, durationMs: 1, at: NOW * 1_000 };
+      legacy.record(requestRecord);
+      assertRedacted(formatRecord(requestRecord), corpus.sensitive);
+      assertRedacted(formatRecord({
+        ...requestRecord, status: input, durationMs: input, at: input,
+      } as unknown as RequestRecord), corpus.sensitive);
+    }
+    const count = corpus.inputs.length;
+    const exposition = registry.exposition();
+    assertRedacted(exposition, corpus.sensitive);
+    assert.ok(exposition.includes('bark_http_requests_total{route="<unmatched>",status_class="4xx"} ' + count + "\n"));
+    assert.ok(exposition.includes('bark_pipeline_events_total{stage="unknown",venue="unknown"} ' + count + "\n"));
+    assert.ok(exposition.includes('bark_store_events_total{store="unknown",event="unknown"} ' + count + "\n"));
+    assert.deepEqual(Object.keys(legacy.snapshot().byRoute), ["<unmatched>"]);
+    assert.equal(legacy.snapshot().total, count);
+    assertRedacted(JSON.stringify(legacy.snapshot()), corpus.sensitive);
+  }), { seed: 560001, numRuns: 48 });
+});
+
+test("the built-in stderr log sink redacts the generated corpus before writing any line", () => {
+  const corpora = fc.sample(fc.nat(), { seed: 560002, numRuns: 16 }).map(syntheticSecretCorpus);
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e",
+    `import { readFileSync } from "node:fs";
+     import { createLogger, withRequestId } from "@bark/telemetry";
+     const fixtures = JSON.parse(readFileSync(0, "utf8"));
+     const logger = createLogger("server", { salt: "", now: () => 0 });
+     for (const fixture of fixtures) {
+       for (const input of fixture.inputs) {
+         withRequestId(input, () => logger.log("error", "request.end", {
+           synthetic: true, route: input, errorCode: input, metadata: new Error(input),
+           body: input, authorization: input, url: input, [input]: input,
+         }));
+       }
+     }`],
+    { input: JSON.stringify(corpora), encoding: "utf8", timeout: 5_000 });
+  assert.equal(child.error, undefined);
+  assert.equal(child.status, 0);
+  assert.equal(child.stdout, "");
+  for (const corpus of corpora) assertRedacted(child.stderr, corpus.sensitive);
+  const lines = child.stderr.trimEnd().split("\n");
+  assert.equal(lines.length, corpora.reduce((n, corpus) => n + corpus.inputs.length, 0));
+  assert.ok(lines.every(line => JSON.parse(line).fields.synthetic === true));
+});
+
+test("generated secret-bearing diagnostics do not escape through HTTP failures, health or scheduler errors", async t => {
+  await fc.assert(fc.asyncProperty(fc.nat(), async n => {
+    const corpus = syntheticSecretCorpus(n);
+    const text = corpus.inputs.join("\n");
+    const error = Object.assign(new Error(text, { cause: { synthetic: true, diagnostic: text } }), { code: text });
+    const h = harness(t, {
+      indexer: { status: () => ({ running: true, runs: 1, failures: 1, consecutiveFailures: 1,
+        lastRunAt: NOW * 1_000, lastSuccessAt: NOW * 1_000, nextDelayMs: 500,
+        lastError: text, lastBatch: null }) },
+    });
+    h.store.tradeHistoryPage = () => { throw error; };
+    const headers = { authorization: corpus.inputs[1]!, "x-request-id": corpus.inputs[0]! };
+    // All URLs are local request fixtures; never issue a network request or use the bearer value.
+    const notFound = await h.request(corpus.inputs[2]!, headers);
+    assert.equal(notFound.status, 404);
+    assert.equal(JSON.parse(notFound.payload).error.code, "not_found");
+    const tradeFailure = await h.request("/trades?fixture=" + encodeURIComponent(text), headers);
+    assert.equal(tradeFailure.status, 500);
+    assert.deepEqual(JSON.parse(tradeFailure.payload).error, {
+      code: "internal", message: "request failed", requestId: tradeFailure.headers["x-request-id"],
+    });
+    const unhealthy = await h.request("/health");
+    assert.equal(unhealthy.status, 200);
+    assert.equal(JSON.parse(unhealthy.payload).indexer.lastError, "internal");
+
+    let notify!: (diagnostic: unknown) => void;
+    const notice = new Promise<unknown>(resolve => { notify = resolve; });
+    const scheduler = startScheduler({
+      store: h.store, intervalMs: 1, source: "pumpfun", fetchBatch: async () => { throw error; },
+      decode: () => [], sleep: () => new Promise(() => {}), onError: notify,
+      logger: createLogger("scheduler", { sink: line => h.lines.push(line) }), metrics: h.observability,
+    });
+    try {
+      const diagnostic = await notice;
+      assert.ok(diagnostic instanceof Error);
+      assert.equal(diagnostic.message, "indexer operation failed");
+      assert.equal((diagnostic as NodeJS.ErrnoException).code, "internal");
+      assert.equal(diagnostic.stack, undefined);
+      assert.equal(diagnostic.cause, undefined);
+      assert.equal(scheduler.status().lastError, "internal");
+      const output = [notFound.payload, tradeFailure.payload, unhealthy.payload, String(diagnostic),
+        JSON.stringify(diagnostic), scheduler.status().lastError, h.lines.join("\n"),
+        h.observability.exposition()].join("\n");
+      assertRedacted(output, corpus.sensitive);
+      assert.deepEqual(h.records().filter(record => record.event === "request.end").map(record => record.fields.route),
+        ["<unmatched>", "/trades", "/health"]);
+      assert.ok(h.records().some(record => record.event === "pipeline.failure"));
+    } finally { await scheduler.stop(); }
+  }), { seed: 560003, numRuns: 32 });
+});
+
+test("AUD-028 both route metric collectors bound 10,000 generated distinct paths to templates only", () => {
+  const registry = createObservabilityMetrics();
+  const legacy = createMetrics(8);
+  const random = fc.sample(fc.nat(), { seed: 560004, numRuns: 10_000 });
+  const paths = random.map((value, i) => "/tokens/" + value.toString(36) + "-" + i + "/candles?fixture=" + value);
+  assert.equal(new Set(paths).size, 10_000);
+  for (const path of paths) {
+    registry.request(path, 404, 2);
+    legacy.record({ route: path, requestId: "req-1", method: "GET", status: 404, durationMs: 2, at: NOW * 1_000 });
+  }
+  const rawExposition = registry.exposition();
+  assert.ok(rawExposition.includes('bark_http_requests_total{route="<unmatched>",status_class="4xx"} 10000\n'));
+  assert.ok(rawExposition.includes('bark_http_request_duration_seconds_count{route="<unmatched>"} 10000\n'));
+  const series = (exposition: string) => exposition.split("\n").filter(line => line.startsWith("bark_"));
+  assert.equal(series(rawExposition).length, 15, "one status counter plus fourteen histogram series");
+  assert.deepEqual(Object.keys(legacy.snapshot().byRoute), ["<unmatched>"]);
+  assert.equal(legacy.snapshot().total, 10_000);
+  assert.equal(legacy.snapshot().byRoute["<unmatched>"]?.latency.count, 8);
+
+  const templates = [...new Set(ROUTES.map(route => route.path))];
+  for (const route of templates) {
+    registry.request(route, 200, 5);
+    legacy.record({ route, requestId: "req-1", method: "GET", status: 200, durationMs: 5, at: NOW * 1_000 });
+  }
+  const expected = [...templates, "<unmatched>"].sort();
+  const exposition = registry.exposition();
+  const actualLabels = [...new Set([...exposition.matchAll(/route="([^"]+)"/g)].map(m => m[1]!))].sort();
+  assert.deepEqual(actualLabels, expected);
+  assert.deepEqual(Object.keys(legacy.snapshot().byRoute).sort(), expected);
+  assert.equal(series(exposition).length, 15 * expected.length);
+  assert.equal(legacy.snapshot().total, 10_000 + templates.length);
 });

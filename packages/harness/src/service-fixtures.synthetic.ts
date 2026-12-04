@@ -1,11 +1,8 @@
 /** Local-only HTTP fixtures. No provider connection, key material, or wallet capability. */
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { IDEMPOTENCY_KEY_HEADER, type LaunchpadDraftRequest, type LaunchpadScope } from "@bark/api";
-import { FileEventStore } from "@bark/runner";
+import type { FileEventStore } from "@bark/runner";
 import {
   createServer, InMemoryIdempotencyStore, type LaunchpadPorts,
   type DraftInput, type DraftRecord,
@@ -86,42 +83,43 @@ export async function withSyntheticServer<T>(
     readClaimStatus: () => null,
     listReceipts: () => null,
   };
-  const dir = mkdtempSync(join(tmpdir(), "bark-harness-synthetic-"));
+  // The exercised launchpad routes require only the injected ports. A
+  // fail-closed stand-in for the unused event store makes any accidental
+  // dependency on it an error instead of creating a temporary journal.
+  const store = new Proxy(Object.create(null) as FileEventStore, {
+    get() { throw new Error("Synthetic harness has no event store"); },
+    set() { throw new Error("Synthetic harness has no event store"); },
+  });
+  const server = createServer({
+    store,
+    now: () => ctx.now(),
+    launchpad: {
+      // Test-only identity marker, not a credential or secret.
+      identity: { authenticate: marker => marker === "SYNTHETIC" ? identity : null },
+      ports,
+      idempotency: new InMemoryIdempotencyStore(),
+    },
+  });
   try {
-    const server = createServer({
-      // The launchpad ports above do not write to this event store.
-      store: new FileEventStore(join(dir, "events.synthetic.jsonl")),
-      now: () => ctx.now(),
-      launchpad: {
-        // Test-only identity marker, not a credential or secret.
-        identity: { authenticate: marker => marker === "SYNTHETIC" ? identity : null },
-        ports,
-        idempotency: new InMemoryIdempotencyStore(),
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const address = server.address();
+    assert.ok(address && typeof address !== "string");
+    const base = "http://127.0.0.1:" + address.port;
+    return await use({
+      synthetic: true,
+      projectId,
+      draftCalls: () => draftCalls,
+      async request(path, body, key) {
+        const headers = new Headers({ Authorization: "SYNTHETIC", "Content-Type": "application/json" });
+        if (key !== null) headers.set(IDEMPOTENCY_KEY_HEADER, key);
+        const response = await fetch(base + path, { method: "POST", headers, body: JSON.stringify(body), redirect: "error" });
+        return { status: response.status, body: await response.json() as WireBody };
       },
     });
-    try {
-      server.listen(0, "127.0.0.1");
-      await once(server, "listening");
-      const address = server.address();
-      assert.ok(address && typeof address !== "string");
-      const base = "http://127.0.0.1:" + address.port;
-      return await use({
-        synthetic: true,
-        projectId,
-        draftCalls: () => draftCalls,
-        async request(path, body, key) {
-          const headers = new Headers({ Authorization: "SYNTHETIC", "Content-Type": "application/json" });
-          if (key !== null) headers.set(IDEMPOTENCY_KEY_HEADER, key);
-          const response = await fetch(base + path, { method: "POST", headers, body: JSON.stringify(body), redirect: "error" });
-          return { status: response.status, body: await response.json() as WireBody };
-        },
-      });
-    } finally {
-      if (server.listening) {
-        await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
-      }
-    }
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    if (server.listening) {
+      await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
+    }
   }
 }

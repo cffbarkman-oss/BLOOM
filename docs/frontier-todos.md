@@ -26,7 +26,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/cli/test/denomination.synthetic.test.ts:70](../packages/cli/test/denomination.synthetic.test.ts#L70) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/denomination.synthetic.test.ts:71](../packages/cli/test/denomination.synthetic.test.ts#L71) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/project-cmd.synthetic.test.ts:131](../packages/cli/test/project-cmd.synthetic.test.ts#L131) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
-| [packages/cli/test/read-cmd.synthetic.test.ts:311](../packages/cli/test/read-cmd.synthetic.test.ts#L311) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/cli/test/read-cmd.synthetic.test.ts:419](../packages/cli/test/read-cmd.synthetic.test.ts#L419) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/social-consent.ts:152](../packages/community/src/social-consent.ts#L152) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/social-consent.synthetic.test.ts:124](../packages/community/test/social-consent.synthetic.test.ts#L124) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/curve/src/engine.ts:28](../packages/curve/src/engine.ts#L28) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |

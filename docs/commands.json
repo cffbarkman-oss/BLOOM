@@ -621,7 +621,7 @@
       "json": {
         "covered": true
       },
-      "notes": "Without a data directory uses the bundled synthetic config; with a directory uses its validated seed config. Omit --scenario for all existing scenarios (two use isolated loopback synthetic server checks); no external provider, write RPC or signing. Not-covered is not a passed financial effect. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.",
+      "notes": "Without a data directory uses the bundled synthetic config; with a directory uses its validated seed config. Omit --scenario for all existing scenarios (some use isolated loopback synthetic server checks with in-memory fixture ports and no temporary event journal); no external provider, write RPC or signing. Not-covered is not a passed financial effect. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.",
       "examples": [
         "bark-recon harness run"
       ]

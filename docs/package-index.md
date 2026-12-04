@@ -33,7 +33,7 @@ a package has no description.
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
-| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 224 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
+| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 227 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 94 | @bark/project, @bark/api | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 53 | @bark/frontier | - |
@@ -66,7 +66,7 @@ a package has no description.
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 76 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 202 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 206 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -77,7 +77,7 @@ a package has no description.
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 165 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2979 tests.
+**Totals:** 50 packages, 2986 tests.
 
 ## Package READMEs
 

@@ -115,6 +115,7 @@ const readLines = [...readSource.matchAll(/"  bark-recon ([a-z]+) ([a-z]+)([^"]*
 const schemaLines = [...readSource.matchAll(/^  "([a-z]+ [a-z]+)": \{ count: \d+, options: (.*) \},$/gm)];
 const schemaByName = new Map(schemaLines.map(match => [match[1], match[2]]));
 const usagePairs = readLines.map(match => match[1] + " " + match[2]);
+const schemaFilename = pair => pair.replace(" ", "-") + ".schema.json";
 const jsonPairs = new Set([...harness.matchAll(/args: \["([a-z]+)", "([a-z]+)"[^\]]*\][^}]*jsonKeys/g)]
   .map(match => match[1] + " " + match[2]));
 const sharedFlags = (name) => {
@@ -128,6 +129,22 @@ if (!readSource.includes('from "node:util"') || !/parseArgs\(\{[^}]*strict: true
 }
 if (!same(usagePairs, schemaByName.keys()) || usagePairs.length !== new Set(usagePairs).size ||
     schemaLines.length !== schemaByName.size) problems.push("read-only usage and parser subcommands differ");
+// Every subcommand must publish a stable, independently addressable output
+// schema. Workspace read-command tests validate actual payloads against them.
+const schemaDirectory = join(ROOT, "docs/cli-schemas");
+const expectedSchemas = ["common.schema.json", ...usagePairs.map(schemaFilename)];
+try {
+  const schemaFiles = readdirSync(schemaDirectory).filter(file => file.endsWith(".schema.json"));
+  if (!same(schemaFiles, expectedSchemas)) problems.push("CLI output schema inventory differs from read subcommands");
+  for (const filename of expectedSchemas) {
+    const schema = JSON.parse(readFileSync(join(schemaDirectory, filename), "utf8"));
+    if (schema.$schema !== "https://json-schema.org/draft/2020-12/schema" || typeof schema.title !== "string") {
+      problems.push("Invalid CLI output schema metadata: " + filename);
+    }
+  }
+} catch {
+  problems.push("Missing or malformed CLI output schema");
+}
 for (const [, command, subcommand, flags] of readLines) {
   const pair = command + " " + subcommand;
   const schema = schemaByName.get(pair) ?? "";
@@ -174,6 +191,11 @@ for (const command of meta.commands) {
     "",
     "**Exit codes:** " + Object.entries(command.exits).map(([code, meaning]) => code + " " + meaning).join(" · "),
     ...(command.json !== undefined ? ["**JSON shape:** " + (command.json.covered ? "checked in the CLI harness" : "not checked: " + command.json.why)] : []),
+    ...(readUsage.includes(command.name) ? [
+      "**JSON schemas (v1):** " + usagePairs.filter(pair => pair.startsWith(command.name + " "))
+        .map(pair => "[" + pair + "](cli-schemas/" + schemaFilename(pair) + ")").join(" · "),
+      "See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.",
+    ] : []),
     ...(command.notes ? ["", command.notes] : []),
   );
 }

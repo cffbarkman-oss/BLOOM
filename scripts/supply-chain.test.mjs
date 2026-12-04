@@ -1,10 +1,12 @@
 // Offline defensive supply-chain gate regressions; temporary package.json /
 // package-lock.json filenames are required npm interfaces, not recorded data.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { checkLockfile } from "./lockfile-check.mjs";
 import { checkDependencies, renderDevDependencies } from "./dependency-check.mjs";
 import { checkLicences, renderLicences, checkVendored, ALLOWED_LICENCES } from "./licence-check.mjs";
@@ -189,6 +191,49 @@ test("licence gate checks installed package and lock declarations against the ex
   f.write(f.pureRandPath + "/package.json", { synthetic: true, name: "pure-rand", version: "1.0.0", license: "MIT" });
   f.changeLock((l) => { delete l.packages[f.pureRandPath].license; });
   assert.throws(() => checkLicences(f.root), /missing or disallowed licence/);
+});
+
+// Exercise the command as CI invokes it. A stale inventory alone could make
+// the command fail, so start with a fresh inventory and pin the rule diagnostic.
+function licenceCommand(root) {
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL("./licence-check.mjs", import.meta.url)), "--check"], {
+    cwd: root, encoding: "utf8",
+  });
+  assert.equal(result.error, undefined);
+  return result;
+}
+
+function freshLicenceInventory(root) {
+  mkdirSync(join(root, "docs"), { recursive: true });
+  document(root, "docs/licences.md", renderLicences(checkLicences(root)), false);
+  const result = licenceCommand(root);
+  assert.equal(result.status, 0, result.stderr);
+}
+
+test("licence CLI fails on a consistently GPL-declared synthetic installed dependency", (t) => {
+  const f = fixture(t);
+  freshLicenceInventory(f.root);
+  const licence = "GPL-3.0-only";
+  f.write(f.pureRandPath + "/package.json", { synthetic: true, name: "pure-rand", version: "1.0.0", license: licence });
+  f.changeLock((lock) => { lock.packages[f.pureRandPath].license = licence; });
+  // Both declarations agree; failure must be the licence policy, not lock drift.
+  assert.doesNotThrow(() => checkLockfile(f.root));
+  const result = licenceCommand(f.root);
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr.trim(), f.pureRandPath + ": missing or disallowed licence");
+});
+
+test("licence CLI fails on a noncommercial synthetic vendored NOTICE", (t) => {
+  const f = fixture(t);
+  const dir = "packages/a/vendor";
+  const artifact = { path: "metadata.synthetic.json", source: "https://example.invalid/metadata", version: "1.0.0", licence: "MIT" };
+  f.write(dir + "/" + artifact.path, { synthetic: true });
+  f.write(dir + "/NOTICE", { synthetic: true, artifacts: [artifact] });
+  freshLicenceInventory(f.root);
+  f.write(dir + "/NOTICE", { synthetic: true, artifacts: [{ ...artifact, licence: "CC-BY-NC-4.0" }] });
+  const result = licenceCommand(f.root);
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr.trim(), dir + "/" + artifact.path + ": missing or disallowed licence");
 });
 
 test("licence gate rejects allowed-but-different installed licence and unexpected scoped install", (t) => {

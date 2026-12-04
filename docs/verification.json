@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "command": "test \"$(git rev-parse --is-shallow-repository)\" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'",
+      "proves": "CI checkout has a non-shallow history and the remote main branch resolves to a commit",
+      "fails": "the checkout is shallow, the base ref is absent or Git cannot read it"
+    },
+    {
       "command": "node scripts/lockfile-check.mjs",
       "proves": "the lockfile has registry-only sources, integrity metadata and consistent dependency manifests before installation",
       "fails": "an unapproved origin, missing integrity, malformed entry or manifest drift"

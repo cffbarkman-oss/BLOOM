@@ -91,9 +91,12 @@ distinguish failed reads from malformed header/checksum/schema; an invalid
 caller candidate rejected before persistence is not a disk-write failure.
 The scheduler legacy diagnostic callback receives only a fixed message and bounded
 filesystem errno category (otherwise internal), never exception text, stack or
-cause. Store coverage conflicts may still have the pre-existing safe aggregate
-warning. Retries and repeated observations may increment diagnostic counters again;
-they do not represent distinct incident identities.
+cause. Its local status `lastError` is the same bounded category, or null
+when no current failure is observed; the public health projection still
+reduces a failure to `internal`. Store coverage conflicts may still have
+the pre-existing safe aggregate warning. Retries and repeated observations
+may increment diagnostic counters again; they do not represent distinct
+incident identities.
 
 ## Metric inventory
 
@@ -141,6 +144,21 @@ address, user, request, provider URL or arbitrary path. A single shared
 process registry is used by default; a host may explicitly share the same
 `createObservabilityMetrics()` instance between server, local stores and
 pipeline for test or instance isolation.
+
+## Verification limits
+
+Prompt 56 adds seeded property regressions to
+`packages/server/test/observability.synthetic.test.ts`.
+They exercise every structured event and level, the default stderr sink,
+legacy log formatting, both metric collectors, HTTP error envelopes,
+health and scheduler diagnostic boundaries. Fixtures are inert lexical stand-ins:
+API and bearer tokens, webhook path/query fragments, RPC URLs with keys,
+invented word runs, and repeated base58 symbols. A separate cardinality
+regression feeds both collectors 10,000 distinct generated paths and all
+registered templates; only templates and the unmatched bucket survive.
+These finite regressions do not prove that arbitrary diagnostics are safe.
+Local application exceptions still propagate to their in-process callers;
+do not print them or bypass the redacted diagnostic boundary.
 
 ## Health
 

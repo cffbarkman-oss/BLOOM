@@ -32,7 +32,8 @@ function ciCommands(workflow) {
 
 const workflowSource = readFileSync(WORKFLOW, "utf8");
 const workflowCommands = ciCommands(workflowSource);
-const prerequisites = ["node scripts/lockfile-check.mjs", "npm ci", "npm run build", "npm run typecheck"];
+const historyPreflight = `test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'`;
+const prerequisites = [historyPreflight, "node scripts/lockfile-check.mjs", "npm ci", "npm run build", "npm run typecheck"];
 const expectedWorkflow = [...prerequisites, "npm run check"];
 const commands = [...prerequisites, ...GATES.map(([, args]) => args.join(" "))];
 const meta = JSON.parse(readFileSync(META, "utf8"));
@@ -40,7 +41,12 @@ const described = new Map(meta.entries.map((entry) => [entry.command, entry]));
 
 const problems = [];
 if (JSON.stringify(workflowCommands) !== JSON.stringify(expectedWorkflow)) {
-  problems.push("CI must run lockfile preflight, install, build, typecheck and the local aggregate exactly once in order; got: " + workflowCommands.join(" | "));
+  problems.push("CI must verify history, run lockfile preflight, install, build, typecheck and run the local aggregate exactly once in order; got: " + workflowCommands.join(" | "));
+}
+// Keep these settings bound to the actual checkout step, not just a comment
+// or another action's inputs. Full checkout fetches the remote branch refs.
+if (!/^ {6}- uses: actions\/checkout@v4\n {8}with:\n {10}fetch-depth: 0(?: #[^\n]*)?\n {10}persist-credentials: false\n/m.test(workflowSource)) {
+  problems.push("CI checkout must fetch full history and not persist credentials");
 }
 // The commit-scope range must include the commits introduced by CI, even
 // when origin/main has already advanced to the pushed HEAD.
@@ -87,7 +93,7 @@ const rows = commands.map((command) => {
 });
 
 const out = ["# What a green build proves", "",
-  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. CI checks the lockfile before installation, runs install, build, typecheck, then npm run check; the aggregate command is expanded below rather than counted twice. Regenerate with node scripts/verify-index.mjs.", "",
+  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. CI requires full checkout history and the origin/main ref, checks the lockfile before installation, runs install, build, typecheck, then npm run check; the aggregate command is expanded below rather than counted twice. Regenerate with node scripts/verify-index.mjs.", "",
   "A passing build does not mean everything works. It means these " + rows.length + " things hold, and docs/unverified.json names the five that do not.", "",
   "| # | Command | Proves | Fails when |", "| --- | --- | --- | --- |"];
 rows.forEach((row, index) => {

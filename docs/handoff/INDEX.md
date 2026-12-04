@@ -78,4 +78,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-52](wave3-52-harden-paper-harness.md) | 2026-12-04 | `cb61edb` | 2,956 / 2,887 / 69 / 0 | None recorded |
 | [wave3-53](wave3-53-verify-ingest-read-paths.md) | 2026-12-04 | `632b133` | 2,972 / 2,903 / 69 / 0 | STOP — Raydium original source comparison unverified-offline; layouts unqualified. |
 | [wave3-54](wave3-54-verify-social-privacy.md) | 2026-12-04 | `46581cb` | 2,988 / 2,919 / 69 / 0 | STOP — Q04 identity/link/media and abuse policy; Q05 discovery/retention/deletion policy unresolved. |
-| [wave3-55](wave3-55-api-fuzz-contract.md) | 2026-12-04 | `Prompt: wave3-55` | 3,003 / 2,934 / 69 / 0 | None recorded |
+| [wave3-55](wave3-55-api-fuzz-contract.md) | 2026-12-04 | `14feaa6` | 3,003 / 2,934 / 69 / 0 | None recorded |
+| [wave3-56](wave3-56-verify-ops-cli-supplychain.md) | 2026-12-04 | `Prompt: wave3-56` | 3,010 / 2,941 / 69 / 0 | None recorded |

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "frontier todos JSON output v1",
+  "type": "object",
+  "properties": {
+    "count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "rows": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/frontierRow"}}
+  },
+  "required": ["count", "rows"],
+  "additionalProperties": false
+}

@@ -167,7 +167,7 @@ test("a failing fetch backs off exponentially up to the ceiling", async () => {
   assert.ok(delays.every((delay) => delay <= 40), "backoff is capped");
   const status = handle.status();
   assert.ok(status.failures >= 5);
-  assert.equal(status.lastError, "provider down");
+  assert.equal(status.lastError, "internal", "status exposes a bounded diagnostic category");
   assert.equal(status.lastSuccessAt, null);
 });
 
@@ -204,6 +204,7 @@ test("a failed store write retries the fetched batch before fetching again", asy
     assert.deepEqual(delays, [20]);
     assert.equal(errors.length, 1);
     assert.equal((errors[0] as NodeJS.ErrnoException).code, "EISDIR");
+    assert.equal(handle.status().lastError, "EISDIR");
     assert.equal(events.size(), 0);
     assert.equal(handle.status().failures, 1);
     assert.equal(handle.status().runs, 0);
@@ -497,7 +498,7 @@ test("AUD-107 a diagnostic observer is isolated from scheduler recovery", async 
     const handle = startScheduler({
       store: events,
       fetchBatch: async () => {
-        if (++attempts === 1) throw new Error("provider unavailable");
+        if (++attempts === 1) throw Object.assign(new Error("provider unavailable"), { code: "EIO" });
         return [tx("recovered")];
       },
       decode,
@@ -509,7 +510,7 @@ test("AUD-107 a diagnostic observer is isolated from scheduler recovery", async 
     try {
       await waitFor(() => delays.length === 1 || !handle.status().running, "first recovery delay");
       assert.equal(handle.status().running, true);
-      assert.equal(handle.status().lastError, "provider unavailable");
+      assert.equal(handle.status().lastError, "EIO", "the original failure category survives observer failure");
       assert.deepEqual(delays, [20]);
       wake();
       await waitFor(() => handle.status().runs === 1, "successful retry");

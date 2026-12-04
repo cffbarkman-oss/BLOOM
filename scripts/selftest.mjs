@@ -291,6 +291,11 @@ mutation(
   "non-strict parser fails",
 );
 
+mutation("read CLI schema metadata drift", {
+  file: "docs/cli-schemas/project-list.schema.json",
+  to: (original) => original.replace("draft/2020-12/schema", "draft/2019-09/schema"),
+}, null, "commands-doc.mjs --check", "changed output schema draft fails");
+
 // 12. a route reference that drifts from the table must fail
 mutation(
   "route reference drift",
@@ -618,6 +623,18 @@ mutation("CI lockfile preflight missing", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("      - run: node scripts/lockfile-check.mjs\n", ""),
 }, null, "verify-index.mjs --check", "a missing pre-install lockfile check fails");
+mutation("CI shallow checkout", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("fetch-depth: 0", "fetch-depth: 1"),
+}, null, "verify-index.mjs --check", "a shallow checkout fails");
+mutation("CI base ref preflight missing", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace(/^ {6}- run: test .*git rev-parse.*\n/m, ""),
+}, null, "verify-index.mjs --check", "a missing base ref check fails");
+mutation("CI checkout credentials persisted", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("persist-credentials: false", "persist-credentials: true"),
+}, null, "verify-index.mjs --check", "checkout credentials must not persist");
 mutation("network source probe in local gates", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('"scripts/sources-check.mjs", "--offline"', '"scripts/sources-check.mjs"'),

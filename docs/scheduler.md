@@ -20,6 +20,8 @@ startScheduler({ store, fetchBatch, decode, source, intervalMs, maxBackoffMs?, s
 2. **Status that distinguishes running from healthy.** A scheduler that is looping and failing and
    one that is idle look identical from outside until the status says which:
    `{ running, runs, failures, consecutiveFailures, lastRunAt, lastSuccessAt, nextDelayMs, lastError }`.
+   `lastError` is a bounded filesystem errno category (otherwise `internal`),
+   not an exception message. It is null after a successful cycle.
 3. **Stop that waits.** Stopping mid-batch must not write half a batch and must not return before the
    write finished. `stop()` awaits the in-flight run; a batch that was already fetched is stored,
    not dropped.

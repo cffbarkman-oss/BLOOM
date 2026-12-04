@@ -25,3 +25,39 @@ then regenerate with `node scripts/verify-index.mjs`.
 The explicit install, build and typecheck commands are prerequisites, not repeated inside the
 aggregate. The source inventory gate uses `--offline`; the network-dependent `npm run check:sources`
 is a [manual job](sources-check.md), not part of CI or the aggregate.
+
+## History and base ref
+
+The CI checkout uses `fetch-depth: 0`, fetching all branches including `origin/main`.
+Before the gates, a preflight checks that the repository is not shallow and that
+`refs/remotes/origin/main` resolves to a commit. Checkout credentials are deliberately
+not persisted. Local runs require a fresh base ref (the wave-3 runner fetches it
+before the unattended session). These statements describe the configured workflow,
+not the result of a hosted CI run.
+
+## Supply-chain gate limits
+
+The licence gate checks package and lockfile declarations, installed manifest consistency,
+and per-artifact NOTICE metadata against an exact identifier allowlist. It cannot establish
+whether licence declarations are true, what source was actually copied, or whether all
+licensing obligations have been satisfied. The forbidden-source gate likewise checks
+specific repository markers, not source originality or provenance.
+
+The secret gate is an offline shape check, not a credential validator or proof of absence.
+Its inputs are tracked and nonignored prospective files, the changed HEAD blobs relative
+to the configured base, and intermediate changed blobs on the branch (including removed
+files). It does not scan all refs, unreachable history, ignored untracked files, or external
+stores. When the configured base is already HEAD (as on a main-branch push), that branch
+history range is empty; the current-tree scan still runs. This is not a retrospective scan
+of all main commits. Unknown binary content fails closed unless an exact approval exists. Its rules can
+miss credentials and can flag ordinary data. A passing scan does not certify the repository
+or a deployment as secret-free.
+
+Wave 3 prompt 56 exercises the actual gate commands in disposable synthetic directories:
+consistent dependency metadata declaring GPL and a noncommercial NOTICE each fail the
+licence policy; a prohibited prospective environment file and an inert key-shaped marker
+removed before branch HEAD each fail the secret policy. Clean controls pass, and failure
+diagnostics identify the policy violation rather than disclosing matching credential text.
+The history test reads synthetic Git objects via Git itself, without any Git write command or
+changes to the working repository's Git metadata. No restricted code or real credential is
+used. These checks pin four rejection cases, not independent security or licence review.

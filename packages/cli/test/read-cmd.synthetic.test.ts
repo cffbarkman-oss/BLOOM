@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import { buildDataset, loadHarnessConfig, serializeDataset } from "@bark/harness";
+import { assertReadJson } from "./read-schema.js";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const cli = join(root, "packages/cli/dist/src/entry.js");
@@ -20,11 +21,18 @@ const beneficiary = id("beneficiary", "launch");
 const caseId = id("case", "launch");
 let original: Buffer;
 
-function invoke(args: string[], dataDir: string | null = dir) {
+function invoke(args: string[], dataDir: string | null = dir, readOnlyCwd?: string) {
   const env = { ...process.env, BARK_ENV: "synthetic" };
   delete (env as NodeJS.ProcessEnv).BARK_DATA_DIR;
-  const result = spawnSync(process.execPath, [cli, ...args, ...(dataDir === null ? [] : ["--data-dir", dataDir])],
-    { cwd: root, encoding: "utf8", env, timeout: 20_000 });
+  // Node >=20.11 provides the experimental permission flag; newer
+  // supported releases also expose its stable spelling. Neither permits
+  // filesystem writes unless an allow-fs-write grant is supplied.
+  const flags = readOnlyCwd === undefined ? [] : [
+    process.allowedNodeEnvironmentFlags.has("--permission") ? "--permission" : "--experimental-permission",
+    "--allow-fs-read=*", "--no-warnings",
+  ];
+  const result = spawnSync(process.execPath, [...flags, cli, ...args, ...(dataDir === null ? [] : ["--data-dir", dataDir])],
+    { cwd: readOnlyCwd ?? root, encoding: "utf8", env, timeout: 20_000 });
   assert.ifError(result.error);
   assert.equal(result.signal, null);
   return result;
@@ -33,7 +41,9 @@ function output(args: string[], code = 0, dataDir: string | null = dir) {
   const result = invoke([...args, "--json"], dataDir);
   assert.equal(result.status, code, result.stderr + result.stdout);
   assert.equal(result.stderr, "");
-  return JSON.parse(result.stdout);
+  const payload = JSON.parse(result.stdout);
+  assertReadJson(args, payload);
+  return payload;
 }
 function keys(value: object, expected: string[]) {
   assert.deepEqual(Object.keys(value).sort(), [...expected].sort());
@@ -202,6 +212,70 @@ const commands = [
   ["harness", "run", "--scenario", "missing-evidence"], ["seed", "inspect"],
 ];
 
+test("all ten read commands run with filesystem writes denied and reject --out", () => {
+  const cwd = join(parent, "readonly");
+  mkdirSync(cwd);
+  const out = join(cwd, "output.synthetic.json");
+  for (const args of [...commands, ["frontier", "todos"]]) {
+    const dataDir = args[0] === "frontier" ? null : dir;
+    const result = invoke([...args, "--json"], dataDir, cwd);
+    assert.equal(result.status, 0, args.join(" ") + ": " + result.stderr);
+    assert.equal(result.stderr, "");
+    assertReadJson(args, JSON.parse(result.stdout));
+    const denied = invoke([...args, "--json", "--out", out], dataDir, cwd);
+    assert.equal(denied.status, 2, denied.stderr);
+    assert.equal(denied.stdout, "");
+    assert.match(denied.stderr, /Invalid or unknown option/);
+    assert.deepEqual(readdirSync(cwd), []);
+  }
+  // An explicitly unimplemented scenario still emits its schema-conforming
+  // result; frontier actions must not be executed to obtain that result.
+  const args = ["harness", "run", "--scenario", "provider-qualification", "--json"];
+  const result = invoke(args, null, cwd);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assertReadJson(args, report);
+  assert.equal(report.results[0].status, "not-covered");
+  assert.equal(report.checkedAssertions, 0);
+  assert.ok(report.notCovered[0].steps.length > 0);
+  assert.deepEqual(readdirSync(cwd), []);
+  assert.deepEqual(readFileSync(join(dir, file)), original);
+});
+
+test("published read schemas reject renamed fields, additional fields and rounded amount types", () => {
+  for (const args of [...commands, ["frontier", "todos"]]) {
+    const payload = output(args, 0, args[0] === "frontier" ? null : dir);
+    const originalKey = Object.keys(payload)[0]!;
+    const { [originalKey]: renamed, ...rest } = payload;
+    assert.throws(() => assertReadJson(args, { ...rest, renamed }), /does not match/);
+    assert.throws(() => assertReadJson(args, { ...payload, extra: true }), /does not match/);
+  }
+  const args = ["project", "list"];
+  const payload = output(args);
+  payload.rows[0].fixedSupply.units = Number(payload.rows[0].fixedSupply.units);
+  assert.throws(() => assertReadJson(args, payload), /does not match/);
+  const evidenceArgs = ["evidence", "token", mint];
+  const evidence = output(evidenceArgs);
+  evidence.bundles[1].entries[0].value = "not observed";
+  assert.throws(() => assertReadJson(evidenceArgs, evidence), /does not match/);
+  const harnessArgs = ["harness", "run", "--scenario", "missing-evidence"];
+  const report = output(harnessArgs);
+  report.results[0].status = "not-covered";
+  assert.throws(() => assertReadJson(harnessArgs, report), /does not match/);
+  report.results[0].status = "passed";
+  report.results[0].assertions[0].observed = null;
+  assert.throws(() => assertReadJson(harnessArgs, report), /does not match/);
+  const direct = output(["project", "show", id("project", "direct-pool-created")]);
+  assert.equal(direct.project.path.kind, "directPool");
+  const seedArgs = ["seed", "inspect"];
+  const seed = output(seedArgs);
+  seed.schemaVersion = 1;
+  assert.throws(() => assertReadJson(seedArgs, seed), /does not match/);
+  seed.schemaVersion = 2;
+  seed.counts.ledgerRecords = null;
+  assert.throws(() => assertReadJson(seedArgs, seed), /does not match/);
+});
+
 test("default table output is explicit about absence and never uses assurance terms", () => {
   for (const args of [...commands, ["frontier", "todos"]]) {
     const result = invoke(args, args[0] === "frontier" ? null : dir);
@@ -306,6 +380,40 @@ test("ledger journal inspection uses the package codec, rejects unmarked records
   deny(["ledger", "status", project, beneficiary], 4, journalDir);
   writeFileSync(path, "{");
   deny(["ledger", "status", project, beneficiary], 4, journalDir);
+});
+
+test("read-only ledger query validates journal entry output with exact supplied denomination", () => {
+  const journalDir = join(parent, "readonly-ledger");
+  mkdirSync(journalDir);
+  writeFileSync(join(journalDir, file), original);
+  const evidence = { id: id("reference", "journal"), source: "SYNTHETIC fixture", observedAt: "2023-11-14T22:13:33.000Z" };
+  const record = {
+    synthetic: true, kind: "journalEntry", id: id("journal", "entry"), projectId: project,
+    recordedAt: evidence.observedAt, evidence: { status: "observed", reference: evidence },
+    debitAccount: { id: id("account", "debit"), fundClass: "user-funds" },
+    creditAccount: { id: id("account", "credit"), fundClass: "user-funds" },
+    asset: { kind: "chainAsset", chain: "simulation", assetId: id("asset", "opaque"), decimals: 6 },
+    amount: "9007199254740993", idempotencyKey: id("record", "journal"),
+    beneficiary: { status: "observed", value: beneficiary, evidence },
+  };
+  const journal = join(journalDir, "ledger.synthetic.jsonl");
+  const bytes = JSON.stringify(record) + "\n";
+  writeFileSync(journal, bytes);
+  const cwd = join(parent, "ledger-cwd");
+  mkdirSync(cwd);
+  const args = ["ledger", "status", project, beneficiary, "--json"];
+  const result = invoke(args, journalDir, cwd);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  const payload = JSON.parse(result.stdout);
+  assertReadJson(args, payload);
+  assert.equal(payload.status, "observed");
+  assert.equal(payload.facts.length, 1);
+  assert.deepEqual(payload.facts[0], { ...record, amount: { units: record.amount, mint: null, decimals: 6, asset: record.asset } });
+  assert.equal(readFileSync(journal, "utf8"), bytes);
+  assert.deepEqual(readFileSync(join(journalDir, file)), original);
+  assert.deepEqual(readdirSync(journalDir).sort(), [file, "ledger.synthetic.jsonl"].sort());
+  assert.deepEqual(readdirSync(cwd), []);
 });
 
 test.todo("TODO(frontier: F14): FRONTIER-WORK compliance-sensitive real-data read format, access and retention require owner decisions");

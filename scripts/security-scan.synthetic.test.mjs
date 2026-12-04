@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { deflateSync } from "node:zlib";
 import { secretCorpus } from "../packages/support/dist/test/fixtures/secrets.synthetic.js";
 import { BaseRefNotFoundError, resolveBaseRef } from "./base-ref.mjs";
 import { digest, historyEntries, historyBlobs, parseRawChanges } from "./security-scan-io.mjs";
@@ -79,6 +85,84 @@ test("history scan rejects credentials removed from current tree", () => {
   assert.equal(findings[0].path, "removed.synthetic.txt");
   assert.equal(findings[0].kind, "base58");
   assert.equal(JSON.stringify(findings).includes(fixture.key), false);
+});
+
+// Materialize a disposable, synthetic repository for the real Git reader.
+// No git write commands, real credentials, or changes to this worktree's
+// Git metadata. Loose fixture objects suffice for read-only history commands.
+function syntheticRepository(t, withRemovedShape = false) {
+  const root = mkdtempSync(join(tmpdir(), "bark-secret-gate.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, content) => {
+    const target = join(root, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  };
+  const object = (type, content) => {
+    const body = Buffer.from(content);
+    const bytes = Buffer.concat([Buffer.from(`${type} ${body.length}\0`), body]);
+    const oid = createHash("sha1").update(bytes).digest("hex");
+    write(`.git/objects/${oid.slice(0, 2)}/${oid.slice(2)}`, deflateSync(bytes));
+    return oid;
+  };
+  const tree = (entries) => object("tree", Buffer.concat(entries.map(([name, oid]) =>
+    Buffer.concat([Buffer.from(`100644 ${name}\0`), Buffer.from(oid, "hex")]))));
+  const commit = (treeId, parent) => object("commit", [
+    `tree ${treeId}`,
+    ...(parent ? [`parent ${parent}`] : []),
+    "author Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "committer Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "", "Synthetic gate test", "",
+  ].join("\n"));
+  const safe = JSON.stringify({ synthetic: true });
+  const safeName = "safe.synthetic.json";
+  const safeBlob = object("blob", safe);
+  const cleanTree = tree([[safeName, safeBlob]]);
+  const base = commit(cleanTree);
+  let head = base;
+  if (withRemovedShape) {
+    const marker = object("blob", JSON.stringify({ synthetic: true, marker: fixture.key }));
+    const changed = tree([["history-marker.synthetic.json", marker], [safeName, safeBlob]]);
+    const intermediate = commit(changed, base);
+    head = commit(cleanTree, intermediate);
+  }
+  write(".git/config", "[core]\nrepositoryformatversion = 0\nbare = false\n");
+  write(".git/HEAD", "ref: refs/heads/synthetic\n");
+  write(".git/refs/heads/synthetic", head + "\n");
+  write(".git/refs/remotes/origin/main", base + "\n");
+  write(safeName, safe);
+  return root;
+}
+
+function secretCommand(root) {
+  // Ignore any inherited Git directory/index configuration: the child reads
+  // only the temporary repository. Optional Git filesystem updates are off.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL("./secret-scan.mjs", import.meta.url)), "--check"], {
+    cwd: root, encoding: "utf8",
+    env: { ...env, BARK_BASE_REF: "origin/main", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull, GIT_OPTIONAL_LOCKS: "0" },
+  });
+  assert.equal(result.error, undefined);
+  return result;
+}
+
+test("secret CLI rejects a prohibited env in an otherwise clean synthetic repository", (t) => {
+  const root = syntheticRepository(t);
+  const clean = secretCommand(root);
+  assert.equal(clean.status, 0, clean.stderr);
+  writeFileSync(join(root, ".env"), "# synthetic: true\n");
+  const result = secretCommand(root);
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr.trim(), 'secret-scan: tree ".env":1 [env-file]');
+});
+
+test("secret CLI rejects an inert credential shape present only in intermediate Git history", (t) => {
+  const clean = secretCommand(syntheticRepository(t));
+  assert.equal(clean.status, 0, clean.stderr);
+  const result = secretCommand(syntheticRepository(t, true));
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr.trim(), 'secret-scan: history "history-marker.synthetic.json":1 [base58]');
+  assert.equal((result.stdout + result.stderr).includes(fixture.key), false);
 });
 
 test("unsupported binaries fail closed absent an exact approval", () => {

@@ -60,6 +60,7 @@ export interface SchedulerStatus {
   loopFailed?: boolean;
   /** Current delay before the next attempt. */
   nextDelayMs: number;
+  /** Bounded diagnostic category (known filesystem errno or internal), never raw exception text. */
   lastError: string | null;
   /** Optional for external status adapters; the reference scheduler always reports these. */
   pendingTransactions?: number;
@@ -95,7 +96,7 @@ export interface SchedulerHandle {
 // errno classification for consumers, but never pass raw error text, stack or cause.
 const safeErrno = new Set(["EISDIR", "ENOTDIR", "EACCES", "EPERM", "ENOENT", "EEXIST",
   "ENOSPC", "EIO", "EROFS", "EMFILE", "ENFILE", "EBUSY", "EINVAL", "EPIPE"]);
-function diagnosticError(error: unknown): Error & { code: string } {
+function diagnosticCode(error: unknown): string {
   let code = "internal";
   if (error !== null && typeof error === "object" && !isProxy(error)) {
     const descriptor = Object.getOwnPropertyDescriptor(error, "code");
@@ -103,6 +104,10 @@ function diagnosticError(error: unknown): Error & { code: string } {
       code = descriptor.value;
     }
   }
+  return code;
+}
+
+function diagnosticError(code: string): Error & { code: string } {
   const diagnostic = Object.assign(new Error("indexer operation failed"), { code });
   delete diagnostic.stack;
   return diagnostic;
@@ -295,13 +300,14 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
           failures += 1;
           consecutiveFailures += 1;
           lastRunAt = startedAt;
-          lastError = error instanceof Error ? error.message : String(error);
+          const code = diagnosticCode(error);
+          lastError = code;
           nextDelayMs = Math.min(options.intervalMs * 2 ** consecutiveFailures, maxBackoffMs);
           reportFailure();
           // Diagnostics are observers, not part of the retry loop. Handle both a synchronous
           // throw and a rejected async observer without waiting for diagnostic delivery.
           try {
-            void Promise.resolve(options.onError?.(diagnosticError(error))).catch(() => {});
+            void Promise.resolve(options.onError?.(diagnosticError(code))).catch(() => {});
           } catch {
             // Keep the provider/write failure and its backoff, even if reporting it fails.
           }
@@ -315,7 +321,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
 
   currentBatch = loop().catch((error: unknown) => {
     // an unexpected throw outside the try is a bug in this loop, not a provider outage
-    lastError = error instanceof Error ? error.message : String(error);
+    lastError = diagnosticCode(error);
     running = false;
     loopFailed = true;
     withRequestId(pendingRequestId ?? newRequestId(), reportFailure);

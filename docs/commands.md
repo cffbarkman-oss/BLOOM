@@ -293,6 +293,8 @@ Uses the same exact base-unit JSON Lines and quote denomination validation as le
 
 **Exit codes:** 0 read completed · 2 usage error · 3 data unavailable · 4 integrity failure or synthetic marker refusal
 **JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [project list](cli-schemas/project-list.schema.json) · [project show](cli-schemas/project-show.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 Limit is an integer 1–1000; totals refer only to stored samples. Amounts use decimal-string base units, mint (null if unknown), decimals and asset identity. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
 
@@ -305,6 +307,8 @@ Limit is an integer 1–1000; totals refer only to stored samples. Amounts use d
 
 **Exit codes:** 0 read completed · 2 usage error · 3 data unavailable · 4 integrity failure or synthetic marker refusal
 **JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [discovery list](cli-schemas/discovery-list.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 Required group; new = published/curve-trading, near-graduation = graduation-pending/migrating, graduated = graduated. No inferred age, threshold, migration or finality. Limit is an integer 1–1000. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
 
@@ -317,6 +321,8 @@ Required group; new = published/curve-trading, near-graduation = graduation-pend
 
 **Exit codes:** 0 read completed · 2 usage error · 3 data unavailable · 4 integrity failure or synthetic marker refusal
 **JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [evidence token](cli-schemas/evidence-token.schema.json) · [evidence creator](cli-schemas/evidence-creator.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 Creator is an explicit developer wallet subject, never inferred from a project creator ID. Missing subject evidence yields unknown (exit 3). Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
 
@@ -328,6 +334,8 @@ Creator is an explicit developer wallet subject, never inferred from a project c
 
 **Exit codes:** 0 read completed · 2 usage error · 3 data unavailable · 4 integrity failure or synthetic marker refusal
 **JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [ledger status](cli-schemas/ledger-status.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 The seed v2 includes a supplied receipt; an optional ledger.synthetic.jsonl in the same directory, read through the ledger codec/store, takes precedence (never merged). Unmarked or corrupt records are refused. No record match is unknown; missing ledger data is unavailable (exit 3). Record presence does not imply settlement or claimability. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
 
@@ -339,6 +347,8 @@ The seed v2 includes a supplied receipt; an optional ledger.synthetic.jsonl in t
 
 **Exit codes:** 0 read completed · 2 usage error · 3 data unavailable · 4 integrity failure or synthetic marker refusal
 **JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [support case](cli-schemas/support-case.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
 
@@ -351,8 +361,10 @@ Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snap
 
 **Exit codes:** 0 read completed · 2 usage error · 3 data unavailable · 4 integrity failure or synthetic marker refusal
 **JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [harness run](cli-schemas/harness-run.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
-Without a data directory uses the bundled synthetic config; with a directory uses its validated seed config. Omit --scenario for all existing scenarios (two use isolated loopback synthetic server checks); no external provider, write RPC or signing. Not-covered is not a passed financial effect. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
+Without a data directory uses the bundled synthetic config; with a directory uses its validated seed config. Omit --scenario for all existing scenarios (some use isolated loopback synthetic server checks with in-memory fixture ports and no temporary event journal); no external provider, write RPC or signing. Not-covered is not a passed financial effect. Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
 
 ## seed
 
@@ -362,6 +374,8 @@ Without a data directory uses the bundled synthetic config; with a directory use
 
 **Exit codes:** 0 read completed · 2 usage error · 3 data unavailable · 4 integrity failure or synthetic marker refusal
 **JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [seed inspect](cli-schemas/seed-inspect.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 Reads the export only; does not run the seed writer. Versions 1 and 2 are recognized, absent version-1 creator/ledger collections are unknown (null). Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
 
@@ -373,5 +387,7 @@ Reads the export only; does not run the seed writer. Versions 1 and 2 are recogn
 
 **Exit codes:** 0 read completed · 2 usage error · 3 data unavailable · 4 integrity failure or synthetic marker refusal
 **JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [frontier todos](cli-schemas/frontier-todos.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 No data directory needed or accepted. Reads the generated registry, not a new scan, approval or release decision.
