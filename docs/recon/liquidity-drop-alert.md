@@ -163,26 +163,35 @@ the second needs a mint that actually dies while being watched.
 ## Persistence, and a state file that cannot lie
 
 `LiquidityWatch.toJSON()` returns plain baselines; `LiquidityWatch.fromJSON(saved)` restores them from
-untrusted data, **skipping and counting** anything malformed instead of throwing or inventing a baseline. A
-fabricated baseline would turn the next honest reading into a false alert, which is worse than a cold start.
+untrusted data, **skipping and counting** malformed entries and returning a status of valid, partial or
+unreadable. An invalid root is not an empty map. Legacy entries without a peak remain readable; an explicitly
+supplied inconsistent or invalid peak is counted as a malformed row. A fabricated baseline would turn the next
+honest reading into a false alert, which is worse than a cold start.
 Library polls serialize across overlapping requests. The observation timestamp is the caller's round
 time in seconds; an older timestamp cannot replace a newer baseline.
 
-The script distinguishes cold-start, restored and unreadable state:
+Both the script and CLI distinguish a missing baseline (cold start), a valid baseline, a partially invalid
+baseline, and an unreadable baseline. By default, a partially invalid or unreadable file is refused with a
+diagnostic, preserving its original bytes and avoiding comparisons based on incomplete state:
 
 ```
 state written to /tmp/watch2.json
-skipped 1 invalid state entries
-liquidity-watch: state file unreadable; existing baselines left untouched
+state not written; no fresh observations
+liquidity-watch: baseline unreadable: skipped 1 invalid state entries; existing baselines left untouched (use --recover-baseline to recover explicitly)
 ```
 
-Seven tests cover the watcher, including the round-trip and a state object with two bad entries and one good
-one.
+To recover deliberately, pass `--recover-baseline` to either entry point. If the original bytes can be read,
+this permits salvage of valid rows from a partial file (or a cold baseline when none can be recovered).
+Only after accepting a fresh observation, the writer stages new state, preserves the original bytes in a
+unique sibling `<state>.unreadable-*/state.json` archive, reports that archive's path, and atomically replaces
+the original. Previous archives are not overwritten. An I/O failure, including a non-regular file at the state
+path, is not recoverable this way; diagnose it manually. Neither entry point writes a new state file, replaces
+an existing one, or archives damaged bytes just because a read round yielded no accepted observations.
 
 ## From the CLI
 
 The rule is reachable without writing code: `bark-recon liqalert <mint> [--state f] [--fixture pairs.json]
-[--min-drop-bps 3000] [--json]`. The first run seeds a baseline and says `no alert`; a later run whose reading
+[--min-drop-bps 3000] [--recover-baseline] [--json]`. The first run seeds a baseline and says `no alert`; a later run whose reading
 has fallen past the threshold prints the alert. `--fixture` makes it offline and deterministic, which is how the
 four CLI cases run; without it the command reads DexScreener with a 15-second timeout. No pair exits 1 rather
 than pretending the liquidity is zero.
@@ -193,7 +202,8 @@ Only one writer may use a state file at a time. Both commands acquire a sibling 
 The script holds ownership for its entire run, including intervals between rounds. Reads (including body parsing)
 are bounded by `--request-timeout-ms` (default 15000). SIGINT and SIGTERM cancel pending reads or sleeps,
 discard an interrupted partial round, release the lock and exit nonzero while retaining the last saved round.
-Unreadable existing script state is an error, not a cold start; a missing file is a cold start.
+Unreadable or partially invalid existing state is an error in either command unless deliberate recovery is
+enabled, as described above. Recovery diagnostics, including in CLI JSON mode, go to stderr.
 An overlapping command exits nonzero with a lock diagnostic; retry after the owner finishes. An abrupt exit can leave the lock
 directory behind: only after confirming no writer is running, remove that directory (including any staged
 file) and retry. Locks are never automatically stolen, and the last successfully saved state remains usable.

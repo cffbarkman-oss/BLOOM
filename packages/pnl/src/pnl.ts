@@ -110,6 +110,9 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
   if (relevant.some((fill) => !Number.isFinite(fill.at) || fill.at < 0)) {
     throw new PnlError("fill timestamp must be a finite nonnegative number");
   }
+  if (relevant.some((fill) => fill.side !== "buy" && fill.side !== "sell")) {
+    throw new PnlError("fill side must be buy or sell");
+  }
   const useSlots = relevant.every((fill) => isOrdinal(fill.slot));
   relevant.sort((a, b) => (useSlots ? 0 : a.at - b.at) || compareChainOrder(a, b));
   let lastKnown: Fill | undefined;

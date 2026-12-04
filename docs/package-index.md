@@ -26,14 +26,14 @@ a package has no description.
 
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
-| @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 98 | - | - |
+| @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 99 | - | - |
 | @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 30 | - | #18 |
 | @bark/api-client | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 7 | - | - |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 21 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 27 | @bark/launch | #11 |
-| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 185 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
+| @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 206 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 62 | @bark/project, @bark/api | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 53 | @bark/frontier | - |
@@ -56,7 +56,7 @@ a package has no description.
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
 | @bark/paper | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 34 | @bark/frontier | - |
-| @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 62 | - | #17 |
+| @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 63 | - | #17 |
 | @bark/project | Launchpad project domain, structural validation and append-only repositories. | 78 | - | - |
 | @bark/projection | Synthetic project/discovery replay and opt-in read-only RPC observations. | 114 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 105 | @bark/solana | #1, #14 |
@@ -72,12 +72,12 @@ a package has no description.
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
 | @bark/support | Offline support cases, append-only history, evidence references and response targets. | 31 | @bark/project, @bark/frontier | - |
 | @bark/telemetry | Order timing, redacted structured logs, and bounded in-process operational metrics. | 27 | @bark/api, @bark/support | #20 |
-| @bark/tokenpage | The token page view-model: one typed object every surface renders. | 51 | @bark/chart | - |
+| @bark/tokenpage | The token page view-model: one typed object every surface renders. | 52 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 160 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2606 tests.
+**Totals:** 50 packages, 2630 tests.
 
 ## Package READMEs
 
@@ -110,7 +110,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/spread-delivery.ts](../packages/alerts/src/spread-delivery.ts): `SpreadAlertContext`, `SpreadDispatch`, `SpreadSignalLike`, `deliverSpread`, `spreadDelivery`.
   - From [src/liquidity-drop.ts](../packages/alerts/src/liquidity-drop.ts): `LiquidityDrop`, `LiquidityDropAlert`, `LiquidityDropOptions`, `LiquidityObservation`, `deepestLiquidityUsd`, `liquidityDrop`, `liquidityDropAlert`.
   - From [src/liquidity-watch.ts](../packages/alerts/src/liquidity-watch.ts): `LiquidityWatch`, `LiquidityWatchOptions`, `PollReading`, `PollResult`, `SavedWatchEntry`, `WatchEntry`.
-  - From [src/liquidity-state-file.ts](../packages/alerts/src/liquidity-state-file.ts): `withLockedLiquidityState`.
+  - From [src/liquidity-state-file.ts](../packages/alerts/src/liquidity-state-file.ts): `LockedLiquidityStateOptions`, `withLockedLiquidityState`.
   - From [src/liquidity-delivery.ts](../packages/alerts/src/liquidity-delivery.ts): `LiquidityAlertContext`, `liquidityDelivery`.
   - From [src/sentiment-alert.ts](../packages/alerts/src/sentiment-alert.ts): `SentimentAlert`, `SentimentAlertOptions`, `SentimentSummaryLike`, `sentimentAlert`.
   - From [src/sentiment-delivery.ts](../packages/alerts/src/sentiment-delivery.ts): `SentimentAlertContext`, `sentimentDelivery`.

@@ -25,7 +25,7 @@ script cannot trust.
 | alerts | Dry-run alert rules against a stored stream, or propose rules from a mint |
 | page | Token facts from a store, plus an optional chart |
 | believe | Render a Believe-style coin page from a recorded coin record |
-| liqalert | Observe a mint's liquidity and alert when it falls past a threshold since the stored baseline |
+| liqalert | Observe a mint's liquidity and alert against the stored baseline; preserve unreadable state unless explicit recovery is requested and a fresh reading is accepted |
 | leaderboard | Rank wallets by realized PnL from a fills file |
 | sentiment | Summarise KOL sentiment from an exported posts file |
 | pnlcard | Render a PnL card from a fills file |
@@ -205,9 +205,9 @@ script cannot trust.
 
     bark-recon liqalert <mint> --state watch.json
 
-**Flags:** --state <file> · --fixture <pairs.json> · --min-drop-bps <n> · --json
+**Flags:** --state <file> · --fixture <pairs.json> · --min-drop-bps <n> · --recover-baseline · --json
 
-**Exit codes:** 0 alert or no alert · 1 no pair · 2 usage error
+**Exit codes:** 0 alert or no alert · 1 no pair · 2 usage or unreadable baseline error
 **JSON shape:** checked in the CLI harness
 
 ## leaderboard
@@ -218,6 +218,8 @@ script cannot trust.
 
 **Exit codes:** 0 ranked · 2 missing or malformed fills
 **JSON shape:** checked in the CLI harness
+
+Both leaderboard and pnlcard accept JSON Lines fills: nonempty string id, wallet and mint; side exactly buy or sell; at as finite, nonnegative Unix seconds within the safe numeric range. baseSize (positive) and quoteSize (nonnegative) are integer base units, supplied as quoted decimal integers to preserve exact bigint values, or nonnegative safe JSON integer numbers in plain decimal notation (no fraction or exponent). The original integer number tokens are checked before accepting them, so rounding during JSON decoding cannot disguise a fraction. Optional slot, transactionIndex and index must be nonnegative safe integers in plain decimal notation; optional signature and source must be nonempty strings. Blank lines are ignored. A malformed fill aborts the entire import with exit 2 and a line/field diagnostic rather than producing a partial report.
 
 ## sentiment
 
@@ -234,8 +236,10 @@ script cannot trust.
 
 **Flags:** --wallet <address> · --out <file>
 
-**Exit codes:** 0 rendered · 2 missing wallet or fills
+**Exit codes:** 0 rendered · 2 missing wallet, missing or malformed fills
 **JSON shape:** not checked: undefined
+
+Uses the same exact base-unit JSON Lines validation as leaderboard. Any malformed fill is reported with its physical line number and exit 2; no PnL card is produced.
 
 ## resolve
 

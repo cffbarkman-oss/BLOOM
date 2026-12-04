@@ -121,6 +121,25 @@ test("a corrupt state file loses entries rather than crashing or inventing basel
   assert.equal(restored.watch.size, 1);
   assert.equal(LiquidityWatch.fromJSON("nonsense").skipped, 0);
 });
+
+test("AUD-174: restore distinguishes a valid map, malformed root and partial entries", () => {
+  assert.equal(LiquidityWatch.fromJSON({}).status, "valid");
+  for (const value of [null, [], "nonsense", 10]) {
+    assert.equal(LiquidityWatch.fromJSON(value).status, "unreadable");
+  }
+  const restored = LiquidityWatch.fromJSON({
+    "synthetic-good": { synthetic: true, usd: 100, observedAt: 1, peakUsd: 150 },
+    "synthetic-inconsistent": { synthetic: true, usd: 100, observedAt: 1, peakUsd: 50 },
+    "synthetic-malformed": { synthetic: true, usd: 100, observedAt: 1, peakUsd: "unavailable" },
+    "synthetic-legacy": { synthetic: true, usd: 100, observedAt: 1 },
+  });
+  assert.equal(restored.status, "partial");
+  assert.equal(restored.skipped, 2);
+  assert.deepEqual(restored.watch.toJSON(), {
+    "synthetic-good": { usd: 100, observedAt: 1, peakUsd: 150 },
+    "synthetic-legacy": { usd: 100, observedAt: 1, peakUsd: 100 },
+  });
+});
 test("a slow bleed alerts against the peak even when no single round crosses the threshold", () => {
   const watch = new LiquidityWatch({ minDropBps: 3000 });
   watch.observe("Bleed", 6_091, 1);

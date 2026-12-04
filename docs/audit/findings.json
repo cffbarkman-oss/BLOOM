@@ -2870,11 +2870,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "R4-004",
     "round": 4,
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:290",
+    "commit": "Prompt: wave3-44"
   },
   {
     "id": "AUD-173",
@@ -2888,11 +2888,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "R4-005",
     "round": 4,
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:291",
+    "commit": "Prompt: wave3-44"
   },
   {
     "id": "AUD-174",
@@ -2908,11 +2908,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "R4-006",
     "round": 4,
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:292",
+    "commit": "Prompt: wave3-44"
   },
   {
     "id": "AUD-175",

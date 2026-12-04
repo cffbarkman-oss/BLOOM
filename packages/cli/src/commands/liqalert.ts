@@ -1,28 +1,30 @@
 import { LiquidityWatch, deepestLiquidityUsd, withLockedLiquidityState } from "@bark/alerts";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { type Args, fail } from "./shared.js";
 
 async function commandLiqalert(args: Args): Promise<void> {
     const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
     const mint = args.target;
     if (mint.length < 32) fail("liqalert: needs a mint", 2);
+    const recoverBaseline = process.argv.includes("--recover-baseline");
+    if (recoverBaseline) {
+      // Recovery must be intentional; the legacy flag scanner cannot distinguish
+      // a flag-shaped argument from a missing value on a preceding option.
+      for (const [index, flag] of process.argv.entries()) {
+        if (!["--state", "--fixture", "--min-drop-bps"].includes(flag)) continue;
+        const value = process.argv[index + 1];
+        if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
+          fail("liqalert: " + flag + " needs a value before recovering a baseline", 2);
+        }
+      }
+    }
     const statePath = valueOf("--state").length > 0 ? valueOf("--state") : ".bark-watch.json";
     const minDrop = Number(valueOf("--min-drop-bps"));
     const options = Number.isFinite(minDrop) && minDrop > 0 ? { minDropBps: minDrop } : {};
     let usd: number | null;
     let alert: ReturnType<LiquidityWatch["observe"]>;
     try {
-      ({ usd, alert } = await withLockedLiquidityState(statePath, async (path, save) => {
-        let watch: LiquidityWatch;
-        if (existsSync(path)) {
-          try {
-            watch = LiquidityWatch.fromJSON(JSON.parse(readFileSync(path, "utf8")), options).watch;
-          } catch {
-            watch = new LiquidityWatch(options);
-          }
-        } else {
-          watch = new LiquidityWatch(options);
-        }
+      ({ usd, alert } = await withLockedLiquidityState(statePath, async (_path, save, watch) => {
         const fixture = valueOf("--fixture");
         const payload = fixture.length > 0
           ? JSON.parse(readFileSync(fixture, "utf8"))
@@ -30,8 +32,11 @@ async function commandLiqalert(args: Args): Promise<void> {
         const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
         const usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
         const alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
-        save(watch);
+        if (usd !== null) save(watch);
         return { usd, alert };
+      }, {
+        watchOptions: options,
+        ...(recoverBaseline ? { recovery: { report: (message) => process.stderr.write("liqalert: " + message + "\n") } } : {}),
       }));
     } catch (error) {
       fail("liqalert: " + (error instanceof Error ? error.message : String(error)), 2);

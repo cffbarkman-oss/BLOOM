@@ -114,6 +114,12 @@ export interface TokenPage {
  * one, and a product that shows two phases for one token has no phase at all.
  */
 export function launchPhase(launch: { raisedLamports: bigint; targetLamports: bigint }): Phase {
+  if (typeof launch !== "object" || launch === null || typeof launch.targetLamports !== "bigint" || launch.targetLamports <= 0n) {
+    throw new RangeError("targetLamports must be a positive bigint");
+  }
+  if (typeof launch.raisedLamports !== "bigint" || launch.raisedLamports < 0n) {
+    throw new RangeError("raisedLamports must be a nonnegative bigint");
+  }
   return launch.raisedLamports >= launch.targetLamports ? "graduated" : "curve";
 }
 
@@ -155,6 +161,10 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
   const to = input.window?.to ?? input.candles[input.candles.length - 1]?.time ?? 0;
 
   const sortedRisks = [...input.risks].sort((a, b) => ORDER[b.severity] - ORDER[a.severity]);
+  const phase = launchPhase(input.launch);
+  if (!Number.isInteger(input.launch.reservedReleasedBps) || input.launch.reservedReleasedBps < 0 || input.launch.reservedReleasedBps > 10_000) {
+    throw new RangeError("reservedReleasedBps must be an integer within 0..10000 bps");
+  }
 
   return {
     // The legacy response identity is still the original Solana-only wire shape.
@@ -164,7 +174,7 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
       name: input.identity.name,
       decimals: input.identity.decimals,
     },
-    phase: launchPhase(input.launch),
+    phase,
     candles: input.candles,
     markers: markersInWindow(input.markers, from, to),
     cost: input.cost,

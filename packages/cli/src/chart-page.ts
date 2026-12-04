@@ -61,8 +61,9 @@ export function renderCandleSummary(summary: CandleSummary, mint: string, store:
 
 export interface LaunchFacts {
   targetLamports: bigint;
-  raisedLamports: bigint;
-  reservedReleasedBps: number;
+  /** Null means no raised observation was supplied, not a zero raise. */
+  raisedLamports: bigint | null;
+  reservedReleasedBps?: number;
 }
 
 export interface PageFacts {
@@ -72,7 +73,7 @@ export interface PageFacts {
   lastAt: number | null;
   spanSeconds: number | null;
   lastPrice: number | null;
-  /** The launch phase, when a launch config was supplied; null means not configured, not "curve". */
+  /** Derived phase, "unavailable" for missing raised evidence, null when no config was supplied. */
   phase: string | null;
   /** Supplied risk factors; null means not configured, never an empty list pretending to be clean. */
   risks: RiskFactor[] | null;
@@ -105,8 +106,12 @@ export function summarisePage(
     lastAt = lastAt === null ? timestamp : Math.max(lastAt, timestamp);
   }
   const lastPrice = trades.length === 0 ? null : (trades[trades.length - 1] as { price: number }).price;
+  const phase = launch === null ? null : launch.raisedLamports === null ? "unavailable" : launchPhase({
+    targetLamports: launch.targetLamports,
+    raisedLamports: launch.raisedLamports,
+  });
   const missing = ["identity", "authenticity"];
-  if (launch === null) missing.unshift("launch phase");
+  if (phase === null || phase === "unavailable") missing.unshift("launch phase");
   if (risks === null) missing.splice(missing.indexOf("identity") + 1, 0, "risk factors");
   if (holders === null) missing.push("holder concentration");
   return {
@@ -116,7 +121,7 @@ export function summarisePage(
     lastAt,
     spanSeconds: firstAt === null || lastAt === null ? null : lastAt - firstAt,
     lastPrice,
-    phase: launch === null ? null : launchPhase(launch),
+    phase,
     risks,
     concentration: holders === null ? null : (() => {
       const report = concentrationOf(holders);
@@ -139,7 +144,9 @@ export function renderPageFacts(facts: PageFacts, mint: string, store: string): 
       "  last price " + (facts.lastPrice as number).toPrecision(6),
     );
   }
-  if (facts.phase !== null) {
+  if (facts.phase === "unavailable") {
+    lines.push("  phase      unavailable (raisedLamports not supplied)");
+  } else if (facts.phase !== null) {
     lines.push("  phase      " + facts.phase + " (from the supplied launch config)");
   }
   if (facts.risks !== null && facts.risks.length > 0) {

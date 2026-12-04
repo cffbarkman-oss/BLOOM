@@ -277,3 +277,18 @@ These dispositions do not establish independent review or production readiness.
 | AUD-186 | Fixed | Prompt: wave3-43 | Shared HTTP JSON writer supplies the Bearer challenge on 401 for all legacy and specialized key-gated routes. |
 
 See the [prompt 43 handoff](../handoff/wave3-43-server-surface-tokenpage.md).
+
+## Prompt 44 — exact CLI imports and baseline preservation
+
+Recorded local fixes for the three round-4 medium CLI input findings. The
+runner commits these rows with the implementation; `Prompt: wave3-44`
+identifies that commit. These dispositions do not establish independent
+review or production readiness.
+
+| ID | Status | Commit | Regression / remaining work |
+| --- | --- | --- | --- |
+| AUD-172 | Fixed | Prompt: wave3-44 | Validate exact base-unit launch config amounts and optional reserve evidence; missing raised amount reports unavailable and retains missing phase. Validate complete legacy tokenpage input before the existing phase comparison. |
+| AUD-173 | Fixed | Prompt: wave3-44 | Shared runtime fill import for both CLI reports rejects invalid directions, identities, amounts and supplied ordering metadata with line/field diagnostics; calculator entry validates direction before unchanged PnL arithmetic. |
+| AUD-174 | Fixed | Prompt: wave3-44 | Both locked state writers distinguish missing, valid, unreadable and partially invalid baselines; refuse invalid state by default, preserve original bytes before explicit recovery replacement, and never save without an accepted observation. |
+
+See the [prompt 44 handoff](../handoff/wave3-44-cli-exact-inputs.md).

@@ -6,17 +6,16 @@
  * one alert per mint whose liquidity fell past the threshold since the previous run. First run only seeds.
  *
  * Usage: node scripts/liquidity-watch.mjs <mint...> [--state file] [--min-drop-bps 3000]
- *        [--iterations 1] [--interval 60]
+ *        [--iterations 1] [--interval 60] [--recover-baseline]
  *
  * With iterations above one it becomes a scheduler: sequential polls, printing only what changed, waiting
  * --interval seconds between rounds. Intervals under 60 seconds are refused: DexScreener is a public service
  * and a watchlist is not a reason to hammer it.
  */
 
-import { readFileSync } from "node:fs";
 import { setTimeout as setRequestTimer, clearTimeout as clearRequestTimer } from "node:timers";
 import { parseArgs } from "node:util";
-import { LiquidityWatch, withLockedLiquidityState } from "../packages/alerts/dist/src/index.js";
+import { withLockedLiquidityState } from "../packages/alerts/dist/src/index.js";
 import { measureDexScreenerPairs } from "../packages/venues/dist/src/dexscreener-pairs.js";
 
 let parsed;
@@ -25,6 +24,7 @@ try {
     allowPositionals: true,
     options: {
       state: { type: "string", default: "/tmp/bark-watch.json" },
+      "recover-baseline": { type: "boolean", default: false },
       "min-drop-bps": { type: "string", default: "3000" },
       iterations: { type: "string", default: "1" },
       interval: { type: "string", default: "60" },
@@ -47,7 +47,7 @@ if (!Number.isInteger(iterations) || iterations < 1) { process.stderr.write("ite
 if (!Number.isFinite(intervalMs) || intervalMs < 1 || intervalMs > 2_147_483_647) { process.stderr.write("interval must be a finite number of seconds between 0.001 and 2147483.647" + String.fromCharCode(10)); process.exit(2); }
 if (iterations > 1 && intervalMs < 60_000) { process.stderr.write("interval under 60 seconds refused: DexScreener is public infrastructure" + String.fromCharCode(10)); process.exit(2); }
 if (mints.length === 0) {
-  process.stderr.write("usage: node scripts/liquidity-watch.mjs <mint...> [--state file] [--min-drop-bps n]" + String.fromCharCode(10));
+  process.stderr.write("usage: node scripts/liquidity-watch.mjs <mint...> [--state file] [--min-drop-bps n] [--recover-baseline]" + String.fromCharCode(10));
   process.exit(2);
 }
 
@@ -110,22 +110,8 @@ async function waitForRound() {
 }
 
 try {
-  await withLockedLiquidityState(statePath, async (path, save) => {
-    let watch = new LiquidityWatch({ minDropBps });
-    let saved;
-    try {
-      saved = JSON.parse(readFileSync(path, "utf8"));
-    } catch (error) {
-      if (error?.code !== "ENOENT") throw new Error("state file unreadable; existing baselines left untouched");
-    }
-    if (saved !== undefined) {
-      if (saved === null || typeof saved !== "object" || Array.isArray(saved)) {
-        throw new Error("state file unreadable; existing baselines left untouched");
-      }
-      const restored = LiquidityWatch.fromJSON(saved, { minDropBps });
-      watch = restored.watch;
-      if (restored.skipped > 0) process.stdout.write("skipped " + restored.skipped + " invalid state entries\n");
-    }
+  let wroteState = false;
+  await withLockedLiquidityState(statePath, async (_path, save, watch) => {
     const lastRound = new Map();
 
     for (let round = 1; round <= iterations && !stopping.signal.aborted; round += 1) {
@@ -147,19 +133,25 @@ try {
       // Moves are comparisons between consecutive rounds with valid readings on both sides.
       lastRound.clear();
       for (const [mint, usd] of currentRound) lastRound.set(mint, usd);
-      save(watch);
+      if (result.observed > 0) {
+        save(watch);
+        wroteState = true;
+      }
       const subtotal = currentRound.size > 0 && Number.isFinite(totalUsd) ? "$" + Math.round(totalUsd) : "unavailable";
       process.stdout.write("round " + round + ": observed " + result.observed + " of " + mints.length + ", failed " + result.failed.length + ", alerts " + result.alerts.length + ", observed subtotal " + subtotal + (moves.length > 0 ? " | moves " + moves.join(", ") : "") + String.fromCharCode(10));
       for (const mint of result.failed) process.stdout.write("  failed " + mint + String.fromCharCode(10));
       for (const alert of result.alerts) process.stdout.write("  ALERT " + alert.message + String.fromCharCode(10));
       if (round < iterations) await waitForRound();
     }
+  }, {
+    watchOptions: { minDropBps },
+    ...(values["recover-baseline"] ? { recovery: { report: (message) => process.stderr.write("liquidity-watch: " + message + "\n") } } : {}),
   });
   if (stopCode !== undefined) {
     process.stderr.write("liquidity-watch interrupted; last saved state preserved\n");
     process.exitCode = stopCode;
   } else {
-    process.stdout.write("state written to " + statePath + String.fromCharCode(10));
+    process.stdout.write((wroteState ? "state written to " + statePath : "state not written; no fresh observations") + String.fromCharCode(10));
   }
 } catch (error) {
   process.stderr.write("liquidity-watch: " + (error instanceof Error ? error.message : String(error)) + String.fromCharCode(10));

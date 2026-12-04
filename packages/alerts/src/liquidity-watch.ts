@@ -75,16 +75,18 @@ export class LiquidityWatch {
   /**
    * Restores baselines from untrusted stored data.
    *
-   * A corrupt or hand-edited state file must not take the scheduler down, and it must not fabricate a baseline
-   * that turns the next real reading into a false alert. Invalid entries are skipped and counted.
+   * Invalid rows are skipped and counted, and a malformed root is distinguished from an empty map.
+   * Callers persisting state must explicitly handle partial or unreadable results before saving.
    */
-  static fromJSON(saved: unknown, options: LiquidityWatchOptions = {}): { watch: LiquidityWatch; skipped: number } {
+  static fromJSON(saved: unknown, options: LiquidityWatchOptions = {}): {
+    watch: LiquidityWatch; skipped: number; status: "valid" | "partial" | "unreadable";
+  } {
     const watch = new LiquidityWatch(options);
     let skipped = 0;
-    if (typeof saved !== "object" || saved === null) return { watch, skipped };
+    if (typeof saved !== "object" || saved === null || Array.isArray(saved)) return { watch, skipped, status: "unreadable" };
     for (const [mint, value] of Object.entries(saved as Record<string, unknown>)) {
-      if (typeof value !== "object" || value === null) { skipped += 1; continue; }
-      const entry = value as { usd?: unknown; observedAt?: unknown; lastAlertAt?: unknown };
+      if (mint.trim().length === 0 || typeof value !== "object" || value === null || Array.isArray(value)) { skipped += 1; continue; }
+      const entry = value as { usd?: unknown; observedAt?: unknown; peakUsd?: unknown; lastAlertAt?: unknown };
       if (typeof entry.usd !== "number" || !Number.isFinite(entry.usd) || entry.usd < 0) { skipped += 1; continue; }
       if (typeof entry.observedAt !== "number" || !Number.isFinite(entry.observedAt) || entry.observedAt < 0) { skipped += 1; continue; }
       if (entry.lastAlertAt !== undefined && (typeof entry.lastAlertAt !== "number" ||
@@ -92,13 +94,18 @@ export class LiquidityWatch {
         skipped += 1;
         continue;
       }
-      const peakUsd = typeof (entry as { peakUsd?: unknown }).peakUsd === "number" && Number.isFinite((entry as { peakUsd: number }).peakUsd)
-        ? Math.max((entry as { peakUsd: number }).peakUsd, entry.usd)
-        : entry.usd;
+      // Older entries predate peak tracking. An explicitly supplied but invalid
+      // peak is different from that legacy shape: do not silently repair it.
+      if (entry.peakUsd !== undefined &&
+        (typeof entry.peakUsd !== "number" || !Number.isFinite(entry.peakUsd) || entry.peakUsd < entry.usd)) {
+        skipped += 1;
+        continue;
+      }
+      const peakUsd = entry.peakUsd ?? entry.usd;
       watch.entries.set(mint, { usd: entry.usd, observedAt: entry.observedAt, peakUsd });
       if (entry.lastAlertAt !== undefined) watch.lastAlertAt.set(mint, entry.lastAlertAt);
     }
-    return { watch, skipped };
+    return { watch, skipped, status: skipped === 0 ? "valid" : "partial" };
   }
 
   /**

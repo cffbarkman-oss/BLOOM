@@ -11,15 +11,7 @@ non-money backlog. F16 covers money-moving and retained frontier boundaries (inc
 AUD-016's F17 review). An assignment does not authorize edits across protected regions.
 See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.md).
 
-## medium (36)
-
-### Prompt 44
-
-| ID | Status | Commit | Source row | Disposition |
-| --- | --- | --- | --- | --- |
-| AUD-172 | open | — | — | No disposition in either table. |
-| AUD-173 | open | — | — | No disposition in either table. |
-| AUD-174 | open | — | — | No disposition in either table. |
+## medium (33)
 
 ### Prompt 47
 

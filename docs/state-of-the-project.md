@@ -16,7 +16,7 @@ surface with authentication, and an evaluation harness.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,160 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 33 targets. The code is **50 packages and 2606 tests**, all offline, including explicitly
+coverage audit of all 33 targets. The code is **50 packages and 2630 tests**, all offline, including explicitly
 pending TODO tests. The test runner reports actual pass, TODO and failure counts. Pump.fun is a reference venue only;
 the product decision Q01 remains undecided. The
 [frontier designs](frontier/README.md) are constraints, not approval to implement financial effects.
@@ -127,7 +127,7 @@ An addressed local residual does not establish system-level closure.
 - **Open or partial in WAVE2-STATUS (excluding the money-moving list below):** `AUD-010`, `AUD-021`, `AUD-030`, `AUD-033`, `AUD-053`, `AUD-054`, `AUD-064`, `AUD-066`, `AUD-068`, `AUD-069`, `AUD-070`, `AUD-071`, `AUD-073`, `AUD-089`, `AUD-096`, `AUD-097`, `AUD-112`, `AUD-113`, `AUD-130`, `AUD-132`, `AUD-133`, `AUD-134`, `AUD-141`, `AUD-146`, `AUD-147`, `AUD-153`, `AUD-164`, `AUD-165`
 - **Explicit F16 deferrals among those open/partial findings:** `AUD-010`, `AUD-021`, `AUD-030`, `AUD-033`, `AUD-053`, `AUD-066`, `AUD-068`, `AUD-069`, `AUD-070`, `AUD-071`, `AUD-073`, `AUD-089`, `AUD-096`, `AUD-097`, `AUD-112`, `AUD-113`, `AUD-130`, `AUD-132`, `AUD-133`, `AUD-134`, `AUD-141`, `AUD-146`, `AUD-147`, `AUD-153`, `AUD-164`, `AUD-165`
 - **F16 — remaining money-moving audit items (document-only):** `AUD-006`, `AUD-007`, `AUD-008`, `AUD-009`, `AUD-029`, `AUD-040`, `AUD-041`, `AUD-042`, `AUD-043`, `AUD-044`, `AUD-045`, `AUD-046`, `AUD-047`, `AUD-048`, `AUD-049`, `AUD-050`, `AUD-052`, `AUD-086`, `AUD-087`, `AUD-099`, `AUD-100`, `AUD-101`, `AUD-102`, `AUD-103`, `AUD-104`, `AUD-105`, `AUD-106`, `AUD-110`, `AUD-111`, `AUD-114`, `AUD-126`, `AUD-149`, `AUD-151`, `AUD-152`, `AUD-157`, `AUD-158`, `AUD-159`, `AUD-160`, `AUD-168`, `AUD-183`, `AUD-184`
-- **No entry in either status file (non-money-moving; disposition unavailable here):** `AUD-172`, `AUD-173`, `AUD-174`, `AUD-177`, `AUD-178`, `AUD-180`, `AUD-181`, `AUD-182`, `AUD-187`
+- **No entry in either status file (non-money-moving; disposition unavailable here):** `AUD-177`, `AUD-178`, `AUD-180`, `AUD-181`, `AUD-182`, `AUD-187`
 
 **F17:** AUD-016 KEEP was decided in [prompt 14](handoff/wave2-14-integrate-wave1-and-audit.md#f17-kept-for-frontier-review);
 the keeper-facing market adapter is unchanged and still requires frontier review.
@@ -142,7 +142,7 @@ tracks the unresolved implementation boundaries and their source/test sites.
 ~~~text
 npm run typecheck            # all 50 package projects
 npm run build                # compile the workspace
-npm test                     # 2606 tests; actual pass/TODO/failure counts in the runner summary
+npm test                     # 2630 tests; actual pass/TODO/failure counts in the runner summary
 npm run test:system          # the seams, 44 tests (included in npm test)
 node scripts/e2e.mjs         # 19 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose

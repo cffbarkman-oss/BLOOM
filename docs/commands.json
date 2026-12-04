@@ -331,17 +331,18 @@
     },
     {
       "name": "liqalert",
-      "summary": "Observe a mint's liquidity and alert when it falls past a threshold since the stored baseline",
+      "summary": "Observe a mint's liquidity and alert against the stored baseline; preserve unreadable state unless explicit recovery is requested and a fresh reading is accepted",
       "flags": [
         "--state <file>",
         "--fixture <pairs.json>",
         "--min-drop-bps <n>",
+        "--recover-baseline",
         "--json"
       ],
       "exits": {
         "0": "alert or no alert",
         "1": "no pair",
-        "2": "usage error"
+        "2": "usage or unreadable baseline error"
       },
       "example": "bark-recon liqalert <mint> --state watch.json",
       "json": {
@@ -362,7 +363,8 @@
       "example": "bark-recon leaderboard fills.jsonl --top 10",
       "json": {
         "covered": true
-      }
+      },
+      "notes": "Both leaderboard and pnlcard accept JSON Lines fills: nonempty string id, wallet and mint; side exactly buy or sell; at as finite, nonnegative Unix seconds within the safe numeric range. baseSize (positive) and quoteSize (nonnegative) are integer base units, supplied as quoted decimal integers to preserve exact bigint values, or nonnegative safe JSON integer numbers in plain decimal notation (no fraction or exponent). The original integer number tokens are checked before accepting them, so rounding during JSON decoding cannot disguise a fraction. Optional slot, transactionIndex and index must be nonnegative safe integers in plain decimal notation; optional signature and source must be nonempty strings. Blank lines are ignored. A malformed fill aborts the entire import with exit 2 and a line/field diagnostic rather than producing a partial report."
     },
     {
       "name": "sentiment",
@@ -390,12 +392,13 @@
       ],
       "exits": {
         "0": "rendered",
-        "2": "missing wallet or fills"
+        "2": "missing wallet, missing or malformed fills"
       },
       "example": "bark-recon pnlcard fills.jsonl --wallet <address> --out card.svg",
       "json": {
         "covered": false
-      }
+      },
+      "notes": "Uses the same exact base-unit JSON Lines validation as leaderboard. Any malformed fill is reported with its physical line number and exit 2; no PnL card is produced."
     },
     {
       "name": "resolve",

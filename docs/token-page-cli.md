@@ -79,8 +79,23 @@ The phase is computed by launchPhase, exported from @bark/tokenpage and used her
 A second implementation of raised >= target would eventually disagree with the page, and a product
 showing two phases for one token has no phase at all.
 
-No config means no phase line and "launch phase" stays in the not-shown list. Supplying config
-removes a fact from the unknown list; it never fills one in.
+Amounts are exact nonnegative *base units*, in lamports (zero decimal places),
+not amounts in SOL. Supply them as quoted decimal integer strings to preserve
+precision, including above JavaScript's safe-integer range. Safe nonnegative
+JSON integers in plain decimal notation are also accepted; unsafe numbers,
+negative or fractional amounts, exponent notation, non-decimal strings and
+wrong types exit 2 with a field-specific error. The original number token
+is checked so rounding by JSON decoding cannot disguise a fractional amount. The
+target must be present and strictly positive. If supplied, `reservedReleasedBps`
+must be an integer from 0 to 10000; omitting it does not imply that no reserve
+has been released.
+
+No config means no phase line and "launch phase" stays in the not-shown list.
+A config with no `raisedLamports` still lists "launch phase" as missing and
+reports `phase: unavailable` (in JSON, `"phase": "unavailable"`). Only an
+explicitly supplied zero raise counts as zero. When both amounts are valid,
+the phase is derived from those observations, not inferred from trades; it is
+not proof of on-chain graduation.
 
 ---
 

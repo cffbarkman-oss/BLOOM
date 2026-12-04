@@ -1,20 +1,16 @@
 import { portfolio, renderPnlCard, type Fill } from "@bark/pnl";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { type Args, fail } from "./shared.js";
+import { readFills } from "./fill-input.js";
 
 async function commandPnlcard(args: Args): Promise<void> {
     const walletAt = process.argv.indexOf("--wallet");
     const cardWallet = walletAt >= 0 ? (process.argv[walletAt + 1] ?? "") : "";
     if (cardWallet.length === 0) fail("pnlcard: --wallet is required", 2);
     if (!existsSync(args.target)) fail("pnlcard: no such fills file: " + args.target, 2);
-    const fills: Fill[] = [];
+    let fills: Fill[];
     try {
-      for (const line of readFileSync(args.target, "utf8").split(String.fromCharCode(10))) {
-        if (line.trim().length === 0) continue;
-        const row = JSON.parse(line) as Omit<Fill, "baseSize" | "quoteSize"> & { baseSize: string; quoteSize: string };
-        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at,
-          slot: row.slot, transactionIndex: row.transactionIndex, index: row.index, source: row.source, signature: row.signature });
-      }
+      fills = readFills(args.target);
     } catch (error) {
       fail("pnlcard: could not read fills: " + (error instanceof Error ? error.message : String(error)), 2);
     }

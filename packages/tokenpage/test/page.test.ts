@@ -141,3 +141,24 @@ test("AUD-171: page composition requires one exact trade and identity subject", 
     assert.throws(() => composeTokenPage(candidate as unknown as TokenPageInput), /identity-mismatch/);
   }
 });
+
+test("AUD-172: the complete page composer rejects absent or invalid launch evidence", () => {
+  const ordinary = { ...input(), synthetic: true };
+  for (const [launch, field] of [
+    [{ ...ordinary.launch, targetLamports: 0n }, "targetLamports"],
+    [{ ...ordinary.launch, targetLamports: 100 }, "targetLamports"],
+    [{ ...ordinary.launch, raisedLamports: undefined }, "raisedLamports"],
+    [{ ...ordinary.launch, raisedLamports: -1n }, "raisedLamports"],
+    [{ ...ordinary.launch, raisedLamports: "0" }, "raisedLamports"],
+    [{ ...ordinary.launch, reservedReleasedBps: -1 }, "reservedReleasedBps"],
+    [{ ...ordinary.launch, reservedReleasedBps: 10_001 }, "reservedReleasedBps"],
+    [{ ...ordinary.launch, reservedReleasedBps: NaN }, "reservedReleasedBps"],
+  ] as const) {
+    assert.throws(
+      () => composeTokenPage({ ...ordinary, launch } as unknown as TokenPageInput),
+      new RegExp(field),
+    );
+  }
+  const positive = { ...ordinary, launch: { targetLamports: 100n, raisedLamports: 0n, reservedReleasedBps: 10_000 } };
+  assert.equal(composeTokenPage(positive).phase, "curve");
+});

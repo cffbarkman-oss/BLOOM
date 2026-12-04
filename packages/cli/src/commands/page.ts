@@ -5,6 +5,7 @@ import { renderPageHtml } from "../page-html.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { type Args, fail } from "./shared.js";
+import { assertPlainIntegerTokens, parseExactAmount } from "../exact-amount.js";
 
 async function runPage(mint: string, storePath: string, outPath: string, json: boolean): Promise<void> {
   if (!existsSync(storePath)) fail("page: no such store: " + storePath, 2);
@@ -13,14 +14,31 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   const candles = buildCandles(trades, "1m");
   let launch: LaunchFacts | null = null;
   const launchPath = process.argv.includes("--launch") ? (process.argv[process.argv.indexOf("--launch") + 1] ?? "") : "";
+  if (process.argv.includes("--launch") && (launchPath.length === 0 || launchPath.startsWith("--"))) {
+    fail("page: --launch requires a config file", 2);
+  }
   if (launchPath.length > 0) {
     if (!existsSync(launchPath)) fail("page: no such launch config: " + launchPath, 2);
     try {
-      const raw = JSON.parse(readFileSync(launchPath, "utf8")) as { targetLamports?: string; raisedLamports?: string; reservedReleasedBps?: number };
-      const target = BigInt(raw.targetLamports ?? "0");
-      const raised = BigInt(raw.raisedLamports ?? "0");
-      if (target <= 0n) fail("page: launch config needs a positive targetLamports", 2);
-      launch = { targetLamports: target, raisedLamports: raised, reservedReleasedBps: raw.reservedReleasedBps ?? 0 };
+      const text = readFileSync(launchPath, "utf8");
+      const payload: unknown = JSON.parse(text);
+      if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+        throw new TypeError("launch config must be an object");
+      }
+      const raw = payload as Record<string, unknown>;
+      assertPlainIntegerTokens(text, raw, ["targetLamports", "raisedLamports", "reservedReleasedBps"]);
+      // Lamports are already base units; do not apply another decimal scale.
+      const target = parseExactAmount(raw.targetLamports, 0, "targetLamports");
+      if (target <= 0n) throw new RangeError("targetLamports must be positive");
+      const raised = raw.raisedLamports === undefined ? null : parseExactAmount(raw.raisedLamports, 0, "raisedLamports");
+      launch = { targetLamports: target, raisedLamports: raised };
+      if (raw.reservedReleasedBps !== undefined) {
+        const bps = raw.reservedReleasedBps;
+        if (typeof bps !== "number" || !Number.isInteger(bps) || bps < 0 || bps > 10_000) {
+          throw new RangeError("reservedReleasedBps must be an integer within 0..10000 bps");
+        }
+        launch.reservedReleasedBps = bps;
+      }
     } catch (error) {
       fail("page: could not read launch config: " + (error instanceof Error ? error.message : String(error)), 2);
     }
