@@ -71,4 +71,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-45](wave3-45-cli-lows.md) | 2026-12-04 | `706cff5` | 2,663 / 2,585 / 78 / 0 | None recorded |
 | [wave3-46](wave3-46-decoder-ws-transport-lows.md) | 2026-12-04 | `b059ae6` | 2,679 / 2,603 / 76 / 0 | STOP F16 — AUD-068, AUD-071, AUD-113, AUD-073. |
 | [wave3-47](wave3-47-remaining-lows.md) | 2026-12-04 | `4b7deaf` | 2,711 / 2,642 / 69 / 0 | STOP F16 — AUD-021, AUD-033, AUD-053, AUD-054, AUD-064, AUD-112. |
-| [wave3-48](wave3-48-audit-regression-map.md) | 2026-12-04 | `Prompt: wave3-48` | 2,712 / 2,643 / 69 / 0 | STOP — historical mutation verification not performed. |
+| [wave3-48](wave3-48-audit-regression-map.md) | 2026-12-04 | `5e2a7dc` | 2,712 / 2,643 / 69 / 0 | STOP — historical mutation verification not performed. |
+| [wave3-49](wave3-49-harden-ledger-api.md) | 2026-12-04 | `Prompt: wave3-49` | 2,752 / 2,683 / 69 / 0 | None recorded |

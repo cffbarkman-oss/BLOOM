@@ -22,3 +22,23 @@ test("reference SQL declares receipt and journal ids and idempotency keys unique
     assert.match(definition, /amount text NOT NULL/);
   }
 });
+
+test("reference migration ordering is transactional and explicitly revokes append-history mutations", () => {
+  // Static declarations only; there is no SQL adapter or deployed database.
+  for (const migration of [records, immutability]) {
+    const statements = migration.replace(/^--.*$/gm, "").trim();
+    assert.ok(statements.startsWith("BEGIN;"));
+    assert.ok(statements.endsWith("COMMIT;"));
+    assert.doesNotMatch(statements, /\b(?:DROP|ALTER)\s+TABLE\b/i);
+  }
+  for (const table of ["journal_entries", "entitlements", "accrual_periods", "claim_receipts"]) {
+    const definition = records.split("CREATE TABLE ledger_" + table + " (")[1]!.split("\n);")[0]!;
+    assert.match(definition, /id text PRIMARY KEY/);
+    assert.match(definition, /recorded_at timestamptz NOT NULL/);
+    assert.match(definition, /synthetic boolean CHECK \(synthetic IS TRUE OR synthetic IS NULL\)/);
+    const revoke = /REVOKE UPDATE, DELETE, TRUNCATE ON\s+([\s\S]+?)\s+FROM PUBLIC;/.exec(immutability);
+    assert.ok(revoke);
+    assert.ok(revoke[1].split(/,\s*/).includes("ledger_" + table));
+  }
+  assert.match(records, /carried_fraction_millionths text NOT NULL/);
+});
