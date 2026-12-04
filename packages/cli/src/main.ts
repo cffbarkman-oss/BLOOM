@@ -9,7 +9,7 @@ import { aggregateSentiment, fetchFullHolders, parseSentimentPosts } from "@bark
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
-import { LiquidityWatch, deepestLiquidityUsd } from "@bark/alerts";
+import { LiquidityWatch, deepestLiquidityUsd, withLockedLiquidityState } from "@bark/alerts";
 import { portfolio, renderPnlCard, walletLeaderboard, type Fill } from "@bark/pnl";
 import {
   decodeBondingCurve,
@@ -1207,30 +1207,33 @@ async function main(): Promise<void> {
     const statePath = valueOf("--state").length > 0 ? valueOf("--state") : ".bark-watch.json";
     const minDrop = Number(valueOf("--min-drop-bps"));
     const options = Number.isFinite(minDrop) && minDrop > 0 ? { minDropBps: minDrop } : {};
-    let watch: LiquidityWatch;
-    if (existsSync(statePath)) {
-      try {
-        watch = LiquidityWatch.fromJSON(JSON.parse(readFileSync(statePath, "utf8")), options).watch;
-      } catch {
-        watch = new LiquidityWatch(options);
-      }
-    } else {
-      watch = new LiquidityWatch(options);
-    }
     let usd: number | null;
     let alert: ReturnType<LiquidityWatch["observe"]>;
     try {
-      const fixture = valueOf("--fixture");
-      const payload = fixture.length > 0
-        ? JSON.parse(readFileSync(fixture, "utf8"))
-        : await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) })).json();
-      const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
-      usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
-      alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
+      ({ usd, alert } = await withLockedLiquidityState(statePath, async (path, save) => {
+        let watch: LiquidityWatch;
+        if (existsSync(path)) {
+          try {
+            watch = LiquidityWatch.fromJSON(JSON.parse(readFileSync(path, "utf8")), options).watch;
+          } catch {
+            watch = new LiquidityWatch(options);
+          }
+        } else {
+          watch = new LiquidityWatch(options);
+        }
+        const fixture = valueOf("--fixture");
+        const payload = fixture.length > 0
+          ? JSON.parse(readFileSync(fixture, "utf8"))
+          : await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) })).json();
+        const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
+        const usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
+        const alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
+        save(watch);
+        return { usd, alert };
+      }));
     } catch (error) {
       fail("liqalert: " + (error instanceof Error ? error.message : String(error)), 2);
     }
-    writeFileSync(statePath, JSON.stringify(watch.toJSON(), null, 2) + String.fromCharCode(10));
     if (args.json) {
       process.stdout.write(JSON.stringify({ mint, liquidityUsd: usd, alert }, null, 2) + String.fromCharCode(10));
       return;

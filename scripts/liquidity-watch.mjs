@@ -13,9 +13,9 @@
  * and a watchlist is not a reason to hammer it.
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { LiquidityWatch, deepestLiquidityUsd } from "../packages/alerts/dist/src/index.js";
+import { LiquidityWatch, deepestLiquidityUsd, withLockedLiquidityState } from "../packages/alerts/dist/src/index.js";
 
 let parsed;
 try {
@@ -46,17 +46,6 @@ if (mints.length === 0) {
   process.exit(2);
 }
 
-let watch = new LiquidityWatch({ minDropBps });
-if (existsSync(statePath)) {
-  try {
-    const restored = LiquidityWatch.fromJSON(JSON.parse(readFileSync(statePath, "utf8")), { minDropBps });
-    watch = restored.watch;
-    if (restored.skipped > 0) process.stdout.write("skipped " + restored.skipped + " invalid state entries" + String.fromCharCode(10));
-  } catch {
-    process.stdout.write("state file unreadable; starting from cold baselines" + String.fromCharCode(10));
-  }
-}
-
 async function liquidityOf(mint) {
   const response = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" } });
   if (!response.ok) throw new Error("http " + response.status);
@@ -64,34 +53,45 @@ async function liquidityOf(mint) {
   return deepestLiquidityUsd(body.pairs ?? []);
 }
 
-const lastRound = new Map();
-
-async function tick(round) {
-  const now = Math.floor(Date.now() / 1000);
-  const result = await watch.poll(mints, liquidityOf, now);
-  let totalUsd = 0;
-  const moves = [];
-  for (const mint of mints) {
-    const entry = watch.entry(mint);
-    if (entry === undefined) continue;
-    totalUsd += entry.usd;
-    const previous = lastRound.get(mint);
-    if (previous !== undefined && previous > 0 && entry.usd !== previous) {
-      const changeBps = Math.round(((entry.usd - previous) / previous) * 10000);
-      if (Math.abs(changeBps) >= 500) moves.push(mint.slice(0, 8) + " " + (changeBps >= 0 ? "+" : "") + (changeBps / 100).toFixed(1) + "%");
+try {
+  await withLockedLiquidityState(statePath, async (path, save) => {
+    let watch = new LiquidityWatch({ minDropBps });
+    if (existsSync(path)) {
+      try {
+        const restored = LiquidityWatch.fromJSON(JSON.parse(readFileSync(path, "utf8")), { minDropBps });
+        watch = restored.watch;
+        if (restored.skipped > 0) process.stdout.write("skipped " + restored.skipped + " invalid state entries" + String.fromCharCode(10));
+      } catch {
+        process.stdout.write("state file unreadable; starting from cold baselines" + String.fromCharCode(10));
+      }
     }
-    lastRound.set(mint, entry.usd);
-  }
-  process.stdout.write("round " + round + ": observed " + result.observed + " of " + mints.length + ", failed " + result.failed.length + ", alerts " + result.alerts.length + ", total $" + Math.round(totalUsd) + (moves.length > 0 ? " | moves " + moves.join(", ") : "") + String.fromCharCode(10));
-  for (const mint of result.failed) process.stdout.write("  failed " + mint + String.fromCharCode(10));
-  for (const alert of result.alerts) process.stdout.write("  ALERT " + alert.message + String.fromCharCode(10));
-  const state = {};
-  for (const mint of mints) { const entry = watch.entry(mint); if (entry !== undefined) state[mint] = entry; }
-  writeFileSync(statePath, JSON.stringify(watch.toJSON(), null, 2));
-}
+    const lastRound = new Map();
 
-for (let round = 1; round <= iterations; round += 1) {
-  await tick(round);
-  if (round < iterations) await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    for (let round = 1; round <= iterations; round += 1) {
+      const now = Math.floor(Date.now() / 1000);
+      const result = await watch.poll(mints, liquidityOf, now);
+      let totalUsd = 0;
+      const moves = [];
+      for (const mint of mints) {
+        const entry = watch.entry(mint);
+        if (entry === undefined) continue;
+        totalUsd += entry.usd;
+        const previous = lastRound.get(mint);
+        if (previous !== undefined && previous > 0 && entry.usd !== previous) {
+          const changeBps = Math.round(((entry.usd - previous) / previous) * 10000);
+          if (Math.abs(changeBps) >= 500) moves.push(mint.slice(0, 8) + " " + (changeBps >= 0 ? "+" : "") + (changeBps / 100).toFixed(1) + "%");
+        }
+        lastRound.set(mint, entry.usd);
+      }
+      save(watch);
+      process.stdout.write("round " + round + ": observed " + result.observed + " of " + mints.length + ", failed " + result.failed.length + ", alerts " + result.alerts.length + ", total $" + Math.round(totalUsd) + (moves.length > 0 ? " | moves " + moves.join(", ") : "") + String.fromCharCode(10));
+      for (const mint of result.failed) process.stdout.write("  failed " + mint + String.fromCharCode(10));
+      for (const alert of result.alerts) process.stdout.write("  ALERT " + alert.message + String.fromCharCode(10));
+      if (round < iterations) await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+  });
+  process.stdout.write("state written to " + statePath + String.fromCharCode(10));
+} catch (error) {
+  process.stderr.write("liquidity-watch: " + (error instanceof Error ? error.message : String(error)) + String.fromCharCode(10));
+  process.exitCode = 1;
 }
-process.stdout.write("state written to " + statePath + String.fromCharCode(10));
