@@ -82,7 +82,7 @@ export function adaptFundingClusters(input: Input<readonly WalletCluster[]>, con
   }))), context);
 }
 
-/** Indexed-trade metrics only; not a balance census. Missing quote sizes upstream may default to zero. */
+/** Indexed-trade activity only; not a balance census or cross-currency price/volume evidence. */
 export function adaptTradeMetrics(input: Input<TokenMetrics>, context: Context = UNKNOWN_PROVENANCE) {
   return evidence("interpretation", "market-intel.deriveTokenMetrics", mapInput(input, m => ({
     mint: m.mint, trades: m.trades, buys: m.buys, sells: m.sells,

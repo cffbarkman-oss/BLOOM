@@ -18,3 +18,5 @@ export * from "./token-account.js";
 export * from "./types.js";
 export * from "./units.js";
 export * from "./ws.js";
+
+export * from "./denomination.js";

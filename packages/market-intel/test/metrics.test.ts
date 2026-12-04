@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { NATIVE_SOL_MINT } from "@bark/solana";
 import { deriveTokenMetrics, type MetricEvent } from "../src/metrics.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -7,13 +8,14 @@ const ALICE = "Alice1111111111111111111111111111111111111111";
 const BOB = "Bob111111111111111111111111111111111111111111";
 
 function trade(overrides: Partial<MetricEvent> & { payload?: Record<string, unknown> } = {}): MetricEvent {
+  const { payload, ...fields } = overrides;
   return {
     id: "t",
     kind: "trade",
     mint: MINT,
     blockTime: 1_700_000_000,
-    payload: { price: 2, baseSize: 100n, quoteSize: 200n, trader: ALICE, side: "buy" },
-    ...overrides,
+    ...fields,
+    payload: { quoteMint: NATIVE_SOL_MINT, ...(payload ?? { price: 2, baseSize: 100n, quoteSize: 200n, trader: ALICE, side: "buy" }) },
   } as MetricEvent;
 }
 
@@ -116,7 +118,11 @@ test("malformed trade payloads have no attribution or price statistics", () => {
       trades: 1,
       buys: 0,
       sells: 0,
-      volumeQuote: 0n,
+      volumeQuote: null,
+      quoteDenomination: null,
+      quoteUnavailable: "no-trades",
+      unknownQuoteTrades: 0,
+      byQuote: [],
       attributed: 0,
       unattributed: 0,
       malformed: 1,

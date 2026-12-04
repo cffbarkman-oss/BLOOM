@@ -31,7 +31,7 @@ before(async () => {
     meta: { err: null },
   }));
   runOnce(store, transactions, "pumpfun", () => [
-    { mint: MINT, price: 1.5, baseSize: 10n, quoteSize: 15n },
+    { mint: MINT, price: 1.5, baseSize: 10n, quoteSize: 15n, quoteMint: UNREGISTERED },
   ]);
 
   const keys = new KeyStore([tradeKey.record, readKey.record]);
@@ -654,6 +654,8 @@ test("metrics are derived from stored events without registration", async () => 
     uniqueTraders: number;
     volumeQuote: string;
     price: { open: number; last: number } | null;
+    quoteDenomination: { mint: string; decimals: number };
+    byQuote: Array<{ volume: { amount: string; mint: string; decimals: number } }>;
   };
   assert.equal(body.trades, 4);
   // the fixture's trades have no trader field, so coverage says so rather than inventing holders
@@ -662,6 +664,8 @@ test("metrics are derived from stored events without registration", async () => 
   assert.equal(body.uniqueTraders, 0);
   assert.equal(typeof body.volumeQuote, "string", "bigints survive as strings");
   assert.equal(body.price?.open, 1.5);
+  assert.deepEqual(body.quoteDenomination, { mint: UNREGISTERED, decimals: 9 });
+  assert.deepEqual(body.byQuote[0]?.volume, { amount: "60", mint: UNREGISTERED, decimals: 9 });
 });
 
 test("metrics open and last agree with candles for out-of-order trades", async (t) => {
@@ -671,7 +675,7 @@ test("metrics open and last agree with candles for out-of-order trades", async (
   const event = (signature: string, blockTime: number, slot: number, transactionIndex: number, index: number, price: number): EventEnvelope => ({
     id: signature + ":" + index, signature, kind: "trade", source: "pumpfun",
     blockTime, slot, transactionIndex, index, mint: MINT,
-    payload: { price, baseSize: 10n, quoteSize: 10n },
+    payload: { price, baseSize: 10n, quoteSize: 10n, quoteMint: UNREGISTERED },
   });
   store.append([
     event("later", 120, 101, 0, 10, 4),

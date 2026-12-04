@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**143 markers** (one row per occurrence, in file and line order).
+**148 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -17,6 +17,10 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/cli/test/alerts.test.ts:265](../packages/cli/test/alerts.test.ts#L265) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/basis-series.test.ts:69](../packages/cli/test/basis-series.test.ts#L69) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/denomination.synthetic.test.ts:5](../packages/cli/test/denomination.synthetic.test.ts#L5) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/denomination.synthetic.test.ts:6](../packages/cli/test/denomination.synthetic.test.ts#L6) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/denomination.synthetic.test.ts:7](../packages/cli/test/denomination.synthetic.test.ts#L7) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/denomination.synthetic.test.ts:8](../packages/cli/test/denomination.synthetic.test.ts#L8) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/holders.test.ts:73](../packages/cli/test/holders.test.ts#L73) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/holders.test.ts:74](../packages/cli/test/holders.test.ts#L74) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/label-audit.test.ts:57](../packages/cli/test/label-audit.test.ts#L57) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
@@ -96,6 +100,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/lifecycle/test/table.test.ts:214](../packages/lifecycle/test/table.test.ts#L214) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/table.test.ts:215](../packages/lifecycle/test/table.test.ts#L215) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/table.test.ts:216](../packages/lifecycle/test/table.test.ts#L216) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
+| [packages/market-intel/src/metrics.ts:114](../packages/market-intel/src/metrics.ts#L114) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/paper/src/performance.ts:45](../packages/paper/src/performance.ts#L45) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/performance.ts:253](../packages/paper/src/performance.ts#L253) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/performance.ts:254](../packages/paper/src/performance.ts#L254) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |

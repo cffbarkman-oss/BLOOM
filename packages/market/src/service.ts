@@ -204,8 +204,9 @@ export class MarketService {
     const chartView = this.tools.evidence("fact", chart.method, chart.state === "observed"
       ? { state: "observed", value: {
         interval: chart.value.interval,
-        candles: chart.value.candles.map(({ time, open, high, low, close, volumeBase, volumeQuote, trades }) =>
-          ({ time, open, high, low, close, volumeBase, volumeQuote, trades })),
+        candles: chart.value.candles.map(({ time, open, high, low, close, volumeBase, volumeQuote, trades, quoteMint }) =>
+          ({ time, open, high, low, close, volumeBase, volumeQuote, trades,
+            ...(quoteMint === undefined ? {} : { quoteMint }) })),
         markers: chart.value.markers.map(({ time, kind, label, amount }) => ({ time, kind, label, ...(amount === undefined ? {} : { amount }) })),
       } } : { state: chart.state }, chart);
     const priceUsd = this.suppliedMetric(input.priceUsd, "market.price-usd");

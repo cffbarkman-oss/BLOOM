@@ -147,3 +147,22 @@ review are required before adopting history. See
 The protected keeper-facing market adapter remains unchanged under the
 [prompt 14 F17 decision](../handoff/wave2-14-integrate-wave1-and-audit.md)
 and is not certified by these read-path tests.
+
+## Prompt 21 — quote denomination (partial; STOP F16)
+
+Starting from `d008e1b`. Original fixes in FIX-STATUS and their commit
+logs were checked. See [denomination inventory](../denomination.md) and
+[prompt 21 handoff](../handoff/wave2-21-audit-denomination-read-paths.md).
+
+| ID | Status | Regression / remaining work |
+| --- | --- | --- |
+| AUD-021 | Partial — STOP F16 | Exact mint/precision key and per-denomination token metrics, unknown rows excluded from monetary statistics; market preserves supplied chart mint. PnL, alert, legacy chart and CLI contract remain open; protected CLI main drops quote provenance. Existing indexed amounts unchanged. |
+| AUD-033 | Original serialization fix retained; residual open — STOP F16 | Metrics API emits decimal string with denomination, but protected CLI capture/quote/leaderboard JSON adapters require review. |
+| AUD-053 | Original chronology fix retained; denomination residual open | PnL grouping/import/valuation cannot be migrated end to end with protected CLI parser; no FIFO computation changed. |
+| AUD-054 | Original amount extraction fix retained; denomination residual open | Missing quote mint is not evidence of SOL; legacy imports still lack proven denomination. |
+| AUD-064 | Read-only metrics denomination residual addressed | Time/replay-order price range separately per known quote key; property regression rejects single raw range for mixed quotes. Legacy chart/report contracts remain open. |
+| AUD-065 | Read-only metrics denomination residual addressed | Unknown denomination and missing quote size cannot produce monetary totals; malformed and attribution counts preserved. |
+| AUD-066 | Original non-trade skip fix retained; threshold residual open — STOP F16 | Protected CLI dry-run adapter parses minima/events without quote mint; TODO for named compatible threshold contract. |
+
+No money-moving paths edited; F17 KEEP unchanged. Tests and code changes
+do not constitute independent review or production qualification.
