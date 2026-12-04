@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { indexTransactions } from "@bark/indexer";
-import { decodePumpfunTransactionDetailed } from "@bark/pumpfun";
+import { decodePumpfunTransactionDetailed, PUMP_PROGRAM_ID } from "@bark/pumpfun";
 import {
   FilePipelineStore, fixtureTradeFromIndexer, parseProgramRegistry, readPipeline, runPipeline,
   type EventSource, type FixtureEvent, type FixturePayload,
@@ -45,7 +45,7 @@ test("indexer trade envelope, checkpoints, quarantine and discovery survive a pr
   const indexed = indexTransactions([{
     signature: "synthetic-system-indexer-trade", slot: rawTrade.slot, blockTime: rawTrade.blockTime,
     transaction: { message: { accountKeys: [rawTrade.mint] } },
-    meta: { err: null, logMessages: ["Program data: " + Buffer.from(rawTrade.payload.dataHex, "hex").toString("base64")] },
+    meta: { err: null, logMessages: [`Program ${PUMP_PROGRAM_ID} invoke [1]`, "Program data: " + Buffer.from(rawTrade.payload.dataHex, "hex").toString("base64"), `Program ${PUMP_PROGRAM_ID} success`] },
   }], { source: "pumpfun", decode: transaction => {
     const decoded = decodePumpfunTransactionDetailed(transaction);
     return { trades: decoded.trades, reason: decoded.reason,

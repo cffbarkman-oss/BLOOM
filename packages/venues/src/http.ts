@@ -1,4 +1,4 @@
-import type { FetchLike } from "@bark/solana";
+import { ReadTransportError, type FetchLike } from "@bark/solana";
 
 export interface JsonClientOptions {
   baseUrl: string;
@@ -136,5 +136,39 @@ export class JsonHttpClient {
     throw lastError instanceof Error
       ? lastError
       : new Error("Request failed for " + url);
+  }
+}
+
+/**
+ * Read-only facade for market-data adapters. Keep diagnostics at the read boundary
+ * independent from the shared client's retry and submission behavior.
+ */
+export class ReadJsonHttpClient {
+  private readonly client: JsonHttpClient;
+  private readonly baseUrl: string;
+  private readonly debug: boolean;
+
+  constructor(options: JsonClientOptions & { debug?: boolean }) {
+    this.client = new JsonHttpClient(options);
+    this.baseUrl = options.baseUrl;
+    this.debug = options.debug === true;
+  }
+
+  async get<T>(
+    path: string,
+    query?: Record<string, string | number | boolean | undefined>,
+    headers?: Record<string, string>,
+  ): Promise<T> {
+    // TODO(frontier: F16) AUD-113: the protected raw client is also used by
+    // transaction paths; review those diagnostics without changing submission/retries.
+    try {
+      return await this.client.get<T>(path, query, headers);
+    } catch (detail) {
+      const status = detail instanceof HttpError ? detail.status : null;
+      // For other failures the legacy client doesn't expose a response status.
+      throw new ReadTransportError(status === null ? "transport failure" : "HTTP failure", this.baseUrl, {
+        code: status ?? 0, status, debug: this.debug, detail,
+      });
+    }
   }
 }

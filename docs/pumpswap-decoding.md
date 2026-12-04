@@ -7,11 +7,13 @@ crash.
 
 ~~~ts
 decodePumpswapTransaction(tx, { mintForPool }) ->
-  { trades, reverted, unreadable, unpriceable, unknownPools }
+  { trades, reverted, unreadable, unattributed, unpriceable, unknownPools, ... }
 ~~~
 
-Same two rules as pump.fun: a reverted transaction's logs never happened, and a log line can be
-truncated, so decoding is per line and failures are counted.
+Same rules as pump.fun: a reverted transaction's logs never happened, and a log line can be
+truncated, so decoding is per line and failures are counted. Only logs inside the active
+PumpSwap invocation frame are decoded; others count as `unattributed`. The context establishes
+attribution within the provided trace, not independent verification of chain provenance.
 
 ---
 
@@ -53,8 +55,8 @@ never resets.
 
 ## Tests
 
-Six decoder tests (sell, buy, unknown pool, revert, truncation, missing meta) plus one integration
-test for continuity.
+Decoder tests cover sell, buy, unknown pool, revert, truncation, missing metadata and missing
+invocation context, with an integration test for continuity.
 
 ---
 

@@ -71,9 +71,9 @@ export function decodeV3Instruction(data: Uint8Array): PumpV3Args {
   // multi_hop_curve_swap: u64 amount_in followed by bytes (u32 length prefix, then that many bytes)
   const amountIn = readU64(data, 8, "amountIn");
   if (data.length < 20) throw new Error("pump v3: truncated hop_fees length");
-  const len = (data[16] as number) | ((data[17] as number) << 8) | ((data[18] as number) << 16) | ((data[19] as number) << 24);
+  const len = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(16, true);
   if (len > 64) throw new Error("pump v3: implausible hop_fees length " + len);
-  if (data.length < 20 + len) throw new Error("pump v3: truncated hop_fees");
+  if (len > data.length - 20) throw new Error("pump v3: truncated hop_fees");
   return { kind: "multi_hop_curve_swap", amountIn, hopFees: data.slice(20, 20 + len) };
 }
 
@@ -107,12 +107,12 @@ function readFees(data: Uint8Array, offset: number): Fees {
 
 function readTiers(data: Uint8Array, offset: number): { tiers: FeeTier[]; next: number } {
   if (data.length < offset + 4) throw new Error("pump fee config: truncated tier count");
-  const count = (data[offset] as number) | ((data[offset + 1] as number) << 8) | ((data[offset + 2] as number) << 16) | ((data[offset + 3] as number) << 24);
+  const count = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(offset, true);
   if (count > 32) throw new Error("pump fee config: implausible tier count " + count);
   let cursor = offset + 4;
+  if (count > Math.floor((data.length - cursor) / 40)) throw new Error("pump fee config: truncated tier");
   const tiers: FeeTier[] = [];
   for (let i = 0; i < count; i += 1) {
-    if (data.length < cursor + 40) throw new Error("pump fee config: truncated tier");
     let threshold = 0n;
     for (let b = 15; b >= 0; b -= 1) threshold = (threshold << 8n) | BigInt(data[cursor + b] as number);
     tiers.push({ marketCapLamports: threshold, fees: readFees(data, cursor + 16) });

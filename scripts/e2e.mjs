@@ -33,6 +33,7 @@ import { tick, emptyState } from "../packages/orders/dist/src/keeper.js";
 import { fillsFromEvents } from "../packages/pnl/dist/src/fills.js";
 import { checkFee } from "../packages/venues/dist/src/attribution.js";
 import { decodePumpfunTransactionDetailed } from "../packages/pumpfun/dist/src/decode-transaction.js";
+import { PUMP_PROGRAM_ID } from "../packages/pumpfun/dist/src/programs.js";
 import { runMigrationScenario } from "../packages/integration/dist/src/scenario.js";
 import { evaluateGates } from "../packages/execution/dist/src/gates.js";
 import { issueKey, KeyStore, parseAuthorization } from "../packages/auth/dist/src/keys.js";
@@ -321,7 +322,7 @@ record("auth: a key is issued once and verified, not stored", () => {
 
 record("pumpfun: a truncated log line is counted, not thrown", () => {
   const truncated = "vdt/007mYe6kxWaOK9KCXiiAE+rXzByi7LsWPGH1xYCOq2XRkj9QL8XS9lwAAAAAV8tAq6wbAAAA8wp+CxjzShKAKoHZtiVr";
-  const result = decodePumpfunTransactionDetailed({ meta: { logMessages: ["Program data: " + truncated], err: null } });
+  const result = decodePumpfunTransactionDetailed({ meta: { logMessages: [`Program ${PUMP_PROGRAM_ID} invoke [1]`, "Program data: " + truncated, `Program ${PUMP_PROGRAM_ID} success`], err: null } });
   if (result.trades.length !== 0) throw new Error("truncated payload produced a trade");
   if (result.unreadable !== 1) throw new Error("truncation not counted");
   const reverted = decodePumpfunTransactionDetailed({ meta: { logMessages: [], err: { x: 1 } } });

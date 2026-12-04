@@ -312,3 +312,23 @@ or production qualification is implied.
 | AUD-165 | Fixed | Prompt: wave3-45 | Each lag sample uses its own event count; missing count prints unknown and persists the documented unavailable sentinel, not an earlier count. |
 | AUD-180 | Fixed | Prompt: wave3-45 | Single JSON result after optional inputs and document writes succeed; progress on stderr in JSON mode; no success JSON on failure. |
 | AUD-181 | Fixed | Prompt: wave3-45 | No pair exits 1 in either output format; valid measurements (including zero) exit 0, invalid observation exits 2. |
+
+## Prompt 46 — decoder, WebSocket and transport lows
+
+Local read-path corrections outside the protected regions. The runner's
+`Prompt: wave3-46` trailer identifies the implementation and these status
+rows together. Passing tests do not establish independent review or
+production readiness.
+
+| ID | Status | Commit | Regression / remaining work |
+| --- | --- | --- | --- |
+| AUD-068 | Partial — STOP F16 | Prompt: wave3-46 | Pumpfun/PumpSwap log parsers, detailed decoders and migration markers require expected-program invocation context; the protected PumpLaunchWatcher remains open. |
+| AUD-070 | Fixed | Prompt: wave3-46 | Unsigned length reads with byte-view bounds, existing decoder caps and IDL-based synthetic fixtures; no fee selection or transaction behavior changes. |
+| AUD-071 | Partial — STOP F16 | Prompt: wave3-46 | Local cancellation cannot become subscribed again on a late acknowledgement; protected message/open methods still require pending-request correlation and socket isolation. |
+| AUD-113 | Partial — STOP F16 | Prompt: wave3-46 | Shared sanitized read errors for venue market-data adapters; raw protected HTTP client and transaction-adjacent quote/reporting paths remain open. |
+| AUD-164 | Fixed | Prompt: wave3-46 | Recheck monotonic deadline immediately before read; count late completions separately from successes, failures and unavailable results; watch notes report late reads without abandoning in-flight work. |
+
+AUD-073 remains document-only F16 (shared numeric conversion). The sampler
+still leaves provider timeout/cancellation policy to the read adapter, as
+required by the revised read-start/late-completion contract. See the
+[prompt 46 handoff](../handoff/wave3-46-decoder-ws-transport-lows.md).

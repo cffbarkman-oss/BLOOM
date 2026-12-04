@@ -7,12 +7,12 @@ to guess at.
 
 ~~~ts
 decodePumpswapMarkers(tx, { quoteMints? }) ->
-  { markers: [{ time, kind: "graduation", label, mint, pool, initialLiquidity }], reverted, unreadable }
+  { markers: [{ time, kind: "graduation", label, mint, pool, initialLiquidity }], reverted, unreadable, unattributed }
 ~~~
 
 ---
 
-## Three decisions
+## Decisions
 
 1. **The mint is chosen by excluding the quote asset.** SOL and USDC are known quote mints; the other
    side is the token. If neither is recognised, base is preferred and the choice is documented rather
@@ -21,6 +21,8 @@ decodePumpswapMarkers(tx, { quoteMints? }) ->
    without importing it, so describing a point in time does not pull a renderer into a decoder.
 3. **A reverted transaction yields no marker.** Same rule as trades: logs from a failed instruction
    never happened, and a graduation that did not happen is worse than a missing one.
+4. **A marker requires PumpSwap invocation context.** Unattributed data is counted, not decoded
+   as a graduation marker. A matching payload alone does not establish program provenance.
 
 ---
 

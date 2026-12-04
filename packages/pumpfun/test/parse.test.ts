@@ -4,12 +4,13 @@ import { encodeBase58 } from "@bark/solana";
 import { parsePumpLogs, parsePumpTransaction } from "../src/parse.js";
 import { DISCRIMINATORS, PUMP_PROGRAM_ID } from "../src/programs.js";
 import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
+import { syntheticPumpTrace } from "./program-frame.synthetic.js";
 
 function dataLine(hex: string): string {
   return "Program data: " + Buffer.from(hex, "hex").toString("base64");
 }
 
-const SELL_LOGS = [...TRADE_CAPTURE.logLines];
+const SELL_LOGS = syntheticPumpTrace.frame(...TRADE_CAPTURE.logLines);
 
 // Keep the SOL amount, mint, and user fixed while varying the token amount.
 const SECOND_TRADE = Buffer.from(TRADE_CAPTURE.tradeEventHex, "hex");
@@ -17,14 +18,14 @@ const TOKEN_AMOUNT_OFFSET = 8 + 32 + 8; // discriminator, mint, SOL amount
 const FIRST_TOKEN_AMOUNT = SECOND_TRADE.readBigUInt64LE(TOKEN_AMOUNT_OFFSET);
 SECOND_TRADE.writeBigUInt64LE(FIRST_TOKEN_AMOUNT + 1n, TOKEN_AMOUNT_OFFSET);
 
-const LAUNCH_LOGS = [
+const LAUNCH_LOGS = syntheticPumpTrace.frame(
   "Program log: Instruction: CreateV2",
   dataLine(LAUNCH_CAPTURE.createEventHex),
   "Program log: Instruction: BuyV2",
   dataLine(LAUNCH_CAPTURE.buyEventHex),
-];
+);
 
-test("extracts one sell from the captured log stream", () => {
+test("extracts one sell from captured payload bytes in a synthetic invocation trace", () => {
   const parsed = parsePumpLogs(SELL_LOGS, {
     signature: TRADE_CAPTURE.signature,
     slot: TRADE_CAPTURE.slot,
@@ -106,18 +107,29 @@ test("ignores unrelated transactions", () => {
 });
 
 test("does not double count when an event is logged twice", () => {
-  const parsed = parsePumpLogs([...SELL_LOGS, ...SELL_LOGS], {
+  // The attributed occurrence is usable; its unframed repeated fragment is not.
+  const parsed = parsePumpLogs([...SELL_LOGS, ...TRADE_CAPTURE.logLines], {
     signature: TRADE_CAPTURE.signature,
     slot: TRADE_CAPTURE.slot,
   });
   assert.equal(parsed.trades.length, 1);
+  assert.equal(parsed.unattributed, 1);
+});
+
+test("AUD-068: a repeated log fragment without invocation context is unattributed", () => {
+  const parsed = parsePumpLogs([...TRADE_CAPTURE.logLines, ...TRADE_CAPTURE.logLines], {
+    signature: TRADE_CAPTURE.signature,
+    slot: TRADE_CAPTURE.slot,
+  });
+  assert.equal(parsed.trades.length, 0);
+  assert.equal(parsed.unattributed, 2);
 });
 
 test("preserves trades with equal SOL amounts and different token amounts in log order", () => {
-  const parsed = parsePumpLogs([
+  const parsed = parsePumpLogs(syntheticPumpTrace.frame(
     dataLine(TRADE_CAPTURE.tradeEventHex),
     dataLine(SECOND_TRADE.toString("hex")),
-  ], {
+  ), {
     signature: TRADE_CAPTURE.signature,
     slot: TRADE_CAPTURE.slot,
   });
@@ -175,7 +187,7 @@ test("counts identical trade payloads in separate logged invocations without cou
 test("AUD-067: a partial recorded log trace is supplemented once by CPI events", () => {
   const first = TRADE_CAPTURE.tradeEventHex;
   const second = SECOND_TRADE.toString("hex");
-  const parsed = parseTradeEvents([dataLine(first)], [first, second, second]);
+  const parsed = parseTradeEvents(syntheticPumpTrace.frame(dataLine(first)), [first, second, second]);
   assert.deepEqual(parsed.trades.map((trade) => trade.tokenAmount), [
     FIRST_TOKEN_AMOUNT, FIRST_TOKEN_AMOUNT + 1n, FIRST_TOKEN_AMOUNT + 1n,
   ]);
@@ -183,6 +195,6 @@ test("AUD-067: a partial recorded log trace is supplemented once by CPI events",
 
 test("AUD-067: log and CPI copies are matched by occurrence, not just payload equality", () => {
   const first = TRADE_CAPTURE.tradeEventHex;
-  const parsed = parseTradeEvents([dataLine(first)], [first, first]);
+  const parsed = parseTradeEvents(syntheticPumpTrace.frame(dataLine(first)), [first, first]);
   assert.equal(parsed.trades.length, 2);
 });

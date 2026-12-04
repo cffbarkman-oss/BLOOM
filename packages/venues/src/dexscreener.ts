@@ -1,5 +1,5 @@
 import { ReadTransportError, type FetchLike } from "@bark/solana";
-import { HttpError, JsonHttpClient } from "./http.js";
+import { ReadJsonHttpClient } from "./http.js";
 import { numberOrNull, readDexScreenerPairList } from "./dexscreener-pairs.js";
 import { validateDexPairIdentity } from "./pair-identity.js";
 import { VenueUnavailableError } from "./types.js";
@@ -74,31 +74,22 @@ export class DexScreenerVenue implements VenueAdapter {
     requiresCredentials: false,
   };
 
-  private readonly client: JsonHttpClient;
+  private readonly client: ReadJsonHttpClient;
   private readonly baseUrl: string;
   private readonly debug: boolean;
 
   constructor(options: { baseUrl?: string; fetch?: FetchLike; debug?: boolean } = {}) {
     this.baseUrl = options.baseUrl ?? "https://api.dexscreener.com";
     this.debug = options.debug === true;
-    this.client = new JsonHttpClient({
+    this.client = new ReadJsonHttpClient({
       baseUrl: this.baseUrl,
       fetch: options.fetch,
+      debug: this.debug,
     });
   }
 
   private async readPairs(path: string, query?: Record<string, string>): Promise<DexScreenerPair[]> {
-    let response: unknown;
-    // TODO(frontier: F16) AUD-113: sanitize the protected shared HTTP client itself.
-    // This read-only adapter translates its failures without changing that client's retries.
-    try {
-      response = await this.client.get<unknown>(path, query);
-    } catch (detail) {
-      const status = detail instanceof HttpError ? detail.status : null;
-      throw new ReadTransportError(status === null ? "transport failure" : "HTTP failure", this.baseUrl, {
-        status, code: status ?? 0, debug: this.debug, detail,
-      });
-    }
+    const response = await this.client.get<unknown>(path, query);
     try {
       return readDexScreenerPairList(response) as DexScreenerPair[];
     } catch {

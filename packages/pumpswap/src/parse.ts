@@ -1,5 +1,5 @@
 import type { RpcInstruction, RpcTransaction } from "@bark/solana";
-import { decodeBase58, PublicKey } from "@bark/solana";
+import { decodeBase58, programDataLines, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, PUMPSWAP_PROGRAM_ID } from "./programs.js";
 import { decodeSwapEvent, type AmmSwapEvent } from "./events.js";
 
@@ -41,6 +41,8 @@ export interface ParsedAmmTransaction {
   slot: number;
   blockTime: number | null;
   failed: boolean;
+  /** Data lines outside an established PumpSwap invocation. */
+  unattributed: number;
   swaps: AmmSwap[];
 }
 
@@ -92,9 +94,8 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
   };
   const swaps: AmmSwap[] = [];
   const logs = transaction.meta?.logMessages ?? [];
-  // Invocation logs and inner instructions have distinct occurrence positions.
-  // Bare log fragments instead retain exact-payload deduplication for repeated traces.
-  const deduplicateLogs = !logs.some((line) => /^Program \S+ invoke \[\d+\]$/.test(line));
+  let unattributed = 0;
+  const programId = PUMPSWAP_PROGRAM_ID.toBase58();
   const logOccurrences = new Map<string, number>();
 
   const ingest = (payload: Uint8Array, source: "log" | "cpi"): void => {
@@ -110,7 +111,6 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
     const key = Buffer.from(payload).toString("base64");
     const logged = logOccurrences.get(key) ?? 0;
     if (source === "log") {
-      if (deduplicateLogs && logged > 0) return;
       logOccurrences.set(key, logged + 1);
     } else if (logged > 0) {
       // Consume one log copy, rather than suppressing all repeated CPI payloads.
@@ -120,13 +120,15 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
     swaps.push(toSwap(event, context));
   };
 
-  for (const line of logs) {
-    if (line.startsWith("Program data: ")) {
-      try {
-        ingest(decodeBase64(line.slice(14)), "log");
-      } catch {
-        continue;
-      }
+  for (const line of programDataLines(logs)) {
+    if (line.programId !== programId) {
+      unattributed += 1;
+      continue;
+    }
+    try {
+      ingest(decodeBase64(line.encoded), "log");
+    } catch {
+      continue;
     }
   }
 
@@ -155,6 +157,7 @@ export function parseAmmTransaction(transaction: RpcTransaction): ParsedAmmTrans
     slot: transaction.slot,
     blockTime: transaction.blockTime ?? null,
     failed: transaction.meta?.err !== null && transaction.meta?.err !== undefined,
+    unattributed,
     swaps,
   };
 }

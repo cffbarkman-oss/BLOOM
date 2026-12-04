@@ -1,5 +1,5 @@
 import type { FetchLike } from "@bark/solana";
-import { JsonHttpClient } from "./http.js";
+import { ReadJsonHttpClient } from "./http.js";
 import {
   VenueAuthRequiredError,
   type TokenIdentity,
@@ -44,11 +44,11 @@ export class FomoVenue implements VenueAdapter {
   };
 
   private readonly apiKey: string | undefined;
-  private readonly client: JsonHttpClient;
+  private readonly client: ReadJsonHttpClient;
 
   constructor(options: FomoVenueOptions = {}) {
     this.apiKey = options.apiKey;
-    this.client = new JsonHttpClient({
+    this.client = new ReadJsonHttpClient({
       baseUrl: options.baseUrl ?? FOMO_DATA_HOST,
       fetch: options.fetch,
     });

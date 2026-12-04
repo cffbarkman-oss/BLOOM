@@ -56,7 +56,7 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-151 | document-only | — | [FIX-STATUS.md:81](FIX-STATUS.md#L81) | documented only (money-moving) — money-moving area: documented only |
 | AUD-152 | document-only | — | [FIX-STATUS.md:82](FIX-STATUS.md#L82) | documented only (money-moving) — money-moving area: documented only |
 
-## low (32)
+## low (30)
 
 ### Prompt 45
 
@@ -68,11 +68,9 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-068 | open | — | [WAVE2-STATUS.md:14](WAVE2-STATUS.md#L14) | Open — STOP F16 — pumpfun `watch.test.ts`: verified program provenance (TODO; protected watcher) |
-| AUD-070 | document-only | — | [WAVE2-STATUS.md:16](WAVE2-STATUS.md#L16) | Open — document only, F16 — pumpfun `v3.test.ts`: unsigned fee-config/V3 length contract (TODO; fee/instruction boundary) |
-| AUD-071 | open | — | [WAVE2-STATUS.md:17](WAVE2-STATUS.md#L17) | Open — STOP F16 — solana `ws.test.ts`: unsubscribe acknowledgement (TODO; protected socket file) |
-| AUD-113 | partial | de8cb41 | [WAVE2-STATUS.md:97](WAVE2-STATUS.md#L97) | Partial — STOP F16 — RPC and venue `read-contract.synthetic.test.ts`, Solana `rpc.test.ts`: sanitized shared read diagnostics; TODO for protected shared HTTP client and CLI error reporting |
-| AUD-164 | partial | de8cb41 | [WAVE2-STATUS.md:113](WAVE2-STATUS.md#L113) | Partial — STOP F16 — series `sampler.test.ts`: monotonic read-start budget, exact end, oversleep and slow reads; TODO protected CLI provider cancellation wiring |
+| AUD-068 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:325](WAVE2-STATUS.md#L325) | Partial — STOP F16 — Pumpfun/PumpSwap log parsers, detailed decoders and migration markers require expected-program invocation context; the protected PumpLaunchWatcher remains open. |
+| AUD-071 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:327](WAVE2-STATUS.md#L327) | Partial — STOP F16 — Local cancellation cannot become subscribed again on a late acknowledgement; protected message/open methods still require pending-request correlation and socket isolation. |
+| AUD-113 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:328](WAVE2-STATUS.md#L328) | Partial — STOP F16 — Shared sanitized read errors for venue market-data adapters; raw protected HTTP client and transaction-adjacent quote/reporting paths remain open. |
 
 ### Prompt 47
 

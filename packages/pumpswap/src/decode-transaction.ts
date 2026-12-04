@@ -10,8 +10,9 @@
  * and a log line can be truncated, so decoding is per line and failures are counted.
  */
 
-import { detectTransactionVersion, type TransactionVersion } from "@bark/solana";
+import { detectTransactionVersion, programDataLines, type TransactionVersion } from "@bark/solana";
 import { decodeSwapEvent } from "./events.js";
+import { PUMPSWAP_PROGRAM_ID } from "./programs.js";
 
 export interface RpcTransactionLike {
   meta?: { logMessages?: string[] | null; err?: unknown } | null;
@@ -38,6 +39,8 @@ export interface PumpswapDecodeResult {
   trades: PumpswapTrade[];
   reverted: boolean;
   unreadable: number;
+  /** Data lines outside an established PumpSwap invocation. */
+  unattributed: number;
   unpriceable: number;
   /** Swaps whose pool has no known mint in the caller's registry. */
   unknownPools: number;
@@ -50,7 +53,7 @@ export interface PumpswapDecodeResult {
   versionChecked: boolean;
 }
 
-const PROGRAM_DATA_PREFIX = "Program data: ";
+const PROGRAM_ID = PUMPSWAP_PROGRAM_ID.toBase58();
 
 export function decodePumpswapTransaction(
   transaction: RpcTransactionLike,
@@ -60,6 +63,7 @@ export function decodePumpswapTransaction(
     trades: [],
     reverted: false,
     unreadable: 0,
+    unattributed: 0,
     unpriceable: 0,
     unknownPools: 0,
     version: null,
@@ -80,9 +84,12 @@ export function decodePumpswapTransaction(
   const logs = meta.logMessages;
   if (logs === undefined || logs === null) return result;
 
-  for (const line of logs) {
-    if (!line.startsWith(PROGRAM_DATA_PREFIX)) continue;
-    const encoded = line.slice(PROGRAM_DATA_PREFIX.length).trim();
+  for (const line of programDataLines(logs)) {
+    if (line.programId !== PROGRAM_ID) {
+      result.unattributed += 1;
+      continue;
+    }
+    const encoded = line.encoded.trim();
     if (encoded.length === 0) {
       result.unreadable += 1;
       continue;

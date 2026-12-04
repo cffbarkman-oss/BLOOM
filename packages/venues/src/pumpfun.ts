@@ -1,5 +1,5 @@
-import type { FetchLike } from "@bark/solana";
-import { JsonHttpClient, HttpError } from "./http.js";
+import { ReadTransportError, type FetchLike } from "@bark/solana";
+import { ReadJsonHttpClient } from "./http.js";
 import {
   VenueAuthRequiredError,
   type MarketSnapshot,
@@ -47,11 +47,11 @@ export class PumpFunVenue implements VenueAdapter {
   };
 
   private readonly apiKey: string | undefined;
-  private readonly client: JsonHttpClient;
+  private readonly client: ReadJsonHttpClient;
 
   constructor(options: PumpFunVenueOptions = {}) {
     this.apiKey = options.apiKey;
-    this.client = new JsonHttpClient({
+    this.client = new ReadJsonHttpClient({
       baseUrl: options.baseUrl ?? PUMP_FUN_API_HOST,
       fetch: options.fetch,
     });
@@ -81,7 +81,7 @@ export class PumpFunVenue implements VenueAdapter {
       const coin = await this.getJson<unknown>("/coins/" + mint);
       return coin === null ? null : toIdentity(coin);
     } catch (error) {
-      if (error instanceof HttpError && error.status === 404) {
+      if (error instanceof ReadTransportError && error.status === 404) {
         return null;
       }
       throw error;

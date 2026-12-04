@@ -23,6 +23,7 @@ test("flags override, and a missing value falls back rather than becoming NaN", 
 
 test("a quiet run prints nothing at all", () => {
   assert.equal(runNotes({ failures: 0, unmeasured: 0 }), "");
+  assert.equal(runNotes({ failures: 0, unmeasured: 0, lateReads: 0 }), "");
 });
 
 test("non-zero counts are named as what they are", () => {
@@ -39,4 +40,11 @@ test("AUD-091: explicit watch duration must be a positive bounded number", () =>
   assert.equal(readSeriesFlags(["lag", "--watch", "3600"], defaults).watchSeconds, 3600);
   assert.equal(readSeriesFlags(["lag", "--watch", "0.5"], defaults).watchSeconds, 0.5);
   assert.equal(readSeriesFlags(["lag", "--watch", "--out", "samples.jsonl"], defaults).watchSeconds, 30);
+});
+
+test("AUD-164: watch notes separately report late read completions", () => {
+  const notes = runNotes({ failures: 2, unmeasured: 1, lateReads: 1 });
+  assert.match(notes, /unmeasured 1 read\(s\)/);
+  assert.match(notes, /fetch failures 2 \(not written as samples\)/);
+  assert.match(notes, /late reads 1 \(completed after watch window\)/);
 });

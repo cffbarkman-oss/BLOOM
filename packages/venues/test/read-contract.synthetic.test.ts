@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ReadTransportError } from "@bark/solana";
-import { parseBackpackAssets, resolvePreferred, resolveToken, resolveWithOverrides } from "../src/backpack.js";
+import { BackpackVenue, parseBackpackAssets, resolvePreferred, resolveToken, resolveWithOverrides } from "../src/backpack.js";
 import { DexScreenerVenue } from "../src/dexscreener.js";
 import { parseDexScreenerPairs } from "../src/dexscreener-pairs.js";
 import { HeliusVenue } from "../src/helius.js";
+import { BirdeyeVenue } from "../src/birdeye.js";
+import { FomoVenue } from "../src/fomo.js";
+import { GoPlusVenue } from "../src/goplus.js";
+import { JupiterVenue } from "../src/jupiter.js";
+import { PumpFunVenue } from "../src/pumpfun.js";
+import { PythVenue } from "../src/pyth.js";
+import { ReadJsonHttpClient } from "../src/http.js";
 
 test("AUD-120: repeated registry identities are one candidate across all resolvers", () => {
   const original = {
@@ -108,4 +115,88 @@ test("AUD-125: incomplete successful DAS response envelopes are protocol errors"
   await assert.rejects(venue.getAssetsByOwner("OWNER"), ReadTransportError);
 });
 
-test.todo("AUD-113 TODO(frontier: F16) FRONTIER-WORK F16: protected shared HTTP client and CLI diagnostics use the common sanitized error");
+test("AUD-113: public venue read failures expose a common status, code and host", async () => {
+  const options = {
+    baseUrl: "https://market.example.invalid/v1",
+    apiKey: "synthetic",
+    fetch: async () => Response.json({ synthetic: true, status: "unavailable" }, { status: 401 }),
+  };
+  const reads = [
+    () => new BackpackVenue(options).assets(),
+    () => new BirdeyeVenue(options).price("MINT"),
+    () => new DexScreenerVenue(options).getPairs("MINT"),
+    () => new FomoVenue(options).search("MINT"),
+    () => new GoPlusVenue(options).tokenSecurity("MINT"),
+    () => new JupiterVenue(options).search("MINT"),
+    () => new PumpFunVenue(options).getToken("MINT"),
+    () => new PythVenue(options).feeds("SOL"),
+  ];
+  for (const read of reads) {
+    await assert.rejects(read, (error: unknown) => {
+      assert.ok(error instanceof ReadTransportError);
+      assert.deepEqual(error.toJSON(), { code: 401, status: 401, host: "market.example.invalid" });
+      assert.equal(error.message, "HTTP failure (code=401, status=401, host=market.example.invalid)");
+      assert.equal(error.debugDetail(), undefined);
+      return true;
+    });
+  }
+});
+
+test("AUD-113: read-only transport reports local failures without inventing a status", async () => {
+  const failures = [
+    async () => { throw new Error("fixture unavailable"); },
+    async () => new Response("{"),
+    async () => {
+      const response = Response.json({ synthetic: true });
+      // A response body may fail independently of fetch.
+      response.text = async () => { throw new Error("fixture body unavailable"); };
+      return response;
+    },
+  ];
+  for (const fetch of failures) {
+    const client = new ReadJsonHttpClient({
+      baseUrl: "https://market.example.invalid/v1",
+      maxRetries: 0, retryBaseMs: 1, fetch,
+    });
+    await assert.rejects(client.get("/read"), (error: unknown) => {
+      assert.ok(error instanceof ReadTransportError);
+      assert.equal(error.message, "transport failure (code=0, status=unknown, host=market.example.invalid)");
+      assert.deepEqual(error.toJSON(), { code: 0, status: null, host: "market.example.invalid" });
+      assert.equal(error.debugDetail(), undefined);
+      assert.equal(error.cause, undefined);
+      return true;
+    });
+  }
+});
+
+test("AUD-113: read boundary preserves retry status and explicit debug access", async () => {
+  let reads = 0;
+  const client = new ReadJsonHttpClient({
+    baseUrl: "https://market.example.invalid/v1",
+    maxRetries: 2, retryBaseMs: 1, debug: true,
+    fetch: async () => {
+      reads += 1;
+      return Response.json({ synthetic: true, status: "unavailable" }, { status: 503 });
+    },
+  });
+  await assert.rejects(client.get("/read"), (error: unknown) => {
+    assert.ok(error instanceof ReadTransportError);
+    assert.deepEqual(error.toJSON(), { code: 503, status: 503, host: "market.example.invalid" });
+    assert.equal(error.message, "HTTP failure (code=503, status=503, host=market.example.invalid)");
+    assert.ok(error.debugDetail() instanceof Error);
+    assert.equal(error.cause, undefined);
+    return true;
+  });
+  assert.equal(reads, 3);
+});
+
+test("AUD-113: pumpfun token absence retains its established 404/null contract", async () => {
+  const venue = new PumpFunVenue({
+    baseUrl: "https://market.example.invalid",
+    apiKey: "synthetic",
+    fetch: async () => Response.json({ synthetic: true, status: "not found" }, { status: 404 }),
+  });
+  assert.equal(await venue.getToken("MINT"), null);
+});
+
+test.todo("AUD-113 TODO(frontier: F16) FRONTIER-WORK F16: raw shared HTTP client and transaction-path CLI diagnostics use the common sanitized error without changing submission behavior");

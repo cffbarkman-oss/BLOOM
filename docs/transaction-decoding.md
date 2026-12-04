@@ -5,7 +5,7 @@ The pipeline's last synthetic joint. Every layer below it operated on objects a 
 
 ~~~ts
 decodePumpfunTransaction(tx)          -> IndexableTrade[]
-decodePumpfunTransactionDetailed(tx)  -> { trades, unreadable, unpriceable, reverted }
+decodePumpfunTransactionDetailed(tx)  -> { trades, unreadable, unattributed, unpriceable, reverted, reason, ... }
 ~~~
 
 ---
@@ -19,22 +19,32 @@ Indexing it would invent a trade nobody made, so `err` short-circuits to an empt
 **A log line can be truncated.** The captured mainnet sell's `Program data:` line is 108 base64
 characters - 81 bytes - where a trade event needs over 150 (F67). Decoding it throws a buffer
 underflow. Bark decodes **per line**, counts the failure as `unreadable`, and keeps going: a complete
-line in the same transaction still decodes.
+line in the same transaction still decodes if its invocation context is established.
+
+**A matching layout is not program attribution.** The log decoders track the active invocation
+frame (including nested CPI), not merely any mention of the program. Data without a matching
+active program is counted as `unattributed` and is not decoded as a trade or marker. This is
+attribution within the supplied trace, not proof of RPC or transaction authenticity. Bare
+payload captures remain suitable for raw byte-decoder tests; synthetic invocation context in
+tests is not observed chain provenance. The protected live launch watcher remains a separate
+[F16 review item](handoff/wave3-46-decoder-ws-transport-lows.md).
 
 ---
 
 ## Why the diagnostics are mandatory, not nice
 
-"No trades" has four causes, and they need different fixes:
+"No trades" has several causes, and they need different fixes:
 
 | Cause | Field |
 | --- | --- |
 | the transaction reverted | `reverted` |
 | the node truncated the log | `unreadable` |
+| program context missing or different | `unattributed` |
 | the event moved nothing | `unpriceable` |
-| the transaction has no pump.fun event | all zero |
+| the transaction has no pump.fun event | `reason: "no-trade-event"` or `"no-program-data"` |
+| RPC metadata is unavailable | `reason: "missing-metadata"` |
 
-A decoder that returns only an array collapses all four into "nothing happened here", which is how a
+A decoder that returns only an array collapses those outcomes into "nothing happened here", which is how a
 truncation bug survives for months.
 
 ---
@@ -50,6 +60,7 @@ truncation bug survives for months.
 
 ## Tests
 
-Seven: a truncated capture counted rather than thrown, a fixture event encoded into a log line
-decoding, a revert short-circuiting, missing meta and logs, malformed and short payloads, a truncated
-line not discarding a complete one beside it, and several events in one transaction.
+Tests cover a truncated capture counted rather than thrown, fixture event decoding within
+synthetic invocation context, revert short-circuiting, missing meta and logs, malformed and
+short payloads, preservation of complete attributed events beside truncated ones, multiple
+events in a transaction, and ordinary interleaved CPI invocation contexts.

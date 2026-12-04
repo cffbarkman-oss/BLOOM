@@ -41,18 +41,21 @@ export function readSeriesFlags(argv: string[], defaults: { watchSeconds: number
 }
 
 /**
- * The two counts a sampling run can produce that are NOT samples.
+ * Diagnostics for unavailable, failed and late reads in a sampling run.
  *
  * Printed only when non-zero: a quiet run should stay quiet, and a reader should never have to
  * scan past "0 failures" to find the one line that matters.
  */
-export function runNotes(run: Pick<SampleRun, "failures" | "unmeasured">): string {
+export function runNotes(run: Pick<SampleRun, "failures" | "unmeasured"> & Partial<Pick<SampleRun, "lateReads">>): string {
   const lines: string[] = [];
   if (run.unmeasured > 0) {
     lines.push("  unmeasured " + run.unmeasured + " read(s): nothing to measure yet (not written as zeros)");
   }
   if (run.failures > 0) {
     lines.push("  fetch failures " + run.failures + " (not written as samples)");
+  }
+  if (run.lateReads !== undefined && run.lateReads > 0) {
+    lines.push("  late reads " + run.lateReads + " (completed after watch window)");
   }
   return lines.length === 0 ? "" : lines.join(NL) + NL;
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import { PublicKey } from "@bark/solana";
 import {
   V3_INSTRUCTIONS,
@@ -64,16 +65,18 @@ test("a truncated v3 instruction is refused", () => {
   assert.throws(() => decodeV3Instruction(Uint8Array.from(hexBytes(V3_INSTRUCTIONS.sell_v3))), /truncated/);
 });
 
-function buildFeeConfig(tiers: Array<{ threshold: bigint; lp: bigint; protocol: bigint; creator: bigint }>): Uint8Array {
+type SyntheticFeeTier = { threshold: bigint; lp: bigint; protocol: bigint; creator: bigint };
+function buildFeeConfig(tiers: SyntheticFeeTier[], stable: SyntheticFeeTier[] = []): Uint8Array {
   const bytes = [...hexBytes(DISCRIMINATORS.feeConfigAccount), 255];
   for (let i = 0; i < 32; i += 1) bytes.push(i + 1);
   putU64(bytes, 10n); putU64(bytes, 20n); putU64(bytes, 30n);
-  putU32(bytes, tiers.length);
-  for (const tier of tiers) {
-    putU128(bytes, tier.threshold);
-    putU64(bytes, tier.lp); putU64(bytes, tier.protocol); putU64(bytes, tier.creator);
+  for (const vector of [tiers, stable]) {
+    putU32(bytes, vector.length);
+    for (const tier of vector) {
+      putU128(bytes, tier.threshold);
+      putU64(bytes, tier.lp); putU64(bytes, tier.protocol); putU64(bytes, tier.creator);
+    }
   }
-  putU32(bytes, 0);
   putU64(bytes, 1n); putU64(bytes, 2n); putU64(bytes, 3n);
   return Uint8Array.from(bytes);
 }
@@ -97,4 +100,58 @@ test("a wrong discriminator is refused", () => {
   assert.throws(() => decodeFeeConfig(new PublicKey("11111111111111111111111111111111"), data), /Not a pump.fun FeeConfig/);
 });
 
-test.todo("TODO(frontier: F16) AUD-070: checked unsigned fee-config and V3 length decoding");
+const lengthFixture = JSON.parse(readFileSync("packages/pumpfun/test/fixtures/v3-lengths.synthetic.json", "utf8")) as {
+  synthetic: true;
+  hopFees: { empty: number[]; ordinary: number[]; acceptedLimit: number };
+  feeTiers: { acceptedLimit: number; tierBytes: number };
+  u32Boundaries: number[];
+};
+
+test("AUD-070: V3 and fee tier length fields are unsigned and respect decoder bounds", () => {
+  assert.equal(lengthFixture.synthetic, true);
+  for (const count of [lengthFixture.hopFees.acceptedLimit + 1, ...lengthFixture.u32Boundaries]) {
+    const data = [...hexBytes(V3_INSTRUCTIONS.multi_hop_curve_swap)];
+    putU64(data, 77n);
+    putU32(data, count);
+    assert.throws(() => decodeV3Instruction(Uint8Array.from(data)), {
+      message: "pump v3: implausible hop_fees length " + count,
+    });
+  }
+  const address = "11111111111111111111111111111111";
+  for (const offset of [65, 69]) {
+    for (const count of [lengthFixture.feeTiers.acceptedLimit + 1, ...lengthFixture.u32Boundaries]) {
+      const account = buildFeeConfig([]);
+      new DataView(account.buffer, account.byteOffset, account.byteLength).setUint32(offset, count, true);
+      assert.throws(() => decodeFeeConfig(address, account), {
+        message: "pump fee config: implausible tier count " + count,
+      });
+    }
+  }
+});
+
+test("AUD-070: vector decoding is bounded by the supplied byte view", () => {
+  const address = "11111111111111111111111111111111";
+  for (const fees of [lengthFixture.hopFees.empty, lengthFixture.hopFees.ordinary,
+    Array.from({ length: lengthFixture.hopFees.acceptedLimit }, () => 3)]) {
+    const data = [...hexBytes(V3_INSTRUCTIONS.multi_hop_curve_swap)];
+    putU64(data, 77n);
+    putU32(data, fees.length);
+    const view = Uint8Array.from([0, ...data, ...fees, 0]).subarray(1, 1 + data.length + fees.length);
+    assert.deepEqual(decodeV3Instruction(view), {
+      kind: "multi_hop_curve_swap", amountIn: 77n, hopFees: Uint8Array.from(fees),
+    });
+    assert.throws(() => decodeV3Instruction(view.subarray(0, 19)), /truncated hop_fees length/);
+    if (fees.length > 0) assert.throws(() => decodeV3Instruction(view.subarray(0, -1)), /truncated hop_fees/);
+  }
+  const tiers = Array.from({ length: lengthFixture.feeTiers.acceptedLimit }, (_, i) => ({
+    threshold: BigInt(i), lp: 1n, protocol: 2n, creator: 3n,
+  }));
+  const account = buildFeeConfig(tiers, tiers);
+  const view = Uint8Array.from([0, ...account, 0]).subarray(1, 1 + account.length);
+  const decoded = decodeFeeConfig(address, view);
+  assert.equal(decoded.feeTiers.length, tiers.length);
+  assert.equal(decoded.stableFeeTiers.length, tiers.length);
+  assert.deepEqual(decoded.feeTiers, decoded.stableFeeTiers);
+  assert.throws(() => decodeFeeConfig(address, view.subarray(0, 69 + tiers.length * lengthFixture.feeTiers.tierBytes - 1)), /truncated tier/);
+  assert.throws(() => decodeFeeConfig(address, view.subarray(0, -1)), /truncated/);
+});

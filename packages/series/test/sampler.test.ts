@@ -117,9 +117,58 @@ test("AUD-164 finishes an already-started slow read without starting a new one",
   });
   assert.deepEqual(run.points, [{ at: new Date(1000).toISOString(), value: 8 }]);
   assert.equal(run.failures, 0);
+  assert.equal(run.lateReads, 1);
 });
 
-test.todo("TODO(frontier: F16) AUD-164 wire provider cancellation and bounded read deadlines through protected CLI watch entry points");
+test("AUD-164 reports late completion independently of the read outcome", async () => {
+  for (const outcome of ["unavailable", "failure", "sample"]) {
+    const clock = fakeClock();
+    const run = await sampleFor({
+      intervalMs: 1000,
+      durationMs: 1000,
+      now: clock.now,
+      sleep: clock.sleep,
+      read: async () => {
+        await clock.sleep(1001);
+        if (outcome === "failure") throw new Error("read failed");
+        return outcome === "unavailable" ? null : 3;
+      },
+    });
+    assert.equal(run.lateReads, 1);
+    assert.equal(run.failures, outcome === "failure" ? 1 : 0);
+    assert.equal(run.unmeasured, outcome === "unavailable" ? 1 : 0);
+    assert.equal(run.points.length, outcome === "sample" ? 1 : 0);
+  }
+});
+
+test("AUD-164 exact-end completion is not late; sink time is not read time", async () => {
+  const clock = fakeClock();
+  const run = await sampleFor({
+    intervalMs: 1000,
+    durationMs: 1000,
+    now: clock.now,
+    sleep: clock.sleep,
+    read: async () => { await clock.sleep(1000); return 8; },
+    onPoint: () => { void clock.sleep(1); },
+  });
+  assert.equal(run.lateReads, 0);
+  assert.equal(run.points.length, 1);
+});
+
+test("AUD-164 checks the budget immediately before read invocation", async () => {
+  let elapsed = 0;
+  let reads = 0;
+  const run = await sampleFor({
+    intervalMs: 1000,
+    durationMs: 1000,
+    elapsedNow: () => elapsed,
+    now: () => { if (reads > 0) elapsed += 1; return 10_000 + elapsed; },
+    sleep: async (ms) => { elapsed += ms; },
+    read: async () => { reads += 1; return 9; },
+  });
+  assert.equal(reads, 1);
+  assert.equal(run.lateReads, 0);
+});
 
 test("AUD-164 a delayed timer cannot schedule a read past the end of the watch", async () => {
   const clock = fakeClock();

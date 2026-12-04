@@ -1,5 +1,5 @@
 import type { FetchLike } from "@bark/solana";
-import { JsonHttpClient } from "./http.js";
+import { ReadJsonHttpClient } from "./http.js";
 import { VenueUnavailableError } from "./types.js";
 
 /**
@@ -82,10 +82,10 @@ export class BackpackVenue {
   public readonly id = "backpack";
   public readonly capabilities = { markets: true, holders: false, trading: false, requiresCredentials: false };
 
-  private readonly client: JsonHttpClient;
+  private readonly client: ReadJsonHttpClient;
 
   constructor(options: { baseUrl?: string; fetch?: FetchLike } = {}) {
-    this.client = new JsonHttpClient({ baseUrl: options.baseUrl ?? BACKPACK_BASE_URL, fetch: options.fetch });
+    this.client = new ReadJsonHttpClient({ baseUrl: options.baseUrl ?? BACKPACK_BASE_URL, fetch: options.fetch });
   }
 
   /** All public markets, with the parse counting anything it had to reject. */

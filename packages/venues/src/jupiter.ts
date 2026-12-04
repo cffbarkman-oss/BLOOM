@@ -1,5 +1,5 @@
 import type { FetchLike } from "@bark/solana";
-import { JsonHttpClient } from "./http.js";
+import { ReadJsonHttpClient } from "./http.js";
 import type {
   MarketSnapshot,
   TokenIdentity,
@@ -62,10 +62,10 @@ export class JupiterVenue implements VenueAdapter {
     requiresCredentials: false,
   };
 
-  private readonly client: JsonHttpClient;
+  private readonly client: ReadJsonHttpClient;
 
   constructor(options: JupiterVenueOptions = {}) {
-    this.client = new JsonHttpClient({
+    this.client = new ReadJsonHttpClient({
       baseUrl: options.baseUrl ?? "https://lite-api.jup.ag",
       fetch: options.fetch,
     });

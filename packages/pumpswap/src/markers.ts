@@ -10,7 +10,8 @@
  * take a dependency on the chart just to describe a point in time.
  */
 
-import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
+import { programDataLines } from "@bark/solana";
+import { DISCRIMINATORS, matchesDiscriminator, PUMPSWAP_PROGRAM_ID } from "./programs.js";
 import { decodeCreatePoolEvent } from "./events.js";
 import type { RpcTransactionLike } from "./decode-transaction.js";
 
@@ -35,13 +36,15 @@ export interface DecodeMarkersResult {
   markers: GraduationMarker[];
   reverted: boolean;
   unreadable: number;
+  /** Data lines outside an established PumpSwap invocation. */
+  unattributed: number;
 }
 
 export function decodePumpswapMarkers(
   transaction: RpcTransactionLike,
   options: { quoteMints?: Set<string> } = {},
 ): DecodeMarkersResult {
-  const result: DecodeMarkersResult = { markers: [], reverted: false, unreadable: 0 };
+  const result: DecodeMarkersResult = { markers: [], reverted: false, unreadable: 0, unattributed: 0 };
   const quoteMints = options.quoteMints ?? DEFAULT_QUOTE_MINTS;
 
   const meta = transaction.meta;
@@ -53,9 +56,13 @@ export function decodePumpswapMarkers(
   const logs = meta.logMessages;
   if (logs === undefined || logs === null) return result;
 
-  for (const line of logs) {
-    if (!line.startsWith("Program data: ")) continue;
-    const encoded = line.slice("Program data: ".length).trim();
+  const programId = PUMPSWAP_PROGRAM_ID.toBase58();
+  for (const line of programDataLines(logs)) {
+    if (line.programId !== programId) {
+      result.unattributed += 1;
+      continue;
+    }
+    const encoded = line.encoded.trim();
     if (encoded.length === 0) {
       result.unreadable += 1;
       continue;

@@ -48,4 +48,4 @@ test("ignores failed transactions and unrelated logs", () => {
   assert.equal(count, 0);
 });
 
-test.todo("TODO(frontier: F16) AUD-068: verified event provenance across transaction decoders and launch watcher");
+test.todo("TODO(frontier: F16) AUD-068: verified event provenance in the protected launch watcher");

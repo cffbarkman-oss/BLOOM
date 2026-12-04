@@ -5,6 +5,7 @@ import { decodeSwapEvent } from "../src/events.js";
 import { parseAmmTransaction } from "../src/parse.js";
 import { DISCRIMINATORS, PUMPSWAP_PROGRAM_ID } from "../src/programs.js";
 import { AMM_CAPTURE } from "./fixtures.js";
+import { syntheticAmmTrace } from "./program-frame.synthetic.js";
 
 function logsFrom(hex: string): string[] {
   return [
@@ -20,13 +21,13 @@ function distinctSellEvents(): string[] {
   return [AMM_CAPTURE.sellEventHex, second.toString("hex")];
 }
 
-function parseSellEvents(logEvents: string[], cpiEvents: string[]) {
+function parseSellEvents(logEvents: string[], cpiEvents: string[], withContext = true) {
   return parseAmmTransaction({
     slot: AMM_CAPTURE.slot,
     blockTime: AMM_CAPTURE.blockTime,
     meta: {
       err: null, fee: 5_000, preBalances: [], postBalances: [],
-      logMessages: logEvents.flatMap(logsFrom),
+      logMessages: logEvents.flatMap(hex => withContext ? syntheticAmmTrace.frame(...logsFrom(hex)) : logsFrom(hex)),
       innerInstructions: [{
         index: 0,
         instructions: cpiEvents.map((hex) => ({
@@ -44,7 +45,7 @@ test("parses the captured sell into one swap", () => {
   const parsed = parseAmmTransaction({
     slot: AMM_CAPTURE.slot,
     blockTime: AMM_CAPTURE.blockTime,
-    meta: { err: null, fee: 5_000, preBalances: [], postBalances: [], logMessages: logsFrom(AMM_CAPTURE.sellEventHex) },
+    meta: { err: null, fee: 5_000, preBalances: [], postBalances: [], logMessages: syntheticAmmTrace.frame(...logsFrom(AMM_CAPTURE.sellEventHex)) },
     transaction: { message: { accountKeys: [], instructions: [] }, signatures: [AMM_CAPTURE.signature] },
   });
 
@@ -119,9 +120,23 @@ test("counts each sell once when the complete trace appears in logs and inner in
   assert.deepEqual(parsed.swaps.map((swap) => swap.quoteAmount), [8_415_430_628n, 8_415_430_627n]);
 });
 
-test("deduplicates repeated payloads in a log fragment without invocation context", () => {
+test("does not double count an attributed event followed by a repeated unframed log fragment", () => {
   const event = AMM_CAPTURE.sellEventHex;
-  assert.equal(parseSellEvents([event, event], []).swaps.length, 1);
+  const parsed = parseAmmTransaction({
+    slot: AMM_CAPTURE.slot,
+    meta: { err: null, fee: 5_000, preBalances: [], postBalances: [],
+      logMessages: [...syntheticAmmTrace.frame(...logsFrom(event)), ...logsFrom(event)] },
+    transaction: { message: { accountKeys: [], instructions: [] }, signatures: [AMM_CAPTURE.signature] },
+  });
+  assert.equal(parsed.swaps.length, 1);
+  assert.equal(parsed.unattributed, 1);
+});
+
+test("AUD-068: a repeated log fragment without invocation context is unattributed", () => {
+  const event = AMM_CAPTURE.sellEventHex;
+  const parsed = parseSellEvents([event, event], [], false);
+  assert.equal(parsed.swaps.length, 0);
+  assert.equal(parsed.unattributed, 2);
 });
 
 test("counts identical sell payloads at separate CPI positions", () => {

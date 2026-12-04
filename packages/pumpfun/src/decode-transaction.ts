@@ -14,8 +14,9 @@
  *    line, and a line that throws is counted and skipped rather than failing the batch.
  */
 
-import { detectTransactionVersion, type TransactionVersion } from "@bark/solana";
+import { detectTransactionVersion, programDataLines, type TransactionVersion } from "@bark/solana";
 import { decodePumpEvent } from "./events.js";
+import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import { toIndexableTrade, type IndexableTrade } from "./index-trades.js";
 
 /** The subset of an RPC transaction this decoder reads. */
@@ -29,6 +30,8 @@ export interface DecodeResult {
   trades: IndexableTrade[];
   /** Program data lines that were not decodable, e.g. truncated by the RPC. */
   unreadable: number;
+  /** Data lines outside an established accepted program invocation. */
+  unattributed: number;
   /** Recognised events that could not be priced, e.g. a trade that moved nothing. */
   unpriceable: number;
   /** True when the transaction reverted; logs are not evidence of anything. */
@@ -39,7 +42,7 @@ export interface DecodeResult {
    * A count without a reason is a number an operator cannot act on: "two unclassified" could mean a
    * node problem, a decoder gap, or two ordinary failed swaps.
    */
-  reason: "none" | "reverted" | "missing-metadata" | "no-logs" | "no-program-data" | "no-trade-event" | "unpriceable" | "unreadable";
+  reason: "none" | "reverted" | "missing-metadata" | "no-logs" | "no-program-data" | "no-trade-event" | "unpriceable" | "unreadable" | "unattributed";
   /**
    * The wire format, when the caller supplied serialized bytes. Log parsing itself is
    * version-agnostic - the events read the same in v0 and v1 - but instruction and account parsing
@@ -50,7 +53,7 @@ export interface DecodeResult {
   versionChecked: boolean;
 }
 
-const PROGRAM_DATA_PREFIX = "Program data: ";
+const ACCEPTED_PROGRAMS = new Set([PUMP_PROGRAM_ID.toBase58(), PUMP_ROUTER_PROGRAM_ID.toBase58()]);
 
 /** Decodes every pump.fun trade event in a transaction, discarding the diagnostics. */
 export function decodePumpfunTransaction(transaction: RpcTransactionLike): IndexableTrade[] {
@@ -65,6 +68,7 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
   const result: DecodeResult = {
     trades: [],
     unreadable: 0,
+    unattributed: 0,
     unpriceable: 0,
     reverted: false,
     reason: "none",
@@ -91,14 +95,14 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
     result.reason = "no-logs";
     return result;
   }
-  if (!logs.some((line) => line.startsWith(PROGRAM_DATA_PREFIX))) {
-    result.reason = "no-program-data";
-    return result;
-  }
-
-  for (const line of logs) {
-    if (!line.startsWith(PROGRAM_DATA_PREFIX)) continue;
-    const encoded = line.slice(PROGRAM_DATA_PREFIX.length).trim();
+  let hasProgramData = false;
+  for (const line of programDataLines(logs)) {
+    hasProgramData = true;
+    if (line.programId === null || !ACCEPTED_PROGRAMS.has(line.programId)) {
+      result.unattributed += 1;
+      continue;
+    }
+    const encoded = line.encoded.trim();
     if (encoded.length === 0) {
       result.unreadable += 1;
       continue;
@@ -132,7 +136,10 @@ export function decodePumpfunTransactionDetailed(transaction: RpcTransactionLike
 
   // an empty result must say why; "none" is reserved for a batch that produced trades
   if (result.trades.length === 0 && result.reason === "none") {
-    result.reason = result.unreadable > 0 ? "unreadable" : result.unpriceable > 0 ? "unpriceable" : "no-trade-event";
+    result.reason = !hasProgramData ? "no-program-data"
+      : result.unreadable > 0 ? "unreadable"
+      : result.unpriceable > 0 ? "unpriceable"
+      : result.unattributed > 0 ? "unattributed" : "no-trade-event";
   }
   return result;
 }

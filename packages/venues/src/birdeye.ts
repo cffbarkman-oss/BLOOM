@@ -1,5 +1,5 @@
 import type { FetchLike } from "@bark/solana";
-import { JsonHttpClient } from "./http.js";
+import { ReadJsonHttpClient } from "./http.js";
 import {
   VenueAuthRequiredError,
   type MarketSnapshot,
@@ -33,11 +33,11 @@ export class BirdeyeVenue implements VenueAdapter {
   };
 
   private readonly apiKey: string | undefined;
-  private readonly client: JsonHttpClient;
+  private readonly client: ReadJsonHttpClient;
 
   constructor(options: { apiKey?: string; baseUrl?: string; fetch?: FetchLike } = {}) {
     this.apiKey = options.apiKey;
-    this.client = new JsonHttpClient({
+    this.client = new ReadJsonHttpClient({
       baseUrl: options.baseUrl ?? BIRDEYE_BASE_URL,
       fetch: options.fetch,
     });

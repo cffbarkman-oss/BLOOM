@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
 
 const CLI = fileURLToPath(new URL("../src/main.js", import.meta.url));
 const LARGE_AMOUNT = "9007199254740993";
@@ -43,7 +44,7 @@ test("capture JSON preserves exact trade and nested settlement amounts", async (
       fee: 5_000,
       preBalances: [1_000_000_000, 10_000_000],
       postBalances: [2_523_511_448, 17_408_479],
-      logMessages: ["Program data: " + event.toString("base64")],
+      logMessages: [`Program ${PUMP_PROGRAM_ID} invoke [1]`, "Program data: " + event.toString("base64"), `Program ${PUMP_PROGRAM_ID} success`],
     },
     transaction: {
       message: { accountKeys: [{ pubkey: user }, { pubkey: recipient }], instructions: [] },

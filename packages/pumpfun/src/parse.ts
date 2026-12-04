@@ -1,4 +1,4 @@
-import { decodeBase58, PublicKey, type RpcInstruction, type RpcTransaction } from "@bark/solana";
+import { decodeBase58, programDataLines, PublicKey, type RpcInstruction, type RpcTransaction } from "@bark/solana";
 import { DISCRIMINATORS, PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import {
   decodePumpEvent,
@@ -15,12 +15,10 @@ import {
  * second program; the event payload stays decodable.
  *
  * Current transactions carry each event twice - once as a base64
- * "Program data:" log line, once inside an emit_cpi instruction. Logs win, and
- * inner instructions are only consulted when no log event exists, so nothing
- * is counted twice.
+ * "Program data:" log line, once inside an emit_cpi instruction. Only data
+ * attributed to an accepted active program is decoded; inner-instruction
+ * copies supplement the attributed log occurrences without double counting.
  */
-
-const PROGRAM_DATA_PREFIX = "Program data: ";
 
 export interface PumpTrade {
   signature: string;
@@ -96,6 +94,8 @@ export interface ParsedPumpTransaction {
   blockTime: number | null;
   failed: boolean;
   computeUnits: number | null;
+  /** Data lines outside an established accepted program invocation. */
+  unattributed: number;
   trades: PumpTrade[];
   creates: PumpCreate[];
   completions: PumpCompletion[];
@@ -225,10 +225,8 @@ export function parsePumpTransaction(
   const trades: PumpTrade[] = [];
   const creates: PumpCreate[] = [];
   const completions: PumpCompletion[] = [];
-  // Invocation logs and inner instructions have distinct occurrence positions.
-  // For bare log fragments without that context, retain exact-payload deduplication
-  // for compatibility with callers supplying a repeated trace.
-  const deduplicateLogs = !logs.some((line) => /^Program \S+ invoke \[\d+\]$/.test(line));
+  let unattributed = 0;
+  const acceptedPrograms = new Set((options.programIds ?? [PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID]).map(id => id.toBase58()));
   // Match copies across the two event sources one occurrence at a time.
   // Equal payloads at distinct CPI positions are still distinct occurrences.
   const logOccurrences = new Map<string, number>();
@@ -244,7 +242,6 @@ export function parsePumpTransaction(
     const key = Buffer.from(payload).toString("base64");
     const logged = logOccurrences.get(key) ?? 0;
     if (source === "log") {
-      if (deduplicateLogs && decoded.kind === "trade" && logged > 0) return;
       logOccurrences.set(key, logged + 1);
     } else if (logged > 0) {
       logOccurrences.set(key, logged - 1);
@@ -273,12 +270,13 @@ export function parsePumpTransaction(
     }
   };
 
-  for (const line of logs) {
-    if (!line.startsWith(PROGRAM_DATA_PREFIX)) {
+  for (const line of programDataLines(logs)) {
+    if (line.programId === null || !acceptedPrograms.has(line.programId)) {
+      unattributed += 1;
       continue;
     }
     try {
-      ingest(decodeBase64(line.slice(PROGRAM_DATA_PREFIX.length)), "log");
+      ingest(decodeBase64(line.encoded), "log");
     } catch {
       continue;
     }
@@ -294,6 +292,7 @@ export function parsePumpTransaction(
     blockTime,
     failed: meta?.err !== null && meta?.err !== undefined,
     computeUnits: meta?.computeUnitsConsumed ?? null,
+    unattributed,
     trades,
     creates,
     completions,

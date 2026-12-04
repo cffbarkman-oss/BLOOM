@@ -66,6 +66,7 @@ export class LogsSubscriber {
   private socket: WebSocketLike | null = null;
   private nextId = 1;
   private subscriptionId: number | null = null;
+  private wantsSubscription = false;
   private closed = false;
   private readonly mentions: string[];
 
@@ -78,11 +79,17 @@ export class LogsSubscriber {
   }
 
   get isSubscribed(): boolean {
-    return this.subscriptionId !== null;
+    // TODO(frontier: F16) AUD-071: protected message handling must still
+    // correlate acknowledgements with pending requests and socket identity.
+    // Local cancellation cannot be reversed by a late acknowledgement.
+    return this.wantsSubscription && this.subscriptionId !== null &&
+      Number.isSafeInteger(this.subscriptionId) && this.subscriptionId >= 0;
   }
 
   connect(): void {
     this.closed = false;
+    this.wantsSubscription = true;
+    this.subscriptionId = null;
     this.open(0);
   }
 
@@ -127,6 +134,10 @@ export class LogsSubscriber {
   }
 
   private subscribe(): void {
+    if (this.closed || !this.wantsSubscription) {
+      return;
+    }
+    this.subscriptionId = null;
     const id = this.nextId;
     this.nextId += 1;
     this.socket?.send(
@@ -177,18 +188,21 @@ export class LogsSubscriber {
   }
 
   unsubscribe(): void {
-    if (this.subscriptionId !== null && this.socket !== null) {
+    const subscriptionId = this.isSubscribed ? this.subscriptionId : null;
+    this.wantsSubscription = false;
+    this.subscriptionId = null;
+    if (subscriptionId !== null && this.socket !== null) {
+      const id = this.nextId;
+      this.nextId += 1;
       this.socket.send(
         JSON.stringify({
           jsonrpc: "2.0",
-          id: this.nextId,
+          id,
           method: "logsUnsubscribe",
-          params: [this.subscriptionId],
+          params: [subscriptionId],
         }),
       );
-      this.nextId += 1;
     }
-    this.subscriptionId = null;
   }
 
   close(): void {

@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { fromHex } from "@bark/solana";
 import { decodePumpfunTransaction, decodePumpfunTransactionDetailed } from "../src/decode-transaction.js";
 import { TRADE_CAPTURE } from "./fixtures.js";
+import { syntheticPumpTrace } from "./program-frame.synthetic.js";
+import { PUMP_PROGRAM_ID } from "../src/programs.js";
 
 /** The real mainnet sell captured on 2026-11-08, as RPC returned it. */
 const CAPTURED_LOGS = [
@@ -15,19 +17,19 @@ const CAPTURED_LOGS = [
 test("the captured mainnet log line is truncated, and that is reported, not thrown", () => {
   // the evidence file's Program data line is 108 base64 chars - 81 bytes - where a trade
   // event needs more than 150. The RPC truncated it, so the decoder must count and move on
-  const result = decodePumpfunTransactionDetailed({ meta: { logMessages: CAPTURED_LOGS, err: null } });
+  const result = decodePumpfunTransactionDetailed({ meta: { logMessages: syntheticPumpTrace.frame(...CAPTURED_LOGS), err: null } });
   assert.deepEqual(result.trades, []);
   assert.equal(result.unreadable, 1);
   assert.equal(result.reverted, false);
 
-  assert.deepEqual(decodePumpfunTransaction({ meta: { logMessages: CAPTURED_LOGS, err: null } }), []);
+  assert.deepEqual(decodePumpfunTransaction({ meta: { logMessages: syntheticPumpTrace.frame(...CAPTURED_LOGS), err: null } }), []);
 });
 
 test("a fixture event encoded into a log line decodes the same way", () => {
   const payload = fromHex(TRADE_CAPTURE.tradeEventHex);
   const encoded = Buffer.from(payload).toString("base64");
   const trades = decodePumpfunTransaction({
-    meta: { logMessages: ["Program data: " + encoded], err: null },
+    meta: { logMessages: syntheticPumpTrace.frame("Program data: " + encoded), err: null },
   });
   assert.equal(trades.length, 1);
   assert.ok(["buy", "sell"].includes(trades[0]!.side));
@@ -35,7 +37,7 @@ test("a fixture event encoded into a log line decodes the same way", () => {
 
 test("a reverted transaction yields nothing, even though it has logs", () => {
   const result = decodePumpfunTransactionDetailed({
-    meta: { logMessages: CAPTURED_LOGS, err: { InstructionError: [2, "slippage"] } },
+    meta: { logMessages: syntheticPumpTrace.frame(...CAPTURED_LOGS), err: { InstructionError: [2, "slippage"] } },
   });
   assert.deepEqual(result.trades, []);
   assert.equal(result.reverted, true, "the caller can tell a revert from an empty batch");
@@ -51,12 +53,12 @@ test("missing meta or logs is empty, not an error", () => {
 test("malformed, short and unrecognised payloads are skipped", () => {
   const trades = decodePumpfunTransaction({
     meta: {
-      logMessages: [
+      logMessages: syntheticPumpTrace.frame(
         "Program data: ",
         "Program data: !!!not-base64!!!",
         "Program data: " + Buffer.from([1, 2, 3]).toString("base64"),
         "Program log: unrelated",
-      ],
+      ),
       err: null,
     },
   });
@@ -66,7 +68,7 @@ test("malformed, short and unrecognised payloads are skipped", () => {
 test("a truncated line does not discard a complete one in the same transaction", () => {
   const encoded = Buffer.from(fromHex(TRADE_CAPTURE.tradeEventHex)).toString("base64");
   const result = decodePumpfunTransactionDetailed({
-    meta: { logMessages: ["Program data: " + encoded, CAPTURED_LOGS[2]!, "Program data: " + encoded], err: null },
+    meta: { logMessages: syntheticPumpTrace.frame("Program data: " + encoded, CAPTURED_LOGS[2]!, "Program data: " + encoded), err: null },
   });
   assert.equal(result.trades.length, 2);
   assert.equal(result.unreadable, 1);
@@ -74,7 +76,7 @@ test("a truncated line does not discard a complete one in the same transaction",
 
 test("the wire format is reported when bytes are supplied, and null when they are not", () => {
   const encoded = Buffer.from(fromHex(TRADE_CAPTURE.tradeEventHex)).toString("base64");
-  const logs = ["Program data: " + encoded];
+  const logs = syntheticPumpTrace.frame("Program data: " + encoded);
 
   // a v1 transaction: one signature, then a message beginning 0x81
   const v1 = new Uint8Array(1 + 64 + 4);
@@ -98,7 +100,22 @@ test("the wire format is reported when bytes are supplied, and null when they ar
 test("several trade events in one transaction all decode, in log order", () => {
   const encoded = Buffer.from(fromHex(TRADE_CAPTURE.tradeEventHex)).toString("base64");
   const trades = decodePumpfunTransaction({
-    meta: { logMessages: ["Program data: " + encoded, "Program data: " + encoded], err: null },
+    meta: { logMessages: syntheticPumpTrace.frame("Program data: " + encoded, "Program data: " + encoded), err: null },
   });
   assert.equal(trades.length, 2);
+});
+
+test("AUD-068: ordinary CPI data does not prevent decoding the surrounding program events", () => {
+  const program = PUMP_PROGRAM_ID.toBase58();
+  const child = "11111111111111111111111111111111";
+  const line = "Program data: " + Buffer.from(fromHex(TRADE_CAPTURE.tradeEventHex)).toString("base64");
+  const logs = [
+    `Program ${program} invoke [1]`, line,
+    `Program ${child} invoke [2]`, "Program data: AAAA", `Program ${child} success`,
+    line, `Program ${program} success`,
+  ];
+  const result = decodePumpfunTransactionDetailed({ meta: { err: null, logMessages: logs } });
+  assert.equal(result.trades.length, 2);
+  assert.equal(result.unattributed, 1);
+  assert.equal(result.unreadable, 0);
 });

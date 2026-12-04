@@ -5,6 +5,7 @@ import { accountKeyList, nativeFlows, reconcileTrade } from "../src/settlement.j
 import { parsePumpLogs } from "../src/parse.js";
 import { PUMP_PROGRAM_ID } from "../src/programs.js";
 import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
+import { syntheticPumpTrace } from "./program-frame.synthetic.js";
 
 const USER = "HMjMJZsQp6ykQyNSk8ZdmcJnNg5w9tRdU3q1DG3sW4ag";
 const CURVE = "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB";
@@ -24,7 +25,7 @@ function transaction(): RpcTransaction {
       fee: 5_000,
       preBalances: PRE,
       postBalances: POST,
-      logMessages: [...TRADE_CAPTURE.logLines],
+      logMessages: syntheticPumpTrace.frame(...TRADE_CAPTURE.logLines),
     },
     transaction: {
       message: {
@@ -80,7 +81,7 @@ test("includes address-lookup-table keys in balance order", () => {
 });
 
 test("reconciles a sell against what the user actually received", () => {
-  const parsed = parsePumpLogs([...TRADE_CAPTURE.logLines], {
+  const parsed = parsePumpLogs(syntheticPumpTrace.frame(...TRADE_CAPTURE.logLines), {
     signature: TRADE_CAPTURE.signature,
     slot: TRADE_CAPTURE.slot,
     blockTime: TRADE_CAPTURE.blockTime,
@@ -98,7 +99,7 @@ test("reconciles a sell against what the user actually received", () => {
 });
 
 function buyFixture() {
-  const logMessages = ["Program data: " + Buffer.from(LAUNCH_CAPTURE.buyEventHex, "hex").toString("base64")];
+  const logMessages = syntheticPumpTrace.frame("Program data: " + Buffer.from(LAUNCH_CAPTURE.buyEventHex, "hex").toString("base64"));
   const trade = parsePumpLogs(logMessages, LAUNCH_CAPTURE).trades[0]!;
   const tx: RpcTransaction = {
     slot: LAUNCH_CAPTURE.slot,
@@ -154,7 +155,7 @@ test("does not reconcile native balance changes as non-native quote costs", () =
 
 test("does not attribute transaction-wide balance changes to multiple trades", () => {
   const { trade, tx } = buyFixture();
-  tx.meta!.logMessages = [...tx.meta!.logMessages!, ...TRADE_CAPTURE.logLines];
+  tx.meta!.logMessages = [...tx.meta!.logMessages!, ...syntheticPumpTrace.frame(...TRADE_CAPTURE.logLines)];
   assert.equal(reconcileTrade(trade, tx).totalCosts, null);
 });
 
@@ -170,7 +171,7 @@ test("missing user account yields a zero delta instead of throwing", () => {
   tx.meta!.preBalances = [5_000_000_000];
   tx.meta!.postBalances = [5_000_000_000 - 1_559_679_685];
 
-  const parsed = parsePumpLogs([...TRADE_CAPTURE.logLines], {
+  const parsed = parsePumpLogs(syntheticPumpTrace.frame(...TRADE_CAPTURE.logLines), {
     signature: TRADE_CAPTURE.signature,
     slot: TRADE_CAPTURE.slot,
   });

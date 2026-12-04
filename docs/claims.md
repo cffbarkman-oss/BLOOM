@@ -15,8 +15,8 @@ needs a credential or a running system, partial-human needs a person to label or
 
 | # | Item | Status | Tests | Cited test | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Own the decoder layer | built | 174 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
-| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 159 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
+| 1 | Own the decoder layer | built | 181 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
+| 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 163 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 52 | bounds reject the configurations that make a launch unfair | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 58 | an expired blockhash is refused before submission | eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |
 | 5 | Concentration, clustering, bundle detection | built | 101 | measures bundled share of total tokens | HHI, top-N, union-find clusters, bundle heuristics |
@@ -28,8 +28,8 @@ needs a credential or a running system, partial-human needs a person to label or
 | 11 | Charting on lightweight-charts | partial-code | 27 | candles carry open, high, low, close and volume | data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed |
 | 12 | Referral graph + tiered cashback | built | 31 | referral splits a fee across three levels, exactly | tiers, three-level split with ceiling, dust to platform |
 | 13 | Wallet labels with provenance | partial-code | 43 | an unsourced label is rejected before it reaches the file | provenance, kind-scoped conflicts, staleness, a store, launch and trade-derived sources, and a wallet route that serves them |
-| 14 | Live launch discovery | built | 103 | derives the curve address seen in the launch event | watch command over websocket |
-| 15 | Graduated-token coverage via PumpSwap | built | 45 | decodes a live buy event | pool model reproduces captured trades to one lamport |
+| 14 | Live launch discovery | built | 107 | derives the curve address seen in the launch event | watch command over websocket |
+| 15 | Graduated-token coverage via PumpSwap | built | 48 | decodes a live buy event | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 108 | tampering with any signed field breaks verification | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 121 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 207 | the envelope has items and a cursor only when more remain | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
@@ -37,7 +37,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 20 | Instrument the four latency gaps | partial-deploy | 27 | each interval is measured between the right pair of moments | span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies |
 | 21 | Wallet Standard integration | partial-code | 8 | a wallet missing a required feature is incompatible and says which | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | the per-user vendor is free where the per-signature vendor is not | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
-| 23 | Risk factors inline | built | 159 | security factors name each authority separately | GoPlus factors, one per authority |
+| 23 | Risk factors inline | built | 163 | security factors name each authority separately | GoPlus factors, one per authority |
 | 24 | Own indexer + ClickHouse | partial-code | 318 | a failed transaction is skipped, not indexed as a trade | indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades |
 | 25 | Publish a labelled benchmark | partial-human | 139 | a detector that flags everything has perfect recall and useless precision | 282 rule-based labels (235 decidable) across five sources on three market days, integrity-tested with 27 untimed early rows documented, a tested decay selector run at the horizon, a 174-record matrix snapshot superseded by a 172-of-235 re-score in the evening RPC window (share 94.6% precision, owners cohort-dependent), and a blind 30-record audit protocol; the human audit has not happened and 63 decidable records remain unscored |
 

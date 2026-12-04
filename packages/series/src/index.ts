@@ -211,6 +211,8 @@ export interface SampleRun {
   failures: number;
   /** Reads that returned null, meaning the metric was not available (no indexer, no batch yet). */
   unmeasured: number;
+  /** Completed reads (including failures/unavailable results) that finished after the read-start window. */
+  lateReads: number;
 }
 
 export interface SampleOptions {
@@ -229,7 +231,7 @@ export interface SampleOptions {
 
 /**
  * Start metric reads for a bounded duration (inclusive of the exact end). A started read
- * may finish after the budget, but no new read starts afterwards.
+ * may finish after the budget (counted in lateReads), but no new read starts afterwards.
  *
  * The loop is shared because the interesting behaviour is not the timing - it is what happens when
  * a read fails or a metric is unavailable. Both must be counted separately and neither may become
@@ -242,12 +244,20 @@ export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
   const points: SampledPoint[] = [];
   let failures = 0;
   let unmeasured = 0;
+  let lateReads = 0;
   const started = elapsedNow();
 
   for (let readStart = started; readStart - started <= options.durationMs; readStart = elapsedNow()) {
     const at = new Date(now());
+    if (elapsedNow() - started > options.durationMs) break;
     try {
-      const value = await options.read(at);
+      let value: number | null;
+      try {
+        value = await options.read(at);
+      } finally {
+        // Count completion time before running the sink, independently of the read outcome.
+        if (elapsedNow() - started > options.durationMs) lateReads += 1;
+      }
       if (value === null) {
         unmeasured += 1;
       } else {
@@ -262,6 +272,6 @@ export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
     if (elapsed + options.intervalMs > options.durationMs) break;
     await sleep(options.intervalMs);
   }
-  return { points, failures, unmeasured };
+  return { points, failures, unmeasured, lateReads };
 }
 

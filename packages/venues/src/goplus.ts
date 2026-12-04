@@ -1,5 +1,5 @@
 import type { FetchLike } from "@bark/solana";
-import { JsonHttpClient } from "./http.js";
+import { ReadJsonHttpClient } from "./http.js";
 
 /**
  * GoPlus token security.
@@ -70,10 +70,10 @@ interface RawSecurity {
 export class GoPlusVenue {
   public readonly id = "goplus";
 
-  private readonly client: JsonHttpClient;
+  private readonly client: ReadJsonHttpClient;
 
   constructor(options: { baseUrl?: string; fetch?: FetchLike } = {}) {
-    this.client = new JsonHttpClient({
+    this.client = new ReadJsonHttpClient({
       baseUrl: options.baseUrl ?? "https://api.gopluslabs.io",
       fetch: options.fetch,
     });

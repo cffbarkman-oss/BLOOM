@@ -1,5 +1,5 @@
 import type { FetchLike } from "@bark/solana";
-import { JsonHttpClient } from "./http.js";
+import { ReadJsonHttpClient } from "./http.js";
 import { VenueUnavailableError } from "./types.js";
 
 /**
@@ -79,10 +79,10 @@ function parsePrice(entry: unknown): PythPrice {
 export class PythVenue {
   public readonly id = "pyth";
 
-  private readonly client: JsonHttpClient;
+  private readonly client: ReadJsonHttpClient;
 
   constructor(options: { baseUrl?: string; fetch?: FetchLike } = {}) {
-    this.client = new JsonHttpClient({
+    this.client = new ReadJsonHttpClient({
       baseUrl: options.baseUrl ?? "https://hermes.pyth.network",
       fetch: options.fetch,
     });

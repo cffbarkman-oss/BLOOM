@@ -123,4 +123,47 @@ test("rejects an empty mention list", () => {
   );
 });
 
-test.todo("TODO(frontier: F16) AUD-071: an unsubscribe acknowledgement must leave the subscriber unsubscribed");
+test("AUD-071: subscription reporting follows the requested lifecycle", () => {
+  type Step = readonly [action: "connect" | "open" | "subscribe-ack" | "unsubscribe" | "unsubscribe-ack" | "close", subscribed: boolean, sent: number];
+  const scenarios: readonly (readonly Step[])[] = [
+    [
+      ["connect", false, 0], ["open", false, 1], ["subscribe-ack", true, 1],
+      ["unsubscribe", false, 2], ["unsubscribe-ack", false, 2], ["unsubscribe", false, 2],
+    ],
+    [
+      ["connect", false, 0], ["open", false, 1], ["unsubscribe", false, 1],
+      ["subscribe-ack", false, 1], ["unsubscribe", false, 1],
+    ],
+    [
+      ["connect", false, 0], ["open", false, 1], ["subscribe-ack", true, 1],
+      ["close", false, 2], ["unsubscribe-ack", false, 2],
+    ],
+    [
+      ["connect", false, 0], ["unsubscribe", false, 0], ["open", false, 0],
+    ],
+    [
+      ["connect", false, 0], ["open", false, 1], ["subscribe-ack", true, 1],
+    ],
+  ];
+  for (const steps of scenarios) {
+    const socket = new FakeSocket();
+    const subscriber = new LogsSubscriber(["program-a"], {
+      url: "wss://example.invalid",
+      socketFactory: () => socket,
+    });
+    for (const [action, subscribed, sent] of steps) {
+      switch (action) {
+        case "connect": subscriber.connect(); break;
+        case "open": socket.open(); break;
+        case "subscribe-ack": socket.emit({ id: 1, result: 42 }); break;
+        case "unsubscribe": subscriber.unsubscribe(); break;
+        case "unsubscribe-ack": socket.emit({ id: 2, result: true }); break;
+        case "close": subscriber.close(); break;
+      }
+      assert.equal(subscriber.isSubscribed, subscribed, action);
+      assert.equal(socket.sent.length, sent, action);
+    }
+  }
+});
+
+test.todo("TODO(frontier: F16) AUD-071: correlate subscription acknowledgements with pending operation IDs and isolate retired sockets in protected message handling");

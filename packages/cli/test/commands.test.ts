@@ -52,6 +52,7 @@ function parsed(): ParsedPumpTransaction {
     blockTime: 1_794_147_030,
     failed: false,
     computeUnits: 217_960,
+    unattributed: 0,
     trades: [trade()],
     creates: [],
     completions: [],
