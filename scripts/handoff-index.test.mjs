@@ -103,6 +103,18 @@ test("the newest trailer is stable across the runner commit, but prior prompts r
   assert.match(renderIndex([...documents, wave("03", simple)], parseHistory(after)), /\[wave2-02\].*\| `bbb4444` \|/);
 });
 
+test("wave3 rollover preserves commit provenance", () => {
+  const documents = [{ file: "wave3-39-synthetic.md", text: simple }, wave("38", simple)];
+  const before = "aaa3333\t2026-12-04\twave2-38(docs): synthetic";
+  const after = "bbb4444\t2026-12-05\twave3-39(status): synthetic\n" + before;
+  const rendered = renderIndex(documents, parseHistory(before));
+  assert.equal(renderIndex(documents, parseHistory(after)), rendered);
+  assert.match(rendered, /\[wave2-38\].*\| `aaa3333` \|[^\n]*\n\| \[wave3-39\].*2026-12-04 \| `Prompt: wave3-39` \|/);
+  assert.match(renderIndex([...documents, { file: "wave3-40-synthetic.md", text: simple }], parseHistory(after)),
+    /\[wave3-39\].*\| `bbb4444` \|[^\n]*\n\| \[wave3-40\].*\| `Prompt: wave3-40` \|/);
+  assert.throws(() => renderIndex([{ file: "wave3-39-synthetic.md", text: "# Synthetic report" }], new Map()), /Date:/);
+});
+
 test("new handoff requires a date; duplicates fail", () => {
   assert.throws(() => renderIndex([wave("38", "# Synthetic report")], new Map()), /Date:/);
   assert.throws(() => renderIndex([wave("38", simple), { file: "wave2-38-other.md", text: simple }], new Map()), /duplicate handoff/);

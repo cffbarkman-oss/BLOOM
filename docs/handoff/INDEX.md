@@ -5,8 +5,8 @@ The historical handoffs remain intact. Embedded harden notes are indexed as sepa
 prompts, not as replacements for their wave-1 records.
 
 Dates come from the handoff or the commit author date. Commit references come from
-local Git history on HEAD; the newest wave-2 handoff uses its stable runner trailer
-(resolve with `git log --grep='^Prompt: wave2-NN$'`, replacing NN with the prompt number).
+local Git history on HEAD; the newest runner handoff uses its stable prompt trailer
+(resolve with `git log --grep='^Prompt: wave3-NN$'`, replacing the wave and prompt number).
 A commit cannot record its own hash. Regeneration after the next handoff records the
 previous hash(es). Missing recorded information is unknown.
 
@@ -61,4 +61,5 @@ Code written and tests passing do not establish independent review or production
 | [wave2-35](wave2-35-frontier-test-harnesses.md) | 2026-12-04 | `dad63b2` | 2,554 / 2,467 / 87 / 0 | None recorded |
 | [wave2-36](wave2-36-supply-chain-ci-security.md) | 2026-12-04 | `586bab7` | 2,554 / 2,467 / 87 / 0 | None recorded |
 | [wave2-37](wave2-37-paper-analytics-reporting.md) | 2026-12-04 | `3653424` | 2,582 / 2,496 / 86 / 0 | None recorded |
-| [wave2-38](wave2-38-docs-consolidation.md) | 2026-12-04 | `Prompt: wave2-38` | 2,582 / 2,496 / 86 / 0 | None recorded |
+| [wave2-38](wave2-38-docs-consolidation.md) | 2026-12-04 | `fc16b41` | 2,582 / 2,496 / 86 / 0 | None recorded |
+| [wave3-39](wave3-39-audit-status-truth.md) | 2026-12-04 | `Prompt: wave3-39` | 2,582 / 2,496 / 86 / 0 | None recorded |

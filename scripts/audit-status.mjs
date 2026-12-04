@@ -1,0 +1,249 @@
+#!/usr/bin/env node
+/** Derive local audit dispositions from the ordered status tables, not the review narrative. */
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const FIX = "docs/audit/FIX-STATUS.md";
+const WAVE = "docs/audit/WAVE2-STATUS.md";
+const CATALOG = "docs/audit/findings.json";
+const OPEN = "docs/audit/OPEN.md";
+const idPattern = /^AUD-\d{3}$/;
+const commitPattern = /^[0-9a-f]{7,64}$/;
+const severities = ["critical", "high", "medium", "low", "info"];
+
+const assigned = new Map(Object.entries({
+  42: [169, 170, 175],
+  43: [171, 176, 179, 185, 186],
+  44: [172, 173, 174],
+  45: [69, 89, 96, 97, 141, 146, 147, 165, 180, 181],
+  46: [68, 70, 71, 113, 164],
+  47: [177, 178, 182, 187],
+}).flatMap(([prompt, ids]) => ids.map(n => ["AUD-" + String(n).padStart(3, "0"), "Prompt " + prompt])));
+
+export function ownerFor(finding) {
+  // Explicit later read-path assignments supersede historical scope deferrals.
+  // Money-moving findings, the shared conversion and reward boundary, and F17
+  // remain frontier work. Prompt 47 owns the remaining non-money backlog.
+  if (finding.moneyMoving || ["AUD-016", "AUD-073", "AUD-112"].includes(finding.id) ||
+      finding.status === "frontier") return "F16";
+  return assigned.get(finding.id) ?? "Prompt 47";
+}
+
+const fullFix = /^fixed$/i;
+const residualFix = /^(?:residual addressed(?: in evaluation reader)?|named fix retained; script lifecycle residual addressed|read-only (?:capture\/sampler\/decay|metrics denomination|chronology|payload|conservation) residual addressed|sampling residual addressed)$/i;
+
+function classify(status, note) {
+  if (/^(?:fixed; frontier review required|read-path residual addressed; F17 KEEP unchanged|frontier)$/i.test(status))
+    return "frontier";
+  if (/^(?:documented? only(?: \(money-moving\))?|document-only|open — document only, F16)$/i.test(status))
+    return "document-only";
+  if (/^open(?: — STOP F16)?$/i.test(status)) return "open";
+  if (/^partial(?: — STOP F16)?$/i.test(status) ||
+      /^original (?:.+ )?fix retained; (?:.*\bopen\b.*|STOP F16)$/i.test(status) ||
+      /^(?:chronology residual addressed; prior denomination STOP remains|read helper residual addressed; STOP F16 for protected CLI)$/i.test(status))
+    return "partial";
+  if (fullFix.test(status) || residualFix.test(status)) {
+    // A scoped success is not evidence that explicitly unresolved work closed.
+    return (/\b(?:remains? open|adapter open)\b/i.test(note) || /\b(?:F16|STOP)\b/.test(note)) ? "partial" : "fixed";
+  }
+  // Unknown/contradictory wording must never silently become a fix.
+  return "conflict";
+}
+
+function readRows(text, path, known) {
+  const rows = [];
+  let header;
+  let section = 0;
+  const lines = text.split(/\r?\n/);
+  for (const [offset, line] of lines.entries()) {
+    if (/^#{1,6}\s/.test(line)) { header = undefined; section++; }
+    if (!line.trim().startsWith("|")) { header = undefined; continue; }
+    const source = path + ":" + (offset + 1);
+    const cells = line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(s => s.trim());
+    if (cells[0] === "ID") {
+      header = cells;
+      if (!header.includes("Status") || (path === FIX ? !header.includes("Note") : !header.includes("Commit")))
+        throw new Error(source + ": missing status or commit column");
+      continue;
+    }
+    if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
+    if (!header) {
+      if (/\bAUD-\d{3}\b/.test(line)) throw new Error(source + ": audit row outside a status table");
+      continue;
+    }
+    const ids = [...new Set(cells[0].match(/\bAUD-\d{3}\b/g) ?? [])];
+    for (const id of line.match(/\bAUD-\d{3}\b/g) ?? []) {
+      if (!known.has(id)) throw new Error(source + ": unknown audit ID " + id);
+    }
+    if (ids.length === 0) throw new Error(source + ": cannot map row to audit ID");
+    const rawStatus = cells[header.indexOf("Status")] ?? "";
+    const note = cells[path === FIX ? header.indexOf("Note") : header.length - 1] ?? "";
+    const rawCommit = path === FIX ? /^pushed ([0-9a-f]{7,64})(?:;|$)/.exec(note)?.[1] : cells[header.indexOf("Commit")];
+    const commit = commitPattern.test(rawCommit ?? "") ? rawCommit : null;
+    const status = cells.length !== header.length || !idPattern.test(cells[0]) ? "conflict" : classify(rawStatus, note);
+    if ((status === "fixed" || fullFix.test(rawStatus) || residualFix.test(rawStatus) || /^fixed;/i.test(rawStatus)) && !commit) throw new Error(source + ": fixed row without a commit (" + ids.join(", ") + ")");
+    if (path === WAVE && rawCommit && rawCommit !== "—" && !commit)
+      throw new Error(source + ": invalid commit reference");
+    for (const id of ids) rows.push({ id, section, source, status, rawStatus, note, commit });
+  }
+  if (!rows.length) throw new Error(path + ": audit status table is missing");
+  // Also check explicit cross-references outside tables, including scope notes.
+  for (const id of text.match(/\bAUD-\d{3}\b/g) ?? []) {
+    if (!known.has(id)) throw new Error(path + ": unknown audit ID " + id);
+  }
+  return rows;
+}
+
+export function deriveAuditStatus(findings, fixText, waveText, validateCommit = () => {}) {
+  const known = new Set(findings.map(f => f.id));
+  if (!known.size || known.size !== findings.length ||
+      findings.some(f => !idPattern.test(f.id) || !severities.includes(f.severity) || typeof f.moneyMoving !== "boolean"))
+    throw new Error("audit findings require unique IDs, known severity and explicit moneyMoving flags");
+  const rows = [...readRows(fixText, FIX, known), ...readRows(waveText, WAVE, known)];
+  for (const commit of new Set(rows.map(row => row.commit).filter(Boolean))) validateCommit(commit);
+  const byId = new Map();
+  for (const row of rows) {
+    const list = byId.get(row.id) ?? [];
+    list.push(row);
+    byId.set(row.id, list);
+  }
+  const details = new Map();
+  const normalized = findings.map(finding => {
+    const history = byId.get(finding.id) ?? [];
+    let status = "open", source = null, commit = null;
+    let last;
+    let unresolved;
+    const conflicts = [];
+    const seenSections = new Set();
+    for (const row of history) {
+      const sectionKey = row.source.split(":")[0] + ":" + row.section;
+      if (seenSections.has(sectionKey)) {
+        if (last) conflicts.push(last);
+        conflicts.push(row);
+      }
+      seenSections.add(sectionKey);
+      if (row.status === "conflict") conflicts.push(row);
+      if (row.status === "fixed" && !fullFix.test(row.rawStatus) && (!last || status === "open")) {
+        // A recorded residual fix alone establishes some local work, not full closure.
+        status = "partial";
+        source = row.source;
+        commit = row.commit;
+        unresolved = row;
+      } else if (row.status === "fixed" && !fullFix.test(row.rawStatus) &&
+          ["partial", "document-only", "frontier"].includes(status)) {
+        // A later addressed residual is narrower than the whole finding.
+        // Preserve the earlier unresolved row until an explicit full fix.
+        unresolved ??= last;
+      } else {
+        status = row.status;
+        source = row.source;
+        commit = row.commit;
+        unresolved = status === "fixed" ? undefined : row;
+      }
+      last = row;
+    }
+    if (conflicts.length) {
+      status = "conflict";
+      source = [...new Set(conflicts.map(row => row.source))].join("; ");
+      commit = null;
+    }
+    details.set(finding.id, {
+      history,
+      reason: conflicts.length ? "Ambiguous status rows; reconcile source records."
+        : unresolved ? unresolved.rawStatus + " — " + unresolved.note
+          : last?.rawStatus ?? "No disposition in either table.",
+    });
+    return { ...finding, status, statusSource: source, commit };
+  });
+  return { findings: normalized, details };
+}
+
+function sourceLinks(source) {
+  if (!source) return "—";
+  return source.split("; ").map(value => {
+    const [path, line] = value.split(":");
+    return "[" + path.split("/").at(-1) + ":" + line + "](" + path.split("/").at(-1) + "#L" + line + ")";
+  }).join("; ");
+}
+
+export function renderOpen({ findings, details }) {
+  const out = [
+    "# Unresolved audit findings",
+    "",
+    "Generated by `node scripts/audit-status.mjs --write`; checked by `--check`.",
+    "Dispositions describe recorded local work, not independent review or production approval.",
+    "Open, partial, conflict, document-only and frontier findings all remain unresolved.",
+    "A missing row or commit is unknown, not a successful fix.",
+    "Owners follow the named wave-3 assignments (42–47); prompt 47 also owns the remaining",
+    "non-money backlog. F16 covers money-moving and retained frontier boundaries (including",
+    "AUD-016's F17 review). An assignment does not authorize edits across protected regions.",
+    "See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.md).",
+    "",
+  ];
+  for (const severity of severities) {
+    const matching = findings.filter(f => f.severity === severity && f.status !== "fixed");
+    if (!matching.length) continue;
+    out.push("## " + severity + " (" + matching.length + ")", "");
+    for (const owner of ["Prompt 42", "Prompt 43", "Prompt 44", "Prompt 45", "Prompt 46", "Prompt 47", "F16"]) {
+      const group = matching.filter(f => ownerFor(f) === owner).sort((a, b) => a.id.localeCompare(b.id));
+      if (!group.length) continue;
+      out.push("### " + owner, "", "| ID | Status | Commit | Source row | Disposition |", "| --- | --- | --- | --- | --- |");
+      for (const f of group) {
+        const reason = details.get(f.id).reason.replaceAll("|", "\\|");
+        out.push("| " + f.id + " | " + f.status + " | " + (f.commit ?? "—") + " | " + sourceLinks(f.statusSource) + " | " + reason + " |");
+      }
+      out.push("");
+    }
+  }
+  return out.join("\n");
+}
+
+export function updateAuditStatus({ root = process.cwd(), write = false, validateCommit } = {}) {
+  const read = path => readFileSync(join(root, path), "utf8");
+  const original = read(CATALOG);
+  const checkCommit = validateCommit ?? (commit => {
+    try {
+      const type = execFileSync("git", ["cat-file", "-t", commit], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+      if (type !== "commit") throw new Error("not a commit");
+    } catch {
+      throw new Error("audit commit " + commit + " is not available in local Git history");
+    }
+  });
+  const result = deriveAuditStatus(JSON.parse(original), read(FIX), read(WAVE), checkCommit);
+  const outputs = [[CATALOG, JSON.stringify(result.findings, null, 2) + "\n"], [OPEN, renderOpen(result)]];
+  const drift = [];
+  for (const [path, content] of outputs) {
+    let current;
+    try { current = read(path); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+    if (current !== content) {
+      if (write) writeFileSync(join(root, path), content);
+      else drift.push(path + " is stale; run node scripts/audit-status.mjs --write");
+    }
+  }
+  return { drift, result };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const [mode, ...extra] = process.argv.slice(2);
+  if (extra.length || !["--write", "--check"].includes(mode)) {
+    console.error("usage: node scripts/audit-status.mjs --write | --check");
+    process.exitCode = 2;
+  } else {
+    try {
+      const { drift, result } = updateAuditStatus({ write: mode === "--write" });
+      if (drift.length) throw new Error(drift.join("\n"));
+      const counts = result.findings.reduce((groups, f) => {
+        groups[f.status] = (groups[f.status] ?? 0) + 1;
+        return groups;
+      }, {});
+      console.log("audit-status: " + result.findings.length + " findings; " +
+        Object.entries(counts).map(([status, count]) => status + "=" + count).join(", "));
+    } catch (error) {
+      console.error("audit-status: " + error.message);
+      process.exitCode = 1;
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { secretCorpus } from "../packages/support/dist/test/fixtures/secrets.synthetic.js";
+import { BaseRefNotFoundError, resolveBaseRef } from "./base-ref.mjs";
 import { digest, historyEntries, historyBlobs, parseRawChanges } from "./security-scan-io.mjs";
 import { checkSecretScan, renderSecretFinding, scanBytes, scanRepository, scanText, validateAllowlist } from "./secret-scan.mjs";
 import { scanSource, validateSourceApprovals } from "./forbidden-source-check.mjs";
@@ -126,12 +128,15 @@ test("history parser covers triple-dot diff plus intermediate blobs", () => {
   const removed = raw(second, zero, "000000", "D", "removed.synthetic.txt");
   const added = raw(zero, first, "100644", "A", "removed.synthetic.txt");
   const commands = [];
+  const base = { name: "origin/main", commit: first };
   const entries = historyEntries((args) => {
     commands.push(args);
     return args[0] === "diff" ? changed : Buffer.concat([changed, removed, added]);
-  });
-  assert(commands[0].includes("origin/main...HEAD"));
-  assert(commands[1].includes("origin/main..HEAD"));
+  }, base);
+  assert.deepEqual(commands, [
+    ["diff", "--raw", "-z", "--no-abbrev", "--no-renames", first + "...HEAD", "--"],
+    ["log", "--format=", "--raw", "-z", "--no-abbrev", "--no-renames", "-m", first + "..HEAD", "--"],
+  ]);
   assert.deepEqual(entries, [{ path, oid: second }, { path: "removed.synthetic.txt", oid: first }]);
   const stored = Buffer.from(fixture.key);
   const current = Buffer.from("safe");
@@ -146,6 +151,42 @@ test("history parser covers triple-dot diff plus intermediate blobs", () => {
   assert.throws(() => parseRawChanges(Buffer.from("incomplete")), /Incomplete/);
   assert.throws(() => parseRawChanges(raw(zero, first, "120000", "A", path)), /Unsupported/);
   assert.throws(() => historyBlobs(entries, () => Buffer.from("malformed")), /Incomplete/);
+});
+
+test("base ref resolves the default or override to one commit", () => {
+  const commit = "a".repeat(40);
+  for (const [env, name] of [[{}, "origin/main"], [{ BARK_BASE_REF: "refs/heads/review" }, "refs/heads/review"]]) {
+    const resolved = resolveBaseRef(env, (program, args, options) => {
+      assert.equal(program, "git");
+      assert.deepEqual(args, ["rev-parse", "--verify", "--quiet", "--end-of-options", name + "^{commit}"]);
+      assert.equal(options.encoding, "utf8");
+      return { status: 0, stdout: commit + "\n" };
+    });
+    assert.deepEqual(resolved, { name, commit });
+  }
+});
+
+test("base ref missing diagnostics do not disguise other Git failures", () => {
+  for (const [env, name] of [[{}, "origin/main"], [{ BARK_BASE_REF: "refs/heads/review" }, "refs/heads/review"]]) {
+    assert.throws(() => resolveBaseRef(env, () => ({ status: 1 })), {
+      constructor: BaseRefNotFoundError,
+      message: "base ref " + name + " not found: run git fetch origin main or set BARK_BASE_REF",
+    });
+  }
+  assert.throws(() => resolveBaseRef({}, () => ({ status: 128 })), /Git repository read failed/);
+  assert.throws(() => resolveBaseRef({}, () => ({ status: 0, stdout: "not a commit" })), /Invalid Git commit ID/);
+});
+
+test("both offline gate CLIs reject a missing configured base ref", () => {
+  const ref = "refs/heads/base-ref-absent.synthetic";
+  for (const script of ["scripts/secret-scan.mjs", "scripts/openapi.mjs"]) {
+    const result = spawnSync(process.execPath, [script, "--check"], {
+      env: { ...process.env, BARK_BASE_REF: ref }, encoding: "utf8",
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1);
+    assert(result.stderr.includes("base ref " + ref + " not found: run git fetch origin main or set BARK_BASE_REF"));
+  }
 });
 
 test("failure diagnostics expose rule and location only", () => {

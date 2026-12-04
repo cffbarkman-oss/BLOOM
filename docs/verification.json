@@ -28,7 +28,7 @@
     {
       "command": "node scripts/secret-scan.mjs --check",
       "proves": "the tree and committed branch history pass the offline secret-shape scan with scoped synthetic exceptions",
-      "fails": "a secret-like finding outside the allowlist or an inaccessible scan input"
+      "fails": "a secret-like finding outside the allowlist or an inaccessible scan input, or a missing configured base ref"
     },
     {
       "command": "node scripts/forbidden-source-check.mjs --check",
@@ -86,12 +86,17 @@
       "fails": "a stale graph, unknown workspace dependency or malformed manifest"
     },
     {
+      "command": "node scripts/audit-status.mjs --check",
+      "proves": "the audit catalog and unresolved inventory match the status tables and recorded Git commits",
+      "fails": "stale generated status, an unknown audit ID or a missing fixed-row commit"
+    },
+    {
       "command": "node scripts/project-docs.mjs --check",
       "proves": "the state document lists the recorded open audit residuals and money-moving deferrals; frontier references are portable and superseded snapshots are marked",
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs",
+      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs",
       "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs",
       "fails": "a regression in a documentation generator or check mode"
     },
@@ -173,7 +178,7 @@
     {
       "command": "node scripts/openapi.mjs --check",
       "proves": "OpenAPI and standalone client agree with typed routes and wire shapes; committed breaking changes require a matching changelog entry",
-      "fails": "missing or stale generated contract, undocumented route, or unacknowledged breaking change"
+      "fails": "missing or stale generated contract, undocumented route, or unacknowledged breaking change, or a missing configured base ref"
     },
     {
       "command": "node scripts/plan-check.mjs",

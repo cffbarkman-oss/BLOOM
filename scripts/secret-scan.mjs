@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { detectSecret } from "../packages/support/dist/src/secrets.js";
 import { digest, trackedPaths, readTreePath, historyEntries, historyBlobs, utf8 } from "./security-scan-io.mjs";
+import { BaseRefNotFoundError, resolveBaseRef } from "./base-ref.mjs";
 
 const allowlistFile = new URL("../config/secret-scan-allowlist.json", import.meta.url);
 const shapes = [
@@ -108,7 +109,12 @@ export function scanBytes(path, bytes, approvals) {
   return findings.filter((finding) => !approvals.has(approvalKey(path, finding)));
 }
 
-export function scanRepository(approvals, inputs = { trackedPaths, readTreePath, historyEntries, historyBlobs }) {
+function repositoryInputs() {
+  const base = resolveBaseRef();
+  return { trackedPaths, readTreePath, historyEntries: () => historyEntries(undefined, base), historyBlobs };
+}
+
+export function scanRepository(approvals, inputs = repositoryInputs()) {
   const result = [];
   const seen = new Set();
   const reported = new Set();
@@ -153,8 +159,9 @@ function main() {
     const approvals = validateAllowlist(JSON.parse(readFileSync(allowlistFile, "utf8")));
     process.exitCode = checkSecretScan(approvals);
     if (process.exitCode === 0) process.stdout.write("secret-scan: tree and history shape checks passed (not a completeness guarantee)\n");
-  } catch {
-    process.stderr.write("secret-scan: could not complete repository or allowlist read\n");
+  } catch (error) {
+    process.stderr.write("secret-scan: " + (error instanceof BaseRefNotFoundError
+      ? error.message : "could not complete repository or allowlist read") + "\n");
     process.exitCode = 1;
   }
 }

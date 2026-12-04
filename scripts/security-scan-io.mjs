@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
+import { resolveBaseRef } from "./base-ref.mjs";
 
 export const digest = (value) => createHash("sha256").update(value).digest("hex");
 
@@ -59,10 +60,10 @@ export function parseRawChanges(buffer) {
 // Scan the changed HEAD blobs named by the triple-dot diff, plus changed blobs
 // from intermediate commits (including credentials later deleted). Dedup by path
 // and object ID; no Git writes and no dependency on index staging.
-export function historyEntries(readGit = git) {
-  const range = "origin/main...HEAD";
+export function historyEntries(readGit = git, base = resolveBaseRef()) {
+  const range = base.commit + "...HEAD";
   const diff = parseRawChanges(readGit(["diff", "--raw", "-z", "--no-abbrev", "--no-renames", range, "--"]));
-  const history = parseRawChanges(readGit(["log", "--format=", "--raw", "-z", "--no-abbrev", "--no-renames", "-m", "origin/main..HEAD", "--"]));
+  const history = parseRawChanges(readGit(["log", "--format=", "--raw", "-z", "--no-abbrev", "--no-renames", "-m", base.commit + "..HEAD", "--"]));
   return [...new Map([...diff, ...history].map((entry) => [`${entry.path}\0${entry.oid}`, entry])).values()];
 }
 

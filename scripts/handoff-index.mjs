@@ -29,8 +29,8 @@ export function parseHistory(text) {
     if (!subject) continue;
     const wave1 = /^recon prompt (\d+):/.exec(subject);
     const harden = /^harden (harden-\d+):/.exec(subject);
-    const wave2 = /^(wave2-\d+)\(/.exec(subject);
-    const id = wave1 ? "wave1-" + wave1[1] : harden?.[1] ?? wave2?.[1];
+    const runnerWave = /^(wave[23]-\d+)\(/.exec(subject);
+    const id = wave1 ? "wave1-" + wave1[1] : harden?.[1] ?? runnerWave?.[1];
     if (!id) continue;
     const records = commits.get(id) ?? [];
     records.unshift({ hash: hash.slice(0, 7), date }); // git log is newest-first
@@ -125,7 +125,7 @@ function collectParts(documents) {
   const parts = [];
   for (const { file, text } of documents) {
     const numbered = /^(\d+)-[\w-]+\.md$/.exec(file);
-    const prefixed = /^((?:wave2|harden)-\d+)-[\w-]+\.md$/.exec(file);
+    const prefixed = /^((?:wave[23]|harden)-\d+)-[\w-]+\.md$/.exec(file);
     const id = numbered ? "wave1-" + numbered[1] : prefixed?.[1];
     if (!id) throw new Error("unrecognized handoff filename: " + file);
     const hardenNotes = /^## (Harden notes[^\n]*)$/m.exec(text);
@@ -143,7 +143,7 @@ function collectParts(documents) {
     if (seen.has(part.id)) throw new Error("duplicate handoff prompt id: " + part.id);
     seen.add(part.id);
   }
-  const groupOrder = ["wave1", "harden", "wave2"];
+  const groupOrder = ["wave1", "harden", "wave2", "wave3"];
   return parts.sort((a, b) => groupOrder.indexOf(a.id.split("-")[0]) - groupOrder.indexOf(b.id.split("-")[0])
     || Number(a.id.split("-")[1]) - Number(b.id.split("-")[1]));
 }
@@ -154,19 +154,19 @@ function escapeCell(text) {
 
 export function renderIndex(documents, history) {
   const parts = collectParts(documents);
-  const latestWave2 = parts.filter(({ id }) => id.startsWith("wave2-")).at(-1)?.id;
+  const latestRunnerWave = parts.filter(({ id }) => /^wave[23]-/.test(id)).at(-1)?.id;
   const rows = parts.map((part) => {
     const commits = history.get(part.id) ?? [];
     const date = part.date ?? declaredDate(part.text) ?? commits[0]?.date ?? UNKNOWN;
     // The runner commit containing this very index cannot include its own hash.
-    // Keep the newest wave-2 prompt's stable trailer reference before/after commit.
+    // Keep the newest runner prompt's stable trailer reference before/after commit.
     // When another handoff is added, regeneration records the previous actual hash(es).
-    const commitCell = part.id === latestWave2
+    const commitCell = part.id === latestRunnerWave
       ? "`Prompt: " + part.id + "`"
       : commits.map(({ hash }) => "`" + hash + "`").join(", ") || UNKNOWN;
     // Newest handoff must supply a date; using the runner's later commit date could
     // make the generated index stale immediately after the commit.
-    if (part.id === latestWave2 && !declaredDate(part.text) && !commits.length) {
+    if (part.id === latestRunnerWave && !declaredDate(part.text) && !commits.length) {
       throw new Error(part.id + ": write a Date: YYYY-MM-DD line in the new handoff before committing the index");
     }
     const counts = workspaceCounts(part.text, part.embeddedHarden);
@@ -181,8 +181,8 @@ export function renderIndex(documents, history) {
     "prompts, not as replacements for their wave-1 records.",
     "",
     "Dates come from the handoff or the commit author date. Commit references come from",
-    "local Git history on HEAD; the newest wave-2 handoff uses its stable runner trailer",
-    "(resolve with `git log --grep='^Prompt: wave2-NN$'`, replacing NN with the prompt number).",
+    "local Git history on HEAD; the newest runner handoff uses its stable prompt trailer",
+    "(resolve with `git log --grep='^Prompt: wave3-NN$'`, replacing the wave and prompt number).",
     "A commit cannot record its own hash. Regeneration after the next handoff records the",
     "previous hash(es). Missing recorded information is unknown.",
     "",

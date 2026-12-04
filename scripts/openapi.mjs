@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { ROUTES, WIRE_ROUTES, WIRE_SCHEMAS, IDEMPOTENCY_KEY_HEADER } from "@bark/api";
 import { breakingChanges, changelogCovers, contractDigest } from "./openapi-compat.mjs";
+import { resolveBaseRef } from "./base-ref.mjs";
 
 const readJSON = path => JSON.parse(readFileSync(path, "utf8"));
 const ref = name => ({ $ref: "#/components/schemas/" + name });
@@ -197,18 +198,19 @@ function gitRead(refName) {
   throw new Error("cannot read committed OpenAPI document at " + refName);
 }
 function baselineRefs() {
-  const refs = ["HEAD"];
+  const baseRef = resolveBaseRef();
+  const refs = new Map([["HEAD", "HEAD"], [baseRef.commit, baseRef.name]]);
   // CI compares the full PR/push range, not the freshly committed generated file alone.
   if (process.env.GITHUB_EVENT_PATH) {
     const event = readJSON(process.env.GITHUB_EVENT_PATH);
     const base = event.pull_request?.base?.sha ?? event.before;
-    if (base && !/^0+$/.test(base)) refs.push(base);
+    if (base && !/^0+$/.test(base) && !refs.has(base)) refs.set(base, base);
   } else {
     // A local committed schema update must not make a missing changelog entry disappear.
     const changed = spawnSync("git", ["diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD", "--", "docs/openapi.json"], { encoding: "utf8" });
-    if (changed.status === 0 && changed.stdout.trim()) refs.push("HEAD^");
+    if (changed.status === 0 && changed.stdout.trim()) refs.set("HEAD^", "HEAD^");
   }
-  return [...new Set(refs)];
+  return refs;
 }
 
 function main() {
@@ -223,12 +225,12 @@ function main() {
   }
   const changelog = readFileSync("docs/api-changelog.md", "utf8");
   const problems = [];
-  for (const baseline of baselineRefs()) {
+  for (const [baseline, name] of baselineRefs()) {
     const previous = gitRead(baseline);
     if (previous) {
       const changes = breakingChanges(previous, doc);
       if (changes.length && !changelogCovers(previous, doc, changelog)) problems.push(
-        "breaking changes against " + baseline + ":\n  " + changes.join("\n  ") +
+        "breaking changes against " + name + ":\n  " + changes.join("\n  ") +
         "\nReview and add a changelog entry with:\n- Contract: " + contractDigest(previous) + " -> " + contractDigest(doc));
     }
   }
