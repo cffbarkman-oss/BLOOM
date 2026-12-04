@@ -5,13 +5,13 @@ import {initializeProjectControls} from './project-controls.js';
 import {initializeLibrary} from './library-ui.js';
 import {commonStudies,additionalStudies,studySegments} from './common-studies.mjs';
 import {PRESENTATION_BYTES,newDrawings,changeDrawing,duplicateDrawing,presentation,parsePresentation,validatePresentation,restoreDrawings,logicalAtTime,timeAtLogical,coordinateAtLogical,logicalAtCoordinate,formatPriceUnits} from './presentation.mjs';
-import {fixture,aggregate,sma,roc,markers,events,PRICE_SCALE} from './data.mjs';
+import {fixture,aggregate,sma,roc,events,PRICE_SCALE} from './data.mjs';
 let libraryUI=null,viewUI=null;
 let drawingState=newDrawings(),pickTarget=null,annotationFrame=null,projections=[],presentationWork=Promise.resolve(),presentationIntent=0,geometryFrame=null,disposed=false;
 const STORAGE_KEY='bark.local-chart.presentation.v1';
 const project=location.pathname==='/project-pane'?window.projectChartContext:null;
 if(location.pathname==='/project-pane'&&!project?.projection?.bars)throw Error('BOUND_PROJECT_DATASET_REQUIRED');
-const chartMarkers=project?()=>[]:markers;
+const chartMarkers=project?()=>[]:(minutes,buckets)=>snapMarkers(events,minutes,buckets);
 const devicePane=['a','b','c','d','e','f','g','h'].some(id=>location.pathname==='/pane-'+id);
 const L=window.LightweightCharts;if(!L)throw Error('VERIFIED_LOCAL_RENDERER_REQUIRED');
 const $=id=>document.getElementById(id),source=project?project.projection.bars:fixture();let interval=1,current,ma,momentum,common,additional,emaLines=[],rsiLines=[],bandLines=[],macdLines=[],signalLines=[],rendered=Promise.resolve();
@@ -214,6 +214,50 @@ function evaluateLogScale(requestedMode, values) {
 	return {mode: LINEAR_MODE, refused: true, reason: NON_POSITIVE_REASON, offending: {count, firstIndex, min}};
 }
 // END log-scale-guard
+// BEGIN time-resolution (mirrors time-resolution.mjs; time-resolution.test.mjs fails if this block drifts)
+const SOURCE_RESOLUTION_SECONDS = 60;
+const SUPPORTED_INTERVALS = Object.freeze([1, 5, 15]);
+
+// CH03: the source is 1-minute bars with whole-second UNIX times. Nothing finer than the source exists, so nothing finer is ever
+// served: a finer (or otherwise unsupported) interval is refused with a named reason, never interpolated, repeated or forward-filled.
+function resolveInterval(requested) {
+	const base = {sourceResolutionSeconds: SOURCE_RESOLUTION_SECONDS, requested};
+	if (typeof requested !== 'number' || !Number.isFinite(requested)) return {...base, applied: null, refused: true, reason: 'INTERVAL_NOT_FINITE_NUMBER'};
+	if (requested * 60 < SOURCE_RESOLUTION_SECONDS) return {...base, applied: null, refused: true, reason: 'INTERVAL_FINER_THAN_SOURCE'};
+	if (!SUPPORTED_INTERVALS.includes(requested)) return {...base, applied: null, refused: true, reason: 'SUPPORTED_FIXTURE_INTERVAL'};
+	return {...base, applied: requested, refused: false, reason: null};
+}
+
+// A bar time is never rounded, truncated or snapped into acceptance: it is already a whole-minute UNIX second, or it is rejected by name.
+function validateBarTimes(bars) {
+	if (!Array.isArray(bars)) throw Error('BARS_REQUIRED');
+	let previous = -Infinity;
+	for (const bar of bars) {
+		const time = bar === null || typeof bar !== 'object' ? undefined : bar.time;
+		if (typeof time !== 'number' || !Number.isFinite(time)) throw Error('BAR_TIME_NOT_FINITE');
+		if (!Number.isInteger(time)) throw Error('SUBSECOND_BAR_TIME_REJECTED');
+		if (!Number.isSafeInteger(time)) throw Error('BAR_TIME_NOT_SAFE_INTEGER');
+		if (time === previous) throw Error('DUPLICATE_BAR_TIME');
+		if (time < previous) throw Error('BAR_TIME_NOT_INCREASING');
+		if (time % SOURCE_RESOLUTION_SECONDS !== 0) throw Error('BAR_TIME_NOT_SOURCE_ALIGNED');
+		previous = time;
+	}
+	return bars;
+}
+
+// Markers snap only onto buckets that exist in the aggregated rows. An event whose bucket has no real source bar is omitted, never invented.
+function snapMarkers(events, minutes, buckets) {
+	const resolved = resolveInterval(minutes);
+	if (resolved.refused) throw Error(resolved.reason);
+	if (!Array.isArray(events) || !Array.isArray(buckets)) throw Error('MARKER_BUCKETS_REQUIRED');
+	const width = minutes * 60, present = new Set(buckets.map(bucket => bucket.time));
+	return events.map(event => {
+		if (typeof event.time !== 'number' || !Number.isFinite(event.time)) throw Error('EVENT_TIME_NOT_FINITE');
+		if (!Number.isInteger(event.time)) throw Error('SUBSECOND_EVENT_TIME_REJECTED');
+		return {...event, time: Math.floor(event.time / width) * width};
+	}).filter(marker => present.has(marker.time));
+}
+// END time-resolution
 // Transient per-mounted-chart display clock only: display strings change, canonical UTC data, drawings, anchors and saved bytes never do.
 // Memory only (no storage, not in presentation/current-view), resets to UTC on reload. The control stays disabled until charts exist.
 const localZone=detectLocalZone();
@@ -257,9 +301,11 @@ function renderRows(){
 }
 function renderTimeText(){
  if(!current)return;
- $('summary').textContent=`${current.length} synthetic ${interval}-minute bars · ${time(source[0].time)} – ${time(source.at(-1).time)} · generated offline`;
+ $('summary').textContent=`${current.length} synthetic ${interval}-minute bars from ${SOURCE_RESOLUTION_SECONDS/60}-minute source data, no finer history · ${time(source[0].time)} – ${time(source.at(-1).time)} · generated offline`;
 }
 // CH03: log scale is only applied when every rendered price is finite and > 0. The select keeps the user's request ('log') so saved presentation/current-view bytes round-trip unchanged; only the renderer is refused.
+let intervalResolutionState={sourceResolutionSeconds:SOURCE_RESOLUTION_SECONDS,requested:1,applied:1,refused:false,reason:null};
+const intervalResolutionStatus=document.createElement('p');intervalResolutionStatus.id='interval-resolution-status';intervalResolutionStatus.className='study-note';intervalResolutionStatus.setAttribute('role','status');intervalResolutionStatus.setAttribute('aria-live','polite');intervalResolutionStatus.hidden=true;$('interval').closest('.controls').after(intervalResolutionStatus);
 let logScaleState={requested:'normal',applied:'linear',refused:false,reason:null};
 const logScaleStatus=document.createElement('p');logScaleStatus.id='log-scale-status';logScaleStatus.className='study-note';logScaleStatus.setAttribute('role','status');logScaleStatus.setAttribute('aria-live','polite');logScaleStatus.hidden=true;$('scale').closest('.controls').after(logScaleStatus);
 function logScaleMessage(guard){return guard.offending?`Log scale unavailable: data contains zero, negative or non-finite prices (${guard.offending.count} value${guard.offending.count===1?'':'s'}, first at row ${guard.offending.firstIndex+1}). Showing linear.`:`Log scale unavailable: ${guard.reason}. Showing linear.`;}
@@ -268,9 +314,15 @@ function setPriceScaleMode(guard){chart.priceScale('right').applyOptions({mode:g
 function refresh(preserveWindow=false){
  // Only manual display edits of the same interval retain the transient horizontal view.
  // Initial/load/profile/interval paths keep deliberate Fit semantics and no viewport is persisted.
+ // CH03: bar times are validated by name (no sub-second, duplicate, out-of-order or unaligned time), and an interval finer than (or unsupported by) the 1-minute source is refused; it is never upsampled, interpolated or forward-filled. The last served interval stays applied.
+ validateBarTimes(source);
+ const requestedInterval=Number($('interval').value),resolved=resolveInterval(requestedInterval);
+ intervalResolutionState={sourceResolutionSeconds:SOURCE_RESOLUTION_SECONDS,requested:requestedInterval,applied:resolved.refused?interval:resolved.applied,refused:resolved.refused,reason:resolved.reason};
+ intervalResolutionStatus.textContent=resolved.refused?`Interval unavailable at this resolution: source data is ${SOURCE_RESOLUTION_SECONDS/60}-minute, so ${Number.isFinite(requestedInterval)?'a '+requestedInterval+'-minute':'the requested'} interval cannot be shown (${resolved.reason}). Keeping ${interval}-minute.`:'';intervalResolutionStatus.hidden=!resolved.refused;
+ if(resolved.refused)$('interval').value=String(interval);
  const keepWindow=preserveWindow&&current&&Number($('interval').value)===interval;
  selectPriceSeries($('price-view').value);
- interval=Number($('interval').value);current=aggregate(source,interval);ma=sma(current);momentum=roc(current);common=commonStudies(current,{interval});additional=additionalStudies(current,{interval});
+ interval=intervalResolutionState.applied;current=aggregate(source,interval);ma=sma(current);momentum=roc(current);common=commonStudies(current,{interval});additional=additionalStudies(current,{interval});
  const priceRows=current.map(b=>{const color=b.close>b.open?'#74bd96':b.close<b.open?'#bd8289':'#b9b2a8';return {time:b.time,open:b.open/PRICE_SCALE,high:b.high/PRICE_SCALE,low:b.low/PRICE_SCALE,close:b.close/PRICE_SCALE,color,borderColor:color,wickColor:color};});
  // Decide before any data or mode change: a refused log request never reaches the renderer, and data never enters a log scale that is not already known-valid.
  const guard=guardLogScale($('scale').value,priceRows);if(guard.mode!=='log')setPriceScaleMode(guard);
@@ -282,11 +334,11 @@ function refresh(preserveWindow=false){
  emaLines=updateStudyLines(chart,emaLines,common.ema,$('ema').checked,'#b9b2a8');rsiLines=updateStudyLines(rchart,rsiLines,common.rsi,$('rsi').checked,'#d6ba89');$('rsi-section').hidden=!$('rsi').checked;
  for(const line of bandLines)chart.removeSeries(line);bandLines=[];for(const key of ['bandLower','bandMiddle','bandUpper'])bandLines.push(...updateStudyLines(chart,[],additional[key],$('bollinger').checked,key==='bandMiddle'?'#b9b2a8':'#d6ba89',1));
  macdTimeDomain.setData(observedTimes);macdLines=updateStudyLines(dchart,macdLines,additional.macd,$('macd').checked,'#b9b2a8');signalLines=updateStudyLines(dchart,signalLines,additional.macdSignal,$('macd').checked,'#d6ba89');histogram.setData($('macd').checked?additional.macdHistogram.map(p=>p.value===undefined?{time:p.time}:{time:p.time,value:p.value}):[]);$('macd-section').hidden=!$('macd').checked;
- mark.setMarkers(chartMarkers(interval).map(e=>({time:e.time,position:'aboveBar',color:'#d6ba89',shape:e.kind==='launch'?'circle':'arrowDown',text:e.text})));
+ mark.setMarkers(chartMarkers(interval,current).map(e=>({time:e.time,position:'aboveBar',color:'#d6ba89',shape:e.kind==='launch'?'circle':'arrowDown',text:e.text})));
  $('latest').textContent=formatted(source.at(-1).close);renderTimeText();
  $('row-count').textContent=`${current.length} rows`;
  renderRows();
- $('table-caption').textContent=`Generated ${interval}-minute OHLC in ${project?project.context.instrument.quote.displaySymbol:'MOCK-Q'}, volume in synthetic ${project?project.context.instrument.base.displaySymbol:'base'} units. SMA/ROC and optional EMA/RSI/Bollinger/MACD need full disclosed warm-up. New-study values are available here even when their plots are off.`;
+ $('table-caption').textContent=`Generated ${interval}-minute OHLC aggregated only from real ${SOURCE_RESOLUTION_SECONDS/60}-minute source bars (no interpolated or sub-minute rows) in ${project?project.context.instrument.quote.displaySymbol:'MOCK-Q'}, volume in synthetic ${project?project.context.instrument.base.displaySymbol:'base'} units. SMA/ROC and optional EMA/RSI/Bollinger/MACD need full disclosed warm-up. New-study values are available here even when their plots are off.`;
  $('study-status').textContent=`EMA10: ${common.ema.filter(p=>p.status==='available').length}/${current.length} available; Wilder RSI14: ${common.rsi.filter(p=>p.status==='available').length}/${current.length} available; Bollinger20: ${additional.bandMiddle.filter(p=>p.status==='available').length}/${current.length}; MACD12/26 line: ${additional.macd.filter(p=>p.status==='available').length}/${current.length}, signal9: ${additional.macdSignal.filter(p=>p.status==='available').length}/${current.length}. Unavailable values are not zero. No trading advice or authority.`;
  // The native time scale already retains same-domain ranges. Re-queuing a captured
  // range here can overwrite a wheel/pan received before the renderer's next frame.
@@ -302,7 +354,7 @@ function renderEvents(){$('events').innerHTML=eventDisplayItems(project?[]:event
 renderEvents();
 $('display-clock').addEventListener('change',()=>clock.select($('display-clock').value===LOCAL_MODE?LOCAL_MODE:'utc'));
 const observer=new ResizeObserver(()=>{resize();schedule();});observer.observe($('chart'));
-window.chartStudy={ready:false,whenSettled,snapshot:()=>({projectBinding:project?structuredClone(project.binding):null,plotGeometry:plotGeometry(),interval,rows:current.length,volume:current.reduce((s,b)=>s+b.volume,0),smaVisible:$('sma').checked,rocVisible:$('roc').checked,scale:$('scale').value,logScale:structuredClone(logScaleState),markers:chartMarkers(interval),priceView:activePriceView,priceSeriesType:candles.seriesType(),priceSeriesOrder:candles.seriesOrder(),priceFormatSample:candles.priceFormatter().format(source.at(-1).close/PRICE_SCALE),renderedMarkers:mark.markers(),candles:candles.data(),volumeBars:volume.data(),flatSamples:current.filter(b=>b.close===b.open).map(b=>{const r=$('chart').getBoundingClientRect();return {time:b.time,x:r.x+chart.timeScale().timeToCoordinate(b.time),wickY:r.y+candles.priceToCoordinate((b.high+b.open)/2/PRICE_SCALE),volumeY:r.y+volume.priceToCoordinate(b.volume/2)};}),sma:ma,roc:momentum,common:structuredClone(common),additional:structuredClone(additional),bollingerVisible:$('bollinger').checked,macdVisible:$('macd').checked,bandSegments:bandLines.map(line=>line.data()),macdSegments:macdLines.map(line=>line.data()),signalSegments:signalLines.map(line=>line.data()),histogram:histogram.data(),macdRange:dchart.timeScale().getVisibleLogicalRange(),macdFirstObservedIndex:dchart.timeScale().timeToIndex(current[0].time,false),macdTimeDomainHidden:!macdTimeDomain.options().visible,domainCarriers:[['roc',rocTimeDomain],['rsi',rsiTimeDomain],['macd',macdTimeDomain]].map(([name,line])=>({name,hidden:!line.options().visible,autoscaleExcluded:line.options().autoscaleInfoProvider()===null,points:line.data()})),emaVisible:$('ema').checked,rsiVisible:$('rsi').checked,emaSegments:emaLines.map(line=>line.data()),rsiSegments:rsiLines.map(line=>line.data()),rsiRange:rchart.timeScale().getVisibleLogicalRange(),rsiFirstObservedIndex:rchart.timeScale().timeToIndex(current[0].time,false),rsiFirstValueIndex:common.rsi.find(p=>p.status==='available')?rchart.timeScale().timeToIndex(common.rsi.find(p=>p.status==='available').time,false):null,range:chart.timeScale().getVisibleLogicalRange(),library:L.version(),presentation:currentPresentation(),drawingProjections:structuredClone(projections),anchorRoundTrips:projections.map(d=>({id:d.id,anchors:d.anchors.map((a,i)=>{const point=d.points[i];return {original:a,time:point?timeAtLogical(logicalAtCoordinate(point.x,i=>chart.timeScale().logicalToCoordinate(i)),current,interval,bounds):null,priceUnits:point?candles.coordinateToPrice(point.y)*PRICE_SCALE:null};})}))}),dispose:()=>{disposed=true;for(const c of [chart,mchart,rchart,dchart])c.timeScale().unsubscribeSizeChange(queueGeometry);if(geometryFrame!==null)cancelAnimationFrame(geometryFrame);if(annotationFrame!==null)cancelAnimationFrame(annotationFrame);observer.disconnect();chart.remove();mchart.remove();rchart.remove();dchart.remove();}};
+window.chartStudy={ready:false,whenSettled,snapshot:()=>({projectBinding:project?structuredClone(project.binding):null,plotGeometry:plotGeometry(),interval,sourceResolutionSeconds:SOURCE_RESOLUTION_SECONDS,intervalResolution:structuredClone(intervalResolutionState),rows:current.length,volume:current.reduce((s,b)=>s+b.volume,0),smaVisible:$('sma').checked,rocVisible:$('roc').checked,scale:$('scale').value,logScale:structuredClone(logScaleState),markers:chartMarkers(interval,current),priceView:activePriceView,priceSeriesType:candles.seriesType(),priceSeriesOrder:candles.seriesOrder(),priceFormatSample:candles.priceFormatter().format(source.at(-1).close/PRICE_SCALE),renderedMarkers:mark.markers(),candles:candles.data(),volumeBars:volume.data(),flatSamples:current.filter(b=>b.close===b.open).map(b=>{const r=$('chart').getBoundingClientRect();return {time:b.time,x:r.x+chart.timeScale().timeToCoordinate(b.time),wickY:r.y+candles.priceToCoordinate((b.high+b.open)/2/PRICE_SCALE),volumeY:r.y+volume.priceToCoordinate(b.volume/2)};}),sma:ma,roc:momentum,common:structuredClone(common),additional:structuredClone(additional),bollingerVisible:$('bollinger').checked,macdVisible:$('macd').checked,bandSegments:bandLines.map(line=>line.data()),macdSegments:macdLines.map(line=>line.data()),signalSegments:signalLines.map(line=>line.data()),histogram:histogram.data(),macdRange:dchart.timeScale().getVisibleLogicalRange(),macdFirstObservedIndex:dchart.timeScale().timeToIndex(current[0].time,false),macdTimeDomainHidden:!macdTimeDomain.options().visible,domainCarriers:[['roc',rocTimeDomain],['rsi',rsiTimeDomain],['macd',macdTimeDomain]].map(([name,line])=>({name,hidden:!line.options().visible,autoscaleExcluded:line.options().autoscaleInfoProvider()===null,points:line.data()})),emaVisible:$('ema').checked,rsiVisible:$('rsi').checked,emaSegments:emaLines.map(line=>line.data()),rsiSegments:rsiLines.map(line=>line.data()),rsiRange:rchart.timeScale().getVisibleLogicalRange(),rsiFirstObservedIndex:rchart.timeScale().timeToIndex(current[0].time,false),rsiFirstValueIndex:common.rsi.find(p=>p.status==='available')?rchart.timeScale().timeToIndex(common.rsi.find(p=>p.status==='available').time,false):null,range:chart.timeScale().getVisibleLogicalRange(),library:L.version(),presentation:currentPresentation(),drawingProjections:structuredClone(projections),anchorRoundTrips:projections.map(d=>({id:d.id,anchors:d.anchors.map((a,i)=>{const point=d.points[i];return {original:a,time:point?timeAtLogical(logicalAtCoordinate(point.x,i=>chart.timeScale().logicalToCoordinate(i)),current,interval,bounds):null,priceUnits:point?candles.coordinateToPrice(point.y)*PRICE_SCALE:null};})}))}),dispose:()=>{disposed=true;for(const c of [chart,mchart,rchart,dchart])c.timeScale().unsubscribeSizeChange(queueGeometry);if(geometryFrame!==null)cancelAnimationFrame(geometryFrame);if(annotationFrame!==null)cancelAnimationFrame(annotationFrame);observer.disconnect();chart.remove();mchart.remove();rchart.remove();dchart.remove();}};
 const startupIntent=presentationIntent;initializeAnnotations();await refresh();if(!devicePane&&!project&&startupIntent===presentationIntent)try{const saved=localStorage.getItem(STORAGE_KEY);if(saved!==null)await applyPresentation(parsePresentation(saved,bounds),'Restored same-origin browser presentation.',startupIntent);}catch(error){if(startupIntent===presentationIntent)drawingNotice('Saved presentation unavailable or invalid; current view retained. '+error.message,true);}if(!devicePane&&!project)libraryUI=initializeLibrary({bounds,current:currentPresentation,intent:()=>presentationIntent,invalidate:invalidatePresentation,apply:(value,message,generation)=>{presentationWork=applyPresentation(value,message,generation);return presentationWork;}});if(devicePane){document.body.classList.add('device-pane');$('save-presentation').disabled=true;$('restore-presentation').disabled=true;document.querySelector('.named-library').hidden=true;document.querySelector('.presentation-controls>p').textContent='Workspace pane: use the outer device Save to preserve settings. Export/import below still uses the unchanged single-chart v1–v5 presentation format. No legacy key is written here.';window.chartWorkspacePane=Object.freeze({compact:value=>{if(typeof value!=='boolean')throw Error('EXPLICIT_COMPACT_MODE_REQUIRED');document.body.classList.toggle('workspace-compact',value);resize();schedule();},claim:()=>invalidatePresentation(),read:()=>({text:JSON.stringify(currentPresentation()),intent:presentationIntent}),apply:(text,expectedIntent)=>{if(expectedIntent!==presentationIntent)throw Error('PANE_INTENT_CHANGED');const valid=parsePresentation(text,bounds),mine=invalidatePresentation();presentationWork=applyPresentation(valid,'Workspace presentation applied; legacy saves unchanged.',mine);presentationWork.catch(()=>drawingNotice('Workspace rendering unavailable; inspect the existing settings before continuing.',true));return {text:JSON.stringify(currentPresentation()),intent:mine};},settle:whenSettled,readView:readCurrentView,checkpoint:()=>{const prior=workingView();return expected=>restoreWorkingView(prior,expected);},flushView:()=>{chart.takeScreenshot();},checkView:text=>{const v=validateCurrentView(JSON.parse(text),viewSource,bounds,'single');checkWindow(v.windows);return true;},applyView:(text,expectedIntent)=>{if(expectedIntent!==presentationIntent)throw Error('PANE_INTENT_CHANGED');const mine=invalidatePresentation();presentationWork=beginCurrentView(JSON.parse(text),'Reviewed current view applied; legacy saves unchanged.',mine);presentationWork.catch(()=>drawingNotice('Current view unavailable. Review the retained settings.',true));return {intent:mine};}});}if(!devicePane)viewUI=mountCurrentViews({host:document.querySelector('main'),bounds,source:viewSource,kind:'single',current:readCurrentView,intent:()=>presentationIntent,invalidate:invalidatePresentation,apply:applyCurrentView,prepareCapture:()=>{chart.takeScreenshot();}});window.chartCurrentViews=Object.freeze({get key(){return viewUI?.key??null;},read:readCurrentView,snapshot:()=>viewUI?.snapshot()??null});window.chartStudy.ready=true;clock.markReady();
 
 function invalidatePresentation(){presentationIntent++;if(devicePane||project)window.dispatchEvent(new Event('barkpresentationchange'));libraryUI?.changed();viewUI?.changed();presentationWork=Promise.resolve();return presentationIntent;}
