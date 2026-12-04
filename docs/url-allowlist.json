@@ -84,6 +84,26 @@
       "host": "arkm.com",
       "reason": "Arkham's public API guide cited in docs/recon/arkham-intel-api.md",
       "namedIn": "docs/recon/arkham-intel-api.md"
+    },
+    {
+      "host": "solana.com",
+      "reason": "official Solana RPC simulation contract referenced by the security audit",
+      "namedIn": "docs/audit/2026-12-AUDIT.md"
+    },
+    {
+      "host": "example.invalid",
+      "reason": "reserved, non-resolving placeholder for offline audit fixtures and community markup examples",
+      "namedIn": "docs/community.md"
+    },
+    {
+      "host": "www.rfc-editor.org",
+      "reason": "HTTP Semantics RFC 9110 cited in the security audit",
+      "namedIn": "docs/audit/2026-12-AUDIT.md"
+    },
+    {
+      "host": "raw.githubusercontent.com",
+      "reason": "commit-pinned pump-public-docs IDL cited by the audit fix review",
+      "namedIn": "docs/audit/2026-12-FIX-REVIEW.md"
     }
   ]
 }

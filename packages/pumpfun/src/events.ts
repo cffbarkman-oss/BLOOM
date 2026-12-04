@@ -4,22 +4,80 @@ import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
 /**
  * Anchor event decoders.
  *
- * Historical captures have a 383-byte sell body and a 382-byte buy body
- * (the only difference is one character in ixName). BR-2026-12-01-015
- * reports the appended block0_fee field. The fixtures check known lengths,
- * and unknown bytes beyond the decoded fields are retained.
+ * Historical extended-layout captures have a 383-byte sell body and a
+ * 382-byte buy body (the only difference is one character in ixName).
+ * BR-2026-12-01-015 reports the appended block0_fee field. The fixtures
+ * check known lengths, and unknown bytes beyond decoded fields are retained.
  *
  * Two traps this module exists to avoid:
  *
- * 1. Offset 153 used to be a fee *amount*. It is now fee_basis_points. Code
- *    written from the old spec reports a 95-lamport fee on every trade.
+ * 1. Offset 153 is fee_basis_points, not a fee *amount*, in both supported layouts.
+ *    Code reading that slot as an amount reports a 95-lamport fee on every trade.
  * 2. The event carries both SOL and quote reserve pairs. For a SOL-quoted
  *    curve they are equal; for a USDC-quoted curve they are not, and using the
  *    SOL pair would report the wrong price.
  */
 
-export const TRADE_EVENT_V1_BODY_LENGTH = 161;
-// Minimum fixed prefix through creator_fee_unclaimed (empty string/vector).
+/**
+ * Historical TradeEvent from the pinned May 8, 2025 IDL (excluding the
+ * 8-byte discriminator):
+ * https://github.com/pump-fun/pump-public-docs/blob/e2b66e4fce2fc130955912315167dc41e56956ad/idl/pump.json#L2863
+ *
+ * Field                     Borsh type      Bytes
+ * mint                      pubkey              32
+ * sol_amount                u64                  8
+ * token_amount              u64                  8
+ * is_buy                    bool                 1
+ * user                      pubkey              32
+ * timestamp                 i64                  8
+ * virtual_sol_reserves      u64                  8
+ * virtual_token_reserves    u64                  8
+ * real_sol_reserves         u64                  8
+ * real_token_reserves       u64                  8
+ * fee_recipient             pubkey              32
+ * fee_basis_points          u64                  8
+ * fee                       u64                  8
+ * creator                   pubkey              32
+ * creator_fee_basis_points  u64                  8
+ * creator_fee               u64                  8
+ * -----------------------------------------------
+ * v1 total                                      217
+ */
+export const TRADE_EVENT_V1_BODY_LENGTH = 217;
+
+/**
+ * The pinned May 2025 IDL ends at creator_fee. The later extension below is
+ * documented in docs/pumpfun.md and checked by the extended-layout fixtures.
+ * Its minimum assumes an empty ix_name and an empty shareholders vector.
+ *
+ * Field                     Borsh type      Bytes (minimum)
+ * v1 prefix                                     217
+ * track_volume              bool                 1
+ * total_unclaimed_tokens    u64                  8
+ * total_claimed_tokens      u64                  8
+ * current_sol_volume        u64                  8
+ * last_update_timestamp     i64                  8
+ * ix_name                   string               4 + UTF-8 byte length
+ * mayhem_mode               bool                 1
+ * cashback_fee_basis_points u64                  8
+ * cashback                  u64                  8
+ * buyback_fee_basis_points  u64                  8
+ * buyback_fee               u64                  8
+ * shareholders              vec<(pubkey,u16)>    4 + 34 per shareholder
+ * quote_mint                pubkey              32
+ * quote_amount              u64                  8
+ * virtual_quote_reserves    u64                  8
+ * real_quote_reserves       u64                  8
+ * holder_rewards_bps        u64                  8
+ * holder_rewards            u64                  8
+ * creator_fee_unclaimed     u64                  8
+ * -----------------------------------------------
+ * v2 minimum                                    371
+ *
+ * 375 is the minimum through creator_fee_unclaimed only for "sell" with
+ * no shareholders; "buy" takes 374. Optional quote_transfer_fee and
+ * block0_fee each add eight bytes when present.
+ */
 export const TRADE_EVENT_V2_MIN_BODY_LENGTH = 371;
 
 export interface TradeEventBase {
@@ -38,7 +96,7 @@ export interface TradeEventBase {
   feeRecipient: PublicKey;
 }
 
-/** Legacy 161-byte payload: everything after creatorFee did not exist yet. */
+/** Legacy 217-byte body, projected onto the original v1 interface. */
 export interface TradeEventV1 extends TradeEventBase {
   layout: "v1";
   feeAmount: bigint;
@@ -136,7 +194,9 @@ function readOptionalU64(reader: ByteReader, field: string): bigint | null {
  * Decodes a TradeEvent payload including its 8-byte discriminator.
  *
  * Layout is selected from the payload length so historical and current
- * transactions decode through one call site.
+ * transactions decode through one call site. The shared discriminator and
+ * length alone cannot distinguish an exact historical body from a truncated
+ * newer event of the same size.
  */
 export function decodeTradeEvent(data: Uint8Array): TradeEvent {
   if (!matchesDiscriminator(data, DISCRIMINATORS.tradeEvent)) {
@@ -149,7 +209,10 @@ export function decodeTradeEvent(data: Uint8Array): TradeEvent {
   const bodyLength = data.length - 8;
 
   if (bodyLength === TRADE_EVENT_V1_BODY_LENGTH) {
-    return { ...base, layout: "v1", feeAmount: reader.u64(), creatorFee: reader.u64() };
+    reader.skip(8); // fee_basis_points
+    const feeAmount = reader.u64();
+    reader.skip(32 + 8); // creator and creator_fee_basis_points
+    return { ...base, layout: "v1", feeAmount, creatorFee: reader.u64() };
   }
 
   if (bodyLength < TRADE_EVENT_V2_MIN_BODY_LENGTH) {

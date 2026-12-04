@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { eventId } from "@bark/stream";
 import {
   createVenueRegistry, discover, FixtureReplaySource, projectEvents,
   type FixtureEvent, type Observation, type Observed, type VenueDefinition,
@@ -310,7 +309,7 @@ test("last observed trade follows chain slot/index, retaining exact quantities a
       : {type: "trade", baseSize, quoteSize: amounts[amounts.length - 1 - i]!},
     // Timestamps need not increase with chain order or replay order.
     {blockTime: blockTime(140 - i), observedAt: time(blockTime(150 - i)),
-      ...(i === 0 ? {pool: PUMP_POOL} : {}), ...(i === 3 ? {index: 1, id: eventId("trade-" + i, 1)} : {})}));
+      ...(i === 0 ? {pool: PUMP_POOL} : {}), ...(i === 3 ? {index: 1} : {})}));
   const model = replay([...trades].reverse());
   const track = model.projects.get(trades[0]!.projectId)!.confirmed;
   const history = expectObserved(track.tradeHistory, trades[3]!).value;

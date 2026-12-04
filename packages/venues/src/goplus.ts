@@ -16,7 +16,8 @@ import { JsonHttpClient } from "./http.js";
  */
 
 export interface AuthorityStatus {
-  status: string;
+  /** 0 = revoked, 1 = active, unknown = no valid provider status. */
+  status: "0" | "1" | "unknown";
   authority: string[];
 }
 
@@ -24,7 +25,9 @@ export interface TokenSecurity {
   mint: string;
   name: string | null;
   symbol: string | null;
-  totalSupply: bigint | null;
+  /** Exact provider-reported supply: bigint for whole amounts, decimal string for
+   * fractional amounts, null if unknown or invalid. No base-unit scale is assumed. */
+  totalSupply: bigint | string | null;
   holderCount: number | null;
   /** Mint authority present means supply can still be inflated. */
   mintable: AuthorityStatus;
@@ -45,21 +48,21 @@ export interface TokenSecurity {
 export interface SecurityFactor {
   id: string;
   label: string;
-  /** 0 = benign, 1 = maximal concern. */
-  severity: number;
+  /** 0 = benign, 1 = maximal concern, null = unknown. */
+  severity: number | null;
   detail: string;
 }
 
 interface RawSecurity {
-  mintable?: AuthorityStatus;
-  freezable?: AuthorityStatus;
-  closable?: AuthorityStatus;
-  balance_mutable_authority?: AuthorityStatus;
-  metadata_mutable?: AuthorityStatus;
+  mintable?: unknown;
+  freezable?: unknown;
+  closable?: unknown;
+  balance_mutable_authority?: unknown;
+  metadata_mutable?: unknown;
   transfer_fee?: Record<string, unknown>;
   transfer_hook?: unknown[];
   trusted_token?: number;
-  total_supply?: string | number;
+  total_supply?: unknown;
   holder_count?: number | string;
   metadata?: { name?: string; symbol?: string };
 }
@@ -90,7 +93,7 @@ export class GoPlusVenue {
       mint,
       name: record.metadata?.name ?? null,
       symbol: record.metadata?.symbol ?? null,
-      totalSupply: record.total_supply === undefined ? null : BigInt(Math.trunc(Number(record.total_supply))),
+      totalSupply: parseTotalSupply(record.total_supply),
       holderCount:
         record.holder_count === undefined ? null : Number(record.holder_count),
       mintable: normalizeAuthority(record.mintable),
@@ -106,11 +109,29 @@ export class GoPlusVenue {
   }
 }
 
-function normalizeAuthority(value: AuthorityStatus | undefined): AuthorityStatus {
-  if (value === undefined) {
-    return { status: "0", authority: [] };
+function parseTotalSupply(value: unknown): TokenSecurity["totalSupply"] {
+  if (typeof value === "number") {
+    return Number.isSafeInteger(value) && value >= 0 ? BigInt(value) : null;
   }
-  return { status: String(value.status ?? "0"), authority: value.authority ?? [] };
+  if (typeof value !== "string") return null;
+  // GoPlus can report fractional token supplies, without a documented base-unit
+  // scale. Validate decimal text and keep its precision without using Number.
+  const match = /^([0-9]+)(?:\.([0-9]+))?$/.exec(value);
+  if (match === null || match[0] !== value) return null;
+  return match[2] !== undefined && /[1-9]/.test(match[2]) ? value : BigInt(match[1]!);
+}
+
+function normalizeAuthority(value: unknown): AuthorityStatus {
+  if (typeof value !== "object" || value === null) {
+    return { status: "unknown", authority: [] };
+  }
+  const { status, authority } = value as { status?: unknown; authority?: unknown };
+  return {
+    status: status === "0" || status === 0 ? "0" : status === "1" || status === 1 ? "1" : "unknown",
+    authority: Array.isArray(authority)
+      ? authority.filter((address): address is string => typeof address === "string" && address.trim().length > 0)
+      : [],
+  };
 }
 
 /**
@@ -129,16 +150,20 @@ export function securityFactors(security: TokenSecurity): SecurityFactor[] {
     status: AuthorityStatus,
     severity: number,
   ): void => {
-    if (status.status === "1" && status.authority.length > 0) {
+    if (status.status === "1") {
       factors.push({
         id,
         label,
         severity,
-        detail: label + " held by " + status.authority.join(", "),
+        detail: status.authority.length > 0
+          ? label + " held by " + status.authority.join(", ")
+          : label + " is active (address unknown)",
       });
-      return;
+    } else if (status.status === "0") {
+      factors.push({ id, label, severity: 0, detail: label + " is revoked" });
+    } else {
+      factors.push({ id, label, severity: null, detail: label + " status is unknown" });
     }
-    factors.push({ id, label, severity: 0, detail: label + " is revoked" });
   };
 
   authorityFactor("mint-authority", "Mint authority", security.mintable, 1);

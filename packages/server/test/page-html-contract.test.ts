@@ -94,6 +94,9 @@ test("every document-ish route answers with its declared type and the security h
       assert.match(response.headers.get("content-type") ?? "", expectedType, route.path);
       assert.match(response.headers.get("content-security-policy") ?? "", /default-src 'none'/, route.path);
       assert.equal(response.headers.get("x-content-type-options"), "nosniff", route.path);
+      assert.equal(response.headers.get("ratelimit-limit"), String(route.rateLimit.max), route.path);
+      assert.equal(response.headers.get("ratelimit-remaining"), String(route.rateLimit.max - 1), route.path);
+      assert.match(response.headers.get("ratelimit-reset") ?? "", /^\d+$/, route.path);
       const body = await response.text();
       if (route.responseType === "html") {
         assert.match(body, /^<!doctype html>/, route.path);

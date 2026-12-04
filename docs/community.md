@@ -66,7 +66,7 @@ as a new post. A clock moving backward within an author's project/kind denies a
 new post. Limits use stored posts, including suppressed originals, across restart.
 
 Content is plain text plus flat typed markup nodes: `**strong**`, `*emphasis*`,
-backtick code and `[label](https://host/path)`. No HTML output, HTML tags, event
+backtick code and `[label](https://example.invalid/path)`. No HTML output, HTML tags, event
 attributes, entity decoding, script/iframe execution, automatic linkification or
 embeds. Raw angle brackets and unsafe controls are rejected. Unsupported syntax
 is inert text. Link markup requires a literal ASCII HTTPS URL and exact configured

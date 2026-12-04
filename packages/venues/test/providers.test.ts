@@ -89,6 +89,42 @@ test("returns null for an unknown mint instead of throwing", async () => {
   assert.equal(await venue.tokenSecurity("unknown"), null);
 });
 
+test("GoPlus preserves exact whole supplies at and beyond the safe integer boundary", async () => {
+  for (const [input, expected] of [
+    ["0", 0n],
+    [0, 0n],
+    [Number.MAX_SAFE_INTEGER, 9007199254740991n],
+    ["9007199254740991", 9007199254740991n],
+    ["9007199254740992", 9007199254740992n],
+    ["9007199254740993", 9007199254740993n],
+    ["9007199254740993.000", 9007199254740993n],
+  ] as const) {
+    const venue = new GoPlusVenue({ fetch: async () => jsonResponse({ result: { m: { total_supply: input } } }) });
+    const security = await venue.tokenSecurity("m");
+    assert.ok(security !== null);
+    assert.equal(security.totalSupply, expected, String(input));
+  }
+});
+
+test("GoPlus preserves fractional decimal supplies without truncating or scaling them", async () => {
+  const venue = new GoPlusVenue({ fetch: async () => jsonResponse(GOPLUS_TOKEN_SECURITY) });
+  const security = await venue.tokenSecurity(BONK);
+  assert.ok(security !== null);
+  assert.equal(security.totalSupply, "87994357732509.84075");
+});
+
+test("missing or invalid GoPlus supplies remain unknown without losing the security record", async () => {
+  for (const input of [
+    undefined, null, "", " ", "1\n", "NaN", "Infinity", "1e3", "0x10", "-1", "1.2.3",
+    -1, 1.5, Number.MAX_SAFE_INTEGER + 1, true, {}, ["12"],
+  ]) {
+    const venue = new GoPlusVenue({ fetch: async () => jsonResponse({ result: { m: { total_supply: input } } }) });
+    const security = await venue.tokenSecurity("m");
+    assert.ok(security !== null);
+    assert.equal(security.totalSupply, null, JSON.stringify(input));
+  }
+});
+
 test("security factors name each authority separately", async () => {
   const venue = new GoPlusVenue({ fetch: async () => jsonResponse(GOPLUS_TOKEN_SECURITY) });
   const security = await venue.tokenSecurity(BONK);
@@ -120,6 +156,72 @@ test("a live mint authority is a maximal-severity factor with its address", () =
   const mint = factors.find((factor) => factor.id === "mint-authority");
   assert.equal(mint?.severity, 1);
   assert.match(mint?.detail ?? "", /AuthorityAddr111/);
+});
+
+test("missing or invalid GoPlus authority evidence remains unknown", async () => {
+  for (const entry of [undefined, null, {}, { status: null }, { status: "" }, { status: "2" }, { status: ["0"] }, { status: false }]) {
+    const venue = new GoPlusVenue({ fetch: async () => jsonResponse({ result: { m: {
+      mintable: entry,
+      freezable: entry,
+      closable: entry,
+      balance_mutable_authority: entry,
+      metadata_mutable: entry,
+      trusted_token: 1,
+    } } }) });
+    const security = await venue.tokenSecurity("m");
+    assert.ok(security !== null);
+    for (const authority of [security.mintable, security.freezable, security.closable, security.balanceMutable, security.metadataMutable]) {
+      assert.equal(authority.status, "unknown");
+    }
+    const factors = securityFactors(security);
+    assert.equal(factors.length, 4);
+    for (const factor of factors) {
+      assert.equal(factor.severity, null);
+      assert.match(factor.detail, /unknown/i);
+      assert.doesNotMatch(factor.detail, /revoked/i);
+    }
+  }
+});
+
+test("GoPlus active authorities remain risk factors even without an address", async () => {
+  const venue = new GoPlusVenue({ fetch: async () => jsonResponse({ result: { m: {
+    mintable: { status: "1" },
+    freezable: { status: 1, authority: [] },
+    closable: { status: "1", authority: null },
+    balance_mutable_authority: { status: "1", authority: [null, "", " "] },
+    trusted_token: 1,
+  } } }) });
+  const security = await venue.tokenSecurity("m");
+  assert.ok(security !== null);
+  for (const authority of [security.mintable, security.freezable, security.closable, security.balanceMutable]) {
+    assert.deepEqual(authority, { status: "1", authority: [] });
+  }
+  const factors = securityFactors(security);
+  assert.deepEqual(factors.map(({ severity }) => severity), [1, 0.9, 0.8, 0.95]);
+  for (const factor of factors) {
+    assert.match(factor.detail, /active.*address unknown/i);
+  }
+});
+
+test("explicit GoPlus revoked status remains benign", async () => {
+  const venue = new GoPlusVenue({ fetch: async () => jsonResponse({ result: { m: {
+    mintable: { status: "0" },
+    freezable: { status: 0 },
+    closable: { status: "0", authority: [] },
+    balance_mutable_authority: { status: "0", authority: [] },
+    trusted_token: 1,
+  } } }) });
+  const security = await venue.tokenSecurity("m");
+  assert.ok(security !== null);
+  for (const authority of [security.mintable, security.freezable, security.closable, security.balanceMutable]) {
+    assert.equal(authority.status, "0");
+  }
+  const factors = securityFactors(security);
+  assert.equal(factors.length, 4);
+  for (const factor of factors) {
+    assert.equal(factor.severity, 0);
+    assert.match(factor.detail, /revoked/i);
+  }
 });
 
 // --------------------------------------------------------------------- Pyth

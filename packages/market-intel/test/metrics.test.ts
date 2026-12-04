@@ -32,6 +32,55 @@ test("buys and sells are counted separately with volume", () => {
   assert.equal(metrics.price?.last, 3);
 });
 
+test("open and last prices follow block time, not append order", () => {
+  const earlier = trade({ id: "early", blockTime: 10, payload: { price: 1 } });
+  const later = trade({ id: "late", blockTime: 20, payload: { price: 2 } });
+  const events = [later, earlier];
+  const metrics = deriveTokenMetrics(events, MINT);
+  assert.equal(metrics.firstTradeAt, 10);
+  assert.equal(metrics.lastTradeAt, 20);
+  assert.deepEqual(metrics.price, { open: 1, last: 2, high: 2, low: 1 });
+  assert.deepEqual(events, [later, earlier]);
+});
+
+test("a zero opening price is not replaced by the next trade", () => {
+  const metrics = deriveTokenMetrics([
+    trade({ id: "early", blockTime: 10, payload: { price: 0 } }),
+    trade({ id: "late", blockTime: 20, payload: { price: 2 } }),
+  ], MINT);
+  assert.deepEqual(metrics.price, { open: 0, last: 2, high: 2, low: 0 });
+});
+
+test("same-time prices follow deterministic replay order in either append order", () => {
+  const early = trade({ payload: { price: 1 } });
+  const late = trade({ payload: { price: 2 } });
+  const pairs = [
+    [{ ...early, id: "z", slot: 1 }, { ...late, id: "a", slot: 2 }],
+    [{ ...early, id: "z", slot: 1, transactionIndex: 3 }, { ...late, id: "a", slot: 1, transactionIndex: 10 }],
+    [{ ...early, id: "z", slot: 1, transactionIndex: 10 }, { ...late, id: "a", slot: 1 }],
+    [{ ...early, id: "s:2", slot: 1, signature: "s", index: 2 }, { ...late, id: "s:10", slot: 1, signature: "s", index: 10 }],
+    [{ ...early, id: "s:2" }, { ...late, id: "s:10" }],
+    [{ ...early, id: "a:0" }, { ...late, id: "z:0" }],
+  ];
+  for (const [first, last] of pairs) {
+    for (const events of [[first, last], [last, first]]) {
+      assert.deepEqual(deriveTokenMetrics(events, MINT).price, { open: 1, last: 2, high: 2, low: 1 });
+    }
+  }
+});
+
+test("invalid optional slots use the unknown-slot fallback for same-time prices", () => {
+  const known = trade({ id: "z", slot: 2, payload: { price: 1 } });
+  const unknown = trade({ id: "a", payload: { price: 2 } });
+  const laterUnknown = trade({ id: "b", payload: { price: 3 } });
+  for (const slot of [NaN, -Infinity, Infinity, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const invalid = { ...unknown, slot };
+    for (const events of [[known, invalid, laterUnknown], [laterUnknown, invalid, known]]) {
+      assert.deepEqual(deriveTokenMetrics(events, MINT).price, { open: 1, last: 3, high: 3, low: 1 });
+    }
+  }
+});
+
 test("attribution counts what the payload actually carries", () => {
   const metrics = deriveTokenMetrics(
     [
@@ -43,6 +92,67 @@ test("attribution counts what the payload actually carries", () => {
   );
   assert.equal(metrics.attributed, 1);
   assert.equal(metrics.unattributed, 2);
+});
+
+test("malformed trade payloads have no attribution or price statistics", () => {
+  const payloads = [
+    {},
+    undefined,
+    null,
+    { price: "2" },
+    { price: NaN },
+    { price: Infinity },
+    { price: -Infinity },
+    { price: 2, quoteSize: 200 },
+    { price: 2, baseSize: 100, trader: ALICE, side: "buy" },
+    { price: 2, trader: null, side: "buy" },
+    { price: 2, trader: "", side: "buy" },
+    { price: 2, side: "unknown" },
+  ];
+  for (const payload of payloads) {
+    const metrics = deriveTokenMetrics([{ ...trade(), payload }], MINT);
+    assert.deepEqual(metrics, {
+      mint: MINT,
+      trades: 1,
+      buys: 0,
+      sells: 0,
+      volumeQuote: 0n,
+      attributed: 0,
+      unattributed: 0,
+      malformed: 1,
+      uniqueTraders: 0,
+      firstTradeAt: null,
+      lastTradeAt: null,
+      price: null,
+      concentration: null,
+    });
+  }
+});
+
+test("malformed trades are counted separately without skewing usable trade metrics", () => {
+  const valid = [
+    trade({ id: "a", blockTime: 20 }),
+    trade({ id: "b", blockTime: 30, payload: { price: 3, baseSize: 10n, quoteSize: 30n, side: "sell" } }),
+    trade({ id: "c", blockTime: 40, payload: { price: 4 } }),
+  ];
+  const malformed = [
+    trade({ id: "d", blockTime: 10, payload: {} }),
+    trade({ id: "e", blockTime: 50, payload: { price: Infinity, baseSize: 100n, quoteSize: 999n, trader: BOB, side: "buy" } }),
+  ];
+  const usable = deriveTokenMetrics(valid, MINT);
+  assert.equal(usable.attributed, 1);
+  assert.equal(usable.unattributed, 2);
+  const metrics = deriveTokenMetrics([...malformed, ...valid], MINT);
+  assert.deepEqual(metrics, { ...usable, trades: 5, malformed: 2 });
+});
+
+test("invalid trade times do not determine the opening or closing price", () => {
+  const usable = [trade({ id: "valid", blockTime: 20 })];
+  const invalid = [NaN, Infinity, -Infinity, -1, 0].map((blockTime) =>
+    trade({ id: "invalid", blockTime, payload: { price: 999, baseSize: 10n, quoteSize: 9990n } }));
+  const expected = { ...deriveTokenMetrics(usable, MINT), trades: 6, malformed: 5 };
+  assert.deepEqual(deriveTokenMetrics([...invalid, ...usable], MINT), expected);
+  assert.deepEqual(deriveTokenMetrics([...usable, ...invalid], MINT), expected);
 });
 
 test("concentration is computed over net base held per trader", () => {

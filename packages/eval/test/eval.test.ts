@@ -91,6 +91,54 @@ test("splitting untimestamped data is refused rather than approximated", () => {
   assert.throws(() => temporalSplit([sample("a", 1, 0.9)], 100), /timestamp/);
 });
 
+test("invalid timestamps are refused even with valid samples on both sides", () => {
+  for (const at of [NaN, Infinity, -Infinity, null as unknown as number, "2" as unknown as number]) {
+    const series = [sample("a", 0, 0.2, 1), sample("b", 1, 0.8, 2), sample("c", 1, 0.5, at)];
+    assert.throws(() => temporalSplit(series, 2), /timestamp/);
+  }
+});
+
+test("nonfinite split points are refused", () => {
+  const series = [sample("a", 0, 0.2, 1), sample("b", 1, 0.8, 2)];
+  for (const splitAt of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => temporalSplit(series, splitAt), /split point must be finite/);
+    assert.throws(() => assertNoLeakage({ train: series.slice(0, 1), test: series.slice(1), splitAt }), /split point must be finite/);
+  }
+});
+
+test("a temporal split preserves every sample and assigns boundary equality to test", () => {
+  const series = [
+    sample("a", 1, 0.8, 2),
+    sample("b", 0, 0.2, 0),
+    sample("c", 1, 0.5, 2),
+    sample("d", 0, 0.1, 1.5),
+    sample("e", 1, 0.9, 3),
+  ];
+  const split = temporalSplit(series, 2);
+  assert.deepEqual(split.train, [series[1], series[3]]);
+  assert.deepEqual(split.test, [series[0], series[2], series[4]]);
+  assert.equal(split.train.length + split.test.length, series.length);
+  assert.doesNotThrow(() => assertNoLeakage(split));
+  assert.throws(() => assertNoLeakage({ train: [series[0]], test: [series[2]], splitAt: 2 }), /leakage/);
+});
+
+test("the leakage check refuses missing or invalid timestamps on either side", () => {
+  const earlier = sample("a", 0, 0.2, 1);
+  const later = sample("b", 1, 0.8, 2);
+  for (const at of [undefined, NaN, Infinity, -Infinity, null as unknown as number, "2" as unknown as number]) {
+    const invalid = sample("c", 1, 0.5, at);
+    assert.throws(() => assertNoLeakage({ train: [earlier, invalid], test: [later], splitAt: 2 }), /timestamp/);
+    assert.throws(() => assertNoLeakage({ train: [earlier], test: [later, invalid], splitAt: 2 }), /timestamp/);
+  }
+});
+
+test("the leakage check refuses an empty training or test set", () => {
+  const earlier = sample("a", 0, 0.2, 1);
+  const later = sample("b", 1, 0.8, 2);
+  assert.throws(() => assertNoLeakage({ train: [], test: [later], splitAt: 2 }), /empty/);
+  assert.throws(() => assertNoLeakage({ train: [earlier], test: [], splitAt: 2 }), /empty/);
+});
+
 test("the threshold is chosen on training data only", () => {
   const train = [
     sample("a", 1, 0.9), sample("b", 1, 0.8),

@@ -13,5 +13,7 @@
     }
   },
   "files": ["dist"],
-  "dependencies": {}
+  "dependencies": {
+    "@bark/stream": "0.1.0"
+  }
 }

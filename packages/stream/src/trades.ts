@@ -2,21 +2,23 @@
  * The bridge from indexer events to the chart contract.
  *
  * A trade event carries base and quote amounts in different shapes depending on the venue: pump.fun
- * reports lamports and raw token units, a pool swap reports its own accounting. This module is the
+ * reports raw quote and token units, a pool swap reports its own accounting. This module is the
  * single place that normalises them, so a chart cannot show a price computed two different ways.
  */
 
 import type { Trade } from "@bark/chart";
-import type { EventEnvelope } from "./events.js";
+import { orderEvents, type EventEnvelope } from "./events.js";
 
 /** The payload a trade event must carry for a chart to consume it. */
 export interface TradePayload {
-  /** Quote per base unit, already normalised by the venue decoder. */
+  /** Raw quote units per base unit, already normalised by the venue decoder. */
   price: number;
   /** Base units traded, as a bigint to avoid float drift. */
   baseSize: bigint;
-  /** Quote lamports traded. */
+  /** Raw quote units traded (lamports for SOL). */
   quoteSize: bigint;
+  /** Explicit quote token mint, absent for legacy or implicit-quote sources. */
+  quoteMint?: string;
   /** The wallet that traded, when the venue exposes it. Absent means unknown, not zero. */
   trader?: string;
   /** Which side the trader took. Absent means the decoder could not determine it. */
@@ -39,10 +41,11 @@ export function tradeFromEvent(event: EventEnvelope<TradePayload>): Trade {
     price: event.payload.price,
     baseSize: event.payload.baseSize,
     quoteSize: event.payload.quoteSize,
+    ...(event.payload.quoteMint === undefined ? {} : { quoteMint: event.payload.quoteMint }),
   };
 }
 
-/** Converts a batch, dropping non-trade events rather than failing the whole batch. */
+/** Converts a batch in replay order, dropping non-trade events rather than failing the whole batch. */
 export function tradesFromEvents(events: EventEnvelope<TradePayload>[]): Trade[] {
-  return events.filter((e) => e.kind === "trade").map(tradeFromEvent);
+  return orderEvents(events.filter((e) => e.kind === "trade")).map(tradeFromEvent);
 }

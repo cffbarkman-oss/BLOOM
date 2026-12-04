@@ -121,6 +121,11 @@ test("deduplication keeps first observation by event id within a commitment; rep
   const clean = projectEvents(new FixtureReplaySource([first, later]));
   const replayed = projectEvents(new FixtureReplaySource([later, first, duplicate, later, first]));
   assert.deepEqual(replayed, clean);
+  // Legacy records still replay under their exact qualified identity, including mixed-format retries.
+  const legacy = {...first, id: eventId(first.signature, first.index)};
+  assert.equal(first.id, "duplicate:pumpfun:trade:0");
+  assert.deepEqual(prepareReplay([legacy]).events, [first]);
+  assert.deepEqual(projectEvents(new FixtureReplaySource([legacy, duplicate, later])), clean);
   const track = replayed.projects.get(first.projectId)!.confirmed;
   assert.deepEqual(value(track.tradeHistory).map(trade => trade.value.baseSize), [7n, 3n]);
   assert.deepEqual(track.evidenceReferences.map(reference => reference.value.id), [first.id, later.id]);
@@ -152,14 +157,15 @@ test("slot gaps are unknown for each commitment, not filled by another commitmen
   assert.equal(track.risk.status, "unknown");
 });
 
-test("events tied on slot and index have deterministic id order independent of fixture order", () => {
+test("unknown transaction positions use deterministic signature/ordinal replay order, not chain chronology", () => {
   const trade = { type: "trade", baseSize: 1n, quoteSize: 2n } as const;
   const alpha = fixture("a-tie", 11, trade);
   const zeta = fixture("z-tie", 11, trade);
-  const indexed = fixture("a-indexed", 11, trade, { index: 1, id: eventId("a-indexed", 1) });
+  const indexed = fixture("a-indexed", 11, trade, { index: 1 });
   const earlier = fixture("earlier", 10, trade);
   const events = [indexed, zeta, earlier, alpha];
-  const expectedOrder = [earlier.id, alpha.id, zeta.id, indexed.id];
+  // AUD-016: within a slot without transaction positions, signature precedes occurrence ordinal.
+  const expectedOrder = ["earlier:pumpfun:trade:0", "a-indexed:pumpfun:trade:1", "a-tie:pumpfun:trade:0", "z-tie:pumpfun:trade:0"];
   assert.deepEqual(prepareReplay(events).events.map(event => event.id), expectedOrder);
   assert.deepEqual(prepareReplay([...events].reverse()).events.map(event => event.id), expectedOrder);
   const projected = projectEvents(new FixtureReplaySource(events));
@@ -237,9 +243,12 @@ test("fixture replay rejects malformed payload forms without coercing missing or
     ...[-1n, 1, "1", undefined].map(quoteSize => ({...trade, payload: {...trade.payload, quoteSize}})),
     ...[-0.1, NaN, Infinity, "1", null].map(price => ({...trade, payload: {...trade.payload, price}})),
     {...trade, payload: {...trade.payload, side: "unknown"}},
-    {...trade, kind: "launch"}, {...pumpTrade, kind: "launch"},
+    // Keep the envelope id consistent so these still exercise the payload-kind guard, not the identity guard.
+    {...trade, kind: "launch", id: eventId(trade.signature, trade.index, trade.source, "launch")},
+    {...pumpTrade, kind: "launch", id: eventId(pumpTrade.signature, pumpTrade.index, pumpTrade.source, "launch")},
     {...pumpTrade, payload: {...pumpTrade.payload, dataHex: "f"}},
-    {...migration, kind: "trade"}, {...migration, pool: undefined}, {...migration, pool: "curve"},
+    {...migration, kind: "trade", id: eventId(migration.signature, migration.index, migration.source, "trade")},
+    {...migration, pool: undefined}, {...migration, pool: "curve"},
     {...holders, payload: {...holders.payload, snapshotReference: ""}},
     {...holders, payload: {...holders.payload, accounts: null}},
   ];
@@ -270,7 +279,7 @@ test("slot gaps use exact safe-integer endpoints and never expand a large gap in
   const max = Number.MAX_SAFE_INTEGER;
   const first = fixture("zero-slot", 0, {type: "stage", stage: "published"});
   const last = fixture("max-slot-index", 0, {type: "stage", stage: "published"}, {
-    slot: max, index: max, id: eventId("max-slot-index", max),
+    slot: max, index: max,
     blockTime: 8_640_000_000_000,
   });
   const replay = prepareReplay(new FixtureReplaySource([last, first]).read());
@@ -300,7 +309,7 @@ test("bounded replay coverage property: missing slots equal the unobserved in-wi
       Array.from({length: 6}, (_, n) => n).filter(n => (bits & (1 << n)) !== 0)
         .flatMap(n => [0, 1].map(index => fixture("subset-" + n, n + 100,
           {type: "stage", stage: "published"}, {
-            chain, commitment, projectId: chain, index, id: eventId("subset-" + n, index),
+            chain, commitment, projectId: chain, index,
           }))));
     const canonical = prepareReplay(events);
     const retries = events.map(event => ({

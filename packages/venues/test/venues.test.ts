@@ -88,6 +88,49 @@ test("dexscreener picks the deepest solana pair", async () => {
   assert.equal(market?.volume24hUsd, 71_494.16);
 });
 
+test("dexscreener prefers pairs priced in the requested base mint", async () => {
+  const base = DEX_FIXTURE.pairs[0];
+  const reversed = {
+    ...base,
+    baseToken: base.quoteToken,
+    quoteToken: base.baseToken,
+    liquidity: { usd: 200 },
+    priceUsd: "5",
+  };
+  const venue = new DexScreenerVenue({ fetch: async () => jsonResponse({ pairs: [base, reversed] }) });
+  assert.deepEqual(await venue.getToken(BONK), { mint: BONK, name: "Bonk", symbol: "Bonk", decimals: 0 });
+  const market = await venue.getMarket(BONK);
+  assert.equal(market?.mint, BONK);
+  assert.equal(market?.priceUsd, Number(base.priceUsd));
+  assert.equal(market?.liquidityUsd, base.liquidity.usd);
+});
+
+test("dexscreener quote-only pairs retain pair totals but not base-token metrics", async () => {
+  const base = DEX_FIXTURE.pairs[0];
+  const reversed = { ...base, baseToken: base.quoteToken, quoteToken: base.baseToken, priceUsd: "5" };
+  const venue = new DexScreenerVenue({ fetch: async () => jsonResponse({ pairs: [reversed] }) });
+  assert.deepEqual(await venue.getToken(BONK), { mint: BONK, name: "Bonk", symbol: "Bonk", decimals: 0 });
+  const market = await venue.getMarket(BONK);
+  assert.equal(market?.mint, BONK);
+  assert.equal(market?.priceUsd, null);
+  assert.equal(market?.marketCapUsd, null);
+  assert.equal(market?.fdvUsd, null);
+  assert.equal(market?.priceChange24h, null);
+  assert.equal(market?.liquidityUsd, base.liquidity.usd);
+  assert.equal(market?.volume24hUsd, base.volume.h24);
+});
+
+test("dexscreener ignores unrelated, non-Solana and unidentified pairs", async () => {
+  const base = DEX_FIXTURE.pairs[0];
+  const unrelated = { ...base, baseToken: { address: "other", name: "Other", symbol: "OTHER" } };
+  const wrongChain = { ...base, chainId: "ethereum" };
+  const missingQuote = { ...base, quoteToken: null };
+  const missingBaseAddress = { ...base, baseToken: { ...base.baseToken, address: undefined } };
+  const venue = new DexScreenerVenue({ fetch: async () => jsonResponse({ pairs: [unrelated, wrongChain, missingQuote, missingBaseAddress] }) });
+  assert.equal(await venue.getToken(BONK), null);
+  assert.equal(await venue.getMarket(BONK), null);
+});
+
 test("dexscreener search de-duplicates by mint", async () => {
   const venue = new DexScreenerVenue({ fetch: async () => jsonResponse(DEX_FIXTURE) });
   const results = await venue.search("bonk");

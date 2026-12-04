@@ -42,13 +42,13 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |
 | [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |
 | [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |
-| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/tokenpage, @bark/venues |
+| [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | @bark/alerts, @bark/chart, @bark/eval, @bark/market-intel, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues |
 | [@bark/community](packages/community) | Offline project announcements, chat, attribution and auditable moderation. | @bark/project, @bark/api |
 | [@bark/costs](packages/costs) | Monthly operating cost from published provider terms, parameterised by usage. | @bark/embedded |
 | [@bark/curve](packages/curve) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | none |
 | [@bark/embed](packages/embed) | Signed, allowlisted embed parameters for a Bark chart widget. | none |
 | [@bark/embedded](packages/embedded) | Requirements and selection for embedded wallet providers. | none |
-| [@bark/eval](packages/eval) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | none |
+| [@bark/eval](packages/eval) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | @bark/stream |
 | [@bark/evidence](packages/evidence) | Typed provenance, coverage and model limitations for market research observations. | none |
 | [@bark/execution](packages/execution) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | @bark/alerts, @bark/solana |
 | [@bark/harness](packages/harness) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | none |
@@ -59,7 +59,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/ledger](packages/ledger) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | none |
 | [@bark/lifecycle](packages/lifecycle) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | none |
 | [@bark/market](packages/market) | Read-only marketplace discovery, listing, evidence and route preview contracts. | none |
-| [@bark/market-intel](packages/market-intel) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | @bark/solana |
+| [@bark/market-intel](packages/market-intel) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | @bark/solana, @bark/stream |
 | [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |
 | [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |
 | [@bark/paper](packages/paper) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | none |
@@ -73,7 +73,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/rpc](packages/rpc) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | @bark/solana |
 | [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage |
 | [@bark/series](packages/series) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | none |
-| [@bark/server](packages/server) | HTTP server implementing the @bark/api read routes over the file store. | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/telemetry, @bark/tokenpage |
+| [@bark/server](packages/server) | HTTP server implementing the @bark/api read routes over the file store. | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage |
 | [@bark/simulate](packages/simulate) | Sell-path simulation: build the request, classify the result, decide honeypot. | none |
 | [@bark/solana](packages/solana) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | none |
 | [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |
@@ -124,7 +124,7 @@ npm run build
 npm test
 ~~~
 
-All 1689 tests run offline. No API keys, no RPC endpoint, no network.
+All 1967 tests run offline. No API keys, no RPC endpoint, no network.
 
 Then, against a live endpoint:
 

@@ -13,6 +13,13 @@ export class AmountError extends Error {
   public override readonly name = "AmountError";
 }
 
+/** Reject native u64 amounts whose precision cannot be trusted after JSON parsing. */
+export function assertSafeLamports(value: number, field: string): void {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new RangeError(field + " must be a non-negative safe integer in lamports");
+  }
+}
+
 /**
  * Parses a human decimal string ("1.25") into base units for a given number of
  * decimals. Rejects values with more precision than the mint can represent

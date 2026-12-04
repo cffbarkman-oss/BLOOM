@@ -27,14 +27,15 @@ export const time = (unixSeconds: number) => new Date(unixSeconds * 1000).toISOS
 
 export function fixture(signature: string, slot: number, payload: FixturePayload,
   overrides: Partial<Omit<FixtureEvent,"payload">> = {}): FixtureEvent {
-  const event: FixtureEvent = {
-    "synthetic": true, id: eventId(signature, 0), signature, index: 0, slot, blockTime: blockTime(slot),
+  const event: Omit<FixtureEvent, "id"> = {
+    "synthetic": true, signature, index: 0, slot, blockTime: blockTime(slot),
     kind: payload.type === "trade" || payload.type === "pump-trade" ? "trade"
       : payload.type === "migration" ? "graduation" : payload.type === "holders" ? "liquidity" : "launch",
     source: "pumpfun", projectId: "project-pump", chain: "solana-localnet", mint: PUMP_MINT,
     programId: PUMP, commitment: "confirmed", observedAt: time(blockTime(slot) + 10), payload, ...overrides,
   };
-  return event;
+  // AUD-017: new fixtures carry the qualified identity, after source/kind/index overrides.
+  return {...event, id: overrides.id ?? eventId(event.signature, event.index, event.source, event.kind)};
 }
 
 function tagged(length: number, discriminator: string): Buffer {

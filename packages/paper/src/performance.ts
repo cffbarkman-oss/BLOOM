@@ -138,6 +138,7 @@ function fifo(account: PaperAccount, input: PaperPerformanceInput, pnl: PaperPnl
   const positions: PaperPosition[] = result.positions.map((position) => ({
     baseAssetId: position.mint, baseHeld: position.baseHeld, costBasis: position.costBasis,
     realizedPnl: position.realizedPnl, averageCost: position.averageCost, oversold: position.oversold,
+    orderUnknown: position.orderUnknown,
   }));
   return {
     scope, positions: observed(positions), realizedPnl: observed(result.realizedPnl),

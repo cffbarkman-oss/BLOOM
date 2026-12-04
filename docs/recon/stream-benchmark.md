@@ -84,20 +84,25 @@ corrupt entries. The scheduler that would call this still does not exist - but t
 restart does, and it is tested.
 ## The loop, with the transport still injected
 
-`runBackfill(gaps, progress, provider, save, options)` is the whole cycle: plan the batches, drop the ones
-already covered, fetch each through the injected provider, mark it done and **save after every success**. A
-provider failure stops the loop, leaves the failing batch undone and returns which batch failed, so a retry
-resumes rather than restarts.
+`runBackfill(gaps, progress, provider, sink, options)` is the whole cycle: plan the batches, drop the ones
+already covered, fetch each through the injected provider, then await `sink.commitEvents(events)` and
+`sink.saveProgress(state)` before marking the batch done in memory. The first callback must durably store
+events, deduplicating by stable id; the second must durably save the candidate checkpoint. Both can be
+asynchronous and must report failures by throwing or rejecting. Use one writer per checkpoint and event
+store. A failed batch stays pending in memory; if interrupted after storing its events but before saving
+its checkpoint, a retry safely replays it into the idempotent sink. Returned `events` are already committed
+to the sink, not a substitute for committing them.
 
-Two tests drive it with a fake provider: one asserts three batches fetched in order, three saves, full coverage,
-and a second run that plans nothing; the other makes the provider fail on the second batch and asserts one save,
-an uncovered failing range and the error surfaced.
+Tests drive it with a fake provider: they check ordered fetches, saves, full coverage and a no-op second run;
+provider, event-sink and checkpoint failures leave the failed batch pending. A restart after storing events
+but before saving progress replays without duplicating the stored events.
 
 The provider interface is the seam where a real Yellowstone or Helius client plugs in. What is missing is that
 client, not the logic around it - and the logic is the part that would otherwise be re-written under pressure.
 ## What a real provider has to do
 
-`scripts/backfill-demo.mjs` runs the whole loop against a fake provider, twice. Its transcript is the contract:
+`scripts/backfill-demo.mjs` runs the whole loop against a fake provider, twice. Its state file holds both
+the persisted events and their checkpoint; old range-only state files are replayed. Its transcript is the contract:
 
 ```
 saved [{"from":100,"to":103}]

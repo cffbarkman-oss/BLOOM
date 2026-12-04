@@ -109,3 +109,84 @@ test("a creator fee above the ceiling is refused outright", () => {
   const greedy = { maxCreatorFeeBps: 2_000, milestones: [{ minVolumeLamports: 0n, creatorFeeBps: 2_000 }] };
   assert.ok(validateCreatorFeeSchedule(greedy).some((e) => e.code === "ceiling-too-high"));
 });
+
+const invalidRates = [1.5, NaN, Infinity, -Infinity, -1];
+
+test("cashback validation rejects noninteger and out-of-range tier rates", () => {
+  for (const cashbackBps of [...invalidRates, 10_001]) {
+    const tier = { name: "test", minVolumeLamports: 0n, cashbackBps };
+    assert.ok(validateCashbackProgram({ tiers: [tier], maxCashbackBps: 10_000 })
+      .some((e) => e.code === "tier-rate-out-of-range"), String(cashbackBps));
+  }
+});
+
+test("cashback validation rejects invalid ceilings even with a zero rate", () => {
+  const tiers = [{ name: "test", minVolumeLamports: 0n, cashbackBps: 0 }];
+  for (const maxCashbackBps of [...invalidRates, 10_001]) {
+    assert.ok(validateCashbackProgram({ tiers, maxCashbackBps })
+      .some((e) => e.code === "max-above-whole"), String(maxCashbackBps));
+  }
+});
+
+test("cashback calculation rejects invalid rates without prior program validation", () => {
+  for (const cashbackBps of [...invalidRates, 10_001]) {
+    const tier = { name: "test", minVolumeLamports: 0n, cashbackBps };
+    assert.throws(() => cashbackLamports(10_000n, tier), RangeError, String(cashbackBps));
+  }
+});
+
+test("cashback accepts zero and whole-fee rates and ceilings", () => {
+  for (const cashbackBps of [0, 10_000]) {
+    const tier = { name: "test", minVolumeLamports: 0n, cashbackBps };
+    assert.deepEqual(validateCashbackProgram({ tiers: [tier], maxCashbackBps: cashbackBps }), []);
+    assert.equal(cashbackLamports(10_000n, tier), BigInt(cashbackBps));
+  }
+});
+
+test("referral validation rejects noninteger and out-of-range shares", () => {
+  for (const share of [...invalidRates, 10_000]) {
+    const program = { levelShareBps: [share], maxTotalBps: 9_999 };
+    assert.ok(validateReferralProgram(program).length > 0, String(share));
+    assert.throws(() => splitReferral(10_000n, program), /invalid referral program/, String(share));
+  }
+});
+
+test("referral validation rejects invalid ceilings even with a zero share", () => {
+  for (const maxTotalBps of [...invalidRates, 10_000]) {
+    const program = { levelShareBps: [0], maxTotalBps };
+    assert.ok(validateReferralProgram(program).some((e) => e.code === "ceiling-too-high"), String(maxTotalBps));
+    assert.throws(() => splitReferral(10_000n, program), /invalid referral program/, String(maxTotalBps));
+  }
+});
+
+test("referral accepts zero and the largest ceiling below the whole fee", () => {
+  for (const share of [0, 9_999]) {
+    const program = { levelShareBps: [share], maxTotalBps: share };
+    assert.deepEqual(validateReferralProgram(program), []);
+    assert.equal(splitReferral(10_000n, program).total, BigInt(share));
+  }
+});
+
+test("milestone validation rejects noninteger and out-of-range rates", () => {
+  for (const creatorFeeBps of [...invalidRates, 1_001]) {
+    const schedule = { milestones: [{ minVolumeLamports: 0n, creatorFeeBps }], maxCreatorFeeBps: 1_000 };
+    assert.ok(validateCreatorFeeSchedule(schedule).some((e) => e.code === "rate-out-of-range"), String(creatorFeeBps));
+    assert.throws(() => creatorFeeBpsAt(0n, schedule), /invalid creator fee schedule/, String(creatorFeeBps));
+  }
+});
+
+test("milestone validation rejects invalid ceilings even with a zero rate", () => {
+  for (const maxCreatorFeeBps of [...invalidRates, 1_001]) {
+    const schedule = { milestones: [{ minVolumeLamports: 0n, creatorFeeBps: 0 }], maxCreatorFeeBps };
+    assert.ok(validateCreatorFeeSchedule(schedule).some((e) => e.code === "ceiling-too-high"), String(maxCreatorFeeBps));
+    assert.throws(() => creatorFeeBpsAt(0n, schedule), /invalid creator fee schedule/, String(maxCreatorFeeBps));
+  }
+});
+
+test("milestone validation accepts zero and the maximum creator fee rate", () => {
+  for (const creatorFeeBps of [0, 1_000]) {
+    const schedule = { milestones: [{ minVolumeLamports: 0n, creatorFeeBps }], maxCreatorFeeBps: creatorFeeBps };
+    assert.deepEqual(validateCreatorFeeSchedule(schedule), []);
+    assert.equal(creatorFeeBpsAt(0n, schedule), creatorFeeBps);
+  }
+});

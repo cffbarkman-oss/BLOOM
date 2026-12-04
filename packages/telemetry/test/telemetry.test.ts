@@ -58,6 +58,79 @@ test("phases must be a legal prefix of the lifecycle", () => {
   );
 });
 
+test("backwards or skipped phases are refused even with increasing timestamps", () => {
+  const traces: Moment["phase"][][] = [
+    ["quoted", "requested"],
+    ["quoted"],
+    ["requested", "confirmed"],
+    ["requested", "quoted", "submitted"],
+    ["requested", "quoted", "requested"],
+  ];
+  for (const phases of traces) {
+    const trace = phases.map((phase, at) => ({ phase, at }));
+    assert.equal(phasesInOrder(trace), false, phases.join(", "));
+    assert.throws(() => measureOrder(trace), /out of order/);
+  }
+});
+
+test("failure and confirmation end the trace", () => {
+  const complete = moments().map((moment) => moment.phase);
+  const traces: Moment["phase"][][] = [
+    ["failed"],
+    ["requested", "failed", "quoted"],
+    ["requested", "failed", "failed"],
+    [...complete, "failed"],
+    [...complete, "confirmed"],
+  ];
+  for (const phases of traces) {
+    const trace = phases.map((phase, at) => ({ phase, at }));
+    assert.equal(phasesInOrder(trace), false, phases.join(", "));
+    assert.throws(() => measureOrder(trace), /out of order/);
+  }
+});
+
+test("incomplete prefixes may stop or end in failure, including at equal timestamps", () => {
+  assert.equal(phasesInOrder([]), true);
+  for (let length = 1; length < moments().length; length += 1) {
+    const prefix = moments().slice(0, length).map((moment) => ({ ...moment, at: 100 }));
+    assert.equal(phasesInOrder(prefix), true);
+    const timing = measureOrder(prefix);
+    assert.equal(timing.totalMs, 0);
+    assert.equal(timing.settled, false);
+    const failed: Moment[] = [...prefix, { phase: "failed", at: 110 }];
+    assert.equal(phasesInOrder(failed), true);
+    assert.deepEqual(measureOrder(failed), { ...timing, totalMs: 10 });
+  }
+});
+
+test("consecutive nonterminal retries retain the first timestamp of each phase", () => {
+  const trace = moments().flatMap((moment) =>
+    moment.phase === "confirmed" ? [moment] : [moment, { ...moment, at: moment.at + 1 }],
+  );
+  assert.equal(phasesInOrder(trace), true);
+  assert.deepEqual(measureOrder(trace), measureOrder(moments()));
+});
+
+test("nonfinite timestamps are refused anywhere in a trace", () => {
+  for (const at of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => measureOrder([{ phase: "requested", at }]), /finite/);
+    assert.throws(
+      () => measureOrder([{ phase: "requested", at: 0 }, { phase: "quoted", at }]),
+      /finite/,
+    );
+  }
+});
+
+test("finite timestamps must also produce a finite elapsed interval", () => {
+  assert.throws(
+    () => measureOrder([
+      { phase: "requested", at: -Number.MAX_VALUE },
+      { phase: "quoted", at: Number.MAX_VALUE },
+    ]),
+    /finite/,
+  );
+});
+
 test("percentiles are observed values, not interpolations", () => {
   const values = [10, 20, 30, 40, 50];
   assert.equal(percentile(values, 50), 30);
@@ -84,4 +157,63 @@ test("a budget is checked against percentiles, and a breach names the metric", (
   assert.equal(found[0]?.metric, "p50");
   assert.equal(found[1]?.metric, "p99");
   assert.equal(found[1]?.actualMs, 4000);
+});
+
+test("percentile ranks must be finite and within the supported range", () => {
+  for (const rank of [NaN, Infinity, -Infinity, -1, 101]) {
+    assert.throws(() => percentile([10, 20], rank), /0\.\.100/);
+  }
+});
+
+test("boundary ranks and summaries use a sorted copy without changing the input", () => {
+  const values = [20, 10, 30];
+  assert.equal(percentile(values, Number.MIN_VALUE), 10);
+  assert.equal(percentile(values, 100), 30);
+  assert.deepEqual(summarize(values), {
+    count: 3, min: 10, p50: 20, p90: 30, p99: 30, max: 30,
+  });
+  assert.deepEqual(values, [20, 10, 30]);
+});
+
+test("percentiles and summaries reject nonfinite or missing samples", () => {
+  const sparse = new Array<number>(3);
+  sparse[0] = 10;
+  sparse[2] = 20;
+  for (const values of [[10, NaN], [10, Infinity], [10, -Infinity], sparse]) {
+    assert.throws(() => percentile(values, 50), /finite/);
+    assert.throws(() => summarize(values), /finite/);
+  }
+  assert.throws(() => summarize([]), /no values/);
+});
+
+test("summaries handle large sample batches without a spread-argument limit", () => {
+  assert.deepEqual(summarize(new Array<number>(200_000).fill(123)), {
+    count: 200_000, min: 123, p50: 123, p90: 123, p99: 123, max: 123,
+  });
+});
+
+test("budget checks reject empty or malformed summaries even for unbudgeted metrics", () => {
+  const summary = summarize([10, 20]);
+  for (const count of [0, -1, 1.5, NaN, Infinity]) {
+    assert.throws(() => breaches({ ...summary, count }, {}), /summary/);
+  }
+  for (const metric of ["min", "p50", "p90", "p99", "max"] as const) {
+    for (const value of [NaN, Infinity, -Infinity]) {
+      assert.throws(() => breaches({ ...summary, [metric]: value }, { p99Ms: 100 }), /summary/);
+    }
+  }
+  assert.throws(() => breaches({ ...summary, p99: 0 }, { p99Ms: 100 }), /summary/);
+});
+
+test("budget thresholds must be finite and nonnegative", () => {
+  const summary = summarize([10, 20]);
+  for (const metric of ["p50Ms", "p90Ms", "p99Ms"] as const) {
+    for (const value of [NaN, Infinity, -Infinity, -1]) {
+      assert.throws(() => breaches(summary, { [metric]: value }), /budget/);
+    }
+  }
+  assert.deepEqual(breaches(summarize([0]), { p50Ms: 0, p90Ms: 0, p99Ms: 0 }), []);
+  assert.deepEqual(breaches(summary, { p50Ms: 0, p90Ms: 20, p99Ms: 20 }), [
+    { metric: "p50", budgetMs: 0, actualMs: 10 },
+  ]);
 });

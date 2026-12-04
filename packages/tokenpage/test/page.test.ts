@@ -75,6 +75,40 @@ test("impossible costs are refused", () => {
   );
 });
 
+test("negative priority cost is refused even when rent offsets it", () => {
+  const cost = { ...input().cost, priorityLamports: -1n };
+  assert.throws(() => composeTokenPage(input({ cost })), /cost components cannot be negative/);
+});
+
+test("negative rent is refused even when priority cost offsets it", () => {
+  const cost = { ...input().cost, rentLamports: -1n };
+  assert.throws(() => composeTokenPage(input({ cost })), /cost components cannot be negative/);
+});
+
+test("negative total cost is refused", () => {
+  const cost = { ...input().cost, totalLamports: -1n };
+  assert.throws(() => composeTokenPage(input({ cost })), /total/);
+});
+
+test("total cost cannot be below the sum of its known components", () => {
+  const cost = { ...input().cost, totalLamports: 2_999n };
+  assert.throws(() => composeTokenPage(input({ cost })), /total/);
+});
+
+test("platform fee must be a finite integer within the basis-point range", () => {
+  for (const platformFeeBps of [NaN, 95.5, Infinity, -Infinity, -1, 10_001]) {
+    const cost = { ...input().cost, platformFeeBps };
+    assert.throws(() => composeTokenPage(input({ cost })), /platform fee/, String(platformFeeBps));
+  }
+});
+
+test("valid cost boundaries and totals above the known components are preserved", () => {
+  const zero = { platformFeeBps: 0, priorityLamports: 0n, rentLamports: 0n, totalLamports: 0n };
+  const extra = { ...input().cost, platformFeeBps: 10_000, totalLamports: 4_000n };
+  assert.deepEqual(composeTokenPage(input({ cost: zero })).cost, zero);
+  assert.deepEqual(composeTokenPage(input({ cost: extra })).cost, extra);
+});
+
 test("the fairness verdict states the flow instead of scoring it", () => {
   const page = composeTokenPage(input());
   assert.equal(fairnessVerdict(page), "late buyers are net down 5000 lamports");

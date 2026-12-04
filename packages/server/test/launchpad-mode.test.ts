@@ -75,5 +75,6 @@ test("rate-limit errors carry account mode without changing the legacy budget", 
   assert.equal(limited.headers.get("ratelimit-remaining"), "0");
   const health = await fetch(harness.base + "/health");
   assert.equal(health.status, 200);
-  assert.equal(health.headers.get("ratelimit-remaining"), "119");
+  // AUD-026 uses the advertised /health route window (600), independent of launchpad.
+  assert.equal(health.headers.get("ratelimit-remaining"), "599");
 });

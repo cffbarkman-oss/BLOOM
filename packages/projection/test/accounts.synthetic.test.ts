@@ -3,7 +3,7 @@ import test from "node:test";
 import { DAMM_V2_POOL_OFFSETS as DAMM, DBC_VIRTUAL_POOL_OFFSETS as DBC } from "@bark/bags";
 import {
   BONDING_CURVE_CURRENT_LENGTH, BONDING_CURVE_V2_LENGTH, GLOBAL_CURRENT_LENGTH,
-  TRADE_EVENT_V1_BODY_LENGTH, TRADE_EVENT_V2_MIN_BODY_LENGTH,
+  TRADE_EVENT_V2_MIN_BODY_LENGTH,
 } from "@bark/pumpfun";
 import { POOL_DECODED_LENGTH } from "@bark/pumpswap";
 import { LAUNCHLAB_POOL_SIZE } from "@bark/venues";
@@ -142,10 +142,10 @@ test("Pump v2 trade adapter preserves distinct quote and token amounts and an ob
 test("legacy Pump TradeEvent v1 length mismatch fails closed rather than fabricating a trade", () => {
   const payload = pumpTrade();
   if (payload.type !== "pump-trade") assert.fail("expected trade fixture");
-  // Document-only upstream decoder issue: its declared legacy length leaves eight
-  // bytes missing for the two trailing u64 reads. No layout changes in projection.
-  const legacy = {...payload, dataHex: payload.dataHex.slice(0, 2 * (8 + TRADE_EVENT_V1_BODY_LENGTH))};
-  assert.throws(() => track(fixture("trade-v1", 102, legacy)), /Buffer underflow/);
+  // Keep the original invalid 161-byte body independently of the corrected
+  // historical layout constant (217 bytes; covered by pumpfun's event tests).
+  const legacy = {...payload, dataHex: payload.dataHex.slice(0, 2 * (8 + 161))};
+  assert.throws(() => track(fixture("trade-v1", 102, legacy)), /matches no known layout/);
 });
 
 test("partial Pump v2 trade tail is rejected while an entirely absent Block 0 field is unavailable", () => {

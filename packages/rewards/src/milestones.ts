@@ -48,10 +48,10 @@ export function validateCreatorFeeSchedule(schedule: CreatorFeeSchedule): Milest
     errors.push({ code: "no-milestones", message: "a milestone schedule needs at least one milestone" });
     return errors;
   }
-  if (schedule.maxCreatorFeeBps > MAX_CREATOR_FEE_BPS) {
+  if (!Number.isInteger(schedule.maxCreatorFeeBps) || schedule.maxCreatorFeeBps < 0 || schedule.maxCreatorFeeBps > MAX_CREATOR_FEE_BPS) {
     errors.push({
       code: "ceiling-too-high",
-      message: "creator fee ceiling " + schedule.maxCreatorFeeBps + " bps exceeds " + MAX_CREATOR_FEE_BPS,
+      message: "creator fee ceiling must be an integer from 0 to " + MAX_CREATOR_FEE_BPS + " bps",
     });
   }
   if (schedule.milestones[0]!.minVolumeLamports !== 0n) {
@@ -64,10 +64,10 @@ export function validateCreatorFeeSchedule(schedule: CreatorFeeSchedule): Milest
     if (milestone.minVolumeLamports <= previousVolume) {
       errors.push({ code: "milestones-not-ascending", message: "milestones must ascend by volume" });
     }
-    if (milestone.creatorFeeBps < 0 || milestone.creatorFeeBps > schedule.maxCreatorFeeBps) {
+    if (!Number.isInteger(milestone.creatorFeeBps) || milestone.creatorFeeBps < 0 || milestone.creatorFeeBps > schedule.maxCreatorFeeBps) {
       errors.push({
         code: "rate-out-of-range",
-        message: "rate " + milestone.creatorFeeBps + " bps is outside 0.." + schedule.maxCreatorFeeBps,
+        message: "rate " + milestone.creatorFeeBps + " bps must be an integer from 0 to " + schedule.maxCreatorFeeBps,
       });
     }
     if (milestone.creatorFeeBps < previousRate) {
@@ -84,6 +84,10 @@ export function validateCreatorFeeSchedule(schedule: CreatorFeeSchedule): Milest
 
 /** The creator rate that applies at a given cumulative volume. */
 export function creatorFeeBpsAt(volumeLamports: bigint, schedule: CreatorFeeSchedule): number {
+  const errors = validateCreatorFeeSchedule(schedule);
+  if (errors.length > 0) {
+    throw new Error("invalid creator fee schedule - " + errors.map((e) => e.code + ": " + e.message).join("; "));
+  }
   let rate = schedule.milestones[0]!.creatorFeeBps;
   for (const milestone of schedule.milestones) {
     if (volumeLamports >= milestone.minVolumeLamports) {

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { FileEventStore } from "../src/store.js";
 import { pageFromStore, runOnce } from "../src/runner.js";
 import type { RpcTransaction } from "@bark/indexer";
@@ -48,6 +48,99 @@ test("re-running the same batch stores nothing new", () => {
   assert.equal(store.size(), 1);
 });
 
+test("independent venue decodes of the same transaction persist and replay independently", (t) => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const store = new FileEventStore(path);
+  const batch = [tx("two-venues", 100, 1.5)];
+  const otherMint = "So11111111111111111111111111111111111111112";
+  const swap = () => [{ mint: otherMint, price: 2, baseSize: 4n, quoteSize: 8n }];
+  assert.equal(runOnce(store, batch, "pumpfun", decode).stats.stored, 1);
+  const second = runOnce(store, batch, "pumpswap", swap);
+  assert.equal(second.stats.stored, 1);
+  assert.equal(second.stats.duplicates, 0);
+
+  const reloaded = new FileEventStore(path);
+  assert.deepEqual(reloaded.all().map((event) => event.source), ["pumpfun", "pumpswap"]);
+  assert.deepEqual(reloaded.all().map((event) => event.id), [
+    "two-venues:pumpfun:trade:0", "two-venues:pumpswap:trade:0",
+  ]);
+  assert.equal(reloaded.tradesFor(MINT)[0]?.baseSize, 10n);
+  assert.equal(reloaded.tradesFor(otherMint)[0]?.baseSize, 4n);
+  for (const replay of [
+    runOnce(reloaded, batch, "pumpfun", decode),
+    runOnce(reloaded, batch, "pumpswap", swap),
+  ]) {
+    assert.equal(replay.stats.stored, 0);
+    assert.equal(replay.stats.duplicates, 1);
+  }
+  assert.equal(new FileEventStore(path).size(), 2);
+});
+
+test("legacy envelopes appended together receive distinct qualified ids", (t) => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const store = new FileEventStore(path);
+  const first = {
+    id: "shared:0",
+    kind: "trade" as const,
+    source: "pumpfun" as const,
+    signature: "shared",
+    index: 0,
+    slot: 100,
+    blockTime: 1_700_000_100,
+    mint: MINT,
+    payload: { price: 1.5, baseSize: 10n, quoteSize: 15n },
+  };
+  const second = { ...first, source: "pumpswap" as const };
+  const incoming = [first, second, first];
+  assert.deepEqual(store.append(incoming), { added: 2, duplicates: 1 });
+  const reloaded = new FileEventStore(path);
+  assert.deepEqual(reloaded.all().map((event) => event.id), [
+    "shared:pumpfun:trade:0", "shared:pumpswap:trade:0",
+  ]);
+  assert.deepEqual(reloaded.append(incoming), { added: 0, duplicates: 3 });
+  assert.equal(new FileEventStore(path).size(), 2);
+});
+
+test("legacy event ids deduplicate against new ids without hiding another venue", (t) => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const batch = [tx("legacy", 100, 1.5)];
+  const legacy = {
+    id: "legacy:0",
+    kind: "trade",
+    source: "pumpfun",
+    slot: 100,
+    index: 0,
+    blockTime: 1_700_000_100,
+    signature: "legacy",
+    mint: MINT,
+    payload: { price: 1.5, baseSize: "10", quoteSize: "15" },
+  };
+  const content = JSON.stringify(legacy) + "\n";
+  writeFileSync(path, content);
+  const store = new FileEventStore(path);
+  const same = runOnce(store, batch, "pumpfun", decode);
+  assert.equal(same.stats.stored, 0);
+  assert.equal(same.stats.duplicates, 1);
+  assert.equal(readFileSync(path, "utf8"), content);
+  const other = runOnce(store, batch, "pumpswap", decode);
+  assert.equal(other.stats.stored, 1);
+  assert.equal(other.stats.duplicates, 0);
+
+  const reloaded = new FileEventStore(path);
+  assert.equal(reloaded.size(), 2);
+  assert.equal(reloaded.all()[0]?.id, legacy.id);
+  assert.equal(new Set(reloaded.all().map((event) => event.id)).size, 2);
+  for (const source of ["pumpfun", "pumpswap"] as const) {
+    const replay = runOnce(reloaded, batch, source, decode);
+    assert.equal(replay.stats.stored, 0);
+    assert.equal(replay.stats.duplicates, 1);
+  }
+  assert.equal(new FileEventStore(path).size(), 2);
+});
+
 test("trades are filtered by mint and ordered by slot", () => {
   const store = new FileEventStore(storePath());
   const other = { ...tx("sig-other", 50, 2), transaction: { message: { accountKeys: ["X"] } } };
@@ -70,6 +163,45 @@ test("a corrupt line does not prevent the store from loading", () => {
   writeFileSync(path, content + '{"torn":');
   const reloaded = new FileEventStore(path);
   assert.equal(reloaded.size(), 1);
+});
+
+test("a torn event tail does not consume the next append after reopening", (t) => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const store = new FileEventStore(path);
+  runOnce(store, [tx("sig-1", 100, 1.5)], "pumpfun", decode);
+  writeFileSync(path, readFileSync(path, "utf8") + '{"torn":');
+
+  const reloaded = new FileEventStore(path);
+  assert.deepEqual(reloaded.all().map((event) => event.id), ["sig-1:pumpfun:trade:0"]);
+  assert.deepEqual(reloaded.tradesFor(MINT), store.tradesFor(MINT));
+  const result = runOnce(reloaded, [tx("sig-2", 200, 1.5)], "pumpfun", decode);
+  assert.equal(result.stats.stored, 1);
+  assert.equal(reloaded.size(), 2);
+  const persisted = new FileEventStore(path);
+  assert.deepEqual(persisted.all().map((event) => event.id), ["sig-1:pumpfun:trade:0", "sig-2:pumpfun:trade:0"]);
+  assert.deepEqual(persisted.tradesFor(MINT), reloaded.tradesFor(MINT));
+});
+
+test("a complete event without a final newline survives the next append", (t) => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const store = new FileEventStore(path);
+  runOnce(store, [tx("sig-1", 100, 1.5)], "pumpfun", decode);
+  const unterminated = readFileSync(path, "utf8").trimEnd();
+  writeFileSync(path, unterminated);
+
+  const reloaded = new FileEventStore(path);
+  assert.deepEqual(reloaded.all().map((event) => event.id), ["sig-1:pumpfun:trade:0"]);
+  assert.deepEqual(reloaded.tradesFor(MINT), store.tradesFor(MINT));
+  assert.equal(readFileSync(path, "utf8"), unterminated);
+  const result = runOnce(reloaded, [tx("sig-1", 100, 1.5), tx("sig-2", 200, 1.5)], "pumpfun", decode);
+  assert.equal(result.stats.stored, 1);
+  assert.equal(result.stats.duplicates, 1);
+  assert.equal(reloaded.size(), 2);
+  const persisted = new FileEventStore(path);
+  assert.deepEqual(persisted.all().map((event) => event.id), ["sig-1:pumpfun:trade:0", "sig-2:pumpfun:trade:0"]);
+  assert.deepEqual(persisted.tradesFor(MINT), reloaded.tradesFor(MINT));
 });
 
 test("a page is composed from stored trades", () => {

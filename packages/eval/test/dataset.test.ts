@@ -45,3 +45,47 @@ test("the envelope blockTime is the timestamp, not the payload", () => {
   const stored = readStoredMints(JSON.stringify({ mint: "A", kind: "trade", blockTime: 1795094520, payload: { price: 1 } }));
   assert.equal(stored.mints[0]?.lastTradeAt, 1795094520);
 });
+
+test("non-trade envelopes neither count as trades nor update the last trade time", () => {
+  const rows = [
+    { kind: "launch", mint: "B", blockTime: 1 },
+    { kind: "launch", mint: "A", blockTime: 2 },
+    { kind: "trade", mint: "A", blockTime: 3 },
+    { kind: "trade", mint: "A", blockTime: 4 },
+    { kind: "liquidity", mint: "A", blockTime: 5 },
+    { kind: "graduation", mint: "A", blockTime: 6 },
+    { kind: "settlement", mint: "A", blockTime: 7 },
+    { kind: "fee-claim", mint: "A", blockTime: 8 },
+    { kind: "fee-claim", blockTime: 9 },
+  ];
+  const stored = readStoredMints(rows.map((row, i) => JSON.stringify({
+    id: `fixture-${i}:0`, signature: `fixture-${i}`, source: "pumpfun", slot: i + 1, index: 0, payload: {}, ...row,
+  })).join("\n"));
+  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 2, lastTradeAt: 4 }], malformed: 0 });
+  const join = joinDataset(stored, [label("A", "rug"), label("B", "survivor")]);
+  assert.deepEqual(join.rows, [{ mint: "A", label: "rug", trades: 2, lastTradeAt: 4 }]);
+  assert.deepEqual(join.labelsWithoutTrades, ["B"]);
+});
+
+test("replayed trade occurrences count once across legacy and qualified event ids", () => {
+  const first = { id: "sig:0", kind: "trade", source: "pumpfun", signature: "sig", slot: 1, index: 0, mint: "A", blockTime: 10, payload: {} };
+  const stored = readStoredMints([
+    first,
+    first,
+    { ...first, id: "sig:pumpfun:trade:0", blockTime: 99 },
+    { ...first, id: "sig:pumpswap:trade:0", source: "pumpswap" },
+    { ...first, id: "sig:pumpfun:trade:1", index: 1 },
+  ].map((row) => JSON.stringify(row)).join("\n"));
+  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 3, lastTradeAt: 10 }], malformed: 0 });
+});
+
+test("unknown kinds cannot supply trades but lightweight trade records remain supported", () => {
+  const trade = JSON.stringify({ kind: "trade", mint: "A", payload: { timestamp: 7 } });
+  const stored = readStoredMints([
+    JSON.stringify({ mint: "B", blockTime: 8 }),
+    JSON.stringify({ kind: "unknown", mint: "A", blockTime: 9 }),
+    trade,
+    trade,
+  ].join("\n"));
+  assert.deepEqual(stored, { mints: [{ mint: "A", trades: 2, lastTradeAt: 7 }], malformed: 2 });
+});

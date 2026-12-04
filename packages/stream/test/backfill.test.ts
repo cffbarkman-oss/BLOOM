@@ -29,3 +29,41 @@ test("replayed events dedupe against live ones and the merge is slot-ordered", (
   assert.deepEqual(merged.map((event) => event.id), ["a:0", "c:2", "b:1"]);
   assert.equal(merged.find((event) => event.id === "b:1")?.payload, "replay");
 });
+
+test("merged same-slot events use transaction position and numeric event ordinals", () => {
+  const first = { id: "z:2", slot: 5, transactionIndex: 0, payload: "first" };
+  const second = { id: "z:10", slot: 5, transactionIndex: 0, payload: "second" };
+  const third = { id: "a:0", slot: 5, transactionIndex: 2, payload: "third" };
+  const expected = ["z:2", "z:10", "a:0"];
+  assert.deepEqual(mergeBackfill([third, second], [first]).map((e) => e.id), expected);
+  assert.deepEqual(mergeBackfill([first], [second, third]).map((e) => e.id), expected);
+});
+
+test("legacy backfill ids retain numeric event ordinals even with no ordering metadata", () => {
+  const live = [{ id: "sig:10", slot: 5, payload: "live" }];
+  const backfilled = [{ id: "sig:2", slot: 5, payload: "replay" }];
+  assert.deepEqual(mergeBackfill(live, backfilled).map((e) => e.id), ["sig:2", "sig:10"]);
+});
+
+test("mixed qualified and legacy lightweight ids keep transaction grouping and numeric ordinals", () => {
+  const live = [
+    { id: "sig:pumpfun:trade:10", slot: 5, payload: "first" },
+    { id: "sig:pumpswap:trade:3", slot: 5, payload: "second" },
+  ];
+  const backfilled = [{ id: "sig:2", slot: 5, payload: "replay" }];
+  assert.deepEqual(mergeBackfill(live, backfilled).map((e) => e.id), [
+    "sig:2", "sig:pumpswap:trade:3", "sig:pumpfun:trade:10",
+  ]);
+});
+
+test("backfill aliases complete legacy identities but does not confuse venues", () => {
+  const legacy = { id: "sig:0", signature: "sig", source: "pumpfun" as const, kind: "trade" as const, index: 0, slot: 5, payload: "live" };
+  const venue = { ...legacy, id: "sig:pumpswap:trade:0", source: "pumpswap" as const };
+  const replay = { ...legacy, payload: "replay" };
+  const merged = mergeBackfill([{ ...legacy, id: "sig:pumpfun:trade:0" }, venue], [replay]);
+  assert.deepEqual(merged, [
+    { ...replay, id: "sig:pumpfun:trade:0" },
+    venue,
+  ]);
+  assert.equal(replay.id, "sig:0");
+});

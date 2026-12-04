@@ -23,7 +23,7 @@ const decode = (t: RpcTransaction) =>
 test("a transaction becomes one envelope per trade", () => {
   const { events, stats } = indexTransactions([tx()], { source: "pumpfun", decode });
   assert.equal(events.length, 1);
-  assert.equal(events[0]?.id, "sig-1:0");
+  assert.equal(events[0]?.id, "sig-1:pumpfun:trade:0");
   assert.equal(events[0]?.kind, "trade");
   assert.equal(events[0]?.slot, 100);
   assert.equal(events[0]?.blockTime, 1_700_000_000);
@@ -69,6 +69,39 @@ test("events are ordered by slot regardless of arrival order", () => {
     { source: "pumpfun", decode },
   );
   assert.deepEqual(events.map((e) => e.signature), ["early", "late"]);
+});
+
+test("same-slot transactions keep their trades together in block order, not delivery order", () => {
+  const first = { ...tx({ signature: "z" }), transactionIndex: 0 };
+  const second = { ...tx({ signature: "a" }), transactionIndex: 4 };
+  const options = {
+    source: "pumpfun" as const,
+    decode: () => [
+      { mint: MINT, price: 1, baseSize: 1n, quoteSize: 1n },
+      { mint: MINT, price: 2, baseSize: 1n, quoteSize: 2n },
+    ],
+  };
+  for (const batch of [[first, second], [second, first]]) {
+    const { events } = indexTransactions(batch, options);
+    assert.deepEqual(events.map((e) => e.id), ["z:pumpfun:trade:0", "z:pumpfun:trade:1", "a:pumpfun:trade:0", "a:pumpfun:trade:1"]);
+    assert.deepEqual(events.map((e) => e.index), [0, 1, 0, 1]);
+    assert.deepEqual(events.map((e) => "transactionIndex" in e ? e.transactionIndex : undefined), [0, 0, 4, 4]);
+  }
+});
+
+test("unavailable transaction positions are not invented from batch or trade ordinals", () => {
+  const batch = [tx({ signature: "z" }), tx({ signature: "a" })];
+  const options = {
+    source: "pumpfun" as const,
+    decode: () => [
+      { mint: MINT, price: 1, baseSize: 1n, quoteSize: 1n },
+      { mint: MINT, price: 2, baseSize: 1n, quoteSize: 2n },
+    ],
+  };
+  const { events } = indexTransactions(batch, options);
+  assert.deepEqual(events.map((e) => e.id), ["a:pumpfun:trade:0", "a:pumpfun:trade:1", "z:pumpfun:trade:0", "z:pumpfun:trade:1"]);
+  assert.deepEqual(indexTransactions([...batch].reverse(), options).events, events);
+  assert.ok(events.every((e) => !("transactionIndex" in e)));
 });
 
 test("a null block time is not indexed", () => {

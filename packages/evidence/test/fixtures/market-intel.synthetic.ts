@@ -54,7 +54,7 @@ export const marketFixture = {
   } satisfies WalletCluster & { synthetic: true }],
   metrics: {
     synthetic: true, mint, trades: 4, buys: 2, sells: 2, volumeQuote: amount,
-    attributed: 3, unattributed: 1, uniqueTraders: 2, firstTradeAt: 1_400, lastTradeAt: 1_500,
+    attributed: 3, unattributed: 1, malformed: 0, uniqueTraders: 2, firstTradeAt: 1_400, lastTradeAt: 1_500,
     price: { open: 1, last: 2, high: 2, low: 1 }, concentration,
   } satisfies TokenMetrics & { synthetic: true },
   lookalikes: [{

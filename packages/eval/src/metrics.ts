@@ -16,9 +16,12 @@ export interface Labeled {
   label: 0 | 1;
   /** Detector output, expected in 0..1. */
   score: number;
-  /** Optional timestamp, for temporal splits. */
+  /** Optional timestamp; temporal splits require a finite value in the same unit as the split point. */
   at?: number;
 }
+
+/** A selected numeric threshold, or null to explicitly disable all flags. */
+export type Threshold = number | null;
 
 export interface Confusion {
   truePositives: number;
@@ -31,14 +34,14 @@ export interface Confusion {
   /** Share of negatives incorrectly flagged. The number that gets people hurt. */
   falsePositiveRate: number;
   support: { positives: number; negatives: number };
-  threshold: number;
+  threshold: Threshold;
 }
 
 function ratio(numerator: number, denominator: number): number {
   return denominator === 0 ? 0 : numerator / denominator;
 }
 
-export function confusionMatrix(samples: Labeled[], threshold: number): Confusion {
+export function confusionMatrix(samples: Labeled[], threshold: Threshold): Confusion {
   let tp = 0;
   let fp = 0;
   let tn = 0;
@@ -50,7 +53,7 @@ export function confusionMatrix(samples: Labeled[], threshold: number): Confusio
     if (sample.label !== 0 && sample.label !== 1) {
       throw new Error("label must be 0 or 1, got " + String(sample.label));
     }
-    const flagged = sample.score >= threshold;
+    const flagged = threshold !== null && sample.score >= threshold;
     if (sample.label === 1) {
       if (flagged) tp += 1;
       else fn += 1;
@@ -106,9 +109,10 @@ export function calibration(samples: Labeled[], buckets = 10): Array<{ low: numb
 }
 
 /** Warnings a report should print before any headline number. */
-export function evaluate(samples: Labeled[], threshold: number): { matrix: Confusion; warnings: string[] } {
+export function evaluate(samples: Labeled[], threshold: Threshold): { matrix: Confusion; warnings: string[] } {
   const matrix = confusionMatrix(samples, threshold);
   const warnings: string[] = [];
+  if (threshold === null) warnings.push("no threshold selected: detector disabled (flags nothing)");
   const { positives, negatives } = matrix.support;
   if (positives < 30) warnings.push("only " + positives + " positives: any precision figure is noise at this size");
   if (negatives < 30) warnings.push("only " + negatives + " negatives: false-positive rate is unreliable");

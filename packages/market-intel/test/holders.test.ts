@@ -26,6 +26,32 @@ test("excludes infrastructure accounts from the distribution", () => {
   assert.equal(report.topShares["10"], 0.5);
 });
 
+test("rejects observed balances above total supply using exact integers", () => {
+  for (const [supply, a, b] of [[100n, 80n, 80n], [9007199254740992n, 9007199254740992n, 1n]] as const) {
+    const holders = [{ owner: "a", amount: a }, { owner: "b", amount: b }];
+    assert.throws(() => analyseConcentration(holders, supply), {
+      name: "RangeError",
+      message: /holder balances exceed total supply/,
+    });
+    const report = analyseConcentration(holders, a + b);
+    assert.equal(report.observedSupply, a + b);
+    assert.equal(report.totalSupply, a + b);
+  }
+});
+
+test("excluded owners cannot hide a snapshot whose balances exceed total supply", () => {
+  const holders = [...HOLDERS, { owner: "liquidity-pool", amount: 1_000n }];
+  const options = { exclude: ["liquidity-pool"] };
+  assert.throws(() => analyseConcentration(holders, 1_999n, options), {
+    name: "RangeError",
+    message: /holder balances exceed total supply/,
+  });
+  const report = analyseConcentration(holders, 2_000n, options);
+  assert.equal(report.observedSupply, 1_000n);
+  assert.equal(report.totalSupply, 2_000n);
+  assert.equal(report.topShares["10"], 0.5);
+});
+
 test("merges duplicate balances for the same owner", () => {
   const report = analyseConcentration(
     [
@@ -33,11 +59,13 @@ test("merges duplicate balances for the same owner", () => {
       { owner: "a", amount: 400n },
       { owner: "b", amount: 600n },
     ],
-    1_000n,
+    1_100n,
   );
   assert.equal(report.holderCount, 2);
   assert.equal(report.top[0]?.owner, "b");
   assert.equal(report.top[1]?.amount, 500n);
+  assert.equal(report.observedSupply, 1_100n);
+  assert.equal(report.totalSupply, 1_100n);
 });
 
 test("hhi and effective holders move in opposite directions", () => {

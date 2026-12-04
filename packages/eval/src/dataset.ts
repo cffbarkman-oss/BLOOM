@@ -1,3 +1,4 @@
+import { canonicalEventId, type EventEnvelope } from "@bark/stream";
 import type { LabelRecord } from "./labelling.js";
 
 /**
@@ -25,29 +26,49 @@ export interface DatasetRow {
 
 export interface DatasetJoin {
   rows: DatasetRow[];
-  /** Labels whose mint never appears in the store: a verdict about something unobserved. */
+  /** Labels whose mint has no stored trades: a verdict without trade observations. */
   labelsWithoutTrades: string[];
-  /** Store mints with no label: the labelling backlog, in mint order. */
+  /** Mints with stored trades but no label: the labelling backlog, in mint order. */
   unlabelledMints: string[];
   /** Labels marked unclear, excluded because a benchmark cannot score a shrug. */
   unclear: number;
-  /** Store lines that could not yield a mint. */
+  /** Unparseable lines, unknown event kinds, and trades without a mint. */
   malformedStoreLines: number;
 }
 
 /** Group a store's JSONL into per-mint trade counts. */
 export function readStoredMints(text: string): { mints: StoredMint[]; malformed: number } {
   const byMint = new Map<string, StoredMint>();
+  const seenTradeIds = new Set<string>();
   let malformed = 0;
   for (const line of text.split(String.fromCharCode(10))) {
     const trimmed = line.trim();
     if (trimmed.length === 0) continue;
     try {
-      const record = JSON.parse(trimmed) as { mint?: unknown; blockTime?: unknown; payload?: { timestamp?: unknown } | null };
+      const record = JSON.parse(trimmed) as Partial<EventEnvelope<{ timestamp?: unknown } | null>>;
+      switch (record.kind) {
+        case "trade": break;
+        case "launch":
+        case "graduation":
+        case "liquidity":
+        case "settlement":
+        case "fee-claim":
+          continue;
+        default:
+          malformed += 1;
+          continue;
+      }
       const mint = typeof record.mint === "string" ? record.mint : null;
       if (mint === null) {
         malformed += 1;
         continue;
+      }
+      // Replay the first occurrence, including legacy IDs that identify the same trade.
+      // Lightweight trade records without an ID cannot be safely deduplicated.
+      if (typeof record.id === "string" && record.id.length > 0) {
+        const id = canonicalEventId({ ...record, id: record.id });
+        if (seenTradeIds.has(id)) continue;
+        seenTradeIds.add(id);
       }
       // the envelope carries the block time; payload.timestamp is only a fallback for other writers
       const timestamp = typeof record.blockTime === "number" ? record.blockTime : record.payload?.timestamp;
@@ -105,7 +126,7 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
     "  malformed store " + join.malformedStoreLines + " line(s)",
   ];
   if (join.labelsWithoutTrades.length > 0) {
-    lines.push("", "  a label naming a mint the store never saw is not a data point:");
+    lines.push("", "  a label naming a mint the store never saw is not a data point; neither is a label without stored trades:");
     for (const mint of join.labelsWithoutTrades.slice(0, 5)) lines.push("    " + mint);
     if (join.labelsWithoutTrades.length > 5) lines.push("    ... and " + (join.labelsWithoutTrades.length - 5) + " more");
   }
@@ -113,6 +134,7 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
 }
 
 export interface DatasetAudit {
+  /** Only schema-valid rows contribute to the counts. */
   rows: number;
   rug: number;
   survivor: number;
@@ -122,6 +144,15 @@ export interface DatasetAudit {
   blockers: string[];
 }
 
+function isDatasetRow(value: unknown): value is DatasetRow {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.mint === "string" && row.mint.trim().length > 0 &&
+    (row.label === "rug" || row.label === "survivor") &&
+    typeof row.trades === "number" && Number.isSafeInteger(row.trades) && row.trades > 0 &&
+    (row.lastTradeAt === null || (typeof row.lastTradeAt === "number" && Number.isFinite(row.lastTradeAt)));
+}
+
 /**
  * Is this dataset usable for scoring yet?
  *
@@ -129,11 +160,16 @@ export interface DatasetAudit {
  * leaves 12 in the test half, which is the smallest size at which a pre-registered F1 rule can
  * fail honestly rather than by luck. Smaller files are not errors - they are earlier.
  */
-export function auditDataset(rows: DatasetRow[], minimum = 40): DatasetAudit {
+export function auditDataset(input: readonly unknown[], minimum = 40): DatasetAudit {
+  const rows = input.filter(isDatasetRow);
+  const malformed = input.length - rows.length;
   const rug = rows.filter((row) => row.label === "rug").length;
-  const survivor = rows.length - rug;
+  const survivor = rows.filter((row) => row.label === "survivor").length;
   const missingTimestamps = rows.filter((row) => row.lastTradeAt === null).length;
   const blockers: string[] = [];
+  if (malformed > 0) {
+    blockers.push(malformed + " malformed row(s): expected a nonempty mint, rug or survivor label, positive safe integer trades and finite or null lastTradeAt");
+  }
   if (rows.length < minimum) {
     blockers.push("only " + rows.length + " of " + minimum + " rows: label " + (minimum - rows.length) + " more");
   }

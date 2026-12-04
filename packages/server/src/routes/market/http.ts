@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
 import {
-  apiError, consume, isExhausted, rateLimitHeaders, IDEMPOTENCY_KEY_HEADER,
+  apiError, isExhausted, rateLimitHeaders, IDEMPOTENCY_KEY_HEADER,
   type ErrorCode, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
@@ -8,6 +8,7 @@ import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason } from 
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore } from "../launchpad/idempotency.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
+import type { ConsumeRouteWindow } from "../../rate-limit.js";
 
 /** Only explicit read/data administration ports; no venue, signer or transaction capability. */
 export interface MarketOptions {
@@ -20,8 +21,6 @@ export interface MarketResponse {
   readonly body: unknown;
   readonly headers: Record<string, string>;
 }
-
-interface Window { readonly remaining: number; readonly resetAt: number }
 
 function badInput(): never {
   throw new LaunchpadInputError("bad_request", "invalid market request");
@@ -90,22 +89,18 @@ function checkedBody(body: unknown): unknown {
 }
 
 /** Isolated listing/discovery adapter. The legacy POST trade gate does not apply here. */
-export function createMarketHandler(keys: KeyStore | undefined, options: MarketOptions | undefined) {
-  const windows = new Map<string, Window>();
+export function createMarketHandler(keys: KeyStore | undefined, options: MarketOptions | undefined,
+  consumeWindow: ConsumeRouteWindow) {
   // A reservation or completion failure can leave a changed listing state.
   // Do not run the same uncertain key again during this process. TODO(Q08): durable store.
   const uncertainKeys = new Set<string>();
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number,
     requestId: string): Promise<MarketResponse> => {
-    const max = match.route.rateLimit.max;
     const admin = match.route.marketScope === "admin";
     const parsed = admin ? parseAuthorization(req.headers.authorization) : null;
     const identity = parsed?.ok ? keys?.verify(parsed.key, { now, requiredScope: "admin" }) : undefined;
     const principalId = identity?.ok ? identity.key.id : null;
-    const windowKey = JSON.stringify([principalId, match.route.method, match.route.path]);
-    const window = windows.get(windowKey);
-    const state = consume(max, window?.remaining ?? max, window?.resetAt ?? now + 60, now);
-    windows.set(windowKey, state);
+    const state = consumeWindow(match, principalId, now);
     const headers = { ...rateLimitHeaders(state), "cache-control": "no-store" };
     const error = (status: number, code: ErrorCode, message: string): MarketResponse => ({
       status, body: apiError(code, message, requestId), headers,

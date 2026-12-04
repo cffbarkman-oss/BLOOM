@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parsePumpLogs } from "../src/parse.js";
+import { encodeBase58 } from "@bark/solana";
+import { parsePumpLogs, parsePumpTransaction } from "../src/parse.js";
+import { DISCRIMINATORS, PUMP_PROGRAM_ID } from "../src/programs.js";
 import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
 
 function dataLine(hex: string): string {
@@ -8,6 +10,12 @@ function dataLine(hex: string): string {
 }
 
 const SELL_LOGS = [...TRADE_CAPTURE.logLines];
+
+// Keep the SOL amount, mint, and user fixed while varying the token amount.
+const SECOND_TRADE = Buffer.from(TRADE_CAPTURE.tradeEventHex, "hex");
+const TOKEN_AMOUNT_OFFSET = 8 + 32 + 8; // discriminator, mint, SOL amount
+const FIRST_TOKEN_AMOUNT = SECOND_TRADE.readBigUInt64LE(TOKEN_AMOUNT_OFFSET);
+SECOND_TRADE.writeBigUInt64LE(FIRST_TOKEN_AMOUNT + 1n, TOKEN_AMOUNT_OFFSET);
 
 const LAUNCH_LOGS = [
   "Program log: Instruction: CreateV2",
@@ -58,6 +66,36 @@ test("extracts a launch and its follow-on buy", () => {
   assert.equal(buy.mint.toBase58(), create.mint.toBase58());
 });
 
+test("extracts a sell from base58 jsonParsed inner instruction data when logs are missing", () => {
+  const parsed = parsePumpTransaction({
+    slot: TRADE_CAPTURE.slot,
+    blockTime: TRADE_CAPTURE.blockTime,
+    meta: {
+      err: null,
+      fee: 0,
+      preBalances: [],
+      postBalances: [],
+      logMessages: [],
+      innerInstructions: [{
+        index: 0,
+        instructions: [{
+          programId: PUMP_PROGRAM_ID.toBase58(),
+          accounts: [],
+          data: encodeBase58(Buffer.from(DISCRIMINATORS.eventCpi + TRADE_CAPTURE.tradeEventHex, "hex")),
+        }],
+      }],
+    },
+    transaction: { message: { accountKeys: [], instructions: [] }, signatures: [TRADE_CAPTURE.signature] },
+  });
+
+  assert.equal(parsed.trades.length, 1);
+  assert.deepEqual(parsed.trades, parsePumpLogs(SELL_LOGS, {
+    signature: TRADE_CAPTURE.signature,
+    slot: TRADE_CAPTURE.slot,
+    blockTime: TRADE_CAPTURE.blockTime,
+  }).trades);
+});
+
 test("ignores unrelated transactions", () => {
   const parsed = parsePumpLogs(["Program log: Instruction: Transfer"], {
     signature: "sig",
@@ -73,4 +111,63 @@ test("does not double count when an event is logged twice", () => {
     slot: TRADE_CAPTURE.slot,
   });
   assert.equal(parsed.trades.length, 1);
+});
+
+test("preserves trades with equal SOL amounts and different token amounts in log order", () => {
+  const parsed = parsePumpLogs([
+    dataLine(TRADE_CAPTURE.tradeEventHex),
+    dataLine(SECOND_TRADE.toString("hex")),
+  ], {
+    signature: TRADE_CAPTURE.signature,
+    slot: TRADE_CAPTURE.slot,
+  });
+
+  assert.deepEqual(parsed.trades.map((trade) => trade.tokenAmount), [
+    FIRST_TOKEN_AMOUNT, FIRST_TOKEN_AMOUNT + 1n,
+  ]);
+  assert.deepEqual(parsed.trades.map((trade) => trade.solAmount), [1_559_679_685n, 1_559_679_685n]);
+});
+
+function parseTradeEvents(logMessages: string[], cpiEvents: string[]) {
+  return parsePumpTransaction({
+    slot: TRADE_CAPTURE.slot,
+    meta: {
+      err: null,
+      fee: 0,
+      preBalances: [],
+      postBalances: [],
+      logMessages,
+      innerInstructions: [{
+        index: 0,
+        instructions: cpiEvents.map((hex) => ({
+          programId: PUMP_PROGRAM_ID.toBase58(),
+          accounts: [],
+          data: encodeBase58(Buffer.from(DISCRIMINATORS.eventCpi + hex, "hex")),
+        })),
+      }],
+    },
+    transaction: { message: { accountKeys: [], instructions: [] }, signatures: [TRADE_CAPTURE.signature] },
+  });
+}
+
+test("preserves trades with equal SOL amounts and different token amounts in CPI order", () => {
+  const parsed = parseTradeEvents([], [TRADE_CAPTURE.tradeEventHex, SECOND_TRADE.toString("hex")]);
+
+  assert.deepEqual(parsed.trades.map((trade) => trade.tokenAmount), [
+    FIRST_TOKEN_AMOUNT, FIRST_TOKEN_AMOUNT + 1n,
+  ]);
+});
+
+test("counts identical trade payloads at separate CPI positions", () => {
+  const event = TRADE_CAPTURE.tradeEventHex;
+  const parsed = parseTradeEvents([], [event, event]);
+  assert.equal(parsed.trades.length, 2);
+});
+
+test("counts identical trade payloads in separate logged invocations without counting CPI copies", () => {
+  const event = TRADE_CAPTURE.tradeEventHex;
+  const program = PUMP_PROGRAM_ID.toBase58();
+  const logs = [`Program ${program} invoke [1]`, dataLine(event), `Program ${program} success`];
+  const parsed = parseTradeEvents([...logs, ...logs], [event, event]);
+  assert.equal(parsed.trades.length, 2);
 });

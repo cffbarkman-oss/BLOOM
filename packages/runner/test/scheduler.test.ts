@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -93,6 +93,182 @@ test("a failing fetch backs off exponentially up to the ceiling", async () => {
   assert.equal(status.lastSuccessAt, null);
 });
 
+test("a failed store write retries the fetched batch before fetching again", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  const events = new FileEventStore(file);
+  mkdirSync(file);
+
+  let fetches = 0;
+  const errors: unknown[] = [];
+  const delays: number[] = [];
+  let wake: (() => void) | undefined;
+  const handle = startScheduler({
+    store: events,
+    // A paginating fetcher may deliver each batch only once.
+    fetchBatch: async () => (++fetches === 1 ? [tx("once")] : []),
+    decode,
+    source: "pumpfun",
+    intervalMs: 10,
+    onError: (error) => {
+      errors.push(error);
+      if (errors.length === 1) rmdirSync(file);
+    },
+    sleep: (ms) => new Promise((resolve) => {
+      delays.push(ms);
+      wake = resolve;
+    }),
+  });
+
+  try {
+    await waitFor(() => delays.length === 1, "write failure backoff");
+    assert.deepEqual(delays, [20]);
+    assert.equal(errors.length, 1);
+    assert.equal((errors[0] as NodeJS.ErrnoException).code, "EISDIR");
+    assert.equal(events.size(), 0);
+    assert.equal(handle.status().failures, 1);
+    assert.equal(handle.status().runs, 0);
+    wake!();
+
+    await waitFor(() => delays.length === 2, "write retry");
+    assert.equal(fetches, 1, "the failed batch is retained for retry");
+    assert.deepEqual(delays, [20, 10]);
+    assert.equal(handle.status().consecutiveFailures, 0);
+    assert.equal(handle.status().runs, 1);
+    assert.equal(handle.status().lastBatch?.stored, 1);
+    assert.equal(events.size(), 1);
+    const reloaded = new FileEventStore(file);
+    assert.deepEqual(reloaded.all().map((event) => event.id), ["once:pumpfun:trade:0"]);
+    assert.deepEqual(reloaded.tradesFor(MINT), events.tradesFor(MINT));
+
+    wake!();
+    await waitFor(() => delays.length === 3, "next fetch");
+    assert.equal(fetches, 2);
+    assert.equal(events.size(), 1);
+  } finally {
+    const stopping = handle.stop();
+    wake?.();
+    await stopping;
+  }
+});
+
+test("a persistent decoder failure leaves a recoverable gap and does not block later polls", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  const events = new FileEventStore(file);
+  let fetches = 0;
+  let badAttempts = 0;
+  let transientAttempts = 0;
+  const delays: number[] = [];
+  let wake: (() => void) | undefined;
+  const handle = startScheduler({
+    store: events,
+    fetchBatch: async () => ++fetches === 1 ? [tx("a"), tx("bad"), tx("transient")] : [tx("c")],
+    decode: (record) => {
+      if (record.signature === "bad") {
+        badAttempts += 1;
+        throw new Error("unsupported record");
+      }
+      if (record.signature === "transient" && ++transientAttempts === 1) throw new Error("temporary failure");
+      return decode();
+    },
+    source: "pumpfun",
+    intervalMs: 10,
+    sleep: (ms) => new Promise((resolve) => {
+      delays.push(ms);
+      wake = resolve;
+    }),
+  });
+
+  try {
+    await waitFor(() => delays.length === 1, "first batch");
+    assert.deepEqual(new FileEventStore(file).all().map((event) => event.signature), ["a", "transient"]);
+    assert.equal(fetches, 1);
+    assert.equal(badAttempts, 2, "retry the decoder at most once");
+    assert.equal(transientAttempts, 2, "a transient decoder failure can recover");
+    assert.equal(handle.status().lastBatch?.indexed, 2);
+    assert.equal(handle.status().lastBatch?.unclassified, 1);
+    assert.deepEqual(handle.status().lastBatch?.unclassifiedReasons, { "decode-error": 1 });
+    assert.deepEqual(delays, [10]);
+
+    wake!();
+    await waitFor(() => delays.length === 2, "next poll");
+    assert.equal(fetches, 2);
+    assert.equal(badAttempts, 2);
+    assert.deepEqual(new FileEventStore(file).all().map((event) => event.signature), ["a", "transient", "c"]);
+    const gaps = readFileSync(file + ".decode-failures.jsonl", "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    assert.deepEqual(gaps, [{ source: "pumpfun", signature: "bad", slot: 1, reason: "decode-error", attempts: 2 }]);
+  } finally {
+    const stopping = handle.stop();
+    wake?.();
+    await stopping;
+  }
+});
+
+test("failed gap and event writes retain the decoded batch without running the decoder again", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "events.jsonl");
+  const gapsFile = file + ".decode-failures.jsonl";
+  const events = new FileEventStore(file);
+  mkdirSync(gapsFile);
+  mkdirSync(file);
+
+  let fetches = 0;
+  const attempts: string[] = [];
+  const errors: unknown[] = [];
+  const delays: number[] = [];
+  let wake: (() => void) | undefined;
+  const handle = startScheduler({
+    store: events,
+    fetchBatch: async () => ++fetches === 1 ? [tx("ok"), tx("bad")] : [],
+    decode: (record) => {
+      attempts.push(record.signature);
+      if (record.signature === "bad") throw new Error("unsupported record");
+      return decode();
+    },
+    source: "pumpfun",
+    intervalMs: 10,
+    onError: (error) => errors.push(error),
+    sleep: (ms) => new Promise((resolve) => {
+      delays.push(ms);
+      wake = resolve;
+    }),
+  });
+
+  try {
+    await waitFor(() => delays.length === 1, "gap write failure");
+    assert.equal((errors[0] as NodeJS.ErrnoException).code, "EISDIR");
+    assert.equal(handle.status().runs, 0);
+    rmdirSync(gapsFile);
+    // An interrupted earlier diagnostic write must not consume a later recoverable gap.
+    writeFileSync(gapsFile, '{"source":');
+    wake!();
+    await waitFor(() => delays.length === 2, "event write failure");
+    assert.equal((errors[1] as NodeJS.ErrnoException).code, "EISDIR");
+    assert.equal(handle.status().runs, 0);
+    rmdirSync(file);
+    wake!();
+    await waitFor(() => delays.length === 3, "successful write retry");
+    assert.deepEqual(delays, [20, 40, 10]);
+    assert.equal(fetches, 1);
+    assert.deepEqual(attempts, ["ok", "bad", "bad"]);
+    assert.equal(handle.status().lastBatch?.stored, 1);
+    assert.equal(handle.status().lastBatch?.unclassified, 1);
+    assert.equal(handle.status().consecutiveFailures, 0);
+    assert.deepEqual(new FileEventStore(file).all().map((event) => event.signature), ["ok"]);
+    const [torn, ...gaps] = readFileSync(gapsFile, "utf8").trim().split("\n");
+    assert.equal(torn, '{"source":');
+    assert.deepEqual(gaps.map((line) => JSON.parse(line)), [{ source: "pumpfun", signature: "bad", slot: 1, reason: "decode-error", attempts: 2 }]);
+  } finally {
+    const stopping = handle.stop();
+    wake?.();
+    await stopping;
+  }
+});
+
 test("status separates running from healthy", async () => {
   let calls = 0;
   const handle = startScheduler({
@@ -144,5 +320,88 @@ test("stopping waits for an in-flight batch and stores it", async () => {
 
   // the batch that was in flight when stop was called is still written, not dropped
   assert.equal(events.size(), 1);
+  assert.equal(handle.status().running, false);
+});
+
+test("stopping interrupts a pending backoff", async () => {
+  let wake: (() => void) | undefined;
+  let fetches = 0;
+  const handle = startScheduler({
+    store: store(),
+    fetchBatch: async () => {
+      fetches += 1;
+      throw new Error("provider down");
+    },
+    decode,
+    source: "pumpfun",
+    intervalMs: 1_000,
+    sleep: () => new Promise<void>((resolve) => { wake = resolve; }),
+  });
+
+  await waitFor(() => wake !== undefined, "backoff to start");
+  let stopped = false;
+  const stopping = handle.stop().then(() => { stopped = true; });
+  try {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(stopped, true, "stop finishes without waiting for the backoff");
+    assert.equal(fetches, 1);
+    assert.equal(handle.status().failures, 1);
+  } finally {
+    wake?.();
+    await stopping;
+  }
+});
+
+test("stopping signals a pending cooperative fetch without reporting a failure", async () => {
+  let signal: AbortSignal | undefined;
+  let release: (() => void) | undefined;
+  const handle = startScheduler({
+    store: store(),
+    fetchBatch: (fetchSignal?: AbortSignal) => new Promise<RpcTransaction[]>((resolve, reject) => {
+      signal = fetchSignal;
+      release = () => resolve([]);
+      fetchSignal?.addEventListener("abort", () => reject(fetchSignal.reason), { once: true });
+    }),
+    decode,
+    source: "pumpfun",
+    intervalMs: 1_000,
+  });
+
+  await waitFor(() => release !== undefined, "fetch to start");
+  let stopped = false;
+  const stopping = handle.stop().then(() => { stopped = true; });
+  try {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(signal?.aborted, true);
+    assert.equal(stopped, true);
+    assert.equal(handle.status().failures, 0);
+    assert.equal(handle.status().lastError, null);
+  } finally {
+    release?.();
+    await stopping;
+  }
+});
+
+test("a fetch arriving after the shutdown deadline does not write", async () => {
+  const events = store();
+  let release: (() => void) | undefined;
+  const deadline = new AbortController();
+  const handle = startScheduler({
+    store: events,
+    fetchBatch: () => new Promise<RpcTransaction[]>((resolve) => {
+      release = () => resolve([tx("too-late")]);
+    }),
+    decode,
+    source: "pumpfun",
+    intervalMs: 1_000,
+  });
+
+  await waitFor(() => release !== undefined, "fetch to start");
+  const stop: (deadline?: AbortSignal) => Promise<void> = handle.stop;
+  const stopping = stop(deadline.signal);
+  deadline.abort();
+  release!();
+  await stopping;
+  assert.equal(events.size(), 0);
   assert.equal(handle.status().running, false);
 });

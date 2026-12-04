@@ -280,10 +280,14 @@ Do not build fee accounting on any single one of these. Reconcile against what a
 
 ~~~ts
 const settlement = reconcileTrade(trade, transaction);
-settlement.userDelta;     // what the trader really received
-settlement.totalCosts;    // gross - received: fees, rent and network fee
-settlement.credits;       // every account that gained lamports
+settlement.userDelta;     // signed native balance change across the transaction
+settlement.totalCosts;    // sell: gross - received; buy: spent - gross; null if unattributed
+settlement.credits;       // transaction-wide credits, excluding the trader
 ~~~
+
+The cost residual estimates fees, rent and other net balance changes for a single native-quote
+trade. It is not an independently attributed cost when the transaction includes multiple trades,
+non-native quotes or other unrelated activity.
 
 On the captured trade, totalCosts is 36,168,237 lamports while the named fees sum to
 35,897,834. The 265,403 difference is account rent, not a fee. A PnL view that models

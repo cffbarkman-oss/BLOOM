@@ -1,7 +1,8 @@
 import type { IncomingMessage } from "node:http";
-import { apiError, consume, isExhausted, rateLimitHeaders, LAUNCHPAD_MODES, IDEMPOTENCY_KEY_HEADER,
+import { apiError, isExhausted, rateLimitHeaders, LAUNCHPAD_MODES, IDEMPOTENCY_KEY_HEADER,
   type ErrorCode, type RouteMatch, type LaunchpadMode } from "@bark/api";
 import type { IdentityProvider } from "./identity.js";
+import type { ConsumeRouteWindow } from "../../rate-limit.js";
 import { createDraft, parseDraftInput } from "./draft.js";
 import { readLaunchpad } from "./read.js";
 import type { AccountContext, LaunchpadPorts, LaunchpadResult } from "./ports.js";
@@ -23,11 +24,8 @@ export interface LaunchpadResponse {
   readonly headers: Record<string, string>;
 }
 
-interface Window { remaining: number; resetAt: number }
-
 /** Separate adapter; the legacy auth/dispatch remains untouched. */
-export function createLaunchpadHandler(options: LaunchpadOptions | undefined) {
-  const windows = new Map<string, Window>();
+export function createLaunchpadHandler(options: LaunchpadOptions | undefined, consumeWindow: ConsumeRouteWindow) {
   // Even if an injected store throws before persisting a reservation, this process will
   // not attempt the same uncertain key again. Durable cross-process storage is TODO(Q08).
   const uncertainKeys = new Set<string>();
@@ -44,10 +42,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined) {
       const account = identity?.account;
       if (account && LAUNCHPAD_MODES.includes(account.mode)) mode = account.mode;
 
-      const windowKey = JSON.stringify([identity ? "key" : "anonymous", identity?.principalId ?? null, match.route.method, match.route.path]);
-      const window = windows.get(windowKey);
-      const state = consume(max, window?.remaining ?? max, window?.resetAt ?? now + 60, now);
-      windows.set(windowKey, state);
+      const state = consumeWindow(match, identity?.principalId ?? null, now);
       headers = { ...headers, ...rateLimitHeaders(state) };
       if (isExhausted(state)) return error(429, "rate_limited", "launchpad rate limit exceeded");
 

@@ -12,6 +12,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { decodePumpEvent } from "../packages/pumpfun/dist/src/events.js";
 import { structuredLabel } from "../packages/eval/dist/src/capture.js";
+import { fetchLaunchObservation } from "./label-observation.mjs";
 
 const RPC = "https://api.mainnet-beta.solana.com";
 const PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
@@ -58,11 +59,11 @@ for (const entry of signatures) {
 process.stdout.write("create events found: " + mints.length + String.fromCharCode(10));
 let written = 0;
 for (const mint of mints) {
-  let pairs = [];
-  try { pairs = (await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" } })).json()).pairs ?? []; } catch { pairs = []; }
-  const liquidityUsd = Math.max(0, ...pairs.map((pair) => pair?.liquidity?.usd ?? 0));
-  const volume24hUsd = Math.max(0, ...pairs.map((pair) => pair?.volume?.h24 ?? 0));
-  const observation = { mint, liquidityUsd, volume24hUsd, capturedAt: Math.floor(Date.now() / 1000), hasPair: pairs.length > 0 };
+  const observation = await fetchLaunchObservation(mint);
+  if (observation === null) {
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    continue;
+  }
   appendFileSync(file, JSON.stringify(structuredLabel(observation, "pump-create-event-sample")) + String.fromCharCode(10));
   written += 1;
   await new Promise((resolve) => setTimeout(resolve, 1_100));

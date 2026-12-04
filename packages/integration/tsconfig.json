@@ -29,6 +29,9 @@
       "path": "../runner"
     },
     {
+      "path": "../rpc"
+    },
+    {
       "path": "../orders"
     },
     {

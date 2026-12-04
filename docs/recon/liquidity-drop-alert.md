@@ -177,6 +177,12 @@ four CLI cases run; without it the command reads DexScreener with a 15-second ti
 than pretending the liquidity is zero.
 
 The state file is the same JSON the watcher round-trips, so a scheduled script and a manual check share baselines.
+Only one writer may use a state file at a time. Both commands acquire a sibling `<state>.lock` directory
+(at the resolved state path) before reading baselines, and atomically replace the state file when saving.
+The script holds ownership for its entire run, including intervals between rounds. An overlapping command
+exits nonzero with a lock diagnostic; retry after the owner finishes. An abrupt exit can leave the lock
+directory behind: only after confirming no writer is running, remove that directory (including any staged
+file) and retry. Locks are never automatically stolen, and the last successfully saved state remains usable.
 
 ## Delivery
 

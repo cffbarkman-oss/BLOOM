@@ -41,6 +41,7 @@
     "@bark/project": "0.1.0",
     "@bark/projection": "0.1.0",
     "@bark/quote": "0.1.0",
+    "@bark/rpc": "0.1.0",
     "@bark/server": "0.1.0"
   }
 }

@@ -19,22 +19,56 @@ import type {
   RiskFactor,
   TokenIdentity,
 } from "@bark/tokenpage";
-import type { FileEventStore } from "./store.js";
+import type { DecodeFailure, FileEventStore } from "./store.js";
 
 export interface RunResult {
   stats: IndexStats & { stored: number; duplicates: number };
 }
 
-/** Indexes one batch and persists it. Re-running the same batch is safe. */
+/** Prepare a batch once, then retry its writes without re-running the decoder. */
+export function prepareRun(
+  store: FileEventStore,
+  transactions: RpcTransaction[],
+  source: EventSource,
+  decode: TradeDecoder,
+): () => RunResult {
+  const failures: DecodeFailure[] = [];
+  const { events, stats } = indexTransactions(transactions, {
+    source,
+    decode(tx) {
+      // Retry an ambiguous decoder exception once, at the transaction boundary. Never let an
+      // unsupported record hold up the rest of the batch indefinitely.
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          return decode(tx);
+        } catch {
+          // Preserve only refetchable identity and a stable reason, not arbitrary exception text.
+        }
+      }
+      failures.push({ source, signature: tx.signature, slot: tx.slot, reason: "decode-error", attempts: 2 });
+      return { trades: [], reason: "decode-error" };
+    },
+  });
+  let failuresRecorded = false;
+  return () => {
+    // Do not acknowledge the fetched batch until both the gap evidence and events are written.
+    if (!failuresRecorded) {
+      store.recordDecodeFailures(failures);
+      failuresRecorded = true;
+    }
+    const appended = store.append(events);
+    return { stats: { ...stats, stored: appended.added, duplicates: appended.duplicates } };
+  };
+}
+
+/** Indexes one batch and persists it. Re-running the same batch is safe for trade records. */
 export function runOnce(
   store: FileEventStore,
   transactions: RpcTransaction[],
   source: EventSource,
   decode: TradeDecoder,
 ): RunResult {
-  const { events, stats } = indexTransactions(transactions, { source, decode });
-  const appended = store.append(events);
-  return { stats: { ...stats, stored: appended.added, duplicates: appended.duplicates } };
+  return prepareRun(store, transactions, source, decode)();
 }
 
 export interface PageInputs {

@@ -9,7 +9,7 @@
  * So the indexer emits one envelope type with five properties that make it safe to replay:
  *
  *   id        deterministic, so ingestion is idempotent
- *   order     slot plus intra-slot index, so replay is total
+ *   order     slot, transaction position when known, and event ordinal
  *   source    named, so a decoder bug can be traced to one program
  *   time      blockTime, not wall clock, so history is stable
  *   payload   typed per kind, never a raw blob
@@ -20,12 +20,14 @@ export type EventKind = "trade" | "launch" | "graduation" | "liquidity" | "settl
 export type EventSource = "pumpfun" | "pumpswap" | "bags" | "raydium" | "meteora" | "bark";
 
 export interface EventEnvelope<T = unknown> {
-  /** signature:index - deterministic and unique per on-chain event. */
+  /** signature:source:kind:index - deterministic; signature:index is the legacy format. */
   id: string;
   kind: EventKind;
   source: EventSource;
   slot: number;
-  /** Transaction index within the slot; orders events that share a slot. */
+  /** Actual transaction position within the block; absent means unknown (including legacy events). */
+  transactionIndex?: number;
+  /** Event occurrence ordinal within the transaction for this source and kind. */
   index: number;
   /** Unix seconds from the block, never the ingest clock. */
   blockTime: number;
@@ -39,8 +41,10 @@ export type EventErrorCode =
   | "empty-signature"
   | "negative-slot"
   | "negative-index"
+  | "invalid-transaction-index"
   | "invalid-time"
   | "unknown-kind"
+  | "unknown-source"
   | "id-mismatch";
 
 export interface EventError {
@@ -56,10 +60,40 @@ const KINDS: ReadonlySet<string> = new Set<EventKind>([
   "settlement",
   "fee-claim",
 ]);
+const SOURCES: ReadonlySet<string> = new Set<EventSource>([
+  "pumpfun",
+  "pumpswap",
+  "bags",
+  "raydium",
+  "meteora",
+  "bark",
+]);
 
-/** The canonical id for an event. Two different events can never share one. */
-export function eventId(signature: string, index: number): string {
-  return signature + ":" + index;
+/** The canonical id for an event occurrence. */
+export function eventId(signature: string, index: number, source: EventSource, kind: EventKind): string;
+/** Legacy id for existing records; new producers must supply source and kind. */
+export function eventId(signature: string, index: number): string;
+export function eventId(signature: string, index: number, source?: EventSource, kind?: EventKind): string {
+  if (source === undefined && kind === undefined) return signature + ":" + index;
+  if (source === undefined || kind === undefined) throw new Error("event id needs both source and kind");
+  return signature + ":" + source + ":" + kind + ":" + index;
+}
+
+function isOrdinal(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+type EventIdentity = Pick<EventEnvelope, "id"> & Partial<Pick<EventEnvelope, "signature" | "index" | "source" | "kind">>;
+
+/** Upgrades a legacy occurrence's id only when its full identity is known. */
+export function canonicalEventId(event: EventIdentity): string {
+  const { id, signature, index, source, kind } = event;
+  if (typeof signature === "string" && signature.length > 0 && isOrdinal(index)
+    && source !== undefined && SOURCES.has(source) && kind !== undefined && KINDS.has(kind)
+    && id === eventId(signature, index)) {
+    return eventId(signature, index, source, kind);
+  }
+  return id;
 }
 
 export function validateEvent(event: EventEnvelope): EventError[] {
@@ -67,11 +101,14 @@ export function validateEvent(event: EventEnvelope): EventError[] {
   if (event.signature.length === 0) {
     errors.push({ code: "empty-signature", message: "an event needs a signature" });
   }
-  if (event.slot < 0) {
-    errors.push({ code: "negative-slot", message: "slot cannot be negative" });
+  if (!isOrdinal(event.slot)) {
+    errors.push({ code: "negative-slot", message: "slot must be a nonnegative safe integer" });
   }
-  if (event.index < 0) {
-    errors.push({ code: "negative-index", message: "transaction index cannot be negative" });
+  if (!isOrdinal(event.index)) {
+    errors.push({ code: "negative-index", message: "event ordinal must be a nonnegative safe integer" });
+  }
+  if (event.transactionIndex !== undefined && !isOrdinal(event.transactionIndex)) {
+    errors.push({ code: "invalid-transaction-index", message: "transaction index must be a nonnegative safe integer" });
   }
   if (!Number.isFinite(event.blockTime) || event.blockTime <= 0) {
     errors.push({ code: "invalid-time", message: "blockTime must be a positive unix timestamp" });
@@ -79,10 +116,15 @@ export function validateEvent(event: EventEnvelope): EventError[] {
   if (!KINDS.has(event.kind)) {
     errors.push({ code: "unknown-kind", message: "unknown event kind: " + String(event.kind) });
   }
-  if (event.id !== eventId(event.signature, event.index)) {
+  if (!SOURCES.has(event.source)) {
+    errors.push({ code: "unknown-source", message: "unknown event source: " + String(event.source) });
+  }
+  if (event.id !== eventId(event.signature, event.index)
+    && !(SOURCES.has(event.source) && KINDS.has(event.kind)
+      && event.id === eventId(event.signature, event.index, event.source, event.kind))) {
     errors.push({
       code: "id-mismatch",
-      message: "id must equal signature:index, got " + event.id,
+      message: "id must equal signature:source:kind:index (or legacy signature:index), got " + event.id,
     });
   }
   return errors;
@@ -111,21 +153,58 @@ export function dedupe(events: EventEnvelope[]): EventEnvelope[] {
   const seen = new Set<string>();
   const unique: EventEnvelope[] = [];
   for (const event of events) {
-    if (seen.has(event.id)) continue;
-    seen.add(event.id);
-    unique.push(event);
+    const id = canonicalEventId(event);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    unique.push(id === event.id ? event : { ...event, id });
   }
   return unique;
 }
 
+/** Ordering metadata, also accepted from lightweight backfill records. */
+export type EventOrderKey = EventIdentity & Pick<EventEnvelope, "slot" | "transactionIndex">;
+
+function occurrenceKey(event: EventOrderKey): { signature: string; index: number } {
+  if (event.signature !== undefined && isOrdinal(event.index)) {
+    return { signature: event.signature, index: event.index };
+  }
+  // Lightweight backfill records may contain only an id. Recover its transaction signature and
+  // numeric event ordinal from either format, not a transaction position.
+  const qualified = /^(.+):([^:]+):([^:]+):(0|[1-9]\d*)$/.exec(event.id);
+  const match = /^(.+):(0|[1-9]\d*)$/.exec(event.id);
+  const ordinal = Number(match?.[2]);
+  const signature = qualified !== null && SOURCES.has(qualified[2]) && KINDS.has(qualified[3])
+    ? qualified[1] : match?.[1];
+  return {
+    signature: event.signature ?? (signature !== undefined && isOrdinal(ordinal) ? signature : event.id),
+    index: isOrdinal(event.index) ? event.index : isOrdinal(ordinal) ? ordinal : 0,
+  };
+}
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /**
- * Orders events for replay: by slot, then by transaction index.
- *
- * Stable within a transaction because the index is part of the id; equal ids cannot occur after
- * dedupe, so this comparison is total.
+ * Shared replay order: slot, actual transaction position, then occurrence within a transaction.
+ * Unknown transaction positions sort after known positions, using signature and numeric event
+ * ordinal for deterministic replay only. This fallback is not evidence of chain chronology.
  */
-export function orderEvents(events: EventEnvelope[]): EventEnvelope[] {
-  return [...events].sort((a, b) => (a.slot === b.slot ? a.index - b.index : a.slot - b.slot));
+export function compareEvents(a: EventOrderKey, b: EventOrderKey): number {
+  if (a.slot !== b.slot) return a.slot - b.slot;
+  const aPosition = isOrdinal(a.transactionIndex) ? a.transactionIndex : Infinity;
+  const bPosition = isOrdinal(b.transactionIndex) ? b.transactionIndex : Infinity;
+  if (aPosition !== bPosition) return aPosition < bPosition ? -1 : 1;
+  const aOccurrence = occurrenceKey(a);
+  const bOccurrence = occurrenceKey(b);
+  return compareText(aOccurrence.signature, bOccurrence.signature)
+    || aOccurrence.index - bOccurrence.index
+    || compareText(canonicalEventId(a), canonicalEventId(b));
+}
+
+/** Returns a replay-ordered copy without mutating delivery order. */
+export function orderEvents<T extends EventEnvelope>(events: T[]): T[] {
+  return [...events].sort(compareEvents);
 }
 
 /** Slots missing from a replay window, which usually means a gap in the stream, not a quiet chain. */

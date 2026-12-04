@@ -42,3 +42,34 @@ test("an empty human set is refused by sampling and returns clean zeros in agree
   assert.throws(() => sampleForAudit([], 5, 1), /nothing to sample/);
   assert.equal(auditAgreement([], []).rate, 0);
 });
+
+const humanRows = [{ mint: "a", verdict: "rug" as const }, { mint: "b", verdict: "survivor" as const }];
+const keyRows = [{ mint: "a", rule: "rug" as const }, { mint: "b", rule: "survivor" as const }];
+
+test("agreement rejects incomplete or mismatched ID sets on either side", () => {
+  assert.throws(() => auditAgreement(humanRows.slice(0, 1), keyRows));
+  assert.throws(() => auditAgreement(humanRows, keyRows.slice(0, 1)));
+  assert.throws(() => auditAgreement([{ ...humanRows[0], mint: "c" }, humanRows[1]], keyRows));
+});
+
+test("agreement rejects duplicate IDs on either side", () => {
+  assert.throws(() => auditAgreement([humanRows[0], humanRows[0]], keyRows));
+  assert.throws(() => auditAgreement(humanRows, [keyRows[0], keyRows[0]]));
+});
+
+test("agreement rejects invalid verdicts from untyped input on either side", () => {
+  for (const verdict of ["", "typo", undefined, null]) {
+    const human = [{ ...humanRows[0], verdict }, humanRows[1]] as typeof humanRows;
+    const key = [{ ...keyRows[0], rule: verdict }, keyRows[1]] as typeof keyRows;
+    assert.throws(() => auditAgreement(human, keyRows));
+    assert.throws(() => auditAgreement(humanRows, key));
+  }
+});
+
+test("agreement rejects missing or blank IDs even when both inputs match", () => {
+  for (const mint of ["", " ", undefined, 1]) {
+    const human = [{ ...humanRows[0], mint }] as typeof humanRows;
+    const key = [{ ...keyRows[0], mint }] as typeof keyRows;
+    assert.throws(() => auditAgreement(human, key));
+  }
+});

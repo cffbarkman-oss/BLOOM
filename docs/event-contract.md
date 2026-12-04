@@ -13,11 +13,12 @@ packages/stream defines the envelope they all consume.
 
 ~~~ts
 interface EventEnvelope<T> {
-  id: string;          // signature:index
+  id: string;          // signature:source:kind:index
   kind: "trade" | "launch" | "graduation" | "liquidity" | "settlement" | "fee-claim";
   source: "pumpfun" | "pumpswap" | "bags" | "raydium" | "meteora" | "bark";
   slot: number;
-  index: number;       // transaction index within the slot
+  transactionIndex?: number; // zero-based position in the full block, if known
+  index: number;       // event ordinal within the transaction for this source and kind
   blockTime: number;   // unix seconds from the block, never the ingest clock
   signature: string;
   mint?: string;
@@ -28,10 +29,14 @@ interface EventEnvelope<T> {
 
 Five properties do the work:
 
-1. **id is deterministic** (signature:index), so ingestion is idempotent. Retries are normal;
-   duplicates must be free rather than an error.
-2. **Ordering is total** - slot, then intra-slot index. A replay produces the same sequence every
-   time, which is what makes debugging possible.
+1. **id is deterministic** (signature:source:kind:index), so ingestion is idempotent. Independent
+   venue decoders can assign the same ordinal within a transaction without identifying the same
+   event. Retries are normal; duplicates must be free rather than an error.
+2. **Ordering uses block position when known** - slot, then transaction position, then event
+   ordinal. A missing `transactionIndex` (including in legacy records) means the transaction's
+   position is unknown, not zero. For deterministic replay, unknown positions sort after known
+   ones in a slot, by signature and numeric event ordinal. This fallback does not establish
+   chronological order between transactions, or between independently decoded sources.
 3. **source is named**, so a bad number traces to one program rather than "the indexer".
 4. **blockTime comes from the block**, not the ingest clock, so historical charts never shift.
 5. **payload is typed per kind**, never a raw blob. A blob is where schema drift hides.
@@ -43,6 +48,15 @@ Five properties do the work:
 Not the last. A replay should never overwrite an event that was already stored and possibly already
 consumed - downstream state may already depend on it, and silently replacing history is worse than
 dropping a duplicate.
+
+New producers should use `eventId(signature, index, source, kind)`. Legacy
+`signature:index` envelopes with their original source and kind are still readable and
+deduplicate against the corresponding qualified ID. The file store leaves existing JSONL records
+and their published IDs intact, including cursor references, but indexes their qualified identity
+and writes new envelopes with qualified IDs. No file rewrite is needed for this upgrade.
+Lightweight legacy records without the source and kind cannot be matched to a qualified identity;
+retain full envelopes for migration or regenerate those records from source history. Reindex
+historical transactions from all applicable sources to recover events lost to the old collision.
 
 ---
 
@@ -60,8 +74,9 @@ tradeFromEvent() converts a trade event into the chart contract and **refuses an
 launch event is not a trade; a trade with a non-positive price or base size is not a trade. Those
 checks exist at the boundary because the alternative is a candle computed from garbage.
 
-tradesFromEvents() drops non-trade events rather than failing the batch, because mixed streams are
-the normal case.
+tradesFromEvents() drops non-trade events and sorts the remaining events before conversion, so
+equal-timestamp chart trades retain the replay order. Without transaction positions, candle
+open and close within a slot are not necessarily chronological.
 
 ---
 
@@ -80,6 +95,7 @@ the normal case.
 
 ## Tests
 
-Eleven tests cover id determinism and uniqueness, per-field validation, whole-batch refusal on one
-bad event, dedupe keeping the first occurrence, total ordering by slot and index, gap detection,
-the trade bridge, refusal of non-trade and impossible trades, and mixed-batch filtering.
+Tests cover id determinism and uniqueness, per-field validation, whole-batch refusal on one
+bad event, dedupe keeping the first occurrence, ordering by slot, transaction position and numeric
+event ordinal (including legacy records and delivery permutations), gap detection, the trade bridge,
+refusal of non-trade and impossible trades, and mixed-batch filtering.

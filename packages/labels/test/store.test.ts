@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { FileLabelStore } from "../src/store.js";
 import { labelsFromLaunches } from "../src/from-launches.js";
 import { validateLabel, type LabelRecord } from "../src/labels.js";
@@ -46,6 +47,58 @@ test("adding the same label twice is a duplicate, not a second record", () => {
   assert.equal(store.size(), 1);
 });
 
+test("a failed label write can be retried with the same store and batch", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const store = new FileLabelStore(file);
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  const batch = [first, first, second];
+
+  mkdirSync(file);
+  assert.throws(() => store.add(batch, NOW), { code: "EISDIR" });
+  assert.equal(store.size(), 0);
+  rmdirSync(file);
+
+  assert.deepEqual(store.add(batch, NOW), { added: 2, duplicates: 1, rejected: [] });
+  assert.deepEqual(store.add(batch, NOW), { added: 0, duplicates: 3, rejected: [] });
+  assert.deepEqual(store.all(), [first, second]);
+  assert.deepEqual(new FileLabelStore(file).all(), [first, second]);
+});
+
+test("a partial label write is reconciled before retrying", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const store = new FileLabelStore(file);
+  const existing = label({ observedAt: NOW - 200 });
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  store.add([existing], NOW);
+
+  const append = fs.appendFileSync;
+  const partialAppend: typeof fs.appendFileSync = (path, data, options) => {
+    assert.equal(path, file);
+    assert.ok(typeof data === "string");
+    const boundary = data.indexOf("\n") + 1;
+    append(path, data.slice(0, boundary + 5), options);
+    throw new Error("simulated partial write");
+  };
+  const mocked = t.mock.method(fs, "appendFileSync", partialAppend);
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => store.add([first, second], NOW), /simulated partial write/);
+    assert.deepEqual(store.all(), [existing]);
+  } finally {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  }
+
+  assert.deepEqual(store.add([first, second], NOW), { added: 1, duplicates: 1, rejected: [] });
+  assert.deepEqual(store.add([first, second], NOW), { added: 0, duplicates: 2, rejected: [] });
+  assert.deepEqual(store.all(), [existing, first, second]);
+  assert.deepEqual(new FileLabelStore(file).all(), store.all());
+});
+
 test("an unsourced label is rejected before it reaches the file", () => {
   const file = path();
   const store = new FileLabelStore(file);
@@ -56,12 +109,154 @@ test("an unsourced label is rejected before it reaches the file", () => {
   assert.equal(existsSync(file), false);
 });
 
+test("imported labels must satisfy the same provenance rules as new labels", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const valid = label();
+  const rows = [
+    label({ label: "Unsourced", source: "", confidence: 0.95 }),
+    label({ label: "No evidence", confidence: 0.9 }),
+    valid,
+    label({ label: "Blank evidence", confidence: 1, evidence: " " }),
+    label({ address: "not-base58" }),
+    label({ label: " " }),
+    label({ confidence: 1.5, evidence: "test-evidence" }),
+  ];
+  const content = rows.map((row) => JSON.stringify(row) + "\n").join("");
+  writeFileSync(file, content);
+
+  const store = new FileLabelStore(file);
+  assert.deepEqual(store.resolveFor(ADDRESS, NOW).best, valid);
+  assert.deepEqual(store.all(), [valid]);
+  assert.deepEqual(store.loadProblems(), [
+    "line 1: empty-source, high-confidence-without-evidence",
+    "line 2: high-confidence-without-evidence",
+    "line 4: high-confidence-without-evidence",
+    "line 5: invalid-address",
+    "line 6: empty-label",
+    "line 7: confidence-out-of-range",
+  ]);
+  assert.equal(readFileSync(file, "utf8"), content);
+});
+
+test("invalid imported row shapes do not prevent loading valid labels", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const valid = label({ confidence: 0.95, evidence: "test-evidence" });
+  const rows = [
+    null,
+    [],
+    "not a record",
+    { ...label(), address: [ADDRESS] },
+    { ...label(), label: undefined },
+    { ...label(), source: 42 },
+    { ...label(), kind: "unknown" },
+    { ...label(), confidence: "0.9" },
+    { ...label(), observedAt: undefined },
+    { ...label(), observedAt: null },
+    { ...label(), observedAt: "1700000000" },
+    { ...label(), evidence: null },
+    { ...label(), evidence: {} },
+    { ...label(), version: 2 },
+    { ...label(), schemaVersion: 2 },
+    valid,
+  ];
+  const content = rows.map((row) => JSON.stringify(row) + "\n").join("") + '{"torn":';
+  writeFileSync(file, content);
+
+  const store = new FileLabelStore(file);
+  assert.deepEqual(store.all(), [valid]);
+  assert.deepEqual(store.loadProblems(), [
+    ...rows.slice(0, -1).map((_, index) => "line " + (index + 1) + ": invalid or unsupported label schema"),
+    "line " + (rows.length + 1) + ": not JSON",
+  ]);
+  assert.equal(readFileSync(file, "utf8"), content);
+});
+
+test("labels accepted on write must also satisfy the restored row schema", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const valid = label();
+  const versioned = { ...label({ observedAt: NOW - 10 }), schemaVersion: 2 };
+  const invalid = [label({ observedAt: NaN }), label({ observedAt: Infinity }), versioned];
+  const store = new FileLabelStore(file);
+  const result = store.add([...invalid, valid]);
+  assert.equal(result.added, 1);
+  assert.equal(result.duplicates, 0);
+  assert.deepEqual(result.rejected.map((error) => error.code), invalid.map(() => "invalid-schema"));
+  assert.deepEqual(store.all(), [valid]);
+  const reloaded = new FileLabelStore(file);
+  assert.deepEqual(reloaded.all(), store.all());
+  assert.deepEqual(reloaded.loadProblems(), []);
+});
+
+test("an invalid imported tail does not block a corrected label during recovery", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const invalid = label({ confidence: 0.95 });
+  const corrected = { ...invalid, evidence: "test-evidence" };
+  const content = JSON.stringify(invalid);
+  writeFileSync(file, content);
+
+  const store = new FileLabelStore(file);
+  assert.deepEqual(store.all(), []);
+  assert.deepEqual(store.loadProblems(), ["line 1: high-confidence-without-evidence"]);
+  assert.deepEqual(store.add([corrected], NOW), { added: 1, duplicates: 0, rejected: [] });
+  assert.deepEqual(store.all(), [corrected]);
+  assert.deepEqual(store.loadProblems(), ["line 1: high-confidence-without-evidence"]);
+  assert.deepEqual(new FileLabelStore(file).all(), [corrected]);
+  assert.equal(readFileSync(file, "utf8"), content + "\n" + JSON.stringify(corrected) + "\n");
+});
+
 test("a torn final line does not prevent loading", () => {
   const file = path();
   const store = new FileLabelStore(file);
   store.add([label()]);
   writeFileSync(file, readFileSync(file, "utf8") + '{"torn":');
   assert.equal(new FileLabelStore(file).size(), 1);
+});
+
+test("a torn label tail does not consume the next append after reopening", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  const store = new FileLabelStore(file);
+  assert.equal(store.add([first], NOW).added, 1);
+  writeFileSync(file, readFileSync(file, "utf8") + '{"torn":');
+
+  const reloaded = new FileLabelStore(file);
+  assert.deepEqual(reloaded.all(), [first]);
+  assert.deepEqual(reloaded.add([second], NOW), { added: 1, duplicates: 0, rejected: [] });
+  assert.deepEqual(reloaded.all(), [first, second]);
+  assert.deepEqual(new FileLabelStore(file).all(), [first, second]);
+});
+
+test("a torn first label does not consume the next append after reopening", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = label();
+  writeFileSync(file, '{"torn":');
+
+  const reloaded = new FileLabelStore(file);
+  assert.equal(reloaded.size(), 0);
+  assert.deepEqual(reloaded.add([first], NOW), { added: 1, duplicates: 0, rejected: [] });
+  assert.deepEqual(reloaded.all(), [first]);
+  assert.deepEqual(new FileLabelStore(file).all(), [first]);
+});
+
+test("a complete label without a final newline survives the next append", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const first = label();
+  const second = label({ observedAt: NOW - 50 });
+  writeFileSync(file, JSON.stringify(first));
+
+  const reloaded = new FileLabelStore(file);
+  assert.deepEqual(reloaded.all(), [first]);
+  assert.deepEqual(reloaded.add([first, second], NOW), { added: 1, duplicates: 1, rejected: [] });
+  assert.deepEqual(reloaded.all(), [first, second]);
+  assert.deepEqual(new FileLabelStore(file).all(), [first, second]);
 });
 
 test("launch records produce valid creator labels with evidence", () => {

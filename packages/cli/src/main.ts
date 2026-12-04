@@ -9,7 +9,7 @@ import { aggregateSentiment, fetchFullHolders, parseSentimentPosts } from "@bark
 import { renderPool } from "./pool.js";
 import { renderOrder, renderRisk } from "./providers.js";
 import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
-import { LiquidityWatch, deepestLiquidityUsd } from "@bark/alerts";
+import { LiquidityWatch, deepestLiquidityUsd, withLockedLiquidityState } from "@bark/alerts";
 import { portfolio, renderPnlCard, walletLeaderboard, type Fill } from "@bark/pnl";
 import {
   decodeBondingCurve,
@@ -23,20 +23,22 @@ import {
 } from "@bark/pumpfun";
 import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { renderCurve, renderTransaction } from "./render.js";
-import { parseHolderConfig, parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
+import { parseHolderConfig, parseRiskConfig, parseSnapshotAmount, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "./chart-page.js";
 import { renderResolution, exitCodeFor } from "./resolve-cmd.js";
 import { renderPageHtml } from "./page-html.js";
 import { describeSource, readAssetCache, writeAssetCache } from "./asset-cache.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { renderHolders } from "./holders.js";
 import { holderShares } from "./holders-data.js";
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { decodeMoonshotCurve, spreadAlert, decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, moonshotSold, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
 import { findOriginPrograms, labelPrograms } from "@bark/market-intel";
 import { renderDemoPage } from "@bark/tokenpage";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "./basis.js";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
-import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, sentimentAlert, sentimentDelivery, type AlertRule } from "@bark/alerts";
+import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, sentimentAlert, sentimentDelivery, isSolanaAddress, type AlertEvent, type AlertRule } from "@bark/alerts";
+import { compareEvents, type EventOrderKey } from "@bark/stream";
 import { summarize, detectGaps as seriesGaps, sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "./series-cli.js";
 import { appendFileSync as appendLabel } from "node:fs";
@@ -158,6 +160,11 @@ function parseArgs(argv: string[]): Args {
 function fail(message: string, code: number): never {
   process.stderr.write(message + String.fromCharCode(10));
   process.exit(code);
+}
+
+/** Preserve exact base-unit amounts as decimal strings in JSON output. */
+function bigintReplacer(_key: string, value: unknown): unknown {
+  return typeof value === "bigint" ? value.toString() : value;
 }
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -288,7 +295,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   if (venuesAt >= 0) {
     const venuePath = process.argv[venuesAt + 1] ?? "";
     try {
-      const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(venuePath, "utf8")));
+      const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(venuePath, "utf8")), mint);
       const summary = summariseDexVenues(parsed.pairs);
       venueView = { venues: summary.venues, spread: summary.spread };
     } catch (error) {
@@ -322,21 +329,33 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
   if (!existsSync(storePath)) fail("alerts: no such store: " + storePath, 2);
   let rules: AlertRule[];
   try {
-    const parsed = JSON.parse(readFileSync(rulesPath, "utf8")) as Array<Record<string, unknown>>;
+    const parsed: unknown = JSON.parse(readFileSync(rulesPath, "utf8"));
     if (!Array.isArray(parsed)) fail("alerts: the rules file must be an array", 2);
-    rules = parsed.map((entry) => {
-      const id = entry["id"];
-      const source = entry["source"] as { kind?: string; mint?: string; address?: string } | undefined;
-      if (typeof id !== "string" || source === undefined) fail("alerts: every rule needs an id and a source", 2);
-      const kind = source?.kind;
-      if (kind !== "token" && kind !== "wallet") fail("alerts: source.kind must be token or wallet (trending is not implemented)", 2);
-      const minQuote = typeof entry["minQuote"] === "string" ? BigInt(entry["minQuote"] as string) : undefined;
+    rules = parsed.map((entry: unknown, index) => {
+      const prefix = "alerts: rule " + (index + 1) + ": ";
+      if (typeof entry !== "object" || entry === null || Array.isArray(entry)) fail(prefix + "expected an object", 2);
+      const { id, source, minQuote, firstTouchOnly, throttleSeconds } = entry as Record<string, unknown>;
+      if (typeof id !== "string" || id.trim().length === 0) fail(prefix + "id must be a nonempty string", 2);
+      if (typeof source !== "object" || source === null || Array.isArray(source)) fail(prefix + "source must be an object", 2);
+      const { kind, mint, address } = source as Record<string, unknown>;
+      if (kind !== "token" && kind !== "wallet") fail(prefix + "source.kind must be token or wallet (trending is not implemented)", 2);
+      const target = kind === "token" ? mint : address;
+      if (typeof target !== "string" || target.length < 32 || target.length > 44 || !isSolanaAddress(target)) {
+        fail(prefix + "source." + (kind === "token" ? "mint" : "address") + " must be a valid Solana address", 2);
+      }
+      if (minQuote !== undefined && (typeof minQuote !== "string" || !/^[0-9]+$/.test(minQuote))) {
+        fail(prefix + "minQuote must be a nonnegative decimal integer string", 2);
+      }
+      if (firstTouchOnly !== undefined && typeof firstTouchOnly !== "boolean") fail(prefix + "firstTouchOnly must be a boolean", 2);
+      if (throttleSeconds !== undefined && (typeof throttleSeconds !== "number" || !Number.isFinite(throttleSeconds) || throttleSeconds < 0)) {
+        fail(prefix + "throttleSeconds must be a finite nonnegative number", 2);
+      }
       return {
-        id: id as string,
-        source: kind === "token" ? { kind: "token", mint: String(source?.mint) } : { kind: "wallet", address: String(source?.address) },
-        ...(minQuote !== undefined ? { minQuote } : {}),
-        ...(entry["firstTouchOnly"] === true ? { firstTouchOnly: true } : {}),
-        ...(typeof entry["throttleSeconds"] === "number" ? { throttleSeconds: entry["throttleSeconds"] as number } : {}),
+        id,
+        source: kind === "token" ? { kind: "token", mint: target } : { kind: "wallet", address: target },
+        ...(minQuote !== undefined ? { minQuote: BigInt(minQuote) } : {}),
+        ...(firstTouchOnly !== undefined ? { firstTouchOnly } : {}),
+        ...(throttleSeconds !== undefined ? { throttleSeconds } : {}),
         channels: ["app" as const],
       };
     });
@@ -348,27 +367,72 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
   const channel = countingChannel();
   const engine = createEngine({ rules, channels: [channel] });
   const outcomes = [];
+  const trades: Array<{ event: AlertEvent; order: EventOrderKey }> = [];
   let malformed = 0;
+  let skippedNonTrade = 0;
   for (const line of readFileSync(storePath, "utf8").split(String.fromCharCode(10))) {
     const trimmed = line.trim();
     if (trimmed.length === 0) continue;
     try {
-      const record = JSON.parse(trimmed) as { id?: unknown; mint?: unknown; blockTime?: unknown; payload?: { quoteSize?: unknown; trader?: unknown } | null };
-      if (typeof record.mint !== "string") {
+      const record = JSON.parse(trimmed) as Partial<Omit<EventOrderKey, "id" | "kind">> & {
+        id?: unknown; kind?: unknown; mint?: unknown; blockTime?: unknown; payload?: { quoteSize?: unknown; trader?: unknown } | null;
+      };
+      switch (record.kind) {
+        case "trade": break;
+        case "launch":
+        case "graduation":
+        case "liquidity":
+        case "settlement":
+        case "fee-claim":
+          skippedNonTrade += 1;
+          continue;
+        default:
+          malformed += 1;
+          continue;
+      }
+      const { mint, blockTime: at, payload } = record;
+      const quote = payload?.quoteSize;
+      const wallet = payload?.trader;
+      // Validate before entering the engine, which consumes dedupe and first-touch state.
+      // The timestamp must also be representable as a Date for the delivery message.
+      if (typeof mint !== "string" || mint.trim().length === 0 ||
+          typeof quote !== "string" || !/^[0-9]+$/.test(quote) ||
+          typeof at !== "number" || at <= 0 || !Number.isFinite(new Date(at * 1000).getTime()) ||
+          (wallet !== undefined && (typeof wallet !== "string" || wallet.trim().length === 0))) {
         malformed += 1;
         continue;
       }
-      const quoteSize = typeof record.payload?.quoteSize === "string" ? BigInt(record.payload.quoteSize) : 0n;
-      const at = typeof record.blockTime === "number" ? record.blockTime : 0;
-      const wallet = typeof record.payload?.trader === "string" ? record.payload.trader : undefined;
-      const eventKey = typeof record.id === "string" ? record.id : String(at) + ":" + record.mint;
-      outcomes.push(await engine.handle({ mint: record.mint, quoteSize, at, ...(wallet !== undefined ? { wallet } : {}) }, eventKey));
+      const quoteSize = BigInt(quote);
+      const eventKey = typeof record.id === "string" ? record.id : String(at) + ":" + mint;
+      const { slot, signature, transactionIndex, index, source } = record;
+      trades.push({
+        event: { mint, quoteSize, at, ...(wallet !== undefined ? { wallet } : {}) },
+        order: {
+          id: eventKey, kind: "trade", source, transactionIndex, index,
+          // The shared comparator checks the optional ordinals and source itself. Normalize
+          // missing or invalid slot/signature metadata to its deterministic fallback order.
+          slot: typeof slot === "number" && Number.isSafeInteger(slot) && slot >= 0 ? slot : Infinity,
+          signature: typeof signature === "string" && signature.length > 0 ? signature : undefined,
+        },
+      });
     } catch {
       malformed += 1;
     }
   }
 
-  const summary = summarizeDryRun(outcomes);
+  // Historical calibration uses event time, not append order. Match the shared replay order
+  // within a timestamp; keep distinct raw event keys deterministic even if canonical IDs tie.
+  trades.sort((a, b) => a.event.at - b.event.at || compareEvents(a.order, b.order)
+    || (a.order.id < b.order.id ? -1 : a.order.id > b.order.id ? 1 : 0));
+  for (const { event, order } of trades) {
+    try {
+      outcomes.push(await engine.handle(event, order.id));
+    } catch {
+      malformed += 1;
+    }
+  }
+
+  const summary = summarizeDryRun(outcomes, rules.map((rule) => rule.id));
   let previews: Array<{ kind: string; url: string; body: unknown }> = [];
   if (preview.kind.length > 0) {
     try {
@@ -389,11 +453,12 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
     }
   }
   if (json) {
-    process.stdout.write(JSON.stringify({ ...summary, malformedStoreLines: malformed, previews }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ ...summary, malformedStoreLines: malformed, skippedNonTradeLines: skippedNonTrade, previews }, null, 2) + String.fromCharCode(10));
     return;
   }
   process.stdout.write(renderDryRun(summary, rulesPath, storePath) + String.fromCharCode(10));
   for (const item of previews) process.stdout.write("preview " + item.kind + " " + item.url + String.fromCharCode(10) + JSON.stringify(item.body) + String.fromCharCode(10));
+  if (skippedNonTrade > 0) process.stdout.write("  skipped non-trade store lines " + skippedNonTrade + " (not evaluated)" + String.fromCharCode(10));
   if (malformed > 0) process.stdout.write("  malformed store lines " + malformed + " (ignored, not evaluated)" + String.fromCharCode(10));
 }
 
@@ -425,20 +490,40 @@ async function runLabel(args: string[]): Promise<void> {
     const store = valueOf("--store");
     const labelsFile = valueOf("--labels");
     if (store.length === 0 || labelsFile.length === 0) fail("label export needs --store and --labels", 2);
-    const parsed = parseLabels(existsSync(labelsFile) ? readFileSync(labelsFile, "utf8") : "");
-    for (const problem of parsed.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
-    const stored = readStoredMints(existsSync(store) ? readFileSync(store, "utf8") : "");
-    const join = joinDataset(stored, parsed.records);
-    const out = valueOf("--out");
-    const lines = join.rows.map((row) => JSON.stringify(row)).join(String.fromCharCode(10));
-    if (out.length > 0) {
-      writeFileSync(out, lines + (lines.length > 0 ? String.fromCharCode(10) : ""));
-      process.stdout.write(renderJoin(join, store, labelsFile) + String.fromCharCode(10));
-    } else {
-      if (lines.length > 0) process.stdout.write(lines + String.fromCharCode(10));
-      process.stderr.write(renderJoin(join, store, labelsFile) + String.fromCharCode(10));
+    try {
+      // Both sources are required; a missing or unreadable file is not an empty dataset.
+      const parsed = parseLabels(readFileSync(labelsFile, "utf8"));
+      const stored = readStoredMints(readFileSync(store, "utf8"));
+      for (const problem of parsed.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
+      const dataset = joinDataset(stored, parsed.records);
+      const summary = renderJoin(dataset, store, labelsFile) + String.fromCharCode(10);
+      if (parsed.problems.length > 0 || dataset.malformedStoreLines > 0 || dataset.labelsWithoutTrades.length > 0) {
+        process.stderr.write(summary);
+        process.exitCode = 1;
+        return;
+      }
+      const out = valueOf("--out");
+      const lines = dataset.rows.map((row) => JSON.stringify(row)).join(String.fromCharCode(10));
+      const content = lines.length > 0 ? lines + String.fromCharCode(10) : "";
+      if (out.length > 0) {
+        // Stage on the same filesystem so a failed write cannot truncate the old export.
+        const temporary = mkdtempSync(join(dirname(out), ".label-export-"));
+        try {
+          const staged = join(temporary, "dataset.jsonl");
+          const mode = (statSync(out, { throwIfNoEntry: false })?.mode ?? 0o666) & 0o777;
+          writeFileSync(staged, content, { mode });
+          renameSync(staged, out);
+        } finally {
+          rmSync(temporary, { recursive: true, force: true });
+        }
+        process.stdout.write(summary);
+      } else {
+        process.stdout.write(content);
+        process.stderr.write(summary);
+      }
+    } catch (error) {
+      fail("label export: " + (error instanceof Error ? error.message : String(error)), 1);
     }
-    if (parsed.problems.length > 0 || join.labelsWithoutTrades.length > 0) process.exitCode = 1;
     return;
   }
 
@@ -455,17 +540,16 @@ async function runLabel(args: string[]): Promise<void> {
   if (sub === "audit") {
     const path = valueOf("--dataset").length > 0 ? valueOf("--dataset") : "dataset.jsonl";
     if (!existsSync(path)) fail("label audit: no such file: " + path, 2);
-    const rows = readFileSync(path, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => {
+    const rows = readFileSync(path, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line): unknown => {
       try {
-        return JSON.parse(line) as { mint: string; label: "rug" | "survivor"; trades: number; lastTradeAt: number | null };
+        return JSON.parse(line);
       } catch {
+        // Keep invalid JSON as a malformed row so it blocks readiness too.
         return null;
       }
     });
-    const malformed = rows.filter((row) => row === null).length;
-    const audit = auditDataset(rows.filter((row): row is NonNullable<typeof row> => row !== null));
+    const audit = auditDataset(rows);
     process.stdout.write(renderAudit(audit, path) + String.fromCharCode(10));
-    if (malformed > 0) process.stdout.write("  malformed rows " + malformed + " (ignored, not scored)" + String.fromCharCode(10));
     if (audit.blockers.length > 0) process.exitCode = 1;
     return;
   }
@@ -590,7 +674,7 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
         return;
       }
       if (json) {
-        process.stdout.write(JSON.stringify({ ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 }, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
+        process.stdout.write(JSON.stringify({ ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 }, capturedAt: new Date().toISOString() }, bigintReplacer, 2) + String.fromCharCode(10));
         return;
       }
       process.stdout.write(renderChainBasis(compared, { solIn: 1, slippageBps: 50 }, new Date().toISOString()) + String.fromCharCode(10));
@@ -613,10 +697,10 @@ async function runCapture(rpc: SolanaRpc, signature: string, json: boolean): Pro
     fail("transaction not found: " + signature, 1);
   }
   const parsed = parsePumpTransaction(transaction);
-  const settlements = parsed.trades.map((trade) => reconcileTrade(trade, transaction));
+  const settlements = parsed.trades.map((trade) => reconcileTrade(trade, transaction, parsed));
 
   if (json) {
-    process.stdout.write(JSON.stringify({ parsed, settlements }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ parsed, settlements }, bigintReplacer, 2) + String.fromCharCode(10));
     return;
   }
   process.stdout.write(renderTransaction(parsed, settlements) + String.fromCharCode(10));
@@ -810,12 +894,22 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
     // recorded responses, so the command can be exercised without a node
     if (!existsSync(fixturePath)) fail("holders: no such fixture: " + fixturePath, 2);
     try {
-      const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { supply?: { amount?: string; decimals?: number }; largest?: Array<{ address?: string; amount?: string }> };
-      if (typeof fixture.supply?.amount !== "string" || typeof fixture.supply?.decimals !== "number" || !Array.isArray(fixture.largest)) {
+      const fixture: unknown = JSON.parse(readFileSync(fixturePath, "utf8"));
+      if (typeof fixture !== "object" || fixture === null ||
+          !("supply" in fixture) || typeof fixture.supply !== "object" || fixture.supply === null ||
+          !("amount" in fixture.supply) || typeof fixture.supply.amount !== "string" ||
+          !("decimals" in fixture.supply) || typeof fixture.supply.decimals !== "number" ||
+          !("largest" in fixture) || !Array.isArray(fixture.largest)) {
         fail("holders: fixture needs supply.amount, supply.decimals and a largest array", 2);
       }
-      supply = { amount: fixture.supply.amount, decimals: fixture.supply.decimals };
-      largest = fixture.largest.map((account) => ({ address: String(account.address), amount: String(account.amount) }));
+      supply = { amount: parseSnapshotAmount(fixture.supply.amount).toString(), decimals: fixture.supply.decimals };
+      largest = fixture.largest.map((account: unknown) => {
+        if (typeof account !== "object" || account === null ||
+            !("address" in account) || typeof account.address !== "string" || !("amount" in account)) {
+          fail("holders: fixture largest entries need an address string and an amount", 2);
+        }
+        return { address: account.address, amount: parseSnapshotAmount(account.amount).toString() };
+      });
     } catch (error) {
       if (error instanceof Error && error.message.startsWith("holders:")) throw error;
       fail("holders: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
@@ -938,7 +1032,7 @@ async function runRisk(mint: string, json: boolean): Promise<void> {
   }
   const factors = securityFactors(security);
   if (json) {
-    process.stdout.write(JSON.stringify({ security, factors }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ security, factors }, bigintReplacer, 2) + String.fromCharCode(10));
     return;
   }
   process.stdout.write(renderRisk(security, factors) + String.fromCharCode(10));
@@ -1058,8 +1152,9 @@ async function main(): Promise<void> {
     try {
       for (const line of readFileSync(args.target, "utf8").split(String.fromCharCode(10))) {
         if (line.trim().length === 0) continue;
-        const row = JSON.parse(line) as { id: string; wallet: string; mint: string; side: "buy" | "sell"; baseSize: string; quoteSize: string; at: number };
-        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at });
+        const row = JSON.parse(line) as Omit<Fill, "baseSize" | "quoteSize"> & { baseSize: string; quoteSize: string };
+        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at,
+          slot: row.slot, transactionIndex: row.transactionIndex, index: row.index, source: row.source, signature: row.signature });
       }
     } catch (error) {
       fail("pnlcard: could not read fills: " + (error instanceof Error ? error.message : String(error)), 2);
@@ -1086,8 +1181,9 @@ async function main(): Promise<void> {
     try {
       for (const line of readFileSync(args.target, "utf8").split(String.fromCharCode(10))) {
         if (line.trim().length === 0) continue;
-        const row = JSON.parse(line) as { id: string; wallet: string; mint: string; side: "buy" | "sell"; baseSize: string; quoteSize: string; at: number };
-        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at });
+        const row = JSON.parse(line) as Omit<Fill, "baseSize" | "quoteSize"> & { baseSize: string; quoteSize: string };
+        fills.push({ id: row.id, wallet: row.wallet, mint: row.mint, side: row.side, baseSize: BigInt(row.baseSize), quoteSize: BigInt(row.quoteSize), at: row.at,
+          slot: row.slot, transactionIndex: row.transactionIndex, index: row.index, source: row.source, signature: row.signature });
       }
     } catch (error) {
       fail("leaderboard: could not read fills: " + (error instanceof Error ? error.message : String(error)), 2);
@@ -1111,29 +1207,33 @@ async function main(): Promise<void> {
     const statePath = valueOf("--state").length > 0 ? valueOf("--state") : ".bark-watch.json";
     const minDrop = Number(valueOf("--min-drop-bps"));
     const options = Number.isFinite(minDrop) && minDrop > 0 ? { minDropBps: minDrop } : {};
-    let watch: LiquidityWatch;
-    if (existsSync(statePath)) {
-      try {
-        watch = LiquidityWatch.fromJSON(JSON.parse(readFileSync(statePath, "utf8")), options).watch;
-      } catch {
-        watch = new LiquidityWatch(options);
-      }
-    } else {
-      watch = new LiquidityWatch(options);
-    }
     let usd: number | null;
+    let alert: ReturnType<LiquidityWatch["observe"]>;
     try {
-      const fixture = valueOf("--fixture");
-      const payload = fixture.length > 0
-        ? JSON.parse(readFileSync(fixture, "utf8"))
-        : await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) })).json();
-      const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
-      usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
+      ({ usd, alert } = await withLockedLiquidityState(statePath, async (path, save) => {
+        let watch: LiquidityWatch;
+        if (existsSync(path)) {
+          try {
+            watch = LiquidityWatch.fromJSON(JSON.parse(readFileSync(path, "utf8")), options).watch;
+          } catch {
+            watch = new LiquidityWatch(options);
+          }
+        } else {
+          watch = new LiquidityWatch(options);
+        }
+        const fixture = valueOf("--fixture");
+        const payload = fixture.length > 0
+          ? JSON.parse(readFileSync(fixture, "utf8"))
+          : await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) })).json();
+        const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
+        const usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
+        const alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
+        save(watch);
+        return { usd, alert };
+      }));
     } catch (error) {
       fail("liqalert: " + (error instanceof Error ? error.message : String(error)), 2);
     }
-    const alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
-    writeFileSync(statePath, JSON.stringify(watch.toJSON(), null, 2) + String.fromCharCode(10));
     if (args.json) {
       process.stdout.write(JSON.stringify({ mint, liquidityUsd: usd, alert }, null, 2) + String.fromCharCode(10));
       return;
@@ -1239,7 +1339,7 @@ async function main(): Promise<void> {
       } catch (error) {
         fail("venues: could not load pairs: " + (error instanceof Error ? error.message : String(error)), 1);
       }
-      const parsed = parseDexScreenerPairs(payload);
+      const parsed = parseDexScreenerPairs(payload, mint);
       const summary = summariseDexVenues(parsed.pairs);
       if (summary.venues.length === 0) fail("venues: no pairs for " + mint, 1);
       process.stdout.write(

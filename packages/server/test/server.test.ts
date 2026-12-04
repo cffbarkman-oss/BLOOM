@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
-import { mkdtempSync } from "node:fs";
+import { EventEmitter } from "node:events";
+import { Readable } from "node:stream";
+import { after, before, test, type TestContext } from "node:test";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Server } from "node:http";
 import { FileEventStore, runOnce } from "@bark/runner";
+import type { EventEnvelope } from "@bark/stream";
 import { issueKey, KeyStore } from "@bark/auth";
 import { createServer } from "../src/server.js";
+import { createMetrics } from "../src/metrics.js";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const UNREGISTERED = "So11111111111111111111111111111111111111112";
@@ -59,6 +63,114 @@ before(async () => {
 
 after(() => {
   server.close();
+});
+
+/** Exercise the read HTTP handler without a listening socket, at an explicit clock time. */
+function rateLimitFixture(t: TestContext) {
+  const dir = mkdtempSync(join(tmpdir(), "bark-rate-limit-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let at = 1_000;
+  const own = createServer({
+    store: new FileEventStore(join(dir, "events.jsonl")),
+    keys: new KeyStore([readKey.record, tradeKey.record]),
+    now: () => at,
+  });
+  return {
+    setTime: (time: number) => { at = time; },
+    get(path: string, authorization?: string) {
+      let status = 0;
+      let headers: Record<string, string> = {};
+      const res = Object.assign(new EventEmitter(), {
+        writeHead(code: number, values: Record<string, string>) {
+          status = code;
+          headers = values;
+        },
+        end() {
+          res.emit("finish");
+          res.emit("close");
+        },
+      });
+      own.emit("request", { method: "GET", url: path, headers: { authorization } }, res);
+      return {
+        status,
+        limit: headers["RateLimit-Limit"],
+        remaining: headers["RateLimit-Remaining"],
+        reset: headers["RateLimit-Reset"],
+      };
+    },
+  };
+}
+
+test("public route budgets follow the route table and reset independently", (t) => {
+  const fixture = rateLimitFixture(t);
+  assert.deepEqual(fixture.get("/health"), { status: 200, limit: "600", remaining: "599", reset: "1060" });
+  fixture.setTime(1_001);
+  assert.deepEqual(fixture.get("/trades"), { status: 200, limit: "120", remaining: "119", reset: "1061" });
+  assert.deepEqual(fixture.get("/tokens/search"), { status: 200, limit: "60", remaining: "59", reset: "1061" });
+  fixture.setTime(1_060);
+  assert.deepEqual(fixture.get("/health"), { status: 200, limit: "600", remaining: "599", reset: "1120" });
+  assert.deepEqual(fixture.get("/trades"), { status: 200, limit: "120", remaining: "118", reset: "1061" });
+  fixture.setTime(1_061);
+  assert.deepEqual(fixture.get("/trades"), { status: 200, limit: "120", remaining: "119", reset: "1121" });
+});
+
+test("public route templates share a budget across parameter values", (t) => {
+  const fixture = rateLimitFixture(t);
+  assert.deepEqual(fixture.get("/tokens/example-a/candles"), { status: 200, limit: "120", remaining: "119", reset: "1060" });
+  assert.deepEqual(fixture.get("/tokens/example-b/candles"), { status: 200, limit: "120", remaining: "118", reset: "1060" });
+});
+
+test("authenticated budgets belong to a verified caller and route, not anonymous requests", (t) => {
+  const fixture = rateLimitFixture(t);
+  const reader = "Bearer " + readKey.key;
+  const other = "Bearer " + tradeKey.key;
+  assert.deepEqual(fixture.get("/metrics"), { status: 401, limit: "60", remaining: "59", reset: "1060" });
+  assert.deepEqual(fixture.get("/health"), { status: 200, limit: "600", remaining: "599", reset: "1060" });
+  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "59", reset: "1060" });
+  assert.deepEqual(fixture.get("/metrics", other), { status: 200, limit: "60", remaining: "59", reset: "1060" });
+  assert.deepEqual(fixture.get("/orders/example", reader), { status: 501, limit: "120", remaining: "119", reset: "1060" });
+  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "58", reset: "1060" });
+  fixture.setTime(1_060);
+  assert.deepEqual(fixture.get("/metrics", reader), { status: 200, limit: "60", remaining: "59", reset: "1120" });
+});
+
+test("launchpad and market responses follow the same route quota and clock contract", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-rate-limit-synthetic-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let at = 1_000;
+  const own = createServer({
+    store: new FileEventStore(join(dir, "events.synthetic.jsonl")),
+    now: () => at,
+  });
+  // Synthetic HTTP objects, no listening socket or provider calls.
+  const get = (path: string) => new Promise((resolve) => {
+    let status = 0;
+    let headers: Record<string, string> = {};
+    const res = Object.assign(new EventEmitter(), {
+      writeHead(code: number, values: Record<string, string>) {
+        status = code;
+        headers = values;
+      },
+      end() {
+        res.emit("finish");
+        res.emit("close");
+        resolve({ status, limit: headers["RateLimit-Limit"], remaining: headers["RateLimit-Remaining"],
+          reset: headers["RateLimit-Reset"] });
+      },
+    });
+    const req = Object.assign(Readable.from([]), { method: "GET", url: path, headers: {} });
+    own.emit("request", req, res);
+  });
+  assert.deepEqual(await get("/health"), { status: 200, limit: "600", remaining: "599", reset: "1060" });
+  at = 1_001;
+  assert.deepEqual(await get("/launchpad/discovery"), { status: 401, limit: "60", remaining: "59", reset: "1061" });
+  at = 1_002;
+  assert.deepEqual(await get("/market/discovery"), { status: 501, limit: "60", remaining: "59", reset: "1062" });
+  at = 1_061;
+  assert.deepEqual(await get("/launchpad/discovery"), { status: 401, limit: "60", remaining: "59", reset: "1121" });
+  assert.deepEqual(await get("/market/discovery"), { status: 501, limit: "60", remaining: "58", reset: "1062" });
+  at = 1_062;
+  assert.deepEqual(await get("/market/discovery"), { status: 501, limit: "60", remaining: "59", reset: "1122" });
 });
 
 test("health reports the store size", async () => {
@@ -139,6 +251,61 @@ test("candles come from stored trades", async () => {
   const body = (await response.json()) as { candles: Array<{ trades: number }> };
   assert.equal(response.status, 200);
   assert.ok(body.candles.length >= 1);
+});
+
+async function assertUnsupportedIntervals(route: string) {
+  for (const mint of [MINT, UNREGISTERED]) {
+    for (const interval of ["7m", "", "toString"]) {
+      const response = await fetch(base + "/tokens/" + mint + "/" + route + "?interval=" + interval);
+      assert.equal(response.status, 400, `invalid interval: ${JSON.stringify(interval)}`);
+      const body = (await response.json()) as { error: { code: string; message: string } };
+      assert.equal(body.error.code, "bad_request");
+      assert.match(body.error.message, /1m, 5m, 15m, 1h, 4h, 1d/);
+    }
+  }
+}
+
+test("candles rejects unsupported intervals even without trades", async () => {
+  await assertUnsupportedIntervals("candles");
+});
+
+test("chart.svg rejects unsupported intervals even without trades", async () => {
+  await assertUnsupportedIntervals("chart.svg");
+});
+
+test("trade history uses transaction position within a slot", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-server-order-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.jsonl"));
+  const event = (signature: string, transactionIndex: number, index: number, price: number) => ({
+    id: signature + ":" + index,
+    kind: "trade" as const,
+    source: "pumpfun" as const,
+    slot: 100,
+    transactionIndex,
+    index,
+    signature,
+    blockTime: 1_700_000_000,
+    mint: MINT,
+    payload: { price, baseSize: 10n, quoteSize: 10n },
+  });
+  store.append([event("a-later", 10, 0, 3), event("a-later", 10, 1, 4)]);
+  store.append([event("z-earlier", 3, 0, 1), event("z-earlier", 3, 1, 2)]);
+  const own = createServer({ store });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const root = "http://127.0.0.1:" + address.port;
+    const response = await fetch(root + "/trades");
+    assert.equal(response.status, 200);
+    const history = (await response.json()) as { items: Array<{ id: string }> };
+    assert.deepEqual(history.items.map((event) => event.id), [
+      "a-later:pumpfun:trade:1", "a-later:pumpfun:trade:0", "z-earlier:pumpfun:trade:1", "z-earlier:pumpfun:trade:0",
+    ]);
+  } finally {
+    own.close();
+  }
 });
 
 test("a configured label store is served and the missing entry disappears", async () => {
@@ -274,6 +441,81 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
     assert.equal(body.realizedPnl, "500", "bigints survive as strings");
     assert.equal(body.positions[0]?.mint, MINT);
     assert.equal(body.positions[0]?.baseHeld, "0");
+  } finally {
+    own.close();
+  }
+});
+
+test("wallet PnL uses indexed same-second order and discloses unresolved fill order", async (t) => {
+  const wallet = "wallet";
+  const dir = mkdtempSync(join(tmpdir(), "bark-wallet-order-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.jsonl"));
+  const trade = (signature: string, side: "buy" | "sell", slot: number, transactionIndex?: number): EventEnvelope => ({
+    id: signature + ":pumpfun:trade:0", signature, kind: "trade", source: "pumpfun", mint: MINT,
+    slot, transactionIndex, index: 0, blockTime: 1_700_000_000,
+    payload: { price: side === "buy" ? 10 : 15, baseSize: 100n, quoteSize: side === "buy" ? 1_000n : 1_500n, trader: wallet, side },
+  });
+  store.append([trade("a", "sell", 1, 10), trade("z", "buy", 1, 2),
+    trade("b", "buy", 2), trade("c", "sell", 2)]);
+  const own = createServer({ store, keys: new KeyStore([readKey.record]) });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  try {
+    const address = own.address();
+    if (address === null || typeof address === "string") throw new Error("no port");
+    const response = await fetch("http://127.0.0.1:" + address.port + "/wallets/" + wallet, {
+      headers: { authorization: "Bearer " + readKey.key },
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json() as { realizedPnl: string; positions: Array<{ baseHeld: string; orderUnknown: boolean }>; missing: string[] };
+    assert.equal(body.realizedPnl, "1000");
+    assert.equal(body.positions[0]?.baseHeld, "0");
+    assert.equal(body.positions[0]?.orderUnknown, true);
+    assert.ok(body.missing.includes("exact PnL (unknown fill order)"));
+  } finally {
+    own.close();
+  }
+});
+
+test("wallet PnL skips malformed trade amounts and reports incomplete coverage", async (t) => {
+  const wallet = "wallet";
+  const dir = mkdtempSync(join(tmpdir(), "bark-wallet-malformed-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.jsonl"));
+  const trade = (slot: number, payload: unknown): EventEnvelope => ({
+    id: "trade-" + slot + ":pumpfun:trade:0", signature: "trade-" + slot,
+    kind: "trade", source: "pumpfun", mint: MINT, slot, index: 0,
+    blockTime: 1_700_000_000 + slot, payload,
+  });
+  store.append([
+    trade(1, { trader: wallet, side: "buy", price: 1, quoteSize: 1n }),
+    trade(2, { trader: wallet, side: "buy", price: 10, baseSize: 100n, quoteSize: 1_000n }),
+    trade(3, { trader: wallet, side: "buy", price: 10, baseSize: 100n }),
+    trade(4, { trader: wallet, side: "sell", price: 15, baseSize: 100n, quoteSize: 1_500n }),
+  ]);
+  const own = createServer({ store, keys: new KeyStore([readKey.record]) });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  try {
+    const address = own.address();
+    if (address === null || typeof address === "string") throw new Error("no port");
+    const response = await fetch("http://127.0.0.1:" + address.port + "/wallets/" + wallet, {
+      headers: { authorization: "Bearer " + readKey.key },
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json() as {
+      fills: number;
+      malformedTrades: number;
+      unattributedTrades: number;
+      realizedPnl: string;
+      positions: Array<{ baseHeld: string }>;
+      missing: string[];
+    };
+    assert.equal(body.fills, 2);
+    assert.equal(body.malformedTrades, 2);
+    assert.equal(body.unattributedTrades, 0);
+    assert.equal(body.realizedPnl, "500");
+    assert.equal(body.positions[0]?.baseHeld, "0");
+    assert.ok(body.missing.includes("exact PnL (malformed trades)"));
   } finally {
     own.close();
   }
@@ -422,6 +664,43 @@ test("metrics are derived from stored events without registration", async () => 
   assert.equal(body.price?.open, 1.5);
 });
 
+test("metrics open and last agree with candles for out-of-order trades", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-server-metrics-order-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new FileEventStore(join(dir, "events.jsonl"));
+  const event = (signature: string, blockTime: number, slot: number, transactionIndex: number, index: number, price: number): EventEnvelope => ({
+    id: signature + ":" + index, signature, kind: "trade", source: "pumpfun",
+    blockTime, slot, transactionIndex, index, mint: MINT,
+    payload: { price, baseSize: 10n, quoteSize: 10n },
+  });
+  store.append([
+    event("later", 120, 101, 0, 10, 4),
+    event("later", 120, 101, 0, 2, 3),
+    event("a-later", 60, 100, 10, 0, 2),
+    event("z-earlier", 60, 100, 3, 0, 1),
+  ]);
+  const own = createServer({ store });
+  await new Promise<void>((resolve) => own.listen(0, "127.0.0.1", resolve));
+  const address = own.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  try {
+    const root = "http://127.0.0.1:" + address.port + "/tokens/" + MINT;
+    const metricsResponse = await fetch(root + "/metrics");
+    const candlesResponse = await fetch(root + "/candles?interval=1m");
+    assert.equal(metricsResponse.status, 200);
+    assert.equal(candlesResponse.status, 200);
+    const metrics = (await metricsResponse.json()) as { price: { open: number; last: number } };
+    const { candles } = (await candlesResponse.json()) as { candles: Array<{ open: number; close: number }> };
+    assert.equal(candles.length, 2);
+    assert.equal(candles[0]?.open, 1);
+    assert.equal(candles[1]?.close, 4);
+    assert.equal(metrics.price.open, candles[0]?.open);
+    assert.equal(metrics.price.last, candles[1]?.close);
+  } finally {
+    own.close();
+  }
+});
+
 test("metrics for an unknown mint are empty, not invented", async () => {
   const response = await fetch(base + "/tokens/" + UNREGISTERED + "/metrics");
   assert.equal(response.status, 200);
@@ -511,6 +790,10 @@ test("one key exhausting its window does not silence another", async () => {
   for (let i = 0; i < 21; i += 1) {
     const response = await fetch(base + "/orders", { method: "POST", headers });
     last = response.status;
+    if (last === 429) {
+      assert.equal(response.headers.get("ratelimit-limit"), "20");
+      assert.equal(response.headers.get("ratelimit-remaining"), "0");
+    }
   }
   assert.equal(last, 429, "the 21st request is refused");
 
@@ -559,6 +842,41 @@ test("every request produces a record with the route template, not the raw path"
   assert.equal(records[0]?.status, 200);
   assert.equal(records[1]?.route, "/tokens/:mint");
   assert.equal(records[1]?.status, 404);
+});
+
+test("unmatched requests share a single metric and log route label", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-unmatched-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const metrics = createMetrics();
+  const routes: string[] = [];
+  const own = createServer({
+    store: new FileEventStore(join(dir, "events.jsonl")),
+    metrics,
+    sink: (record) => routes.push(record.route),
+  });
+
+  for (const [method, url, expected] of [
+    ["GET", "/heath", 404],
+    ["GET", "/trade", 404],
+    ["POST", "/health", 404],
+    ["GET", "/health", 200],
+    ["GET", "/tokens/example", 404],
+  ] as const) {
+    let status = 0;
+    const res = Object.assign(new EventEmitter(), {
+      writeHead(code: number) { status = code; },
+      end() { res.emit("finish"); res.emit("close"); },
+    });
+    own.emit("request", { method, url, headers: {} }, res);
+    assert.equal(status, expected);
+  }
+
+  assert.deepEqual(routes, ["<unmatched>", "<unmatched>", "<unmatched>", "/health", "/tokens/:mint"]);
+  const snapshot = metrics.snapshot();
+  assert.deepEqual(Object.keys(snapshot.byRoute).sort(), ["/health", "/tokens/:mint", "<unmatched>"]);
+  assert.equal(snapshot.byRoute["<unmatched>"]?.count, 3);
+  assert.equal(snapshot.byRoute["<unmatched>"]?.errors, 3);
+  assert.equal(snapshot.byRoute["/tokens/:mint"]?.errors, 1);
 });
 
 test("an unknown path answers 404 with an error envelope", async () => {

@@ -16,6 +16,8 @@ export interface TradeLike {
   id: string;
   mint: string;
   trader?: string;
+  /** Which side the trader took. Absent means unknown, not buy. */
+  side?: "buy" | "sell";
   at: number;
 }
 
@@ -31,7 +33,7 @@ export interface BehaviourOptions {
 /**
  * Labels the earliest distinct buyers of each mint.
  *
- * First appearance per trader, ordered by time then trade id, so the same stream always produces the
+ * First explicit buy per trader, ordered by time then trade id, so the same stream always produces the
  * same ranks - a label set that shuffles between runs is a label set nobody can cite.
  */
 export function labelsFromTrades(trades: TradeLike[], options: BehaviourOptions = {}): LabelRecord[] {
@@ -41,7 +43,7 @@ export function labelsFromTrades(trades: TradeLike[], options: BehaviourOptions 
 
   const byMint = new Map<string, TradeLike[]>();
   for (const trade of trades) {
-    if (trade.trader === undefined) continue;
+    if (trade.side !== "buy" || trade.trader === undefined) continue;
     const bucket = byMint.get(trade.mint);
     if (bucket === undefined) byMint.set(trade.mint, [trade]);
     else bucket.push(trade);

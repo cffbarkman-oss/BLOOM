@@ -7,6 +7,7 @@ import type {
   RpcTransaction,
   RpcValueResponse,
 } from "./types.js";
+import { assertSafeLamports } from "./units.js";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -217,6 +218,9 @@ export class SolanaRpc {
       "getAccountInfo",
       [address, { encoding: "base64", commitment: "confirmed" }],
     );
+    if (response.value !== null) {
+      assertSafeLamports(response.value.lamports, "lamports");
+    }
     return response.value;
   }
 
@@ -228,7 +232,13 @@ export class SolanaRpc {
       "getMultipleAccounts",
       [addresses, { encoding: "base64", commitment: "confirmed" }],
     );
-    return response.value ?? [];
+    const accounts = response.value ?? [];
+    for (const account of accounts) {
+      if (account !== null) {
+        assertSafeLamports(account.lamports, "lamports");
+      }
+    }
+    return accounts;
   }
 
   /**
@@ -243,7 +253,7 @@ export class SolanaRpc {
     signature: string,
     options: { version?: number } = {},
   ): Promise<RpcTransaction | null> {
-    return this.call<RpcTransaction | null>("getTransaction", [
+    const transaction = await this.call<RpcTransaction | null>("getTransaction", [
       signature,
       {
         encoding: "jsonParsed",
@@ -251,6 +261,17 @@ export class SolanaRpc {
         maxSupportedTransactionVersion: options.version ?? 1,
       },
     ]);
+    const meta = transaction?.meta;
+    if (meta !== undefined && meta !== null) {
+      assertSafeLamports(meta.fee, "meta.fee");
+      for (const balance of meta.preBalances) {
+        assertSafeLamports(balance, "meta.preBalances");
+      }
+      for (const balance of meta.postBalances) {
+        assertSafeLamports(balance, "meta.postBalances");
+      }
+    }
+    return transaction;
   }
 
   async getSignaturesForAddress(

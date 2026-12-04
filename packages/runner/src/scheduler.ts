@@ -15,15 +15,16 @@
  *    not return before the write finished.
  */
 
-import { runOnce } from "./runner.js";
+import { prepareRun } from "./runner.js";
 import type { FileEventStore } from "./store.js";
 import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
 
 export interface SchedulerOptions {
   store: FileEventStore;
-  /** Fetches one batch. The caller owns pagination; this loop owns retries. */
-  fetchBatch: () => Promise<RpcTransaction[]>;
+  /** Fetches one batch, observing the signal when stopped. The caller owns pagination and provider
+   * cancellation; this loop owns retries. */
+  fetchBatch: (signal: AbortSignal) => Promise<RpcTransaction[]>;
   decode: (transaction: RpcTransaction) => DecodedTrade[];
   source: EventSource;
   /** Delay between successful runs. */
@@ -67,14 +68,33 @@ export interface SchedulerStatus {
 }
 
 export interface SchedulerHandle {
-  stop(): Promise<void>;
+  /** Stop new work and request fetch cancellation. Do not write a late batch past a shutdown deadline. */
+  stop(deadline?: AbortSignal): Promise<void>;
   status(): SchedulerStatus;
 }
 
-const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+async function sleepUntilStopped(ms: number, signal: AbortSignal, sleep?: SchedulerOptions["sleep"]): Promise<void> {
+  if (signal.aborted) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let wake!: () => void;
+  const stopped = new Promise<void>((resolve) => {
+    wake = resolve;
+    signal.addEventListener("abort", wake, { once: true });
+  });
+  try {
+    const delay = sleep === undefined
+      ? new Promise<void>((resolve) => { timer = setTimeout(resolve, ms); })
+      : sleep(ms);
+    await Promise.race([stopped, delay]);
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", wake);
+  }
+}
 
 export function startScheduler(options: SchedulerOptions): SchedulerHandle {
-  const sleep = options.sleep ?? defaultSleep;
+  const controller = new AbortController();
+  let stopDeadline: AbortSignal | undefined;
   const now = options.now ?? (() => Date.now());
   const maxBackoffMs = options.maxBackoffMs ?? 30_000;
 
@@ -88,6 +108,8 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   let lastError: string | null = null;
   let lastBatch: SchedulerStatus["lastBatch"] = null;
   let currentBatch: Promise<void> | null = null;
+  let pendingBatch: RpcTransaction[] | null = null;
+  let pendingWrite: ReturnType<typeof prepareRun> | null = null;
 
   const status = (): SchedulerStatus => ({
     running,
@@ -105,10 +127,17 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     while (running) {
       const startedAt = now();
       try {
-        const batch = await options.fetchBatch();
-        // runOnce is synchronous and appends atomically, so a stop during fetch leaves the store clean
+        // A fetcher may only deliver a transaction once. Retain the batch until preparation
+        // and persistence succeed. A failed append retries the prepared writes, not decoding.
+        const batch = pendingBatch ??= await options.fetchBatch(controller.signal);
+        if (stopDeadline?.aborted) {
+          pendingBatch = null;
+          pendingWrite = null;
+          break;
+        }
         if (batch.length > 0) {
-          const result = runOnce(options.store, batch, options.source, options.decode);
+          const write = pendingWrite ??= prepareRun(options.store, batch, options.source, options.decode);
+          const result = write();
           lastBatch = {
             seen: result.stats.seen,
             indexed: result.stats.indexed,
@@ -122,6 +151,8 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
             versions: result.stats.versions,
           };
         }
+        pendingBatch = null;
+        pendingWrite = null;
         runs += 1;
         consecutiveFailures = 0;
         nextDelayMs = options.intervalMs;
@@ -129,6 +160,9 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
         lastSuccessAt = now();
         lastError = null;
       } catch (error) {
+        // Cancellation requested by stop is expected, not a provider failure.
+        if (controller.signal.aborted && (error === controller.signal.reason ||
+          (error instanceof Error && error.name === "AbortError"))) break;
         failures += 1;
         consecutiveFailures += 1;
         lastRunAt = startedAt;
@@ -137,7 +171,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
         options.onError?.(error);
       }
       if (!running) break;
-      await sleep(nextDelayMs);
+      await sleepUntilStopped(nextDelayMs, controller.signal, options.sleep);
     }
   };
 
@@ -149,8 +183,12 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
 
   return {
     status,
-    async stop(): Promise<void> {
+    async stop(deadline?: AbortSignal): Promise<void> {
+      if (deadline !== undefined) {
+        stopDeadline = stopDeadline === undefined ? deadline : AbortSignal.any([stopDeadline, deadline]);
+      }
       running = false;
+      controller.abort();
       // awaiting the loop lets an in-flight batch finish writing before stop resolves
       await currentBatch;
     },

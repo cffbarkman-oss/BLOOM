@@ -10,7 +10,7 @@ const CAROL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const NOW = 1_700_000_000;
 
 function trade(id: string, trader: string, at: number): TradeLike {
-  return { id, mint: MINT, trader, at };
+  return { id, mint: MINT, trader, at, side: "buy" };
 }
 
 test("early buyers are labelled by first appearance with decaying confidence", () => {
@@ -31,9 +31,33 @@ test("a trader's second trade does not give them two labels", () => {
   assert.equal(labels.length, 1);
 });
 
+test("only buys determine early-buyer ranks and evidence", () => {
+  const trades = [
+    { ...trade("later-buy", ALICE, NOW + 3), side: "buy" as const },
+    { ...trade("only-sale", CAROL, NOW), side: "sell" as const },
+    { ...trade("first-sale", ALICE, NOW), side: "sell" as const },
+    { ...trade("first-buy", BOB, NOW + 1), side: "buy" as const },
+  ];
+  const labels = labelsFromTrades(trades, { earlyBuyers: 2 });
+  assert.deepEqual(labels.map((label) => label.address), [BOB, ALICE]);
+  assert.deepEqual(labels.map((label) => label.evidence), ["trade:first-buy", "trade:later-buy"]);
+  assert.deepEqual(labels.map((label) => label.observedAt), [NOW + 1, NOW + 3]);
+  assert.deepEqual(labels.map((label) => label.confidence), [0.9, 0.5]);
+  assert.match(labels[0]?.label ?? "", /rank 1/);
+  assert.match(labels[1]?.label ?? "", /rank 2/);
+});
+
+test("trades with missing or unrecognized sides are not assumed to be buys", () => {
+  const trades = [
+    { id: "missing-side", mint: MINT, trader: ALICE, at: NOW },
+    { ...trade("unknown-side", BOB, NOW + 1), side: "unknown" as never },
+  ];
+  assert.deepEqual(labelsFromTrades(trades), []);
+});
+
 test("trades without a trader are ignored rather than labelled", () => {
   const labels = labelsFromTrades([
-    { id: "x", mint: MINT, at: NOW } as TradeLike,
+    { id: "x", mint: MINT, at: NOW, side: "buy" },
     trade("a", ALICE, NOW + 1),
   ]);
   assert.equal(labels.length, 1);

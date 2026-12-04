@@ -45,12 +45,12 @@ export function validateReferralProgram(program: ReferralProgram): ReferralError
       message: "at most " + MAX_LEVELS + " levels are modelled; deeper chains pay people for recruiting",
     });
   }
-  if (program.maxTotalBps < 0 || program.maxTotalBps >= BPS) {
-    errors.push({ code: "ceiling-too-high", message: "the referral ceiling must be below the whole fee" });
+  if (!Number.isInteger(program.maxTotalBps) || program.maxTotalBps < 0 || program.maxTotalBps >= BPS) {
+    errors.push({ code: "ceiling-too-high", message: "the referral ceiling must be a nonnegative integer below the whole fee" });
   }
   for (const share of program.levelShareBps) {
-    if (!Number.isFinite(share) || share < 0) {
-      errors.push({ code: "level-share-invalid", message: "level shares cannot be negative" });
+    if (!Number.isInteger(share) || share < 0) {
+      errors.push({ code: "level-share-invalid", message: "level shares must be nonnegative integers" });
     }
   }
   const total = program.levelShareBps.reduce((sum, share) => sum + share, 0);

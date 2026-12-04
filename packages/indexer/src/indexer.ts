@@ -16,6 +16,8 @@ import { dedupe, eventId, orderEvents, type EventEnvelope, type EventSource } fr
 export interface RpcTransaction {
   signature: string;
   slot: number;
+  /** Zero-based position in the full block, absent when the source cannot establish it. */
+  transactionIndex?: number;
   blockTime: number | null;
   transaction: {
     message: { accountKeys: string[] };
@@ -33,6 +35,8 @@ export interface DecodedTrade {
   price: number;
   baseSize: bigint;
   quoteSize: bigint;
+  /** Explicit quote token mint, when supplied by the decoder. */
+  quoteMint?: string;
   /** The wallet that traded, when the program exposes it. */
   trader?: string;
   side?: "buy" | "sell";
@@ -139,12 +143,15 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
       continue;
     }
 
+    const transactionIndex = tx.transactionIndex;
     trades.forEach((trade, index) => {
       events.push({
-        id: eventId(tx.signature, index),
+        id: eventId(tx.signature, index, options.source, "trade"),
         kind: "trade",
         source: options.source,
         slot: tx.slot,
+        ...(transactionIndex !== undefined && Number.isSafeInteger(transactionIndex) && transactionIndex >= 0
+          ? { transactionIndex } : {}),
         index,
         blockTime: tx.blockTime as number,
         signature: tx.signature,
@@ -154,6 +161,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
           price: trade.price,
           baseSize: trade.baseSize,
           quoteSize: trade.quoteSize,
+          ...(trade.quoteMint === undefined ? {} : { quoteMint: trade.quoteMint }),
           ...(trade.trader === undefined ? {} : { trader: trade.trader }),
           ...(trade.side === undefined ? {} : { side: trade.side }),
         },

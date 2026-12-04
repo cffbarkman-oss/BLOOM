@@ -117,7 +117,8 @@ test("paper reference wraps FIFO with millisecond chronology and no wallet or mi
   assert.equal(result.fifo.positions.status, "observed");
   assert.deepEqual(result.fifo.positions.value, [{
     baseAssetId: fills[0]!.baseAssetId, baseHeld: 6n, costBasis: 60n, averageCost: 10n,
-    realizedPnl: 20n, oversold: false,
+    // AUD-053: equal-time paper fills have no chain position; preserve the reader's uncertainty.
+    realizedPnl: 20n, oversold: false, orderUnknown: true,
   }]);
 });
 

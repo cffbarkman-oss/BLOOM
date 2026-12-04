@@ -10,18 +10,20 @@
  */
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { apiError, consume, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
+import { apiError, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
-import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, type Interval } from "@bark/chart";
+import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
+import { compareEvents } from "@bark/stream";
 import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
 import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
-import { createMetrics, type RequestRecord, type ServerMetrics } from "./metrics.js";
+import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
+import { createRateLimiter } from "./rate-limit.js";
 
 /**
  * What a caller must supply for a token page, plus whether risk was actually checked.
@@ -127,10 +129,10 @@ function svgResponse(res: ServerResponse, body: string, headers: Record<string, 
   res.end(body);
 }
 
-/** The route template for a request, or the raw path when nothing matched. */
+/** The route template for a request, or a fixed label when nothing matched. */
 function routeTemplateFor(method: string, path: string): string {
   const match = matchRoute(method as "GET" | "POST", path);
-  return match === null ? path : match.route.path;
+  return match === null ? UNMATCHED_ROUTE : match.route.path;
 }
 
 function json(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
@@ -151,16 +153,13 @@ export function createServer(options: ServerOptions): Server {
   const pages = options.pages ?? new Map<string, PageRegistration>();
   const venueSnapshots = options.venueSnapshots ?? new Map();
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
-  // anonymous traffic shares one window; a key gets its own, so one busy client cannot silence the
-  // rest of the API for everyone - which is what a single global counter means in practice
-  let limit = 120;
-  let remaining = 120;
-  let resetAt = now() + 60;
-  const keyWindows = new Map<string, { remaining: number; resetAt: number; max: number }>();
+  // A process-wide safety ceiling is separate from the advertised caller/route quotas.
+  // Anonymous callers share a route window; each verified key gets its own route window.
+  const limiter = createRateLimiter(now());
 
   const metrics = options.metrics ?? createMetrics();
-  const launchpad = createLaunchpadHandler(options.launchpad);
-  const market = createMarketHandler(options.keys, options.market);
+  const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute);
+  const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
 
   let inFlight = 0;
 
@@ -197,6 +196,14 @@ export function createServer(options: ServerOptions): Server {
     const url = new URL(req.url ?? "/", "http://localhost");
     const match = matchRoute(method as "GET" | "POST", url.pathname);
 
+    const globalState = limiter.consumeGlobal(at);
+    if (isExhausted(globalState)) {
+      tooManyRequests(res, requestId, { ...rateLimitHeaders(globalState), "cache-control": "no-store" });
+      return;
+    }
+
+    // The specialized adapters apply their own scope checks before selecting a caller,
+    // but consume the same route windows and process-wide ceiling as the legacy routes.
     if (match?.route.marketScope !== undefined) {
       void market(req, url, match, at, requestId).then((response) => {
         json(res, response.status, response.body, response.headers);
@@ -218,64 +225,40 @@ export function createServer(options: ServerOptions): Server {
       return;
     }
 
-    const state = consume(limit, remaining, resetAt, at);
-    remaining = state.remaining;
-    resetAt = state.resetAt;
+    // Verify once, before selecting the caller's quota. Rejected credentials remain anonymous.
+    let keyId: string | null = null;
+    let authError: string | null = null;
+    if (match?.route.auth === "key") {
+      if (options.keys === undefined) {
+        authError = "no API keys are configured on this server, so no key can be accepted";
+      } else {
+        const parsed = parseAuthorization(req.headers.authorization);
+        if (!parsed.ok) {
+          authError = "authorization header is " + parsed.reason;
+        } else {
+          // writes need trade scope; reads need only read
+          const requiredScope: Scope = method === "POST" ? "trade" : "read";
+          const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
+          if (verified.ok) keyId = verified.key.id;
+          else authError = "key " + verified.reason;
+        }
+      }
+    }
 
+    const state = limiter.consumeRoute(match, keyId, at);
+    const headers = rateLimitHeaders(state);
     if (isExhausted(state)) {
-      tooManyRequests(res, requestId, rateLimitHeaders(state));
+      tooManyRequests(res, requestId, headers);
       return;
     }
-
-    // an authenticated key is limited against its own route budget, not the shared anonymous one
-    let keyId: string | null = null;
-    if (match !== null && match.route.auth === "key" && options.keys !== undefined) {
-      const parsed = parseAuthorization(req.headers.authorization);
-      if (parsed.ok) {
-        const verified = options.keys.verify(parsed.key, { now: at, requiredScope: method === "POST" ? "trade" : "read" });
-        if (verified.ok) keyId = verified.key.id;
-      }
-    }
-    if (keyId !== null && match !== null) {
-      const max = Math.max(1, Math.trunc(match.route.rateLimit.max));
-      const window = keyWindows.get(keyId);
-      const keyState = consume(max, window?.remaining ?? max, window?.resetAt ?? at + 60, at);
-      keyWindows.set(keyId, { remaining: keyState.remaining, resetAt: keyState.resetAt, max });
-      if (isExhausted(keyState)) {
-        tooManyRequests(res, requestId, rateLimitHeaders(keyState));
-        return;
-      }
-    }
-
-    const headers = rateLimitHeaders(state);
     if (match === null) {
       json(res, 404, apiError("not_found", "no route for " + url.pathname, requestId), headers);
       return;
     }
 
-    if (match.route.auth === "key") {
-      if (options.keys === undefined) {
-        json(
-          res,
-          401,
-          apiError("unauthorized", "no API keys are configured on this server, so no key can be accepted", requestId),
-          headers,
-        );
-        return;
-      }
-      const parsed = parseAuthorization(req.headers.authorization);
-      if (!parsed.ok) {
-        json(res, 401, apiError("unauthorized", "authorization header is " + parsed.reason, requestId), headers);
-        return;
-      }
-      // writes need trade scope; reads need only read, so a leaked read key cannot place an order
-      const requiredScope: Scope = method === "POST" ? "trade" : "read";
-      const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
-      if (!verified.ok) {
-        json(res, 401, apiError("unauthorized", "key " + verified.reason, requestId), headers);
-        return;
-      }
-      // verified: fall through to dispatch, whose fallback answers 501 for routes with no handler
+    if (authError !== null) {
+      json(res, 401, apiError("unauthorized", authError, requestId), headers);
+      return;
     }
 
     const ctx: RouteContext = {
@@ -353,14 +336,23 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const events = store
       .snapshot()
       .filter((event) => event.kind === "trade" && (mint === undefined || event.mint === mint))
-      .sort((a, b) => (b.slot === a.slot ? b.index - a.index : b.slot - a.slot));
+      .sort((a, b) => compareEvents(b, a));
     json(res, 200, paginate(events, limitParam, cursor), headers);
     return;
   }
 
   if (path === "/tokens/:mint/candles") {
     const mint = params.mint ?? "";
-    const interval = (url.searchParams.get("interval") ?? "1m") as Interval;
+    const interval = url.searchParams.get("interval") ?? "1m";
+    if (!isInterval(interval)) {
+      json(
+        res,
+        400,
+        apiError("bad_request", "interval must be one of " + Object.keys(INTERVAL_SECONDS).join(", "), requestId),
+        headers,
+      );
+      return;
+    }
     const candles = buildCandles(store.tradesFor(mint), interval);
     json(res, 200, { mint, interval, candles }, headers);
     return;
@@ -405,6 +397,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const missing: string[] = [];
     if (labels === null) missing.push("labels (no label store on this server)");
     missing.push("unrealised PnL (no price source)");
+    if (positions.some((position) => position.orderUnknown)) missing.push("exact PnL (unknown fill order)");
+    if (extraction.malformed > 0) missing.push("exact PnL (malformed trades)");
 
     json(
       res,
@@ -412,7 +406,9 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       {
         wallet: address,
         fills: extraction.fills.length,
+        // Coverage counts span all skipped indexed trades, conservatively flagging incomplete history.
         unattributedTrades: extraction.missingTrader + extraction.missingSide,
+        malformedTrades: extraction.malformed,
         positions,
         realizedPnl,
         // labels are null only when no store exists; a zero unrealised figure would read as a
@@ -533,7 +529,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     // "no launch, graduation or fee-change event is stored", which is different from "no markers"
     const events = store.snapshot().filter((event) => event.mint === mint && event.kind !== "trade");
     const markers = events
-      .sort((a, b) => (a.slot === b.slot ? a.index - b.index : a.slot - b.slot))
+      .sort(compareEvents)
       .map((event) => {
         const payload = event.payload as { label?: string; amount?: string } | undefined;
         return {
@@ -551,7 +547,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/tokens/:mint/chart.svg") {
     const mint = params.mint ?? "";
     const rawInterval = url.searchParams.get("interval") ?? "1m";
-    if (!(rawInterval in INTERVAL_SECONDS)) {
+    if (!isInterval(rawInterval)) {
       json(
         res,
         400,
@@ -562,10 +558,10 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     }
     const limitParam = Number(url.searchParams.get("limit") ?? "90");
     const limit = Number.isFinite(limitParam) ? Math.min(500, Math.max(1, Math.trunc(limitParam))) : 90;
-    const candles = buildCandles(store.tradesFor(mint), rawInterval as Interval).slice(-limit);
+    const candles = buildCandles(store.tradesFor(mint), rawInterval).slice(-limit);
     const svg = renderCandlesSvg(candles, { width: 960, height: 360 });
     // previews are cached by every client in the path; a short max-age keeps a trade visible quickly
-    svgResponse(res, svg, { "cache-control": "public, max-age=30" });
+    svgResponse(res, svg, { ...headers, "cache-control": "public, max-age=30" });
     return;
   }
 
@@ -633,7 +629,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         generatedAt: new Date(ctx.now * 1000).toISOString(),
       });
       // a document, not a script: nothing may execute and nothing may load from elsewhere
-      html(res, renderedHtml);
+      html(res, renderedHtml, headers);
       return;
     }
 

@@ -27,28 +27,40 @@ interface DexScreenerResponse {
   pairs: DexScreenerPair[] | null;
 }
 
-function bestPair(pairs: DexScreenerPair[]): DexScreenerPair | null {
-  let best: DexScreenerPair | null = null;
+function hasAddress(token: DexScreenerPair["baseToken"]): boolean {
+  return typeof token?.address === "string" && token.address.length > 0 && token.address.trim() === token.address;
+}
+
+function bestPair(pairs: DexScreenerPair[], mint: string): DexScreenerPair | null {
+  let bestBase: DexScreenerPair | null = null;
+  let bestQuote: DexScreenerPair | null = null;
   for (const pair of pairs) {
-    if (pair.chainId !== "solana") {
+    if (pair?.chainId !== "solana" || !hasAddress(pair.baseToken) || !hasAddress(pair.quoteToken)) {
       continue;
     }
-    if (best === null || (pair.liquidity?.usd ?? 0) > (best.liquidity?.usd ?? 0)) {
-      best = pair;
+    if (pair.baseToken.address === mint) {
+      if (bestBase === null || (pair.liquidity?.usd ?? 0) > (bestBase.liquidity?.usd ?? 0)) {
+        bestBase = pair;
+      }
+    } else if (pair.quoteToken.address === mint &&
+      (bestQuote === null || (pair.liquidity?.usd ?? 0) > (bestQuote.liquidity?.usd ?? 0))) {
+      bestQuote = pair;
     }
   }
-  return best;
+  // USD token metrics describe the base token; prefer a pair that prices this mint.
+  return bestBase ?? bestQuote;
 }
 
 function toSnapshot(mint: string, pair: DexScreenerPair): MarketSnapshot {
+  const isBase = pair.baseToken.address === mint;
   return {
     mint,
-    priceUsd: pair.priceUsd === undefined ? null : Number(pair.priceUsd),
-    marketCapUsd: pair.marketCap ?? null,
-    fdvUsd: pair.fdv ?? null,
+    priceUsd: isBase && pair.priceUsd !== undefined ? Number(pair.priceUsd) : null,
+    marketCapUsd: isBase ? pair.marketCap ?? null : null,
+    fdvUsd: isBase ? pair.fdv ?? null : null,
     liquidityUsd: pair.liquidity?.usd ?? null,
     volume24hUsd: pair.volume?.h24 ?? null,
-    priceChange24h: pair.priceChange?.h24 ?? null,
+    priceChange24h: isBase ? pair.priceChange?.h24 ?? null : null,
     observedAt: Date.now(),
     source: "dexscreener",
   };
@@ -58,8 +70,8 @@ function toSnapshot(mint: string, pair: DexScreenerPair): MarketSnapshot {
  * DexScreener pair data.
  *
  * Verified against api.dexscreener.com on 2026-11-08. Returns one row per DEX
- * pair, so the adapter picks the deepest Solana pair rather than averaging
- * across venues.
+ * pair, so the adapter picks the deepest Solana pair with the requested mint
+ * as base token (or quote token when no base pair exists) rather than averaging.
  */
 export class DexScreenerVenue implements VenueAdapter {
   public readonly id = "dexscreener";
@@ -105,20 +117,24 @@ export class DexScreenerVenue implements VenueAdapter {
 
   async getToken(mint: string): Promise<TokenIdentity | null> {
     const pairs = await this.getPairs(mint);
-    const pair = bestPair(pairs);
+    const pair = bestPair(pairs, mint);
     if (pair === null) {
+      return null;
+    }
+    const token = pair.baseToken.address === mint ? pair.baseToken : pair.quoteToken;
+    if (typeof token.symbol !== "string" || typeof token.name !== "string") {
       return null;
     }
     return {
       mint,
-      symbol: pair.baseToken.symbol,
-      name: pair.baseToken.name,
+      symbol: token.symbol,
+      name: token.name,
       decimals: 0,
     };
   }
 
   async getMarket(mint: string): Promise<MarketSnapshot | null> {
-    const pair = bestPair(await this.getPairs(mint));
+    const pair = bestPair(await this.getPairs(mint), mint);
     return pair === null ? null : toSnapshot(mint, pair);
   }
 }

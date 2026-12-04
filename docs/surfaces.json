@@ -55,6 +55,74 @@
     "/orders/:requestId": {
       "cli": null,
       "why": "order status needs an authenticated client"
+    },
+    "/launchpad/projects": {
+      "cli": null,
+      "why": "draft creation uses the account-scoped launchpad scaffold, not the inspector CLI"
+    },
+    "/launchpad/projects/:projectId": {
+      "cli": null,
+      "why": "account-scoped drafts are read through the launchpad scaffold"
+    },
+    "/launchpad/projects/:projectId/quote": {
+      "cli": null,
+      "why": "account-scoped recorded quote is distinct from the CLI's Jupiter venue quote"
+    },
+    "/launchpad/projects/:projectId/lifecycle": {
+      "cli": null,
+      "why": "recorded launchpad lifecycle observations have no CLI reader"
+    },
+    "/launchpad/discovery": {
+      "cli": null,
+      "why": "evidence-qualified launchpad discovery is distinct from the CLI's live watch feed"
+    },
+    "/launchpad/projects/:projectId/claim-status": {
+      "cli": null,
+      "why": "account-scoped claim record status has no CLI counterpart"
+    },
+    "/launchpad/projects/:projectId/receipts": {
+      "cli": null,
+      "why": "account-scoped receipt records have no CLI counterpart"
+    },
+    "/launchpad/projects/:projectId/consent": {
+      "cli": null,
+      "why": "consent submission remains a frontier-pending scaffold; no CLI effect submission"
+    },
+    "/launchpad/projects/:projectId/claims": {
+      "cli": null,
+      "why": "claim requests are frontier-pending; no CLI claim submission"
+    },
+    "/market/discovery": {
+      "cli": null,
+      "why": "listed project discovery and observation coverage are marketplace-specific"
+    },
+    "/market/search": {
+      "cli": null,
+      "why": "marketplace listing search uses disclosed data ranking, not the CLI's symbol resolver"
+    },
+    "/market/projects/:projectId": {
+      "cli": null,
+      "why": "marketplace project and listing status are distinct from the store-based page command"
+    },
+    "/market/projects/:projectId/holders": {
+      "cli": null,
+      "why": "recorded holder observations with coverage are distinct from the CLI's chain query"
+    },
+    "/market/projects/:projectId/evidence": {
+      "cli": null,
+      "why": "source coverage and project evidence are marketplace-specific"
+    },
+    "/market/projects/:projectId/quote": {
+      "cli": null,
+      "why": "read-only marketplace route preview is distinct from the CLI's Jupiter quote"
+    },
+    "/market/projects/:projectId/admission": {
+      "cli": null,
+      "why": "listing admission decisions require the configured marketplace admin policy; no CLI counterpart"
+    },
+    "/market/projects/:projectId/delist": {
+      "cli": null,
+      "why": "authorized listing removal is marketplace administration; no CLI counterpart"
     }
   }
 }

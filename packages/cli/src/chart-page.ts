@@ -222,12 +222,20 @@ export interface HolderParse {
   problems: string[];
 }
 
+export function parseSnapshotAmount(value: unknown): bigint {
+  // JSON numbers outside the safe integer range may already have lost precision.
+  if (typeof value === "string" || (typeof value === "number" && Number.isSafeInteger(value))) {
+    return BigInt(value);
+  }
+  throw new TypeError("expected an integer string or a safe integer");
+}
+
 /**
  * Read a holder snapshot from a supplied file.
  *
  * Concentration is arithmetic over amounts and supply, so it needs both and invents neither. The
- * parser refuses a missing supply, a non-numeric amount, and a duplicate owner - a duplicated holder
- * double-counts their share, which is the one arithmetic mistake this analysis cannot detect later.
+ * parser refuses a missing supply, a non-numeric amount, a duplicate owner, and balances whose
+ * combined total exceeds the supplied supply.
  */
 export function parseHolderConfig(payload: unknown): HolderParse {
   if (typeof payload !== "object" || payload === null) {
@@ -237,9 +245,9 @@ export function parseHolderConfig(payload: unknown): HolderParse {
   const problems: string[] = [];
   let supply: bigint;
   try {
-    supply = BigInt(String(record["supply"] ?? ""));
+    supply = parseSnapshotAmount(record["supply"]);
   } catch {
-    return { config: null, problems: ["holders: supply must be an integer string"] };
+    return { config: null, problems: ["holders: supply must be an integer string or a safe integer"] };
   }
   if (supply <= 0n) problems.push("holders: supply must be positive");
   if (!Array.isArray(record["holders"])) {
@@ -247,6 +255,7 @@ export function parseHolderConfig(payload: unknown): HolderParse {
   }
   const seen = new Set<string>();
   const holders: HolderBalance[] = [];
+  let observed = 0n;
   for (const entry of record["holders"] as unknown[]) {
     if (typeof entry !== "object" || entry === null) {
       problems.push("holder entry: not an object");
@@ -264,9 +273,9 @@ export function parseHolderConfig(payload: unknown): HolderParse {
     }
     let amount: bigint;
     try {
-      amount = BigInt(String(item["amount"] ?? ""));
+      amount = parseSnapshotAmount(item["amount"]);
     } catch {
-      problems.push("holder " + owner.slice(0, 8) + ": amount must be an integer string");
+      problems.push("holder " + owner.slice(0, 8) + ": amount must be an integer string or a safe integer");
       continue;
     }
     if (amount <= 0n) {
@@ -275,8 +284,10 @@ export function parseHolderConfig(payload: unknown): HolderParse {
     }
     seen.add(owner);
     holders.push({ owner, amount });
+    observed += amount;
   }
   if (holders.length === 0) problems.push("holders: no usable holder entries");
+  if (supply > 0n && observed > supply) problems.push("holders: holder balances exceed total supply");
   return { config: problems.length === 0 ? { supply, holders } : null, problems };
 }
 
