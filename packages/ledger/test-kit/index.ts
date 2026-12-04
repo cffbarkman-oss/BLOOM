@@ -1,4 +1,6 @@
 /** Development-only F5 checks over the current scaffold interface; no payout logic. */
+import { ledgerRepositoryContract } from "./repository.js";
+import type { LedgerRepositoryAdapter } from "./repository.js";
 import assert from "node:assert/strict";
 import { isFrontierPending } from "@bark/frontier";
 import type { accrue, settle, splitCreatorShare, holderWeights } from "../src/stubs.js";
@@ -211,3 +213,6 @@ export function runContractKit(impl: LedgerContractImplementation): readonly Con
     }
   });
 }
+
+export { ledgerRepositoryContract };
+export type { LedgerRepositoryAdapter };

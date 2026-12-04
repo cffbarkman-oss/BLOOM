@@ -1,4 +1,6 @@
 /** Development-only contract checks for the F4 scaffold seam; never effect authority. */
+import { lifecycleRepositoryContract } from "./repository.js";
+import type { LifecycleRepositoryAdapter } from "./repository.js";
 import assert from "node:assert/strict";
 import { frontierDeny, isFrontierPending } from "@bark/frontier";
 import type { GuardContext, GuardDenial } from "../src/guards.js";
@@ -184,3 +186,6 @@ export function runContractKit(impl: ContractKitImplementation): readonly Contra
     }
   });
 }
+
+export { lifecycleRepositoryContract };
+export type { LifecycleRepositoryAdapter };

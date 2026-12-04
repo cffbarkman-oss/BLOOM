@@ -17,7 +17,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { migrationProblems } from "./migrations-check.mjs";
+import { migrationProblems, referenceSchemaProblems, repositoryProblems } from "./migrations-check.mjs";
 
 const ROOT = process.cwd();
 const results = [];
@@ -722,7 +722,7 @@ try {
 {
   const fixture = (name, sql) => ({ name, sql, synthetic: true });
   const one = fixture("001_records.sql", `-- DROP UPDATE FLOAT in a comment
-    CREATE TABLE journal (amount NUMERIC(30, 0), base_units TEXT, recorded_at timestamptz,
+    CREATE TABLE journal (id TEXT PRIMARY KEY, amount NUMERIC(30, 0), base_units TEXT, recorded_at timestamptz,
       CHECK (base_units <> 'update'));
     COMMENT ON TABLE journal IS 'Append-only';`);
   const two = fixture("002_append_only.sql", `CREATE TRIGGER no_mutation
@@ -741,6 +741,8 @@ try {
     ["rejects FLOAT type", [{ ...one, sql: "CREATE TABLE journal (amount FLOAT);" }], "floating-point SQL types"],
     ["rejects REAL type", [{ ...one, sql: "CREATE TABLE journal (amount REAL);" }], "floating-point SQL types"],
     ["rejects DOUBLE PRECISION type", [{ ...one, sql: "CREATE TABLE journal (amount DOUBLE PRECISION);" }], "floating-point SQL types"],
+    ["rejects missing primary key", [{ ...one, sql: "CREATE TABLE journal (id TEXT, amount TEXT);" }], "PRIMARY KEY"],
+    ["rejects fractional numeric encoding", [{ ...one, sql: "CREATE TABLE journal (id TEXT PRIMARY KEY, amount NUMERIC(78,2));" }], "integer precision"],
     ["rejects nonexact base-unit encoding", [{ ...one, sql: "CREATE TABLE journal (id TEXT, amount BIGINT);" }], "column amount must use NUMERIC or TEXT"],
     ["rejects column type drift", [one, fixture(two.name, "ALTER TABLE journal ALTER COLUMN base_units TYPE bigint;")], "column base_units must use NUMERIC or TEXT"],
   ];
@@ -749,6 +751,63 @@ try {
     const passed = expected === undefined ? problems.length === 0 : problems.some(problem => problem.includes(expected));
     results.push({ name: "SQL migrations " + name, script: "migrations-check.mjs", passed,
       expect: expected ?? "no migration problems" });
+  }
+}
+
+// New parity references use explicit table policies; test both kinds and
+// ensure application SQL literals cannot mutate the append-only table.
+{
+  const file = {
+    synthetic: true,
+    name: "0001_parity.sql",
+    sql: `-- append-only: journal
+CREATE TABLE journal (id TEXT PRIMARY KEY, amount NUMERIC(78,0));
+CREATE FUNCTION deny_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'append-only';
+END;
+$$;
+CREATE TRIGGER no_change BEFORE UPDATE OR DELETE ON journal FOR EACH ROW EXECUTE FUNCTION deny_change();
+CREATE TRIGGER no_truncate BEFORE TRUNCATE ON journal FOR EACH STATEMENT EXECUTE FUNCTION deny_change();
+REVOKE UPDATE, DELETE, TRUNCATE ON journal FROM PUBLIC;
+-- mutable: checkpoint
+CREATE TABLE checkpoint (scope TEXT, position BIGINT, PRIMARY KEY (scope));`,
+  };
+  const cases = [
+    ["accepts both declared policies", file, undefined],
+    ["rejects missing policy", { ...file, sql: file.sql.replace("-- mutable: checkpoint", "") }, "missing table policy"],
+    ["rejects orphan policy", { ...file, sql: file.sql + "\n-- mutable: missing" }, "nonexistent table"],
+    ["rejects missing revoke", { ...file, sql: file.sql.replace("REVOKE UPDATE, DELETE, TRUNCATE ON journal FROM PUBLIC;", "") }, "missing append-only REVOKE"],
+    ["rejects missing truncate trigger", { ...file, sql: file.sql.replace("CREATE TRIGGER no_truncate BEFORE TRUNCATE ON journal FOR EACH STATEMENT EXECUTE FUNCTION deny_change();", "") }, "missing append-only mutation triggers"],
+    ["rejects pass-through trigger", { ...file, sql: file.sql.replace("RAISE EXCEPTION 'append-only';", "RETURN NEW;") }, "missing append-only mutation triggers"],
+    ["rejects wrong numeric precision", { ...file, sql: file.sql.replace("NUMERIC(78,0)", "NUMERIC(20,0)") }, "integer precision"],
+    ["rejects no primary key", { ...file, sql: file.sql.replace(", PRIMARY KEY (scope)", "") }, "PRIMARY KEY"],
+    ["rejects legacy number width", { ...file, name: "001_parity.sql" }, "expected NNNN_lowercase_slug.sql"],
+  ];
+  for (const [name, fixture, expected] of cases) {
+    const { problems } = referenceSchemaProblems([fixture]);
+    results.push({ name: "SQL parity " + name, script: "migrations-check.mjs",
+      passed: expected === undefined ? problems.length === 0 : problems.some(problem => problem.includes(expected)),
+      expect: expected ?? "no reference problems" });
+  }
+  const { appendOnly } = referenceSchemaProblems([file]);
+  const codeCases = [
+    ["allows append", 'const sql = "INSERT INTO journal (id) VALUES ($1)";', false],
+    ["allows mutable snapshot update", 'const sql = "UPDATE checkpoint SET position = $1";', false],
+    ["ignores source comments", '// const sql = "UPDATE journal SET amount = 1";', false],
+    ["rejects direct update", 'const sql = "UPDATE journal SET amount = $1";', true],
+    ["rejects schema qualified quoted update", 'const sql = `UPDATE "data"."journal" SET amount = $1`;', true],
+    ["rejects upsert update", 'const sql = "INSERT INTO journal VALUES ($1) ON CONFLICT (id) DO UPDATE SET amount = $2";', true],
+    ["rejects deletion", 'const sql = "DELETE FROM journal WHERE id = $1";', true],
+    ["rejects truncate", 'const sql = "TRUNCATE TABLE checkpoint, journal";', true],
+    ["rejects SQL comment separating tokens", 'const sql = "UPDATE /* note */ journal SET amount = $1";', true],
+    ["rejects merge mutation", 'const sql = "MERGE INTO journal USING source ON journal.id = source.id WHEN MATCHED THEN UPDATE SET amount = 1";', true],
+    ["rejects constant concatenation", 'const sql = "UP" + "DATE " + "journal SET amount = $1";', true],
+  ];
+  for (const [name, source, reject] of codeCases) {
+    const problems = repositoryProblems("synthetic-repository.ts", source, appendOnly);
+    results.push({ name: "SQL repository " + name, script: "migrations-check.mjs",
+      passed: (problems.length > 0) === reject, expect: reject ? "append-only mutation rejected" : "no repository problems" });
   }
 }
 

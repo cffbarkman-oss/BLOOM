@@ -77,7 +77,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/ledger/src/stubs.ts:41](../packages/ledger/src/stubs.ts#L41) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/src/stubs.ts:45](../packages/ledger/src/stubs.ts#L45) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/src/stubs.ts:48](../packages/ledger/src/stubs.ts#L48) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
-| [packages/ledger/test-kit/index.ts:59](../packages/ledger/test-kit/index.ts#L59) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/ledger/test-kit/index.ts:61](../packages/ledger/test-kit/index.ts#L61) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/contract-kit.synthetic.test.ts:77](../packages/ledger/test/contract-kit.synthetic.test.ts#L77) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/harness.synthetic.test.ts:154](../packages/ledger/test/harness.synthetic.test.ts#L154) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/ledger/test/stubs.test.ts:23](../packages/ledger/test/stubs.test.ts#L23) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |

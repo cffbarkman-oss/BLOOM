@@ -132,8 +132,8 @@
     },
     {
       "command": "node scripts/migrations-check.mjs",
-      "proves": "reference SQL migration names are sequential and unique, append-only history has no destructive statements, and base-unit column declarations preserve exact units",
-      "fails": "a malformed, missing or duplicate migration sequence, a destructive statement, or a floating-point or nonexact base-unit column type"
+      "proves": "legacy and parity reference SQL names are sequential and unique; tables have primary keys, exact base units and declared parity mutation policies; append-only protection clauses exist and literal repository SQL has no mutation paths",
+      "fails": "malformed migration identities, missing primary keys or parity policy/protections, destructive migration statements, nonexact base-unit types, or literal repository mutations of append-only tables"
     },
     {
       "command": "node scripts/selftest.mjs",

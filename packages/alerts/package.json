@@ -10,8 +10,15 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist",
+    "sql"
+  ],
   "dependencies": {}
 }

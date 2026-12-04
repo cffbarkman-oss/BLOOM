@@ -22,7 +22,8 @@
   },
   "files": [
     "dist",
-    "schemas"
+    "schemas",
+    "sql"
   ],
   "dependencies": {
     "@bark/frontier": "0.1.0"

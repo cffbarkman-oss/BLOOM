@@ -26,7 +26,7 @@ a package has no description.
 
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
-| @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 100 | - | - |
+| @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 107 | - | - |
 | @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 44 | - | #18 |
 | @bark/api-client | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 11 | - | - |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 21 | - | - |
@@ -34,13 +34,13 @@ a package has no description.
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 227 | @bark/alerts, @bark/chart, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
-| @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 94 | @bark/project, @bark/api | - |
+| @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 106 | @bark/project, @bark/api | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 58 | @bark/frontier | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 141 | @bark/stream | #25 |
-| @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 91 | - | - |
+| @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 93 | - | - |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
 | @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 6 | - | - |
 | @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
@@ -48,17 +48,17 @@ a package has no description.
 | @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 55 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
-| @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 60 | @bark/frontier | - |
-| @bark/lifecycle | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 75 | @bark/frontier | - |
-| @bark/market | Read-only marketplace discovery, listing, evidence and route preview contracts. | 87 | - | - |
+| @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 62 | @bark/frontier | - |
+| @bark/lifecycle | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 77 | @bark/frontier | - |
+| @bark/market | Read-only marketplace discovery, listing, evidence and route preview contracts. | 95 | - | - |
 | @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 101 | @bark/solana, @bark/stream | #5, #16 |
-| @bark/messaging | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 40 | @bark/api, @bark/community, @bark/evidence, @bark/support | - |
+| @bark/messaging | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 44 | @bark/api, @bark/community, @bark/evidence, @bark/support | - |
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
-| @bark/paper | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 61 | @bark/frontier | - |
+| @bark/paper | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 63 | @bark/frontier | - |
 | @bark/pnl | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 65 | - | #17 |
-| @bark/project | Launchpad project domain, structural validation and append-only repositories. | 78 | - | - |
-| @bark/projection | Synthetic project/discovery replay and opt-in read-only RPC observations. | 120 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
+| @bark/project | Launchpad project domain, structural validation and append-only repositories. | 80 | - | - |
+| @bark/projection | Synthetic project/discovery replay and opt-in read-only RPC observations. | 122 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
 | @bark/pumpfun | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 108 | @bark/solana | #1, #14 |
 | @bark/pumpswap | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 48 | @bark/solana | #1, #15 |
 | @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |
@@ -66,18 +66,18 @@ a package has no description.
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 76 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 206 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 208 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
-| @bark/support | Offline support cases, append-only history, evidence references and response targets. | 56 | @bark/project, @bark/frontier | - |
+| @bark/support | Offline support cases, append-only history, evidence references and response targets. | 60 | @bark/project, @bark/frontier | - |
 | @bark/telemetry | Order timing, redacted structured logs, and bounded in-process operational metrics. | 27 | @bark/api, @bark/support | #20 |
 | @bark/tokenpage | The token page view-model: one typed object every surface renders. | 52 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 165 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 3005 tests.
+**Totals:** 50 packages, 3054 tests.
 
 ## Package READMEs
 
@@ -115,6 +115,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/sentiment-alert.ts](../packages/alerts/src/sentiment-alert.ts): `SentimentAlert`, `SentimentAlertOptions`, `SentimentSummaryLike`, `sentimentAlert`.
   - From [src/sentiment-delivery.ts](../packages/alerts/src/sentiment-delivery.ts): `SentimentAlertContext`, `sentimentDelivery`.
   - From [src/telegram-commands.ts](../packages/alerts/src/telegram-commands.ts): `TelegramCommand`, `TelegramCommandError`, `TelegramCommandName`, `isSolanaAddress`, `parseTelegramCommand`.
+- `@bark/alerts/test-kit` ([test-kit/index.ts](../packages/alerts/test-kit/index.ts))
+  - Declared: `DeliveryLog`, `LiquidityCheckpoint`, `alertEngineRepositoryContract`, `deliveryRepositoryContract`, `liquidityCheckpointRepositoryContract`, `seenSetRepositoryContract`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -246,6 +248,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/social-backend.ts](../packages/community/src/social-backend.ts): `SocialBackend`, `SocialBackendOptions`, `SocialJournalPaths`.
   - From [src/moderation-rules.ts](../packages/community/src/moderation-rules.ts): `ModerationProjection`, `assertId`, `assertReason`.
   - Types only from [src/moderation-rules.ts](../packages/community/src/moderation-rules.ts): `ActionState`, `ModerationMutation`.
+- `@bark/community/test-kit` ([test-kit/index.ts](../packages/community/test-kit/index.ts))
+  - Declared: `OpenJournal`, `SyntheticJournalRecord`, `communityRepositoryContract`, `journalRepositoryContract`, `preferenceRepositoryContract`, `repositoryClock`, `socialConsentRepositoryContract`, `socialModerationRepositoryContract`, `socialRepositoryContract`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).
 
@@ -353,6 +357,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/holders.ts](../packages/evidence/src/holders.ts): `DistributionRow`, `EXCLUSION_CLASSES`, `ExactShare`, `ExclusionClass`, `HolderDistribution`, `HolderDistributionOptions`, `HolderDistributionSnapshot`, `holderDistribution`.
   - From [src/intelligence.ts](../packages/evidence/src/intelligence.ts): `CapturedHolderOptions`, `CapturedRisk`, `IntelOptions`, `IntelProjection`, `IntelReader`.
   - From [src/freshness.ts](../packages/evidence/src/freshness.ts): `DEFAULT_FRESHNESS_POLICY`, `FreshEvidence`, `Freshness`, `FreshnessPolicy`, `freshness`, `loadFreshnessPolicy`, `parseFreshnessPolicy`, `withFreshness`.
+- `@bark/evidence/test-kit` ([test-kit/index.ts](../packages/evidence/test-kit/index.ts))
+  - Declared: `evidenceSnapshotContract`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (1 marker); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
 
@@ -494,7 +500,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/ledger/harness` ([src/harness.ts](../packages/ledger/src/harness.ts))
   - Declared: `LedgerAssetInput`, `LedgerBalanceWitness`, `LedgerEntitlementWitness`, `LedgerExactAmount`, `LedgerHarnessEvent`, `LedgerObservation`, `LedgerPaymentWitness`, `LedgerPostingGroup`, `LedgerPropertyImplementation`, `LedgerScenario`, `LedgerSplitWitness`, `runLedgerProperties`.
 - `@bark/ledger/test-kit` ([test-kit/index.ts](../packages/ledger/test-kit/index.ts))
-  - Declared: `ContractCaseResult`, `LedgerContractImplementation`, `runContractKit`.
+  - Declared: `ContractCaseResult`, `LedgerContractImplementation`, `LedgerRepositoryAdapter`, `ledgerRepositoryContract`, `runContractKit`.
 
 **Frontier stubs / TODOs:** [F5: Authoritative claims ledger](frontier/claims-ledger.md) (17 markers).
 
@@ -520,7 +526,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/lifecycle/harness` ([src/harness.ts](../packages/lifecycle/src/harness.ts))
   - Declared: `LifecycleHarnessAttempt`, `LifecycleHarnessCommand`, `LifecycleHarnessFactory`, `LifecycleHarnessFixture`, `LifecycleHarnessObservation`, `LifecycleHarnessSession`, `LifecycleHarnessVerdict`, `runLifecycleProperties`.
 - `@bark/lifecycle/test-kit` ([test-kit/index.ts](../packages/lifecycle/test-kit/index.ts))
-  - Declared: `ContractKitImplementation`, `ContractKitResult`, `runContractKit`.
+  - Declared: `ContractKitImplementation`, `ContractKitResult`, `LifecycleRepositoryAdapter`, `lifecycleRepositoryContract`, `runContractKit`.
 
 **Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (26 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).
 
@@ -541,6 +547,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/routes.ts](../packages/market/src/routes.ts): `PreviewNetwork`, `ReadOnlyQuoteVenue`, `RouteQuotePreview`, `RouteQuoteRequest`, `RouteQuoteService`, `RouteQuoteStep`, `VenueExpiryFields`, `VenueFeeFields`, `VenueQuoteObservation`, `VenueQuoteReport`, `Watchlist`, `WatchlistStore`.
   - From [src/service.ts](../packages/market/src/service.ts): `MarketChart`, `MarketDataProvider`, `MarketInputError`, `MarketOptions`, `MarketProjectInputs`, `MarketProjectPage`, `MarketQuoteView`, `MarketService`, `MarketTrade`, `SearchFieldAges`.
   - From [src/watchlist.ts](../packages/market/src/watchlist.ts): `AccountWatchlists`, `PrivateWatchlistStore`.
+- `@bark/market/test-kit` ([test-kit/index.ts](../packages/market/test-kit/index.ts))
+  - Declared: `legacyWatchlistRepositoryContract`, `listingRepositoryContract`, `privateWatchlistRepositoryContract`, `searchRepositoryContract`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -586,6 +594,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/service.ts](../packages/messaging/src/service.ts): `MessagingConflict`, `MessagingDenied`, `MessagingInputError`, `MessagingRateLimited`, `MessagingService`, `messagingPageScope`.
   - From [src/moderation.ts](../packages/messaging/src/moderation.ts): `MessageModerationAction`, `MessageModerationDenied`, `MessageModerationRecord`, `MessageModerationService`, `MessageModerationState`, `MessageReport`.
   - From [src/backend.ts](../packages/messaging/src/backend.ts): `MessagingBackend`, `MessagingBackendOptions`, `MessagingJournalPaths`, `messagingReleaseStatus`.
+- `@bark/messaging/test-kit` ([test-kit/index.ts](../packages/messaging/test-kit/index.ts))
+  - Declared: `messagingModerationRepositoryContract`, `messagingRepositoryContract`, `repositoryClock`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).
 
@@ -632,6 +642,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/simulator.ts](../packages/paper/src/simulator.ts): `CalibratedSimulator`, `CalibrationSource`, `FillRejectionReason`, `FillSimulator`, `NotImplementedError`, `PaperQuote`, `PaperQuoteInput`, `ReferenceSimulator`, `SimulationResult`.
   - From [src/performance.ts](../packages/paper/src/performance.ts): `PaperExtendedAnalytics`, `PaperExternalFlow`, `PaperMark`, `PaperPerformanceInput`, `PaperPnlReader`, `paperPerformance`.
   - From [src/rank.ts](../packages/paper/src/rank.ts): `Leaderboard`, `LeaderboardResult`, `PaperPublicRules`, `PaperRankResult`, `UnassignedLeaderboard`, `paperRank`.
+- `@bark/paper/test-kit` ([test-kit/index.ts](../packages/paper/test-kit/index.ts))
+  - Declared: `LedgerRecords`, `paperRepositoryContract`.
 
 **Frontier stubs / TODOs:** [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (4 markers).
 
@@ -665,6 +677,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/types.ts](../packages/project/src/types.ts): `Account`, `AccountId`, `AccountReference`, `Amount`, `AssetIdentity`, `AuthorityDisclosure`, `Balance`, `BeneficiaryInstruction`, `CanonicalTokenId`, `Chain`, `Creator`, `CreatorId`, `CurvePath`, `CurveStateReference`, `DemoAccount`, `DirectPoolPath`, `EventAccount`, `Evidence`, `EvidenceReference`, `FeeDisclosure`, `FeeSheet`, `Fill`, `IdentityDisclosure`, `LPControl`, `LaunchPath`, `LayoutSettings`, `LiveAccount`, `Mode`, `Obligation`, `OptionalSection`, `Order`, `PaperAccount`, `PoolId`, `Project`, `ProjectConfiguration`, `ProjectId`, `ProviderBinding`, `QuoteAsset`, `QuoteReference`, `Receipt`, `ReceiptReference`, `RequiredDisclosure`, `RequiredDisclosures`, `SupplyConfiguration`, `TeamSchedule`, `TeamVestingPolicy`, `TemplateVersion`, `Timestamp`, `WalletAssociation`.
   - From [src/validate.ts](../packages/project/src/validate.ts): `ValidationIssue`, `quickPreset`, `validateProjectConfig`, `walletVisibility`.
   - From [src/repository.ts](../packages/project/src/repository.ts): `FileRepository`, `InMemoryRepository`, `Repository`, `VersionConflictError`, `VersionedRecord`.
+- `@bark/project/test-kit` ([test-kit/index.ts](../packages/project/test-kit/index.ts))
+  - Declared: `ProjectRepositoryAdapter`, `SyntheticRepositoryRecord`, `projectRepositoryContract`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -692,6 +706,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/pipeline-store.ts](../packages/projection/src/pipeline-store.ts): `FilePipelineStore`, `PipelineStoreTelemetry`.
   - From [src/pipeline-observer.ts](../packages/projection/src/pipeline-observer.ts): `ObservedPipelineTip`, `PipelineObserver`, `PipelineObserverOptions`, `PipelineStage`, `observePipeline`.
   - From [src/indexer-adapter.ts](../packages/projection/src/indexer-adapter.ts): `FixtureTradeBinding`, `IndexedFixtureTrade`, `fixtureTradeFromIndexer`.
+- `@bark/projection/test-kit` ([test-kit/index.ts](../packages/projection/test-kit/index.ts))
+  - Declared: `MemoryPipelineRepository`, `ProjectionRepositoryAdapter`, `projectionRepositoryContract`.
 
 **Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (2 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (2 markers).
 
@@ -836,6 +852,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - Types only from [src/routes/market/http.ts](../packages/server/src/routes/market/http.ts): `MarketOptions`.
   - Types only from [src/routes/intel/read.ts](../packages/server/src/routes/intel/read.ts): `IntelOptions`.
   - Types only from [src/routes/social/http.ts](../packages/server/src/routes/social/http.ts): `SocialOptions`, `SocialPrincipalBinding`.
+- `@bark/server/test-kit` ([test-kit/index.ts](../packages/server/test-kit/index.ts))
+  - Declared: `idempotencyRepositoryContract`.
 
 **Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (4 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (3 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers).
 
@@ -913,6 +931,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/secrets.ts](../packages/support/src/secrets.ts): `SecretInputError`, `assertNoSecrets`, `detectSecret`, `redactForLog`.
   - From [src/sla.ts](../packages/support/src/sla.ts): `FirstResponse`, `PREFERRED_SUPPORT_POLICY`, `PolicySelection`, `ResponseSla`, `SlaClock`, `SupportPolicy`, `responseSla`.
   - From [src/payments.ts](../packages/support/src/payments.ts): `NotImplementedError`, `approvePayment`, `executePayment`.
+- `@bark/support/test-kit` ([test-kit/index.ts](../packages/support/test-kit/index.ts))
+  - Declared: `SyntheticEntry`, `caseJournalContract`, `caseRepositoryContract`, `repositoryClock`.
 
 **Frontier stubs / TODOs:** [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (8 markers).
 

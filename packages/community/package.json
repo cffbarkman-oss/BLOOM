@@ -10,10 +10,16 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "sql",
+    "migrations"
   ],
   "dependencies": {
     "@bark/project": "0.1.0",

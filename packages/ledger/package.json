@@ -22,7 +22,8 @@
   },
   "files": [
     "dist",
-    "migrations"
+    "migrations",
+    "sql"
   ],
   "dependencies": {
     "@bark/frontier": "0.1.0"
