@@ -225,7 +225,7 @@ test("health reports degraded and a lag when the indexer is failing", async () =
     assert.equal(body.status, "degraded");
     assert.equal(body.indexer.consecutiveFailures, 2);
     assert.equal(body.indexer.lagSeconds, 5);
-    assert.equal(body.indexer.lastError, "provider down");
+    assert.equal(body.indexer.lastError, "internal", "health exposes a stable failure code, not diagnostics");
     assert.equal(body.indexer.lastBatch?.unverifiedMint, 9);
     assert.deepEqual(body.indexer.lastBatch?.versions, { "0": 10, "1": 2 });
   } finally {

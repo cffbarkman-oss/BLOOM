@@ -17,7 +17,10 @@ export function renderBelievePage(record: BelieveCoinRecord): string {
   const badges = believeBadges(record)
     .map((badge) => "<li class=badge data-tone=" + escapeHtml(badge.tone) + ">" + escapeHtml(badge.label) + "</li>")
     .join("");
-  const supply = record.totalSupply === null ? "unknown" : String(record.totalSupply);
+  const supply = record.totalSupply !== null && Number.isFinite(record.totalSupply) && record.totalSupply >= 0
+    ? String(record.totalSupply) : "unknown";
+  const version = record.version !== null && Number.isSafeInteger(record.version) && record.version >= 0
+    ? String(record.version) : "unknown";
   return [
     "<!doctype html>",
     "<html lang=en><head><meta charset=utf-8><title>" + escapeHtml(title) + "</title>",
@@ -31,7 +34,7 @@ export function renderBelievePage(record: BelieveCoinRecord): string {
     "<dt>Verification</dt><dd>" + escapeHtml(record.verificationStatus) + "</dd>",
     "<dt>Total supply</dt><dd>" + escapeHtml(supply) + "</dd>",
     "<dt>Minted</dt><dd>" + escapeHtml(record.mintedAt ?? "unknown") + "</dd>",
-    "<dt>Record version</dt><dd>" + escapeHtml(record.version === null ? "unknown" : String(record.version)) + "</dd>",
+    "<dt>Record version</dt><dd>" + escapeHtml(version) + "</dd>",
     "</dl>",
     "<p>Status, verification, health and fee flags are <strong>product labels</strong> from the observed record, not chain facts.</p>",
     "</body></html>",

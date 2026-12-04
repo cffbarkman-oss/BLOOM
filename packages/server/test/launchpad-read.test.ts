@@ -188,6 +188,8 @@ test("read failures map to typed, request-correlated errors without provider pay
   assert.equal(failure.status, 500);
   assert.equal(failure.body.mode, "paper");
   assert.equal(failure.body.error?.code, "internal");
+  assert.equal(failure.body.error?.message, "request failed");
+  assert.deepEqual(Object.keys(failure.body.error ?? {}).sort(), ["code", "message", "requestId"]);
   assert.ok(failure.body.error?.requestId);
   assert.ok(!JSON.stringify(failure.body).includes("synthetic-hidden-"));
   const missing = await h.request("/launchpad/projects/synthetic-missing?mode=paper");

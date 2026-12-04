@@ -11,6 +11,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { confusionCounts, countsBySource } from "../packages/eval/dist/src/scoring.js";
+import { readSignalCache } from "../packages/eval/dist/src/signal-cache.js";
 
 // Piping into head closes stdout early; that is a normal way to read a table, not an error.
 process.stdout.on("error", (error) => {
@@ -25,11 +26,7 @@ const cachePath = valueOf("--cache", "/tmp/bark-signals.jsonl");
 const jsonOut = valueOf("--json", "");
 
 const labels = readFileSync(file, "utf8").split(String.fromCharCode(10)).filter((line) => line.trim().length > 0).map((line) => JSON.parse(line));
-const cache = new Map();
-for (const line of readFileSync(cachePath, "utf8").split(String.fromCharCode(10))) {
-  if (!line.trim()) continue;
-  try { const row = JSON.parse(line); if (row.owners !== undefined) cache.set(row.mint, row); } catch { /* skip corrupt cache line */ }
-}
+const cache = readSignalCache(readFileSync(cachePath, "utf8"));
 
 const sourceOf = (row) => /(uniform|random)-sample/.test(String(row.verifier)) ? "uniform sample" : "promoted feeds";
 const decidable = labels.filter((row) => row.verdict === "rug" || row.verdict === "survivor");

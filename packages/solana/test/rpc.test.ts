@@ -78,6 +78,32 @@ test("surfaces JSON-RPC errors without retrying", async () => {
   assert.equal(attempt, 1);
 });
 
+test("RPC surface diagnostics retain typed status and origin only", async () => {
+  const endpoint = "https://example.invalid/synthetic-observation?project=sample";
+  const rpc = new SolanaRpc({
+    endpoint,
+    maxRetries: 0,
+    fetch: async () => jsonResponse({ synthetic: true, message: "provider detail" }, 503),
+  });
+  await assert.rejects(() => rpc.getSlot(), (error: unknown) => {
+    assert.ok(error instanceof RpcTransportError);
+    assert.equal(error.status, 503);
+    assert.equal(error.message, "HTTP 503 from https://example.invalid/…");
+    return true;
+  });
+  const unavailable = new SolanaRpc({
+    endpoint,
+    maxRetries: 0,
+    fetch: async () => jsonResponse({ jsonrpc: "2.0", id: 1, error: { code: -32602, message: "provider detail" } }),
+  });
+  await assert.rejects(() => unavailable.getSlot(), (error: unknown) => {
+    assert.ok(error instanceof RpcError);
+    assert.equal(error.code, -32602);
+    assert.equal(error.message, "RPC error -32602 from https://example.invalid/…");
+    return true;
+  });
+});
+
 test("gives up after the retry budget", async () => {
   let attempt = 0;
   const rpc = new SolanaRpc({

@@ -71,6 +71,7 @@ test("health with an indexer has exactly the documented shape, including lastBat
   assert.deepEqual(Object.keys(body).sort(), ["events", "indexer", "lastEventAt", "status"]);
 
   const indexer = body.indexer as Record<string, unknown>;
+  assert.equal(indexer.lastError, null);
   assert.deepEqual(Object.keys(indexer).sort(), [
     "consecutiveFailures",
     "lagSeconds",

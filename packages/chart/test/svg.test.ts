@@ -73,3 +73,28 @@ test("labels are escaped", () => {
   const svg = renderCandlesSvg([candle({ time: 1 })]);
   assert.doesNotMatch(svg, /<script/);
 });
+
+test("AUD-093: chart styling accepts only supported paint values", () => {
+  const svg = renderCandlesSvg(series(2), {
+    background: "#fff",
+    gridColor: "#123456",
+    upColor: "red",
+    downColor: "blue",
+  });
+  assert.match(svg, /fill="#fff"/);
+  assert.match(svg, /stroke="#123456"/);
+  assert.match(svg, /fill="red"/);
+  assert.throws(() => renderCandlesSvg([], { background: "not a color" }), /unsupported chart color/);
+});
+
+test("AUD-093: chart dimensions and plot spacing are finite and bounded", () => {
+  const svg = renderCandlesSvg(series(2), {
+    width: 100_000,
+    height: -1,
+    padding: 1_000,
+    volumeHeight: Number.NaN,
+  });
+  assert.match(svg, /width="4096" height="64" viewBox="0 0 4096 64"/);
+  assert.doesNotMatch(svg, /NaN|Infinity|(?:width|height)="-/);
+  assert.match(renderCandlesSvg([], { width: Number.NaN, height: Number.POSITIVE_INFINITY }), /width="960" height="360"/);
+});

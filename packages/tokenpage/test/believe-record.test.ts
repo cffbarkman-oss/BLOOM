@@ -68,3 +68,31 @@ test("a schema v1 record parses, including fractional supply and a null flags fi
   assert.equal(record.marketSummary?.holders, 4415);
   assert.equal(record.marketSummary?.change24hPct, -6.2);
 });
+
+test("AUD-098: out-of-domain Believe observations remain unknown", () => {
+  const record = parseBelieveCoinRecord({
+    synthetic: true,
+    mintAddress: "MintA",
+    totalSupply: -5,
+    marketSummary: { marketCap: -10, volume: -3, holder: 2.5, liquidity: -1, price: -2, percentageChange24h: -7 },
+  });
+  assert.equal(record.totalSupply, null);
+  assert.deepEqual(record.marketSummary, {
+    marketCapUsd: null, volume24hUsd: null, holders: null, liquidityUsd: null, priceUsd: null, change24hPct: -7,
+  });
+  assert.equal(parseBelieveCoinRecord({ mintAddress: "MintA", marketSummary: { holder: Number.MAX_SAFE_INTEGER + 1 } }).marketSummary?.holders, null);
+});
+
+test("AUD-098: valid measured zero, positive fractional supply and signed changes are preserved", () => {
+  const record = parseBelieveCoinRecord({
+    synthetic: true,
+    mintAddress: "MintA",
+    totalSupply: "1.5",
+    marketSummary: { marketCap: 0, volume: "0", holder: "0", liquidity: 0, price: 0, percentageChange24h: -7.5 },
+  });
+  assert.equal(record.totalSupply, 1.5);
+  assert.deepEqual(record.marketSummary, {
+    marketCapUsd: 0, volume24hUsd: 0, holders: 0, liquidityUsd: 0, priceUsd: 0, change24hPct: -7.5,
+  });
+  assert.equal(parseBelieveCoinRecord({ mintAddress: "MintA", totalSupply: 0 }).totalSupply, 0);
+});

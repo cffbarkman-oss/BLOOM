@@ -1,5 +1,5 @@
 import type { IncomingMessage } from "node:http";
-import { apiError, isExhausted, rateLimitHeaders, LAUNCHPAD_MODES, IDEMPOTENCY_KEY_HEADER,
+import { apiError, isExhausted, mapRequestError, rateLimitHeaders, LAUNCHPAD_MODES, IDEMPOTENCY_KEY_HEADER,
   type ErrorCode, type RouteMatch, type LaunchpadMode } from "@bark/api";
 import type { IdentityProvider } from "./identity.js";
 import type { ConsumeRouteWindow } from "../../rate-limit.js";
@@ -37,6 +37,10 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
     const reply = (status: number, body: unknown): LaunchpadResponse => ({ status, body, headers });
     const error = (status: number, code: ErrorCode, message: string): LaunchpadResponse =>
       reply(status, { ...(mode === undefined ? {} : { mode }), ...apiError(code, message, requestId) });
+    const failure = (code: Parameters<typeof mapRequestError>[0] = "internal"): LaunchpadResponse => {
+      const mapped = mapRequestError(code, requestId);
+      return reply(mapped.status, { ...(mode === undefined ? {} : { mode }), ...mapped.body });
+    };
     try {
       const identity = options?.identity.authenticate(req.headers.authorization, now) ?? null;
       const account = identity?.account;
@@ -71,7 +75,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
       if (match.route.method === "POST") {
         if ([...url.searchParams.keys()].some(key => key !== "mode"))
           throw new LaunchpadInputError("bad_request", "unexpected query field");
-        if (match.route.idempotencyRequired !== true) return error(500, "internal", "mutating route has no idempotency policy");
+        if (match.route.idempotencyRequired !== true) return failure();
         const keys = req.headersDistinct[IDEMPOTENCY_KEY_HEADER.toLowerCase()];
         const key = keys?.[0];
         if (keys?.length !== 1 || key === undefined || !/^[!-~]{1,128}$/.test(key) || key.includes(","))
@@ -122,10 +126,9 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
       return reply(200, { mode, ...safeView(result, context, match.params.projectId) });
     } catch (cause) {
       if (cause instanceof LaunchpadInputError)
-        return error(400, cause.code, cause.code === "secret-fields-forbidden"
-          ? "private key, seed phrase and signed transaction fields are forbidden" : "invalid launchpad request");
+        return failure(cause.code);
       // Service errors may contain raw provider strings or private account associations.
-      return error(500, "internal", "launchpad service failed");
+      return failure();
     }
   };
 }

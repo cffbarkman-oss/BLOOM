@@ -17,7 +17,23 @@ test("a venue cheaper than the route is a discount", () => {
 test("an unusable leg says so instead of reporting a basis", () => {
   const basis = chainBasis("SOL_USDC", 0, 75.147);
   assert.equal(basis.reason, "one leg has no usable price");
-  assert.equal(basis.bps, 0);
+  assert.equal(basis.bps, null);
+  assert.equal(basis.direction, "unavailable");
+});
+
+test("AUD-146: measured flat and unavailable basis are distinct", () => {
+  assert.equal(chainBasis("SOL_USDC", 75, 75).bps, 0);
+  for (const unusable of [-1, NaN, Infinity]) {
+    const basis = chainBasis("SOL_USDC", 75, unusable);
+    assert.equal(basis.bps, null);
+    assert.equal(basis.direction, "unavailable");
+    assert.equal(basis.chainPrice, null);
+  }
+  const boundary = chainBasis("SOL_USDC", Number.MAX_VALUE, Number.MIN_VALUE);
+  assert.equal(boundary.bps, null, "an unrepresentable derived spread is unavailable");
+  const text = renderChainBasis(boundary, { solIn: 1, slippageBps: 50 }, "2026-11-19T14:00:00Z");
+  assert.match(text, /basis\s+unavailable/);
+  assert.doesNotMatch(text, /(?:NaN|Infinity) bps/);
 });
 
 test("the render names the size, the route and the caveat", () => {

@@ -1,5 +1,5 @@
 /** Explicit, allowlisted HTTP views. Never pass through a domain record or provider payload. */
-import { paginate, type LaunchpadAmount, type LaunchpadAsset, type LaunchpadCoverage, type LaunchpadEvidence } from "@bark/api";
+import { decodeCursor, encodeCursor, paginate, type LaunchpadAmount, type LaunchpadAsset, type LaunchpadCoverage, type LaunchpadEvidence } from "@bark/api";
 import type { Amount, AssetIdentity, Evidence, EvidenceReference } from "@bark/project";
 import type { DiscoveryRow, Observation } from "@bark/projection";
 import type { AssetIdentity as QuoteAsset, CostAmounts, FeeAmount, Quote } from "@bark/quote";
@@ -230,8 +230,11 @@ function permitted(record: ClaimFact, context: AccountContext, projectId: string
   return false;
 }
 
-function pageView<T>(page: { items: T[]; nextCursor?: string }) {
-  return { items: page.items, ...(page.nextCursor === undefined ? {} : { nextCursor: text(page.nextCursor) }) };
+function pageView<T>(page: { items: T[]; nextCursor?: string }, scope: string) {
+  if (page.nextCursor === undefined) return { items: page.items };
+  const position = decodeCursor(page.nextCursor);
+  if (position === null) throw new LaunchpadViewError();
+  return { items: page.items, nextCursor: encodeCursor(position, scope) };
 }
 
 /** The transport already checks authorization. Guard scoped data before serializing as well. */
@@ -255,7 +258,7 @@ export function safeView(result: LaunchpadResult, context: AccountContext, proje
       break;
     case "discovery":
       view = evidence(result.record!.value, value =>
-        pageView({ items: value.items.map(discoveryView), nextCursor: value.nextCursor }));
+        pageView({ items: value.items.map(discoveryView), nextCursor: value.nextCursor }, "/launchpad/discovery"));
       break;
     case "claimStatus": {
       if (projectId === undefined) throw new LaunchpadViewError();
@@ -280,7 +283,7 @@ export function safeView(result: LaunchpadResult, context: AccountContext, proje
       else {
         const authorized = receiptEvidence.value.filter(fact => fact.kind === "claimReceipt" && permitted(fact, context, projectId));
         if (receiptEvidence.value.length !== 0 && authorized.length === 0) view = absent("unknown");
-        else view = present(pageView(paginate(authorized.map(recordView), result.page.limit, result.page.cursor)), receiptEvidence.evidence);
+        else view = present(pageView(paginate(authorized.map(recordView), result.page.limit, result.page.cursor), "/launchpad/projects/:projectId/receipts"), receiptEvidence.evidence);
       }
       break;
     }

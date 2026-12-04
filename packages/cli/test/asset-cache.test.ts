@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readAssetCache, writeAssetCache, describeSource } from "../src/asset-cache.js";
@@ -37,4 +37,30 @@ test("the source line distinguishes cached from live", () => {
   assert.match(describeSource({ status: "fresh", assets: [], ageSeconds: 12 }, false), /cache \(12s old/);
   assert.match(describeSource({ status: "stale", ageSeconds: 9000 }, true), /live \(cache was 9000s old\)/);
   assert.match(describeSource({ status: "missing" }, true), /live \(no usable cache\)/);
+});
+
+test("AUD-088: a cache requires an object root with its recorded fields", (t) => {
+  const scratch = mkdtempSync(join(tmpdir(), "bark-cache-root-"));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const path = join(scratch, "assets.synthetic.json");
+  for (const root of [null, [], "registry", { synthetic: true, assets: [] }]) {
+    writeFileSync(path, JSON.stringify(root));
+    assert.equal(readAssetCache(path, 60, new Date(60_000)).status, "corrupt");
+  }
+});
+
+test("AUD-088: cache freshness uses actual elapsed time and never treats future timestamps as fresh", (t) => {
+  const scratch = mkdtempSync(join(tmpdir(), "bark-cache-clock-"));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const path = join(scratch, "assets.synthetic.json");
+  writeAssetCache(path, [{ synthetic: true, symbol: "SAMPLE" }], new Date(60_000));
+  assert.equal(readAssetCache(path, 60, new Date(120_000)).status, "fresh");
+  for (const clock of [120_001, 120_400]) {
+    assert.equal(readAssetCache(path, 60, new Date(clock)).status, "stale");
+  }
+  assert.equal(readAssetCache(path, 60, new Date(59_999)).status, "corrupt");
+  assert.equal(readAssetCache(path, 60, new Date(NaN)).status, "corrupt");
+  for (const maxAge of [NaN, Infinity, -1]) {
+    assert.equal(readAssetCache(path, maxAge, new Date(60_000)).status, "corrupt");
+  }
 });

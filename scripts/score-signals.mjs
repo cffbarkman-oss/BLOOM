@@ -14,6 +14,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { RateBudget, acquire, pacingDelayMs } from "../packages/eval/dist/src/pacing.js";
 import { confusionCounts, countsBySource } from "../packages/eval/dist/src/scoring.js";
 import { selectTargets } from "../packages/eval/dist/src/targets.js";
+import { readSignalCache, signalObservation } from "../packages/eval/dist/src/signal-cache.js";
 
 const RPC = "https://api.mainnet-beta.solana.com";
 const TOKEN_PROGRAMS = ["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"];
@@ -53,13 +54,7 @@ if (mintsPath.length > 0) {
 }
 const sourceOf = (row) => /(uniform|random)-sample/.test(String(row.verifier)) ? "uniform launchpad sample" : "promoted feeds";
 
-const cache = new Map();
-if (existsSync(cachePath)) {
-  for (const line of readFileSync(cachePath, "utf8").split(String.fromCharCode(10))) {
-    if (!line.trim()) continue;
-    try { const row = JSON.parse(line); if (row.missing === true) continue; cache.set(row.mint, row); } catch { /* ignore corrupt cache line */ }
-  }
-}
+const cache = readSignalCache(existsSync(cachePath) ? readFileSync(cachePath, "utf8") : "");
 
 let fetched = 0;
 let consecutiveFailures = 0;
@@ -85,7 +80,8 @@ for (const row of decidable) {
     const share = supply === 0n ? 0 : Number((top * 10_000n) / supply) / 10_000;
     const record = { mint: row.mint, supply: supply.toString(), share, owners: byOwner.size };
     appendFileSync(cachePath, JSON.stringify(record) + String.fromCharCode(10));
-    cache.set(row.mint, record);
+    const observation = signalObservation(record);
+    if (observation !== null) cache.set(row.mint, observation);
     consecutiveFailures = 0;
   } catch (error) {
     appendFileSync(cachePath, JSON.stringify({ mint: row.mint, missing: true, error: String(error).slice(0, 80) }) + String.fromCharCode(10));
@@ -100,7 +96,7 @@ for (const row of decidable) {
   await new Promise((resolve) => setTimeout(resolve, pacingDelayMs({ baseMs: delay, jitterMs: jitter, maxPerMinute })));
 }
 
-const usable = decidable.filter((row) => { const entry = cache.get(row.mint); return entry !== undefined && entry.missing !== true; });
+const usable = decidable.filter((row) => cache.has(row.mint));
 process.stdout.write("decidable " + decidable.length + ", cached " + usable.length + ", fetched this run " + fetched + String.fromCharCode(10));
 const scored = usable.map((row) => ({ source: sourceOf(row), label: row.verdict, share: cache.get(row.mint).share, owners: cache.get(row.mint).owners }));
 const decide = (record, rule) => rule === "share" ? (record.share >= 0.3 ? "rug" : "survivor") : rule === "owners" ? (record.owners < 50 ? "rug" : "survivor") : (record.share >= 0.3 || record.owners < 50 ? "rug" : "survivor");

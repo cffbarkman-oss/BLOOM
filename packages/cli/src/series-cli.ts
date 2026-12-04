@@ -21,11 +21,21 @@ export function readSeriesFlags(argv: string[], defaults: { watchSeconds: number
     const index = argv.indexOf(flag);
     return index >= 0 ? (argv[index + 1] ?? "") : "";
   };
-  const watch = Number(valueOf("--watch"));
+  const watchAt = argv.indexOf("--watch");
+  const watchValue = watchAt >= 0 ? argv[watchAt + 1] : undefined;
+  // Like the other CLI watch commands, limit a single run to one hour.
+  // An omitted value or a following flag preserves the intentional bare-flag default.
+  let watch = defaults.watchSeconds;
+  if (watchValue !== undefined && !watchValue.startsWith("--")) {
+    watch = Number(watchValue);
+    if (!Number.isFinite(watch) || watch <= 0 || watch > 3600) {
+      throw new Error("--watch requires a duration greater than zero and at most 3600 seconds");
+    }
+  }
   return {
     summaryPath: valueOf("--summary"),
     outPath: valueOf("--out"),
-    watchSeconds: Number.isFinite(watch) && watch > 0 ? watch : defaults.watchSeconds,
+    watchSeconds: watch,
     server: valueOf("--server").length > 0 ? valueOf("--server") : defaults.server,
   };
 }

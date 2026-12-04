@@ -30,3 +30,13 @@ test("non-zero counts are named as what they are", () => {
   assert.match(notes, /unmeasured 1 read\(s\)/);
   assert.match(notes, /fetch failures 2 \(not written as samples\)/);
 });
+
+test("AUD-091: explicit watch duration must be a positive bounded number", () => {
+  const defaults = { watchSeconds: 30, server: "http://d" };
+  for (const invalid of ["ten", "", "0", "-2", "Infinity", "3601"]) {
+    assert.throws(() => readSeriesFlags(["lag", "--watch", invalid], defaults), /--watch/);
+  }
+  assert.equal(readSeriesFlags(["lag", "--watch", "3600"], defaults).watchSeconds, 3600);
+  assert.equal(readSeriesFlags(["lag", "--watch", "0.5"], defaults).watchSeconds, 0.5);
+  assert.equal(readSeriesFlags(["lag", "--watch", "--out", "samples.jsonl"], defaults).watchSeconds, 30);
+});

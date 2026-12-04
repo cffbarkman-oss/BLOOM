@@ -41,3 +41,10 @@ test("an empty name falls back to the ticker, then to the mint", () => {
   assert.match(renderBelievePage({ ...record, name: "", ticker: "T" }), /<title>T<\/title>/);
   assert.match(renderBelievePage({ ...record, name: "", ticker: "" }), /<title>MintA<\/title>/);
 });
+
+test("AUD-098: invalid observations in a supplied view model are shown as unknown", () => {
+  const html = renderBelievePage({ ...record, totalSupply: -1, version: 1.5 });
+  assert.match(html, /<dt>Total supply<\/dt><dd>unknown<\/dd>/);
+  assert.match(html, /<dt>Record version<\/dt><dd>unknown<\/dd>/);
+  assert.match(renderBelievePage({ ...record, totalSupply: 0 }), /<dt>Total supply<\/dt><dd>0<\/dd>/);
+});

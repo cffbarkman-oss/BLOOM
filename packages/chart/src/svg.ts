@@ -17,7 +17,7 @@ export interface RenderOptions {
   /** Plot area padding; the bottom strip is reserved for volume. */
   padding?: number;
   volumeHeight?: number;
-  /** Obsidian and champagne: the two colours the product brief names. */
+  /** Solid paints only: hex colours or a supported basic colour name. */
   upColor?: string;
   downColor?: string;
   background?: string;
@@ -35,12 +35,106 @@ const DEFAULTS = {
   gridColor: "#2a2620",
 };
 
+const MIN_DIMENSION = 64;
+const MAX_DIMENSION = 4096;
+const PAINT_NAMES = new Set([
+  "black", "white", "red", "green", "blue", "yellow", "gray", "grey", "silver",
+  "maroon", "purple", "fuchsia", "lime", "olive", "navy", "teal", "aqua",
+  "orange", "transparent", "none",
+]);
+
+function isPaint(value: unknown): value is string {
+  return typeof value === "string" &&
+    (/^#(?:[a-f\d]{3}|[a-f\d]{4}|[a-f\d]{6}|[a-f\d]{8})(?![\s\S])/i.test(value) || PAINT_NAMES.has(value.toLowerCase()));
+}
+
+function paint(value: unknown, fallback: string): string {
+  if (value === undefined) return fallback;
+  if (!isPaint(value)) throw new Error("unsupported chart color");
+  return escape(value);
+}
+
+function clampPixels(value: unknown, fallback: number, min: number, max: number): number {
+  const pixels = typeof value === "number" && Number.isFinite(value) ? value : fallback;
+  return Math.max(min, Math.min(max, Math.round(pixels)));
+}
+
 function escape(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+type AttributeRule = (value: string) => boolean;
+type AttributeRules = Readonly<Record<string, AttributeRule>>;
+
+const numeric = (value: string): boolean =>
+  /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) && Number.isFinite(Number(value));
+const dimension = (value: string): boolean =>
+  numeric(value) && Number(value) >= 0 && Number(value) <= MAX_DIMENSION;
+const rootDimension = (value: string): boolean => dimension(value) && Number(value) > 0;
+const literal = (expected: string): AttributeRule => (value) => value === expected;
+const rootAttributes: AttributeRules = {
+  xmlns: literal("http://www.w3.org/2000/svg"),
+  width: rootDimension,
+  height: rootDimension,
+  viewBox: (value) => {
+    const [x, y, w, h, ...rest] = value.split(" ");
+    return x === "0" && y === "0" && w !== undefined && h !== undefined &&
+      rest.length === 0 && rootDimension(w) && rootDimension(h);
+  },
+  role: literal("img"),
+  "aria-label": literal("price chart"),
+};
+const rectangleAttributes: AttributeRules = {
+  x: numeric, y: numeric, width: dimension, height: dimension, fill: isPaint,
+  opacity: (value) => numeric(value) && Number(value) >= 0 && Number(value) <= 1,
+};
+const lineAttributes: AttributeRules = {
+  x1: numeric, y1: numeric, x2: numeric, y2: numeric, stroke: isPaint, "stroke-width": dimension,
+};
+const textAttributes: AttributeRules = {
+  x: numeric, y: numeric, fill: isPaint, "font-family": literal("ui-monospace, monospace"),
+  "font-size": dimension, "text-anchor": (value) => value === "middle" || value === "end",
+};
+
+function attributesAllowed(source: string, rules: AttributeRules): boolean {
+  const seen = new Set<string>();
+  const attribute = / ([a-zA-Z][a-zA-Z0-9-]*)="([^"<>&]*)"/y;
+  while (attribute.lastIndex < source.length) {
+    const match = attribute.exec(source);
+    if (match === null) return false;
+    const name = match[1]!;
+    if (seen.has(name) || !Object.hasOwn(rules, name) || !rules[name]!(match[2]!)) return false;
+    seen.add(name);
+  }
+  return true;
+}
+
+/**
+ * Validate the deliberately small static chart markup contract before inlining it in HTML.
+ * This is not a general SVG parser or sanitizer: only the renderer's root, shapes and text
+ * are accepted. The empty SVG placeholder is also part of the legacy view contract.
+ */
+export function isStaticChartSvg(value: unknown): value is string {
+  if (typeof value !== "string" || !value.endsWith("</svg>")) return false;
+  const root = /^<svg([^<>]*)>/.exec(value);
+  if (root === null || !attributesAllowed(root[1]!, rootAttributes)) return false;
+  const child = /<(rect|line)([^<>]*)\/>|<text([^<>]*)>([^<>]*)<\/text>/y;
+  const end = value.length - "</svg>".length;
+  child.lastIndex = root[0].length;
+  while (child.lastIndex < end) {
+    const match = child.exec(value);
+    if (match === null) return false;
+    if (match[1] !== undefined) {
+      if (!attributesAllowed(match[2]!, match[1] === "rect" ? rectangleAttributes : lineAttributes)) return false;
+    } else if (!attributesAllowed(match[3]!, textAttributes) ||
+      !/^(?:[a-zA-Z\d .:+-]|&(?:amp|lt|gt|quot|apos);)*$/.test(match[4]!)) return false;
+  }
+  return child.lastIndex === end;
 }
 
 /**
@@ -50,14 +144,14 @@ function escape(value: string): string {
  * indistinguishable from a broken one.
  */
 export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {}): string {
-  const width = options.width ?? DEFAULTS.width;
-  const height = options.height ?? DEFAULTS.height;
-  const padding = options.padding ?? DEFAULTS.padding;
-  const volumeHeight = options.volumeHeight ?? DEFAULTS.volumeHeight;
-  const up = options.upColor ?? DEFAULTS.upColor;
-  const down = options.downColor ?? DEFAULTS.downColor;
-  const background = options.background ?? DEFAULTS.background;
-  const grid = options.gridColor ?? DEFAULTS.gridColor;
+  const width = clampPixels(options.width, DEFAULTS.width, MIN_DIMENSION, MAX_DIMENSION);
+  const height = clampPixels(options.height, DEFAULTS.height, MIN_DIMENSION, MAX_DIMENSION);
+  const padding = clampPixels(options.padding, DEFAULTS.padding, 0, Math.floor((Math.min(width, height) - 1) / 2));
+  const volumeHeight = clampPixels(options.volumeHeight, DEFAULTS.volumeHeight, 0, height - 2 * padding - 1);
+  const up = paint(options.upColor, DEFAULTS.upColor);
+  const down = paint(options.downColor, DEFAULTS.downColor);
+  const background = paint(options.background, DEFAULTS.background);
+  const grid = paint(options.gridColor, DEFAULTS.gridColor);
 
   const plotWidth = width - padding * 2;
   const plotHeight = height - padding * 2 - volumeHeight;

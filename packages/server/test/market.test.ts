@@ -289,6 +289,9 @@ test("market response boundary refuses an invalid injected DTO instead of exposi
   const response = await harness.request(project);
   assert.equal(response.status, 500);
   assert.equal(response.body.error.code, "internal");
+  assert.equal(response.body.error.message, "request failed");
+  assert.ok(response.body.error.requestId);
+  assert.deepEqual(Object.keys(response.body.error).sort(), ["code", "message", "requestId"]);
   checkFields(response.body);
   assert.ok(!JSON.stringify(response.body).includes("fixture-field"));
 });

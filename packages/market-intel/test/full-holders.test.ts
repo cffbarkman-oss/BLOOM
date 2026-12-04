@@ -49,3 +49,25 @@ test("a Token-2022 account with extension bytes is scanned, not filtered out", a
   assert.equal(result.holders[0]?.amount, 123n);
   assert.equal(result.holders[0]?.owner, encodeBase58(ownerBytes));
 });
+
+test("AUD-141: scan counts distinguish rows seen, decoded, skipped and owners", async () => {
+  const mint = Uint8Array.from({ length: 32 }, (_, index) => index + 1);
+  const owner = Uint8Array.from({ length: 32 }, (_, index) => 200 - index);
+  const account = Buffer.alloc(165);
+  account.set(mint);
+  account.set(owner, 32);
+  account.writeBigUInt64LE(10n, 64);
+  const row = { pubkey: "11111111111111111111111111111111", account: { data: [account.toString("base64"), "base64"] } };
+  const rpc = {
+    getProgramAccounts: async (programId: string) => programId === TOKEN_2022_PROGRAM_ID
+      ? [{ ...row, account: { data: ["", "base64"] } }]
+      : [row, { ...row, pubkey: encodeBase58(owner) }],
+  } as unknown as SolanaRpc;
+  const result = await fetchFullHolders(rpc, encodeBase58(mint));
+  assert.deepEqual(result, {
+    accountsScanned: 3,
+    accountsDecoded: 2,
+    skipped: 1,
+    holders: [{ owner: encodeBase58(owner), amount: 20n }],
+  });
+});

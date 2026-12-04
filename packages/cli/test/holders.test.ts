@@ -71,3 +71,4 @@ test("holders fixtures still accept safe numeric amounts", (t) => {
 });
 
 test.todo("TODO(frontier: F16) AUD-069: typed program and account validation across live account callers");
+test.todo("TODO(frontier: F16) AUD-141: CLI full-holder output distinguishes requested scan mode, achieved coverage, and fixture provenance");

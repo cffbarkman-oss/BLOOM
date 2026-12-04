@@ -53,6 +53,18 @@ const DEFAULT_MAX_RETRIES = 4;
 const DEFAULT_RETRY_BASE_MS = 250;
 const DEFAULT_RETRY_MAX_MS = 8_000;
 
+/** Diagnostic origin only. Endpoint paths, credentials, queries and fragments
+ * are not part of a public error, even when a provider uses an unusual key format. */
+function endpointDisplay(endpoint: string): string {
+  try {
+    const url = new URL(endpoint);
+    if ((url.protocol === "https:" || url.protocol === "http:") && url.hostname) {
+      return url.protocol + "//" + url.host + "/…";
+    }
+  } catch { /* do not echo an invalid endpoint */ }
+  return "[endpoint omitted]";
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -172,7 +184,7 @@ export class SolanaRpc {
 
       if (!response.ok) {
         throw new RpcTransportError(
-          "HTTP " + response.status + " from " + this.endpoint,
+          "HTTP " + response.status + " from " + endpointDisplay(this.endpoint),
           response.status,
           parseRetryAfter(response),
         );
@@ -184,9 +196,10 @@ export class SolanaRpc {
       };
 
       if (payload.error !== undefined) {
+        const code = Number.isSafeInteger(payload.error.code) ? payload.error.code! : -1;
         throw new RpcError(
-          payload.error.message ?? "RPC error",
-          payload.error.code ?? -1,
+          "RPC error " + code + " from " + endpointDisplay(this.endpoint),
+          code,
           payload.error.data,
         );
       }
@@ -200,7 +213,7 @@ export class SolanaRpc {
         throw new RpcTransportError("Timed out after " + this.timeoutMs + "ms", 0, null);
       }
       throw new RpcTransportError(
-        "Transport failure: " + (error instanceof Error ? error.message : String(error)),
+        "Transport failure from " + endpointDisplay(this.endpoint),
         0,
         null,
       );

@@ -39,6 +39,10 @@ function isEventCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+function isLagSeconds(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
 /**
  * Read /health without inventing values.
  *
@@ -60,8 +64,8 @@ export function parseHealth(payload: unknown): HealthReading {
     status: record.status,
     events: isEventCount(record.events) ? record.events : null,
     indexerRunning: typeof indexer?.running === "boolean" ? (indexer.running as boolean) : null,
-    lagSeconds: typeof lag === "number" && Number.isFinite(lag) ? lag : null,
-    batches: typeof runs === "number" ? runs : null,
+    lagSeconds: isLagSeconds(lag) ? lag : null,
+    batches: isEventCount(runs) ? runs : null,
   };
 }
 
@@ -74,7 +78,7 @@ export interface LagSample {
 
 /** One JSONL line, flat like every other series Bark records. */
 export function lagLine(reading: HealthReading, at: string): string {
-  return JSON.stringify({ at, metric: "lag", lagSeconds: reading.lagSeconds ?? -1, events: isEventCount(reading.events) ? reading.events : -1 });
+  return JSON.stringify({ at, metric: "lag", lagSeconds: isLagSeconds(reading.lagSeconds) ? reading.lagSeconds : -1, events: isEventCount(reading.events) ? reading.events : -1 });
 }
 
 export function parseLagSeries(text: string): { samples: LagSample[]; malformed: number } {

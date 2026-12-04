@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
 import {
-  apiError, isExhausted, rateLimitHeaders, IDEMPOTENCY_KEY_HEADER,
+  apiError, isExhausted, mapRequestError, rateLimitHeaders, IDEMPOTENCY_KEY_HEADER,
   type ErrorCode, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
@@ -105,6 +105,9 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
     const error = (status: number, code: ErrorCode, message: string): MarketResponse => ({
       status, body: apiError(code, message, requestId), headers,
     });
+    const failure = (code: Parameters<typeof mapRequestError>[0] = "internal"): MarketResponse => ({
+      ...mapRequestError(code, requestId), headers,
+    });
     if (isExhausted(state)) return error(429, "rate_limited", "market rate limit exceeded");
     if (admin && (!identity?.ok || principalId === null || principalId.trim() === ""))
       return identity?.ok === false && identity.reason === "insufficient-scope"
@@ -119,7 +122,7 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
     try {
       if (match.route.method === "POST") {
         if (!admin || principalId === null || projectId === undefined || match.route.idempotencyRequired !== true)
-          return error(500, "internal", "invalid listing administration policy");
+          return failure();
         const headerValues = req.headersDistinct[IDEMPOTENCY_KEY_HEADER.toLowerCase()];
         const key = headerValues?.[0];
         if (headerValues?.length !== 1 || key === undefined || !/^[!-~]{1,128}$/.test(key) || key.includes(","))
@@ -134,7 +137,7 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
         } else if (path === "/market/projects/:projectId/delist") {
           reason = delistReason(body);
         } else {
-          return error(500, "internal", "invalid listing administration route");
+          return failure();
         }
         if (!options) return unconfigured();
         // The marketplace namespace differs from all launchpad account namespaces.
@@ -194,14 +197,14 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
         case "/market/projects/:projectId": result = await service.project(projectId); break;
         case "/market/projects/:projectId/holders": result = await service.holders(projectId); break;
         case "/market/projects/:projectId/evidence": result = await service.evidence(projectId, now); break;
-        default: return error(500, "internal", "invalid market read route");
+        default: return failure();
       }
       return result === null ? missing() : reply(200, result);
     } catch (cause) {
       if (cause instanceof LaunchpadInputError || (cause instanceof Error && cause.name === "MarketInputError"))
-        return error(400, cause instanceof LaunchpadInputError ? cause.code : "bad_request", "invalid market request");
+        return failure(cause instanceof LaunchpadInputError ? cause.code : "bad_request");
       // Never echo raw provider data, credentials or input values.
-      return error(500, "internal", "market service failed");
+      return failure();
     }
   };
 }

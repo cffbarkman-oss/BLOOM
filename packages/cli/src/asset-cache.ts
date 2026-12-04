@@ -31,21 +31,32 @@ export function readAssetCache(path: string, maxAgeSeconds: number, now: Date = 
   } catch {
     return { status: "missing" };
   }
-  let parsed: AssetCache;
+  let parsed: unknown;
   try {
-    parsed = JSON.parse(text) as AssetCache;
+    parsed = JSON.parse(text);
   } catch {
     return { status: "corrupt", reason: "not JSON" };
   }
-  if (typeof parsed.fetchedAt !== "string" || parsed.assets === undefined || parsed.assets === null) {
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed) ||
+      !("fetchedAt" in parsed) || typeof parsed.fetchedAt !== "string" ||
+      !("assets" in parsed) || parsed.assets === undefined || parsed.assets === null) {
     return { status: "corrupt", reason: "missing fetchedAt or assets" };
   }
   const fetched = Date.parse(parsed.fetchedAt);
-  if (Number.isNaN(fetched)) {
+  if (!Number.isFinite(fetched)) {
     return { status: "corrupt", reason: "fetchedAt is not a date" };
   }
-  const ageSeconds = Math.max(0, Math.round((now.getTime() - fetched) / 1000));
-  if (ageSeconds > maxAgeSeconds) {
+  if (!Number.isFinite(now.getTime()) || !Number.isFinite(maxAgeSeconds) || maxAgeSeconds < 0) {
+    return { status: "corrupt", reason: "invalid clock or cache age limit" };
+  }
+  const elapsedMs = now.getTime() - fetched;
+  // No clock-skew allowance: after a rollback or a future-dated write, freshness is unknown.
+  if (elapsedMs < 0) {
+    return { status: "corrupt", reason: "fetchedAt is in the future" };
+  }
+  const ageSeconds = Math.round(elapsedMs / 1000);
+  // Rounded age is only for presentation, never for the freshness decision.
+  if (elapsedMs > maxAgeSeconds * 1000) {
     return { status: "stale", ageSeconds };
   }
   return { status: "fresh", assets: parsed.assets, ageSeconds };

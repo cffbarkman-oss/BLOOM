@@ -23,9 +23,11 @@ export interface TokenHolder {
 
 export interface FullHolderSet {
   holders: TokenHolder[];
-  /** Token accounts read across both programs. */
+  /** Account rows examined across both programs, including rows that did not decode. */
   accountsScanned: number;
-  /** Accounts that failed to decode or belonged to another mint. */
+  /** Successfully decoded rows, absent only in older scan records. */
+  accountsDecoded?: number;
+  /** Accounts excluded from holder aggregation (decode failure, another mint or no balance). */
   skipped: number;
 }
 
@@ -59,6 +61,7 @@ interface ProgramAccount {
  */
 export async function fetchFullHolders(rpc: SolanaRpc, mint: string): Promise<FullHolderSet> {
   const accounts: Array<{ owner: string; mint: string; amount: bigint }> = [];
+  let accountsScanned = 0;
   let skipped = 0;
   for (const programId of [SPL_TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID]) {
     const rows = await rpc.getProgramAccounts(programId, {
@@ -67,6 +70,7 @@ export async function fetchFullHolders(rpc: SolanaRpc, mint: string): Promise<Fu
       filters: [{ memcmp: { offset: 0, bytes: mint } }],
     });
     for (const row of rows as ProgramAccount[]) {
+      accountsScanned += 1;
       try {
         const decoded = decodeTokenAccount(new PublicKey(row.pubkey), new Uint8Array(Buffer.from(row.account.data[0], "base64")));
         accounts.push({ owner: decoded.owner.toBase58(), mint: decoded.mint.toBase58(), amount: decoded.amount });
@@ -76,5 +80,5 @@ export async function fetchFullHolders(rpc: SolanaRpc, mint: string): Promise<Fu
     }
   }
   const aggregated = aggregateTokenAccounts(accounts, mint);
-  return { holders: aggregated.holders, accountsScanned: accounts.length, skipped: skipped + aggregated.skipped };
+  return { holders: aggregated.holders, accountsScanned, accountsDecoded: accounts.length, skipped: skipped + aggregated.skipped };
 }

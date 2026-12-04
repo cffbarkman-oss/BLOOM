@@ -130,3 +130,5 @@ test("label export cleans up its staging files when output replacement fails", (
   assert.equal(readFileSync(previous, "utf8"), PREVIOUS);
   assert.deepEqual(readdirSync(dir).sort(), ["dataset.jsonl", "events.jsonl", "labels.jsonl"]);
 });
+
+test.todo("TODO(frontier: F16) AUD-089: CLI label add validates the reader contract and current file before append");

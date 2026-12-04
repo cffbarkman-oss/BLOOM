@@ -10,7 +10,7 @@
  */
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { apiError, isExhausted, matchRoute, paginate, rateLimitHeaders } from "@bark/api";
+import { apiError, decodeCursor, isExhausted, mapRequestError, matchRoute, paginate, rateLimitHeaders, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
@@ -52,7 +52,7 @@ export interface ServerOptions {
   pages?: Map<string, PageRegistration>;
   /** Override for tests; defaults to Date.now. */
   now?: () => number;
-  /** Called once per request, after the response finishes. */
+  /** Best-effort observer after response completion. Throwing or rejecting cannot fail a request. */
   sink?: (record: RequestRecord) => void;
   /** Route counters and percentile summaries; defaults to a fresh in-memory collector. */
   metrics?: ServerMetrics;
@@ -129,10 +129,13 @@ function svgResponse(res: ServerResponse, body: string, headers: Record<string, 
   res.end(body);
 }
 
-/** The route template for a request, or a fixed label when nothing matched. */
-function routeTemplateFor(method: string, path: string): string {
-  const match = matchRoute(method as "GET" | "POST", path);
-  return match === null ? UNMATCHED_ROUTE : match.route.path;
+/** Metrics and log sinks are independent, best-effort diagnostics, never part of dispatch. */
+function observe(observer: () => unknown): void {
+  try {
+    void Promise.resolve(observer()).catch(() => undefined);
+  } catch {
+    // Neither observer failure nor its potentially sensitive details belong on the HTTP surface.
+  }
 }
 
 function json(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
@@ -171,8 +174,18 @@ export function createServer(options: ServerOptions): Server {
     const startedAt = performance.now();
     const requestId = "req-" + Math.random().toString(36).slice(2, 10);
     const method = req.method ?? "GET";
-    const rawPath = new URL(req.url ?? "/", "http://localhost").pathname;
+    let route = UNMATCHED_ROUTE;
     let status = 200;
+    let at = Date.now() / 1000;
+    let headers: Record<string, string> = {};
+    const fail = (code: RequestFailureCode = "internal") => {
+      if (res.headersSent) {
+        res.destroy();
+        return;
+      }
+      const failure = mapRequestError(code, requestId);
+      json(res, failure.status, failure.body, { ...headers, "cache-control": "no-store" });
+    };
 
     const originalWriteHead = res.writeHead.bind(res);
     res.writeHead = ((code: number, ...rest: unknown[]) => {
@@ -181,109 +194,111 @@ export function createServer(options: ServerOptions): Server {
     }) as typeof res.writeHead;
 
     res.on("finish", () => {
-      const record: RequestRecord = {
+      const record: RequestRecord = Object.freeze({
         requestId,
         method,
-        route: routeTemplateFor(method, rawPath),
+        route,
         status,
         durationMs: performance.now() - startedAt,
-        at: now() * 1000,
-      };
-      metrics.record(record);
-      options.sink?.(record);
+        at: at * 1000,
+      });
+      observe(() => metrics.record(record));
+      observe(() => options.sink?.(record));
     });
-    const at = now();
-    const url = new URL(req.url ?? "/", "http://localhost");
-    const match = matchRoute(method as "GET" | "POST", url.pathname);
 
-    const globalState = limiter.consumeGlobal(at);
-    if (isExhausted(globalState)) {
-      tooManyRequests(res, requestId, { ...rateLimitHeaders(globalState), "cache-control": "no-store" });
-      return;
-    }
+    try {
+      at = now();
+      const globalState = limiter.consumeGlobal(at);
+      if (isExhausted(globalState)) {
+        tooManyRequests(res, requestId, { ...rateLimitHeaders(globalState), "cache-control": "no-store" });
+        return;
+      }
 
-    // The specialized adapters apply their own scope checks before selecting a caller,
-    // but consume the same route windows and process-wide ceiling as the legacy routes.
-    if (match?.route.marketScope !== undefined) {
-      void market(req, url, match, at, requestId).then((response) => {
-        json(res, response.status, response.body, response.headers);
-      }).catch(() => {
-        if (!res.headersSent) json(res, 500, apiError("internal", "market response failed", requestId), { "cache-control": "no-store" });
-        else res.destroy();
-      });
-      return;
-    }
+      let url: URL;
+      try {
+        url = new URL(req.url ?? "/", "http://localhost");
+      } catch {
+        fail("bad_request");
+        return;
+      }
+      const match = matchRoute(method as "GET" | "POST", url.pathname);
+      // Reuse the already matched route for the observer. Never parse request data again on finish.
+      route = match?.route.path ?? UNMATCHED_ROUTE;
 
-    if (match?.route.launchpadScope !== undefined) {
-      // New asynchronous handlers share the existing request id, metrics and JSON response writer.
-      void launchpad(req, url, match, at, requestId).then((response) => {
-        json(res, response.status, response.body, response.headers);
-      }).catch(() => {
-        if (!res.headersSent) json(res, 500, apiError("internal", "launchpad response failed", requestId), { "cache-control": "no-store" });
-        else res.destroy();
-      });
-      return;
-    }
+      // The specialized adapters apply their own scope checks before selecting a caller,
+      // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.marketScope !== undefined) {
+        void market(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
 
-    // Verify once, before selecting the caller's quota. Rejected credentials remain anonymous.
-    let keyId: string | null = null;
-    let authError: string | null = null;
-    if (match?.route.auth === "key") {
-      if (options.keys === undefined) {
-        authError = "no API keys are configured on this server, so no key can be accepted";
-      } else {
-        const parsed = parseAuthorization(req.headers.authorization);
-        if (!parsed.ok) {
-          authError = "authorization header is " + parsed.reason;
+      if (match?.route.launchpadScope !== undefined) {
+        // New asynchronous handlers share the existing request id, metrics and JSON response writer.
+        void launchpad(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
+      // Verify once, before selecting the caller's quota. Rejected credentials remain anonymous.
+      let keyId: string | null = null;
+      let authError: string | null = null;
+      if (match?.route.auth === "key") {
+        if (options.keys === undefined) {
+          authError = "no API keys are configured on this server, so no key can be accepted";
         } else {
-          // writes need trade scope; reads need only read
-          const requiredScope: Scope = method === "POST" ? "trade" : "read";
-          const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
-          if (verified.ok) keyId = verified.key.id;
-          else authError = "key " + verified.reason;
+          const parsed = parseAuthorization(req.headers.authorization);
+          if (!parsed.ok) {
+            authError = "authorization header is " + parsed.reason;
+          } else {
+            // writes need trade scope; reads need only read
+            const requiredScope: Scope = method === "POST" ? "trade" : "read";
+            const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
+            if (verified.ok) keyId = verified.key.id;
+            else authError = "key " + verified.reason;
+          }
         }
       }
-    }
 
-    const state = limiter.consumeRoute(match, keyId, at);
-    const headers = rateLimitHeaders(state);
-    if (isExhausted(state)) {
-      tooManyRequests(res, requestId, headers);
-      return;
-    }
-    if (match === null) {
-      json(res, 404, apiError("not_found", "no route for " + url.pathname, requestId), headers);
-      return;
-    }
+      const state = limiter.consumeRoute(match, keyId, at);
+      headers = rateLimitHeaders(state);
+      if (isExhausted(state)) {
+        tooManyRequests(res, requestId, headers);
+        return;
+      }
+      if (match === null) {
+        json(res, 404, apiError("not_found", "no route matches this request", requestId), headers);
+        return;
+      }
 
-    if (authError !== null) {
-      json(res, 401, apiError("unauthorized", authError, requestId), headers);
-      return;
-    }
+      if (authError !== null) {
+        json(res, 401, apiError("unauthorized", authError, requestId), headers);
+        return;
+      }
+      if (match.invalidParams) {
+        fail("bad_request");
+        return;
+      }
 
-    const ctx: RouteContext = {
-      req,
-      res,
-      url,
-      params: match.params,
-      store: options.store,
-      pages,
-      venueSnapshots,
-      now: at,
-      metrics,
-      indexer: options.indexer ?? null,
-      orders: options.orders ?? null,
-      labels: options.labels ?? null,
-    };
-    try {
-      dispatch(match.route.path, ctx, requestId, headers);
-    } catch (error) {
-      json(
+      const ctx: RouteContext = {
+        req,
         res,
-        500,
-        apiError("internal", error instanceof Error ? error.message : "unexpected failure", requestId),
-        headers,
-      );
+        url,
+        params: match.params,
+        store: options.store,
+        pages,
+        venueSnapshots,
+        now: at,
+        metrics,
+        indexer: options.indexer ?? null,
+        orders: options.orders ?? null,
+        labels: options.labels ?? null,
+      };
+      dispatch(match.route.path, ctx, requestId, headers);
+    } catch {
+      fail();
     }
   });
 
@@ -319,7 +334,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
                 consecutiveFailures: indexerStatus.consecutiveFailures,
                 lastSuccessAt: indexerStatus.lastSuccessAt,
                 lagSeconds,
-                lastError: indexerStatus.lastError,
+                // Only the failure indicator is public, never the scheduler diagnostic.
+                lastError: indexerStatus.lastError == null ? null : "internal",
                 // the pipeline's own diagnostics, where an operator looks first
                 lastBatch: indexerStatus.lastBatch,
               },
@@ -333,11 +349,17 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const mint = url.searchParams.get("mint") ?? undefined;
     const limitParam = Number(url.searchParams.get("limit") ?? "50");
     const cursor = url.searchParams.get("cursor") ?? undefined;
+    if (url.searchParams.getAll("cursor").length > 1 ||
+        (cursor !== undefined && decodeCursor(cursor, path) === null)) {
+      const failure = mapRequestError("invalid_cursor", requestId);
+      json(res, failure.status, failure.body, { ...headers, "cache-control": "no-store" });
+      return;
+    }
     const events = store
       .snapshot()
       .filter((event) => event.kind === "trade" && (mint === undefined || event.mint === mint))
       .sort((a, b) => compareEvents(b, a));
-    json(res, 200, paginate(events, limitParam, cursor), headers);
+    json(res, 200, paginate(events, limitParam, cursor, path), headers);
     return;
   }
 

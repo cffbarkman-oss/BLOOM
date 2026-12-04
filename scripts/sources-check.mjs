@@ -7,9 +7,9 @@
  * bibliography's version of a dangling citation.
  *
  * Three outcomes, deliberately distinct:
- *   ok     2xx or 3xx
+ *   ok     2xx (up to three reviewed same-origin HTTPS redirects)
  *   gated  401, 403 or 429 - reachable, but not to a bot (documented as gated, not broken)
- *   dead   404, 410, 5xx, a network error or a timeout
+ *   dead   404, 410, 5xx, unapproved destination/redirect, a network error or a timeout
  *
  * Its liveness check needs the network and is never part of CI or npm run check.
  * --offline checks the dated source records without network access. --update regenerates the
@@ -26,6 +26,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { classifySourceStatus, parseSourceRows, sourceTableHeader, sourceTableDivider } from "./source-rows.mjs";
 import { sourceSummaryProblems, updateCounts } from "./counts.mjs";
+import { probeSource, sourceDisplay } from "./source-probe.mjs";
 
 const ROOT = process.cwd();
 const MAP = "docs/research/bark-map.md";
@@ -35,8 +36,8 @@ const section = text.slice(text.indexOf("## Appendix B"));
 let rows;
 try {
   rows = parseSourceRows(text);
-} catch (error) {
-  console.log("sources check failed: " + error.message);
+} catch {
+  console.log("sources check failed: invalid Appendix B source table; review source rows locally");
   process.exit(1);
 }
 
@@ -60,10 +61,10 @@ if (process.argv.includes("--offline")) {
     // a row with a path must be cited at least at host plus its first segment, so a passing mention of
     // a parent domain cannot stand in for a specific subdomain page; a root row is satisfied by its host
     const prefix = parts.length > 1 && parts[1] !== "" ? host + "/" + parts[1] : host;
-    if (!body.includes(row.url) && !body.includes(prefix)) problems.push("appendix row is not cited in any finding: " + row.url);
+    if (!body.includes(row.url) && !body.includes(prefix)) problems.push("appendix row is not cited in any finding: " + sourceDisplay(row.url));
     seen.set(row.url, (seen.get(row.url) ?? 0) + 1);
   }
-  for (const [url, count] of seen) if (count > 1) problems.push("appendix repeats a URL " + count + " times: " + url);
+  for (const [url, count] of seen) if (count > 1) problems.push("appendix repeats a URL " + count + " times: " + sourceDisplay(url));
   if (problems.length > 0) {
     console.log("sources offline check failed:");
     for (const problem of problems) console.log("  - " + problem);
@@ -75,25 +76,14 @@ if (process.argv.includes("--offline")) {
 
 async function probe(url, attempt = 1) {
   try {
-    const response = await fetch(url, {
-      method: "GET",
-      redirect: "follow",
-      // some sources (crt.sh among them) are simply slow; 8s called them dead when they were not
-      signal: AbortSignal.timeout(15_000),
-      headers: { "user-agent": "bark-recon source check (one request per source)" },
-    });
-    const status = response.status;
-    await response.arrayBuffer().catch(() => undefined);
-    if (status >= 200 && status < 400) return { outcome: "ok", status };
-    if (status === 401 || status === 403 || status === 429) return { outcome: "gated", status };
-    return { outcome: "dead", status };
-  } catch (error) {
+    return await probeSource(url);
+  } catch {
     // one retry, because a network blip should not become a permanent "dead" in a generated table
     if (attempt === 1) {
       await new Promise((resolve) => setTimeout(resolve, 750));
       return probe(url, 2);
     }
-    return { outcome: "dead", status: 0, error: error instanceof Error ? error.message : String(error) };
+    return { outcome: "dead", status: 0, error: "source request failed" };
   }
 }
 
@@ -115,15 +105,15 @@ const gated = results.filter((r) => r.outcome === "gated");
 const dead = results.filter((r) => r.outcome === "dead");
 
 for (const result of dead) {
-  console.log("  DEAD  " + result.url + " (" + (result.error ?? result.status) + ")");
+  console.log("  DEAD  " + sourceDisplay(result.url) + " (" + (result.error ?? result.status) + ")");
 }
 for (const result of gated) {
   const drift = classifySourceStatus(result.recorded) === "resolve" ? "  (previously recorded " + result.recorded + ")" : "";
-  console.log("  gated " + result.url + " (" + result.status + ")" + drift);
+  console.log("  gated " + sourceDisplay(result.url) + " (" + result.status + ")" + drift);
 }
 const drifted = ok.filter((r) => String(r.status) !== r.recorded);
 for (const result of drifted) {
-  console.log("  ok    " + result.url + " (" + result.status + ", recorded " + result.recorded + ")");
+  console.log("  ok    " + sourceDisplay(result.url) + " (" + result.status + ", recorded " + result.recorded + ")");
 }
 
 console.log(

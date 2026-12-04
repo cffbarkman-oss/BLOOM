@@ -50,3 +50,20 @@ test("a written line reads back with both legs intact", () => {
   assert.equal(parsed.samples[0]?.chainPrice, 75.11);
   assert.equal(parsed.samples[0]?.bps, 1.3);
 });
+
+test("AUD-146: series writers and readers admit only usable basis observations", () => {
+  const at = "2026-11-19T15:00:00Z";
+  const flat = { bps: 0, venuePrice: 75, chainPrice: 75 };
+  assert.deepEqual(parseSeries(basisSeriesLine(at, flat)), { samples: [{ at, ...flat }], malformed: 0 });
+  for (const unusable of [
+    { ...flat, chainPrice: 0 },
+    { ...flat, venuePrice: -1 },
+    { ...flat, venuePrice: Number.MAX_VALUE, chainPrice: Number.MIN_VALUE },
+    { ...flat, bps: -10_001 },
+  ]) {
+    assert.throws(() => basisSeriesLine(at, unusable), /unavailable/);
+    assert.deepEqual(parseSeries(JSON.stringify({ at, metric: "basis", ...unusable })), { samples: [], malformed: 1 });
+  }
+});
+
+test.todo("TODO(frontier: F16) AUD-146: CLI basis watch associates each recorded sample with its own legs and reports unmeasured reads");

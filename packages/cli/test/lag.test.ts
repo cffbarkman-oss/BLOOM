@@ -84,3 +84,19 @@ test("AUD-077: event counts round trip with the lag sample and legacy absence re
     assert.equal(parseLagSeries(lagLine(reading, at)).samples[0]?.events, -1);
   }
 });
+
+test("AUD-090: invalid health measurements remain unavailable, not observed lag or batches", () => {
+  const at = "2026-11-19T15:00:00Z";
+  for (const invalid of [-0.5, -1, NaN, Infinity, "2", null]) {
+    const reading = parseHealth({ status: "ok", events: invalid, indexer: { lagSeconds: invalid, runs: invalid } });
+    assert.deepEqual([reading.events, reading.lagSeconds, reading.batches], [null, null, null]);
+    assert.equal(parseLagSeries(lagLine(reading, at)).samples.length, 0);
+  }
+  const measured = parseHealth({ status: "ok", events: 0, indexer: { lagSeconds: 0.5, runs: 0 } });
+  assert.deepEqual([measured.events, measured.lagSeconds, measured.batches], [0, 0.5, 0]);
+  for (const runs of [0.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.equal(parseHealth({ status: "ok", indexer: { runs } }).batches, null);
+  }
+});
+
+test.todo("TODO(frontier: F16) AUD-165: CLI lag watch pairs current event count and lag; an unavailable count never inherits a previous count");

@@ -1,4 +1,5 @@
 import type { RiskFactor } from "./page.js";
+import { isStaticChartSvg } from "@bark/chart";
 
 const NL = String.fromCharCode(10);
 
@@ -30,6 +31,7 @@ export interface PageHtmlView {
   facts: Array<{ label: string; value: string }>;
   risks: RiskFactor[];
   missing: string[];
+  /** Static output of @bark/chart (or an empty SVG placeholder); not arbitrary markup. */
   svg: string | null;
   store: string;
   generatedAt: string;
@@ -45,6 +47,7 @@ export interface PageHtmlView {
  * No script tags: a static document cannot phone home, and a report about a token should not.
  */
 export function renderHtmlPage(view: PageHtmlView): string {
+  if (view.svg !== null && !isStaticChartSvg(view.svg)) throw new Error("invalid chart SVG");
   const rows = view.facts.map((fact) => "    <tr><th>" + escapeHtml(fact.label) + "</th><td>" + escapeHtml(fact.value) + "</td></tr>");
   const riskItems = view.risks.map((risk) =>
     '      <li class="risk ' + escapeHtml(risk.severity) + '"><strong>' + escapeHtml(risk.severity) + "</strong> " + escapeHtml(risk.id) + ": " + escapeHtml(risk.sentence) + "</li>",

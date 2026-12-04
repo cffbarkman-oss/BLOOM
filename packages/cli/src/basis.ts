@@ -46,12 +46,25 @@ export function renderBasis(basis: BackpackBasis, capturedAt: string): string {
 
 export interface ChainBasis {
   venueSymbol: string;
-  venuePrice: number;
-  chainPrice: number;
-  /** (venue - chain) / chain in basis points: positive means the venue is richer. */
-  bps: number;
-  direction: "venue-premium" | "venue-discount" | "flat";
+  venuePrice: number | null;
+  chainPrice: number | null;
+  /** (venue - chain) / chain in basis points: positive means the venue is richer. Null is unavailable. */
+  bps: number | null;
+  direction: "venue-premium" | "venue-discount" | "flat" | "unavailable";
   reason: string | null;
+}
+
+function isUsablePrice(value: number): boolean {
+  return Number.isFinite(value) && value > 0;
+}
+
+function measuredBps(venuePrice: number, chainPrice: number): number | null {
+  if (!isUsablePrice(venuePrice) || !isUsablePrice(chainPrice)) return null;
+  const raw = ((venuePrice - chainPrice) / chainPrice) * 10_000;
+  if (!Number.isFinite(raw)) return null;
+  // At magnitudes beyond safe integer tenths, Number already has coarser precision.
+  // Avoid overflowing an otherwise finite spread solely to round its display.
+  return Math.abs(raw) <= Number.MAX_SAFE_INTEGER / 10 ? Math.round(raw * 10) / 10 : raw;
 }
 
 /**
@@ -63,10 +76,15 @@ export interface ChainBasis {
  * arbitrage, and the size is part of the claim.
  */
 export function chainBasis(venueSymbol: string, venuePrice: number, chainPrice: number): ChainBasis {
-  if (!(venuePrice > 0) || !(chainPrice > 0)) {
-    return { venueSymbol, venuePrice, chainPrice, bps: 0, direction: "flat", reason: "one leg has no usable price" };
+  const usableVenue = isUsablePrice(venuePrice) ? venuePrice : null;
+  const usableChain = isUsablePrice(chainPrice) ? chainPrice : null;
+  if (usableVenue === null || usableChain === null) {
+    return { venueSymbol, venuePrice: usableVenue, chainPrice: usableChain, bps: null, direction: "unavailable", reason: "one leg has no usable price" };
   }
-  const bps = Math.round(((venuePrice - chainPrice) / chainPrice) * 10_000 * 10) / 10;
+  const bps = measuredBps(usableVenue, usableChain);
+  if (bps === null) {
+    return { venueSymbol, venuePrice: usableVenue, chainPrice: usableChain, bps, direction: "unavailable", reason: "spread is not representable" };
+  }
   return {
     venueSymbol, venuePrice, chainPrice, bps,
     direction: bps > 0 ? "venue-premium" : bps < 0 ? "venue-discount" : "flat",
@@ -78,9 +96,9 @@ export function renderChainBasis(basis: ChainBasis, order: { solIn: number; slip
   const lines = [
     "venue vs chain " + basis.venueSymbol,
     "",
-    "  venue      " + basis.venuePrice.toFixed(2) + "  (Backpack ticker)",
-    "  chain      " + basis.chainPrice.toFixed(2) + "  (Jupiter route, " + order.solIn + " SOL in, slippage " + order.slippageBps + " bps)",
-    "  basis      " + (basis.bps > 0 ? "+" : "") + basis.bps.toFixed(1) + " bps  (" + basis.direction + ")",
+    "  venue      " + (basis.venuePrice?.toFixed(2) ?? "unavailable") + "  (Backpack ticker)",
+    "  chain      " + (basis.chainPrice?.toFixed(2) ?? "unavailable") + "  (Jupiter route, " + order.solIn + " SOL in, slippage " + order.slippageBps + " bps)",
+    "  basis      " + (basis.bps === null ? "unavailable" : (basis.bps > 0 ? "+" : "") + basis.bps.toFixed(1) + " bps  (" + basis.direction + ")"),
   ];
   if (basis.reason !== null) lines.push("  note       " + basis.reason);
   lines.push(
@@ -106,7 +124,13 @@ export function metricMismatch(text: string, expected: string): string | null {
 
 /** The one place a basis line is written, so a reader and a writer cannot drift apart. */
 export function basisSeriesLine(at: string, sample: { bps: number; venuePrice: number; chainPrice: number }): string {
+  if (!isUsableBasis(sample)) throw new Error("basis observation unavailable");
   return JSON.stringify({ at, metric: "basis", bps: sample.bps, venuePrice: sample.venuePrice, chainPrice: sample.chainPrice, symbol: "SOL_USDC", solIn: 1, slippageBps: 50 });
+}
+
+function isUsableBasis(sample: { bps: number; venuePrice: number; chainPrice: number }): boolean {
+  return measuredBps(sample.venuePrice, sample.chainPrice) !== null &&
+    Number.isFinite(sample.bps) && sample.bps >= -10_000;
 }
 
 export interface BasisSample {
@@ -166,14 +190,15 @@ export interface ParsedSeries {
 /** Parses a JSONL series, keeping usable samples and counting the rest. */
 export function parseSeries(text: string): ParsedSeries {
   const parsed = seriesParse(text, ["venuePrice", "chainPrice", "bps"]);
+  const samples = parsed.samples.map((sample) => ({
+    at: sample.at,
+    venuePrice: sample.values.venuePrice as number,
+    chainPrice: sample.values.chainPrice as number,
+    bps: sample.values.bps as number,
+  })).filter(isUsableBasis);
   return {
-    malformed: parsed.malformed,
-    samples: parsed.samples.map((sample) => ({
-      at: sample.at,
-      venuePrice: sample.values.venuePrice as number,
-      chainPrice: sample.values.chainPrice as number,
-      bps: sample.values.bps as number,
-    })),
+    malformed: parsed.malformed + parsed.samples.length - samples.length,
+    samples,
   };
 }
 

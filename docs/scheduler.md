@@ -14,7 +14,9 @@ startScheduler({ store, fetchBatch, decode, source, intervalMs, maxBackoffMs?, s
 
 1. **Backoff on failure with a ceiling.** A provider outage should not become a request every 200ms,
    and it should not silently stop either. The delay doubles per consecutive failure and caps at
-   `maxBackoffMs` (30s default).
+   `maxBackoffMs` (default: 30s or the configured interval, whichever is larger).
+   Both delays must be positive integer timer values no greater than 2,147,483,647ms,
+   and the backoff ceiling must be at least the regular interval.
 2. **Status that distinguishes running from healthy.** A scheduler that is looping and failing and
    one that is idle look identical from outside until the status says which:
    `{ running, runs, failures, consecutiveFailures, lastRunAt, lastSuccessAt, nextDelayMs, lastError }`.

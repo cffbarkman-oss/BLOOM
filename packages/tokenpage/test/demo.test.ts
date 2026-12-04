@@ -47,3 +47,35 @@ test("alert samples add an alerts section, escaped, and say the page sends nothi
   assert.equal(html.includes("a &lt; b"), true);
   assert.equal(html.includes("sends nothing"), true);
 });
+
+test("AUD-094: demo links preserve an API base path and an ordinary apostrophe in a segment", () => {
+  const html = renderDemoPage({ apiBase: "https://example.invalid/api/", mint: "O'Neil", wallet: "Wallet111" });
+  assert.match(html, /href='https:\/\/example\.invalid\/api\/launches'/);
+  assert.match(html, /href='https:\/\/example\.invalid\/api\/tokens\/O%27Neil\/page'/);
+  assert.match(html, /href='https:\/\/example\.invalid\/api\/wallets\/Wallet111'/);
+});
+
+test("AUD-094: the demo base is an HTTP(S) origin and optional path, not a whole resource URL", () => {
+  for (const apiBase of ["https://example.invalid/api?view=compact", "https://example.invalid/api#section", "https://demo@example.invalid"]) {
+    assert.throws(() => renderDemoPage({ apiBase }), /http\(s\) URL/);
+  }
+  assert.throws(() => renderDemoPage({ apiBase: "https://example.invalid", mint: "folder/name" }), /invalid demo identifier/);
+});
+
+test("AUD-095: demo deliveries display exact bigint amounts as decimal strings", () => {
+  const html = renderDemoPage({
+    apiBase: "https://example.invalid",
+    alerts: [{ title: "Amount", delivery: { synthetic: true, amount: 9007199254740993n } }],
+  });
+  assert.match(html, /&quot;amount&quot;: &quot;9007199254740993&quot;/);
+  assert.throws(() => renderDemoPage({
+    apiBase: "https://example.invalid",
+    alerts: [{ title: "Unavailable", delivery: undefined }],
+  }), /demo alert delivery must be JSON-serializable/);
+  const cyclic: { self?: unknown } = {};
+  cyclic.self = cyclic;
+  assert.throws(() => renderDemoPage({
+    apiBase: "https://example.invalid",
+    alerts: [{ title: "Non-JSON data", delivery: cyclic }],
+  }), /demo alert delivery must be JSON-serializable/);
+});

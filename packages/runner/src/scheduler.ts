@@ -29,7 +29,7 @@ export interface SchedulerOptions {
   source: EventSource;
   /** Delay between successful runs. */
   intervalMs: number;
-  /** Ceiling for exponential backoff after failures. Defaults to 30s. */
+  /** Ceiling for exponential backoff after failures. Defaults to 30s or the interval, whichever is larger. */
   maxBackoffMs?: number;
   /** Injected for tests so the loop does not need real time. */
   sleep?: (ms: number) => Promise<void>;
@@ -93,10 +93,17 @@ async function sleepUntilStopped(ms: number, signal: AbortSignal, sleep?: Schedu
 }
 
 export function startScheduler(options: SchedulerOptions): SchedulerHandle {
+  // Node timers outside this range are coerced to a near-immediate delay.
+  const maxTimerMs = 2_147_483_647;
+  const validDelay = (ms: number): boolean => Number.isSafeInteger(ms) && ms > 0 && ms <= maxTimerMs;
+  if (!validDelay(options.intervalMs)) throw new RangeError("intervalMs must be a positive integer timer delay");
+  const maxBackoffMs = options.maxBackoffMs ?? Math.max(30_000, options.intervalMs);
+  if (!validDelay(maxBackoffMs) || maxBackoffMs < options.intervalMs) {
+    throw new RangeError("maxBackoffMs must be a valid timer delay at least intervalMs");
+  }
   const controller = new AbortController();
   let stopDeadline: AbortSignal | undefined;
   const now = options.now ?? (() => Date.now());
-  const maxBackoffMs = options.maxBackoffMs ?? 30_000;
 
   let running = true;
   let runs = 0;

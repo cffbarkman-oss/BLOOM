@@ -14,7 +14,7 @@ function checkKeys(url: URL, allowed: readonly string[], repeated: readonly stri
   }
 }
 
-function pageQuery(url: URL): ReceiptPageQuery {
+function pageQuery(url: URL, scope: string): ReceiptPageQuery {
   const limitText = url.searchParams.get("limit");
   if (limitText !== null && (!/^[0-9]+$/.test(limitText) || !Number.isSafeInteger(Number(limitText)))) {
     return badQuery();
@@ -22,9 +22,11 @@ function pageQuery(url: URL): ReceiptPageQuery {
   const limit = clampLimit(limitText === null ? undefined : Number(limitText));
   const cursor = url.searchParams.get("cursor");
   if (cursor === null) return { limit };
-  const id = decodeCursor(cursor);
-  if (id === null || encodeCursor(id) !== cursor) throw new LaunchpadInputError("invalid_cursor", "invalid launchpad cursor");
-  return { limit, cursor };
+  const id = decodeCursor(cursor, scope);
+  if (id === null) throw new LaunchpadInputError("invalid_cursor", "invalid launchpad cursor");
+  // The injected read port uses the pure list cursor contract. Only the HTTP boundary needs
+  // route-specific wire cursors, so remove the transport scope before passing it through.
+  return { limit, cursor: encodeCursor(id) };
 }
 
 function discoveryQuery(url: URL): DiscoveryQuery {
@@ -42,7 +44,7 @@ function discoveryQuery(url: URL): DiscoveryQuery {
   if (chain?.trim() === "" || programIds.some(id => id.trim() === "")) return badQuery();
   return {
     commitment,
-    ...pageQuery(url),
+    ...pageQuery(url, "/launchpad/discovery"),
     ...(sort === null ? {} : { sort: sort as DiscoverySortKey }),
     ...(groups.length === 0 ? {} : { groups: groups as DiscoveryGroup[] }),
     ...(programIds.length === 0 ? {} : { programIds }),
@@ -65,7 +67,7 @@ export async function readLaunchpad(
   if (typeof projectId !== "string" || projectId.trim().length === 0) return badQuery();
   if (path === "/launchpad/projects/:projectId/receipts") {
     checkKeys(url, ["mode", "limit", "cursor"]);
-    const page = pageQuery(url);
+    const page = pageQuery(url, path);
     return { kind: "receipts", record: await ports.listReceipts(context, projectId), page };
   }
   checkKeys(url, ["mode"]);

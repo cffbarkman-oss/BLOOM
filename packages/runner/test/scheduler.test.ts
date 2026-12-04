@@ -25,6 +25,43 @@ function tx(signature: string): RpcTransaction {
 
 const decode = () => [{ mint: MINT, price: 1, baseSize: 10n, quoteSize: 10n }];
 
+test("AUD-097 validates scheduler timing configuration before invoking the fetcher", () => {
+  const events = store();
+  let fetches = 0;
+  const options = {
+    store: events,
+    fetchBatch: async () => { fetches += 1; return []; },
+    decode,
+    source: "pumpfun" as const,
+    intervalMs: 1_000,
+  };
+  for (const intervalMs of [0, -1, 1.5, NaN, Infinity, 2_147_483_648]) {
+    assert.throws(() => startScheduler({ ...options, intervalMs }), RangeError);
+  }
+  for (const maxBackoffMs of [0, 500, NaN, Infinity, 2_147_483_648]) {
+    assert.throws(() => startScheduler({ ...options, maxBackoffMs }), RangeError);
+  }
+  assert.equal(fetches, 0);
+});
+
+test("AUD-097 a long valid poll interval does not back off to a shorter delay", async () => {
+  const delays: number[] = [];
+  const handle = startScheduler({
+    store: store(),
+    fetchBatch: async () => { throw new Error("temporarily unavailable"); },
+    decode,
+    source: "pumpfun",
+    intervalMs: 60_000,
+    sleep: (ms) => { delays.push(ms); return new Promise<void>(() => {}); },
+  });
+  try {
+    await waitFor(() => delays.length === 1, "first delay");
+    assert.deepEqual(delays, [60_000]);
+  } finally { await handle.stop(); }
+});
+
+test.todo("TODO(frontier: F16) AUD-097 validate startup flag arity and ranges before side effects in protected scripts/serve.mjs");
+
 /** Yields to the event loop until the predicate holds, or fails after a bounded wait. */
 async function waitFor(predicate: () => boolean, label: string): Promise<void> {
   for (let i = 0; i < 500; i += 1) {

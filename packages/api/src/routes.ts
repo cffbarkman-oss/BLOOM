@@ -190,7 +190,7 @@ export const ROUTES: RouteDef[] = [
 export interface RouteMatch {
   route: RouteDef;
   params: Record<string, string>;
-  /** Launchpad and marketplace matches report malformed percent-encoded parameters as typed inputs. */
+  /** Malformed percent-encoded parameters are reported without throwing. */
   invalidParams?: true;
 }
 
@@ -220,12 +220,8 @@ export function matchRoute(method: Method, path: string): RouteMatch | null {
       const patternPart = pattern[i]!;
       const requestPart = request[i]!;
       if (patternPart.startsWith(":")) {
-        if (route.launchpadScope === undefined && route.marketScope === undefined) {
-          params[patternPart.slice(1)] = decodeURIComponent(requestPart);
-        } else {
-          try { params[patternPart.slice(1)] = decodeURIComponent(requestPart); }
-          catch { invalidParams = true; }
-        }
+        try { params[patternPart.slice(1)] = decodeURIComponent(requestPart); }
+        catch { invalidParams = true; }
       } else if (patternPart !== requestPart) {
         matched = false;
         break;

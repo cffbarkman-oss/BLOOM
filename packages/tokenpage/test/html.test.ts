@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { escapeHtml, renderHtmlPage, type PageHtmlView } from "../src/html.js";
+import { renderCandlesSvg } from "@bark/chart";
 
 const view: PageHtmlView = {
   mint: "8KWea9MNs6rz",
@@ -44,4 +45,16 @@ test("venues are printed with the spread, or the absence of one", () => {
   const withoutSpread = renderHtmlPage({ ...view, venues: [{ venue: "orca", pairs: 1, liquidityUsd: 1, volume24hUsd: 1 }], spread: null });
   assert.match(withoutSpread, /No spread measured/);
   assert.equal(renderHtmlPage(view).includes("<h2>Venues</h2>"), false);
+});
+
+test("AUD-093: the HTML chart slot accepts the static candle renderer's output", () => {
+  const chart = renderCandlesSvg([]);
+  assert.ok(renderHtmlPage({ ...view, svg: chart }).includes(chart));
+  const candles = renderCandlesSvg([
+    { time: 1_700_000_000, open: 1, high: 2, low: 1, close: 2, volumeBase: 1n, volumeQuote: 2n, trades: 1 },
+  ]);
+  assert.ok(renderHtmlPage({ ...view, svg: candles }).includes(candles));
+  // The chart slot isn't a general SVG document renderer.
+  assert.throws(() => renderHtmlPage({ ...view, svg: '<svg><circle r="2"/></svg>' }), /invalid chart SVG/);
+  assert.throws(() => renderHtmlPage({ ...view, svg: '<svg><rect class="bar" width="2" height="2"/></svg>' }), /invalid chart SVG/);
 });

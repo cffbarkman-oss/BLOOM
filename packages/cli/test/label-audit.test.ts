@@ -53,3 +53,5 @@ test("label audit still reports a complete dataset ready, ignoring blank lines",
   assertValidCounts(result.stdout);
   assert.match(result.stdout, /ready: nothing blocks scoring/);
 });
+
+test.todo("TODO(frontier: F16) AUD-147: CLI label cost exposes malformed source rows and rejects a complete estimate");

@@ -261,3 +261,5 @@ test("alert dry run reports every configured rule for an empty store", (t) => {
   assert.match(human.stdout, /rules  2 from/);
   assert.match(human.stdout, /no event mentions what these rules watch[^\n]*\n    min\n    wallet/);
 });
+
+test.todo("TODO(frontier: F16) AUD-096: CLI alert preview redacts configured destination paths in both output formats");

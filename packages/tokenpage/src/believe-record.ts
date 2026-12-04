@@ -59,15 +59,28 @@ function finiteOrNull(value: unknown): number | null {
   return null;
 }
 
+function nonnegativeOrNull(value: unknown): number | null {
+  const parsed = finiteOrNull(value);
+  return parsed !== null && parsed >= 0 ? parsed : null;
+}
+
+function countOrNull(value: unknown): number | null {
+  // Check decimal count strings before Number conversion, so a fractional observation cannot
+  // be rounded to an integral count at the safe-integer boundary.
+  if (typeof value === "string" && !/^\d+(?:\.0+)?$/.test(value.trim())) return null;
+  const parsed = nonnegativeOrNull(value);
+  return parsed !== null && Number.isSafeInteger(parsed) ? parsed : null;
+}
+
 function parseMarketSummary(value: unknown): BelieveMarketSummary | null {
-  if (typeof value !== "object" || value === null) return null;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const row = value as Record<string, unknown>;
   return {
-    marketCapUsd: finiteOrNull(row.marketCap),
-    volume24hUsd: finiteOrNull(row.volume),
-    holders: finiteOrNull(row.holder),
-    liquidityUsd: finiteOrNull(row.liquidity),
-    priceUsd: finiteOrNull(row.price),
+    marketCapUsd: nonnegativeOrNull(row.marketCap),
+    volume24hUsd: nonnegativeOrNull(row.volume),
+    holders: countOrNull(row.holder),
+    liquidityUsd: nonnegativeOrNull(row.liquidity),
+    priceUsd: nonnegativeOrNull(row.price),
     change24hPct: finiteOrNull(row.percentageChange24h),
   };
 }
@@ -89,9 +102,9 @@ export function parseBelieveCoinRecord(value: unknown): BelieveCoinRecord {
     blockCreatorFees: row.blockCreatorFees === true,
     coinHealth: stringOrNull(flags.coinHealth),
     source: stringOrNull(flags.source),
-    totalSupply: finiteOrNull(row.totalSupply),
+    totalSupply: nonnegativeOrNull(row.totalSupply),
     marketSummary: parseMarketSummary(row.marketSummary),
     mintedAt: stringOrNull(row.dateMinted),
-    version: typeof row.version === "number" && Number.isInteger(row.version) ? row.version : null,
+    version: typeof row.version === "number" ? countOrNull(row.version) : null,
   };
 }

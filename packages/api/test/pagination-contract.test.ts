@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { paginate } from "../src/pagination.js";
+import fc from "fast-check";
+import { decodeCursor, encodeCursor, MAX_CURSOR_LENGTH, paginate } from "../src/pagination.js";
 
 /**
  * The trades envelope is what a bot consumes.
@@ -62,4 +63,21 @@ test("paging through everything visits each item exactly once", () => {
     cursor = page.nextCursor;
   }
   assert.deepEqual(seen, items.map((item) => item.id));
+});
+
+test("scoped cursor positions round-trip, including Unicode IDs", () => {
+  fc.assert(fc.property(fc.string({ minLength: 1, maxLength: 128, unit: "binary" }), position => {
+    const cursor = encodeCursor(position, "/trades");
+    assert.equal(decodeCursor(cursor, "/trades"), position);
+    assert.equal(decodeCursor(cursor, "/launchpad/discovery"), null);
+    assert.equal(decodeCursor(cursor), null);
+  }));
+});
+
+test("cursor contract rejects noncanonical and out-of-budget representations", () => {
+  const cursor = encodeCursor("synthetic-item");
+  assert.equal(decodeCursor(cursor + " "), null, "accidental whitespace is not part of the cursor");
+  assert.equal(decodeCursor(""), null);
+  assert.equal(decodeCursor("a".repeat(MAX_CURSOR_LENGTH + 1)), null);
+  assert.throws(() => encodeCursor("a".repeat(MAX_CURSOR_LENGTH)), RangeError);
 });
