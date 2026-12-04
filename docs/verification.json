@@ -1,6 +1,46 @@
 {
   "entries": [
     {
+      "command": "node scripts/lockfile-check.mjs",
+      "proves": "the lockfile has registry-only sources, integrity metadata and consistent dependency manifests before installation",
+      "fails": "an unapproved origin, missing integrity, malformed entry or manifest drift"
+    },
+    {
+      "command": "node scripts/lockfile-check.mjs --check",
+      "proves": "the same lockfile validation passes in the local aggregate and after CI installation",
+      "fails": "an unapproved origin, missing integrity, malformed entry or manifest drift"
+    },
+    {
+      "command": "node scripts/dependency-check.mjs --check",
+      "proves": "runtime dependencies resolve only to workspaces and permitted direct dev dependencies are justified",
+      "fails": "an external runtime dependency or undocumented dev dependency"
+    },
+    {
+      "command": "node scripts/licence-check.mjs --check",
+      "proves": "installed and workspace package licences are allowlisted and vendored interfaces have provenance notices",
+      "fails": "an absent or unapproved licence, package drift or a missing or incomplete NOTICE"
+    },
+    {
+      "command": "node scripts/sbom.mjs",
+      "proves": "a local CycloneDX software bill of materials can be generated from the workspace and lockfile",
+      "fails": "missing or inconsistent package metadata or dependency relationships"
+    },
+    {
+      "command": "node scripts/secret-scan.mjs --check",
+      "proves": "the tree and committed branch history pass the offline secret-shape scan with scoped synthetic exceptions",
+      "fails": "a secret-like finding outside the allowlist or an inaccessible scan input"
+    },
+    {
+      "command": "node scripts/forbidden-source-check.mjs --check",
+      "proves": "the source tree has no detected excluded-provider source markers outside documented references",
+      "fails": "a detected excluded source marker"
+    },
+    {
+      "command": "node --test scripts/supply-chain.test.mjs scripts/sbom.test.mjs scripts/security-scan.synthetic.test.mjs",
+      "proves": "supply-chain gate regression cases detect synthetic invalid metadata, provenance, sources and secret-shaped inputs",
+      "fails": "a regression in an offline security gate or its failure handling"
+    },
+    {
       "command": "npm ci",
       "proves": "the lockfile installs exactly what CI will build",
       "fails": "a dependency changed without a lockfile update"

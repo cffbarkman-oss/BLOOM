@@ -53,7 +53,7 @@ if (failed > 0) {
 
 // the not-timed list is derived from the shared CI/local gate manifest, because a hand-written list stops being true the moment a
 // gate is added - nine gates were timed and twenty-five ran
-const ciCommands = ["npm ci", "npm run build", "npm run typecheck", ...GATES.map(([, args]) => args.join(" "))];
+const ciCommands = ["node scripts/lockfile-check.mjs", "npm ci", "npm run build", "npm run typecheck", ...GATES.map(([, args]) => args.join(" "))];
 const timedCommands = new Set(gates.map(([, args]) => "node " + args.join(" ")));
 const notTimed = ciCommands.filter((command) => !timedCommands.has(command));
 console.log("");

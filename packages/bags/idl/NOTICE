@@ -1,0 +1,28 @@
+{
+  "artifacts": [
+    {
+      "path": "cp-amm-pool.json",
+      "source": "https://registry.npmjs.org/@meteora-ag/cp-amm-sdk/-/cp-amm-sdk-1.5.1.tgz",
+      "version": "SDK 1.5.1 / IDL 0.2.5",
+      "licence": "MIT"
+    },
+    {
+      "path": "cp-amm-initialization.json",
+      "source": "https://registry.npmjs.org/@meteora-ag/cp-amm-sdk/-/cp-amm-sdk-1.5.1.tgz",
+      "version": "SDK 1.5.1 / IDL 0.2.5",
+      "licence": "MIT"
+    },
+    {
+      "path": "dbc-virtual-pool.json",
+      "source": "https://registry.npmjs.org/@meteora-ag/dynamic-bonding-curve-sdk/-/dynamic-bonding-curve-sdk-2.0.1.tgz",
+      "version": "SDK 2.0.1 / IDL 0.2.2",
+      "licence": "MIT"
+    },
+    {
+      "path": "dbc-migration-damm-v2.json",
+      "source": "https://registry.npmjs.org/@meteora-ag/dynamic-bonding-curve-sdk/-/dynamic-bonding-curve-sdk-2.0.1.tgz",
+      "version": "SDK 2.0.1 / IDL 0.2.2",
+      "licence": "MIT"
+    }
+  ]
+}

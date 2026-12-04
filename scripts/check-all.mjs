@@ -12,6 +12,13 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 export const GATES = [
+  ["lockfile integrity", ["node", "scripts/lockfile-check.mjs", "--check"]],
+  ["runtime dependencies", ["node", "scripts/dependency-check.mjs", "--check"]],
+  ["licences and notices", ["node", "scripts/licence-check.mjs", "--check"]],
+  ["SBOM", ["node", "scripts/sbom.mjs"]],
+  ["secret scan", ["node", "scripts/secret-scan.mjs", "--check"]],
+  ["forbidden sources", ["node", "scripts/forbidden-source-check.mjs", "--check"]],
+  ["supply chain selftests", ["node", "--test", "scripts/supply-chain.test.mjs", "scripts/sbom.test.mjs", "scripts/security-scan.synthetic.test.mjs"]],
   ["claims", ["node", "scripts/claims.mjs", "--check"]],
   ["index", ["node", "scripts/index.mjs", "--check"]],
   ["counts", ["node", "scripts/counts.mjs", "--check"]],

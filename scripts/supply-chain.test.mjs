@@ -1,0 +1,253 @@
+// Offline defensive supply-chain gate regressions; temporary package.json /
+// package-lock.json filenames are required npm interfaces, not recorded data.
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
+import test from "node:test";
+import { checkLockfile } from "./lockfile-check.mjs";
+import { checkDependencies, renderDevDependencies } from "./dependency-check.mjs";
+import { checkLicences, renderLicences, checkVendored, ALLOWED_LICENCES } from "./licence-check.mjs";
+import { document } from "./supply-chain-inventory.mjs";
+
+const registryEntry = (name, licence = "MIT") => ({
+  version: "1.0.0", license: licence, dev: true,
+  resolved: "https://registry.npmjs.org/" + name + "/-/" + name.split("/").at(-1) + "-1.0.0.tgz",
+  // Dummy digest (not a real tarball); npm ci, not the offline gate, checks bytes.
+  integrity: "sha512-" + Buffer.alloc(64).toString("base64"),
+  synthetic: true,
+});
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), "bark-supply-chain.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, object) => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), JSON.stringify(object, null, 2));
+  };
+  const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
+  const project = { synthetic: true, name: "synthetic-root", version: "1.0.0", license: "MIT", workspaces: ["packages/*"], devDependencies: { "fast-check": "1.0.0" } };
+  const a = { synthetic: true, name: "@bark/a", version: "1.0.0", license: "MIT", dependencies: { "@bark/b": "1.0.0" } };
+  const b = { synthetic: true, name: "@bark/b", version: "1.0.0", license: "MIT" };
+  const fastCheckPath = "node_modules/fast-check";
+  const pureRandPath = fastCheckPath + "/node_modules/pure-rand";
+  const lock = {
+    synthetic: true, name: project.name, version: project.version, lockfileVersion: 3,
+    packages: {
+      "": project, "packages/a": a, "packages/b": b,
+      "node_modules/@bark/a": { resolved: "packages/a", link: true },
+      "node_modules/@bark/b": { resolved: "packages/b", link: true },
+      [fastCheckPath]: { ...registryEntry("fast-check"), dependencies: { "pure-rand": "1.0.0" } },
+      [pureRandPath]: registryEntry("pure-rand"),
+    },
+  };
+  write("package.json", project);
+  write("packages/a/package.json", a);
+  write("packages/b/package.json", b);
+  write("package-lock.json", lock);
+  for (const [path, name] of [[fastCheckPath, "fast-check"], [pureRandPath, "pure-rand"]]) {
+    write(path + "/package.json", { synthetic: true, name, version: "1.0.0", license: "MIT" });
+  }
+  for (const path of ["packages/a", "packages/b"]) {
+    const name = path.split("/").at(-1);
+    const link = join(root, "node_modules/@bark/" + name);
+    mkdirSync(dirname(link), { recursive: true });
+    symlinkSync(relative(dirname(link), join(root, path)), link, "junction");
+  }
+  const changeLock = (fn) => {
+    const current = read("package-lock.json");
+    fn(current);
+    write("package-lock.json", current);
+  };
+  const changeManifest = (path, fn) => {
+    const file = (path ? path + "/" : "") + "package.json";
+    const current = read(file);
+    fn(current);
+    write(file, current);
+    changeLock((l) => { l.packages[path] = current; });
+  };
+  return { root, write, read, changeLock, changeManifest, fastCheckPath, pureRandPath };
+}
+
+test("passes a synthetic workspace including scoped links, nested dev dependency and reviewed inventories", (t) => {
+  const f = fixture(t);
+  assert.equal(Object.keys(checkLockfile(f.root).lock.packages).length, 7);
+  assert.equal(checkDependencies(f.root).length, 2);
+  assert.match(renderDevDependencies(checkDependencies(f.root)), /Property-based/);
+  assert.equal(checkLicences(f.root).rows.length, 5);
+  assert.match(renderLicences(checkLicences(f.root)), /pure-rand/);
+  assert.deepEqual([...ALLOWED_LICENCES], ["MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "0BSD"]);
+});
+
+test("lock and runtime gates work before installation", (t) => {
+  const f = fixture(t);
+  rmSync(join(f.root, "node_modules"), { recursive: true });
+  assert.doesNotThrow(() => checkLockfile(f.root));
+  assert.doesNotThrow(() => checkDependencies(f.root));
+  assert.throws(() => checkLicences(f.root), /missing locked package installation/);
+});
+
+test("lock gate refuses alternate registry, git, explicit raw tarball, missing URL and noncanonical version", (t) => {
+  const f = fixture(t);
+  const canonical = registryEntry("fast-check").resolved;
+  for (const resolved of [
+    "https://example.invalid/fast-check/-/fast-check-1.0.0.tgz",
+    "git+https://example.invalid/tool.git",
+    "https://registry.npmjs.org/other/-/other-1.0.0.tgz",
+    canonical + "?mutable=1", canonical.replace("1.0.0", "2.0.0"), undefined,
+  ]) {
+    f.changeLock((l) => { l.packages[f.fastCheckPath].resolved = resolved; });
+    assert.throws(() => checkLockfile(f.root), /not its canonical npm registry tarball/);
+  }
+});
+
+test("lock gate refuses direct git, tarball and path specifications even with canonical resolved lock URL", (t) => {
+  const f = fixture(t);
+  for (const spec of ["git+https://example.invalid/tool.git", "owner/tool", registryEntry("fast-check").resolved, "file:./tool", "tool.tgz"]) {
+    f.changeManifest("", (m) => { m.devDependencies["fast-check"] = spec; });
+    assert.throws(() => checkLockfile(f.root), /non-registry dependency specifier/);
+  }
+});
+
+test("lock gate refuses malformed/missing integrity metadata without downloading tarballs", (t) => {
+  const f = fixture(t);
+  for (const integrity of [undefined, "sha512-invalid", "sha256-" + Buffer.alloc(32).toString("base64"), "sha512-" + "A".repeat(85) + "B=="]) {
+    f.changeLock((l) => { l.packages[f.fastCheckPath].integrity = integrity; });
+    assert.throws(() => checkLockfile(f.root), /invalid SHA-512 integrity/);
+  }
+});
+
+test("lock gate detects manifest drift without relying on installed packages", (t) => {
+  const f = fixture(t);
+  const stale = f.read("packages/a/package.json");
+  stale.dependencies = {};
+  f.write("packages/a/package.json", stale);
+  assert.throws(() => checkLockfile(f.root), /manifest\/lock mismatch in dependencies/);
+});
+
+test("lock gate refuses incorrect workspace link and traversal paths", (t) => {
+  const f = fixture(t);
+  f.changeLock((l) => { l.packages["node_modules/@bark/a"].resolved = "packages/b"; });
+  assert.throws(() => checkLockfile(f.root), /missing or invalid workspace link/);
+  f.changeLock((l) => {
+    l.packages["node_modules/@bark/a"].resolved = "packages/a";
+    l.packages["node_modules/../outside"] = registryEntry("outside");
+  });
+  assert.throws(() => checkLockfile(f.root), /unexpected entry/);
+});
+
+test("dependency gate rejects external dependencies, optional dependencies and peer dependencies", (t) => {
+  const f = fixture(t);
+  for (const field of ["dependencies", "optionalDependencies", "peerDependencies"]) {
+    f.changeManifest("packages/b", (m) => { m[field] = { "fast-check": "1.0.0" }; });
+    assert.throws(() => checkDependencies(f.root), /external runtime dependency/);
+    f.changeManifest("packages/b", (m) => { delete m[field]; });
+  }
+  f.changeManifest("", (m) => { m.dependencies = { "fast-check": "1.0.0" }; });
+  assert.throws(() => checkDependencies(f.root), /external runtime dependency/);
+});
+
+test("dependency gate rejects bundled dependencies and overrides", (t) => {
+  const f = fixture(t);
+  f.changeManifest("packages/a", (m) => { m.bundledDependencies = ["fast-check"]; });
+  assert.throws(() => checkDependencies(f.root), /bundled dependencies/);
+  f.changeManifest("packages/a", (m) => { delete m.bundledDependencies; });
+  f.changeManifest("", (m) => { m.overrides = { "fast-check": "1.0.0" }; });
+  assert.throws(() => checkDependencies(f.root), /dependency overrides/);
+});
+
+test("dependency gate requires local workspace version and real workspace identity", (t) => {
+  const f = fixture(t);
+  f.changeManifest("packages/a", (m) => { m.dependencies["@bark/b"] = "2.0.0"; });
+  assert.throws(() => checkDependencies(f.root), /pinned to the local version/);
+  f.changeManifest("packages/a", (m) => { m.dependencies = { "@bark/pretend-workspace": "1.0.0" }; });
+  assert.throws(() => checkDependencies(f.root), /external runtime dependency/);
+});
+
+test("dependency gate detects undocumented direct dev and transitive packages", (t) => {
+  const f = fixture(t);
+  f.changeManifest("", (m) => { m.devDependencies.unknown = "1.0.0"; });
+  assert.throws(() => checkDependencies(f.root), /undocumented development dependency/);
+  f.changeManifest("", (m) => { delete m.devDependencies.unknown; });
+  f.changeLock((l) => { l.packages["node_modules/unknown"] = registryEntry("unknown"); });
+  assert.throws(() => checkDependencies(f.root), /undocumented external development package/);
+});
+
+test("dependency gate requires external transitive installs to remain dev-only", (t) => {
+  const f = fixture(t);
+  f.changeLock((l) => { delete l.packages[f.pureRandPath].dev; });
+  assert.throws(() => checkDependencies(f.root), /not marked dev-only/);
+});
+
+test("licence gate checks installed package and lock declarations against the exact allowed set", (t) => {
+  const f = fixture(t);
+  for (const license of ["GPL-3.0", "AGPL-3.0", "LGPL-2.1", "Noncommercial", "UNKNOWN", "MIT OR GPL-3.0", undefined]) {
+    f.write(f.pureRandPath + "/package.json", { synthetic: true, name: "pure-rand", version: "1.0.0", license });
+    assert.throws(() => checkLicences(f.root), /missing or disallowed licence/);
+  }
+  f.write(f.pureRandPath + "/package.json", { synthetic: true, name: "pure-rand", version: "1.0.0", license: "MIT" });
+  f.changeLock((l) => { delete l.packages[f.pureRandPath].license; });
+  assert.throws(() => checkLicences(f.root), /missing or disallowed licence/);
+});
+
+test("licence gate rejects allowed-but-different installed licence and unexpected scoped install", (t) => {
+  const f = fixture(t);
+  f.write(f.pureRandPath + "/package.json", { synthetic: true, name: "pure-rand", version: "1.0.0", license: "ISC" });
+  assert.throws(() => checkLicences(f.root), /does not match lockfile/);
+  f.write(f.pureRandPath + "/package.json", { synthetic: true, name: "pure-rand", version: "1.0.0", license: "MIT" });
+  f.write("node_modules/@synthetic/extra/package.json", { synthetic: true, name: "@synthetic/extra", version: "1.0.0", license: "MIT" });
+  assert.throws(() => checkLicences(f.root), /installed package not present in lockfile/);
+});
+
+test("licence gate rejects missing and unsupported workspace licences", (t) => {
+  const f = fixture(t);
+  for (const license of ["unlicensed", undefined]) {
+    f.changeManifest("packages/a", (m) => { m.license = license; });
+    assert.throws(() => checkLicences(f.root), /missing or disallowed licence/);
+  }
+});
+
+test("vendor and IDL folders require complete per-artifact NOTICE even outside manifest-bearing workspaces", (t) => {
+  const f = fixture(t);
+  const dir = "packages/without-manifest/vendor";
+  f.write(dir + "/layout.synthetic.json", { synthetic: true });
+  assert.throws(() => checkVendored(f.root), /missing or invalid NOTICE/);
+  const row = { path: "layout.synthetic.json", source: "https://example.invalid/layout", version: "1.0.0", licence: "MIT" };
+  f.write(dir + "/NOTICE", { synthetic: true, artifacts: [row] });
+  assert.equal(checkVendored(f.root).length, 1);
+  f.write("packages/a/src/idl/layout.synthetic.json", { synthetic: true });
+  assert.throws(() => checkVendored(f.root), /missing or invalid NOTICE/);
+  f.write("packages/a/src/idl/NOTICE", { synthetic: true, artifacts: [row] });
+  assert.equal(checkVendored(f.root).length, 2);
+  f.write(dir + "/another.synthetic.json", { synthetic: true });
+  assert.throws(() => checkVendored(f.root), /missing NOTICE entries/);
+});
+
+test("NOTICE records require version, source and an allowed licence", (t) => {
+  const f = fixture(t);
+  const dir = "packages/b/idl";
+  f.write(dir + "/layout.synthetic.json", { synthetic: true });
+  const row = { path: "layout.synthetic.json", source: "https://example.invalid/layout", version: "1.0.0", licence: "MIT" };
+  for (const [field, value, expected] of [
+    ["source", undefined, /source required/], ["source", "file:./layout", /invalid NOTICE source/],
+    ["version", "", /pinned version required/], ["version", "unknown", /pinned version required/],
+    ["licence", "AGPL-3.0", /missing or disallowed licence/], ["licence", undefined, /missing or disallowed licence/],
+  ]) {
+    f.write(dir + "/NOTICE", { synthetic: true, artifacts: [{ ...row, [field]: value }] });
+    assert.throws(() => checkVendored(f.root), expected);
+  }
+});
+
+test("licence and dev-dependency documentation must be fresh", (t) => {
+  const f = fixture(t);
+  mkdirSync(join(f.root, "docs"));
+  for (const [path, content] of [
+    ["docs/licences.md", renderLicences(checkLicences(f.root))],
+    ["docs/dev-dependencies.md", renderDevDependencies(checkDependencies(f.root))],
+  ]) {
+    assert.throws(() => document(f.root, path, content, true), /stale or missing/);
+    document(f.root, path, content, false);
+    assert.doesNotThrow(() => document(f.root, path, content, true));
+    assert.throws(() => document(f.root, path, content + "\nchanged", true), /stale or missing/);
+  }
+});

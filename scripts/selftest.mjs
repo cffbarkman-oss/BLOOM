@@ -610,6 +610,10 @@ mutation("CI typecheck missing", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("      - run: npm run typecheck\n", ""),
 }, null, "verify-index.mjs --check", "a missing CI typecheck fails");
+mutation("CI lockfile preflight missing", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("      - run: node scripts/lockfile-check.mjs\n", ""),
+}, null, "verify-index.mjs --check", "a missing pre-install lockfile check fails");
 mutation("network source probe in local gates", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('"scripts/sources-check.mjs", "--offline"', '"scripts/sources-check.mjs"'),

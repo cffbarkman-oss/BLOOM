@@ -31,7 +31,7 @@ function ciCommands(workflow) {
 }
 
 const workflowCommands = ciCommands(readFileSync(WORKFLOW, "utf8"));
-const prerequisites = ["npm ci", "npm run build", "npm run typecheck"];
+const prerequisites = ["node scripts/lockfile-check.mjs", "npm ci", "npm run build", "npm run typecheck"];
 const expectedWorkflow = [...prerequisites, "npm run check"];
 const commands = [...prerequisites, ...GATES.map(([, args]) => args.join(" "))];
 const meta = JSON.parse(readFileSync(META, "utf8"));
@@ -39,7 +39,7 @@ const described = new Map(meta.entries.map((entry) => [entry.command, entry]));
 
 const problems = [];
 if (JSON.stringify(workflowCommands) !== JSON.stringify(expectedWorkflow)) {
-  problems.push("CI must run install, build, typecheck and the local aggregate exactly once in order; got: " + workflowCommands.join(" | "));
+  problems.push("CI must run lockfile preflight, install, build, typecheck and the local aggregate exactly once in order; got: " + workflowCommands.join(" | "));
 }
 const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 if (manifest.scripts.check !== "node scripts/check-all.mjs") {
@@ -81,7 +81,7 @@ const rows = commands.map((command) => {
 });
 
 const out = ["# What a green build proves", "",
-  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. CI runs install, build, typecheck, then npm run check; the aggregate command is expanded below rather than counted twice. Regenerate with node scripts/verify-index.mjs.", "",
+  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. CI checks the lockfile before installation, runs install, build, typecheck, then npm run check; the aggregate command is expanded below rather than counted twice. Regenerate with node scripts/verify-index.mjs.", "",
   "A passing build does not mean everything works. It means these " + rows.length + " things hold, and docs/unverified.json names the five that do not.", "",
   "| # | Command | Proves | Fails when |", "| --- | --- | --- | --- |"];
 rows.forEach((row, index) => {

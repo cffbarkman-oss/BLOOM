@@ -18,13 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # OpenAPI compatibility compares the committed base contract.
+          fetch-depth: 0 # OpenAPI compatibility and history secret scanning require the base ref.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      # Reject unapproved lockfile sources before npm can fetch an archive.
+      - run: node scripts/lockfile-check.mjs
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
-      # Includes the OpenAPI contract and checked frontier TODO registry; keep the aggregate as the single gate list.
+      # Includes supply-chain checks and local SBOM generation; upload nothing.
       - run: npm run check
