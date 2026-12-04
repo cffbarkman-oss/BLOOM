@@ -144,11 +144,36 @@ test("unconfigured social routes explicitly return unavailable rather than empty
   check(await h.createProfile("owner"), 501, "not_implemented");
 });
 
+test("bound principal budgets and verified unbound credential budgets are separate subjects", async t => {
+  const h = fixture(t);
+  // Subject identifiers are host-defined strings, not necessarily disjoint labels.
+  h.bindings.set("synthetic-credential-owner", {
+    principalId: "synthetic-credential-unbound", canWrite: true, roles: [],
+  });
+  const body = { handle: "owner", displayName: "Synthetic", bio: "" };
+  const unbound = await h.request("POST", "/social/profile", "unbound", body);
+  check(unbound, 403, "unauthorized");
+  const bound = await h.request("POST", "/social/profile", "owner", body);
+  check(bound, 200);
+  assert.equal(bound.headers["RateLimit-Limit"], unbound.headers["RateLimit-Limit"]);
+  assert.equal(bound.headers["RateLimit-Remaining"], unbound.headers["RateLimit-Remaining"]);
+});
+
 test("HTTP profile privacy and per-wallet opt-in are read from current viewer-filtered state", async t => {
   const h = fixture(t);
   check(await h.createProfile("owner", "private"), 200);
   check(await h.createProfile("follower"), 200);
-  check(await h.request("GET", "/social/profiles/synthetic-owner", "follower"), 404, "not_found");
+  const privateProfile = await h.request("GET", "/social/profiles/synthetic-owner", "follower");
+  check(privateProfile, 404, "not_found");
+  const absentProfile = await h.request("GET", "/social/profiles/synthetic-absent", "follower");
+  check(absentProfile, 404, "not_found");
+  // Nothing about a profile should distinguish unavailable private data from
+  // an absent record on this normal viewer-scoped read; request ids differ.
+  const { code, message } = (privateProfile.body as ApiError).error;
+  assert.deepEqual({ code, message }, {
+    code: (absentProfile.body as ApiError).error.code,
+    message: (absentProfile.body as ApiError).error.message,
+  });
   check(await h.createProfile("owner"), 200);
   for (const [walletId, visible] of [["synthetic-hidden-wallet", false], ["synthetic-shown-wallet", true]] as const) {
     check(await h.request("POST", "/social/profile/wallet", "owner", { walletId, visible }), 200);

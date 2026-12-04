@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, paginate, MAX_LIMIT, type Page } from "@bark/api";
 import {
   FileCommunityRepository, InMemoryCommunityRepository, hasRole, requireRead,
-  sanitize, validateAllowedHosts, type CommunityIdentity, type CommunityRepository, type MarkupNode,
+  conservativeContentDecision, sanitize, validateAllowedHosts, type CommunityIdentity, type CommunityRepository, type MarkupNode,
 } from "@bark/community";
 import { detectSecret } from "@bark/support";
 import type { Eligibility } from "./gates.js";
@@ -68,31 +68,34 @@ const pair = (a: string, b: string): readonly [string, string] => a < b ? [a, b]
 const pairKey = (a: string, b: string): string => JSON.stringify(pair(a, b));
 const membershipKey = (roomId: string, principalId: string): string => JSON.stringify([roomId, principalId]);
 
-function sanitized(text: string, hosts: readonly string[]): readonly MarkupNode[] {
+function sanitized(text: string, hosts: readonly string[], enforceContentPolicy = true): readonly MarkupNode[] {
   if (typeof text !== "string" || !text.trim() || text.length > 16_000 || detectSecret(text)) invalid();
   let content: readonly MarkupNode[];
   try { content = sanitize(text, hosts); } catch { return invalid(); }
   if (!content.some(node => node.text.trim()) ||
       detectSecret(content.map(node => node.text).join("")) ||
       content.some(node => detectSecret(node.text) || (node.kind === "link" && detectSecret(node.href)))) invalid();
+  // Explicit local hosts are structural admission only, not assessed safety.
+  // TODO(Q04): reviewed link/media admission and historical disclosure policy.
+  if (enforceContentPolicy && conservativeContentDecision(content, hosts.length > 0).decision !== "allow") invalid();
   return content;
 }
 /** Revalidate historical accepted link hosts without granting them to new messages. */
 function storedContent(original: string, content: readonly MarkupNode[]): readonly MarkupNode[] {
   if (!Array.isArray(content)) invalid();
   const hosts = content.flatMap(node => node.kind === "link" ? [new URL(node.href).hostname] : []);
-  const normalized = sanitized(original, hosts);
+  const normalized = sanitized(original, hosts, false);
   if (!isDeepStrictEqual(normalized, content)) invalid();
   return normalized;
 }
-function roomInput(input: RoomInput): RoomInput {
+function roomInput(input: RoomInput, enforceContentPolicy = true): RoomInput {
   if (!input || typeof input !== "object") invalid();
   const extra = input.kind === "group" ? [] : input.kind === "holder-gated" ? ["projectId", "assetId"] :
     input.kind === "project" || input.kind === "tier-gated" ? ["projectId"] : invalid();
   exact(input, ["kind", "title", ...extra]);
   if (typeof input.title !== "string" || input.title.trim() !== input.title || input.title.length > 120) invalid();
   // A title is plain text, not another markup surface or credential field.
-  const title = sanitized(input.title, []);
+  const title = sanitized(input.title, [], enforceContentPolicy);
   if (title.length !== 1 || title[0].kind !== "text" || title[0].text !== input.title || /[\r\n]/u.test(input.title)) invalid();
   if (input.kind !== "group") id(input.projectId);
   if (input.kind === "holder-gated") id(input.assetId);
@@ -181,7 +184,7 @@ function replay(records: readonly MessagingRecord[]): State {
         if (r.room?.kind === "holder-gated") keys.push("assetId");
         exact(r.room, keys);
         const { id: roomId, ownerId, createdAt, ...input } = r.room;
-        id(roomId); id(ownerId); roomInput(input);
+        id(roomId); id(ownerId); roomInput(input, false);
         if (ownerId !== r.actorId || createdAt !== r.at || s.rooms.has(roomId)) invalid();
         s.rooms.set(roomId, r.room);
         s.memberships.set(membershipKey(roomId, ownerId),
@@ -622,7 +625,10 @@ export class MessagingService {
     this.scopeAccess(s, identity, scope, at);
     const items = s.events.slice().reverse().filter(event => {
       const m = s.messages.get(event.messageId)!;
-      return sameScope(m.scope, scope) && this.messageVisible(identity, m);
+      // Retain only the current content-free tombstone for nonactive messages.
+      // Historical event positions are not available after withdrawal/expiry.
+      return sameScope(m.scope, scope) && this.messageVisible(identity, m) &&
+        (m.state === "active" || event.revision === m.revision);
     });
     return page(items, options, principal, scope, "events");
   }

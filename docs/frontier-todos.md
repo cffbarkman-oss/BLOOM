@@ -116,8 +116,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/lifecycle/test/table.test.ts:215](../packages/lifecycle/test/table.test.ts#L215) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/table.test.ts:216](../packages/lifecycle/test/table.test.ts#L216) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/market-intel/src/metrics.ts:174](../packages/market-intel/src/metrics.ts#L174) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/messaging/src/backend.ts:90](../packages/messaging/src/backend.ts#L90) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/messaging/test/backend.synthetic.test.ts:116](../packages/messaging/test/backend.synthetic.test.ts#L116) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/messaging/src/backend.ts:91](../packages/messaging/src/backend.ts#L91) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/messaging/test/backend.synthetic.test.ts:159](../packages/messaging/test/backend.synthetic.test.ts#L159) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/paper/src/simulator.ts:84](../packages/paper/src/simulator.ts#L84) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/simulator.ts:102](../packages/paper/src/simulator.ts#L102) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:81](../packages/paper/test/simulator.test.ts#L81) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |

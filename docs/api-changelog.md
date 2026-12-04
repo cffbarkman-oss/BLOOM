@@ -91,3 +91,15 @@ against the base of the PR or push, not only the generated file in the checkout.
   additional optional history and candle fields. No existing required field
   is removed; defaults now return a bounded window rather than all rows.
 - Contract: 2223628e9876d8b5a762d50ed603dbaad861ca6d1acc35d91404c67e8d88992c -> f3c8fb2bd5b56be51efd2597f0ffbce9fef02a04f43788e4e9237596532f5708
+
+## 0.1.0 — 2026-12-04 (social eligibility denial, wave3-54)
+
+- `GET /social/rooms/{roomId}/eligibility` now returns
+  `{eligible: false, reason: "eligibility-unknown"}` for stale, missing,
+  unknown or otherwise unqualified holder or subscription evidence. This
+  replaces the former `unknown` and `stale` reasons; both were denials.
+  Explicit source unavailability and known-negative reasons retain their
+  existing meanings. No authorization is conferred by an earlier result.
+- Regenerate client validators and handle the new denial together with any
+  existing denial reason; never interpret missing evidence as a grant.
+- Contract: f3c8fb2bd5b56be51efd2597f0ffbce9fef02a04f43788e4e9237596532f5708 -> 1f284c552f105e726e487b9f0dd42e85d498bca8048a0b7c10eac2ea1a7c7237

@@ -35557,9 +35557,8 @@
                 "type": "string",
                 "enum": [
                   "project-grant-required",
-                  "unknown",
+                  "eligibility-unknown",
                   "unavailable",
-                  "stale",
                   "not-holder",
                   "not-subscribed"
                 ]

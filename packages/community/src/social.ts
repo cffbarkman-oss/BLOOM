@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, paginate } from "@bark/api";
 import type { Page } from "@bark/api";
 import { requireRead } from "./moderation.js";
+import { conservativeContentDecision } from "./policy.js";
 import type { PageOptions } from "./queries.js";
 import { FileCommunityRepository, InMemoryCommunityRepository } from "./repository.js";
 import type { CommunityRepository } from "./repository.js";
@@ -74,8 +75,15 @@ function strings(input: unknown, max: number, validator: (value: unknown) => voi
   return values;
 }
 
-function markup(value: string, hosts: readonly string[]) {
-  try { return sanitize(value, hosts); } catch (error) { if (error instanceof InvalidContent) return invalid(); throw error; }
+function markup(value: string, hosts: readonly string[], enforcePolicy = true) {
+  try {
+    const content = sanitize(value, hosts);
+    // TODO(Q04): no production link/identity policy approved. The existing
+    // conservative content decision applies by default. Explicit local host
+    // allowlists admit structural links only, never a destination safety claim.
+    if (enforcePolicy && conservativeContentDecision(content, hosts.length > 0).decision !== "allow") invalid();
+    return content;
+  } catch (error) { if (error instanceof InvalidContent) return invalid(); throw error; }
 }
 
 function urls(value: unknown, hosts: readonly string[]): string[] {
@@ -87,14 +95,39 @@ function urls(value: unknown, hosts: readonly string[]): string[] {
   } catch (error) { if (error instanceof InvalidContent) return invalid(); throw error; }
 }
 
-function profileData(ownerId: string, input: ProfileInput, hosts: readonly string[], previous?: ProfileData): ProfileData {
+/** Historical hosts are only for validating the shape of stored sanitized
+ * content. A journal is not an allowlist or evidence of current policy. */
+function historicalHosts(content: ProfileData["bio"], links: readonly string[] = []): string[] {
+  return [...new Set([...links, ...content.flatMap(node => node.kind === "link" ? [node.href] : [])]
+    .map(link => new URL(link).hostname))];
+}
+
+function linksAllowed(links: readonly string[], hosts: readonly string[]): boolean {
+  try { return links.every(link => allowedHttpsUrl(link, hosts) === link); }
+  catch (error) { if (error instanceof InvalidContent) return false; throw error; }
+}
+
+function contentAllowed(content: ProfileData["bio"], hosts: readonly string[]): boolean {
+  return conservativeContentDecision(content, hosts.length > 0).decision === "allow" &&
+    linksAllowed(content.flatMap(node => node.kind === "link" ? [node.href] : []), hosts);
+}
+
+// TODO(Q04): approved Unicode identity presentation and impersonation
+// review. Printable ASCII is the conservative local presentation default;
+// even a valid display name is neither unique nor identity evidence.
+function displayNameAllowed(name: string): boolean {
+  return /^[\x20-\x7e]+$/.test(name) &&
+    conservativeContentDecision([{ kind: "text", text: name }]).decision === "allow";
+}
+
+function profileData(ownerId: string, input: ProfileInput, hosts: readonly string[], previous?: ProfileData, enforcePolicy = true): ProfileData {
   identifier(ownerId);
   fields(input, ["handle", "displayName", "bio"], ["links", "privacy"]);
   const { handle, displayName, bio } = input;
   if (typeof handle !== "string" || !/^[A-Za-z0-9_]{1,32}$/.test(handle)) invalid();
   text(displayName, 80);
-  if (/[\r\n\t]/u.test(displayName)) invalid();
-  markup(displayName, []); // plain text, not rendered as markup
+  if (/[\r\n\t]/u.test(displayName) || (enforcePolicy && !displayNameAllowed(displayName))) invalid();
+  markup(displayName, [], enforcePolicy); // plain text, not rendered as markup
   text(bio, 2000, true);
   const base = previous?.privacy ?? privateSettings;
   const candidate = input.privacy;
@@ -105,8 +138,8 @@ function profileData(ownerId: string, input: ProfileInput, hosts: readonly strin
     if (Object.hasOwn(candidate, "allowTranslation")) bool(candidate.allowTranslation);
   }
   const privacy = { ...base, ...candidate };
-  const links = input.links === undefined ? [...(previous?.links ?? [])] : urls(input.links, hosts);
-  return { id: ownerId, handle: handle.toLowerCase(), displayName, bio: markup(bio, hosts), links, privacy };
+  const links = urls(input.links === undefined ? previous?.links ?? [] : input.links, hosts);
+  return { id: ownerId, handle: handle.toLowerCase(), displayName, bio: markup(bio, hosts, enforcePolicy), links, privacy };
 }
 
 function linked(value: unknown): SocialLink {
@@ -117,14 +150,14 @@ function linked(value: unknown): SocialLink {
 }
 
 function refs(input: unknown): string[] { return strings(input, 32, identifier); }
-function postData(authorId: string, id: string, input: SocialPostInput, at: number, hosts: readonly string[]): Post {
+function postData(authorId: string, id: string, input: SocialPostInput, at: number, hosts: readonly string[], enforcePolicy = true): Post {
   identifier(id); identifier(authorId); time(at);
   fields(input, ["kind", "text", "link"], ["evidenceReferences", "visibility"]);
   if (input.kind !== "ruff" && input.kind !== "thesis") invalid();
   const shown = input.visibility === undefined ? "private" : input.visibility;
   visibility(shown);
   text(input.text, input.kind === "ruff" ? 2000 : 16_000);
-  const content = markup(input.text, hosts);
+  const content = markup(input.text, hosts, enforcePolicy);
   if (!content.some(node => node.text.trim())) invalid();
   return {
     id, authorId, kind: input.kind, link: linked(input.link), evidenceReferences: refs(input.evidenceReferences === undefined ? [] : input.evidenceReferences),
@@ -134,13 +167,13 @@ function postData(authorId: string, id: string, input: SocialPostInput, at: numb
   };
 }
 
-function editData(previous: Post, input: SocialEditInput, at: number, hosts: readonly string[]): Post {
+function editData(previous: Post, input: SocialEditInput, at: number, hosts: readonly string[], enforcePolicy = true): Post {
   fields(input, ["text"], ["visibility", "evidenceReferences"]);
   const base = postData(previous.authorId, previous.id, {
     kind: previous.kind, link: previous.link, text: input.text,
     evidenceReferences: input.evidenceReferences === undefined ? previous.evidenceReferences : input.evidenceReferences,
     visibility: input.visibility === undefined ? previous.visibility : input.visibility,
-  }, at, hosts);
+  }, at, hosts, enforcePolicy);
   if (!Number.isSafeInteger(previous.revision + 1) || at < previous.updatedAt) invalid();
   return { ...base, createdAt: previous.createdAt, revision: previous.revision + 1 };
 }
@@ -185,7 +218,7 @@ function transitionFriendship(s: State, actor: string, target: string, action: F
 /** Pure replay validates every entry (including superseded revisions), exact DTO
  * shape, cross-record identity/state transitions and sanitizer consistency.
  * A valid local journal is not evidence of external identity or authorization. */
-function replay(records: readonly SocialRecord[], hosts: readonly string[]): State {
+function replay(records: readonly SocialRecord[]): State {
   const state: State = {
     profiles: new Map(), wallets: new Map(), follows: new Map(), friendships: new Map(),
     preferences: new Map(), posts: new Map(), lastAt: 0,
@@ -202,7 +235,7 @@ function replay(records: readonly SocialRecord[], hosts: readonly string[]): Sta
         const p = record.profile;
         const data = profileData(p.id, {
           handle: p.handle, displayName: p.displayName, bio: record.originalBio, links: p.links, privacy: p.privacy,
-        }, hosts, state.profiles.get(p.id));
+        }, historicalHosts(p.bio, p.links), state.profiles.get(p.id), false);
         if ([...state.profiles.values()].some(other => other.id !== p.id && other.handle === data.handle)) conflict();
         canonical = { ...base, kind: "profile", profile: data, originalBio: record.originalBio };
         state.profiles.set(p.id, data);
@@ -249,9 +282,10 @@ function replay(records: readonly SocialRecord[], hosts: readonly string[]): Sta
         if (!state.profiles.has(post.authorId)) denied();
         const history = state.posts.get(post.id) ?? [];
         const prior = history.at(-1);
-        const next = prior ? editData(prior, { text: original, evidenceReferences: post.evidenceReferences, visibility: post.visibility }, record.at, hosts)
+        const hosts = historicalHosts(post.content);
+        const next = prior ? editData(prior, { text: original, evidenceReferences: post.evidenceReferences, visibility: post.visibility }, record.at, hosts, false)
           : postData(post.authorId, post.id, { kind: post.kind, text: original, link: post.link,
-            evidenceReferences: post.evidenceReferences, visibility: post.visibility }, record.at, hosts);
+            evidenceReferences: post.evidenceReferences, visibility: post.visibility }, record.at, hosts, false);
         canonical = { ...base, kind: "post", post: next, original };
         state.posts.set(post.id, [...history, next]);
         break;
@@ -298,7 +332,7 @@ export class SocialService {
 
   private state(): State {
     if (this.writeFailed) throw new Error("Social journal write failed; reopen and validate before reads or writes");
-    try { return replay(this.repository.all(), this.hosts); }
+    try { return replay(this.repository.all()); }
     catch (error) { throw new Error("Invalid social journal", { cause: error }); }
   }
   private actor(identity: CommunityIdentity): string {
@@ -312,7 +346,7 @@ export class SocialService {
     return { id: "social-event-" + randomUUID(), at };
   }
   private append(record: SocialRecord): void {
-    replay([...this.repository.all(), record], this.hosts);
+    replay([...this.repository.all(), record]);
     try { this.repository.append(record); }
     catch (error) {
       // A failed append may have committed (including a privacy revocation).
@@ -336,7 +370,10 @@ export class SocialService {
       (shown === "friends" && friendship(s, viewer, owner)?.state === "accepted");
   }
   private postVisible(s: State, viewer: string, post: Post): boolean {
-    return this.visible(s, viewer, post.authorId, post.visibility) && this.moderation.isHidden({ kind: "post", id: post.id }) === false;
+    // Historic structurally valid records remain replayable. Policy-held
+    // revisions, like moderated revisions, cannot appear in a normal view.
+    return this.visible(s, viewer, post.authorId, post.visibility) && this.moderation.isHidden({ kind: "post", id: post.id }) === false &&
+      contentAllowed(post.content, this.hosts);
   }
   upsertProfile(identity: CommunityIdentity, input: ProfileInput): Profile {
     const owner = this.actor(identity), s = this.state();
@@ -351,7 +388,8 @@ export class SocialService {
   profile(identity: CommunityIdentity, principalId: string): Profile | null {
     const viewer = this.actor(identity); identifier(principalId);
     const s = this.state(), p = s.profiles.get(principalId);
-    return p && this.visible(s, viewer, principalId, p.privacy.visibility) ? this.view(s, p, viewer) : null;
+    return p && this.visible(s, viewer, principalId, p.privacy.visibility) && displayNameAllowed(p.displayName) &&
+      contentAllowed(p.bio, this.hosts) && linksAllowed(p.links, this.hosts) ? this.view(s, p, viewer) : null;
   }
 
   /** A self-declared display association only. No keys, signing, proof or wallet lookup. */

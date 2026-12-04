@@ -86,6 +86,7 @@ export interface MessageModerationPort {
 
 export interface MessagingOptions {
   readonly allowedHosts?: readonly string[];
+  /** TODO(Q05): explicit local retention window, not an approved legal schedule. */
   readonly retentionSeconds: number;
   readonly windowSeconds: number;
   readonly accountMax: number;

@@ -6,7 +6,8 @@ content access from identity, moderation, subscription and trading authority.
 No WebSocket, server-sent events, push, voice, video, livestreams, UI, payment
 handling, wallet proof, transaction construction or signing. This local
 synthetic/simulation scaffold is not approval for real-data processing or a
-public launch.
+public launch. See [the social threat review](social-threats.md) for the
+privacy, abuse and consent review.
 
 ## Rooms and eligibility
 
@@ -41,7 +42,9 @@ no positive account for the supplied owners yields `not-holder` for that
 scope, not a claim about other wallets. No amounts, owners or account
 addresses are returned by the eligibility endpoint. Source failure,
 unknown observations, wrong scope, missing provenance and future observation
-times deny access. A stale observation yields `stale`; the service checks
+times deny access. Stale, missing, unknown or unqualified evidence yields
+`eligibility-unknown`; explicit source unavailability remains
+`unavailable`, and known negatives remain distinct. The service checks
 freshness against the injected clock on **each** relevant read or mutation.
 A pending invitation can show its gate reason without revealing messages.
 
@@ -88,22 +91,29 @@ a monotonically increasing revision. The author can withdraw their own
 content even after access revocation, without regaining visibility.
 Historical revisions are not exposed through the message API. Content is
 parsed by the wave-1 typed sanitizer with an exact configurable HTTPS
-allowlist (empty by default), never HTML or automatic links. Human-authored
-message text and revisions, room names and moderation/report reasons
+allowlist (empty by default), never HTML or automatic links. Under the
+conservative content policy, URL-like text is held even when an explicit
+local host is configured; only typed structured links checked against
+the host allowlist are admitted. No media fetch, embed or processing.
+Historical structurally valid messages remain replayable; new authoring
+and restoration recheck current admission. Q04/Q05 historical disclosure
+policy remains unresolved. Human-authored message text and revisions, room names and moderation/report reasons
 undergo the conservative existing `@bark/support` credential detector;
 rejection does not echo the text. Detection is not proof of no secrets,
 and admission is not link safety or destination endorsement.
 
 Explicit trusted `MessagingBackendOptions` supplies positive integer
-`retentionSeconds`, sliding rate-window `windowSeconds`, per-principal
-`accountMax`, aggregate `roomMax`, and harder per-principal
+`retentionSeconds` (TODO(Q05): approved schedule), sliding rate-window
+`windowSeconds`, per-principal `accountMax`, aggregate `roomMax`, and harder per-principal
 `requestMax` (strictly smaller than `accountMax`); no implicit production
 defaults. Send, edit, edit reversion, restore and request costs share the account budget,
 room content mutations share the room budget, and unsolicited requests have
 their own additional budget. Budgets depend on stable principal and durable
-event time rather than credential rotation. Pull HTTP routes also use the
-existing caller/route limits. Config also supplies nonnegative
-`holderFreshnessSeconds` and `subscriptionFreshnessSeconds`, optional
+event time rather than credential rotation. All HTTP writes also consume
+the existing matched route window for the bound stable principal, before input or idempotency
+reservation. Verified unbound credentials use a separate fallback quota
+namespace and the process-wide safety ceiling is unchanged. Config also
+supplies nonnegative `holderFreshnessSeconds` and `subscriptionFreshnessSeconds`, optional
 `allowedHosts`, trusted `ports` and `reviewers`. None is a client field.
 
 Expiration at the anchored deadline writes an `expired` tombstone with
@@ -175,7 +185,12 @@ request list are pull queries. Message and event pages use bounded
 `limit` and an opaque `cursor` position (domain option `after`) scoped to principal, room or
 conversation, and list kind. The event feed is metadata-only (event id,
 message id, revision, state, kind, local time); it excludes messages
-hidden by current access or moderation. A future delivery consumer must
+hidden by current access or moderation. For a currently withdrawn or
+expired message, only its current metadata tombstone remains; historical
+active event positions are excluded before pagination, including after
+replay. Message pages retain content-free tombstones under the existing
+contract. Q05 must decide whether even that metadata and its cursor
+position may be retained and disclosed. A future delivery consumer must
 re-authorize every fetch/delivery, never treat a cursor or old event as
 permission. This is pull invalidation metadata, not a change-complete
 notification log: moderation or revoked access can remove entries, so a

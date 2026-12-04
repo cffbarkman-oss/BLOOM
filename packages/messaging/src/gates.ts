@@ -8,7 +8,7 @@ export type RoomGate =
   | { readonly kind: "tier-gated"; readonly projectId: string };
 
 export type Eligibility = { readonly eligible: true; readonly reason: "eligible" } |
-  { readonly eligible: false; readonly reason: "project-grant-required" | "unknown" | "unavailable" | "stale" | "not-holder" | "not-subscribed" };
+  { readonly eligible: false; readonly reason: "project-grant-required" | "eligibility-unknown" | "unavailable" | "not-holder" | "not-subscribed" };
 
 /** Trusted host scope binding. ownerIds must come from a qualified identity/
  * evidence port, NOT a self-declared social profile wallet. The distribution
@@ -57,49 +57,49 @@ export function evaluateGate(gate: RoomGate, identity: CommunityIdentity, now: n
   try {
     if (gate.kind === "tier-gated") {
       const status = ports.subscription?.(identity.principalId);
-      if (!status || status.kind !== "subscription-status" || status.principalId !== identity.principalId) return no("unknown");
+      if (!status || status.kind !== "subscription-status" || status.principalId !== identity.principalId) return no("eligibility-unknown");
       const observation = status.observation;
-      if (observation.state !== "observed") return no(observation.state === "unavailable" ? "unavailable" : "unknown");
-      if (!validReference(observation.evidenceReference)) return no("unknown");
+      if (observation.state !== "observed") return no(observation.state === "unavailable" ? "unavailable" : "eligibility-unknown");
+      if (!validReference(observation.evidenceReference)) return no("eligibility-unknown");
       const age = freshness(observation.observedAt, now, config.subscriptionFreshnessSeconds).state;
-      if (age !== "fresh") return no(age);
+      if (age !== "fresh") return no("eligibility-unknown");
       return observation.status === "subscribed" ? yes :
-        no(observation.status === "not-subscribed" ? "not-subscribed" : "unknown");
+        no(observation.status === "not-subscribed" ? "not-subscribed" : "eligibility-unknown");
     }
-    if (gate.kind !== "holder-gated") return no("unknown");
+    if (gate.kind !== "holder-gated") return no("eligibility-unknown");
     const binding = ports.holders?.(gate.projectId, gate.assetId, identity.principalId);
     if (!binding || binding.projectId !== gate.projectId || binding.assetId !== gate.assetId ||
         binding.principalId !== identity.principalId || !Array.isArray(binding.ownerIds) ||
-        binding.ownerIds.length === 0 || !Array.from(binding.ownerIds).every(validReference)) return no("unknown");
+        binding.ownerIds.length === 0 || !Array.from(binding.ownerIds).every(validReference)) return no("eligibility-unknown");
     const e = binding.snapshot;
-    if (e.kind !== "fact" || e.method !== "projection.holderDistribution") return no("unknown");
-    if (e.state !== "observed") return no(e.state === "unavailable" ? "unavailable" : "unknown");
-    if (!validReference(e.source) || !validReference(e.value.snapshotReference)) return no("unknown");
+    if (e.kind !== "fact" || e.method !== "projection.holderDistribution") return no("eligibility-unknown");
+    if (e.state !== "observed") return no(e.state === "unavailable" ? "unavailable" : "eligibility-unknown");
+    if (!validReference(e.source) || !validReference(e.value.snapshotReference)) return no("eligibility-unknown");
     const age = freshness(e.observedAt, now, config.holderFreshnessSeconds).state;
-    if (age !== "fresh") return no(age);
+    if (age !== "fresh") return no("eligibility-unknown");
     const rows = e.value.accounts;
     if (e.value.population !== "token-accounts" || !Array.isArray(rows) ||
         e.coverage.examined !== rows.length || typeof e.value.truncated !== "boolean" ||
-        (e.coverage.total !== null && (!Number.isSafeInteger(e.coverage.total) || e.coverage.total < rows.length))) return no("unknown");
+        (e.coverage.total !== null && (!Number.isSafeInteger(e.coverage.total) || e.coverage.total < rows.length))) return no("eligibility-unknown");
     const addresses = new Set<string>();
     let observedAmount = 0n;
     for (const row of rows) {
       if (!validReference(row.address) || addresses.has(row.address) ||
-          (row.owner !== null && !validReference(row.owner)) || typeof row.amount !== "bigint" || row.amount < 0n) return no("unknown");
+          (row.owner !== null && !validReference(row.owner)) || typeof row.amount !== "bigint" || row.amount < 0n) return no("eligibility-unknown");
       addresses.add(row.address);
       observedAmount += row.amount;
     }
     // A structural consistency check only: do not use a contradictory snapshot
     // as a content-access observation. No holder distribution or claim is calculated.
-    if (typeof e.value.observedSupply !== "bigint" || e.value.observedSupply !== observedAmount) return no("unknown");
+    if (typeof e.value.observedSupply !== "bigint" || e.value.observedSupply !== observedAmount) return no("eligibility-unknown");
     const supply = e.value.totalSupply;
     if (!supply || !["observed", "unknown", "unavailable"].includes(supply.state) ||
-        (supply.state === "observed" && (typeof supply.value !== "bigint" || supply.value < observedAmount))) return no("unknown");
+        (supply.state === "observed" && (typeof supply.value !== "bigint" || supply.value < observedAmount))) return no("eligibility-unknown");
     // An observed positive account for a bound owner is sufficient even if
     // other accounts were truncated. Absence is only established by complete
     // attributed coverage, not lower bounds or missing owner metadata.
     if (rows.some(row => row.owner !== null && binding.ownerIds.includes(row.owner) && row.amount > 0n)) return yes;
-    if (e.value.truncated || e.coverage.total !== rows.length || rows.some(row => row.owner === null)) return no("unknown");
+    if (e.value.truncated || e.coverage.total !== rows.length || rows.some(row => row.owner === null)) return no("eligibility-unknown");
     return no("not-holder");
   } catch {
     // Source failures cannot be converted into a known zero balance.

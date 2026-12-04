@@ -9,6 +9,7 @@ import { MessagingService } from "./service.js";
 import type { MessageModerationPort, MessagingRecord } from "./types.js";
 
 export interface MessagingBackendOptions extends GateConfig {
+  /** TODO(Q05): explicit local retention window, not an approved legal schedule. */
   readonly retentionSeconds: number;
   readonly windowSeconds: number;
   readonly accountMax: number;

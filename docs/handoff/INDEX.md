@@ -76,4 +76,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-50](wave3-50-harden-community-support.md) | 2026-12-04 | `77400ac` | 2,803 / 2,734 / 69 / 0 | None recorded |
 | [wave3-51](wave3-51-harden-evidence-market.md) | 2026-12-04 | `e1c7414` | 2,885 / 2,816 / 69 / 0 | None recorded |
 | [wave3-52](wave3-52-harden-paper-harness.md) | 2026-12-04 | `cb61edb` | 2,956 / 2,887 / 69 / 0 | None recorded |
-| [wave3-53](wave3-53-verify-ingest-read-paths.md) | 2026-12-04 | `Prompt: wave3-53` | 2,972 / 2,903 / 69 / 0 | STOP — Raydium original source comparison unverified-offline; layouts unqualified. |
+| [wave3-53](wave3-53-verify-ingest-read-paths.md) | 2026-12-04 | `632b133` | 2,972 / 2,903 / 69 / 0 | STOP — Raydium original source comparison unverified-offline; layouts unqualified. |
+| [wave3-54](wave3-54-verify-social-privacy.md) | 2026-12-04 | `Prompt: wave3-54` | 2,988 / 2,919 / 69 / 0 | STOP — Q04 identity/link/media and abuse policy; Q05 discovery/retention/deletion policy unresolved. |

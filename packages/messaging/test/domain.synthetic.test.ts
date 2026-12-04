@@ -86,14 +86,14 @@ test("project and channel creation is creator-scoped; gate checked on join, read
   const room = s.createRoom(owner, input);
   const scope = { kind: "room", id: room.id } as const;
   s.setMembership(owner, room.id, bob.principalId, true);
-  f.setGate({ eligible: false, reason: "unknown" });
-  assert.deepEqual(s.eligibility(bob, room.id), { eligible: false, reason: "unknown" });
+  f.setGate({ eligible: false, reason: "eligibility-unknown" });
+  assert.deepEqual(s.eligibility(bob, room.id), { eligible: false, reason: "eligibility-unknown" });
   assert.throws(() => s.setMembership(bob, room.id, bob.principalId, true), MessagingDenied);
   f.setGate({ eligible: true, reason: "eligible" });
   s.setMembership(bob, room.id, bob.principalId, true);
   const m = s.send(bob, scope, "Eligible content");
-  f.setGate({ eligible: false, reason: "stale" });
-  assert.equal(s.eligibility(bob, room.id).reason, "stale");
+  f.setGate({ eligible: false, reason: "eligibility-unknown" });
+  assert.equal(s.eligibility(bob, room.id).reason, "eligibility-unknown");
   assert.throws(() => s.messages(bob, scope), MessagingDenied);
   assert.throws(() => s.events(bob, scope), MessagingDenied);
   assert.throws(() => s.send(bob, scope, "Stale access"), MessagingDenied);
@@ -366,4 +366,102 @@ test("edit undo charges the edit budget, respects current link policy and never 
   f.move(10);
   assert.throws(() => s.revertEdit(alice, scope, m.id, 1), MessagingDenied);
   assert.equal(s.messages(bob, scope).items[0].state, "expired");
+});
+
+
+test("current DM block persists after replay", () => {
+  const f = setup(), s = f.service;
+  const request = s.request(alice, bob.principalId);
+  assert.deepEqual(s.conversations(alice), []);
+  s.decideRequest(bob, request.id, "accepted", "synthetic-dm");
+  const scope = { kind: "dm", id: "synthetic-dm" } as const;
+  const message = s.send(alice, scope, "Synthetic consensual message");
+  const visible = s.messages(bob, scope, { limit: 1 });
+  assert.deepEqual(visible.items, [message]);
+  f.relation(alice, bob, "blocked");
+  const before = f.repo.all().length;
+  for (const reopened of [s, f.make()]) {
+    for (const who of [alice, bob]) {
+      assert.deepEqual(reopened.conversations(who), []);
+      assert.throws(() => reopened.messages(who, scope), MessagingDenied);
+      assert.throws(() => reopened.events(who, scope), MessagingDenied);
+      assert.throws(() => reopened.send(who, scope, "No current consent"), MessagingDenied);
+    }
+    assert.throws(() => reopened.edit(alice, scope, message.id, "Changed"), MessagingDenied);
+    assert.equal(f.moderation.reportTarget(bob, message.id), null);
+  }
+  assert.equal(f.repo.all().length, before);
+});
+
+test("request budget persists across rotation and replay", () => {
+  const f = setup({ accountMax: 3, requestMax: 1 });
+  const request = f.service.request(alice, bob.principalId);
+  assert.equal(request.state, "pending");
+  assert.equal(Object.hasOwn(request, "content"), false);
+  const rotated = fixture.actor("alice", false, "synthetic-rotation");
+  const reopened = f.make();
+  const before = f.repo.all().length;
+  assert.throws(() => reopened.request(rotated, carol.principalId), MessagingRateLimited);
+  assert.equal(f.repo.all().length, before);
+  assert.equal(reopened.request(bob, carol.principalId).state, "pending");
+  f.move(10);
+  assert.equal(reopened.request(rotated, carol.principalId).state, "pending");
+});
+
+test("retained tombstones suppress historical event positions and payloads on replay", () => {
+  const f = setup(), s = f.service, scope = createGroup(s);
+  const older = s.send(bob, scope, "Still active");
+  f.move(1);
+  const withdrawn = s.send(alice, scope, "Private original");
+  s.edit(alice, scope, withdrawn.id, "Private edit");
+  const before = s.events(bob, scope, { limit: 1 });
+  assert.equal(before.items[0].kind, "edited");
+  assert.ok(before.nextCursor);
+  s.setDeleted(alice, scope, withdrawn.id, true);
+  for (const reopened of [s, f.make()]) {
+    const expected = reopened.events(bob, scope).items;
+    assert.deepEqual(expected.map(e => [e.messageId, e.kind]), [[withdrawn.id, "deleted"], [older.id, "sent"]]);
+    assert.deepEqual(reopened.events(bob, scope, { after: before.nextCursor }).items, expected);
+    const first = reopened.events(bob, scope, { limit: 1 });
+    assert.ok(first.nextCursor);
+    const last = reopened.events(bob, scope, { after: first.nextCursor, limit: 1 });
+    assert.equal(last.items[0].messageId, older.id);
+    assert.equal(last.nextCursor, undefined);
+    const messages = reopened.messages(bob, scope).items;
+    assert.equal(messages[0].state, "deleted");
+    assert.ok(!Object.hasOwn(messages[0], "content"));
+    assert.equal(f.moderation.reportedMessage(withdrawn.id, messages[0].revision), null);
+  }
+
+  // The previously configured immutable deadline, not an edit or a reopen,
+  // determines expiry for both the active and withdrawn message.
+  f.move(20);
+  for (const reopened of [s, f.make()]) {
+    const events = reopened.events(bob, scope);
+    assert.equal(events.items.length, 2);
+    assert.ok(events.items.every(e => e.kind === "expired" && !Object.hasOwn(e, "content")));
+    const messages = reopened.messages(bob, scope);
+    assert.equal(messages.items.length, 2);
+    assert.ok(messages.items.every(m => m.state === "expired" && !Object.hasOwn(m, "content")));
+    assert.equal(f.moderation.reportedMessage(withdrawn.id, messages.items[0].revision), null);
+  }
+});
+
+test("default conservative messaging admission keeps link and media policy pending", () => {
+  const f = setup({ allowedHosts: [] });
+  const scope = createGroup(f.service);
+  const before = f.repo.all().length;
+  for (const text of ["Please visit https://example.invalid", "[synthetic link](https://example.invalid)", "<img>"]) {
+    assert.throws(() => f.service.send(alice, scope, text), MessagingInputError);
+  }
+  assert.equal(f.repo.all().length, before);
+  const plain = f.service.send(alice, scope, "Synthetic text only");
+  assert.deepEqual(plain.content, [{ kind: "text", text: "Synthetic text only" }]);
+
+  // Explicit local hosts admit typed, exact-host links only, not raw URLs.
+  const configured = setup();
+  const configuredScope = createGroup(configured.service);
+  assert.throws(() => configured.service.send(alice, configuredScope, "Visit https://example.invalid"), MessagingInputError);
+  const linked = configured.service.send(alice, configuredScope, "[fixture](https://synthetic.example/read)");
+  assert.deepEqual(linked.content, [{ kind: "link", text: "fixture", href: "https://synthetic.example/read" }]);
 });

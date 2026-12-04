@@ -75,8 +75,8 @@ export const socialSchemas: Record<string, WireSchema> = {
     updatedAt: nonnegative }),
   RoomEligibility: union(
     obj({ eligible: literal(true), reason: literal("eligible") }),
-    obj({ eligible: literal(false), reason: choices("project-grant-required", "unknown", "unavailable",
-      "stale", "not-holder", "not-subscribed") }),
+    obj({ eligible: literal(false), reason: choices("project-grant-required", "eligibility-unknown", "unavailable",
+      "not-holder", "not-subscribed") }),
   ),
   MessageConversation: obj({ id: str, participants: { ...array(str), description: "The two conversation participants." },
     origin: choices("friends", "request"), createdAt: nonnegative }),

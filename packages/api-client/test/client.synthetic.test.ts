@@ -79,3 +79,13 @@ test("JSON schema validator rejects missing shape, numeric amounts, malformed ab
 test.todo("FRONTIER-WORK F3: quote-specific consent remains unavailable to the client");
 test.todo("FRONTIER-WORK F5: authoritative claims remain unavailable to the client");
 test.todo("FRONTIER-WORK F9: independent wallet authority remains out of the client");
+
+test("room eligibility response preserves explicit unknown denial", async () => {
+  const denied = { eligible: false, reason: "eligibility-unknown" } as const;
+  const client = new BarkApiClient(fixture.origin, async () => new Response(JSON.stringify(denied), {
+    status: 200, headers: { "content-type": "application/json" },
+  }));
+  assert.deepEqual(await client.request("GET /social/rooms/:roomId/eligibility", {
+    params: { roomId: "synthetic-room" },
+  }), denied);
+});

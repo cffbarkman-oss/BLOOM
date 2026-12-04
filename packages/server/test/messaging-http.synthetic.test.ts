@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
 import { hashKey, KeyStore, type ApiKey, type Scope } from "@bark/auth";
-import { type ApiError } from "@bark/api";
+import { MESSAGING_ROUTES, SOCIAL_ROUTES, type ApiError } from "@bark/api";
 import { SocialBackend } from "@bark/community";
 import { MessagingBackend, type MessagingBackendOptions } from "@bark/messaging";
 import { FileEventStore } from "@bark/runner";
@@ -197,7 +197,7 @@ test("project chat grants and unknown evidence produce explicit ineligibility in
     const path = roomPath(room);
     check(await h.post(path + "/memberships/" + principal("member"), "owner", { active: true }), 200);
     const state = check(await h.get(path + "/eligibility", "member"), 200);
-    assert.deepEqual(state, { eligible: false, reason: kind === "project" ? "project-grant-required" : "unknown" });
+    assert.deepEqual(state, { eligible: false, reason: kind === "project" ? "project-grant-required" : "eligibility-unknown" });
     check(await h.post(path + "/memberships/" + principal("member"), "member", { active: true }), 403);
     check(await h.get(path + "/messages", "member"), 403);
   }
@@ -259,6 +259,19 @@ test("nonfriend requests carry no chat content and require recipient decision", 
   assert.equal(includes(check(await h.get(dm + "/messages", "member"), 200), message), true);
   assert.equal(includes(check(await h.get("/social/dm/conversations", "stranger"), 200), conversations[0]!.id), false);
   check(await h.post(decision, "member", { decision: "declined" }), 403);
+});
+
+test("current social block closes existing friend DM reads and sends", async t => {
+  const h = fixture(t);
+  const path = dmPath(await h.beginDM());
+  check(await h.post(path + "/messages/send", "member", { text: "Synthetic prior message" }), 200);
+  check(await h.post("/social/preferences/" + principal("member"), "owner", { kind: "block", enabled: true }), 200);
+  for (const author of ["member", "owner"] as const) {
+    check(await h.get(path + "/messages", author), 403, "unauthorized");
+    check(await h.get(path + "/events", author), 403, "unauthorized");
+    assert.deepEqual(check(await h.get("/social/dm/conversations", author), 200), []);
+    check(await h.post(path + "/messages/send", author, { text: "Synthetic message" }), 403, "unauthorized");
+  }
 });
 
 test("staff cannot read DM content until a scoped participant report; appeals restore permitted visibility", async t => {
@@ -329,6 +342,27 @@ test("HTTP maps domain account, room and stricter request limits to 429 independ
   check(await h.post(secondRoom + "/messages/send", "owner", { text: "Synthetic third charged write" }), 200);
   const thirdRoom = roomPath(await h.group());
   check(await h.post(thirdRoom + "/messages/send", "rotated", { text: "Synthetic over account budget" }), 429, "rate_limited");
+});
+
+test("all social writes use principal route windows", async t => {
+  const h = fixture(t);
+  // An incomplete ordinary request is sufficient to verify quota selection:
+  // no domain state, idempotency reservation, or load generation is required.
+  for (const route of [...SOCIAL_ROUTES, ...MESSAGING_ROUTES].filter(route => route.method === "POST")) {
+    assert.equal(route.socialScope, "read+social-write", route.path);
+    assert.equal(route.idempotencyRequired, true, route.path);
+    const path = (suffix: string) => route.path.replace(/:[a-zA-Z]+/g, "synthetic-" + suffix);
+    const { max, windowSeconds } = route.rateLimit;
+    const expected = (response: Reply, remaining: number, resetAt: number) => {
+      check(response, 400, "bad_request");
+      assert.equal(response.headers["RateLimit-Limit"], String(max), route.path);
+      assert.equal(response.headers["RateLimit-Remaining"], String(remaining), route.path);
+      assert.equal(response.headers["RateLimit-Reset"], String(resetAt), route.path);
+    };
+    expected(await h.post(path("first"), "owner", undefined), max - 1, NOW + windowSeconds);
+    expected(await h.post(path("second"), "rotated", undefined), max - 2, NOW + windowSeconds);
+    expected(await h.post(path("first"), "member", undefined), max - 1, NOW + windowSeconds);
+  }
 });
 
 test("messaging rechecks current host binding after body input before effects", async t => {

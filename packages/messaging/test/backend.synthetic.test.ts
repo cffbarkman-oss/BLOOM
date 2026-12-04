@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { SocialBackend, type CommunityIdentity } from "@bark/community";
+import { SocialBackend, type CommunityIdentity, type SubscriptionStatus } from "@bark/community";
 import { holderDistribution, type ProjectionObservation, type HolderDistributionSnapshot } from "@bark/evidence";
 import { MessagingBackend, messagingReleaseStatus, type MessagingBackendOptions } from "../src/backend.js";
 
@@ -55,7 +55,7 @@ test("composed holder room rechecks snapshot freshness and never uses self-decla
   social.service.setWallet(bob, f.ownerId, true);
   const room = service.createRoom(alice, { kind: "holder-gated", title: "synthetic holders", projectId: f.projectId, assetId: f.assetId });
   service.setMembership(alice, room.id, bob.principalId, true);
-  assert.deepEqual(service.eligibility(bob, room.id), { eligible: false, reason: "unknown" });
+  assert.deepEqual(service.eligibility(bob, room.id), { eligible: false, reason: "eligibility-unknown" });
   assert.throws(() => service.setMembership(bob, room.id, bob.principalId, true));
   provideBinding = true;
   assert.deepEqual(service.eligibility(bob, room.id), { eligible: true, reason: "eligible" });
@@ -63,11 +63,54 @@ test("composed holder room rechecks snapshot freshness and never uses self-decla
   const scope = { kind: "room", id: room.id } as const;
   service.send(bob, scope, "synthetic holder message");
   assert.equal(service.messages(bob, scope).items.length, 1);
+  provideBinding = false;
+  assert.deepEqual(service.eligibility(bob, room.id), { eligible: false, reason: "eligibility-unknown" });
+  assert.throws(() => service.messages(bob, scope));
+  assert.throws(() => service.events(bob, scope));
+  assert.throws(() => service.send(bob, scope, "No current evidence"));
+  provideBinding = true;
   now += 11;
-  assert.deepEqual(service.eligibility(bob, room.id), { eligible: false, reason: "stale" });
+  assert.deepEqual(service.eligibility(bob, room.id), { eligible: false, reason: "eligibility-unknown" });
   assert.throws(() => service.messages(bob, scope));
   assert.throws(() => service.events(bob, scope));
   assert.throws(() => service.send(bob, scope, "stale access"));
+});
+
+test("tier channel eligibility is required on every content access, including existing membership", () => {
+  let now: number = f.at;
+  const social = setup(() => now);
+  let current: SubscriptionStatus | null = null;
+  const backend = MessagingBackend.memory(social, () => now, { ...config, ports: { subscription: () => current } });
+  const { service } = backend;
+  const room = service.createRoom(alice, {
+    kind: "tier-gated", title: "Synthetic subscribers", projectId: f.projectId,
+  });
+  const scope = { kind: "room", id: room.id } as const;
+  service.setMembership(alice, room.id, bob.principalId, true);
+  assert.deepEqual(service.eligibility(bob, room.id), { eligible: false, reason: "eligibility-unknown" });
+  assert.throws(() => service.setMembership(bob, room.id, bob.principalId, true));
+  const observed: SubscriptionStatus = {
+    kind: "subscription-status", principalId: bob.principalId,
+    observation: { state: "observed", evidenceReference: "synthetic-tier-evidence", observedAt: f.at, status: "subscribed" },
+  };
+  current = observed;
+  service.setMembership(bob, room.id, bob.principalId, true);
+  assert.equal(service.eligibility(bob, room.id).eligible, true);
+  const message = service.send(bob, scope, "Synthetic tier message");
+  current = null;
+  assert.deepEqual(service.eligibility(bob, room.id), { eligible: false, reason: "eligibility-unknown" });
+  assert.throws(() => service.messages(bob, scope));
+  assert.throws(() => service.events(bob, scope));
+  assert.throws(() => service.edit(bob, scope, message.id, "No current evidence"));
+  current = observed;
+  now += config.subscriptionFreshnessSeconds + 1;
+  assert.deepEqual(service.eligibility(bob, room.id), { eligible: false, reason: "eligibility-unknown" });
+  assert.throws(() => service.messages(bob, scope));
+  assert.throws(() => service.events(bob, scope));
+  assert.throws(() => service.send(bob, scope, "Stale tier"));
+  // Privacy withdrawal still works when access is lost.
+  service.setDeleted(bob, scope, message.id, true);
+  assert.throws(() => service.setDeleted(bob, scope, message.id, false));
 });
 
 test("composed DM uses live social friendship and bilateral blocks across file reopen", () => {

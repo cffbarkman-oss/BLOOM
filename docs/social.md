@@ -8,7 +8,8 @@ post into an eligible room; a social follow, friendship, evidence reference
 or moderation action does not grant room access. See the separate
 [rooms and direct messaging backend](social-messaging.md) for scoped local
 DMs and channels. No delivery, notifications, UI, real-time transport,
-or money-moving capabilities.
+or money-moving capabilities. See [the social threat review](social-threats.md)
+for privacy/abuse invariants and unresolved Q04/Q05 decisions.
 
 ## Identity and disclosure
 
@@ -25,7 +26,10 @@ this configured local scaffold, not permission to publish on the internet.
 
 - Profiles have a case-insensitive unique canonical ASCII handle, display
   name, structured sanitized bio, explicit allowlisted HTTPS links and
-  owner-controlled privacy. Profile visibility and post visibility each
+  owner-controlled privacy. New display names use conservative printable
+  ASCII pending Q04 Unicode and impersonation policy. Display names are
+  neither unique nor evidence of identity; the stable principal and
+  canonical handle are separate. Profile visibility and post visibility each
   default to private. Translation and transcription settings default to
   off and require explicit opt-in; these processing settings are owner-only
   and no processor is invoked.
@@ -49,8 +53,10 @@ this configured local scaffold, not permission to publish on the internet.
 - Markup and links use the existing community sanitizer and exact ASCII
   HTTPS allowlist; default allowlist is empty. The optional local host
   allowlist means structurally admissible only, not checked destination,
-  safety, identity or legal clearance (Q04/Q05). No auto-link, external
-  embed, external fetch or HTML output. Length and list bounds are local
+  safety, identity or legal clearance (Q04/Q05). The conservative content
+  decision holds URL-like text even with a configured allowlist; only
+  explicit typed links checked against that allowlist can be admitted.
+  No auto-link, external embed, external fetch or HTML output. Length and list bounds are local
   conservative structural limits, not final product policy.
 
 ## Visibility, relationships and pull queries
@@ -92,11 +98,19 @@ newest first; edits do not move the position. Cursors reuse
 and a scope derived from viewer, feed type and target. Malformed or
 wrong-scope cursors are denied; a valid stale position restarts the list.
 New posts ahead of a current cursor do not shift its next page. These
-are current-view positions, not immutable snapshots.
+are current-view positions, not immutable snapshots. Retention and
+owner deletion/erasure are TODO(Q05); reversible moderation removal
+is not physical deletion. Normal read projections exclude removed posts
+before paging; private owner history remains an audit record.
 
 Post edits retain immutable post id, author, kind and target. Each
 revision is append-only and can change text, evidence references and
-visibility. Normal reads expose the latest eligible revision only. Owner
+visibility. Normal reads expose the latest eligible revision only.
+Historical profile and post data is structurally validated on replay;
+current reads hold presentation text and links outside the current local
+admission rules rather than treating old admission as current approval.
+Owners can submit corrected profiles/posts (including removing old
+links); owner-only post history and consent ownership remain available. Owner
 history is a separate scoped read, including hidden originals' structured
 revisions for accountability; no other user receives that history.
 
@@ -160,6 +174,10 @@ trusted host social-write grant and one `Idempotency-Key`. Neither
 `admin` nor `trade` implies a social grant. The adapter denies absent
 configuration, binds each request without trusting caller-supplied actors,
 rechecks binding after body read, and sets `Cache-Control: no-store`.
+Every write consumes the existing matched route window for the bound
+stable principal before body input, including idempotent replays. An
+unbound verified credential has a separate fallback quota namespace.
+The [shared process ceiling](rate-limits.md) is unchanged.
 Mutation idempotency namespaces are stable-principal-scoped and distinct
 from other route families, with exact request fingerprints. Successful
 replay returns only a minimal acknowledgement (and where applicable a

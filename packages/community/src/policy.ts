@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { validateAllowedHosts } from "./sanitize.js";
-import type { CommunityPost } from "./types.js";
+import type { CommunityPost, MarkupNode } from "./types.js";
 
 /** Local pilot limits, not final product policy. Length is UTF-16 code units. */
 export interface ChatPolicy {
@@ -90,12 +90,18 @@ export interface ContentPolicy {
   decide(post: CommunityPost): ContentDecision;
 }
 
-/** No claims of safety; URL-like text and clickable links need an explicit future policy. */
+/** No claims of safety; URL-like text and clickable links need an explicit
+ * future policy. The local structured-link exception requires prior exact
+ * host sanitization and is not an exception for URL-like text. */
+export function conservativeContentDecision(content: readonly MarkupNode[], allowStructuredLinks = false): ContentDecision {
+  if (content.some(node => (node.kind === "link" && !allowStructuredLinks) || /(?:https?:\/\/|www\.)/i.test(node.text))) {
+    return { decision: "hold", reasons: ["Q04 link safety unavailable"] };
+  }
+  return { decision: "allow", reasons: ["structural admission only; Q04 content safety and identity not evaluated"] };
+}
+
 export const conservativeContentPolicy: ContentPolicy = Object.freeze({
   decide(post: CommunityPost): ContentDecision {
-    if (post.content.some(node => node.kind === "link" || /(?:https?:\/\/|www\.)/i.test(node.text))) {
-      return { decision: "hold", reasons: ["Q04 link safety unavailable"] };
-    }
-    return { decision: "allow", reasons: ["structural admission only; Q04 content safety and identity not evaluated"] };
+    return conservativeContentDecision(post.content);
   },
 });

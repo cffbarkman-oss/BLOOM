@@ -6,7 +6,7 @@ Caller/route quotas sit below a separate process-wide safety ceiling.
 | --- | --- |
 | all requests | one process-wide safety ceiling, 6,000 per minute |
 | anonymous | one shared counter per route, sized by the route's `rateLimit` |
-| authenticated | **its own** counter per key and route, sized by the route's `rateLimit` |
+| authenticated | **its own** counter per key and route, sized by the route's `rateLimit`; social routes use the stable bound principal |
 
 ---
 
@@ -19,6 +19,14 @@ The route table defines each window: for example, `/health` allows 600 per minut
 the shared public trade-history quota. For gated routes, quotas are per verified key ID; missing
 or rejected credentials use the anonymous route budget. Unmatched requests share a fallback window
 of 120 per minute. Route parameters do not create new quotas.
+
+The optional social and messaging adapter uses the same route table;
+every social POST is charged to the validated bound stable principal
+before body input or idempotency reservation, including retries. A verified
+credential without a valid binding uses a separate credential-scoped
+fallback, not a principal quota. Rotation of credentials preserves
+a bound principal's budget. No new quota sizes or production abuse
+policy are inferred.
 
 The higher safety ceiling counts all requests, including refused ones, and can limit any caller
 when reached.

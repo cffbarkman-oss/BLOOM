@@ -465,11 +465,20 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
     const verify = () => parsed?.ok ? keys?.verify(parsed.key, { now, requiredScope: "read" }) : undefined;
     const verified = verify();
     let binding: SocialPrincipalBinding | null = null;
+    let principalId: string | null = null;
     let bindingFailed = false;
     if (verified?.ok && options) {
-      try { binding = options.bind(verified.key.id); } catch { bindingFailed = true; }
+      try {
+        binding = options.bind(verified.key.id);
+        if (binding !== null) principalId = identifier(binding.principalId);
+      } catch { bindingFailed = true; }
     }
-    const quota = consumeWindow(match, binding?.principalId ?? (verified?.ok ? verified.key.id : null), now);
+    // Charge the matched route's configured window before awaiting input or
+    // reserving a mutation. Stable principal budgets survive key rotation;
+    // the verified-but-unbound fallback is a different identity namespace.
+    const quotaSubject = principalId !== null ? JSON.stringify(["principal", principalId]) :
+      verified?.ok ? JSON.stringify(["credential", verified.key.id]) : null;
+    const quota = consumeWindow(match, quotaSubject, now);
     const headers = { ...rateLimitHeaders(quota), "cache-control": "no-store" };
     const reply: Reply = (status, body) => ({ status, body, headers });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
@@ -506,8 +515,7 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
       const messaging = options.messaging;
       if (messagingRoute && (!(messaging instanceof MessagingBackend) || messaging.social !== options.backend))
         return error(501, "not_implemented", "messaging service is not configured");
-      if (!binding || (write && binding.canWrite !== true)) return forbidden();
-      const principalId = identifier(binding.principalId);
+      if (!binding || principalId === null || (write && binding.canWrite !== true)) return forbidden();
       if (!Array.isArray(binding.roles)) return failure();
       const { body, hasBody } = await readBody(req);
       if (write !== hasBody) return failure("bad_request");
