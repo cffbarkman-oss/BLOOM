@@ -1,5 +1,7 @@
 # Resume checkpoint, round 192
 
+> **Historical snapshot — superseded for current project status:** see the [state of the project](../state-of-the-project.md). Original observations and counts below are retained.
+
 **Last updated 2026-11-23, round 192 of 200.** Nothing depends on a conversation; this file plus the repository is
 the state.
 

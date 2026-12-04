@@ -1,5 +1,7 @@
 # Final report: what this repository reconstructs, and what it does not
 
+> **Historical snapshot — superseded for current project status:** see the [state of the project](../state-of-the-project.md). Original observations and counts below are retained.
+
 **Confidence:** OBSERVED (state of the repository at round 197). Every claim here has a gate or a doc behind it.
 
 This project set out to reconstruct how twenty-one Solana trading products work and to rebuild their features in

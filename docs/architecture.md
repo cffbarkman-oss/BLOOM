@@ -1,5 +1,79 @@
 # Shipping this into Bark
 
+> Wave-2 update: the original integration sketch and suggested next steps below are historical.
+> Superseded for current package boundaries and project status by the [workspace package graph](#current-workspace-package-graph),
+> [package index](package-index.md), and [state of the project](state-of-the-project.md).
+
+## Current workspace package graph
+
+<!-- workspace-graph:start -->
+
+Generated from `packages/*/package.json` by `node scripts/arch-graph.mjs --write`.
+CI checks this graph with `--check`.
+Read each row as directed edges from the package on the left to its direct workspace
+dependencies on the right; a dash means no edges in that manifest field. All workspace
+packages are included, even if they have no edges. The root workspace container and
+external dependencies are not nodes; see [development dependencies](dev-dependencies.md)
+for the external inventory. Development edges are distinct from runtime dependencies.
+This is a package graph, not a runtime call graph or production-readiness claim.
+
+| Workspace package | Dependencies | Optional dependencies | Peer dependencies | Dev dependencies |
+| --- | --- | --- | --- | --- |
+| [@bark/alerts](../packages/alerts/package.json) | — | — | — | — |
+| [@bark/api](../packages/api/package.json) | — | — | — | — |
+| [@bark/api-client](../packages/api-client/package.json) | — | — | — | — |
+| [@bark/auth](../packages/auth/package.json) | — | — | — | — |
+| [@bark/authenticity](../packages/authenticity/package.json) | [@bark/txbuilder](../packages/txbuilder/package.json) | — | — | — |
+| [@bark/bags](../packages/bags/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/chart](../packages/chart/package.json) | [@bark/launch](../packages/launch/package.json) | — | — | — |
+| [@bark/cli](../packages/cli/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/chart](../packages/chart/package.json), [@bark/eval](../packages/eval/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/harness](../packages/harness/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/pumpfun](../packages/pumpfun/package.json), [@bark/pumpswap](../packages/pumpswap/package.json), [@bark/runner](../packages/runner/package.json), [@bark/series](../packages/series/package.json), [@bark/solana](../packages/solana/package.json), [@bark/stream](../packages/stream/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/venues](../packages/venues/package.json) | — | — | — |
+| [@bark/community](../packages/community/package.json) | [@bark/api](../packages/api/package.json), [@bark/project](../packages/project/package.json) | — | — | [@bark/auth](../packages/auth/package.json), [@bark/stream](../packages/stream/package.json) |
+| [@bark/costs](../packages/costs/package.json) | [@bark/embedded](../packages/embedded/package.json) | — | — | — |
+| [@bark/curve](../packages/curve/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | — |
+| [@bark/embed](../packages/embed/package.json) | — | — | — | — |
+| [@bark/embedded](../packages/embedded/package.json) | — | — | — | — |
+| [@bark/eval](../packages/eval/package.json) | [@bark/stream](../packages/stream/package.json) | — | — | — |
+| [@bark/evidence](../packages/evidence/package.json) | — | — | — | [@bark/eval](../packages/eval/package.json), [@bark/labels](../packages/labels/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/tokenpage](../packages/tokenpage/package.json) |
+| [@bark/execution](../packages/execution/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/frontier](../packages/frontier/package.json) | — | — | — | — |
+| [@bark/harness](../packages/harness/package.json) | — | — | — | [@bark/api](../packages/api/package.json), [@bark/community](../packages/community/package.json), [@bark/curve](../packages/curve/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/paper](../packages/paper/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json), [@bark/runner](../packages/runner/package.json), [@bark/server](../packages/server/package.json), [@bark/support](../packages/support/package.json) |
+| [@bark/indexer](../packages/indexer/package.json) | [@bark/stream](../packages/stream/package.json) | — | — | — |
+| [@bark/integration](../packages/integration/package.json) | [@bark/authenticity](../packages/authenticity/package.json), [@bark/bags](../packages/bags/package.json), [@bark/chart](../packages/chart/package.json), [@bark/indexer](../packages/indexer/package.json), [@bark/labels](../packages/labels/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/orders](../packages/orders/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/pumpfun](../packages/pumpfun/package.json), [@bark/pumpswap](../packages/pumpswap/package.json), [@bark/runner](../packages/runner/package.json), [@bark/solana](../packages/solana/package.json), [@bark/stream](../packages/stream/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/txbuilder](../packages/txbuilder/package.json), [@bark/venues](../packages/venues/package.json) | — | — | [@bark/api](../packages/api/package.json), [@bark/api-client](../packages/api-client/package.json), [@bark/auth](../packages/auth/package.json), [@bark/community](../packages/community/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/messaging](../packages/messaging/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json), [@bark/rpc](../packages/rpc/package.json), [@bark/server](../packages/server/package.json), [@bark/support](../packages/support/package.json) |
+| [@bark/labels](../packages/labels/package.json) | [@bark/telemetry](../packages/telemetry/package.json) | — | — | — |
+| [@bark/launch](../packages/launch/package.json) | — | — | — | — |
+| [@bark/ledger](../packages/ledger/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/launch](../packages/launch/package.json), [@bark/project](../packages/project/package.json), [@bark/rewards](../packages/rewards/package.json) |
+| [@bark/lifecycle](../packages/lifecycle/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/project](../packages/project/package.json) |
+| [@bark/market](../packages/market/package.json) | — | — | — | [@bark/api](../packages/api/package.json), [@bark/chart](../packages/chart/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/venues](../packages/venues/package.json) |
+| [@bark/market-intel](../packages/market-intel/package.json) | [@bark/solana](../packages/solana/package.json), [@bark/stream](../packages/stream/package.json) | — | — | — |
+| [@bark/messaging](../packages/messaging/package.json) | [@bark/api](../packages/api/package.json), [@bark/community](../packages/community/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
+| [@bark/orderentry](../packages/orderentry/package.json) | — | — | — | — |
+| [@bark/orders](../packages/orders/package.json) | — | — | — | — |
+| [@bark/paper](../packages/paper/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/execution](../packages/execution/package.json), [@bark/orderentry](../packages/orderentry/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/project](../packages/project/package.json), [@bark/rewards](../packages/rewards/package.json) |
+| [@bark/pnl](../packages/pnl/package.json) | — | — | — | — |
+| [@bark/project](../packages/project/package.json) | — | — | — | — |
+| [@bark/projection](../packages/projection/package.json) | [@bark/api](../packages/api/package.json), [@bark/bags](../packages/bags/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/pumpfun](../packages/pumpfun/package.json), [@bark/pumpswap](../packages/pumpswap/package.json), [@bark/rpc](../packages/rpc/package.json), [@bark/runner](../packages/runner/package.json), [@bark/stream](../packages/stream/package.json), [@bark/telemetry](../packages/telemetry/package.json), [@bark/venues](../packages/venues/package.json) | — | — | [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/project](../packages/project/package.json), [@bark/solana](../packages/solana/package.json) |
+| [@bark/pumpfun](../packages/pumpfun/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/pumpswap](../packages/pumpswap/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/quote](../packages/quote/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/execution](../packages/execution/package.json), [@bark/orderentry](../packages/orderentry/package.json) |
+| [@bark/rewards](../packages/rewards/package.json) | — | — | — | — |
+| [@bark/rpc](../packages/rpc/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/runner](../packages/runner/package.json) | [@bark/chart](../packages/chart/package.json), [@bark/indexer](../packages/indexer/package.json), [@bark/stream](../packages/stream/package.json), [@bark/telemetry](../packages/telemetry/package.json), [@bark/tokenpage](../packages/tokenpage/package.json) | — | — | — |
+| [@bark/series](../packages/series/package.json) | — | — | — | — |
+| [@bark/server](../packages/server/package.json) | [@bark/api](../packages/api/package.json), [@bark/auth](../packages/auth/package.json), [@bark/chart](../packages/chart/package.json), [@bark/community](../packages/community/package.json), [@bark/execution](../packages/execution/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/labels](../packages/labels/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/messaging](../packages/messaging/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/runner](../packages/runner/package.json), [@bark/stream](../packages/stream/package.json), [@bark/telemetry](../packages/telemetry/package.json), [@bark/tokenpage](../packages/tokenpage/package.json) | — | — | [@bark/evidence](../packages/evidence/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json) |
+| [@bark/simulate](../packages/simulate/package.json) | — | — | — | — |
+| [@bark/solana](../packages/solana/package.json) | — | — | — | — |
+| [@bark/stream](../packages/stream/package.json) | [@bark/chart](../packages/chart/package.json) | — | — | — |
+| [@bark/support](../packages/support/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/project](../packages/project/package.json) | — | — | [@bark/community](../packages/community/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/quote](../packages/quote/package.json) |
+| [@bark/telemetry](../packages/telemetry/package.json) | [@bark/api](../packages/api/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
+| [@bark/tokenpage](../packages/tokenpage/package.json) | [@bark/chart](../packages/chart/package.json) | — | — | — |
+| [@bark/txbuilder](../packages/txbuilder/package.json) | — | — | — | — |
+| [@bark/venues](../packages/venues/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/wallet](../packages/wallet/package.json) | — | — | — | — |
+
+<!-- workspace-graph:end -->
+
+---
+
 ## The short version
 
 Vendor the four packages into Bark's monorepo, keep the package boundaries, and keep the rule

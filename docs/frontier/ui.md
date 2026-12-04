@@ -628,7 +628,7 @@ Testing execution design:
 
 ### Local sources (rechecked 2026-12-04)
 
-- Supplied `/home/bark/code/recon-prompts/{FRONTIER-WORK,BLOCKING-QUESTIONS,README}.md` and numbered 00–13 prompts. Vision file reference missing (UI-01). Prompt tags and requirements override older design/recon references.
+- Supplied `bark-research:recon-prompts/{FRONTIER-WORK,BLOCKING-QUESTIONS,README}.md` and numbered 00–13 prompts. Vision file reference missing (UI-01). Prompt tags and requirements override older design/recon references.
 - Current checkout `docs/frontier-design-2026-12` based on 23e37ad; `docs/http-api.md`, `docs/chart-contract.md`, `docs/chart-renderer.md`, `docs/wallet-standard.md`, `docs/recon/demo-ui.md`, `docs/package-index.md`, `packages/{api,server,chart,tokenpage,wallet,execution,orderentry,launch}` contracts. Related F3–F11 frontier documents in this directory. These are repo facts, not on-chain verification.
 - Read-only ref `origin/build/recon-goal-loop-2026-12` at `cedb5606f3715be51409a76dd9a05adecd55c925`: `docs/api-launchpad.md`, `docs/market.md`, `docs/{project-model,curve,quote,lifecycle,projection,ledger,community,support,evidence,paper}.md`, source paths/types in §4.2, route contracts, root package/lock/handoffs. The completed scaffold contains prompt 13; checked the manifest, handoff, mock-provider exports, domain package types, API/server routes, chart/tokenpage and paper/evidence/market contracts at this tip. See `docs/launchpad-harness.md` and `docs/handoff/13-harness-and-seed.md`; the handoff reports scaffold test results, not independent review. Recheck accepted ref before build.
 

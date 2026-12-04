@@ -716,7 +716,7 @@ All of the above are unresolved design/qualification decisions, not blockers to 
 
 ### Local inputs
 
-- `/home/bark/code/recon-prompts/FRONTIER-WORK.md` (F8, G7, F1–F7/F10/F15), `BLOCKING-QUESTIONS.md`, `README.md`; prompts 00–13 and their applicable scaffold/handoff contracts, reviewed 2026-12-03 UTC.
+- `bark-research:recon-prompts/FRONTIER-WORK.md` (F8, G7, F1–F7/F10/F15), `BLOCKING-QUESTIONS.md`, `README.md`; prompts 00–13 and their applicable scaffold/handoff contracts, reviewed 2026-12-03 UTC.
 - Original design input branch `docs/frontier-design-2026-12` at 0469b729c758d4c2a54ef3250db5785827ba68ff, based on 23e37ad; red-team start at 342cd90 (2026-12-04 UTC); recon-loop ref at cedb5606f3715be51409a76dd9a05adecd55c925 read with git show (no checkout, commit or push).
 - Earlier frontier docs named in §1; package files and reference docs cited in §4.1; recon `docs/handoff/00-hygiene-and-fixes.md` and prompt 00 IDL provenance, lifecycle/projection handoffs and stubs. Local license and lockfile. These provide Bark contracts and planning tags, not independent on-chain proof.
 

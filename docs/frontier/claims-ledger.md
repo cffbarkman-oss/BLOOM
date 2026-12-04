@@ -815,7 +815,7 @@ Nonblocking planning uncertainty (Q15/Q16): effort estimates and risk/likelihood
 
 ### Local design inputs rechecked 2026-12-04 (Stockholm; 2026-12-03 UTC)
 
-- `/home/bark/code/recon-prompts/FRONTIER-WORK.md` F5/G5; dependencies F1–F4, F6–F10, F13/F14/F15; `BLOCKING-QUESTIONS.md`; `README.md`.
+- `bark-research:recon-prompts/FRONTIER-WORK.md` F5/G5; dependencies F1–F4, F6–F10, F13/F14/F15; `BLOCKING-QUESTIONS.md`; `README.md`.
 - Prompts 01 (project domain), 02 (planning fee config), 03 (quote/consent), 04 (reconciliation), 05 (projection), 06 (ledger), 07 (API), 09 (support), 10 (evidence), 11 (marketplace separation), 12 (paper), 13 (harness); 00 and 08 for scope/related contracts. Read relevant types and local docs, not treated as authoritative external on-chain facts.
 - Docs worktree based on `23e37ada`: `packages/launch/src/{claims,fees,routes}.ts`, `packages/rewards/src/*` and manifests, `docs/{fee-routes,rewards,ledger-stability}.md`; companion `docs/frontier/{curve-engine-and-final-fill,fees-and-consent,reconciliation}.md`. Historical calculators are not F5 policy.
 - Recon branch `cedb5606f3715be51409a76dd9a05adecd55c925`, read by `git show`: package/file map in 4.1 (including the actual 07 API, 09 support, 10 evidence, 12 paper and 13 harness contracts), `config/ledger.json`, `packages/ledger/migrations/*`, `package-lock.json`, `docs/ledger.md`, relevant `docs/handoff/00…13` (all present). Local manifests verify listed workspace packages MIT 0.1.0. Handoff reports 7 ledger TODOs (not passing money-critical checks); no independent audit or funded readiness claimed. Full vision missing, OPEN F5-O1.

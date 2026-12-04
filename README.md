@@ -88,7 +88,9 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/wallet](packages/wallet) | Wallet Standard capability checks and wallet selection. | none |
 <!-- packages:end -->
 
-Full generated index, including which ranked item each package backs: [docs/package-index.md](docs/package-index.md).
+Full generated [package reference](docs/package-index.md), including public API and frontier markers.
+See the [workspace graph](docs/architecture.md), [handoff index](docs/handoff/INDEX.md) and
+[verification index](docs/verification.md) for dependency, implementation and test evidence.
 
 Also in the repo: a [competitive landscape](docs/competitors.md) built from the same observation
 rules - what bags.fm, Moonshot, Axiom and fomo actually run on, and what that implies for Bark -

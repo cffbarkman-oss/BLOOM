@@ -62,8 +62,8 @@
     },
     {
       "command": "node scripts/index.mjs --check",
-      "proves": "the generated package index, README package table and prose counts match the repository",
-      "fails": "a package or test added without regenerating docs"
+      "proves": "the package index includes current purposes, public API, registered frontier markers, manifest dependencies and source test counts; README and prose counts agree",
+      "fails": "a stale package section, README table or generated count"
     },
     {
       "command": "node scripts/counts.mjs --check",
@@ -74,6 +74,26 @@
       "command": "node scripts/frontier-todos.mjs --check",
       "proves": "every frontier marker names a known FRONTIER-WORK item and the generated source-location registry is current",
       "fails": "an untagged or unknown item, or a stale registry"
+    },
+    {
+      "command": "node scripts/handoff-index.mjs --check",
+      "proves": "the wave and hardening handoff index matches the recorded prompt metadata, test counts and known STOP notes",
+      "fails": "a stale or missing handoff index entry"
+    },
+    {
+      "command": "node scripts/arch-graph.mjs --check",
+      "proves": "the generated graph reflects workspace dependency declarations, including dependency scopes",
+      "fails": "a stale graph, unknown workspace dependency or malformed manifest"
+    },
+    {
+      "command": "node scripts/project-docs.mjs --check",
+      "proves": "the state document lists the recorded open audit residuals and money-moving deferrals; frontier references are portable and superseded snapshots are marked",
+      "fails": "a stale audit summary, machine-specific reference or absent historical header"
+    },
+    {
+      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs",
+      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs",
+      "fails": "a regression in a documentation generator or check mode"
     },
     {
       "command": "node scripts/migrations-check.mjs",
@@ -107,7 +127,7 @@
     },
     {
       "command": "node scripts/e2e.mjs --dry-run --check",
-      "proves": "eighteen end-to-end steps run and the step list has not shrunk",
+      "proves": "the pinned offline end-to-end steps run and the step list has not shrunk",
       "fails": "a step renamed, removed or replaced by a trivial one"
     },
     {
@@ -132,7 +152,7 @@
     },
     {
       "command": "node scripts/cli-check.mjs",
-      "proves": "eighteen CLI cases pass with the right exit codes and JSON keys",
+      "proves": "the CLI contract cases pass with the expected exit codes and JSON keys",
       "fails": "a command's contract changing"
     },
     {

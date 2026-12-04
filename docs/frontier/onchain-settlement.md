@@ -753,7 +753,7 @@ All OPEN items are release blocks in the relevant scope, not silently selected d
 
 ### Local inputs inspected
 
-- `/home/bark/code/recon-prompts/FRONTIER-WORK.md` F10 and dependencies/gates, `BLOCKING-QUESTIONS.md`, `README.md`; all prompt files 00–13 and relevant sibling frontier design contracts (especially F3/F4/F5/F9). Prompt 06 defines four classes, stubs, config and Option 2 strategy; prompt 13 defines harness scenarios. Checked 2026-12-03.
+- `bark-research:recon-prompts/FRONTIER-WORK.md` F10 and dependencies/gates, `BLOCKING-QUESTIONS.md`, `README.md`; all prompt files 00–13 and relevant sibling frontier design contracts (especially F3/F4/F5/F9). Prompt 06 defines four classes, stubs, config and Option 2 strategy; prompt 13 defines harness scenarios. Checked 2026-12-03.
 - Current worktree packages `launch`, `solana`, `execution`, `rewards` and relevant docs `claims.md`, `fee-routes.md`, `rewards.md`, `launch-write-path.md`, `simulation.md`; sibling frontier docs linked in section 4. Checked 2026-12-03. Repo docs are prior design/observations, not current official protocol verification.
 - Read-only git reference `origin/build/recon-goal-loop-2026-12` at `cedb5606f3715be51409a76dd9a05adecd55c925`, all 00–13 handoffs/packages, actual 06 ledger and 07 API stubs, 00 extracted IDL provenance and 13 harness. No build branch modification or claim of independently tested correctness. Checked 2026-12-03.
 

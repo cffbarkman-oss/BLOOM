@@ -740,7 +740,7 @@ No owner decisions made by this design. No funded implementation, deployment, ex
 
 ### Local inputs
 
-Rechecked 2026-12-04 Stockholm: `/home/bark/code/recon-prompts/FRONTIER-WORK.md` (F7, F6, F4/F8/F10 dependencies and G7), `BLOCKING-QUESTIONS.md`, `README.md`, prompts 00–07 and 13 in detail for related contracts (all 00–13 reviewed for relevant fields); existing repo packages/docs and read-only origin/build/recon-goal-loop-2026-12 ref recorded in §4.1, including handoff 00 and actual scaffold types. Companion frontier designs are local design cross-references, not proof of API or chain behavior: [F1/F2](curve-engine-and-final-fill.md), [F3](fees-and-consent.md), [F4](reconciliation.md), [F5](claims-ledger.md), [F6](meteora-raydium-transactions.md). Use inputs' vision tags; no additional owner answer inferred.
+Rechecked 2026-12-04 Stockholm: `bark-research:recon-prompts/FRONTIER-WORK.md` (F7, F6, F4/F8/F10 dependencies and G7), `BLOCKING-QUESTIONS.md`, `README.md`, prompts 00–07 and 13 in detail for related contracts (all 00–13 reviewed for relevant fields); existing repo packages/docs and read-only origin/build/recon-goal-loop-2026-12 ref recorded in §4.1, including handoff 00 and actual scaffold types. Companion frontier designs are local design cross-references, not proof of API or chain behavior: [F1/F2](curve-engine-and-final-fill.md), [F3](fees-and-consent.md), [F4](reconciliation.md), [F5](claims-ledger.md), [F6](meteora-raydium-transactions.md). Use inputs' vision tags; no additional owner answer inferred.
 
 ### Official sources (rechecked 2026-12-04 Stockholm / 2026-12-03 UTC)
 

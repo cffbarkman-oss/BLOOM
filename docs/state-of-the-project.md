@@ -1,8 +1,10 @@
 # State of the project
 
-A three-minute read for someone who has not followed a hundred rounds. Everything below is checked by
-scripts in this repository; the commands are at the end so the claims can be verified rather than
-trusted.
+Current wave-1 and wave-2 consolidation (2026-12-04). Start here, then use the
+[handoff index](handoff/INDEX.md), [package reference](package-index.md),
+[architecture graph](architecture.md) and [verification index](verification.md) to navigate the evidence.
+The commands at the end check the generated inventory and run the offline suites.
+Code written and tests passing are distinct from independent review and production-ready status.
 
 ---
 
@@ -16,11 +18,14 @@ The map is `docs/research/bark-map.md` - **75 findings, 3,160 lines, 7 classes o
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
 coverage audit of all 33 targets. The code is **50 packages and 2570 tests**, all offline, including explicitly
 pending TODO tests. The test runner reports actual pass, TODO and failure counts. Pump.fun is a reference venue only;
-the product decision Q01 remains undecided.
+the product decision Q01 remains undecided. The
+[frontier designs](frontier/README.md) are constraints, not approval to implement financial effects.
 
 ---
 
-## What is verified
+## What has recorded evidence
+
+These are limited-scope fixture, historical observation and offline composition results, not current live qualification.
 
 | Claim | Evidence |
 | --- | --- |
@@ -65,7 +70,7 @@ docs/unverified.json rendered by scripts/unverified.mjs and written into the CI 
 
 ## What exists, by layer
 
-- **chain** - solana, pumpfun, pumpswap, bags
+- **chain and read transport** - solana, pumpfun, pumpswap, bags, rpc
 - **launch** - launch (config, fees, reserve, migration, claims, routes, **economic risk**), rewards,
   txbuilder
 - **execution** - execution (**gates**, **order store**), orderentry, orders (keeper), simulate,
@@ -74,12 +79,21 @@ docs/unverified.json rendered by scripts/unverified.mjs and written into the CI 
   (**signed claims**), alerts, embedded (**cost model**), costs (**operating cost**), venues
   (**attribution**)
 - **data** - stream, chart (**SVG renderer**), indexer, runner (**scheduler**, **indexed store**),
-  server (**keys, limits, health, metrics, shutdown**), api
+  server (**keys, limits, health, metrics, shutdown**), api, api-client, auth, series
+- **launchpad scaffold** - project, curve, quote, lifecycle, projection, ledger, frontier
+- **marketplace and community** - market, community, messaging, support, evidence
 - **surface** - tokenpage, embed, wallet, cli
-- **money** - pnl (FIFO cost basis from fills)
-- **test** - integration (the seams, tested together)
+- **reporting and simulation** - pnl (including reference reporting), paper (simulated only)
+- **test** - harness, integration (the seams, tested together)
 
-`docs/package-index.md` has one line per package, its test count and which ranked item it backs.
+The [package index](package-index.md) records each package's purpose, public entrypoints, source
+test declarations, frontier markers and ranked-item links. The [wave 1 hardening inventory](wave1-hardening.md)
+records local persistence and validation contracts; the production datastore is undecided (Q08).
+Wave 2 extends the original scaffold with opt-in read adapters and projection, explicit evidence
+shapes, marketplace reads, social profiles and private messaging, operational logging and metrics,
+read-only CLI tools, typed API contracts, synthetic harnesses, supply-chain gates and
+paper-account reporting. These reference paths do not authorize live effects; incomplete evidence
+is unknown/unavailable, never a measured zero or a safety claim.
 
 ---
 
@@ -97,10 +111,31 @@ The claim ledger splits the 25 ranked items into **11 built, 8 partial-code, 5 p
 | **engineering** | chart renderer UI, order-entry UI, wallet wiring, fee-route program | weeks |
 | **a person / data access** | blind 30-record human audit and score the remaining 63 decidable records | weeks |
 
-The single highest-value action remains **deploying the read path**: it is the only step that
-produces numbers Bark has never had - its own p50/p99 and indexer lag.
+A separately approved read-only deployment would produce Bark's own traffic p50/p99 and
+indexer lag. The production stack (Q08), independent review and unresolved audit/frontier
+work remain boundary conditions, not cleared by the offline checks.
 
 ---
+
+## Open audit and frontier work
+
+<!-- audit-status:start -->
+Generated inventory from [WAVE2-STATUS](audit/WAVE2-STATUS.md),
+[FIX-STATUS](audit/FIX-STATUS.md) and [findings.json](audit/findings.json).
+An addressed local residual does not establish system-level closure.
+
+- **Open or partial in WAVE2-STATUS (excluding the money-moving list below):** `AUD-010`, `AUD-021`, `AUD-030`, `AUD-033`, `AUD-053`, `AUD-054`, `AUD-064`, `AUD-066`, `AUD-068`, `AUD-069`, `AUD-070`, `AUD-071`, `AUD-073`, `AUD-089`, `AUD-096`, `AUD-097`, `AUD-112`, `AUD-113`, `AUD-130`, `AUD-132`, `AUD-133`, `AUD-134`, `AUD-141`, `AUD-146`, `AUD-147`, `AUD-153`, `AUD-164`, `AUD-165`
+- **Explicit F16 deferrals among those open/partial findings:** `AUD-010`, `AUD-021`, `AUD-030`, `AUD-033`, `AUD-053`, `AUD-066`, `AUD-068`, `AUD-069`, `AUD-070`, `AUD-071`, `AUD-073`, `AUD-089`, `AUD-096`, `AUD-097`, `AUD-112`, `AUD-113`, `AUD-130`, `AUD-132`, `AUD-133`, `AUD-134`, `AUD-141`, `AUD-146`, `AUD-147`, `AUD-153`, `AUD-164`, `AUD-165`
+- **F16 — remaining money-moving audit items (document-only):** `AUD-006`, `AUD-007`, `AUD-008`, `AUD-009`, `AUD-029`, `AUD-040`, `AUD-041`, `AUD-042`, `AUD-043`, `AUD-044`, `AUD-045`, `AUD-046`, `AUD-047`, `AUD-048`, `AUD-049`, `AUD-050`, `AUD-052`, `AUD-086`, `AUD-087`, `AUD-099`, `AUD-100`, `AUD-101`, `AUD-102`, `AUD-103`, `AUD-104`, `AUD-105`, `AUD-106`, `AUD-110`, `AUD-111`, `AUD-114`, `AUD-126`, `AUD-149`, `AUD-151`, `AUD-152`, `AUD-157`, `AUD-158`, `AUD-159`, `AUD-160`, `AUD-168`, `AUD-183`, `AUD-184`
+- **No entry in either status file (non-money-moving; disposition unavailable here):** `AUD-169`, `AUD-170`, `AUD-171`, `AUD-172`, `AUD-173`, `AUD-174`, `AUD-175`, `AUD-176`, `AUD-177`, `AUD-178`, `AUD-179`, `AUD-180`, `AUD-181`, `AUD-182`, `AUD-185`, `AUD-186`, `AUD-187`
+
+**F17:** AUD-016 KEEP was decided in [prompt 14](handoff/wave2-14-integrate-wave1-and-audit.md#f17-kept-for-frontier-review);
+the keeper-facing market adapter is unchanged and still requires frontier review.
+The [audit review](audit/2026-12-FIX-REVIEW.md) and [handoffs](handoff/INDEX.md)
+retain earlier concerns and later limited-scope follow-ups; absence from the open list is not
+evidence of a complete fix or independent review. The [frontier TODO registry](frontier-todos.md)
+tracks the unresolved implementation boundaries and their source/test sites.
+<!-- audit-status:end -->
 
 ## Verify it yourself
 
@@ -113,6 +148,10 @@ node scripts/e2e.mjs         # 19 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
 node scripts/index.mjs --check  # package index and README table are current
 node scripts/counts.mjs --check # prose counts are current; regenerate with --write
+node scripts/handoff-index.mjs --check # historical prompt metadata and test counts
+node scripts/arch-graph.mjs --check # workspace dependency graph
+node scripts/project-docs.mjs --check # audit inventory, portable frontier links, historical headers
+npm run check                # aggregate offline verification
 node scripts/selftest.mjs    # the guards fail when they should
 node scripts/sources-check.mjs --offline # Appendix B citation bookkeeping (offline)
 # Manual network job: npm run check:sources

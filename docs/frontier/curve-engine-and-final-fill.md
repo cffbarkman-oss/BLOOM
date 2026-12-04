@@ -558,7 +558,7 @@ Definition of done: F1 all seven original invariants pass at high run counts and
 
 ### Local inputs (re-read 2026-12-03 UTC)
 
-- `/home/bark/code/recon-prompts/FRONTIER-WORK.md` F1/F2 and related F3–F8 acceptance/gates; `BLOCKING-QUESTIONS.md`; `README.md`; prompts `00`–`13` (especially 02/03/04/13 for these interfaces). Prompt specs define the intended frontier boundary; branch contents establish the actually landed scaffold.
+- `bark-research:recon-prompts/FRONTIER-WORK.md` F1/F2 and related F3–F8 acceptance/gates; `BLOCKING-QUESTIONS.md`; `README.md`; prompts `00`–`13` (especially 02/03/04/13 for these interfaces). Prompt specs define the intended frontier boundary; branch contents establish the actually landed scaffold.
 - Recon-loop origin ref `cedb5606f3715be51409a76dd9a05adecd55c925`: `config/configuration-a.json`; `packages/curve/src/{config,types,engine,harness}.ts`, tests, `docs/curve.md`, `docs/handoff/02-curve-types-config-and-test-harness.md`; `packages/quote/src/{types,interfaces,hash,stubs}.ts`; `packages/project/src/{types,repository}.ts`; `packages/lifecycle/src/{provider,states,events,reconciliation,guards,transition}.ts`; `packages/harness/src/{mock-provider,runner}.ts`, provider-qualification scenario; `docs/handoff/13-harness-and-seed.md` and lockfile. Main baseline `23e37ada`: `docs/launch-parameters.md`, `docs/recon/raydium-launchlab-decoder.md`, `packages/venues/src/raydium-launchlab.ts`, existing `@bark/launch` math/fee conventions are historical context only.
 
 ### Official online sources (re-checked 2026-12-03 UTC; 2026-12-04 Stockholm)

@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { countTests, updateCounts } from "./counts.mjs";
+import { renderPackageSections } from "./package-sections.mjs";
 
 const ROOT = process.cwd();
 const packagesDir = join(ROOT, "packages");
@@ -33,6 +34,7 @@ for (const dir of readdirSync(packagesDir).sort()) {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const deps = Object.keys(manifest.dependencies ?? {}).filter((d) => d.startsWith("@bark/"));
   rows.push({
+    manifest,
     name: manifest.name,
     dir,
     description: manifest.description ?? "",
@@ -67,8 +69,9 @@ const missingDescription = rows.filter((r) => r.description.length === 0).map((r
 const lines = [
   "# Package index",
   "",
-  "Generated from the package manifests and docs/claims.json by scripts/index.mjs. Do not edit by",
-  "hand; run the script. CI fails if this file is stale or a package has no description.",
+  "Generated from the package manifests, source exports, docs/claims.json and docs/frontier-todos.md",
+  "by scripts/index.mjs. Do not edit by hand; run the script. CI fails if this file is stale or",
+  "a package has no description.",
   "",
   "## Where to start",
   "",
@@ -113,6 +116,8 @@ for (const row of rows) {
 lines.push("");
 lines.push("**Totals:** " + rows.length + " packages, " + rows.reduce((s, r) => s + r.tests, 0) + " tests.");
 lines.push("");
+
+lines.push(...renderPackageSections(ROOT, rows, readFileSync(join(ROOT, "docs/frontier-todos.md"), "utf8")));
 
 const target = join(ROOT, "docs/package-index.md");
 const rendered = lines.join("\n");
