@@ -2,7 +2,7 @@
   "name": "@bark/projection",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Offline fixture replay into evidence-qualified project and discovery read models.",
+  "description": "Synthetic project/discovery replay and opt-in read-only RPC observations.",
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -17,6 +17,7 @@
   ],
   "dependencies": {
     "@bark/stream": "0.1.0",
+    "@bark/rpc": "0.1.0",
     "@bark/runner": "0.1.0",
     "@bark/pumpfun": "0.1.0",
     "@bark/pumpswap": "0.1.0",

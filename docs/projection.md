@@ -1,9 +1,11 @@
 # Project projection and discovery contract
 
-`@bark/projection` is an offline, read-only model for **synthetic fixture
-replay only**. It is not a launch orchestrator, market feed, transaction
-builder, reconciliation engine, economic model, safety classifier or
-production indexer. It performs no network or chain calls.
+`@bark/projection` provides an offline, read-only project model for
+**synthetic fixture replay only**, and an explicitly opt-in read-only RPC
+ingestion adapter. The project model itself makes no network or chain calls.
+Neither path is a launch orchestrator, market feed, transaction builder,
+reconciliation engine, economic model, safety classifier or production
+indexer.
 
 ## Replay input and identity
 
@@ -173,11 +175,160 @@ as balances. TODO(frontier: F15): wait for documented layout and
 decoder support. Neither paused swaps nor missing pause evidence is
 labelled a lock, honeypot or safe exit.
 
+## Opt-in RPC ingestion
+
+Prompt 24 adds `RpcEventSource`, one interchangeable adapter for standard
+Solana JSON-RPC, not the Q09 provider decision. It implements the same
+detached-snapshot `EventSource<Event, Synthetic>` interface; the interface's
+default type remains `FixtureEvent` / `true`. The adapter returns raw,
+provider-shaped **observations** (`RpcEvent` / `false`), not synthetic
+project events. This is deliberate: RPC responses alone cannot establish
+a project/mint/program binding, trade classification, migration, financial
+state, or reconciled execution. `projectEvents` still rejects non-synthetic
+sources. No implicit decoder or upgrade from RPC data to project facts is
+introduced; source admission, identity, per-field evidence, finality and
+freshness policy remain Q09 work.
+
+### Configuration and read boundary
+
+- Set `BARK_RPC_URL` explicitly. Missing, blank, malformed or rejected URLs
+  fail construction before transport. Importing the package, constructing
+  the source, `read()` and `status()` do not call the network. Only an
+  explicit `await source.refresh()` starts a poll.
+- Default host policy: HTTP(S) on loopback `localhost`, `127.0.0.1` or
+  `[::1]`; HTTPS on `api.devnet.solana.com` with its default port.
+  Non-default hosts, including `api.mainnet-beta.solana.com`, are denied
+  unless `BARK_RPC_ALLOW_MAINNET=1` is set; non-local HTTP is never accepted.
+  URL userinfo and fragments are refused; any credential-bearing path/query
+  belongs only in the environment, never in tracked examples or logs.
+- The relay exclusion policy rejects the domains `jito.wtf`, `jito.network`,
+  `nextblock.io`, `nozomi.pro`, and `bloxroute.com` and their subdomains
+  even with explicit opt-in. This is a conservative deny list, not a
+  complete inventory of relay operators. No redirects are followed. The
+  URL-derived chain label is only a route hint: even a default-allowed
+  hostname is not genesis authentication or proof that the server is
+  trustworthy/read-only. Keep the adapter isolated from write-capable
+  credentials and infrastructure.
+- The underlying `@bark/rpc` read port enforces an exact method allow-list:
+  `getSlot`, `getSignaturesForAddress`, `getTransaction`, `getBlock`,
+  `getAccountInfo`. All other methods are rejected before transport,
+  including transaction sending, simulation and airdrops. Requests are HTTP
+  JSON-RPC only; no websocket or vendor SDK.
+- Finalized is the default. For confirmed, explicitly supply
+  `commitment: "confirmed"` **and** set `BARK_RPC_ALLOW_CONFIRMED=1`.
+  A flag alone does not change the default. The configured commitment is
+  immutable for the source and carried on each event and interval.
+  This is the requested read level, not independent finality verification;
+  confirmed observations are never promoted based on a response label.
+
+Every source requires an explicit public `address`, and optionally
+`accounts` (at most 64 unique addresses). The constructor accepts these
+bounded operational parameters (milliseconds where indicated), not a
+provider-specific policy:
+
+| Option | Default | Allowed range |
+| --- | ---: | --- |
+| `limit` (recent signature list) | 50 | 1–1000 |
+| `minIntervalMs` (spacing between read starts, including retries/rounds) | 250 | 0–60000 |
+| `maxAttempts` (per read, including first attempt) | 3 | 1–5 |
+| `backoffMs` (initial exponential retry delay) | 500 | 0–60000 |
+| `maxBackoffMs` (retry-delay ceiling) | 4000 | backoffMs–60000 |
+| `timeoutMs` (fetch and body deadline per attempt) | 10000 | 1–60000 |
+
+Use nonzero spacing/backoff for manual live reads. Consecutive calls are
+serialized, including retries; overlapping refreshes coalesce into one
+round. The injected `FetchLike` transport (for fixtures) must honor the
+same redirect and cancellation contract as native fetch. The timeout
+also bounds waiting for a transport that fails to honor cancellation.
+Only the latest completed snapshot is kept; it is not a durable
+checkpoint or history store.
+
+### Evidence and gaps
+
+The adapter reads a head slot and recent signature list, then the listed
+transactions and their block signature positions (one block read per slot
+per round). Transaction observations retain slot, signature, nullable
+block time, static account keys, provider-reported execution metadata
+(or unknown), and block position only when actually supplied and consistent.
+Only RPC legacy/version-0 transaction responses are requested; unsupported
+or malformed responses remain unavailable. Optional account reads retain
+the context slot, public owner, executable flag and raw base64 account
+bytes; no application interpretation or amount computation. These reads
+are not an atomic view of the chain. In particular, head slot is a separate
+observation, not a history cursor.
+
+`read()` and `status()` return detached copies. `status()` exposes the
+requested commitment, chain hint, head slot (or null), recent signature
+window (or null), partial/unknown coverage, and gaps. Even an empty
+successful list remains a partial recent-list observation, not proof of
+no history. Internal unlisted slot ranges are **unknown**. Final failed
+reads, missing results or inconsistent metadata become **unavailable**
+intervals at their known slot; a failed head/list read (or failed account
+read without context) has null bounds. A failed block lookup retains an
+otherwise observed transaction but does not invent its position. Later
+rounds can refetch failed slots. Transport diagnostics use the shared
+sanitized RPC error's code/status/host only; there is no provider body,
+exception detail, or endpoint path/query in diagnostics.
+
+### Manual localnet and devnet read
+
+After `npm ci && npm run build`, use an installed local test validator
+(`solana-test-validator` in another terminal), or an explicitly configured
+devnet endpoint. Observe only a public address appropriate for the
+selected localnet/devnet environment. No wallet, private key, signing,
+airdrop or transaction submission is needed.
+
+```sh
+# Localnet
+solana-test-validator
+# In a separate terminal:
+export BARK_RPC_URL=http://127.0.0.1:8899
+# For devnet instead:
+# export BARK_RPC_URL=https://api.devnet.solana.com
+# Supply BARK_ADDRESS with the public observation address in that environment.
+node --input-type=module <<'JS'
+import { RpcEventSource } from "@bark/projection";
+const source = new RpcEventSource({ address: process.env.BARK_ADDRESS });
+await source.refresh();
+console.log({ observedEvents: source.read().length, coverage: source.status().coverage });
+JS
+```
+
+Mainnet reads require the explicit flag above, remain unqualified, and
+are never exercised in tests. Localnet/devnet live runs are manual only;
+normal builds, tests and CI use injected fixture responses.
+
+### Synthetic recordings
+
+The manual recorder is restricted to localnet/devnet even if mainnet
+opt-in is set:
+
+```sh
+# With BARK_RPC_URL and BARK_ADDRESS configured as above:
+node scripts/record-rpc.mjs capture.synthetic.json
+```
+
+It captures one recent-window round through the same adapter transport
+and exclusively creates a new `*.synthetic.json` file. The output is a
+structural replay (top-level `"synthetic": true`, aliased observation
+address, array of method/parameters/sanitized response envelopes and
+status or failure markers). It uses a strict method-shaped output
+allow-list: identifiers become consistent synthetic labels; URLs,
+headers, provider diagnostics, arbitrary strings, logs, instructions,
+amounts and original account bytes are removed. Account bytes are
+fabricated; nulls and failures remain evidence of unavailability, not
+a healthy value. The output may preserve structural slot/time metadata;
+it is neither raw chain data, faithful application content, nor a valid
+project/settlement evidence record. Inspect any output locally before
+sharing; never commit real captured payloads containing keys or provider
+details. The repository's replay fixture is hand-written, not captured.
+
 ## Deferred choices and verification
 
 `ProjectionPolicy`, `FieldObservationPolicy` and
 `ProjectionReadStore` are interface-only contracts for Q01/Q08/Q09.
-No provider or datastore is chosen; no external runtime dependency,
+No provider or datastore is chosen; the optional RPC adapter uses only
+existing workspace primitives. No external runtime dependency,
 transaction construction, signing, keys, fee logic, curve calculation,
 trade execution, migration execution or UI is added. Tests use
 synthetic local fixture bytes, including pump.fun -> PumpSwap and DBC

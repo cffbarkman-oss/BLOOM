@@ -51,6 +51,11 @@
       "namedIn": "docs/venues.md"
     },
     {
+      "host": "api.devnet.solana.com",
+      "reason": "explicit manual devnet read endpoint for the projection RPC adapter; never used in offline tests",
+      "namedIn": "docs/projection.md"
+    },
+    {
       "host": "api.mainnet-beta.solana.com",
       "reason": "public mainnet RPC named in a failure note (F66)",
       "namedIn": "docs/alerts-from-context.md"

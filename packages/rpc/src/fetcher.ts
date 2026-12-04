@@ -1,8 +1,8 @@
 /**
  * A minimal Solana JSON-RPC client.
  *
- * Only the calls and fields the indexer reads: getSignaturesForAddress, getTransaction and
- * getBlock (signatures only, to recover transaction positions within the block).
+ * Typed history reads for the indexer and a strictly allow-listed read entrypoint for
+ * projection sources. No write methods are exposed.
  *
  * No global fetch dependency: the fetch implementation is injected, so every test runs offline
  * against a recorded body and the network is the only thing left unverified.
@@ -30,7 +30,7 @@ import { detectTransactionVersion, isReadRecord, readJsonRpcResult, ReadTranspor
 // The indexer's store is append-only: never mix provisional and finalized history reads.
 const HISTORY_COMMITMENT = "finalized";
 
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{
+export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal; redirect?: "error" }) => Promise<{
   ok: boolean;
   status: number;
   text(): Promise<string>;
@@ -57,6 +57,7 @@ function protocolError(options: RpcReadOptions, status: number, detail: unknown)
 async function call(
   options: RpcReadOptions,
   body: { jsonrpc: "2.0"; id: number; method: string; params: unknown[] },
+  strictRead = false,
 ): Promise<{ result: unknown; status: number }> {
   const { url, fetchImpl, signal, debug } = options;
   signal?.throwIfAborted();
@@ -67,6 +68,7 @@ async function call(
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
       ...(signal === undefined ? {} : { signal }),
+      ...(strictRead ? { redirect: "error" as const } : {}),
     });
     signal?.throwIfAborted();
   } catch (detail) {
@@ -91,10 +93,43 @@ async function call(
   } catch {
     throw new RpcError("non-JSON response", url, { code: status, status, debug, detail: text });
   }
+  // Legacy history reads retain their envelope compatibility; the new read entrypoint
+  // requires the response to explicitly identify the request and protocol.
+  if (strictRead && (!isReadRecord(payload) || payload.jsonrpc !== "2.0" || payload.id !== body.id)) {
+    throw protocolError(options, status, payload);
+  }
   const result = readJsonRpcResult(payload, body.id, (kind: ReadFailureKind, code) => {
     throw new RpcError(kind, url, { code, status, debug, detail: payload });
   });
   return { result, status };
+}
+
+const READ_METHODS: ReadonlySet<string> = new Set([
+  "getSignaturesForAddress", "getTransaction", "getBlock", "getSlot", "getAccountInfo",
+]);
+
+/** Read-only projection request port. The source supplies endpoint policy, commitment,
+ * limits and method-specific result validation. Unknown method names are refused before
+ * invoking the transport; never follow redirects or retain provider diagnostics here.
+ */
+export async function readRpc(
+  options: { url: string; fetchImpl: FetchLike; signal?: AbortSignal },
+  method: string,
+  params: unknown[],
+): Promise<unknown> {
+  if (!READ_METHODS.has(method)) throw new Error("RPC method not allowed");
+  if (!Array.isArray(params)) throw new Error("Expected RPC parameter array");
+  const { url, fetchImpl, signal } = options;
+  try {
+    const { result } = await call({ url, fetchImpl, signal }, {
+      jsonrpc: "2.0", id: 1, method, params,
+    }, true);
+    return result;
+  } catch (error) {
+    // A caller-supplied AbortSignal may carry a private arbitrary reason.
+    if (signal?.aborted) throw new RpcError("transport failure", url);
+    throw error;
+  }
 }
 
 const isSlot = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;

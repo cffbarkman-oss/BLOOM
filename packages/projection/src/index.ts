@@ -1,4 +1,4 @@
-/** Offline, read-only project observations; no transaction or provider client. */
+/** Synthetic project projection and opt-in read-only RPC ingestion. */
 export type { ProjectId, CanonicalTokenId, PoolId, EvidenceReference } from "@bark/project";
 export type { LaunchStage } from "@bark/lifecycle";
 export * from "./source.js";
@@ -9,3 +9,4 @@ export * from "./coverage.js";
 export * from "./discovery.js";
 export * from "./holders.js";
 export * from "./policy.js";
+export * from "./sources/rpc.js";

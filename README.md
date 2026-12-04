@@ -66,7 +66,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/paper](packages/paper) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | @bark/frontier |
 | [@bark/pnl](packages/pnl) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | none |
 | [@bark/project](packages/project) | Launchpad project domain, structural validation and append-only repositories. | none |
-| [@bark/projection](packages/projection) | Offline fixture replay into evidence-qualified project and discovery read models. | @bark/stream, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel |
+| [@bark/projection](packages/projection) | Synthetic project/discovery replay and opt-in read-only RPC observations. | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel |
 | [@bark/pumpfun](packages/pumpfun) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | @bark/solana |
 | [@bark/pumpswap](packages/pumpswap) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | @bark/solana |
 | [@bark/quote](packages/quote) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | @bark/frontier |
@@ -125,7 +125,7 @@ npm run build
 npm test
 ~~~
 
-All 2220 tests run offline. No API keys, no RPC endpoint, no network.
+All 2239 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

@@ -27,10 +27,12 @@ export interface FixtureEvent extends EventEnvelope<FixturePayload> {
   readonly observedAt: Timestamp;
 }
 
-/** TODO(Q09): field providers and freshness/confidence limits. No live source implemented. */
-export interface EventSource {
-  readonly synthetic: true;
-  read(): readonly FixtureEvent[];
+/** Detached read snapshot. The default type remains the synthetic projection input;
+ * unqualified ingestion sources must declare a different event type and provenance.
+ * TODO(Q09): field providers and freshness/confidence limits. */
+export interface EventSource<Event = FixtureEvent, Synthetic extends boolean = true> {
+  readonly synthetic: Synthetic;
+  read(): readonly Event[];
 }
 
 const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;

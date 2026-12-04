@@ -11,11 +11,19 @@ may itself contain a credential; never track actual values or put them in logs o
 | Variable | Reader | Unset behaviour |
 | --- | --- | --- |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts` (`parseArgs`, RPC client construction) | `--rpc` overrides it. Commands that need RPC otherwise use the existing public RPC default; provide a localnet/devnet endpoint for development. |
-| `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs` | Fetcher import throws if it or `BARK_ADDRESS` is missing or empty, before constructing the client. |
-| `BARK_ADDRESS` | `scripts/fetcher-rpc.mjs` | Same required-config check; this is a public address to observe, not a private key. |
+| `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs`, `RpcEventSource` in `@bark/projection`, `scripts/record-rpc.mjs` | The legacy fetcher import throws if it or `BARK_ADDRESS` is missing or empty. The projection adapter refuses a missing/blank/invalid URL at construction; there is no fallback. Constructing or reading its snapshot does not start I/O. |
+| `BARK_ADDRESS` | `scripts/fetcher-rpc.mjs`, `scripts/record-rpc.mjs` | Required public observation address, not a private key. The projection adapter itself takes this address as an explicit constructor option. |
+| `BARK_RPC_ALLOW_MAINNET` | `RpcEventSource` | Unset/empty/`0`: only local loopback and the official HTTPS devnet host are accepted. `1` additionally permits explicitly configured non-default HTTPS read hosts, including mainnet; relay domains remain denied. The manual recorder stays localnet/devnet only. |
+| `BARK_RPC_ALLOW_CONFIRMED` | `RpcEventSource` | Unset/empty/`0`: finalized only. `1` permits an explicitly requested `commitment: "confirmed"`; finalized is still the default. |
 | `E2E_RPC_URL` | `scripts/e2e.mjs` (explicit `--live` branch) | The existing live mode defaults to a public RPC when unset. The default offline e2e run does not read this variable or call the network. |
 | `BARK_ENV` | `scripts/seed.mjs` | The offline synthetic seed refuses writes in production; an unset value is not a production safety designation. |
 | `BARK_DATA_DIR` | `scripts/seed.mjs` | Seed refuses a missing or empty target. Supply an explicit dedicated synthetic directory under an existing parent; only recognized synthetic data may be replaced. |
+
+These two flags are scoped to the new projection adapter, not the older RPC
+consumers. Only the exact value `1` opts in; other nonempty values except
+`0` fail validation. See [projection RPC ingestion](projection.md#opt-in-rpc-ingestion)
+for the host policy, per-source rate/retry/deadline config and localnet/devnet
+usage. Do not expose URL paths/query strings or record private provider detail.
 
 The blank `E2E_RPC_URL` placeholder is not a usable URL. Do not run live mode for offline verification.
 
