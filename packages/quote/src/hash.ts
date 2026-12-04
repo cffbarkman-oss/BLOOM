@@ -31,6 +31,9 @@ export function canonicalJson(value: unknown): string {
     active.add(input);
     try {
       if (Array.isArray(input)) {
+        if (Object.getPrototypeOf(input) !== Array.prototype) {
+          throw new TypeError("expected a plain canonical JSON array");
+        }
         for (const key of Reflect.ownKeys(input)) {
           if (key === "length") continue;
           if (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= input.length) {

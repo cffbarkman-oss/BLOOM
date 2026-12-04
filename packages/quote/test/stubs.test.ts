@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   computeWaterfall, consumeConsent, isConsentValid, NotImplementedError,
 } from "../src/index.js";
+import type { ConsentContext, FeeSheetObservation, QuoteRequest } from "../src/index.js";
 import { syntheticConsentRecord } from "./fixtures/consent.synthetic.js";
 
 test("fee waterfall computation throws the explicit frontier error even for a complete request", () => {
@@ -30,6 +31,61 @@ test("even a complete-looking synthetic consent is denied and missing evidence i
     ...context, consent: "unknown", attemptsUsed: "unknown", debitSoFar: "unknown",
     priorGateRejections: "unknown",
   }), false);
+});
+
+test("fee waterfall remains unimplemented for unknown and unavailable fee sheets without changing supplied data", () => {
+  const { quote } = syntheticConsentRecord().context;
+  const request: QuoteRequest = {
+    action: quote.action, asset: quote.asset, recipient: quote.recipient, route: quote.route,
+    requestedAmount: { ...quote.minimumReceipt, units: (1n << 100n) + 1n },
+    idempotencyKey: quote.idempotencyKey,
+  };
+  const observations: FeeSheetObservation[] = [
+    { status: "unknown" },
+    { status: "unavailable", reason: "synthetic sheet unavailable" },
+  ];
+  const beforeRequest = structuredClone(request);
+  for (const observation of observations) {
+    const beforeObservation = structuredClone(observation);
+    assert.throws(() => computeWaterfall(request, observation),
+      error => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+    assert.deepEqual(observation, beforeObservation);
+    assert.deepEqual(request, beforeRequest);
+  }
+});
+
+test("each independently unknown consent evidence field leaves both consent stubs fail-closed", () => {
+  const { context } = syntheticConsentRecord();
+  const contexts: ConsentContext[] = [
+    { ...context, consent: "unknown" },
+    { ...context, attemptsUsed: "unknown" },
+    { ...context, debitSoFar: "unknown" },
+    { ...context, priorGateRejections: "unknown" },
+  ];
+  for (const candidate of contexts) {
+    const before = structuredClone(candidate);
+    assert.equal(isConsentValid(candidate), false);
+    assert.throws(() => consumeConsent(candidate),
+      error => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+    assert.deepEqual(candidate, before);
+  }
+});
+
+test("repeated consent stub calls with synthetic unconsumed or consumed data never change its use state", () => {
+  const { context } = syntheticConsentRecord();
+  if (context.consent === "unknown") assert.fail("expected synthetic consent record");
+  const consumed: ConsentContext = {
+    ...context, consent: { ...context.consent, use: { status: "consumed", consumedAt: context.now } },
+  };
+  for (const candidate of [context, consumed]) {
+    const before = structuredClone(candidate);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      assert.equal(isConsentValid(candidate), false);
+      assert.throws(() => consumeConsent(candidate),
+        error => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+      assert.deepEqual(candidate, before);
+    }
+  }
 });
 
 test("all-in fee waterfall composition, applicability and exact fractional rounding (Q03)", { todo: "TODO(frontier)" }, () => {});

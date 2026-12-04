@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import fc from "fast-check";
 import { canonicalJson, quoteHash } from "../src/index.js";
 import type { Quote } from "../src/index.js";
 import { syntheticQuote } from "./fixtures/quote.synthetic.js";
@@ -94,4 +95,91 @@ test("canonical JSON rejects unsupported values rather than dropping or conflati
   // Shared references are ordinary JSON data, not cycles.
   const shared = { a: 1 };
   assert.equal(canonicalJson([shared, shared]), '[{"a":1},{"a":1}]');
+});
+
+test("canonical JSON round-trips bounded nested wire data, regardless of insertion order", () => {
+  const rows = fc.array(fc.record({
+    label: fc.string({ maxLength: 24 }),
+    units: fc.bigInt({ min: -(1n << 128n), max: 1n << 128n }),
+    observations: fc.array(fc.oneof(fc.integer(), fc.boolean(), fc.constant(null)), { maxLength: 6 }),
+  }), { maxLength: 8 });
+  fc.assert(fc.property(rows, items => {
+    const data = { synthetic: true, "10": items, "2": { empty: [], missing: "unknown" } };
+    const wire = canonicalJson(data);
+    const expected = JSON.parse(JSON.stringify(data, (_key, value) =>
+      typeof value === "bigint" ? value.toString(10) : value));
+    assert.deepEqual(JSON.parse(wire), expected);
+    assert.equal(canonicalJson(reverseKeys(data)), wire);
+    assert.equal(canonicalJson(JSON.parse(wire)), wire);
+  }), { seed: 20261204, numRuns: 100 });
+});
+
+test("canonical JSON preserves escaped Unicode, lexical key order and empty containers in null-prototype records", () => {
+  const data: Dict = Object.create(null);
+  data["\uE000"] = Object.freeze([]);
+  data["😀"] = {};
+  data['quote"\n'] = "\\\u0000";
+  data.a = null;
+  Object.freeze(data);
+  assert.equal(canonicalJson(data), '{"a":null,"quote\\"\\n":"\\\\\\u0000","😀":{},"\uE000":[]}');
+});
+
+test("quote hash preserves single-unit changes to large amounts and exact fraction witnesses", () => {
+  const quote = syntheticQuote();
+  const large = (1n << 128n) + 10n;
+  const withTerms = (units: bigint, numerator: bigint, denominator: bigint): Quote => ({
+    ...quote,
+    minimumReceipt: { ...quote.minimumReceipt, units },
+    waterfall: {
+      ...quote.waterfall,
+      service: { amount: quote.minimumReceipt, exactUnits: { numerator, denominator } },
+    },
+  });
+  const base = withTerms(large, large, large);
+  const wire = JSON.parse(canonicalJson(base));
+  assert.equal(wire.minimumReceipt.units, large.toString(10));
+  assert.deepEqual(wire.waterfall.service.exactUnits, { numerator: large.toString(10), denominator: large.toString(10) });
+  const digest = quoteHash(base);
+  assert.notEqual(quoteHash(withTerms(large + 1n, large, large)), digest);
+  assert.notEqual(quoteHash(withTerms(large, large + 1n, large)), digest);
+  assert.notEqual(quoteHash(withTerms(large, large, large + 1n)), digest);
+});
+
+test("quote hashes distinguish unknown costs, explicitly empty costs and a known zero amount", () => {
+  const quote = syntheticQuote();
+  const zero = { ...quote.minimumReceipt, units: 0n };
+  const unknown = quoteHash({ ...quote, costs: { ...quote.costs, actualCost: "unknown" } });
+  const empty = quoteHash({ ...quote, costs: { ...quote.costs, actualCost: [] } });
+  const knownZero = quoteHash({ ...quote, costs: { ...quote.costs, actualCost: [zero] } });
+  assert.equal(new Set([unknown, empty, knownZero]).size, 3);
+});
+
+test("canonical JSON rejects malformed nested arrays without reading accessors", () => {
+  let reads = 0;
+  const getter = Object.defineProperty([1n], "0", {
+    get() { reads++; return 1n; },
+  });
+  const hidden = Object.defineProperty([1n], "0", { enumerable: false });
+  const symbolField = Object.assign([1n], { [Symbol("extra")]: true });
+  const nonIndexField = Object.assign([1n], { "00": 2n });
+  const arrayCycle: unknown[] = [];
+  arrayCycle.push(arrayCycle);
+  const mixedCycle = { items: [] as unknown[] };
+  mixedCycle.items.push(mixedCycle);
+  for (const items of [getter, hidden, symbolField, nonIndexField, arrayCycle, mixedCycle, [NaN]]) {
+    assert.throws(() => canonicalJson({ items }), TypeError);
+  }
+  assert.equal(reads, 0);
+});
+
+test("canonical JSON rejects non-plain array instances instead of normalizing exotic objects", () => {
+  class CustomArray extends Array<bigint> {}
+  const values = new CustomArray();
+  values.push(1n);
+  assert.throws(() => canonicalJson(values), TypeError);
+});
+
+test("quote hash rejects an explicitly undefined optional field, not just unsupported top-level input", () => {
+  const quote = syntheticQuote();
+  assert.throws(() => quoteHash({ ...quote, orderEntryPreview: undefined }), TypeError);
 });

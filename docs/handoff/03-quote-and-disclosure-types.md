@@ -191,3 +191,67 @@ successfully. Subsequently regenerated twice when test counts changed.
 No command failed three times, no requirement needed a forbidden capability,
 and no unresolved issue prevents this scaffolding from satisfying its scope.
 Final verification passed; runner may commit the working tree.
+
+## Harden notes (Codex, 2026-12-04)
+
+Reviewed prompt 03, its handoff, implementation commit `6406744`, and later
+history through `cedb560` and hardening checkout `bf2700c`. No later commits
+changed `packages/quote` or `docs/quote.md`; workspace additions retained
+the quote build/test wiring.
+
+**Tests added (30; all existing tests retained):**
+
+- `packages/quote/test/disclosure.test.ts` (7): all 35 action/route pairs and
+  conditional creation fields; known zero, empty lists and explicit unknown
+  evidence versus missing fields; safe-integer boundaries across all number
+  leaves; exact signed bigint values through 256 bits and rejection of coerced
+  money fields; combined malformed list/optional-field diagnostics; detached,
+  recursively frozen, repeatable snapshots.
+- `packages/quote/test/hash.test.ts` (7): 100 seeded property runs for nested
+  wire round-trips, ordering and canonicalization idempotence; Unicode and
+  escaped keys, null-prototype records and frozen data; adjacent large bigint
+  amounts and fractional witnesses; unknown/empty/known-zero fingerprints;
+  malformed nested arrays and cycles, custom array instances, and explicitly
+  undefined optional fields.
+- `packages/quote/test/schemas.test.ts` (7): all bigint wire fields and
+  noncanonical spellings, safe-integer numeric fields, closed nested records,
+  fee/cost alternatives and debit lists, conditional curve-creation shape,
+  consent hash boundaries, nonblank text and action/route labels. These are
+  schema-contract tests, not a full JSON Schema implementation.
+- `packages/quote/test/interfaces.test.ts` (4): empty source unavailability,
+  exact idempotency-key lookup across distinct synthetic records with large
+  bigint/unknown evidence, concurrent copy isolation, conflicting duplicate
+  keys and rejection of non-true fixture labels.
+- `packages/quote/test/stubs.test.ts` (3): unknown/unavailable fee sheets,
+  independently unknown consent evidence, repeated calls with both use states;
+  exact frontier errors, denial and unchanged supplied data.
+- `packages/quote/test/types.test.ts` (2): public package exports, compiled
+  negative type assertions for monetary units, evidence, review branding,
+  creation/retry fields and consent state/scope; positive noncreation
+  disclosure and synthetic quote contracts.
+
+**Bug fixed:** `packages/quote/src/hash.ts:34–36`: canonical JSON now rejects
+non-plain array instances instead of silently normalizing an exotic object,
+consistent with its documented plain-data contract. The custom-array
+regression failed before the three-line fix and passed afterward. No other
+production code changed.
+
+**Documented-only / still open:** no money-critical defect required an
+implementation fix. Disclosure validation remains strictly structural (it
+may normalize valid own array data in its detached snapshot), not economic
+admissibility or approval. Wire parsing/coercion, provider request binding,
+applicability, exact fee composition/rounding, and consent scope, expiry,
+single-use and aggregate retry enforcement remain the original Q01/Q03/Q09
+and frontier TODOs. Canonical hashing is a fingerprint, not authority; wire
+bigint/string equivalence is intentional. The fake source is still a scripted
+synthetic test double. All three frontier stubs and all 12 quote TODO tests
+are unchanged.
+
+**Verification:** `node scripts/index.mjs` refreshed the package index and
+count prose; `node scripts/index.mjs --check` passed. Full
+`npm run build && npm test && npm run typecheck` passed across 47 packages:
+1,630 registered (up from 1,600), 1,584 passing, 46 unchanged TODO, zero
+failures/skips/cancellations. Quote tests rose from 46 to 76 registered.
+No integration/API/system test changes; system tests are included in the
+full `npm test` gate. No dependencies added, existing tests weakened, Git
+writes, secrets or money-moving logic. No STOP condition.

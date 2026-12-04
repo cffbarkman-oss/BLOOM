@@ -175,3 +175,173 @@ test("no inherited fields, accessors, sparse arrays, or unexpected fields satisf
   extra.unreviewed = true;
   assert.ok(validateDisclosure(extra).some(issue => issue.path === "unreviewed"));
 });
+
+test("every action and route requires the whole waterfall, with creation-only requirements conditional on action", () => {
+  const creationFields = ["payer", "gas", "reserve", "minimums", "aggregateRetryBound"];
+  for (const action of ["create", "buy", "sell", "swap", "transfer", "claim", "bridge"]) {
+    for (const kind of ["curve", "directPool", "venue", "bridge", "other"]) {
+      const data = candidate();
+      const label = `${action}/${kind}`;
+      data.action = action;
+      (data.route as Dict).kind = kind;
+      (data.reserve as Dict).graduationFunding = action === "create" && kind === "curve"
+        ? "buyers-over-time" : "not-applicable";
+      assert.deepEqual(validateDisclosure(data), [], label);
+
+      const waterfall = data.waterfall as Dict;
+      delete waterfall.financing;
+      for (const field of creationFields) delete data[field];
+      const expected = ["waterfall.financing", ...(action === "create" ? creationFields : [])].sort();
+      assert.deepEqual(validateDisclosure(data).map(issue => issue.path).sort(), expected, label);
+      assert.throws(() => createDisclosure(data), DisclosureValidationError, label);
+    }
+  }
+});
+
+test("known zero, empty lists and unknown fractional witnesses remain distinct from missing evidence", () => {
+  const data = candidate();
+  const fee = (data.waterfall as Dict).service as Dict;
+  (fee.amount as Dict).units = 0n;
+  fee.exactUnits = "unknown";
+  data.costs = { actualCost: [], potentialCost: "unknown", recoverableReserve: [] };
+  data.gas = [];
+  data.minimums = [];
+  (data.reserve as Dict).recoverable = "unknown";
+  assert.deepEqual(validateDisclosure(data), []);
+  const reviewed = createDisclosure(data);
+  assert.deepEqual(reviewed, data);
+  assert.deepEqual(reviewed.costs, { actualCost: [], potentialCost: "unknown", recoverableReserve: [] });
+  assert.deepEqual(reviewed.gas, []);
+  assert.deepEqual(reviewed.minimums, []);
+  assert.deepEqual(reviewed.waterfall.service, fee);
+
+  delete fee.exactUnits;
+  delete (data.costs as Dict).actualCost;
+  assert.deepEqual(validateDisclosure(data).map(issue => issue.path),
+    ["waterfall.service.exactUnits", "costs.actualCost"]);
+  assert.throws(() => createDisclosure(data), DisclosureValidationError);
+});
+
+function scalarPaths(type: "number" | "bigint"): string[] {
+  const data = candidate();
+  return requiredPaths().filter(path => {
+    const { parent, key } = location(data, path);
+    return typeof parent[key] === type;
+  });
+}
+
+test("all numeric shape fields admit safe integer boundaries and reject non-integer or coerced values", () => {
+  const paths = scalarPaths("number");
+  for (const expected of ["asset.decimals", "expiry.expiresAt", "expiry.freshness.quotedAt",
+    "orderEntryPreview.slippageBps", "aggregateRetryBound.maxAttempts"]) {
+    assert.ok(paths.includes(expected), expected);
+  }
+  for (const path of paths) {
+    const data = candidate();
+    const { parent, key } = location(data, path);
+    for (const value of [0, 1, Number.MAX_SAFE_INTEGER]) {
+      parent[key] = value;
+      assert.deepEqual(validateDisclosure(data), [], `${path}: ${value}`);
+      const snapshot = location(createDisclosure(data) as unknown as Dict, path);
+      assert.equal(snapshot.parent[snapshot.key], value);
+    }
+    for (const value of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1, Infinity, -Infinity, NaN, "1", 1n, true]) {
+      parent[key] = value;
+      assert.deepEqual(validateDisclosure(data).map(issue => issue.path), [path], `${path}: ${value}`);
+    }
+  }
+});
+
+test("all bigint fields preserve exact signed base units and fractions across bounded generated cases", () => {
+  const paths = scalarPaths("bigint");
+  for (const expected of ["minimumReceipt.units", "waterfall.service.exactUnits.numerator",
+    "waterfall.service.exactUnits.denominator", "expiry.freshness.lastValidBlockHeight",
+    "totalPotentialDebit.1.units", "orderEntryPreview.expectedOut", "aggregateRetryBound.totalPotentialDebit.0.units"]) {
+    assert.ok(paths.includes(expected), expected);
+  }
+  // Powers of two and nearby values (including above Number.MAX_SAFE_INTEGER).
+  // Use distinct amounts in neighboring fields to expose accidental field substitution.
+  for (const bits of [0n, 8n, 32n, 53n, 54n, 64n, 128n, 256n]) {
+    for (const sign of [-1n, 1n]) {
+      const data = candidate();
+      const values = paths.map((path, index) => {
+        const { parent, key } = location(data, path);
+        const value = sign * ((1n << bits) + BigInt(index) - 1n);
+        parent[key] = value;
+        return value;
+      });
+      assert.deepEqual(validateDisclosure(data), []);
+      const reviewed = createDisclosure(data);
+      for (const [index, path] of paths.entries()) {
+        const { parent, key } = location(reviewed as unknown as Dict, path);
+        assert.equal(parent[key], values[index], `${path}: ${values[index]}`);
+      }
+    }
+  }
+});
+
+test("no monetary bigint field accepts numbers, decimal wire strings or boxed bigint values", () => {
+  const paths = scalarPaths("bigint");
+  assert.ok(paths.length > 0);
+  for (const path of paths) {
+    const data = candidate();
+    const { parent, key } = location(data, path);
+    for (const value of [0, 1.5, Number.MAX_SAFE_INTEGER + 1, "0", "9007199254740993", Object(1n), false, undefined]) {
+      parent[key] = value;
+      assert.deepEqual(validateDisclosure(data).map(issue => issue.path), [path], path);
+      assert.throws(() => createDisclosure(data), DisclosureValidationError, path);
+    }
+  }
+});
+
+test("malformed later list entries and supplied optional fields are reported together with exact paths", () => {
+  const data = candidate();
+  data.action = "sell";
+  delete ((data.totalPotentialDebit as Dict[])[1]).units;
+  (data.minimums as unknown[]).push(null);
+  data.orderEntryPreview = undefined;
+  data.gas = new BigUint64Array([1n]);
+  const expected = [
+    { path: "totalPotentialDebit.1.units", message: "required field" },
+    { path: "orderEntryPreview", message: "expected a plain object" },
+    { path: "gas", message: "expected an array" },
+    { path: "minimums.1", message: "expected a plain object" },
+  ];
+  const before = structuredClone(data);
+  assert.deepEqual(validateDisclosure(data), expected);
+  assert.throws(() => createDisclosure(data), error => {
+    assert.ok(error instanceof DisclosureValidationError);
+    assert.deepEqual(error.issues, expected);
+    return true;
+  });
+  assert.deepEqual(data, before);
+  assert.deepEqual(validateDisclosure(data), expected);
+});
+
+test("snapshot construction detaches and freezes every nested data object and remains structurally repeatable", () => {
+  const data = candidate();
+  const reviewed = createDisclosure(data);
+  const next = createDisclosure(reviewed);
+  function assertDetached(source: unknown, copy: unknown, path: string): void {
+    if (source === null || typeof source !== "object") {
+      assert.equal(copy, source, path);
+      return;
+    }
+    assert.ok(copy !== null && typeof copy === "object", path);
+    assert.notEqual(copy, source, path);
+    assert.ok(Object.isFrozen(copy), path);
+    for (const [key, child] of Object.entries(source)) {
+      assertDetached(child, (copy as Dict)[key], `${path}.${key}`);
+    }
+  }
+  assert.deepEqual(reviewed, data);
+  assert.deepEqual(next, reviewed);
+  assertDetached(data, reviewed, "$");
+  assertDetached(reviewed, next, "$");
+  assert.deepEqual(validateDisclosure(reviewed), []);
+
+  (data.totalPotentialDebit as Dict[])[0].units = 99n;
+  (data.totalPotentialDebit as Dict[]).pop();
+  assert.equal(reviewed.totalPotentialDebit[0].units, 701n);
+  assert.equal(reviewed.totalPotentialDebit.length, 2);
+});
