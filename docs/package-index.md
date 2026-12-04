@@ -37,7 +37,7 @@ a package has no description.
 | @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 62 | @bark/project, @bark/api | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 53 | @bark/frontier | - |
-| @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 20 | - | - |
+| @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 139 | @bark/stream | #25 |
 | @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 42 | - | - |
@@ -77,7 +77,7 @@ a package has no description.
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 164 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2687 tests.
+**Totals:** 50 packages, 2688 tests.
 
 ## Package READMEs
 

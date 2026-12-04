@@ -359,3 +359,11 @@ review or production approval.
 | AUD-133 | Fixed | Prompt: wave3-47 | Shared exact supply/largest-row parser validates runtime fixture and RPC values before report computation; precision and raw decimal amounts disclosed without lossy coercion. |
 | AUD-153 | Fixed | Prompt: wave3-47 | Validate/canonicalize before event-time sort, merge compatible occurrences, retain first observation for conflicts and disclose malformed, incomplete identity and uncertain equal-time order. |
 | AUD-177 | Fixed | Prompt: wave3-47 | Ordered indexed trade/marker positions and preaggregated whole candle windows under explicit cap; partial/cursor and stale last-known disclosure for JSON and SVG/HTML. Existing bounded refresh policy retained; only dirty buckets are recomputed. Local work bound, not a throughput claim. |
+
+## Wave 3 prompt 48 — regression evidence
+
+The [regression map](regressions.json) records exact compiled test paths and
+names for the locally fixed or partial findings. The audit-regressions gate
+checks their active results. See [mutation-check disposition](MUTATION-CHECK.md)
+for the separate verification limits; no historical fix was reverted, no mutation
+result was observed, and no remediation status or fix commit is superseded here.

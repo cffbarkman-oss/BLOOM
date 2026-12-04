@@ -96,6 +96,16 @@
       "fails": "stale generated status, an unknown audit ID or a missing fixed-row commit"
     },
     {
+      "command": "node scripts/audit-regressions.mjs",
+      "proves": "each locally fixed or partial audit ID has named compiled regression tests which run and pass without a TODO or skip",
+      "fails": "a fixed or partial audit ID lacks mapped tests, a mapped test is missing, ambiguous, skipped, TODO or failing, or the map is malformed"
+    },
+    {
+      "command": "node --test scripts/audit-regressions.synthetic.test.mjs",
+      "proves": "the regression map checker rejects incomplete and invalid test evidence using synthetic test fixtures",
+      "fails": "the regression map check accepts missing or inactive test evidence or refuses valid evidence"
+    },
+    {
       "command": "node scripts/project-docs.mjs --check",
       "proves": "the state document lists the recorded open audit residuals and money-moving deferrals; frontier references are portable and superseded snapshots are marked",
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
