@@ -21,6 +21,9 @@ node scripts/selftest.mjs
 The CI parity cases reject an omitted typecheck, a truncated aggregate invocation, a duplicate CI
 step, and drift between the local runner and the verification index. The offline source cases
 exercise source bookkeeping and reject invalid observation dates; a network probe is not run.
+The frontier registry controls run in a disposable synthetic source tree: valid multi-marker
+lines, missing/malformed/unknown items, stale source inventories and hand-edited documents.
+The clean registry is also checked on the real tree.
 
 ## What it does not cover
 

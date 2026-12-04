@@ -103,7 +103,7 @@ export type ProviderFillObservation =
   | { readonly status: "unavailable"; readonly reason: string }
   | { readonly status: "observed"; readonly fill: ProviderFinalFill };
 
-/** TODO(Q01): adapt already-obtained final-fill evidence; no provider or fill logic yet. */
+/** TODO(frontier: F2) Q01: adapt already-obtained final-fill evidence; no provider or fill logic yet. */
 export interface ProviderFillAdapter {
   adaptFinalFill(evidence: unknown): ProviderFillObservation;
 }

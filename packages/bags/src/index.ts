@@ -114,7 +114,7 @@ export function decodeDammV2Pool(data: Uint8Array): DammV2Pool {
   const offsets = DAMM_V2_POOL_OFFSETS;
   if (data.length < offsets.layout_version + 1) throw new MeteoraDecodeError("DAMM v2 pool account is truncated: " + data.length + " bytes");
   if (hex(data, 0, 8) !== ACCOUNT_DISCRIMINATORS.pool) throw new MeteoraDecodeError("Not a Meteora DAMM v2 Pool account");
-  // TODO(frontier): decode the DAMM v2 circuit-breaker bitmask once its layout
+  // TODO(frontier: F15): decode the DAMM v2 circuit-breaker bitmask once its layout
   // is documented. The pinned IDL describes pool_status, not a circuit-breaker bitmask.
   return {
     tokenAMint: pubkey(data, offsets.token_a_mint),

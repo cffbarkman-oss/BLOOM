@@ -19,7 +19,7 @@
       "kind": "frontier",
       "action": "recovery",
       "expected": "Recover from the interruption without repeating the effect",
-      "reason": "TODO(frontier): reconciliation and recovery guards are not implemented"
+      "reason": "TODO(frontier: F4): reconciliation and recovery guards are not implemented"
     }
   ]
 }

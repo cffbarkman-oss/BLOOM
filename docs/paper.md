@@ -87,7 +87,7 @@ const snapshot = ledger.snapshot(account.id);
 ~~~
 
 `CalibrationSource` is a source metadata interface only.
-`CalibratedSimulator` throws `NotImplementedError("TODO(frontier)")` without
+`CalibratedSimulator` throws `FrontierPendingError` (legacy export: `NotImplementedError`) with item F15 and message `TODO(frontier: F15)` without
 reading history or falling back to a mislabeled simulation. Q09: source,
 adequate real-fill history, coverage, calibration and uncertainty approach remain
 undecided. No collector or live source is attached.

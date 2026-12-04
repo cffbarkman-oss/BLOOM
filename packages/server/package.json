@@ -26,7 +26,8 @@
     "@bark/runner": "0.1.0",
     "@bark/stream": "0.1.0",
     "@bark/telemetry": "0.1.0",
-    "@bark/tokenpage": "0.1.0"
+    "@bark/tokenpage": "0.1.0",
+    "@bark/frontier": "0.1.0"
   },
   "devDependencies": {
     "@bark/project": "0.1.0",

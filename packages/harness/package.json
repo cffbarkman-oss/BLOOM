@@ -32,6 +32,7 @@
     "@bark/evidence": "0.1.0",
     "@bark/market": "0.1.0",
     "@bark/paper": "0.1.0",
-    "@bark/runner": "0.1.0"
+    "@bark/runner": "0.1.0",
+    "@bark/frontier": "0.1.0"
   }
 }

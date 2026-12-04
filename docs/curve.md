@@ -3,7 +3,7 @@
 **Status: PREFERRED planning values, not final.** `@bark/curve` defines data,
 strict planning-config validation, a typed engine contract, and a development-only
 conformance harness. Every method on `StubCurveEngine` throws
-`NotImplementedError("TODO(frontier)")`. There is no production curve engine,
+`FrontierPendingError` (legacy export: `NotImplementedError`) with item F1 and message `TODO(frontier: F1)`. There is no production curve engine,
 pricing, fee composition, provider deduction algorithm, fill, migration or execution code here.
 
 ## Planning values

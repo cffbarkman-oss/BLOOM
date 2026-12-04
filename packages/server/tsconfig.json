@@ -7,6 +7,7 @@
   },
   "include": ["src/**/*.ts", "test/**/*.ts"],
   "references": [
+    { "path": "../frontier" },
     { "path": "../labels" },
     { "path": "../execution" },
     { "path": "../pnl" },

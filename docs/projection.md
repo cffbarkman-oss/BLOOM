@@ -169,7 +169,7 @@ IDL has no documented bitmask), so the current DAMM v2 projection
 reports unavailable. The pinned DAMM v2 IDL establishes tracked token
 amounts only for layout version 1; older or unrecognized versions expose
 null amounts with an explicit unavailable status rather than padding bytes
-as balances. TODO(frontier): wait for documented layout and
+as balances. TODO(frontier: F15): wait for documented layout and
 decoder support. Neither paused swaps nor missing pause evidence is
 labelled a lock, honeypot or safe exit.
 

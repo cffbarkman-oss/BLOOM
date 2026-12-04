@@ -1,4 +1,5 @@
 /** Pure reference simulation, never a quote provider or execution/settlement system. */
+import { FrontierPendingError } from "@bark/frontier";
 import type { Quote } from "@bark/orderentry";
 import type { SettlementStatus } from "@bark/execution";
 import {
@@ -80,7 +81,7 @@ export class ReferenceSimulator implements FillSimulator {
   }
 }
 
-/** TODO(frontier), Q09: calibration corpus provenance/coverage and adequacy criteria are undecided.
+/** TODO(frontier: F15) Q09: calibration corpus provenance/coverage and adequacy criteria are undecided.
  * This port describes a possible source, not live orders, credentials, or a history collector.
  */
 export interface CalibrationSource {
@@ -92,14 +93,12 @@ export interface CalibrationSource {
   }>;
 }
 
-export class NotImplementedError extends Error {
-  override readonly name = "NotImplementedError";
-}
+export { FrontierPendingError as NotImplementedError };
 
 /** No calibrated fill, uncertainty estimate, or fallback to a falsely labelled reference result. */
 export class CalibratedSimulator implements FillSimulator {
   constructor(_source: CalibrationSource) {}
   simulate(_order: PaperOrder, _quote: PaperQuoteInput): SimulationResult {
-    throw new NotImplementedError("TODO(frontier)");
+    throw new FrontierPendingError("F15", "@bark/paper.CalibratedSimulator.simulate", "Q09"); // TODO(frontier: F15) Q09
   }
 }

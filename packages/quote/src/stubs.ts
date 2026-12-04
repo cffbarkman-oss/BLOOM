@@ -1,15 +1,14 @@
+import { FrontierPendingError } from "@bark/frontier";
 import type { FeeSheetObservation, QuoteRequest } from "./interfaces.js";
 import type {
   Consent, ConsentScope, CostAmounts, FeeWaterfall, PriorGateRejections, Quote, Unknown,
 } from "./types.js";
 
-export class NotImplementedError extends Error {
-  override readonly name = "NotImplementedError";
-}
+export { FrontierPendingError as NotImplementedError };
 
 /** Inputs only: the actual policy, fee math, rounding and reserve allocation are TODO(Q03). */
 export function computeWaterfall(_request: QuoteRequest, _feeSheet: FeeSheetObservation): FeeWaterfall {
-  throw new NotImplementedError("TODO(frontier)");
+  throw new FrontierPendingError("F3", "@bark/quote.computeWaterfall", "Q03"); // TODO(frontier: F3) Q03
 }
 
 /** Supplied facts for a future consent gate. Missing evidence never means zero or approval. */
@@ -24,12 +23,12 @@ export interface ConsentContext {
   readonly priorGateRejections: PriorGateRejections;
 }
 
-/** TODO(frontier): atomic single-use consumption, authorization and aggregate retry enforcement. */
+/** TODO(frontier: F3) Q03: atomic single-use consumption, authorization and aggregate retry enforcement. */
 export function consumeConsent(_context: ConsentContext): Consent {
-  throw new NotImplementedError("TODO(frontier)");
+  throw new FrontierPendingError("F3", "@bark/quote.consumeConsent", "Q03"); // TODO(frontier: F3) Q03
 }
 
-/** Fail closed until the frontier consent policy is implemented and reviewed. */
+/** TODO(frontier: F3) Q03: fail closed until consent policy is implemented and reviewed. */
 export function isConsentValid(_context: ConsentContext): boolean {
   return false;
 }

@@ -16,7 +16,9 @@
     "dist",
     "migrations"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@bark/frontier": "0.1.0"
+  },
   "devDependencies": {
     "@bark/launch": "0.1.0",
     "@bark/rewards": "0.1.0",

@@ -24,7 +24,7 @@
       "kind": "frontier",
       "action": "recipient-consent",
       "expected": "Reject formerly valid consent when recipient changes",
-      "reason": "TODO(frontier): atomic consent validation and consumption are not implemented"
+      "reason": "TODO(frontier: F3): atomic consent validation and consumption are not implemented"
     }
   ]
 }

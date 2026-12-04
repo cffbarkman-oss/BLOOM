@@ -1,10 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { isFrontierPending } from "@bark/frontier";
 import {
   computeWaterfall, consumeConsent, isConsentValid, NotImplementedError,
 } from "../src/index.js";
 import type { ConsentContext, FeeSheetObservation, QuoteRequest } from "../src/index.js";
 import { syntheticConsentRecord } from "./fixtures/consent.synthetic.js";
+
+function assertFrontierPending(error: unknown, site: string): boolean {
+  assert.ok(error instanceof NotImplementedError);
+  assert.ok(isFrontierPending(error));
+  assert.equal(error.message, "TODO(frontier: F3)");
+  assert.equal(error.item, "F3");
+  assert.equal(error.site, "@bark/quote." + site);
+  assert.equal(error.question, "Q03");
+  return true;
+}
 
 test("fee waterfall computation throws the explicit frontier error even for a complete request", () => {
   const { quote } = syntheticConsentRecord().context;
@@ -13,14 +24,14 @@ test("fee waterfall computation throws the explicit frontier error even for a co
     requestedAmount: quote.minimumReceipt, idempotencyKey: quote.idempotencyKey,
   }, { status: "observed", sheet: {
     id: "synthetic-sheet", version: "synthetic-version", evidenceReference: "synthetic-evidence",
-  } }), error => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+  } }), error => assertFrontierPending(error, "computeWaterfall"));
 });
 
 test("consent consumption throws the explicit frontier error without modifying the record", () => {
   const { context } = syntheticConsentRecord();
   const before = structuredClone(context);
   assert.throws(() => consumeConsent(context),
-    error => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+    error => assertFrontierPending(error, "consumeConsent"));
   assert.deepEqual(context, before);
 });
 
@@ -48,7 +59,7 @@ test("fee waterfall remains unimplemented for unknown and unavailable fee sheets
   for (const observation of observations) {
     const beforeObservation = structuredClone(observation);
     assert.throws(() => computeWaterfall(request, observation),
-      error => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+      error => assertFrontierPending(error, "computeWaterfall"));
     assert.deepEqual(observation, beforeObservation);
     assert.deepEqual(request, beforeRequest);
   }
@@ -66,7 +77,7 @@ test("each independently unknown consent evidence field leaves both consent stub
     const before = structuredClone(candidate);
     assert.equal(isConsentValid(candidate), false);
     assert.throws(() => consumeConsent(candidate),
-      error => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+      error => assertFrontierPending(error, "consumeConsent"));
     assert.deepEqual(candidate, before);
   }
 });
@@ -82,21 +93,21 @@ test("repeated consent stub calls with synthetic unconsumed or consumed data nev
     for (let attempt = 0; attempt < 3; attempt++) {
       assert.equal(isConsentValid(candidate), false);
       assert.throws(() => consumeConsent(candidate),
-        error => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+        error => assertFrontierPending(error, "consumeConsent"));
       assert.deepEqual(candidate, before);
     }
   }
 });
 
-test("all-in fee waterfall composition, applicability and exact fractional rounding (Q03)", { todo: "TODO(frontier)" }, () => {});
-test("consent is bound to the reviewed quote hash", { todo: "TODO(frontier)" }, () => {});
-test("consent is bound to the explicit account and action scope", { todo: "TODO(frontier)" }, () => {});
-test("consent and quote expiry are enforced", { todo: "TODO(frontier)" }, () => {});
-test("consent can authorize at most a single use atomically", { todo: "TODO(frontier)" }, () => {});
-test("a change of economic terms forces fresh review", { todo: "TODO(frontier)" }, () => {});
-test("a change of recipient forces fresh review", { todo: "TODO(frontier)" }, () => {});
-test("a consumed consent cannot be reused", { todo: "TODO(frontier)" }, () => {});
-test("a retry past the aggregate attempt or debit bound is refused", { todo: "TODO(frontier)" }, () => {});
-test("a support case grants no trading authority", { todo: "TODO(frontier)" }, () => {});
-test("a subscription grants no trading authority", { todo: "TODO(frontier)" }, () => {});
-test("a wallet connection grants no trading authority", { todo: "TODO(frontier)" }, () => {});
+test("all-in fee waterfall composition, applicability and exact fractional rounding (Q03)", { todo: "TODO(frontier: F3)" }, () => {});
+test("consent is bound to the reviewed quote hash", { todo: "TODO(frontier: F3)" }, () => {});
+test("consent is bound to the explicit account and action scope", { todo: "TODO(frontier: F3)" }, () => {});
+test("consent and quote expiry are enforced", { todo: "TODO(frontier: F3)" }, () => {});
+test("consent can authorize at most a single use atomically", { todo: "TODO(frontier: F3)" }, () => {});
+test("a change of economic terms forces fresh review", { todo: "TODO(frontier: F3)" }, () => {});
+test("a change of recipient forces fresh review", { todo: "TODO(frontier: F3)" }, () => {});
+test("a consumed consent cannot be reused", { todo: "TODO(frontier: F3)" }, () => {});
+test("a retry past the aggregate attempt or debit bound is refused", { todo: "TODO(frontier: F3)" }, () => {});
+test("a support case grants no trading authority", { todo: "TODO(frontier: F3)" }, () => {});
+test("a subscription grants no trading authority", { todo: "TODO(frontier: F3)" }, () => {});
+test("a wallet connection grants no trading authority", { todo: "TODO(frontier: F3)" }, () => {});

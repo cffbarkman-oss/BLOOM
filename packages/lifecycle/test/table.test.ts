@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isFrontierPending } from "@bark/frontier";
 import {
   EVIDENCE_PURPOSES, GUARDS, LIFECYCLE_EVENT_TYPES, LIFECYCLE_STATES,
   REVIEW_ACTIONS, TERMINAL_STATES, TRANSITION_TABLE,
@@ -61,7 +62,7 @@ test("canTransition checks graph membership only; all other pairs are refused", 
 test("every candidate guard fails closed, regardless of graph membership", () => {
   for (const row of table) {
     assert.deepEqual(evaluateTransitionGuard(row.from, syntheticEvent(row.event)), {
-      allowed: false, reason: "TODO(frontier)",
+      allowed: false, reason: "TODO(frontier: F4)",
     });
   }
   assert.deepEqual(evaluateTransitionGuard("draft", syntheticEvent("graduation-observed")), {
@@ -157,7 +158,7 @@ test("guard denials cover every state/event pair with unknown observations or al
       for (const event of [missing, labelled]) {
         assert.deepEqual(
           evaluateTransitionGuard(state, event),
-          { allowed: false, reason: candidate ? "TODO(frontier)" : "illegal transition" },
+          { allowed: false, reason: candidate ? "TODO(frontier: F4)" : "illegal transition" },
           state + "/" + type,
         );
       }
@@ -169,7 +170,16 @@ test("reconcile is unimplemented even for supplied equal-looking amounts", () =>
   const observed = { status: "observed", value: SYNTHETIC_AMOUNT, evidence: SYNTHETIC_EVIDENCE } as const;
   assert.throws(() => reconcile({
     launchId: "synthetic-launch", stepId: "synthetic-step", expected: observed, observed,
-  }), { name: NotImplementedError.name, message: "TODO(frontier)" });
+  }), error => {
+    assert.ok(error instanceof NotImplementedError);
+    assert.ok(isFrontierPending(error));
+    assert.equal(error.name, "NotImplementedError");
+    assert.equal(error.message, "TODO(frontier: F4)");
+    assert.equal(error.item, "F4");
+    assert.equal(error.site, "@bark/lifecycle.reconcile");
+    assert.equal(error.question, "Q01");
+    return true;
+  });
 });
 
 test("reconcile stays fail-closed for every pair of missing and supplied amount evidence cases", () => {
@@ -194,13 +204,13 @@ test("reconcile stays fail-closed for every pair of missing and supplied amount 
         launchId: "synthetic-launch", stepId: "synthetic-step", expected, observed,
       };
       const before = structuredClone(input);
-      assert.throws(() => reconcile(input), { name: "NotImplementedError", message: "TODO(frontier)" });
+      assert.throws(() => reconcile(input), { name: "NotImplementedError", message: "TODO(frontier: F4)" });
       assert.deepEqual(input, before);
     }
   }
 });
 
-test("no second money-moving effect while a step is unreconciled", { todo: true }, () => {});
-test("graduation completes only after reconciled net reserves, final fill and protected successor liquidity", { todo: true }, () => {});
-test("creator departure never releases protected principal", { todo: true }, () => {});
-test("direct path requires verified funded pool", { todo: true }, () => {});
+test("no second money-moving effect while a step is unreconciled", { todo: "TODO(frontier: F4)" }, () => {});
+test("graduation completes only after reconciled net reserves, final fill and protected successor liquidity", { todo: "TODO(frontier: F4)" }, () => {});
+test("creator departure never releases protected principal", { todo: "TODO(frontier: F4)" }, () => {});
+test("direct path requires verified funded pool", { todo: "TODO(frontier: F4)" }, () => {});

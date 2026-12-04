@@ -1,3 +1,4 @@
+import { FrontierPendingError } from "@bark/frontier";
 import type {
   CurveParams, CurveState, ExactRational, ProviderDeductions, Quote, QuoteInput,
 } from "./types.js";
@@ -19,33 +20,31 @@ export interface CurveEngine {
   recalibrateForDeductions(params: CurveParams, deductions: ProviderDeductions): CurveParams;
 }
 
-export class NotImplementedError extends Error {
-  override readonly name = "NotImplementedError";
-}
+export { FrontierPendingError as NotImplementedError };
 
 /** Fail closed until Configuration A and its provider/fee conventions are implemented and checked. */
 export class StubCurveEngine implements CurveEngine {
   solve(_params: CurveParams): CurveState {
-    throw new NotImplementedError("TODO(frontier)");
+    throw new FrontierPendingError("F1", "@bark/curve.StubCurveEngine.solve", "Q01"); // TODO(frontier: F1) Q01
   }
 
   priceAt(_params: CurveParams, _tokensSold: bigint): ExactRational {
-    throw new NotImplementedError("TODO(frontier)");
+    throw new FrontierPendingError("F1", "@bark/curve.StubCurveEngine.priceAt", "Q01"); // TODO(frontier: F1) Q01
   }
 
   quoteBuy(_params: CurveParams, _state: CurveState, _input: QuoteInput<"buy">): Quote<"buy"> {
-    throw new NotImplementedError("TODO(frontier)");
+    throw new FrontierPendingError("F1", "@bark/curve.StubCurveEngine.quoteBuy", "Q01"); // TODO(frontier: F1) Q01
   }
 
   quoteSell(_params: CurveParams, _state: CurveState, _input: QuoteInput<"sell">): Quote<"sell"> {
-    throw new NotImplementedError("TODO(frontier)");
+    throw new FrontierPendingError("F1", "@bark/curve.StubCurveEngine.quoteSell", "Q01"); // TODO(frontier: F1) Q01
   }
 
   graduationThreshold(_params: CurveParams, _state: CurveState): bigint {
-    throw new NotImplementedError("TODO(frontier)");
+    throw new FrontierPendingError("F1", "@bark/curve.StubCurveEngine.graduationThreshold", "Q01"); // TODO(frontier: F1) Q01
   }
 
   recalibrateForDeductions(_params: CurveParams, _deductions: ProviderDeductions): CurveParams {
-    throw new NotImplementedError("TODO(frontier)");
+    throw new FrontierPendingError("F1", "@bark/curve.StubCurveEngine.recalibrateForDeductions", "Q01"); // TODO(frontier: F1) Q01
   }
 }

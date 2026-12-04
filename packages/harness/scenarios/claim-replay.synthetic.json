@@ -16,7 +16,7 @@
       "kind": "frontier",
       "action": "claim-settlement",
       "expected": "Pay the eligible claim exactly once",
-      "reason": "TODO(frontier): claim receipts are stored facts; entitlement and payout settlement are frontier"
+      "reason": "TODO(frontier: F5): claim receipts are stored facts; entitlement and payout settlement are frontier"
     }
   ]
 }

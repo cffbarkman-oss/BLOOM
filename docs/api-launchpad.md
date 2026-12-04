@@ -81,7 +81,7 @@ single reads and POST routes is `mode`. The pending frontier POST stubs
 accept an empty JSON object (or no body) or an optional nonempty opaque
 `quoteId` on consent / `beneficiaryInstructionId` on claims. Neither is
 consent validation, eligibility, nor a request to execute. Additional
-fields are rejected; the real schema remains TODO(frontier).
+fields are rejected; the real schema remains TODO(frontier: F3).
 
 Discovery requires `commitment=confirmed|finalized`. Optional filters are
 `group` (repeatable: new, near-graduation, graduated, unknown),
@@ -189,14 +189,14 @@ and results across restarts/processes, including failure recovery,
 are required of any future datastore (TODO Q08). Process-local quarantine
 fails closed when the store throws.
 
-Errors use the existing envelope, plus mode for bound accounts:
+Errors use the existing envelope, plus mode for bound accounts. The 501 example below is for consent (F3); claims use F5 instead. Both also report F9 for pending wallet authority:
 
 ```json
 {
   "mode": "paper",
   "error": {
     "code": "frontier-pending",
-    "message": "TODO(frontier): financial effects are not implemented",
+    "message": "TODO(frontier: F3): financial effects are not implemented; TODO(frontier: F9): wallet authority is not implemented",
     "requestId": "req-example"
   }
 }
@@ -235,7 +235,7 @@ implemented.
   fields are read-only observations, not calculations or approved charges.
 - **Q08** — Hosting, datastore, durable atomic idempotency and isolation,
   secure grant storage, cross-process rate limits and record access.
-- **TODO(frontier)** — Consent validity/consumption, claim behavior, actual
+- **TODO(frontier: F3), TODO(frontier: F5), TODO(frontier: F9), TODO(frontier: F4)** — Consent validity/consumption, claim behavior, actual
   financial effect initiation and reconciliation. The documented TODO tests
   are intentionally not passing financial-correctness assertions.
 

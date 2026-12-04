@@ -7,25 +7,25 @@
       "kind": "frontier",
       "action": "real-provider-qualification",
       "expected": "Qualify an actual provider independently",
-      "reason": "TODO(frontier): no selected provider or verified provider behavior (Q01)"
+      "reason": "TODO(frontier: F2): no selected provider or verified provider behavior (Q01)"
     },
     {
       "kind": "frontier",
       "action": "transaction-building",
       "expected": "Build and inspect provider transactions",
-      "reason": "TODO(frontier): transaction construction is forbidden for this scaffold"
+      "reason": "TODO(frontier: F6): transaction construction is forbidden for this scaffold"
     },
     {
       "kind": "frontier",
       "action": "final-fills",
       "expected": "Verify final fills against independent provider receipts",
-      "reason": "TODO(frontier): no authoritative fill computation"
+      "reason": "TODO(frontier: F2): no authoritative fill computation"
     },
     {
       "kind": "frontier",
       "action": "network-execution",
       "expected": "Run devnet or localnet execution",
-      "reason": "TODO(frontier): no chain execution in this harness"
+      "reason": "TODO(frontier: F6): no chain execution in this harness"
     }
   ]
 }

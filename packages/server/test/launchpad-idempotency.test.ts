@@ -93,6 +93,8 @@ test("frontier-pending is an idempotent typed result, not authorization to move 
     const result = await harness.request(url, options);
     assert.equal(result.status, 501);
     assert.equal(result.body.error?.code, "frontier-pending");
+    assert.equal(result.body.error?.message, (endpoint === "consent" ? "TODO(frontier: F3)" : "TODO(frontier: F5)") +
+      ": financial effects are not implemented; TODO(frontier: F9): wallet authority is not implemented");
     assert.ok(result.body.error?.requestId);
     assert.equal(result.body.mode, "paper");
     assert.deepEqual((await harness.request(url, options)).body, result.body);

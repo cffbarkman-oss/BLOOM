@@ -15,7 +15,9 @@
   "files": [
     "dist"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@bark/frontier": "0.1.0"
+  },
   "devDependencies": {
     "@bark/pnl": "0.1.0",
     "@bark/orderentry": "0.1.0",

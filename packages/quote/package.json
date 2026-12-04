@@ -16,7 +16,9 @@
     "dist",
     "schemas"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@bark/frontier": "0.1.0"
+  },
   "devDependencies": {
     "@bark/orderentry": "0.1.0",
     "@bark/execution": "0.1.0"

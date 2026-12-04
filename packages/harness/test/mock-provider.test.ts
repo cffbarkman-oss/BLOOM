@@ -14,7 +14,7 @@ test("scripted provider drafts and plans are metadata-only, synthetic and non-br
       ...draft, ...{ instructions: ["SYNTHETIC-extra"], broadcastable: true, transaction: "SYNTHETIC-extra" },
     });
     assert.deepEqual(plan, {
-      ...draft, kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier)",
+      ...draft, kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier: F6)",
     });
     await assert.rejects(provider.plan({ ...draft, providerId: "SYNTHETIC-other-provider" }));
   }

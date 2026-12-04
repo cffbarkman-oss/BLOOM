@@ -1,13 +1,12 @@
 /** Policy frontiers: no authoritative fee, carry, entitlement, weighting or payout logic. */
+import { FrontierPendingError } from "@bark/frontier";
 import type {
   AccrualPeriod, AssetIdentity, BeneficiaryId, ClaimReceipt, ClaimRequest, Entitlement,
   Evidence, JournalEntry, ProjectId, RecordEvidence, SplitDirection,
 } from "./types.js";
 import type { ClaimStatus } from "./status.js";
 
-export class NotImplementedError extends Error {
-  override readonly name = "NotImplementedError";
-}
+export { FrontierPendingError as NotImplementedError };
 
 export interface AssetAmount {
   readonly asset: AssetIdentity;
@@ -31,22 +30,22 @@ export interface CreatorShareAllocation {
 }
 
 export function accrue(_period: AccrualPeriod, _entries: readonly JournalEntry[]): readonly Entitlement[] {
-  throw new NotImplementedError("TODO(frontier)");
+  throw new FrontierPendingError("F5", "@bark/ledger.accrue", "Q03"); // TODO(frontier: F5) Q03
 }
 
 export function settle(_request: ClaimRequest, _entitlements: readonly Entitlement[]): ClaimReceipt {
-  throw new NotImplementedError("TODO(frontier)");
+  throw new FrontierPendingError("F5", "@bark/ledger.settle", "Q03"); // TODO(frontier: F5) Q03
 }
 
 export function splitCreatorShare(_creatorShare: AssetAmount, _directions: readonly SplitDirection[]): readonly CreatorShareAllocation[] {
-  throw new NotImplementedError("TODO(frontier)");
+  throw new FrontierPendingError("F5", "@bark/ledger.splitCreatorShare", "Q03"); // TODO(frontier: F5) Q03
 }
 
 export function holderWeights(_period: AccrualPeriod, _observations: readonly HolderObservation[]): readonly HolderWeight[] {
-  throw new NotImplementedError("TODO(frontier)");
+  throw new FrontierPendingError("F5", "@bark/ledger.holderWeights", "Q03"); // TODO(frontier: F5) Q03
 }
 
-/** Deliberate denial until the claim policy is implemented; not an inference about eligibility. */
+/** TODO(frontier: F5) Q03: deliberate denial until claim policy is implemented; not an inference about eligibility. */
 export function canClaim(_request: ClaimRequest, _status: ClaimStatus): false {
   return false;
 }

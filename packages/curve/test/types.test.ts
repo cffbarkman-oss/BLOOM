@@ -97,13 +97,17 @@ test("frontier stub does not return quotes or recalibrated parameters for zero i
   for (const rounding of ["floor", "ceil"] as const) {
     for (const amountIn of [0n, 2n ** 80n + 1n]) {
       assert.throws(() => engine.quoteBuy(params, opening, { side: "buy", amountIn, rounding }),
-        { name: "NotImplementedError", message: "TODO(frontier)" });
+        { name: "NotImplementedError", message: "TODO(frontier: F1)" });
       assert.throws(() => engine.quoteSell(params, opening, { side: "sell", amountIn, rounding }),
-        { name: "NotImplementedError", message: "TODO(frontier)" });
+        { name: "NotImplementedError", message: "TODO(frontier: F1)" });
     }
   }
   assert.throws(() => engine.priceAt(params, params.saleInventory),
-    { name: "NotImplementedError", message: "TODO(frontier)" });
+    { name: "NotImplementedError", message: "TODO(frontier: F1)" });
   assert.throws(() => engine.recalibrateForDeductions(params, { poolTokens: 0n }),
-    { name: "NotImplementedError", message: "TODO(frontier)" });
+    { name: "NotImplementedError", message: "TODO(frontier: F1)" });
+});
+
+test("provider final-fill adapter qualified against actual provider evidence", {
+  todo: "TODO(frontier: F2) Q01",
 });

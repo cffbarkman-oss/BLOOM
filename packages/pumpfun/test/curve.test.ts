@@ -22,7 +22,7 @@ import {
 
 const SOL = 1_000_000_000n;
 
-test("apply Block 0 tax to reference quotes (Q01)", { todo: "TODO(frontier)" }, () => {});
+test("apply Block 0 tax to reference quotes (Q01)", { todo: "TODO(frontier: F11)" }, () => {});
 
 /**
  * Golden values from the launch captured on 2026-11-08: a creator bought with

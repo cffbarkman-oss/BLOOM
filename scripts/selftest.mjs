@@ -7,13 +7,15 @@
  * artifact, runs the real checker, and requires it to fail - then restores the file.
  *
  * Mutations are applied in place because the scripts read process.cwd(). Every mutation is inside a
- * try/finally that restores the original bytes, so an interrupted run leaves the tree as it was.
+ * try/finally that restores the original bytes. Frontier registry controls use an isolated
+ * temporary tree so malformed markers never need to be written into the real sources.
  *
  * Usage: node scripts/selftest.mjs
  */
 
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const ROOT = process.cwd();
@@ -612,6 +614,58 @@ mutation("route frontier status drift", {
   },
 }, null, "routes-doc.mjs --check", "frontier-pending route cannot be documented as an active scaffold");
 
+// Exercise the actual scanner and comparator independently in a disposable fixture tree.
+// Assemble marker examples rather than adding intentional malformed literals to this source.
+const frontierFixture = mkdtempSync(join(tmpdir(), "bark-frontier-selftest-"));
+try {
+  const source = "packages/example/registry.synthetic.json";
+  const artifact = "docs/frontier-todos.md";
+  const prefix = "TODO" + "(frontier";
+  const marker = item => `${prefix}: ${item})`;
+  const example = markers => JSON.stringify({ synthetic: true, markers }, null, 2) + "\n";
+  const good = example([marker("F1"), `${marker("F3")} ${marker("F17")}`]);
+  const put = (file, contents) => writeFileSync(join(frontierFixture, file), contents);
+  const get = file => readFileSync(join(frontierFixture, file), "utf8");
+  for (const dir of ["packages/example/dist", "scripts", "docs"]) mkdirSync(join(frontierFixture, dir), { recursive: true });
+  put(source, good);
+  put("packages/example/dist/ignored.synthetic.json", example([prefix + ")"]));
+  const invoke = arg => spawnSync(process.execPath, [join(ROOT, "scripts/frontier-todos.mjs"), arg], {
+    cwd: frontierFixture, encoding: "utf8", stdio: "pipe",
+  });
+  const record = (name, passed, expect) => results.push({ name, script: "frontier-todos.mjs", passed, expect });
+  const built = invoke("--write");
+  if (built.status !== 0) throw new Error("frontier registry could not generate a valid fixture: " + built.stderr);
+  const rendered = get(artifact);
+  record("frontier registry lists every marker", invoke("--check").status === 0 &&
+    rendered.includes("**3 markers**") && rendered.includes(`${source}:4`) &&
+    rendered.split(`${source}:5`).length === 3 && rendered.includes("Q01, Q03") &&
+    rendered.includes("F17: Disposition") && rendered.includes("unassigned"),
+  "every literal occurrence is counted, questions follow the item, and build output is ignored");
+  for (const [name, invalid, diagnostic] of [
+    ["missing item", prefix + ")", "missing or malformed F-item"],
+    ["unknown item", marker("F18"), "unknown F-item F18"],
+    ["malformed item", prefix + ": F1, F2)", "missing or malformed F-item"],
+  ]) {
+    put(source, example([invalid]));
+    const checked = invoke("--check");
+    const generated = invoke("--write");
+    record(`frontier registry rejects ${name}`, checked.status === 1 && checked.stderr.includes(diagnostic) &&
+      generated.status === 1 && generated.stderr.includes(diagnostic) && get(artifact) === rendered,
+    "invalid marker fails check and generation, not merely the stale-document comparison");
+  }
+  put(source, example([marker("F1"), marker("F2")]));
+  const stale = invoke("--check");
+  record("frontier registry rejects stale inventory", stale.status === 1 && stale.stderr.includes("stale") &&
+    get(artifact) === rendered, "changed sources require regeneration; check mode never heals the document");
+  put(source, good);
+  put(artifact, rendered + "stale manual edit\n");
+  const altered = invoke("--check");
+  record("frontier registry rejects a hand-edited inventory", altered.status === 1 && altered.stderr.includes("stale") &&
+    get(artifact) === rendered + "stale manual edit\n", "stale document fails without modifying the input");
+} finally {
+  rmSync(frontierFixture, { recursive: true, force: true });
+}
+
 // The checkers must pass on the real tree, or the mutations above prove nothing.
 const cleanIndex = run("index.mjs");
 const cleanClaims = run("claims.mjs");
@@ -622,6 +676,7 @@ const cleanCounts = run("counts.mjs");
 const cleanRoutes = run("routes-doc.mjs");
 const cleanSources = run("sources-check.mjs --offline");
 const cleanUrls = run("urls-check.mjs");
+const cleanFrontier = run("frontier-todos.mjs --check");
 
 let failed = 0;
 for (const result of results) {
@@ -629,13 +684,13 @@ for (const result of results) {
   if (!result.passed) failed += 1;
   console.log("  " + mark + " " + result.name + " (" + result.expect + ")");
 }
-if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0 || cleanCounts !== 0 || cleanRoutes !== 0 || cleanSources !== 0 || cleanUrls !== 0) {
+if (cleanIndex !== 0 || cleanClaims !== 0 || cleanMap !== 0 || cleanCli !== 0 || cleanVerify !== 0 || cleanCounts !== 0 || cleanRoutes !== 0 || cleanSources !== 0 || cleanUrls !== 0 || cleanFrontier !== 0) {
   console.log(
-    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify + " counts=" + cleanCounts + " routes=" + cleanRoutes + " sources=" + cleanSources + " urls=" + cleanUrls,
+    "  FAIL the real tree does not pass: index=" + cleanIndex + " claims=" + cleanClaims + " map=" + cleanMap + " cli=" + cleanCli + " verify=" + cleanVerify + " counts=" + cleanCounts + " routes=" + cleanRoutes + " sources=" + cleanSources + " urls=" + cleanUrls + " frontier=" + cleanFrontier,
   );
   failed += 1;
 } else {
-  console.log("  ok   the real tree still passes all nine checks");
+  console.log("  ok   the real tree still passes all ten checks");
 }
 
 if (failed > 0) {

@@ -161,6 +161,7 @@ test("Meteora DBC graduation preserves identity across DAMM v2 and leaves undocu
   assert.equal(swapState.status, "unavailable");
   if (swapState.status !== "unavailable") assert.fail("circuit-breaker bitmask not decoded");
   assert.match(swapState.reason, /circuit-breaker bitmask/);
+  assert.ok(swapState.reason.includes("TODO(frontier: F15)"));
   assert.equal(swapState.coverage, "unknown");
   assert.equal(swapState.evidence.id, meteoraEvents[5]!.id);
   assert.equal(track.risk.status, "unknown");

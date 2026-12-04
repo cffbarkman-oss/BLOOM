@@ -151,7 +151,7 @@ and cannot authorize a top-up.
 ## Fail-closed frontiers
 
 `accrue`, `settle`, `splitCreatorShare`, and `holderWeights` throw
-`NotImplementedError("TODO(frontier)")` without calculating anything.
+`FrontierPendingError` (legacy export: `NotImplementedError`) with item F5 and message `TODO(frontier: F5)` without calculating anything.
 `canClaim` always denies, including when a receipt or consent is
 recorded. This deliberate denial is not a statement about a user's
 earned entitlement.
@@ -169,7 +169,7 @@ logic is written and independently reviewed:
 
 TODO(Q03): fee sheet and waterfall, eligibility, beneficiary routing,
 fractional carry, charge/boost policy, exact funding of Option 2 and
-native-versus-converted payouts. TODO(frontier): authoritative holder
+native-versus-converted payouts. TODO(frontier: F5): authoritative holder
 weighting, accrual, split and settlement machinery and the seven invariants.
 TODO(Q01): provider/asset binding remains deferred. No LP principal
 protection guarantee, no complete ledger or payout authority exists today.

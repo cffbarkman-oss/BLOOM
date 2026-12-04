@@ -176,4 +176,4 @@ test("paper performance refuses mixed accounts, seeds, asset units, invalid hist
     performanceInput(account), pnl), TypeError);
 });
 
-test("paper WAC, round-trip and XIRR reference adapters", { todo: "TODO(frontier): upstream @bark/pnl APIs absent" });
+test("paper WAC, round-trip and XIRR reference adapters", { todo: "TODO(frontier: F15): upstream @bark/pnl APIs absent" });

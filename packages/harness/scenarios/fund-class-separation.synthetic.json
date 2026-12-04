@@ -20,7 +20,7 @@
       "kind": "frontier",
       "action": "cross-fund-enforcement",
       "expected": "Fund classes never cross in authorized settlement",
-      "reason": "TODO(frontier): only nominal typing and record validation exist; runtime authorization is frontier"
+      "reason": "TODO(frontier: F5): only nominal typing and record validation exist; runtime authorization is frontier"
     }
   ]
 }

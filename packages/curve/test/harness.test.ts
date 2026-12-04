@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fc from "fast-check";
+import { isFrontierPending } from "@bark/frontier";
 import { StubCurveEngine, NotImplementedError } from "../src/index.js";
 import type { CurveEngine, CurveParams, ExactRational, Quote } from "../src/index.js";
 import { compareRationals, runCurveProperties } from "../src/harness.js";
@@ -328,21 +329,28 @@ test("harness uses immutable input snapshots and samples both opening buy-budget
 test("all six stub engine methods fail closed with the frontier TODO", () => {
   const engine = new StubCurveEngine();
   const { params, opening } = fixture;
-  for (const call of [
-    () => engine.solve(params),
-    () => engine.priceAt(params, 0n),
-    () => engine.quoteBuy(params, opening, { side: "buy", amountIn: 1n, rounding: "floor" }),
-    () => engine.quoteSell(params, opening, { side: "sell", amountIn: 1n, rounding: "floor" }),
-    () => engine.graduationThreshold(params, opening),
-    () => engine.recalibrateForDeductions(params, { poolTokens: 1n }),
-  ]) {
-    assert.throws(call, { name: "NotImplementedError", message: "TODO(frontier)" });
+  for (const [site, call] of [
+    ["solve", () => engine.solve(params)],
+    ["priceAt", () => engine.priceAt(params, 0n)],
+    ["quoteBuy", () => engine.quoteBuy(params, opening, { side: "buy", amountIn: 1n, rounding: "floor" })],
+    ["quoteSell", () => engine.quoteSell(params, opening, { side: "sell", amountIn: 1n, rounding: "floor" })],
+    ["graduationThreshold", () => engine.graduationThreshold(params, opening)],
+    ["recalibrateForDeductions", () => engine.recalibrateForDeductions(params, { poolTokens: 1n })],
+  ] as const) {
+    assert.throws(call, { name: "NotImplementedError", message: "TODO(frontier: F1)" });
     assert.throws(call, NotImplementedError);
+    assert.throws(call, error => {
+      assert.ok(isFrontierPending(error));
+      assert.equal(error.item, "F1");
+      assert.equal(error.site, "@bark/curve.StubCurveEngine." + site);
+      assert.equal(error.question, "Q01");
+      return true;
+    });
   }
 });
 
 test("Configuration A real engine satisfies the property harness", {
-  todo: "TODO(frontier): substitute the implemented engine and unit-resolved Configuration A parameters (Q01/Q03)",
+  todo: "TODO(frontier: F1): substitute the implemented engine and unit-resolved Configuration A parameters (Q01/Q03)",
 }, () => {
   // The actual engine does not exist yet; exercising the stub fails closed, rather than
   // passing a blank TODO. Replace both arguments when the frontier implementation lands.

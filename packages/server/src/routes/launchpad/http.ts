@@ -105,7 +105,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
             }
             response = reply(201, { mode, ...safeView(result, context) });
           } else {
-            const pending = frontierPending();
+            const pending = frontierPending(match.route.path);
             response = error(pending.status, pending.code, pending.message);
           }
           JSON.stringify(response.body);

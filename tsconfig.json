@@ -141,6 +141,9 @@
     },
     {
       "path": "./packages/harness"
+    },
+    {
+      "path": "./packages/frontier"
     }
   ]
 }

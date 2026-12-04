@@ -24,7 +24,7 @@
       "kind": "frontier",
       "action": "expiry-consent",
       "expected": "Reject expired quote for the specific expiry reason before granting consent",
-      "reason": "TODO(frontier): consent validation always denies and consumption throws; no expiry policy"
+      "reason": "TODO(frontier: F3): consent validation always denies and consumption throws; no expiry policy"
     }
   ]
 }

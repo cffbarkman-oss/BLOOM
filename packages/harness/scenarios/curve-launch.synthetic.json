@@ -27,7 +27,7 @@
         "unsigned": true,
         "broadcastable": false,
         "kind": "metadata-only",
-        "execution": "TODO(frontier)",
+        "execution": "TODO(frontier: F6)",
         "path": "curve"
       }
     },
@@ -47,7 +47,7 @@
       "kind": "frontier",
       "action": "curve-execution",
       "expected": "Launch, trade, graduate and migrate with protected principal and correct amounts",
-      "reason": "TODO(frontier): curve engine, final fill and guarded migration are not implemented"
+      "reason": "TODO(frontier: F1): curve engine, final fill and guarded migration are not implemented"
     }
   ]
 }

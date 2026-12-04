@@ -19,5 +19,7 @@
   "files": [
     "dist"
   ],
-  "dependencies": {}
+  "dependencies": {
+    "@bark/frontier": "0.1.0"
+  }
 }

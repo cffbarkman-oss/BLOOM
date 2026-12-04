@@ -2,7 +2,7 @@
 
 Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. CI runs install, build, typecheck, then npm run check; the aggregate command is expanded below rather than counted twice. Regenerate with node scripts/verify-index.mjs.
 
-A passing build does not mean everything works. It means these 28 things hold, and docs/unverified.json names the five that do not.
+A passing build does not mean everything works. It means these 29 things hold, and docs/unverified.json names the five that do not.
 
 | # | Command | Proves | Fails when |
 | --- | --- | --- | --- |
@@ -12,32 +12,33 @@ A passing build does not mean everything works. It means these 28 things hold, a
 | 4 | node scripts/claims.mjs --check | every ledger status cites a test that exists, with the quoted name | a status outrunning its test, or a renamed test |
 | 5 | node scripts/index.mjs --check | the generated package index, README package table and prose counts match the repository | a package or test added without regenerating docs |
 | 6 | node scripts/counts.mjs --check | the prose counts in README, architecture, project state and research map are generated from repository data without writes | a stale or missing count or malformed source data |
-| 7 | node scripts/selftest.mjs | the checkers reject deliberate mutations and the real tree still passes | a guard that stopped guarding, or a restore that did not restore |
-| 8 | node scripts/map-check.mjs | map paths, findings, rankings, matrix cells, prose numbers, audit counts, gaps and open questions all hold | the report disagreeing with its own evidence |
-| 9 | node scripts/calibration.mjs --check | the synthetic calibration reproduces its published figures | the harness, split or rules changing silently |
-| 10 | npm run test:system | the failure scenario and cross-package flows behave | a component contract breaking in composition |
-| 11 | node scripts/e2e.mjs --dry-run --check | eighteen end-to-end steps run and the step list has not shrunk | a step renamed, removed or replaced by a trivial one |
-| 12 | npm test | all registered workspace tests run offline (including system tests); explicit TODOs remain unverified | any behaviour change the tests pin |
-| 13 | node scripts/serve-doc.mjs --check | every serve flag that is parsed is described, and every described flag is still parsed | a new flag without a description, a removed flag still documented, or a stale table |
-| 14 | node scripts/serve.mjs --self-test | store, scheduler and server start together and /health answers | the wiring between three tested parts |
-| 15 | node scripts/cli-check.mjs | eighteen CLI cases pass with the right exit codes and JSON keys | a command's contract changing |
-| 16 | node scripts/commands-doc.mjs --check | every CLI command is described, and every --json command is shape-checked or says why not | a command added or removed without updating docs/commands.json |
-| 17 | node scripts/routes-doc.mjs --check | the route reference matches the route table, including launchpad and market policies and evidence shapes | a stale route reference, unknown path, missing evidence shape or inconsistent route metadata |
-| 18 | node scripts/plan-check.mjs | every build-plan item marked done cites a path that exists | a done item with no path, or a path that has been renamed or removed |
-| 19 | node scripts/blockers-check.mjs | every unverified claim has one blocker entry naming what would settle it, with existing evidence | a claim without a blocker, a blocker for a claim that is not unverified, or evidence that does not exist |
-| 20 | node scripts/sources-check.mjs --offline | every dated appendix source is cited in the body, no URL repeats, and the generated summary matches the table | a malformed or undated source, uncited row, duplicate URL or stale count |
-| 21 | node scripts/urls-check.mjs | every docs host is a bibliography host or an exception with a reason and a namedIn document that contains it | an unnamed host, an exception without a reason, or a stale exception |
-| 22 | node scripts/findings-refs-check.mjs | every F-number cited anywhere in docs/, including the map itself, names a finding the map has | a reference to a deleted or renumbered finding |
-| 23 | node scripts/ranks-check.mjs | both top-25 rankings have 25 rows with ranks 1..25, no gaps and no duplicates | a duplicated rank, a missing rank, or a row lost in an edit |
-| 24 | node scripts/ledger-refs-check.mjs | the final ranking cites 25 existing ledger items and every status column agrees with docs/claims.json | a citation to a nonexistent ledger item, or a status that drifted from the ledger |
-| 25 | node scripts/matrix-check.mjs | the capability matrix distribution recomputes from its cells, with no unknown symbol | an edited cell without the sentence, or a cell the summary does not count |
-| 26 | node scripts/verify-index.mjs --check | CI delegates to the same local runner and this document describes every effective gate | CI commands diverge from the local runner entry point, an aggregate gate is duplicated, or its description drifts |
-| 27 | node scripts/validator.mjs | the validator toolchain is present; a skip is reported with its reason | nothing - it exits 0, and says so in the run summary |
-| 28 | node scripts/unverified.mjs --check | the five unverified claims are well formed, linked to ledger items and still blocked | a claim without a blocker, or an expired exemption |
+| 7 | node scripts/frontier-todos.mjs --check | every frontier marker names a known FRONTIER-WORK item and the generated source-location registry is current | an untagged or unknown item, or a stale registry |
+| 8 | node scripts/selftest.mjs | the checkers reject deliberate mutations and the real tree still passes | a guard that stopped guarding, or a restore that did not restore |
+| 9 | node scripts/map-check.mjs | map paths, findings, rankings, matrix cells, prose numbers, audit counts, gaps and open questions all hold | the report disagreeing with its own evidence |
+| 10 | node scripts/calibration.mjs --check | the synthetic calibration reproduces its published figures | the harness, split or rules changing silently |
+| 11 | npm run test:system | the failure scenario and cross-package flows behave | a component contract breaking in composition |
+| 12 | node scripts/e2e.mjs --dry-run --check | eighteen end-to-end steps run and the step list has not shrunk | a step renamed, removed or replaced by a trivial one |
+| 13 | npm test | all registered workspace tests run offline (including system tests); explicit TODOs remain unverified | any behaviour change the tests pin |
+| 14 | node scripts/serve-doc.mjs --check | every serve flag that is parsed is described, and every described flag is still parsed | a new flag without a description, a removed flag still documented, or a stale table |
+| 15 | node scripts/serve.mjs --self-test | store, scheduler and server start together and /health answers | the wiring between three tested parts |
+| 16 | node scripts/cli-check.mjs | eighteen CLI cases pass with the right exit codes and JSON keys | a command's contract changing |
+| 17 | node scripts/commands-doc.mjs --check | every CLI command is described, and every --json command is shape-checked or says why not | a command added or removed without updating docs/commands.json |
+| 18 | node scripts/routes-doc.mjs --check | the route reference matches the route table, including launchpad and market policies and evidence shapes | a stale route reference, unknown path, missing evidence shape or inconsistent route metadata |
+| 19 | node scripts/plan-check.mjs | every build-plan item marked done cites a path that exists | a done item with no path, or a path that has been renamed or removed |
+| 20 | node scripts/blockers-check.mjs | every unverified claim has one blocker entry naming what would settle it, with existing evidence | a claim without a blocker, a blocker for a claim that is not unverified, or evidence that does not exist |
+| 21 | node scripts/sources-check.mjs --offline | every dated appendix source is cited in the body, no URL repeats, and the generated summary matches the table | a malformed or undated source, uncited row, duplicate URL or stale count |
+| 22 | node scripts/urls-check.mjs | every docs host is a bibliography host or an exception with a reason and a namedIn document that contains it | an unnamed host, an exception without a reason, or a stale exception |
+| 23 | node scripts/findings-refs-check.mjs | every F-number cited anywhere in docs/, including the map itself, names a finding the map has | a reference to a deleted or renumbered finding |
+| 24 | node scripts/ranks-check.mjs | both top-25 rankings have 25 rows with ranks 1..25, no gaps and no duplicates | a duplicated rank, a missing rank, or a row lost in an edit |
+| 25 | node scripts/ledger-refs-check.mjs | the final ranking cites 25 existing ledger items and every status column agrees with docs/claims.json | a citation to a nonexistent ledger item, or a status that drifted from the ledger |
+| 26 | node scripts/matrix-check.mjs | the capability matrix distribution recomputes from its cells, with no unknown symbol | an edited cell without the sentence, or a cell the summary does not count |
+| 27 | node scripts/verify-index.mjs --check | CI delegates to the same local runner and this document describes every effective gate | CI commands diverge from the local runner entry point, an aggregate gate is duplicated, or its description drifts |
+| 28 | node scripts/validator.mjs | the validator toolchain is present; a skip is reported with its reason | nothing - it exits 0, and says so in the run summary |
+| 29 | node scripts/unverified.mjs --check | the five unverified claims are well formed, linked to ledger items and still blocked | a claim without a blocker, or an expired exemption |
 
 ## Order matters
 
 Early steps fail fast and generally; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.
 
-The 9 fast gates are timed by node scripts/gate-timings.mjs, and the other 19 CI commands are not - the slowest timed gate is usually the CLI harness. Durations are not committed, because they describe one machine.
+The 9 fast gates are timed by node scripts/gate-timings.mjs, and the other 20 CI commands are not - the slowest timed gate is usually the CLI harness. Durations are not committed, because they describe one machine.
 

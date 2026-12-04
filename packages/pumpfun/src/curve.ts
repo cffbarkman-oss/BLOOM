@@ -218,7 +218,7 @@ export function quoteBuy(
   quoteIntoCurve: bigint,
   params: CurveParams = DEFAULT_CURVE_PARAMS,
 ): BuyQuote {
-  // TODO(frontier): apply Block 0 tax (rate from Global, only when current_slot <= created_at_slot and user is not tax_exempt_creator)
+  // TODO(frontier: F11): apply Block 0 tax (rate from Global, only when current_slot <= created_at_slot and user is not tax_exempt_creator)
   if (quoteIntoCurve < 0n) {
     throw new RangeError("quoteIntoCurve must be non-negative");
   }

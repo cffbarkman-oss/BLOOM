@@ -15,6 +15,7 @@ export const GATES = [
   ["claims", ["node", "scripts/claims.mjs", "--check"]],
   ["index", ["node", "scripts/index.mjs", "--check"]],
   ["counts", ["node", "scripts/counts.mjs", "--check"]],
+  ["frontier TODO registry", ["node", "scripts/frontier-todos.mjs", "--check"]],
   ["selftest", ["node", "scripts/selftest.mjs"]],
   ["map", ["node", "scripts/map-check.mjs"]],
   ["calibration", ["node", "scripts/calibration.mjs", "--check"]],

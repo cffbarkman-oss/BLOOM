@@ -24,4 +24,5 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
+      # Includes the checked frontier TODO registry; keep the aggregate as the single gate list.
       - run: npm run check

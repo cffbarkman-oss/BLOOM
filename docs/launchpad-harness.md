@@ -46,7 +46,7 @@ output with the recorded assertion. An unexpected action, malformed fixture or f
 fails the run. Server-generated request correlation IDs are inspected, not included in the
 deterministic result.
 
-A frontier step declares the unimplemented expectation and an explicit `TODO(frontier)` reason.
+A frontier step declares the unimplemented expectation and an explicit `TODO(frontier: Fnn): <reason>` reason (one item F1–F17).
 When such a step exists, the entire scenario is reported as `not-covered`; its implemented actions
 are still executed and asserted in ordinary tests. A separate `node:test` TODO entry records the
 frontier expectation, rather than skipping the scenario or treating a deliberate denial as success.
@@ -93,7 +93,7 @@ Both supplied configs yield **14 scenarios, 4 passed, 22 implemented assertions 
 
 `ScriptedMockProvider` composes the existing `@bark/lifecycle` provider double and
 `@bark/quote` fake quote source. Plans are unsigned, metadata-only and non-broadcastable
-(`execution: "TODO(frontier)"`). Receipts are explicitly synthetic, consumed per launch in
+(`execution: "TODO(frontier: F6)"`). Receipts are explicitly synthetic, consumed per launch in
 script order, and missing/exhausted observations are unavailable. Quote lookup is a scripted
 fixture lookup, not pricing or consent validation. A mock quote may contain an invented asset and
 fixture decimals to exercise the shape; neither is a Q01 selection.

@@ -78,7 +78,7 @@ that approval took place. Compensation cannot borrow approval from a
 correction or case resolution.
 
 `approvePayment` and `executePayment` both throw
-`NotImplementedError("TODO(frontier)")` unconditionally. The three role
+`FrontierPendingError` (legacy export: `NotImplementedError`) with item F15 and message `TODO(frontier: F15)` unconditionally. The three role
 separation rules (proposer cannot approve, approver cannot execute, and
 all three actors must be distinct) are explicit TODO tests, not passing
 enforcement. Future money-critical authorization requires independent

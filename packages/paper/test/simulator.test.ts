@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isFrontierPending } from "@bark/frontier";
 import { CalibratedSimulator, NotImplementedError, ReferenceSimulator, referenceDisclosure } from "../src/index.js";
 import { simulationOrder, simulationQuote } from "./fixtures/simulator.synthetic.js";
 
@@ -74,7 +75,15 @@ test("quote binding, quantity, timestamps and seed fail closed", () => {
 test("calibrated simulator fails closed", () => {
   const sim = new CalibratedSimulator({ describe: () => ({ status: "unknown" }) });
   assert.throws(() => sim.simulate(simulationOrder(42), { status: "unknown" }),
-    (error) => error instanceof NotImplementedError && error.message === "TODO(frontier)");
+    error => {
+      assert.ok(error instanceof NotImplementedError);
+      assert.ok(isFrontierPending(error));
+      assert.equal(error.message, "TODO(frontier: F15)");
+      assert.equal(error.item, "F15");
+      assert.equal(error.site, "@bark/paper.CalibratedSimulator.simulate");
+      assert.equal(error.question, "Q09");
+      return true;
+    });
 });
 
-test("calibrated, uncertainty-aware simulation with sufficient history", { todo: "TODO(frontier) Q09" });
+test("calibrated, uncertainty-aware simulation with sufficient history", { todo: "TODO(frontier: F15) Q09" });

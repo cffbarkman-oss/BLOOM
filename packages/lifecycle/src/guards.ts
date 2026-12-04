@@ -1,3 +1,4 @@
+import { frontierDeny } from "@bark/frontier";
 import type { LifecycleEvent } from "./events.js";
 import type { LifecycleState } from "./states.js";
 import type { GuardName } from "./table.js";
@@ -21,16 +22,16 @@ export type LifecycleGuard = (context: GuardContext) => GuardDenial;
 
 /** No evidence interpretation, effect permission, or policy implementation yet. */
 export const GUARDS: Readonly<Record<GuardName, LifecycleGuard>> = Object.freeze({
-  validateDraft: () => deny("TODO(frontier)"),
-  beginFunding: () => deny("TODO(frontier)"),
-  observePublication: () => deny("TODO(frontier)"),
-  observeCurveTrading: () => deny("TODO(frontier)"),
-  observeGraduationPending: () => deny("TODO(frontier)"),
-  beginMigration: () => deny("TODO(frontier)"),
-  observeGraduation: () => deny("TODO(frontier)"),
-  observeDirectPool: () => deny("TODO(frontier)"),
-  recordIncomplete: () => deny("TODO(frontier)"),
-  requireReconciliation: () => deny("TODO(frontier)"),
-  recordCreatorDeparture: () => deny("TODO(frontier)"),
-  recordFailure: () => deny("TODO(frontier)"),
+  validateDraft: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  beginFunding: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  observePublication: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  observeCurveTrading: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  observeGraduationPending: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  beginMigration: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  observeGraduation: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  observeDirectPool: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  recordIncomplete: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  requireReconciliation: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  recordCreatorDeparture: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
+  recordFailure: () => frontierDeny("F4"), // TODO(frontier: F4) Q01
 });

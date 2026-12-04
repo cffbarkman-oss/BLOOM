@@ -79,7 +79,7 @@ test("mock drafts and plans contain only metadata and explicitly cannot be broad
     ...{ broadcastable: true, instructions: ["synthetic-disallowed-payload"] },
   });
   assert.deepEqual(plan, {
-    ...draft, kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier)",
+    ...draft, kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier: F6)",
   });
   await assert.rejects(() => adapter.plan({ ...draft, providerId: "synthetic-other-provider" }));
 });
@@ -230,7 +230,7 @@ test("configured provider disclosure preserves exact evidence variants and never
         launchId: "synthetic-launch", path, providerId, synthetic: true, timingPolicy: expected,
       });
       assert.deepEqual(await adapter.plan(draft), {
-        ...draft, kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier)",
+        ...draft, kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier: F6)",
       });
     }
     assert.deepEqual(await adapter.observe("synthetic-launch"), {
@@ -274,7 +274,7 @@ test("mock keeps its own policy snapshot across caller mutations, interleaved ca
   const plan = await adapter.plan(first);
   assert.deepEqual(plan, {
     ...first, timingPolicy: expected,
-    kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier)",
+    kind: "metadata-only", unsigned: true, broadcastable: false, execution: "TODO(frontier: F6)",
   });
   assert.deepEqual((await adapter.observe("synthetic-one")).timingPolicy, expected);
   assert.deepEqual(await adapter.draft({ launchId: "synthetic-two", path: "curve" }), second);

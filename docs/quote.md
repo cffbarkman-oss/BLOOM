@@ -108,7 +108,7 @@ authentication or consent check.
   unknown/unavailable status. Policy, composition, applicable rates,
   service-contribution/referral rules, fractional rounding and reserve
   treatment are unresolved. `computeWaterfall` throws
-  `NotImplementedError("TODO(frontier)")`.
+  `FrontierPendingError` (legacy export: `NotImplementedError`) with item F3 and message `TODO(frontier: F3)`.
 - Consent records carry the quote hash, explicit quote-review scope (action,
   account, quote, recipient, route, idempotency key), grant and expiry times
   and explicit unconsumed/consumed state. `isConsentValid` always returns

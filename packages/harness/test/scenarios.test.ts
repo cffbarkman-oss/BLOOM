@@ -111,9 +111,23 @@ test("scenario parser rejects unknown actions and unlabelled or falsely frontier
   assert.throws(() => parseScenario({ ...original, steps: [] }), /Invalid synthetic scenario/);
   assert.throws(() => parseScenario({ ...original, steps: [{ kind: "assert", action: "unknown-action", expected: { ok: true } }] }), /Unregistered/);
   assert.throws(() => parseScenario({ ...original, steps: [{ kind: "assert", action: "curve-execution", expected: { ok: true } }] }), /Unregistered/);
-  assert.throws(() => parseScenario({ ...original, steps: [{ kind: "frontier", action: "project-validation", expected: "pass", reason: "TODO(frontier): no" }] }), /Unregistered/);
+  assert.throws(() => parseScenario({ ...original, steps: [{ kind: "frontier", action: "project-validation", expected: "pass", reason: "TODO(frontier: F1): no" }] }), /Unregistered/);
   assert.throws(() => parseScenario({ ...original, steps: [{ kind: "frontier", action: "curve-execution", expected: "pass", reason: "skip" }] }), /TODO reason/);
   assert.throws(() => parseScenario({ ...original, steps: [{ kind: "assert", action: "project-validation", expected: {} }] }), /assertion cannot be empty/);
+});
+
+test("scenario parser requires a valid frontier item and diagnostic reason", () => {
+  const original = scenario("curve-launch");
+  const step = { kind: "frontier", action: "curve-execution", expected: "pass" };
+  // Construct test inputs rather than introducing mock TODOs into the registry.
+  const prefix = "TODO" + "(frontier";
+  for (const reason of [prefix + ": F1): pending", prefix + ": F17): pending"]) {
+    assert.deepEqual(parseScenario({ ...original, steps: [{ ...step, reason }] }).steps, [{ ...step, reason }]);
+  }
+  for (const reason of [prefix + "): pending", prefix + ": F0): pending", prefix + ": F18): pending",
+    prefix + ": F01): pending", prefix + ": F1)", "unrelated " + prefix + ": F1): pending"]) {
+    assert.throws(() => parseScenario({ ...original, steps: [{ ...step, reason }] }), /TODO reason/);
+  }
 });
 
 test("a frontier declaration never masks a failed implemented assertion", async () => {

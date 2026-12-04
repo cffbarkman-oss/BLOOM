@@ -42,7 +42,7 @@ export interface PaperPerformanceInput extends PaperResult {
   readonly externalFlows: PaperObservation<readonly PaperExternalFlow[]>;
 }
 
-/** TODO(frontier): this checkout's @bark/pnl has FIFO but no WAC, round-trip or XIRR API.
+/** TODO(frontier: F15): this checkout's @bark/pnl has FIFO but no WAC, round-trip or XIRR API.
  * Future paper-only analytics adapter contract; no solver, placeholder result or live data path.
  */
 export interface PaperExtendedAnalytics {
@@ -250,8 +250,8 @@ export function paperPerformance(account: PaperAccount, input: PaperPerformanceI
     mode: "paper", disclosure, accountId: account.id, quoteAsset: PAPER_QUOTE_ASSET,
     period: { startsAtMs: input.startsAtMs, endsAtMs: input.endsAtMs },
     primaryReturn: "time-weighted", ...flowMetrics(input), fifo: fifo(account, input, pnl),
-    weightedAverageCost: unavailable("TODO(frontier): WAC not exported by @bark/pnl"),
-    roundTrips: unavailable("TODO(frontier): round trips not exported by @bark/pnl"),
-    moneyWeightedReturn: unavailable("TODO(frontier): XIRR not exported by @bark/pnl"),
+    weightedAverageCost: unavailable("TODO(frontier: F15): WAC not exported by @bark/pnl"),
+    roundTrips: unavailable("TODO(frontier: F15): round trips not exported by @bark/pnl"),
+    moneyWeightedReturn: unavailable("TODO(frontier: F15): XIRR not exported by @bark/pnl"),
   };
 }

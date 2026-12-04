@@ -25,7 +25,7 @@
       "kind": "frontier",
       "action": "provider-effect-quarantine",
       "expected": "Unknown provider effect blocks any second financial effect, including after restart",
-      "reason": "TODO(frontier): only process-local API quarantine and the declarative lifecycle graph exist"
+      "reason": "TODO(frontier: F4): only process-local API quarantine and the declarative lifecycle graph exist"
     }
   ]
 }

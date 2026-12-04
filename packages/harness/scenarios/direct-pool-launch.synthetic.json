@@ -27,7 +27,7 @@
         "unsigned": true,
         "broadcastable": false,
         "kind": "metadata-only",
-        "execution": "TODO(frontier)",
+        "execution": "TODO(frontier: F6)",
         "path": "direct-pool"
       }
     },
@@ -44,7 +44,7 @@
       "kind": "frontier",
       "action": "direct-pool-execution",
       "expected": "Create funded pool with correct ownership and reserves",
-      "reason": "TODO(frontier): funding and pool creation guards deny; no transaction building"
+      "reason": "TODO(frontier: F6): funding and pool creation guards deny; no transaction building"
     }
   ]
 }

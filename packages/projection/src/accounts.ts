@@ -115,7 +115,7 @@ const referenceVenues: readonly VenueDefinition[] = [
             tokenBAmount: null, tokenAmountsUnavailableReason: "Token amounts not established for DAMM v2 layout " + p.layoutVersion};
         // Prompt 00 did not establish a circuit-breaker bitmask. Do not infer an exit is available.
         return {kind: "pool", value,
-          swapStateUnavailable: "DAMM v2 circuit-breaker bitmask not decoded (TODO(frontier))"};
+          swapStateUnavailable: "DAMM v2 circuit-breaker bitmask not decoded (TODO(frontier: F15))"};
       },
     },
   },

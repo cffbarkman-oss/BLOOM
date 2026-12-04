@@ -25,7 +25,7 @@
       "kind": "frontier",
       "action": "abandonment-transition",
       "expected": "Record creator departure as abandoned with reconciled observed amounts and safe permitted actions",
-      "reason": "TODO(frontier): creator departure guard and evidence reconciliation are frontier"
+      "reason": "TODO(frontier: F4): creator departure guard and evidence reconciliation are frontier"
     }
   ]
 }

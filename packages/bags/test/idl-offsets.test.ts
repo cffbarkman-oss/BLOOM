@@ -62,5 +62,5 @@ test("IDL walker counts nested structs and fixed-width padding and struct arrays
 });
 
 test("decode the DAMM v2 circuit-breaker bitmask", {
-  todo: "TODO(frontier): obtain an IDL documenting the bitmask layout; pool_status is not sufficient",
+  todo: "TODO(frontier: F15): obtain an IDL documenting the bitmask layout; pool_status is not sufficient",
 }, () => {});

@@ -22,7 +22,7 @@ export interface UnsignedProviderPlan extends ProviderDraft {
   readonly kind: "metadata-only";
   readonly unsigned: true;
   readonly broadcastable: false;
-  readonly execution: "TODO(frontier)";
+  readonly execution: "TODO(frontier: F6)";
 }
 
 export interface ProviderObservation extends ProviderDisclosure {
@@ -59,7 +59,7 @@ export class MockProviderAdapter implements ProviderAdapter {
       kind: "metadata-only",
       unsigned: true,
       broadcastable: false,
-      execution: "TODO(frontier)",
+      execution: "TODO(frontier: F6)",
     };
   }
 

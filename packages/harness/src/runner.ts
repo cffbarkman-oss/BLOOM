@@ -69,7 +69,7 @@ export function parseScenario(value: unknown): Scenario {
     }
     if (step.kind === "frontier" && frontiers.has(step.action)) {
       fields(step, ["kind", "action", "expected", "reason"]);
-      if (!nonEmpty(step.expected) || !nonEmpty(step.reason) || !step.reason.startsWith("TODO(frontier): ")) {
+      if (!nonEmpty(step.expected) || !nonEmpty(step.reason) || !/^TODO\(frontier: F(?:[1-9]|1[0-7])\): /.test(step.reason)) {
         throw new TypeError("Frontier requires expected behaviour and TODO reason");
       }
       return { kind: "frontier", action: step.action, expected: step.expected, reason: step.reason };

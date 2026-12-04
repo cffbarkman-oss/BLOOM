@@ -1,3 +1,4 @@
+import { FrontierPendingError } from "@bark/frontier";
 import type { Amount, Evidence } from "@bark/project";
 
 export type ReconciliationVerdict = "matched" | "mismatched" | "unresolved";
@@ -15,11 +16,9 @@ export interface ReconciliationRecord extends ReconciliationInput {
   readonly verdict: ReconciliationVerdict;
 }
 
-export class NotImplementedError extends Error {
-  override readonly name = "NotImplementedError";
-}
+export { FrontierPendingError as NotImplementedError };
 
-/** TODO(frontier): verify evidence, compare denominations, reconcile net amounts. */
+/** TODO(frontier: F4) Q01: verify evidence, compare denominations, reconcile net amounts. */
 export function reconcile(_input: ReconciliationInput): ReconciliationRecord {
-  throw new NotImplementedError("TODO(frontier)");
+  throw new FrontierPendingError("F4", "@bark/lifecycle.reconcile", "Q01"); // TODO(frontier: F4) Q01
 }
