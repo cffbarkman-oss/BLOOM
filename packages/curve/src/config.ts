@@ -41,6 +41,37 @@ function positiveDecimal(value: unknown, field: string): string {
   return value;
 }
 
+/** JSON.parse can round non-integer literals to safe integer Numbers (even zero). */
+function isWholeNumberLiteral(literal: string): boolean {
+  const [mantissa, exponent = "0"] = literal.split(/[eE]/);
+  const fractionLength = mantissa.split(".")[1]?.length ?? 0;
+  const digits = mantissa.replace(/[-.]/g, "");
+  const fractionalPlaces = fractionLength - Number(exponent);
+  // Any digits left behind the decimal point after applying the exponent must be zero.
+  return fractionalPlaces <= 0 || !/[1-9]/.test(digits.slice(-fractionalPlaces));
+}
+
+/** A syntactically valid, flat config may still contain ambiguous keys or lossy numbers. */
+function checkJsonTokens(text: string): void {
+  const keys = new Set<string>();
+  // Skip entire JSON string literals so their content cannot be mistaken for a key or number.
+  const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  let field = "";
+  for (const match of text.matchAll(tokens)) {
+    const token = match[0];
+    if (token.startsWith('"')) {
+      let next = match.index! + token.length;
+      while (next < text.length && /\s/.test(text[next])) next++;
+      if (text[next] !== ":") continue;
+      field = JSON.parse(token) as string;
+      if (keys.has(field)) throw new ConfigurationError("duplicate key: " + field);
+      keys.add(field);
+    } else if (!isWholeNumberLiteral(token)) {
+      throw new ConfigurationError(field + ": expected an exact integer literal");
+    }
+  }
+}
+
 /** Structural validation only. Does not compose fees, solve curves or convert quote assets. */
 export function parseConfigurationA(value: unknown): ConfigurationA {
   if (value === null || typeof value !== "object" ||
@@ -51,6 +82,10 @@ export function parseConfigurationA(value: unknown): ConfigurationA {
   for (const key of Reflect.ownKeys(record)) {
     if (!fields.some(field => field === key)) {
       throw new ConfigurationError("unknown key: " + String(key));
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(record, key);
+    if (!descriptor?.enumerable || !("value" in descriptor)) {
+      throw new ConfigurationError("expected enumerable data field: " + String(key));
     }
   }
   for (const field of fields) {
@@ -93,12 +128,17 @@ export function parseConfigurationA(value: unknown): ConfigurationA {
 export function loadConfigurationA(
   path: string | URL = new URL("../../../../config/configuration-a.json", import.meta.url),
 ): ConfigurationA {
-  const text = readFileSync(path, "utf8");
+  const bytes = readFileSync(path);
+  let text: string;
   let value: unknown;
   try {
+    // Reject malformed UTF-8; preserve the original rejection of a leading BOM.
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
     value = JSON.parse(text);
   } catch (error) {
     throw new ConfigurationError("invalid configuration JSON", { cause: error });
   }
-  return parseConfigurationA(value);
+  const config = parseConfigurationA(value);
+  checkJsonTokens(text);
+  return config;
 }

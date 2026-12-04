@@ -149,3 +149,72 @@ underlying invariant cause and retained the seed/counterexample check. The
 re-run passed; added the malformed-file loader regression test and ran the gate
 again successfully. No command failed three times. The final verification
 chain passed, and the runner may commit the working tree as-is.
+
+## Harden notes (Codex, 2026-12-04)
+
+Reviewed prompt 02, its handoff and implementation commit `c896658`, the
+subsequent history through `cedb560` and the hardening checkout `1eda02c`.
+No later recon commit modified the curve package source or planning config;
+later workspace additions retained the curve build/test wiring.
+
+**Tests added (24; all existing tests retained):**
+
+- `packages/curve/test/config.test.ts` (7): detached frozen data snapshots;
+  rejection of non-JSON property descriptors and symbols; seeded bigint
+  allocation partitions and off-by-one mismatches through the safe-integer
+  boundary; independent rate endpoints and decimal strings outside Number
+  precision; rejection of rounded fractional JSON numbers, duplicate decoded
+  keys and malformed UTF-8; acceptance of exact integer literal forms.
+- `packages/curve/test/harness.test.ts` (13): seeded scaled-rational comparison
+  and malformed operands; equal-position price consistency (including different
+  encodings of equal rationals); nonvacuous paid rounds and legitimate dust sells;
+  seed, allocation, opening-position and buy-budget bounds; explicit unit
+  evidence on initial and revised parameters; malformed quote witnesses,
+  backing, fees, rounding, consumed input and sold states; full round-trip sell
+  consumption, historical plus incremental deduction coverage, and immutable
+  snapshots with both budget boundaries exercised. All engine responses are
+  scripted synthetic test data, not economic algorithms.
+- `packages/curve/test/types.test.ts` (4): public package/subpath exports and
+  separation of the development harness; compiled negative type checks for
+  bigint amounts, required units, gross/net inventory and backing, explicit
+  deductions, quote side/rounding and distinct fill observations; positive
+  explicit unknown/unavailable/observed evidence types; frontier stub rejection
+  at zero inputs, large bigint inputs, both rounding modes, the terminal sold
+  position and zero deduction.
+
+**Bugs fixed (new regressions failed before fixes):**
+
+- `packages/curve/src/config.ts:45–73,141–143`: reject fractional file literals
+  that JSON parsing would round to integer/zero, and reject duplicate decoded
+  field names instead of selecting the last value. Exact integer decimal and
+  exponent forms remain accepted.
+- `packages/curve/src/config.ts:86–89`: reject hidden or accessor-backed
+  properties, keeping validation on plain enumerable data without invoking
+  getters.
+- `packages/curve/src/config.ts:131–139`: fatal UTF-8 decoding prevents invalid
+  file bytes being silently replaced in otherwise valid strings.
+- `packages/curve/src/harness.ts:25–35,103,153`: incomplete or malformed units,
+  price witnesses and fee rates cannot pass a synthetic engine that ignores
+  those fields (including recalibrated parameters).
+- `packages/curve/src/harness.ts:125–127`: zero-debit-only buy sequences no
+  longer qualify as paid positive-output round-trip coverage.
+- `packages/curve/src/harness.ts:134–139`: identical sampled sold positions
+  must have equal exact prices, not just nondecreasing responses.
+
+**Documented-only / still open:** no money-critical bug required an
+implementation fix. The file loader can inspect original JSON number/key
+tokens, but the public value parser cannot recover evidence already lost by
+an upstream JSON parse. The harness is still a finite floor-mode conformance
+check against engine-supplied witnesses, not an independent exact pricing
+oracle; it does not establish full rounding, backing or fee correctness, or
+validate a provider's admissible deduction domain. Q01/Q03 and all original
+frontier TODOs remain open. All six engine methods still throw the frontier
+error, and the original real-engine TODO remains unchanged. `docs/curve.md`
+now describes the tightened parser and harness contract.
+
+**Verification:** `node scripts/index.mjs` refreshed the index/count prose.
+`npm run build && npm test && npm run typecheck` passed across 47 packages:
+1,600 registered (up from 1,576), 1,554 passing, 46 unchanged TODO, zero
+failures/skips/cancellations. `npm run test:system` also passed 21/21.
+No dependencies, money-moving code, secrets, Git writes or existing test
+weakening. No STOP condition.

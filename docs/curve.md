@@ -14,6 +14,8 @@ also supported. `parseConfigurationA(value)` validates untrusted JSON values, re
 or missing keys and invalid quantities, and verifies that sale plus net pool inventory is
 fixed supply minus the **explicit** team allocation. This is the pre-deduction planning
 allocation. It does not validate provider economics or choose a fee policy.
+The file loader also rejects malformed UTF-8, duplicate JSON keys and numeric literals
+that are not exact integers, even if `JSON.parse` would round them to valid-looking values.
 
 Planning quantities are in whole tokens/quote-equivalent units, not on-chain base units;
 the opening and terminal prices are decimal strings. The preferred model is a
@@ -87,14 +89,15 @@ multiple explicit parameter sets and seeds when testing the real engine.
 | --- | --- |
 | Floored output | For floor-mode buy and sell, the received amount cannot exceed the exact unrounded net output witness. Cross-multiplication compares bigint rationals without floats. |
 | Round trip | Buy, then sell all actually received tokens against the buy's next state; the net sale output cannot exceed the gross quote debit. |
-| Monotonic price | Compare exact marginal prices at sorted sold positions, including opening and terminal endpoints. The later price cannot be lower. |
+| Monotonic price | Compare exact marginal prices at sorted sold positions, including opening and terminal endpoints. The later price cannot be lower, and equal positions must give equal rational prices. |
 | Constant product | The product of effective pricing reserves cannot decrease on either buy or sell. Actual backing is not included in this product as if it were a virtual reserve. |
 | Sale inventory | Opening, buy and sell sold positions are nonnegative and never exceed sale inventory. |
 | Fee components | Every components' amount and total are explicit nonnegative bigint values; their sum equals the total on both sides. |
 | Recalibration | For zero and structurally feasible positive incremental token deductions, fixed supply and team cannot change, net pool cannot decrease, gross-minus-net coverage must include the additional deduction, and revised allocations must conserve supply. |
 
-The harness requires a structurally valid opening allocation, positive buy budget,
-room for at least one positive deduction, and at least one positive-output round trip.
+The harness requires a structurally valid opening allocation, explicit unit-resolved
+parameters (including in recalibrated results), positive buy budget, room for at least
+one positive deduction, and at least one positive-debit, positive-output buy/sell round trip.
 This avoids vacuous success from a no-op or all-dust implementation. The deduction
 test range deliberately leaves a nonempty sale allocation; it is a structural domain,
 not proof that any specific provider accepts those deduction sizes. When provider

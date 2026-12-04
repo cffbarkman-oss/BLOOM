@@ -22,6 +22,18 @@ function nonNegative(value: bigint): boolean {
   return typeof value === "bigint" && value >= 0n;
 }
 
+/** Check structural evidence only; no chosen unit convention or applicable fee policy. */
+function hasResolvedUnits(params: CurveParams): boolean {
+  return nonNegative(params.netQuoteTarget) &&
+    typeof params.quoteAsset?.assetId === "string" && params.quoteAsset.assetId.trim().length > 0 &&
+    [params.tokenDecimals, params.quoteAsset?.decimals,
+      params.feeRates?.serviceBps, params.feeRates?.creatorBps,
+      params.feeRates?.restrictedSupportBps, params.feeRates?.poolBps]
+      .every(value => Number.isSafeInteger(value) && value >= 0) &&
+    [params.openingPrice, params.terminalPrice].every(value =>
+      nonNegative(value?.numerator) && typeof value?.denominator === "bigint" && value.denominator > 0n);
+}
+
 /** Test-only exact comparison by cross-multiplication; no floating-point conversion. */
 export function compareRationals(left: ExactRational, right: ExactRational): -1 | 0 | 1 {
   for (const value of [left, right]) {
@@ -88,6 +100,7 @@ export function runCurveProperties(engine: CurveEngine, params: CurveParams, see
     p.saleInventory > 1n && p.netPoolTokens > 0n && p.grossPoolTokens >= p.netPoolTokens &&
     p.saleInventory + p.grossPoolTokens + p.teamTokens === p.maxSupply,
     "test-domain", "need explicit inventory allocation with room for a positive deduction and sale");
+  check(hasResolvedUnits(p), "test-domain", "need explicit unit-resolved parameters");
   const opening = Object.freeze({ ...engine.solve(p) });
   stateBounds(p, opening);
   check(opening.tokensSold === 0n, "quote-contract", "solve must return an opening position");
@@ -109,16 +122,21 @@ export function runCurveProperties(engine: CurveEngine, params: CurveParams, see
     checkQuote(p, afterBuy, sellInput, sell);
     check(sell.amountIn === boughtTokens, "round-trip", "sell must consume the full purchased amount");
     check(sell.amountOut <= paid, "round-trip", "sell returns more than buy paid");
-    exercisedRoundTrip = true;
+    if (paid > 0n) exercisedRoundTrip = true;
   }), { ...options, examples: [[1n], [budget]] });
-  check(exercisedRoundTrip, "test-domain", "no positive buy/sell round trip exercised");
+  check(exercisedRoundTrip, "test-domain", "no paid positive-output buy/sell round trip exercised");
 
   const positions = fc.bigInt({ min: 0n, max: p.saleInventory });
   fc.assert(fc.property(positions, positions, (a, b) => {
     const [earlier, later] = a <= b ? [a, b] : [b, a];
     const low = { ...engine.priceAt(p, earlier) };
     const high = { ...engine.priceAt(p, later) };
-    check(compareRationals(low, high) <= 0, "monotonic-price", "price decreased as sold position increased");
+    const order = compareRationals(low, high);
+    if (earlier === later) {
+      check(order === 0, "monotonic-price", "price changed at the same sold position");
+    } else {
+      check(order <= 0, "monotonic-price", "price decreased as sold position increased");
+    }
   }), { ...options, examples: [[0n, p.saleInventory], [0n, 0n], [p.saleInventory, p.saleInventory]] });
 
   // Leave a nonempty sale allocation. This is a structural test domain, not a provider policy.
@@ -132,5 +150,6 @@ export function runCurveProperties(engine: CurveEngine, params: CurveParams, see
       revised.grossPoolTokens - revised.netPoolTokens >= p.grossPoolTokens - p.netPoolTokens + poolTokens &&
       revised.saleInventory + revised.grossPoolTokens + revised.teamTokens === revised.maxSupply,
       "recalibration", "gross inventory did not cover deductions or allocations do not conserve supply");
+    check(hasResolvedUnits(revised), "recalibration", "revised parameters need explicit resolved units");
   }), { ...options, examples: [[0n], [1n], [maxDeduction]] });
 }
