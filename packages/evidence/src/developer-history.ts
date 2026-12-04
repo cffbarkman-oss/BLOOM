@@ -61,9 +61,12 @@ export interface DeveloperLaunch {
   readonly lastObservedActivity: Evidence<number>;
 }
 export function observationTime(value: string | null): number | null {
-  if (value === null) return null;
-  const seconds = Date.parse(value) / 1000;
-  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+  if (typeof value !== "string") return null;
+  const milliseconds = Date.parse(value);
+  // Match the projection's canonical UTC timestamp contract. Date.parse alone
+  // can normalize an impossible calendar date or guess an unstated time zone.
+  return Number.isFinite(milliseconds) && milliseconds >= 0 &&
+    new Date(milliseconds).toISOString() === value ? milliseconds / 1000 : null;
 }
 export function observationContext(value: ProjectionObservation<unknown>, counts: Coverage = {examined: null, total: null}): Context {
   return {source: value.source, observedAt: observationTime(value.observedAt), coverage: counts, confidence: null};

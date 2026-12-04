@@ -32,6 +32,8 @@ export function assertEvidence<T>(entry: Evidence<T>, valid: (value: T) => boole
     if (count !== null && (!Number.isSafeInteger(count) || count < 0)) throw new TypeError("Invalid coverage");
   if (examined !== null && total !== null && examined > total) throw new TypeError("Invalid coverage");
   if (entry.kind === "prediction") throw new TypeError("Marketplace accepts observations only");
+  if (entry.kind !== "fact" && entry.kind !== "interpretation" && entry.kind !== "risk")
+    throw new TypeError("Invalid observation kind");
   if (entry.state === "observed") {
     if (!valid(entry.value)) throw new TypeError("Invalid observed value");
   } else if ((entry.state !== "unknown" && entry.state !== "unavailable") || entry.value !== null) {

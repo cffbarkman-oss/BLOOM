@@ -58,6 +58,7 @@ export interface ReadOnlyQuoteVenue {
   quote(request: RouteQuoteRequest): Promise<VenueQuoteObservation>;
 }
 export interface RouteQuotePreview {
+  /** Explicit read-only, non-binding preview discriminator; never an order or consent. */
   readonly kind: "route-quote-preview";
   readonly request: RouteQuoteRequest;
   readonly state: EvidenceState;

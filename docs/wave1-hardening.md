@@ -98,6 +98,13 @@ addresses the community half of HG-03 with raw integer-token and duplicate
 field checks. The harness half of this historical finding remains open;
 the wave-2 inventory and original disposition above are unchanged.
 
+**Wave 3 follow-up:** [prompt 51](handoff/wave3-51-harden-evidence-market.md)
+adds seeded evidence/market read-model properties and local listing, search,
+and private watchlist persistence models. It includes the search snapshot
+store and account-scoped watchlist added after the entry inventory, checks
+the existing HG-02 local schema contract, and does not qualify production
+storage or source/admission policy. Evidence owns no journal.
+
 All of these journals remain single-writer prototypes: cross-instance coordination,
 fsync, detecting deletion of complete rows, recovery, SQL/JS domain parity, and
 atomic effect coupling are not guaranteed. These are documented pre-existing

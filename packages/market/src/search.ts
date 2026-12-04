@@ -55,6 +55,9 @@ const observed = <T>(entry: Evidence<T>): T | null => entry.state === "observed"
  * are exhaustive; additional placement metadata cannot escape via evidence. */
 function searchCopy<T>(value: T): T {
   const canonical = (item: unknown): unknown => {
+    // Match the project repository's canonical numeric domain in both the
+    // standalone index and its durable checkpoint.
+    if (Object.is(item, -0)) throw new TypeError("Invalid search numeric representation");
     if (Array.isArray(item)) return item.map(canonical);
     if (item === null || typeof item !== "object") return item;
     return Object.fromEntries(Object.entries(item).sort(([a], [b]) => compareText(a, b))

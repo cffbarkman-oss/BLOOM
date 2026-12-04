@@ -56,7 +56,15 @@ export function copyNeutral<T>(value: T): T {
   }
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "bigint" || typeof value === "boolean" || value === null) return value;
-  if (Array.isArray(value)) return Object.freeze(value.map(copyNeutral)) as T;
+  if (Array.isArray(value)) {
+    // A missing array element is not a supplied null observation.
+    const items = [];
+    for (let i = 0; i < value.length; i++) {
+      if (!Object.hasOwn(value, i)) throw new TypeError("Evidence requires dense arrays");
+      items.push(copyNeutral(value[i]));
+    }
+    return Object.freeze(items) as T;
+  }
   if (typeof value === "object" && value !== null &&
       (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
     return Object.freeze(Object.fromEntries(Object.entries(value).map(([key, item]) => {
@@ -82,9 +90,14 @@ export function isComplete(value: Coverage): boolean {
 export type Context = Omit<Provenance, "method">;
 function metadata(method: string, context: Context): Provenance {
   const confidence = context.confidence;
-  if (confidence?.basis === "source-reported" &&
-      (!Number.isFinite(confidence.score) || confidence.score < 0 || confidence.score > 1)) {
-    throw new RangeError("Invalid source confidence");
+  if (confidence !== null) {
+    if (confidence.basis === "source-reported") {
+      if (!Number.isFinite(confidence.score) || confidence.score < 0 || confidence.score > 1)
+        throw new RangeError("Invalid source confidence");
+    } else if (confidence.basis !== "heuristic" ||
+      (confidence.level !== "low" && confidence.level !== "medium" && confidence.level !== "high")) {
+      throw new TypeError("Invalid confidence basis or level");
+    }
   }
   if (context.observedAt !== null &&
       (!Number.isFinite(context.observedAt) || context.observedAt < 0)) throw new RangeError("Invalid observation time");

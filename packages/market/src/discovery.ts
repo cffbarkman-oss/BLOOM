@@ -9,6 +9,7 @@ export function discoveryRows(
   read: typeof discover,
   commitment: Commitment,
 ): readonly DiscoveryRow[] {
+  if (commitment !== "confirmed" && commitment !== "finalized") throw new TypeError("Explicit commitment required");
   const rows: DiscoveryRow[] = [];
   const seen = new Set<string>();
   let cursor: string | undefined;

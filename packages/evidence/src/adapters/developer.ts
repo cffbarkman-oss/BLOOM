@@ -23,7 +23,9 @@ export function adaptDeveloperHistory(
       { state: "unavailable" } as Input<ReturnType<typeof projectOutcomes>>, context);
   }
   const prior = candidates.filter(r => r.createdAt / 1000 < scope.before)
-    .sort((a, b) => b.createdAt - a.createdAt || a.mint.localeCompare(b.mint));
+    // Match the projection history's locale-independent tie-break for opaque
+    // identifiers; distinct strings need distinct positions in the ordering.
+    .sort((a, b) => b.createdAt - a.createdAt || (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0));
 
   // Duplicate records may disagree: the adapter cannot choose whose outcome is accurate.
   if (new Set(prior.map(r => r.mint)).size !== prior.length) {

@@ -40,7 +40,7 @@ a package has no description.
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 139 | @bark/stream | #25 |
-| @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 42 | - | - |
+| @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 88 | - | - |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
 | @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 6 | - | - |
 | @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 48 | - | - |
@@ -50,7 +50,7 @@ a package has no description.
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
 | @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 55 | @bark/frontier | - |
 | @bark/lifecycle | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 70 | @bark/frontier | - |
-| @bark/market | Read-only marketplace discovery, listing, evidence and route preview contracts. | 50 | - | - |
+| @bark/market | Read-only marketplace discovery, listing, evidence and route preview contracts. | 86 | - | - |
 | @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 101 | @bark/solana, @bark/stream | #5, #16 |
 | @bark/messaging | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 35 | @bark/api, @bark/community, @bark/evidence, @bark/support | - |
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
@@ -77,7 +77,7 @@ a package has no description.
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 164 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2779 tests.
+**Totals:** 50 packages, 2861 tests.
 
 ## Package READMEs
 

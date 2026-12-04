@@ -170,6 +170,11 @@ unavailable observations; expiry isn't fabricated, extended, or interpreted
 as consent. An observed preview indicates at least one field was observed,
 not necessarily a complete or current quote.
 
+Every preview carries the discriminator `kind: "route-quote-preview"`, including
+unknown and unavailable responses. This denotes a **non-binding preview**,
+not an offer, order, guaranteed receipt, or authorization to execute. The
+wire shape remains unchanged; consumers must preserve that distinction.
+
 TODO(Q09): the existing read-only V1 quote interface does not expose all fee
 or expiry observations and its parser has defaults for missing data. The
 local read-only port accepts source-attested fields so neither parser defaults
