@@ -1,0 +1,78 @@
+{
+  "screen": "R2-07",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "stale",
+  "freshness": "stale",
+  "action": "blocked",
+  "data": {
+    "audience": "affected-only",
+    "projectId": "synthetic-project",
+    "community": {
+      "state": "observed",
+      "value": {
+        "actions": [
+          {
+            "state": "active",
+            "action": {
+              "id": "synthetic-action",
+              "action": "hide",
+              "targetClass": "post",
+              "role": "project-moderator",
+              "ground": "spam",
+              "reason": "Synthetic recorded ground.",
+              "createdAt": "1796342400"
+            }
+          }
+        ],
+        "appeals": [
+          {
+            "state": "pending",
+            "appeal": {
+              "id": "synthetic-appeal",
+              "actionId": "synthetic-action",
+              "reason": "Synthetic review request.",
+              "createdAt": "1796342400"
+            }
+          }
+        ]
+      },
+      "observedAt": "1796342400",
+      "source": "community.synthetic-moderation",
+      "coverage": "observed",
+      "confidence": null
+    },
+    "social": {
+      "state": "unavailable",
+      "value": null,
+      "observedAt": null,
+      "source": null,
+      "coverage": "unknown",
+      "confidence": null
+    },
+    "audit": {
+      "status": "unavailable",
+      "reason": "no-bulk-audit"
+    },
+    "reviewerQueue": {
+      "status": "unavailable",
+      "reason": "no-approved-assignment-list"
+    },
+    "support": {
+      "status": "unavailable",
+      "reason": "no-reviewed-support-link"
+    },
+    "continuation": {
+      "status": "unavailable",
+      "reason": "no-reviewed-private-cursor-transport"
+    },
+    "decisions": {
+      "status": "unavailable",
+      "reason": "read-only-view"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  }
+}

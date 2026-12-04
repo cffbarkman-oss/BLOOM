@@ -125,6 +125,10 @@ function setup(t: TestContext) {
   assert.ok(launchpadIdentity);
   const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases].map(read => [read.path, read]));
   function requestFor(route: RouteDef): RequestCase {
+    if (route.r2Scope !== undefined) {
+      // The R2 configuration is deliberately absent; exact grants still gate every attempt.
+      return { target: target(route, { path: route.path, query: { mode: "paper" } }), allowedStatus: 501 };
+    }
     if (route.r1Scope !== undefined) {
       // No drafts exist and no peripheral read ports are configured. The two
       // required-draft views return 404; the other views expose pending or
@@ -179,7 +183,7 @@ function setup(t: TestContext) {
 }
 
 function requiresNoStore(route: RouteDef, status: number): boolean {
-  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.requiredScope ||
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.requiredScope ||
       (route.path === "/health" && status === 200));
 }
 
@@ -219,6 +223,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
   for (const route of ROUTES) {
     const scopes: string[] = route.launchpadScope !== undefined ? [route.launchpadScope]
       : route.r1Scope !== undefined ? ["read", "launchpad:read"]
+      : route.r2Scope !== undefined ? [route.r2Scope]
       : route.socialScope !== undefined ? ["read", "social:principal", ...(route.socialScope === "read+social-write" ? ["social:write"] : [])]
       : legacyRequired(route) === null ? [] : [legacyRequired(route)!];
     assert.deepEqual(operation(route)["x-required-scopes"], scopes, label(route));
@@ -235,7 +240,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
 
 test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
   const h = setup(t);
-  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined);
   for (const route of routes) {
     const request = h.requestFor(route);
     const required = legacyRequired(route);
@@ -279,6 +284,18 @@ test("every R1 view requires the read key scope AND the explicit bound launchpad
         const expected = read && grants.includes("launchpad:read") ? request.allowedStatus : 403;
         assertResponse(await call(h.create(scopes, h.binding(grants)), route, request, true), route, expected, context);
       }
+    }
+  }
+});
+
+test("every R2 view enforces exact read or admin scope", async t => {
+  const h = setup(t);
+  for (const route of ROUTES.filter(route => route.r2Scope !== undefined)) {
+    const request = h.requestFor(route);
+    assertResponse(await call(h.create([]), route, request, false), route, 401, label(route));
+    for (const scopes of subsets(legacyScopes)) {
+      assertResponse(await call(h.create(scopes), route, request, true), route,
+        scopes.includes(route.r2Scope!) ? request.allowedStatus : 403, label(route) + " " + JSON.stringify(scopes));
     }
   }
 });

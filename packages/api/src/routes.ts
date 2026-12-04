@@ -34,6 +34,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   marketScope?: MarketScope;
   /** Synthetic R1 view routes also require an explicit bound launchpad:read grant. */
   r1Scope?: "read";
+  /** Synthetic-only release-two read views; listing metadata requires exact admin authority. */
+  r2Scope?: "read" | "admin";
   /** Private synthetic intelligence, exact read-key scope. */
   intelScope?: "read";
   /** Separate nonfinancial scope: never implied by trade/admin scope. */
@@ -95,6 +97,32 @@ export const R1_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 120 }, description: "read scoped synthetic project community" },
   { method: "GET", path: "/v1/views/r1/support", auth: "key", r1Scope: "read",
     rateLimit: { windowSeconds: 60, max: 120 }, description: "read synthetic scoped support case history" },
+];
+
+/** Release-two views are GET-only; exact host read/admin scopes, no effect routes. */
+export const R2_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/v1/views/r2/marketplace", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read listed marketplace snapshot" },
+  { method: "GET", path: "/v1/views/r2/terminal/:projectId", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read token detail and non-binding route preview" },
+  { method: "GET", path: "/v1/views/r2/intelligence/:projectId", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read scoped research observations" },
+  { method: "GET", path: "/v1/views/r2/watchlist", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read conditional private watchlists" },
+  { method: "GET", path: "/v1/views/r2/community/:projectId", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read scoped project community" },
+  { method: "GET", path: "/v1/views/r2/profile/:principalId", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read visible synthetic profile and own preferences" },
+  { method: "GET", path: "/v1/views/r2/moderation", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own moderation and appeal records" },
+  { method: "GET", path: "/v1/views/r2/paper/account", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read explicit paper account reporting observations" },
+  { method: "GET", path: "/v1/views/r2/paper/trade", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read disabled paper review and recorded receipts" },
+  { method: "GET", path: "/v1/views/r2/listing-ops/:projectId", auth: "key", r2Scope: "admin",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read administrative listing observations" },
+  { method: "GET", path: "/v1/views/r2/embed/:projectId", auth: "key", r2Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read conditional synthetic chart preview" },
 ];
 
 /** Discovery and quote previews only; no order, custody or transaction endpoints. */
@@ -367,6 +395,7 @@ export const ROUTES: RouteDef[] = [
   ...SOCIAL_ROUTES,
   ...MESSAGING_ROUTES,
   ...R1_ROUTES,
+  ...R2_ROUTES,
 ];
 
 export interface RouteMatch {

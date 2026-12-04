@@ -1,0 +1,111 @@
+{
+  "screen": "R2-05",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "stale",
+  "freshness": "stale",
+  "action": "blocked",
+  "data": {
+    "projectId": "synthetic-project",
+    "announcements": {
+      "state": "observed",
+      "value": [
+        {
+          "id": "synthetic-announcement",
+          "projectId": "synthetic-project",
+          "kind": "announcement",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Synthetic creator update."
+            }
+          ],
+          "createdAt": "1796342400",
+          "attribution": {
+            "origin": "bark",
+            "verification": {
+              "state": "unknown"
+            },
+            "statement": "creator-statement",
+            "endorsement": "not-implied"
+          },
+          "authorRole": "creator"
+        }
+      ],
+      "observedAt": "1796342400",
+      "source": "community.synthetic-query",
+      "coverage": "observed",
+      "confidence": null
+    },
+    "discussion": {
+      "state": "observed",
+      "value": [
+        {
+          "id": "synthetic-chat",
+          "projectId": "synthetic-project",
+          "kind": "chat",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Synthetic discussion question."
+            }
+          ],
+          "createdAt": "1796342400",
+          "attribution": {
+            "origin": "bark",
+            "verification": {
+              "state": "unknown"
+            },
+            "statement": "user-statement",
+            "endorsement": "not-implied"
+          }
+        }
+      ],
+      "observedAt": "1796342400",
+      "source": "community.synthetic-query",
+      "coverage": "truncated",
+      "confidence": null
+    },
+    "feed": {
+      "state": "observed",
+      "value": [
+        {
+          "kind": "community-visibility-changed",
+          "refresh": "project-posts",
+          "id": "synthetic-event",
+          "projectId": "synthetic-project",
+          "sequence": "3",
+          "recordedAt": "1796342400"
+        }
+      ],
+      "observedAt": "1796342400",
+      "source": "community.synthetic-query",
+      "coverage": "observed",
+      "confidence": null
+    },
+    "authorAttribution": {
+      "status": "unavailable",
+      "reason": "no-approved-display-author"
+    },
+    "continuation": {
+      "status": "unavailable",
+      "reason": "no-reviewed-private-cursor-transport"
+    },
+    "freshnessPolicy": {
+      "status": "unavailable",
+      "reason": "no-qualified-freshness-policy"
+    },
+    "posting": {
+      "status": "unavailable",
+      "reason": "no-reviewed-posting-transport"
+    },
+    "report": {
+      "status": "unavailable",
+      "reason": "no-reviewed-report-transport"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  }
+}

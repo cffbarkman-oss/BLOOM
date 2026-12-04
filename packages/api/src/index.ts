@@ -18,3 +18,9 @@ export * from "./views/r1/core.js";
 export * from "./views/r1/account.js";
 export * from "./views/r1/community.js";
 export * from "./views/r1/support.js";
+
+export * from "./views/r2/common.js";
+export * from "./views/r2/market.js";
+export * from "./views/r2/social.js";
+export * from "./views/r2/paper.js";
+export * from "./views/r2/conditional.js";

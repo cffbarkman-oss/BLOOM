@@ -1215,6 +1215,149 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r2/marketplace": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/terminal/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/intelligence/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/watchlist": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/community/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/profile/:principalId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/moderation": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/paper/account": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/paper/trade": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/listing-ops/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "admin",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/embed/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
     }
   }
 }

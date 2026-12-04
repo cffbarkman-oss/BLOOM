@@ -129,3 +129,11 @@ against the base of the PR or push, not only the generated file in the checkout.
 - These paths and response schemas are additive. The existing launchpad,
   market, evidence and social contracts and clients are not changed.
   See [R1 view field mapping and fixture contract](views-r1.md).
+
+## 0.1.0 — 2026-12-04 (release-two read models, wave3-62)
+
+- Add eleven GET-only synthetic screen DTOs under `/v1/views/r2/`, with
+  exact read scope (admin for listing operations), explicit private host
+  bindings, no-store responses and blocked financial actions. Conditional
+  watchlist and embed capabilities default off; neither enables delivery
+  or public distribution. Existing routes and contracts are unchanged.

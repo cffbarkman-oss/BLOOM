@@ -1,0 +1,262 @@
+{
+  "screen": "R2-08",
+  "mode": "paper",
+  "synthetic": true,
+  "state": "frontier-pending",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "simulator": "ReferenceSimulator",
+    "model": "reference-naive",
+    "simulated": true,
+    "verification": "not-verified",
+    "statement": "Simulated results only; not live or verified performance.",
+    "quoteAsset": "paper-usd-cent",
+    "disclosure": {
+      "status": "observed",
+      "value": {
+        "simulated": true,
+        "verification": "not-verified",
+        "model": "reference-naive",
+        "latencyModel": {
+          "kind": "seeded-fixed",
+          "delayMs": 101
+        },
+        "impactModel": "quote-only-no-additional-impact",
+        "seed": 1,
+        "statement": "Simulated results only; not live or verified performance."
+      }
+    },
+    "calibration": {
+      "status": "frontier-pending",
+      "item": "F15"
+    },
+    "accountStatus": "active",
+    "account": {
+      "status": "observed",
+      "value": {
+        "id": "paper:account:synthetic",
+        "openedAtMs": 10,
+        "resetFrom": null,
+        "quoteAsset": "paper-usd-cent"
+      }
+    },
+    "balance": {
+      "status": "observed",
+      "value": {
+        "accountId": "paper:account:synthetic",
+        "quoteAsset": "paper-usd-cent",
+        "quoteUnits": "95",
+        "baseBalances": [
+          {
+            "baseAssetId": "synthetic-asset",
+            "baseUnits": "900719925474099312345",
+            "baseDecimals": {
+              "status": "unknown"
+            }
+          }
+        ]
+      }
+    },
+    "orders": {
+      "status": "observed",
+      "value": {
+        "totalInSnapshot": 1,
+        "displayed": 1,
+        "coverage": "complete",
+        "rows": [
+          {
+            "id": "paper:order:synthetic",
+            "accountId": "paper:account:synthetic",
+            "baseAssetId": "synthetic-asset",
+            "side": "buy",
+            "baseUnits": "900719925474099312345",
+            "baseDecimals": {
+              "status": "unknown"
+            },
+            "quoteRequestId": "synthetic-request",
+            "createdAtMs": 11
+          }
+        ]
+      }
+    },
+    "fills": {
+      "status": "observed",
+      "value": {
+        "totalInSnapshot": 1,
+        "displayed": 1,
+        "coverage": "complete",
+        "rows": [
+          {
+            "id": "paper:fill:synthetic",
+            "accountId": "paper:account:synthetic",
+            "baseAssetId": "synthetic-asset",
+            "side": "buy",
+            "baseUnits": "900719925474099312345",
+            "baseDecimals": {
+              "status": "unknown"
+            },
+            "quoteRequestId": "synthetic-request",
+            "orderId": "paper:order:synthetic",
+            "quoteUnits": "5",
+            "filledAtMs": 112
+          }
+        ]
+      }
+    },
+    "receipts": {
+      "status": "observed",
+      "value": {
+        "totalInSnapshot": 3,
+        "displayed": 3,
+        "coverage": "complete",
+        "rows": [
+          {
+            "id": "paper:receipt:allocation",
+            "accountId": "paper:account:synthetic",
+            "atMs": 10,
+            "kind": "founding-allocation",
+            "account": {
+              "id": "paper:account:synthetic",
+              "openedAtMs": 10,
+              "resetFrom": null,
+              "quoteAsset": "paper-usd-cent"
+            },
+            "quoteUnits": "100"
+          },
+          {
+            "id": "paper:receipt:order",
+            "accountId": "paper:account:synthetic",
+            "atMs": 11,
+            "kind": "order-recorded",
+            "order": {
+              "id": "paper:order:synthetic",
+              "accountId": "paper:account:synthetic",
+              "baseAssetId": "synthetic-asset",
+              "side": "buy",
+              "baseUnits": "900719925474099312345",
+              "baseDecimals": {
+                "status": "unknown"
+              },
+              "quoteRequestId": "synthetic-request",
+              "createdAtMs": 11
+            }
+          },
+          {
+            "id": "paper:receipt:fill",
+            "accountId": "paper:account:synthetic",
+            "atMs": 112,
+            "kind": "fill-recorded",
+            "fill": {
+              "id": "paper:fill:synthetic",
+              "accountId": "paper:account:synthetic",
+              "baseAssetId": "synthetic-asset",
+              "side": "buy",
+              "baseUnits": "900719925474099312345",
+              "baseDecimals": {
+                "status": "unknown"
+              },
+              "quoteRequestId": "synthetic-request",
+              "orderId": "paper:order:synthetic",
+              "quoteUnits": "5",
+              "filledAtMs": 112
+            }
+          }
+        ]
+      }
+    },
+    "equity": {
+      "status": "unknown"
+    },
+    "performance": {
+      "status": "observed",
+      "value": {
+        "purpose": "reporting-only",
+        "accountId": "paper:account:synthetic",
+        "quoteAsset": "paper-usd-cent",
+        "period": {
+          "startsAtMs": 10,
+          "endsAtMs": 120
+        },
+        "primaryReturn": "time-weighted",
+        "timeWeightedReturn": {
+          "status": "unknown"
+        },
+        "moneyWeightedReturn": {
+          "purpose": "reporting-only",
+          "status": "unknown"
+        },
+        "flowNeutralPnl": {
+          "status": "unknown"
+        },
+        "fifo": {
+          "scope": "account-lifetime-through-end",
+          "positions": {
+            "status": "observed",
+            "value": [
+              {
+                "baseAssetId": "synthetic-asset",
+                "baseDecimals": {
+                  "status": "unknown"
+                },
+                "baseHeld": "900719925474099312345",
+                "costBasis": "5",
+                "averageCost": "0",
+                "realizedPnl": "0"
+              }
+            ]
+          },
+          "realizedPnl": {
+            "status": "observed",
+            "value": "0"
+          },
+          "unrealizedPnl": {
+            "status": "unavailable",
+            "reason": "source-unavailable"
+          },
+          "unvalued": {
+            "status": "observed",
+            "value": [
+              "synthetic-asset"
+            ]
+          }
+        },
+        "weightedAverageCost": {
+          "purpose": "reporting-only",
+          "scope": "account-lifetime-through-end",
+          "status": "unknown"
+        },
+        "roundTrips": {
+          "purpose": "reporting-only",
+          "scope": "account-lifetime-through-end",
+          "status": "observed",
+          "value": 0
+        }
+      }
+    },
+    "rank": {
+      "qualificationMethod": {
+        "status": "unknown"
+      },
+      "thresholds": {
+        "status": "unknown"
+      },
+      "rank": {
+        "status": "unknown"
+      }
+    },
+    "leaderboard": "unassigned",
+    "liveRewards": "ineligible",
+    "resetAllocation": {
+      "status": "unknown"
+    },
+    "reset": {
+      "status": "unavailable",
+      "reason": "no-approved-paper-reset-transport"
+    },
+    "recordedThroughMs": {
+      "status": "observed",
+      "value": 112
+    }
+  }
+}

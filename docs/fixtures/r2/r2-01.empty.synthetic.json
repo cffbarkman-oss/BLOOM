@@ -1,0 +1,39 @@
+{
+  "screen": "R2-01",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "empty",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "query": "",
+    "sort": "recency",
+    "ordering": [
+      "exact-address",
+      "selected-data-desc",
+      "prefix",
+      "approximate-prefix",
+      "project-id-asc"
+    ],
+    "rankingInputs": [
+      "recency",
+      "volume",
+      "holders",
+      "graduationProgress"
+    ],
+    "sourceState": "observed",
+    "coverage": {
+      "examined": 3,
+      "total": null
+    },
+    "resultLimit": 50,
+    "localResultCount": 0,
+    "matchingCount": 0,
+    "results": [],
+    "listingMeaning": "administrative-not-endorsement",
+    "watchlist": {
+      "status": "unavailable",
+      "reason": "conditional extension; Q14"
+    }
+  }
+}

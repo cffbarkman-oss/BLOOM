@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**208 markers** (one row per occurrence, in file and line order).
+**220 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -35,6 +35,13 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/api/src/views/r1/studio.ts:63](../packages/api/src/views/r1/studio.ts#L63) | [F7: Liquidity controller and LP locks](frontier/liquidity-controller-and-lp-locks.md) | Q01 |
 | [packages/api/src/views/r1/support.ts:75](../packages/api/src/views/r1/support.ts#L75) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/api/src/views/r1/support.ts:77](../packages/api/src/views/r1/support.ts#L77) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/src/views/r2/conditional.ts:60](../packages/api/src/views/r2/conditional.ts#L60) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/src/views/r2/conditional.ts:102](../packages/api/src/views/r2/conditional.ts#L102) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/src/views/r2/market.ts:304](../packages/api/src/views/r2/market.ts#L304) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/api/src/views/r2/market.ts:306](../packages/api/src/views/r2/market.ts#L306) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
+| [packages/api/src/views/r2/paper.ts:264](../packages/api/src/views/r2/paper.ts#L264) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
+| [packages/api/src/views/r2/paper.ts:290](../packages/api/src/views/r2/paper.ts#L290) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
+| [packages/api/src/views/r2/social.ts:78](../packages/api/src/views/r2/social.ts#L78) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/api/test/r1-core.synthetic.test.ts:193](../packages/api/test/r1-core.synthetic.test.ts#L193) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/api/test/r1-core.synthetic.test.ts:194](../packages/api/test/r1-core.synthetic.test.ts#L194) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
 | [packages/api/test/r1-core.synthetic.test.ts:195](../packages/api/test/r1-core.synthetic.test.ts#L195) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
@@ -46,6 +53,10 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/api/test/r1-peripheral.synthetic.test.ts:56](../packages/api/test/r1-peripheral.synthetic.test.ts#L56) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/api/test/r1-peripheral.synthetic.test.ts:57](../packages/api/test/r1-peripheral.synthetic.test.ts#L57) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/api/test/r1-peripheral.synthetic.test.ts:58](../packages/api/test/r1-peripheral.synthetic.test.ts#L58) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
+| [packages/api/test/r2-conditional.synthetic.test.ts:43](../packages/api/test/r2-conditional.synthetic.test.ts#L43) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/test/r2-conditional.synthetic.test.ts:44](../packages/api/test/r2-conditional.synthetic.test.ts#L44) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/test/r2-paper.synthetic.test.ts:140](../packages/api/test/r2-paper.synthetic.test.ts#L140) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
+| [packages/api/test/r2-social.synthetic.test.ts:74](../packages/api/test/r2-social.synthetic.test.ts#L74) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/bags/idl/README.md:62](../packages/bags/idl/README.md#L62) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/src/index.ts:134](../packages/bags/src/index.ts#L134) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
@@ -193,6 +204,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/launchpad/frontier.ts:20](../packages/server/src/routes/launchpad/frontier.ts#L20) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/src/routes/r1/http.ts:73](../packages/server/src/routes/r1/http.ts#L73) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/r1/peripheral.ts:213](../packages/server/src/routes/r1/peripheral.ts#L213) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
+| [packages/server/src/routes/r2/http.ts:45](../packages/server/src/routes/r2/http.ts#L45) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/launchpad-frontier.test.ts:5](../packages/server/test/launchpad-frontier.test.ts#L5) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:6](../packages/server/test/launchpad-frontier.test.ts#L6) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:7](../packages/server/test/launchpad-frontier.test.ts#L7) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |

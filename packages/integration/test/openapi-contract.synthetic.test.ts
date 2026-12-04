@@ -7,7 +7,7 @@ import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
 import type { Server } from "node:http";
 import fc from "fast-check";
-import { ROUTES, matchRoute } from "@bark/api";
+import { ROUTES, R2_ROUTES, matchRoute } from "@bark/api";
 import { hashKey, type KeyStore } from "@bark/auth";
 import { ApiClientError, BarkApiClient, schemaProblems, type FetchTransport, type Inputs, type Operation, type Schema } from "@bark/api-client";
 import { FileEventStore } from "@bark/runner";
@@ -16,6 +16,8 @@ import { createFixture, draft, token, projectId, bigUnits, now } from "./fixture
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
+import { CommunityQueries, InMemoryCommunityRepository, PreferenceStore } from "@bark/community";
+import { PrivateWatchlistStore } from "@bark/market";
 
 interface OperationDocument {
   operationId: string;
@@ -46,6 +48,7 @@ interface ReadCase {
   params?: Record<string, string>;
   query?: Record<string, string | number>;
   token?: string;
+  originHeader?: string;
 }
 const r1Cases: ReadCase[] = [
   { path: "/v1/views/r1/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
@@ -56,6 +59,42 @@ const r1Cases: ReadCase[] = [
     path: "/v1/views/r1/" + screen, query: { mode: "paper" }, token,
   })),
 ];
+
+const marketProject = "synthetic-contract-market-project";
+const r2AdminToken = "bk_synthetic-contract-listing-fixture";
+const r2Origin = "https://synthetic-partner.invalid";
+const r2Cases: ReadCase[] = R2_ROUTES.map((route): ReadCase => ({
+  path: route.path,
+  ...(route.path.includes(":projectId") ? { params: { projectId: route.path.includes("/community/") ? projectId : marketProject } } : {}),
+  ...(route.path.includes(":principalId") ? { params: { principalId: "synthetic-r2-viewer" } } : {}),
+  query: { mode: route.path.includes("/embed/") ? "demo" : "paper" },
+  token: route.r2Scope === "admin" ? r2AdminToken : token,
+  ...(route.path.includes("/embed/") ? { originHeader: r2Origin } : {}),
+}));
+function r2Fixture(market: ReturnType<typeof marketFixture>, social: ReturnType<typeof socialFixture>): NonNullable<ServerOptions["r2"]> {
+  social.keys.add({ id: "synthetic-r2-admin", hash: hashKey(r2AdminToken), prefix: "synthetic",
+    scopes: ["admin"], label: "synthetic listing fixture", createdAt: now, expiresAt: null });
+  const clock = () => new Date(now * 1000).toISOString();
+  const preferences = PreferenceStore.memory(clock);
+  const community = new CommunityQueries(new InMemoryCommunityRepository(clock), preferences);
+  const watchlists = PrivateWatchlistStore.memory(clock);
+  const account = { mode: "paper", id: "synthetic-r2-watchlist" } as const;
+  watchlists.forAccount(account).add("synthetic-list", marketProject);
+  const allowed = (id: string) => id === "synthetic-system-key";
+  return {
+    synthetic: true, market: { service: market.market.service, intel: market.intel.reader },
+    flags: { watchlistAlerts: true, embed: true },
+    watchlist: { store: watchlists, bind: id => allowed(id) ? { synthetic: true, account } : null, projects: market.market.service },
+    embed: { bind: id => allowed(id) ? { synthetic: true, projectId: marketProject, origin: r2Origin, expiresAt: now + 100_000 } : null,
+      projects: market.market.service },
+    paper: { bind: id => allowed(id) ? { status: "not-created" } : null, snapshot: () => null },
+    social: { bind: (id, mode) => allowed(id) && mode === "paper" ? {
+      synthetic: true, credentialId: id, mode,
+      viewer: { credential: { id, scopes: ["read"] }, principalId: "synthetic-r2-viewer", roles: [], chatProjects: [projectId] },
+      projectIds: [projectId], profileIds: [], observedAt: now, community, preferences, social: social.social.backend,
+    } : null },
+  };
+}
 
 /** Keep the separate ordinary read and launchpad fixture grants bound to the same
  * synthetic principal. Pass only the existing read ports, never write/quote ports. */
@@ -144,7 +183,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -157,7 +196,9 @@ async function readCase(server: Server, value: ReadCase) {
   const fetch = transport(server, value.token);
   let response: Response | undefined;
   const client = new BarkApiClient(origin, async (input, init) => {
-    const raw = await fetch(input, init);
+    const headers = new Headers(init?.headers);
+    if (value.originHeader) headers.set("origin", value.originHeader);
+    const raw = await fetch(input, { ...init, headers });
     response = raw.clone();
     return raw;
   });
@@ -171,6 +212,10 @@ async function readCase(server: Server, value: ReadCase) {
   const raw = await checkResponse("GET", value.path, response, 200);
   if (caught) throw caught;
   assert.deepEqual(result, raw, operation + " typed client returns validated wire value");
+  if (value.path.startsWith("/v1/views/r2/")) {
+    assert.equal((raw as { synthetic: true }).synthetic, true);
+    assert.equal((raw as { action: string }).action, "blocked");
+  }
   if (value.path.startsWith("/v1/views/r1/")) {
     const screen = raw as { synthetic: true; mode: string; freshness: string; action: string; state: string };
     assert.equal(screen.synthetic, true);
@@ -204,7 +249,7 @@ test("OpenAPI paths and registered server routes are identical, with matching po
     for (const requirement of op.security) for (const key of Object.keys(requirement)) {
       assert.ok(document.components.securitySchemes[key]);
     }
-    const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope;
+    const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope ?? route.r2Scope;
     if (requiredScope && route.auth === "key") assert.ok(op["x-required-scopes"].includes(requiredScope));
     if (route.r1Scope) {
       assert.equal(route.method, "GET");
@@ -236,7 +281,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     else process.env.BARK_METRICS_ENABLED = wasMetrics;
   }
   const serviceServer = serverFor({ store, now: fixture.clock, keys: social.keys, social: social.social,
-    market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys) });
+    market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social) });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
   await draftClient.request("POST /launchpad/projects", { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-seed-draft" });
@@ -246,7 +291,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases];
+  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases];
   const covered = [...legacy.cases, ...serviceCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -302,6 +347,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["GET", "/intel/tokens/:mint/evidence", "/intel/tokens/synthetic-mint/evidence"],
     ["GET", "/social/relations", "/social/relations"],
     ["GET", "/v1/views/r1/discovery", "/v1/views/r1/discovery?mode=paper&commitment=confirmed"],
+    ["GET", "/v1/views/r2/marketplace", "/v1/views/r2/marketplace?mode=paper"],
   ] as const) {
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
     assert.equal(body.error.code, "not_implemented");
@@ -362,14 +408,14 @@ test("seeded ordinary request variations preserve every registered route contrac
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const reads = new Map([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases].map(value => [value.path, value]));
+  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
   let server: Server;
   try {
     server = serverFor({ store, ...legacy.options, now: () => requestNow, keys: social.keys, market: market.market, intel: market.intel,
-      r1: r1Fixture(launchpad, social.keys),
+      r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
       social: { ...social.social, bind(id) {
         const binding = social.social.bind(id);
         return binding && { ...binding, canWrite: true };
@@ -418,12 +464,14 @@ test("seeded ordinary request variations preserve every registered route contrac
       if (sample.normalQuery) {
         for (const [key, value] of Object.entries(read?.query ?? {})) url.searchParams.set(key, String(value));
         if (route.launchpadScope || route.r1Scope) url.searchParams.set("mode", "paper");
+        if (route.r2Scope && !read) url.searchParams.set("mode", "paper");
       } else {
         // An optional user-entered list/search value. Strict query handlers
         // may reject an undeclared field, while legacy routes may ignore it.
         url.searchParams.set("q", sample.text);
       }
       const headers = new Headers({ accept: sample.accept });
+      if (read?.originHeader) headers.set("origin", read.originHeader);
       if (sample.keyPresent && route.idempotencyRequired) headers.set("Idempotency-Key", "synthetic-" + sample.number);
       let body: string | undefined;
       if (actualMethod === "POST") {
@@ -460,4 +508,44 @@ test("seeded ordinary request variations preserve every registered route contrac
   }
   assert.deepEqual([...covered].sort(), ROUTES.map(route => route.method + " " + route.path).sort());
   assert.equal(launchpad.drafts.history(projectId).length, 1, "ordinary variations did not create another draft");
+});
+
+test("conditional R2 capabilities require opted-in configuration and exact host binding", async t => {
+  const market = marketFixture(fixture.clock);
+  const social = socialFixture(fixture.clock);
+  const launchpad = createFixture();
+  r1Fixture(launchpad, social.keys);
+  const r2 = r2Fixture(market, social);
+  let watchReads = 0;
+  let embedReads = 0;
+  const counters: NonNullable<ServerOptions["r2"]> = {
+    ...r2,
+    watchlist: { ...r2.watchlist!, bind(id) { watchReads++; return r2.watchlist!.bind(id); } },
+    embed: { ...r2.embed!, projects: { project(id) { embedReads++; return market.market.service.project(id); } } },
+  };
+  const store = storeFor(t);
+  const server = (options: NonNullable<ServerOptions["r2"]>) =>
+    serverFor({ store, keys: social.keys, r2: options, now: fixture.clock });
+  const watchPath = "/v1/views/r2/watchlist";
+  const embedPath = "/v1/views/r2/embed/:projectId";
+  const embedUrl = origin + "/v1/views/r2/embed/" + marketProject + "?mode=demo";
+  const watchUrl = origin + watchPath + "?mode=paper";
+  const disabled = transport(server({ ...counters, flags: {} }), token);
+  await checkResponse("GET", watchPath, await disabled(watchUrl), 501);
+  await checkResponse("GET", embedPath, await disabled(embedUrl, { headers: { origin: r2Origin } }), 501);
+  assert.deepEqual([watchReads, embedReads], [0, 0]);
+  const enabled = transport(server(counters), token);
+  await checkResponse("GET", watchPath, await enabled(watchUrl + "&accountId=other"), 400);
+  await checkResponse("GET", watchPath, await enabled(watchUrl + "&mode=paper"), 400);
+  await checkResponse("GET", watchPath, await enabled(origin + watchPath + "?mode=live"), 403);
+  assert.equal(watchReads, 1);
+  await checkResponse("GET", embedPath, await enabled(embedUrl), 403);
+  await checkResponse("GET", embedPath, await enabled(embedUrl, { headers: { origin: "https://other.invalid" } }), 403);
+  const expired = transport(server({ ...counters, embed: { ...counters.embed!,
+    bind: id => { const grant = counters.embed!.bind(id); return grant && { ...grant, expiresAt: now }; } } }), token);
+  await checkResponse("GET", embedPath, await expired(embedUrl, { headers: { origin: r2Origin } }), 403);
+  assert.equal(embedReads, 0);
+  await checkResponse("GET", watchPath, await enabled(watchUrl), 200);
+  await checkResponse("GET", embedPath, await enabled(embedUrl, { headers: { origin: r2Origin } }), 200);
+  assert.deepEqual([watchReads, embedReads], [2, 1]);
 });

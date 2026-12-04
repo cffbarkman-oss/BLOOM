@@ -18,3 +18,8 @@ export type { SocialOptions, SocialPrincipalBinding } from "./routes/social/http
 
 export type { R1Options } from "./routes/r1/http.js";
 export type { R1PeripheralPorts } from "./routes/r1/peripheral.js";
+export type { R2Options } from "./routes/r2/http.js";
+export type { R2MarketPorts } from "./routes/r2/market.js";
+export type { R2SocialPorts } from "./routes/r2/social.js";
+export type { R2PaperPorts } from "./routes/r2/paper.js";
+export type { R2WatchlistPorts, R2EmbedPorts } from "./routes/r2/conditional.js";

@@ -112,10 +112,21 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /v1/views/r1/account | key | 120 / 60s | json | none | read bound account context without wallet operations |
 | GET | /v1/views/r1/community/:projectId | key | 120 / 60s | json | none | read scoped synthetic project community |
 | GET | /v1/views/r1/support | key | 120 / 60s | json | none | read synthetic scoped support case history |
+| GET | /v1/views/r2/marketplace | key | 60 / 60s | json | none | read listed marketplace snapshot |
+| GET | /v1/views/r2/terminal/:projectId | key | 60 / 60s | json | none | read token detail and non-binding route preview |
+| GET | /v1/views/r2/intelligence/:projectId | key | 120 / 60s | json | none | read scoped research observations |
+| GET | /v1/views/r2/watchlist | key | 120 / 60s | json | none | read conditional private watchlists |
+| GET | /v1/views/r2/community/:projectId | key | 120 / 60s | json | none | read scoped project community |
+| GET | /v1/views/r2/profile/:principalId | key | 120 / 60s | json | none | read visible synthetic profile and own preferences |
+| GET | /v1/views/r2/moderation | key | 120 / 60s | json | none | read own moderation and appeal records |
+| GET | /v1/views/r2/paper/account | key | 120 / 60s | json | none | read explicit paper account reporting observations |
+| GET | /v1/views/r2/paper/trade | key | 120 / 60s | json | none | read disabled paper review and recorded receipts |
+| GET | /v1/views/r2/listing-ops/:projectId | key | 120 / 60s | json | none | read administrative listing observations |
+| GET | /v1/views/r2/embed/:projectId | key | 60 / 60s | json | none | read conditional synthetic chart preview |
 
-## Launchpad, market, intelligence, social and R1 view route policies
+## Launchpad, market, intelligence, social and R1/R2 view route policies
 
-These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market, intelligence and social routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial. Social routes also require a verified read credential with an explicit trusted host principal binding; read+social-write additionally requires an explicit host write grant. Trade and admin do not imply social authority. Social mutations return acknowledgement only, not a historical private response or permission to publish. R1 views additionally require an explicit launchpad:read account binding and an opt-in synthetic-only read service; all financial effects remain unavailable.
+These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market, intelligence and social routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial. Social routes also require a verified read credential with an explicit trusted host principal binding; read+social-write additionally requires an explicit host write grant. Trade and admin do not imply social authority. Social mutations return acknowledgement only, not a historical private response or permission to publish. R1 views additionally require an explicit launchpad:read account binding and an opt-in synthetic-only read service; all financial effects remain unavailable. R2 views require explicit synthetic configuration and exact read scope (admin for listing operations); private data also requires host binding, and watchlist alerts and embed are off by default.
 
 A true idempotency requirement means an Idempotency-Key is required. Evidence has explicit state (observed, unknown or unavailable), source, observation time and coverage. Missing observation values remain null. Market and intelligence evidence entries also carry method, kind, confidence and modelCard; market coverage counts may be unknown. Base-unit amounts are decimal strings on the wire.
 
@@ -213,3 +224,14 @@ A true idempotency requirement means an Idempotency-Key is required. Evidence ha
 | GET | /v1/views/r1/account | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
 | GET | /v1/views/r1/community/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
 | GET | /v1/views/r1/support | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r2/marketplace | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/terminal/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/intelligence/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/watchlist | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/community/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/profile/:principalId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/moderation | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/paper/account | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/paper/trade | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/listing-ops/:projectId | admin | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
+| GET | /v1/views/r2/embed/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off |
