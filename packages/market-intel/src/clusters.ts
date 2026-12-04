@@ -15,6 +15,14 @@ export interface FundingEdge {
   funder: string;
   lamports?: bigint;
   slot?: number;
+  /**
+   * Stable occurrence identity supplied by the evidence producer. Distinct
+   * transfers, even with identical participants, slot and amount, must use
+   * distinct identities. Replays must use the original identity. Legacy edges
+   * without an identity are deduplicated by their complete observation tuple;
+   * these cannot distinguish otherwise identical transfers.
+   */
+  occurrenceId?: string;
 }
 
 export interface WalletCluster {
@@ -22,6 +30,7 @@ export interface WalletCluster {
   wallets: string[];
   /** Wallets in this cluster that funded at least one member. */
   funders: string[];
+  /** Sum of known amounts for distinct observed funding edges. */
   totalLamports: bigint;
   /** Number of distinct funding sources - a fan-in of many is suspicious. */
   fundingSourceCount: number;
@@ -36,6 +45,7 @@ export class WalletClusterer {
   private readonly nodes = new Map<string, Node>();
   private readonly fundedBy = new Map<string, Set<string>>();
   private readonly lamports = new Map<string, bigint>();
+  private readonly fundingObservations = new Map<string, string>();
 
   private ensure(wallet: string): Node {
     const existing = this.nodes.get(wallet);
@@ -47,19 +57,26 @@ export class WalletClusterer {
     return node;
   }
 
-  find(wallet: string): string {
-    const node = this.ensure(wallet);
+  private findKnown(wallet: string): string {
+    const node = this.nodes.get(wallet)!;
     if (node.parent === wallet) {
       return wallet;
     }
-    const root = this.find(node.parent);
+    const root = this.findKnown(node.parent);
     node.parent = root;
     return root;
   }
 
+  /** A lookup never introduces an identity for which no evidence was ingested. */
+  find(wallet: string): string | null {
+    return this.nodes.has(wallet) ? this.findKnown(wallet) : null;
+  }
+
   union(a: string, b: string): void {
-    const rootA = this.find(a);
-    const rootB = this.find(b);
+    this.ensure(a);
+    this.ensure(b);
+    const rootA = this.findKnown(a);
+    const rootB = this.findKnown(b);
     if (rootA === rootB) {
       return;
     }
@@ -75,6 +92,18 @@ export class WalletClusterer {
   }
 
   addFunding(edge: FundingEdge): void {
+    const observation = JSON.stringify([edge.wallet, edge.funder, edge.slot ?? null, edge.lamports?.toString() ?? null]);
+    if (edge.occurrenceId !== undefined && (typeof edge.occurrenceId !== "string" || edge.occurrenceId.trim().length === 0)) {
+      throw new Error("funding occurrence identity must be nonempty");
+    }
+    const identity = edge.occurrenceId === undefined
+      ? JSON.stringify(["legacy", observation])
+      : JSON.stringify(["occurrence", edge.occurrenceId]);
+    const known = this.fundingObservations.get(identity);
+    if (known !== undefined) {
+      if (known !== observation) throw new Error("conflicting funding occurrence");
+      return;
+    }
     this.union(edge.wallet, edge.funder);
     const existing = this.fundedBy.get(edge.wallet) ?? new Set<string>();
     existing.add(edge.funder);
@@ -82,6 +111,7 @@ export class WalletClusterer {
     if (edge.lamports !== undefined) {
       this.lamports.set(edge.wallet, (this.lamports.get(edge.wallet) ?? 0n) + edge.lamports);
     }
+    this.fundingObservations.set(identity, observation);
   }
 
   addCoSigners(wallets: string[]): void {
@@ -101,7 +131,7 @@ export class WalletClusterer {
   clusters(): WalletCluster[] {
     const grouped = new Map<string, string[]>();
     for (const wallet of this.nodes.keys()) {
-      const root = this.find(wallet);
+      const root = this.findKnown(wallet);
       const members = grouped.get(root) ?? [];
       members.push(wallet);
       grouped.set(root, members);
@@ -134,6 +164,7 @@ export class WalletClusterer {
 
   clusterOf(wallet: string): WalletCluster | null {
     const root = this.find(wallet);
+    if (root === null) return null;
     for (const cluster of this.clusters()) {
       if (cluster.id === root) {
         return cluster;

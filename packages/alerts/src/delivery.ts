@@ -65,13 +65,12 @@ export interface DispatchOutcome {
 /**
  * Deliver one decision to the channels the rule named.
  *
- * The split that matters: a failed send is counted and reported, not swallowed, and the decision's
- * state was already mutated by evaluateAlert - so a failed delivery consumes the first-touch marker
- * of a token nobody was told about. That is the rules' behaviour (state changes only on fire), and
- * it is recorded here as a limitation rather than papered over.
+ * The split that matters: a failed or unconfigured channel is counted and reported, not swallowed.
+ * The rule's state advances on fire before attempted delivery, so a failed delivery still consumes
+ * the first-touch marker. That limitation is not papered over.
  */
 export async function deliver(
-  decision: AlertDecision,
+  decision: Pick<AlertDecision, "fire">,
   rule: AlertRule,
   event: AlertEvent,
   channels: AlertChannel[],
@@ -93,6 +92,11 @@ export async function deliver(
       results.push(await channel.send(delivery));
     } catch (error) {
       results.push({ channel: channel.channel, ok: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+  for (const requested of new Set(rule.channels)) {
+    if (!wanted.some(channel => channel.channel === requested)) {
+      results.push({ channel: requested, ok: false, error: "requested channel is not configured" });
     }
   }
   const sent = results.filter((result) => result.ok).length;

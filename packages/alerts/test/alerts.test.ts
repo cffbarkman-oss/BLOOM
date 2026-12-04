@@ -73,3 +73,12 @@ test("state is not mutated when nothing fires", () => {
   evaluateAlert(rule({ minQuote: 99_000_000n }), event(), state);
   assert.deepEqual(state, { seen: {}, lastFiredAt: {} });
 });
+
+test("AUD-162: standalone value-state evaluation retains only the configured first-touch window", () => {
+  const first = evaluateAlert(rule({ firstTouchOnly: true }), event({ mint: "A" }), emptyAlertState(), 1);
+  const second = evaluateAlert(rule({ firstTouchOnly: true }), event({ mint: "B" }), first.state, 1);
+  assert.deepEqual(first.state.seen, { "r1:A": true });
+  assert.deepEqual(second.state.seen, { "r1:B": true });
+  assert.equal(evaluateAlert(rule({ firstTouchOnly: true }), event({ mint: "B" }), second.state, 1).fire, false);
+  assert.equal(evaluateAlert(rule({ firstTouchOnly: true }), event({ mint: "A" }), second.state, 1).fire, true);
+});

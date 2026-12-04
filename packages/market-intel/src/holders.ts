@@ -16,7 +16,11 @@ export interface ConcentrationOptions {
   exclude?: string[];
   /** Requested percentile cuts, in percent of supply. Default [1, 5, 10, 20]. */
   topCuts?: number[];
-  /** Share of supply that counts as a whale. Default 0.01 (1%). */
+  /**
+   * Inclusive minimum share of supply, within [0, 1]. The number's shortest
+   * decimal representation is interpreted exactly. Default 0.01 (1%);
+   * zero counts every positive-balance holder.
+   */
   whaleShare?: number;
 }
 
@@ -42,6 +46,7 @@ export interface ConcentrationReport {
   effectiveHolders: number;
   /** Gini coefficient over holder shares, in [0, 1]. */
   gini: number;
+  /** Smallest integer balance meeting the inclusive share threshold. */
   whaleThreshold: bigint;
   whaleCount: number;
 }
@@ -90,6 +95,20 @@ function mergeBalances(holders: HolderBalance[]): Map<string, bigint> {
   return merged;
 }
 
+/** Convert a decimal share (including scientific notation) into an exact rational. */
+function shareRatio(share: number): { numerator: bigint; denominator: bigint } {
+  if (!Number.isFinite(share) || share < 0 || share > 1) {
+    throw new RangeError("whaleShare must be finite and within [0, 1]");
+  }
+  const [decimal = "0", exponent = "0"] = share.toString().split("e");
+  const [whole = "0", fractional = ""] = decimal.split(".");
+  const numerator = BigInt(whole + fractional);
+  const scale = fractional.length - Number(exponent);
+  return scale < 0
+    ? { numerator: numerator * 10n ** BigInt(-scale), denominator: 1n }
+    : { numerator, denominator: 10n ** BigInt(scale) };
+}
+
 /**
  * Produces a concentration report.
  *
@@ -105,7 +124,7 @@ export function analyseConcentration(
 ): ConcentrationReport {
   const exclude = new Set(options.exclude ?? []);
   const cuts = options.topCuts ?? [1, 5, 10, 20];
-  const whaleShare = options.whaleShare ?? 0.01;
+  const whaleRatio = shareRatio(options.whaleShare ?? 0.01);
 
   const merged = mergeBalances(holders);
   const entries: HolderBalance[] = [];
@@ -147,11 +166,12 @@ export function analyseConcentration(
 
   const shareValues = shares.map((entry) => entry.share);
   const hhi = herfindahlIndex(shareValues);
-  const whaleThreshold = BigInt(Math.floor(whaleShare * divisor));
+  const thresholdNumerator = whaleRatio.numerator * denominator;
+  const whaleThreshold = (thresholdNumerator + whaleRatio.denominator - 1n) / whaleRatio.denominator;
 
   let whaleCount = 0;
   for (const entry of entries) {
-    if (entry.amount >= whaleThreshold && whaleThreshold > 0n) {
+    if (denominator > 0n && entry.amount * whaleRatio.denominator >= thresholdNumerator) {
       whaleCount += 1;
     }
   }

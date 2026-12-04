@@ -61,6 +61,12 @@ round 1: observed 1 of 1, failed 0, alerts 0
 round 2: observed 1 of 1, failed 0, alerts 0
 ```
 
+The current report also includes an **observed subtotal** drawn exclusively from accepted readings
+in that round. Coverage is given by `observed N of M`; missing pairs and failures cannot contribute
+stale baseline values, and a round without fresh observations reports the subtotal as unavailable,
+not zero. Moves compare readings only when both consecutive rounds measured that mint. Failed or
+unavailable readings retain their last-good baselines and peaks for the next successful comparison.
+
 **Intervals under 60 seconds are refused** with exit 2. DexScreener is public infrastructure; a watchlist is
 not a reason to hammer it, and a token's liquidity does not change meaningfully faster than a once-a-minute
 look. The guard was verified by trying an interval of five seconds and getting the refusal.
@@ -98,7 +104,10 @@ the reader to ignore the channel, which is the same as not monitoring.
 `minAlertIntervalSeconds` (default **900**) suppresses repeated alerts for the same mint while the baseline and
 peak keep updating, so the suppression does not blind the rule after the window. Eleven watcher tests now
 include a sustained bleed that alerts at round one, stays quiet for two more rounds, and alerts again after
-the window - plus per-mint isolation and reset clearing the cooldown.
+the window - plus per-mint isolation and reset clearing the cooldown. The watch state now saves an
+optional `lastAlertAt` timestamp alongside each mint's baseline; legacy state without it remains
+loadable, and the cooldown applies across consecutive invocations. This is the last rule fire, not
+an acknowledgement that a notification arrived.
 
 ## Discovery: which mints are worth watching
 
@@ -156,6 +165,8 @@ the second needs a mint that actually dies while being watched.
 `LiquidityWatch.toJSON()` returns plain baselines; `LiquidityWatch.fromJSON(saved)` restores them from
 untrusted data, **skipping and counting** anything malformed instead of throwing or inventing a baseline. A
 fabricated baseline would turn the next honest reading into a false alert, which is worse than a cold start.
+Library polls serialize across overlapping requests. The observation timestamp is the caller's round
+time in seconds; an older timestamp cannot replace a newer baseline.
 
 The script demonstrates all three paths:
 

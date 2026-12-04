@@ -25,6 +25,20 @@ test("a duplicate mint is refused rather than silently overwritten", () => {
   assert.match(file.problems[0] as string, /already labelled/);
 });
 
+test("AUD-116: mixed JSONL shapes produce line-level problems and retain valid labels", () => {
+  const secondMint = "synthetic-mint-b".padEnd(32, "b");
+  const parsed = parseLabels([
+    good(),
+    JSON.stringify(null),
+    JSON.stringify([]),
+    JSON.stringify("not a label"),
+    JSON.stringify(7),
+    good({ mint: secondMint }),
+  ].join("\n"));
+  assert.deepEqual(parsed.records.map(record => record.mint), [MINT, secondMint]);
+  assert.deepEqual(parsed.problems, [2, 3, 4, 5].map(line => "line " + line + ": expected a label object"));
+});
+
 test("progress counts verdicts and refuses to call zero out of zero a success", () => {
   const progress = labellingProgress([], 200);
   assert.equal(progress.remaining, 200);

@@ -216,7 +216,7 @@ test("retry reconciles complete records from a partial append and writes the rem
   assert.equal(reloaded.tradeCountFor(MINT_B), 1);
 });
 
-test("snapshot reflects appends without copying, and all() still copies", () => {
+test("snapshot reads current appends, and all() hands out a separate array", () => {
   const store = new FileEventStore(path());
   store.append([trade("a", MINT_A, 1, 0)]);
   const snapshot = store.snapshot();
@@ -227,7 +227,7 @@ test("snapshot reflects appends without copying, and all() still copies", () => 
   assert.equal(store.snapshot().length, 1);
 });
 
-test("lastEvent is the most recent without a copy", () => {
+test("lastEvent is the most recent without copying the array", () => {
   const store = new FileEventStore(path());
   assert.equal(store.lastEvent(), undefined);
   store.append([trade("a", MINT_A, 1, 0), trade("b", MINT_A, 2, 0)]);
@@ -242,4 +242,36 @@ test("non-trade events are not in the mint index", () => {
   ]);
   assert.equal(store.size(), 2);
   assert.equal(store.tradeCountFor(MINT_A), 1);
+});
+
+test("AUD-156 stored records and query snapshots independently own their event data", (t) => {
+  const file = path();
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const event = {
+    ...trade("snapshot", MINT_A, 1, 0),
+    payload: { price: 1, baseSize: 10n, quoteSize: 10n, evidence: { venues: ["sample"] } },
+  };
+  const store = new FileEventStore(file);
+  store.append([event]);
+  const persisted = structuredClone(event);
+  // The caller can continue working with its own draft observation after append.
+  event.payload.evidence.venues.push("another-sample");
+
+  for (const reader of [store, new FileEventStore(file)]) {
+    const all = reader.all();
+    const snapshot = reader.snapshot();
+    const recent = reader.lastEvent()!;
+    assert.deepEqual(all, [persisted]);
+    assert.deepEqual(snapshot, all);
+    assert.deepEqual(recent, persisted);
+    assert.notEqual(all[0], event);
+    assert.notEqual(snapshot[0], all[0]);
+    assert.notEqual(recent, snapshot[0]);
+    assert.notEqual(recent.payload, event.payload);
+    assert.notEqual((recent.payload as typeof event.payload).evidence, event.payload.evidence);
+    (recent.payload as typeof event.payload).evidence.venues.push("local-note");
+    assert.deepEqual(reader.all(), [persisted]);
+    assert.equal(reader.tradeCountFor(MINT_A), 1);
+    assert.equal(reader.tradesFor(MINT_A)[0]?.baseSize, 10n);
+  }
 });

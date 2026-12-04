@@ -169,7 +169,10 @@ export function compareFingerprints(
 
   if (
     targetSymbol !== candidateSymbol &&
+    // A containment match needs at least two supported characters in both
+    // symbols. Missing or unsupported metadata is not symbol evidence.
     targetSymbol.length > 1 &&
+    candidateSymbol.length > 1 &&
     (candidateSymbol.includes(targetSymbol) || targetSymbol.includes(candidateSymbol))
   ) {
     score = Math.max(score, 0.75);

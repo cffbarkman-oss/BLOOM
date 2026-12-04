@@ -21,8 +21,25 @@ export function escapeTelegramMarkdownV2(text: string): string {
 }
 
 export function clampMessage(text: string, max: number): string {
-  if (text.length <= max) return text;
-  return text.slice(0, Math.max(0, max - 1)) + "…";
+  return clampEncodedMessage(text, max, value => value);
+}
+
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** Keep whole code points (and their combining marks), conservatively budgeting UTF-16 units. */
+function clampEncodedMessage(text: string, max: number, encode: (value: string) => string): string {
+  if (!Number.isSafeInteger(max) || max < 0) throw new Error("message limit must be a nonnegative integer");
+  if (max === 0) return "";
+  const encoded = encode(text);
+  if (encoded.length <= max) return encoded;
+  let prefix = "";
+  for (const { segment } of graphemes.segment(text)) {
+    const token = encode(segment);
+    // Encode whole segments, so Markdown escape prefixes cannot be detached either.
+    if (prefix.length + token.length > max - 1) break;
+    prefix += token;
+  }
+  return prefix + "…";
 }
 
 export interface TelegramRequest {
@@ -33,7 +50,7 @@ export interface TelegramRequest {
 
 export function telegramRequest(chatId: string, delivery: Delivery): TelegramRequest {
   if (chatId.trim().length === 0) throw new Error("a Telegram channel needs a chat id");
-  const text = clampMessage(escapeTelegramMarkdownV2(delivery.message), TELEGRAM_MAX);
+  const text = clampEncodedMessage(delivery.message, TELEGRAM_MAX, escapeTelegramMarkdownV2);
   return { method: "sendMessage", chatId, body: { chat_id: chatId, text, parse_mode: "MarkdownV2", disable_web_page_preview: true } };
 }
 

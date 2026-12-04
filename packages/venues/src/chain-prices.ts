@@ -25,11 +25,20 @@ export const SOL_USDC_VENUES = [
   { venue: "meteora-dlmm" as const, pool: "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6" },
 ];
 
-export function spreadBps(prices: number[]): number {
+function priceRange(prices: number[]): { low: number; high: number } {
   if (prices.length < 2) throw new Error("a spread needs at least two prices");
-  if (prices.some((price) => !Number.isFinite(price) || price <= 0)) throw new Error("every price must be positive and finite");
-  const low = Math.min(...prices);
-  const high = Math.max(...prices);
+  let low = Infinity;
+  let high = -Infinity;
+  for (const price of prices) {
+    if (!Number.isFinite(price) || price <= 0) throw new Error("every price must be positive and finite");
+    low = Math.min(low, price);
+    high = Math.max(high, price);
+  }
+  return { low, high };
+}
+
+export function spreadBps(prices: number[]): number {
+  const { low, high } = priceRange(prices);
   return ((high - low) / low) * 10_000;
 }
 
@@ -60,7 +69,8 @@ export async function readSolUsdcChainQuotes(rpc: SolanaRpc): Promise<ChainQuote
 
 export function summarizeQuotes(quotes: ChainQuote[]): { low: number; high: number; spreadBps: number } {
   const prices = quotes.map((quote) => quote.price);
-  return { low: Math.min(...prices), high: Math.max(...prices), spreadBps: spreadBps(prices) };
+  const { low, high } = priceRange(prices);
+  return { low, high, spreadBps: ((high - low) / low) * 10_000 };
 }
 
 export type { VenueSpotPrice };

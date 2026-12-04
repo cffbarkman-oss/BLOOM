@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -69,4 +69,36 @@ test("liquidity-watch validates a supplied interval even for one round, without 
   const { result } = runWatch(t, ["--interval", "1"]);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.split("\n").filter(line => line.startsWith("mock ")), ["mock fetch"]);
+});
+
+test("AUD-163: round subtotal counts only fresh measurements and retains last-good baselines", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-liquidity-watch-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const statePath = join(dir, "state.json");
+  const sequence = `
+    let round = 1;
+    Date.now = () => round * 60_000;
+    globalThis.setTimeout = callback => { round += 1; queueMicrotask(callback); };
+    globalThis.fetch = async input => {
+      const mint = new URL(input).pathname.split("/").at(-1);
+      if (round === 1) return Response.json({ pairs: [{ liquidity: { usd: mint === "A" ? 100 : 200 } }] });
+      if (round === 2 && mint === "A") return Response.json({ pairs: [{ liquidity: { usd: 80 } }] });
+      if (mint === "B") return new Response(null, { status: 503 });
+      return Response.json({ pairs: [] });
+    };
+  `;
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript;base64," + Buffer.from(sequence).toString("base64"),
+    "scripts/liquidity-watch.mjs", "A", "B", "C", "--state", statePath, "--iterations", "3",
+  ], { encoding: "utf8", timeout: 10_000, env: {} });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /round 1: observed 3 of 3, failed 0, alerts 0, observed subtotal \$500\n/);
+  assert.match(result.stdout, /round 2: observed 1 of 3, failed 1, alerts 0, observed subtotal \$80 \| moves A -20\.0%\n/);
+  assert.match(result.stdout, /round 3: observed 0 of 3, failed 1, alerts 0, observed subtotal unavailable\n/);
+  assert.deepEqual(JSON.parse(readFileSync(statePath, "utf8")), {
+    A: { usd: 80, observedAt: 120, peakUsd: 100 },
+    B: { usd: 200, observedAt: 60, peakUsd: 200 },
+    C: { usd: 200, observedAt: 60, peakUsd: 200 },
+  });
 });

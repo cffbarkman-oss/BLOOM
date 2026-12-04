@@ -139,6 +139,14 @@ test("the leakage check refuses an empty training or test set", () => {
   assert.throws(() => assertNoLeakage({ train: [earlier], test: [], splitAt: 2 }), /empty/);
 });
 
+test("AUD-123: temporal splitting and checking scale to offline history", () => {
+  const samples = Array.from({ length: 240_000 }, (_, i) => sample("observation-" + i, 0, 0.1, i));
+  const split = temporalSplit(samples, 120_000);
+  assert.equal(split.train.length, 120_000);
+  assert.equal(split.test.length, 120_000);
+  assert.doesNotThrow(() => assertNoLeakage(split));
+});
+
 test("the threshold is chosen on training data only", () => {
   const train = [
     sample("a", 1, 0.9), sample("b", 1, 0.8),

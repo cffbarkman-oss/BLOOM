@@ -146,7 +146,7 @@ test("liquidity CLI ownership prevents script overlap and preserves same-mint ch
   assert.equal(retry.status, 0, retry.stderr);
   assert.match(retry.stdout, /ALERT .*liquidity fell/);
   assert.deepEqual(JSON.parse(readFileSync(state, "utf8")), {
-    [MINT]: { usd: 50, observedAt: 3, peakUsd: 200 },
+    [MINT]: { usd: 50, observedAt: 3, peakUsd: 200, lastAlertAt: 3 },
   });
 });
 
@@ -168,4 +168,21 @@ test("liquidity writer releases ownership and staging files when saving fails", 
   assert.deepEqual(JSON.parse(readFileSync(state, "utf8")), {
     [MINT]: { usd: 200, observedAt: 2, peakUsd: 200 },
   });
+});
+
+test("AUD-108: script and CLI preserve persisted cooldown between invocations", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-liqalert-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const state = join(dir, "state.json");
+  const seeded = runWriter(writerArgs("script", state, MINT, 100, 1));
+  assert.equal(seeded.status, 0, seeded.stderr);
+  const drop = runWriter(writerArgs("cli", state, MINT, 50, 2));
+  assert.equal(drop.status, 0, drop.stderr);
+  assert.equal(JSON.parse(drop.stdout).alert.dropBps, 5000);
+  const quiet = runWriter(writerArgs("script", state, MINT, 50, 901));
+  assert.equal(quiet.status, 0, quiet.stderr);
+  assert.doesNotMatch(quiet.stdout, /ALERT/);
+  const expired = runWriter(writerArgs("cli", state, MINT, 50, 902));
+  assert.equal(expired.status, 0, expired.stderr);
+  assert.equal(JSON.parse(expired.stdout).alert.dropBps, 5000);
 });

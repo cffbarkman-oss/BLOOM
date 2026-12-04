@@ -56,7 +56,7 @@ export function proposeRules(context: RuleContext): ProposalSet {
   const maxWallets = context.maxWalletRules ?? 10;
 
   proposals.push({
-    rule: { id: "token-" + short(context.mint), source: { kind: "token", mint: context.mint }, channels: ["app"] },
+    rule: { id: "token-" + context.mint, source: { kind: "token", mint: context.mint }, channels: ["app"] },
     reason: "the token itself",
   });
 
@@ -69,13 +69,17 @@ export function proposeRules(context: RuleContext): ProposalSet {
     return false;
   });
   for (const holder of holderCandidates) {
+    if (seenWallets.has(holder.address)) {
+      skipped.push({ subject: holder.address, reason: "already proposed from another holder record" });
+      continue;
+    }
     if (proposals.length - 1 >= maxWallets) {
       skipped.push({ subject: holder.address, reason: "over the wallet-rule cap of " + maxWallets });
       continue;
     }
     seenWallets.add(holder.address);
     proposals.push({
-      rule: { id: "holder-" + short(holder.address), source: { kind: "wallet", address: holder.address }, channels: ["app"] },
+      rule: { id: "holder-" + holder.address, source: { kind: "wallet", address: holder.address }, channels: ["app"] },
       reason: "holder with " + (holder.shareBps / 100).toFixed(2) + "% of supply, from the holder snapshot",
     });
   }
@@ -92,7 +96,7 @@ export function proposeRules(context: RuleContext): ProposalSet {
     }
     seen.add(label.address);
     proposals.push({
-      rule: { id: "label-" + short(label.address), source: { kind: "wallet", address: label.address }, channels: ["app"] },
+      rule: { id: "label-" + label.address, source: { kind: "wallet", address: label.address }, channels: ["app"] },
       reason: "label '" + label.kind + "' from " + label.source,
     });
   }

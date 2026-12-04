@@ -13,6 +13,7 @@ export * from "./pda.js";
 export * from "./public-key.js";
 export * from "./tx-version.js";
 export * from "./rpc.js";
+export * from "./read-transport-error.js";
 export * from "./token-account.js";
 export * from "./types.js";
 export * from "./units.js";

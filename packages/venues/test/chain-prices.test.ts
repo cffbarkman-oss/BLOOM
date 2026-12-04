@@ -22,3 +22,13 @@ test("the summary reports the low, the high and the spread", () => {
   assert.equal(summary.high, 67.7971);
   assert.ok(summary.spreadBps > 79 && summary.spreadBps < 81);
 });
+
+test("AUD-123: read-only price summary handles an offline observation history", () => {
+  const quotes = Array.from({ length: 160_000 }, (_, i) => ({
+    venue: "raydium-clmm" as const,
+    pool: "synthetic-pool",
+    price: 100 + i % 2,
+  }));
+  assert.deepEqual(summarizeQuotes(quotes), { low: 100, high: 101, spreadBps: 100 });
+  assert.equal(spreadBps(quotes.map(q => q.price)), 100);
+});

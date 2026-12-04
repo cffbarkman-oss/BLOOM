@@ -169,7 +169,7 @@ export class FileEventStore {
       }
       staged.add(id);
       // Never append a new ambiguous legacy ID, even from a legacy envelope producer.
-      fresh.push(id === event.id ? event : { ...event, id });
+      fresh.push(structuredClone(id === event.id ? event : { ...event, id }));
     }
     if (fresh.length > 0) {
       mkdirSync(dirname(this.path), { recursive: true });
@@ -203,23 +203,22 @@ export class FileEventStore {
   }
 
   all(): EventEnvelope[] {
-    return [...this.events];
+    return structuredClone(this.events);
   }
 
   /**
-   * The internal array, for read-only callers.
-   *
-   * all() copies, which is correct and O(n) per call; the server calls it on every request. This
-   * exists so a read path can avoid the copy, and it is documented as read-only because an array
-   * handed out by a store that does not copy is an invitation.
+   * A point-in-time, detached snapshot for read-only callers. Copy the envelopes and their
+   * payloads as well as the array: TypeScript's readonly array alone cannot protect the index
+   * or persisted record from edits by another consumer.
    */
   snapshot(): readonly EventEnvelope[] {
-    return this.events;
+    return this.all();
   }
 
-  /** The most recent event, or undefined, without copying the array. */
+  /** A detached most recent event, or undefined, without copying the array. */
   lastEvent(): EventEnvelope | undefined {
-    return this.events[this.events.length - 1];
+    const event = this.events[this.events.length - 1];
+    return event === undefined ? undefined : structuredClone(event);
   }
 
   /** Number of indexed trades for a mint, without building the Trade objects. */

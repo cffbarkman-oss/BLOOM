@@ -8,6 +8,7 @@ import type {
   RpcValueResponse,
 } from "./types.js";
 import { assertSafeLamports } from "./units.js";
+import { isReadRecord, ReadTransportError } from "./read-transport-error.js";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -22,29 +23,34 @@ export interface SolanaRpcOptions {
   /** Soft client-side ceiling. Set to 0 to disable throttling. */
   requestsPerSecond?: number;
   headers?: Record<string, string>;
+  /** Explicit opt-in to retaining private diagnostics from a provider. */
+  debug?: boolean;
 }
 
-export class RpcError extends Error {
+export class RpcError extends ReadTransportError {
   public override readonly name = "RpcError";
-  public readonly code: number;
-  public readonly data?: unknown;
 
-  constructor(message: string, code: number, data?: unknown) {
-    super(message);
-    this.code = code;
-    this.data = data;
+  /** Provider data is available only through the explicitly enabled debug option. */
+  get data(): unknown {
+    const detail = this.debugDetail();
+    return isReadRecord(detail) ? detail.data : undefined;
   }
 }
 
-export class RpcTransportError extends Error {
+export class RpcTransportError extends ReadTransportError {
   public override readonly name = "RpcTransportError";
-  public readonly status: number;
-  public readonly retryAfterMs: number | null;
+  readonly #retryAfterMs: number | null;
 
-  constructor(message: string, status: number, retryAfterMs: number | null = null) {
-    super(message);
-    this.status = status;
-    this.retryAfterMs = retryAfterMs;
+  get retryAfterMs(): number | null { return this.#retryAfterMs; }
+
+  constructor(kind: "transport failure" | "HTTP failure", endpoint: string, options: {
+    status?: number | null;
+    retryAfterMs?: number | null;
+    debug?: boolean;
+    detail?: unknown;
+  } = {}) {
+    super(kind, endpoint, { ...options, code: options.status ?? 0 });
+    this.#retryAfterMs = options.retryAfterMs ?? null;
   }
 }
 
@@ -52,18 +58,6 @@ const DEFAULT_TIMEOUT_MS = 20_000;
 const DEFAULT_MAX_RETRIES = 4;
 const DEFAULT_RETRY_BASE_MS = 250;
 const DEFAULT_RETRY_MAX_MS = 8_000;
-
-/** Diagnostic origin only. Endpoint paths, credentials, queries and fragments
- * are not part of a public error, even when a provider uses an unusual key format. */
-function endpointDisplay(endpoint: string): string {
-  try {
-    const url = new URL(endpoint);
-    if ((url.protocol === "https:" || url.protocol === "http:") && url.hostname) {
-      return url.protocol + "//" + url.host + "/…";
-    }
-  } catch { /* do not echo an invalid endpoint */ }
-  return "[endpoint omitted]";
-}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -97,6 +91,7 @@ export class SolanaRpc {
   private readonly retryMaxMs: number;
   private readonly requestsPerSecond: number;
   private readonly headers: Record<string, string>;
+  private readonly debug: boolean;
 
   private nextId = 1;
   private readonly recentRequests: number[] = [];
@@ -113,6 +108,7 @@ export class SolanaRpc {
     this.retryMaxMs = options.retryMaxMs ?? DEFAULT_RETRY_MAX_MS;
     this.requestsPerSecond = options.requestsPerSecond ?? 0;
     this.headers = options.headers ?? {};
+    this.debug = options.debug === true;
   }
 
   private async throttle(): Promise<void> {
@@ -162,7 +158,7 @@ export class SolanaRpc {
       }
     }
 
-    throw lastError instanceof Error ? lastError : new RpcError("RPC call failed", -1);
+    throw lastError instanceof Error ? lastError : new RpcError("RPC error", this.endpoint, { code: -1 });
   }
 
   private async callOnce<T>(method: string, params: unknown[]): Promise<T> {
@@ -184,9 +180,8 @@ export class SolanaRpc {
 
       if (!response.ok) {
         throw new RpcTransportError(
-          "HTTP " + response.status + " from " + endpointDisplay(this.endpoint),
-          response.status,
-          parseRetryAfter(response),
+          "HTTP failure", this.endpoint,
+          { status: response.status, retryAfterMs: parseRetryAfter(response) },
         );
       }
 
@@ -198,9 +193,8 @@ export class SolanaRpc {
       if (payload.error !== undefined) {
         const code = Number.isSafeInteger(payload.error.code) ? payload.error.code! : -1;
         throw new RpcError(
-          "RPC error " + code + " from " + endpointDisplay(this.endpoint),
-          code,
-          payload.error.data,
+          "RPC error", this.endpoint,
+          { code, status: response.status, debug: this.debug, detail: payload.error },
         );
       }
 
@@ -210,12 +204,11 @@ export class SolanaRpc {
         throw error;
       }
       if (error instanceof Error && error.name === "AbortError") {
-        throw new RpcTransportError("Timed out after " + this.timeoutMs + "ms", 0, null);
+        throw new RpcTransportError("transport failure", this.endpoint, { debug: this.debug, detail: error });
       }
       throw new RpcTransportError(
-        "Transport failure from " + endpointDisplay(this.endpoint),
-        0,
-        null,
+        "transport failure", this.endpoint,
+        { debug: this.debug, detail: error },
       );
     } finally {
       clearTimeout(timer);

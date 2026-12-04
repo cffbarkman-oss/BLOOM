@@ -15,9 +15,22 @@ export interface WatchEntry {
   peakUsd: number;
 }
 
+/** Legacy entries have no cooldown timestamp. */
+export interface SavedWatchEntry extends WatchEntry {
+  lastAlertAt?: number;
+}
+
+export interface PollReading {
+  mint: string;
+  usd: number;
+  observedAt: number;
+}
+
 export interface PollResult {
   alerts: LiquidityDropAlert[];
   observed: number;
+  /** Fresh, accepted observations only; excludes missing pairs and failed reads. */
+  readings: PollReading[];
   /** Mints whose provider call or observation failed; their baseline is left untouched. */
   failed: string[];
 }
@@ -31,6 +44,7 @@ export class LiquidityWatch {
   private readonly entries = new Map<string, WatchEntry>();
   private readonly lastAlertAt = new Map<string, number>();
   private readonly minAlertIntervalSeconds: number;
+  private inFlight: Promise<void> = Promise.resolve();
 
   constructor(private readonly options: LiquidityWatchOptions = {}) {
     this.minAlertIntervalSeconds = options.minAlertIntervalSeconds ?? 900;
@@ -41,7 +55,8 @@ export class LiquidityWatch {
   }
 
   entry(mint: string): WatchEntry | undefined {
-    return this.entries.get(mint);
+    const entry = this.entries.get(mint);
+    return entry === undefined ? undefined : { ...entry };
   }
 
   reset(mint: string): void {
@@ -49,9 +64,12 @@ export class LiquidityWatch {
     this.lastAlertAt.delete(mint);
   }
 
-  /** Baselines for persistence. Plain data, so any store can hold it. */
-  toJSON(): Record<string, WatchEntry> {
-    return Object.fromEntries(this.entries);
+  /** Baselines and cooldowns for persistence. Plain data, so any store can hold it. */
+  toJSON(): Record<string, SavedWatchEntry> {
+    return Object.fromEntries([...this.entries].map(([mint, entry]) => {
+      const lastAlertAt = this.lastAlertAt.get(mint);
+      return [mint, lastAlertAt === undefined ? { ...entry } : { ...entry, lastAlertAt }];
+    }));
   }
 
   /**
@@ -60,19 +78,25 @@ export class LiquidityWatch {
    * A corrupt or hand-edited state file must not take the scheduler down, and it must not fabricate a baseline
    * that turns the next real reading into a false alert. Invalid entries are skipped and counted.
    */
-  static fromJSON(saved: unknown, options: LiquidityDropOptions = {}): { watch: LiquidityWatch; skipped: number } {
+  static fromJSON(saved: unknown, options: LiquidityWatchOptions = {}): { watch: LiquidityWatch; skipped: number } {
     const watch = new LiquidityWatch(options);
     let skipped = 0;
     if (typeof saved !== "object" || saved === null) return { watch, skipped };
     for (const [mint, value] of Object.entries(saved as Record<string, unknown>)) {
       if (typeof value !== "object" || value === null) { skipped += 1; continue; }
-      const entry = value as { usd?: unknown; observedAt?: unknown };
+      const entry = value as { usd?: unknown; observedAt?: unknown; lastAlertAt?: unknown };
       if (typeof entry.usd !== "number" || !Number.isFinite(entry.usd) || entry.usd < 0) { skipped += 1; continue; }
-      if (typeof entry.observedAt !== "number" || !Number.isFinite(entry.observedAt)) { skipped += 1; continue; }
+      if (typeof entry.observedAt !== "number" || !Number.isFinite(entry.observedAt) || entry.observedAt < 0) { skipped += 1; continue; }
+      if (entry.lastAlertAt !== undefined && (typeof entry.lastAlertAt !== "number" ||
+        !Number.isFinite(entry.lastAlertAt) || entry.lastAlertAt < 0 || entry.lastAlertAt > entry.observedAt)) {
+        skipped += 1;
+        continue;
+      }
       const peakUsd = typeof (entry as { peakUsd?: unknown }).peakUsd === "number" && Number.isFinite((entry as { peakUsd: number }).peakUsd)
         ? Math.max((entry as { peakUsd: number }).peakUsd, entry.usd)
         : entry.usd;
       watch.entries.set(mint, { usd: entry.usd, observedAt: entry.observedAt, peakUsd });
+      if (entry.lastAlertAt !== undefined) watch.lastAlertAt.set(mint, entry.lastAlertAt);
     }
     return { watch, skipped };
   }
@@ -88,7 +112,9 @@ export class LiquidityWatch {
   observe(mint: string, usd: number | null, now: number): LiquidityDropAlert | null {
     if (usd === null) return null;
     if (!Number.isFinite(usd) || usd < 0) throw new Error("current liquidity must be zero or more");
+    if (!Number.isFinite(now) || now < 0) throw new Error("observation time must be finite and nonnegative");
     const previous = this.entries.get(mint);
+    if (previous !== undefined && now < previous.observedAt) throw new Error("observation time precedes the baseline");
     const peakUsd = Math.max(previous?.peakUsd ?? usd, usd);
     // A zero baseline cannot define a percentage drop, but a positive historical peak still can.
     const fromPrevious = previous === undefined || previous.usd === 0 ? null
@@ -106,25 +132,40 @@ export class LiquidityWatch {
     return alert;
   }
 
-  /** Reads each mint once, sequentially: a public endpoint is not a place for parallel scans. */
-  async poll(
+  /**
+   * Reads mints sequentially, including across overlapping calls. The timestamp is the
+   * caller's round observation time; earlier timestamps never replace newer baselines.
+   */
+  poll(
+    mints: string[],
+    provider: (mint: string) => Promise<number | null>,
+    now: number,
+  ): Promise<PollResult> {
+    const requested = [...mints];
+    const round = this.inFlight.then(() => this.pollRound(requested, provider, now));
+    // A failure cannot poison the queue or permit subsequent work to start early.
+    this.inFlight = round.then(() => undefined, () => undefined);
+    return round;
+  }
+
+  private async pollRound(
     mints: string[],
     provider: (mint: string) => Promise<number | null>,
     now: number,
   ): Promise<PollResult> {
     const alerts: LiquidityDropAlert[] = [];
     const failed: string[] = [];
-    let observed = 0;
+    const readings: PollReading[] = [];
     for (const mint of mints) {
       try {
         const usd = await provider(mint);
         const alert = this.observe(mint, usd, now);
-        if (usd !== null) observed += 1;
+        if (usd !== null) readings.push({ mint, usd, observedAt: now });
         if (alert !== null) alerts.push(alert);
       } catch {
         failed.push(mint);
       }
     }
-    return { alerts, observed, failed };
+    return { alerts, observed: readings.length, readings, failed };
   }
 }

@@ -322,6 +322,36 @@ export type TokenResolution =
   | { status: "ambiguous"; symbol: string; chain: string; candidates: string[] }
   | { status: "missing"; symbol: string; chain: string; reason: string };
 
+type ContractCandidates = Map<string, Set<string>>;
+
+/** Match exact contract identities within canonical chain labels.
+ *
+ * Addresses retain case, since not every chain's address alphabet is case
+ * insensitive. Repeated registry rows contribute no additional identity.
+ * Conflicting non-null CoinGecko IDs make that metadata unknown, not the
+ * contract ambiguous; IDs from other contracts/chains never participate.
+ */
+function contractsByChain(assets: BackpackAsset[], wanted: string): Map<string, ContractCandidates> {
+  const byChain = new Map<string, ContractCandidates>();
+  for (const asset of assets) {
+    if (asset.symbol.toUpperCase() !== wanted) continue;
+    for (const token of asset.tokens) {
+      if (!isUsableContract(token.blockchain, token.contractAddress)) continue;
+      const slug = chainSlug(token.blockchain);
+      const contracts = byChain.get(slug) ?? new Map<string, Set<string>>();
+      const ids = contracts.get(token.contractAddress) ?? new Set<string>();
+      if (asset.coingeckoId !== null) ids.add(asset.coingeckoId);
+      contracts.set(token.contractAddress, ids);
+      byChain.set(slug, contracts);
+    }
+  }
+  return byChain;
+}
+
+function singleCoinGeckoId(ids: Set<string>): string | null {
+  return ids.size === 1 ? ids.values().next().value ?? null : null;
+}
+
 /**
  * Resolve a symbol and chain to one contract address.
  *
@@ -335,23 +365,15 @@ export function resolveToken(assets: BackpackAsset[], symbol: string, chain: str
   if (matches.length === 0) {
     return { status: "missing", symbol: wanted, chain: slug, reason: "no asset with that symbol" };
   }
-  const candidates: string[] = [];
-  let coingeckoId: string | null = null;
-  for (const asset of matches) {
-    for (const token of asset.tokens) {
-      if (isUsableContract(token.blockchain, token.contractAddress) && chainSlug(token.blockchain) === slug) {
-        candidates.push(token.contractAddress);
-        if (coingeckoId === null) coingeckoId = asset.coingeckoId;
-      }
-    }
-  }
-  if (candidates.length === 0) {
+  const contracts = contractsByChain(matches, wanted).get(slug);
+  if (contracts === undefined || contracts.size === 0) {
     return { status: "missing", symbol: wanted, chain: slug, reason: "symbol exists, but not on that chain" };
   }
-  if (candidates.length > 1) {
-    return { status: "ambiguous", symbol: wanted, chain: slug, candidates };
+  if (contracts.size > 1) {
+    return { status: "ambiguous", symbol: wanted, chain: slug, candidates: [...contracts.keys()] };
   }
-  return { status: "found", symbol: wanted, chain: slug, contractAddress: candidates[0] as string, coingeckoId };
+  const [contractAddress, ids] = contracts.entries().next().value!;
+  return { status: "found", symbol: wanted, chain: slug, contractAddress, coingeckoId: singleCoinGeckoId(ids) };
 }
 
 
@@ -395,16 +417,7 @@ export function resolvePreferred(
     return { status: "missing", symbol: wanted, reason: "no asset with that symbol" };
   }
 
-  const byChain = new Map<string, { addresses: string[]; coingeckoId: string | null }>();
-  for (const asset of matches) {
-    for (const token of asset.tokens) {
-      if (!isUsableContract(token.blockchain, token.contractAddress)) continue;
-      const slug = chainSlug(token.blockchain);
-      const entry = byChain.get(slug) ?? { addresses: [], coingeckoId: asset.coingeckoId };
-      entry.addresses.push(token.contractAddress);
-      byChain.set(slug, entry);
-    }
-  }
+  const byChain = contractsByChain(matches, wanted);
   if (byChain.size === 0) {
     return { status: "missing", symbol: wanted, reason: "asset has no contract addresses" };
   }
@@ -416,10 +429,11 @@ export function resolvePreferred(
   ];
 
   for (const chain of ordered) {
-    const entry = byChain.get(chain) as { addresses: string[]; coingeckoId: string | null };
-    if (entry.addresses.length > 1) {
-      return { status: "ambiguous", symbol: wanted, chain, candidates: entry.addresses };
+    const contracts = byChain.get(chain)!;
+    if (contracts.size > 1) {
+      return { status: "ambiguous", symbol: wanted, chain, candidates: [...contracts.keys()] };
     }
+    const [contractAddress, ids] = contracts.entries().next().value!;
     const policyIndex = policy.indexOf(chain);
     const reason = policyIndex >= 0
       ? "chain " + chain + " is preferred at position " + (policyIndex + 1) + " of the policy"
@@ -428,8 +442,8 @@ export function resolvePreferred(
       status: "found",
       symbol: wanted,
       chain,
-      contractAddress: entry.addresses[0] as string,
-      coingeckoId: entry.coingeckoId,
+      contractAddress,
+      coingeckoId: singleCoinGeckoId(ids),
       reason,
       alternatives: ordered.filter((candidate) => candidate !== chain),
     };
@@ -477,28 +491,22 @@ export function resolveWithOverrides(
     return preferred;
   }
 
-  const matches = assets.filter((asset) => asset.symbol.toUpperCase() === wanted);
-  const addresses = matches.flatMap((asset) => asset.tokens)
-    .filter((token) => isUsableContract(token.blockchain, token.contractAddress) && chainSlug(token.blockchain) === chainSlug(overrideChain))
-    .map((token) => token.contractAddress);
-  if (addresses.length === 0) {
+  const resolution = resolveToken(assets, wanted, overrideChain);
+  if (resolution.status === "missing") {
     return preferred.status === "found"
       ? { ...preferred, reason: preferred.reason + "; override " + wanted + " > " + chainSlug(overrideChain) + " not present, so the policy chose " + preferred.chain }
       : preferred;
   }
-  if (addresses.length > 1) {
-    return { status: "ambiguous", symbol: wanted, chain: chainSlug(overrideChain), candidates: addresses };
-  }
+  if (resolution.status === "ambiguous") return resolution;
 
-  const coingeckoId = matches.find((asset) => asset.coingeckoId !== null)?.coingeckoId ?? null;
   const policyChoice = preferred.status === "found" ? preferred.chain : null;
   const reason = "chain " + chainSlug(overrideChain) + " chosen by override" + (policyChoice !== null && policyChoice !== chainSlug(overrideChain) ? " (policy would have said " + policyChoice + ")" : "");
   return {
     status: "found",
     symbol: wanted,
     chain: chainSlug(overrideChain),
-    contractAddress: addresses[0] as string,
-    coingeckoId,
+    contractAddress: resolution.contractAddress,
+    coingeckoId: resolution.coingeckoId,
     reason,
     alternatives: policyChoice === null ? [] : [policyChoice, ...(preferred.status === "found" ? preferred.alternatives : [])],
   };

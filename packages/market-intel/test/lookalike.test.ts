@@ -65,3 +65,17 @@ test("same creator can be filtered out", () => {
   const matches = findLookalikes(ORIGINAL, [relaunch], { ignoreSameCreator: true });
   assert.equal(matches.length, 0);
 });
+
+test("AUD-115: containment uses evidence from both supported symbols", () => {
+  const original = { mint: "apple", symbol: "APPLE", name: "Orchard" };
+  const unrelated = { mint: "other", name: "Garden" };
+  for (const symbol of ["", "  ", "水果", "A"]) {
+    const candidate = { ...unrelated, symbol };
+    assert.deepEqual(compareFingerprints(original, candidate), { score: 0, reasons: [] });
+    assert.deepEqual(compareFingerprints(candidate, original), { score: 0, reasons: [] });
+    assert.deepEqual(findLookalikes(original, [candidate]), []);
+  }
+  const alias = { ...unrelated, symbol: "APPLEPLUS" };
+  assert.ok(compareFingerprints(original, alias).reasons.includes("symbol is a superstring of the original"));
+  assert.ok(compareFingerprints(alias, original).reasons.includes("symbol is a superstring of the original"));
+});

@@ -96,3 +96,33 @@ test("counts whales above the configured share", () => {
   const report = analyseConcentration(HOLDERS, 2_000n, { whaleShare: 0.1 });
   assert.equal(report.whaleCount, 2);
 });
+
+test("AUD-117: whale counts use the exact inclusive integer threshold", () => {
+  for (const [supply, expectedThreshold] of [
+    [99n, 1n],
+    [100n, 1n],
+    [101n, 2n],
+    [18_446_744_073_709_551_615n, 184_467_440_737_095_517n],
+  ] as const) {
+    const holders = [
+      { owner: "below", amount: expectedThreshold - 1n },
+      { owner: "equal", amount: expectedThreshold },
+      { owner: "above", amount: expectedThreshold + 1n },
+    ];
+    const report = analyseConcentration(holders, supply);
+    assert.equal(report.whaleThreshold, expectedThreshold);
+    assert.equal(report.whaleCount, 2);
+  }
+});
+
+test("AUD-117: fractional and scientific-notation whale shares have explicit endpoints", () => {
+  const holders = [{ owner: "a", amount: 40n }, { owner: "b", amount: 60n }];
+  assert.equal(analyseConcentration(holders, 100n, { whaleShare: 0 }).whaleCount, 2);
+  assert.equal(analyseConcentration(holders, 100n, { whaleShare: 1 }).whaleCount, 0);
+  assert.equal(analyseConcentration(holders, 100n, { whaleShare: 0.4 }).whaleCount, 2);
+  assert.equal(analyseConcentration(holders, 100n, { whaleShare: 1e-9 }).whaleThreshold, 1n);
+  assert.equal(analyseConcentration([], 0n, { whaleShare: 0 }).whaleCount, 0);
+  for (const whaleShare of [NaN, Infinity, -1, 1.1]) {
+    assert.throws(() => analyseConcentration(holders, 100n, { whaleShare }), /whaleShare/);
+  }
+});

@@ -39,14 +39,16 @@ refuses to do.
 
 A throwing channel becomes a failed result rather than an exception that loses the other channels'
 outcomes. `sent` counts what succeeded; `failed` counts what did not; nothing reports "ok" by
-default.
+default. A named channel that is absent from the configured channels also gets an explicit failure
+result; available channels are still attempted.
 
 ---
 
 ## A limitation, stated
 
-`evaluateAlert` mutates state **when it fires**, before any delivery is attempted. So a delivery
-that fails still consumes the first-touch marker for that token: the next event will not retry it.
+Rule state advances **when it fires**, before any delivery is attempted. So an incomplete or failed
+delivery still consumes the first-touch marker for that token: the next event will not retry it
+while that marker is retained.
 
 That is the rules' behaviour, and this module does not paper over it. Fixing it means either a
 two-phase commit between decision and delivery or a retry queue — both real designs, neither built.
@@ -110,3 +112,10 @@ name. BoundedSeenSet does neither:
 The consequence is stated: once a key is evicted, a very late duplicate can fire again. That is the
 honest trade - the alternative is unbounded memory - and the eviction counter is how you learn it
 happened.
+
+First-touch retention is separate from event dedupe: `createEngine({ rules, channels,
+firstTouchCapacity: 100_000 })` keeps a per-rule count window of the most recent first-touch fires.
+`engine.firstTouch()` reports `{ size, capacity, evictions }` per rule. Suppressed events do not
+refresh first-touch retention; when an old marker expires, that mint may fire again. The engine
+uses indexed membership and returns owned snapshots from `engine.state()`. Duplicate or blank rule
+identifiers are rejected before event handling, so different definitions cannot share the history.

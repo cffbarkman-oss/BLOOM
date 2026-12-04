@@ -76,3 +76,40 @@ The RPC diagnostic redaction portion of step 3 also has a local regression in
 solana `rpc.test.ts`; this does not claim cross-cutting AUD-113 fully fixed.
 See [prompt 18 handoff](../handoff/wave2-18-audit-lows-surface.md) and the
 [frontier TODO registry](../frontier-todos.md).
+
+## Prompt 19 — cross-cutting read-only operations
+
+Starting from `7498586` on `build/wave2-2026-12`. This is local implementation
+and regression-test status, not independent review or production approval.
+The runner owns the single commit. The complete money-moving path inventory,
+not just the flags on these individual findings, was checked. In particular,
+`venues/src/http.ts` and `cli/src/main.ts` are protected.
+
+| ID | Status | Commit | Regression / remaining work (package test file) |
+| --- | --- | --- | --- |
+| AUD-107 | Fixed | wave2-19 (runner pending) | runner `scheduler.test.ts`: sync/async diagnostic faults do not stop bounded recovery |
+| AUD-108 | Fixed | wave2-19 (runner pending) | alerts `liquidity-watch.test.ts`, CLI `liquidity-alert.test.ts`: persisted cooldown, legacy baseline compatibility |
+| AUD-109 | Fixed | wave2-19 (runner pending) | alerts `engine.test.ts`: missing requested channel is an explicit failure |
+| AUD-113 | Partial — STOP F16 | wave2-19 (runner pending) | RPC and venue `read-contract.synthetic.test.ts`, Solana `rpc.test.ts`: sanitized shared read diagnostics; TODO for protected shared HTTP client and CLI error reporting |
+| AUD-115 | Fixed | wave2-19 (runner pending) | market-intel `lookalike.test.ts`: normalized-symbol evidence requires adequate nonempty symbols |
+| AUD-116 | Fixed | wave2-19 (runner pending) | eval `labelling.test.ts`: wrong-shape records counted without dropping valid neighbors |
+| AUD-117 | Fixed | wave2-19 (runner pending) | market-intel `holders.test.ts`: exact rational threshold, inclusive bigint ceiling and u64-scale boundary |
+| AUD-118 | Fixed | wave2-19 (runner pending) | alerts `network-channels.test.ts`: intact Unicode graphemes and encoded tokens |
+| AUD-119 | Fixed | wave2-19 (runner pending) | alerts `engine.test.ts`, `from-context.test.ts`: unique rule IDs, full identity proposals |
+| AUD-120 | Fixed | wave2-19 (runner pending) | venues `read-contract.synthetic.test.ts`: repeated identical contract identity is not ambiguity |
+| AUD-121 | Fixed | wave2-19 (runner pending) | RPC `read-contract.synthetic.test.ts`: typed result/transport error contracts |
+| AUD-122 | Fixed | wave2-19 (runner pending) | venues `read-contract.synthetic.test.ts`: explicit empty result distinguished from malformed envelope |
+| AUD-123 | Fixed | wave2-19 (runner pending) | telemetry existing regression; eval, CLI data summary, market-intel bundles and venue chain-price long-history regressions; no UI rendering changes |
+| AUD-125 | Fixed | wave2-19 (runner pending) | venues `read-contract.synthetic.test.ts`: DAS HTTP/protocol failures versus measured empty assets |
+| AUD-155 | Fixed | wave2-19 (runner pending) | RPC `read-contract.synthetic.test.ts`: serialized rounds and bounded signature bookkeeping |
+| AUD-156 | Fixed | wave2-19 (runner pending) | runner `store-index.test.ts`: independent nested records, consistent index and reopened history |
+| AUD-161 | Fixed | wave2-19 (runner pending) | alerts `liquidity-watch.test.ts`: serialized polling and nondecreasing observation times |
+| AUD-162 | Fixed | wave2-19 (runner pending) | alerts `alerts.test.ts`, `engine.test.ts`: bounded first-touch retention independent of event dedupe |
+| AUD-163 | Fixed | wave2-19 (runner pending) | alerts `liquidity-watch-script.test.ts`: partial/unavailable rounds exclude stale values and retain last-good baselines |
+| AUD-164 | Partial — STOP F16 | wave2-19 (runner pending) | series `sampler.test.ts`: monotonic read-start budget, exact end, oversleep and slow reads; TODO protected CLI provider cancellation wiring |
+| AUD-166 | Fixed | wave2-19 (runner pending) | market-intel `clusters.test.ts`: lookup returns unknown without creating nodes |
+| AUD-167 | Fixed | wave2-19 (runner pending) | market-intel `clusters.test.ts`: property-tested replay idempotence, explicit occurrence IDs and conflicting evidence rejection |
+
+AUD-112 remains out of scope (fee/reward unit naming; F16). See the
+[prompt 19 handoff](../handoff/wave2-19-audit-lows-crosscutting.md) and
+[frontier TODO registry](../frontier-todos.md).

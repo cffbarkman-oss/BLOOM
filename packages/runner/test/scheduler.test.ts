@@ -442,3 +442,42 @@ test("a fetch arriving after the shutdown deadline does not write", async () => 
   assert.equal(events.size(), 0);
   assert.equal(handle.status().running, false);
 });
+
+test("AUD-107 a diagnostic observer is isolated from scheduler recovery", async () => {
+  for (const onError of [
+    () => { throw new Error("diagnostic unavailable"); },
+    async () => { throw new Error("diagnostic unavailable"); },
+  ]) {
+    const events = store();
+    const delays: number[] = [];
+    let wake: () => void = () => {};
+    let attempts = 0;
+    const handle = startScheduler({
+      store: events,
+      fetchBatch: async () => {
+        if (++attempts === 1) throw new Error("provider unavailable");
+        return [tx("recovered")];
+      },
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      onError,
+      sleep: (ms) => new Promise((resolve) => { delays.push(ms); wake = resolve; }),
+    });
+    try {
+      await waitFor(() => delays.length === 1 || !handle.status().running, "first recovery delay");
+      assert.equal(handle.status().running, true);
+      assert.equal(handle.status().lastError, "provider unavailable");
+      assert.deepEqual(delays, [20]);
+      wake();
+      await waitFor(() => handle.status().runs === 1, "successful retry");
+      assert.equal(events.size(), 1);
+      assert.equal(handle.status().failures, 1);
+      assert.equal(handle.status().consecutiveFailures, 0);
+      assert.equal(handle.status().lastError, null);
+      assert.deepEqual(delays, [20, 10]);
+    } finally {
+      await handle.stop();
+    }
+  }
+});

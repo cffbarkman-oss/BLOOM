@@ -228,7 +228,13 @@ test("a failed poll does not lose transactions fetched before the failure", asyn
     }),
   });
 
-  await assert.rejects(fetcher.fetchBatch(), /temporary connection error/);
+  await assert.rejects(fetcher.fetchBatch(), (error: unknown) => {
+    assert.ok(error instanceof RpcError);
+    assert.deepEqual(error.toJSON(), { code: 0, status: 200, host: "rpc.test" });
+    assert.equal(error.message, "transport failure (code=0, status=200, host=rpc.test)");
+    assert.equal(error.debugDetail(), undefined);
+    return true;
+  });
   const seenAfterFailure = fetcher.seen();
 
   fail = false;

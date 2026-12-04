@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**140 markers** (one row per occurrence, in file and line order).
+**143 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -129,6 +129,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/quote/test/stubs.test.ts:112](../packages/quote/test/stubs.test.ts#L112) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/test/stubs.test.ts:113](../packages/quote/test/stubs.test.ts#L113) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/runner/test/scheduler.test.ts:63](../packages/runner/test/scheduler.test.ts#L63) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/series/test/sampler.test.ts:122](../packages/series/test/sampler.test.ts#L122) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/server/src/routes/launchpad/frontier.ts:7](../packages/server/src/routes/launchpad/frontier.ts#L7) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/server/src/routes/launchpad/frontier.ts:9](../packages/server/src/routes/launchpad/frontier.ts#L9) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/src/routes/launchpad/frontier.ts:10](../packages/server/src/routes/launchpad/frontier.ts#L10) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
@@ -151,5 +152,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/support/test/payments.test.ts:41](../packages/support/test/payments.test.ts#L41) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:42](../packages/support/test/payments.test.ts#L42) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:43](../packages/support/test/payments.test.ts#L43) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
+| [packages/venues/src/dexscreener.ts:96](../packages/venues/src/dexscreener.ts#L96) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/venues/test/read-contract.synthetic.test.ts:111](../packages/venues/test/read-contract.synthetic.test.ts#L111) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [scripts/lifecycle-doc.mjs:14](../scripts/lifecycle-doc.mjs#L14) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [scripts/lifecycle-doc.mjs:62](../scripts/lifecycle-doc.mjs#L62) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |

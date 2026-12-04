@@ -68,9 +68,13 @@ function toBundle(buys: WalletBuy[], wallets: string[], sharedFunder: boolean): 
   const slots = buys.map((buy) => buy.slot);
   let tokens = 0n;
   let sol = 0n;
+  let firstSlot = Infinity;
+  let lastSlot = -Infinity;
   for (const buy of buys) {
     tokens += buy.tokens;
     sol += buy.sol;
+    firstSlot = Math.min(firstSlot, buy.slot);
+    lastSlot = Math.max(lastSlot, buy.slot);
   }
   const reasons: string[] = [];
   if (sharedFunder) {
@@ -87,8 +91,8 @@ function toBundle(buys: WalletBuy[], wallets: string[], sharedFunder: boolean): 
 
   return {
     wallets,
-    firstSlot: Math.min(...slots),
-    lastSlot: Math.max(...slots),
+    firstSlot,
+    lastSlot,
     tokens,
     sol,
     confidence: confidenceOf(buys, sharedFunder),

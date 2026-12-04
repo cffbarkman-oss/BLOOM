@@ -25,8 +25,12 @@ export function summariseCandles(candles: Candle[]): CandleSummary {
   }
   const first = candles[0] as Candle;
   const last = candles[candles.length - 1] as Candle;
-  const high = Math.max(...candles.map((candle) => candle.high));
-  const low = Math.min(...candles.map((candle) => candle.low));
+  let high = first.high;
+  let low = first.low;
+  for (const candle of candles) {
+    high = Math.max(high, candle.high);
+    low = Math.min(low, candle.low);
+  }
   return {
     candles: candles.length,
     firstClose: first.close,
@@ -93,9 +97,13 @@ export function summarisePage(
   risks: RiskFactor[] | null = null,
   holders: HolderConfig | null = null,
 ): PageFacts {
-  const times = trades.map((trade) => trade.timestamp).filter((time) => Number.isFinite(time));
-  const firstAt = times.length === 0 ? null : Math.min(...times);
-  const lastAt = times.length === 0 ? null : Math.max(...times);
+  let firstAt: number | null = null;
+  let lastAt: number | null = null;
+  for (const { timestamp } of trades) {
+    if (!Number.isFinite(timestamp)) continue;
+    firstAt = firstAt === null ? timestamp : Math.min(firstAt, timestamp);
+    lastAt = lastAt === null ? timestamp : Math.max(lastAt, timestamp);
+  }
   const lastPrice = trades.length === 0 ? null : (trades[trades.length - 1] as { price: number }).price;
   const missing = ["identity", "authenticity"];
   if (launch === null) missing.unshift("launch phase");

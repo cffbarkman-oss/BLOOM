@@ -42,3 +42,17 @@ test("the render says these are proposals, not enablement", () => {
   assert.match(text, /proposed rules for/);
   assert.match(text, /nothing is enabled by writing these/);
 });
+
+test("AUD-119: proposals use full identities and repeated holder rows do not spend wallet capacity", () => {
+  const addressA = "sameprefix-A";
+  const addressB = "sameprefix-B";
+  const { proposals, skipped } = proposeRules({
+    mint: MINT,
+    holders: [holder(addressA, 600), holder(addressB, 300), holder(addressA, 500)],
+    maxWalletRules: 2,
+  });
+  assert.deepEqual(proposals.map(p => p.rule.id), ["token-" + MINT, "holder-" + addressA, "holder-" + addressB]);
+  assert.equal(skipped.length, 1);
+  assert.equal(skipped[0]?.subject, addressA);
+  assert.match(skipped[0]!.reason, /already proposed/);
+});

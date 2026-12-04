@@ -34,6 +34,7 @@ export interface SchedulerOptions {
   /** Injected for tests so the loop does not need real time. */
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
+  /** Best-effort diagnostic observer. Throws and async rejections do not interrupt recovery. */
   onError?: (error: unknown) => void;
 }
 
@@ -175,7 +176,13 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
         lastRunAt = startedAt;
         lastError = error instanceof Error ? error.message : String(error);
         nextDelayMs = Math.min(options.intervalMs * 2 ** consecutiveFailures, maxBackoffMs);
-        options.onError?.(error);
+        // Diagnostics are observers, not part of the retry loop. Handle both a synchronous
+        // throw and a rejected async observer without waiting for diagnostic delivery.
+        try {
+          void Promise.resolve(options.onError?.(error)).catch(() => {});
+        } catch {
+          // Keep the provider/write failure and its backoff, even if reporting it fails.
+        }
       }
       if (!running) break;
       await sleepUntilStopped(nextDelayMs, controller.signal, options.sleep);

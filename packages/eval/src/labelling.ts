@@ -51,13 +51,18 @@ export function parseLabels(text: string): LabelFile {
     lineNumber += 1;
     const trimmed = line.trim();
     if (trimmed.length === 0) continue;
-    let parsed: Record<string, unknown>;
+    let decoded: unknown;
     try {
-      parsed = JSON.parse(trimmed) as Record<string, unknown>;
+      decoded = JSON.parse(trimmed) as unknown;
     } catch {
       problems.push("line " + lineNumber + ": not JSON");
       continue;
     }
+    if (typeof decoded !== "object" || decoded === null || Array.isArray(decoded)) {
+      problems.push("line " + lineNumber + ": expected a label object");
+      continue;
+    }
+    const parsed = decoded as Record<string, unknown>;
     const mint = parsed["mint"];
     const verdict = parsed["verdict"];
     const verifier = parsed["verifier"];

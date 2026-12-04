@@ -1,5 +1,6 @@
-import type { FetchLike } from "@bark/solana";
-import { JsonHttpClient } from "./http.js";
+import { ReadTransportError, type FetchLike } from "@bark/solana";
+import { HttpError, JsonHttpClient } from "./http.js";
+import { readDexScreenerPairList } from "./dexscreener-pairs.js";
 import type {
   MarketSnapshot,
   TokenIdentity,
@@ -20,11 +21,6 @@ export interface DexScreenerPair {
   volume?: { h24?: number; h6?: number; h1?: number; m5?: number };
   priceChange?: { h24?: number; h6?: number; h1?: number; m5?: number };
   pairCreatedAt?: number;
-}
-
-interface DexScreenerResponse {
-  schemaVersion: string;
-  pairs: DexScreenerPair[] | null;
 }
 
 function hasAddress(token: DexScreenerPair["baseToken"]): boolean {
@@ -83,25 +79,48 @@ export class DexScreenerVenue implements VenueAdapter {
   };
 
   private readonly client: JsonHttpClient;
+  private readonly baseUrl: string;
+  private readonly debug: boolean;
 
-  constructor(options: { baseUrl?: string; fetch?: FetchLike } = {}) {
+  constructor(options: { baseUrl?: string; fetch?: FetchLike; debug?: boolean } = {}) {
+    this.baseUrl = options.baseUrl ?? "https://api.dexscreener.com";
+    this.debug = options.debug === true;
     this.client = new JsonHttpClient({
-      baseUrl: options.baseUrl ?? "https://api.dexscreener.com",
+      baseUrl: this.baseUrl,
       fetch: options.fetch,
     });
   }
 
+  private async readPairs(path: string, query?: Record<string, string>): Promise<DexScreenerPair[]> {
+    let response: unknown;
+    // TODO(frontier: F16) AUD-113: sanitize the protected shared HTTP client itself.
+    // This read-only adapter translates its failures without changing that client's retries.
+    try {
+      response = await this.client.get<unknown>(path, query);
+    } catch (detail) {
+      const status = detail instanceof HttpError ? detail.status : null;
+      throw new ReadTransportError(status === null ? "transport failure" : "HTTP failure", this.baseUrl, {
+        status, code: status ?? 0, debug: this.debug, detail,
+      });
+    }
+    try {
+      return readDexScreenerPairList(response) as DexScreenerPair[];
+    } catch {
+      throw new ReadTransportError("invalid response", this.baseUrl, { debug: this.debug, detail: response });
+    }
+  }
+
   async getPairs(mint: string): Promise<DexScreenerPair[]> {
-    const response = await this.client.get<DexScreenerResponse>("/latest/dex/tokens/" + mint);
-    return response.pairs ?? [];
+    return this.readPairs("/latest/dex/tokens/" + mint);
   }
 
   async search(query: string): Promise<TokenIdentity[]> {
-    const response = await this.client.get<DexScreenerResponse>("/latest/dex/search", { q: query });
+    const pairs = await this.readPairs("/latest/dex/search", { q: query });
     const seen = new Set<string>();
     const out: TokenIdentity[] = [];
-    for (const pair of response.pairs ?? []) {
-      if (pair.chainId !== "solana" || seen.has(pair.baseToken.address)) {
+    for (const pair of pairs) {
+      if (pair?.chainId !== "solana" || !hasAddress(pair.baseToken)
+        || typeof pair.baseToken.symbol !== "string" || typeof pair.baseToken.name !== "string" || seen.has(pair.baseToken.address)) {
         continue;
       }
       seen.add(pair.baseToken.address);

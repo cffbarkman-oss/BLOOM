@@ -134,3 +134,12 @@ test("a previously claimed wallet does not split a later shared-funder run", () 
   assert.equal(report.bundledWallets, 4);
   assert.equal(report.bundledTokenShare, 0.8);
 });
+
+test("AUD-123: same-funder history reports its observed slot range", () => {
+  const history = Array.from({ length: 160_000 }, (_, i) => buy("owner-" + i, 10 + Math.floor(i / 500), i % 500, 10n, "funder"));
+  const report = detectBundles(history);
+  assert.equal(report.bundledWallets, history.length);
+  assert.equal(report.bundles[0]?.firstSlot, 10);
+  assert.equal(report.bundles[0]?.lastSlot, 329);
+  assert.equal(report.bundles[0]?.tokens, 1_600_000n);
+});

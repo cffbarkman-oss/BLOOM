@@ -88,7 +88,9 @@ test("RPC surface diagnostics retain typed status and origin only", async () => 
   await assert.rejects(() => rpc.getSlot(), (error: unknown) => {
     assert.ok(error instanceof RpcTransportError);
     assert.equal(error.status, 503);
-    assert.equal(error.message, "HTTP 503 from https://example.invalid/…");
+    assert.equal(error.message, "HTTP failure (code=503, status=503, host=example.invalid)");
+    assert.deepEqual(error.toJSON(), { code: 503, status: 503, host: "example.invalid" });
+    assert.equal(error.debugDetail(), undefined);
     return true;
   });
   const unavailable = new SolanaRpc({
@@ -99,7 +101,10 @@ test("RPC surface diagnostics retain typed status and origin only", async () => 
   await assert.rejects(() => unavailable.getSlot(), (error: unknown) => {
     assert.ok(error instanceof RpcError);
     assert.equal(error.code, -32602);
-    assert.equal(error.message, "RPC error -32602 from https://example.invalid/…");
+    assert.equal(error.message, "RPC error (code=-32602, status=200, host=example.invalid)");
+    assert.deepEqual(error.toJSON(), { code: -32602, status: 200, host: "example.invalid" });
+    assert.equal(error.debugDetail(), undefined);
+    assert.equal(error.data, undefined);
     return true;
   });
 });

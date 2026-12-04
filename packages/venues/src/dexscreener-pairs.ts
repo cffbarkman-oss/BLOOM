@@ -50,19 +50,19 @@ function isIdentity(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
 }
 
+/** Shared outer-envelope guard. Only an explicit pairs:null (or empty list) means no pairs. */
+export function readDexScreenerPairList(payload: unknown): unknown[] {
+  if (typeof payload === "object" && payload !== null && !Array.isArray(payload) && Object.hasOwn(payload, "pairs")) {
+    const pairs = (payload as { pairs: unknown }).pairs;
+    if (pairs === null) return [];
+    if (Array.isArray(pairs)) return pairs;
+  }
+  throw new Error("dex screener: expected an array or an object with a pairs array");
+}
+
 /** Parse either response shape; with a mint, retain only its Solana pairs and base-side prices. */
 export function parseDexScreenerPairs(payload: unknown, mint?: string): DexPairParse {
-  // the API answers pairs: null for a token it does not index; that is an empty list, not a bad shape
-  const list = Array.isArray(payload)
-    ? payload
-    : typeof payload === "object" && payload !== null && "pairs" in (payload as Record<string, unknown>)
-      ? Array.isArray((payload as { pairs?: unknown }).pairs)
-        ? ((payload as { pairs: unknown[] }).pairs)
-        : (payload as { pairs?: unknown }).pairs === null
-          ? []
-          : null
-      : null;
-  if (list === null) throw new Error("dex screener: expected an array or an object with a pairs array");
+  const list = Array.isArray(payload) ? payload : readDexScreenerPairList(payload);
   const pairs: DexPairRow[] = [];
   let skipped = 0;
   for (const entry of list) {

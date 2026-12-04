@@ -37,6 +37,7 @@ test("poll is sequential, counts observations, and preserves baselines on failur
   const result = await watch.poll(["MintA", "MintB", "MintC"], provider, 2);
   assert.deepEqual(calls, ["MintA", "MintB", "MintC"]);
   assert.equal(result.observed, 1);
+  assert.deepEqual(result.readings, [{ mint: "MintA", usd: 30_000, observedAt: 2 }]);
   assert.deepEqual(result.failed, ["MintB"]);
   assert.equal(result.alerts.length, 1);
   assert.equal(watch.entry("MintB"), undefined);
@@ -48,7 +49,7 @@ test("a collapsed pool stays observable through repeated zeros and recovery", as
   assert.equal(watch.observe("MintA", 0, 2)?.dropBps, 10_000);
 
   const repeated = await watch.poll(["MintA"], async () => 0, 3);
-  assert.deepEqual(repeated, { alerts: [], observed: 1, failed: [] });
+  assert.deepEqual(repeated, { alerts: [], observed: 1, readings: [{ mint: "MintA", usd: 0, observedAt: 3 }], failed: [] });
   assert.deepEqual(watch.entry("MintA"), { usd: 0, observedAt: 3, peakUsd: 100 });
 
   const sustained = await watch.poll(["MintA"], async () => 0, 902);
@@ -59,7 +60,7 @@ test("a collapsed pool stays observable through repeated zeros and recovery", as
   assert.equal(sustained.alerts[0]?.previousUsd, 100);
 
   const recovery = await watch.poll(["MintA"], async () => 90, 903);
-  assert.deepEqual(recovery, { alerts: [], observed: 1, failed: [] });
+  assert.deepEqual(recovery, { alerts: [], observed: 1, readings: [{ mint: "MintA", usd: 90, observedAt: 903 }], failed: [] });
   assert.deepEqual(watch.entry("MintA"), { usd: 90, observedAt: 903, peakUsd: 100 });
 });
 
@@ -83,7 +84,7 @@ test("invalid liquidity is rejected without replacing or seeding baselines", asy
     assert.throws(() => watch.observe("MintA", invalid, 2), /zero or more/);
     assert.deepEqual(watch.entry("MintA"), baseline);
     const result = await watch.poll(["MintA", "MintB"], async () => invalid, 2);
-    assert.deepEqual(result, { alerts: [], observed: 0, failed: ["MintA", "MintB"] });
+    assert.deepEqual(result, { alerts: [], observed: 0, readings: [], failed: ["MintA", "MintB"] });
     assert.deepEqual(watch.entry("MintA"), baseline);
     assert.equal(watch.entry("MintB"), undefined);
   }
@@ -153,4 +154,92 @@ test("the cooldown is per mint, and reset clears it", () => {
   watch.reset("A");
   watch.observe("A", 10_000, 20);
   assert.notEqual(watch.observe("A", 5_000, 30), null);
+});
+
+test("AUD-108: a JSON round trip retains cooldown through its configured interval", () => {
+  const options = { minAlertIntervalSeconds: 30 };
+  const watch = new LiquidityWatch(options);
+  watch.observe("sample", 100, 10);
+  assert.notEqual(watch.observe("sample", 50, 20), null);
+  watch.observe("sample", 40, 25);
+  const saved: unknown = JSON.parse(JSON.stringify(watch));
+  const restored = LiquidityWatch.fromJSON(saved, options);
+  assert.equal(restored.skipped, 0);
+  assert.equal(restored.watch.toJSON().sample?.lastAlertAt, 20);
+  assert.equal(restored.watch.observe("sample", 40, 49), null);
+  assert.notEqual(restored.watch.observe("sample", 40, 50), null);
+  restored.watch.reset("sample");
+  restored.watch.observe("sample", 100, 51);
+  assert.notEqual(restored.watch.observe("sample", 40, 52), null);
+});
+
+test("AUD-108: legacy entries restore and malformed cooldown timestamps are counted", () => {
+  const restored = LiquidityWatch.fromJSON({
+    legacy: { usd: 100, observedAt: 10 },
+    measured: { usd: 50, observedAt: 20, peakUsd: 100, lastAlertAt: 15 },
+    invalid: { usd: 50, observedAt: 20, peakUsd: 100, lastAlertAt: "unknown" },
+    inconsistent: { usd: 50, observedAt: 20, peakUsd: 100, lastAlertAt: 21 },
+  });
+  assert.equal(restored.skipped, 2);
+  assert.deepEqual(restored.watch.toJSON(), {
+    legacy: { usd: 100, observedAt: 10, peakUsd: 100 },
+    measured: { usd: 50, observedAt: 20, peakUsd: 100, lastAlertAt: 15 },
+  });
+});
+
+test("AUD-161: queued rounds use one provider at a time and publish in timestamp order", async () => {
+  const watch = new LiquidityWatch();
+  const order: number[] = [];
+  let active = 0;
+  let maxActive = 0;
+  let start!: () => void;
+  let release!: () => void;
+  const started = new Promise<void>(resolve => { start = resolve; });
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const earlier = watch.poll(["sample"], async () => {
+    maxActive = Math.max(maxActive, ++active);
+    start();
+    await gate;
+    active -= 1;
+    return 100;
+  }, 10).then(result => { order.push(result.readings[0]!.observedAt); return result; });
+  await started;
+  const later = watch.poll(["sample"], async () => {
+    maxActive = Math.max(maxActive, ++active);
+    active -= 1;
+    return 90;
+  }, 20).then(result => { order.push(result.readings[0]!.observedAt); return result; });
+  release();
+  await Promise.all([earlier, later]);
+  assert.equal(maxActive, 1);
+  assert.deepEqual(order, [10, 20]);
+  assert.deepEqual(watch.entry("sample"), { usd: 90, observedAt: 20, peakUsd: 100 });
+  assert.notEqual(watch.observe("sample", 50, 30), null);
+});
+
+test("AUD-163: accepted readings distinguish measured zero, unavailable pair and failed read", async () => {
+  const watch = new LiquidityWatch();
+  watch.observe("unavailable", 100, 1);
+  watch.observe("failed", 200, 1);
+  const result = await watch.poll(["zero", "unavailable", "failed"], async mint => {
+    if (mint === "failed") throw new Error("provider unavailable");
+    return mint === "zero" ? 0 : null;
+  }, 2);
+  assert.equal(result.observed, 1);
+  assert.deepEqual(result.readings, [{ mint: "zero", usd: 0, observedAt: 2 }]);
+  assert.deepEqual(result.failed, ["failed"]);
+  assert.equal(watch.entry("unavailable")?.observedAt, 1);
+  assert.equal(watch.entry("failed")?.observedAt, 1);
+});
+
+test("AUD-161: an observation with an older round timestamp cannot replace the last-good baseline", async () => {
+  const watch = new LiquidityWatch();
+  await watch.poll(["sample"], async () => 100, 20);
+  const earlier = await watch.poll(["sample"], async () => 90, 19);
+  assert.equal(earlier.observed, 0);
+  assert.deepEqual(earlier.failed, ["sample"]);
+  assert.deepEqual(watch.entry("sample"), { usd: 100, observedAt: 20, peakUsd: 100 });
+  const next = await watch.poll(["sample"], async () => 95, 21);
+  assert.deepEqual(next.readings, [{ mint: "sample", usd: 95, observedAt: 21 }]);
+  assert.deepEqual(next.failed, []);
 });

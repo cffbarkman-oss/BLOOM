@@ -19,6 +19,12 @@ Checks run in cost order - **source, value threshold, throttle, first-touch** - 
 mutated when a fire happens. That ordering has a consequence worth stating: a throttled event does
 not consume the first-touch marker for a token nobody was told about.
 
+First-touch is a count-bounded, in-memory history rather than an exact lifetime guarantee.
+`evaluateAlert(rule, event, state, firstTouchCapacity)` retains at most that many markers on fire
+(default 100,000); the oldest fires expire. The engine keeps the equivalent window independently
+per rule and exposes its own retention statistics. A mint whose marker went out of the window can
+fire again if the other conditions match.
+
 | Predicate | Evidence |
 | --- | --- |
 | wallet or token match | Cielo per-wallet alert settings, Axiom wallet tracking |
@@ -42,7 +48,7 @@ a silent success.
 ## What it does not do
 
 - **No delivery.** No Telegram or Discord client; this decides, a sender sends.
-- **No storage.** State is passed in and returned, so the caller owns persistence and bounding.
+- **No storage.** State is passed in and returned, so the caller owns persistence.
 - **No N-wallet aggregation.** Cielo's "new token trades by a specified number of wallets" needs a
   windowed set across wallets; that is a stream operator, not a single-event predicate.
 

@@ -25,7 +25,7 @@ export interface RpcTransactionLike {
   meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown } | null;
 }
 
-import { detectTransactionVersion } from "@bark/solana";
+import { detectTransactionVersion, isReadRecord, readJsonRpcResult, ReadTransportError, type ReadFailureKind } from "@bark/solana";
 
 // The indexer's store is append-only: never mix provisional and finalized history reads.
 const HISTORY_COMMITMENT = "finalized";
@@ -36,50 +36,70 @@ export type FetchLike = (url: string, init: { method: string; headers: Record<st
   text(): Promise<string>;
 }>;
 
-export class RpcError extends Error {
+/** Backwards-compatible typed RPC classification over the common read transport error. */
+export class RpcError extends ReadTransportError {
   public override readonly name = "RpcError";
-  public readonly code: number;
-  constructor(message: string, code: number) {
-    super(message);
-    this.code = code;
-  }
 }
 
-interface JsonRpcResponse<T> {
-  jsonrpc?: string;
-  id?: number | string;
-  result?: T;
-  error?: { code: number; message: string };
+interface RpcReadOptions {
+  url: string;
+  fetchImpl: FetchLike;
+  signal?: AbortSignal;
+  /** Retain private provider diagnostics for explicit debugging only. Defaults to false. */
+  debug?: boolean;
 }
 
-async function call<T>(url: string, body: unknown, fetchImpl: FetchLike, signal?: AbortSignal): Promise<T> {
+function protocolError(options: RpcReadOptions, status: number, detail: unknown): RpcError {
+  return new RpcError("invalid response", options.url, { status, debug: options.debug, detail });
+}
+
+async function call(
+  options: RpcReadOptions,
+  body: { jsonrpc: "2.0"; id: number; method: string; params: unknown[] },
+): Promise<{ result: unknown; status: number }> {
+  const { url, fetchImpl, signal, debug } = options;
   signal?.throwIfAborted();
-  const response = await fetchImpl(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-    ...(signal === undefined ? {} : { signal }),
-  });
-  signal?.throwIfAborted();
-  const text = await response.text();
-  signal?.throwIfAborted();
-  if (!response.ok) {
-    throw new RpcError("rpc http " + response.status + ": " + text.slice(0, 200), response.status);
-  }
-  let parsed: JsonRpcResponse<T>;
+  let response: Awaited<ReturnType<FetchLike>>;
   try {
-    parsed = JSON.parse(text) as JsonRpcResponse<T>;
+    response = await fetchImpl(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      ...(signal === undefined ? {} : { signal }),
+    });
+    signal?.throwIfAborted();
+  } catch (detail) {
+    signal?.throwIfAborted();
+    throw new RpcError("transport failure", url, { debug, detail });
+  }
+  let text: string;
+  try {
+    text = await response.text();
+    signal?.throwIfAborted();
+  } catch (detail) {
+    signal?.throwIfAborted();
+    throw new RpcError("transport failure", url, { status: response.status, debug, detail });
+  }
+  const status = response.status;
+  if (!response.ok) {
+    throw new RpcError("HTTP failure", url, { code: status, status, debug, detail: text });
+  }
+  let payload: unknown;
+  try {
+    payload = JSON.parse(text);
   } catch {
-    throw new RpcError("rpc returned non-JSON: " + text.slice(0, 200), response.status);
+    throw new RpcError("non-JSON response", url, { code: status, status, debug, detail: text });
   }
-  if (parsed.error !== undefined) {
-    throw new RpcError("rpc error " + parsed.error.code + ": " + parsed.error.message, parsed.error.code);
-  }
-  if (parsed.result === undefined) {
-    throw new RpcError("rpc returned no result", 0);
-  }
-  return parsed.result;
+  const result = readJsonRpcResult(payload, body.id, (kind: ReadFailureKind, code) => {
+    throw new RpcError(kind, url, { code, status, debug, detail: payload });
+  });
+  return { result, status };
 }
+
+const isSlot = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+const isTime = (value: unknown): value is number | null => value === null ||
+  (typeof value === "number" && Number.isSafeInteger(value));
+const isAddress = (value: unknown): value is string => typeof value === "string" && value.length > 0;
 
 export interface SignatureInfo {
   signature: string;
@@ -90,73 +110,76 @@ export interface SignatureInfo {
 
 /** Recent signatures for an address, newest first. The request shape is part of the contract. */
 export async function getSignaturesForAddress(
-  options: { url: string; address: string; limit?: number; before?: string; fetchImpl: FetchLike; signal?: AbortSignal },
+  options: RpcReadOptions & { address: string; limit?: number; before?: string },
 ): Promise<SignatureInfo[]> {
   const limit = Math.min(1000, Math.max(1, options.limit ?? 50));
   const params: unknown[] = [options.address, { limit, commitment: HISTORY_COMMITMENT }];
   if (options.before !== undefined) (params[1] as Record<string, unknown>).before = options.before;
 
-  const result = await call<Array<{ signature: string; slot: number; blockTime?: number | null; err?: unknown }>>(
-    options.url,
-    { jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params },
-    options.fetchImpl,
-    options.signal,
-  );
-
-  return result.map((entry) => ({
-    signature: entry.signature,
-    slot: entry.slot,
-    blockTime: entry.blockTime ?? null,
-    err: entry.err ?? null,
-  }));
+  const { result, status } = await call(options,
+    { jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params });
+  if (!Array.isArray(result)) throw protocolError(options, status, result);
+  return result.map((entry: unknown) => {
+    if (!isReadRecord(entry) || !isAddress(entry.signature) || !isSlot(entry.slot)
+      || (entry.blockTime !== undefined && !isTime(entry.blockTime)) || !Object.hasOwn(entry, "err")) {
+      throw protocolError(options, status, entry);
+    }
+    return {
+      signature: entry.signature,
+      slot: entry.slot,
+      blockTime: entry.blockTime ?? null,
+      err: entry.err,
+    };
+  });
 }
 
 /** One transaction, in the shape the indexer reads. Returns null when the node has no such record. */
 export async function getTransaction(
-  options: { url: string; signature: string; fetchImpl: FetchLike; signal?: AbortSignal },
+  options: RpcReadOptions & { signature: string },
 ): Promise<RpcTransactionLike | null> {
-  const result = await call<{
-    slot: number;
-    blockTime: number | null;
-    transaction: { message: { accountKeys: Array<string | { pubkey: string }>; addressTableLookups?: unknown[] | null } };
-    meta: { err: unknown; logMessages?: string[] | null; innerInstructions?: unknown; loadedAddresses?: unknown } | null;
-  } | null>(
-    options.url,
-    {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "getTransaction",
-      params: [
-        options.signature,
-        { encoding: "json", maxSupportedTransactionVersion: 1, commitment: HISTORY_COMMITMENT },
-      ],
-    },
-    options.fetchImpl,
-    options.signal,
-  );
+  const { result, status } = await call(options, {
+    jsonrpc: "2.0",
+    id: 1,
+    method: "getTransaction",
+    params: [
+      options.signature,
+      { encoding: "json", maxSupportedTransactionVersion: 1, commitment: HISTORY_COMMITMENT },
+    ],
+  });
 
   if (result === null) return null;
+  if (!isReadRecord(result) || !isSlot(result.slot) || !isTime(result.blockTime)
+    || !isReadRecord(result.transaction) || !isReadRecord(result.transaction.message)) {
+    throw protocolError(options, status, result);
+  }
 
   // Raw JSON contains static account keys; loaded addresses follow them in
   // writable-then-readonly order. jsonParsed account-key objects already
   // contain the expanded list, so do not append those addresses twice.
   const message = result.transaction.message;
-  let accountKeys = message.accountKeys.map((key) =>
-    typeof key === "string" ? key : key.pubkey,
-  );
-  if (message.accountKeys.every((key) => typeof key === "string") && result.meta !== null) {
-    const loaded = result.meta.loadedAddresses;
+  const keys = message.accountKeys;
+  if (!Array.isArray(keys) || !keys.every((key: unknown) => isAddress(key) || (isReadRecord(key) && isAddress(key.pubkey)))
+    || (message.addressTableLookups != null && !Array.isArray(message.addressTableLookups))) {
+    throw protocolError(options, status, result);
+  }
+  let accountKeys: string[] = keys.map((key) => typeof key === "string" ? key : key.pubkey);
+  const meta = result.meta;
+  if (meta !== null && (!isReadRecord(meta) || !Object.hasOwn(meta, "err")
+    || (meta.logMessages != null && (!Array.isArray(meta.logMessages) || !meta.logMessages.every((line: unknown) => typeof line === "string"))))) {
+    throw protocolError(options, status, result);
+  }
+
+  if (keys.every((key: unknown) => typeof key === "string") && meta !== null) {
+    const loaded = meta.loadedAddresses;
     if (loaded !== undefined) {
-      const addresses = loaded as { writable?: unknown; readonly?: unknown } | null;
       const isAddressList = (value: unknown): value is string[] =>
-        Array.isArray(value) && value.every((key) => typeof key === "string" && key.length > 0);
-      if (typeof addresses !== "object" || addresses === null
-        || !isAddressList(addresses.writable) || !isAddressList(addresses.readonly)) {
-        throw new RpcError("rpc returned invalid loaded addresses", 0);
+        Array.isArray(value) && value.every(isAddress);
+      if (!isReadRecord(loaded) || !isAddressList(loaded.writable) || !isAddressList(loaded.readonly)) {
+        throw protocolError(options, status, result);
       }
-      accountKeys = accountKeys.concat(addresses.writable, addresses.readonly);
-    } else if (result.meta.err === null && (message.addressTableLookups?.length ?? 0) > 0) {
-      throw new RpcError("rpc transaction omitted loaded addresses", 0);
+      accountKeys = accountKeys.concat(loaded.writable, loaded.readonly);
+    } else if (meta.err === null && (message.addressTableLookups?.length ?? 0) > 0) {
+      throw protocolError(options, status, result);
     }
   }
 
@@ -165,10 +188,10 @@ export async function getTransaction(
     slot: result.slot,
     blockTime: result.blockTime,
     transaction: { message: { accountKeys } },
-    meta: result.meta === null ? null : {
-      err: result.meta.err,
-      logMessages: result.meta.logMessages ?? null,
-      innerInstructions: result.meta.innerInstructions,
+    meta: meta === null ? null : {
+      err: meta.err,
+      logMessages: (meta.logMessages ?? null) as string[] | null,
+      innerInstructions: meta.innerInstructions,
     },
   };
 }
@@ -178,21 +201,16 @@ export async function getTransaction(
  * address. Some RPCs cannot serve the block; in that case keep the position unknown.
  */
 async function getBlockPositions(
-  options: { url: string; slot: number; fetchImpl: FetchLike; signal?: AbortSignal },
+  options: RpcReadOptions & { slot: number },
 ): Promise<Map<string, number> | undefined> {
   try {
-    const result = await call<{ signatures?: unknown } | null>(
-      options.url,
-      {
-        jsonrpc: "2.0",
-        id: 1,
-        method: "getBlock",
-        params: [options.slot, { commitment: HISTORY_COMMITMENT, transactionDetails: "signatures", rewards: false }],
-      },
-      options.fetchImpl,
-      options.signal,
-    );
-    const signatures = result?.signatures;
+    const { result } = await call(options, {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "getBlock",
+      params: [options.slot, { commitment: HISTORY_COMMITMENT, transactionDetails: "signatures", rewards: false }],
+    });
+    const signatures = isReadRecord(result) ? result.signatures : undefined;
     if (!Array.isArray(signatures)) return undefined;
 
     const positions = new Map<string, number>();
@@ -211,6 +229,8 @@ export interface RpcFetcherOptions {
   url: string;
   address: string;
   fetchImpl: FetchLike;
+  /** Explicit opt-in to retaining private provider diagnostics. */
+  debug?: boolean;
   /** How many recent signatures to scan per call. */
   limit?: number;
   /** How many signatures to remember, so a poll does not refetch them. */
@@ -242,83 +262,94 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
   const remember = options.remember ?? 5_000;
   const sampleEvery = Math.max(0, Math.trunc(options.versionSampleEvery ?? 0));
   let sampled = 0;
+  let inFlight: Promise<void> = Promise.resolve();
+
+  const poll = async (signal?: AbortSignal): Promise<RpcTransactionLike[]> => {
+    const signatures = await getSignaturesForAddress({
+      url: options.url,
+      address: options.address,
+      limit: options.limit ?? 25,
+      fetchImpl: options.fetchImpl,
+      debug: options.debug,
+      signal,
+    });
+
+    const pending = new Set<string>();
+    const fresh = signatures.filter((entry) => {
+      if (seen.has(entry.signature) || pending.has(entry.signature)) return false;
+      pending.add(entry.signature);
+      return true;
+    }).reverse();
+    const transactions: RpcTransactionLike[] = [];
+    let batchSampled = sampled;
+    for (const entry of fresh) {
+      const transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, debug: options.debug, signal });
+      if (transaction !== null) {
+        // one extra request in N, and the value is labelled as a sample rather than a census
+        if (sampleEvery > 0 && batchSampled % sampleEvery === 0) {
+          batchSampled += 1;
+          try {
+            const { result: raw } = await call({ ...options, signal }, {
+              jsonrpc: "2.0",
+              id: 1,
+              method: "getTransaction",
+              params: [entry.signature, { encoding: "base64", maxSupportedTransactionVersion: 1, commitment: HISTORY_COMMITMENT }],
+            });
+            if (isReadRecord(raw) && Array.isArray(raw.transaction) && typeof raw.transaction[0] === "string") {
+              const bytes = Uint8Array.from(Buffer.from(raw.transaction[0], "base64"));
+              transaction.version = detectTransactionVersion(bytes).version;
+            }
+          } catch {
+            signal?.throwIfAborted();
+            // a failed sample leaves the version unchecked, which is the honest outcome
+          }
+        } else if (sampleEvery > 0) {
+          batchSampled += 1;
+        }
+        transactions.push(transaction);
+      }
+    }
+    // One block lookup per slot per poll, even for a single transaction: others from the
+    // same slot may arrive in later polls. Keep block lookups local to each poll.
+    const bySlot = new Map<number, RpcTransactionLike[]>();
+    for (const transaction of transactions) {
+      const group = bySlot.get(transaction.slot);
+      if (group === undefined) bySlot.set(transaction.slot, [transaction]);
+      else group.push(transaction);
+    }
+    for (const [slot, group] of bySlot) {
+      const positions = await getBlockPositions({ url: options.url, slot, fetchImpl: options.fetchImpl, debug: options.debug, signal });
+      if (positions === undefined) continue;
+      for (const transaction of group) {
+        const index = positions.get(transaction.signature);
+        if (index !== undefined) transaction.transactionIndex = index;
+      }
+    }
+    // Commit poll state only when the whole batch is ready to return. If any fetch throws,
+    // the next poll must still be able to deliver the transactions fetched before the failure.
+    // A null result stays eligible for retry while its signature is in the recent window.
+    signal?.throwIfAborted();
+    for (const transaction of transactions) {
+      seen.add(transaction.signature);
+      order.push(transaction.signature);
+    }
+    sampled = batchSampled;
+    while (order.length > remember) {
+      const evicted = order.shift();
+      if (evicted !== undefined) seen.delete(evicted);
+    }
+    return transactions;
+  };
 
   return {
     seen: () => seen.size,
-    async fetchBatch(signal?: AbortSignal): Promise<RpcTransactionLike[]> {
-      const signatures = await getSignaturesForAddress({
-        url: options.url,
-        address: options.address,
-        limit: options.limit ?? 25,
-        fetchImpl: options.fetchImpl,
-        signal,
-      });
-
-      const fresh = signatures.filter((entry) => !seen.has(entry.signature)).reverse();
-      const transactions: RpcTransactionLike[] = [];
-      let batchSampled = sampled;
-      for (const entry of fresh) {
-        const transaction = await getTransaction({ url: options.url, signature: entry.signature, fetchImpl: options.fetchImpl, signal });
-        if (transaction !== null) {
-          // one extra request in N, and the value is labelled as a sample rather than a census
-          if (sampleEvery > 0 && batchSampled % sampleEvery === 0) {
-            batchSampled += 1;
-            try {
-              const raw = await call<{ transaction: [string, string] } | null>(
-                options.url,
-                {
-                  jsonrpc: "2.0",
-                  id: 1,
-                  method: "getTransaction",
-                  params: [entry.signature, { encoding: "base64", maxSupportedTransactionVersion: 1, commitment: HISTORY_COMMITMENT }],
-                },
-                options.fetchImpl,
-                signal,
-              );
-              if (raw !== null && typeof raw.transaction?.[0] === "string") {
-                const bytes = Uint8Array.from(Buffer.from(raw.transaction[0], "base64"));
-                transaction.version = detectTransactionVersion(bytes).version;
-              }
-            } catch {
-              signal?.throwIfAborted();
-              // a failed sample leaves the version unchecked, which is the honest outcome
-            }
-          } else if (sampleEvery > 0) {
-            batchSampled += 1;
-          }
-          transactions.push(transaction);
-        }
-      }
-      // One block lookup per slot per poll, even for a single transaction: others from the
-      // same slot may arrive in later polls. Keep block lookups local to each poll.
-      const bySlot = new Map<number, RpcTransactionLike[]>();
-      for (const transaction of transactions) {
-        const group = bySlot.get(transaction.slot);
-        if (group === undefined) bySlot.set(transaction.slot, [transaction]);
-        else group.push(transaction);
-      }
-      for (const [slot, group] of bySlot) {
-        const positions = await getBlockPositions({ url: options.url, slot, fetchImpl: options.fetchImpl, signal });
-        if (positions === undefined) continue;
-        for (const transaction of group) {
-          const index = positions.get(transaction.signature);
-          if (index !== undefined) transaction.transactionIndex = index;
-        }
-      }
-      // Commit poll state only when the whole batch is ready to return. If any fetch throws,
-      // the next poll must still be able to deliver the transactions fetched before the failure.
-      // A null result stays eligible for retry while its signature is in the recent window.
-      signal?.throwIfAborted();
-      for (const transaction of transactions) {
-        seen.add(transaction.signature);
-        order.push(transaction.signature);
-      }
-      sampled = batchSampled;
-      while (order.length > remember) {
-        const evicted = order.shift();
-        if (evicted !== undefined) seen.delete(evicted);
-      }
-      return transactions;
+    /** Serialize reads per fetcher; each caller gets its own result, rather than
+     * duplicate deliveries. A failed or cancelled poll does not poison the queue.
+     * A queued abort is checked before any provider work starts. */
+    fetchBatch(signal?: AbortSignal): Promise<RpcTransactionLike[]> {
+      const batch = inFlight.then(() => poll(signal));
+      inFlight = batch.then(() => undefined, () => undefined);
+      return batch;
     },
   };
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Delivery } from "../src/delivery.js";
-import { clampMessage, discordRequest, escapeTelegramMarkdownV2, httpChannel, telegramRequest, webhookRequest } from "../src/network-channels.js";
+import { clampMessage, DISCORD_MAX, discordRequest, escapeTelegramMarkdownV2, httpChannel, TELEGRAM_MAX, telegramRequest, webhookRequest } from "../src/network-channels.js";
 
 const delivery: Delivery = { ruleId: "r1", mint: "Mint1", channels: ["telegram"], message: "BONK jumped 12% (1.02 -> 1.14)", at: 1_700_000_000_000 };
 
@@ -25,6 +25,25 @@ test("messages are clamped to each platform limit rather than rejected", () => {
   const long = "x".repeat(5000);
   assert.equal(clampMessage(long, 2000).length, 2000);
   assert.equal(clampMessage("short", 2000), "short");
+});
+
+test("AUD-118: truncation keeps complete surrogate pairs and combining sequences", () => {
+  assert.equal(clampMessage("a😀more", 4), "a😀…");
+  assert.equal(clampMessage("a😀more", 3), "a…");
+  assert.equal(clampMessage("ae\u0301more", 4), "ae\u0301…");
+  assert.equal(clampMessage("ae\u0301more", 3), "a…");
+  const content = discordRequest("https://discord.com/api/webhooks/1/abc", {
+    ...delivery, message: "x".repeat(DISCORD_MAX - 3) + "😀more",
+  }).body.content;
+  assert.equal(content.length, DISCORD_MAX);
+  assert.ok(content.endsWith("😀…"));
+});
+
+test("AUD-118: Telegram truncates whole escaped tokens", () => {
+  const prefix = "x".repeat(TELEGRAM_MAX - 2);
+  const request = telegramRequest("123", { ...delivery, message: prefix + ".more" });
+  assert.equal(request.body.text, prefix + "…");
+  assert.ok(request.body.text.length <= TELEGRAM_MAX);
 });
 
 test("a Discord request suppresses mentions and refuses a non-webhook URL", () => {

@@ -35,6 +35,16 @@ export class BoundedSeenSet {
     return true;
   }
 
+  /** Membership without refreshing retention order (used by first-touch history). */
+  contains(key: string): boolean {
+    return this.keys.has(key);
+  }
+
+  /** An owned snapshot; callers cannot mutate the indexed membership. */
+  snapshot(): Record<string, true> {
+    return Object.fromEntries(this.keys);
+  }
+
   /** Adds a key, evicting the least recently used when at capacity. */
   add(key: string): void {
     if (this.keys.has(key)) {

@@ -88,3 +88,63 @@ test("AUD-078: a failed sample sink does not acknowledge a point", async () => {
   assert.equal(run.unmeasured, 1);
   assert.deepEqual(run.points.map((point) => point.value), [4]);
 });
+
+test("AUD-164 starts reads only within the elapsed budget, with independent sample timestamps", async () => {
+  let elapsed = 0;
+  let wall = 10_000;
+  const run = await sampleFor({
+    intervalMs: 1000,
+    durationMs: 2000,
+    now: () => wall,
+    elapsedNow: () => elapsed,
+    sleep: async (ms) => { elapsed += ms + 100; wall += ms; },
+    read: async () => 4,
+  });
+  assert.deepEqual(run.points, [
+    { at: new Date(10_000).toISOString(), value: 4 },
+    { at: new Date(11_000).toISOString(), value: 4 },
+  ]);
+});
+
+test("AUD-164 finishes an already-started slow read without starting a new one", async () => {
+  const clock = fakeClock();
+  const run = await sampleFor({
+    intervalMs: 1000,
+    durationMs: 1000,
+    now: clock.now,
+    sleep: clock.sleep,
+    read: async () => { await clock.sleep(1500); return 8; },
+  });
+  assert.deepEqual(run.points, [{ at: new Date(1000).toISOString(), value: 8 }]);
+  assert.equal(run.failures, 0);
+});
+
+test.todo("TODO(frontier: F16) AUD-164 wire provider cancellation and bounded read deadlines through protected CLI watch entry points");
+
+test("AUD-164 a delayed timer cannot schedule a read past the end of the watch", async () => {
+  const clock = fakeClock();
+  const run = await sampleFor({
+    intervalMs: 1000,
+    durationMs: 1000,
+    now: clock.now,
+    sleep: (ms) => clock.sleep(ms + 50),
+    read: async () => 5,
+  });
+  assert.deepEqual(run.points, [{ at: new Date(1000).toISOString(), value: 5 }]);
+});
+
+test("AUD-164 a wall-clock correction does not extend the elapsed read budget", async () => {
+  let elapsed = 0;
+  let wall = 20_000;
+  const run = await sampleFor({
+    intervalMs: 1000,
+    durationMs: 1000,
+    now: () => wall,
+    elapsedNow: () => elapsed,
+    sleep: async (ms) => { elapsed += ms; wall -= 100; },
+    read: async () => 2,
+  });
+  assert.deepEqual(run.points.map((point) => point.at), [
+    new Date(20_000).toISOString(), new Date(19_900).toISOString(),
+  ]);
+});

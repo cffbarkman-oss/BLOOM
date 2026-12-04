@@ -216,15 +216,20 @@ export interface SampleRun {
 export interface SampleOptions {
   intervalMs: number;
   durationMs: number;
-  /** Returns the metric, or null when it cannot be measured. Throwing counts as a failure. */
+  /** Returns the metric, or null when it cannot be measured. Throwing counts as a failure.
+   * The reader owns its provider timeout/cancellation. A started read is awaited to completion. */
   read: (at: Date) => Promise<number | null>;
+  /** Wall clock for timestamps. Legacy injected clocks also drive elapsed time unless overridden. */
   now?: () => number;
+  /** Monotonic clock for the read-start budget; defaults to performance.now(). */
+  elapsedNow?: () => number;
   sleep?: (ms: number) => Promise<void>;
   onPoint?: (point: SampledPoint) => void;
 }
 
 /**
- * Sample a metric for a bounded duration.
+ * Start metric reads for a bounded duration (inclusive of the exact end). A started read
+ * may finish after the budget, but no new read starts afterwards.
  *
  * The loop is shared because the interesting behaviour is not the timing - it is what happens when
  * a read fails or a metric is unavailable. Both must be counted separately and neither may become
@@ -232,13 +237,14 @@ export interface SampleOptions {
  */
 export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
   const now = options.now ?? (() => Date.now());
+  const elapsedNow = options.elapsedNow ?? options.now ?? (() => performance.now());
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const points: SampledPoint[] = [];
   let failures = 0;
   let unmeasured = 0;
-  const started = now();
+  const started = elapsedNow();
 
-  for (;;) {
+  for (let readStart = started; readStart - started <= options.durationMs; readStart = elapsedNow()) {
     const at = new Date(now());
     try {
       const value = await options.read(at);
@@ -252,7 +258,7 @@ export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
     } catch {
       failures += 1;
     }
-    const elapsed = now() - started;
+    const elapsed = elapsedNow() - started;
     if (elapsed + options.intervalMs > options.durationMs) break;
     await sleep(options.intervalMs);
   }
