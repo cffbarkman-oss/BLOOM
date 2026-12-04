@@ -15,9 +15,218 @@ const chartMarkers=project?()=>[]:markers;
 const devicePane=['a','b','c','d','e','f','g','h'].some(id=>location.pathname==='/pane-'+id);
 const L=window.LightweightCharts;if(!L)throw Error('VERIFIED_LOCAL_RENDERER_REQUIRED');
 const $=id=>document.getElementById(id),source=project?project.projection.bars:fixture();let interval=1,current,ma,momentum,common,additional,emaLines=[],rsiLines=[],bandLines=[],macdLines=[],signalLines=[],rendered=Promise.resolve();
+// BEGIN display-clock (mirrors display-clock.mjs; display-clock.test.mjs fails if this block drifts)
+/**
+ * Pure UTC/browser-local display formatting for the synthetic chart study.
+ * Reuses Intl only; never guesses an offset and never mutates canonical data.
+ * All functions accept an injectable Intl.DateTimeFormat constructor so the
+ * unsupported/unavailable Intl path is testable without touching globals.
+ */
+
+const UTC_MODE = 'utc';
+const LOCAL_MODE = 'local';
+
+function isFiniteTimestamp(value) {
+	return typeof value === 'number' && Number.isFinite(value);
+}
+
+/** Actual IANA zone the runtime resolves to, or null if Intl is unavailable/unsupported. */
+function detectLocalZone(dateTimeFormatCtor = Intl.DateTimeFormat) {
+	try {
+		if (typeof dateTimeFormatCtor !== 'function') return null;
+		const zone = new dateTimeFormatCtor().resolvedOptions().timeZone;
+		return typeof zone === 'string' && zone.length ? zone : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Resolves the requested mode against the actual detected local zone.
+ * Local is only ever reported available when a real IANA zone was found;
+ * an unsupported/unavailable local zone is explicit, never a guessed offset.
+ */
+function resolveZone(mode, localZone) {
+	if (mode === UTC_MODE) return {mode: UTC_MODE, zone: 'UTC', available: true, label: 'UTC'};
+	if (mode === LOCAL_MODE) {
+		if (typeof localZone === 'string' && localZone.length) {
+			return {mode: LOCAL_MODE, zone: localZone, available: true, label: localZone};
+		}
+		return {mode: LOCAL_MODE, zone: null, available: false, label: 'Local time unavailable'};
+	}
+	throw new Error('UNSUPPORTED_DISPLAY_CLOCK_MODE');
+}
+
+function buildParts(timeSeconds, zone, dateTimeFormatCtor) {
+	const formatter = new dateTimeFormatCtor('en-US', {
+		timeZone: zone,
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		hour: '2-digit',
+		minute: '2-digit',
+		second: '2-digit',
+		hour12: false,
+		timeZoneName: 'shortOffset',
+	});
+	const parts = {};
+	for (const part of formatter.formatToParts(new Date(timeSeconds * 1000))) parts[part.type] = part.value;
+	return parts;
+}
+
+/**
+ * Display text for crosshair/table/summary/event use.
+ * UTC keeps the study's original 'HH:MM UTC' style. Local shows date, wall time and the
+ * actual offset for that exact instant; the offset is what distinguishes two UTC instants
+ * that share a fall-back wall clock reading.
+ */
+function formatDisplayTime(timeSeconds, mode, localZone, {dateTimeFormatCtor = Intl.DateTimeFormat} = {}) {
+	if (!isFiniteTimestamp(timeSeconds)) return 'Invalid time';
+	const resolved = resolveZone(mode, localZone);
+	if (!resolved.available) return resolved.label;
+	if (resolved.mode === UTC_MODE) return `${new Date(timeSeconds * 1000).toISOString().slice(11, 16)} UTC`;
+	try {
+		const p = buildParts(timeSeconds, resolved.zone, dateTimeFormatCtor);
+		return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second} ${p.timeZoneName}`;
+	} catch {
+		return 'Local time unavailable';
+	}
+}
+
+/** Short axis/tick-mark text; granularity follows the chart's own tickMarkType. */
+function formatTickMark(timeSeconds, tickMarkType, mode, localZone, {dateTimeFormatCtor = Intl.DateTimeFormat} = {}) {
+	if (!isFiniteTimestamp(timeSeconds)) return 'Invalid';
+	const resolved = resolveZone(mode, localZone);
+	if (!resolved.available) return 'Unavailable';
+	try {
+		const p = buildParts(timeSeconds, resolved.zone, dateTimeFormatCtor);
+		if (tickMarkType === 0) return p.year;
+		if (tickMarkType === 1) return `${p.year}-${p.month}`;
+		if (tickMarkType === 2) return `${p.month}-${p.day}`;
+		return `${p.hour}:${p.minute}`;
+	} catch {
+		return 'Unavailable';
+	}
+}
+
+/** Zone name shown in UI chrome (heading/tag text); same unavailable wording as formatDisplayTime. */
+function describeZone(mode, localZone) {
+	return resolveZone(mode, localZone).label;
+}
+
+const LOCAL_UNAVAILABLE_LABEL = 'Local time unavailable';
+
+/** Table column heading that names the active clock. Anchor-input legends stay an explicit, separate 'UTC time'. */
+function clockHeading(mode, localZone) {
+	const resolved = resolveZone(mode, localZone);
+	if (mode === LOCAL_MODE && resolved.available) return `Local time (${resolved.zone})`;
+	return 'UTC time';
+}
+
+/** Chrome badge text: the active zone; when Local cannot be offered, UTC plus an explicit unavailable state. */
+function clockBadge(mode, localZone) {
+	const active = describeZone(mode === LOCAL_MODE && !resolveZone(LOCAL_MODE, localZone).available ? UTC_MODE : mode, localZone);
+	return resolveZone(LOCAL_MODE, localZone).available ? active : `${active} · ${LOCAL_UNAVAILABLE_LABEL}`;
+}
+
+/**
+ * Display-only labels for the standalone event list. Canonical event objects are never mutated or reordered;
+ * identity (index/time/kind/text), order and count are preserved, only the displayed time string follows the clock.
+ */
+function eventDisplayItems(events, mode, localZone, options = {}) {
+	return events.map((event, index) => ({index, time: event.time, kind: event.kind, text: event.text, label: formatDisplayTime(event.time, mode, localZone, options)}));
+}
+
+/**
+ * Transient per-chart clock state. Nothing here reads or writes storage and nothing is part of a presentation or
+ * current view. Until markReady() is called (charts, series and clock wiring exist) the control is disabled and
+ * select() refuses every request, so a delayed startup can never apply Local to charts that do not exist yet.
+ * `render` callbacks receive the same resolved state so axis, crosshair, table, event list and chrome always agree.
+ */
+function createClockController({localZone, render = {}}) {
+	const localAvailable = resolveZone(LOCAL_MODE, localZone).available;
+	let ready = false;
+	let mode = UTC_MODE;
+	function state() {
+		return {
+			ready,
+			mode,
+			localAvailable,
+			zoneLabel: describeZone(mode, localZone),
+			badge: clockBadge(mode, localZone),
+			heading: clockHeading(mode, localZone),
+			controlDisabled: !ready,
+			localDisabled: !ready || !localAvailable,
+			localOptionLabel: localAvailable ? 'Browser local' : `Browser local (${LOCAL_UNAVAILABLE_LABEL})`,
+		};
+	}
+	function apply() {
+		const snapshot = state();
+		for (const name of ['formatters', 'table', 'events', 'chrome']) render[name]?.(snapshot);
+		return snapshot;
+	}
+	return {
+		state,
+		markReady() {
+			if (ready) return state();
+			ready = true;
+			mode = UTC_MODE;
+			return apply();
+		},
+		select(requested) {
+			if (!ready) return {...state(), refused: true};
+			const next = requested === LOCAL_MODE && localAvailable ? LOCAL_MODE : UTC_MODE;
+			if (next === mode) return {...state(), changed: false};
+			mode = next;
+			return {...apply(), changed: true};
+		},
+	};
+}
+// END display-clock
+// BEGIN log-scale-guard (mirrors log-scale-guard.mjs; log-scale-guard.test.mjs fails if this block drifts)
+const LOG_MODE = 'log';
+const LINEAR_MODE = 'linear';
+const NO_PRICE_DATA_REASON = 'no price data';
+const NON_POSITIVE_REASON = 'non-positive or non-finite price values';
+
+// Log scale needs strictly positive, finite prices. Candle/bar rows contribute open, high, low and close;
+// line rows contribute value. Volume and study series are never passed in. Nothing is clamped, offset,
+// dropped or invented, and the input is never mutated: a bad value refuses log instead of being repaired.
+function priceFields(row) {
+	if (row === null || typeof row !== 'object') return [undefined];
+	if ('open' in row || 'high' in row || 'low' in row || 'close' in row) return [row.open, row.high, row.low, row.close];
+	return [row.value];
+}
+
+function evaluateLogScale(requestedMode, values) {
+	if (requestedMode !== LOG_MODE) return {mode: LINEAR_MODE, refused: false, reason: null};
+	if (!Array.isArray(values) || values.length === 0) return {mode: LINEAR_MODE, refused: true, reason: NO_PRICE_DATA_REASON};
+	let count = 0, firstIndex = -1, min = null;
+	for (let index = 0; index < values.length; index++) {
+		for (const price of priceFields(values[index])) {
+			if (typeof price === 'number' && Number.isFinite(price) && price > 0) continue;
+			count++;
+			if (firstIndex < 0) firstIndex = index;
+			if (typeof price === 'number' && Number.isFinite(price) && (min === null || price < min)) min = price;
+		}
+	}
+	if (count === 0) return {mode: LOG_MODE, refused: false, reason: null};
+	return {mode: LINEAR_MODE, refused: true, reason: NON_POSITIVE_REASON, offending: {count, firstIndex, min}};
+}
+// END log-scale-guard
+// Transient per-mounted-chart display clock only: display strings change, canonical UTC data, drawings, anchors and saved bytes never do.
+// Memory only (no storage, not in presentation/current-view), resets to UTC on reload. The control stays disabled until charts exist.
+const localZone=detectLocalZone();
+const clock=createClockController({localZone,render:{
+ formatters:()=>{for(const c of [chart,mchart,rchart,dchart]){c.applyOptions({localization:{timeFormatter:t=>clockText(t)}});c.timeScale().applyOptions({tickMarkFormatter:(t,type)=>clockTick(t,type)});}},
+ table:()=>{renderTimeText();renderRows();},
+ events:()=>{renderEvents();},
+ chrome:state=>{$('display-clock-zone').textContent=state.badge;$('rows-time-heading').textContent=state.heading;const select=$('display-clock');select.querySelector('option[value="local"]').disabled=state.localDisabled;select.querySelector('option[value="local"]').textContent=state.localOptionLabel;select.disabled=state.controlDisabled;select.value=state.mode;}}});
+function clockText(t){return formatDisplayTime(t,clock.state().mode,localZone);}
+function clockTick(t,tickMarkType){return formatTickMark(t,tickMarkType,clock.state().mode,localZone);}
 const bounds={start:source[0].time,end:source.at(-1).time};
 const viewSource=await makeViewSource(source,project);
-const options={layout:{background:{type:L.ColorType.Solid,color:'#1e1e26'},textColor:'#b9b2a8',fontFamily:'Arial, sans-serif',fontSize:11,attributionLogo:true},grid:{vertLines:{color:'#2b2a34'},horzLines:{color:'#32313d'}},rightPriceScale:{borderColor:'#ffffff1d'},timeScale:{borderColor:'#ffffff1d',timeVisible:true,secondsVisible:false,lockVisibleTimeRangeOnResize:true},crosshair:{mode:L.CrosshairMode.Normal},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true}};
+const options={localization:{timeFormatter:t=>clockText(t)},layout:{background:{type:L.ColorType.Solid,color:'#1e1e26'},textColor:'#b9b2a8',fontFamily:'Arial, sans-serif',fontSize:11,attributionLogo:true},grid:{vertLines:{color:'#2b2a34'},horzLines:{color:'#32313d'}},rightPriceScale:{borderColor:'#ffffff1d'},timeScale:{borderColor:'#ffffff1d',timeVisible:true,secondsVisible:false,lockVisibleTimeRangeOnResize:true,tickMarkFormatter:(t,type)=>clockTick(t,type)},crosshair:{mode:L.CrosshairMode.Normal},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true}};
 const chart=L.createChart($('chart'),{...options,width:$('chart').clientWidth,height:$('chart').clientHeight});
 const priceOptions=type=>({upColor:'#74bd96',downColor:'#bd8289',...(type==='candles'?{borderUpColor:'#74bd96',borderDownColor:'#bd8289',wickUpColor:'#74bd96',wickDownColor:'#bd8289'}:{openVisible:true,thinBars:true}),priceFormat:{type:'price',precision:4,minMove:.0001}});
 let activePriceView='candles',candles=chart.addSeries(L.CandlestickSeries,priceOptions('candles'));
@@ -33,7 +242,7 @@ const histogram=dchart.addSeries(L.HistogramSeries,{color:'#77717c',priceScaleId
 const domainOptions={visible:false,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null};
 const rocTimeDomain=mchart.addSeries(L.LineSeries,domainOptions),rsiTimeDomain=rchart.addSeries(L.LineSeries,domainOptions),macdTimeDomain=dchart.addSeries(L.LineSeries,domainOptions);
 function updateStudyLines(target,old,points,visible,color,lineWidth=2){for(const line of old)target.removeSeries(line);if(!visible)return [];return studySegments(points).map(data=>{const line=target.addSeries(L.LineSeries,{color,lineWidth,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,priceFormat:{type:'custom',minMove:target===dchart ? .000001 : .0001,formatter:v=>target===dchart?v.toFixed(6):target===chart?v.toFixed(4):v.toFixed(2)}});const values=new Map(data.map(p=>[p.time,p.value]));line.setData(points.map(p=>values.has(p.time)?{time:p.time,value:values.get(p.time)}:{time:p.time}));return line;});}
-let mark=L.createSeriesMarkers(candles,[]);const formatted=n=>(n/PRICE_SCALE).toFixed(4),time=t=>new Date(t*1000).toISOString().slice(11,16);
+let mark=L.createSeriesMarkers(candles,[]);const formatted=n=>(n/PRICE_SCALE).toFixed(4),time=t=>clockText(t);
 // Matching logical ranges alone do not align pixels when numeric labels have different widths.
 // Grow all scales to the widest renderer-measured label gutter, then reapply the shared range.
 function alignPlotGeometry(){const charts=[chart,mchart,rchart,dchart],width=Math.max(...charts.map(c=>c.priceScale('right').width()));for(const c of charts)if((c.priceScale('right').options().minimumWidth??0)<width)c.priceScale('right').applyOptions({minimumWidth:width});const range=chart.timeScale().getVisibleLogicalRange();if(range){mchart.timeScale().setVisibleLogicalRange(range);rchart.timeScale().setVisibleLogicalRange(range);dchart.timeScale().setVisibleLogicalRange(range);}}
@@ -43,13 +252,29 @@ for(const c of [chart,mchart,rchart,dchart])c.timeScale().subscribeSizeChange(qu
 async function whenSettled(){for(let i=0;i<20;i++){const r=rendered,p=presentationWork;await Promise.all([r,p]);if(r===rendered&&p===presentationWork&&geometryFrame===null)return;}throw Error('CHART_LAYOUT_DID_NOT_SETTLE');}
 function plotGeometry(){const entries=[['price',chart,'chart'],['roc',mchart,'momentum'],['rsi',rchart,'rsi-chart'],['macd',dchart,'macd-chart']];return entries.map(([name,c,id])=>({name,visible:!!$(id).getClientRects().length,paneWidth:c.paneSize().width,priceScaleWidth:c.priceScale('right').width(),range:c.timeScale().getVisibleLogicalRange(),points:[0,Math.floor(current.length/2),current.length-1].map(i=>({index:i,time:current[i].time,x:c.timeScale().timeToCoordinate(current[i].time),pageX:$(id).getBoundingClientRect().x+c.timeScale().timeToCoordinate(current[i].time)}))}));}
 function selectPriceSeries(type){if(!['candles','ohlc'].includes(type))throw Error('SUPPORTED_PRICE_VIEW_REQUIRED');if(type===activePriceView)return;const previous=candles,data=previous.data(),markers=mark.markers();const next=chart.addSeries(type==='ohlc'?L.BarSeries:L.CandlestickSeries,priceOptions(type));next.setData(data);next.setSeriesOrder(previous.seriesOrder());next.priceScale().applyOptions({scaleMargins:{top:.08,bottom:.24}});mark.detach();chart.removeSeries(previous);candles=next;mark=L.createSeriesMarkers(candles,markers);activePriceView=type;}
+function renderRows(){
+ $('rows').innerHTML=current.map((b,i)=>`<tr><th scope="row">${time(b.time)}</th><td>${formatted(b.open)}</td><td>${formatted(b.high)}</td><td>${formatted(b.low)}</td><td>${formatted(b.close)}</td><td>${b.volume}</td><td>${ma[i].value===undefined?'Unavailable':ma[i].value.toFixed(4)}</td><td>${momentum[i].value===undefined?'Unavailable':momentum[i].value.toFixed(2)}</td><td aria-label="${common.ema[i].value===undefined?'Unavailable. '+common.ema[i].reason:common.ema[i].value.toFixed(4)}">${common.ema[i].value===undefined?'Unavailable':common.ema[i].value.toFixed(4)}</td><td aria-label="${common.rsi[i].value===undefined?'Unavailable. '+common.rsi[i].reason:common.rsi[i].value.toFixed(2)}">${common.rsi[i].value===undefined?'Unavailable':common.rsi[i].value.toFixed(2)}</td>${['bandUpper','bandMiddle','bandLower','macd','macdSignal','macdHistogram'].map(key=>{const p=additional[key][i],digits=key.startsWith('band')?4:6;return `<td aria-label="${p.value===undefined?'Unavailable. '+p.reason:p.value.toFixed(digits)}">${p.value===undefined?'Unavailable':p.value.toFixed(digits)}</td>`;}).join('')}</tr>`).join('');
+}
+function renderTimeText(){
+ if(!current)return;
+ $('summary').textContent=`${current.length} synthetic ${interval}-minute bars · ${time(source[0].time)} – ${time(source.at(-1).time)} · generated offline`;
+}
+// CH03: log scale is only applied when every rendered price is finite and > 0. The select keeps the user's request ('log') so saved presentation/current-view bytes round-trip unchanged; only the renderer is refused.
+let logScaleState={requested:'normal',applied:'linear',refused:false,reason:null};
+const logScaleStatus=document.createElement('p');logScaleStatus.id='log-scale-status';logScaleStatus.className='study-note';logScaleStatus.setAttribute('role','status');logScaleStatus.setAttribute('aria-live','polite');logScaleStatus.hidden=true;$('scale').closest('.controls').after(logScaleStatus);
+function logScaleMessage(guard){return guard.offending?`Log scale unavailable: data contains zero, negative or non-finite prices (${guard.offending.count} value${guard.offending.count===1?'':'s'}, first at row ${guard.offending.firstIndex+1}). Showing linear.`:`Log scale unavailable: ${guard.reason}. Showing linear.`;}
+function guardLogScale(requested,rows){const guard=evaluateLogScale(requested,rows);logScaleState={requested,applied:guard.mode,refused:guard.refused,reason:guard.reason,...(guard.offending?{offending:guard.offending}:{})};logScaleStatus.textContent=guard.refused?logScaleMessage(guard):'';logScaleStatus.hidden=!guard.refused;return guard;}
+function setPriceScaleMode(guard){chart.priceScale('right').applyOptions({mode:guard.mode==='log'?L.PriceScaleMode.Logarithmic:L.PriceScaleMode.Normal});}
 function refresh(preserveWindow=false){
  // Only manual display edits of the same interval retain the transient horizontal view.
  // Initial/load/profile/interval paths keep deliberate Fit semantics and no viewport is persisted.
  const keepWindow=preserveWindow&&current&&Number($('interval').value)===interval;
  selectPriceSeries($('price-view').value);
  interval=Number($('interval').value);current=aggregate(source,interval);ma=sma(current);momentum=roc(current);common=commonStudies(current,{interval});additional=additionalStudies(current,{interval});
- candles.setData(current.map(b=>{const color=b.close>b.open?'#74bd96':b.close<b.open?'#bd8289':'#b9b2a8';return {time:b.time,open:b.open/PRICE_SCALE,high:b.high/PRICE_SCALE,low:b.low/PRICE_SCALE,close:b.close/PRICE_SCALE,color,borderColor:color,wickColor:color};}));
+ const priceRows=current.map(b=>{const color=b.close>b.open?'#74bd96':b.close<b.open?'#bd8289':'#b9b2a8';return {time:b.time,open:b.open/PRICE_SCALE,high:b.high/PRICE_SCALE,low:b.low/PRICE_SCALE,close:b.close/PRICE_SCALE,color,borderColor:color,wickColor:color};});
+ // Decide before any data or mode change: a refused log request never reaches the renderer, and data never enters a log scale that is not already known-valid.
+ const guard=guardLogScale($('scale').value,priceRows);if(guard.mode!=='log')setPriceScaleMode(guard);
+ candles.setData(priceRows);if(guard.mode==='log')setPriceScaleMode(guard);
  volume.setData(current.map(b=>({time:b.time,value:b.volume,color:b.close>b.open?'#355842':b.close<b.open?'#65434a':'#77717c'})));
  average.setData(ma.map(b=>b.value===undefined?{time:b.time}:{time:b.time,value:b.value}));average.applyOptions({visible:$('sma').checked});
  const observedTimes=current.map(b=>({time:b.time,value:b.close/PRICE_SCALE}));rocTimeDomain.setData(observedTimes);rsiTimeDomain.setData(observedTimes);
@@ -58,10 +283,9 @@ function refresh(preserveWindow=false){
  for(const line of bandLines)chart.removeSeries(line);bandLines=[];for(const key of ['bandLower','bandMiddle','bandUpper'])bandLines.push(...updateStudyLines(chart,[],additional[key],$('bollinger').checked,key==='bandMiddle'?'#b9b2a8':'#d6ba89',1));
  macdTimeDomain.setData(observedTimes);macdLines=updateStudyLines(dchart,macdLines,additional.macd,$('macd').checked,'#b9b2a8');signalLines=updateStudyLines(dchart,signalLines,additional.macdSignal,$('macd').checked,'#d6ba89');histogram.setData($('macd').checked?additional.macdHistogram.map(p=>p.value===undefined?{time:p.time}:{time:p.time,value:p.value}):[]);$('macd-section').hidden=!$('macd').checked;
  mark.setMarkers(chartMarkers(interval).map(e=>({time:e.time,position:'aboveBar',color:'#d6ba89',shape:e.kind==='launch'?'circle':'arrowDown',text:e.text})));
- chart.priceScale('right').applyOptions({mode:$('scale').value==='log'?L.PriceScaleMode.Logarithmic:L.PriceScaleMode.Normal});
- $('latest').textContent=formatted(source.at(-1).close);$('summary').textContent=`${current.length} synthetic ${interval}-minute bars · ${time(source[0].time)}–${time(source.at(-1).time)} UTC · generated offline`;
+ $('latest').textContent=formatted(source.at(-1).close);renderTimeText();
  $('row-count').textContent=`${current.length} rows`;
- $('rows').innerHTML=current.map((b,i)=>`<tr><th scope="row">${time(b.time)}</th><td>${formatted(b.open)}</td><td>${formatted(b.high)}</td><td>${formatted(b.low)}</td><td>${formatted(b.close)}</td><td>${b.volume}</td><td>${ma[i].value===undefined?'Unavailable':ma[i].value.toFixed(4)}</td><td>${momentum[i].value===undefined?'Unavailable':momentum[i].value.toFixed(2)}</td><td aria-label="${common.ema[i].value===undefined?'Unavailable. '+common.ema[i].reason:common.ema[i].value.toFixed(4)}">${common.ema[i].value===undefined?'Unavailable':common.ema[i].value.toFixed(4)}</td><td aria-label="${common.rsi[i].value===undefined?'Unavailable. '+common.rsi[i].reason:common.rsi[i].value.toFixed(2)}">${common.rsi[i].value===undefined?'Unavailable':common.rsi[i].value.toFixed(2)}</td>${['bandUpper','bandMiddle','bandLower','macd','macdSignal','macdHistogram'].map(key=>{const p=additional[key][i],digits=key.startsWith('band')?4:6;return `<td aria-label="${p.value===undefined?'Unavailable. '+p.reason:p.value.toFixed(digits)}">${p.value===undefined?'Unavailable':p.value.toFixed(digits)}</td>`;}).join('')}</tr>`).join('');
+ renderRows();
  $('table-caption').textContent=`Generated ${interval}-minute OHLC in ${project?project.context.instrument.quote.displaySymbol:'MOCK-Q'}, volume in synthetic ${project?project.context.instrument.base.displaySymbol:'base'} units. SMA/ROC and optional EMA/RSI/Bollinger/MACD need full disclosed warm-up. New-study values are available here even when their plots are off.`;
  $('study-status').textContent=`EMA10: ${common.ema.filter(p=>p.status==='available').length}/${current.length} available; Wilder RSI14: ${common.rsi.filter(p=>p.status==='available').length}/${current.length} available; Bollinger20: ${additional.bandMiddle.filter(p=>p.status==='available').length}/${current.length}; MACD12/26 line: ${additional.macd.filter(p=>p.status==='available').length}/${current.length}, signal9: ${additional.macdSignal.filter(p=>p.status==='available').length}/${current.length}. Unavailable values are not zero. No trading advice or authority.`;
  // The native time scale already retains same-domain ranges. Re-queuing a captured
@@ -74,10 +298,12 @@ for(const id of ['interval','scale','price-view','sma','roc','ema','rsi','bollin
 $('fit').addEventListener('click',()=>{invalidatePresentation();chart.timeScale().fitContent();schedule();});
 function zoom(factor){invalidatePresentation();const range=chart.timeScale().getVisibleLogicalRange();if(!range)return;const middle=(range.from+range.to)/2,half=(range.to-range.from)*factor/2;chart.timeScale().setVisibleLogicalRange({from:middle-half,to:middle+half});schedule();}
 $('zoom-in').addEventListener('click',()=>zoom(.7));$('zoom-out').addEventListener('click',()=>zoom(1.4));
-$('events').innerHTML=(project?[]:events).map(e=>`<li><time>${time(e.time)} UTC</time>${e.text}</li>`).join('');
+function renderEvents(){$('events').innerHTML=eventDisplayItems(project?[]:events,clock.state().mode,localZone).map(e=>`<li><time>${e.label}</time>${e.text}</li>`).join('');}
+renderEvents();
+$('display-clock').addEventListener('change',()=>clock.select($('display-clock').value===LOCAL_MODE?LOCAL_MODE:'utc'));
 const observer=new ResizeObserver(()=>{resize();schedule();});observer.observe($('chart'));
-window.chartStudy={ready:false,whenSettled,snapshot:()=>({projectBinding:project?structuredClone(project.binding):null,plotGeometry:plotGeometry(),interval,rows:current.length,volume:current.reduce((s,b)=>s+b.volume,0),smaVisible:$('sma').checked,rocVisible:$('roc').checked,scale:$('scale').value,markers:chartMarkers(interval),priceView:activePriceView,priceSeriesType:candles.seriesType(),priceSeriesOrder:candles.seriesOrder(),priceFormatSample:candles.priceFormatter().format(source.at(-1).close/PRICE_SCALE),renderedMarkers:mark.markers(),candles:candles.data(),volumeBars:volume.data(),flatSamples:current.filter(b=>b.close===b.open).map(b=>{const r=$('chart').getBoundingClientRect();return {time:b.time,x:r.x+chart.timeScale().timeToCoordinate(b.time),wickY:r.y+candles.priceToCoordinate((b.high+b.open)/2/PRICE_SCALE),volumeY:r.y+volume.priceToCoordinate(b.volume/2)};}),sma:ma,roc:momentum,common:structuredClone(common),additional:structuredClone(additional),bollingerVisible:$('bollinger').checked,macdVisible:$('macd').checked,bandSegments:bandLines.map(line=>line.data()),macdSegments:macdLines.map(line=>line.data()),signalSegments:signalLines.map(line=>line.data()),histogram:histogram.data(),macdRange:dchart.timeScale().getVisibleLogicalRange(),macdFirstObservedIndex:dchart.timeScale().timeToIndex(current[0].time,false),macdTimeDomainHidden:!macdTimeDomain.options().visible,domainCarriers:[['roc',rocTimeDomain],['rsi',rsiTimeDomain],['macd',macdTimeDomain]].map(([name,line])=>({name,hidden:!line.options().visible,autoscaleExcluded:line.options().autoscaleInfoProvider()===null,points:line.data()})),emaVisible:$('ema').checked,rsiVisible:$('rsi').checked,emaSegments:emaLines.map(line=>line.data()),rsiSegments:rsiLines.map(line=>line.data()),rsiRange:rchart.timeScale().getVisibleLogicalRange(),rsiFirstObservedIndex:rchart.timeScale().timeToIndex(current[0].time,false),rsiFirstValueIndex:common.rsi.find(p=>p.status==='available')?rchart.timeScale().timeToIndex(common.rsi.find(p=>p.status==='available').time,false):null,range:chart.timeScale().getVisibleLogicalRange(),library:L.version(),presentation:currentPresentation(),drawingProjections:structuredClone(projections),anchorRoundTrips:projections.map(d=>({id:d.id,anchors:d.anchors.map((a,i)=>{const point=d.points[i];return {original:a,time:point?timeAtLogical(logicalAtCoordinate(point.x,i=>chart.timeScale().logicalToCoordinate(i)),current,interval,bounds):null,priceUnits:point?candles.coordinateToPrice(point.y)*PRICE_SCALE:null};})}))}),dispose:()=>{disposed=true;for(const c of [chart,mchart,rchart,dchart])c.timeScale().unsubscribeSizeChange(queueGeometry);if(geometryFrame!==null)cancelAnimationFrame(geometryFrame);if(annotationFrame!==null)cancelAnimationFrame(annotationFrame);observer.disconnect();chart.remove();mchart.remove();rchart.remove();dchart.remove();}};
-const startupIntent=presentationIntent;initializeAnnotations();await refresh();if(!devicePane&&!project&&startupIntent===presentationIntent)try{const saved=localStorage.getItem(STORAGE_KEY);if(saved!==null)await applyPresentation(parsePresentation(saved,bounds),'Restored same-origin browser presentation.',startupIntent);}catch(error){if(startupIntent===presentationIntent)drawingNotice('Saved presentation unavailable or invalid; current view retained. '+error.message,true);}if(!devicePane&&!project)libraryUI=initializeLibrary({bounds,current:currentPresentation,intent:()=>presentationIntent,invalidate:invalidatePresentation,apply:(value,message,generation)=>{presentationWork=applyPresentation(value,message,generation);return presentationWork;}});if(devicePane){document.body.classList.add('device-pane');$('save-presentation').disabled=true;$('restore-presentation').disabled=true;document.querySelector('.named-library').hidden=true;document.querySelector('.presentation-controls>p').textContent='Workspace pane: use the outer device Save to preserve settings. Export/import below still uses the unchanged single-chart v1–v5 presentation format. No legacy key is written here.';window.chartWorkspacePane=Object.freeze({compact:value=>{if(typeof value!=='boolean')throw Error('EXPLICIT_COMPACT_MODE_REQUIRED');document.body.classList.toggle('workspace-compact',value);resize();schedule();},claim:()=>invalidatePresentation(),read:()=>({text:JSON.stringify(currentPresentation()),intent:presentationIntent}),apply:(text,expectedIntent)=>{if(expectedIntent!==presentationIntent)throw Error('PANE_INTENT_CHANGED');const valid=parsePresentation(text,bounds),mine=invalidatePresentation();presentationWork=applyPresentation(valid,'Workspace presentation applied; legacy saves unchanged.',mine);presentationWork.catch(()=>drawingNotice('Workspace rendering unavailable; inspect the existing settings before continuing.',true));return {text:JSON.stringify(currentPresentation()),intent:mine};},settle:whenSettled,readView:readCurrentView,checkpoint:()=>{const prior=workingView();return expected=>restoreWorkingView(prior,expected);},flushView:()=>{chart.takeScreenshot();},checkView:text=>{const v=validateCurrentView(JSON.parse(text),viewSource,bounds,'single');checkWindow(v.windows);return true;},applyView:(text,expectedIntent)=>{if(expectedIntent!==presentationIntent)throw Error('PANE_INTENT_CHANGED');const mine=invalidatePresentation();presentationWork=beginCurrentView(JSON.parse(text),'Reviewed current view applied; legacy saves unchanged.',mine);presentationWork.catch(()=>drawingNotice('Current view unavailable. Review the retained settings.',true));return {intent:mine};}});}if(!devicePane)viewUI=mountCurrentViews({host:document.querySelector('main'),bounds,source:viewSource,kind:'single',current:readCurrentView,intent:()=>presentationIntent,invalidate:invalidatePresentation,apply:applyCurrentView,prepareCapture:()=>{chart.takeScreenshot();}});window.chartCurrentViews=Object.freeze({get key(){return viewUI?.key??null;},read:readCurrentView,snapshot:()=>viewUI?.snapshot()??null});window.chartStudy.ready=true;
+window.chartStudy={ready:false,whenSettled,snapshot:()=>({projectBinding:project?structuredClone(project.binding):null,plotGeometry:plotGeometry(),interval,rows:current.length,volume:current.reduce((s,b)=>s+b.volume,0),smaVisible:$('sma').checked,rocVisible:$('roc').checked,scale:$('scale').value,logScale:structuredClone(logScaleState),markers:chartMarkers(interval),priceView:activePriceView,priceSeriesType:candles.seriesType(),priceSeriesOrder:candles.seriesOrder(),priceFormatSample:candles.priceFormatter().format(source.at(-1).close/PRICE_SCALE),renderedMarkers:mark.markers(),candles:candles.data(),volumeBars:volume.data(),flatSamples:current.filter(b=>b.close===b.open).map(b=>{const r=$('chart').getBoundingClientRect();return {time:b.time,x:r.x+chart.timeScale().timeToCoordinate(b.time),wickY:r.y+candles.priceToCoordinate((b.high+b.open)/2/PRICE_SCALE),volumeY:r.y+volume.priceToCoordinate(b.volume/2)};}),sma:ma,roc:momentum,common:structuredClone(common),additional:structuredClone(additional),bollingerVisible:$('bollinger').checked,macdVisible:$('macd').checked,bandSegments:bandLines.map(line=>line.data()),macdSegments:macdLines.map(line=>line.data()),signalSegments:signalLines.map(line=>line.data()),histogram:histogram.data(),macdRange:dchart.timeScale().getVisibleLogicalRange(),macdFirstObservedIndex:dchart.timeScale().timeToIndex(current[0].time,false),macdTimeDomainHidden:!macdTimeDomain.options().visible,domainCarriers:[['roc',rocTimeDomain],['rsi',rsiTimeDomain],['macd',macdTimeDomain]].map(([name,line])=>({name,hidden:!line.options().visible,autoscaleExcluded:line.options().autoscaleInfoProvider()===null,points:line.data()})),emaVisible:$('ema').checked,rsiVisible:$('rsi').checked,emaSegments:emaLines.map(line=>line.data()),rsiSegments:rsiLines.map(line=>line.data()),rsiRange:rchart.timeScale().getVisibleLogicalRange(),rsiFirstObservedIndex:rchart.timeScale().timeToIndex(current[0].time,false),rsiFirstValueIndex:common.rsi.find(p=>p.status==='available')?rchart.timeScale().timeToIndex(common.rsi.find(p=>p.status==='available').time,false):null,range:chart.timeScale().getVisibleLogicalRange(),library:L.version(),presentation:currentPresentation(),drawingProjections:structuredClone(projections),anchorRoundTrips:projections.map(d=>({id:d.id,anchors:d.anchors.map((a,i)=>{const point=d.points[i];return {original:a,time:point?timeAtLogical(logicalAtCoordinate(point.x,i=>chart.timeScale().logicalToCoordinate(i)),current,interval,bounds):null,priceUnits:point?candles.coordinateToPrice(point.y)*PRICE_SCALE:null};})}))}),dispose:()=>{disposed=true;for(const c of [chart,mchart,rchart,dchart])c.timeScale().unsubscribeSizeChange(queueGeometry);if(geometryFrame!==null)cancelAnimationFrame(geometryFrame);if(annotationFrame!==null)cancelAnimationFrame(annotationFrame);observer.disconnect();chart.remove();mchart.remove();rchart.remove();dchart.remove();}};
+const startupIntent=presentationIntent;initializeAnnotations();await refresh();if(!devicePane&&!project&&startupIntent===presentationIntent)try{const saved=localStorage.getItem(STORAGE_KEY);if(saved!==null)await applyPresentation(parsePresentation(saved,bounds),'Restored same-origin browser presentation.',startupIntent);}catch(error){if(startupIntent===presentationIntent)drawingNotice('Saved presentation unavailable or invalid; current view retained. '+error.message,true);}if(!devicePane&&!project)libraryUI=initializeLibrary({bounds,current:currentPresentation,intent:()=>presentationIntent,invalidate:invalidatePresentation,apply:(value,message,generation)=>{presentationWork=applyPresentation(value,message,generation);return presentationWork;}});if(devicePane){document.body.classList.add('device-pane');$('save-presentation').disabled=true;$('restore-presentation').disabled=true;document.querySelector('.named-library').hidden=true;document.querySelector('.presentation-controls>p').textContent='Workspace pane: use the outer device Save to preserve settings. Export/import below still uses the unchanged single-chart v1–v5 presentation format. No legacy key is written here.';window.chartWorkspacePane=Object.freeze({compact:value=>{if(typeof value!=='boolean')throw Error('EXPLICIT_COMPACT_MODE_REQUIRED');document.body.classList.toggle('workspace-compact',value);resize();schedule();},claim:()=>invalidatePresentation(),read:()=>({text:JSON.stringify(currentPresentation()),intent:presentationIntent}),apply:(text,expectedIntent)=>{if(expectedIntent!==presentationIntent)throw Error('PANE_INTENT_CHANGED');const valid=parsePresentation(text,bounds),mine=invalidatePresentation();presentationWork=applyPresentation(valid,'Workspace presentation applied; legacy saves unchanged.',mine);presentationWork.catch(()=>drawingNotice('Workspace rendering unavailable; inspect the existing settings before continuing.',true));return {text:JSON.stringify(currentPresentation()),intent:mine};},settle:whenSettled,readView:readCurrentView,checkpoint:()=>{const prior=workingView();return expected=>restoreWorkingView(prior,expected);},flushView:()=>{chart.takeScreenshot();},checkView:text=>{const v=validateCurrentView(JSON.parse(text),viewSource,bounds,'single');checkWindow(v.windows);return true;},applyView:(text,expectedIntent)=>{if(expectedIntent!==presentationIntent)throw Error('PANE_INTENT_CHANGED');const mine=invalidatePresentation();presentationWork=beginCurrentView(JSON.parse(text),'Reviewed current view applied; legacy saves unchanged.',mine);presentationWork.catch(()=>drawingNotice('Current view unavailable. Review the retained settings.',true));return {intent:mine};}});}if(!devicePane)viewUI=mountCurrentViews({host:document.querySelector('main'),bounds,source:viewSource,kind:'single',current:readCurrentView,intent:()=>presentationIntent,invalidate:invalidatePresentation,apply:applyCurrentView,prepareCapture:()=>{chart.takeScreenshot();}});window.chartCurrentViews=Object.freeze({get key(){return viewUI?.key??null;},read:readCurrentView,snapshot:()=>viewUI?.snapshot()??null});window.chartStudy.ready=true;clock.markReady();
 
 function invalidatePresentation(){presentationIntent++;if(devicePane||project)window.dispatchEvent(new Event('barkpresentationchange'));libraryUI?.changed();viewUI?.changed();presentationWork=Promise.resolve();return presentationIntent;}
 function currentPresentation(){return presentation({interval:Number($('interval').value),scale:$('scale').value,sma:$('sma').checked,roc:$('roc').checked,showAnnotations:$('show-annotations').checked,ema:$('ema').checked,rsi:$('rsi').checked,bollinger:$('bollinger').checked,macd:$('macd').checked,priceView:$('price-view').value},drawingState.drawings,bounds);}
