@@ -28,6 +28,14 @@ class ReviewTests(unittest.TestCase):
         data=self.record();before=copy.deepcopy(data)
         self.assertTrue(self.ready(data));self.assertEqual(data,before)
 
+    def test_deferred_finding_requires_backlog_reference(self):
+        data=self.record();del data['findings'][0]['backlog_reference']
+        with self.assertRaisesRegex(ValueError,'Deferred finding needs durable backlog reference'):
+            review.validate(data)
+        data['findings'][0]['backlog_reference']=''
+        with self.assertRaisesRegex(ValueError,'Deferred finding needs durable backlog reference'):
+            review.validate(data)
+
     def test_financial_invariant_overrides_low_score(self):
         data=self.record();data['findings'][0].update(mandatory_invariant=True,critical=True)
         with self.assertRaisesRegex(ValueError,'Safety invariant'):
